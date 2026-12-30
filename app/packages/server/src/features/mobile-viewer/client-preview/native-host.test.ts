@@ -909,8 +909,6 @@ test.each([true, false])(
     const nativeLease = {
       ...lease(),
       video,
-      idleV4: video,
-      frameChunkRecordBytes: 512 * 1024,
     };
     let deliver!: Parameters<NonNullable<NativePreviewChannelAdapter["startEncodedVideo"]>>[0];
     const stop = vi.fn();
@@ -942,7 +940,7 @@ test.each([true, false])(
     await vi.waitFor(() => expect(peer.sent).toHaveLength(1));
     const opened = JSON.parse(peer.sent[0] as string);
     if (!video) {
-      expect(opened).toMatchObject({ version: 3 });
+      expect(opened).toMatchObject({ version: 2 });
       expect(opened).not.toHaveProperty("video");
       peer.emit(
         "message",

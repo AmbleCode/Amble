@@ -63,7 +63,8 @@ export interface NativePreviewStreamUnit {
 const MAGIC = 0x4c595256; // "LYRV"
 const RECORD_HEADER_BYTES = 12;
 const UNIT_HEADER_BYTES = 20;
-export const NATIVE_PREVIEW_STREAM_MAX_RECORD_BYTES = 512 * 1024;
+/** The direct route carries at most 64 KiB in one message, its own header included. */
+export const NATIVE_PREVIEW_STREAM_MAX_RECORD_BYTES = 60 * 1024;
 export const NATIVE_PREVIEW_STREAM_MAX_BATCH_BYTES = 4 * 1024 * 1024;
 const MAX_BATCH_UNITS = 240;
 

@@ -204,7 +204,6 @@ function parseAdmission(
       admission = NativePreviewOpenV5Schema.parse({
         ...base,
         version: NATIVE_PREVIEW_VIDEO_VERSION,
-        ...(options.includeIdleSettings ? { includeIdleSettings: true as const } : {}),
       });
     else if (idleV4) admission = NativePreviewOpenV4Schema.parse(base);
     else if (frameV3) admission = NativePreviewOpenV3Schema.parse(base);
@@ -329,15 +328,12 @@ export async function createNativeSimulatorChannel(
   return openSimulatorChannel(options, false);
 }
 
-/** Versions 4 and 5 carry the idle policy. */
+/** Only a v4 open carries the idle policy. */
 function admittedIdle(
   parsed: ReturnType<typeof NativePreviewOpenedAnySchema.parse>,
   options: NativeSimulatorChannelOptions,
 ) {
-  if (
-    parsed.version !== NATIVE_PREVIEW_IDLE_V4_VERSION &&
-    parsed.version !== NATIVE_PREVIEW_VIDEO_VERSION
-  )
+  if (parsed.version !== NATIVE_PREVIEW_IDLE_V4_VERSION)
     return { idleV4: false, idleSettings: undefined, idleDeadlineAt: undefined };
   return {
     idleV4: true,

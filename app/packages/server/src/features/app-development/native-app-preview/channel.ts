@@ -11,7 +11,6 @@ import {
   NATIVE_PREVIEW_FRAME_V3_RECORD_BYTES,
   NATIVE_PREVIEW_FRAME_V3_VERSION,
   NATIVE_PREVIEW_IDLE_V4_VERSION,
-  NATIVE_PREVIEW_VIDEO_VERSION,
   NATIVE_PREVIEW_MAX_FRAME_CHUNKS,
   type NativePreviewBinding,
 } from "@getpaseo/protocol/native-preview";
@@ -348,20 +347,11 @@ function parseChannelRequest(
   return request.data;
 }
 
-/** What this viewer's version and this target together allow. */
-function negotiatedFlow(
-  version: number | undefined,
+/** A source used only by local media is not offered to preview viewers. */
+function offersVideo(
   target: Pick<NativePreviewResolvedTarget, "liveVideo" | "startEncodedVideo">,
-) {
-  const video = Boolean(target.liveVideo && target.startEncodedVideo);
-  const asksVideo = version === NATIVE_PREVIEW_VIDEO_VERSION;
-  // A video viewer of a target without video is served exactly as a screenshot viewer.
-  const idleV4 = version === NATIVE_PREVIEW_IDLE_V4_VERSION || (asksVideo && video);
-  const frameV3 =
-    asksVideo ||
-    version === NATIVE_PREVIEW_IDLE_V4_VERSION ||
-    version === NATIVE_PREVIEW_FRAME_V3_VERSION;
-  return { video, idleV4, frameV3 };
+): boolean {
+  return Boolean(target.liveVideo && target.startEncodedVideo);
 }
 
 function invalidEncodedVideoUnit(
@@ -612,7 +602,10 @@ export function createNativePreviewChannelAdapter(
           generation: session.generation,
           grant: resolved.grant,
         });
-        const { video, idleV4, frameV3 } = negotiatedFlow(input.version, resolved);
+        const frameV3 =
+          input.version === NATIVE_PREVIEW_FRAME_V3_VERSION ||
+          input.version === NATIVE_PREVIEW_IDLE_V4_VERSION;
+        const idleV4 = input.version === NATIVE_PREVIEW_IDLE_V4_VERSION;
         const lease = {
           ...binding,
           viewport,
@@ -624,7 +617,7 @@ export function createNativePreviewChannelAdapter(
             return resolved.idleDeadline?.();
           },
           idleV4,
-          video,
+          video: offersVideo(resolved),
           assertAuthorized: (operation: "input" | "frame") => session.assertAuthorized(operation),
           close: () => session.stop("NATIVE_SESSION_CLOSED"),
         } satisfies NativePreviewLease;

@@ -106,9 +106,12 @@ export const NativePreviewOpenV4Schema = NativePreviewOpenV3Schema.extend({
   includeIdleSettings: z.literal(true).optional(),
 });
 export type NativePreviewOpenV4 = z.infer<typeof NativePreviewOpenV4Schema>;
-/** v5 is v4 from a viewer that can also take live video (see native-preview-stream). */
+/**
+ * v5 is a v2 viewer that can also take live video (see native-preview-stream). Screenshots keep
+ * the small v2 records, which every route carries, the direct one included.
+ */
 export const NATIVE_PREVIEW_VIDEO_VERSION = 5;
-export const NativePreviewOpenV5Schema = NativePreviewOpenV4Schema.extend({
+export const NativePreviewOpenV5Schema = NativePreviewOpenSchema.extend({
   version: z.literal(NATIVE_PREVIEW_VIDEO_VERSION),
 });
 export type NativePreviewOpenV5 = z.infer<typeof NativePreviewOpenV5Schema>;
@@ -256,7 +259,7 @@ export const NativePreviewOpenedV4Schema = NativePreviewOpenedV3Schema.extend({
   idleDeadlineAt: z.number().int().nonnegative().optional(),
   idleSettings: PreviewIdleSettingsSchema.optional(),
 });
-export const NativePreviewOpenedV5Schema = NativePreviewOpenedV4Schema.extend({
+export const NativePreviewOpenedV5Schema = NativePreviewOpenedSchema.extend({
   version: z.literal(NATIVE_PREVIEW_VIDEO_VERSION),
   /** Whether this target can produce video. False keeps screenshots. */
   video: z.boolean(),

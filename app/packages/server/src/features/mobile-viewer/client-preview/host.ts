@@ -285,7 +285,7 @@ export interface NativePreviewChannelAdapter {
     transport: PreviewTransport;
     signal: AbortSignal;
     /** Negotiated frame flow; the adapter must honor v3 framing when asked. */
-    version: 2 | 3 | 4 | 5;
+    version: 2 | 3 | 4;
   }): Promise<NativePreviewLease>;
   message(input: {
     lease: NativePreviewLease;
@@ -460,33 +460,15 @@ function remoteRtcPrincipal(id: string): string {
   return principal.slice(7);
 }
 
-/** Versions 4 and 5 carry the idle policy. */
-function asksIdlePolicy(
-  input: NativePreviewOpenRequest,
-): input is Extract<
-  NativePreviewOpenRequest,
-  { version: typeof NATIVE_PREVIEW_IDLE_V4_VERSION | typeof NATIVE_PREVIEW_VIDEO_VERSION }
-> {
-  return (
-    input.version === NATIVE_PREVIEW_IDLE_V4_VERSION ||
-    input.version === NATIVE_PREVIEW_VIDEO_VERSION
-  );
-}
-
-/** The route this viewer's own socket took; the caller cannot name it. */
-/** Older viewers keep the framing they were given; only a video viewer asks for more. */
 function nativeAdapterVersion(
   version: NativePreviewOpenRequest["version"],
-):
-  | typeof NATIVE_PREVIEW_CHANNEL_VERSION
-  | typeof NATIVE_PREVIEW_FRAME_V3_VERSION
-  | typeof NATIVE_PREVIEW_VIDEO_VERSION {
-  if (version === NATIVE_PREVIEW_VIDEO_VERSION) return NATIVE_PREVIEW_VIDEO_VERSION;
+): typeof NATIVE_PREVIEW_FRAME_V3_VERSION | typeof NATIVE_PREVIEW_CHANNEL_VERSION {
   return version === NATIVE_PREVIEW_FRAME_V3_VERSION
     ? NATIVE_PREVIEW_FRAME_V3_VERSION
     : NATIVE_PREVIEW_CHANNEL_VERSION;
 }
 
+/** The route this viewer's own socket took; the caller cannot name it. */
 function nativeStreamRoute(transport: PreviewTransport): NativeStreamRoute {
   if (transport === "local") return "local";
   return transport === "direct" ? "lan" : "relay";
@@ -1765,7 +1747,7 @@ export class PrivatePreviewHost {
       this.principals.set(socket, device.id);
       this.nativeLeases.set(socket, lease);
       if (
-        asksIdlePolicy(input) &&
+        input.version === NATIVE_PREVIEW_IDLE_V4_VERSION &&
         input.includeIdleSettings &&
         lease.idleV4 &&
         this.dependencies.idleSettings
@@ -1796,24 +1778,23 @@ export class PrivatePreviewHost {
   private nativeOpenedResponse(input: NativePreviewOpenRequest, lease: NativePreviewLease) {
     // Echo v3 only when the adapter actually framed the lease for it, so the
     // client's chunk limits always match what arrives.
-    const asksIdle = asksIdlePolicy(input);
     const frameV3 =
-      (input.version === NATIVE_PREVIEW_FRAME_V3_VERSION || asksIdle) &&
+      (input.version === NATIVE_PREVIEW_FRAME_V3_VERSION ||
+        input.version === NATIVE_PREVIEW_IDLE_V4_VERSION) &&
       lease.frameChunkRecordBytes === NATIVE_PREVIEW_FRAME_V3_RECORD_BYTES;
-    const idleV4 = asksIdle && lease.idleV4 === true;
-    let version: number = NATIVE_PREVIEW_CHANNEL_VERSION;
-    if (idleV4) version = input.version;
+    const idleV4 = input.version === NATIVE_PREVIEW_IDLE_V4_VERSION && lease.idleV4 === true;
+    const video = this.offersVideo(input, lease);
+    let version: number = video ? NATIVE_PREVIEW_VIDEO_VERSION : NATIVE_PREVIEW_CHANNEL_VERSION;
+    if (idleV4) version = NATIVE_PREVIEW_IDLE_V4_VERSION;
     else if (frameV3) version = NATIVE_PREVIEW_FRAME_V3_VERSION;
     return {
       type: "lyre.native.opened",
       version,
+      ...(video ? { video } : {}),
       ...(frameV3 ? { frameChunkRecordBytes: NATIVE_PREVIEW_FRAME_V3_RECORD_BYTES } : {}),
       ...(idleV4 && lease.idleDeadlineAt ? { idleDeadlineAt: lease.idleDeadlineAt } : {}),
-      ...(version === NATIVE_PREVIEW_VIDEO_VERSION
-        ? { video: Boolean(lease.video && this.nativeAdapter?.startEncodedVideo) }
-        : {}),
       ...(idleV4 &&
-      "includeIdleSettings" in input &&
+      input.version === NATIVE_PREVIEW_IDLE_V4_VERSION &&
       input.includeIdleSettings &&
       this.dependencies.idleSettings
         ? { idleSettings: this.dependencies.idleSettings() }
@@ -1880,6 +1861,16 @@ export class PrivatePreviewHost {
       lease.grant,
     );
   }
+  private offersVideo(
+    input: Pick<NativePreviewOpenRequest, "version">,
+    lease: NativePreviewLease,
+  ): boolean {
+    return (
+      input.version === NATIVE_PREVIEW_VIDEO_VERSION &&
+      Boolean(lease.video && this.nativeAdapter?.startEncodedVideo)
+    );
+  }
+
   private attachNativeStream(
     socket: PreviewSocket,
     version: NativePreviewOpenRequest["version"],
@@ -1888,7 +1879,7 @@ export class PrivatePreviewHost {
     device: { id: string; target: PreviewTarget },
     transport: PreviewTransport,
   ): void {
-    if (version !== NATIVE_PREVIEW_VIDEO_VERSION || !lease.video) return;
+    if (!this.offersVideo({ version }, lease)) return;
     const route = nativeStreamRoute(transport);
     this.nativeStreams.set(socket, this.createNativeStream(socket, lease, adapter, device, route));
   }
