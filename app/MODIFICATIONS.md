@@ -323,6 +323,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/command-center-performance.ts`
 - `packages/app/e2e/support/helpers/command-center-scroll.ts`
 - `packages/app/e2e/support/helpers/command-center.ts`
+- `packages/app/e2e/support/helpers/composer-control-density.ts`
 - `packages/app/e2e/support/helpers/composer-queue.ts`
 - `packages/app/e2e/support/helpers/composer.ts`
 - `packages/app/e2e/support/helpers/context-window.ts`
