@@ -1213,6 +1213,8 @@ ${row.content}`) === key,
     agentId: string,
     signal?: AbortSignal,
     firstMessage?: string | null,
+    /** Hears each switched-on skill that could not be offered as approved. */
+    missed?: (skillId: string) => void,
   ): Promise<{ id: string; name: string; content: string }[]> {
     const current = await this.check(access, signal);
     const page = await this.scope(current, agentId, signal);
@@ -1230,8 +1232,10 @@ ${row.content}`) === key,
       const skill = await this.ports.skills
         .read(current, agentId, grant.skillId, grant.projectId ?? undefined)
         .catch(() => null);
-      if (!skill?.editable) continue;
-      if (skillContentDigest(skill.content) !== grant.approvedDigest) continue;
+      if (!skill?.editable || skillContentDigest(skill.content) !== grant.approvedDigest) {
+        missed?.(grant.skillId);
+        continue;
+      }
       bytes += Buffer.byteLength(skill.content);
       if (bytes > SKILL_DELIVERY_MAX_BYTES) break;
       found.push({ id: skill.id, name: skill.name, content: skill.content });
