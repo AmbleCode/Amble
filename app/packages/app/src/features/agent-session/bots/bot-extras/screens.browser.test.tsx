@@ -10,6 +10,7 @@ import { emptyDotsData, type Dot, type DotsData } from "../model";
 import { TemplateLibrary } from "../next/template-library";
 import { BotsHandoffCard } from "../timeline/handoff-card";
 import { BotsInstructionsCard } from "../timeline/instructions-card";
+import { BotsSetupCard } from "../timeline/setup-change-card";
 import { DriftNotice } from "./drift-notice";
 import { BotFromFile } from "./from-file";
 import type { BotExtras } from "./model";
@@ -285,5 +286,46 @@ describe("Bot extras screens", () => {
     expect((store.data as DotsData).dots[0]!.instructions).toBe(scout.instructions);
     await page.getByTestId("bot-instructions-use").click();
     expect((store.data as DotsData).dots[0]!.instructions).toBe("Find sources. Always give dates.");
+  });
+
+  it("applies each suggested setup change only when asked", async () => {
+    await mount(
+      <>
+        <BotsSetupCard
+          serverId="host"
+          agentId="agent"
+          suggestion={{
+            kind: "setup_suggestion",
+            change: {
+              type: "create_team",
+              name: "Books",
+              members: ["Scout", "Clerk"],
+              instructions: "Keep receipts with each entry.",
+            },
+            reason: "Both of them work on the accounts.",
+          }}
+        />
+        <BotsSetupCard
+          serverId="host"
+          agentId="agent"
+          suggestion={{
+            kind: "setup_suggestion",
+            change: { type: "set_new_bot_model", provider: "claude", model: "sonnet" },
+            reason: "You pick it for every new Bot.",
+          }}
+        />
+      </>,
+    );
+    await expect.element(page.getByText("New team: Books")).toBeVisible();
+    await shot("setup-cards");
+    expect((store.data as DotsData).projects).toHaveLength(1);
+    expect(botExtrasStore.getSnapshot().newBotModel).toBeUndefined();
+    await page.getByTestId("bot-setup-apply").first().click();
+    const made = (store.data as DotsData).projects!.at(-1)!;
+    expect(made).toMatchObject({ name: "Books", dotIds: ["scout", "clerk"] });
+    await expect
+      .poll(() => botExtrasStore.getSnapshot().teamInstructions[made.id])
+      .toBe("Keep receipts with each entry.");
+    expect(botExtrasStore.getSnapshot().newBotModel).toBeUndefined();
   });
 });

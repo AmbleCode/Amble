@@ -5550,11 +5550,11 @@ Source: https://github.com/oliexe/paseo-bots (version 0.15.1, commit
 cb48d0c7f64f74a4bd41b79ca6e38efcd65aacbd), by Ondrej Rehacek.
 Amble's Bot playbooks, the /learn command, four Bot role templates, saved Bot presets,
 team files, the team map, saved messages, the changed-instructions notice and suggested
-instructions adapt this project's code and behaviour and are changed for Amble
+instructions and setup changes adapt this project's code and behaviour and are changed for Amble
 (app/packages/app/src/features/agent-session/bots/bot-extras/,
 app/packages/protocol/src/bot-playbooks.ts, the role templates in
-bots/next/bot-templates.ts and the instructions suggestion tool in the server's Bot agent
-tools). The licence text is also in legal/licenses/paseo-bots-MIT.txt and follows.
+bots/next/bot-templates.ts, the setup-change card in bots/timeline/, and the instructions
+and setup suggestion tools in the server's Bot agent tools). The licence text is also in legal/licenses/paseo-bots-MIT.txt and follows.
 
 MIT License
 

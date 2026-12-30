@@ -54,6 +54,8 @@ import { BotsHandoffCard } from "./handoff-card";
 import { BotsInstructionsCard } from "./instructions-card";
 import { botsInstructionsSuggestion, isBotsInstructionsTool } from "./instructions";
 import { openBotsTimelinePage } from "./open-page";
+import { botsSetupSuggestion, isBotsSetupTool } from "./setup-change";
+import { BotsSetupCard } from "./setup-change-card";
 import { BotsProposalCard } from "./proposal-card";
 
 interface Props {
@@ -141,9 +143,8 @@ function BotsTimelineToolRowContent(props: Props) {
     </>
   );
 }
-/** Calls whose result may draw a Bot card; ordinary rows never load Bot data. */ const botsTimelineCardTools: ReadonlyArray<
-  (name: string) => boolean
-> = [
+/** Calls whose result may draw a Bot card; ordinary rows never load Bot data. */
+const botsTimelineCardTools: ReadonlyArray<(name: string) => boolean> = [
   isBotsComputerTool,
   isBotsBrowserHelpTool,
   isBotsPageTimelineTool,
@@ -151,6 +152,7 @@ function BotsTimelineToolRowContent(props: Props) {
   isBotsLearningProposalTool,
   isBotsHandoffTool,
   isBotsInstructionsTool,
+  isBotsSetupTool,
 ];
 function botsTimelineCardTool(name: string): boolean {
   return botsTimelineCardTools.some((matches) => matches(name));
@@ -182,7 +184,7 @@ function proposalUnderCall(
   const dot = dots.find((entry) => entry.id === chat.dotId);
   return dot ? { proposal, chat, dot } : null;
 }
-/** The cards read from a call alone: a hand-off, and suggested instructions. */
+/** The cards read from a call alone: a hand-off, and what the Bot suggests. */
 function BotsCallCards({
   call,
   data,
@@ -196,10 +198,12 @@ function BotsCallCards({
 }) {
   const handoff = botsHandoffCard(call, data, serverId);
   const suggestion = botsInstructionsSuggestion(call);
+  const setup = botsSetupSuggestion(call);
   return (
     <>
       {handoff && <BotsHandoffCard card={handoff} open={pushBotsRoute} />}
       {suggestion && <BotsInstructionsCard dotId={dotId} suggestion={suggestion} />}
+      {setup && <BotsSetupCard serverId={serverId} agentId={call.agentId} suggestion={setup} />}
     </>
   );
 }

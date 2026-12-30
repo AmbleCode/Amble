@@ -32,6 +32,11 @@ import {
   suggestInstructions,
 } from "./instructions-suggestion.js";
 import {
+  SETUP_SUGGESTION_TOOL,
+  SetupSuggestionInputSchema,
+  suggestSetupChange,
+} from "./setup-suggestion.js";
+import {
   CALL_RULES_DESCRIPTION,
   CALL_RULES_TOOL,
   CallRulesInputSchema,
@@ -366,6 +371,19 @@ export function registerBotsAgentToolsInScope(
     async (raw) => {
       await requireBotCaller();
       return { content: [], structuredContent: suggestInstructions(raw) };
+    },
+  );
+  register(
+    SETUP_SUGGESTION_TOOL,
+    {
+      title: "Suggest a setup change",
+      description:
+        "Suggest one change for the person to review: create, change or remove a team of Bots, turn one installed skill on or off for yourself, or choose the model new Bots start with. This only shows them a card; nothing changes unless they accept it, and it grants no tool or permission. Call once for each change. To write or edit a skill's text, use the skill proposal tools instead. Do not suggest again after they declined.",
+      inputSchema: SetupSuggestionInputSchema,
+    },
+    async (raw) => {
+      await requireBotCaller();
+      return { content: [], structuredContent: suggestSetupChange(raw) };
     },
   );
   // Cards the Bot draws in its own conversation (ADR-0347). Render-only, like the offer.
