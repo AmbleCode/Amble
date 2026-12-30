@@ -67,6 +67,8 @@ export const remoteDesktopSessionResources = {
         "Audio playback was blocked on this device. Choose Play host audio to try again.",
     },
     errors: {
+      hostLocked:
+        "This computer's screen is locked. Unlock it at the computer. The view reconnects by itself.",
       busy: "Another connection is using this desktop. Try again when they disconnect.",
       accessEnded: "Desktop access ended. Check your connection and access, then reconnect.",
       streamEnded:
@@ -228,6 +230,7 @@ export const remoteDesktopSessionResources = {
       audioBlocked: "تم حظر تشغيل الصوت على هذا الجهاز. اختر تشغيل صوت المضيف للمحاولة مرة أخرى.",
     },
     errors: {
+      hostLocked: "شاشة هذا الكمبيوتر مقفلة. افتح قفلها من الكمبيوتر، وسيُعاد الاتصال تلقائيًا.",
       busy: "اتصال آخر يستخدم سطح المكتب هذا. حاول مرة أخرى بعد انقطاعه.",
       accessEnded: "انتهى الوصول إلى سطح المكتب. تحقق من اتصالك ووصولك ثم أعد الاتصال.",
       streamEnded:
@@ -395,6 +398,8 @@ export const remoteDesktopSessionResources = {
         "Se bloqueó la reproducción de audio en este dispositivo. Elige Reproducir audio del host para intentarlo de nuevo.",
     },
     errors: {
+      hostLocked:
+        "La pantalla de este equipo está bloqueada. Desbloquéala en el equipo. La vista se reconecta sola.",
       busy: "Otra conexión está usando este escritorio. Inténtalo de nuevo cuando se desconecte.",
       accessEnded:
         "El acceso al escritorio finalizó. Revisa tu conexión y tu acceso, y vuelve a conectar.",
@@ -578,6 +583,8 @@ export const remoteDesktopSessionResources = {
         "La lecture audio a été bloquée sur cet appareil. Choisissez Lire l’audio de l’hôte pour réessayer.",
     },
     errors: {
+      hostLocked:
+        "L’écran de cet ordinateur est verrouillé. Déverrouillez-le sur l’ordinateur. L’affichage se reconnecte tout seul.",
       busy: "Une autre connexion utilise ce bureau. Réessayez après sa déconnexion.",
       accessEnded:
         "L’accès au bureau est terminé. Vérifiez votre connexion et votre accès, puis reconnectez-vous.",
@@ -753,6 +760,8 @@ export const remoteDesktopSessionResources = {
         "このデバイスでは音声の再生がブロックされました。もう一度試すには「ホストの音声を再生」を選んでください。",
     },
     errors: {
+      hostLocked:
+        "このコンピューターの画面はロックされています。コンピューターでロックを解除してください。表示は自動で再接続されます。",
       busy: "別の接続がこのデスクトップを使っています。切断されてからもう一度お試しください。",
       accessEnded:
         "デスクトップへのアクセスが終了しました。接続とアクセス権を確認して、再接続してください。",
@@ -923,6 +932,8 @@ export const remoteDesktopSessionResources = {
         "이 기기에서 오디오 재생이 차단되었습니다. 다시 시도하려면 호스트 오디오 재생을 선택하세요.",
     },
     errors: {
+      hostLocked:
+        "이 컴퓨터의 화면이 잠겨 있습니다. 컴퓨터에서 잠금을 해제하세요. 화면은 자동으로 다시 연결됩니다.",
       busy: "다른 연결이 이 데스크톱을 사용 중입니다. 연결이 끊어진 뒤 다시 시도하세요.",
       accessEnded: "데스크톱 접근이 종료되었습니다. 연결과 접근 권한을 확인한 뒤 다시 연결하세요.",
       streamEnded:
@@ -1094,6 +1105,8 @@ export const remoteDesktopSessionResources = {
         "A reprodução de áudio foi bloqueada neste dispositivo. Escolha Reproduzir áudio do host para tentar de novo.",
     },
     errors: {
+      hostLocked:
+        "A tela deste computador está bloqueada. Desbloqueie no computador. A visualização reconecta sozinha.",
       busy: "Outra conexão está usando esta área de trabalho. Tente de novo quando ela se desconectar.",
       accessEnded:
         "O acesso à área de trabalho foi encerrado. Verifique sua conexão e seu acesso e reconecte.",
@@ -1272,6 +1285,8 @@ export const remoteDesktopSessionResources = {
         "Воспроизведение звука на этом устройстве заблокировано. Выберите «Play host audio», чтобы повторить.",
     },
     errors: {
+      hostLocked:
+        "Экран этого компьютера заблокирован. Разблокируйте его на компьютере. Подключение восстановится само.",
       busy: "Этот рабочий стол занят другим подключением. Повторите попытку, когда оно завершится.",
       accessEnded:
         "Доступ к рабочему столу прекращён. Проверьте подключение и доступ, затем подключитесь заново.",
@@ -1452,6 +1467,8 @@ export const remoteDesktopSessionResources = {
         "Відтворення звуку на цьому пристрої заблоковано. Виберіть «Play host audio», щоб повторити.",
     },
     errors: {
+      hostLocked:
+        "Екран цього комп’ютера заблоковано. Розблокуйте його на комп’ютері. Підключення відновиться саме.",
       busy: "Цей робочий стіл зайнятий іншим підключенням. Повторіть спробу, коли воно завершиться.",
       accessEnded:
         "Доступ до робочого стола припинено. Перевірте підключення й доступ, потім підключіться знову.",
@@ -1620,6 +1637,7 @@ export const remoteDesktopSessionResources = {
       audioBlocked: "此设备已阻止音频播放。请选择“播放主机音频”重试。",
     },
     errors: {
+      hostLocked: "此电脑的屏幕已锁定。请在电脑上解锁，画面会自动重新连接。",
       busy: "另一个连接正在使用此桌面。请在对方断开后重试。",
       accessEnded: "桌面访问已结束。请检查连接和访问权限，然后重新连接。",
       streamEnded:

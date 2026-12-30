@@ -143,6 +143,35 @@ test("desktop controller passes the native lock gate and reconciles host lock re
   }
 });
 
+test("desktop status names a locked screen", async () => {
+  const source = {};
+  const sent: SessionOutboundMessage[] = [];
+  const delivery = new SessionDelivery((_source, message) => sent.push(message));
+  delivery.attach(source, true);
+  const controller = new DesktopSessionController({
+    service: {
+      status: async () => ({ available: false, protocol: null, reason: "access-denied" }),
+      activeSessions: 0,
+    } as unknown as WholeDesktopService,
+    delivery,
+    kind: "owner",
+    allowed: () => true,
+    screenLocked: () => true,
+    canConfigure: () => false,
+    reply: (message) => delivery.reply(message),
+  });
+  try {
+    const message: SessionInboundMessage = {
+      type: "stream.desktop.status.request",
+      requestId: "locked",
+    };
+    await delivery.request(source, message, () => controller.dispatch(message));
+    expect(JSON.stringify(sent)).toContain('"hostScreen":"locked"');
+  } finally {
+    await delivery.close();
+  }
+});
+
 test("relay desktop denial occurs before the host opens capture", async () => {
   const source = {};
   const sent: SessionOutboundMessage[] = [];

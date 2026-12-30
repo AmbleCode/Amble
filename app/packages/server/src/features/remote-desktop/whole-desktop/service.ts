@@ -72,6 +72,8 @@ export interface DesktopCaller {
   data(sessionId: string, instructions: DesktopInstructions): void;
   signalNative?(sessionId: string, signal: StreamSignal): void;
   ended(sessionId: string, code: StreamDenialCode): void;
+  /** True while this host's capture cannot show its screen at all (a locked Windows computer). */
+  captureLost?(): boolean;
 }
 interface LiveSession {
   clipboard?: { stream: string; bytes: number };
@@ -142,6 +144,11 @@ function nativeOpenRequest(
     // Derived from the authenticated caller, never the open payload.
     ...(callerKind === "owner" ? { allowSecureDesktop: true } : {}),
   };
+}
+
+function nativeOpenRefusal(caller: DesktopCaller): StreamDenialCode | null {
+  if (!allowsNative(caller)) return "STREAM_ACCESS_DENIED";
+  return caller.captureLost?.() ? "STREAM_UNAVAILABLE" : null;
 }
 
 function nativeHostState(
@@ -251,6 +258,8 @@ export class WholeDesktopService {
     for (const session of this.sessions.values()) {
       if (session.native && !allowsNative(session.caller))
         this.retire(session.id, "STREAM_REVOKED");
+      else if (session.native && session.caller.captureLost?.())
+        this.retire(session.id, "STREAM_UNAVAILABLE");
     }
     this.confirmDirectInputSessions();
   }
@@ -749,7 +758,8 @@ export class WholeDesktopService {
     input: NativeOpenInput,
     screens: StreamDesktopScreen[],
   ): Promise<StreamDesktopOpenResult> {
-    if (!allowsNative(caller)) return { status: "denied", code: "STREAM_ACCESS_DENIED" };
+    const refused = nativeOpenRefusal(caller);
+    if (refused) return { status: "denied", code: refused };
     const engine = this.dependencies.native!;
     const screen =
       input.screenId === undefined

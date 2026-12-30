@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { areInAppSubscriptionsEnabled } from "@/features/account-billing/subscriptions/availability/index";
+import { HOST_LOCKED_CODE, useHostLocked } from "./use-host-locked";
 import { VirtualDisplaySettingsSheet } from "./virtual-display-settings";
 import type { ComponentType, Ref } from "react";
 import {
@@ -1403,6 +1404,11 @@ export function DesktopViewer({
     setError("");
     setAttempt((value) => value + 1);
   }, []);
+  const hostLocked = useHostLocked({
+    client,
+    failed: Boolean(error) && active && foreground && connected,
+    recover: reconnect,
+  });
   const startViewing = useCallback(() => {
     if (qualityReady && active && foreground) setConsented(true);
   }, [qualityReady, active, foreground]);
@@ -1894,7 +1900,9 @@ export function DesktopViewer({
             )}
             {error && (
               <Text style={nativeStyles.text} accessibilityRole="alert">
-                {error}
+                {hostLocked
+                  ? `${i18n.t("remoteDesktopSession.errors.hostLocked")} (${HOST_LOCKED_CODE})`
+                  : error}
               </Text>
             )}
             {!error && !live && (

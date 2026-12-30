@@ -79,6 +79,11 @@ export class LockedHostService {
     );
   }
 
+  /** A lock was reported and this host cannot show or control its screen while locked. */
+  lockBlocksDesktop(): boolean {
+    return this.desktopLocked && !this.allowsLockedDesktopControl();
+  }
+
   allowsRemoteDesktopInput(isRemote: boolean): boolean {
     return !isRemote || !this.desktopLocked || this.allowsLockedDesktopControl();
   }

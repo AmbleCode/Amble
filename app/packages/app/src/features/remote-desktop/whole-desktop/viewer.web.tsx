@@ -47,6 +47,7 @@ import {
   useTakeControlFromAgent,
   type DesktopWatch,
 } from "@/features/agent-session/agent-desktop-preview";
+import { HOST_LOCKED_CODE, useHostLocked } from "./use-host-locked";
 import { styles } from "./styles";
 import { FullscreenExitEdges } from "./fullscreen-exit-edges";
 import { AgentVoiceOverlay, useViewerAgentContext } from "@/features/remote-desktop/agent-voice";
@@ -2439,6 +2440,11 @@ function DesktopViewerForHost({
     });
   }, [disconnect, exitFullscreen, shortcutBindings, panelActive, clientActive]);
   const reconnect = useCallback(() => setAttempt((value) => value + 1), []);
+  const hostLocked = useHostLocked({
+    client,
+    failed: Boolean(errorCode) && panelActive && clientActive && connected,
+    recover: reconnect,
+  });
   const openReplacement = useCallback(
     (next: DesktopSource) => chooseScreen(next.id),
     [chooseScreen],
@@ -2880,8 +2886,8 @@ function DesktopViewerForHost({
                 ? "remoteDesktopSession.viewer.unavailableTitle"
                 : "remoteDesktopSession.viewer.connectingTitle",
             )}
-            message={state}
-            detail={errorCode || undefined}
+            message={hostLocked ? i18n.t("remoteDesktopSession.errors.hostLocked") : state}
+            detail={hostLocked ? HOST_LOCKED_CODE : errorCode || undefined}
             onRetry={errorCode ? reconnect : undefined}
           />
         )}
