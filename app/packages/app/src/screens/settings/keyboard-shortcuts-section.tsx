@@ -451,8 +451,7 @@ export function KeyboardShortcutsSection() {
     [sections, search],
   );
   const handleSearch = useCallback(
-    (query: string) =>
-      setSearch(searchShortcuts({ sections, query, shortcutOs: getShortcutOs() })),
+    (query: string) => setSearch(searchShortcuts({ sections, query, shortcutOs: getShortcutOs() })),
     [sections],
   );
 
