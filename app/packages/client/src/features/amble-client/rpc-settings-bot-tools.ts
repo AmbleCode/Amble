@@ -67,6 +67,10 @@ import {
   BotComputerLegacyAutoReviewResultSchema,
   BotComputerEraseRequestSchema,
   BotComputerEraseResultSchema,
+  BotComputerBrowserLogRequestSchema,
+  BotComputerBrowserLogSchema,
+  type BotComputerBrowserLog,
+  type BotComputerBrowserLogRequest,
   type BotComputerEraseResult,
   type BotComputerAutoReviewRequest,
   type BotComputerAutoReviewResult,
@@ -1638,6 +1642,23 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     });
     if (response.error) throw new Error(response.error);
     return BotComputerStatusSchema.parse(response.result);
+  }
+
+  /** COMPAT(botComputerBrowserLog): added in 0.2.10. The owner reads a Bot tab's log. */
+  async botComputerBrowserLog(
+    target: Omit<BotComputerBrowserLogRequest, "action">,
+  ): Promise<BotComputerBrowserLog> {
+    if (this.getLastServerInfoMessage()?.features?.botComputerBrowserLog !== true)
+      throw new Error("BOT_COMPUTER_UNAVAILABLE");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.computer.response">({
+      message: {
+        type: "bot.computer.request",
+        request: BotComputerBrowserLogRequestSchema.parse({ ...target, action: "browser_log" }),
+      },
+      timeout: 30000,
+    });
+    if (response.error) throw new Error(response.error);
+    return BotComputerBrowserLogSchema.parse(response.result);
   }
 
   /** COMPAT(botComputerErase): added in 0.2.9. The owner erases one Bot's computer on this host. */

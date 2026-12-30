@@ -5,6 +5,7 @@ import type { BotMemorySourceRequest } from "@getpaseo/protocol/bot-memory-sourc
 import type { BotLearningRequest } from "@getpaseo/protocol/bot-learning";
 import type {
   BotComputerPolicyRequest,
+  BotComputerBrowserLogRequest,
   BotComputerAutoReviewRequest,
   BotComputerRequest,
 } from "@getpaseo/protocol/bot-computer";
@@ -22,6 +23,7 @@ function supportsParity(
     | "botLearning"
     | "botComputerActions"
     | "botComputerErase"
+    | "botComputerBrowserLog"
     | "botRuntime"
     | "botResearch"
     | "botSlackTools"
@@ -81,6 +83,16 @@ export const requestBotsLearning = (serverId: string, request: BotLearningReques
   parityRequest(serverId, supportsBotsLearning, (client) => client.botLearning(request));
 export const requestBotsComputer = (serverId: string, request: BotComputerRequest) =>
   parityRequest(serverId, supportsBotsComputer, (client) => client.botComputer(request));
+// COMPAT(botComputerBrowserLog): added in 0.2.10. Never sent to a host that does not offer it.
+export const supportsBotsComputerBrowserLog = (serverId: string) =>
+  supportsParity(serverId, "botComputerBrowserLog");
+export const requestBotsComputerBrowserLog = (
+  serverId: string,
+  target: Omit<BotComputerBrowserLogRequest, "action">,
+) =>
+  parityRequest(serverId, supportsBotsComputerBrowserLog, (client) =>
+    client.botComputerBrowserLog(target),
+  );
 // COMPAT(botComputerErase): added in 0.2.9. Never sent to a host that does not offer it.
 export const supportsBotsComputerErase = (serverId: string) =>
   supportsParity(serverId, "botComputerErase");

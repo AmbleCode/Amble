@@ -493,7 +493,11 @@ Amble. Amble's Bot templates
 (app/packages/app/src/features/agent-session/bots/next/bot-templates.ts) adapt OpenBot's
 Bot Templates and are changed for Amble. Erasing a Bot's computer
 (app/packages/server/src/features/agent-session/bots/computer-erase/) follows OpenBot's
-resetComputer action. The three MIT notices are reproduced below. No
+resetComputer action. A Bot browser's console and network log
+(app/packages/server/src/features/agent-session/bots/computer-actions/redact-log.ts and
+app/packages/app/src/features/agent-session/bots/computer/browser-log.tsx) follows
+OpenBot's browser log at revision 2f5db8302c68685d4463270174e24378176259a8; the row
+layout is adapted and changed for Amble. The three MIT notices are reproduced below. No
 upstream name, logo or brand asset is used as Amble branding.
 
 REACT-NATIVE-MAGIC-ORB — MIT License
