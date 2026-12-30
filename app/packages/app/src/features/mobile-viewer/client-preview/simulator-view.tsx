@@ -189,6 +189,27 @@ function joinedText(waiting: string | undefined, inputs: NativePreviewInput[]): 
   return nativeTextRefusal(joined) ? null : joined;
 }
 
+/**
+ * What to queue for these inputs: typed text joins the text still waiting, adjacent pointer moves
+ * share a key, and `replaces` says whether this entry takes the last one's place.
+ */
+function plannedEntry(last: QueuedOperation | undefined, inputs: NativePreviewInput[]) {
+  const first = inputs[0];
+  if (first?.kind !== "text") {
+    const key = moveInputKey(inputs);
+    return {
+      batch: inputs,
+      key,
+      text: undefined,
+      replaces: key !== undefined && last?.key === key,
+    };
+  }
+  const joined = joinedText(last?.text, inputs);
+  const text = joined ?? first.text;
+  const batch: NativePreviewInput[] = joined === null ? inputs : [{ kind: "text", text: joined }];
+  return { batch, key: "text" as const, text, replaces: joined !== null };
+}
+
 /** The size a PNG frame declares, which is the shape the screen really has. */
 function frameSizeOf(bytes: Uint8Array): { width: number; height: number } | null {
   if (bytes.byteLength < 24 || bytes[1] !== 0x50 || bytes[2] !== 0x4e || bytes[3] !== 0x47)
@@ -402,13 +423,10 @@ function useSimulatorView({
     ) => {
       if (inputs.length === 0) return;
       const generation = boundGeneration;
-      const first = inputs[0];
-      const joined = joinedText(queueRef.current.at(-1)?.text, inputs);
-      const batch: NativePreviewInput[] =
-        joined === null ? inputs : [{ kind: "text", text: joined }];
+      const plan = plannedEntry(queueRef.current.at(-1), inputs);
       const operation = queuedEntry(
         async () => {
-          for (const input of batch) {
+          for (const input of plan.batch) {
             const channel = channelRef.current;
             // A revoked grant or a replaced connection ends the sequence; the
             // remaining inputs must not land on a different session.
@@ -416,26 +434,21 @@ function useSimulatorView({
             await channel.input(input);
           }
         },
-        joined === null && first?.kind !== "text" ? moveInputKey(inputs) : "text",
+        plan.key,
         options?.release === true,
       );
-      if (first?.kind === "text") operation.text = joined ?? first.text;
+      operation.text = plan.text;
       const queue = queueRef.current;
       const lastIndex = queue.length - 1;
-      // Text replaces the waiting entry only when it was joined into it.
-      const replace =
-        operation.key === "text"
-          ? joined !== null
-          : operation.key !== undefined && queue[lastIndex]?.key === operation.key;
       if (options?.release === true) {
         // A cleanup release must not be blocked by a full queue or a stopped viewer.
-        if (replace) queue[lastIndex] = operation;
+        if (plan.replaces) queue[lastIndex] = operation;
         else queue.push(operation);
         wakeInputRef.current?.();
         return;
       }
       if (stoppedRef.current) return;
-      if (replace) queue[lastIndex] = operation;
+      if (plan.replaces) queue[lastIndex] = operation;
       else if (queue.length < MAX_INPUT_QUEUE) queue.push(operation);
       else return;
       previewActivity();
