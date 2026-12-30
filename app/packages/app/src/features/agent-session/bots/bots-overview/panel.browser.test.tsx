@@ -350,6 +350,38 @@ test.each([1200, 390])(
   },
 );
 
+test("a phone's Home offers New project with no team yet", async () => {
+  appearance.mode = "light";
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  await page.viewport(390, 900);
+  setFacts();
+  const newProject = vi.fn();
+  const container = document.createElement("div");
+  container.style.cssText = "height:100vh;display:flex;flex-direction:column";
+  document.body.append(container);
+  const root = createRegistriesRoot(container);
+  try {
+    await act(async () =>
+      root.render(
+        <BotsOverview
+          data={data}
+          selectDot={noop}
+          editDot={noop}
+          newDot={noop}
+          openProject={noop}
+          newProject={newProject}
+        />,
+      ),
+    );
+    await page.getByTestId("bot-new-project").click();
+    expect(newProject).toHaveBeenCalledOnce();
+    expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth);
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+  }
+});
+
 test("the message box follows the Bots when Bots can be mentioned, and is absent otherwise", async () => {
   appearance.mode = "light";
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
