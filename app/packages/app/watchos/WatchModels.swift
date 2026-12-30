@@ -313,6 +313,8 @@ func watchAskOutcome(reply: WatchReply?, messageId: String, decision: String) ->
 }
 
 struct WatchSnapshot: Codable {
+  /// The most audio one voice message may carry. Absent from an older iPhone.
+  var voiceBytes: Int?
   let version: Int
   let sessionId: String
   let updatedAt: Double
@@ -694,6 +696,17 @@ struct WatchCapabilities: Codable, Equatable {
   let fullCommand: WatchCapability
   let queuedSend: WatchCapability
   let liveCalls: WatchCapability
+}
+
+/// Joins the chunks waiting to go into one message of at most `limit` bytes, oldest first. The
+/// first chunk always goes, whatever the limit.
+func watchTakeVoiceMessage(_ queue: inout [Data], limit: Int) -> Data {
+  var message = queue.removeFirst()
+  while let next = queue.first, message.count + next.count <= limit {
+    message.append(next)
+    queue.removeFirst()
+  }
+  return message
 }
 
 /// The sentence for a capability reason. The phone sends only the code.

@@ -12,6 +12,7 @@ import type {
 } from "../../../features/queueing/agent-limit/index.js";
 import type { ModeChangeActor } from "../../../features/agent-session/agent-mode-guard/index.js";
 import { randomUUID } from "node:crypto";
+import type { QueuedSender } from "../../../features/queueing/host-queue/turn-options.js";
 import type { UploadedImage } from "@getpaseo/protocol/agent-types";
 import type {
   AgentAttachment,
@@ -21,6 +22,7 @@ import type {
 import type {
   AgentPromptContentBlock,
   AgentPromptInput,
+  AgentRunOptions,
   AgentTimelineItem,
 } from "../agent-sdk-types.js";
 import { resolveAgentPrompt, type ResolvedAgentPrompt } from "../prompt-attachments.js";
@@ -247,6 +249,11 @@ interface Dependencies {
   /** The recipient's provider can take a message into a running turn. */
   canSteer?: (recipientId: string) => boolean;
   hasPendingPermission?: (recipientId: string) => boolean;
+  /**
+   * Whether a steer from this sender stays a steer until the recipient takes it, instead of
+   * waiting for turn end when the running turn cannot take it yet. Read at each attempt.
+   */
+  keepsSteering?: (recipientId: string, source: AgentPromptSource | null) => boolean;
   /** Notify when recipient state changes; admission still checks whether it is idle. */
   subscribe?: (listener: (recipientId: string) => void) => () => void;
   /** Notify before a recipient's turn is stopped with no prompt replacing it. */
@@ -293,6 +300,16 @@ export interface AgentMessageDelivery {
    * ahead of them.
    */
   enqueue(message: Message): Promise<AgentMessageReceipt>;
+  /**
+   * Set by the host: keeps what a queued message's turn needs from its sender, on disk for the
+   * time after a restart and `live` while the host stays up.
+   */
+  keepSender?(
+    recipientId: string,
+    messageId: string,
+    sender: QueuedSender,
+    live: () => AgentRunOptions,
+  ): Promise<void>;
   /**
    * Send a prompt directly without sweeping queued messages. Queued messages remain in the queue
    * and dispatch once the turn settles. A non-command prompt that starts after a Stop reopens any
@@ -565,7 +582,9 @@ function isPlainTextBlock(block: AgentPromptContentBlock): block is { type: "tex
   return block.type === "text" && !("contextKind" in block);
 }
 
-function directQueueContent(direct: DirectPrompt): {
+export function directQueueContent(
+  direct: Pick<DirectPrompt, "prompt" | "text" | "attachments" | "uploadedImages">,
+): {
   text: string;
   attachments: AgentAttachment[];
 } {
@@ -629,6 +648,8 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
     Boolean(dependencies.isRunning?.(recipientId));
   const canSteer = (recipientId: string): boolean =>
     dependencies.canSteer ? dependencies.canSteer(recipientId) : true;
+  const keepsSteering = (message: Admitted): boolean =>
+    Boolean(dependencies.keepsSteering?.(message.recipientId, message.source));
   /** A Stop held the queue, or its next message waits for the owner to approve it again. */
   const isHeld = (recipientId: string): boolean => {
     const inbox = inboxes.get(recipientId);
@@ -1027,9 +1048,13 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
     if (error instanceof AgentTurnBusyError) {
       await handBack(recipientId, messages);
       // A non-replacing steer that found a busy/non-steering turn drops its urgency so it
-      // waits for turn end rather than spinning immediately.
+      // waits for turn end rather than spinning immediately. One that keeps steering stays
+      // urgent, in its place, and the queue's poll offers it again.
       if (!request.idleOnly && !request.replaceRunning && request.activeTurnBehavior === "steer") {
-        await clearUrgency(recipientId, messages);
+        await clearUrgency(
+          recipientId,
+          messages.filter((message) => !keepsSteering(message)),
+        );
       }
       return "done";
     }
@@ -1218,7 +1243,9 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
     // The rest follows when the turn these start ends. Persist the downgrade before dispatching
     // so a daemon restart while the first group runs does not revive consumed urgency.
     const nowIds = new Set(idsOf(now));
-    const deferred = prefix.filter((message) => isUrgent(message) && !nowIds.has(message.id));
+    const deferred = prefix.filter(
+      (message) => isUrgent(message) && !nowIds.has(message.id) && !keepsSteering(message),
+    );
     await clearUrgency(recipientId, deferred);
     await deliver(recipientId, now, stopped, {
       idleOnly: !replaceActiveTurn && isHumanQueued(head),
@@ -1499,14 +1526,22 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
     const inbox = inboxes.get(recipientId);
     if (closed || stopped() || !inbox) return;
     if (inbox.phase !== "held" && !inbox.messages.some((message) => message.held)) return;
-    for (const message of inbox.messages) message.held = false;
+    let resteered = false;
+    for (const message of inbox.messages) {
+      message.held = false;
+      // The Stop took its urgency. One that keeps steering joins the turn that reopened the queue.
+      if (keepsSteering(message) && canSteer(recipientId)) {
+        message.urgency ??= "steer";
+        resteered = true;
+      }
+    }
     inbox.phase = "waiting";
     if (inbox.messages.length) {
       await write(store.clearHeld(recipientId), recipientId);
     } else {
       changed(recipientId);
     }
-    if (!closed && !stopped() && !isRunning(recipientId)) {
+    if (!closed && !stopped() && (resteered || !isRunning(recipientId))) {
       attempt(recipientId);
     }
   }

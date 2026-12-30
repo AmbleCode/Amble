@@ -24,7 +24,12 @@ import { ViewportProvider } from "@/shell-layout/viewport-provider";
 import { useSidebarArrangement } from "@/sidebar-nav";
 import { UsageSidebarRoot } from "@/usage";
 
+vi.mock("@/components/sidebar/use-shared-apps-nav", () => ({
+  useSharedAppsNavState: () => ({ available: false, count: 0 }),
+}));
+
 const NOOP = () => {};
+const HOSTS = { onAddHost: NOOP, onManageHosts: NOOP, onOpenHostSettings: NOOP };
 
 const WIDE_INTENT: ShellIntent = {
   chromeEnabled: true,
@@ -70,7 +75,7 @@ function SettingsAndFooterHarness() {
   return (
     <View style={SETTINGS_ROW_STYLE}>
       <View style={FOOTER_COLUMN_STYLE}>
-        <DesktopSidebarFooter onBeforeNavigate={NOOP} />
+        <DesktopSidebarFooter onBeforeNavigate={NOOP} hosts={HOSTS} />
       </View>
       <View style={SETTINGS_COLUMN_STYLE}>
         <SidebarNavSection />
@@ -316,7 +321,7 @@ describe("SidebarFooterIcon compact sheet, Settings, and presentation guards", (
             queryClient,
             <View>
               <View style={FOOTER_COLUMN_STYLE}>
-                <DesktopSidebarFooter onBeforeNavigate={NOOP} />
+                <DesktopSidebarFooter onBeforeNavigate={NOOP} hosts={HOSTS} />
               </View>
               <CompactPhoneHarness />
             </View>,

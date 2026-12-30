@@ -29,6 +29,7 @@ import { watchCompanionResources } from "./watch-companion";
 import { voicePreviewResources } from "./voice-preview";
 import { botsHeadingsResources } from "./bots-headings";
 import { replySpeedResources } from "./reply-speed";
+import { contextHandoffSettingResources } from "./context-handoff-setting";
 import { generativeUiCardsResources } from "./generative-ui-cards";
 import { failedReplyResources } from "./failed-reply";
 import { builtInToolsResources } from "./built-in-tools";
@@ -104,6 +105,7 @@ import { agentDesktopPreviewResources } from "./agent-desktop-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
+import { botsCorrectionsResources } from "./bots-corrections";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { scheduleRunOnResources } from "./schedule-run-on";
@@ -194,6 +196,7 @@ const ukBase = {
   ambleCloud: ambleCloudResources["uk"],
   botsHeadings: botsHeadingsResources.uk,
   replySpeed: replySpeedResources.uk,
+  contextHandoffSetting: contextHandoffSettingResources.uk,
   generativeUiCards: generativeUiCardsResources.uk,
   failedReply: failedReplyResources.uk,
   builtInTools: builtInToolsResources.uk,
@@ -289,6 +292,7 @@ const ukBase = {
   browserPressGuard: browserPressGuardResources["uk"],
   browserPage: browserPageResources["uk"],
   botsKnowledge: botsKnowledgeResources["uk"],
+  botsCorrections: botsCorrectionsResources["uk"],
   botsSettings: botsSettingsResources["uk"],
   credentialPool: credentialPoolResources["uk"],
   heartbeatTiming: heartbeatTimingResources.uk,
@@ -2096,6 +2100,7 @@ const ukBase = {
         },
         unavailable: {
           viewPrNoForge: "Перегляд {{noun}} зараз недоступний, бо {{brand}} не під'єднано",
+          commitConflicts: "Розв'яжіть конфлікти злиття перед комітом",
           pullNoRemote:
             "Pull тут недоступний, бо ця гілка ще не пов'язана з віддаленим репозиторієм",
           pullDirty:
@@ -4853,6 +4858,7 @@ const ukBase = {
       providers: {
         local: "Локальний",
         openai: "OpenAI",
+        openaiCompatible: "Сумісно з OpenAI",
       },
       voice: "Голос",
       save: "Зберегти",
@@ -4888,6 +4894,11 @@ const ukBase = {
         baseUrl: "Базова URL-адреса",
         baseUrlHint:
           "Для серверів, сумісних з OpenAI. Залиште порожнім, щоб використовувати OpenAI.",
+        speechServerHint: "Адреса вашого мовного сервера, сумісного з OpenAI.",
+        speechServerRequired: "Введіть адресу мовного сервера.",
+        speechServerOfficial: "OpenAI більше не озвучує текст. Вкажіть інший сервер.",
+        voiceRemoved:
+          "Озвучення OpenAI видалено. Цей комп’ютер і його боти тепер використовують локальний голос.",
       },
       models: {
         loading: "Завантаження голосових моделей...",
@@ -5583,7 +5594,7 @@ const ukBase = {
         title: "Шрифти",
         systemDefault: "Системний",
         interfaceFont: "Шрифт інтерфейсу",
-        interfaceFontHint: "Шрифт застосунку. Залиште порожнім для системного шрифту.",
+        interfaceFontHint: "Шрифт застосунку",
         interfaceFontAccessibility: "Сімейство шрифту інтерфейсу",
         interfaceSize: "Розмір інтерфейсу",
         interfaceSizeHint: "Навігація, елементи керування та підписи",
@@ -5592,7 +5603,7 @@ const ukBase = {
         contentSizeHint: "Текст чату та відображений Markdown",
         contentSizeAccessibility: "Розмір шрифту вмісту",
         codeFont: "Шрифт коду",
-        codeFontHint: "Код, зміни та термінали. Залиште порожнім для системного шрифту.",
+        codeFontHint: "Код, зміни та термінали",
         codeFontAccessibility: "Сімейство шрифту коду",
         codeSize: "Розмір коду",
         codeSizeHint: "Код, зміни та термінали",

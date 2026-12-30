@@ -369,6 +369,9 @@ describe("current -> previous release", () => {
   // Types 0.2.3 does not know. Requests are sent only by current clients (an unknown request is
   // answered with `unknown_schema`); pushes are withheld from clients that lack the capability.
   const NEW_INBOUND = [
+    // COMPAT(connectorAgentAvailability): the client throws unless the host advertises
+    // features.connectorAgentAvailability.
+    "connectors.availability.request",
     // Sent only by a current client that opens the managed worktree list; an older host answers
     // `unknown_schema`.
     "list_managed_worktrees_request",
@@ -464,6 +467,10 @@ describe("current -> previous release", () => {
     "bot.cost-history.request",
     // Sent only when the host advertises features.botProactivity (client botProactivity).
     "bot.proactivity.request",
+    // COMPAT(botCorrections): sent only when the host advertises features.botCorrections.
+    "bot.corrections.request",
+    // COMPAT(botSkillCompare): sent only when the host advertises features.botSkillCompare.
+    "bot.skill-compare.request",
     // Sent only by a current client reviewing a plugin install; an older host answers
     // `unknown_schema`.
     "plugin.source.install.preview.request",
@@ -495,6 +502,8 @@ describe("current -> previous release", () => {
   // client subscribes to. agent.queue.update and agent.timeline.rewind answer a queue request or
   // a rewind the previous client never asks for.
   const NEW_OUTBOUND = [
+    // COMPAT(connectorAgentAvailability): answers only the gated availability request.
+    "connectors.availability.response",
     // Answers list_managed_worktrees_request, which 0.2.3 cannot send.
     "list_managed_worktrees_response",
     // Answers watch.call.request, which 0.2.3 cannot send.
@@ -576,6 +585,10 @@ describe("current -> previous release", () => {
     "bot.cost-history.response",
     // Answers only the request gated on features.botProactivity.
     "bot.proactivity.response",
+    // COMPAT(botCorrections): answers only the request gated on features.botCorrections.
+    "bot.corrections.response",
+    // COMPAT(botSkillCompare): answers only the request gated on features.botSkillCompare.
+    "bot.skill-compare.response",
     // Answers only the new plugin install review request above.
     "plugin.source.install.preview.response",
     // COMPAT(mcpServer): answer or follow only the requests gated on features.mcpServer.

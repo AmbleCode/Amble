@@ -1160,6 +1160,7 @@ export const ar: TranslationResources = {
         },
         unavailable: {
           viewPrNoForge: "عرض {{noun}} غير متاح الآن لأن {{brand}} غير متصل",
+          commitConflicts: "حل تعارضات الدمج قبل الإيداع",
           pullNoRemote: "السحب غير متاح هنا لأن هذا الفرع غير متصل بجهاز التحكم عن بعد بعد",
           pullDirty: "السحب غير متاح أثناء وجود تغييرات محلية، لذا قم بتنفيذها أو تخزينها أولاً",
           pullUpToDate: "السحب غير متاح لأن هذا الفرع محدث بالفعل",
@@ -3121,6 +3122,7 @@ export const ar: TranslationResources = {
       providers: {
         local: "محلي",
         openai: "OpenAI",
+        openaiCompatible: "متوافق مع OpenAI",
       },
       voice: "الصوت",
       save: "حفظ",
@@ -3155,6 +3157,10 @@ export const ar: TranslationResources = {
         missingKey: "مفتاح API مفقود",
         baseUrl: "عنوان URL الأساسي",
         baseUrlHint: "للخوادم المتوافقة مع OpenAI. اتركه فارغًا لاستخدام OpenAI.",
+        speechServerHint: "عنوان خادم الكلام المتوافق مع OpenAI.",
+        speechServerRequired: "أدخل عنوان خادم الكلام.",
+        speechServerOfficial: "لم تعد OpenAI توفر إخراج الكلام. أدخل خادمًا آخر.",
+        voiceRemoved: "أُزيل إخراج الكلام من OpenAI. يستخدم هذا الحاسوب وبوتاته الآن الصوت المحلي.",
       },
       models: {
         loading: "جارٍ تحميل نماذج الصوت...",
@@ -3436,7 +3442,7 @@ export const ar: TranslationResources = {
         title: "الخطوط",
         systemDefault: "الافتراضي للنظام",
         interfaceFont: "خط الواجهة",
-        interfaceFontHint: "تستخدم عبر التطبيق. اتركه فارغًا للإعداد الافتراضي للنظام",
+        interfaceFontHint: "تستخدم عبر التطبيق",
         interfaceFontAccessibility: "عائلة خطوط الواجهة",
         interfaceSize: "حجم الواجهة",
         interfaceSizeHint: "يُستخدم للتنقل وعناصر التحكم والتسميات",
@@ -3445,8 +3451,7 @@ export const ar: TranslationResources = {
         contentSizeHint: "يُستخدم لنص الدردشة وملفات Markdown المعروضة",
         contentSizeAccessibility: "حجم خط المحتوى",
         codeFont: "خط الكود",
-        codeFontHint:
-          "تستخدم في الكود والاختلافات والمخرجات الطرفية. اتركه فارغًا للإعداد الافتراضي للنظام",
+        codeFontHint: "تستخدم في الكود والاختلافات والمخرجات الطرفية",
         codeFontAccessibility: "عائلة خطوط الكود",
         codeSize: "حجم الكود",
         codeSizeHint: "يُستخدم للكود والفروقات ومخرجات الطرفية",

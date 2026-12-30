@@ -76,6 +76,7 @@ export function useReviewFeedback(input: {
             attachments: [attachment],
             submission: createMessageSubmissionWriter(serverId),
             activeTurnBehavior,
+            behaviorFromSettings: true,
           });
           live.current.toast.show(
             createElement(FeedbackSentMessage, {

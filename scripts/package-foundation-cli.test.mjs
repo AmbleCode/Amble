@@ -34,7 +34,7 @@ import {
 } from './lib/foundation-cli-distribution.mjs';
 import { foundationVersion, installedCliDirectory } from './smoke-foundation-cli.mjs';
 import { stripTypeScriptTypes } from 'node:module';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import {
   publicCliShrinkwrap,
@@ -1229,4 +1229,10 @@ test('the bundled CLI reports the release version and its plugin commands keep t
   } finally {
     rmSync(stage, { recursive: true, force: true });
   }
+});
+
+// The packaging script itself runs only at release, so nothing else here loads it.
+test('the CLI packaging script parses', () => {
+  const script = fileURLToPath(new URL('./package-foundation-cli.mjs', import.meta.url));
+  execFileSync(process.execPath, ['--check', script]);
 });

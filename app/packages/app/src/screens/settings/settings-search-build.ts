@@ -84,6 +84,28 @@ function layoutSearchTargets(input: BuildSettingsSearchIndexInput) {
 }
 
 /**
+ * The context handoff switch on AI & agents > Usage. It matches its translated label, and
+ * "handoff" in every language.
+ */
+function contextHandoffSearchTargets(input: BuildSettingsSearchIndexInput) {
+  const serverId = input.hostServerId;
+  if (!serverId || !input.hostDestinations.some((item) => item.id === "ai")) return [];
+  const label = input.t("settings.aiAgents.tabs.usage");
+  const host = input.hosts.find((item) => item.serverId === serverId)?.label;
+  return [
+    {
+      kind: "host-section" as const,
+      id: "usage",
+      serverId,
+      label,
+      matchText: input.t("contextHandoffSetting.label"),
+      path: [input.hostScopeLabel, host, label].filter(Boolean).join(" > "),
+      aliases: ["handoff"],
+    },
+  ];
+}
+
+/**
  * Assemble the searchable Settings index from the destination metadata and the
  * row keys the sections own. Keys that have no copy in the active language are
  * dropped rather than shown as raw keys.
@@ -132,7 +154,7 @@ export function buildSettingsSearchIndex(
   }
 
   return {
-    targets: layoutSearchTargets(input),
+    targets: [...layoutSearchTargets(input), ...contextHandoffSearchTargets(input)],
     appSections: input.appDestinations.map((item) => ({ id: item.id, label: t(item.labelKey) })),
     hostSections: hostDestinations.map((item) => ({ id: item.id, label: t(item.labelKey) })),
     hosts: input.hosts.map((host) => ({ serverId: host.serverId, label: host.label })),

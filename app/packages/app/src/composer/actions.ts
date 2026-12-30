@@ -75,6 +75,8 @@ export interface ComposerSendClient {
       /** Task intent for this request; a host without the field ignores it. */
       taskMode?: PromptTaskModeId;
       activeTurnBehavior?: AgentActiveTurnBehavior;
+      /** The behaviour is the Send setting, so the host's saved `/busy` default wins. */
+      behaviorFromSettings?: boolean;
       queuedMessage?: { deviceName?: string; insertBeforeId?: string; editedBy?: string };
       images?: Array<{ data: string; mimeType: string }>;
       attachments: ReturnType<typeof splitComposerAttachmentsForSubmit>["attachments"];
@@ -247,6 +249,8 @@ export interface DispatchComposerAgentMessageInput {
   uploadImages?: (images: AttachmentMetadata[]) => Promise<UploadedFileAttachment[] | undefined>;
   submission: MessageSubmissionWriter;
   activeTurnBehavior?: ActiveTurnBehavior;
+  /** `activeTurnBehavior` is the Send setting rather than a choice for this message. */
+  behaviorFromSettings?: boolean;
   activeTurnId?: string;
   currentProvider?: AgentProvider | null;
   currentModel?: string | null;
@@ -335,6 +339,7 @@ async function deliverComposerMessage(details: DeliverComposerMessageInput): Pro
     // The mode travels as a field so the host records what the person asked for.
     taskMode,
     ...(details.activeTurnBehavior ? { activeTurnBehavior: details.activeTurnBehavior } : {}),
+    ...(request.behaviorFromSettings ? { behaviorFromSettings: true } : {}),
     ...(imagePayload.images ? { images: imagePayload.images } : {}),
     attachments: [...attachments, ...(imagePayload.attachments ?? [])],
   });
@@ -497,9 +502,24 @@ export type EnqueueComposerAgentMessageInput = Omit<
   | "onProviderSwitchCommitted"
   | "reasoningSummary"
 > & {
+  /** Queued because of the Send setting rather than a choice for this message. */
+  behaviorFromSettings?: boolean;
   /** Kept beside the message by a host with `queuedMessageDetails`. */
   queuedMessage?: { deviceName?: string; insertBeforeId?: string; editedBy?: string };
 };
+
+function settingMark(input: { behaviorFromSettings?: boolean }): { behaviorFromSettings?: true } {
+  return input.behaviorFromSettings ? { behaviorFromSettings: true } : {};
+}
+
+/** The host's saved `/busy` default may send at once what was asked to queue: no row then. */
+function settleQueuedRow(
+  optimistic: { commit(): void; rollback(): void } | null,
+  receipt: unknown,
+): void {
+  if ((receipt as { sentNow?: boolean } | undefined)?.sentNow) optimistic?.rollback();
+  else optimistic?.commit();
+}
 
 /**
  * Hands a message to the host's queue. The timeline gets no row until the host dispatches it;
@@ -553,14 +573,15 @@ export async function enqueueComposerAgentMessage(
       input.onProviderSwitchQueued?.();
       return;
     }
-    await input.client.sendAgentMessage(input.agentId, text, {
+    const receipt = await input.client.sendAgentMessage(input.agentId, text, {
       ...queued,
+      ...settingMark(input),
       confirmRemoteAgent: true,
       // The ordinary mode needs no field; a host queue refuses the others it cannot keep.
       ...(taskMode !== "agent" ? { taskMode } : {}),
       ...(input.queuedMessage ? { queuedMessage: input.queuedMessage } : {}),
     });
-    optimistic?.commit();
+    settleQueuedRow(optimistic, receipt);
   } catch (error) {
     optimistic?.rollback();
     throw error;

@@ -1,30 +1,17 @@
 {
   "schemaVersion": 1,
   "product": "github-panel",
-  "version": "0.1.0-preview.2",
-  "archiveSha256": "7e8de0321c5edffd89e03193e2d4afa7dcbdc8421209aa2116a60d015781cde0",
-  "observedAt": "2026-12-22T03:36:55.229Z",
-  "hostCommit": "1370267bfa5008840259586af87e50fdc4bf9dd6",
-  "steps": [
-    {
-      "name": "package tests (vitest)",
-      "skipped": "The package has no tests directory or vitest configuration."
-    },
-    {
-      "name": "TypeScript check (tsc --noEmit)",
-      "command": "node <repo>/app/node_modules/typescript/bin/tsc --noEmit -p <repo>/app/extensions/github-panel/tsconfig.json",
-      "cwd": "<repo>/app",
-      "exit": 0,
-      "seconds": 5,
-      "output": ""
-    }
-  ],
+  "version": "0.1.1",
+  "archiveSha256": "12c949850311634100cd5bd973de0755d83b68957059fa92c34ed79fe760fa52",
+  "observedAt": "2026-12-29T10:22:55.000Z",
+  "hostCommit": "21481d608f82bd014c698f50ff1ee45b98d8be4c",
+  "steps": [],
   "source": {
     "repository": "https://github.com/AmbleCode/amble-github-panel",
-    "commit": "f1c9c44eb200b9d46109aba89999eae6a7464b22",
+    "commit": "eaa3ea3cce958a3dac01fc34088c8bfc25e2d133",
     "matchesPin": true,
-    "zipMembers": 8,
-    "identicalToCommit": 8,
+    "zipMembers": 11,
+    "identicalToCommit": 11,
     "differFromCommit": [],
     "builtMembersNotInCommit": 0
   }

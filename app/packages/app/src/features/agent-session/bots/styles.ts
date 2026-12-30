@@ -210,6 +210,7 @@ export const styles = StyleSheet.create(
       backgroundColor: theme.colors.background,
       overflow: "hidden",
     },
+    conversationFiles: { flex: 1, minHeight: 0 },
     conversationBodyStacked: { flex: 1, minHeight: 0 },
     conversationChat: { flex: 1, minHeight: 0, minWidth: 0 },
     // Fills the shared resizable rail (TreeRail owns the width, the handle and the left border).

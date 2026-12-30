@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { expect, test } from "../support/fixtures";
+import { expect, test, type Page } from "../support/fixtures";
 import { expectAgentIdle } from "../support/helpers/agent-stream";
 import {
   attachComposerTestImage,
@@ -45,7 +45,15 @@ import { seedWorkspace } from "../support/helpers/seed-client";
 
 const isAgentRunning = (snapshot: { status: string }) => snapshot.status === "running";
 
+// Keep the trace of a first failure: a reload once came back with no workspaces.
+test.use({ trace: "retain-on-failure" });
+
+// A cold load on a busy runner can report the computer offline once before it connects.
+const expectChatLoaded = (page: Page) => expectComposerVisible(page, { timeout: 60_000 });
+
 test.describe("Composer queue", () => {
+  test.describe.configure({ timeout: 180_000 });
+
   test("a queued image prompt can be edited, survives a reload, and is delivered once", async ({
     page,
   }) => {
@@ -56,7 +64,7 @@ test.describe("Composer queue", () => {
     const agent = await seedAgentWithOpenTurn({ repoPrefix: "queue-edit-", title: "Queue edit" });
     try {
       await openAgentRoute(page, agent);
-      await expectComposerVisible(page);
+      await expectChatLoaded(page);
 
       await test.step("queue a prompt with an image", async () => {
         await attachComposerTestImage(page);
@@ -101,7 +109,7 @@ test.describe("Composer queue", () => {
     const agent = await seedAgentWithOpenTurn({ repoPrefix: "queue-order-", title: "Queue order" });
     try {
       await openAgentRoute(page, agent);
-      await expectComposerVisible(page);
+      await expectChatLoaded(page);
       await queueThroughHost(agent, texts);
       await expectQueueOrder(page, texts);
 
@@ -144,7 +152,7 @@ test.describe("Composer queue", () => {
       });
       try {
         await openAgentRoute(page, agent);
-        await expectComposerVisible(page);
+        await expectChatLoaded(page);
         await queueThroughHost(agent, texts);
         await expectQueueOrder(page, texts);
         await expect(queueGrip(page, second)).toBeVisible();
@@ -162,7 +170,7 @@ test.describe("Composer queue", () => {
     const agent = await seedAgentWithOpenTurn({ repoPrefix: "queue-held-", title: "Queue held" });
     try {
       await openAgentRoute(page, agent);
-      await expectComposerVisible(page);
+      await expectChatLoaded(page);
       await queueMessage(page, prompt);
       await expect(queuePausedNotice(page)).toHaveCount(0);
 
@@ -187,7 +195,7 @@ test.describe("Composer queue", () => {
     const agent = await seedAgentWithOpenTurn({ repoPrefix: "queue-steer-", title: "Queue steer" });
     try {
       await openAgentRoute(page, agent);
-      await expectComposerVisible(page);
+      await expectChatLoaded(page);
       await queueMessage(page, prompt);
 
       await sendQueuedMessageNow(page, prompt);
@@ -210,13 +218,14 @@ test.describe("Composer queue", () => {
     });
     try {
       await openAgentRoute(page, agent);
-      await expectComposerVisible(page);
+      await expectChatLoaded(page);
       await queueMessage(page, prompt);
 
       await page.close();
       await agent.finishTurn();
       await agent.client.waitForFinish(agent.agentId, 30_000);
       const reopened = await reopenAgent(page, agent);
+      await expectChatLoaded(reopened);
 
       await expectDeliveredOnce(reopened, prompt);
       await expect(queuedRows(reopened)).toHaveCount(0);
@@ -231,10 +240,10 @@ test.describe("Composer queue", () => {
     const agent = await seedAgentWithOpenTurn({ repoPrefix: "queue-sync-", title: "Queue sync" });
     try {
       await openAgentRoute(page, agent);
-      await expectComposerVisible(page);
+      await expectChatLoaded(page);
       const second = await openSecondClient(browser, page, agent);
       try {
-        await expectComposerVisible(second.page);
+        await expectChatLoaded(second.page);
 
         await test.step("a row queued on one client appears on the other", async () => {
           await queueMessage(page, unwanted);
@@ -283,7 +292,7 @@ test.describe("Composer queue", () => {
         model: "e2e-fast-stream",
       });
       await openAgentRoute(page, agent);
-      await expectComposerVisible(page);
+      await expectChatLoaded(page);
       await queueMessage(page, initial);
 
       await page.getByRole("button", { name: "Queue second", exact: true }).click();
@@ -303,7 +312,7 @@ test.describe("Composer queue", () => {
     const agent = await seedAgentWithOpenTurn({ repoPrefix: "queue-long-", title: "Queue long" });
     try {
       await openAgentRoute(page, agent);
-      await expectComposerVisible(page);
+      await expectChatLoaded(page);
       await queueThroughHost(agent, texts);
       await expect(queuedRows(page)).toHaveCount(20);
 
@@ -347,7 +356,7 @@ test.describe("Composer queue", () => {
         model: "e2e-fast-stream",
       });
       await openAgentRoute(page, agent);
-      await expectComposerVisible(page);
+      await expectChatLoaded(page);
 
       await agent.client.sendAgentMessage(agent.agentId, message, {
         sourceAgentId: sender.id,
@@ -385,7 +394,7 @@ test.describe("Composer queue", () => {
     });
     try {
       await openAgentRoute(page, agent);
-      await expectComposerVisible(page);
+      await expectChatLoaded(page);
 
       await attachComposerTestImage(page);
       await expectAttachmentPill(page, "composer-image-attachment-pill");
@@ -426,7 +435,7 @@ test.describe("Composer queue", () => {
       const agent = await createSettledMockAgent(workspace, "Queue handoff");
       await appendSettledTimelineTurns(workspace.client, agent, 10);
       await openAgentRoute(page, { workspaceId: agent.workspaceId, agentId: agent.id });
-      await expectComposerVisible(page);
+      await expectChatLoaded(page);
       await expectAgentIdle(page);
 
       await test.step("Send now from a paused queue moves the prompt in one atomic frame", async () => {
@@ -485,10 +494,8 @@ test.describe("Composer queue", () => {
         const recorder = await startQueuedHandoffRecorder(page, scrolledPrompt);
         await sendQueuedMessageNow(page, scrolledPrompt);
         const frames = await recorder.finish();
+        // Checked on the landing frame: the reply streams on and soon pushes the prompt up.
         expectAtomicQueuedHandoff(frames, { startedPaused: true, expectPinnedOnLanding: true });
-        await expect(
-          page.getByTestId("user-message").filter({ hasText: scrolledPrompt }),
-        ).toBeInViewport();
         await expect(page.getByTestId("scroll-to-bottom-button")).toHaveCount(0);
         await cancelAgent(page);
         await expectAgentIdle(page);

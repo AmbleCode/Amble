@@ -256,10 +256,11 @@ export function attachNativeInputTarget(options: NativeInputTargetOptions): () =
       shiftKey: keyboard.shiftKey,
       isComposing: keyboard.isComposing,
       repeat: keyboard.repeat,
+      altGraph: keyboard.getModifierState?.("AltGraph") === true,
     });
     if (intent.outcome === "ignored") return;
     if (intent.outcome === "unsupported") {
-      // Leave the key's own default alone: Tab must still move focus.
+      // Leave the key's own default alone: Escape and the like keep their meaning here.
       if (!keyboard.repeat) options.refuse({ reason: "key", key: intent.key });
       return;
     }

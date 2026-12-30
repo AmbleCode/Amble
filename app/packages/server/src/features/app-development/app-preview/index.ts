@@ -21,5 +21,4 @@ export type {
   ReadinessPackageManager,
   ReadinessPackageJson,
 } from "./readiness.js";
-export { verifyPreviewService } from "./verification.js";
 export { startStaticPreview } from "./static.js";

@@ -25,7 +25,6 @@ import type { EnableBuiltInDaemonOption } from "@/desktop/hooks/use-enable-built
 import { useDaemonStatus } from "@/desktop/hooks/use-daemon-status";
 import { useDesktopSettings } from "@/desktop/settings/desktop-settings";
 import { useIsLocalDaemon, useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
-import { RepairConnectionCard } from "@/features/host-presence/hosts";
 import { ConnectionCheckCard } from "@/features/host-presence/connection-check/card";
 import { resolveHostIcon } from "@/hosts/appearance";
 import { describeDisplayedConnection, describeHostConnection } from "@/hosts/connection-display";
@@ -634,8 +633,7 @@ export function ClientHostDetailPage({
       />
       <HostConnectionError serverId={serverId} />
       <View style={settingsStyles.card}>
-        <RepairConnectionCard key={host.serverId} host={host} />
-        <ConnectionCheckCard key={`check-${host.serverId}`} host={host} />
+        <ConnectionCheckCard key={host.serverId} host={host} />
       </View>
       <ClientHostRoutesSection host={host} isLocalHost={isLocalDaemon} onAddHost={onAddHost} />
       <HostAppearanceSection host={host} />

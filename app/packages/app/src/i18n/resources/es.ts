@@ -1162,6 +1162,7 @@ export const es: TranslationResources = {
         unavailable: {
           viewPrNoForge:
             "Ver {{noun}} no está disponible en este momento porque {{brand}} no está conectado",
+          commitConflicts: "Resuelve los conflictos de fusión antes de hacer commit",
           pullNoRemote:
             "Pull no está disponible aquí porque esta rama aún no está conectada a un control remoto",
           pullDirty:
@@ -3114,6 +3115,7 @@ export const es: TranslationResources = {
       providers: {
         local: "Local",
         openai: "OpenAI",
+        openaiCompatible: "Compatible con OpenAI",
       },
       voice: "Voz",
       save: "Guardar",
@@ -3148,6 +3150,11 @@ export const es: TranslationResources = {
         missingKey: "Falta la clave de API",
         baseUrl: "URL base",
         baseUrlHint: "Para servidores compatibles con OpenAI. Déjala vacía para usar OpenAI.",
+        speechServerHint: "Dirección de tu servidor de voz compatible con OpenAI.",
+        speechServerRequired: "Introduce la dirección de tu servidor de voz.",
+        speechServerOfficial: "OpenAI ya no ofrece salida de voz. Introduce otro servidor.",
+        voiceRemoved:
+          "Se eliminó la salida de voz de OpenAI. Este equipo y sus bots usan ahora la voz local.",
       },
       models: {
         loading: "Cargando modelos de voz...",
@@ -3437,8 +3444,7 @@ export const es: TranslationResources = {
         title: "Fuentes",
         systemDefault: "Valor predeterminado del sistema",
         interfaceFont: "Fuente de interfaz",
-        interfaceFontHint:
-          "Utilizado en toda la aplicación. Déjelo vacío para el valor predeterminado del sistema.",
+        interfaceFontHint: "Utilizado en toda la aplicación",
         interfaceFontAccessibility: "Familia de fuentes de interfaz",
         interfaceSize: "Tamaño de interfaz",
         interfaceSizeHint: "Se usa en la navegación, los controles y las etiquetas",
@@ -3447,8 +3453,7 @@ export const es: TranslationResources = {
         contentSizeHint: "Se usa en el texto del chat y el Markdown renderizado",
         contentSizeAccessibility: "Tamaño de fuente de contenido",
         codeFont: "Fuente de código",
-        codeFontHint:
-          "Se utiliza en código, diferencias y salida del terminal. Déjelo vacío para el valor predeterminado del sistema.",
+        codeFontHint: "Se utiliza en código, diferencias y salida del terminal",
         codeFontAccessibility: "Familia de fuentes de código",
         codeSize: "Tamaño del código",
         codeSizeHint: "Se usa en código, diferencias y la salida del terminal",

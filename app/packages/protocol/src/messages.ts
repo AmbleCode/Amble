@@ -487,6 +487,14 @@ import {
   BotRunReflectionCallResponseSchema,
 } from "./bot-run-reflection.js";
 import {
+  BotCorrectionsCallRequestSchema,
+  BotCorrectionsCallResponseSchema,
+} from "./bot-corrections.js";
+import {
+  BotSkillCompareCallRequestSchema,
+  BotSkillCompareCallResponseSchema,
+} from "./bot-skill-compare.js";
+import {
   BotProactivityCallRequestSchema,
   BotProactivityCallResponseSchema,
 } from "./bot-proactivity.js";
@@ -949,7 +957,7 @@ export const MutableDaemonConfigSchema = z
     cleanUpAgentScratchFiles: z.boolean().optional(),
     // COMPAT(agentReplyDelivery): added in 0.2.6. Presence advertises the setting; older hosts omit
     // it and apps neither show nor send it. Declared after ActiveTurnBehavior schemas, hence lazy.
-    agentReplyDelivery: z.lazy(() => AgentActiveTurnBehaviorSchema).optional(),
+    agentReplyDelivery: z.lazy(() => AgentReplyDeliverySchema).optional(),
     // COMPAT(chatArtifacts): days an archived chat keeps its artifacts; 0 keeps them. Absent hosts
     // neither show nor receive the setting.
     chatArtifactRetentionDays: z.number().int().min(0).max(3650).optional(),
@@ -1046,7 +1054,7 @@ export const MutableDaemonConfigPatchSchema = z
     cleanUpAgentScratchFiles: z.boolean().optional(),
     // COMPAT(agentReplyDelivery): added in 0.2.6. Presence advertises the setting; older hosts omit
     // it and apps neither show nor send it. Declared after ActiveTurnBehavior schemas, hence lazy.
-    agentReplyDelivery: z.lazy(() => AgentActiveTurnBehaviorSchema).optional(),
+    agentReplyDelivery: z.lazy(() => AgentReplyDeliverySchema).optional(),
     // COMPAT(chatArtifacts): days an archived chat keeps its artifacts; 0 keeps them. Absent hosts
     // neither show nor receive the setting.
     chatArtifactRetentionDays: z.number().int().min(0).max(3650).optional(),
@@ -3009,6 +3017,14 @@ export type ActiveTurnBehavior = z.infer<typeof ActiveTurnBehaviorSchema>;
 export const AgentActiveTurnBehaviorSchema = z.enum(["interrupt", "steer", "queue"]);
 export type AgentActiveTurnBehavior = z.infer<typeof AgentActiveTurnBehaviorSchema>;
 
+/**
+ * The host's "Subagent replies" setting. COMPAT(agentReplyAlwaysSteer): added in Amble 0.2.9;
+ * hosts report "steer" to clients without the capability and apps offer "always-steer" only to
+ * hosts with the server_info feature. Remove the gates after 2027-12-01.
+ */
+export const AgentReplyDeliverySchema = z.enum(["interrupt", "steer", "queue", "always-steer"]);
+export type AgentReplyDelivery = z.infer<typeof AgentReplyDeliverySchema>;
+
 /** The provider a queued message moves its agent to, with the settings chosen for it. */
 export const QueuedProviderSwitchSchema = z.object({
   provider: AgentProviderSchema,
@@ -3220,6 +3236,12 @@ export const SendAgentMessageRequestSchema = z.object({
   activeTurnBehavior: AgentActiveTurnBehaviorSchema.optional(),
   /** Opt-in targeted collaboration; preserves pending input and never replaces a turn. */
   safeFollowup: z.literal(true).optional(),
+  /**
+   * `activeTurnBehavior` is the sender's standing setting, not a choice made for this message, so
+   * the saved `/busy` default applies instead.
+   * COMPAT(savedBusyDefault): added in Amble 0.2.9, remove gate after 2027-12-01.
+   */
+  behaviorFromSettings: z.boolean().optional(),
   // COMPAT(queuedMessageDetails): added in Amble 0.2.5, remove gate after 2027-12-01.
   queuedMessage: QueuedMessageDetailsSchema.optional(),
   images: z.array(ImageAttachmentSchema).optional(),
@@ -3999,6 +4021,9 @@ export const QueuedAgentMessagePayloadSchema = z.object({
   sender: QueuedMessageSenderSchema,
   held: z.boolean(),
   state: z.enum(["queued", "dispatching"]),
+  // COMPAT(queuedSteering): added in Amble 0.2.9, remove gate after 2027-12-01. Set on an agent's
+  // message or notice that is waiting to join the running turn.
+  steering: z.boolean().optional(),
   // The message moves the agent to this provider before it runs.
   providerSwitch: QueuedProviderSwitchSchema.optional(),
   // COMPAT(queuedMessageDetails): added in Amble 0.2.5, remove gate after 2027-12-01.
@@ -5532,6 +5557,7 @@ export const WorkspaceScriptListRequestSchema = z.object({
   type: z.literal("workspace.script.list.request"),
   workspaceId: z.string(),
   requestId: z.string(),
+  // COMPAT(verifyPreview): Accepted for older clients. The host ignores this flag.
   verifyPreview: z.boolean().optional(),
 });
 
@@ -6068,6 +6094,8 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   AgentMemoryGetStateRequestSchema,
   AgentMemoryApplyChangeRequestSchema,
   BotRunReflectionCallRequestSchema, // COMPAT(botRunReflection)
+  BotCorrectionsCallRequestSchema, // COMPAT(botCorrections)
+  BotSkillCompareCallRequestSchema, // COMPAT(botSkillCompare)
   BotProactivityCallRequestSchema,
   BotResearchCallRequestSchema,
   BotSlackToolsCallRequestSchema,
@@ -6816,6 +6844,8 @@ export const ServerInfoStatusPayloadSchema = z
         amblePreviewPlanning: z.boolean().optional(),
         // COMPAT(ambleChatWorkspaces): beta.3; gate until the supported host floor includes chat allocation.
         ambleChatWorkspaces: z.boolean().optional(),
+        // COMPAT(agentReplyAlwaysSteer): added in Amble 0.2.9, remove gate after 2027-12-01.
+        agentReplyAlwaysSteer: z.boolean().optional(),
         modelLending: z.boolean().optional(),
         crossHostToolAccess: z.boolean().optional(),
         // COMPAT(archiveDirtyWorktreeGuard): added 2026-09-29; retain until the host floor includes the guard.
@@ -7076,6 +7106,10 @@ export const ServerInfoStatusPayloadSchema = z
         botRunRecall: z.boolean().optional(),
         // COMPAT(botRunReflection): optional; absent hosts offer no end-of-run reflection.
         botRunReflection: z.boolean().optional(),
+        // COMPAT(botCorrections): added in 0.2.9; remove the gate after 2027-12-28.
+        botCorrections: z.boolean().optional(),
+        // COMPAT(botSkillCompare): added in 0.2.9; remove the gate after 2027-12-28.
+        botSkillCompare: z.boolean().optional(),
         // Optional; absent hosts offer no proactivity setting.
         botProactivity: z.boolean().optional(),
         // COMPAT(botCheckpoints, ADR-0319): optional; absent hosts keep no Bot file checkpoints.
@@ -7740,7 +7774,7 @@ export const ServerInfoStatusPayloadSchema = z
         "terminal-grapheme-widths": z.boolean().optional(),
         // COMPAT(rewind): added in v0.1.X, drop the gate when floor >= v0.1.X.
         rewind: z.boolean().optional(),
-        // COMPAT(nativeReview): new clients must not send review requests to an older host.
+        // COMPAT(nativeReview): removed in 0.2.9 and no longer sent. Older hosts still send it.
         nativeReview: z.boolean().optional(),
         promptRefinement: z.boolean().optional(),
         // COMPAT(timelineRewindOperations): added in v0.18.0, remove gate after 2027-05-25.
@@ -7908,6 +7942,9 @@ export const ServerInfoStatusPayloadSchema = z
         queuedMessageDetails: z.boolean().optional(),
         // COMPAT(agentQueueReorder): added in Amble 0.2.6, remove gate after 2027-12-01.
         agentQueueReorder: z.boolean().optional(),
+        // The saved `/busy` default applies to a person's messages that make no choice of their own.
+        // COMPAT(savedBusyDefault): added in Amble 0.2.9, remove gate after 2027-12-01.
+        savedBusyDefault: z.boolean().optional(),
         // COMPAT(agentTurnIdentity): accept peers that observed pre-release v0.2.6 through 2027-01-31.
         agentTurnIdentity: z.boolean().optional(),
         // COMPAT(projectlessWorkspaces): added in v0.22.0, remove gate after 2027-06-10.
@@ -8198,6 +8235,7 @@ export const WorkspaceScriptPayloadSchema = z.object({
   idleDeadlineAt: z.number().int().nonnegative().optional(),
   idleStopped: z.boolean().optional(),
   idleStopFailed: z.boolean().optional(),
+  // COMPAT(verifyPreview): Accept older payloads carrying probe results.
   verification: z
     .object({
       code: z.enum([
@@ -9857,6 +9895,9 @@ const CheckoutStatusCommonSchema = z.object({
   cwd: z.string(),
   error: CheckoutErrorSchema.nullable(),
   requestId: z.string(),
+  // Unresolved merge conflicts. isDirty is also true while they exist. Absent from older daemons.
+  hasConflicts: z.boolean().optional(),
+  conflictedCount: z.number().int().min(0).optional(),
   baseRefExact: z.string().nullable().optional(),
   comparisonBaseRef: z.string().nullable().optional(),
   // The exact ref a worktree created from this repository starts from when no base is named:
@@ -12216,6 +12257,8 @@ type SessionOutboundMessageOptions = [
   typeof AgentMemoryGetStateResponseSchema,
   typeof AgentMemoryApplyChangeResponseSchema,
   typeof BotRunReflectionCallResponseSchema,
+  typeof BotCorrectionsCallResponseSchema,
+  typeof BotSkillCompareCallResponseSchema,
   typeof BotProactivityCallResponseSchema,
   typeof BotResearchCallResponseSchema,
   typeof BotSlackToolsCallResponseSchema,
@@ -12925,6 +12968,8 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   AgentMemoryGetStateResponseSchema,
   AgentMemoryApplyChangeResponseSchema,
   BotRunReflectionCallResponseSchema, // COMPAT(botRunReflection)
+  BotCorrectionsCallResponseSchema, // COMPAT(botCorrections)
+  BotSkillCompareCallResponseSchema, // COMPAT(botSkillCompare)
   BotProactivityCallResponseSchema,
   BotResearchCallResponseSchema,
   BotSlackToolsCallResponseSchema,

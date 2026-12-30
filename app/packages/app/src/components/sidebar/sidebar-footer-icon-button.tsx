@@ -1,4 +1,11 @@
-import { useMemo, type ComponentProps, type ReactNode, type RefObject } from "react";
+import {
+  createContext,
+  useContext,
+  useMemo,
+  type ComponentProps,
+  type ReactNode,
+  type RefObject,
+} from "react";
 // oxlint-disable-next-line paseo/no-raw-pressable -- Sidebar footer buttons draw their own interaction highlight.
 import { Pressable, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -9,6 +16,9 @@ import type { useShortcutKeys } from "@/keyboard";
 import { density } from "@/styles/density";
 import { SidebarFooterIconHighlight } from "./sidebar-footer-icon-highlight";
 
+/** What holding an icon of the bottom row does: it opens the reorder sheet. */
+export const IconLongPressContext = createContext<(() => void) | undefined>(undefined);
+
 export function FooterIconButton({
   buttonRef,
   onPress,
@@ -18,6 +28,7 @@ export function FooterIconButton({
   iconSizeAdjustment = 0,
   shortcutKeys,
   active,
+  current,
   badge,
   accessibilityLabel = label,
 }: {
@@ -26,6 +37,8 @@ export function FooterIconButton({
   label: string;
   icon: ComponentProps<typeof DensityIcon>["icon"];
   active?: boolean;
+  /** The icon leads to the screen that is open. */
+  current?: boolean;
   badge?: ReactNode;
   accessibilityLabel?: string;
   /** Only for a glyph that reads larger than the others at the same size. */
@@ -34,6 +47,7 @@ export function FooterIconButton({
   buttonRef?: RefObject<View | null>;
 }) {
   const accessibilityState = useMemo(() => ({ selected: active }), [active]);
+  const onLongPress = useContext(IconLongPressContext);
   return (
     <Tooltip delayDuration={300}>
       <TooltipTrigger asChild>
@@ -47,8 +61,10 @@ export function FooterIconButton({
           accessibilityLabel={accessibilityLabel}
           accessibilityState={accessibilityState}
           aria-selected={Boolean(active)}
+          aria-current={current ? "page" : undefined}
           accessibilityRole="button"
           onPress={onPress}
+          onLongPress={onLongPress}
         >
           {({ hovered, pressed }) => (
             <>

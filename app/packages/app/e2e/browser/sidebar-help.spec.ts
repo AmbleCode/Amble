@@ -216,7 +216,7 @@ test.describe("compact sidebar help", () => {
     await expectDiagnosticReport(page);
   });
 
-  test("bottom bar buttons provide finger-sized targets", async ({ page }) => {
+  test("the phone sidebar's buttons provide finger-sized targets", async ({ page }) => {
     await gotoAppShell(page);
     await openCompactSidebar(page);
     for (const testID of ["sidebar-search", "sidebar-settings", "sidebar-global-new-workspace"]) {

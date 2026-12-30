@@ -67,6 +67,9 @@ export interface SelectFieldProps<TValue> {
   searchInTrigger?: boolean;
   compactMode?: "sheet" | "popover";
   searchPlaceholder?: string;
+  /** Lets the search field's own text be chosen when no option matches it. */
+  onCustomValue?: (text: string) => void;
+  customValuePrefix?: string;
   desktopPlacement?: ComboboxDesktopPlacement;
   title?: string;
   size?: ControlSize;
@@ -216,6 +219,8 @@ export function SelectField<TValue>({
   searchInTrigger = false,
   compactMode,
   searchPlaceholder,
+  onCustomValue,
+  customValuePrefix,
   desktopPlacement,
   title,
   size = "md",
@@ -253,13 +258,19 @@ export function SelectField<TValue>({
   const handleSelect = useCallback(
     (id: string) => {
       const option = optionById.get(id);
-      if (!option || option.disabled) {
+      if (!option) {
+        if (!onCustomValue) return;
+        onCustomValue(id);
+        setOpen(false);
+        return;
+      }
+      if (option.disabled) {
         return;
       }
       onChange(option.value, { label: option.label, description: option.description });
       setOpen(false);
     },
-    [onChange, optionById],
+    [onChange, onCustomValue, optionById],
   );
 
   const handlePress = useCallback(() => {
@@ -362,6 +373,8 @@ export function SelectField<TValue>({
         desktopPlacement={desktopPlacement}
         desktopPreventInitialFlash
         searchPlaceholder={searchPlaceholder}
+        allowCustomValue={Boolean(onCustomValue)}
+        customValuePrefix={customValuePrefix}
         emptyText={loading && visibleOptions.length === 0 ? "Loading..." : emptyText}
         title={title ?? label}
         open={open}

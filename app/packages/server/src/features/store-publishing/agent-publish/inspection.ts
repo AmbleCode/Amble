@@ -44,6 +44,7 @@ function inspectionEnvironment(
       ["status", "--porcelain", "--", ".", ":(exclude).amble", ":(exclude).lyre"],
       ["rev-list", "--count", "@{u}..HEAD"],
       ["remote"],
+      ["diff", "--cached", "--name-only", "--no-relative", "--diff-filter=U", "--"],
     ].map((args) => JSON.stringify(args)),
   );
   return {

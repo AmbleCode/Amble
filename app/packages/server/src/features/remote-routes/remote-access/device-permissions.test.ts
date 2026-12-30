@@ -308,6 +308,7 @@ describe("owner management", () => {
     permissions: readonly string[],
     message: object,
     setup?: (snapshot: PairingSnapshot) => void,
+    olderApp = false,
   ) {
     const snapshot = store();
     const admission = new RemoteOwnerAdmission(
@@ -318,6 +319,8 @@ describe("owner management", () => {
       undefined,
       () => offer,
     );
+    const approved = vi.spyOn(admission.access, "approve");
+    admission.setOlderAppCheck((principalId) => olderApp && principalId === "manager");
     seed(snapshot, "manager", { permissions });
     seed(snapshot, "phone");
     setup?.(snapshot);
@@ -346,6 +349,8 @@ describe("owner management", () => {
       reply: JSON.parse(sent[0]!) as { type: string; code?: string },
       phone: admission.access.requirePrincipal("phone").permissions,
       manager: admission.access.requirePrincipal("manager").permissions,
+      /** What a new invitation saved; the link itself leaves newer names out. */
+      invited: approved.mock.results[0]?.value.permissions ?? [],
     };
   }
   const edit = (principalId: string, permissions: string[]) => ({
@@ -518,6 +523,59 @@ describe("owner management", () => {
       permissions,
     });
     expect(refused.reply.type).toBe("lyre.identity.denied");
+  });
+
+  const setPhone =
+    (permissions: string[]) =>
+    (state: Parameters<Parameters<PairingSnapshot["transaction"]>[0]>[0]) =>
+      Object.assign(state.owners.find((item) => item.id === "phone")!, {
+        permissions,
+        permissionSetExplicit: true,
+        desktopControlSplit: true,
+      });
+
+  describe("from an app that does not know the screen control permission", () => {
+    const admin = ["access.manage", "permissions.manage"];
+    const view = ["desktop.use", "workspace.read"];
+    const both = ["desktop.control", "desktop.use", "workspace.read"];
+    const held = (permissions: string[]) => (snapshot: PairingSnapshot) =>
+      snapshot.transaction(setPhone(permissions), { keepsAccess: true });
+    const sorted = (list: readonly string[]) => [...list].sort();
+
+    it("keeps the control a device already has", async () => {
+      const result = await manage(admin, edit("phone", view), held(both), true);
+      expect(sorted(result.phone)).toEqual(both);
+    });
+
+    it("gives control when it turns Remote Desktop on, as that switch meant before", async () => {
+      const result = await manage(admin, edit("phone", view), held(["workspace.read"]), true);
+      expect(sorted(result.phone)).toEqual(both);
+    });
+
+    it("does not give control to a device the owner set to view only", async () => {
+      const result = await manage(admin, edit("phone", view), held(view), true);
+      expect(sorted(result.phone)).toEqual(view);
+    });
+
+    it("removes control together with viewing", async () => {
+      const result = await manage(admin, edit("phone", ["workspace.read"]), held(both), true);
+      expect(result.phone).toEqual(["workspace.read"]);
+    });
+
+    it("saves both for a new device, as Remote Desktop meant before", async () => {
+      const issued = await manage(
+        admin,
+        { action: "approve", label: "Laptop", permissions: view },
+        undefined,
+        true,
+      );
+      expect(sorted(issued.invited)).toEqual(both);
+    });
+
+    it("takes a current app's list literally", async () => {
+      const result = await manage(admin, edit("phone", view), held(both));
+      expect(sorted(result.phone)).toEqual(view);
+    });
   });
 });
 

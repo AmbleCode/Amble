@@ -3,11 +3,14 @@ import type { WatchReply, WatchSnapshot } from "./contract";
 export interface WatchBridge {
   start(receive: (request: unknown) => Promise<WatchReply>): Promise<void>;
   publish(snapshot: WatchSnapshot): Promise<void>;
-  /** Ring the watch for a live call. The watch decides whether background ringing is allowed. */
+  /**
+   * Ring the watch for a live call, or take the ring back with `ended`. The watch decides whether
+   * background ringing is allowed.
+   */
   ring?(call: {
     id: string;
     title: string;
-    state: "ringing" | "active";
+    state: "ringing" | "active" | "ended";
     /** When the ring began, so a late delivery is ignored. */
     startedAt?: number;
     /** Which Bot's chat it is, so the watch shows that Bot's face. */

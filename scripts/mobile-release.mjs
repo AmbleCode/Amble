@@ -74,12 +74,16 @@ export function plan({ event, current, previous, notesExist }) {
   };
 }
 
+// App Review refuses App Store text that names another mobile platform (guideline 2.3.10).
+export const OTHER_MOBILE_PLATFORMS = /\b(?:Android|Wear OS|Google Play|F-Droid)\b/iu;
+
 /** Plain store text from release/notes/<version>.md, cut at a line within the store's limit. */
-export function storeNotes(markdown, limit) {
+export function storeNotes(markdown, limit, { omit } = {}) {
   const lines = markdown
     .replace(/\r\n/gu, '\n')
     .split('\n')
     .slice(1) // "# Version X.Y.Z"
+    .filter((line) => !omit?.test(line))
     .map((line) =>
       line
         .replace(/^#{1,6}\s+/u, '')
@@ -486,7 +490,7 @@ export async function main(args = process.argv.slice(2), env = process.env, root
       break;
     }
     case 'ios-submit': {
-      const whatsNew = storeNotes(readFileSync(notesFile, 'utf8'), 4000);
+      const whatsNew = storeNotes(readFileSync(notesFile, 'utf8'), 4000, { omit: OTHER_MOBILE_PLATFORMS });
       output(await submitIos(appStoreClient({ env }), { version: current.version, build: Number(option(args, 'build')), whatsNew }));
       break;
     }

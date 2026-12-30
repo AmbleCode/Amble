@@ -66,6 +66,8 @@ interface PluginSidebarItemEntryProps {
   /** Anchors a popover opened by an item that renders no kit component. */
   fallbackAnchorRef: RefObject<View | null>;
   onBeforeNavigate?: () => void;
+  /** Called when an item drawn as an icon turns out to need rows. */
+  onNeedsRows?: () => void;
   /** How its kit rows draw. A header item draws as rows and a footer item inline by default. */
   presentation?: SidebarItemPresentation;
 }
@@ -81,7 +83,13 @@ type PluginSidebarItemHostProps = Omit<PluginSidebarItemEntryProps, "group"> & {
  */
 export function PluginSidebarItem({ group, ...props }: PluginSidebarItemEntryProps) {
   if (group.kind === "legacy") {
-    return <LegacyPluginSidebarRow group={group} onBeforeNavigate={props.onBeforeNavigate} />;
+    return (
+      <LegacyPluginSidebarRow
+        group={group}
+        onBeforeNavigate={props.onBeforeNavigate}
+        presentation={props.presentation}
+      />
+    );
   }
   return <ThemedPluginSidebarItem {...props} group={group} uniProps={pluginThemeMapping} />;
 }
@@ -92,6 +100,7 @@ function PluginSidebarItemHost({
   fallbackAnchorRef,
   onBeforeNavigate,
   presentation = section === "footer" ? "inline" : "row",
+  onNeedsRows,
   theme,
 }: PluginSidebarItemHostProps & { theme: PluginTheme }) {
   const pathname = usePathname();
@@ -107,6 +116,7 @@ function PluginSidebarItemHost({
       fallbackAnchorRef={fallbackAnchorRef}
       onBeforeNavigate={onBeforeNavigate}
       presentation={presentation}
+      onNeedsRows={onNeedsRows}
       theme={theme}
     />
   );
@@ -118,6 +128,7 @@ function PluginSidebarItemTargetHost({
   fallbackAnchorRef,
   onBeforeNavigate,
   presentation,
+  onNeedsRows,
   theme,
 }: {
   target: PluginSidebarTarget;
@@ -125,6 +136,7 @@ function PluginSidebarItemTargetHost({
   fallbackAnchorRef: RefObject<View | null>;
   onBeforeNavigate?: () => void;
   presentation: SidebarItemPresentation;
+  onNeedsRows?: () => void;
   theme: PluginTheme;
 }) {
   const { plugin, item } = target;
@@ -173,6 +185,7 @@ function PluginSidebarItemTargetHost({
             showPopover={showPopover}
             fallbackAnchorRef={fallbackAnchorRef}
             onBeforeNavigate={onBeforeNavigate}
+            onNeedsRows={onNeedsRows}
           />
         </SidebarPopoverRoot>
       </PluginEnvironmentProvider>
@@ -237,6 +250,7 @@ function SidebarItemContent({
   showPopover,
   fallbackAnchorRef,
   onBeforeNavigate,
+  onNeedsRows,
 }: {
   plugin: PluginSidebarTarget["plugin"];
   item: PluginSidebarTarget["item"];
@@ -250,6 +264,7 @@ function SidebarItemContent({
   showPopover: (content: PopoverContent | null) => void;
   fallbackAnchorRef: RefObject<View | null>;
   onBeforeNavigate?: () => void;
+  onNeedsRows?: () => void;
 }) {
   const { anchorTo, offerAnchor, releaseAnchor, anchorToFallback } =
     useSidebarPopoverAnchor("PluginSidebarItem");
@@ -301,6 +316,17 @@ function SidebarItemContent({
       }
     };
   }, []);
+  const railRowsRef = useRef(0);
+  const claimRailRow = useCallback(
+    (needsRow: boolean) => {
+      railRowsRef.current += 1;
+      if (needsRow || railRowsRef.current > 1) onNeedsRows?.();
+      return () => {
+        railRowsRef.current -= 1;
+      };
+    },
+    [onNeedsRows],
+  );
   const frame = useMemo<SidebarItemFrame>(
     () => ({
       section,
@@ -312,6 +338,7 @@ function SidebarItemContent({
           ? `plugin-sidebar-${plugin.id}-${item.id}`
           : `plugin-sidebar-${section}-${plugin.id}-${item.id}`,
       claimFooterIcon,
+      claimRailRow,
       anchorTo,
       offerAnchor,
       releaseAnchor,
@@ -319,6 +346,7 @@ function SidebarItemContent({
     [
       anchorTo,
       claimFooterIcon,
+      claimRailRow,
       item.id,
       item.presentation,
       item.title,

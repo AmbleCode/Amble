@@ -951,7 +951,7 @@
         },
         "agentReplyDelivery": {
           "type": "string",
-          "enum": ["steer", "interrupt", "queue"]
+          "enum": ["steer", "interrupt", "queue", "always-steer"]
         },
         "chatArtifactRetentionDays": {
           "type": "integer",

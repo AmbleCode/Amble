@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { FormTextInput } from "@/components/ui/form-field";
 import type { DotsWorkspaceActions } from "../dot-home";
 import { emptyDotsData, type DotsData, type Dot } from "../model";
-import { validBotsSource } from "../composer-source";
 type Actions = Omit<DotsWorkspaceActions, "renderComposer">;
 function ComposerTestDouble({
   dot,
@@ -42,13 +41,7 @@ function ComposerTestDouble({
       />
       <Button
         accessibilityLabel="Prepare chat"
-        disabled={
-          actions.preparing ||
-          !dot.name.trim() ||
-          !text.trim() ||
-          !validBotsSource(data.taskSources?.[dot.id]) ||
-          data.chats.length >= 512
-        }
+        disabled={actions.preparing || !dot.name.trim() || !text.trim() || data.chats.length >= 512}
         onPress={submit}
       >
         Send (test double)

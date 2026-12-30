@@ -12,6 +12,7 @@ export const quickAccessResources = {
     moreDestinations: "More",
     newChat: "New",
     projects: "Projects",
+    reorderIcons: "Reorder icons",
   },
   ar: {
     bar: "شريط الوصول السريع",
@@ -25,6 +26,7 @@ export const quickAccessResources = {
     moreDestinations: "المزيد",
     newChat: "محادثة جديدة",
     projects: "المشاريع",
+    reorderIcons: "إعادة ترتيب الأيقونات",
   },
   es: {
     bar: "Barra de acceso rápido",
@@ -38,6 +40,7 @@ export const quickAccessResources = {
     moreDestinations: "Más",
     newChat: "Nuevo chat",
     projects: "Proyectos",
+    reorderIcons: "Reordenar iconos",
   },
   fr: {
     bar: "Barre d'accès rapide",
@@ -51,6 +54,7 @@ export const quickAccessResources = {
     moreDestinations: "Plus",
     newChat: "Nouvelle discussion",
     projects: "Projets",
+    reorderIcons: "Réorganiser les icônes",
   },
   ja: {
     bar: "クイックアクセスバー",
@@ -64,6 +68,7 @@ export const quickAccessResources = {
     moreDestinations: "その他",
     newChat: "新しいチャット",
     projects: "プロジェクト",
+    reorderIcons: "アイコンを並べ替え",
   },
   ko: {
     bar: "빠른 액세스 바",
@@ -77,6 +82,7 @@ export const quickAccessResources = {
     moreDestinations: "더보기",
     newChat: "새 채팅",
     projects: "프로젝트",
+    reorderIcons: "아이콘 순서 변경",
   },
   "pt-BR": {
     bar: "Barra de acesso rápido",
@@ -90,6 +96,7 @@ export const quickAccessResources = {
     moreDestinations: "Mais",
     newChat: "Novo chat",
     projects: "Projetos",
+    reorderIcons: "Reordenar ícones",
   },
   ru: {
     bar: "Панель быстрого доступа",
@@ -103,6 +110,7 @@ export const quickAccessResources = {
     moreDestinations: "Ещё",
     newChat: "Новый чат",
     projects: "Проекты",
+    reorderIcons: "Изменить порядок значков",
   },
   uk: {
     bar: "Панель швидкого доступу",
@@ -116,6 +124,7 @@ export const quickAccessResources = {
     moreDestinations: "Більше",
     newChat: "Новий чат",
     projects: "Проєкти",
+    reorderIcons: "Змінити порядок значків",
   },
   "zh-CN": {
     bar: "快速访问栏",
@@ -129,5 +138,6 @@ export const quickAccessResources = {
     moreDestinations: "更多",
     newChat: "新建聊天",
     projects: "项目",
+    reorderIcons: "调整图标顺序",
   },
 } as const;

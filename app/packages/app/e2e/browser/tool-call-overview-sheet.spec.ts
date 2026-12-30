@@ -523,24 +523,21 @@ async function toggleAndMeasureTool(badge: Locator) {
   // Send the press straight to the header. The floating "scroll to bottom" button can cover it,
   // and Playwright would then scroll the chat to reach it, moving the header this measures.
   await badge.getByRole("button").first().dispatchEvent("click");
+  // Read the frames in the same call that counts them: a later remount would return none.
+  let recorded: { top: number; height: number; containerHeight: number }[] = [];
   await expect
     .poll(
-      () =>
-        badge.evaluate(
+      async () => {
+        recorded = await badge.evaluate(
           (node) =>
-            (node as HTMLElement & { disclosureFrames?: unknown[] }).disclosureFrames?.length ?? -1,
-        ),
+            (node as HTMLElement & { disclosureFrames?: typeof recorded }).disclosureFrames ?? [],
+        );
+        return recorded.length;
+      },
       { timeout: 10_000 },
     )
     .toBe(20);
-  return badge.evaluate(
-    (node) =>
-      (
-        node as HTMLElement & {
-          disclosureFrames: { top: number; height: number; containerHeight: number }[];
-        }
-      ).disclosureFrames,
-  );
+  return recorded;
 }
 
 for (const display of ["collapseToolCalls", "collapseTurns"] as const) {

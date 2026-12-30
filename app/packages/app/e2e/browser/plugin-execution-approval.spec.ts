@@ -61,9 +61,15 @@ test("prompts sequentially before evaluating stacked client plugins, holds layou
     await test.step("no client plugin executes before user approval", async () => {
       await expectPluginApprovalPrompt(page, { pluginId: ALPHA.id, progress: "1 of 3" });
       expect(await getExecutedPluginMarkers(page)).toEqual([]);
-      await expect(page.getByText(ALPHA.sidebarTitle, { exact: true })).toHaveCount(0);
-      await expect(page.getByText(BETA.sidebarTitle, { exact: true })).toHaveCount(0);
-      await expect(page.getByText(GAMMA.sidebarTitle, { exact: true })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: ALPHA.sidebarTitle, exact: true })).toHaveCount(
+        0,
+      );
+      await expect(page.getByRole("button", { name: BETA.sidebarTitle, exact: true })).toHaveCount(
+        0,
+      );
+      await expect(page.getByRole("button", { name: GAMMA.sidebarTitle, exact: true })).toHaveCount(
+        0,
+      );
       await page.screenshot({ path: path.join(artifacts, "02-after-prompt-1-of-3.png") });
     });
 
@@ -79,8 +85,12 @@ test("prompts sequentially before evaluating stacked client plugins, holds layou
       await allowPluginExecution(page);
       await expectPluginApprovalPrompt(page, { pluginId: BETA.id, progress: "2 of 3" });
       await expectExecutedPluginMarkers(page, [ALPHA.markerKey]);
-      await expect(page.getByText(ALPHA.sidebarTitle, { exact: true })).toBeVisible();
-      await expect(page.getByText(BETA.sidebarTitle, { exact: true })).toHaveCount(0);
+      await expect(
+        page.getByRole("button", { name: ALPHA.sidebarTitle, exact: true }),
+      ).toBeVisible();
+      await expect(page.getByRole("button", { name: BETA.sidebarTitle, exact: true })).toHaveCount(
+        0,
+      );
 
       const afterAllow = await allowButton.boundingBox();
       const afterDecline = await declineButton.boundingBox();
@@ -97,9 +107,15 @@ test("prompts sequentially before evaluating stacked client plugins, holds layou
       await allowPluginExecution(page);
       await expect(pluginApprovalSheet(page)).toHaveCount(0);
       await expectExecutedPluginMarkers(page, [ALPHA.markerKey, GAMMA.markerKey]);
-      await expect(page.getByText(ALPHA.sidebarTitle, { exact: true })).toBeVisible();
-      await expect(page.getByText(GAMMA.sidebarTitle, { exact: true })).toBeVisible();
-      await expect(page.getByText(BETA.sidebarTitle, { exact: true })).toHaveCount(0);
+      await expect(
+        page.getByRole("button", { name: ALPHA.sidebarTitle, exact: true }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: GAMMA.sidebarTitle, exact: true }),
+      ).toBeVisible();
+      await expect(page.getByRole("button", { name: BETA.sidebarTitle, exact: true })).toHaveCount(
+        0,
+      );
       await page.screenshot({
         path: path.join(artifacts, "04-after-settled-approved-and-declined.png"),
       });
@@ -107,13 +123,19 @@ test("prompts sequentially before evaluating stacked client plugins, holds layou
 
     await test.step("reloading keeps approved plugins active and declined blocked without re-prompting", async () => {
       await reloadKeepingPersistedState(page);
-      await expect(page.getByText(ALPHA.sidebarTitle, { exact: true })).toBeVisible({
-        timeout: 30_000,
-      });
-      await expect(page.getByText(GAMMA.sidebarTitle, { exact: true })).toBeVisible();
+      await expect(page.getByRole("button", { name: ALPHA.sidebarTitle, exact: true })).toBeVisible(
+        {
+          timeout: 30_000,
+        },
+      );
+      await expect(
+        page.getByRole("button", { name: GAMMA.sidebarTitle, exact: true }),
+      ).toBeVisible();
       await expect(pluginApprovalSheet(page)).toHaveCount(0);
       expect(await getExecutedPluginMarkers(page)).toEqual([ALPHA.markerKey, GAMMA.markerKey]);
-      await expect(page.getByText(BETA.sidebarTitle, { exact: true })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: BETA.sidebarTitle, exact: true })).toHaveCount(
+        0,
+      );
     });
 
     await test.step("settings surfaces the declined plugin and lets the user allow or block it", async () => {

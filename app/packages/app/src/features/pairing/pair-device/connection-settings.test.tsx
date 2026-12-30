@@ -107,6 +107,13 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+// The switch is disabled until the host has answered, and a press before then does nothing.
+async function turnOnNearbyAccess(view: ReturnType<typeof render>) {
+  const toggle = view.getByRole("switch", { name: "Enable nearby full host access" });
+  await waitFor(() => expect((toggle as HTMLButtonElement).disabled).toBe(false));
+  fireEvent.click(toggle);
+}
+
 function networkServices(saveNetwork: PairDeviceServices["saveNetwork"]): PairDeviceServices {
   return {
     remote: true,
@@ -128,7 +135,7 @@ test("tab hiding pauses initial reads and preserves unsaved network drafts on re
   expect(fixture.bridge.lanState).not.toHaveBeenCalled();
   view.rerender(panel(true));
   await waitFor(() => expect(fixture.owner.lanState).toHaveBeenCalledOnce());
-  fireEvent.click(view.getByRole("switch", { name: "Enable nearby full host access" }));
+  await turnOnNearbyAccess(view);
   view.rerender(panel(false));
   view.rerender(panel(true));
   expect(
@@ -706,7 +713,7 @@ test("a pending combined save is retired when the retained connection scope chan
   );
   const view = render(panel(original, true));
   await waitFor(() => expect(original.owner.lanState).toHaveBeenCalledOnce());
-  fireEvent.click(view.getByRole("switch", { name: "Enable nearby full host access" }));
+  await turnOnNearbyAccess(view);
   fireEvent.click(view.getByRole("button", { name: "Advanced connection settings" }));
   fireEvent.click(view.getByRole("radio", { name: /Ethernet/ }));
   fireEvent.change(view.getByLabelText("Full Access LAN port"), { target: { value: "7801" } });

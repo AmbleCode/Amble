@@ -3,6 +3,7 @@ import { useCallback, useMemo, useState, type ReactElement } from "react";
 import { Text, View, type StyleProp, type ViewStyle } from "react-native";
 import ChevronDown from "lucide-react-native/icons/chevron-down";
 import Plus from "lucide-react-native/icons/plus";
+import Settings2 from "lucide-react-native/icons/settings-2";
 import UserRound from "lucide-react-native/icons/user-round";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
@@ -31,8 +32,10 @@ import { pickNextBrowserProfileColor } from "../profiles";
 
 const ThemedChevronDown = withUnistyles(ChevronDown);
 const ThemedPlus = withUnistyles(Plus);
+const ThemedSettings2 = withUnistyles(Settings2);
 const CREATE_PROFILE_PAGE_ID = "browser-profile-create";
 const CREATE_LEADING = <ThemedPlus size={14} uniProps={extraMutedIconColorMapping} />;
+const MANAGE_LEADING = <ThemedSettings2 size={14} uniProps={extraMutedIconColorMapping} />;
 
 function ProfileMenuRow({
   profile,
@@ -205,7 +208,11 @@ export function ProfileSelector({
         >
           {t("workspace.browser.profiles.newProfile")}
         </DropdownMenuSubTrigger>
-        {onManage ? <DropdownMenuItem onSelect={onManage}>Manage profiles</DropdownMenuItem> : null}
+        {onManage ? (
+          <DropdownMenuItem leading={MANAGE_LEADING} onSelect={onManage}>
+            Manage profiles
+          </DropdownMenuItem>
+        ) : null}
       </DropdownMenuContent>
     </DropdownMenu>
   );

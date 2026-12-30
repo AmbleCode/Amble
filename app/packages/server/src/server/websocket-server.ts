@@ -36,8 +36,10 @@ import {
 } from "@getpaseo/protocol/frame-transport";
 import { createNodeDeflateRawCodec } from "@getpaseo/protocol/node-frame-codec";
 import { type WorkspaceRuntimeStore } from "./workspace-runtime-store/index.js";
+import { getParentAgentIdFromLabels } from "@getpaseo/protocol/agent-labels";
 import {
   createAgentMessageDelivery,
+  createKeepsSteering,
   createMemoryAgentMessageQueueStore,
   type AgentMessageDelivery,
   type AgentMessageQueueStore,
@@ -134,6 +136,7 @@ import { supportsHostApps } from "../features/remote-desktop/host-apps/index.js"
 import { supportsProjectToolRegistration } from "../features/app-development/project-tools/index.js";
 import type { HostProviderInstallation } from "../features/providers/provider-install/index.js";
 import type { OwnerAccountTransferHost } from "../features/remote-routes/owner-account-transfer/index.js";
+import { isOlderScreenControlApp } from "../features/remote-routes/remote-access/screen-control-compat.js";
 import type { HostWake } from "../features/host-presence/host-wake/index.js";
 import type { LockedHostService } from "../features/host-presence/locked-host/index.js";
 import type { WebAccessService } from "../features/browser-access/web-access/index.js";
@@ -1374,8 +1377,13 @@ export class VoiceAssistantWebSocketServer {
     this.queuedTurns = createQueuedTurnOptions({
       readSender: async (agentId, messageId) => {
         const kept = await this.queuedDetails.read(agentId, messageId);
-        if (!kept?.principalId && !kept?.reasoningSummary) return undefined;
-        return { principalId: kept.principalId, reasoningSummary: kept.reasoningSummary };
+        if (!kept) return undefined;
+        const { principalId, reasoningSummary, sourceAgentId, taskMode } = kept;
+        if (!principalId && !reasoningSummary && !sourceAgentId && !taskMode) return undefined;
+        return { principalId, reasoningSummary, sourceAgentId, taskMode };
+      },
+      authorizeSender: async (sourceAgentId, agentId) => {
+        await agentManager.authorizeAgentMessage?.(sourceAgentId, agentId);
       },
       assertSenderAllowed: (agentId, principalId) =>
         assertRemoteTurnAuthority({
@@ -1446,6 +1454,11 @@ export class VoiceAssistantWebSocketServer {
       isRunning: (agentId) => agentManager.hasInFlightRun(agentId),
       canSteer: (agentId) => agentManager.canSteer(agentId),
       hasPendingPermission: (agentId) => agentManager.hasPendingPermissions(agentId),
+      keepsSteering: createKeepsSteering({
+        setting: () => this.daemonConfigStore.get().agentReplyDelivery,
+        parentOf: (agentId) =>
+          getParentAgentIdFromLabels(agentManager.getAgent(agentId)?.labels) ?? null,
+      }),
       subscribe: (notify) =>
         agentManager.subscribe(
           (event) => {
@@ -1512,6 +1525,11 @@ export class VoiceAssistantWebSocketServer {
         queueRetry.failed(batch.recipientId, batch.messageIds, err);
       },
     });
+    this.agentMessages.keepSender = async (agentId, messageId, sender, live) => {
+      if (Object.keys(sender).length > 0)
+        await this.queuedDetails.record(agentId, messageId, sender);
+      this.queuedTurns.remember(agentId, messageId, live);
+    };
     agentManager.holdInitialPrompt = createInitialPromptHold(this.agentMessages);
     this.agentQueue = createAgentQueueBackend({
       agentMessages: this.agentMessages,
@@ -2671,6 +2689,11 @@ export class VoiceAssistantWebSocketServer {
       throw error;
     }
     return { closed };
+  }
+
+  /** Whether this device is connected with an app that predates `desktop.control`. */
+  public isOlderScreenControlApp(principalId: string): boolean {
+    return isOlderScreenControlApp(this.externalSessionsByKey.values(), principalId);
   }
 
   public updatePrincipalPermissions(
@@ -4131,6 +4154,8 @@ export class VoiceAssistantWebSocketServer {
         connectedHosts: true,
         hostMultiplexing: true,
         hostRemoteAccessPolicy: true,
+        // COMPAT(agentReplyAlwaysSteer): added in Amble 0.2.9, remove gate after 2027-12-01.
+        agentReplyAlwaysSteer: true,
         // COMPAT(manager): additive task/presentation mode; retain absence handling through 2027-04-12.
         // A composed Manager host advertises its real provider readiness; crossing computers
         // remains withheld and is reported separately by `remoteSupported`.
@@ -4333,7 +4358,6 @@ export class VoiceAssistantWebSocketServer {
         // COMPAT: explicitly retire the optional notification destination for older clients.
         ntfyNotifications: false,
         taskBudgets: true,
-        nativeReview: true,
         // COMPAT(siteLogins): saved site sign-ins list/forget.
         siteLogins: session.allowsOwnerAccountTransfer(),
         // COMPAT(checkoutVault): saved cards and delivery addresses list/forget.
@@ -4745,6 +4769,8 @@ export class VoiceAssistantWebSocketServer {
         queuedMessageDetails: true,
         // COMPAT(agentQueueReorder): added in Amble 0.2.6, remove gate after 2027-12-01.
         agentQueueReorder: true,
+        // COMPAT(savedBusyDefault): added in Amble 0.2.9, remove gate after 2027-12-01.
+        savedBusyDefault: true,
         // COMPAT(stableProjectIdentity): added in v0.1.109, remove gate after 2027-01-15.
         stableProjectIdentity: true,
         // COMPAT(workspaceScriptManagement): added in v0.1.105, remove gate after 2027-01-10.

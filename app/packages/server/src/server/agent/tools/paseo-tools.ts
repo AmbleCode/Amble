@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { AgentOwner } from "../agent-owner.js";
 import { pairedDeviceOwner } from "../agent-owner.js";
 import { guardConnectedAccountTools } from "../../../features/connections/device-access/index.js";
 import { guardConnectionsPlanTools } from "../../../features/connections/plan/index.js";
@@ -363,7 +364,10 @@ import {
   createAmbleWorktreeCommand,
 } from "../../worktree/commands.js";
 import { registerBrowserTools } from "../../browser-tools/tools.js";
-import { registerWorkOnThisComputerTools } from "../../../features/cross-host/work-on-this-computer/index.js";
+import {
+  isOwnersOwnAgent,
+  registerWorkOnThisComputerTools,
+} from "../../../features/cross-host/work-on-this-computer/index.js";
 import { registerAppBuildToolsInScope } from "../../../features/app-development/app-build/index.js";
 import {
   registerAgentPreviewTools,
@@ -469,7 +473,7 @@ export interface AmbleToolHostDependencies {
   /** What the person wants from proactive Bot work; read by Bots when a run starts. */
   proactivitySettings?: Pick<ProactivitySettingsStore, "get" | "update"> | null;
   /** Keys a person types into a private card, written to a dotenv file the agent names. */
-  secureKeys?: Pick<SecureKeyEntry, "request" | "startedByLimitedDevice"> | null;
+  secureKeys?: Pick<SecureKeyEntry, "request" | "startedByLimitedDevice" | "noteSender"> | null;
   /** API keys the agent may use without seeing; every call is approved by the owner. */
   keyBroker?: Pick<ApiKeys, "available" | "call"> | null;
   agentPublish?: AgentPublishToolPort;
@@ -2244,7 +2248,7 @@ function createToolCatalog(
   const agentToAgentSendAgentPromptInputSchema = {
     ...commonSendAgentPromptInputSchema,
     activeTurnBehavior: AgentActiveTurnBehaviorSchema.optional().describe(
-      'Default: this computer\'s "Subagent replies" setting, "steer" unless the owner changed it. "steer": the message joins the running turn, or waits until the turn ends if the provider cannot steer. "queue": the message waits until the running turn ends; a subagent\'s "queue" to its parent steers instead while the setting is "steer". "interrupt": the running turn stops and a new turn starts with the message. A steer or interrupt carries earlier agent-queued messages ahead of it (never human-queued items), in order.',
+      'Default: this computer\'s "Subagent replies" setting, "always-steer" unless the owner changed it, which steers here. "steer": the message joins the running turn, or waits until the turn ends if the provider cannot steer. "queue": the message waits until the running turn ends; a subagent\'s "queue" to its parent steers instead while the setting is "steer" or "always-steer". "interrupt": the running turn stops and a new turn starts with the message. A steer or interrupt carries earlier agent-queued messages ahead of it (never human-queued items), in order.',
     ),
   };
   const topLevelSendAgentPromptInputSchema = {
@@ -2376,6 +2380,8 @@ function createToolCatalog(
     registerWorkOnThisComputerTools(registerTool, {
       broker: options.workOnThisComputerBroker,
       ...(callerAgentId ? { callerAgentId } : {}),
+      // A session with no calling chat is the owner's own tool connection.
+      ownerAgent: () => !callerAgentId || isOwnersOwnAgent(ownerAgentFacts, callerAgentId),
     });
   }
   if (options.browserToolsEnabled && options.browserToolsBroker) {
@@ -3892,13 +3898,20 @@ function createToolCatalog(
     }
   }
 
+  const ownerAgentFacts = {
+    getAgent: (id: string) => agentManager.getAgent(id),
+    isGuestTurn: (id: string) => agentManager.isGuestTurn?.(id) === true,
+    isOwnerHeld: (owner: AgentOwner | undefined) => agentManager.isOwnerHeld?.(owner) === true,
+    startedByLimitedDevice: (id: string) => options.secureKeys?.startedByLimitedDevice(id) === true,
+  };
+
   registerTool(
     "send_agent_prompt",
     {
       title: "Send agent prompt",
       description:
         scope === "agent"
-          ? 'Send a message to another agent. The response returns at once without changing your subscriptions and reports `subscribed: true | false`. Its guidance says whether the message steers the running turn, waits for it to end, or interrupts it, and whether you will be notified automatically (call subscribe_agent if you are not subscribed and want lifecycle updates). Without activeTurnBehavior the computer\'s "Subagent replies" setting applies: steer unless the owner changed it (a provider that cannot steer queues), or queue while the recipient waits on a permission request and the setting is interrupt. Pass queue to wait for turn end; from a subagent to its parent it applies only when the setting is not steer. The recipient reads your messages in the order you sent them. A steer the recipient has not read is lost if its turn stops or is interrupted, along with the agent-queued messages it carried. Amble supplies caller identity.'
+          ? 'Send a message to another agent. The response returns at once without changing your subscriptions and reports `subscribed: true | false`. Its guidance says whether the message steers the running turn, waits for it to end, or interrupts it, and whether you will be notified automatically (call subscribe_agent if you are not subscribed and want lifecycle updates). Without activeTurnBehavior the computer\'s "Subagent replies" setting applies: it steers unless the owner changed it (a provider that cannot steer queues), or queue while the recipient waits on a permission request and the setting is interrupt. Pass queue to wait for turn end; from a subagent to its parent it applies only when the setting is Queue or Interrupt. The recipient reads your messages in the order you sent them. A steer the recipient has not read is lost if its turn stops or is interrupted, along with the agent-queued messages it carried. Amble supplies caller identity.'
           : "Send a prompt to an agent. With activeTurnBehavior queue, ordinary prompts wait for a running turn to end. Some provider commands can run alongside an active turn. The default is interrupt.",
       inputSchema: sendAgentPromptInputSchema,
       outputSchema: {
@@ -3918,6 +3931,9 @@ function createToolCatalog(
       context,
     ) => {
       const agentId = await resolveToolAgentId(requestedAgentId);
+      // Someone else's agent must not borrow the owner's permissions by messaging the owner's chat.
+      if (callerAgentId && !isOwnersOwnAgent(ownerAgentFacts, callerAgentId))
+        options.secureKeys?.noteSender(agentId, false);
       const useQueue = Boolean(callerAgentId) || requestedBehavior === "queue";
       if (useQueue) await assertQueueRecipientExists(agentId);
       // A mode change riding on a prompt is a permission change like any other.
