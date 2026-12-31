@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { isSyntaxThemeId, type SyntaxThemeId } from "@getpaseo/highlight/themes";
+import { iconFirst } from "@/sidebar-nav/icon-order";
 import type { ActiveTurnBehavior } from "@getpaseo/protocol/messages";
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
@@ -149,6 +150,8 @@ export interface AppSettings {
   sidebarFooterItems: SidebarNavPreference[];
   /** The icons of the sidebar's bottom row in the person's order; empty means the default order. */
   sidebarIconOrder: string[];
+  /** 1 once Computers has been moved to the front of a saved order; later moves are kept. */
+  sidebarIconOrderRevision: number;
   /** How usage reads and which windows the sidebar summary shows. */
   usage: UsagePreferences;
   showThinking: boolean;
@@ -253,6 +256,7 @@ export const DEFAULT_CLIENT_SETTINGS: AppSettings = {
   sidebarNavItems: [],
   sidebarFooterItems: [],
   sidebarIconOrder: [],
+  sidebarIconOrderRevision: 1,
   usage: DEFAULT_USAGE_PREFERENCES,
   showThinking: true,
   autoExpandReasoning: false,
@@ -334,6 +338,24 @@ const DEFAULT_STORED_APP_SETTINGS = {
   needsWrite: false,
 } satisfies StoredAppSettingsFallback;
 
+/** True when stored settings are in an older shape that should be saved again. */
+function needsSettingsRewrite(stored: {
+  contentMaxWidth?: unknown;
+  uiBaseFontSize?: number;
+  uiFontSize?: number;
+  contentFontSize?: number;
+  sidebarIconOrderRevision?: number;
+  sidebarIconOrder: readonly string[];
+}): boolean {
+  return (
+    stored.contentMaxWidth !== undefined ||
+    (stored.uiBaseFontSize === undefined && stored.uiFontSize !== undefined) ||
+    stored.contentFontSize === undefined ||
+    (stored.sidebarIconOrderRevision === undefined &&
+      stored.sidebarIconOrder.indexOf("computers") > 0)
+  );
+}
+
 const StoredAppSettingsSchema = z
   .looseObject({
     // Amber was removed on 2026-12-10: a saved or synced choice of it opens as Dark.
@@ -399,6 +421,7 @@ const StoredAppSettingsSchema = z
     sidebarNavItems: z.array(z.object({ key: z.string(), visible: z.boolean() })).catch([]),
     sidebarFooterItems: z.array(z.object({ key: z.string(), visible: z.boolean() })).catch([]),
     sidebarIconOrder: z.array(z.string()).catch([]),
+    sidebarIconOrderRevision: z.number().optional().catch(undefined),
     usage: UsagePreferencesSchema,
     showThinking: z.boolean().catch(true),
     autoExpandReasoning: z.boolean().catch(false),
@@ -472,10 +495,11 @@ const StoredAppSettingsSchema = z
   })
   .transform(({ contentMaxWidth, ...stored }) => {
     const { legacyPullRequestsInSidePane, ...openInSidePane } = stored.openInSidePane;
-    const needsWrite =
-      contentMaxWidth !== undefined ||
-      (stored.uiBaseFontSize === undefined && stored.uiFontSize !== undefined) ||
-      stored.contentFontSize === undefined;
+    const needsWrite = needsSettingsRewrite({ contentMaxWidth, ...stored });
+    const sidebarIconOrder =
+      stored.sidebarIconOrderRevision === undefined
+        ? iconFirst(stored.sidebarIconOrder, "computers")
+        : stored.sidebarIconOrder;
     const uiBaseFontSize =
       stored.uiBaseFontSize ??
       (stored.uiFontSize === undefined
@@ -492,6 +516,8 @@ const StoredAppSettingsSchema = z
     const chatDisplay = stored.chatDisplay ?? (groupsToolCalls ? "collapseToolCalls" : "full");
     return {
       ...stored,
+      sidebarIconOrder,
+      sidebarIconOrderRevision: 1,
       contentWidth: stored.contentWidth ?? contentMaxWidth ?? "default",
       openInSidePane,
       pullRequestOpenLocation:

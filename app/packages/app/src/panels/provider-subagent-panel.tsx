@@ -137,7 +137,8 @@ function useProviderSubagentDescriptor(
     subtitle:
       subagentType && subagentType !== label ? `${subagentType} · ${providerLabel}` : providerLabel,
     tooltip: label,
-    titleState: descriptor ? "ready" : "loading",
+    // Nothing is being fetched here, so a missing record reads as plain "Subagent".
+    titleState: "ready",
     icon: useProviderIcon(provider, context.serverId),
     statusBucket: descriptor
       ? deriveSubagentStatusBucket(providerSubagentLifecycleStatus(descriptor.status))

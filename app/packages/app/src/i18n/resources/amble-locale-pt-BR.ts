@@ -2773,9 +2773,8 @@ export const ptBRLocalePorted = {
         soft: "Suave",
       },
       activeDeviceFirst: {
-        title: "Notificar primeiro o dispositivo que você está usando",
-        label: "Notificar primeiro o dispositivo que você está usando",
-        hint: "O dispositivo usado nos últimos dois minutos é notificado na hora. Os outros esperam 90 segundos e só são avisados sobre conversas não lidas. Pedidos de permissão e perguntas vão para todos os dispositivos ao mesmo tempo.",
+        title: "Atrasar alertas de conclusão e falha nos outros dispositivos",
+        hint: "Em cada computador ativado, o dispositivo que você usou nos últimos 2 minutos é avisado primeiro. Os outros esperam 90 segundos e só são avisados se a conversa continuar não lida. Pedidos de permissão e perguntas nunca são atrasados.",
       },
       delivery: {
         title: "Status de entrega",

@@ -2758,9 +2758,8 @@ export const esLocalePorted = {
         soft: "Suave",
       },
       activeDeviceFirst: {
-        title: "Notificar primero al dispositivo que estás usando",
-        label: "Notificar primero al dispositivo que estás usando",
-        hint: "El dispositivo usado en los últimos dos minutos recibe el aviso al momento. Los demás esperan 90 segundos y solo reciben avisos de chats sin leer. Las solicitudes de permiso y las preguntas llegan a todos los dispositivos a la vez.",
+        title: "Retrasar en otros dispositivos los avisos de fin y error",
+        hint: "En cada equipo activado, se avisa primero al dispositivo que usaste en los últimos 2 minutos. Los demás esperan 90 segundos y solo reciben el aviso si el chat sigue sin leer. Las solicitudes de permiso y las preguntas nunca se retrasan.",
       },
       delivery: {
         title: "Estado de entrega",

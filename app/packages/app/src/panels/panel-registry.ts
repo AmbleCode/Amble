@@ -18,6 +18,8 @@ export interface PanelDescriptor {
   subtitle: string;
   tooltip: string;
   titleState: "ready" | "loading";
+  /** The label is a stand-in: the thing has no title of its own, or none is known. */
+  untitled?: boolean;
   icon: ComponentType<PanelIconProps>;
   statusBucket: SidebarStateBucket | null;
 }

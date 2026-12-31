@@ -41,6 +41,12 @@ export function mergeIconOrder(saved: readonly string[], shown: readonly string[
   return [...result, ...queue];
 }
 
+/** Moves a saved icon to the front. An order that does not name it is returned as it is. */
+export function iconFirst(order: readonly string[], key: string): string[] {
+  if (!order.includes(key)) return [...order];
+  return [key, ...order.filter((entry) => entry !== key)];
+}
+
 /** Moves one icon to another's place, as a drag or a move button does. */
 export function moveIcon(order: readonly string[], key: string, overKey: string): string[] {
   const from = order.indexOf(key);
@@ -64,7 +70,7 @@ export interface SidebarIconRowSplit {
 const MEASUREMENT_TOLERANCE = 0.5;
 
 /**
- * Splits the row. Settings (and the account) always stay; then icons fill the row in the person's
+ * Splits the row. The account or Settings always stays; then icons fill the row in the person's
  * order. When they do not all fit, the caret takes a slot and Help goes behind it first.
  */
 export function splitSidebarIconRow(input: {

@@ -163,7 +163,7 @@ async function loadHarnessEnvironment(repoRoot: string): Promise<void> {
   if (existsSync(envTestPath)) dotenv.config({ path: envTestPath });
 }
 
-const METRO_START_TIMEOUT_MS = 120_000;
+const METRO_START_TIMEOUT_MS = 480_000;
 // Playwright starts its setup clock before Expo starts listening. Leave the cold
 // compile its full budget even when two other browser workers share the runner.
 export const DEV_METRO_SETUP_TIMEOUT_MS = METRO_START_TIMEOUT_MS + COLD_BUNDLE_TIMEOUT_MS;

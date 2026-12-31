@@ -95,7 +95,7 @@ export function QuickAccessComputers({
       showActiveConnection
       searchable
       title={t("quickAccess.computers")}
-      desktopPlacement="top-start"
+      desktopPlacement={variant === "rail" ? "bottom-start" : "top-start"}
       desktopMinWidth={300}
       addHostTestID="sidebar-host-add"
       hostOptionTestID={hostOptionTestID}

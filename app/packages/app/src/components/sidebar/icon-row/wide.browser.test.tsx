@@ -7,7 +7,7 @@ import { createRegistriesRoot } from "@/core-actions/testing";
 import { i18n } from "@/i18n/i18next";
 import { SidebarIconRow } from "./wide";
 
-const state = vi.hoisted(() => ({ width: 340, presses: [] as string[] }));
+const state = vi.hoisted(() => ({ width: 340, presses: [] as string[], signedIn: false }));
 
 vi.mock("@/shell-layout/provider", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -19,10 +19,10 @@ vi.mock("@/stores/navigation-active-workspace-store", () => ({
 }));
 vi.mock("@/navigation/settings-navigation", () => ({ openSettingsFromSidebar: vi.fn() }));
 vi.mock("@/components/quick-access/use-account-identity", () => ({
-  useAccountIdentity: () => ({ signedIn: false, email: null }),
+  useAccountIdentity: () => ({ signedIn: state.signedIn, email: null }),
 }));
 vi.mock("@/components/quick-access/account-menu", () => ({
-  QuickAccessAccountMenu: () => null,
+  QuickAccessAccountMenu: () => <div data-testid="sidebar-account-menu">J</div>,
 }));
 vi.mock("@/components/sidebar/sidebar-help-menu", () => ({
   SidebarHelpMenu: () => null,
@@ -65,6 +65,7 @@ beforeAll(async () => {
 afterEach(() => {
   flushSync(() => root.render(null));
   state.presses.length = 0;
+  state.signedIn = false;
 });
 afterAll(() => {
   root.unmount();
@@ -149,4 +150,17 @@ test("the reorder sheet moves an icon with buttons", async () => {
         page.getByTestId("sidebar-reorder-row-delta").element().getBoundingClientRect().top,
     )
     .toBe(true);
+});
+
+test("signed in, the account ends the line and there is no Settings button", async () => {
+  state.signedIn = true;
+  await renderRow(340);
+  await expect.element(page.getByTestId("sidebar-account-menu")).toBeVisible();
+  expect(page.getByTestId("sidebar-settings").query()).toBeNull();
+});
+
+test("signed out, Settings is there and the account button is not", async () => {
+  await renderRow(340);
+  await expect.element(page.getByTestId("sidebar-settings")).toBeVisible();
+  expect(page.getByTestId("sidebar-account-menu").query()).toBeNull();
 });
