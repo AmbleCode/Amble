@@ -301,15 +301,13 @@ export const ChannelAgentCredentialsSchema = z.discriminatedUnion("platform", [
       token: Secret,
     })
     .strict(),
-  z
-    .object({
-      platform: z.literal("imessage"),
-      /** The owner's BlueBubbles server: https, or http on this computer or a private network. */
-      serverUrl: BlueBubblesOrigin,
-      /** The BlueBubbles server password; write-only. */
-      password: Secret,
-    })
-    .strict(),
+  z.object({
+    platform: z.literal("imessage"),
+    /** The owner's BlueBubbles server: https, or http on this computer or a private network. */
+    serverUrl: BlueBubblesOrigin,
+    /** The BlueBubbles server password; write-only. */
+    password: Secret,
+  }),
 ]);
 
 /** Platforms that receive provider callbacks on the connection's public HTTPS path. */
