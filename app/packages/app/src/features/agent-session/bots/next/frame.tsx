@@ -1021,6 +1021,7 @@ function FrameBody({
     editBot: openBotPanel,
     continueTo,
     newBot,
+    newProject,
     openRoom,
     editProject,
     openNeedsYou: showNeedsYou,

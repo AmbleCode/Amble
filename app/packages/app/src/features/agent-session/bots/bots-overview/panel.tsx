@@ -43,6 +43,8 @@ export interface BotsOverviewProps {
   /** Adds the bot to a project or removes it. Grouping never changes the bot's Space access. */
   assignProject?(dotId: string, projectId: string, assigned: boolean): void;
   newDot(): void;
+  /** Makes a project; drawn beside New group, where no Bots list offers it. */
+  newProject?(): void;
   /** The selected Bot, if any: it starts as the hero and is marked current. Never written here. */
   selectedDotId?: string | null;
   /** Opens a project's room, its team chat. */
@@ -159,6 +161,7 @@ export function BotsOverview({
   editDot,
   assignProject,
   newDot,
+  newProject,
   selectedDotId,
   openProject,
   moveProject,
@@ -304,6 +307,7 @@ export function BotsOverview({
             open={openProject}
             editProject={editProject}
             newGroup={group.start}
+            newProject={newProject}
             draggable={Boolean(group.start && mergeBots)}
             unreadRoomIds={unreadRoomIds}
           />
