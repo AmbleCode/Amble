@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { chmod, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { deriveAgentStateBucket } from "@getpaseo/protocol/agent-state-bucket";
 import type { ScheduleRun } from "@getpaseo/protocol/schedule/types";
@@ -5767,5 +5768,27 @@ describe("ScheduleService atReset cadence", () => {
         target: { type: "new-agent", config: { provider: "mock", cwd: tempDir } },
       }),
     ).rejects.toThrow("SCHEDULE_ATRESET_AGENT_TARGET_REQUIRED");
+  });
+});
+
+describe("stalled scheduler", () => {
+  test("is reported only with active schedules and no recent sweep", async () => {
+    const dir = createTempDirSync("schedule-stall-", { cleanup: "manual" });
+    let now = new Date("2026-12-30T10:00:00.000Z");
+    const service = new ScheduleService({
+      paseoHome: dir,
+      logger: createTestLogger(),
+      agentManager: {} as AgentManager,
+      agentStorage: {} as AgentStorage,
+      now: () => now,
+    } as unknown as ScheduleServiceOptions);
+    const active = [{ status: "active" as const }];
+    expect(service.stalledSince(active)).toBeNull();
+    now = new Date("2026-12-30T10:06:00.000Z");
+    expect(service.stalledSince([])).toBeNull();
+    expect(service.stalledSince(active)).toBe("2026-12-30T10:00:00.000Z");
+    await service.tick();
+    expect(service.stalledSince(active)).toBeNull();
+    removeTempDirSync(dir);
   });
 });

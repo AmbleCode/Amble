@@ -1,4 +1,9 @@
 /**
+ * "Don't bring this up again" (mute a topic for 14 days, matched by any shared key, lifted only by
+ * time) is adapted from core/ruby/cooldown.py in AtlasOmnia/ruby-for-hermes at 4c9c5d9,
+ * Copyright (c) 2026 Ruby for Hermes contributors, MIT (legal/licenses/ruby-for-hermes-MIT.txt).
+ */
+/**
  * Proactive nudges, adapted from n8n-io/nod (Apache-2.0): an agent may only nudge about one
  * concrete open matter, after preparing it, when its evidence is fresh, after quiet hours, and
  * never twice without a reply. A matter is one persistent record per agent and title.
@@ -13,6 +18,8 @@ import { writePrivateFileAtomic } from "../../../server/private-files.js";
 export const MAX_EVIDENCE_AGE_MS = 15 * 60_000;
 const MAX_MATTERS = 400;
 const MAX_TITLE = 160;
+/** How long "Don't bring this up again" holds. */
+export const MUTE_MS = 14 * 24 * 60 * 60_000;
 /** Short, so a computer that slept or changed its clock still sends soon after quiet hours. */
 const HELD_CHECK_MS = 60_000;
 
@@ -29,6 +36,8 @@ const MatterSchema = z.object({
   lastNudgedAt: z.string().datetime().optional(),
   lastNudgedFingerprint: z.string().optional(),
   heldUntil: z.string().datetime().optional(),
+  /** Set by the person. Until then this matter's title and evidence key stay quiet. */
+  mutedUntil: z.string().datetime().optional(),
   /** Absent on matters held before the host sent them itself; those stay unsent. */
   sendWhenDue: z.boolean().optional(),
   createdAt: z.string().datetime(),
@@ -50,7 +59,9 @@ export type NudgeOutcome =
 export interface ProactiveNudgePorts {
   home: string;
   /** Shows the nudge in the agent's chat as a host notification (never an agent message). */
-  appendNotification(agentId: string, title: string, body: string): Promise<void>;
+  appendNotification(agentId: string, title: string, body: string, nudgeId: string): Promise<void>;
+  /** Shows the mute row under something a background look said. */
+  appendLookRow?(agentId: string, nudgeId: string): Promise<void>;
   quietHours?: () => QuietHours | null;
   now?: () => Date;
   maxEvidenceAgeMs?: number;
@@ -92,7 +103,10 @@ function alreadyHandled(
 ): NudgeOutcome | null {
   if (!existing) return null;
   const matterId = existing.id;
-  if (existing.state === "dismissed") return { status: "dismissed", matterId };
+  // A timed mute is judged by topicMuted; once over, the matter starts fresh.
+  if (existing.state === "dismissed") {
+    return existing.mutedUntil ? null : { status: "dismissed", matterId };
+  }
   if (existing.state === "answered" && existing.lastNudgedFingerprint === fingerprint) {
     return { status: "unchanged", matterId };
   }
@@ -256,6 +270,8 @@ export class ProactiveNudges {
     const key = `${input.agentId}\u0000${title.toLowerCase()}`;
     const existing = this.matters.find((matter) => matter.key === key);
     const fingerprint = fingerprintOf(evidenceKey, evidenceSummary, preparation);
+    const muted = this.topicMuted(input.agentId, title, evidenceKey, now);
+    if (muted) return { status: "dismissed", matterId: muted.id };
     const handled = alreadyHandled(existing, fingerprint);
     if (handled) return handled;
     const heldUntil = this.holdUntil(input.urgent, now);
@@ -271,6 +287,7 @@ export class ProactiveNudges {
       preparation,
       fingerprint,
       state: "open",
+      mutedUntil: undefined,
       heldUntil: heldUntil ?? undefined,
       sendWhenDue: heldUntil ? true : undefined,
       // A held nudge has not been shown, so a reply cannot answer it.
@@ -292,6 +309,7 @@ export class ProactiveNudges {
         record.agentId,
         record.title,
         `${record.evidenceSummary}\nPrepared: ${record.preparation}${note ? `\n${note}` : ""}`,
+        record.id,
       );
     } catch {
       return { status: "failed", reason: "the chat could not show the nudge" };
@@ -329,14 +347,83 @@ export class ProactiveNudges {
       .map((matter) => structuredClone(matter));
   }
 
+  /** The person's "Don't bring this up again". Only time lifts it. */
   async dismiss(agentId: string, matterId: string): Promise<boolean> {
     await this.loaded;
-    const matter = this.matters.find((entry) => entry.id === matterId && entry.agentId === agentId);
-    if (!matter) return false;
-    matter.state = "dismissed";
-    matter.updatedAt = this.now().toISOString();
-    await this.save();
-    return true;
+    return this.exclusive(async () => {
+      const matter = this.matters.find(
+        (entry) => entry.id === matterId && entry.agentId === agentId,
+      );
+      if (!matter) return false;
+      const now = this.now();
+      this.upsert({
+        ...matter,
+        state: "dismissed",
+        heldUntil: undefined,
+        sendWhenDue: undefined,
+        mutedUntil: new Date(now.getTime() + MUTE_MS).toISOString(),
+        updatedAt: now.toISOString(),
+      });
+      await this.save();
+      return true;
+    });
+  }
+
+  /** Titles this chat's person asked not to hear about, while the mute lasts. */
+  async mutedTitles(agentId: string): Promise<string[]> {
+    await this.loaded;
+    const now = this.now().getTime();
+    return this.matters
+      .filter((matter) => matter.agentId === agentId && Date.parse(matter.mutedUntil ?? "") > now)
+      .map((matter) => matter.title);
+  }
+
+  /**
+   * Records what a background look said as a matter of its own, so the person can mute it the same
+   * way as a nudge. The words are already in the chat; only the mute row is added.
+   */
+  async noteLook(agentId: string, said: string, sourceId: string): Promise<void> {
+    await this.loaded;
+    const title = said.trim().split("\n")[0]!.slice(0, MAX_TITLE).trim();
+    if (!title || !this.ports.appendLookRow) return;
+    await this.exclusive(async () => {
+      const now = this.now();
+      const key = `${agentId}\u0000${title.toLowerCase()}`;
+      const existing = this.matters.find((matter) => matter.key === key);
+      if (this.topicMuted(agentId, title, sourceId, now)) return;
+      const record = MatterSchema.parse({
+        id: existing?.id ?? randomUUID(),
+        key,
+        agentId,
+        title,
+        evidenceKey: sourceId,
+        evidenceSummary: title,
+        preparation: "",
+        fingerprint: fingerprintOf(sourceId, title, ""),
+        state: "open",
+        lastNudgedAt: now.toISOString(),
+        createdAt: existing?.createdAt ?? now.toISOString(),
+        updatedAt: now.toISOString(),
+      });
+      this.upsert(record);
+      await this.save();
+      await this.ports.appendLookRow!(agentId, record.id);
+    });
+  }
+
+  private topicMuted(
+    agentId: string,
+    title: string,
+    evidenceKey: string,
+    now: Date,
+  ): ProactiveMatter | undefined {
+    const wanted = title.toLowerCase();
+    return this.matters.find(
+      (matter) =>
+        matter.agentId === agentId &&
+        Date.parse(matter.mutedUntil ?? "") > now.getTime() &&
+        (matter.title.toLowerCase() === wanted || matter.evidenceKey === evidenceKey),
+    );
   }
 
   private upsert(record: ProactiveMatter): void {

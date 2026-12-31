@@ -18,6 +18,17 @@ the person's own settings for it (`settings.ts`, `tool.ts`).
   turn through the same admission and authority checks as a run reflection. A paused runtime, a
   busy Bot or an unauthorized Bot is skipped. The look prompt asks for the one thing worth
   attention, and when there is none the Bot ends its turn without writing anything.
+- **Quiet looks are skipped** (`skipQuietLooks`, on by default). A Bot is not woken only when all
+  of these hold: its last look was under 3 hours ago and on the same day, the settings are
+  unchanged, nothing happened since, and it has no source the host cannot watch (a connected app,
+  an enabled browser grant or a host MCP server). "Something happened" (`activity.ts`) is a message
+  in any chat that is not a look prompt, or a turn ending, a permission request, a notice or an
+  error in any chat outside a look's own turn. A restart counts too. Files and web pages are not
+  watched, so a change only there is seen at the next look, at most 3 hours later. The wake rules
+  are adapted from ruby-for-hermes (MIT, `legal/licenses/ruby-for-hermes-MIT.txt`).
+- A look that says something gets a "From a background look." row with "Don't bring this up again".
+  Muted titles are listed in later look prompts; for a look's own words the model is asked to
+  follow that, while `send_nudge` enforces it in code.
 - `rpc.ts` serves the owner-only `bot.proactivity.request` (`daemon.manage`), advertised as
   `server_info.features.botProactivity`; the app panel is `hermes/proactivity-panel.tsx`
   ("Proactive Bots" in Bot settings).

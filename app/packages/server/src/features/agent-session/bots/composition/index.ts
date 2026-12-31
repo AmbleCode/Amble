@@ -101,6 +101,7 @@ import {
 import { createBotsLiveBrowserWiring } from "../live-browser/index.js";
 import { createBotsScheduleRemoval } from "../removal/index.js";
 import { OwnerApprovalService, createBotsOwnerApprovalsRpc } from "../owner-approvals/index.js";
+import type { ProactiveNudges } from "../../../work-tracking/proactive-nudges/index.js";
 import { createSpaceGrantHold } from "../bot-sync/space-grant-hold.js";
 import { createBotsRunAuditAsk, createBotsRunAuditRpc } from "../run-audit/index.js";
 import {
@@ -239,6 +240,7 @@ import {
 } from "../../../chat-agents/bot-target/index.js";
 import {
   createBotsProactivityRpc,
+  createLookActivity,
   createProactiveLooks,
   ProactivitySettingsStore,
 } from "../proactivity/index.js";
@@ -256,6 +258,8 @@ export interface BotsCompositionInput {
   browserToolsBroker: BrowserToolsBroker;
   headlessBrowserHost: ReturnType<HeadlessBrowserSetup["start"]>;
   serverId: string;
+  /** Holds what the person muted and records what looks said. */
+  proactiveNudges?: Pick<ProactiveNudges, "dismiss" | "mutedTitles" | "noteLook">;
   /** The person's quiet hours from an active device, as nudges read them. */
   quietHours: () => QuietHours | null;
   webAccess: WebAccessService;
@@ -2249,6 +2253,13 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   // ordinary, audited turn per slot asking what changed. Same admission and authority checks as a
   // reflection turn; nothing starts for a paused runtime, a busy Bot or an unauthorized one.
   const proactivitySettings = new ProactivitySettingsStore(config.paseoHome);
+  const lookActivity = createLookActivity(agentManager, {
+    now: () => Date.now(),
+    said: (agentId, text, sourceId) =>
+      void input.proactiveNudges
+        ?.noteLook(agentId, text, sourceId)
+        .catch(() => logger.warn({ code: "BOT_PROACTIVE_LOOK_ROW_FAILED" }, "Look not recorded")),
+  });
   const proactiveLooks = createProactiveLooks(
     {
       readSettings: () => proactivitySettings.get(),
@@ -2271,14 +2282,33 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       },
       audit: chordsHardening.audit,
       sendTurn: async ({ agentId, prompt, clientMessageId }) => {
-        const result = await startAgentRun(agentManager, agentId, prompt, logger, {
-          replaceRunning: false,
-          runOptions: { goalUserRequest: false, clientMessageId },
-        });
-        if (result.disposition !== "turn_started")
-          throw new Error("BOT_PROACTIVE_LOOK_TURN_NOT_STARTED");
+        lookActivity.begin(agentId, clientMessageId);
+        try {
+          const result = await startAgentRun(agentManager, agentId, prompt, logger, {
+            replaceRunning: false,
+            runOptions: { goalUserRequest: false, clientMessageId },
+          });
+          if (result.disposition !== "turn_started")
+            throw new Error("BOT_PROACTIVE_LOOK_TURN_NOT_STARTED");
+        } catch (error) {
+          lookActivity.abandon(agentId);
+          throw error;
+        }
       },
       quietHours,
+      lastActivityAt: lookActivity.lastAt,
+      hasOutsideSources: async (botId) => {
+        if (Object.keys(daemonConfigStore.get().mcp?.servers ?? {}).length > 0) return true;
+        if (await botsConnectionsHost.service.hasBindings("owner", botId)) return true;
+        const resolved = await botsComputerHost.tools.resolve(botId);
+        if (!resolved) return false;
+        const status = await botsComputerHost.service.request(
+          { ownerId: "owner", actor: "owner", authorize: async () => true },
+          { action: "status", ...resolved.target },
+        );
+        return !!status.grant?.enabled;
+      },
+      mutedTopics: async (botId) => (await input.proactiveNudges?.mutedTitles(botId)) ?? [],
       now: () => new Date(),
       diagnostic: (code, detail) => logger.debug({ code, ...detail }, "Bot proactive look"),
     },
@@ -2497,7 +2527,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     ...chordsReflection.services,
     botCorrections,
     skillCompare,
-    proactivity: createBotsProactivityRpc(proactivitySettings),
+    proactivity: createBotsProactivityRpc(proactivitySettings, input.proactiveNudges),
     responsibilities: botsResponsibilitiesReady,
     accountSpecialists: new BotsAccountSpecialistsService({
       ownerAccountId: () => accountAccessStore?.ownerAccountId() ?? null,

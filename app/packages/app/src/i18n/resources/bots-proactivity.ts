@@ -30,6 +30,13 @@ export const botsProactivityResources = {
     saved: "Saved.",
     unavailable: "Proactivity settings are not available right now.",
     saveError: "Proactivity settings could not be saved.",
+    mute: "Don't bring this up again",
+    muted: "Muted for 2 weeks.",
+    muteFailed: "Couldn't mute.",
+    skipQuiet: "Skip quiet looks",
+    skipQuietHint:
+      "With nothing new, repeating looks wait up to 3 hours. Bots with apps or a browser always look.",
+    stalled: "Scheduled work stopped at {{time}}. Restart Amble there.",
   },
   ar: {
     title: "Bots الاستباقية",
@@ -57,6 +64,13 @@ export const botsProactivityResources = {
     saved: "تم الحفظ.",
     unavailable: "إعدادات العمل الاستباقي غير متاحة الآن.",
     saveError: "تعذّر حفظ إعدادات العمل الاستباقي.",
+    mute: "لا تطرح هذا مرة أخرى",
+    muted: "مكتوم لمدة أسبوعين.",
+    muteFailed: "تعذّر الكتم.",
+    skipQuiet: "تخطّي الاطلاع الهادئ",
+    skipQuietHint:
+      "عند عدم وجود جديد، ينتظر الاطلاع المتكرر حتى 3 ساعات. البوتات ذات التطبيقات أو المتصفح تطّلع دائمًا.",
+    stalled: "توقف العمل المجدول في {{time}}. أعد تشغيل Amble هناك.",
   },
   es: {
     title: "Bots proactivos",
@@ -85,6 +99,13 @@ export const botsProactivityResources = {
     saved: "Guardado.",
     unavailable: "Los ajustes de proactividad no están disponibles ahora.",
     saveError: "No se pudieron guardar los ajustes de proactividad.",
+    mute: "No volver a mencionarlo",
+    muted: "Silenciado 2 semanas.",
+    muteFailed: "No se pudo silenciar.",
+    skipQuiet: "Saltar revisiones sin novedades",
+    skipQuietHint:
+      "Sin novedades, las revisiones repetidas esperan hasta 3 horas. Los bots con apps o navegador siempre revisan.",
+    stalled: "El trabajo programado se detuvo el {{time}}. Reinicia Amble allí.",
   },
   fr: {
     title: "Bots proactifs",
@@ -114,6 +135,13 @@ export const botsProactivityResources = {
     saved: "Enregistré.",
     unavailable: "Les réglages de proactivité ne sont pas disponibles pour le moment.",
     saveError: "Impossible d'enregistrer les réglages de proactivité.",
+    mute: "Ne plus m'en parler",
+    muted: "Masqué pendant 2 semaines.",
+    muteFailed: "Impossible de masquer.",
+    skipQuiet: "Sauter les passages inutiles",
+    skipQuietHint:
+      "Sans nouveauté, les passages répétés attendent jusqu'à 3 heures. Les bots avec apps ou navigateur passent toujours.",
+    stalled: "Les tâches planifiées se sont arrêtées le {{time}}. Redémarrez Amble là-bas.",
   },
   ja: {
     title: "先回りする Bot",
@@ -142,6 +170,14 @@ export const botsProactivityResources = {
     saved: "保存しました。",
     unavailable: "先回り設定は現在利用できません。",
     saveError: "先回り設定を保存できませんでした。",
+    mute: "今後は知らせない",
+    muted: "2週間ミュートしました。",
+    muteFailed: "ミュートできませんでした。",
+    skipQuiet: "変化がなければ確認しない",
+    skipQuietHint:
+      "新しいことがなければ、定期確認は最長3時間待ちます。アプリやブラウザーを持つボットは常に確認します。",
+    stalled:
+      "予定された作業が {{time}} に停止しました。そのコンピューターで Amble を再起動してください。",
   },
   ko: {
     title: "선제적 Bot",
@@ -170,6 +206,13 @@ export const botsProactivityResources = {
     saved: "저장했습니다.",
     unavailable: "선제적 작업 설정을 지금은 사용할 수 없습니다.",
     saveError: "선제적 작업 설정을 저장하지 못했습니다.",
+    mute: "다시 알리지 않기",
+    muted: "2주 동안 음소거했습니다.",
+    muteFailed: "음소거하지 못했습니다.",
+    skipQuiet: "변화 없으면 건너뛰기",
+    skipQuietHint:
+      "새 소식이 없으면 반복 확인은 최대 3시간 기다립니다. 앱이나 브라우저가 있는 봇은 항상 확인합니다.",
+    stalled: "예약 작업이 {{time}}에 멈췄습니다. 해당 컴퓨터에서 Amble을 다시 시작하세요.",
   },
   "pt-BR": {
     title: "Bots proativos",
@@ -199,6 +242,13 @@ export const botsProactivityResources = {
     saved: "Salvo.",
     unavailable: "As configurações de proatividade não estão disponíveis agora.",
     saveError: "Não foi possível salvar as configurações de proatividade.",
+    mute: "Não falar disso de novo",
+    muted: "Silenciado por 2 semanas.",
+    muteFailed: "Não foi possível silenciar.",
+    skipQuiet: "Pular verificações sem novidades",
+    skipQuietHint:
+      "Sem novidades, as verificações repetidas esperam até 3 horas. Bots com apps ou navegador sempre verificam.",
+    stalled: "O trabalho agendado parou em {{time}}. Reinicie o Amble lá.",
   },
   ru: {
     title: "Проактивные Bot",
@@ -228,6 +278,13 @@ export const botsProactivityResources = {
     saved: "Сохранено.",
     unavailable: "Настройки проактивности сейчас недоступны.",
     saveError: "Не удалось сохранить настройки проактивности.",
+    mute: "Больше не напоминать",
+    muted: "Скрыто на 2 недели.",
+    muteFailed: "Не удалось скрыть.",
+    skipQuiet: "Пропускать пустые проверки",
+    skipQuietHint:
+      "Если нового нет, повторные проверки ждут до 3 часов. Боты с приложениями или браузером проверяют всегда.",
+    stalled: "Задачи по расписанию остановились {{time}}. Перезапустите там Amble.",
   },
   uk: {
     title: "Проактивні Bot",
@@ -258,6 +315,13 @@ export const botsProactivityResources = {
     saved: "Збережено.",
     unavailable: "Налаштування проактивності зараз недоступні.",
     saveError: "Не вдалося зберегти налаштування проактивності.",
+    mute: "Більше не нагадувати",
+    muted: "Приховано на 2 тижні.",
+    muteFailed: "Не вдалося приховати.",
+    skipQuiet: "Пропускати порожні перевірки",
+    skipQuietHint:
+      "Якщо нового немає, повторні перевірки чекають до 3 годин. Боти з застосунками чи браузером перевіряють завжди.",
+    stalled: "Заплановану роботу зупинено {{time}}. Перезапустіть там Amble.",
   },
   "zh-CN": {
     title: "主动型 Bot",
@@ -285,5 +349,11 @@ export const botsProactivityResources = {
     saved: "已保存。",
     unavailable: "主动工作设置目前不可用。",
     saveError: "无法保存主动工作设置。",
+    mute: "不要再提这件事",
+    muted: "已静音 2 周。",
+    muteFailed: "无法静音。",
+    skipQuiet: "无新动态时跳过查看",
+    skipQuietHint: "没有新内容时，重复查看最多等待 3 小时。连接了应用或浏览器的机器人始终查看。",
+    stalled: "定时任务已于 {{time}} 停止。请在那台电脑上重启 Amble。",
   },
 } as const;

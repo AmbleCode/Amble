@@ -17,7 +17,11 @@ Prepared reminders and check-ins for one concrete open matter, adapted from
 - **Never repeat unanswered:** while a matter is open and has been nudged, later attempts return
   `awaiting_person` until the person sends a message in that chat, which marks shown nudges
   answered. An answered matter with unchanged evidence returns `unchanged`; changed evidence may
-  nudge once more. Dismissed matters stay dismissed.
+  nudge once more. A matter dismissed because its chat is gone stays dismissed.
+- **Don't bring this up again:** the row under a nudge calls `dismiss`, which holds back every
+  matter of that chat with the same title or evidence key for 14 days, urgent ones included, and
+  drops a held one. Only time lifts it. Adapted from ruby-for-hermes (MIT). The host setting is
+  the owner-only `bot.proactivity.request` action `mute`, so the button needs the Bots feature.
 - **Quiet hours:** routine nudges during the active `quietHours` range (from an active device's
   notification preferences) are recorded as open but held until the range ends; nothing is shown
   and `heldUntil` is returned. `urgent: true` (an urgent deadline only) may break through.

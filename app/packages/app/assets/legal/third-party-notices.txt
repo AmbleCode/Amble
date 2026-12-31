@@ -31,6 +31,36 @@ node-screenshots-win32-ia32-msvc, node-screenshots-win32-x64-msvc.
 Installed with them: node-addon-api 8.9.2 (MIT License, Copyright (c) 2017 Node.js API collaborators)
 and node-gyp-build 4.8.4 (MIT License).
 
+RUBY FOR HERMES — MIT License
+Source: https://github.com/AtlasOmnia/ruby-for-hermes
+Revision: 4c9c5d9
+The timed "Don't bring this up again" mute (app/packages/server/src/features/work-tracking/
+proactive-nudges/service.ts) is adapted from core/ruby/cooldown.py, and the rules for skipping a
+quiet background look (app/packages/server/src/features/agent-session/bots/proactivity/looks.ts)
+from core/ruby/wake.py. Both are rewritten in TypeScript and changed for Amble.
+
+MIT License
+
+Copyright (c) 2026 Ruby for Hermes contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
 CENTAUR — Apache-2.0 OR MIT
 Source: https://github.com/paradigmxyz/centaur
 Revision: bb3bf2c4cfb7f64a6fedd4c42c2efb48eb0e1b2e
