@@ -571,6 +571,8 @@ import {
   createBrowserPressGuardRoutes,
   PressGuardBook,
   PressPrompts,
+  createParentAnswers,
+  type HostPromptAnswers,
 } from "../features/browser-access/press-guard/index.js";
 import { getParentAgentIdFromLabels } from "@getpaseo/protocol/agent-labels";
 import { BrowserToolsBroker, DEFAULT_MAX_TABS_PER_WORKSPACE } from "./browser-tools/broker.js";
@@ -3468,7 +3470,13 @@ async function assembleAmbleDaemon({
     enabled: () => daemonConfigStore.get().cleanUpAgentScratchFiles === true,
     logger,
   });
+  // Bound once the prompts exist, further down.
+  let hostPromptAccess: HostPromptAnswers["access"] | null = null;
   const agentSubscriptions = createAgentSubscriptions({
+    hostPrompt: async (subscriber, target, requestId) =>
+      agentManager.hasSitePrompt(target, requestId)
+        ? ((await hostPromptAccess?.(subscriber, target, requestId)) ?? "owner-only")
+        : undefined,
     store: createSqliteAgentSubscriptionStore(database),
     serverId,
     // Imports the finish notices an earlier build saved in finish-subscriptions.json.
@@ -4159,6 +4167,24 @@ async function assembleAmbleDaemon({
   });
   const browserPressPrompts = new PressPrompts(agentManager);
   pressPrompts = browserPressPrompts;
+  const parentAnswers = createParentAnswers({
+    serverId,
+    enabled: () => pressGuardBook.parentAnswers,
+    lineageProtected: () => {
+      const protections = currentAgentProtections(config.paseoHome);
+      return protections.approveOwnAgentsOnly || protections.manageOwnAgentsOnly;
+    },
+    prompts: browserPressPrompts,
+    agent: (agentId) => {
+      const agent = agentManager.getAgent(agentId);
+      return agent ? { labels: agent.labels, title: agent.config.title } : null;
+    },
+    savedLabels: async (agentId) => (await agentStorage.get(agentId))?.labels,
+    isSharedChat: (agentId) => agentManager.isSharedChat(agentId),
+    record: (agentId, item) => agentManager.appendTimelineItem(agentId, item),
+    logger,
+  });
+  hostPromptAccess = parentAnswers.access;
   isAgentRunning = (agentId) => agentManager.getAgent(agentId)?.lifecycle === "running";
   isAgentUnattended = (agentId) => {
     const agent = agentManager.getAgent(agentId);
@@ -4737,6 +4763,7 @@ async function assembleAmbleDaemon({
       return wsServer.toolHosts(OWNER_PERMISSIONS);
     },
     agentProtections: () => currentAgentProtections(config.paseoHome),
+    hostPrompts: parentAnswers,
     agentManager,
     agentStorage,
     chatUnloading: {

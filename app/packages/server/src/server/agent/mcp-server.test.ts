@@ -6568,6 +6568,50 @@ describe("finish notifications for a child that ends its turn with work pending"
     }
   });
 
+  it("leaves a card Amble put in a child's chat to the owner unless a parent may answer", async () => {
+    const context = await setup();
+    const { workdir, storage, agentManager, parent, server, createChild } = context;
+    try {
+      const child = await createChild(server, "Browser helper");
+      await agentManager.publishSitePrompt(child.id, {
+        id: "browser-press-1",
+        provider: "codex",
+        name: "browser_press",
+        kind: "other",
+        title: "Let this agent run a script on example.com?",
+      });
+      const call = { agentId: child.id, requestId: "browser-press-1" };
+      const allow = { ...call, response: { behavior: "allow" as const } };
+
+      await expect(
+        invokeToolWithParsedInput(registeredTool(server, "respond_to_permission"), allow),
+      ).rejects.toThrow("Only the owner can answer this request");
+
+      const answer = vi.fn(async () => {});
+      const allowed = await createAgentMcpServer(
+        {
+          agentManager,
+          agentStorage: storage,
+          callerAgentId: parent.id,
+          providerSnapshotManager: createOpenCodeManager().manager,
+          hostPrompts: { access: async () => "parent-may-answer", answer },
+          logger,
+        },
+        undefined,
+        undefined,
+        server,
+      );
+      await invokeToolWithParsedInput(registeredTool(allowed, "respond_to_permission"), allow);
+      expect(answer).toHaveBeenCalledWith({
+        callerAgentId: parent.id,
+        ...call,
+        response: { behavior: "allow" },
+      });
+    } finally {
+      await removeAgentStateDir(agentManager, storage, workdir);
+    }
+  });
+
   it("does not wake the parent again with a redundant finished notice after the child reports via send_agent_prompt, while keeping subscription durable", async () => {
     const context = await setup();
     const { workdir, storage, agentManager, parent, server, createChild, parentPrompts } = context;

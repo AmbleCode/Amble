@@ -330,6 +330,10 @@ import {
 } from "../mcp-shared.js";
 import { sendPromptToAgent, waitForAgentRunStartWithTimeout } from "../agent-prompt.js";
 import { respondToAgentPermission } from "../permission-response.js";
+import {
+  OWNER_ONLY_ANSWER,
+  type HostPromptAnswers,
+} from "../../../features/browser-access/press-guard/index.js";
 import { routeMcpCreation } from "../../../features/routing/amble-routing/index.js";
 import { createAgentProtectionGate } from "../../../features/safety/agent-protections/index.js";
 import type { AgentProtections } from "@getpaseo/protocol/agent-protections";
@@ -531,6 +535,8 @@ export interface AmbleToolHostDependencies {
   agentMessages?: () => AgentMessageDelivery;
   /** The Owner's agent protection switches; every one is on when the host supplies none. */
   agentProtections?: () => AgentProtections;
+  /** Answers the cards Amble puts in a chat, where the owner lets an agent. */
+  hostPrompts?: HostPromptAnswers;
   changeRequestWatches?: ChangeRequestWatches;
   agentSubscriptions?: () => AgentSubscriptions;
   serverId?: string;
@@ -6263,16 +6269,23 @@ function createToolCatalog(
     },
     async ({ agentId: requestedAgentId, requestId, response }) => {
       const agentId = await resolveToolAgentId(requestedAgentId);
-      await protect.assertMayRespond(agentId, requestId, response);
+      // Cards Amble puts in a chat are not the provider's, and have their own rules.
+      const hostPrompt = agentManager.hasSitePrompt?.(agentId, requestId) === true;
+      if (!hostPrompt) await protect.assertMayRespond(agentId, requestId, response);
       if (callerAgentId && response.behavior !== "deny")
         await agentManager.assertMaySpeakInto?.([resolveCallerAgent()?.owner], agentId);
-      await respondToAgentPermission({
-        agentManager,
-        agentId,
-        requestId,
-        response,
-        logger: childLogger,
-      });
+      if (hostPrompt) {
+        if (!options.hostPrompts) throw new PaseoToolInputError(OWNER_ONLY_ANSWER);
+        await options.hostPrompts.answer({ callerAgentId, agentId, requestId, response });
+      } else {
+        await respondToAgentPermission({
+          agentManager,
+          agentId,
+          requestId,
+          response,
+          logger: childLogger,
+        });
+      }
       return {
         content: [],
         structuredContent: ensureValidJson({ success: true }),
