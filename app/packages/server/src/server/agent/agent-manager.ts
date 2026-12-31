@@ -105,6 +105,7 @@ import type {
   RunEvidenceSource,
 } from "../../features/verification/run-evidence/index.js";
 import type { AgentProcessStore } from "./agent-process/agent-process-store.js";
+import { supervisorKeepsAgents, survivesUpdateRestart } from "./agent-process/update-restart.js";
 import type {
   AttachedAgentTool,
   PluginSessionsRuntime,
@@ -2641,6 +2642,7 @@ export class AgentManager {
   countAgentsWithWorkInFlight(): number {
     let busy = this.agentRegistrationTasks.size;
     for (const agent of this.agents.values()) {
+      if (this.survivesUpdateRestart(agent)) continue;
       if (
         agent.lifecycle === "initializing" ||
         agent.pendingTurnClaim ||
@@ -2651,6 +2653,24 @@ export class AgentManager {
         busy++;
     }
     return busy;
+  }
+
+  private survivesUpdateRestart(agent: ManagedAgent): boolean {
+    return survivesUpdateRestart(
+      {
+        turnRunning: agent.lifecycle === "running" && !agent.pendingTurnClaim,
+        internal: agent.internal === true,
+        hasStoredSession: Boolean(agent.persistence?.sessionId),
+        requiresLiveSession: agent.restartRecovery?.requiresLiveSession === true,
+        stopped: agent.restartRecovery?.stopped === true,
+        hasHostPrompt: this.sitePrompts.has(agent.id),
+        waitingOn: this.getAgentLocalWaitingOn(agent.id),
+      },
+      {
+        supervisor: supervisorKeepsAgents(),
+        process: () => this.agentProcesses?.canRelease(agent.id) === true,
+      },
+    );
   }
 
   async flushCloudRuntimePersistence(): Promise<void> {
