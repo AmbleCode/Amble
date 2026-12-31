@@ -206,6 +206,7 @@ export class VoiceSessions {
           message.requestId,
           message.voice,
           message.carPlay,
+          message.voiceApprovals,
         );
       case "dictation_stream_start":
         return voice.handleDictationStreamStart(message);
