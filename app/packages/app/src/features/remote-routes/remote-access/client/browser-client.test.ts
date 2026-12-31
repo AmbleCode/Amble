@@ -705,3 +705,16 @@ it("retains relay when optional LAN route storage fails", async () => {
     transport.close();
   }
 });
+
+it("tells a browser to use the app for a local network invitation", async () => {
+  const { getOwnerEnrollmentClient } = await import("./index");
+  await expect(
+    getOwnerEnrollmentClient()!.enroll({
+      ...invitation,
+      kind: "lyre-owner-lan-enrollment-v1",
+      offer: learnedLanOffer,
+    }),
+  ).rejects.toThrow("OWNER_NATIVE_CLIENT_REQUIRED");
+  expect(mocks.direct).not.toHaveBeenCalled();
+  expect(mocks.open).not.toHaveBeenCalled();
+});
