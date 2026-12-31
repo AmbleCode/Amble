@@ -14,6 +14,7 @@ import {
   SettingsSection,
 } from "@/components/settings";
 import { Button } from "@/components/ui/button";
+import { ChatRecapSettingRow } from "@/features/conversations/chat-recap/settings";
 import { FormTextInput } from "@/components/ui/form-field";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { SegmentedControl } from "@/components/ui/segmented-control";
@@ -329,6 +330,7 @@ export function MetadataGenerationPage({ serverId }: { serverId: string }) {
             patchConfig={patchConfig}
           />
         ) : null}
+        <ChatRecapSettingRow serverId={serverId} />
       </SettingsCard>
     </SettingsSection>
   );

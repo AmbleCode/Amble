@@ -1,4 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { readAutoCompactPercent } from "../auto-compact-env.js";
+import { compactInstructionsIgnoredNotice } from "./compact-notice.js";
 import { codexUpdateEnv } from "./codex-update-home.js";
 import { readCodexModelPages } from "./codex-model-pages.js";
 import { addAttempt, episodeMetadata, type RetryEpisodeCounts } from "./retry-episode.js";
@@ -445,6 +447,8 @@ interface CodexAppServerAgentDeps {
   };
   customCodexConfig?: CodexCustomProviderConfig | null;
   voiceToolsEnabled?: boolean;
+  /** The host's "compact at N%" setting, handed to Codex's own post-turn compaction. */
+  autoCompactPercent?: number;
   // The CODEX_HOME the session's app-server runs with; prompts and skills are read from it.
   codexHome?: string;
   _createCodexClient?: (
@@ -8343,11 +8347,13 @@ export class CodexAppServerAgentSession implements AgentSession {
       return {
         run: async ({ emit }) => {
           const error = await this.executeCompactCommand();
-          if (error) {
+          // thread/compact/start takes only the thread id, so typed instructions cannot go along.
+          const notice = error ?? (parsed.args ? compactInstructionsIgnoredNotice("Codex") : null);
+          if (notice) {
             emit({
               type: "timeline",
               provider: CODEX_PROVIDER,
-              item: { type: "assistant_message", text: formatOutOfBandStatusMessage(error) },
+              item: { type: "assistant_message", text: formatOutOfBandStatusMessage(notice) },
             });
           }
         },
@@ -8876,6 +8882,10 @@ export class CodexAppServerAgentSession implements AgentSession {
           innerConfig[`mcp_servers.${name}`] = toCodexMcpConfig(serverConfig);
         }
       }
+    }
+    // Older Codex versions ignore this key; the host's own check after a turn covers them.
+    if (this.deps.autoCompactPercent) {
+      innerConfig.model_post_turn_compact_threshold_percent ??= this.deps.autoCompactPercent;
     }
     let configured = applyCodexToolPolicy(innerConfig, this.config.toolPolicy);
     if (this.deps.voiceToolsEnabled) {
@@ -11335,6 +11345,7 @@ export class CodexAppServerAgentClient implements AgentClient {
       runtimeSettings: this.runtimeSettings,
       codexHome: resolveCodexHomeDir(buildCodexAppServerEnv(this.runtimeSettings, launchEnv)),
       customCodexConfig: this.customProviderConfig(),
+      autoCompactPercent: readAutoCompactPercent(launchEnv),
     };
   }
 
