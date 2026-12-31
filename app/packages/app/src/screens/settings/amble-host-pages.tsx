@@ -23,6 +23,7 @@ import {
   HostDevicesPage,
   HostToolsPage,
 } from "@/screens/settings/host-page";
+import { ComputerAccessSection } from "@/screens/settings/computer-access-section";
 import { AgentSkillsSection } from "@/agent-skills";
 import { SettingsAccess, useSettingsPermissions } from "@/screens/settings/settings-access";
 import { useIsLocalDaemon } from "@/hooks/use-is-local-daemon";
@@ -58,6 +59,7 @@ export function HostPairDeviceAdminPage({ serverId }: { serverId: string }) {
     <HostDevicesPage serverId={serverId}>
       {host ? (
         <SettingsAccess permissions={permissions} action="hostAdministration">
+          <ComputerAccessSection serverId={serverId} />
           <PairedDevicesPage serverId={serverId} />
           {isLocalDaemon ? null : <RemoteAppAccessSection serverId={serverId} />}
         </SettingsAccess>

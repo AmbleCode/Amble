@@ -30,14 +30,14 @@ export function HostPermissionsLink({
   }, [serverId, capability]);
   const button = (
     <Button variant="outline" size="sm" onPress={open} testID="host-permissions-open">
-      {t("settingsTabs.openPermissions")}
+      {t("settingsTabs.openDevices")}
     </Button>
   );
   if (hideLabel) {
     return <View style={styles.buttonRow}>{button}</View>;
   }
   return (
-    <SettingsRow label={t("settings.sections.permissions")} hint={hint} stackOnCompact>
+    <SettingsRow label={t("devices.title")} hint={hint} stackOnCompact>
       {button}
     </SettingsRow>
   );

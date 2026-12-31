@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
+import { SettingsSection } from "@/components/settings";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Switch } from "@/components/ui/switch";
@@ -63,7 +64,7 @@ export function WorkOnThisComputerSettingsSection({ serverId }: { serverId: stri
   if (!bridge || !isLocal) return null;
 
   return (
-    <View style={settingsStyles.section} testID="work-on-this-computer-settings">
+    <SettingsSection title={t("workOnThisComputer.title")} testID="work-on-this-computer-settings">
       <Text style={settingsStyles.rowHint}>{t("workOnThisComputer.hint")}</Text>
       {pairedHosts.length === 0 ? (
         <View style={[settingsStyles.card, styles.spaced]}>
@@ -219,7 +220,7 @@ export function WorkOnThisComputerSettingsSection({ serverId }: { serverId: stri
           </View>
         );
       })}
-    </View>
+    </SettingsSection>
   );
 }
 

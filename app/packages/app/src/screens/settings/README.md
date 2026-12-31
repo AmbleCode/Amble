@@ -171,7 +171,7 @@ The upstream slug `mcp-server` is a legacy alias for `mcp`. Old saved-tool links
 The `tools` and `amble-tools` host slugs open Tools & prompts; `mcp` opens the
 separate MCP Server page. The former `HostAmbleToolsSection` composition was removed.
 Each moved component keeps its state and authorization owner. AG-UI providers live
-in AI & agents > Agent software, Bot take-over from other devices lives in Permissions, and the real-browser profile lives in This device >
+in AI & agents > Agent software, Bot take-over from other devices and the per-Bot computer-use switches live in Bots (Permissions links there), and the real-browser profile lives in This device >
 Chat on desktop. The computer's Connections page owns the tool registry and service catalog.
 
 The continuity owner keeps its optional-host capability and offline/save gates.
@@ -286,7 +286,7 @@ label, then falls back to row copy. `settings-search.ts` owns the pure matcher;
 `settings-search-index.ts` lists the row keys it searches and is validated against the
 English resource. Marketplace remains directly routable for existing links, but is
 temporarily hidden from Settings navigation and search until its owner resumes work; its
-section and catalog data remain intact. Permissions appears in the Computer group. Its local device owner keeps its
+section and catalog data remain intact. Permissions appears in the Computer group; access from other computers is on Devices, "Talk, it clicks" on Voice. Its local device owner keeps its
 platform gate; negotiated remote app access is available to authenticated Owners
 in supported browser/phone/desktop clients. Paired devices & apps has its own Computer
 tab and retains the existing `pair-device` route. Legacy AI section

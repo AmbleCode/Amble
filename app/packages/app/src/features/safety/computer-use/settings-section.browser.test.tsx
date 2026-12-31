@@ -5,7 +5,9 @@ import { page } from "vitest/browser";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { i18n } from "@/i18n/i18next";
 import { darkTheme, lightTheme } from "@/styles/theme";
+import { BotsComputerUseSetting } from "./bots-computer-use";
 import { ComputerUseSettingsSection } from "./settings-section";
+import { TalkControlHostSetting } from "./talk-control-settings";
 
 const fixture = vi.hoisted(() => ({
   mode: "dark" as "dark" | "light",
@@ -13,10 +15,17 @@ const fixture = vi.hoisted(() => ({
   local: true,
   enabled: false,
   request: vi.fn(),
+  talk: vi.fn(),
   confirm: vi.fn(),
 }));
 
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: fixture.confirm }));
+// Talk, it clicks only needs to draw here; no microphone or dictation host is involved.
+vi.mock("@/hooks/use-dictation", () => {
+  const dictation = { cancelDictation: async () => undefined };
+  return { useDictation: () => dictation };
+});
+vi.mock("@/hooks/use-is-dictation-ready", () => ({ useIsDictationReady: () => false }));
 
 vi.mock("@/hooks/use-is-local-daemon", () => ({
   useIsLocalDaemon: () => fixture.local,
@@ -29,7 +38,7 @@ vi.mock("@/stores/session-store", async (importOriginal) => ({
 vi.mock("@/desktop/electron/host", () => ({
   getElectronHost: () => ({
     platform: fixture.platform,
-    remoteOwner: { computerUse: fixture.request },
+    remoteOwner: { computerUse: fixture.request, computerUseTalk: fixture.talk },
   }),
 }));
 vi.mock("react-native-svg", async () => {
@@ -72,6 +81,7 @@ beforeEach(async () => {
   fixture.platform = "win32";
   fixture.local = true;
   fixture.enabled = false;
+  Surface = ComputerUseSettingsSection;
   fixture.confirm.mockReset().mockResolvedValue(true);
   fixture.request
     .mockReset()
@@ -95,6 +105,7 @@ afterEach(async () => {
   document.body.style.background = "";
   vi.unstubAllGlobals();
 });
+let Surface = ComputerUseSettingsSection;
 async function render() {
   document.body.style.background = (
     fixture.mode === "dark" ? darkTheme : lightTheme
@@ -103,7 +114,7 @@ async function render() {
     root.render(
       <>
         <ReducedMotionConfig mode={ReduceMotion.Always} />
-        <ComputerUseSettingsSection serverId="host" />
+        <Surface serverId="host" />
       </>,
     ),
   );
@@ -136,8 +147,9 @@ test.each([
     await input.fill("Notepad\nMy application with a long custom name");
     await render();
     expect(element.value).toBe("Notepad\nMy application with a long custom name");
-    // The computer state and, on Windows, the Bot list.
-    expect(fixture.request).toHaveBeenCalledTimes(2);
+    // Only the computer state: the Bot list moved to the Bots settings.
+    expect(fixture.request).toHaveBeenCalledTimes(1);
+    expect(container.querySelector('[data-testid="computer-use-bots"]')).toBeNull();
   },
 );
 
@@ -161,6 +173,11 @@ test("a remote computer search target reveals read-only state without reading th
   expect(fixture.request).not.toHaveBeenCalled();
 });
 
+async function renderBots() {
+  Surface = BotsComputerUseSetting;
+  await render();
+}
+
 function serveBots(enabled: boolean) {
   let saved = enabled;
   fixture.request.mockImplementation(async (input?: { botEnabled?: boolean }) => {
@@ -173,7 +190,7 @@ function serveBots(enabled: boolean) {
 test("switches a Bot on only after the owner confirms", async () => {
   serveBots(false);
   fixture.confirm.mockResolvedValueOnce(false);
-  await render();
+  await renderBots();
   const toggle = page.getByTestId("computer-use-bot-bot-1");
   await expect.element(toggle).toHaveAttribute("aria-checked", "false");
   await toggle.click();
@@ -185,7 +202,7 @@ test("switches a Bot on only after the owner confirms", async () => {
 
 test("switches a Bot off without asking", async () => {
   serveBots(true);
-  await render();
+  await renderBots();
   const toggle = page.getByTestId("computer-use-bot-bot-1");
   await expect.element(toggle).toHaveAttribute("aria-checked", "true");
   await toggle.click();
@@ -198,13 +215,33 @@ test("offers a retry when an older desktop refuses the Bot list", async () => {
     if (input) throw new Error("COMPUTER_USE_REQUEST_INVALID");
     return { enabled: true, appAllowlist: [], supported: true, helperInstalled: true };
   });
-  await render();
+  await renderBots();
   await expect.element(page.getByTestId("computer-use-bots-retry")).toBeVisible();
 });
 
 test("shows no Bot switches away from Windows", async () => {
   fixture.platform = "darwin";
-  await render();
-  await expect.element(page.getByTestId("computer-use-toggle")).toBeVisible();
+  await renderBots();
+  await expect.poll(() => fixture.request.mock.calls.length).toBe(1);
   expect(container.querySelector('[data-testid="computer-use-bots"]')).toBeNull();
+});
+
+test("a paired device is offered no Bot switches and reads nothing", async () => {
+  fixture.local = false;
+  await renderBots();
+  expect(container.querySelector('[data-testid="computer-use-bots"]')).toBeNull();
+  expect(fixture.request).not.toHaveBeenCalled();
+});
+
+test("Talk, it clicks has its own card and follows the computer use switch", async () => {
+  Surface = TalkControlHostSetting;
+  await render();
+  await expect.element(page.getByTestId("talk-control")).toBeVisible();
+  await expect
+    .element(page.getByText("Turn on computer use in Permissions to use Talk, it clicks."))
+    .toBeVisible();
+  const panel = page.getByTestId("talk-control").element() as HTMLElement;
+  expect(getComputedStyle(panel).paddingLeft).not.toBe("0px");
+  expect(fixture.talk).not.toHaveBeenCalled();
+  await page.screenshot({ path: `../../../../.vitest-screenshots/talk-control-card.png` });
 });
