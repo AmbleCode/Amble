@@ -1,354 +1,347 @@
 package org.amble.wear
 
+import android.Manifest
 import android.app.RemoteInput
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
+import android.view.WindowManager
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.wear.ambient.AmbientLifecycleObserver
 import androidx.wear.compose.foundation.lazy.AutoCenteringParams
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.ScalingLazyListScope
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
-import androidx.wear.compose.material.Chip
-import androidx.wear.compose.material.ChipDefaults
+import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
+import androidx.wear.compose.material.Colors
 import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.PositionIndicator
 import androidx.wear.compose.material.Scaffold
-import androidx.wear.compose.material.Text
+import androidx.wear.compose.material.SwipeToDismissBox
+import androidx.wear.compose.material.TimeText
+import androidx.wear.compose.material.scrollAway
 import androidx.wear.input.RemoteInputIntentHelper
-import java.util.UUID
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.json.JSONObject
+
+/** A tile, complication or shortcut that asks for a call. */
+const val EXTRA_TALK = "org.amble.wear.TALK"
 
 class MainActivity : ComponentActivity() {
+  private lateinit var client: WatchClient
+  private var microphone: ((Boolean) -> Unit)? = null
+  private val permission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+    microphone?.invoke(granted)
+    microphone = null
+  }
+
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    val link = PhoneLink(applicationContext)
-    setContent { MaterialTheme { AmbleWatch(link, lifecycle) } }
+    client = WatchClient.shared(this)
+    client.requestMicrophone = { answer ->
+      if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) answer(true)
+      else {
+        microphone = answer
+        permission.launch(Manifest.permission.RECORD_AUDIO)
+      }
+    }
+    // Keeps the app, dimmed, on an always-on display instead of dropping to the watch face.
+    runCatching {
+      lifecycle.addObserver(AmbientLifecycleObserver(this, object : AmbientLifecycleObserver.AmbientLifecycleCallback {}))
+    }
+    lifecycleScope.launch {
+      repeatOnLifecycle(Lifecycle.State.RESUMED) {
+        client.refresh()
+        var waited = 0
+        while (true) {
+          delay(1_000)
+          client.dropExpired()
+          // Faster while a sent note waits for its reply.
+          if (++waited >= if (client.isAwaitingReply) 3 else 30) {
+            waited = 0
+            client.refresh()
+          }
+        }
+      }
+    }
+    val version = runCatching {
+      packageManager.getPackageInfo(packageName, 0).let { "${it.versionName} (${it.longVersionCode})" }
+    }.getOrDefault("")
+    setContent { AmbleWatch(client, version) }
+    if (savedInstanceState == null) talk(intent)
   }
-}
 
-private const val REFRESH_MS = 30_000L
-private const val MAX_NOTE = 2000
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    talk(intent)
+  }
 
-/** What is open. Ids are looked up in the current snapshot, never kept as copies. */
-private sealed interface Screen {
-  data object Home : Screen
-  data class OpenChat(val conversationId: String) : Screen
-  data class OpenAsk(val id: String) : Screen
-  data class Review(val conversationId: String, val text: String) : Screen
-  data class Confirm(val back: Screen, val command: String, val allow: () -> Unit) : Screen
+  private fun talk(intent: Intent?) {
+    if (intent?.getBooleanExtra(EXTRA_TALK, false) == true) {
+      intent.removeExtra(EXTRA_TALK)
+      client.requestCall("complication")
+    }
+  }
+
+  override fun onResume() {
+    super.onResume()
+    client.sceneChanged(Scene.ACTIVE)
+  }
+
+  override fun onPause() {
+    client.sceneChanged(Scene.INACTIVE)
+    super.onPause()
+  }
+
+  override fun onStop() {
+    if (!isChangingConfigurations) client.sceneChanged(Scene.BACKGROUND)
+    super.onStop()
+  }
+
+  override fun onDestroy() {
+    client.requestMicrophone = null
+    super.onDestroy()
+  }
+
+  /** The screen stays on while something is being recorded, said or called. */
+  fun keepAwake(value: Boolean) {
+    if (value) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+  }
 }
 
 @Composable
-private fun AmbleWatch(link: PhoneLink, lifecycle: Lifecycle) {
-  var snapshot by remember { mutableStateOf<Snapshot?>(null) }
-  var screen by remember { mutableStateOf<Screen>(Screen.Home) }
-  /** What became of the last thing the person did. */
-  var notice by remember { mutableStateOf<String?>(null) }
-  /** Why the phone could not be asked, until it answers again. */
-  var failure by remember { mutableStateOf<String?>(null) }
-  var busy by remember { mutableStateOf(false) }
+private fun AmbleWatch(client: WatchClient, version: String) {
+  val context = LocalContext.current
+  val nav = remember { Nav() }
   var now by remember { mutableStateOf(System.currentTimeMillis()) }
-  val scope = rememberCoroutineScope()
-  val homeList = remember { ScalingLazyListState(initialCenterItemIndex = 0) }
-  // Every other screen starts at its top, wherever the list behind it was scrolled to.
-  val list =
-    if (screen == Screen.Home) homeList
-    else remember(screen) { ScalingLazyListState(initialCenterItemIndex = 0) }
-
-  /** A new notice is the first line, so bring it on screen. */
-  fun showTop(target: ScalingLazyListState = list) {
-    scope.launch { target.scrollToItem(0) }
-  }
-
-  fun receive(incoming: Snapshot) {
-    snapshot = nextSnapshot(snapshot, incoming, System.currentTimeMillis())
-    now = System.currentTimeMillis()
-    // Nothing waits any more, so stop saying that something does.
-    if (notice == WAITING_SENTENCE && snapshot?.chats?.none { it.queuedId != null } == true) {
-      notice = null
-    }
-  }
-
-  suspend fun refresh(): Boolean {
-    val reply = link.request(JSONObject().put("version", 1).put("action", "refresh"))
-    val received = reply?.optJSONObject("snapshot")?.let(::parseSnapshot)
-    if (received != null) {
-      receive(received)
-      failure = null
-    } else {
-      failure = recovery(reply?.optString("code"))
-    }
-    return received != null
-  }
-
-  DisposableEffect(link) {
-    val listener = link.listener {
-      receive(it)
-      if (it.fresh(System.currentTimeMillis())) failure = null
-    }
-    link.add(listener)
-    onDispose { link.remove(listener) }
-  }
-  LaunchedEffect(link) {
-    link.last()?.let(::receive)
+  var deferred by remember { mutableStateOf<String?>(null) }
+  LaunchedEffect(Unit) {
     while (true) {
-      delay(5_000)
       now = System.currentTimeMillis()
-      // Old status is dropped even when no newer snapshot arrives.
-      if (snapshot?.retained(now) == false) snapshot = null
+      delay(1_000)
     }
   }
-  // As on the Apple Watch: ask when the app comes to the front, and again while it stays there.
-  LaunchedEffect(link, lifecycle) {
-    lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-      now = System.currentTimeMillis()
-      while (true) {
-        refresh()
-        delay(REFRESH_MS)
-      }
-    }
-  }
+  val busy = client.call != null || client.voiceState.busy || client.speaking
+  LaunchedEffect(busy) { (context as? MainActivity)?.keepAwake(busy) }
 
-  // Outside the list, so the result is not lost when the list or the activity is rebuilt.
-  var replyTo by rememberSaveable { mutableStateOf<String?>(null) }
+  // Outside the lists, so the text is not lost when the activity is rebuilt.
+  var typing by rememberSaveable { mutableStateOf<String?>(null) }
   val input = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-    val text = it.data?.let { data: Intent -> RemoteInput.getResultsFromIntent(data) }
+    val text = it.data?.let { data -> RemoteInput.getResultsFromIntent(data) }
       ?.getCharSequence("reply")?.toString()?.trim().orEmpty()
-    val chatId = replyTo
-    if (chatId == null || text.isEmpty()) return@rememberLauncherForActivityResult
-    if (text.length > MAX_NOTE) {
-      notice = "That reply is too long to send from the watch."
-      showTop()
-    } else {
-      notice = null
-      screen = Screen.Review(chatId, text)
-    }
+    val conversation = typing
+    typing = null
+    if (conversation != null && text.isNotEmpty()) client.edit(conversation, text)
   }
-
-  /** The watch's own voice and keyboard input. The text is reviewed before it is sent. */
-  fun reply(conversationId: String) {
+  val type: (String, String) -> Unit = { conversation, label ->
     val intent = RemoteInputIntentHelper.createActionRemoteInputIntent()
-    RemoteInputIntentHelper.putRemoteInputsExtra(
-      intent,
-      listOf(RemoteInput.Builder("reply").setLabel("Reply").build()),
-    )
-    replyTo = conversationId
+    RemoteInputIntentHelper.putRemoteInputsExtra(intent, listOf(RemoteInput.Builder("reply").setLabel(label).build()))
+    typing = conversation
     // Launched without asking first: package visibility hides the input screen from such a query.
     try {
       input.launch(intent)
     } catch (_: ActivityNotFoundException) {
-      notice = "This watch has no input screen."
-      showTop()
+      Toast.makeText(context, "This watch has no input screen.", Toast.LENGTH_LONG).show()
     }
   }
 
-  val current = snapshot
-  val fresh = current?.fresh(now) == true
-
-  /** Sends one action bound to the snapshot on screen and reports only what was confirmed. */
-  fun act(back: Screen, decision: String?, fill: JSONObject.() -> Unit) {
-    val session = current?.sessionId ?: return
-    if (busy) return
-    busy = true
-    screen = back
-    notice = "Sending…"
-    // The same screen keeps its scroll position, so show where the outcome appears.
-    showTop(if (back == Screen.Home) homeList else list)
-    val messageId = UUID.randomUUID().toString()
-    val body = JSONObject().put("version", 1).put("sessionId", session).apply(fill)
-    if (body.getString("action") != "cancelQueued") body.put("messageId", messageId)
-    scope.launch {
-      val reply = link.request(body)
-      val result =
-        if (body.getString("action") == "cancelQueued" && reply?.optBoolean("ok") == true) "Cancelled."
-        else outcomeSentence(reply, messageId, decision)
-      refresh()
-      notice = result
-      busy = false
+  val ui = Ui(client, nav, now, type, version)
+  // Back to the call once the note reviewed during it has gone.
+  LaunchedEffect(client.callTurns.size) {
+    if (client.call != null && client.callHidden && client.callTurns.lastOrNull()?.person == true &&
+      (nav.current is Route.Note || nav.current is Route.AgentPage)
+    ) {
+      nav.back()
+      client.callHidden = false
     }
   }
 
-  BackHandler(enabled = screen != Screen.Home) {
-    screen = when (val open = screen) {
-      is Screen.Confirm -> open.back
-      is Screen.Review -> Screen.OpenChat(open.conversationId)
-      else -> Screen.Home
+  val inCall = client.hasCallScreen && !client.callHidden && nav.current !is Route.Confirm
+  val hideCall = {
+    if (client.incomingCall != null || client.call != null || client.connectingCall != null) client.callHidden = true
+    else {
+      client.dismissFailedCall()
+      client.dismissEndedCall()
     }
-    notice = null
   }
+  BackHandler(enabled = inCall || nav.stack.size > 1) { if (inCall) hideCall() else nav.back() }
 
-  Scaffold(positionIndicator = { PositionIndicator(scalingLazyListState = list) }) {
-  // A new list per screen, so none opens at the scroll position of the one before it.
-  key(list) {
-  // The default centres the second item, so a round screen cuts off the first one for good.
-  ScalingLazyColumn(
-    modifier = Modifier.fillMaxWidth(),
-    state = list,
-    autoCentering = AutoCenteringParams(itemIndex = 0),
-  ) {
-    notice?.let { line(it) }
-    failure?.let { line(it) }
-    when (val open = screen) {
-      Screen.Home -> {
-        if (current == null) {
-          // A failed check already says to open Amble on the phone.
-          if (failure == null) line("Open Amble on your phone to share chats with this watch.")
-        } else if (!fresh) line("Last known status. Refresh before acting.")
-        current?.asks?.forEach { ask ->
-          row("! ${ask.botName}", ask.title) { notice = null; screen = Screen.OpenAsk(ask.id) }
-        }
-        current?.chats?.forEach { chat ->
-          row("${chat.mark} ${chat.title}", chat.statusLabel) {
-            notice = null
-            screen = Screen.OpenChat(chat.conversationId)
-          }
-        }
-        if (current != null && current.chats.isEmpty()) line("No chats.")
-        row("Check connection", null) {
-          notice = "Checking…"
-          failure = null
-          showTop()
-          scope.launch { notice = if (refresh()) "Connected to your phone." else null }
-        }
-      }
-
-      is Screen.OpenAsk -> {
-        val ask = current?.asks?.find { it.id == open.id }
-        if (ask == null) line("This request is no longer waiting.")
-        else {
-          line("${ask.botName} · ${ask.computer}")
-          line(ask.title)
-          line(ask.command ?: ask.summary)
-          if (ask.redacted) line("A secret was hidden.")
-          ask.blockedSentence?.let { line(it) }
-          fun answer(decision: String) = act(Screen.Home, decision) {
-            put("action", "answer").put("askId", ask.id).put("decision", decision)
-          }
-          val live = fresh && !busy && !ask.expired(now)
-          if (live && ask.canAllow) row("Allow once", null) {
-            screen = Screen.Confirm(open, ask.command ?: ask.summary) { answer("allow") }
-          }
-          if (live && ask.deny) row("Deny", null) { answer("deny") }
-        }
-      }
-
-      is Screen.OpenChat -> {
-        val chat = current?.chats?.find { it.conversationId == open.conversationId }
-        if (current == null || chat == null) line("This chat is no longer shared.")
-        else {
-          line("${chat.mark} ${chat.title}")
-          line("${chat.statusLabel} · ${chat.computer}")
-          val approval = chat.approval
-          if (approval == null && chat.status == "needsInput") {
-            line("Review this request on your phone.")
-          }
+  val accent = accentColor(client.snapshot?.accent)
+  MaterialTheme(colors = Colors(primary = accent, primaryVariant = accent, onPrimary = androidx.compose.ui.graphics.Color.Black)) {
+    CompositionLocalProvider(LocalNow provides now) {
+      val holder = rememberSaveableStateHolder()
+      val under: Route? = if (inCall) nav.current else nav.stack.getOrNull(nav.stack.size - 2)
+      SwipeToDismissBox(
+        onDismissed = { if (inCall) hideCall() else nav.back() },
+        backgroundKey = under?.toString() ?: "none",
+        contentKey = if (inCall) "call" else nav.current.toString(),
+        hasBackground = under != null,
+        modifier = Modifier.fillMaxSize(),
+      ) { isBackground ->
+        if (inCall && !isBackground) {
+          val approval = callApproval(client, now)?.takeIf { it.id != deferred }
           if (approval != null) {
-            line(approval.title)
-            line(approval.command ?: approval.detail)
-            if (approval.redacted) line("A secret was hidden.")
-            fun respond(decision: String) = act(open, decision) {
-              put("action", "respond").put("targetId", chat.id)
-                .put("approvalId", approval.id).put("decision", decision)
-            }
-            if (approval.truncated) line("Too long to show in full. Allow it on your phone.")
-            else if (fresh && !busy) row("Allow once", null) {
-              screen = Screen.Confirm(open, approval.command ?: approval.detail) { respond("allow") }
-            }
-            if (fresh && !busy) row("Deny", null) { respond("deny") }
+            key("approval") { Page { state -> { callApprovalCard(ui, approval) { deferred = approval.id } } } }
+          } else {
+            val stamp = stamp(client)
+            key("call") { Page { _ -> { callPage(ui, stamp) } } }
           }
-          if (chat.latestReply.isNotEmpty()) line(chat.latestReply)
-          if (chat.queuedId == null) queueSentence(chat.queueResult)?.let { line(it) }
-          if (chat.queuedId != null) {
-            line("One message is waiting for this chat.")
-            if (fresh && !busy) row("Cancel waiting message", null) {
-              act(open, null) {
-                put("action", "cancelQueued").put("targetId", chat.id).put("queueId", chat.queuedId)
-              }
-            }
-          }
-          if (fresh && !busy) {
-            replyRow { reply(chat.conversationId) }
-            current.quickAsks.forEach { text ->
-              row(text, null) { screen = Screen.Review(chat.conversationId, text) }
-            }
-          }
+        } else {
+          val route = if (isBackground) under else nav.current
+          if (route != null) holder.SaveableStateProvider(route.toString()) { Screen(ui, route) }
         }
       }
-
-      is Screen.Review -> {
-        val chat = current?.chats?.find { it.conversationId == open.conversationId }
-        line(open.text)
-        if (chat == null) line("This chat is no longer shared.")
-        else if (fresh && !busy) {
-          fun send(wait: Boolean) = act(Screen.OpenChat(chat.conversationId), null) {
-            put("action", "send").put("targetId", chat.id).put("text", open.text)
-            if (wait) put("queueIfBusy", true)
-          }
-          line("To ${chat.title}")
-          row("Send", null) { send(false) }
-          // The phone holds a note back only while the chat waits on the person.
-          if (chat.status == "needsInput") row("Send when it is free", null) { send(true) }
-        } else line("Waiting for your phone.")
-      }
-
-      is Screen.Confirm -> {
-        line("Allow this once?")
-        line(open.command)
-        row("Allow once", null) { open.allow() }
-        row("Cancel", null) { screen = open.back }
-      }
     }
-    // Actions are hidden on an old snapshot, so every screen can ask for a new one.
-    if (!fresh && !busy && screen != Screen.Home) {
-      row("Refresh", null) { scope.launch { refresh() } }
-    }
-  }
-  }
   }
 }
 
-private fun ScalingLazyListScope.line(text: String) {
-  item {
-    Text(text, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
-  }
+@Composable
+private fun stamp(client: WatchClient): Stamp {
+  val updated = client.snapshot?.updatedAt ?: 0
+  return Stamp(clockTime(updated), relative(updated))
 }
 
-private fun ScalingLazyListScope.row(label: String, secondary: String?, onClick: () -> Unit) {
-  item {
-    Chip(
+/** One scrolling page with the time above it. */
+@Composable
+private fun Page(content: @Composable (ScalingLazyListState) -> (ScalingLazyListScope.() -> Unit)) {
+  val state = rememberScalingLazyListState(initialCenterItemIndex = 0)
+  val body = content(state)
+  // The time leaves with the top of the page instead of covering what scrolls under it.
+  Scaffold(timeText = { TimeText(modifier = Modifier.scrollAway(state, itemIndex = 0)) }, positionIndicator = { PositionIndicator(scalingLazyListState = state) }) {
+    // The default centres the second item, so a round screen cuts off the first one for good.
+    ScalingLazyColumn(
       modifier = Modifier.fillMaxWidth(),
-      colors = ChipDefaults.secondaryChipColors(),
-      label = { Text(label, maxLines = 2) },
-      secondaryLabel = secondary?.let { { Text(it, maxLines = 1) } },
-      onClick = onClick,
+      state = state,
+      autoCentering = AutoCenteringParams(itemIndex = 0),
+      content = body,
     )
   }
 }
 
-private fun ScalingLazyListScope.replyRow(onClick: () -> Unit) {
-  item {
-    Chip(modifier = Modifier.fillMaxWidth(), label = { Text("Reply") }, onClick = onClick)
+/** True once the marker with this key has been on screen. */
+@Composable
+private fun seen(state: ScalingLazyListState, marker: String, subject: Any?): Boolean {
+  var reached by remember(subject) { mutableStateOf(false) }
+  val visible by remember(state, marker) {
+    derivedStateOf { state.layoutInfo.visibleItemsInfo.any { it.key == marker } }
   }
+  LaunchedEffect(visible, subject) { if (visible) reached = true }
+  return reached
+}
+
+@Composable
+private fun Screen(ui: Ui, route: Route) {
+  val client = ui.client
+  val stamp = stamp(client)
+  when (route) {
+    Route.Home -> Page { { home(ui, stamp) } }
+    Route.Agents -> Page { { agents(ui, stamp) } }
+    Route.Requests -> Page { { requests(ui, stamp) } }
+    Route.Settings -> Page { { settings(ui, stamp) } }
+    Route.Voice -> Page { { voiceSettings(ui) } }
+    Route.CallLog -> {
+      var events by remember { mutableStateOf(client.recentCalls()) }
+      val times = logTime()
+      Page { { callLog(ui, events, times) { client.clearCallLog(); events = emptyList() } } }
+    }
+    Route.Problems -> {
+      var events by remember { mutableStateOf(client.recentProblems()) }
+      val times = logTime()
+      Page { { problemLog(ui, events, times) { client.clearProblems(); events = emptyList() } } }
+    }
+    is Route.BotPage -> {
+      var whole by rememberSaveable { mutableStateOf(false) }
+      val bot = ui.snapshot?.bots?.find { it.key == route.key }
+      // The reply is read when the Bot is opened and again when the phone has something newer.
+      LaunchedEffect(route.key, ui.snapshot?.updatedAt) { bot?.let(client::openBot) }
+      // A transcript only fills the draft: open the review screen for it.
+      val draft = client.draft(bot?.chat?.conversationId.orEmpty())
+      var wasEmpty by remember { mutableStateOf(draft.text.isEmpty()) }
+      LaunchedEffect(draft.text) {
+        if (wasEmpty && draft.text.isNotEmpty() && !draft.attempted && ui.nav.current == route) {
+          ui.nav.open(Route.Note(route.key))
+        }
+        wasEmpty = draft.text.isEmpty()
+      }
+      val age = client.botDetails[route.key]?.let { relative(it.updatedAt) }
+      Page { { botPage(ui, route.key, stamp, age, whole) { whole = true } } }
+    }
+    is Route.Note -> Page { { notePage(ui, route.key, stamp) } }
+    is Route.QuickAsks -> Page { { quickAsks(ui, route.key) } }
+    is Route.RoutinePage -> {
+      val bot = ui.snapshot?.bots?.find { it.key == route.botKey }
+      LaunchedEffect(route.routineId, ui.snapshot?.sessionId) { bot?.let { client.openRoutine(it, route.routineId) } }
+      val routine = client.routineDetails[route.routineId]
+      val next = routine?.nextRunAt?.let { weekdayTime(it) }
+      val lastRun = routine?.lastRun?.let {
+        when (it.status) {
+          "succeeded" -> "✓ Last run worked, ${relative(it.at)}"
+          "failed" -> "▲ Last run failed, ${relative(it.at)}"
+          else -> "Running since ${clockTime(it.at)}"
+        }
+      }
+      Page { { routinePage(ui, route.botKey, route.routineId, next, lastRun) } }
+    }
+    is Route.RequestPage -> {
+      // The request as first read, so its outcome can still be shown after it leaves the list.
+      val shown = remember { client.snapshot?.asks?.find { it.id == route.id } }
+      Page { state ->
+        val reached = seen(state, REQUEST_END, route.id)
+        val body: ScalingLazyListScope.() -> Unit = { requestPage(ui, route.id, shown, reached) }
+        body
+      }
+    }
+    is Route.AgentPage -> {
+      var read by remember { mutableStateOf(emptySet<String>()) }
+      val approval = ui.snapshot?.chats?.find { it.conversationId == route.conversation }?.approval?.id
+      Page { state ->
+        if (seen(state, APPROVAL_END, approval) && approval != null && approval !in read) read = read + approval
+        val body: ScalingLazyListScope.() -> Unit = { agentPage(ui, route.conversation, stamp, read) }
+        body
+      }
+    }
+    is Route.Confirm -> Page {
+      {
+        line(route.title, bold = true)
+        if (route.detail.isNotEmpty()) line(route.detail, color = Quiet, small = true)
+        row(route.action, tone = Tone.PRIMARY) {
+          ui.nav.back()
+          route.run()
+        }
+        row("Cancel") { ui.nav.back() }
+      }
+    }
+  }
+}
+
+@Composable
+private fun logTime(): (Long) -> String {
+  val context = LocalContext.current
+  val format = remember { android.text.format.DateFormat.getTimeFormat(context) }
+  return { format.format(it) }
 }

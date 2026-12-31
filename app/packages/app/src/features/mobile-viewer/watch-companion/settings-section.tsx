@@ -19,7 +19,7 @@ import { useWatchLiveCallsSetting } from "./live-calls-setting";
 import { useToast } from "@/contexts/toast-context";
 import { confirmDialog } from "@/utils/confirm-dialog";
 
-/** The watch's connection, what can be changed for it, and its problem log. iOS builds only. */
+/** The watch's connection, what can be changed for it, and its problem log. */
 export function WatchSettingsSection() {
   const module = useMemo(() => watchCompanionModule(), []);
   if (!module) return null;
@@ -185,15 +185,12 @@ function WatchSettingsContent({ module }: { module: NativeWatchModule }) {
         <SettingsCard>
           {/* Nothing is claimed until the phone has answered. */}
           {status ? <SettingsRow label={connection} /> : null}
-          {/* The Wear OS app has no calls. */}
-          {Platform.OS === "ios" ? (
-            <SettingsSwitch
-              label={t("watchCompanion.capabilities.liveCalls")}
-              value={liveCalls}
-              onValueChange={setLiveCalls}
-              testID="watch-live-calls"
-            />
-          ) : null}
+          <SettingsSwitch
+            label={t("watchCompanion.capabilities.liveCalls")}
+            value={liveCalls}
+            onValueChange={setLiveCalls}
+            testID="watch-live-calls"
+          />
         </SettingsCard>
       </SettingsSection>
       <QuickAsksSection />

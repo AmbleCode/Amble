@@ -12,6 +12,7 @@ import java.util.concurrent.TimeUnit
 
 private const val SNAPSHOT_PATH = "/amble/snapshot"
 private const val MAX_BYTES = 48_000
+private const val MAX_CALL_BYTES = 8_000
 private const val RETIRED = "{\"version\":1,\"sessionId\":\"00000000-0000-4000-8000-000000000000\"," +
   "\"updatedAt\":0,\"expiresAt\":0,\"total\":0,\"agents\":[]}"
 
@@ -28,6 +29,17 @@ class AmbleWatchCompanionModule : Module() {
     // One data item, replaced each time, so no backlog builds up on the watch.
     val request = PutDataRequest.create(SNAPSHOT_PATH).setData(bytes).setUrgent()
     Wearable.getDataClient(context).putDataItem(request)
+  }
+
+  /** A ring or its end, to every nearby watch. One that is away hears nothing: a ring is brief. */
+  private fun ring(value: String) {
+    val bytes = value.toByteArray()
+    if (bytes.size > MAX_CALL_BYTES) return
+    Wearable.getCapabilityClient(context)
+      .getCapability("amble_watch_app", CapabilityClient.FILTER_REACHABLE)
+      .addOnSuccessListener { info ->
+        for (node in info.nodes) Wearable.getMessageClient(context).sendMessage(node.id, "/amble/call", bytes)
+      }
   }
 
   private fun status(): Map<String, Any> {
@@ -71,12 +83,12 @@ class AmbleWatchCompanionModule : Module() {
     }
     AsyncFunction("getStatus") { status() }
 
-    // Calls, background time and a watch problem log are not part of the Wear OS app.
-    AsyncFunction("ring") { _: String -> }
+    AsyncFunction("ring") { payload: String -> ring(payload) }
+    // Android needs no extra background time for a waiting note.
     AsyncFunction("holdForPending") { _: Boolean -> }
-    AsyncFunction("getProblemLog") { "" }
-    AsyncFunction("exportProblemLog") { null as String? }
-    AsyncFunction("clearProblemLog") { }
+    AsyncFunction("getProblemLog") { WearProblemLog.preview(context) }
+    AsyncFunction("exportProblemLog") { WearProblemLog.export(context) }
+    AsyncFunction("clearProblemLog") { WearProblemLog.clear(context) }
 
     OnDestroy { WearRequests.detach() }
   }
