@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { withoutUnknownPermissions } from "@getpaseo/protocol/daemon-permissions";
 import {
   withLegacyDesktopControl,
   withoutDesktopControl,
@@ -9608,7 +9609,7 @@ export class DaemonClientCore extends AmbleClientHost {
     });
     try {
       // COMPAT(botsWireNames): a 0.2.3 host spells Bots messages with their former names.
-      parsedJson = botsWireToCurrent(JSON.parse(payload));
+      parsedJson = withoutUnknownPermissions(botsWireToCurrent(JSON.parse(payload)));
     } catch {
       this.traceInstant("paseo.ws.json.invalid");
       return;

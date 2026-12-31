@@ -8,6 +8,7 @@ import Link from "lucide-react-native/icons/link";
 import type { HostProfile } from "@/types/host-connection";
 import { useHosts, useHostMutations, type PasswordRequiredPairing } from "@/runtime/host-runtime";
 import { uriHostLabel } from "./direct-connection";
+import { pairingErrorMessage } from "@/utils/pairing-error";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { getIsElectron, isWeb } from "@/constants/platform";
 import {
@@ -184,8 +185,7 @@ function PairLinkModalContent({
           setNeedsPassword(isPasswordRefusal(rejection));
           return;
         }
-        const message =
-          error instanceof Error ? error.message : t("pairing.link.errors.unableToPair");
+        const message = pairingErrorMessage(error, t("pairing.link.errors.unableToPair"));
         setErrorMessage(message);
         if (!isMobile) {
           Alert.alert(t("pairing.link.alert.failedTitle"), message);

@@ -338,3 +338,20 @@ test.each([null, undefined])(
     expect(f.forget).not.toHaveBeenCalled();
   },
 );
+
+test("a v0.2.9 computer's reply naming desktop.control, left out of its code, enrolls", async () => {
+  const code = ["daemon.read", "desktop.use", "permissions.manage"] as const;
+  const f = fixture(async () => ({
+    principalId: "principal-1",
+    label: "Phone",
+    credential: "credential-1",
+    permissions: [...code, "desktop.control"],
+  }));
+  await f.client.enroll({
+    kind: "amble-owner-v1",
+    code: "123456",
+    offer,
+    permissions: [...code],
+  });
+  expect(f.saved).toHaveLength(1);
+});

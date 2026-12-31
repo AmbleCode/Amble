@@ -24,6 +24,8 @@ import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { ICON_SIZE, type Theme } from "@/styles/theme";
 import type { HostProfile } from "@/types/host-connection";
+import { describePairingFailure } from "@/features/account-billing/account/pair-failure";
+import { pairingErrorMessage } from "@/utils/pairing-error";
 
 const ThemedLoadingSpinner = withUnistyles(LoadingSpinner);
 const ThemedCircleAlert = withUnistyles(CircleAlert);
@@ -86,6 +88,19 @@ function needsPairing(
 function pairingActionLabel(pending: boolean, selectedCount: number) {
   if (pending) return "Pairing…";
   return selectedCount ? "Pair and continue" : "Continue";
+}
+
+const NOT_CONNECTED_MESSAGE =
+  "Could not connect this computer. Check that Amble is running and try again.";
+
+/** The reason the computer or relay gave, when there is one to show. */
+function accountPairingError(error: unknown): string {
+  if (error instanceof Error && error.name === "ZodError")
+    return pairingErrorMessage(error, NOT_CONNECTED_MESSAGE);
+  const { code } = describePairingFailure(error);
+  return code === "PAIRING_REQUEST_FAILED"
+    ? NOT_CONNECTED_MESSAGE
+    : `Could not connect this computer. ${pairingErrorMessage(new Error(code), "")}`.trim();
 }
 
 const SIGNED_OUT_MESSAGE = "Sign in to see your computers, or scan a relay Full Access invitation.";
@@ -318,9 +333,9 @@ export function BrowserAccountComputers({
           isNewHost: true,
         });
       }
-    } catch {
+    } catch (failure) {
       if (operation === generation.current && isAccountSessionCurrent(userId, accountGeneration))
-        setError("Could not connect this computer. Check that Amble is running and try again.");
+        setError(accountPairingError(failure));
     } finally {
       admissionPending.current = false;
       if (operation === generation.current) setBusy(false);

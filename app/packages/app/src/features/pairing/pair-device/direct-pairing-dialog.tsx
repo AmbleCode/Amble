@@ -304,5 +304,5 @@ function requestFailure(failure: unknown): string {
     return pairingFailure(failure);
   if (failure instanceof Error && failure.message === "OWNER_PAIRING_RATE_LIMITED")
     return "Too many requests. Wait a minute and try again. (OWNER_PAIRING_RATE_LIMITED)";
-  return "Couldn't reach this computer. Check that Amble is open and try again. (PAIRING_REQUEST_FAILED)";
+  return "Couldn't reach this computer. Check that Amble is open there and its firewall allows Amble. (PAIRING_REQUEST_FAILED)";
 }
