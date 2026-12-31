@@ -96,7 +96,12 @@ function open(name: string, bytes: Uint8Array, mimeType: string, size = bytes.le
     associations: {},
   });
   if (!panel?.builtin) throw new Error(`no built-in panel for ${name}`);
-  const props = { file } as BuiltinFilePanelProps;
+  const props = {
+    file,
+    host: { id: "host" },
+    workspaceId: "workspace",
+    params: { path: file.path },
+  } as unknown as BuiltinFilePanelProps;
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);

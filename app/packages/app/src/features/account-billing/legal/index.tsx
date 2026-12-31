@@ -114,7 +114,9 @@ export function LegalSection() {
       >
         {/* The notices are megabytes long. One text view for a whole document crashes the
             app, so only the blocks near the screen are drawn. */}
+        {/* A list per document: cell sizes measured for one leave blank gaps in the next. */}
         <FlatList
+          key={document.file}
           testID="legal-document"
           style={styles.list}
           data={blocks}
