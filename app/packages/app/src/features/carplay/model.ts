@@ -103,6 +103,12 @@ export interface CarPlayChatRow {
   agentId: string;
 }
 
+export interface CarPlayVoicePicker {
+  botId: string;
+  selectedVoiceId: string;
+  choices: { id: string; label: string }[];
+}
+
 export interface CarPlayVoiceInput {
   phase: "disabled" | "starting" | "listening" | "submitting" | "waiting" | "playing" | "stopping";
   active: boolean;
@@ -136,6 +142,7 @@ export interface CarPlayBuildInput {
   shortcuts?: readonly { id: string; title: string }[];
   /** A call from the car is waiting for its computer to connect. */
   connecting?: boolean;
+  voicePicker?: CarPlayVoicePicker | null;
 }
 
 export interface CarPlaySnapshot {
@@ -149,6 +156,7 @@ export interface CarPlaySnapshot {
   placeholder: string | null;
   /** Why the Voice tab lists no Bots; null while it lists some. */
   botsPlaceholder: string | null;
+  voicePicker: CarPlayVoicePicker | null;
   jobs: CarPlayJob[];
   shortcuts: { id: string; title: string }[];
   voice: {
@@ -397,6 +405,15 @@ function activeBotFields(
   return { name: bot?.name ?? null, picture: bot?.picture ?? null, colors: bot?.colors ?? [] };
 }
 
+function voicePickerFor(
+  input: CarPlayBuildInput,
+  selectedBotId: string | null,
+): CarPlayVoicePicker | null {
+  const picker = input.voicePicker;
+  if (!input.admitted || input.accessBlocked || picker?.botId !== selectedBotId) return null;
+  return picker ?? null;
+}
+
 export function buildCarPlaySnapshot(input: CarPlayBuildInput): CarPlaySnapshot {
   const hosts = hostRows(input.hosts);
   const bots = botRows(input.bots);
@@ -438,6 +455,7 @@ export function buildCarPlaySnapshot(input: CarPlayBuildInput): CarPlaySnapshot 
     activeChatId: cleanId(input.activeChatId),
     placeholder,
     botsPlaceholder: bots.length > 0 ? null : botsPlaceholder(input, hosts),
+    voicePicker: voicePickerFor(input, selectedBotId),
     jobs: (input.jobs ?? []).slice(0, CARPLAY_MAX_LIST_ITEMS),
     shortcuts: shortcutRows(input),
     voice: {

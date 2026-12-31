@@ -22,6 +22,7 @@ struct CarPlayBrowseHandlers {
   var openJob: (AmbleCarPlaySnapshot.Job) -> Void = { _ in }
   var runShortcut: (String) -> Void = { _ in }
   var selectHost: (String) -> Void = { _ in }
+  var showVoices: () -> Void = {}
 }
 
 enum CarPlayHomeTab: Int, CaseIterable, Equatable {
@@ -398,7 +399,43 @@ enum CarPlayBrowseTemplateFactory {
     return template
   }
 
-  /// The Voice tab: computers, then Bots, capped so total items stay within CarPlay's driving
+  static func voiceList(
+    botName: String,
+    picker: AmbleCarPlaySnapshot.VoicePicker,
+    select: @escaping @MainActor (String) -> Void
+  ) -> CPListTemplate {
+    let list = CPListTemplate(title: "Voice for \(botName)", sections: [])
+    let cap = drivingItemCap
+    let needsPages = cap > 1 && picker.choices.count > cap
+    let pageSize = needsPages ? cap - 1 : cap
+
+    @MainActor
+    func showPage(_ page: Int, on list: CPListTemplate) {
+      let start = page * pageSize
+      var items = picker.choices.dropFirst(start).prefix(pageSize).map { choice in
+        optionItem(
+          title: choice.label, detail: nil, symbol: "waveform",
+          isSelected: choice.id == picker.selectedVoiceId
+        ) { select(choice.id) }
+      }
+      if needsPages {
+        let more = start + pageSize < picker.choices.count
+        items.append(
+          row(more ? "More voices" : "First voices", detail: nil,
+            image: symbolImage("chevron.right")) { [weak list] in
+            if let list { showPage(more ? page + 1 : 0, on: list) }
+          }
+        )
+      }
+      list.updateSections([CPListSection(items: items)])
+    }
+
+    let selected = picker.choices.firstIndex { $0.id == picker.selectedVoiceId } ?? 0
+    showPage(needsPages ? selected / pageSize : 0, on: list)
+    return list
+  }
+
+  /// The Voice tab: speaking voice, computers, then Bots, capped so total items stay within CarPlay's driving
   /// limit while keeping the currently selected row visible.
   static func voiceSections(
     hosts: [AmbleCarPlaySnapshot.Host],
@@ -406,17 +443,28 @@ enum CarPlayBrowseTemplateFactory {
     selectedHostId: String?,
     selectedBotId: String?,
     botsPlaceholder: String? = nil,
+    voicePicker: AmbleCarPlaySnapshot.VoicePicker? = nil,
     handlers: CarPlayBrowseHandlers,
     limit: Int? = nil
   ) -> [CPListSection] {
     let cap = max(0, limit ?? drivingItemCap)
+    guard cap > 0 else { return [] }
+    var sections: [CPListSection] = []
+    if let voicePicker, let bot = bots.first(where: { $0.id == voicePicker.botId }) {
+      let current = voicePicker.choices.first { $0.id == voicePicker.selectedVoiceId }
+      let item = row(
+        "Speaking voice", detail: current.map { "\(bot.name) · \($0.label)" } ?? bot.name,
+        image: symbolImage("waveform"), action: handlers.showVoices)
+      sections.append(CPListSection(items: [item]))
+    }
+    let budget = cap - sections.count
+    guard budget > 0 else { return sections }
     let hostBudget = hosts.isEmpty
       ? 0
-      : min(hosts.count, max(1, min(6, cap - (bots.isEmpty ? 0 : 1))))
+      : min(hosts.count, max(1, min(6, budget - (bots.isEmpty ? 0 : 1))))
     let visibleHosts = visibleIndices(hosts, cap: hostBudget) { $0.id == selectedHostId }
-    let botBudget = max(0, cap - visibleHosts.count)
+    let botBudget = max(0, budget - visibleHosts.count)
     let visibleBots = visibleIndices(bots, cap: botBudget) { $0.id == selectedBotId }
-    var sections: [CPListSection] = []
     if !visibleHosts.isEmpty {
       sections.append(
         CPListSection(
@@ -449,7 +497,7 @@ enum CarPlayBrowseTemplateFactory {
           header: "Bots",
           sectionIndexTitle: nil
         ))
-    } else if !visibleHosts.isEmpty, visibleHosts.count < cap, let botsPlaceholder {
+    } else if !visibleHosts.isEmpty, visibleHosts.count < budget, let botsPlaceholder {
       let waiting = CPListItem(text: botsPlaceholder, detailText: nil)
       waiting.isEnabled = false
       sections.append(

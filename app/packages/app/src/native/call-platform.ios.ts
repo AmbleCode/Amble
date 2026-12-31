@@ -114,6 +114,14 @@ function inboxActionOf(payload: Record<string, unknown>): CarPlayAction | null {
   return requestId && choiceId ? { type: "answer", jobId, requestId, choiceId } : null;
 }
 
+function voiceChoiceActionOf(payload: Record<string, unknown>): CarPlayAction | null {
+  const id = (field: unknown) =>
+    typeof field === "string" && field.length > 0 && field.length <= 200 ? field : null;
+  const botId = id(payload.botId);
+  const voiceId = id(payload.voiceId);
+  return botId && voiceId ? { type: "selectVoice", botId, voiceId } : null;
+}
+
 function actionOf(payload: Record<string, unknown>): CarPlayAction | null {
   const id = (field: unknown) =>
     typeof field === "string" && field.length > 0 && field.length <= 200 ? field : null;
@@ -147,6 +155,8 @@ function actionOf(payload: Record<string, unknown>): CarPlayAction | null {
       const botId = id(payload.botId);
       return botId ? { type: "selectBot", botId } : null;
     }
+    case "selectVoice":
+      return voiceChoiceActionOf(payload);
     case "selectHost": {
       const hostId = id(payload.hostId);
       return hostId ? { type: "selectHost", hostId } : null;

@@ -8,7 +8,7 @@ import {
 } from "@/features/account-billing/age-assurance";
 import { useAllDirectoryDemand } from "@/hooks/use-directory-demand";
 import { useAccountServiceState } from "@/features/account-billing/account/session/signed-in";
-import { liveCallVoiceFor } from "@/features/voice/reply-speech";
+import { liveCallVoiceFor, useHostKokoroVoices } from "@/features/voice/reply-speech";
 import {
   getHostRuntimeStore,
   useHostRegistryLoaded,
@@ -27,6 +27,7 @@ import {
   subscribeCallPlatform,
   type CarPlayAction,
 } from "@/native/call-platform";
+import { botVoiceComputerId } from "../agent-session/bots/computer/resolve-computer";
 import { dotsRepository } from "../agent-session/bots/device-store";
 import { BotsHostSyncOwner } from "../agent-session/bots/host-sync";
 import type { DotChat, DotsData } from "../agent-session/bots/model";
@@ -44,6 +45,7 @@ import { waitForHost } from "./wait-for-host";
 import {
   applyCarPlayInterruption,
   buildCarPlaySnapshot,
+  CARPLAY_MAX_LIST_ITEMS,
   decideCarPlayStart,
   endsCallOnCarDisconnect,
   pickCarPlayBot,
@@ -215,6 +217,32 @@ function ActiveCarPlayBridge() {
     );
   }, [bots, voice?.activeAgentId, voice?.activeServerId, voiceActive, voiceChat]);
 
+  const voiceBot = pickCarPlayBot(bots.slice(0, CARPLAY_MAX_LIST_ITEMS), {
+    selected: selectedBotId ?? activeBotId,
+  });
+  const voiceDot = dots.data.dots.find((dot) => dot.id === voiceBot?.id);
+  const voiceComputerId = voiceDot ? botVoiceComputerId(voiceDot, dots.data) : null;
+  const voiceComputerOnline =
+    voiceComputerId !== null && statuses.get(voiceComputerId) === "online";
+  const hostVoices = useHostKokoroVoices(
+    syncForCar && voiceComputerOnline ? voiceComputerId : null,
+  );
+  const voicePicker = useMemo(() => {
+    if (!voiceDot || hostVoices.length === 0) return null;
+    const choices = [
+      { id: "default", label: "Computer default" },
+      ...hostVoices
+        .filter((option) => liveCallVoiceFor(option.id).voice)
+        .map(({ id, label }) => ({ id, label })),
+    ];
+    const saved = liveCallVoiceFor(voiceDot.voice);
+    return {
+      botId: voiceDot.id,
+      selectedVoiceId: saved.voice ? (voiceDot.voice ?? "default") : "default",
+      choices,
+    };
+  }, [hostVoices, voiceDot]);
+
   const snapshot = useMemo(
     () =>
       buildCarPlaySnapshot({
@@ -240,6 +268,7 @@ function ActiveCarPlayBridge() {
         activeChatId: effectiveActiveChatId,
         voiceAvailable: !!voice,
         microphoneDenied: microphoneDenied(),
+        voicePicker,
         voice: {
           phase: voice?.phase ?? "disabled",
           active: voiceActive,
@@ -279,6 +308,7 @@ function ActiveCarPlayBridge() {
       voice,
       voiceActive,
       voiceError,
+      voicePicker,
     ],
   );
   const snapshotJson = useMemo(() => JSON.stringify(snapshot), [snapshot]);
@@ -407,7 +437,7 @@ function ActiveCarPlayBridge() {
       } else {
         router.push({ pathname: "/dots", params: { specialist: botId } });
       }
-      const dot = dots.data.dots.find((row) => row.id === botId);
+      const dot = dotsRepository.getSnapshot().data.dots.find((row) => row.id === botId);
       const saved = liveCallVoiceFor(dot?.voice);
       carPlayStartedCall.current = true;
       try {
@@ -426,7 +456,7 @@ function ActiveCarPlayBridge() {
       }
       return true;
     },
-    [admitted, blocked, dots.data.dots, dots.ready, reachHost, toast, voice, voiceActive],
+    [admitted, blocked, dots.ready, reachHost, toast, voice, voiceActive],
   );
 
   // A tapped Bot also becomes the selected one, as a tap on the Voice tab makes it.
@@ -515,6 +545,31 @@ function ActiveCarPlayBridge() {
     [admitted, blocked, inbox, toast],
   );
 
+  const selectVoice = useCallback(
+    async (botId: string, voiceId: string) => {
+      if (
+        !isCarPlayConnected() ||
+        !snapshot.voicePicker ||
+        snapshot.voicePicker.botId !== botId ||
+        !snapshot.voicePicker.choices.some((choice) => choice.id === voiceId)
+      )
+        return;
+      const current = dotsRepository.getSnapshot();
+      const dot = current.data.dots.find((row) => row.id === botId);
+      if (!dot || botVoiceComputerId(dot, current.data) !== voiceComputerId) return;
+      const savedVoice = voiceId === "default" ? undefined : voiceId;
+      if (dot.voice === savedVoice) return;
+      const changed = dotsRepository.change((data) => ({
+        ...data,
+        dots: data.dots.map((row) => (row.id === botId ? { ...row, voice: savedVoice } : row)),
+      }));
+      if (changed) await dotsRepository.flush();
+      if (!changed || dotsRepository.getSnapshot().status !== "saved")
+        toast.error("Could not save the Bot's voice.");
+    },
+    [snapshot.voicePicker, toast, voiceComputerId],
+  );
+
   const performAction = useCallback(
     async (action: CarPlayAction) => {
       switch (action.type) {
@@ -547,6 +602,9 @@ function ActiveCarPlayBridge() {
           setVoiceError(null);
           return;
         }
+        case "selectVoice":
+          await selectVoice(action.botId, action.voiceId);
+          return;
         case "selectHost":
           selectHost(action.hostId);
           return;
@@ -568,6 +626,7 @@ function ActiveCarPlayBridge() {
       resolveTarget,
       runShortcut,
       selectHost,
+      selectVoice,
       startNewCall,
       startTarget,
       talkTo,

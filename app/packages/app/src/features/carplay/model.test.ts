@@ -88,6 +88,21 @@ const input = (overrides: Partial<CarPlayBuildInput> = {}): CarPlayBuildInput =>
 });
 
 describe("CarPlay snapshot rows", () => {
+  it("shares a voice picker only for the selected Bot when access is allowed", () => {
+    const voicePicker = {
+      botId: "scout",
+      selectedVoiceId: "host-kokoro:3",
+      choices: [{ id: "host-kokoro:3", label: "Kokoro voice" }],
+    };
+    expect(buildCarPlaySnapshot(input({ voicePicker })).voicePicker).toEqual(voicePicker);
+    expect(
+      buildCarPlaySnapshot(input({ voicePicker, selectedBotId: "keeper" })).voicePicker,
+    ).toBeNull();
+    expect(
+      buildCarPlaySnapshot(input({ voicePicker, accessBlocked: true })).voicePicker,
+    ).toBeNull();
+  });
+
   it("lists pinned chats in the phone's order, then recent, without archived rows", () => {
     const snapshot = buildCarPlaySnapshot(input());
     expect(snapshot.pinnedChats.map((chat) => chat.id)).toEqual(["chat-1"]);

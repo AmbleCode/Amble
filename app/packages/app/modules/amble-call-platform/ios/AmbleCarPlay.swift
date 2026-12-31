@@ -29,6 +29,7 @@ final class AmbleCarPlay {
   /// The request the sheet on screen asks about.
   private var promptedRequestId: String?
   private var prompt: CPListTemplate?
+  private weak var voiceList: CPListTemplate?
 
   private struct PresentedTemplate {
     let template: CPVoiceControlTemplate
@@ -111,6 +112,7 @@ final class AmbleCarPlay {
     home = nil
     promptedRequestId = nil
     prompt = nil
+    voiceList = nil
     selectedTab = nil
     pendingTabReselect = nil
     tabBarObserver = nil
@@ -218,6 +220,7 @@ final class AmbleCarPlay {
         selectedHostId: snapshot.selectedHostId,
         selectedBotId: snapshot.selectedBotId,
         botsPlaceholder: snapshot.botsPlaceholder,
+        voicePicker: snapshot.voicePicker,
         handlers: handlers
       ))
   }
@@ -485,6 +488,10 @@ final class AmbleCarPlay {
       selectHost: { [weak self] hostId in
         guard let self, self.isCurrent(generation) else { return }
         self.sendAction(["type": "selectHost", "hostId": hostId])
+      },
+      showVoices: { [weak self] in
+        guard let self, self.isCurrent(generation) else { return }
+        self.openVoiceList()
       }
     )
   }
@@ -507,6 +514,28 @@ final class AmbleCarPlay {
   @MainActor
   private func openChat(_ chat: AmbleCarPlaySnapshot.Chat) {
     startCall(["type": "openChat", "chatId": chat.id])
+  }
+
+  @MainActor
+  private func openVoiceList() {
+    guard isBrowsing, let interfaceController, interfaceController.templates.count < 3,
+      let picker = snapshot.voicePicker,
+      let bot = snapshot.bots.first(where: { $0.id == picker.botId })
+    else { return }
+    if let voiceList, interfaceController.topTemplate === voiceList { return }
+    let generation = connectionGeneration
+    let list = CarPlayBrowseTemplateFactory.voiceList(botName: bot.name, picker: picker) {
+      [weak self] voiceId in
+      guard let self, self.isCurrent(generation), let shown = self.voiceList,
+        self.interfaceController?.topTemplate === shown
+      else { return }
+      self.voiceList = nil
+      self.interfaceController?.popTemplate(animated: true, completion: nil)
+      guard self.snapshot.voicePicker == picker else { return }
+      self.sendAction(["type": "selectVoice", "botId": bot.id, "voiceId": voiceId])
+    }
+    voiceList = list
+    interfaceController.pushTemplate(list, animated: true, completion: nil)
   }
 
   /// A working agent is called; one that waits for an answer shows what it asks first.

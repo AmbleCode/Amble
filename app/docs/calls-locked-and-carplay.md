@@ -56,8 +56,10 @@ production `app.config.js` also declares the CarPlay entitlement directly for it
     voice screen as the root template: Bots (a grid of up to eight; a tap calls that Bot), Chats (New voice call, Pinned, Recent, and
     placeholders for access limited, loading, signed out, no computer, offline or loading chats),
     Inbox (every agent that needs you or is working, with a badge; see below) and Voice (computers with
-    Online/Offline status and Bots, each with a selected checkmark). Choosing `Choose a chat
-first` opens on Chats first;
+    Online/Offline status and Bots, each with a selected checkmark). On Voice, select a Bot and
+    open Speaking voice to choose from its computer's voices or use Computer default. More voices
+    opens the next page of choices. The setting is shared with the phone and applies on the next call.
+    Choosing `Choose a chat first` opens on Chats first;
   - on Chats, a Continue row for the open chat and up to eight shortcuts saved in Settings >
     General on the phone; a shortcut calls the selected Bot and sends the saved prompt. A call
     waits up to 20 seconds for its computer, and a muted running call is unmuted when the car
