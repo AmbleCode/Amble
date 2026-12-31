@@ -2710,6 +2710,7 @@ export const en = {
     pillLabelWorking: "{{count}} working",
     pillLabelWaiting: "{{count}} waiting",
     pillLabelFailed: "{{count}} failed",
+    waitingForYou: "Waiting for you",
     pillLabelNeedsInputOne: "1 needs input",
     pillLabelNeedsInputMany: "{{count}} need input",
     pillLabelReadyToReview: "{{count}} ready to review",

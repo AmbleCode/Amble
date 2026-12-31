@@ -3595,6 +3595,7 @@ export const ruLocalePorted = {
     pillLabelMany: "Субагентов: {{count}}",
     pillLabelWorking: "{{count}} в работе",
     pillLabelFailed: "{{count}} с ошибкой",
+    waitingForYou: "Ждёт вас",
     pillLabelNeedsInputOne: "1 ожидает ввода",
     pillLabelNeedsInputMany: "{{count}} ожидают ввода",
     pillLabelReadyToReview: "{{count}} на проверку",

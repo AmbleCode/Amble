@@ -53,24 +53,45 @@ export function buildSubagentRowPresentationData(row: SubagentRow): SubagentRowP
   const providerSubtitle = row.kind === "provider" ? resolveRowLabel(row.subtitle) : null;
   const subtitle = providerSubtitle ?? (description ? title : null);
   const status = presentationStatus(row);
+  const waiting = row.kind === "paseo" ? row.waiting : null;
   return {
     key: `${row.kind}_subagent_${row.id}`,
     kind: "agent",
     label: label ?? "",
     subtitle: subtitle ?? "",
     titleState: label ? "ready" : "loading",
-    statusBucket: deriveSubagentStatusBucket(
-      status,
-      row.kind === "paseo"
-        ? {
-            backgroundWork: row.backgroundWork,
-            waitingOn: row.waitingOn,
-            pendingPermissionCount: row.pendingPermissionCount,
-            attentionReason: row.attentionReason,
-          }
-        : undefined,
-    ),
+    // A card for the owner outranks everything else the child is doing.
+    statusBucket: waiting
+      ? "needs_input"
+      : deriveSubagentStatusBucket(
+          status,
+          row.kind === "paseo"
+            ? {
+                backgroundWork: row.backgroundWork,
+                waitingOn: row.waitingOn,
+                pendingPermissionCount: row.pendingPermissionCount,
+                attentionReason: row.attentionReason,
+              }
+            : undefined,
+        ),
   };
+}
+
+const ROW_STATUS_KEYS = {
+  needs_input: "subagents.waitingForYou",
+  failed: "sidebar.statusBucket.failed",
+  running: "sidebar.statusBucket.working",
+  waiting: "sidebar.statusBucket.waiting",
+  attention: "sidebar.statusBucket.readyToReview",
+  done: "sidebar.statusBucket.done",
+} as const;
+
+/** The status spelled out under a row's title, with the card's question when it waits on one. */
+export function subagentRowStatusText(t: TFunction, row: SubagentRow): string {
+  const bucket = buildSubagentRowPresentationData(row).statusBucket ?? "done";
+  const status = t(ROW_STATUS_KEYS[bucket]);
+  const question = row.kind === "paseo" ? row.waiting?.title : null;
+  return question ? `${status} · ${question}` : status;
 }
 
 type ActiveStatusBucket = Exclude<SidebarStateBucket, "done">;

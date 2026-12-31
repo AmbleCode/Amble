@@ -8,6 +8,12 @@ import { useStoreWithEqualityFn } from "zustand/traditional";
 import { useSessionStore, type Agent } from "@/stores/session-store";
 import { parentPrefix, type ProviderDescriptors } from "./provider-index";
 import { refreshProviderSubagents, useProviderSubagentStore } from "./provider-store";
+import {
+  compareSubagentRows,
+  findSubagentWaiting,
+  indexChildAgents,
+  type SubagentWaiting,
+} from "./waiting";
 import type { ProviderSubagentDescriptorPayload } from "@getpaseo/protocol/messages";
 
 export interface AmbleSubagentRow {
@@ -29,6 +35,8 @@ export interface AmbleSubagentRow {
   /** Permission requests and questions the child is holding for the person. */
   pendingPermissionCount?: number;
   attentionReason?: Agent["attentionReason"];
+  /** Set while this subagent, or one below it, holds a card for the owner. */
+  waiting?: SubagentWaiting | null;
   createdAt: Agent["createdAt"];
 }
 
@@ -69,8 +77,13 @@ interface SelectSubagentsParams {
 const EMPTY_SUBAGENT_ROWS: SubagentRow[] = [];
 const EMPTY_PROVIDER_SUBAGENT_ROWS: ProviderSubagentRow[] = [];
 
-export function toSubagentRow(agent: Agent): SubagentRow {
+export function toSubagentRow(
+  agent: Agent,
+  childrenByParent?: ReadonlyMap<string, readonly Agent[]>,
+): SubagentRow {
+  const waiting = findSubagentWaiting(agent, childrenByParent);
   return {
+    ...(waiting ? { waiting } : {}),
     kind: "paseo",
     address: { serverId: agent.serverId, agentId: agent.id },
     id: agent.id,
@@ -97,17 +110,20 @@ export function selectSubagentsForParent(
 ): SubagentRow[] {
   const rows: SubagentRow[] = [];
   for (const [serverId, session] of Object.entries(state.sessions)) {
+    const childrenByParent = indexChildAgents(session.agents);
     for (const agent of session.agents.values()) {
       const parent = getParentAddressFromLabels(agent.labels, serverId);
       if (
         agent.archivedAt ||
-        agent.background ||
         pendingArchiveIds.has(`${serverId}:${agent.id}`) ||
         parent?.serverId !== params.serverId ||
         parent.agentId !== params.parentAgentId
       )
         continue;
-      rows.push(toSubagentRow(agent));
+      const row = toSubagentRow(agent, childrenByParent);
+      // A background agent stays out of the list until it needs the owner.
+      if (agent.background && !(row.kind === "paseo" && row.waiting)) continue;
+      rows.push(row);
     }
   }
 
@@ -115,7 +131,7 @@ export function selectSubagentsForParent(
     return EMPTY_SUBAGENT_ROWS;
   }
 
-  rows.sort((left, right) => left.createdAt.getTime() - right.createdAt.getTime());
+  rows.sort(compareSubagentRows);
   return rows;
 }
 
@@ -228,7 +244,7 @@ export function useSubagentsForParent(params: SelectSubagentsParams): SubagentRo
     if (params.providerParentSubagentId) return providerRows;
     if (providerRows.length === 0) return ambleRows;
     const rows = [...ambleRows, ...providerRows];
-    rows.sort((left, right) => left.createdAt.getTime() - right.createdAt.getTime());
+    rows.sort(compareSubagentRows);
     return rows;
   }, [params.providerParentSubagentId, ambleRows, providerRows]);
 }

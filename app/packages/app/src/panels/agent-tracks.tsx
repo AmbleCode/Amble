@@ -38,6 +38,7 @@ import { useSubagentOpener } from "@/subagents/opener";
 import { ParentAgentPill } from "@/subagents/parent";
 import type { SubagentRow } from "@/subagents";
 import { SubagentsTrack } from "@/subagents/track";
+import { SubagentWaitingPill } from "@/subagents/waiting-pill";
 import { isInOtherWorkspace } from "@/subagents/workspace-meta";
 import type { TodoEntry } from "@/types/stream";
 import { navigateToAgent } from "@/utils/navigate-to-agent";
@@ -204,6 +205,7 @@ export const AgentTracks = memo(function AgentTracks({
           parentServerId={parentServerId}
         />
       ) : null}
+      <SubagentWaitingPill rows={subagentRows} onOpenSubagent={handleOpenSubagent} />
       <ComputerControlPill serverId={serverId} agentId={agentId} />
       {hasBackgroundWork ? <AutoRestartNotice model={backgroundModel} serverId={serverId} /> : null}
       {shows("heartbeats") ? <AgentHeartbeatsTrack serverId={serverId} agentId={agentId} /> : null}

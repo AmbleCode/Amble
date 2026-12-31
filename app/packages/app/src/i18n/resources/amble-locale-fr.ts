@@ -3065,6 +3065,7 @@ export const frLocalePorted = {
       backTo: "Retour à {{label}}",
     },
     pillLabelFailed: "{{count}} en échec",
+    waitingForYou: "Vous attend",
     pillLabelNeedsInputOne: "1 attend une réponse",
     pillLabelNeedsInputMany: "{{count}} attendent une réponse",
     pillLabelReadyToReview: "{{count}} à relire",
