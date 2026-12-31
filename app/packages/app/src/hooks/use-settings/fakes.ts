@@ -61,6 +61,8 @@ const DEFAULT_DESKTOP: DesktopSettings = {
     thinkingOptionId: null,
   },
   interfaceZoom: 100,
+  discordPresence: { enabled: false, shareAgentCount: false },
+  discordPresenceAvailable: false,
 };
 
 export function createFakeDesktopBridge(

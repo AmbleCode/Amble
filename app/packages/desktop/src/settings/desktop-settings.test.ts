@@ -9,6 +9,7 @@ import {
   type DesktopSettings,
   createDesktopSettingsStore,
 } from "./desktop-settings";
+import { discordPresenceAvailable } from "../features/discord-presence/settings";
 
 async function createTempUserDataDir(): Promise<string> {
   return await mkdtemp(path.join(os.tmpdir(), "paseo-desktop-settings-"));
@@ -42,6 +43,22 @@ describe("desktop-settings", () => {
 
     expect(settings).toEqual(DEFAULT_DESKTOP_SETTINGS);
     expect(persisted.settings).toEqual(DEFAULT_DESKTOP_SETTINGS);
+  });
+
+  it("accepts only explicit boolean Discord opt-ins when configured", async () => {
+    const userDataPath = await createTempUserDataDir();
+    directories.add(userDataPath);
+    const store = createDesktopSettingsStore({ userDataPath });
+    await store.patch({ discordPresence: { enabled: "true", shareAgentCount: 1 } });
+    expect((await store.get()).discordPresence).toEqual({ enabled: false, shareAgentCount: false });
+
+    await store.patch({ discordPresence: { enabled: true } });
+    await store.patch({ discordPresence: { shareAgentCount: true } });
+    const reloaded = await createDesktopSettingsStore({ userDataPath }).get();
+    expect(reloaded.discordPresence).toEqual({
+      enabled: discordPresenceAvailable,
+      shareAgentCount: discordPresenceAvailable,
+    });
   });
 
   it("handles concurrent first-launch reads without racing the settings write", async () => {
@@ -91,6 +108,7 @@ describe("desktop-settings", () => {
       browser: { useRealProfile: false },
       background: DEFAULT_DESKTOP_SETTINGS.background,
       screenAsk: DEFAULT_DESKTOP_SETTINGS.screenAsk,
+      discordPresence: DEFAULT_DESKTOP_SETTINGS.discordPresence,
       interfaceZoom: DEFAULT_DESKTOP_SETTINGS.interfaceZoom,
     });
   });
@@ -207,6 +225,7 @@ describe("desktop-settings", () => {
       browser: { useRealProfile: false },
       background: DEFAULT_DESKTOP_SETTINGS.background,
       screenAsk: DEFAULT_DESKTOP_SETTINGS.screenAsk,
+      discordPresence: DEFAULT_DESKTOP_SETTINGS.discordPresence,
       interfaceZoom: DEFAULT_DESKTOP_SETTINGS.interfaceZoom,
     });
     expect(files).toEqual(["desktop-settings.json"]);
@@ -468,6 +487,7 @@ describe("desktop-settings", () => {
       browser: { useRealProfile: false },
       background: DEFAULT_DESKTOP_SETTINGS.background,
       screenAsk: DEFAULT_DESKTOP_SETTINGS.screenAsk,
+      discordPresence: DEFAULT_DESKTOP_SETTINGS.discordPresence,
       interfaceZoom: DEFAULT_DESKTOP_SETTINGS.interfaceZoom,
     });
     expect(ignoredSecondMigration).toEqual(migrated);
@@ -520,6 +540,7 @@ describe("desktop-settings", () => {
       browser: { useRealProfile: false },
       background: DEFAULT_DESKTOP_SETTINGS.background,
       screenAsk: DEFAULT_DESKTOP_SETTINGS.screenAsk,
+      discordPresence: DEFAULT_DESKTOP_SETTINGS.discordPresence,
       interfaceZoom: DEFAULT_DESKTOP_SETTINGS.interfaceZoom,
     });
   });

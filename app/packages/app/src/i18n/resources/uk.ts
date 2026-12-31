@@ -57,6 +57,7 @@ import { phoneActionsResources } from "./phone-actions";
 import { computerControlResources } from "./computer-control";
 import { appBadgeResources } from "./app-badge";
 import { desktopBackgroundResources } from "./desktop-background";
+import { discordPresenceResources } from "./discord-presence";
 import { appBackgroundResources } from "./app-background";
 import { desktopKeyBarResources } from "./desktop-key-bar";
 import { remoteAudioQualityResources } from "./remote-audio-quality";
@@ -158,6 +159,7 @@ const ukBase = {
   remoteDesktopSession: remoteDesktopSessionResources.uk,
   remoteDesktopViewer: remoteDesktopViewerResources.uk,
   appBackground: appBackgroundResources.uk,
+  discordPresence: discordPresenceResources.uk,
   purchaseHostNote: purchaseHostNoteResources["uk"],
   retiredHostedModel: retiredHostedModelResources["uk"],
   multiAccountNotice: multiAccountNoticeResources["uk"],
