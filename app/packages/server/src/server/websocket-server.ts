@@ -4555,6 +4555,8 @@ export class VoiceAssistantWebSocketServer {
         agentTimelinePromptIndex: true,
         // COMPAT(agentHistorySearch): added in v0.3.0, remove gate after 2027-02-07.
         agentHistorySearch: true,
+        // COMPAT(transcriptSearch): added in v0.2.10, remove gate after 2027-06-29.
+        transcriptSearch: true,
         // COMPAT(checkoutRefresh): added in v0.1.86, remove gate after 2026-11-29.
         checkoutRefresh: true,
         // COMPAT(filesSearch): added in v0.8.1, remove gate after 2027-03-16. The host serves

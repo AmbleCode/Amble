@@ -3988,6 +3988,7 @@ function WorkspaceScreenContent({
           onImportedAgent={handleImportedAgent}
           onImported={navigateToImportedAgent}
           onOpenArchived={navigateToArchivedAgent}
+          excerptTargetAgentId={focusedPaneAgentId}
         />
         {contextToolsSheets}
         {previewPicker.sheet}

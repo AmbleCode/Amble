@@ -214,6 +214,11 @@ import {
 import { CursorError } from "./pagination/cursor.js";
 import { type SortSpec } from "./pagination/sortable-pager.js";
 import { prepareAgentHistoryQuery } from "./agent-history-search.js";
+import {
+  openTranscriptIndex,
+  searchTranscripts,
+  type SearchableChat,
+} from "../features/conversations/transcript-search/index.js";
 import { readCachedAgentHistoryPage } from "../features/agent-tools/agent-history-cache/index.js";
 import type { SpeechToTextProvider, TextToSpeechProvider } from "./speech/speech-provider.js";
 import type { TurnDetectionProvider } from "./speech/turn-detection-provider.js";
@@ -8559,6 +8564,8 @@ export class Session {
         return this.handleFetchAgents(msg);
       case "fetch_agent_history_request":
         return this.handleFetchAgentHistory(msg);
+      case "history.transcripts.search.request":
+        return this.handleTranscriptSearch(msg);
       case "fetch_recent_provider_sessions_request":
         return this.handleFetchRecentProviderSessions(msg);
       case "fetch_agent_request":
@@ -14129,6 +14136,83 @@ export class Session {
         },
       });
     }
+  }
+
+  private async handleTranscriptSearch(
+    request: Extract<SessionInboundMessage, { type: "history.transcripts.search.request" }>,
+  ): Promise<void> {
+    const signal = this.delivery.requestSignal;
+    const active = () => !signal.aborted && this.historyAuthorityCurrent();
+    const { type: _type, requestId, ...search } = request;
+    try {
+      const { chats, existingAgentIds } = await this.listSearchableChats();
+      const payload = await searchTranscripts({
+        request: search,
+        chats,
+        existingAgentIds,
+        index: await openTranscriptIndex(this.paseoHome),
+        source: this.agentManager.savedHistory,
+        isActive: active,
+      });
+      // Access may have changed while indexing: check every returned chat again.
+      const allowed = new Set<string>();
+      for (const agentId of new Set(payload.results.map((result) => result.agentId)))
+        if (await this.authorizeHistoryAgent(agentId)) allowed.add(agentId);
+      if (!active()) return;
+      this.emit({
+        type: "history.transcripts.search.response",
+        payload: {
+          requestId,
+          ...payload,
+          results: payload.results.filter((result) => allowed.has(result.agentId)),
+        },
+      });
+    } catch (error) {
+      this.sessionLogger.error({ err: error }, "Failed to search transcripts");
+      if (!active()) return;
+      this.emit({
+        type: "history.transcripts.search.response",
+        payload: {
+          requestId,
+          results: [],
+          coverage: { chats: 0, searched: 0, pending: 0, withoutMessages: 0, truncated: false },
+          projects: [],
+          providers: [],
+          error: "unavailable",
+        },
+      });
+    }
+  }
+
+  /** The chats this caller may read, by the same per-chat check History uses. */
+  private async listSearchableChats() {
+    const records = await this.agentStorage.listAll();
+    const chats: SearchableChat[] = [];
+    const projects = new Map<string, string | null>();
+    for (const record of records) {
+      if (record.internal || !this.isProviderVisibleToClient(record.provider)) continue;
+      let projectId: string | null = null;
+      if (!(await this.authorizeHistoryAgent(record.id, (id) => (projectId = id)))) continue;
+      let projectName: string | null = null;
+      if (projectId) {
+        if (!projects.has(projectId)) {
+          const project = await this.projectRegistry.get(projectId);
+          projects.set(projectId, project ? resolveProjectDisplayName(project) : null);
+        }
+        projectName = projects.get(projectId) ?? null;
+      }
+      chats.push({
+        agentId: record.id,
+        title: record.title ?? null,
+        provider: record.provider,
+        workspaceId: record.workspaceId ?? null,
+        projectId,
+        projectName,
+        archivedAt: record.archivedAt ?? null,
+        updatedAt: record.lastActivityAt ?? record.updatedAt,
+      });
+    }
+    return { chats, existingAgentIds: new Set(records.map((record) => record.id)) };
   }
 
   private async handleFetchAgentHistory(

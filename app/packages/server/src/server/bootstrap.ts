@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { closeTranscriptIndex } from "../features/conversations/transcript-search/index.js";
 import { watchGrantRegistryFor } from "../features/mobile-viewer/watch-calls/index.js";
 import { createSecureKeyEntry } from "../features/safety/secure-key-entry/index.js";
 import { startScratchCleanup } from "../features/agent-session/scratch-cleanup/index.js";
@@ -5989,6 +5990,7 @@ async function assembleAmbleDaemon({
       workspaceFileObserver.dispose();
       try {
         await timeline.close();
+        await closeTranscriptIndex(config.paseoHome);
         database.close();
       } finally {
         await releaseProcessLauncher().catch(() => undefined);
@@ -6234,6 +6236,7 @@ async function assembleAmbleDaemon({
       workspaceFileObserver.dispose();
       try {
         await timeline.close();
+        await closeTranscriptIndex(config.paseoHome);
         database.close();
       } finally {
         await releaseProcessLauncher().catch(() => undefined);

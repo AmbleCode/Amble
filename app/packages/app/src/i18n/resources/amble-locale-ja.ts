@@ -44,6 +44,7 @@ import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
 import { botsPresetsResources } from "./bots-presets";
 import { connectionCheckResources } from "./connection-check";
+import { transcriptSearchResources } from "./transcript-search";
 import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
@@ -117,6 +118,7 @@ export const jaLocalePorted = {
   eventTriggers: eventTriggersResources["ja"],
   botsPresets: botsPresetsResources["ja"],
   connectionCheck: connectionCheckResources["ja"],
+  transcriptSearch: transcriptSearchResources["ja"],
   connectors: connectorsResources["ja"],
   botsLearning: botsLearningResources["ja"],
   botsTeach: botsTeachResources["ja"],

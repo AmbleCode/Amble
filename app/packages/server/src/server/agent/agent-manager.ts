@@ -3891,6 +3891,11 @@ export class AgentManager {
     return { epoch: after.epoch, sequence: after.seq, rows };
   }
 
+  /** Saved history as stored, for search. Reading it loads no agent and starts no provider. */
+  get savedHistory(): Pick<AgentTimeline, "describe" | "listChildren" | "readRows"> {
+    return this.timeline;
+  }
+
   async getTimelineRows(id: string): Promise<AgentTimelineRow[]> {
     await this.requireHistory(id);
     return await this.timeline.readRows({ agentId: id });

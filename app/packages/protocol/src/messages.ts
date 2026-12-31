@@ -117,6 +117,10 @@ export {
   type NotificationPreferencesInput,
 } from "./notification-preferences.js";
 import { z } from "zod";
+import {
+  TranscriptSearchRequestMessageSchema,
+  TranscriptSearchResponseMessageSchema,
+} from "./transcript-search.js";
 import { HostAppsListRequestSchema, HostAppsListResponseSchema } from "./host-apps.js";
 import { defineSyncCollectionSchemas } from "./sync/schemas.js";
 import { TerminalActivitySchema } from "./terminal-activity.js";
@@ -6141,6 +6145,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   AudioPlayedMessageSchema,
   FetchAgentsRequestMessageSchema,
   FetchAgentHistoryRequestMessageSchema,
+  TranscriptSearchRequestMessageSchema,
   FetchRecentProviderSessionsRequestMessageSchema,
   FetchWorkspacesRequestMessageSchema,
   FetchWorkspaceRequestMessageSchema,
@@ -7778,6 +7783,8 @@ export const ServerInfoStatusPayloadSchema = z
         agentTimelinePromptIndex: z.boolean().optional(),
         // COMPAT(agentHistorySearch): added in v0.3.0, remove gate after 2027-02-07.
         agentHistorySearch: z.boolean().optional(),
+        // COMPAT(transcriptSearch): added in v0.2.10, remove gate after 2027-06-29.
+        transcriptSearch: z.boolean().optional(),
         // COMPAT(checkoutRefresh): added in v0.1.86, remove gate after 2026-11-29.
         checkoutRefresh: z.boolean().optional(),
         // COMPAT(checkoutReadMetadata): added in Amble 0.1.8; retain old-peer fallback until 2027-04-16.
@@ -12361,6 +12368,7 @@ type SessionOutboundMessageOptions = [
   typeof AgentStatusMessageSchema,
   typeof FetchAgentsResponseMessageSchema,
   typeof FetchAgentHistoryResponseMessageSchema,
+  typeof TranscriptSearchResponseMessageSchema,
   typeof FetchRecentProviderSessionsResponseMessageSchema,
   typeof FetchWorkspacesResponseMessageSchema,
   typeof FetchWorkspaceResponseMessageSchema,
@@ -13072,6 +13080,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   AgentStatusMessageSchema,
   FetchAgentsResponseMessageSchema,
   FetchAgentHistoryResponseMessageSchema,
+  TranscriptSearchResponseMessageSchema,
   FetchRecentProviderSessionsResponseMessageSchema,
   FetchWorkspacesResponseMessageSchema,
   FetchWorkspaceResponseMessageSchema,
