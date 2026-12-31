@@ -30,7 +30,10 @@ import { dotsRepository } from "../agent-session/bots/device-store";
 import { BotsHostSyncOwner } from "../agent-session/bots/host-sync";
 import type { DotChat, DotsData } from "../agent-session/bots/model";
 import { PetLibraryHosts } from "../agent-session/bots/pets/host-pets-sync";
+import { readBotLook } from "../agent-session/bots/pets/look/bot-look";
+import { rawBotLook, useBotLookStore } from "../agent-session/bots/pets/look-store/look-store";
 import { botCallTarget } from "../agent-session/bots/phone-calls/model";
+import { carPlayBallColors } from "./bot-pictures";
 import { useCarPlayBotPictures } from "./use-bot-pictures";
 import { useCarAccess } from "./use-car-access";
 import {
@@ -74,6 +77,7 @@ function carPlayBots(
         agentId: target.agentId,
         hostName: hostNames.get(target.serverId) ?? "Computer",
         picture: pictures.get(dot.id) ?? null,
+        colors: carPlayBallColors(dot.id, dot.mascot),
       },
     ];
   });
@@ -139,7 +143,17 @@ function ActiveCarPlayBridge() {
     if (syncForCar) void dotsRepository.load();
   }, [syncForCar]);
 
-  const pictures = useCarPlayBotPictures(dots.data.dots, dots.ready);
+  // With the Ball look chosen for a computer, its Bots show their balls, never their Pets.
+  const looks = useBotLookStore();
+  const petDots = useMemo(
+    () =>
+      dots.data.dots.filter((dot) => {
+        const host = botCallTarget(dots.data, dot.id)?.serverId ?? null;
+        return readBotLook(rawBotLook(looks, host)).id !== "orb";
+      }),
+    [dots.data, looks],
+  );
+  const pictures = useCarPlayBotPictures(petDots, dots.ready);
   const bots = useMemo(
     () => (dots.ready ? carPlayBots(dots.data, hostNames, pictures) : []),
     [dots.data, dots.ready, hostNames, pictures],

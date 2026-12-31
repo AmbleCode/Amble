@@ -131,7 +131,7 @@ final class AmbleCarPlay {
   func update(snapshotJson: String) {
     guard enabled else { return }
     guard let decoded = AmbleCarPlaySnapshot.decode(snapshotJson) else { return }
-    snapshot = decoded
+    snapshot = CarPlayBallPicture.filling(decoded)
     guard isConnected else { return }
     syncFromSnapshot()
   }

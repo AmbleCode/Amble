@@ -50,6 +50,8 @@ export interface CarPlayBotInput {
   hostName: string;
   /** A file:// URL of a PNG of the Bot's Pet, when it has one the phone can draw. */
   picture?: string | null;
+  /** The stops of the Bot's ball, drawn when it has no picture. */
+  colors?: readonly string[];
 }
 
 export interface CarPlayChatInput {
@@ -77,6 +79,7 @@ export interface CarPlayBotRow {
   hostName: string;
   detail: string;
   picture: string | null;
+  colors: readonly string[];
 }
 
 export interface CarPlayChatRow {
@@ -135,6 +138,7 @@ export interface CarPlaySnapshot {
     starting: boolean;
     activeBotName: string | null;
     activePicture: string | null;
+    activeColors: readonly string[];
     chatTitle: string | null;
     errorTitleVariants: string[];
   };
@@ -311,6 +315,7 @@ function botRows(input: readonly CarPlayBotInput[]): CarPlayBotRow[] {
       hostName,
       detail: hostName,
       picture: cleanPictureUrl(bot.picture),
+      colors: cleanBallColors(bot.colors),
     });
     if (rows.length === CARPLAY_MAX_LIST_ITEMS) break;
   }
@@ -345,12 +350,16 @@ function botsPlaceholder(
   return input.chatsLoading ? "Loading Bots…" : "Chat with a Bot on your iPhone first";
 }
 
+function cleanBallColors(colors: readonly string[] | undefined): readonly string[] {
+  return (colors ?? []).filter((color) => /^#[0-9a-fA-F]{6}$/.test(color)).slice(0, 3);
+}
+
 function activeBotFields(
   bots: readonly CarPlayBotRow[],
   activeBotId: string | null | undefined,
-): { name: string | null; picture: string | null } {
+): { name: string | null; picture: string | null; colors: readonly string[] } {
   const bot = bots.find((row) => row.id === activeBotId);
-  return { name: bot?.name ?? null, picture: bot?.picture ?? null };
+  return { name: bot?.name ?? null, picture: bot?.picture ?? null, colors: bot?.colors ?? [] };
 }
 
 export function buildCarPlaySnapshot(input: CarPlayBuildInput): CarPlaySnapshot {
@@ -401,6 +410,7 @@ export function buildCarPlaySnapshot(input: CarPlayBuildInput): CarPlaySnapshot 
       starting: input.voice.active === true && input.voice.phase === "starting",
       activeBotName: active.name,
       activePicture: active.picture,
+      activeColors: active.colors,
       chatTitle,
       errorTitleVariants,
     },
