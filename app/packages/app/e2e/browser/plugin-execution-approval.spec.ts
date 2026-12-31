@@ -1,7 +1,6 @@
 import path from "node:path";
 import { expect, test } from "../support/fixtures";
 import { gotoAppShell, openSettings } from "../support/helpers/app";
-import { getServerId } from "../support/helpers/server-id";
 import { waitForSettledPosition } from "../support/helpers/sheet-layout";
 import {
   openPlugins,
