@@ -131,6 +131,11 @@ export function createServeSim(options: {
   orientation?(simulatorId: string, signal: AbortSignal, screen?: string): Promise<UiOrientation>;
   /** serve-sim's guest helper, where bundled: folds and turns an iPhone Duo. */
   duoHelper?: string;
+  /**
+   * Shows the home screen without pressing a button. A Duo's Home button goes through the guest
+   * helper, which can crash the Simulator's input service.
+   */
+  goHome?(simulatorId: string, signal: AbortSignal): Promise<boolean>;
   launchable?(helper: string): Promise<string>;
   now?: () => number;
 }): ServeSim {
@@ -377,8 +382,15 @@ export function createServeSim(options: {
             }
             await touch("end", input.x2, input.y2, current);
           };
+          const duoHome = foldable ? options.goHome : undefined;
+          /** What Device Hub cannot block: a Duo's rotation, and its Home, which presses nothing. */
+          const unblockable = (input: NativeInteractionInput): boolean =>
+            (input.kind === "orientation" && foldable && Boolean(options.duoHelper)) ||
+            (input.kind === "button" && input.value === "home" && duoHome !== undefined);
           const directButton = async (input: Input<"button">): Promise<boolean> => {
-            if (!watch) {
+            if (duoHome && input.value === "home") {
+              delivered(await duoHome(target.simulatorId, session.signal));
+            } else if (!watch) {
               if (input.value !== "home") return false;
               delivered(await device().button("home"));
             } else if (input.value === "action") {
@@ -395,8 +407,9 @@ export function createServeSim(options: {
             const turn = device().orientation?.bind(device());
             if (!turn) return false;
             screen = undefined;
-            const value =
-              input.value === "landscape" ? ORIENTATION_LANDSCAPE_LEFT : ORIENTATION_PORTRAIT;
+            // A Duo's inner panel is mounted sideways: it shows tall when the device is turned.
+            const sideways = input.value === (duoPose() === "open" ? "portrait" : "landscape");
+            const value = sideways ? ORIENTATION_LANDSCAPE_LEFT : ORIENTATION_PORTRAIT;
             delivered(await turn(value));
             return true;
           };
@@ -418,7 +431,7 @@ export function createServeSim(options: {
               return true;
             }
             const on = await readScreen();
-            if (on.ignored) return false;
+            if (on.ignored && !unblockable(input)) return false;
             if (input.kind === "swipe") await directSwipe(input, on);
             else if (input.kind === "crown") await device().digitalCrown(input.delta * CROWN_UNITS);
             else if (input.kind === "orientation") return directRotation(input);
