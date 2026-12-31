@@ -1183,6 +1183,8 @@
     "|session.message|channel.agent.connections.configure.request.connection",
     "|session.message|channel.agent.connections.configure.request.connection.bot",
     "|session.message|channel.agent.connections.configure.request.connection.credentials|dingtalk",
+    "|session.message|channel.agent.connections.configure.request.connection.credentials|wecom",
+    "|session.message|channel.agent.connections.configure.request.connection.credentials|qq",
     "|session.message|channel.agent.connections.configure.request.connection.credentials|discord",
     "|session.message|channel.agent.connections.configure.request.connection.credentials|email",
     "|session.message|channel.agent.connections.configure.request.connection.credentials|feishu",

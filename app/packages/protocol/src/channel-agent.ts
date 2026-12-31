@@ -102,6 +102,8 @@ export const ChannelAgentPlatformSchema = z.enum([
   "rocketchat",
   "feishu",
   "dingtalk",
+  "wecom",
+  "qq",
   "irc",
   "nextcloud-talk",
   "synology-chat",
@@ -255,6 +257,24 @@ export const ChannelAgentCredentialsSchema = z.discriminatedUnion("platform", [
       clientId: Identifier,
       /** The app's AppSecret (Client Secret); write-only. */
       clientSecret: Secret,
+    })
+    .strict(),
+  z
+    .object({
+      platform: z.literal("wecom"),
+      /** The smart bot's Bot ID. */
+      botId: Identifier,
+      /** The long-connection secret; write-only. */
+      secret: Secret,
+    })
+    .strict(),
+  z
+    .object({
+      platform: z.literal("qq"),
+      /** The QQ Open Platform bot's AppID. */
+      appId: Identifier,
+      /** Fetches the access token; write-only. */
+      appSecret: Secret,
     })
     .strict(),
   z

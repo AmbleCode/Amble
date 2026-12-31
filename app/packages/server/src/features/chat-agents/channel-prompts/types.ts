@@ -17,6 +17,8 @@ export type ChannelPromptPlatform =
   | "rocketchat"
   | "feishu"
   | "dingtalk"
+  | "wecom"
+  | "qq"
   | "irc";
 
 /** How far an approval reaches: this request only, the rest of the session, or from now on. */

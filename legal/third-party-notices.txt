@@ -5833,3 +5833,16 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
+---
+
+PASEO-IM (WeCom and QQ channels) -- MIT License
+
+Source: https://github.com/ClarePhang/paseo-im (version 0.1.8, commit 10c05df)
+Copyright (c) 2026 Clare
+The WeCom smart bot and QQ official bot transports in
+app/packages/server/src/integrations/chat-platforms/wecom.ts and qq.ts adapt
+its frame shapes, gateway handling and reply limits. paseo-im credits
+https://github.com/xmanrui/dsh-im (MIT) for the protocol facts. No Tencent SDK
+or other new library is included. The licence text is
+legal/licenses/paseo-im-10c05df-MIT.txt.

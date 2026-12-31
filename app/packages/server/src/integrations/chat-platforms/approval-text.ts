@@ -62,6 +62,9 @@ export const APPROVAL_TEXT: Record<Platform, ApprovalText> = {
   },
   // Sent as markdown, which also runs single line breaks and repeated spaces together.
   dingtalk: { shows: (detail) => !MARKUP.test(detail) && !/[^\n]\n(?!\n)| {2}/.test(detail) },
+  // Also markdown, held to the same rule.
+  wecom: { shows: (detail) => !MARKUP.test(detail) && !/[^\n]\n(?!\n)| {2}/.test(detail) },
+  qq: AS_WRITTEN,
   feishu: PLAIN_ONLY,
   "synology-chat": PLAIN_ONLY,
 };

@@ -56,6 +56,8 @@ import { createEmailTransport } from "./email.js";
 import { createSmsTransport } from "./sms.js";
 import { createIrcTransport } from "./irc.js";
 import { createDingTalkTransport } from "./dingtalk.js";
+import { createWeComTransport } from "./wecom.js";
+import { createQqTransport } from "./qq.js";
 import { createFeishuTransport } from "./feishu.js";
 import { createRocketChatTransport } from "./rocketchat.js";
 import { createZulipTransport } from "./zulip.js";
@@ -122,6 +124,8 @@ export function createChatPlatformTransportFactory(
       rocketchat: createRocketChatTransport,
       feishu: createFeishuTransport,
       dingtalk: createDingTalkTransport,
+      wecom: createWeComTransport,
+      qq: createQqTransport,
       irc: createIrcTransport,
       "nextcloud-talk": createNextcloudTalkTransport,
       "synology-chat": createSynologyChatTransport,
