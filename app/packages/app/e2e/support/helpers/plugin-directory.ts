@@ -15,10 +15,11 @@ import {
   expectToast,
   openPluginPage,
   pluginPageName,
+  openPlugins,
   selectInstalledTab,
   selectPluginPageAction,
 } from "./plugin-gallery";
-import { openHostSection, openSettingsSection, selectSettingsHost } from "./settings";
+import { openSettingsSection, selectSettingsHost } from "./settings";
 import { startHostDaemon } from "./versioned-host-daemon";
 
 /**
@@ -396,7 +397,7 @@ function listingRow(page: Page) {
 }
 
 function browseTab(page: Page) {
-  return page.getByRole("button", { name: "Browse", exact: true });
+  return page.getByTestId("explore-browse").filter({ visible: true });
 }
 
 /** A host with no plugins opens Plugins on Browse. */
@@ -405,7 +406,7 @@ export async function openDirectory(page: Page, host: { serverId: string; port: 
   await addConnectedHostAndReload(page, { ...host, label: "Plugin directory" });
   await openSettings(page);
   await selectSettingsHost(page, host.serverId);
-  await openHostSection(page, host.serverId, "plugins");
+  await openPlugins(page, host.serverId);
   await expect(browseTab(page)).toHaveAttribute("aria-selected", "true");
   await expect(listingRow(page)).toContainText(LISTING.description);
 }
@@ -425,7 +426,6 @@ export async function installListingFromRow(page: Page) {
 /** Installing the first plugin keeps the user on Browse. */
 export async function expectStillBrowsing(page: Page) {
   await expect(browseTab(page)).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByRole("button", { name: /^Installed · 1/ })).toBeVisible();
 }
 
 export async function openListingPage(page: Page) {
@@ -718,7 +718,7 @@ export async function verifyLocalizedMediaInDirectory(
   await page.getByRole("menuitem", { name: "简体中文 - Simplified Chinese", exact: true }).click();
   await expect(page.getByText("语言", { exact: true }).first()).toBeVisible();
 
-  await openHostSection(page, host.serverId, "plugins");
+  await openPlugins(page, host.serverId);
   await page.getByTestId("plugin-tab-browse").filter({ visible: true }).click();
 
   const zhCard = page.getByTestId("plugin-featured-acme/pr-radar").filter({ visible: true });

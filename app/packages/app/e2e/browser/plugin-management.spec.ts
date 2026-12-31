@@ -47,6 +47,7 @@ import {
   reloadPluginFromPage,
   removePluginFromPage,
   searchInstalled,
+  openPlugins,
   selectInstalledTab,
   selectPluginPageAction,
   submitSourceInstall,
@@ -58,7 +59,6 @@ import {
 import {
   expectSettingsHeader,
   openCompactSettings,
-  openHostSection,
   openSettingsHost,
 } from "../support/helpers/settings";
 
@@ -209,16 +209,16 @@ async function openPluginSettings(page: Page): Promise<void> {
   const serverId = getServerId();
   await openSettings(page);
   await openSettingsHost(page, serverId);
-  await openHostSection(page, serverId, "plugins");
-  await expectSettingsHeader(page, "Plugins");
-  // Plugins always opens on Browse; installed rows are on the Installed tab.
+  await openPlugins(page, serverId);
+  await expectSettingsHeader(page, "Explore");
+  // Explore opens on Browse; installed rows are on the Installed tab.
   await selectInstalledTab(page);
 }
 
 async function openCompactPluginSettings(page: Page): Promise<void> {
   const serverId = getServerId();
   await openCompactSettings(page, buildNewWorkspaceRoute({ serverId }));
-  await openHostSection(page, serverId, "plugins");
+  await openPlugins(page, serverId);
   await selectInstalledTab(page);
 }
 
