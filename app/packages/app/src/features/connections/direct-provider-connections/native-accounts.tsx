@@ -15,6 +15,7 @@ import { useIsCompactFormFactor } from "@/constants/layout";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { useProvidersSnapshot } from "@/hooks/use-providers-snapshot";
 import { ProviderSetupSheet } from "@/features/providers/provider-setup";
+import { useRemoteSignIn } from "@/features/providers/provider-setup/use-remote-sign-in";
 import { settingsStyles } from "@/styles/settings";
 import { openNativeAccountForm } from "./account-form";
 import { MultiAccountNotice } from "./multi-account-notice";
@@ -109,6 +110,7 @@ export function NativeAccounts({
 }) {
   const label = NATIVE_ACCOUNT_LABELS[provider];
   const client = useHostRuntimeClient(serverId);
+  const remoteSignIn = useRemoteSignIn(serverId);
   const { refresh } = useProvidersSnapshot(serverId);
   const [loaded, setLoaded] = useState(false);
   const [form, setForm] = useState(false);
@@ -223,6 +225,8 @@ export function NativeAccounts({
           provider={setup.id}
           installationProvider={provider}
           onClose={closeSetup}
+          chooseSignInMethod
+          remoteSignIn={remoteSignIn}
           onAuthenticated={ready}
         />
       ) : null}

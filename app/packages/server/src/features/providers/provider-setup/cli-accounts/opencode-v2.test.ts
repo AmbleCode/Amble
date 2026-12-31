@@ -95,6 +95,44 @@ describe("OpenCode v2 native OAuth attempt proof", () => {
     expect(f.connect).not.toHaveBeenCalled();
     expect(f.release).toHaveBeenCalledTimes(1);
   });
+  test("code sign-in shows the device code and never opens a browser", async () => {
+    const f = fixture();
+    f.get.mockResolvedValue({
+      data: {
+        methods: [
+          { id: "chatgpt-token-sharing", type: "oauth", label: "Sign in with ChatGPT" },
+          { id: "chatgpt-headless", type: "oauth", label: "Codex device code (legacy)" },
+        ],
+      },
+    });
+    f.connect.mockResolvedValue({
+      data: {
+        attemptID: "con_fixture",
+        url: "https://auth.openai.com/codex/device",
+        mode: "auto",
+        instructions: "Enter code: ABCD-12345",
+      },
+    });
+    let finish!: (result: { data: { status: string } }) => void;
+    f.status.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    expect(await f.setup.check()).toMatchObject({ auth: "required", canLoginWithCode: true });
+    const login = f.setup.login("code");
+    await expect.poll(() => f.status.mock.calls.length, { timeout: 10_000 }).toBe(1);
+    expect(await f.setup.check()).toMatchObject({
+      verificationUrl: "https://auth.openai.com/codex/device",
+      userCode: "ABCD-12345",
+    });
+    expect(f.connect.mock.calls[0]![0]).toMatchObject({ methodID: "chatgpt-headless" });
+    finish({ data: { status: "complete" } });
+    expect((await login).auth).toBe("authenticated");
+    expect(f.openUrl).not.toHaveBeenCalled();
+    await f.setup.cancel();
+  });
   test("cancelled login rejects late completion and closes only its owned connection", async () => {
     const f = fixture();
     let finish!: (result: { data: { status: string } }) => void;

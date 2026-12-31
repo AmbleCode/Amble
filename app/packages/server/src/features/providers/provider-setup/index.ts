@@ -4,6 +4,11 @@ import type { ProviderSetupState } from "@getpaseo/protocol/provider-setup";
 import type { DirectKeySource } from "@getpaseo/protocol/direct-key-sources";
 import type { NativeAccountSetup, NativeAccountSetupInput } from "./native-account.js";
 import { openNativeLoginUrl } from "./open-url.js";
+import {
+  observeClaudeAuthorization,
+  observeDeviceChallenge,
+  type DeviceChallenge,
+} from "./device-challenge.js";
 import { NativeAccountController } from "./native-controller.js";
 import { isHostedCloudComputer, withoutHostedLogin } from "./hosted-login-policy.js";
 export type {
@@ -61,12 +66,47 @@ const keyVars: Record<string, string> = { claude: "ANTHROPIC_API_KEY", codex: "O
 
 interface LoginJob {
   child: ChildProcess;
+  method?: "codex-device" | "claude-code";
+  challenge?: DeviceChallenge;
+  authorizationUrl?: string;
+  authorizationSubmitted?: boolean;
   timer: ReturnType<typeof setTimeout>;
   failed: boolean;
   done: boolean;
 }
 
 /** Checks and browser login are independent per provider; the session owns their disposal. */
+/** What to show for the sign-in as it stands. */
+function describeLogin(state: ProviderSetupState, job?: LoginJob): ProviderSetupState {
+  if (state.login === "running" && job?.method === "claude-code") {
+    let instructions = "Preparing Claude sign-in.";
+    if (job.authorizationSubmitted) instructions = "Checking the code with Claude.";
+    else if (job.authorizationUrl)
+      instructions = "Open the sign-in page, then paste the code Claude gives you.";
+    return {
+      ...state,
+      verificationUrl: job.authorizationUrl,
+      acceptsAuthorizationCode: Boolean(job.authorizationUrl),
+      instructions,
+    };
+  }
+  if (state.login === "running" && job?.method === "codex-device") {
+    return {
+      ...state,
+      ...job.challenge,
+      instructions: job.challenge
+        ? "Enter this code on the sign-in page. If ChatGPT refuses it, turn on device code sign-in in its settings."
+        : "Getting a sign-in code.",
+    };
+  }
+  let instructions = "Sign in with the provider CLI on the host computer, then check again.";
+  if (state.auth === "authenticated")
+    instructions = "Account connected. Next, Amble will refresh this provider's models.";
+  else if (state.login === "running")
+    instructions = "Finish in the browser on the host computer. Amble checks automatically.";
+  return { ...state, instructions };
+}
+
 export class ProviderSetup {
   private readonly jobs = new Map<string, LoginJob>();
   private readonly nativeAccounts = new NativeAccountController();
@@ -104,30 +144,49 @@ export class ProviderSetup {
     command: string,
     args: string[],
     options: Parameters<typeof spawnProcess>[2],
+    method?: LoginJob["method"],
   ): void {
     this.cancel(provider);
     const child = this.spawn(command, args, {
       ...options,
-      stdio: "ignore",
+      envOverlay:
+        method === "claude-code"
+          ? { ...options?.envOverlay, BROWSER: "none" }
+          : options?.envOverlay,
+      stdio: method ? [method === "claude-code" ? "pipe" : "ignore", "pipe", "pipe"] : "ignore",
     });
-    const job = {
+    const job: LoginJob = {
       child,
+      method,
       failed: false,
       done: false,
       timer: setTimeout(() => {
         job.failed = true;
+        job.done = true;
+        job.challenge = undefined;
+        job.authorizationUrl = undefined;
         void terminateWithTreeKill(child, { gracefulTimeoutMs: 500, forceTimeoutMs: 500 });
       }, 180000),
     };
     job.timer.unref();
     const finish = (failed: boolean) => {
       job.done = true;
+      job.challenge = undefined;
+      job.authorizationUrl = undefined;
       job.failed ||= failed;
       clearTimeout(job.timer);
     };
     child.once("error", () => finish(true));
     child.once("exit", (code) => finish(code !== 0));
     this.jobs.set(provider, job);
+    if (method === "codex-device")
+      observeDeviceChallenge(child, "codex", (challenge) => {
+        if (this.jobs.get(provider) === job && !job.done) job.challenge = challenge;
+      });
+    if (method === "claude-code")
+      observeClaudeAuthorization(child, (url) => {
+        if (this.jobs.get(provider) === job && !job.done) job.authorizationUrl = url;
+      });
   }
   private async checkAuth(
     base: string,
@@ -178,7 +237,7 @@ export class ProviderSetup {
   }
   private async executeCheck(
     provider: string,
-    action: "check" | "login",
+    action: "check" | "login" | "login-browser" | "login-code",
     generation: number,
   ): Promise<ProviderSetupState> {
     const definition = await this.resolve(provider);
@@ -236,7 +295,7 @@ export class ProviderSetup {
   }
   private async checkNativeSetup(
     provider: string,
-    action: "check" | "login",
+    action: "check" | "login" | "login-browser" | "login-code",
     generation: number,
     state: ProviderSetupState,
     definition: Definition,
@@ -257,7 +316,7 @@ export class ProviderSetup {
   private async checkNativeAccount(
     provider: string,
     base: string,
-    action: "check" | "login",
+    action: "check" | "login" | "login-browser" | "login-code",
     generation: number,
     state: ProviderSetupState,
     command: string,
@@ -279,23 +338,80 @@ export class ProviderSetup {
     if (state.auth === "authenticated") this.cancel(provider);
     else if (job && !job.done) state.login = "running";
     else if (job?.failed) state.login = "failed";
-    if (action === "login" && state.auth === "required") {
+    // A running sign-in already tells; polling it must not start another probe.
+    const offersCode =
+      job && !job.done
+        ? Boolean(job.method)
+        : state.auth === "required" &&
+          (await this.offersCodeLogin(base, command, args, options, nativeLoginHome));
+    this.requireCurrentGeneration(provider, generation);
+    if (offersCode) state.canLoginWithCode = true;
+    if (action === "login-code" && !state.canLoginWithCode)
+      throw new Error("PROVIDER_SETUP_FAILED");
+    if (action !== "check" && state.auth === "required") {
+      const method: LoginJob["method"] =
+        action === "login-code" ? (base === "claude" ? "claude-code" : "codex-device") : undefined;
       if (state.login !== "running")
-        this.startLogin(provider, command, [...args, ...loginArgs[base]!], options);
+        this.startLogin(
+          provider,
+          command,
+          [...args, ...loginArgs[base]!, ...(method === "codex-device" ? ["--device-auth"] : [])],
+          options,
+          method,
+        );
       state.login = "running";
     }
-    if (state.auth === "authenticated")
-      state.instructions = "Account connected. Next, Amble will refresh this provider's models.";
-    else if (state.login === "running")
-      state.instructions =
-        "Finish signing in in the browser on the host computer. Amble will check again automatically.";
-    else
-      state.instructions = "Sign in with the provider CLI on the host computer, then check again.";
-    return state;
+    return describeLogin(state, this.jobs.get(provider));
+  }
+  /** Help is side-effect free and reflects the selected CLI, including older installations. */
+  private async offersCodeLogin(
+    base: string,
+    command: string,
+    args: string[],
+    options: Parameters<typeof execCommand>[2],
+    nativeLoginHome?: string,
+  ): Promise<boolean> {
+    const codeFlag =
+      base === "codex" ? "--device-auth" : nativeLoginHome ? "--claudeai" : undefined;
+    if (!codeFlag) return false;
+    const help = await this.run(command, [...args, ...loginArgs[base]!, "--help"], {
+      ...options,
+      timeout: 5000,
+      maxBuffer: 16384,
+    }).catch(() => undefined);
+    return Boolean(help?.stdout.includes(codeFlag));
+  }
+  async submitAuthorizationCode(provider: string, code?: string): Promise<ProviderSetupState> {
+    const job = this.jobs.get(provider);
+    const stdin = job?.child.stdin;
+    if (
+      this.disposed ||
+      this.hostedLoginBlocked() ||
+      !code ||
+      !/^[A-Za-z0-9._~%+#=-]{1,2048}$/.test(code) ||
+      job?.method !== "claude-code" ||
+      !job.authorizationUrl ||
+      job.done ||
+      !stdin?.writable
+    )
+      throw new Error("PROVIDER_SETUP_FAILED");
+    job.authorizationUrl = undefined;
+    job.authorizationSubmitted = true;
+    stdin.once("error", () => {
+      job.failed = true;
+    });
+    stdin.end(code + "\n");
+    return {
+      installed: true,
+      auth: "required",
+      login: "running",
+      canLogin: true,
+      instructions: "Checking the code with Claude.",
+    };
   }
   async execute(
     provider: string,
-    action: "check" | "login" | "cancel",
+    action: "check" | "login" | "login-browser" | "login-code" | "cancel",
   ): Promise<ProviderSetupState> {
     if (action === "cancel") {
       this.generations.set(provider, (this.generations.get(provider) ?? 0) + 1);

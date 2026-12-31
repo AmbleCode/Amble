@@ -1,3 +1,4 @@
+import { PassThrough } from "node:stream";
 import { EventEmitter } from "node:events";
 import type { ChildProcess } from "node:child_process";
 import { afterEach, expect, test, vi } from "vitest";
@@ -117,7 +118,11 @@ test("installed signed-in CLI is checked with the resolved command and environme
 });
 test("sign-in launches once, polls without duplicates, then checks authentication again", async () => {
   const f = fixture();
-  f.run.mockRejectedValueOnce({ code: 1 }).mockRejectedValueOnce({ code: 1 });
+  // Status, the code sign-in probe, then status again while the sign-in runs.
+  f.run
+    .mockRejectedValueOnce({ code: 1 })
+    .mockRejectedValueOnce({ code: 1 })
+    .mockRejectedValueOnce({ code: 1 });
   expect(await f.service.execute("codex", "login")).toMatchObject({
     auth: "required",
     login: "running",
@@ -365,4 +370,49 @@ test("Amble Cloud computers still report an existing signed-in account", async (
     auth: "authenticated",
     canLogin: true,
   });
+});
+
+test("Claude code sign-in feeds only its own selected account process and expires after use", async () => {
+  availability.mockResolvedValue({ available: true, resolvedPath: "resolved-provider" });
+  const run = vi.fn(async (_command, args: string[]) => ({
+    stdout: args.includes("--help") ? "--claudeai" : '{"loggedIn":false}',
+    stderr: "",
+  }));
+  const stdout = new PassThrough();
+  const stdin = new PassThrough();
+  const submitted = vi.fn();
+  stdin.on("data", (chunk: Buffer) => submitted(chunk.toString("utf8")));
+  const child = Object.assign(new EventEmitter(), { stdin, stdout }) as unknown as ChildProcess;
+  const spawn = vi.fn(() => child);
+  const service = new ProviderSetup(
+    async () => ({ base: "claude", installed: true, nativeLoginHome: "/selected/home" }),
+    run,
+    spawn,
+  );
+  try {
+    expect(await service.execute("saved-claude", "check")).toMatchObject({
+      canLoginWithCode: true,
+    });
+    expect(spawn).not.toHaveBeenCalled();
+    await service.execute("saved-claude", "login-code");
+    stdout.write("https://claude.ai/oauth/authorize?fixture\nPaste code here if prompted > ");
+    expect(await service.execute("saved-claude", "check")).toMatchObject({
+      acceptsAuthorizationCode: true,
+      verificationUrl: "https://claude.ai/oauth/authorize?fixture",
+    });
+    await expect(
+      service.submitAuthorizationCode("different-account", "fixture-code"),
+    ).rejects.toThrow();
+    await expect(
+      service.submitAuthorizationCode("saved-claude", "fixture-code\nextra"),
+    ).rejects.toThrow();
+    const result = await service.submitAuthorizationCode("saved-claude", "fixture-code");
+    expect(submitted.mock.calls).toEqual([["fixture-code\n"]]);
+    expect(JSON.stringify(result)).not.toContain("fixture-code");
+    await expect(service.submitAuthorizationCode("saved-claude", "fixture-code")).rejects.toThrow();
+  } finally {
+    service.dispose();
+    stdout.destroy();
+    stdin.destroy();
+  }
 });

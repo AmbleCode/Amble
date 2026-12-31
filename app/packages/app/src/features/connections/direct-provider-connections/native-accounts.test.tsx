@@ -87,7 +87,12 @@ vi.mock("@/components/ui/form-field", () => ({
     onChangeText: (value: string) => void;
   }) => <input placeholder={placeholder} onChange={(event) => onChangeText(event.target.value)} />,
 }));
-vi.mock("@/runtime/host-runtime", () => ({ useHostRuntimeClient: () => client }));
+vi.mock("@/runtime/host-runtime", () => ({
+  useHostRuntimeClient: () => client,
+  useHostRuntimeSnapshot: () => ({
+    activeConnection: { type: "directSocket", path: "/tmp/amble.sock" },
+  }),
+}));
 vi.mock("@/hooks/use-providers-snapshot", () => ({
   useProvidersSnapshot: () => ({ entries: entries(), refresh: fixture.refresh }),
 }));

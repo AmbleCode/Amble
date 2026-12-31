@@ -191,7 +191,26 @@ function checkedOpenCodeAuthorizationUrl(value: string): string | undefined {
   return url.toString();
 }
 
-/** Browser proof is the native callback's successful write, never auth.json or a catalog. */
+export function openCodeDeviceChallenge(url: string, instructions: string) {
+  if (url !== "https://auth.openai.com/codex/device") return undefined;
+  const userCode = /^Enter code: ([A-Z0-9]{4}-[A-Z0-9]{4,5})$/.exec(instructions)?.[1];
+  return userCode ? { verificationUrl: url, userCode } : undefined;
+}
+
+/** Where to send the person for the method they chose, or nothing if OpenCode's answer is unexpected. */
+function openCodeSignInTarget(
+  mode: "browser" | "code" | undefined,
+  { url, instructions }: { url: string; instructions: string },
+) {
+  if (mode === "code") {
+    const challenge = openCodeDeviceChallenge(url, instructions);
+    return challenge ? { challenge, browserUrl: undefined } : undefined;
+  }
+  const browserUrl = checkedOpenCodeAuthorizationUrl(url);
+  return browserUrl ? { browserUrl, challenge: undefined } : undefined;
+}
+
+/** Authentication proof is the native callback's successful write, never auth.json or a catalog. */
 export class OpenCodeNativeOAuthSetup implements NativeAccountSetup {
   private generation = 0;
   private controller = new AbortController();
@@ -199,6 +218,8 @@ export class OpenCodeNativeOAuthSetup implements NativeAccountSetup {
   private connecting?: Promise<Awaited<ReturnType<OpenCodeOAuthSetupDependencies["connect"]>>>;
   private loginJob?: Promise<NativeAccountSetupStatus>;
   private authenticated = false;
+  private challenge?: ReturnType<typeof openCodeDeviceChallenge>;
+  private canLoginWithCode = false;
   private closed = false;
   constructor(private readonly dependencies: OpenCodeOAuthSetupDependencies) {}
   private async connect() {
@@ -226,25 +247,29 @@ export class OpenCodeNativeOAuthSetup implements NativeAccountSetup {
   private status(auth: NativeAccountSetupStatus["auth"]): NativeAccountSetupStatus {
     return {
       auth,
+      ...(auth === "required" && this.canLoginWithCode ? { canLoginWithCode: true } : {}),
+      ...(auth === "required" ? this.challenge : {}),
       accountServices: [...openCodeAccountServices],
       ...(this.dependencies.service === "openai" ? { accountService: "openai" } : {}),
       ...(auth === "unknown" ? { diagnosticCode: OPENCODE_ACCOUNT_AUTH_UNVERIFIED } : {}),
     };
   }
-  private async method(): Promise<number | undefined> {
+  private async methods(): Promise<{ browser: number; code?: number } | undefined> {
     const { client } = await this.connect();
     const result = await client.provider.auth(
       { directory: this.dependencies.cwd },
       { signal: this.controller.signal },
     );
     if (result.error || !result.data) return undefined;
-    const index = result.data.openai?.findIndex(
-      (method) =>
-        method.type === "oauth" &&
-        method.label === "ChatGPT Pro/Plus (browser)" &&
-        !method.prompts?.length,
-    );
-    return index !== undefined && index >= 0 ? index : undefined;
+    const options = result.data.openai ?? [];
+    const available = (label: string) =>
+      options.findIndex(
+        (method) => method.type === "oauth" && method.label === label && !method.prompts?.length,
+      );
+    const browser = available("ChatGPT Pro/Plus (browser)");
+    if (browser < 0) return undefined;
+    const code = available("ChatGPT Pro/Plus (headless)");
+    return code < 0 ? { browser } : { browser, code };
   }
   async check(): Promise<NativeAccountSetupStatus> {
     if (!this.dependencies.service) return this.status("unknown");
@@ -252,14 +277,17 @@ export class OpenCodeNativeOAuthSetup implements NativeAccountSetup {
       return this.status("unknown");
     if (this.authenticated) return this.status("authenticated");
     try {
-      return this.status((await this.method()) === undefined ? "unknown" : "required");
+      if (this.loginJob) return this.status("required");
+      const methods = await this.methods();
+      this.canLoginWithCode = methods?.code !== undefined;
+      return this.status(methods ? "required" : "unknown");
     } catch {
       return this.status("unknown");
     }
   }
-  login(): Promise<NativeAccountSetupStatus> {
+  login(method?: "browser" | "code"): Promise<NativeAccountSetupStatus> {
     if (this.loginJob) return this.loginJob;
-    const job = this.performLogin().catch(() => this.status("unknown"));
+    const job = this.performLogin(method).catch(() => this.status("unknown"));
     this.loginJob = job;
     void job.then(() => {
       if (this.loginJob === job) this.loginJob = undefined;
@@ -267,7 +295,21 @@ export class OpenCodeNativeOAuthSetup implements NativeAccountSetup {
     });
     return job;
   }
-  private async performLogin(): Promise<NativeAccountSetupStatus> {
+  /** Ask OpenCode to start the chosen method; nothing if its answer is unexpected. */
+  private async authorize(mode?: "browser" | "code") {
+    const methods = await this.methods();
+    const method = mode === "code" ? methods?.code : methods?.browser;
+    if (method === undefined) return undefined;
+    const { client } = await this.connect();
+    const parameters = { providerID: "openai", directory: this.dependencies.cwd, method };
+    const authorization = await client.provider.oauth.authorize(parameters, {
+      signal: this.controller.signal,
+    });
+    if (authorization.error || authorization.data?.method !== "auto") return undefined;
+    const target = openCodeSignInTarget(mode, authorization.data);
+    return target ? { client, parameters, target } : undefined;
+  }
+  private async performLogin(mode?: "browser" | "code"): Promise<NativeAccountSetupStatus> {
     if (this.closed || this.dependencies.service !== "openai" || !this.dependencies.openUrl)
       return this.status("unknown");
     if (this.authenticated) return this.status("authenticated");
@@ -277,29 +319,23 @@ export class OpenCodeNativeOAuthSetup implements NativeAccountSetup {
     }, 180000);
     timer.unref();
     try {
-      const method = await this.method();
-      if (method === undefined) return this.status("unknown");
-      const { client } = await this.connect();
-      const parameters = { providerID: "openai", directory: this.dependencies.cwd, method };
-      const authorization = await client.provider.oauth.authorize(parameters, {
-        signal: this.controller.signal,
-      });
-      if (authorization.error || authorization.data?.method !== "auto")
-        return this.status("unknown");
-      const url = checkedOpenCodeAuthorizationUrl(authorization.data.url);
-      if (!url) return this.status("unknown");
+      const started = await this.authorize(mode);
+      if (!started) return this.status("unknown");
+      const { client, parameters, target } = started;
       if (this.closed || generation !== this.generation) return this.status("unknown");
       // Attach rejection handling immediately; browser opening can itself fail.
       const callback = client.provider.oauth
         .callback(parameters, { signal: this.controller.signal })
         .then((result) => !result.error && result.data === true && result.response.status === 200)
         .catch(() => false);
-      await this.dependencies.openUrl(url);
+      this.challenge = target.challenge;
+      if (target.browserUrl) await this.dependencies.openUrl(target.browserUrl);
       const success = await callback;
       if (success && !this.closed && generation === this.generation) this.authenticated = true;
       return this.status(this.authenticated ? "authenticated" : "unknown");
     } finally {
       clearTimeout(timer);
+      this.challenge = undefined;
       if (!this.authenticated && !this.closed) {
         this.generation++;
         this.controller.abort();
