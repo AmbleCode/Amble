@@ -51,6 +51,7 @@ import { eventTriggersResources } from "./event-triggers";
 import { whenChooserResources } from "./when-chooser";
 import { botsPresetsResources } from "./bots-presets";
 import { connectionCheckResources } from "./connection-check";
+import { transcriptSearchResources } from "./transcript-search";
 import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
@@ -131,6 +132,7 @@ export const ptBRLocalePorted = {
   whenChooser: whenChooserResources["pt-BR"],
   botsPresets: botsPresetsResources["pt-BR"],
   connectionCheck: connectionCheckResources["pt-BR"],
+  transcriptSearch: transcriptSearchResources["pt-BR"],
   connectors: connectorsResources["pt-BR"],
   botsLearning: botsLearningResources["pt-BR"],
   botsTeach: botsTeachResources["pt-BR"],

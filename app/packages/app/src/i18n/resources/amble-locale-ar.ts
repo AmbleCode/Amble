@@ -51,6 +51,7 @@ import { eventTriggersResources } from "./event-triggers";
 import { whenChooserResources } from "./when-chooser";
 import { botsPresetsResources } from "./bots-presets";
 import { connectionCheckResources } from "./connection-check";
+import { transcriptSearchResources } from "./transcript-search";
 import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
@@ -131,6 +132,7 @@ export const arLocalePorted = {
   whenChooser: whenChooserResources["ar"],
   botsPresets: botsPresetsResources["ar"],
   connectionCheck: connectionCheckResources["ar"],
+  transcriptSearch: transcriptSearchResources["ar"],
   connectors: connectorsResources["ar"],
   botsLearning: botsLearningResources["ar"],
   botsTeach: botsTeachResources["ar"],

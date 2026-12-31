@@ -128,6 +128,8 @@ interface ImportSessionSheetProps {
   conversationClient?: ConversationHandoffClient | null;
   /** Workspace origin remote, used to anchor a pasted forge link. */
   remoteUrl?: string | null;
+  /** The chat open beside the sheet, which message search can quote into. */
+  excerptTargetAgentId?: string | null;
 }
 
 /** `provider` lists individual sessions; `conversation` is file handoff. */
@@ -1113,6 +1115,7 @@ export function ImportSessionSheet({
   intakeClient,
   conversationClient,
   remoteUrl,
+  excerptTargetAgentId,
 }: ImportSessionSheetProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -1670,6 +1673,7 @@ export function ImportSessionSheet({
         supportsSearch={supportsHistorySearch}
         onOpen={onOpenArchived}
         onClose={onClose}
+        excerptTargetAgentId={excerptTargetAgentId}
       />
     );
   }

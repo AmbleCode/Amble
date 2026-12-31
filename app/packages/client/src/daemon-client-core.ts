@@ -3,6 +3,10 @@ import type {
   LanguageServiceRequest,
   LanguageServiceResult,
 } from "@getpaseo/protocol/language-services";
+import type {
+  TranscriptSearchPayload,
+  TranscriptSearchRequest,
+} from "@getpaseo/protocol/transcript-search";
 import {
   withLegacyDesktopControl,
   withoutDesktopControl,
@@ -3758,6 +3762,20 @@ export class DaemonClientCore extends AmbleClientHost {
         }
         return msg.payload;
       },
+    });
+  }
+
+  /** Only for hosts with `server_info.features.transcriptSearch`. */
+  async searchTranscripts(
+    search: Omit<TranscriptSearchRequest, "type" | "requestId">,
+  ): Promise<TranscriptSearchPayload> {
+    const requestId = this.createRequestId();
+    return this.sendCorrelatedSessionRequest({
+      requestId,
+      message: { type: "history.transcripts.search.request", requestId, ...search },
+      responseType: "history.transcripts.search.response",
+      // A first search indexes saved history before it answers.
+      timeout: 30_000,
     });
   }
 

@@ -51,6 +51,7 @@ import { eventTriggersResources } from "./event-triggers";
 import { whenChooserResources } from "./when-chooser";
 import { botsPresetsResources } from "./bots-presets";
 import { connectionCheckResources } from "./connection-check";
+import { transcriptSearchResources } from "./transcript-search";
 import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
@@ -131,6 +132,7 @@ export const koLocalePorted = {
   whenChooser: whenChooserResources["ko"],
   botsPresets: botsPresetsResources["ko"],
   connectionCheck: connectionCheckResources["ko"],
+  transcriptSearch: transcriptSearchResources["ko"],
   connectors: connectorsResources["ko"],
   botsLearning: botsLearningResources["ko"],
   botsTeach: botsTeachResources["ko"],
