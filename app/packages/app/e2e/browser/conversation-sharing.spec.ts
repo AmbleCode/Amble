@@ -150,7 +150,9 @@ for (const width of [1200, 390])
     const before = requests.length;
     for (const path of ["/share", "/share/not-an-id", "/share/malformed/extra"]) {
       await page.goto(`http://localhost:${metroPort}${path}#private-fragment-not-for-display`);
-      await expect(page.getByTestId("session-link-unavailable")).toContainText("This link is invalid");
+      await expect(page.getByTestId("session-link-unavailable")).toContainText(
+        "This link is invalid",
+      );
       await expect(page.locator("body")).not.toContainText("private-fragment-not-for-display");
     }
     expect(requests).toHaveLength(before);

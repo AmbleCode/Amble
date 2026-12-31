@@ -98,7 +98,9 @@ describe("relay link landing route", () => {
     mocks.upsert.mockRejectedValueOnce(new Error("OWNER_INVITATION_DENIED"));
     const view = render(<RelayLinkRoute />);
     fireEvent.click(view.getByRole("button", { name: "Continue in browser" }));
-    await waitFor(() => expect(view.getByText(/^This invitation could not be accepted/)).toBeTruthy());
+    await waitFor(() =>
+      expect(view.getByText(/^This invitation could not be accepted/)).toBeTruthy(),
+    );
     expect(mocks.replace).not.toHaveBeenCalled();
   });
 });

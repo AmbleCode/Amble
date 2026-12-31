@@ -927,8 +927,7 @@ const ko = {
       "수락하면 이 팀의 공유 앱에 참여합니다. 저장하려면 Amble 또는 Amble 모바일 앱을 여세요. 호스트가 이 컴퓨터에서 이 앱을 제공하는 경우에만 브라우저에서 열 수 있습니다.",
     linkInvalid:
       "초대 링크가 없거나 올바르지 않습니다. 호스트에게 새 링크를 요청한 후 다시 여세요.",
-    teamExpired:
-      "이 팀 초대가 만료되었습니다. 호스트에게 새 초대를 요청한 후 다시 여세요.",
+    teamExpired: "이 팀 초대가 만료되었습니다. 호스트에게 새 초대를 요청한 후 다시 여세요.",
     opening: "Amble를 여는 중…",
     notInstalledMobile:
       "이 기기에 Amble가 설치되어 있지 않은 것 같습니다. Amble 앱을 설치하거나 브라우저에서 계속하세요.",
@@ -951,8 +950,7 @@ const ko = {
     saved: "앱 액세스가 저장되었습니다.",
     accept: "앱 초대 수락",
     checkSaved: "저장된 앱 확인",
-    missing:
-      "이 초대가 없거나 올바르지 않습니다. 호스트에게 새 앱 초대를 요청한 후 다시 여세요.",
+    missing: "이 초대가 없거나 올바르지 않습니다. 호스트에게 새 앱 초대를 요청한 후 다시 여세요.",
     clientUnavailable:
       "이 버전의 Amble는 이 기기에 앱 액세스를 저장할 수 없습니다. 아무것도 전송되지 않았습니다. 컴퓨터의 Amble에서 이 초대를 여세요.",
     uncertain:
@@ -1130,8 +1128,7 @@ const ptBR = {
       "Aceite para entrar nos apps compartilhados desta equipe. Abra o Amble ou o app móvel do Amble para salvá-los. O navegador só consegue abri-los quando o host está servindo estes apps neste computador.",
     linkInvalid:
       "O link de convite está ausente ou é inválido. Peça um novo link ao host e abra-o novamente.",
-    teamExpired:
-      "Este convite de equipe expirou. Peça um novo convite ao host e abra-o novamente.",
+    teamExpired: "Este convite de equipe expirou. Peça um novo convite ao host e abra-o novamente.",
     opening: "Abrindo o Amble…",
     notInstalledMobile:
       "O Amble parece não estar instalado neste dispositivo. Instale o app do Amble ou continue no navegador.",
@@ -1745,8 +1742,7 @@ const zhCN = {
     opening: "正在打开 Amble…",
     notInstalledMobile: "此设备上似乎没有安装 Amble。请安装 Amble 应用，或继续在浏览器中使用。",
     notInstalledDesktop: "这台电脑上似乎没有安装 Amble。请在下方下载，或继续在浏览器中使用。",
-    connectFailed:
-      "无法接受此邀请。它可能已过期、已被使用或已被撤销。请向主机索取新链接。",
+    connectFailed: "无法接受此邀请。它可能已过期、已被使用或已被撤销。请向主机索取新链接。",
     openAmble: "打开 Amble",
     continueBrowser: "在浏览器中继续",
     hintMobile: "推荐：在手机上安装 Amble 应用，或在浏览器中继续。",
@@ -1929,10 +1925,8 @@ const ar = {
       "اقبل الدعوة لفتح التطبيق المشترك. افتح Amble أو تطبيق Amble للجوال لحفظه. لا يمكن للمتصفح فتحه إلا عندما يقدّم المضيف هذا التطبيق على هذا الكمبيوتر.",
     teamBody:
       "اقبل الدعوة للانضمام إلى التطبيقات المشتركة لهذا الفريق. افتح Amble أو تطبيق Amble للجوال لحفظها. لا يمكن للمتصفح فتحها إلا عندما يقدّم المضيف هذه التطبيقات على هذا الكمبيوتر.",
-    linkInvalid:
-      "رابط الدعوة مفقود أو غير صالح. اطلب رابطًا جديدًا من المضيف وافتحه مجددًا.",
-    teamExpired:
-      "انتهت صلاحية دعوة الفريق هذه. اطلب دعوة جديدة من المضيف وافتحها مجددًا.",
+    linkInvalid: "رابط الدعوة مفقود أو غير صالح. اطلب رابطًا جديدًا من المضيف وافتحه مجددًا.",
+    teamExpired: "انتهت صلاحية دعوة الفريق هذه. اطلب دعوة جديدة من المضيف وافتحها مجددًا.",
     opening: "جارٍ فتح Amble…",
     notInstalledMobile:
       "يبدو أن Amble غير مثبّت على هذا الجهاز. ثبّت تطبيق Amble أو تابع في المتصفح.",
@@ -1954,8 +1948,7 @@ const ar = {
     saved: "تم حفظ الوصول إلى التطبيق.",
     accept: "قبول دعوة التطبيق",
     checkSaved: "التحقق من التطبيقات المحفوظة",
-    missing:
-      "الدعوة مفقودة أو غير صالحة. اطلب دعوة تطبيق جديدة من المضيف وافتحها مجددًا.",
+    missing: "الدعوة مفقودة أو غير صالحة. اطلب دعوة تطبيق جديدة من المضيف وافتحها مجددًا.",
     clientUnavailable:
       "لا يمكن لهذا الإصدار من Amble حفظ الوصول إلى التطبيق على هذا الجهاز. لم يُرسل شيء. افتح هذه الدعوة في Amble على كمبيوتر.",
     uncertain:
