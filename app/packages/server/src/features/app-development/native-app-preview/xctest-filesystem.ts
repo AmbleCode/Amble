@@ -110,6 +110,12 @@ export async function createXCTestIpcFilesystem(
   };
   const remove = async (name: string): Promise<void> => {
     const file = fixedPath(name).file;
+    // A folder already cleared away leaves nothing to remove, and must not fail a Stop.
+    const gone = await lstat(directory).then(
+      () => false,
+      (error: NodeJS.ErrnoException) => error.code === "ENOENT",
+    );
+    if (gone) return;
     await revalidate();
     await rm(file, { force: true });
   };
