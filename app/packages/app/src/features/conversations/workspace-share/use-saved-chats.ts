@@ -6,8 +6,15 @@ import type { SavedSharedChat } from "./saved-chats";
 export function useSavedSharedChats() {
   const [chats, setChats] = useState<SavedSharedChat[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
   const reload = useCallback(async () => {
-    setChats(await savedChats.list().catch(() => []));
+    setLoaded(false);
+    try {
+      setChats(await savedChats.list());
+      setFailed(false);
+    } catch {
+      setFailed(true);
+    }
     setLoaded(true);
   }, []);
   useEffect(() => {
@@ -21,5 +28,5 @@ export function useSavedSharedChats() {
     },
     [reload],
   );
-  return { chats, loaded, reload, remove };
+  return { chats, loaded, failed, reload, remove };
 }

@@ -3,7 +3,6 @@
 import { useCallback } from "react";
 import { useRouter } from "expo-router";
 import { WORKSPACE_SHARE_LINK_PREFIX } from "@getpaseo/protocol/workspace-share";
-import { buildSettingsSectionRoute } from "@/utils/host-routes";
 import { liveChats } from "./guest-ports";
 import type { SavedSharedChat } from "./saved-chats";
 
@@ -31,7 +30,7 @@ export function useOpenJoinedChat() {
 
 /**
  * Returns a handler that is true when the pasted text was a shared-chat link. Where the caller
- * can show the join dialog itself it passes `onLink`; otherwise the link goes to Settings > Shared chats,
+ * can show the join dialog itself it passes `onLink`; otherwise the link goes to the Shared page,
  * which opens the same dialog with it filled in.
  */
 export function useSharedChatIntake(onLink?: (link: string) => void) {
@@ -44,7 +43,7 @@ export function useSharedChatIntake(onLink?: (link: string) => void) {
         return true;
       }
       pending = raw.trim();
-      router.push(buildSettingsSectionRoute("shared-chats"));
+      router.push("/viewer?join=1");
       return true;
     },
     [onLink, router],

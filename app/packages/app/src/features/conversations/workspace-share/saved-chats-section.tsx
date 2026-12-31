@@ -1,7 +1,6 @@
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
-import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { Button } from "@/components/ui/button";
 import { settingsStyles } from "@/styles/settings";
 import { takePendingLink, useOpenJoinedChat } from "./intake";
@@ -11,12 +10,12 @@ import { sharedChatStyles as shared } from "./styles";
 import { useSavedSharedChats } from "./use-saved-chats";
 
 /**
- * Settings > This device > Shared chats. Chats joined by link are saved on this device, not on a
- * computer, so the list needs no connected computer.
+ * The Chats section of the Shared page. Chats joined by link are saved on this device, not on a
+ * computer, so the list needs no connected computer. It loads apart from the apps below it.
  */
-export function SharedChatsSettingsSection() {
+export function SharedChatsSection() {
   const { t } = useTranslation();
-  const { chats, loaded, reload, remove } = useSavedSharedChats();
+  const { chats, loaded, failed, reload, remove } = useSavedSharedChats();
   const openChat = useOpenJoinedChat();
   // A pasted link opens the join dialog with it filled in.
   const [arrival] = useState(takePendingLink);
@@ -27,6 +26,7 @@ export function SharedChatsSettingsSection() {
     setJoinOpen(false);
     setJoinLink("");
   }, []);
+  const retry = useCallback(() => void reload(), [reload]);
   const joined = useCallback(
     (chat: Parameters<typeof openChat>[0]) => {
       setJoinOpen(false);
@@ -37,14 +37,28 @@ export function SharedChatsSettingsSection() {
   );
 
   return (
-    <SettingsSection
-      title={t("sharedChat.sectionTitle")}
-      heading={false}
-      testID="settings-shared-chats"
-    >
-      {loaded && chats.length === 0 ? (
+    <View style={shared.content} testID="shared-chats">
+      <Text accessibilityRole="header" style={shared.label}>
+        {t("sharedChat.sectionTitle")}
+      </Text>
+      {!loaded ? (
+        <Text style={shared.body} testID="shared-chats-loading">
+          {t("sharedChat.loading")}
+        </Text>
+      ) : null}
+      {loaded && failed ? (
+        <View style={[settingsStyles.card, shared.card]} accessibilityRole="alert">
+          <Text style={shared.error} testID="shared-chats-error">
+            {t("sharedChat.loadError")}
+          </Text>
+          <Button variant="outline" onPress={retry} testID="shared-chats-retry">
+            {t("sharedChat.retry")}
+          </Button>
+        </View>
+      ) : null}
+      {loaded && !failed && chats.length === 0 ? (
         <View style={[settingsStyles.card, shared.card]}>
-          <Text style={shared.body} testID="settings-shared-chats-empty">
+          <Text style={shared.body} testID="shared-chats-empty">
             {t("sharedChat.empty")}
           </Text>
         </View>
@@ -52,7 +66,7 @@ export function SharedChatsSettingsSection() {
       {chats.map((chat) => (
         <SavedChatRow key={chat.shareId} chat={chat} onOpen={openChat} onRemove={remove} />
       ))}
-      <Button variant="outline" onPress={openJoin} testID="settings-shared-chats-join">
+      <Button variant="outline" onPress={openJoin} testID="shared-chats-join">
         {t("sharedChat.joinOption")}
       </Button>
       <JoinSharedChatModal
@@ -61,6 +75,6 @@ export function SharedChatsSettingsSection() {
         onClose={closeJoin}
         onJoined={joined}
       />
-    </SettingsSection>
+    </View>
   );
 }

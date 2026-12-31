@@ -55,17 +55,7 @@ export function SidebarNavRows({
   const counts = useActivityCounts();
   const sharedApps = useSharedAppsNavState();
   const groupRef = useRef<View | null>(null);
-  const visibleItems = useMemo(
-    () =>
-      items.filter(
-        (item) =>
-          item.visible &&
-          // Hidden rather than disabled when this device has saved none: an invitation nobody
-          // can use yet is not a destination, and the viewer's own empty state asks for one.
-          !(item.kind === "builtin" && item.id === "shared-apps" && !sharedApps.available),
-      ),
-    [items, sharedApps.available],
-  );
+  const visibleItems = useMemo(() => items.filter((item) => item.visible), [items]);
 
   // A trailing control such as the compact close button stays reachable with every row hidden.
   if (visibleItems.length === 0 && !firstRowTrailing) return null;

@@ -92,6 +92,12 @@ function chunk<T>(items: readonly T[], size: number): T[][] {
   return rows;
 }
 
+export interface SharedPageSlot {
+  title: string;
+  chats: ReactNode;
+  appsHeading: string;
+}
+
 /**
  * The saved app library, presented as a launcher.
  *
@@ -115,6 +121,7 @@ export function AppLibrary({
   onForget,
   forgettingId,
   forgetError,
+  shared,
 }: {
   connections: Connection[];
   busy: boolean;
@@ -133,6 +140,8 @@ export function AppLibrary({
   onForget?: (connectionId: string) => void | Promise<void>;
   forgettingId?: string | null;
   forgetError?: string | null;
+  /** Present on the Shared page: its title, the chats section and the heading above the apps. */
+  shared?: SharedPageSlot;
 }) {
   const [query, setQuery] = useState("");
   const [width, setWidth] = useState(0);
@@ -222,6 +231,7 @@ export function AppLibrary({
   return (
     <View style={styles.library} testID="app-library">
       <AppLibraryHeader
+        title={shared?.title ?? "Your apps"}
         countLabel={layout.showCount ? countLabel : null}
         onBackToProjects={onBackToProjects}
         onRefresh={onRefresh}
@@ -229,6 +239,14 @@ export function AppLibrary({
         busy={busy}
         onAddComputer={onAddComputer}
       />
+      {shared ? (
+        <>
+          {shared.chats}
+          <Text accessibilityRole="header" style={styles.sectionHeading}>
+            {shared.appsHeading}
+          </Text>
+        </>
+      ) : null}
       <AppLibraryNotices unavailableMessage={unavailableMessage} busy={busy} />
       {forgetError ? (
         <Text
@@ -367,6 +385,7 @@ function selectAppLibraryRecents(input: {
 
 /** Title, saved count, the Projects back control and the options menu. */
 function AppLibraryHeader({
+  title,
   countLabel,
   onBackToProjects,
   onRefresh,
@@ -374,6 +393,7 @@ function AppLibraryHeader({
   busy,
   onAddComputer,
 }: {
+  title: string;
   countLabel: string | null;
   onBackToProjects?: () => void;
   onRefresh(): void;
@@ -395,7 +415,7 @@ function AppLibraryHeader({
         </Button>
       ) : null}
       <View style={styles.headerText}>
-        <ScreenTitle testID="app-library-title">Your apps</ScreenTitle>
+        <ScreenTitle testID="app-library-title">{title}</ScreenTitle>
         {countLabel ? <Text style={styles.caption}>{countLabel}</Text> : null}
       </View>
       {/* The default popover presentation; see docs/menus.md on opting a menu into the sheet. */}
@@ -834,6 +854,11 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: theme.borderRadius.base,
   },
   kebabHovered: { backgroundColor: theme.colors.surface2 },
+  sectionHeading: {
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.base,
+    fontWeight: theme.fontWeight.medium,
+  },
   description: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   caption: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   content: { width: "100%", gap: theme.spacing[6] },

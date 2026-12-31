@@ -281,18 +281,6 @@ describe("settings search index", () => {
     expect(searchSettings(build(), "paired")).toEqual([]);
   });
 
-  it("finds saved shared chats under This device, by name, empty state and join entry", () => {
-    const index = build({
-      appDestinations: [{ id: "shared-chats", labelKey: "sharedChat.sectionTitle" }],
-    });
-    expect(searchSettings(index, "shared chats")[0]).toMatchObject({
-      kind: "app",
-      id: "shared-chats",
-    });
-    expect(searchSettings(index, "join").some((result) => result.id === "shared-chats")).toBe(true);
-    expect(searchSettings(index, "link").some((result) => result.kind === "host")).toBe(false);
-  });
-
   it("never surfaces a raw i18n key", () => {
     const index = build();
     const texts = [
