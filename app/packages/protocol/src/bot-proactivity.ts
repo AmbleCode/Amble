@@ -19,6 +19,11 @@ export const BotProactivitySettingsSchema = z.object({
   allowedWithoutAsking: Items,
   /** Don't wake a Bot for a repeating look when nothing has happened. Absent on older hosts. */
   skipQuietLooks: z.boolean().optional(),
+  /**
+   * Most background looks a day across all Bots; null is no limit. A host that sends this field
+   * keeps the limit, so it is only set where it was received.
+   */
+  dailyLookLimit: z.number().int().min(1).max(500).nullable().optional(),
 });
 export type BotProactivitySettings = z.infer<typeof BotProactivitySettingsSchema>;
 

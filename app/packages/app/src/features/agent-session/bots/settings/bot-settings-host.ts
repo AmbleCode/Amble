@@ -66,6 +66,12 @@ export interface BotSettingsHostPort {
     pending: boolean;
     failure: string | null;
     setPaused(paused: boolean): void;
+    /** The clock time a timed pause ends. */
+    ends?: string | null;
+    /** The pause ends at the next midnight. */
+    restOfDay?: boolean;
+    /** Absent where a computer holding the Bot takes no end time. */
+    pauseFor?(length: "hour" | "today"): void;
   };
   notifications?: {
     level: BotNotifyLevel;

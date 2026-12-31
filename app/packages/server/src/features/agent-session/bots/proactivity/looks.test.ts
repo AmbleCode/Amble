@@ -49,6 +49,15 @@ describe("proactive looks", () => {
     expect(currentSlot(new Date(2026, 11, 23, 19))).toBe("evening");
   });
 
+  test("a daily limit ends the day's looks across all Bots", async () => {
+    const { looks, sent, state } = setup({ dailyLookLimit: 2 });
+    expect(await looks.tick()).toBe(2);
+    expect(await looks.tick()).toBe(0);
+    state.now = new Date(2026, 11, 24, 9, 0);
+    expect(await looks.tick()).toBe(2);
+    expect(sent).toHaveLength(4);
+  });
+
   test("wakes a few Bots per pass and each Bot once per slot", async () => {
     const { looks, sent } = setup();
     expect(await looks.tick()).toBe(3);

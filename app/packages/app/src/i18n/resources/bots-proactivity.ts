@@ -37,6 +37,9 @@ export const botsProactivityResources = {
     skipQuietHint:
       "With nothing new, repeating looks wait up to 3 hours. Bots with apps or a browser always look.",
     stalled: "Scheduled work stopped at {{time}}. Restart Amble there.",
+    dailyLimit: "Most looks a day",
+    dailyLimitHint: "All Bots together. Your messages and the routines you set up never count.",
+    noLimit: "No limit",
   },
   ar: {
     title: "Bots الاستباقية",
@@ -71,6 +74,9 @@ export const botsProactivityResources = {
     skipQuietHint:
       "عند عدم وجود جديد، ينتظر الاطلاع المتكرر حتى 3 ساعات. البوتات ذات التطبيقات أو المتصفح تطّلع دائمًا.",
     stalled: "توقف العمل المجدول في {{time}}. أعد تشغيل Amble هناك.",
+    dailyLimit: "أقصى عدد للمراجعات يوميًا",
+    dailyLimitHint: "لكل البوتات معًا. رسائلك والإجراءات التي أعددتها لا تُحتسب.",
+    noLimit: "بلا حد",
   },
   es: {
     title: "Bots proactivos",
@@ -106,6 +112,9 @@ export const botsProactivityResources = {
     skipQuietHint:
       "Sin novedades, las revisiones repetidas esperan hasta 3 horas. Los bots con apps o navegador siempre revisan.",
     stalled: "El trabajo programado se detuvo el {{time}}. Reinicia Amble allí.",
+    dailyLimit: "Máximo de revisiones al día",
+    dailyLimitHint: "Todos los Bots juntos. Tus mensajes y las rutinas que configuras no cuentan.",
+    noLimit: "Sin límite",
   },
   fr: {
     title: "Bots proactifs",
@@ -142,6 +151,10 @@ export const botsProactivityResources = {
     skipQuietHint:
       "Sans nouveauté, les passages répétés attendent jusqu'à 3 heures. Les bots avec apps ou navigateur passent toujours.",
     stalled: "Les tâches planifiées se sont arrêtées le {{time}}. Redémarrez Amble là-bas.",
+    dailyLimit: "Vérifications maximum par jour",
+    dailyLimitHint:
+      "Tous les Bots réunis. Vos messages et les routines que vous créez ne comptent pas.",
+    noLimit: "Sans limite",
   },
   ja: {
     title: "先回りする Bot",
@@ -178,6 +191,9 @@ export const botsProactivityResources = {
       "新しいことがなければ、定期確認は最長3時間待ちます。アプリやブラウザーを持つボットは常に確認します。",
     stalled:
       "予定された作業が {{time}} に停止しました。そのコンピューターで Amble を再起動してください。",
+    dailyLimit: "1 日の確認の上限",
+    dailyLimitHint: "全 Bot の合計です。あなたのメッセージと設定したルーティンは数えません。",
+    noLimit: "上限なし",
   },
   ko: {
     title: "선제적 Bot",
@@ -213,6 +229,9 @@ export const botsProactivityResources = {
     skipQuietHint:
       "새 소식이 없으면 반복 확인은 최대 3시간 기다립니다. 앱이나 브라우저가 있는 봇은 항상 확인합니다.",
     stalled: "예약 작업이 {{time}}에 멈췄습니다. 해당 컴퓨터에서 Amble을 다시 시작하세요.",
+    dailyLimit: "하루 최대 확인 횟수",
+    dailyLimitHint: "모든 Bot 합산입니다. 내 메시지와 직접 설정한 루틴은 세지 않습니다.",
+    noLimit: "제한 없음",
   },
   "pt-BR": {
     title: "Bots proativos",
@@ -249,6 +268,9 @@ export const botsProactivityResources = {
     skipQuietHint:
       "Sem novidades, as verificações repetidas esperam até 3 horas. Bots com apps ou navegador sempre verificam.",
     stalled: "O trabalho agendado parou em {{time}}. Reinicie o Amble lá.",
+    dailyLimit: "Máximo de verificações por dia",
+    dailyLimitHint: "Todos os Bots juntos. Suas mensagens e as rotinas que você cria não contam.",
+    noLimit: "Sem limite",
   },
   ru: {
     title: "Проактивные Bot",
@@ -285,6 +307,9 @@ export const botsProactivityResources = {
     skipQuietHint:
       "Если нового нет, повторные проверки ждут до 3 часов. Боты с приложениями или браузером проверяют всегда.",
     stalled: "Задачи по расписанию остановились {{time}}. Перезапустите там Amble.",
+    dailyLimit: "Максимум проверок в день",
+    dailyLimitHint: "Для всех ботов вместе. Ваши сообщения и настроенные вами рутины не считаются.",
+    noLimit: "Без ограничения",
   },
   uk: {
     title: "Проактивні Bot",
@@ -322,6 +347,10 @@ export const botsProactivityResources = {
     skipQuietHint:
       "Якщо нового немає, повторні перевірки чекають до 3 годин. Боти з застосунками чи браузером перевіряють завжди.",
     stalled: "Заплановану роботу зупинено {{time}}. Перезапустіть там Amble.",
+    dailyLimit: "Найбільше перевірок на день",
+    dailyLimitHint:
+      "Для всіх ботів разом. Ваші повідомлення та налаштовані вами рутини не рахуються.",
+    noLimit: "Без обмеження",
   },
   "zh-CN": {
     title: "主动型 Bot",
@@ -355,5 +384,8 @@ export const botsProactivityResources = {
     skipQuiet: "无新动态时跳过查看",
     skipQuietHint: "没有新内容时，重复查看最多等待 3 小时。连接了应用或浏览器的机器人始终查看。",
     stalled: "定时任务已于 {{time}} 停止。请在那台电脑上重启 Amble。",
+    dailyLimit: "每天最多查看次数",
+    dailyLimitHint: "所有 Bot 合计。你的消息和你设置的例行任务不计入。",
+    noLimit: "不限",
   },
 } as const;
