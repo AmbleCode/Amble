@@ -2,7 +2,7 @@
 import { stat } from "node:fs/promises";
 import path from "node:path";
 import type { FileVersion } from "@getpaseo/protocol/messages";
-import { watchDirectory } from "../../utils/watch-directory.js";
+import { watchablePath, watchDirectory } from "../../utils/watch-directory.js";
 import { getExplorerFileVersion, resolveExplorerFilePath } from "./service.js";
 
 interface FileWatch {
@@ -92,6 +92,7 @@ export class FileObserver {
     const target = await resolveExplorerFilePath({ root: input.cwd, relativePath: input.path });
     let initial: FileVersion;
     let observed: ObservedFile;
+    const directory = await watchablePath(path.dirname(target));
 
     for (;;) {
       const current = this.observed.get(target);
@@ -105,7 +106,6 @@ export class FileObserver {
         continue;
       }
 
-      const directory = path.dirname(target);
       const created: ObservedFile = {
         cwd: input.cwd,
         path: input.path,

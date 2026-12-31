@@ -6426,8 +6426,8 @@ export class Session {
                 workspaceId: workspace.workspaceId,
                 scriptName,
               };
-              if (!this.eventResponsibilityGrant(scope) || !configuration.observe(workspace.cwd))
-                return false;
+              if (!this.eventResponsibilityGrant(scope)) return false;
+              if (!(await configuration.observe(workspace.cwd))) return false;
               const scripts = await this.workspaceScripts.list(workspace.workspaceId);
               return (
                 this.eventResponsibilityGrant(scope) &&
