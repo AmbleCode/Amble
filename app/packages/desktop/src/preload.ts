@@ -630,6 +630,7 @@ const desktopBridge = {
     setDeviceEmulation: (input: Record<string, unknown>) =>
       ipcRenderer.invoke("paseo:browser:set-device-emulation", input),
     focus: (browserId: string) => ipcRenderer.invoke("paseo:browser:focus", browserId),
+    signIn: (input: Record<string, unknown>) => ipcRenderer.invoke("paseo:browser:sign-in", input),
     openDevTools: (browserId: string) =>
       ipcRenderer.invoke("paseo:browser:open-devtools", browserId),
     clearProfile: (

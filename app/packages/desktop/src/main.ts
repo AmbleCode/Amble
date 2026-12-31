@@ -196,6 +196,11 @@ import {
 } from "./daemon/quit-lifecycle.js";
 import { runDesktopStartup } from "./desktop-startup.js";
 import { BrowserKeyboard } from "./features/browser-access/browser-keyboard/index.js";
+import {
+  BROWSER_SIGN_IN_CHANNEL,
+  handleBrowserGuestAccess,
+  watchBrowserGuestAccess,
+} from "./features/browser-access/browser-sign-in/index.js";
 import type { AppReleaseChannel } from "./features/app-update-types.js";
 import {
   buildInternalLinkRoute,
@@ -834,6 +839,15 @@ ipcMain.handle("paseo:browser:focus", (event, browserId: unknown): boolean => {
   return true;
 });
 
+ipcMain.handle(BROWSER_SIGN_IN_CHANNEL, (event, input: unknown) => {
+  requireAppRequest(event);
+  const request = (input ?? {}) as Record<string, unknown>;
+  const guest = webContents.fromId(Number(request.webContentsId));
+  // A window speaks only for the pages it shows.
+  if (!guest || guest.hostWebContents !== event.sender) return null;
+  return handleBrowserGuestAccess(guest, request);
+});
+
 ipcMain.handle("paseo:browser:open-devtools", (event, browserId: unknown) => {
   requireAppRequest(event);
   if (typeof browserId !== "string" || browserId.trim().length === 0) {
@@ -1389,6 +1403,7 @@ async function createWindow(
       });
     });
     registerBrowserWebviewNavigationGuards(contents);
+    watchBrowserGuestAccess(contents);
     features.clientPreview.bindPrivatePreviewGuest(mainWindow.webContents.id, contents);
   });
 

@@ -389,6 +389,17 @@ export type BrowserProfileRemoveResult =
   | { ok: true }
   | { ok: false; code: "reserved" | "invalid" | "not_found" | "io" };
 
+export type DesktopBrowserSignInInput = { webContentsId: number } & (
+  | { action: "state" }
+  | { action: "answer"; id: number; credentials: { username: string; password: string } | null }
+  | { action: "accept-certificate"; site: string }
+);
+
+export interface DesktopBrowserSignInState {
+  signIn: { id: number; origin: string; retry: boolean } | null;
+  certificate: { site: string; url: string } | null;
+}
+
 export interface DesktopBrowserBridge {
   listProfiles?: () => Promise<BrowserProfileCatalogEntry[]>;
   createProfile?: (input: {
@@ -406,6 +417,8 @@ export interface DesktopBrowserBridge {
     input: import("@/features/browser-access/browser-profiles").BrowserProfileGuestSwitchRequest,
   ) => Promise<void>;
   setShortcutPolicy?: (input: BrowserKeyboardPolicy) => Promise<void>;
+  /** HTTP sign-in and local certificates. Absent on older desktop apps. */
+  signIn?: (input: DesktopBrowserSignInInput) => Promise<unknown>;
   readonly profilePartition?: string;
   registerAttachedBrowser?: (input: DesktopAttachedBrowserRegistration) => Promise<void>;
   onUserInteraction?: (
