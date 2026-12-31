@@ -669,6 +669,12 @@ function withReviewedResumeMcp(
   const metadata = { ...handle.metadata };
   if (servers !== undefined) metadata.mcpServers = servers;
   else delete metadata.mcpServers;
+  // COMPAT(retiredGenerativeUi): providers merge this metadata under the reviewed config.
+  if (typeof metadata.systemPrompt === "string") {
+    const systemPrompt = stripGenerativeUiInstructions(metadata.systemPrompt);
+    if (systemPrompt) metadata.systemPrompt = systemPrompt;
+    else delete metadata.systemPrompt;
+  }
   return {
     ...handle,
     ...(handle.metadata !== undefined || servers !== undefined ? { metadata } : {}),

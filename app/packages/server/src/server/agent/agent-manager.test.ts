@@ -807,6 +807,33 @@ test("a completed OpenCode model switch does not depend on another session read"
   }
 });
 
+test("resume drops the card instructions Generative UI saved with an old chat", async () => {
+  const instructions =
+    "[paseo-plugin-genui]\n\n# Inline UI reference\nA list of findings in it becomes ```ui.";
+  const handles: AgentPersistenceHandle[] = [];
+  class HandleRecordingClient extends TestAgentClient {
+    override async resumeSession(
+      handle: AgentPersistenceHandle,
+      config?: Partial<AgentSessionConfig>,
+    ): Promise<AgentSession> {
+      handles.push(handle);
+      return super.resumeSession(handle, config);
+    }
+  }
+  const manager = new AgentManager({ clients: { codex: new HandleRecordingClient() }, logger });
+
+  const agent = await manager.resumeAgentFromPersistence({
+    provider: "codex",
+    sessionId: "old-cards",
+    metadata: { cwd: process.cwd(), systemPrompt: `Be brief.\n\n${instructions}` },
+  });
+  try {
+    expect(handles[0]?.metadata?.systemPrompt).toBe("Be brief.");
+  } finally {
+    await manager.closeAgent(agent.id);
+  }
+});
+
 test("commits timeline items through an injected asynchronous backend", async () => {
   const workdir = createTempDirSync("agent-manager-timeline-store-", { cleanup: "manual" });
   const backend = new DeferredTimelineBackend();
