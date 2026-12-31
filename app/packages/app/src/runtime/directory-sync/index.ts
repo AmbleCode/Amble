@@ -37,7 +37,6 @@ import type {
   DirectoryReplicaMutation,
 } from "@/runtime/replica-cache";
 import type { TurnLivenessTransition } from "@/timeline/turn-liveness";
-import { trustedDirectoryCheckpoint } from "@/features/workspaces/directory-cache-trust";
 
 type FetchAgentsPayload = Awaited<ReturnType<DaemonClient["fetchAgents"]>>;
 type FetchWorkspacesPayload = Awaited<ReturnType<DaemonClient["fetchWorkspaces"]>>;
@@ -683,7 +682,7 @@ export class DirectorySync {
       if (hasWorkspaceSnapshot) {
         this.workspaces.commitCached(cached);
       }
-      if (this.revision === revision) this.cursors = trustedDirectoryCheckpoint(cached) ?? {};
+      if (this.revision === revision) this.cursors = cached.checkpoint ?? {};
       this.agentCursorFromCache = true;
       this.cacheAccepted = true;
     })().finally(() => useSessionStore.getState().markCachedDirectoryRestored(this.serverId));

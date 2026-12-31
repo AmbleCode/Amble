@@ -7,8 +7,9 @@ import {
   AgentMetricSchema,
   AgentStatusSchema,
   AgentTimelineItemPayloadSchema,
-  ForgeWebSchema,
-  WorkspaceGitHubRuntimePayloadSchema,
+  type WorkspaceDescriptorPayload,
+  type WorkspaceProjectDescriptorPayload,
+  type WorkspaceScriptPayload,
 } from "@getpaseo/protocol/messages";
 import { AgentProviderSchema } from "@getpaseo/protocol/provider-manifest";
 import type { PluginTimelineData } from "@lyre/plugin";
@@ -319,90 +320,6 @@ const StoredAgentSchema = z.strictObject({
   lastActivityAt: IsoDateSchema,
 });
 
-const WorkspaceScriptSchema = z.strictObject({
-  scriptName: z.string(),
-  type: z.enum(["script", "service"]),
-  hostname: z.string(),
-  port: z.number().int().positive().nullable(),
-  localProxyUrl: z.string().nullable().optional(),
-  publicProxyUrl: z.string().nullable().optional(),
-  proxyUrl: z.string().nullable(),
-  lifecycle: z.enum(["running", "stopped"]),
-  health: z.enum(["healthy", "unhealthy"]).nullable(),
-  exitCode: z.number().nullable(),
-  terminalId: z.string().nullable(),
-});
-
-const WorkspaceGitRuntimeSchema = z
-  .strictObject({
-    currentBranch: z.string().nullable().optional(),
-    remoteUrl: z.string().nullable().optional(),
-    isPaseoOwnedWorktree: z.boolean().optional(),
-    isDirty: z.boolean().nullable().optional(),
-    aheadBehind: z.strictObject({ ahead: z.number(), behind: z.number() }).nullable().optional(),
-    aheadOfOrigin: z.number().nullable().optional(),
-    behindOfOrigin: z.number().nullable().optional(),
-  })
-  .nullable()
-  .optional();
-
-const StoredWorkspaceSchema = z.strictObject({
-  parentWorkspaceId: z.string().optional(),
-  // Require both keys: a cursor without these values would preserve the wrong sort on reconnect.
-  createdAt: IsoDateSchema.nullable(),
-  lastUserMessageAt: IsoDateSchema.nullable(),
-  id: z.string(),
-  // Null on a workspace that belongs to no project.
-  projectId: z.string().nullable(),
-  projectDisplayName: z.string().nullable(),
-  projectCustomName: z.string().nullable(),
-  projectCustomIconRevision: z.string().nullable(),
-  projectRootPath: z.string().nullable(),
-  workspaceDirectory: z.string(),
-  worktreeSlug: z.string().optional(),
-  projectKind: z.enum(["git", "non_git", "directory"]).nullable(),
-  workspaceKind: z.enum(["directory", "local_checkout", "checkout", "worktree"]),
-  // Require the flag so older rows that lost background visibility invalidate the workspace cursor.
-  background: z.boolean(),
-  name: z.string(),
-  title: z.string().nullable(),
-  branch: z.string().nullable().optional(),
-  pinnedAt: z.string().nullable(),
-  // Optional because entries written before labels existed have none. A cached workspace that
-  // dropped them painted its row without its chips and stayed that way: the directory cursor is
-  // current on reconnect, so the daemon has nothing newer to send back.
-  labels: z.array(z.string()).optional(),
-  // Require metadata so older rows written before metadata was cached invalidate the workspace cursor.
-  metadata: z.record(z.string(), z.unknown() as z.ZodType<JsonValue>),
-  status: z.enum(["needs_input", "failed", "running", "waiting", "attention", "done"]),
-  statusEnteredAt: IsoDateSchema.nullable(),
-  // Required, with null for a daemon that does not send it: a row cached without the key would
-  // restore as "waiting on nothing" and the current cursor would never bring the count back.
-  waitingOn: z.number().int().nonnegative().nullable(),
-  // Required for the same reason as waitingOn: a row cached without it would restore with no
-  // heartbeats under a current cursor.
-  heartbeatCount: z.number().int().nonnegative().nullable(),
-  activityAt: z.null(),
-  archivingAt: z.string().nullable(),
-  diffStat: z.strictObject({ additions: z.number(), deletions: z.number() }).nullable(),
-  scripts: z.array(WorkspaceScriptSchema),
-  gitRuntime: WorkspaceGitRuntimeSchema,
-  githubRuntime: WorkspaceGitHubRuntimePayloadSchema,
-  forge: z.string().optional(),
-  forgeWeb: ForgeWebSchema.optional(),
-});
-
-const StoredProjectSchema = z.strictObject({
-  projectId: z.string(),
-  projectKey: z.string().optional(),
-  projectDisplayName: z.string(),
-  projectCustomName: z.string().nullable(),
-  projectCustomIconRevision: z.string().nullable(),
-  projectIconRevision: z.string().optional(),
-  projectRootPath: z.string(),
-  projectKind: z.enum(["git", "non_git", "directory"]),
-});
-
 const StoredTimelineSchema = z.strictObject({
   agentId: z.string(),
   attachmentCoverageVersion: z.literal(1).optional(),
@@ -425,8 +342,21 @@ type StoredAgent = z.infer<typeof StoredAgentSchema>;
 type StoredTimeline = z.infer<typeof StoredTimelineSchema>;
 type StoredTimelineItem = z.infer<typeof StoredTimelineItemSchema>;
 type StoredToolCall = Extract<StoredTimelineItem, { kind: "tool_call" }>["item"];
-type StoredWorkspace = z.infer<typeof StoredWorkspaceSchema>;
-type StoredProject = z.infer<typeof StoredProjectSchema>;
+type StoredWorkspace = Omit<
+  WorkspaceDescriptorPayload,
+  "createdAt" | "lastUserMessageAt" | "waitingOn" | "heartbeatCount" | "metadata" | "scripts"
+> & {
+  createdAt: string | null;
+  lastUserMessageAt: string | null;
+  background: boolean;
+  metadata: Record<string, JsonValue>;
+  waitingOn: number | null;
+  heartbeatCount: number | null;
+  activityAt: null;
+  scripts: WorkspaceScriptPayload[];
+};
+
+type StoredProject = WorkspaceProjectDescriptorPayload;
 
 interface ReplicaCacheOptions {
   maxBytes?: number;
@@ -440,36 +370,27 @@ type StructuredReplicaUpsert =
   | { serverId: string; kind: "timeline"; id: string; value: CachedTimeline }
   | { serverId: string; kind: "checkpoint"; id: string; value: DirectoryCheckpoint };
 
-const DirectoryCursorSchema = z.strictObject({
-  generation: z.string(),
-  afterSeq: z.number().int().nonnegative(),
-});
+// Match Paseo's directory checkpoint version. Older cursors trigger one fresh
+// directory snapshot without discarding readable cached rows or timelines.
+const DIRECTORY_CHECKPOINT_VERSION = 5;
 
-const DirectoryCheckpointSchema = z.strictObject({
-  projects: DirectoryCursorSchema.optional(),
-  workspaces: DirectoryCursorSchema.optional(),
-  agents: DirectoryCursorSchema.optional(),
-});
-
-// A checkpoint is trusted only when this version wrote it. Earlier writers could store one for a
-// directory the cache no longer held: unversioned ones after an overlapping refresh, version 1
-// after an eviction, version 2 after another tab evicted the host. Version 3 was written before
-// the app received workspaces with no project: the daemon left them out of those responses but
-// still advanced the cursor past them, so catching up from it would never send them. Rejecting
-// them revalidates directory contents once without evicting cached rows or timelines.
-const DIRECTORY_CHECKPOINT_VERSION = 4;
-
-const StoredDirectoryCheckpointSchema = z.strictObject({
-  version: z.literal(DIRECTORY_CHECKPOINT_VERSION),
-  cursors: DirectoryCheckpointSchema,
-});
+const CHECKPOINT_CURSOR_KEYS = new Set<string>(["projects", "workspaces", "agents"]);
 
 function serializeDirectoryCheckpoint(cursors: DirectoryCheckpoint) {
   return { version: DIRECTORY_CHECKPOINT_VERSION, cursors };
 }
 
 function deserializeDirectoryCheckpoint(payload: string): DirectoryCheckpoint {
-  return parseStoredPayload(StoredDirectoryCheckpointSchema, payload).cursors;
+  const raw: unknown = JSON.parse(payload);
+  if (!isRecord(raw) || raw.version !== DIRECTORY_CHECKPOINT_VERSION || !isRecord(raw.cursors)) {
+    throw new Error("Invalid replica checkpoint payload");
+  }
+  for (const [key, value] of Object.entries(raw.cursors)) {
+    if (!CHECKPOINT_CURSOR_KEYS.has(key) || (value !== undefined && !isDirectoryCursor(value))) {
+      throw new Error("Invalid replica checkpoint cursor");
+    }
+  }
+  return raw.cursors as DirectoryCheckpoint;
 }
 
 function deserializeTimeline(stored: StoredTimeline | null): CachedTimeline | null {
@@ -858,6 +779,118 @@ function deserializeAgent(serverId: string, stored: StoredAgent): Agent {
   };
 }
 
+const PROJECT_KINDS = new Set<string>(["git", "non_git", "directory"]);
+const WORKSPACE_KINDS = new Set<string>(["directory", "local_checkout", "checkout", "worktree"]);
+const WORKSPACE_STATUSES = new Set<string>([
+  "needs_input",
+  "failed",
+  "running",
+  "waiting",
+  "attention",
+  "done",
+]);
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isNonNegativeInt(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0;
+}
+
+function isDirectoryCursor(value: unknown): value is DirectoryCursor {
+  return (
+    isRecord(value) && typeof value.generation === "string" && isNonNegativeInt(value.afterSeq)
+  );
+}
+
+function isIsoDate(value: unknown): value is string {
+  return typeof value === "string" && value.length >= 10 && !Number.isNaN(Date.parse(value));
+}
+
+function isNullableIsoDate(value: unknown): value is string | null {
+  return value === null || isIsoDate(value);
+}
+
+function isNullableString(value: unknown): value is string | null {
+  return value === null || typeof value === "string";
+}
+
+function isStoredWorkspaceIdentity(raw: Record<string, unknown>): boolean {
+  return (
+    isNullableString(raw.projectId) &&
+    isNullableString(raw.projectDisplayName) &&
+    isNullableString(raw.projectCustomName) &&
+    isNullableString(raw.projectCustomIconRevision) &&
+    isNullableString(raw.projectRootPath) &&
+    (raw.parentWorkspaceId === undefined || typeof raw.parentWorkspaceId === "string") &&
+    typeof raw.workspaceDirectory === "string" &&
+    (raw.projectKind === null ||
+      (typeof raw.projectKind === "string" && PROJECT_KINDS.has(raw.projectKind))) &&
+    typeof raw.workspaceKind === "string" &&
+    WORKSPACE_KINDS.has(raw.workspaceKind) &&
+    typeof raw.name === "string" &&
+    isNullableString(raw.title) &&
+    isNullableString(raw.pinnedAt)
+  );
+}
+
+function isNullableDiffStat(value: unknown): boolean {
+  return (
+    value === null ||
+    (isRecord(value) && typeof value.additions === "number" && typeof value.deletions === "number")
+  );
+}
+
+function isStoredWorkspaceState(raw: Record<string, unknown>): boolean {
+  return (
+    // Require sort timestamps, background, metadata, waitingOn, and heartbeatCount so older rows
+    // invalidate the workspace cursor and refetch from the daemon.
+    isNullableIsoDate(raw.createdAt) &&
+    isNullableIsoDate(raw.lastUserMessageAt) &&
+    isNullableIsoDate(raw.statusEnteredAt) &&
+    typeof raw.background === "boolean" &&
+    (raw.labels === undefined || Array.isArray(raw.labels)) &&
+    isRecord(raw.metadata) &&
+    typeof raw.status === "string" &&
+    WORKSPACE_STATUSES.has(raw.status) &&
+    (raw.waitingOn === null || isNonNegativeInt(raw.waitingOn)) &&
+    (raw.heartbeatCount === null || isNonNegativeInt(raw.heartbeatCount)) &&
+    raw.activityAt === null &&
+    isNullableString(raw.archivingAt) &&
+    isNullableDiffStat(raw.diffStat) &&
+    Array.isArray(raw.scripts) &&
+    raw.scripts.every(isRecord)
+  );
+}
+
+function parseStoredWorkspace(payload: string, expectedId: string): StoredWorkspace {
+  const raw: unknown = JSON.parse(payload);
+  if (!isRecord(raw)) throw new Error("Invalid replica workspace payload");
+  if (raw.id !== expectedId) throw new Error("Replica workspace row id mismatch");
+  if (!isStoredWorkspaceIdentity(raw) || !isStoredWorkspaceState(raw)) {
+    throw new Error("Invalid replica workspace payload");
+  }
+  return raw as unknown as StoredWorkspace;
+}
+
+function parseStoredProject(payload: string, expectedId: string): StoredProject {
+  const raw: unknown = JSON.parse(payload);
+  if (!isRecord(raw)) throw new Error("Invalid replica project payload");
+  if (raw.projectId !== expectedId) throw new Error("Replica project row id mismatch");
+  if (
+    typeof raw.projectDisplayName !== "string" ||
+    !isNullableString(raw.projectCustomName) ||
+    !isNullableString(raw.projectCustomIconRevision) ||
+    typeof raw.projectRootPath !== "string" ||
+    typeof raw.projectKind !== "string" ||
+    !PROJECT_KINDS.has(raw.projectKind)
+  ) {
+    throw new Error("Invalid replica project payload");
+  }
+  return raw as unknown as StoredProject;
+}
+
 function restoreWorkspace(stored: StoredWorkspace): WorkspaceDescriptor {
   return normalizeWorkspaceDescriptor({
     ...stored,
@@ -1081,14 +1114,12 @@ function applyDirectoryRow(
       return;
     }
     case "workspace": {
-      const stored = parseStoredPayload(StoredWorkspaceSchema, row.payload);
-      if (stored.id !== row.id) throw new Error("Replica workspace row id mismatch");
+      const stored = parseStoredWorkspace(row.payload, row.id);
       result.workspaces.set(row.id, restoreWorkspace(stored));
       return;
     }
     case "project": {
-      const stored = parseStoredPayload(StoredProjectSchema, row.payload);
-      if (stored.projectId !== row.id) throw new Error("Replica project row id mismatch");
+      const stored = parseStoredProject(row.payload, row.id);
       result.projects.set(row.id, normalizeProjectDescriptor(stored));
       return;
     }
@@ -1173,8 +1204,7 @@ export class ReplicaCache {
     if (!workspaceRow) return undefined;
     let workspace: WorkspaceDescriptor;
     try {
-      const stored = parseStoredPayload(StoredWorkspaceSchema, workspaceRow.payload);
-      if (stored.id !== workspaceRow.id) throw new Error("Replica workspace row id mismatch");
+      const stored = parseStoredWorkspace(workspaceRow.payload, workspaceRow.id);
       workspace = restoreWorkspace(stored);
     } catch {
       await this.deleteInvalidRow(workspaceRow);
@@ -1188,8 +1218,7 @@ export class ReplicaCache {
     const projectRow = (await this.readRows(serverId, ["project"], [workspace.projectId]))[0];
     if (projectRow) {
       try {
-        const stored = parseStoredPayload(StoredProjectSchema, projectRow.payload);
-        if (stored.projectId !== projectRow.id) throw new Error("Replica project row id mismatch");
+        const stored = parseStoredProject(projectRow.payload, projectRow.id);
         project = normalizeProjectDescriptor(stored);
       } catch {
         await this.deleteInvalidRow(projectRow);
@@ -1634,20 +1663,16 @@ export class ReplicaCache {
         }
       }
     }
-    // Compare only after baseline membership has been computed: an unchanged
-    // replacement row still belongs to the baseline and must not be deleted.
-    // The index advances only after a successful transaction, so a failed write
-    // remains eligible for retry even when its queued value is unchanged.
     return {
       upserts: upserts.filter((row) => {
-        // The web store clears a host's directory before writing its baseline, so an unchanged
-        // row left out here would be lost while the checkpoint said it was saved.
-        if (row.kind !== "timeline" && pending.baselines.has(row.serverId)) return true;
+        // Directory rows and their checkpoint are written together, as in Paseo.
+        // Timeline writes are independent of a directory baseline.
+        if (row.kind !== "timeline") return true;
         const stored = this.storedRows.get(row.serverId)?.get(rowKey(row))?.payloadHash;
         return stored === undefined || stored !== rowPayloadHash(row);
       }),
-      deletes: [...deletes.values()].filter((row) =>
-        this.storedRows.get(row.serverId)?.has(rowKey(row)),
+      deletes: [...deletes.values()].filter(
+        (row) => row.kind !== "timeline" || this.storedRows.get(row.serverId)?.has(rowKey(row)),
       ),
     };
   }
@@ -1721,7 +1746,10 @@ export class ReplicaCache {
       const rows = this.storedRows.get(row.serverId) ?? new Map<string, StoredReplicaRow>();
       const previous = rows.get(rowKey(row));
       const size = rowSize(row);
-      rows.set(rowKey(row), { ...size, payloadHash: rowPayloadHash(row) });
+      rows.set(
+        rowKey(row),
+        row.kind === "timeline" ? { ...size, payloadHash: rowPayloadHash(row) } : size,
+      );
       this.storedRows.set(row.serverId, rows);
       this.adjustHostBytes(row.serverId, size.bytes - (previous?.bytes ?? 0));
       touchedServerIds.add(row.serverId);
