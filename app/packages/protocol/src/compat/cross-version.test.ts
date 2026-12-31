@@ -238,6 +238,11 @@ describe("current -> previous release", () => {
       "COMPAT(providerSignInCode): app provider-setup/content.tsx sends them only when the host reports canLoginWithCode",
   };
   const GATED_OUTBOUND = {
+    // COMPAT(channelAgentImessage): older clients never receive an iMessage connection.
+    "channel.agent.connections.configure.response":
+      "COMPAT(channelAgentImessage): server session.ts supportsImessage omits iMessage connections without the capability",
+    "channel.agent.connections.list.response":
+      "COMPAT(channelAgentImessage): server session.ts supportsImessage omits iMessage connections without the capability",
     // COMPAT(botComputerErase): the erase result answers only the erase action.
     "bot.computer.response":
       "COMPAT(botComputerErase): the bot_computer_erased result answers only the erase action, which 0.2.8 clients never send",
