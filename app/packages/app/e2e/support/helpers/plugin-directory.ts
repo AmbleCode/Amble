@@ -5,6 +5,7 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import type { Locator } from "@playwright/test";
 import { expect, test as base, type Page } from "../fixtures";
 import appPackage from "../../../package.json";
 import { gotoAppShell, openSettings } from "./app";
@@ -396,6 +397,15 @@ function listingRow(page: Page) {
   return page.getByTestId(`plugin-listing-${LISTING.id}`).filter({ visible: true });
 }
 
+/** A row's press target. A listing that passed review says so after its name. */
+function rowButton(row: Locator, name: string) {
+  return row.getByRole("button", { name: new RegExp(`^${name}(,|$)`) });
+}
+
+function listingRowButton(page: Page) {
+  return rowButton(listingRow(page), LISTING.name);
+}
+
 function browseTab(page: Page) {
   return page.getByTestId("explore-browse").filter({ visible: true });
 }
@@ -429,7 +439,7 @@ export async function expectStillBrowsing(page: Page) {
 }
 
 export async function openListingPage(page: Page) {
-  await listingRow(page).getByRole("button", { name: LISTING.name, exact: true }).click();
+  await listingRowButton(page).click();
   await expect(pluginPageName(page)).toHaveText(LISTING.name);
   await expect(page.getByText(LISTING.overview, { exact: true })).toBeVisible();
 }
@@ -588,7 +598,7 @@ function assertOverviewNeverCollapsed(
 export async function expectStableUncachedListingOpen(page: Page) {
   const frames = await sampleFramesDuring(page, {
     action: async () => {
-      await listingRow(page).getByRole("button", { name: LISTING.name, exact: true }).click();
+      await listingRowButton(page).click();
     },
     waitUntilSettled: async () => {
       await expect(page.getByText(LISTING.overview, { exact: true })).toBeVisible();
@@ -670,11 +680,8 @@ export async function expectStackedFirstFrameOnNarrowDesktop(page: Page) {
   await page.setViewportSize({ width: 920, height: 960 });
   const frames = await sampleFramesDuring(page, {
     action: async () => {
-      await page
-        .getByTestId("plugin-listing-acme/commit-diff")
-        .filter({ visible: true })
-        .getByRole("button", { name: "Commit Diff", exact: true })
-        .click();
+      const row = page.getByTestId("plugin-listing-acme/commit-diff").filter({ visible: true });
+      await rowButton(row, "Commit Diff").click();
     },
     waitUntilSettled: async () => {
       await expect(pluginPageName(page)).toHaveText("Commit Diff");
@@ -694,16 +701,23 @@ export async function expectStackedFirstFrameOnNarrowDesktop(page: Page) {
   assertOverviewNeverCollapsed(onPage, { minHeight: 80 });
 }
 
-/** Verifies featured card and detail media strip switch screenshots with the app language. */
+/** Explore's All view holds the featured listings. */
+async function openFeatured(page: Page) {
+  await page.getByTestId("explore-filter-all").filter({ visible: true }).click();
+  return page
+    .getByTestId("plugin-featured-grid")
+    .filter({ visible: true })
+    .getByTestId("plugin-listing-acme/pr-radar");
+}
+
+/** Verifies the featured card's text and the detail media strip follow the app language. */
 export async function verifyLocalizedMediaInDirectory(
   page: Page,
   host: { serverId: string; port: number },
 ) {
   await openDirectory(page, host);
-  const enCard = page.getByTestId("plugin-featured-acme/pr-radar").filter({ visible: true });
-  await expect(enCard.locator("img").first()).toHaveAttribute("src", /\/media\/en\.png$/);
-
-  await enCard.click();
+  const enCard = await openFeatured(page);
+  await rowButton(enCard, "PR Radar").click();
   await expect(pluginPageName(page)).toHaveText("PR Radar");
   await expect(
     page.getByRole("button", { name: "Open image", exact: true }).locator("img"),
@@ -719,13 +733,10 @@ export async function verifyLocalizedMediaInDirectory(
   await expect(page.getByText("语言", { exact: true }).first()).toBeVisible();
 
   await openPlugins(page, host.serverId);
-  await page.getByTestId("plugin-tab-browse").filter({ visible: true }).click();
 
-  const zhCard = page.getByTestId("plugin-featured-acme/pr-radar").filter({ visible: true });
+  const zhCard = await openFeatured(page);
   await expect(zhCard).toContainText("PR 雷达");
-  await expect(zhCard.locator("img").first()).toHaveAttribute("src", /\/media\/zh-CN\.png$/);
-
-  await zhCard.click();
+  await rowButton(zhCard, "PR 雷达").click();
   await expect(pluginPageName(page)).toHaveText("PR 雷达");
   await expect(
     page.getByRole("button", { name: "打开图片", exact: true }).locator("img"),

@@ -172,7 +172,7 @@ test("opens plugin pages without empty markdown collapse, stacked back flash, or
   await expectStackedFirstFrameOnNarrowDesktop(page);
 });
 
-test("shows localized featured card and detail screenshots when the app language changes", async ({
+test("shows the localized featured card and detail screenshots when the app language changes", async ({
   page,
   directoryHost,
 }) => {

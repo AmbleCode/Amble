@@ -98,7 +98,8 @@ const test = base.extend<
           try {
             await client.close();
           } finally {
-            await rm(directory, { recursive: true, force: true });
+            // Windows keeps a Git folder busy for a moment after git has exited.
+            await rm(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
           }
         }
       }
