@@ -1,4 +1,5 @@
 import type { ClientPreviewBridge } from "@/features/mobile-viewer/client-preview/contracts";
+import { isLocalPairingLink } from "./local-link";
 import { RELAY_LINK_PATH, relayWebFragment } from "./relay-link";
 import { handleBackgroundPreviewInvitation } from "./screen";
 
@@ -47,7 +48,8 @@ export function dispatchInvitationUrl(input: DispatchInvitationUrlInput): Invita
     return "landing";
   }
 
-  if (url.includes("#invite=")) {
+  const local = isLocalPairingLink(url);
+  if (!local && url.includes("#invite=")) {
     void handleBackgroundPreviewInvitation({ url, native: input.native, bridge: input.bridge })
       .then((saved) => {
         if (saved && input.isActive()) input.onPreviewSaved();
@@ -59,7 +61,7 @@ export function dispatchInvitationUrl(input: DispatchInvitationUrlInput): Invita
     return "preview";
   }
 
-  if (!url.includes("#offer=")) return "ignored";
+  if (!local && !url.includes("#offer=")) return "ignored";
 
   void input
     .upsertDaemonFromOfferUrl(url)

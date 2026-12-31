@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useRouter } from "expo-router";
 import { Platform } from "react-native";
+import { isLocalPairingLink } from "@/features/pairing/invitation-link/local-link";
 import type { LinkPairing, LinkPairingResult } from "@/runtime/host-runtime";
 import {
   getClientPreviewBridge,
@@ -11,9 +12,14 @@ import {
 
 const CANCELLED: LinkPairingResult = { status: "cancelled" };
 
-/** An owner offer, relay link or connect link: the forms the pair-link flow already accepts. */
+/** An owner offer, relay link, connect link or local invitation: the forms the pair-link flow already accepts. */
 export function isOwnerPairingLink(raw: string): boolean {
-  return raw.includes("#offer=") || raw.startsWith("relay://") || raw.includes("#connect=");
+  return (
+    raw.includes("#offer=") ||
+    raw.startsWith("relay://") ||
+    raw.includes("#connect=") ||
+    isLocalPairingLink(raw)
+  );
 }
 
 interface PairLinkIntakeOptions {
@@ -85,7 +91,7 @@ export function usePairLinkIntake(options: PairLinkIntakeOptions) {
       /** Returns true when the link was handled here and the default flow must stop. */
       intercept(raw: string): boolean {
         if (busy.current) return true;
-        if (raw.includes("#invite=")) {
+        if (raw.includes("#invite=") && !isLocalPairingLink(raw)) {
           void acceptPreviewInvitation(raw);
           return true;
         }

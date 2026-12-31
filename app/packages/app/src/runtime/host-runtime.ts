@@ -118,6 +118,8 @@ import {
 } from "@getpaseo/protocol/connection-offer";
 import { shouldUseDesktopDaemon } from "@/desktop/daemon/desktop-daemon";
 import { isWeb } from "@/constants/platform";
+import { isLocalPairingLink } from "@/features/pairing/invitation-link/local-link";
+import { parseOwnerLanInvitationLink } from "@/features/remote-routes/remote-access/owner-invitation";
 import {
   connectToDaemon,
   getConnectionAuthFailureReason,
@@ -3601,8 +3603,26 @@ export class HostRuntimeStore {
     label?: string,
     _password?: string,
   ): Promise<HostProfile> {
+    if (isLocalPairingLink(offerUrlOrFragment))
+      return this.enrollFromLocalLink(offerUrlOrFragment, label);
     const parsed = parseOfferConnectionUrl(offerUrlOrFragment);
     return this.upsertConnectionFromOffer(parsed.offer, label);
+  }
+
+  /** The local QR, from a scanner, the phone camera or a pasted link. */
+  private async enrollFromLocalLink(link: string, label?: string): Promise<HostProfile> {
+    const client = getOwnerEnrollmentClient();
+    if (!client) throw new Error("OWNER_NATIVE_CLIENT_REQUIRED");
+    const invitation = parseOwnerLanInvitationLink(link.trim());
+    const { serverId, daemonPublicKeyB64, endpoint } = invitation.offer;
+    await this.ensureRegistryLoaded();
+    const address = `${endpoint.address}:${endpoint.port}`;
+    const approved = await this.hostConfirmations.confirmLocalLink(
+      { serverId, daemonPublicKeyB64, address },
+      this.hosts,
+    );
+    if (!approved) throw new Error("PAIRING_CANCELLED");
+    return this.enrollHost({ invitation, label, enroll: () => client.enroll(invitation) });
   }
 
   getPendingHostConfirmation(): HostConfirmationRequest | null {
