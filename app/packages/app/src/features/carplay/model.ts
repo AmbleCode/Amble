@@ -189,29 +189,29 @@ function cleanId(value: string | null | undefined): string | null {
 export function setupIssueTitleVariants(issue: CarPlaySetupIssue): string[] {
   switch (issue) {
     case "accessBlocked":
-      return ["Access is limited. See your iPhone.", "Access limited"];
+      return ["Access is limited", "Access limited"];
     case "signedOut":
-      return ["Sign in to Amble on your iPhone", "Sign in on iPhone"];
+      return ["Not signed in to Amble", "Not signed in"];
     case "noHost":
-      return ["Add a computer in Amble on your iPhone", "No computer paired"];
+      return ["No computer is paired with Amble", "No computer paired"];
     case "hostOffline":
-      return ["Can't reach your computer. Check your iPhone.", "Can't reach your computer"];
+      return ["Can't reach your computer", "Computer offline"];
     case "voiceUnavailable":
-      return ["Voice is unavailable. See your iPhone.", "Voice unavailable"];
+      return ["Voice is unavailable", "Voice unavailable"];
     case "hostNotReady":
-      return ["Voice isn't set up on your computer. Check your iPhone.", "Voice not set up"];
+      return ["Voice isn't set up on your computer", "Voice not set up"];
     case "microphoneDenied":
-      return ["Allow the microphone in iPhone Settings", "Microphone not allowed"];
+      return ["Amble can't use the microphone", "Microphone not allowed"];
     case "noBots":
-      return ["No Bots to call yet. Add one on your iPhone.", "No Bots to call yet"];
+      return ["No Bots to call yet", "No Bots"];
     case "callRefused":
-      return ["Couldn't start the call. See your iPhone.", "Couldn't start the call"];
+      return ["Couldn't start the call", "Call not started"];
     case "audioInterrupted":
       return ["Audio interrupted", "Audio interrupted"];
     case "turnFailed":
-      return ["That turn failed. Try again or check your iPhone.", "Turn failed"];
+      return ["That turn failed", "Turn failed"];
     case "generic":
-      return ["Something went wrong. See your iPhone.", "Something went wrong"];
+      return ["Something went wrong", "Error"];
   }
 }
 
@@ -373,13 +373,13 @@ function chatsPlaceholder(
   input: CarPlayBuildInput,
   hosts: readonly CarPlayHostRow[],
 ): string | null {
-  if (input.accessBlocked) return "Access is limited on your iPhone";
-  if (!input.admitted) return "Open Amble on your iPhone";
+  if (input.accessBlocked) return "Access is limited";
+  if (!input.admitted) return "Amble isn't ready yet";
   if (!input.hostsLoaded) return "Loading computers…";
   if (hosts.length === 0) {
     return input.signedIn === false
-      ? "Sign in to Amble on your iPhone"
-      : "Add a computer in Amble on your iPhone";
+      ? "Not signed in to Amble"
+      : "No computer paired";
   }
   if (!hosts.some((host) => host.online)) return "Can't reach your computer";
   const hasChats = input.chats.some((chat) => !chat.archived) && input.chats.length > 0;
@@ -394,7 +394,7 @@ function botsPlaceholder(
 ): string | null {
   const blocking = chatsPlaceholder({ ...input, chatsLoading: false }, hosts);
   if (blocking) return blocking;
-  return input.chatsLoading ? "Loading Bots…" : "Chat with a Bot on your iPhone first";
+  return input.chatsLoading ? "Loading Bots…" : "No Bot chats yet";
 }
 
 function cleanBallColors(colors: readonly string[] | undefined): readonly string[] {

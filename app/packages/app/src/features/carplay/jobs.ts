@@ -78,7 +78,7 @@ export function carPlayPrompt(
   const whole = !approval.commandTruncated && text.length <= CARPLAY_PROMPT_MAX;
   return {
     requestId: approval.requestId,
-    message: whole ? text : `${approval.title}. Too long to show here; allow it on your iPhone.`,
+    message: whole ? text : `${approval.title}. Too long to show here.`,
     choices: [
       ...(whole ? [{ id: "allow", label: "Allow once", destructive: false }] : []),
       { id: "deny", label: "Deny", destructive: true },
