@@ -202,6 +202,8 @@ export function LocalPairDeviceAccessSection({
   >([]);
   const [paired, setPaired] = useState<PairedEntry[]>([]);
   const [loadState, setLoadState] = useState<"loading" | "loaded" | "failed">("loading");
+  // Kept apart from `status` so that any later successful load takes it away.
+  const [loadFailed, setLoadFailed] = useState(false);
   const [viewerMode, setViewerMode] = useState<ViewerMode>("single");
   const [limitedToggles, setLimitedToggles] = useState<DeviceToggle[]>([]);
   const deviceToggles = useDeviceToggleSupport(serverId, remoteOwner ?? null);
@@ -343,6 +345,7 @@ export function LocalPairDeviceAccessSection({
     ];
     setPaired(entries);
     setLoadState("loaded");
+    setLoadFailed(false);
     setOwnerPermissions(ownerState.permissions ?? []);
     setTargets(previewState.targets);
     setBuildDownloadsSupported(previewState.buildDownloadsSupported === true);
@@ -515,14 +518,12 @@ export function LocalPairDeviceAccessSection({
     void refresh().catch(() => {
       if (generation.current !== current) return;
       setLoadState((previous) => (previous === "loaded" ? previous : "failed"));
-      setStatus(
-        t(services ? "deviceList.error.loadFailedRemote" : "deviceList.error.loadFailedLocal"),
-      );
+      setLoadFailed(true);
     });
     return () => {
       generation.current = current + 1;
     };
-  }, [refresh, serverId, services, visible, t]);
+  }, [refresh, serverId, services, visible]);
 
   useEffect(() => {
     if (!addOpen) return;
@@ -635,6 +636,7 @@ export function LocalPairDeviceAccessSection({
       </View>
     );
 
+  const shownStatus = statusOrLoadError(t, status, loadFailed, !!services);
   const canApproveUser = !busy && !!devLabel.trim() && selectedTargets.length > 0;
   const {
     teamName,
@@ -787,11 +789,11 @@ export function LocalPairDeviceAccessSection({
           (addMode === "viewer" && (viewerInvitations.length > 0 || !!teamResult)) ? (
             <SelfHostedRemoteLink lead={t("deviceList.add.selfHostedLead")} />
           ) : null}
-          <PairingStatus message={status} />
+          <PairingStatus message={shownStatus} />
         </View>
       </AdaptiveModalSheet>
 
-      <PairingStatus message={status} hidden={addOpen} testID="pair-device-status" />
+      <PairingStatus message={shownStatus} hidden={addOpen} testID="pair-device-status" />
 
       <AccessManagement
         loadState={loadState}
@@ -820,6 +822,11 @@ export function LocalPairDeviceAccessSection({
       </View>
     </View>
   );
+}
+
+function statusOrLoadError(t: TFunction, status: string, failed: boolean, remote: boolean) {
+  if (status || !failed) return status;
+  return t(remote ? "deviceList.error.loadFailedRemote" : "deviceList.error.loadFailedLocal");
 }
 
 function OwnerLinkPlanNotice({ addMode, serverId }: { addMode: AddMode; serverId: string }) {
