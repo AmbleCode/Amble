@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // The even-use marker is adapted from themattvision/paseo-usage-pace (MIT, Copyright (c) 2026
 // Matteo Zampieri), shared/pace.ts at f7ad1e5; see legal/third-party-notices.txt.
 import { usedPercent } from "./model";

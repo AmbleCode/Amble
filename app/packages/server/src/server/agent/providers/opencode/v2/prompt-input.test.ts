@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 import type { AgentSlashCommand } from "../../../agent-sdk-types.js";
 import { prepareOpenCodePrompt } from "./prompt-input.js";

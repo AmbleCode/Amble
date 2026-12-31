@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentPromptInput, AgentSlashCommand } from "../../../agent-sdk-types.js";
 import { renderPromptAttachmentAsText } from "../../../prompt-attachments.js";
 

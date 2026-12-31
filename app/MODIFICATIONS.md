@@ -1187,10 +1187,10 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/file-panels/settings/rows.ts`
 - `packages/app/src/file-panels/source/conflict-alert.tsx`
 - `packages/app/src/file-panels/source/editor/extensions.web.ts`
-- `packages/app/src/file-panels/source/editor/model.test.ts`
-- `packages/app/src/file-panels/source/editor/model.ts`
 - `packages/app/src/file-panels/source/editor/language/grammars/hcl/highlight.ts`
 - `packages/app/src/file-panels/source/editor/language/index.ts`
+- `packages/app/src/file-panels/source/editor/model.test.ts`
+- `packages/app/src/file-panels/source/editor/model.ts`
 - `packages/app/src/file-panels/source/editor/view.tsx`
 - `packages/app/src/file-panels/source/editor/view.web.tsx`
 - `packages/app/src/file-panels/source/panel.tsx`
@@ -1460,6 +1460,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/panels/panel-instance-attributes.ts`
 - `packages/app/src/panels/panel-manifest.test.ts`
 - `packages/app/src/panels/panel-manifest.ts`
+- `packages/app/src/panels/panel-registry.ts`
 - `packages/app/src/panels/plugin-tab-title.browser.test.tsx`
 - `packages/app/src/panels/provider-subagent-panel.tsx`
 - `packages/app/src/panels/pull-request-availability.ts`
@@ -1656,6 +1657,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/runtime/replica-cache/index.ts`
 - `packages/app/src/runtime/replica-cache/legacy-cleanup.ts`
 - `packages/app/src/runtime/websocket-factory.ts`
+- `packages/app/src/schedules/aggregated-schedules.test.ts`
 - `packages/app/src/schedules/aggregated-schedules.ts`
 - `packages/app/src/schedules/schedule-cadence-options.test.ts`
 - `packages/app/src/schedules/schedule-cadence-options.ts`
@@ -1751,8 +1753,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/screens/workspace/workspace-deck-retention.test.ts`
 - `packages/app/src/screens/workspace/workspace-deck-retention.ts`
 - `packages/app/src/screens/workspace/workspace-desktop-tabs-row.tsx`
-- `packages/app/src/screens/workspace/workspace-explorer-toggle.tsx`
 - `packages/app/src/screens/workspace/workspace-explorer-toggle.test.tsx`
+- `packages/app/src/screens/workspace/workspace-explorer-toggle.tsx`
 - `packages/app/src/screens/workspace/workspace-header-menu.tsx`
 - `packages/app/src/screens/workspace/workspace-header-project-row.tsx`
 - `packages/app/src/screens/workspace/workspace-header-source.ts`
@@ -1852,6 +1854,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/subagents/track-presentation.ts`
 - `packages/app/src/subagents/track.tsx`
 - `packages/app/src/subagents/use-archive-finished.ts`
+- `packages/app/src/subagents/use-detach-subagent.ts`
 - `packages/app/src/subagents/use-open-agent-tab-labels.ts`
 - `packages/app/src/subagents/workspace-root-policy.ts`
 - `packages/app/src/sync/sync.test.tsx`
@@ -1915,6 +1918,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/usage/model.test.ts`
 - `packages/app/src/usage/model.ts`
 - `packages/app/src/usage/options.tsx`
+- `packages/app/src/usage/pace.test.ts`
+- `packages/app/src/usage/pace.ts`
 - `packages/app/src/usage/pinned.test.ts`
 - `packages/app/src/usage/pinned.ts`
 - `packages/app/src/usage/preferences.test.ts`
@@ -2951,6 +2956,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/opencode/v2/owned-runtime.test.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/permissions.test.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/permissions.ts`
+- `packages/server/src/server/agent/providers/opencode/v2/prompt-input.test.ts`
+- `packages/server/src/server/agent/providers/opencode/v2/prompt-input.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/readiness.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/runtime.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/service-selection.test.ts`

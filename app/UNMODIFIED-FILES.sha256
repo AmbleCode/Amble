@@ -1312,7 +1312,6 @@ fcd57e82655c4bf20b79b0a0b8b7bfb49260e5696905518837548f81e8e9e7a5  app/packages/a
 8eb0c193e3db0117b1a646a0918a60785ee87e798870b527e03d8898a64734f3  app/packages/app/src/panels/file/state.ts
 1abef371665a6e3f700c9ddc69f1616718aecd463b9e7da48433816525a7c9bf  app/packages/app/src/panels/pane-context.test.ts
 4d06fff4ca94841d99001a6bd2eb4e437eceee7d85081ff27de41d9ab9be5442  app/packages/app/src/panels/panel-loading.tsx
-c0d5332f4f826fa8088c29ec62124dcbf33d276f73d484c2ca62dcc06d845767  app/packages/app/src/panels/panel-registry.ts
 853847c0daf62e0349bd77b3fa30957cf723673d06ce85aef77c41fc128fe4c0  app/packages/app/src/panels/pull-request/activity.test.ts
 994c3661b5b5f1e691a44c9affd082b9d12ce9681b78413a2fdb123e71bd8e4f  app/packages/app/src/panels/pull-request/activity.ts
 ecd5fffad7b92b3a4aa9e590ec42c77c262081557427e53b7494f6ca6495e169  app/packages/app/src/panels/pull-request/data.ts
@@ -1467,7 +1466,6 @@ fc785bb0c98dedadb3ffb9f29208be5b2b6889210cac25e8f7a0dbb7433fa2a7  app/packages/a
 bd5ebc3be89a2c26c295b75f9f1ae49bb8ec07d1a50c54bc6bc19e941160016e  app/packages/app/src/runtime/websocket-factory.web.ts
 3c08591b911e92e2bd5b81e2521aa90740bdcdf6c5cf50a4bf0d69131dcbcc72  app/packages/app/src/runtime/websocket-test-global-setup.ts
 9f96e9c13c31b686bc8e421b4037e7c0ff600dec23d8a216f1f93e5aaed734d4  app/packages/app/src/runtime/websocket-transport.browser.test.ts
-db92fbff3dd20b7f063ac504aba4b459ad46bfbca0c5ae99c7d581e076746b45  app/packages/app/src/schedules/aggregated-schedules.test.ts
 42acdab0e747a9a2bb6a6feb54f209c73303a7a3ee434ad6ba045d32f1efb66c  app/packages/app/src/schedules/schedule-project-targets.test.ts
 98c15429fd17352a1ba6c1a8825d71ef6b86a6712603b02f0106c5ad7a69edb6  app/packages/app/src/schedules/use-schedule-form-model.ts
 4130cbc88160377a6541e8d3e1bbd5bfdbcc4268d40247893a8d05d591e31689  app/packages/app/src/schedules/use-schedule-form-provider-snapshot.ts
@@ -1575,7 +1573,6 @@ eb6a18611bbd8e4756dfe7ce3b0bacf8477f71f641ca99da3c4e806923efad4c  app/packages/a
 58703ff4a532503d56dffd2a18343b467a11c91a7a9e60aa95d724380c488c4c  app/packages/app/src/subagents/policies.ts
 e645c41149800614b97bd0c26eeff435cd232306f08356ea7733a3ee489ca014  app/packages/app/src/subagents/provider-index.ts
 0a9afa62fedc486a8880b01dfaf910aa6a415d8837d3c4610992852471648b35  app/packages/app/src/subagents/use-archive-subagent.ts
-6ce760ba991f60d3f6b96bf68f002821e4773d7302915b02c8ea9284ecc58665  app/packages/app/src/subagents/use-detach-subagent.ts
 46a1e4e40779770101f79f95f0b94fe439316e8017b8db880335c04567577aed  app/packages/app/src/sync/host-store.ts
 1c336ca47d6cce7ed80cd21e4eb33dc77f37cfe97f9d1200806867b70be1c487  app/packages/app/src/sync/index.ts
 09276949279c53347b04cb83177c81e077f4c8eb16c72f935d10179455cceb6a  app/packages/app/src/sync/react.ts
@@ -1659,8 +1656,6 @@ fc9e3c924f84a6fd110d44f1dabcc0f4ce395dc82d5253af31c1661170cd8c8f  app/packages/a
 8e4bdff1c7330f1b4b3f64f53e80cbbd07c5532c57808389f258e70acc7fbed5  app/packages/app/src/usage/controls.tsx
 df7cbd1514f8ba537bd7e92c27f99633908641cef2f5a18221a7deb2a1a217b7  app/packages/app/src/usage/copy.test.ts
 3070904a691d3745fcbeb48c86e1c928c960b1ec0162269833248f405c227bb6  app/packages/app/src/usage/datapoint-line.tsx
-33ce9677c57328fcd4daaefb4553dbac47933ff2e5b11544368cd1674cc4e3cb  app/packages/app/src/usage/pace.test.ts
-37274841ee5e8ee69b9f488c7d6ae7f251c2b1990e94cb0e2d01c09a7038e738  app/packages/app/src/usage/pace.ts
 aefce0b9260fd7cbd0742058b01df3780d1e147bbb363d3436a797110421971c  app/packages/app/src/usage/setting.ts
 60791f359e0e4fbf603249a0420a894117034055409aad6c75c187a566e968da  app/packages/app/src/usage/tone.ts
 9fa38ae5851781b04e2ad2d5d5181127afd551df0148f2faa207eafe3d17660a  app/packages/app/src/usage/use-relative-time-tick.test.tsx
@@ -3375,8 +3370,6 @@ ad096873f3f3b8c79910a3301932f5a25cfb142521a27b86f82bb3e61d88679e  app/packages/s
 a1f46603b78d1d38bbc87df4da542cf5bdbcba64ee0c0d803576da1e84ab8ba5  app/packages/server/src/server/agent/providers/opencode/v2/http-response.ts
 ab2188080c3117c372463145b6c63e08cfa3ce0cd720628d8b83ec80484f1a2f  app/packages/server/src/server/agent/providers/opencode/v2/mapping.test.ts
 7d5d63f99120de64b66d66cf7ffe2fb0534356426be6c2fedbb36e8ca9cbd310  app/packages/server/src/server/agent/providers/opencode/v2/mapping.ts
-93d8f9184b6d18d8733ec623a71eacce349fb65b65cfbeeacdbb882690c2d1d9  app/packages/server/src/server/agent/providers/opencode/v2/prompt-input.test.ts
-9bea8c34c90feb5d779ac4ab3557bc6e8e25a660672f02046cbe4d82b12c429b  app/packages/server/src/server/agent/providers/opencode/v2/prompt-input.ts
 a5604cab4cb2887da6648d2f4faaa366c92bd8238d06701bb9457f1ad18c1268  app/packages/server/src/server/agent/providers/opencode/v2/readiness.test.ts
 dbe8f5784fe92cb907af5d194c00c0750d808494e3a12456cb983ca7055b2e6b  app/packages/server/src/server/agent/providers/opencode/v2/state.mjs
 54cffec3234f5abf91d88ac7f1eb55d152199e1b5ede62494323f3e2c4087f2c  app/packages/server/src/server/agent/providers/pi/extension-ui-answer.ts

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { usageLowLimit, usagePace, usagePaceMarker } from "./pace";
 import type { UsageWindow } from "./types";
