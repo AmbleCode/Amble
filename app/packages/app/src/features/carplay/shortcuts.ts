@@ -12,6 +12,9 @@ export interface CarPlayShortcut {
 
 interface CarPlayShortcutState {
   shortcuts: CarPlayShortcut[];
+  /** Call the selected Bot as soon as CarPlay opens. */
+  callOnOpen: boolean;
+  setCallOnOpen: (value: boolean) => void;
   add: () => void;
   change: (id: string, patch: Partial<Pick<CarPlayShortcut, "title" | "prompt">>) => void;
   remove: (id: string) => void;
@@ -21,6 +24,8 @@ export const useCarPlayShortcuts = create<CarPlayShortcutState>()(
   persist(
     (set) => ({
       shortcuts: [],
+      callOnOpen: false,
+      setCallOnOpen: (callOnOpen) => set({ callOnOpen }),
       add: () =>
         set((state) =>
           state.shortcuts.length >= CARPLAY_MAX_SHORTCUTS

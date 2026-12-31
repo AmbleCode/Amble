@@ -33,12 +33,24 @@ struct AmbleCarPlaySnapshot: Codable {
     let agentId: String
   }
 
-  /// A Bot chat whose work is running or waits for an answer.
+  /// An answer the car may give to what an agent asks.
+  struct Choice: Codable {
+    let id: String
+    let label: String
+    let destructive: Bool
+  }
+
+  /// An agent that is working or waits for the person.
   struct Job: Codable {
     let id: String
     let title: String
     let detail: String
     let needsYou: Bool
+    /// The waiting request, what it asks, and the answers safe to give from the car. Without
+    /// choices it is answered on the phone, or by talking to the agent.
+    let requestId: String?
+    let message: String?
+    let choices: [Choice]?
   }
 
   /// A prompt saved on the phone; the car shows its title and sends its id.
@@ -177,9 +189,14 @@ struct AmbleCarPlaySnapshot: Codable {
       jobs: (raw.jobs ?? []).compactMap { job -> Job? in
         guard let id = validId(job.id) else { return nil }
         let title = clean(job.title)
+        let choices = (job.choices ?? []).compactMap { choice -> Choice? in
+          guard let id = validId(choice.id) else { return nil }
+          return Choice(id: id, label: clean(choice.label, max: 40), destructive: choice.destructive)
+        }.prefix(4)
         return Job(
-          id: id, title: title.isEmpty ? "New chat" : title, detail: clean(job.detail),
-          needsYou: job.needsYou)
+          id: id, title: title.isEmpty ? "Agent" : title, detail: clean(job.detail),
+          needsYou: job.needsYou, requestId: job.requestId.flatMap(validId),
+          message: job.message.map { clean($0, max: 200) }, choices: Array(choices))
       }.prefix(12).map { $0 },
       shortcuts: (raw.shortcuts ?? []).compactMap { shortcut -> Shortcut? in
         guard let id = validId(shortcut.id) else { return nil }

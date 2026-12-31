@@ -39,6 +39,7 @@ import { useCarPlayBotPictures } from "./use-bot-pictures";
 import { useCarAccess } from "./use-car-access";
 import { usableShortcuts, useCarPlayShortcuts } from "./shortcuts";
 import { useCarChatActivity } from "./use-chat-activity";
+import { useCarInbox } from "./use-inbox";
 import { waitForHost } from "./wait-for-host";
 import {
   applyCarPlayInterruption,
@@ -170,6 +171,7 @@ function ActiveCarPlayBridge() {
   const savedShortcuts = useCarPlayShortcuts((state) => state.shortcuts);
   const shortcuts = useMemo(() => usableShortcuts(savedShortcuts), [savedShortcuts]);
   const [connecting, setConnecting] = useState(false);
+  const inbox = useCarInbox({ hostNames, chats });
   // Counts car starts, so End or a later tap drops a start still waiting for its computer.
   const startAttempt = useRef(0);
   const pinnedChatIds = useMemo(
@@ -231,6 +233,7 @@ function ActiveCarPlayBridge() {
         chatsLoading: !dots.ready,
         pinnedChatIds,
         shortcuts,
+        jobs: inbox.jobs,
         connecting,
         selectedHostId,
         selectedBotId,
@@ -267,6 +270,7 @@ function ActiveCarPlayBridge() {
       hostNames,
       hosts,
       hostsLoaded,
+      inbox.jobs,
       interrupted,
       pinnedChatIds,
       selectedBotId,
@@ -394,7 +398,8 @@ function ActiveCarPlayBridge() {
       setInterrupted(false);
       if (decision.target.chatId) setActiveChatId(decision.target.chatId);
       else if (decision.target.botId) setActiveChatId(null);
-      if (target?.chatId) {
+      // A chat or a plain agent opens on its own screen; a Bot's call on the Bots screen.
+      if (target?.chatId || !botId) {
         router.push({
           pathname: "/h/[serverId]/agent/[agentId]",
           params: { serverId, agentId },
@@ -481,6 +486,35 @@ function ActiveCarPlayBridge() {
     await voice?.stopVoice().catch(() => undefined);
   }, [voice]);
 
+  // An agent from the Inbox that is not a Bot is called like any chat.
+  const talkTo = useCallback(
+    async (jobId: string) => {
+      const job = inbox.jobs.find((row) => row.id === jobId);
+      if (!job) {
+        setCarPlaySnapshot(snapshotJsonRef.current);
+        return;
+      }
+      const chat = chats.find(
+        (row) => row.serverId === job.serverId && row.agentId === job.agentId,
+      );
+      await startTarget(
+        chat
+          ? { botId: chat.botId, serverId: job.serverId, agentId: job.agentId, chatId: chat.id }
+          : { botId: "", serverId: job.serverId, agentId: job.agentId },
+      );
+    },
+    [chats, inbox.jobs, startTarget],
+  );
+
+  const answer = useCallback(
+    async (jobId: string, requestId: string, choiceId: string) => {
+      if (!admitted || blocked) return;
+      const sent = await inbox.answer(jobId, requestId, choiceId);
+      if (!sent) toast.error("That request could not be answered. Check your iPhone.");
+    },
+    [admitted, blocked, inbox, toast],
+  );
+
   const performAction = useCallback(
     async (action: CarPlayAction) => {
       switch (action.type) {
@@ -496,6 +530,12 @@ function ActiveCarPlayBridge() {
           await startTarget(target);
           return;
         }
+        case "talk":
+          await talkTo(action.jobId);
+          return;
+        case "answer":
+          await answer(action.jobId, action.requestId, action.choiceId);
+          return;
         case "shortcut":
           await runShortcut(action.shortcutId);
           return;
@@ -521,7 +561,18 @@ function ActiveCarPlayBridge() {
           return;
       }
     },
-    [bots, endCall, resolveTarget, runShortcut, selectHost, startNewCall, startTarget, voice],
+    [
+      answer,
+      bots,
+      endCall,
+      resolveTarget,
+      runShortcut,
+      selectHost,
+      startNewCall,
+      startTarget,
+      talkTo,
+      voice,
+    ],
   );
   const performActionRef = useRef(performAction);
   performActionRef.current = performAction;
@@ -567,6 +618,19 @@ function ActiveCarPlayBridge() {
       }
     });
   }, [voice, voiceActive]);
+
+  // With "Call when CarPlay opens" on, once for each connection, when the Bots are there.
+  const callOnOpen = useCarPlayShortcuts((state) => state.callOnOpen);
+  const calledOnOpen = useRef(false);
+  useEffect(() => {
+    if (!connected) {
+      calledOnOpen.current = false;
+      return;
+    }
+    if (!callOnOpen || calledOnOpen.current || !admitted || !voice || bots.length === 0) return;
+    calledOnOpen.current = true;
+    if (!voiceActive) void startNewCall();
+  }, [admitted, bots.length, callOnOpen, connected, startNewCall, voice, voiceActive]);
 
   // Keep `connected` fresh when a build reads it before the subscription callback.
   useEffect(() => {

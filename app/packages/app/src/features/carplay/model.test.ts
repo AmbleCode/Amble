@@ -492,18 +492,7 @@ describe("the Bot a car call goes to", () => {
   });
 });
 
-describe("jobs and waiting in the car", () => {
-  const chat = (id: string, more: object) => ({
-    id,
-    title: id,
-    botId: "scout",
-    botName: "Scout",
-    serverId: "h",
-    agentId: id,
-    updatedAt: 1,
-    archived: false,
-    ...more,
-  });
+describe("waiting in the car", () => {
   const base = {
     signedIn: true,
     accessBlocked: false,
@@ -529,21 +518,6 @@ describe("jobs and waiting in the car", () => {
       interrupted: false,
     },
   } as Parameters<typeof buildCarPlaySnapshot>[0];
-
-  it("lists what needs the person first, and leaves out finished work", () => {
-    const snapshot = buildCarPlaySnapshot({
-      ...base,
-      chats: [
-        chat("working", { running: true, updatedAt: 9 }),
-        chat("done", {}),
-        chat("asking", { needsYou: true }),
-      ],
-    });
-    expect(snapshot.jobs.map((job) => [job.id, job.detail, job.needsYou])).toEqual([
-      ["asking", "Needs you · Scout", true],
-      ["working", "Working · Scout", false],
-    ]);
-  });
 
   it("shows a call as starting while its computer is still connecting", () => {
     const snapshot = buildCarPlaySnapshot({ ...base, connecting: true });

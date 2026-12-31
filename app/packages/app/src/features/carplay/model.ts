@@ -43,12 +43,15 @@ export interface CarPlayHostInput {
   online: boolean;
 }
 
-/** A Bot chat whose work is running or waits for the person. */
+/** An agent in the car's Inbox; `jobs.ts` builds these. */
 export interface CarPlayJob {
   id: string;
   title: string;
   detail: string;
   needsYou: boolean;
+  requestId: string | null;
+  message: string | null;
+  choices: { id: string; label: string; destructive: boolean }[];
 }
 
 export interface CarPlayBotInput {
@@ -72,10 +75,6 @@ export interface CarPlayChatInput {
   agentId: string;
   updatedAt: number;
   archived?: boolean;
-  /** The chat's agent is working. */
-  running?: boolean;
-  /** The chat's agent waits for an approval or an answer. */
-  needsYou?: boolean;
 }
 
 export interface CarPlayHostRow {
@@ -131,6 +130,8 @@ export interface CarPlayBuildInput {
   voiceAvailable: boolean;
   microphoneDenied: boolean;
   voice: CarPlayVoiceInput;
+  /** Agents that wait or work, in the car's order. */
+  jobs?: readonly CarPlayJob[];
   /** Saved prompts; the car lists their titles. */
   shortcuts?: readonly { id: string; title: string }[];
   /** A call from the car is waiting for its computer to connect. */
@@ -303,24 +304,6 @@ function chatList(input: CarPlayBuildInput): {
   };
 }
 
-/** What needs the person first, then what is running; newest first within each. */
-function jobRows(input: CarPlayBuildInput): CarPlayJob[] {
-  return input.chats
-    .filter((chat) => !chat.archived && (chat.needsYou || chat.running))
-    .sort(
-      (left, right) =>
-        Number(right.needsYou ?? false) - Number(left.needsYou ?? false) ||
-        right.updatedAt - left.updatedAt,
-    )
-    .slice(0, CARPLAY_MAX_LIST_ITEMS)
-    .map((chat) => ({
-      id: chat.id,
-      title: cleanText(chat.title) || "New chat",
-      detail: `${chat.needsYou ? "Needs you" : "Working"} · ${cleanText(chat.botName)}`,
-      needsYou: chat.needsYou === true,
-    }));
-}
-
 function shortcutRows(input: CarPlayBuildInput): { id: string; title: string }[] {
   return (input.shortcuts ?? [])
     .slice(0, CARPLAY_MAX_SHORTCUTS)
@@ -455,7 +438,7 @@ export function buildCarPlaySnapshot(input: CarPlayBuildInput): CarPlaySnapshot 
     activeChatId: cleanId(input.activeChatId),
     placeholder,
     botsPlaceholder: bots.length > 0 ? null : botsPlaceholder(input, hosts),
-    jobs: jobRows(input),
+    jobs: (input.jobs ?? []).slice(0, CARPLAY_MAX_LIST_ITEMS),
     shortcuts: shortcutRows(input),
     voice: {
       ...callProgress(input, voice.state),

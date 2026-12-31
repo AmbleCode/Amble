@@ -19,7 +19,7 @@ struct CarPlayBrowseHandlers {
   var newCall: () -> Void = {}
   var selectBot: (String) -> Void = { _ in }
   var callBot: (String) -> Void = { _ in }
-  var openJob: (String) -> Void = { _ in }
+  var openJob: (AmbleCarPlaySnapshot.Job) -> Void = { _ in }
   var runShortcut: (String) -> Void = { _ in }
   var selectHost: (String) -> Void = { _ in }
 }
@@ -34,7 +34,7 @@ enum CarPlayHomeTab: Int, CaseIterable, Equatable {
     switch self {
     case .bots: return "Bots"
     case .chats: return "Chats"
-    case .jobs: return "Jobs"
+    case .jobs: return "Inbox"
     case .voice: return "Voice"
     }
   }
@@ -43,7 +43,7 @@ enum CarPlayHomeTab: Int, CaseIterable, Equatable {
     switch self {
     case .bots: return "person.2.fill"
     case .chats: return "bubble.left.and.bubble.right.fill"
-    case .jobs: return "checklist"
+    case .jobs: return "tray.fill"
     case .voice: return "waveform.circle.fill"
     }
   }
@@ -114,18 +114,18 @@ enum CarPlayBrowseTemplateFactory {
     func tab(_ tab: CarPlayHomeTab) -> CPListTemplate {
       let list = CPListTemplate(title: tab.title, sections: [])
       list.tabTitle = tab.title
-      list.tabImage = symbolImage(tab.symbol)
+      list.tabImage = tabImage(tab)
       return list
     }
     let botGrid = CPGridTemplate(title: CarPlayHomeTab.bots.title, gridButtons: [])
     botGrid.tabTitle = CarPlayHomeTab.bots.title
-    botGrid.tabImage = symbolImage(CarPlayHomeTab.bots.symbol)
+    botGrid.tabImage = tabImage(.bots)
     let noBots = tab(.bots)
     setBotsEmptyText(noBots, placeholder: nil)
     let chats = tab(.chats)
     let jobs = jobsTemplate(handlers: CarPlayBrowseHandlers())
     jobs.tabTitle = CarPlayHomeTab.jobs.title
-    jobs.tabImage = symbolImage(CarPlayHomeTab.jobs.symbol)
+    jobs.tabImage = tabImage(.jobs)
     let voice = tab(.voice)
     // With nothing paired the Voice tab has no rows; say so, as Jobs and Chats do, instead of
     // showing a blank screen (seen in the iOS 27.2 simulator, 2026-12-22).
@@ -141,6 +141,11 @@ enum CarPlayBrowseTemplateFactory {
     let tabBar = CPTabBarTemplate(templates: tabs)
     return CarPlayHome(
       tabBar: tabBar, botGrid: botGrid, noBots: noBots, chats: chats, jobs: jobs, voice: voice)
+  }
+
+  /// The tab bar draws and tints its own icons, so it takes the plain symbol.
+  private static func tabImage(_ tab: CarPlayHomeTab) -> UIImage? {
+    UIImage(systemName: tab.symbol)
   }
 
   static func setBotsEmptyText(_ list: CPListTemplate, placeholder: String?) {
@@ -325,7 +330,7 @@ enum CarPlayBrowseTemplateFactory {
     return item
   }
 
-  /// Bot work that is running or waits for an answer; a tap calls into that chat.
+  /// Agents that wait for the person, then those working.
   static func jobSections(
     jobs: [AmbleCarPlaySnapshot.Job], handlers: CarPlayBrowseHandlers
   ) -> [CPListSection] {
@@ -333,15 +338,63 @@ enum CarPlayBrowseTemplateFactory {
       row(
         job.title, detail: job.detail,
         image: symbolImage(job.needsYou ? "exclamationmark.circle.fill" : "clock.fill")
-      ) { handlers.openJob(job.id) }
+      ) { handlers.openJob(job) }
     }
     return items.isEmpty ? [] : [CPListSection(items: items)]
   }
 
+  /// What an agent asks, all of it, then its safe answers and a way to talk to it. It is a pushed
+  /// list: a CarPlay alert shows at most three buttons, and presenting an action sheet crashed
+  /// CarPlay's own UI process in the iOS 27.2 simulator (2026-12-31).
+  static func promptList(
+    job: AmbleCarPlaySnapshot.Job,
+    answer: @escaping @MainActor (AmbleCarPlaySnapshot.Choice) -> Void,
+    talk: @escaping @MainActor () -> Void
+  ) -> CPListTemplate {
+    let lines = wrapped(job.message ?? "Answer this one on your iPhone.", width: 55)
+    let message = stride(from: 0, to: lines.count, by: 2).map { index in
+      let item = CPListItem(
+        text: lines[index], detailText: index + 1 < lines.count ? lines[index + 1] : nil)
+      // Enabled so it reads at full strength; a tap does nothing.
+      item.handler = { _, completion in completion() }
+      return item
+    }
+    var actions = (job.choices ?? []).map { choice in
+      row(
+        choice.label, detail: nil,
+        image: symbolImage(choice.destructive ? "xmark.circle.fill" : "checkmark.circle.fill")
+      ) { answer(choice) }
+    }
+    actions.append(row("Talk to it", detail: nil, image: symbolImage("mic.fill"), action: talk))
+    return CPListTemplate(
+      title: job.title,
+      sections: [CPListSection(items: message), CPListSection(items: actions)])
+  }
+
+  /// Words filled into lines no longer than `width`, so a request is never cut off in a row.
+  private static func wrapped(_ text: String, width: Int) -> [String] {
+    var lines: [String] = []
+    var line = ""
+    for word in text.split(whereSeparator: \.isWhitespace) {
+      var rest = Substring(word)
+      if !line.isEmpty, line.count + 1 + rest.count > width {
+        lines.append(line)
+        line = ""
+      }
+      while rest.count > width {
+        lines.append(String(rest.prefix(width)))
+        rest = rest.dropFirst(width)
+      }
+      line += line.isEmpty ? String(rest) : " " + String(rest)
+    }
+    if !line.isEmpty { lines.append(line) }
+    return lines
+  }
+
   static func jobsTemplate(handlers: CarPlayBrowseHandlers) -> CPListTemplate {
-    let template = CPListTemplate(title: "Jobs", sections: [])
-    template.emptyViewTitleVariants = ["Nothing running"]
-    template.emptyViewSubtitleVariants = ["Bot work shows here while it runs or needs you."]
+    let template = CPListTemplate(title: "Inbox", sections: [])
+    template.emptyViewTitleVariants = ["Nothing waiting"]
+    template.emptyViewSubtitleVariants = ["Agents show here while they work or need you."]
     return template
   }
 
