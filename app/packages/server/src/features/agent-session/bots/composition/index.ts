@@ -158,6 +158,7 @@ import { BotsMemorySourceService, FileMemorySourcePersistence } from "../memory-
 import {
   createReplyHandoff,
   createRoomShared,
+  createRoomTailReader,
   createRoomTranscript,
   watchReplies,
 } from "../room/index.js";
@@ -2330,17 +2331,11 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       labels: agent.labels,
       archived: !!agent.archivedAt,
     }));
-  // Never launches or resumes a provider. A loaded agent answers from memory. An unloaded one is
-  // read from the host's disposable history snapshot (the same one chat search reads, bound to the
-  // agent's current identity), then from the canonical store. With neither, the answer is
-  // "unavailable", never an empty conversation.
-  const readRoomTail = async (agentId: string, limit: number) => {
-    const live = agentManager.getAgent(agentId)
-      ? await agentManager.fetchTimeline(agentId, { direction: "tail", limit })
-      : null;
-    let page = live;
-    let unavailable = false;
-    if (!page) {
+  // Never launches or resumes a provider, and never reads a whole conversation: the host history
+  // snapshot (bound to the agent's current identity) or a bounded tail of the canonical store.
+  const readRoomTail = createRoomTailReader({
+    isLoaded: (agentId) => !!agentManager.getAgent(agentId),
+    readCachedPage: async (agentId) => {
       const cached = await readCachedAgentHistoryPage({
         agentId,
         cache: agentHistoryCache,
@@ -2349,23 +2344,10 @@ export async function createBotsComposition(input: BotsCompositionInput) {
           id ? ((await workspaceRegistry?.get(id))?.projectId ?? null) : null,
         isActive: () => true,
       }).catch(() => null);
-      if (cached?.isCurrent()) page = cached.snapshot;
-    }
-    if (!page) {
-      page = await agentManager.fetchTimeline(agentId, { direction: "tail", limit });
-      unavailable = page.rows.length === 0;
-    }
-    const rows = page.rows.slice(-limit);
-    return {
-      rows: rows.map((row) => ({
-        seq: row.seqEnd,
-        timestamp: row.timestamp,
-        item: row.item,
-      })),
-      hasOlder: page.hasOlder || page.rows.length > rows.length,
-      ...(unavailable ? { unavailable: true } : {}),
-    };
-  };
+      return cached?.isCurrent() ? cached.snapshot : null;
+    },
+    readStoredTail: (agentId, limit) => agentManager.fetchStoredTail(agentId, limit),
+  });
   const botsRoomTranscript = createRoomTranscript({
     readDocument: async () => (await chordsBotAssignmentStore.read()).document,
     agents: roomAgentRecords,
