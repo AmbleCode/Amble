@@ -13,7 +13,12 @@ Persistent memory for ordinary chats, modelled on Hermes Agent's built-in memory
 - Entries that look like instructions to a later agent, or that hold a password or key, are
   refused (`scan.ts`). This is a pattern check, not proof of safety.
 - Each Bot has its own memory under `bots/<bot id>`, with the same files and limits. Of the
-  switches, only write approval applies to Bots; the rest are on. A Bot never reads the owner's memory or another Bot's.
+  computer's switches, only write approval applies to Bots. Each Bot has two of its own, in
+  `switches.json`: memory (both files and the look back) and the look back alone. A Bot never reads
+  the owner's memory or another Bot's.
+- The last 30 changes to a Bot's files are kept in its `history.json`, and the owner can undo one
+  while the file is still as that change left it. A change is not recorded when the file holds text
+  the screening refuses, so deleting a password leaves no copy.
 - The owner's memory is for chats the owner started here or from a device with full access. It is
   left out of shared chats, app-only devices, chat channels, chats delegated by another computer,
   internal helpers, and helper agents started by any of those. The rule is `access.ts`.
