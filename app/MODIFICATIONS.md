@@ -1178,6 +1178,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/file-panels/settings/rows.ts`
 - `packages/app/src/file-panels/source/conflict-alert.tsx`
 - `packages/app/src/file-panels/source/editor/extensions.web.ts`
+- `packages/app/src/file-panels/source/editor/model.test.ts`
+- `packages/app/src/file-panels/source/editor/model.ts`
 - `packages/app/src/file-panels/source/editor/view.tsx`
 - `packages/app/src/file-panels/source/editor/view.web.tsx`
 - `packages/app/src/file-panels/source/panel.tsx`

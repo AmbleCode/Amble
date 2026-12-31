@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 import { FileHandle } from "../../file/handle";
 import { InMemoryFileSession } from "../../file/testing";
@@ -248,5 +249,33 @@ describe("FileEditorModel", () => {
     await settle();
 
     expect(disk()).toBe("first\n");
+  });
+});
+
+describe("FileEditorModel keep both", () => {
+  test("merges changes on different lines and saves over the version it read", async () => {
+    const { model, session, clock, disk } = await openEditor("a\nb\nc\n");
+    model.edit("A\nb\nc\n");
+    session.put("source.ts", "a\nb\nC\n");
+    await model.save();
+    await settle();
+    expect(getFileConflictCallout(model.getSnapshot())).toMatchObject({ canKeepBoth: true });
+
+    await model.keepBoth();
+    expect(model.getSnapshot()).toMatchObject({ content: "A\nb\nC\n", conflict: null });
+    clock.fire();
+    await settle();
+
+    expect(disk()).toBe("A\nb\nC\n");
+  });
+
+  test("offers nothing when both changed the same line", async () => {
+    const { model, session } = await openEditor("a\n");
+    model.edit("mine\n");
+    session.put("source.ts", "theirs\n");
+    await model.save();
+    await settle();
+
+    expect(getFileConflictCallout(model.getSnapshot())).toMatchObject({ canKeepBoth: false });
   });
 });

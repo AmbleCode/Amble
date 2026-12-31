@@ -2729,6 +2729,7 @@ export const ar: TranslationResources = {
         preservedDescription: "تم الاحتفاظ بالنسخة المفتوحة.",
         conflictDescription: "تم الاحتفاظ بالمحتوى المحلي. اختر الإصدار الذي تريد إبقاءه.",
         overwrite: "استبدال",
+        keepBoth: "الاحتفاظ بكليهما",
         reload: "إعادة تحميل",
         reloadTitle: "إعادة التحميل من القرص؟",
         reloadMessage: "ستفقد تغييراتك المحلية.",

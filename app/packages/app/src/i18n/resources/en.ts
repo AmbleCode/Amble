@@ -2729,6 +2729,7 @@ export const en = {
         preservedDescription: "The open copy is preserved.",
         conflictDescription: "The local buffer was preserved. Choose which version to keep.",
         overwrite: "Overwrite",
+        keepBoth: "Keep both",
         reload: "Reload",
         reloadTitle: "Reload from disk?",
         reloadMessage: "Your local changes will be lost.",

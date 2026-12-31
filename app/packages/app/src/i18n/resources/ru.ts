@@ -2759,6 +2759,7 @@ export const ru: TranslationResources = {
         conflictDescription:
           "Локальный буфер сохранён в редакторе. Выберите, какую версию оставить.",
         overwrite: "Перезаписать",
+        keepBoth: "Сохранить оба",
         reload: "Перезагрузить",
         reloadTitle: "Перезагрузить с диска?",
         reloadMessage: "Локальные изменения будут потеряны.",
