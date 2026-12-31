@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { AppLockGate } from "@/features/safety/app-lock";
+import { ChatMediaViewerHost } from "@/features/file-previews/chat-media-viewer";
 import { LiveReplyTracker } from "@/features/mobile-viewer/live-reply";
 import { useHardwareKeyboardPresent } from "@/keyboard";
 import { isHostLinkCancelled } from "@/runtime/host-confirmation";
@@ -1260,6 +1261,8 @@ function PreviewTree() {
           <RuntimeProviders>
             <AppShell />
           </RuntimeProviders>
+          {/* Chat media opened from a link needs the root action, gesture and chrome providers. */}
+          <ChatMediaViewerHost />
           <AppLockGate />
           <LiveReplyTracker />
         </RootProviders>

@@ -9,7 +9,6 @@ import { queryClient } from "@/data/query-client";
 import { I18nProvider } from "@/i18n/provider";
 import { installRouteLeavePopStateGuard } from "@/navigation/route-leave-guard";
 import { RootErrorBoundary } from "@/components/root-error-boundary";
-import { ChatMediaViewerHost } from "@/features/file-previews/chat-media-viewer";
 import { takeStudioBoot, type StudioBootWindow } from "@/features/app-development/vscode-studio";
 import {
   createStudioComposition,
@@ -68,8 +67,6 @@ export function RootRouter({ context: routes }: Pick<ComponentProps<typeof ExpoR
               />
             </Head.Provider>
           </RootErrorBoundary>
-          {/* Chat media opened from a link is a global overlay; it draws nothing until opened. */}
-          <ChatMediaViewerHost />
         </SafeAreaProvider>
       </I18nProvider>
     </QueryClientProvider>
