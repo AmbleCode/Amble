@@ -6966,6 +6966,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(nativePreviewDeviceInput): added 2026-12-10. The host accepts hardware
         // button and watch crown input; remove the gate after 2027-12-10.
         nativePreviewDeviceInput: z.boolean().optional(),
+        // COMPAT(nativePreviewFold): added 2026-12-30. The host can fold and unfold an iPhone Duo
+        // Simulator; remove the gate after 2027-12-30.
+        nativePreviewFold: z.boolean().optional(),
         nativePreviewIdle: z.boolean().optional(),
         nativePreviewLiveUpdates: z.boolean().optional(),
         // COMPAT(nativePreviewTabs): added 2026-10-01; retain legacy control until 2027-10-01.

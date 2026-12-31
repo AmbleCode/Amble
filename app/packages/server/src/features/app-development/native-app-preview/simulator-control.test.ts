@@ -72,5 +72,9 @@ test("the orientation is the main screen's", () => {
     "    UI Orientation: Ambiguous",
   ].join("\n");
   expect(parseUiOrientation(listing)).toBe("landscape_left");
+  // A folding device's inner screen is listed beside the main one.
+  const inner = "\n(3) LCD:\n    Device Name: primary-1\n    UI Orientation: Landscape Right";
+  expect(parseUiOrientation(listing + inner, "primary-1")).toBe("landscape_right");
+  expect(parseUiOrientation(listing + inner)).toBe("landscape_left");
   expect(parseUiOrientation("nothing")).toBeUndefined();
 });

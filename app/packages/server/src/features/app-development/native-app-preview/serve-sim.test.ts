@@ -28,6 +28,7 @@ function addon() {
       return vi.fn();
     }),
   };
+  const helpers: string[] = [];
   const hid = {
     touch: vi.fn(async (...args: unknown[]) => {
       touches.push(args);
@@ -37,17 +38,19 @@ function addon() {
     digitalCrown: vi.fn(async () => {}),
     buttonHid: vi.fn(async () => true),
     orientation: vi.fn(async () => true),
+    pose: vi.fn(async () => true),
     close: vi.fn(async () => {}),
   };
   const loaded = {
     SimCapture: function () {
       return capture;
     },
-    SimHID: function () {
+    SimHID: function (_udid: string, helper: string) {
+      helpers.push(helper);
       return hid;
     },
   } as unknown as ServeSimAddon;
-  return { loaded, capture, hid, frames, touches };
+  return { loaded, capture, hid, helpers, frames, touches };
 }
 
 test("the addon is only named on Apple Silicon macOS with an absolute directory", () => {
@@ -255,4 +258,98 @@ test("rotation turns the screen through serve-sim", async () => {
   await bridge.sendInput({ input: { kind: "orientation", value: "portrait" } });
   expect(f.fake.hid.orientation.mock.calls).toEqual([[3], [1]]);
   expect(f.fallback).not.toHaveBeenCalled();
+});
+
+function duoFixture(options: { helper?: string; turned?: UiOrientation; held?: boolean } = {}) {
+  const fake = addon();
+  const orientation = vi.fn(async () => options.turned ?? "portrait");
+  const sim = createServeSim({
+    addonPath: "/x",
+    load: () => fake.loaded,
+    inputShadowed: async () => options.held ?? false,
+    orientation,
+    ...(options.helper === "" ? {} : { duoHelper: options.helper ?? "/x/serve-sim-duo-hid" }),
+    launchable: async (helper) => `${helper}.copy`,
+  });
+  const fallback = vi.fn(async () => {});
+  const viewport = { width: 1398, height: 2034 };
+  const session = {
+    signal: new AbortController().signal,
+    assertAuthorized: () => {},
+    sendInput: (envelope: { input: unknown }) => envelope.input,
+  } as unknown as NativeInteractionSession;
+  const open = (foldable = true) =>
+    sim.withInput({ start: async () => ({ sendInput: fallback, stop: async () => {} }) }).start({
+      foldable,
+      simulatorId: "SIM",
+      projectRoot: "/p",
+      bundleId: "b",
+      viewport,
+      currentViewport: () => viewport,
+      verifyTarget: async () => true,
+      signal: new AbortController().signal,
+      authorize: () => true,
+      session,
+    });
+  const unfold = () => Object.assign(viewport, { width: 2853, height: 2007 });
+  return { fake, fallback, orientation, open, unfold };
+}
+
+const tap = (x: number, y: number) => [
+  { input: { kind: "touch", action: "down", pointerId: 0, x, y } },
+  { input: { kind: "touch", action: "up", pointerId: 0, x, y } },
+];
+
+test("a Duo folds through its guest helper, never XCTest, even with Device Hub on", async () => {
+  const f = duoFixture({ held: true });
+  const bridge = await f.open();
+  await bridge.sendInput({ input: { kind: "fold", value: "open" } });
+  f.unfold();
+  await bridge.sendInput({ input: { kind: "fold", value: "folded" } });
+  expect(f.fake.hid.pose.mock.calls).toEqual([
+    ["open", 0],
+    ["closed", 180],
+  ]);
+  expect(f.fake.helpers).toEqual(["/x/serve-sim-duo-hid.copy"]);
+  expect(f.fallback).not.toHaveBeenCalled();
+});
+
+test("a Duo's touches name the lit panel and are turned on the inner one", async () => {
+  const f = duoFixture({ turned: "portrait" });
+  const bridge = await f.open();
+  for (const envelope of tap(699, 1017)) await bridge.sendInput(envelope);
+  f.unfold();
+  // Taken straight after unfolding: the cover's remembered answer must not be reused.
+  const x = 2853 / 4;
+  for (const envelope of tap(Math.round(x), 2007 / 2)) await bridge.sendInput(envelope);
+  expect(f.orientation.mock.calls.map((call) => (call as unknown[])[2])).toEqual([
+    "primary",
+    "primary-1",
+  ]);
+  expect(f.fake.touches[0]).toEqual(["begin", 0.5, 0.5, 1398, 2034, 0]);
+  const inner = f.fake.touches[2] as [string, number, number, number, number, number];
+  // Screen x = 1 - raw y and screen y = raw x, as measured on the unfolded Simulator.
+  expect(inner[1]).toBeCloseTo(0.5, 2);
+  expect(inner[2]).toBeCloseTo(0.75, 2);
+  expect(inner.slice(3)).toEqual([2007, 2853, 0]);
+});
+
+test("without the guest helper a Duo cannot fold and turns through XCTest", async () => {
+  const f = duoFixture({ helper: "" });
+  const bridge = await f.open();
+  await expect(bridge.sendInput({ input: { kind: "fold", value: "open" } })).rejects.toThrow(
+    "NATIVE_INPUT_FAILED",
+  );
+  await bridge.sendInput({ input: { kind: "orientation", value: "landscape" } });
+  expect(f.fallback).toHaveBeenCalledTimes(1);
+  expect(f.fake.hid.pose).not.toHaveBeenCalled();
+});
+
+test("another iPhone is never folded and never launches the helper", async () => {
+  const f = duoFixture();
+  const bridge = await f.open(false);
+  await expect(bridge.sendInput({ input: { kind: "fold", value: "open" } })).rejects.toThrow(
+    "NATIVE_INPUT_FAILED",
+  );
+  expect(f.fake.hid.pose).not.toHaveBeenCalled();
 });

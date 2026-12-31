@@ -34,7 +34,14 @@ test("fits the outline to the picture and moves the cut-out to the left in lands
 test("offers only the buttons a device has", () => {
   const controls = (device: string, os = "iOS") =>
     deviceControlsFor(`App / App / ${device} / ${os} 27.2`);
-  expect(controls("iPhone 18 Pro")).toEqual({ watch: false, car: false, home: true, action: true });
+  expect(controls("iPhone 18 Pro")).toEqual({
+    watch: false,
+    car: false,
+    fold: false,
+    home: true,
+    action: true,
+  });
+  expect(controls("iPhone Duo")).toMatchObject({ fold: true, home: true });
   for (const name of ["iPhone 16e", "iPhone 17e", "iPhone Air", "iPhone 15 Pro Max"])
     expect(controls(name).action).toBe(true);
   for (const name of ["iPhone 15", "iPhone 14 Pro", "iPad Pro 11-inch (M5)"])
@@ -42,6 +49,7 @@ test("offers only the buttons a device has", () => {
   expect(controls("Apple Watch Ultra 3 (49mm)", "watchOS")).toEqual({
     watch: true,
     car: false,
+    fold: false,
     home: false,
     action: true,
   });

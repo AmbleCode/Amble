@@ -5,6 +5,7 @@ import { createSystemIosCaptureOperations } from "./ios-capture-system.js";
 import { createIosCaptureAdapter } from "./ios-capture.js";
 import type { CarPlayScreen } from "./carplay.js";
 import type { ServeSim } from "./serve-sim.js";
+import { duoPoseOf, isDuo, type DuoPose } from "./duo.js";
 import type { SimulatorControl } from "./simulator-control.js";
 import {
   preferHelperFrames,
@@ -46,6 +47,8 @@ export interface PreparedIosInput {
 
 /** Implementations must be target-scoped; this feature does not provide a generic iOS input path. */
 export interface IosInputTarget {
+  /** An iPhone Duo, whose two screens take touches separately and which can be folded. */
+  foldable?: boolean;
   /** Which simulator the input helper is built for; iPhone and iPad when absent. */
   platform?: "ios" | "watchos";
   simulatorId: string;
@@ -211,6 +214,29 @@ function rotate(screen: { width: number; height: number }, envelope: unknown): v
   if ((input.value === "landscape") === width > height) return;
   screen.width = height;
   screen.height = width;
+}
+
+function foldTo(envelope: unknown): DuoPose | undefined {
+  const { input } = envelope as { input?: { kind?: string; value?: string } };
+  if (input?.kind !== "fold") return undefined;
+  return input.value === "open" ? "open" : "folded";
+}
+
+/**
+ * Behind the home screen the helper keeps picturing the screen it last saw the app on, so after a
+ * fold its frame of the dark one is dropped and `simctl` pictures the lit one instead.
+ */
+function framesOfScreen(
+  frames: XCTestFrameSource | undefined,
+  folded: () => DuoPose | undefined,
+): XCTestFrameSource | undefined {
+  if (!frames) return undefined;
+  return async (signal) => {
+    const bytes = await frames(signal);
+    const wanted = folded();
+    if (!bytes || !wanted) return bytes;
+    return duoPoseOf(pngViewport(bytes)) === wanted ? bytes : undefined;
+  };
 }
 
 /** Composes the host-owned iOS build, simulator, capture and target-scoped input seams. */
@@ -506,6 +532,9 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
       if (options.inputBridge.isPrepared(handleNow) === false)
         throw new Error("IOS_XCTEST_HELPER_UNAVAILABLE");
     };
+    const foldable = isDuo(options.deviceType);
+    /** The screen last asked for by a fold; undefined until someone folds. */
+    let foldedTo: DuoPose | undefined;
     let controlCheckedAt = Date.now();
     let takingBack: Promise<void> | undefined;
     /** Device Hub can take the input while a preview is open: take it back and reopen the app. */
@@ -534,6 +563,7 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
       const startInput = () =>
         inputFactory.start({
           ...inputTargetHandle(),
+          ...(foldable ? { foldable } : {}),
           orientedViewport: { ...screen },
           currentViewport: () => ({ ...screen }),
           verifyTarget: (verificationSignal) => target.verifyOwnedTarget(verificationSignal),
@@ -607,7 +637,11 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
                 options.authorize() &&
                 (await target.verifyOwnedTarget(captureSignal)),
             },
-            operations: preferHelperFrames(captureOperations, simulatorId, preparedInput?.frames),
+            operations: preferHelperFrames(
+              captureOperations,
+              simulatorId,
+              framesOfScreen(preparedInput?.frames, () => foldedTo),
+            ),
             session,
             // A project's build deadline must not become a per-frame deadline.
             timeoutMs: Math.min(timeoutMs, 10_000),
@@ -659,6 +693,7 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
           const bridge = await getBridge(session);
           session.assertAuthorized("input");
           await bridge.sendInput(envelope);
+          foldedTo = foldTo(envelope) ?? foldedTo;
           // A car screen never turns.
           if (!options.carPlay) rotate(screen, envelope);
           session.assertAuthorized("input");
@@ -739,7 +774,7 @@ function watchForShutdown(
  * screens are not followed yet, so it keeps screenshots; its CarPlay screen is its own display.
  */
 export function offersLiveVideo(preview: { deviceType: string; carPlay: boolean }): boolean {
-  return preview.carPlay || !preview.deviceType.endsWith(".iPhone-Duo");
+  return preview.carPlay || !!isDuo(preview.deviceType);
 }
 
 /**
@@ -751,5 +786,5 @@ export function usesLiveTouch(preview: {
   carPlay?: unknown;
   watch: boolean;
 }): boolean {
-  return !preview.carPlay && !preview.watch && !preview.deviceType.endsWith(".iPhone-Duo");
+  return !preview.carPlay && !preview.watch && !isDuo(preview.deviceType);
 }
