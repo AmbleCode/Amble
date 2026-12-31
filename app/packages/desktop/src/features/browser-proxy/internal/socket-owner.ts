@@ -13,11 +13,14 @@ export interface SocketOwnerCheckInput {
 
 export interface SocketOwnerVerifier {
   (input: SocketOwnerCheckInput): Promise<boolean>;
+  /** Starts any helper process ahead of the first connection. */
+  prepare?: () => void;
   dispose?: () => void;
 }
 
 interface WindowsSocketOwnerWorker {
   lookup: (input: SocketOwnerCheckInput) => Promise<boolean>;
+  prepare: () => void;
   dispose: () => void;
 }
 
@@ -438,6 +441,10 @@ function createPersistentWindowsPowerShellWorker(
         queue.push({ input, resolve, timer: null });
         pumpQueue();
       }),
+    prepare: () => {
+      if (Date.now() < startupBlockedUntil) return;
+      ensureChild();
+    },
     dispose: () => {
       if (disposed) return;
       disposed = true;
@@ -527,6 +534,10 @@ export function createOsSocketOwnerVerifier(
     }
 
     return false;
+  };
+
+  verify.prepare = () => {
+    if (platform === "win32") getWindowsWorker().prepare();
   };
 
   verify.dispose = () => {

@@ -105,6 +105,23 @@ describe("OS loopback socket owner verification", () => {
     expect(await failingVerify({ clientPort: 50000, serverPort: 8080 })).toBe(false);
   });
 
+  test("starts the Windows worker once before the first lookup when prepared", () => {
+    let started = 0;
+    const verify = createOsSocketOwnerVerifier({
+      platform: "win32",
+      spawn: () => {
+        started += 1;
+        return createFakePowerShell();
+      },
+    });
+
+    verify.prepare?.();
+    verify.prepare?.();
+
+    expect(started).toBe(1);
+    verify.dispose?.();
+  });
+
   test("reuses one persistent worker across lookups on Windows and disposes cleanly", async () => {
     const children: ReturnType<typeof createFakePowerShell>[] = [];
     const receivedLines: string[] = [];
