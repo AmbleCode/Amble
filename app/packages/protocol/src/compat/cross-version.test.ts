@@ -119,6 +119,14 @@ describe("current -> previous release", () => {
   // Differences from 0.2.3 that exist in the schema but are kept off the wire for that peer.
   // Every entry names its gate; adding one without a gate is a compatibility defect.
   const GATED_INBOUND = {
+    // COMPAT(providerAccountReplace): `replace` is sent only to a host whose pool list reports
+    // `replacesAccounts`.
+    "provider.pool.request":
+      "COMPAT(providerAccountReplace): direct-provider-connections/copy-sign-in.ts requires replacesAccounts",
+    // COMPAT(providerSignInMethod): the browser and code actions are sent only when the host's
+    // setup state reports canLoginWithCode or acceptsAuthorizationCode.
+    provider_setup_request:
+      "COMPAT(providerSignInMethod): providers/provider-setup/content.tsx offers them from the host's state",
     // COMPAT(botComputerErase): the erase action is sent only to a host advertising it.
     "bot.computer.request":
       "COMPAT(botComputerErase): client rpc-settings-bot-tools.ts botComputerErase checks features.botComputerErase",

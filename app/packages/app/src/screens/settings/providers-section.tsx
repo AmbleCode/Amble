@@ -722,10 +722,15 @@ export interface ProvidersSectionProps {
  * their own state and authority; Connections only composes the existing owners.
  */
 export function ProviderConnectionsSection({ serverId }: ProvidersSectionProps) {
+  const [listed, setListed] = useState<readonly string[]>([]);
   return (
     <>
-      <DirectProviderConnections key={serverId} serverId={serverId} />
-      <ProviderCopiesSection key={`copies:${serverId}`} serverId={serverId} />
+      <DirectProviderConnections key={serverId} serverId={serverId} onAccountsListed={setListed} />
+      <ProviderCopiesSection
+        key={`copies:${serverId}`}
+        serverId={serverId}
+        listedAsAccounts={listed}
+      />
 
       {/* Guideline 5.1.2(i) and Google Play's User Data policy: name each third-party
           AI provider and let the user turn sharing on and off. Off by default; send

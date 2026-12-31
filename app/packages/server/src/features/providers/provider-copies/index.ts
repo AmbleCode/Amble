@@ -1,3 +1,4 @@
+// oxlint-disable-next-line paseo/no-sync-io -- two small reads in the copy folder; the snapshot and pool callers are synchronous
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 

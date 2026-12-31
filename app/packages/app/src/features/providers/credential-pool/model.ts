@@ -144,3 +144,29 @@ export function defaultLabel(provider: string, existing: readonly PoolEntrySumma
   const count = existing.filter((entry) => entry.provider === provider).length;
   return `${providerTitle(provider)} ${count + 1}`;
 }
+
+/**
+ * A saved Claude or Codex login that "Sign in again" replaces with a provider copy: one the person
+ * signed in, not a copy already, and not a login another tool or the environment lends.
+ */
+export function canReplaceSignIn(entry: PoolEntrySummary): boolean {
+  return (
+    entry.authType === "oauth" &&
+    entry.source === "manual:oauth" &&
+    (entry.provider === "anthropic" || entry.provider === "openai-codex") &&
+    !entry.connection?.providerCopy
+  );
+}
+
+/** What removing a row deletes, as the confirmation says it. */
+export function removalMessageKey(entry: PoolEntrySummary): string {
+  const connection = entry.connection;
+  if (connection?.providerCopy)
+    return connection.ownsSignInFolder
+      ? "credentialPool.remove.copyMessage"
+      : "credentialPool.remove.cliMessage";
+  // A CLI's own sign-in stays on the computer; the others are deleted with the entry.
+  return connection?.cliSignIn
+    ? "credentialPool.remove.cliMessage"
+    : "credentialPool.remove.message";
+}

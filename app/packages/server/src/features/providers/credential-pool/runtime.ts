@@ -404,6 +404,10 @@ export class CredentialPoolRuntime implements PoolConnectionBridge {
         kind: "account",
         enabled: store.get().providers[id]?.enabled !== false,
         cliSignIn: true,
+        providerCopy: true,
+        // A home named in the copy's `env` is the person's own folder and is left alone.
+        ownsSignInFolder:
+          copy.home === path.join(path.resolve(this.options.paseoHome), "providers", id),
       });
     return summaries;
   }
@@ -457,6 +461,34 @@ export class CredentialPoolRuntime implements PoolConnectionBridge {
     if (mirrored) this.options.store.patch({ removeProviders: [mirrored] });
     this.projectNow();
     return true;
+  }
+
+  /**
+   * Give a signed-in provider copy the place of a saved login. Nothing changes unless the copy
+   * holds a sign-in. `keepOld` leaves the old login right after it, for a conversation still on it.
+   */
+  replaceAccount(
+    provider: string,
+    entryId: string,
+    copyId: string,
+    keepOld: boolean,
+  ): "replaced" | "not-signed-in" | "not-replaceable" {
+    const copy = this.providerCopies().get(copyId);
+    if (!copy || POOL_PROVIDER_FOR_NATIVE[copy.provider] !== provider) return "not-replaceable";
+    if (!copySignedIn(copy)) return "not-signed-in";
+    this.mirrorNow();
+    const list = this.pool.list(provider);
+    const to = list.findIndex((entry) => entry.id === entryId);
+    const from = list.findIndex((entry) => entry.connectionId === copyId);
+    if (from < 0) return "not-replaceable";
+    // Already replaced: the sign-in sheet may report success more than once.
+    if (to < 0) return "replaced";
+    const old = list[to];
+    if (old.source !== "manual:oauth") return "not-replaceable";
+    if (old.connectionId && this.providerCopies().has(old.connectionId)) return "not-replaceable";
+    if (from > to) this.pool.moveEntry(provider, list[from].id, to);
+    if (!keepOld) this.removeAccount(provider, entryId);
+    return "replaced";
   }
 
   /**

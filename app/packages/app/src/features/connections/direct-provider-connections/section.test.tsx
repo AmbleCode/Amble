@@ -102,6 +102,7 @@ vi.mock("@/components/ui/select-field", () => ({
 }));
 vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeIsConnected: () => fixture.connected,
+  useHostRuntimeSnapshot: () => null,
   useHostRuntimeClient: () => fixture.client,
 }));
 vi.mock("@/runtime/host-features", () => ({
