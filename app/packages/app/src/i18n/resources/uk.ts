@@ -95,6 +95,7 @@ import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
+import { whenChooserResources } from "./when-chooser";
 import { botsPresetsResources } from "./bots-presets";
 import { connectionCheckResources } from "./connection-check";
 import { connectorsResources } from "./connectors";
@@ -281,6 +282,7 @@ const ukBase = {
   heldQueue: heldQueueResources.uk,
   agUiSettings: agUiSettingsResources["uk"],
   eventTriggers: eventTriggersResources["uk"],
+  whenChooser: whenChooserResources["uk"],
   botsPresets: botsPresetsResources["uk"],
   connectionCheck: connectionCheckResources["uk"],
   connectors: connectorsResources["uk"],

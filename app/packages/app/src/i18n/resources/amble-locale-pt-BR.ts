@@ -42,6 +42,7 @@ import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
+import { whenChooserResources } from "./when-chooser";
 import { botsPresetsResources } from "./bots-presets";
 import { connectionCheckResources } from "./connection-check";
 import { connectorsResources } from "./connectors";
@@ -115,6 +116,7 @@ export const ptBRLocalePorted = {
   publicLinks: publicLinkResources["pt-BR"],
   agUiSettings: agUiSettingsResources["pt-BR"],
   eventTriggers: eventTriggersResources["pt-BR"],
+  whenChooser: whenChooserResources["pt-BR"],
   botsPresets: botsPresetsResources["pt-BR"],
   connectionCheck: connectionCheckResources["pt-BR"],
   connectors: connectorsResources["pt-BR"],

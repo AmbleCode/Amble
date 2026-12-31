@@ -41,6 +41,7 @@ import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
+import { whenChooserResources } from "./when-chooser";
 import { botsPresetsResources } from "./bots-presets";
 import { connectionCheckResources } from "./connection-check";
 import { connectorsResources } from "./connectors";
@@ -106,6 +107,7 @@ export const enPorted = {
   botImport: botsHermesResources["en"].import,
   agUiSettings: agUiSettingsResources["en"],
   eventTriggers: eventTriggersResources["en"],
+  whenChooser: whenChooserResources["en"],
   botsPresets: botsPresetsResources["en"],
   connectionCheck: connectionCheckResources["en"],
   connectors: connectorsResources["en"],
