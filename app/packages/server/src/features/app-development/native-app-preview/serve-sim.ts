@@ -23,6 +23,8 @@ export const SERVE_SIM_ADDON = "serve-sim-native.node";
 const CODEC_AVCC = 1;
 // Frames waiting for the channel. A viewer that cannot keep up gets a fresh key frame, not a backlog.
 const MAX_QUEUED_UNITS = 12;
+/** How many undelivered units pause the encoder. */
+const ENCODER_HOLD_UNITS = 3;
 const MOVE_STEP_MS = 16;
 // How long one answer about who holds the input, and which way the screen is turned, is used.
 const SCREEN_CHECK_MS = 2_000;
@@ -32,6 +34,8 @@ const EDGE_NONE = 0;
 const EDGE_BOTTOM = 3;
 // The crown takes SimulatorKit's wheel units; the preview sends fractions of a turn.
 const CROWN_UNITS = 120;
+/** The vendor usage the guest helper takes for Action (Baguette's `ButtonUsage`). */
+const DUO_ACTION_PRESS = { page: 0xff00, usage: 0x66 };
 // The Watch has no home screen app to reopen: its crown press is this consumer-page button.
 const WATCH_CROWN_PRESS = { page: 0x0c, usage: 0x40 } as const;
 const ORIENTATION_PORTRAIT = 1;
@@ -156,6 +160,22 @@ export function createServeSim(options: {
       let unsubscribe: (() => void | Promise<void>) | undefined;
       let generation = 0;
       let stopped = false;
+      /** The addon encodes no further frame until the promise it was handed settles. */
+      let held: { promise: Promise<void>; release: () => void } | undefined;
+      const holdEncoder = () => {
+        if (!held) {
+          let release!: () => void;
+          const promise = new Promise<void>((resolve) => (release = resolve));
+          held = { promise, release };
+        }
+        return held.promise;
+      };
+      // Also before every unsubscribe: the addon may be waiting on this promise.
+      const releaseEncoder = () => {
+        held?.release();
+        held = undefined;
+      };
+      signal.addEventListener("abort", releaseEncoder, { once: true });
       const fail = (error: unknown) => {
         failure ??= error;
         controller.abort();
@@ -179,10 +199,13 @@ export function createServeSim(options: {
             if (queue.length > MAX_QUEUED_UNITS) {
               // Dropping a delta frame would corrupt what follows. Start over from a new key frame.
               queue = [];
+              releaseEncoder();
               void resync();
               return;
             }
             wake?.();
+            // Holding here drops frames before they are encoded, which corrupts nothing.
+            if (queue.length >= ENCODER_HOLD_UNITS) return holdEncoder();
           } catch (error) {
             fail(error);
           }
@@ -199,6 +222,7 @@ export function createServeSim(options: {
           const previous = unsubscribe;
           unsubscribe = undefined;
           generation += 1;
+          releaseEncoder();
           await previous?.();
           if (!signal.aborted) await subscribe();
         })()
@@ -211,6 +235,7 @@ export function createServeSim(options: {
         await capture.start();
       } catch (error) {
         generation += 1;
+        releaseEncoder();
         await unsubscribe?.();
         await capture.stop().catch(() => undefined);
         throw error;
@@ -233,12 +258,14 @@ export function createServeSim(options: {
               wake = undefined;
               continue;
             }
+            if (queue.length < ENCODER_HOLD_UNITS) releaseEncoder();
             await request.deliver(unit, signal);
           }
           if (failure) throw failure;
         } finally {
           generation += 1;
           stopped = true;
+          releaseEncoder();
           await unsubscribe?.();
           await capture.stop().catch(() => undefined);
         }
@@ -383,13 +410,22 @@ export function createServeSim(options: {
             await touch("end", input.x2, input.y2, current);
           };
           const duoHome = foldable ? options.goHome : undefined;
-          /** What Device Hub cannot block: a Duo's rotation, and its Home, which presses nothing. */
+          /** A Duo's Action button is pressed by its guest helper, as a fold is. */
+          const duoAction = foldable && Boolean(options.duoHelper);
+          /**
+           * What goes ahead with Device Hub on: a Duo's rotation and Action through its guest
+           * helper, and its Home, which presses nothing.
+           */
           const unblockable = (input: NativeInteractionInput): boolean =>
             (input.kind === "orientation" && foldable && Boolean(options.duoHelper)) ||
-            (input.kind === "button" && input.value === "home" && duoHome !== undefined);
+            (input.kind === "button" &&
+              (input.value === "home" ? duoHome !== undefined : duoAction));
           const directButton = async (input: Input<"button">): Promise<boolean> => {
             if (duoHome && input.value === "home") {
               delivered(await duoHome(target.simulatorId, session.signal));
+            } else if (duoAction && input.value === "action") {
+              const { page, usage } = DUO_ACTION_PRESS;
+              delivered(await device().buttonHid?.(page, usage, "press"));
             } else if (!watch) {
               if (input.value !== "home") return false;
               delivered(await device().button("home"));

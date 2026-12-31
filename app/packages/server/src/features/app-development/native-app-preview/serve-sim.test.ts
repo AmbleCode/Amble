@@ -387,3 +387,66 @@ test("another iPhone is never folded and never launches the helper", async () =>
   );
   expect(f.fake.hid.pose).not.toHaveBeenCalled();
 });
+
+test("the encoder is held while units wait and released as they are delivered", async () => {
+  const fake = addon();
+  const sim = createServeSim({ addonPath: "/x", load: () => fake.loaded });
+  let deliverOne = () => {};
+  const source = await sim.startVideo({
+    simulatorId: "SIM",
+    screen: "device",
+    viewport: { width: 10, height: 20 },
+    signal: new AbortController().signal,
+    deliver: () => new Promise<void>((resolve) => (deliverOne = resolve)),
+  });
+  const push = fake.frames[0]!;
+  push(description, 10, 20, 1);
+  const answers = [1, 2, 3, 4, 5].map(() => push(key, 10, 20, 2));
+  const held = answers.find((answer) => answer instanceof Promise) as Promise<void>;
+  expect(held).toBeDefined();
+  let released = false;
+  void held.then(() => (released = true));
+  await vi.waitFor(() => {
+    deliverOne();
+    expect(released).toBe(true);
+  });
+  source.stop();
+  deliverOne();
+  await source.done;
+});
+
+test("stopping releases an encoder that is being held", async () => {
+  const fake = addon();
+  const sim = createServeSim({ addonPath: "/x", load: () => fake.loaded });
+  const source = await sim.startVideo({
+    simulatorId: "SIM",
+    screen: "device",
+    viewport: { width: 10, height: 20 },
+    signal: new AbortController().signal,
+    deliver: (_unit, signal) =>
+      new Promise<void>((resolve) => signal.addEventListener("abort", () => resolve())),
+  });
+  const push = fake.frames[0]!;
+  push(description, 10, 20, 1);
+  const answers = [1, 2, 3, 4, 5].map(() => push(key, 10, 20, 2));
+  const held = answers.find((answer) => answer instanceof Promise) as Promise<void>;
+  source.stop();
+  await held;
+  await source.done;
+});
+
+test("a Duo's Action button goes through its guest helper, even with Device Hub on", async () => {
+  const f = duoFixture({ held: true });
+  const bridge = await f.open();
+  await bridge.sendInput({ input: { kind: "button", value: "action" } });
+  expect(f.fake.hid.buttonHid).toHaveBeenCalledWith(0xff00, 0x66, "press");
+  expect(f.fallback).not.toHaveBeenCalled();
+});
+
+test("without its guest helper a held Duo's Action is left to XCTest", async () => {
+  const f = duoFixture({ held: true, helper: "" });
+  const bridge = await f.open();
+  await bridge.sendInput({ input: { kind: "button", value: "action" } });
+  expect(f.fake.hid.buttonHid).not.toHaveBeenCalled();
+  expect(f.fallback).toHaveBeenCalledTimes(1);
+});
