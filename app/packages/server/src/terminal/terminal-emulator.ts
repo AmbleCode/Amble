@@ -26,6 +26,10 @@ import { createTerminalSerializer } from "./terminal-serializer.js";
 
 const DEC_COLOR_SCHEME_REPORTING_MODE = 2031;
 const SCROLLBACK_LINES = 10_000;
+// libghostty drops history a page at a time, which can leave less than the limit it was given.
+// It is given room to spare, and what is read back is cut to the limit.
+const GHOSTTY_SCROLLBACK_SPARE_LINES = 2_000;
+const GHOSTTY_SCROLLBACK_MAX_BYTES = 32 * 1024 * 1024;
 
 export type TerminalVtEngine = "ghostty" | "xterm";
 
@@ -146,7 +150,8 @@ function createGhosttyEmulator(
   const terminal = ghostty.createTerminal({
     rows: options.rows,
     cols: options.cols,
-    scrollbackLines: SCROLLBACK_LINES,
+    scrollbackLines: SCROLLBACK_LINES + GHOSTTY_SCROLLBACK_SPARE_LINES,
+    scrollbackMaxBytes: GHOSTTY_SCROLLBACK_MAX_BYTES,
     resizePullScrollback: options.resizePullScrollback,
     palette,
     callbacks: {
@@ -178,6 +183,9 @@ function createGhosttyEmulator(
   };
   const readRows = (startRow: number, endRow: number): string[] =>
     terminal.formatPlainRange({ startRow, endRow });
+  /** The oldest row within the history limit. */
+  const firstKeptRow = (): number =>
+    Math.max(0, terminal.getTotalRows() - terminal.getSize().rows - SCROLLBACK_LINES);
 
   return {
     engine: "ghostty",
@@ -212,12 +220,25 @@ function createGhosttyEmulator(
         ? { report: formatColorSchemeReport(next.colorScheme) }
         : {};
     },
-    getRetainedHistoryLines: () => terminal.getRetainedHistoryLines(),
+    getRetainedHistoryLines: () => Math.min(SCROLLBACK_LINES, terminal.getRetainedHistoryLines()),
     serializeReplay: (replayOptions) =>
-      terminal.serializeReplay({ scrollbackLines: replayOptions?.scrollbackLines }),
+      terminal.serializeReplay({
+        scrollbackLines: Math.min(
+          SCROLLBACK_LINES,
+          replayOptions?.scrollbackLines ?? SCROLLBACK_LINES,
+        ),
+      }),
     getInputModePreamble: () => inputModes.getPreamble(),
-    captureLines: (captureOptions) =>
-      captureTerminalLines({ totalRows: terminal.getTotalRows(), readRows }, captureOptions),
+    captureLines: (captureOptions) => {
+      const first = firstKeptRow();
+      return captureTerminalLines(
+        {
+          totalRows: terminal.getTotalRows() - first,
+          readRows: (startRow, endRow) => readRows(first + startRow, first + endRow),
+        },
+        captureOptions,
+      );
+    },
     readScreenTail(maxRows) {
       const total = terminal.getTotalRows();
       return total === 0 ? "" : tailText(readRows(Math.max(0, total - maxRows), total - 1));
@@ -225,7 +246,11 @@ function createGhosttyEmulator(
     extractLastOutputLines(limit) {
       const total = terminal.getTotalRows();
       if (total === 0) return [];
-      const lines = terminal.formatPlainRange({ startRow: 0, endRow: total - 1, unwrap: true });
+      const lines = terminal.formatPlainRange({
+        startRow: firstKeptRow(),
+        endRow: total - 1,
+        unwrap: true,
+      });
       return lastOutputLines(lines, limit);
     },
     hasOutput: () => terminal.hasOutput(),

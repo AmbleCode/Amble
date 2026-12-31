@@ -113,6 +113,7 @@ type DataName = (typeof DATA_NAMES)[number];
 /** DEC private modes are the mode number; ANSI modes set bit 15 (ghostty_mode_new). */
 export const MODE = {
   WRAPAROUND: 7,
+  CURSOR_VISIBLE: 25,
   ALT_SCREEN: 47,
   ALT_SCREEN_CLEAR: 1047,
   ALT_SCREEN_SAVE_CURSOR: 1049,

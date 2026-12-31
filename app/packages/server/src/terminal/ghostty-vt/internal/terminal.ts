@@ -184,9 +184,11 @@ export class GhosttyVtTerminal {
     return this.read(() => {
       const { runtime, handle } = this.session;
       const style = this.cursorStyle.style;
+      // Said both ways: the receiving screen may have a hidden cursor from before.
+      const visibility = `\x1b[?25${runtime.getMode(handle, MODE.CURSOR_VISIBLE) ? "h" : "l"}`;
       return formatReplay(runtime, handle, {
         scrollbackLines: options.scrollbackLines,
-        suffix: style === undefined ? undefined : `\x1b[${style} q`,
+        suffix: style === undefined ? visibility : `${visibility}\x1b[${style} q`,
       });
     });
   }

@@ -45,3 +45,5 @@ so upgrading the pinned version surfaces a renamed type, field or enum value as 
 
 `../terminal-emulator.ts` uses this module. `AMBLE_TERMINAL_VT_ENGINE=xterm` in the daemon's
 environment goes back to the headless xterm engine, which also takes over if the WASM cannot load.
+
+Amble gives the engine spare lines above its 10,000-line limit and cuts what it reads back to that limit (terminal-emulator.ts).
