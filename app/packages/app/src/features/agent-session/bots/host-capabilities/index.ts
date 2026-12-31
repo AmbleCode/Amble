@@ -76,6 +76,11 @@ export const requestBotNotifyLevels = (serverId: string, request: BotNotifyReque
 export const supportsBotPause = (serverId: string) => supportsParity(serverId, "botPause");
 export const requestBotPauses = (serverId: string, request: BotPauseRequest) =>
   parityRequest(serverId, supportsBotPause, (client) => client.botPauses(request));
+// COMPAT(botRecentLooks): added in 0.2.10. Never sent to a host that does not offer it.
+export const supportsBotRecentLooks = (serverId: string) =>
+  supportsParity(serverId, "botRecentLooks");
+export const requestBotRecentLooks = (serverId: string, agentIds: string[]) =>
+  parityRequest(serverId, supportsBotRecentLooks, (client) => client.botRecentLooks(agentIds));
 export const supportsBotsResearch = (serverId: string) => supportsParity(serverId, "botResearch");
 export const supportsBotsSlackTools = (serverId: string) =>
   supportsParity(serverId, "botSlackTools");

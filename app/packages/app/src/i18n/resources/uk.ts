@@ -77,6 +77,7 @@ import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
 import { botsPauseResources } from "./bots-pause";
+import { botsLooksResources } from "./bots-looks";
 import { botsProactivityResources } from "./bots-proactivity";
 import { botExtrasResources } from "./bot-extras";
 import { botsMorningBriefResources } from "./bots-morning-brief";
@@ -261,6 +262,7 @@ const ukBase = {
   botsPersonMemory: botsPersonMemoryResources["uk"],
   botsCheckIns: botsCheckInsResources["uk"],
   botsPause: botsPauseResources["uk"],
+  botsLooks: botsLooksResources["uk"],
   botsProactivity: botsProactivityResources["uk"],
   botExtras: botExtrasResources["uk"],
   botsMorningBrief: botsMorningBriefResources["uk"],

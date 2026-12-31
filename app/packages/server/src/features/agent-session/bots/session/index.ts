@@ -253,7 +253,10 @@ export interface BotsSessionServices {
     execute(
       access: { ownerAllowed(): boolean },
       request: import("@getpaseo/protocol/bot-proactivity").BotProactivityRequest,
-    ): Promise<import("@getpaseo/protocol/bot-proactivity").BotProactivitySettings>;
+    ): Promise<
+      | import("@getpaseo/protocol/bot-proactivity").BotProactivitySettings
+      | import("@getpaseo/protocol/bot-proactivity").BotLooks
+    >;
   };
   specialists?: BotsSpecialistsService;
   responsibilities?: {

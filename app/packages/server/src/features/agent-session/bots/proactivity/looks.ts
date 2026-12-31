@@ -3,6 +3,7 @@ import path from "node:path";
 import { isQuietHoursAt, type QuietHours } from "@getpaseo/protocol/notification-preferences";
 import { writePrivateFileAtomic } from "../../../../server/private-files.js";
 import { PROACTIVITY_TOOL } from "./guidance.js";
+import type { LookLog } from "./look-log.js";
 import type { LookEvery, LookSlot, ProactivitySettings } from "./settings.js";
 
 /** Local-time windows in which a slot's look may start. Outside every window nothing starts. */
@@ -87,6 +88,8 @@ export interface ProactiveLooksPorts {
   /** True when the Bot can look somewhere the host cannot watch (apps, a browser). */
   hasOutsideSources?(botId: string): Promise<boolean>;
   mutedTopics?(botId: string): Promise<readonly string[]>;
+  /** The record of recent looks; a failure to write it never stops a look. */
+  log?: Pick<LookLog, "started" | "failed">;
   now(): Date;
   diagnostic(code: string, detail?: Record<string, unknown>): void;
 }
@@ -166,6 +169,14 @@ export function createProactiveLooks(
         action: LOOK_AUDIT_ACTION,
       });
       const muted = (await ports.mutedTopics?.(botId)) ?? [];
+      await ports.log
+        ?.started({
+          id: sourceId,
+          agentId: botId,
+          at: ports.now().getTime(),
+          when: plan.slot ?? "scheduled",
+        })
+        .catch(() => undefined);
       await ports.sendTurn({
         agentId: botId,
         prompt: lookPrompt(plan.slot ?? "scheduled", muted),
@@ -174,6 +185,7 @@ export function createProactiveLooks(
       return true;
     } catch (error) {
       if (auditId) await ports.audit.failRun(auditId, error).catch(() => undefined);
+      await ports.log?.failed(sourceId).catch(() => undefined);
       ports.diagnostic("BOT_PROACTIVE_LOOK_FAILED", { botId });
       return false;
     }

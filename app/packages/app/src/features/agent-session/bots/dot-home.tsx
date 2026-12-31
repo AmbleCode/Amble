@@ -60,6 +60,7 @@ import { useBotsRosterPreferences } from "./settings/roster-preferences";
 import { BotStatusSection } from "./settings/status-section";
 import { BotCostSection } from "./cost-history/section";
 import { BotTokensSection } from "./cost-history/tokens-view";
+import { BotRecentLooksSection } from "./recent-looks/section";
 import { PaneRows, PaneSurfaceProvider } from "./settings/pane-rows";
 import { voiceSummary } from "./settings/summaries";
 import {
@@ -857,6 +858,7 @@ export function DotSettings({
         </SettingsSection>
         <BotCostSection botId={dot.id} serverId={costServerId} />
         <BotTokensSection botId={dot.id} serverId={costServerId} />
+        <BotRecentLooksSection botId={dot.id} serverId={costServerId} chats={data.chats} />
         <BotConnectionSection dot={dot} serverId={botServerId} />
         <SettingsSection title={t("What it works on")} testID="bot-settings-context">
           <PaneRows>
@@ -954,6 +956,11 @@ export function DotSettings({
                   {routineSection}
                   <BotCostSection botId={dot.id} serverId={costServerId} />
                   <BotTokensSection botId={dot.id} serverId={costServerId} />
+                  <BotRecentLooksSection
+                    botId={dot.id}
+                    serverId={costServerId}
+                    chats={data.chats}
+                  />
                 </>
               ),
             }}

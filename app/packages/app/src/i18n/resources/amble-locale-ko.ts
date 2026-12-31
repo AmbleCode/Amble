@@ -19,6 +19,7 @@ import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
 import { botsPauseResources } from "./bots-pause";
+import { botsLooksResources } from "./bots-looks";
 import { botsProactivityResources } from "./bots-proactivity";
 import { botExtrasResources } from "./bot-extras";
 import { botsMorningBriefResources } from "./bots-morning-brief";
@@ -94,6 +95,7 @@ export const koLocalePorted = {
   botsPersonMemory: botsPersonMemoryResources["ko"],
   botsCheckIns: botsCheckInsResources["ko"],
   botsPause: botsPauseResources["ko"],
+  botsLooks: botsLooksResources["ko"],
   botsProactivity: botsProactivityResources["ko"],
   botExtras: botExtrasResources["ko"],
   botsMorningBrief: botsMorningBriefResources["ko"],
