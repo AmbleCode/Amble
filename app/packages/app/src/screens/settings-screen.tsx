@@ -534,8 +534,6 @@ function selectedHostSectionFor(view: SettingsView): HostSectionSlug | null {
   if (view.kind === "project") selectedHostSection = "projects";
   if (view.kind === "provider") selectedHostSection = "providers";
   if (view.kind === "plugin" || view.kind === "pluginListing") selectedHostSection = "explore";
-  // Built-in features are not plugins to a person, so their options light no plugin row.
-  if (isBuiltInFeatureView(view)) selectedHostSection = null;
   return selectedHostSection;
 }
 
