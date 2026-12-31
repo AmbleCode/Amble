@@ -380,6 +380,7 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   // Added with the active-device-first push timing setting, present in all ten locales.
   "settings.notifications.activeDeviceFirst",
   "subagents.parent.parentOnComputer",
+  "subagents.waitingForYou",
   // Added with the Devices access, password and details screens, the password-protected pairing
   // line, and the reworded phone share messages. Devices > connected was reworded from "clients".
   "devices.access",
