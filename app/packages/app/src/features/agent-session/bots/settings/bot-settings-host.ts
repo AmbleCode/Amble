@@ -56,10 +56,9 @@ export function useBotSettingsCapabilities(
 export type BotNotifyLevel = "all" | "needsInput" | "none";
 
 /**
- * The host-owned halves of a Bot's page, supplied by whoever can answer for the computer. A part is
- * absent when its computer did not advertise it, so the pane never draws a row it cannot fill. The
- * app's own screen supplies none yet: the host contract is recorded in the design note, and the
- * rows appear when a host and its port arrive together.
+ * The owned halves of a Bot's page, supplied by whoever can answer for them. A part is absent when
+ * nobody can, so the pane never draws a row it cannot fill. The app supplies notifications and
+ * activity (`use-bot-status-port.ts`); pause, reset and grants wait for a host that keeps them.
  */
 export interface BotSettingsHostPort {
   pause?: {
@@ -70,6 +69,10 @@ export interface BotSettingsHostPort {
   };
   notifications?: {
     level: BotNotifyLevel;
+    /** The levels that can be kept; all three when absent. */
+    levels?: readonly BotNotifyLevel[];
+    /** Where the choice applies, when that is not the whole computer. */
+    hint?: string;
     pending: boolean;
     failure: string | null;
     setLevel(level: BotNotifyLevel): void;
