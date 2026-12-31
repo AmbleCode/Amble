@@ -12512,6 +12512,7 @@ type SessionOutboundMessageOptions = [
   typeof FileWriteResponseSchema,
   typeof FileEntryCreateResponseSchema,
   typeof FileImportResponseSchema,
+  typeof ReportExportResponseSchema,
   typeof FileEntryRenameResponseSchema,
   typeof FileEntryDuplicateResponseSchema,
   typeof FileEntryDeleteResponseSchema,
