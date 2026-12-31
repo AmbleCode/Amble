@@ -89,15 +89,15 @@ function formatScreen(
     trim: false,
     selection: firstRow === 0 ? undefined : { firstRow, lastRow: totalRows - 1 },
   });
-  return useBasicColorCodes(screen);
+  return toBasicColorCodes(screen);
 }
 
-const SGR = /\x1b\[[\d;:]*m/g;
+const SGR = new RegExp(`${String.fromCharCode(0x1b)}\\[[\\d;:]*m`, "g");
 const BASIC_PALETTE_COLOR = /(?<=\[|;)([34])8;5;(1[0-5]|\d)(?=;|m)/g;
 
 // The formatter writes every palette color in its 256-color form. The first 16 keep their own
 // codes (30-37, 90-97 and the background equivalents), so the receiver sees a basic color.
-function useBasicColorCodes(screen: Uint8Array): Uint8Array {
+function toBasicColorCodes(screen: Uint8Array): Uint8Array {
   const text = Buffer.from(screen.buffer, screen.byteOffset, screen.byteLength).toString("latin1");
   const rewritten = text.replace(SGR, (sequence) =>
     sequence.replace(BASIC_PALETTE_COLOR, (_match, layer: string, index: string) => {
