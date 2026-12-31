@@ -24,7 +24,6 @@ import { usePluginShortcutSections } from "@/plugins/shortcuts";
 import { useInstalledPlugins } from "@/plugins/registry";
 import {
   buildShortcutSections,
-  filterShortcutHelpSections,
   type ShortcutRow as ShortcutRowModel,
   type ShortcutSection,
 } from "@/core-actions";
@@ -55,6 +54,12 @@ import {
   collisionNoticesFor,
   type ShortcutNotice,
 } from "./shortcut-notices";
+import {
+  holdShortcut,
+  NO_SHORTCUT_SEARCH,
+  searchShortcuts,
+  visibleShortcutSections,
+} from "./shortcut-search";
 
 const EMPTY_CAPTURED_COMBOS: string[] = [];
 
@@ -402,7 +407,7 @@ export function KeyboardShortcutsSection() {
   const capturing = useKeyboardShortcutsStore((s) => s.capturingShortcut);
 
   const isFocused = useIsFocused();
-  const [query, setQuery] = useState("");
+  const [search, setSearch] = useState(NO_SHORTCUT_SEARCH);
   const [queryEpoch, setQueryEpoch] = useState(0);
   const isCapturing = capturingBindingId !== null;
   const registry = useKeybindingRegistry();
@@ -442,8 +447,12 @@ export function KeyboardShortcutsSection() {
     [registry, capturingBinding, capturedCombos],
   );
   const visibleSections = useMemo(
-    () => filterShortcutHelpSections({ sections, query, shortcutOs: getShortcutOs() }),
-    [sections, query],
+    () => visibleShortcutSections({ sections, search, shortcutOs: getShortcutOs() }),
+    [sections, search],
+  );
+  const handleSearch = useCallback(
+    (query: string) => setSearch(searchShortcuts({ sections, query, shortcutOs: getShortcutOs() })),
+    [sections],
   );
 
   const cancelCapture = useCallback(() => {
@@ -471,6 +480,7 @@ export function KeyboardShortcutsSection() {
     ) {
       return;
     }
+    setSearch((current) => holdShortcut(current, capturingBinding.id));
     void setOverride(capturingBinding.id, capturedCombos.join(" "));
     cancelCapture();
   }, [capturingBinding, capturedCombos, captureCheck, setOverride, cancelCapture]);
@@ -485,7 +495,7 @@ export function KeyboardShortcutsSection() {
   // uncontrolled input clears with the state instead of keeping the stale text.
   useEffect(() => {
     if (isFocused) return;
-    setQuery("");
+    setSearch(NO_SHORTCUT_SEARCH);
     setQueryEpoch((current) => current + 1);
   }, [isFocused]);
 
@@ -537,11 +547,17 @@ export function KeyboardShortcutsSection() {
 
   const handleResetAll = useCallback(() => void resetAll(), [resetAll]);
   const handleClearOverride = useCallback(
-    (bindingId: string) => void clearOverride(bindingId),
+    (bindingId: string) => {
+      setSearch((current) => holdShortcut(current, bindingId));
+      void clearOverride(bindingId);
+    },
     [clearOverride],
   );
   const handleRemoveOverride = useCallback(
-    (bindingId: string) => void removeOverride(bindingId),
+    (bindingId: string) => {
+      setSearch((current) => holdShortcut(current, bindingId));
+      void removeOverride(bindingId);
+    },
     [removeOverride],
   );
 
@@ -573,8 +589,8 @@ export function KeyboardShortcutsSection() {
       <View style={styles.searchRail} testID="keyboard-shortcuts-search-rail">
         <SearchField
           key={`keyboard-shortcuts-search-${queryEpoch}`}
-          value={query}
-          onChangeText={setQuery}
+          value={search.query}
+          onChangeText={handleSearch}
           placeholder={t("settings.shortcuts.searchPlaceholder")}
           clearAccessibilityLabel={t("settings.shortcuts.actions.clearSearch")}
           testID="keyboard-shortcuts-search-input"
@@ -625,7 +641,7 @@ export function KeyboardShortcutsSection() {
           </SettingsSection>
         );
       })}
-      {query.trim().length > 0 && visibleSections.length === 0 ? (
+      {search.query.trim().length > 0 && visibleSections.length === 0 ? (
         <Text style={styles.emptyText} testID="keyboard-shortcuts-search-empty">
           {t("common.empty.noResults")}
         </Text>
