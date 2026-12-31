@@ -146,6 +146,9 @@ export const CLIENT_CAPS = {
   pluginTerminalAppearance: "plugin_terminal_appearance_v1",
   // Explicit bridge opt-in; same-version clients without it receive no Chords plugins.
   pluginChords: "plugin_chords_v1",
+  // COMPAT(pluginHostSidebar): added in 0.2.10; older clients must not receive plugins that
+  // expect their settings screen in the computer's sidebar. Retain until the client floor is >= 0.2.10.
+  pluginHostSidebar: "plugin_host_sidebar_v1",
   // COMPAT(timelineProviderSwitches): added in v0.18.0, remove after 2027-05-25 once client floor >= v0.18.0.
   // The daemon omits provider_switch timeline items for older clients whose strict union rejects them.
   timelineProviderSwitches: "timeline_provider_switches",

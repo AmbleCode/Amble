@@ -7441,6 +7441,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(screenAskEffort): added 2026-12-30; remove gate after 2027-12-30.
         screenAskEffort: z.boolean().optional(),
         temporaryContainers: z.boolean().optional(),
+        // COMPAT(containersPlugin): added in 0.2.10. The Containers page comes from a plugin on this
+        // host. `temporaryContainers` stays for older apps. Remove once the host floor is >= 0.2.10.
+        containersPlugin: z.boolean().optional(),
         // COMPAT(dangerousCommandPolicy): added 2026-11-26 with ADR-0230's Settings switch;
         // remove the gate after 2027-05-26 once the supported host floor reports the policy.
         // Older hosts have no read/write RPC, so clients show no switch there.

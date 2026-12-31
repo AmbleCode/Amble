@@ -4335,6 +4335,9 @@ export class VoiceAssistantWebSocketServer {
         ...(this.sidebarSync && session.allowsSidebarSyncLists() ? { sidebarSyncLists: true } : {}),
         // COMPAT(temporaryContainers): the host can create and manage throwaway sandbox containers.
         temporaryContainers: true,
+        // COMPAT(containersPlugin): added in 0.2.10. Apps that know this flag show the Containers
+        // plugin instead of their built-in page. The container requests stay for older apps.
+        containersPlugin: true,
         // COMPAT(dangerousCommandPolicy): the owner can read and switch the dangerous-command
         // check from this computer's Settings; absent means no switch on older hosts.
         dangerousCommandPolicy: true,

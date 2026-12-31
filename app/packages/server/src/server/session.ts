@@ -7946,6 +7946,12 @@ export class Session {
     }
     if (
       this.supports(CLIENT_CAPS.pluginRequirementCapabilities) &&
+      this.supports(CLIENT_CAPS.pluginHostSidebar)
+    ) {
+      capabilities.push("host-sidebar-settings-v1");
+    }
+    if (
+      this.supports(CLIENT_CAPS.pluginRequirementCapabilities) &&
       this.supports(CLIENT_CAPS.teamsPeople)
     ) {
       capabilities.push("teams-people-v1");

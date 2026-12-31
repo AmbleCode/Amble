@@ -33,7 +33,9 @@ export function useHostedProviderSettings(serverId: string) {
   const [selected, setSelected] = useState<HostedSelection>(null);
   const action = useHostedAction(serverId);
   const status = statusQuery.data;
-  const provider = status?.bots.find((item) => item.id === selected?.botId);
+  const [createdId, setCreatedId] = useState<string | null>(null);
+  const shownId = selected?.botId ?? createdId;
+  const provider = status?.bots.find((item) => item.id === shownId);
   const vendor = selected?.vendor;
   const title = provider?.name ?? (vendor ? "Add " + hostedVendorName(vendor) : "Hosted agent");
   return {
@@ -41,8 +43,14 @@ export function useHostedProviderSettings(serverId: string) {
     connectorEnabled: status?.enabled ?? false,
     providers: status?.bots ?? NO_PROVIDERS,
     pending: action.isPending,
-    openAdd: (next: HostedProviderVendor) => setSelected({ vendor: next }),
-    openProvider: (botId: string) => setSelected({ botId }),
+    openAdd: (next: HostedProviderVendor) => {
+      setCreatedId(null);
+      setSelected({ vendor: next });
+    },
+    openProvider: (botId: string) => {
+      setCreatedId(null);
+      setSelected({ botId });
+    },
     setEnabled: (botId: string, enabled: boolean) =>
       action.mutate({ action: "set_paused", botId, paused: !enabled }),
     error: action.isError
@@ -65,6 +73,7 @@ export function useHostedProviderSettings(serverId: string) {
             vendor={selected.vendor}
             provider={provider}
             onClose={() => setSelected(null)}
+            onCreated={setCreatedId}
           />
         </AdaptiveModalSheet>
       ) : null,
@@ -390,12 +399,14 @@ function HostedSettingsForm({
   vendor = "other",
   provider,
   onClose,
+  onCreated,
 }: {
   serverId: string;
   status: HostedStatus;
   vendor?: HostedProviderVendor;
   provider?: HostedProvider;
   onClose: () => void;
+  onCreated?: (botId: string) => void;
 }) {
   const action = useHostedAction(serverId);
   const [origin, setOrigin] = useState(status.publicBaseUrl ?? "");
@@ -434,6 +445,7 @@ function HostedSettingsForm({
           onCreated={(createdCredentials) => {
             setCreated(createdCredentials.bot);
             setCredentials(createdCredentials);
+            onCreated?.(createdCredentials.bot.id);
           }}
         />
       )}
