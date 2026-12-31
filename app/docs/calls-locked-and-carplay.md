@@ -46,19 +46,25 @@ production `app.config.js` also declares the CarPlay entitlement directly for it
   pinned and recent Bot chats, and voice state. The car shows:
   - a voice control template with five states (Ready, Listening…, Thinking…, Responding…, Error)
     and, on iOS 26.4+, Listen and Browse at Ready/Error, Mute or Unmute plus End while active,
-    and Stop plus End while Amble speaks. Ready names the chat Listen continues; a live call
+    and Stop plus End while Amble speaks. Stop silences the spoken reply while the agent keeps
+    working. After a minute of silence during listening, the microphone pauses until Unmute.
+    In a call started with CarPlay connected and a compatible computer, say "Stop speaking" or
+    "Hang up" to control the call. Ready names the chat Listen continues; a live call
     names the Bot it is talking to (for example, Calling Scout…, Listening to Scout…,
     Scout is thinking… and Scout is speaking…); Error names the cause in plain words (access
     limited, sign in, no computer, computer offline, voice unavailable, voice not set up,
-    microphone not allowed, no Bots, call refused, audio interrupted) and never shows raw
+    microphone not allowed, no Bots, call refused, audio interrupted, or a failed turn) and never shows raw
     failure details;
   - a tab bar home, the car's first screen unless a call is already on, that takes turns with the
     voice screen as the root template: Bots (a grid of up to eight; a tap calls that Bot), Chats (New voice call, Pinned, Recent, and
     placeholders for access limited, loading, signed out, no computer, offline or loading chats),
     Inbox (every agent that needs you or is working, with a badge; see below) and Voice (computers with
-    Online/Offline status and Bots, each with a selected checkmark). Choosing `Choose a chat
-first` opens on Chats first;
-  - on Chats, a Continue row for the open chat and up to eight shortcuts saved in Settings >
+    Online/Offline status and Bots, each with a selected checkmark). On Voice, select a Bot and
+    open Speaking voice to choose from its computer's voices or use Computer default. More voices
+    opens the next page of choices. The setting is shared with the phone and applies on the next call.
+    Choosing `Choose a chat first` opens on Chats first;
+  - on Chats, pins follow the phone sidebar order. A Continue row shows the open chat, and up to
+    eight shortcuts come from Settings >
     General on the phone; a shortcut calls the selected Bot and sends the saved prompt. A call
     waits up to 20 seconds for its computer, and a muted running call is unmuted when the car
     connects;
@@ -75,7 +81,8 @@ first` opens on Chats first;
     and CallKit call when one is active; an audio interruption shows Error and returns to the
     live voice state when audio comes back with `shouldResume`; one that ends without it stops the
     call and the car keeps saying Audio interrupted, with Listen to start again. The phone's Siri “Call a Bot”
-    intent still starts the same call path and the car follows it. An optional CarPlay-only call
+    intent also responds to “Ask Amble” and asks which Bot to call. The car follows the same call
+    path. An optional CarPlay-only call
     ends when the car disconnects and the phone screen is not in the foreground.
 
 ## Copied and adapted from Hermes Conduit (MIT)

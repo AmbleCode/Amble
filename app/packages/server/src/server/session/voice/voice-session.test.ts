@@ -239,6 +239,38 @@ describe("VoiceSession streaming transcription", () => {
     await voiceSession.cleanup();
   });
 
+  test.each([
+    ["Amble, stop speaking.", "stopSpeaking"],
+    ["Hang up!", "hangUp"],
+    ["Stop speaking about the deployment", null],
+  ])("treats only a complete CarPlay command as a call control (%s)", async (text, callCommand) => {
+    const { voiceSession, detector, sttSession, host } = createVoiceSession();
+    const interrupt = vi.spyOn(host, "interruptAgentIfRunning");
+    try {
+      await voiceSession.handleSetVoiceMode(true, VOICE_AGENT_ID, undefined, undefined, true);
+      detector.emit("speech_started");
+      await settle();
+      expect(interrupt).not.toHaveBeenCalled();
+
+      detector.emit("speech_stopped");
+      await settle();
+      sttSession.emitCommitted({ segmentId: "segment-1", previousSegmentId: null });
+      sttSession.emitTranscript({ segmentId: "segment-1", transcript: text, isFinal: true });
+      await vi.waitFor(() => {
+        expect(host.emitted).toContainEqual(
+          expect.objectContaining({
+            type: "transcription_result",
+            payload: expect.objectContaining(callCommand ? { text: "", callCommand } : { text }),
+          }),
+        );
+        expect(host.spokenInput).toEqual(callCommand ? [] : [{ agentId: VOICE_AGENT_ID, text }]);
+      });
+      expect(interrupt).toHaveBeenCalledTimes(callCommand ? 0 : 1);
+    } finally {
+      await voiceSession.cleanup();
+    }
+  });
+
   test("delivers the streaming final transcript to the agent exactly once", async () => {
     const { voiceSession, detector, sttSession, host } = createVoiceSession();
 

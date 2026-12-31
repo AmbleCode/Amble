@@ -59,10 +59,22 @@ struct AmbleCarPlaySnapshot: Codable {
     let title: String
   }
 
+  struct VoicePicker: Codable, Equatable {
+    struct Choice: Codable, Equatable {
+      let id: String
+      let label: String
+    }
+
+    let botId: String
+    let selectedVoiceId: String
+    let choices: [Choice]
+  }
+
   struct Voice: Codable {
     let state: String
     let muted: Bool
     let canStopReply: Bool
+    let active: Bool?
     let activeBotName: String?
     let chatTitle: String?
     /// The called Bot's Pet picture, as for `Bot.picture`.
@@ -86,6 +98,7 @@ struct AmbleCarPlaySnapshot: Codable {
   let botsPlaceholder: String?
   let jobs: [Job]?
   let shortcuts: [Shortcut]?
+  let voicePicker: VoicePicker?
   var voice: Voice
 
   static let empty = AmbleCarPlaySnapshot(
@@ -100,8 +113,9 @@ struct AmbleCarPlaySnapshot: Codable {
     botsPlaceholder: nil,
     jobs: nil,
     shortcuts: nil,
+    voicePicker: nil,
     voice: Voice(
-      state: "ready", muted: false, canStopReply: false, activeBotName: nil, chatTitle: nil,
+      state: "ready", muted: false, canStopReply: false, active: false, activeBotName: nil, chatTitle: nil,
       activePicture: nil, activeColors: nil, starting: false, errorTitleVariants: []))
 
   /// Decodes the JSON string from JavaScript, clamped to CarPlay's driving limits.
@@ -203,8 +217,21 @@ struct AmbleCarPlaySnapshot: Codable {
         let title = clean(shortcut.title)
         return title.isEmpty ? nil : Shortcut(id: id, title: title)
       }.prefix(8).map { $0 },
+      voicePicker: raw.voicePicker.flatMap { picker in
+        guard let botId = validId(picker.botId), botId == raw.selectedBotId,
+          bots.contains(where: { $0.id == botId })
+        else { return nil }
+        let choices = picker.choices.prefix(128).compactMap { choice -> VoicePicker.Choice? in
+          guard let id = validId(choice.id) else { return nil }
+          let label = clean(choice.label)
+          return label.isEmpty ? nil : VoicePicker.Choice(id: id, label: label)
+        }
+        guard !choices.isEmpty else { return nil }
+        return VoicePicker(
+          botId: botId, selectedVoiceId: validId(picker.selectedVoiceId) ?? "default", choices: choices)
+      },
       voice: Voice(
-        state: voice.state, muted: voice.muted, canStopReply: voice.canStopReply,
+        state: voice.state, muted: voice.muted, canStopReply: voice.canStopReply, active: voice.active,
         activeBotName: voice.activeBotName.flatMap { value -> String? in
           let cleaned = clean(value)
           return cleaned.isEmpty ? nil : cleaned

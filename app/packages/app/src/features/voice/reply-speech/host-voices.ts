@@ -31,7 +31,11 @@ const OPENAI_VOICES = [
  */
 export function useHostKokoroVoices(serverId: string | null | undefined): DeviceVoice[] {
   const client = useHostRuntimeClient(serverId ?? "");
-  const [engines, setEngines] = useState<{ model: string; openai: boolean } | null>(null);
+  const [engines, setEngines] = useState<{
+    client: NonNullable<typeof client>;
+    model: string;
+    openai: boolean;
+  } | null>(null);
   useEffect(() => {
     setEngines(null);
     if (!client) return;
@@ -43,6 +47,7 @@ export function useHostKokoroVoices(serverId: string | null | undefined): Device
         const voiceMode = reply.features?.voiceMode;
         const tts = voiceMode?.tts;
         setEngines({
+          client,
           model: (tts?.provider === "local" && tts.model) || KOKORO_DEFAULT_MODEL_ID,
           // Needs a server other than OpenAI's, which no longer speaks, and a saved key.
           openai:
@@ -60,7 +65,7 @@ export function useHostKokoroVoices(serverId: string | null | undefined): Device
       cancelled = true;
     };
   }, [client]);
-  if (!engines) return [];
+  if (!engines || engines.client !== client) return [];
   const kokoro = kokoroVoicesFor(engines.model)
     .filter((voice) => isEnglishVoice(voice) || needsPronunciationAddon(voice))
     .map((voice) => ({

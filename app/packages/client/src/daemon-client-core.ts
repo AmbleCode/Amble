@@ -6375,8 +6375,10 @@ export class DaemonClientCore extends AmbleClientHost {
     this.sendSessionMessageStrict({ type: "dictation_stream_cancel", dictationId });
   }
 
-  async abortRequest(): Promise<void> {
-    this.sendSessionMessage({ type: "abort_request" });
+  async abortRequest(speechOnly = false): Promise<void> {
+    // An older daemon would interpret the request as an agent cancellation.
+    if (speechOnly && this.lastServerInfoMessage?.features?.carPlayVoiceControls !== true) return;
+    this.sendSessionMessage({ type: "abort_request", ...(speechOnly ? { speechOnly } : {}) });
   }
 
   async audioPlayed(id: string): Promise<void> {

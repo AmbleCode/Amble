@@ -133,7 +133,13 @@ test("requires an unlocked phone, keeps CallKit off in China and never fakes mut
 });
 
 test("keeps Apple and device names out of the intent and shortcut strings", () => {
-  const strings = source("AmbleCallBotIntent.swift")
+  const intent = source("AmbleCallBotIntent.swift");
+  const phrases = [
+    ...(intent.match(/phrases:\s*\[([^\]]+)\]/)?.[1] ?? "").matchAll(/"([^"]+)"/g),
+  ].map((match) => match[1]);
+  assert.ok(phrases.some((phrase) => phrase.startsWith("Ask ")));
+  for (const phrase of phrases) assert.ok(phrase.includes("\\(.applicationName)"), phrase);
+  const strings = intent
     .split("\n")
     .filter((line) =>
       /IntentDescription\(|LocalizedStringResource|shortTitle:|phrases:|requestValueDialog|TypeDisplayRepresentation|Summary\(/.test(
@@ -141,7 +147,7 @@ test("keeps Apple and device names out of the intent and shortcut strings", () =
       ),
     );
   assert.ok(strings.length >= 5);
-  for (const line of strings)
+  for (const line of [...strings, ...phrases])
     assert.doesNotMatch(line, /apple|iphone|ipad|\bmac\b|\bwatch\b/i, line);
 });
 

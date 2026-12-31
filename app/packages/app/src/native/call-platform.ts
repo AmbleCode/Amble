@@ -17,6 +17,7 @@ export type CarPlayAction =
   | { type: "talk"; jobId: string }
   | { type: "answer"; jobId: string; requestId: string; choiceId: string }
   | { type: "selectBot"; botId: string }
+  | { type: "selectVoice"; botId: string; voiceId: string }
   | { type: "selectHost"; hostId: string }
   | { type: "toggleMicrophone" }
   | { type: "stopReply" }

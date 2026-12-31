@@ -88,6 +88,21 @@ const input = (overrides: Partial<CarPlayBuildInput> = {}): CarPlayBuildInput =>
 });
 
 describe("CarPlay snapshot rows", () => {
+  it("shares a voice picker only for the selected Bot when access is allowed", () => {
+    const voicePicker = {
+      botId: "scout",
+      selectedVoiceId: "host-kokoro:3",
+      choices: [{ id: "host-kokoro:3", label: "Kokoro voice" }],
+    };
+    expect(buildCarPlaySnapshot(input({ voicePicker })).voicePicker).toEqual(voicePicker);
+    expect(
+      buildCarPlaySnapshot(input({ voicePicker, selectedBotId: "keeper" })).voicePicker,
+    ).toBeNull();
+    expect(
+      buildCarPlaySnapshot(input({ voicePicker, accessBlocked: true })).voicePicker,
+    ).toBeNull();
+  });
+
   it("lists pinned chats in the phone's order, then recent, without archived rows", () => {
     const snapshot = buildCarPlaySnapshot(input());
     expect(snapshot.pinnedChats.map((chat) => chat.id)).toEqual(["chat-1"]);
@@ -171,6 +186,21 @@ describe("CarPlay empty Bot list", () => {
 });
 
 describe("CarPlay voice states", () => {
+  it("shows a driver-safe error for a failed turn while keeping the call active", () => {
+    const snapshot = buildCarPlaySnapshot(
+      input({
+        voice: voice({
+          phase: "listening",
+          active: true,
+          error: { issue: "turnFailed", message: "raw provider failure" },
+        }),
+      }),
+    );
+    expect(snapshot.voice).toMatchObject({ state: "error", active: true });
+    expect(snapshot.voice.errorTitleVariants).toContain("Turn failed");
+    expect(JSON.stringify(snapshot)).not.toContain("raw provider failure");
+  });
+
   it("maps every voice phase and keeps the failure message off the car", () => {
     expect(voiceStateFor(voice())).toEqual({ state: "ready", issue: null });
     expect(voiceStateFor(voice({ active: true, phase: "starting" }))).toEqual({

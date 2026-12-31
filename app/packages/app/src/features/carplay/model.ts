@@ -35,6 +35,7 @@ export type CarPlaySetupIssue =
   | "noBots"
   | "callRefused"
   | "audioInterrupted"
+  | "turnFailed"
   | "generic";
 
 export interface CarPlayHostInput {
@@ -103,6 +104,12 @@ export interface CarPlayChatRow {
   agentId: string;
 }
 
+export interface CarPlayVoicePicker {
+  botId: string;
+  selectedVoiceId: string;
+  choices: { id: string; label: string }[];
+}
+
 export interface CarPlayVoiceInput {
   phase: "disabled" | "starting" | "listening" | "submitting" | "waiting" | "playing" | "stopping";
   active: boolean;
@@ -136,6 +143,7 @@ export interface CarPlayBuildInput {
   shortcuts?: readonly { id: string; title: string }[];
   /** A call from the car is waiting for its computer to connect. */
   connecting?: boolean;
+  voicePicker?: CarPlayVoicePicker | null;
 }
 
 export interface CarPlaySnapshot {
@@ -149,12 +157,14 @@ export interface CarPlaySnapshot {
   placeholder: string | null;
   /** Why the Voice tab lists no Bots; null while it lists some. */
   botsPlaceholder: string | null;
+  voicePicker: CarPlayVoicePicker | null;
   jobs: CarPlayJob[];
   shortcuts: { id: string; title: string }[];
   voice: {
     state: CarPlayVoiceState;
     muted: boolean;
     canStopReply: boolean;
+    active: boolean;
     starting: boolean;
     activeBotName: string | null;
     activePicture: string | null;
@@ -198,6 +208,8 @@ export function setupIssueTitleVariants(issue: CarPlaySetupIssue): string[] {
       return ["Couldn't start the call. See your iPhone.", "Couldn't start the call"];
     case "audioInterrupted":
       return ["Audio interrupted", "Audio interrupted"];
+    case "turnFailed":
+      return ["That turn failed. Try again or check your iPhone.", "Turn failed"];
     case "generic":
       return ["Something went wrong. See your iPhone.", "Something went wrong"];
   }
@@ -397,6 +409,15 @@ function activeBotFields(
   return { name: bot?.name ?? null, picture: bot?.picture ?? null, colors: bot?.colors ?? [] };
 }
 
+function voicePickerFor(
+  input: CarPlayBuildInput,
+  selectedBotId: string | null,
+): CarPlayVoicePicker | null {
+  const picker = input.voicePicker;
+  if (!input.admitted || input.accessBlocked || picker?.botId !== selectedBotId) return null;
+  return picker ?? null;
+}
+
 export function buildCarPlaySnapshot(input: CarPlayBuildInput): CarPlaySnapshot {
   const hosts = hostRows(input.hosts);
   const bots = botRows(input.bots);
@@ -438,12 +459,14 @@ export function buildCarPlaySnapshot(input: CarPlayBuildInput): CarPlaySnapshot 
     activeChatId: cleanId(input.activeChatId),
     placeholder,
     botsPlaceholder: bots.length > 0 ? null : botsPlaceholder(input, hosts),
+    voicePicker: voicePickerFor(input, selectedBotId),
     jobs: (input.jobs ?? []).slice(0, CARPLAY_MAX_LIST_ITEMS),
     shortcuts: shortcutRows(input),
     voice: {
       ...callProgress(input, voice.state),
       muted: input.voice.muted === true,
       canStopReply: input.voice.phase === "playing",
+      active: input.voice.active,
       activeBotName: active.name,
       activePicture: active.picture,
       activeColors: active.colors,

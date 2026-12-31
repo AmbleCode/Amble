@@ -67,6 +67,7 @@ export interface VoiceRuntimeSnapshot {
   activeServerId: string | null;
   activeAgentId: string | null;
   botVoiceStatus: VoiceRuntimeBotVoiceStatus;
+  turnFailed?: boolean;
 }
 
 export interface VoiceRuntimeTelemetrySnapshot {
@@ -81,10 +82,11 @@ export interface VoiceSessionAdapter {
     enabled: boolean,
     agentId?: string,
     voice?: BotLiveVoice,
+    carPlay?: boolean,
   ): Promise<{ voiceApplied?: boolean } | void>;
   sendVoiceAudioChunk(audioData: string, mimeType: string): Promise<void>;
   audioPlayed(chunkId: string): Promise<void>;
-  abortRequest(): Promise<void>;
+  abortRequest(speechOnly?: boolean): Promise<void>;
   setAssistantAudioPlaying(isPlaying: boolean): void;
 }
 
@@ -96,6 +98,8 @@ export interface VoiceRuntimeDeps {
   activateKeepAwake(tag: string): Promise<void>;
   deactivateKeepAwake(tag: string): Promise<void>;
   loadThinkingCue(): Promise<ThinkingCue>;
+  isCarPlayConnected?(): boolean;
+  endSystemCall?(): void;
 }
 
 interface RuntimeSessionState {
@@ -120,6 +124,10 @@ interface RuntimeState {
   serverSpeechStartedAt: number | null;
 }
 
+type CallCommand = Extract<
+  SessionOutboundMessage,
+  { type: "transcription_result" }
+>["payload"]["callCommand"];
 type AudioOutputPayload = Extract<SessionOutboundMessage, { type: "audio_output" }>["payload"];
 
 interface StreamingPlaybackChunk {
@@ -164,6 +172,7 @@ const INITIAL_SNAPSHOT: VoiceRuntimeSnapshot = {
   activeServerId: null,
   activeAgentId: null,
   botVoiceStatus: "none",
+  turnFailed: false,
 };
 
 const INITIAL_TELEMETRY: VoiceRuntimeTelemetrySnapshot = {
@@ -186,7 +195,8 @@ function snapshotsEqual(left: VoiceRuntimeSnapshot, right: VoiceRuntimeSnapshot)
     left.assistantCaption === right.assistantCaption &&
     left.activeServerId === right.activeServerId &&
     left.activeAgentId === right.activeAgentId &&
-    left.botVoiceStatus === right.botVoiceStatus
+    left.botVoiceStatus === right.botVoiceStatus &&
+    left.turnFailed === right.turnFailed
   );
 }
 
@@ -218,13 +228,16 @@ export interface VoiceRuntime {
   destroy(): Promise<void>;
   /** Stops the assistant's spoken reply and goes back to listening. */
   stopReply(): void;
+  stopSpeaking(): void;
+  pauseIdleMicrophone(): void;
   toggleMute(): void;
   toggleOutputMute(): void;
   isVoiceModeForAgent(serverId: string, agentId: string): boolean;
   shouldPlayVoiceAudio(serverId: string): boolean;
   onAssistantAudioStarted(serverId: string): void;
   onAssistantAudioFinished(serverId: string): void;
-  onTranscriptionResult(serverId: string, text: string): void;
+  onTranscriptionResult(serverId: string, text: string, callCommand?: CallCommand): void;
+  onVoiceTurnFailed(serverId: string): void;
   onAssistantMessage(serverId: string, agentId: string, text: string): void;
   onServerSpeechStateChanged(serverId: string, isSpeaking: boolean): void;
   onTurnEvent(serverId: string, agentId: string, eventType: TurnEventType): void;
@@ -234,11 +247,15 @@ export function createVoiceRuntime(deps: VoiceRuntimeDeps): VoiceRuntime {
   const instanceId = nextVoiceRuntimeInstanceId++;
   // The bot voice asked for this call; kept so a reconnect asks the computer for it again.
   let requestedBotVoice: BotLiveVoice | null = null;
-  // A host asked for no bot voice sees the same call it always did.
+  let carPlayCall = false;
+  let speechStopped = false;
+  // Preserve the original request shape for a call without overrides.
   const enableVoiceMode = (adapter: VoiceSessionAdapter, agentId: string) =>
-    requestedBotVoice
-      ? adapter.setVoiceMode(true, agentId, requestedBotVoice)
-      : adapter.setVoiceMode(true, agentId);
+    carPlayCall
+      ? adapter.setVoiceMode(true, agentId, requestedBotVoice ?? undefined, true)
+      : requestedBotVoice
+        ? adapter.setVoiceMode(true, agentId, requestedBotVoice)
+        : adapter.setVoiceMode(true, agentId);
   const listeners = new Set<() => void>();
   const telemetryListeners = new Set<() => void>();
   const sessions = new Map<string, RuntimeSessionState>();
@@ -446,6 +463,7 @@ export function createVoiceRuntime(deps: VoiceRuntimeDeps): VoiceRuntime {
             return;
           }
           console.error(`[VoiceRuntime] play error chunk=${group.nextChunkToPlay}:`, error);
+          api.onVoiceTurnFailed(serverId);
         }
 
         if (generation !== playback.generation) {
@@ -499,6 +517,7 @@ export function createVoiceRuntime(deps: VoiceRuntimeDeps): VoiceRuntime {
     return (
       state.snapshot.isVoiceMode &&
       !state.snapshot.isOutputMuted &&
+      !speechStopped &&
       state.snapshot.phase === "waiting" &&
       !state.telemetry.isSpeaking
     );
@@ -584,6 +603,8 @@ export function createVoiceRuntime(deps: VoiceRuntimeDeps): VoiceRuntime {
     state.serverSpeechDetected = false;
     state.lastDisplayVolumePublishMs = 0;
     requestedBotVoice = null;
+    carPlayCall = false;
+    speechStopped = false;
     uploader.reset();
     resetCaptureTelemetry();
     patchSnapshot({ ...INITIAL_SNAPSHOT });
@@ -667,6 +688,28 @@ export function createVoiceRuntime(deps: VoiceRuntimeDeps): VoiceRuntime {
   }
 
   let inputPaused = false;
+  let resumeGeneration: number | null = null;
+
+  function silenceSpeech(serverId: string): void {
+    speechStopped = true;
+    stopCue();
+    for (const group of playback.groups.values()) {
+      group.shouldPlay = false;
+      group.started = false;
+    }
+    ownedVoiceOutput?.abort();
+    api.onAssistantAudioFinished(serverId);
+  }
+
+  function pauseInput(): void {
+    inputPaused = true;
+    uploader.reset();
+    stopCue();
+    if (!deps.engine.isMuted()) deps.engine.toggleMute();
+    void deps.engine.stopCapture().catch(() => undefined);
+    resetCaptureTelemetry();
+    patchSnapshot({ isMuted: true });
+  }
   // A host that advertises a managed allowance can spend it; one that advertises none
   // (local speech) is never blocked here.
   function managedInputBlocked(serverId: string): boolean {
@@ -682,12 +725,7 @@ export function createVoiceRuntime(deps: VoiceRuntimeDeps): VoiceRuntime {
       if (state.transportReady && stopWithoutConsent(serverId)) return;
       if (inputPaused || !managedInputBlocked(serverId)) return;
       // Let the last accepted transcript and response finish; stop only new input.
-      inputPaused = true;
-      uploader.reset();
-      stopCue();
-      if (!deps.engine.isMuted()) deps.engine.toggleMute();
-      void deps.engine.stopCapture().catch(() => undefined);
-      patchSnapshot((prev) => ({ ...prev, isMuted: true }));
+      pauseInput();
     },
     subscribe(listener) {
       listeners.add(listener);
@@ -854,6 +892,7 @@ export function createVoiceRuntime(deps: VoiceRuntimeDeps): VoiceRuntime {
         activeServerId: serverId,
         activeAgentId: agentId,
         botVoiceStatus: "none",
+        turnFailed: false,
         callStartedAt: null,
         userCaption: "",
         assistantCaption: "",
@@ -878,6 +917,8 @@ export function createVoiceRuntime(deps: VoiceRuntimeDeps): VoiceRuntime {
 
         await deps.engine.initialize();
         requestedBotVoice = options?.voice ?? null;
+        carPlayCall = deps.isCarPlayConnected?.() === true;
+        speechStopped = false;
         const ack = await enableVoiceMode(session.adapter, agentId);
         enabledCurrentVoiceMode = true;
         if (requestedBotVoice && state.generation === generation) {
@@ -970,11 +1011,32 @@ export function createVoiceRuntime(deps: VoiceRuntimeDeps): VoiceRuntime {
       void activeSession?.adapter.abortRequest().catch(() => undefined);
     },
 
+    stopSpeaking() {
+      const serverId = state.snapshot.activeServerId;
+      if (!serverId || !state.snapshot.isVoiceMode || state.snapshot.phase === "stopping") return;
+      silenceSpeech(serverId);
+      void getActiveSession()
+        ?.adapter.abortRequest(true)
+        .catch(() => undefined);
+    },
+
+    pauseIdleMicrophone() {
+      if (
+        state.snapshot.phase !== "listening" ||
+        state.snapshot.isMuted ||
+        state.telemetry.isSpeaking
+      )
+        return;
+      pauseInput();
+    },
+
     toggleMute() {
       if (inputPaused) {
         const serverId = state.snapshot.activeServerId;
         if (!serverId || managedInputBlocked(serverId)) return;
         const generation = state.generation;
+        if (resumeGeneration === generation) return;
+        resumeGeneration = generation;
         void deps.engine
           .startCapture()
           .then(async () => {
@@ -987,7 +1049,10 @@ export function createVoiceRuntime(deps: VoiceRuntimeDeps): VoiceRuntime {
             patchSnapshot((prev) => ({ ...prev, isMuted: false }));
             return undefined;
           })
-          .catch(() => undefined);
+          .catch(() => api.onVoiceTurnFailed(serverId))
+          .finally(() => {
+            if (resumeGeneration === generation) resumeGeneration = null;
+          });
         return;
       }
       const nextMuted = deps.engine.toggleMute();
@@ -1036,6 +1101,7 @@ export function createVoiceRuntime(deps: VoiceRuntimeDeps): VoiceRuntime {
       return (
         state.snapshot.isVoiceMode &&
         !state.snapshot.isOutputMuted &&
+        !speechStopped &&
         state.snapshot.activeServerId === serverId &&
         state.snapshot.phase !== "stopping" &&
         state.snapshot.phase !== "disabled"
@@ -1071,16 +1137,31 @@ export function createVoiceRuntime(deps: VoiceRuntimeDeps): VoiceRuntime {
       reconcileCue();
     },
 
-    onTranscriptionResult(serverId, text) {
-      if (serverId !== state.snapshot.activeServerId || !state.snapshot.isVoiceMode) {
+    onTranscriptionResult(serverId, text, callCommand) {
+      if (
+        serverId !== state.snapshot.activeServerId ||
+        !state.snapshot.isVoiceMode ||
+        state.snapshot.phase === "stopping"
+      ) {
         return;
       }
 
+      if (callCommand === "hangUp" && carPlayCall) {
+        deps.endSystemCall?.();
+        void api.stopVoice().catch(() => undefined);
+        return;
+      }
+      if (callCommand === "stopSpeaking" && carPlayCall) {
+        silenceSpeech(serverId);
+        return;
+      }
       if (text.trim()) {
+        speechStopped = false;
         state.turnInProgress = true;
         patchSnapshot((prev) => ({
           ...prev,
           phase: "waiting",
+          turnFailed: false,
           userCaption: text.slice(-4000),
           assistantCaption: "",
         }));
@@ -1090,6 +1171,21 @@ export function createVoiceRuntime(deps: VoiceRuntimeDeps): VoiceRuntime {
 
       state.turnInProgress = false;
       patchSnapshot((prev) => ({ ...prev, phase: "listening" }));
+      stopCue();
+    },
+
+    onVoiceTurnFailed(serverId) {
+      if (
+        serverId !== state.snapshot.activeServerId ||
+        !state.snapshot.isVoiceMode ||
+        state.snapshot.phase === "stopping"
+      )
+        return;
+      state.turnInProgress = false;
+      patchSnapshot({
+        phase: state.snapshot.phase === "playing" ? "playing" : "listening",
+        turnFailed: true,
+      });
       stopCue();
     },
 
@@ -1107,6 +1203,7 @@ export function createVoiceRuntime(deps: VoiceRuntimeDeps): VoiceRuntime {
       state.serverSpeechDetected = isSpeaking;
       state.serverSpeechStartedAt = isSpeaking ? (state.serverSpeechStartedAt ?? Date.now()) : null;
       if (isSpeaking) {
+        patchSnapshot({ turnFailed: false });
         const shouldInterruptPlayback =
           state.snapshot.phase === "playing" || playback.groups.size > 0;
         resetPlaybackState();
@@ -1134,7 +1231,13 @@ export function createVoiceRuntime(deps: VoiceRuntimeDeps): VoiceRuntime {
         return;
       }
 
+      if (eventType === "turn_failed") {
+        api.onVoiceTurnFailed(serverId);
+        return;
+      }
       if (eventType === "turn_started") {
+        speechStopped = false;
+        patchSnapshot({ turnFailed: false });
         state.turnInProgress = true;
         if (state.snapshot.phase !== "playing") {
           patchSnapshot((prev) => ({ ...prev, phase: "waiting" }));
