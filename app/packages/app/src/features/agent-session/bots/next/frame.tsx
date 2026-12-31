@@ -1112,7 +1112,14 @@ function FrameBody({
     },
     closePanel,
   );
-  const newChatPlace = <ChatsPlace view="new-conversation" close={leaveRoutines} />;
+  // A phone's Chats list is a tab, so only a wider window has one open beneath New chat.
+  const newChatPlace = (
+    <ChatsPlace
+      view="new-conversation"
+      close={leaveRoutines}
+      overChats={size !== "compact" && chatsOpen}
+    />
+  );
   const chatsPlace = <ChatsPlace view="conversations" close={leaveRoutines} />;
   const routinesPlace = (
     <RoutinesPlace
