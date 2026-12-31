@@ -109,7 +109,7 @@ test.each([390, 1024])(
         element: container,
       });
       await act(async () => page.getByRole("button", { name: "Accept app invitation" }).click());
-      await expect.element(page.getByRole("alert")).toHaveTextContent("PREVIEW_PAIRING_FAILED");
+      await expect.element(page.getByRole("alert")).toHaveTextContent("Acceptance could not be confirmed");
       await expect
         .element(page.getByRole("button", { name: "Accept app invitation" }))
         .not.toBeInTheDocument();
