@@ -7166,6 +7166,7 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(botCallRules): the host keeps each Bot's "call me when" rules, offers `call_rules`
         // and reminds the Bot of them each turn.
         botCallRules: z.boolean().optional(),
+        botReportDelete: z.boolean().optional(),
         // COMPAT(permissionsManage): the host knows `permissions.manage`. Added in v0.2.7.
         permissionsManage: z.boolean().optional(),
         // COMPAT(desktopControl): the host knows `desktop.control`, so Remote Desktop viewing and

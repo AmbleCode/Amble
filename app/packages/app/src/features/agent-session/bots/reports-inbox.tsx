@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import Inbox from "lucide-react-native/icons/inbox";
 import Plus from "lucide-react-native/icons/plus";
 import RefreshCw from "lucide-react-native/icons/refresh-cw";
+import Trash2 from "lucide-react-native/icons/trash-2";
 import type { BotReport, BotReportFeed } from "@getpaseo/protocol/bot-knowledge";
 import { SettingsInfoTip } from "@/components/settings/headings/settings-info-tip";
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,13 @@ import { hostDisplayName } from "@/hosts/host-display-name";
 import { useHostRuntimeConnectionStatus, useHosts } from "@/runtime/host-runtime";
 import type { Theme } from "@/styles/theme";
 import { hubStyles } from "./bots-overview/hub-styles";
-import { requestBotsKnowledge, supportsBotsKnowledge } from "./host-capabilities";
+import {
+  requestBotsKnowledge,
+  supportsBotReportDelete,
+  supportsBotsKnowledge,
+} from "./host-capabilities";
+import { confirmDialog } from "@/utils/confirm-dialog";
+import { reportDays } from "./report-days";
 import { ReportReadAloud } from "./report-read-aloud";
 
 /** A Bot files a report without telling the app, so the open inbox asks again this often. */
@@ -133,6 +140,39 @@ function useReportsInbox(hostId: string | null) {
     },
     [hostId, openId, supported, t],
   );
+  const canDelete = supported && supportsBotReportDelete(hostId!);
+  const deleteReport = useCallback(
+    async (report: BotReport) => {
+      if (!hostId || !canDelete) return;
+      const confirmed = await confirmDialog({
+        title: t("Delete this report?"),
+        message: report.title,
+        confirmLabel: t("Delete report"),
+        cancelLabel: t("Cancel"),
+        destructive: true,
+      });
+      if (!confirmed) return;
+      setActionError("");
+      try {
+        const result = await requestBotsKnowledge(hostId, {
+          action: "report_delete",
+          reportId: report.id,
+        });
+        if (result.type !== "report-feed") return;
+        // A read already on its way would bring the report back.
+        latest.current += 1;
+        setBusy(false);
+        setOpenId(null);
+        setReports((current) => current?.filter((row) => row.id !== report.id) ?? null);
+        setFeeds((current) =>
+          current.map((feed) => (feed.id === result.feed.id ? result.feed : feed)),
+        );
+      } catch {
+        setActionError(`${t("That report could not be deleted.")} (BOT_REPORTS_DELETE_FAILED)`);
+      }
+    },
+    [canDelete, hostId, t],
+  );
   const markAll = useCallback(async () => {
     if (!hostId || !supported || !feedId) return;
     setActionError("");
@@ -195,6 +235,7 @@ function useReportsInbox(hostId: string | null) {
     refresh,
     pickFeed,
     toggleReport,
+    deleteReport: canDelete ? deleteReport : undefined,
     markAll,
     toggleNewFeed,
     closeNewFeed,
@@ -358,18 +399,31 @@ function NewFeed({ inbox }: { inbox: Inbox }) {
 
 function Reports({ inbox }: { inbox: Inbox }) {
   const { t } = useTranslation();
-  const { supported, feeds, reports, openId, busy, toggleReport } = inbox;
+  const { supported, feeds, reports, openId, busy, toggleReport, deleteReport } = inbox;
+  const days = reportDays(reports ?? [], Date.now());
   return (
     <>
-      {reports?.length ? (
-        <View style={hubStyles.needsCard}>
-          {reports.map((report, index) => (
-            <View key={report.id} style={index > 0 ? hubStyles.needsDivider : undefined}>
-              <ReportRow report={report} open={openId === report.id} toggle={toggleReport} />
-            </View>
-          ))}
+      {days.map((day) => (
+        <View key={day.key} style={styles.day}>
+          <Text style={hubStyles.facts} accessibilityRole="header" testID="report-day">
+            {day.relative
+              ? t(day.relative)
+              : new Date(day.at).toLocaleDateString(undefined, { dateStyle: "medium" })}
+          </Text>
+          <View style={hubStyles.needsCard}>
+            {day.reports.map((report, index) => (
+              <View key={report.id} style={index > 0 ? hubStyles.needsDivider : undefined}>
+                <ReportRow
+                  report={report}
+                  open={openId === report.id}
+                  toggle={toggleReport}
+                  remove={deleteReport}
+                />
+              </View>
+            ))}
+          </View>
         </View>
-      ) : null}
+      ))}
       {reports?.length === 0 ? (
         <View style={hubStyles.clear} testID="reports-empty">
           <ThemedInbox size={22} />
@@ -430,13 +484,17 @@ function ReportRow({
   report,
   open,
   toggle,
+  remove,
 }: {
   report: BotReport;
   open: boolean;
   toggle(report: BotReport): void;
+  /** Absent when the computer cannot delete a report. */
+  remove?(report: BotReport): void;
 }) {
   const { t } = useTranslation();
   const press = useCallback(() => toggle(report), [report, toggle]);
+  const pressDelete = useCallback(() => remove?.(report), [remove, report]);
   const style = useCallback(
     ({ pressed }: PressableStateCallbackType) => [styles.row, pressed && styles.pressed],
     [],
@@ -484,6 +542,17 @@ function ReportRow({
       {open ? (
         <View style={styles.reportActions}>
           <ReportReadAloud report={report} />
+          {remove ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              leftIcon={Trash2}
+              onPress={pressDelete}
+              testID={`report-delete-${report.id}`}
+            >
+              {t("Delete report")}
+            </Button>
+          ) : null}
         </View>
       ) : null}
     </View>
@@ -533,6 +602,7 @@ const styles = StyleSheet.create((theme) => ({
     paddingRight: theme.spacing[3],
     paddingBottom: theme.spacing[3],
   },
+  day: { gap: theme.spacing[1] },
   reportActions: {
     flexDirection: "row",
     flexWrap: "wrap",

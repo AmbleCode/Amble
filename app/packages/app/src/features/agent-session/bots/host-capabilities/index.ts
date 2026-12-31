@@ -164,6 +164,14 @@ export function supportsBotsKnowledge(serverId: string) {
     client.getLastServerInfoMessage()?.features?.botKnowledge === true
   );
 }
+/** COMPAT(botReportDelete): the computer can remove one report. */
+export function supportsBotReportDelete(serverId: string) {
+  return (
+    supportsBotsKnowledge(serverId) &&
+    getHostRuntimeStore().getClient(serverId)?.getLastServerInfoMessage()?.features
+      ?.botReportDelete === true
+  );
+}
 /** COMPAT(botMemoryCuration): the computer keeps which memories are pinned and archived. */
 export function supportsBotsMemoryCuration(serverId: string) {
   return (

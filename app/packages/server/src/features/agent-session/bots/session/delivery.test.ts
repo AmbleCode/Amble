@@ -193,6 +193,7 @@ test.each([false, true])(
       botDailyCopies: false,
       botMemorySource: false,
       botMemoryCuration: false,
+      botReportDelete: false,
       chatBotTarget: false,
       botCurator: false,
       botImport: false,

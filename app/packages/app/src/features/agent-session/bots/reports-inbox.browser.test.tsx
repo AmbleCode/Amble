@@ -38,12 +38,14 @@ vi.mock("@/features/voice/reply-speech", () => ({
     stopIfSpeaking: (id: string) => spoken.stopped.push(id),
   }),
 }));
+vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: async () => true }));
 vi.mock("@/components/settings/headings/settings-info-tip", () => ({
   SettingsInfoTip: () => null,
 }));
 // The computer's store, as far as the inbox asks it.
 vi.mock("./host-capabilities", () => ({
   supportsBotsKnowledge: () => host.supported,
+  supportsBotReportDelete: () => host.supported,
   requestBotsKnowledge: async (_hostId: string, request: BotKnowledgeAnyRequest) => {
     if (host.failing) throw new Error("BOT_REPORTS_UNAVAILABLE");
     const summary = (feed: { id: string; name: string }) => {
@@ -68,6 +70,14 @@ vi.mock("./host-capabilities", () => ({
           row.id === report.id ? { ...row, read: request.read } : row,
         );
         return { type: "report", report: { ...report, read: request.read } };
+      }
+      case "report_delete": {
+        const gone = store.reports.find((row) => row.id === request.reportId)!;
+        store.reports = store.reports.filter((row) => row !== gone);
+        return {
+          type: "report-feed",
+          feed: summary(store.feeds.find((feed) => feed.id === gone.feedId)!),
+        };
       }
       case "report_mark_all_read":
         store.reports = store.reports.map((row) =>
@@ -274,4 +284,13 @@ test("an opened report can be read aloud, and closing it stops the voice", async
   expect(spoken.toggled[0]).toContain("report:r_1|Backup done.");
   await press("report-open-r_1");
   expect(spoken.stopped).toContain("report:r_1");
+});
+
+test("one report can be deleted, and the others stay", async () => {
+  twoFeeds();
+  await draw();
+  await press("report-open-r_1");
+  await press("report-delete-r_1");
+  await expect.poll(() => find("report-r_1")).toBeNull();
+  expect(find("report-r_2")).not.toBeNull();
 });

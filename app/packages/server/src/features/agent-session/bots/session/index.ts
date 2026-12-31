@@ -366,6 +366,7 @@ const REPORT_ACTIONS = new Set([
   "report_list",
   "report_get",
   "report_mark",
+  "report_delete",
   "report_mark_all_read",
   "report_create_feed",
   "report_post",
