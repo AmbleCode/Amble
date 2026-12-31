@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Platform, ScrollView, Text } from "react-native";
+import { ActivityIndicator, Platform, ScrollView, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useHosts, useHostRegistryLoaded } from "@/runtime/host-runtime";
@@ -14,7 +14,11 @@ import { RemoteAppViewer } from "@/features/remote-desktop/remote-app/viewer";
 import { ScreenTitle } from "@/components/headers/screen-title";
 import { Button } from "@/components/ui/button";
 import { savedChats } from "@/features/conversations/workspace-share/guest-ports";
-import { SharedChatsSection } from "@/features/conversations/workspace-share/saved-chats-section";
+import {
+  SharedInventory,
+  type SharedInventoryProps,
+} from "@/features/mobile-viewer/client-preview/shared-inventory";
+import { SharedOutgoing } from "@/features/mobile-viewer/client-preview/shared-outgoing";
 
 const keepOpen = () => Promise.resolve(true);
 
@@ -22,7 +26,11 @@ async function hasSavedChats() {
   return (await savedChats.list().catch(() => [])).length > 0;
 }
 
-/** The Shared page: chats joined by link, and apps other people shared with this device. */
+function renderReceived(props: SharedInventoryProps) {
+  return <SharedInventory {...props} />;
+}
+
+/** The Shared page and the restricted viewer for received app links. */
 export default function ViewerRoute() {
   const { t } = useTranslation();
   const loaded = useHostRegistryLoaded();
@@ -44,12 +52,17 @@ export default function ViewerRoute() {
   const shared = useMemo(
     () => ({
       title: t("sharedChat.pageTitle"),
-      chats: <SharedChatsSection />,
-      appsHeading: t("sharedChat.appsHeading"),
+      renderReceived,
+      outgoing: <SharedOutgoing />,
     }),
     [t],
   );
-  if (!loaded) return null;
+  if (!loaded)
+    return (
+      <View style={styles.loading}>
+        <ActivityIndicator accessibilityLabel={t("sharedInventory.loading")} />
+      </View>
+    );
   // A remote app opens the full-screen native viewer on this route; the
   // app-only viewer home below stays the fallback for every other case.
   if (remoteApp && Platform.OS !== "web")
@@ -66,12 +79,13 @@ export default function ViewerRoute() {
     return (
       <ScrollView style={styles.root} contentContainerStyle={styles.content}>
         <ScreenTitle>{shared.title}</ScreenTitle>
-        {shared.chats}
-        <Text accessibilityRole="header" style={styles.heading}>
-          {shared.appsHeading}
-        </Text>
-        <Text style={styles.note}>{t("sharedChat.appsUnavailable")}</Text>
-        {mixedDevice ? null : (
+        {renderReceived({ appsUnavailable: true })}
+        {shared.outgoing}
+        {mixedDevice ? (
+          <Button variant="ghost" onPress={backToWorkspace}>
+            {t("sharedInventory.backToProjects")}
+          </Button>
+        ) : (
           <Button variant="ghost" onPress={manageConnections}>
             {t("library.actions.addComputer")}
           </Button>
@@ -92,8 +106,8 @@ export default function ViewerRoute() {
     <ViewerHome
       bridge={bridge}
       shared={shared}
-      // A pasted chat link arrives here; its join dialog must not be covered by an app.
-      keepListOpen={params.join ? keepOpen : hasSavedChats}
+      // A mixed device needs the inventory even when it has only one received app.
+      keepListOpen={mixedDevice || params.join ? keepOpen : hasSavedChats}
       onHomeEligibilityChange={reportHomeEligibility}
       onManage={manageConnections}
       {...(openParam ? { initialConnectionId: openParam } : {})}
@@ -104,11 +118,12 @@ export default function ViewerRoute() {
 
 const styles = StyleSheet.create((theme) => ({
   root: { flex: 1, backgroundColor: theme.colors.surface1 },
-  content: { padding: theme.spacing[4], gap: theme.spacing[4] },
-  heading: {
-    color: theme.colors.foreground,
-    fontSize: theme.fontSize.base,
-    fontWeight: theme.fontWeight.medium,
+  content: {
+    width: "100%",
+    maxWidth: 720,
+    alignSelf: "center",
+    padding: theme.spacing[4],
+    gap: theme.spacing[4],
   },
-  note: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
+  loading: { flex: 1, justifyContent: "center", alignItems: "center" },
 }));

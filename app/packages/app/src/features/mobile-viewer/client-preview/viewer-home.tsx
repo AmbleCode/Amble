@@ -313,6 +313,8 @@ export function ViewerHome({
           <AppLibrary
             connections={iconConnections}
             busy={state.busy}
+            connectionsLoading={!state.connectionsLoaded}
+            connectionsFailed={state.connectionsFailed}
             error={state.error}
             onOpen={open}
             onRefresh={refresh}
