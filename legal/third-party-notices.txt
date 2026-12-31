@@ -516,6 +516,14 @@ Moving between the pictures of a message or folder
 (app/packages/app/src/components/lightbox-gallery.tsx) is adapted from
 Conduit/Views/Components/ImageGalleryViewer.swift and changed.
 
+HERMES CONDUIT, KEPT FILES — MIT License
+Source: https://github.com/kaishi00/hermes-conduit (revision e52edee3,
+Conduit/Services/ArtifactPins.swift)
+Copyright (c) 2026 Hermes Conduit
+Keeping a copy of an attachment with a note (artifacts/kept.ts in the server;
+artifacts/kept-file.ts, keep.tsx and artifacts-library/kept-section.tsx in the app) is
+adapted from it and changed. The MIT notice with this copyright line is reproduced below.
+
 HERMES CONDUIT DESKTOP — MIT License
 Source: https://github.com/kaishi00/hermes-conduit-desktop
 Revision: cc86cae

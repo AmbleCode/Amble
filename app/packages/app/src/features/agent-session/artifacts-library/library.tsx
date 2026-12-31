@@ -324,6 +324,7 @@ export function ArtifactsLibrary({
   onConnect,
   published = EMPTY_PUBLISHED_SNAPSHOT,
   onRetryPublished,
+  keptFiles,
 }: {
   snapshot: CatalogSnapshot;
   onRefresh: () => void;
@@ -334,6 +335,8 @@ export function ArtifactsLibrary({
   /** Published items from computers that keep a store. They are listed with the rest. */
   published?: PublishedSnapshot;
   onRetryPublished?: (serverId: string) => void;
+  /** The files computers keep for you, shown above the list. */
+  keptFiles?: ReactNode;
 }) {
   const { t } = useTranslation();
   const filters = useArtifactPreferences((state) => state.filters);
@@ -481,9 +484,11 @@ export function ArtifactsLibrary({
           favorites={favorites}
           onRetry={onRetryPublished}
         />
+        {keptFiles}
       </LibraryControls>
     ),
     [
+      keptFiles,
       scopedSnapshot,
       published,
       publishedTotal,

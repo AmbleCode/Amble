@@ -11,6 +11,7 @@ import { reportReadSentenceResources } from "@/i18n/resources/report-read-senten
 import { reportDeleteSentenceResources } from "@/i18n/resources/report-delete-sentences";
 import { screenshotSentenceResources } from "@/i18n/resources/screenshot-sentences";
 import { gallerySentenceResources } from "@/i18n/resources/gallery-sentences";
+import { keepPictureSentenceResources } from "@/i18n/resources/keep-picture-sentences";
 import { sharedContentResources } from "@/i18n/resources/shared-content";
 import { withReaderChrome } from "@/i18n/resources/reader-chrome";
 import { withServiceConnections } from "@/i18n/resources/service-connections";
@@ -42,6 +43,7 @@ export function localizeResources<Resource extends object>(
                     ...reportDeleteSentenceResources[locale],
                     ...screenshotSentenceResources[locale],
                     ...gallerySentenceResources[locale],
+                    ...keepPictureSentenceResources[locale],
                     sharedContent: sharedContentResources[locale],
                     chatApps: chatAppsResources[locale],
                     connectionLists: connectionListsResources[locale],

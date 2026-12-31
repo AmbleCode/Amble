@@ -2487,6 +2487,7 @@ export class VoiceAssistantWebSocketServer {
     if (this.workspaceManagement.artifacts && session.allowsWorkspaceManagement())
       features.artifacts = true;
     if (features.artifacts) features.artifactPageData = true;
+    if (features.artifacts) features.artifactKeptFiles = true;
     if (this.workspaceManagement.relationships && session.allowsWorkspaceManagement())
       features.worktreeRelationships = true;
     if (session.allowsWorkspaceBoard()) {

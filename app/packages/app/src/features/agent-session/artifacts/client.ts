@@ -23,6 +23,8 @@ export interface ArtifactsPorts {
   supports(): boolean;
   /** True only when the host advertises `features.artifactPageData`. */
   supportsPageData?(): boolean;
+  /** True only when the host advertises `features.artifactKeptFiles`. */
+  supportsKeptFiles?(): boolean;
   request(request: ArtifactsRequestMessage): Promise<ArtifactsResult>;
   newRequestId(): string;
 }

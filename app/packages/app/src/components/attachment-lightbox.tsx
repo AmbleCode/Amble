@@ -29,6 +29,7 @@ import {
 } from "@/components/lightbox-gallery";
 import type { ViewportSize } from "@/components/zoomable-viewport/geometry";
 import { useGlobalOverlayLayer } from "@/lib/overlay-root";
+import { useKeepPicture } from "@/features/agent-session/artifacts/keep-picture";
 import { WindowSafeArea } from "@/window-layout";
 
 export type ImageLightboxSource =
@@ -202,7 +203,12 @@ export function AttachmentLightbox({
     onKeyDown: handleOverlayKeyDown,
   });
 
-  const actions = useLightboxActions({ url, onClose, onOpenInTab });
+  const viewerActions = useLightboxActions({ url, onClose, onOpenInTab });
+  const keep = useKeepPicture({ attachment: metadata, url });
+  const actions = useMemo(
+    () => (keep.action ? [...viewerActions, keep.action] : viewerActions),
+    [keep.action, viewerActions],
+  );
 
   const handleImageError = useCallback(() => setErrored(true), []);
 
@@ -254,6 +260,7 @@ export function AttachmentLightbox({
                 ) : null}
                 {gallery ? <LightboxGalleryControls gallery={gallery} /> : null}
               </LightboxImageArea>
+              {keep.panel ? <View style={styles.keepPanel}>{keep.panel}</View> : null}
             </View>
           </WindowChromeRootRegion>
         </WindowSafeArea>
@@ -288,6 +295,13 @@ function LightboxImageArea({ children }: { children: ReactNode }) {
 }
 
 const styles = StyleSheet.create((theme) => ({
+  keepPanel: {
+    position: "absolute",
+    top: theme.spacing[12],
+    alignSelf: "center",
+    width: "90%",
+    maxWidth: 420,
+  },
   root: {
     flex: 1,
     minHeight: 0,

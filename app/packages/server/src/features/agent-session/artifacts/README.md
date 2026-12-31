@@ -53,6 +53,14 @@ storage and read-only rules. The host still renders nothing; `show_page` only ch
 the id's shape. A page the host does not have, or an item that is not an HTML page,
 shows a short failure instead of running anything.
 
+## Kept files
+
+A person's own copy of an attachment with a note (`kept.ts`, `kept.*` actions, host flag
+`features.artifactKeptFiles`). Any file type, up to the upload limit. The copy is made from a
+finished upload into `$PASEO_HOME/uploads/kept/<id>/`, so the upload download route opens it; the
+index is `$PASEO_HOME/artifacts/kept.json`. The artifact store limits above do not apply. The
+same authority and write fence apply.
+
 ## Authority
 
 `handle(input, authority)` requires a current session authority. It asserts
