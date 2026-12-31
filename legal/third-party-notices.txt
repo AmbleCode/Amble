@@ -521,6 +521,8 @@ The Read aloud button on a report in the Reports inbox is adapted from its
 src/renderer/src/components/ReportReadButton.tsx and changed.
 Deleting one report and the day headings in the Reports inbox are adapted from
 its Inbox.tsx and state/inbox.ts and changed.
+The composer's Screenshot entry is adapted from its
+src/renderer/src/components/ScreenshotButton.tsx and changed.
 The MIT notice is reproduced below.
 
 MIT License

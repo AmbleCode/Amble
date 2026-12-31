@@ -12,6 +12,7 @@ export const ActionSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("window"), id: z.number().int().nonnegative() }),
   z.strictObject({ type: z.literal("black-out"), rect }),
   z.strictObject({ type: z.literal("remove") }),
+  z.strictObject({ type: z.literal("attach") }),
   z.strictObject({
     type: z.literal("send"),
     question: z.string().max(SCREEN_ASK_MAX_QUESTION),
