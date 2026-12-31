@@ -186,7 +186,6 @@ export const arDelta = {
           add: "إضافة",
           view: "عرض",
           hide: "إخفاء",
-          needsHermes: "تتطلب تثبيت Hermes Agent.",
           confirmTitle: "إضافة {{name}}؟",
           confirmMessage:
             "سيتمكن وكلاؤك على {{computer}} من استخدام هذه المهارة. لا يُحمَّل سوى اسمها ووصفها حتى تُستخدم.",

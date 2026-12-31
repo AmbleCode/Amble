@@ -4675,7 +4675,6 @@ export const ruLocalePorted = {
           add: "Добавить",
           view: "Открыть",
           hide: "Скрыть",
-          needsHermes: "Требуется установленный Hermes Agent.",
           confirmTitle: "Добавить {{name}}?",
           confirmMessage:
             "Ваши агенты на {{computer}} смогут использовать этот навык. Пока он не используется, загружаются только название и описание.",

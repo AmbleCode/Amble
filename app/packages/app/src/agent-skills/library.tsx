@@ -97,7 +97,6 @@ export function SkillLibrarySection({
       const name = item.name;
       const lines = [t("settings.host.skills.library.confirmMessage", { computer: computerName })];
       if (item.library?.hasScripts) lines.push(t("settings.host.skills.library.confirmScripts"));
-      if (item.library?.needsHermes) lines.push(t("settings.host.skills.library.needsHermes"));
       const confirmed = await confirmDialog({
         title: t("settings.host.skills.library.confirmTitle", { name }),
         message: lines.join("\n\n"),
@@ -253,9 +252,6 @@ function LibraryRow({
         <View style={styles.rowText}>
           <Text style={styles.name}>{item.name}</Text>
           <Text style={styles.muted}>{item.description}</Text>
-          {item.library?.needsHermes ? (
-            <Text style={styles.muted}>{t("settings.host.skills.library.needsHermes")}</Text>
-          ) : null}
         </View>
         <View style={styles.rowActions}>
           <Button size="sm" variant="ghost" onPress={handleView}>

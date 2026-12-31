@@ -23,6 +23,7 @@ export const AgentSkillCatalogItemSchema = z.object({
       group: z.enum(["built-in", "optional"]),
       category: z.string().max(100),
       hasScripts: z.boolean(),
+      // COMPAT(skillLibrary): older hosts may still send this retired display hint.
       needsHermes: z.boolean().optional(),
     })
     .optional(),

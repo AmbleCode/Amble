@@ -197,7 +197,6 @@ export const frDelta = {
           add: "Ajouter",
           view: "Voir",
           hide: "Masquer",
-          needsHermes: "Nécessite Hermes Agent.",
           confirmTitle: "Ajouter {{name}} ?",
           confirmMessage:
             "Vos agents sur {{computer}} pourront utiliser cette compétence. Seuls son nom et sa description sont chargés tant qu’elle n’est pas utilisée.",
