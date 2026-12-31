@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/contexts/toast-context";
 import { getDesktopHost } from "@/desktop/host";
 import { useBrowserStore } from "@/desktop/browser/store";
+import { useBrowserAddressStore } from "@/desktop/browser/address/store";
 import { BrowserProfilesPanel } from "@/features/browser-access/browser-profiles";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { confirmDialog } from "@/utils/confirm-dialog";
@@ -44,6 +45,7 @@ export function BrowserDataSection() {
         .getHosts()
         .map((host) => host.serverId);
       await clearProfile(Object.keys(useBrowserStore.getState().browsersById), hostServerIds);
+      useBrowserAddressStore.getState().clearPages();
       toast.show(t("settings.general.browserData.success"), { variant: "success" });
     } catch {
       toast.error(t("settings.general.browserData.error"));

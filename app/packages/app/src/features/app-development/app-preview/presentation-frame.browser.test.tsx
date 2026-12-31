@@ -204,7 +204,7 @@ function UrlBarChrome({ active = true }: { active?: boolean }) {
       handleRefresh={noop}
       setDraftUrl={noop}
       handleUrlBarFocus={noop}
-      handleNavigateDraftUrl={noop}
+      navigate={noop}
       urlInputRef={urlInputRef}
       urlInputStyle={urlInputStyle}
       draftUrl={urlBrowser.url}
@@ -214,6 +214,9 @@ function UrlBarChrome({ active = true }: { active?: boolean }) {
       handleAttachPage={noop}
       handleOpenVisualControls={noop}
       selectorMode={null}
+      handleOpenFind={noop}
+      pageZoom={100}
+      handleZoom={noop}
     />
   );
 }
@@ -244,7 +247,7 @@ function CompleteToolbar({ compact, custom = false }: { compact: boolean; custom
       handleRefresh={noop}
       setDraftUrl={noop}
       handleUrlBarFocus={noop}
-      handleNavigateDraftUrl={noop}
+      navigate={noop}
       urlInputRef={urlInputRef}
       urlInputStyle={undefined}
       draftUrl=""
@@ -254,6 +257,9 @@ function CompleteToolbar({ compact, custom = false }: { compact: boolean; custom
       handleAttachPage={noop}
       handleOpenVisualControls={noop}
       selectorMode={null}
+      handleOpenFind={noop}
+      pageZoom={100}
+      handleZoom={noop}
     />
   );
 }
