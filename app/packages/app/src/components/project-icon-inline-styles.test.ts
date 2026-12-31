@@ -1,8 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
-import { inlineStyles } from "../../node_modules/react-native-svg/src/css/css";
 
 // css.tsx takes this helper from the package root, which unit tests stub.
 vi.mock("react-native-svg", () => ({ camelCase: (name: string) => name }));
+
+// Unit tests can only load the library's source. A literal import would put that source into the
+// app's typecheck, so the path is a value and the type comes from the public entry.
+const SOURCE = "../../node_modules/react-native-svg/src/css/css";
+const { inlineStyles } = (await import(/* @vite-ignore */ SOURCE)) as Pick<
+  typeof import("react-native-svg/css"),
+  "inlineStyles"
+>;
 
 const rect = (props: Record<string, unknown>) => ({ tag: "rect", props, children: [] });
 

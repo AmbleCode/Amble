@@ -15,9 +15,8 @@ import {
   measureTileTransition,
   sampleTabsDuringTransition,
   expectTabTitleFits,
-  terminalSurfaceLocator,
 } from "../support/helpers/launcher";
-import { expectComposerVisible, composerLocator } from "../support/helpers/composer";
+import { expectComposerVisible } from "../support/helpers/composer";
 import { seedWorkspace, type SeededWorkspace } from "../support/helpers/seed-client";
 import {
   expectTerminalOutputContains,
@@ -219,12 +218,7 @@ test.describe("Tab creation", () => {
     // Time the app's response to the choice, not the test's own trip through the menu.
     const agentItem = await openNewAgentMenuItem(page);
 
-    const elapsed = await measureTileTransition(
-      page,
-      () => agentItem.click(),
-      composerLocator(page),
-      10_000,
-    );
+    const elapsed = await measureTileTransition(page, agentItem, "[data-composer-input]", 10_000);
     expect(elapsed).toBeLessThan(3_000);
     await expectComposerVisible(page);
 
@@ -244,8 +238,8 @@ test.describe("Tab creation", () => {
 
       const elapsed = await measureTileTransition(
         page,
-        () => terminalItem.click(),
-        terminalSurfaceLocator(page),
+        terminalItem,
+        '[data-testid="terminal-surface"]',
         20_000,
       );
       expect(elapsed).toBeLessThan(5_000);

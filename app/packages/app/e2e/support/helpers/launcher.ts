@@ -149,19 +149,40 @@ export async function waitForTabWithTitle(
 // ─── No-flash measurement ──────────────────────────────────────────────────
 
 /**
- * Measure the time between clicking a launcher tile and the replacement panel becoming visible.
- * Returns elapsed milliseconds.
+ * Milliseconds from a click reaching the page to the result being on screen. Both ends are read in
+ * the page, so the budget leaves out Playwright's wait to click and its polling back-off, which
+ * alone can add a second on a loaded runner.
  */
 export async function measureTileTransition(
   page: Page,
-  clickAction: () => Promise<void>,
-  successLocator: ReturnType<Page["locator"]>,
+  target: Locator,
+  resultSelector: string,
   timeout = 5_000,
 ): Promise<number> {
-  const start = Date.now();
-  await clickAction();
-  await expect(successLocator).toBeVisible({ timeout });
-  return Date.now() - start;
+  const measurement = await page.evaluateHandle(
+    ({ selector, limit }) => ({
+      elapsed: new Promise<number>((resolve, reject) => {
+        const onClick = (click: Event) => {
+          const check = () => {
+            const shown = Array.from(document.querySelectorAll(selector)).some(
+              (element) =>
+                element.getClientRects().length > 0 &&
+                element.checkVisibility({ visibilityProperty: true }),
+            );
+            const elapsed = performance.now() - click.timeStamp;
+            if (shown) resolve(elapsed);
+            else if (elapsed > limit) reject(new Error(`${selector} not shown in ${limit} ms`));
+            else requestAnimationFrame(check);
+          };
+          requestAnimationFrame(check);
+        };
+        document.addEventListener("click", onClick, { capture: true, once: true });
+      }),
+    }),
+    { selector: resultSelector, limit: timeout },
+  );
+  await target.click();
+  return measurement.evaluate(({ elapsed }) => elapsed);
 }
 
 /**
