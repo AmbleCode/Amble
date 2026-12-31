@@ -1364,7 +1364,11 @@ export class ProviderSnapshotManager {
           ? params.ambleCliAccountService
           : undefined,
       createNativeAccountSetup: client.createNativeAccountSetup?.bind(client),
-      settings: definition.configuration?.runtimeSettings,
+      // A copy signs in to its own folder; without its launch settings the CLI would sign in the
+      // computer's default account.
+      settings: definition.configuration?.instance
+        ? await definition.launchRuntimeSettings?.()
+        : definition.configuration?.runtimeSettings,
       installed: await this.checkSetupInstallation(provider, definition, client),
     };
   }

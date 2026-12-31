@@ -34,6 +34,10 @@ export interface PoolConnectionSummary {
   cliSignIn: boolean;
   /** An account copied from another computer by an earlier release. */
   copiedLogin?: boolean;
+  /** A provider copy: an account with its own provider settings. */
+  providerCopy?: boolean;
+  /** Removing this copy also deletes the folder that holds its sign-in. */
+  ownsSignInFolder?: boolean;
 }
 
 export const PoolConnectionSummarySchema: z.ZodType<PoolConnectionSummary> = z.object({
@@ -43,6 +47,8 @@ export const PoolConnectionSummarySchema: z.ZodType<PoolConnectionSummary> = z.o
   enabled: z.boolean(),
   cliSignIn: z.boolean(),
   copiedLogin: z.boolean().optional(),
+  providerCopy: z.boolean().optional(),
+  ownsSignInFolder: z.boolean().optional(),
 });
 
 export interface PoolEntrySummary {
@@ -152,6 +158,16 @@ export const ProviderPoolRequestSchema = z.discriminatedUnion("operation", [
   z.object({
     type: z.literal("provider.pool.request"),
     requestId: Id,
+    operation: z.literal("replace"),
+    provider: Provider,
+    /** The saved login to replace. */
+    id: Id,
+    /** The provider copy, already signed in, that takes its place. */
+    connectionId: Id,
+  }),
+  z.object({
+    type: z.literal("provider.pool.request"),
+    requestId: Id,
     operation: z.literal("move"),
     provider: Provider,
     id: Id,
@@ -212,6 +228,11 @@ export const ProviderPoolResponseSchema = z.object({
     keychainCopy: z.enum(["needs-approval", "allowed"]).optional(),
     /** Entries carry `connection`. Absent on a host that predates it. */
     describesConnections: z.boolean().optional(),
+    /**
+     * The host signs a provider copy in to its own folder and supports `replace`, so new sign-ins
+     * can be copies. Absent on a host that predates it.
+     */
+    replacesAccounts: z.boolean().optional(),
     /**
      * Saved connection ids in the order a new chat should try them: this computer's order and
      * rotation, with accounts that can serve now first. Absent on a host that predates it.
