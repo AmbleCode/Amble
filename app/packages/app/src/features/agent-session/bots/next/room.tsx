@@ -125,7 +125,8 @@ function CoordinatorChats(input: CoordinatorChatsProps) {
   const { actions } = useFrameBotSettings({ ...input, active: true, compact });
   const { data, dot, hosts, shownDraftId } = input;
   const chat = taskListChat(data.chats, dot.id, shownDraftId);
-  if (!chat) return null;
+  const { openChat, deleteChat, archiveChat } = actions;
+  if (!chat || !openChat) return null;
   const hostLabel = (serverId: string | null) =>
     hosts.find((host) => host.serverId === serverId)?.label ?? "Saved computer";
   return (
@@ -134,7 +135,7 @@ function CoordinatorChats(input: CoordinatorChatsProps) {
       data={data}
       chat={chat}
       hostLabel={hostLabel}
-      actions={actions}
+      actions={{ openChat, deleteChat, archiveChat }}
       active
       compact={compact}
     />

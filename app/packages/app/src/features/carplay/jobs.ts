@@ -19,7 +19,7 @@ export const CARPLAY_PROMPT_MAX = 120;
 const CARPLAY_MAX_ANSWERS = 4;
 
 type PendingRequest = Agent["pendingPermissions"][number];
-type Answer = Parameters<typeof prepareCrossHostPermissionResponse>[2];
+type Answer = ReturnType<typeof prepareCrossHostPermissionResponse>;
 
 export interface CarPlayChoice {
   id: string;

@@ -2712,6 +2712,7 @@ export const ko: TranslationResources = {
     pillLabelWorking: "{{count}}개 실행 중",
     pillLabelWaiting: "{{count}}개 대기 중",
     pillLabelFailed: "{{count}}개 실패",
+    waitingForYou: "회원님을 기다리는 중",
     pillLabelNeedsInputOne: "1개 입력 필요",
     pillLabelNeedsInputMany: "{{count}}개 입력 필요",
     pillLabelReadyToReview: "{{count}}개 검토 대기",

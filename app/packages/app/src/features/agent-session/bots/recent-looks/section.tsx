@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Text } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { BotLookRecord } from "@getpaseo/protocol/bot-proactivity";
-import { SettingsCard, SettingsDetailRow, SettingsSection } from "@/components/settings";
+import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
 import { useFetchQuery } from "@/data/query";
 import { useHostFeature } from "@/runtime/host-features";
 import { requestBotRecentLooks } from "../host-capabilities";
@@ -75,9 +75,7 @@ function LookRow({ look }: { look: BotLookRecord }) {
   ]
     .filter(Boolean)
     .join(" · ");
-  return (
-    <SettingsDetailRow label={`${new Date(look.at).toLocaleString()} · ${woke}`} hint={hint} />
-  );
+  return <SettingsRow label={`${new Date(look.at).toLocaleString()} · ${woke}`} hint={hint} />;
 }
 
 const styles = StyleSheet.create((theme) => ({

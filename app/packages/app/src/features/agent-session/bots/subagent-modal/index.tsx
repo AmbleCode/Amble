@@ -37,6 +37,7 @@ import {
   type SubagentOpener,
 } from "@/subagents/opener";
 import { HideParentReturnContext } from "@/subagents/parent";
+import { getProviderSubagentDescriptor } from "@/subagents/provider-index";
 import { providerSubagentKey, useProviderSubagentStore } from "@/subagents/provider-store";
 import { useArchiveProviderSubagent } from "@/subagents/use-archive-provider-subagent";
 import { useArchiveSubagent } from "@/subagents/use-archive-subagent";
@@ -137,7 +138,8 @@ function useSubagentFacts(target: SubagentOpenTarget) {
   });
   const providerStatus = useProviderSubagentStore((state) =>
     target.kind === "provider"
-      ? (state.descriptors.get(
+      ? (getProviderSubagentDescriptor(
+          state.descriptors,
           providerSubagentKey(target.serverId, target.parentAgentId, target.subagentId),
         )?.status ?? null)
       : null,
@@ -190,7 +192,12 @@ function SubagentSheet({
   const openTab = useCallback(
     (next: WorkspaceTabTarget) => {
       if (next.kind === "provider_subagent") {
-        opener({ kind: "provider", serverId: target.serverId, ...next });
+        opener({
+          kind: "provider",
+          serverId: target.serverId,
+          parentAgentId: next.parentAgentId,
+          subagentId: next.subagentId,
+        });
         return;
       }
       if (next.kind === "agent") {

@@ -2710,6 +2710,7 @@ export const ja: TranslationResources = {
     pillLabelWorking: "{{count}} 件実行中",
     pillLabelWaiting: "{{count}} 件待機中",
     pillLabelFailed: "{{count}} 件失敗",
+    waitingForYou: "あなたを待っています",
     pillLabelNeedsInputOne: "1 件が入力待ち",
     pillLabelNeedsInputMany: "{{count}} 件が入力待ち",
     pillLabelReadyToReview: "{{count}} 件レビュー待ち",
