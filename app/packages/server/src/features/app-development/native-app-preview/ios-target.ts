@@ -64,6 +64,8 @@ export interface IosSystemSimulatorTarget {
   readonly simulatorId: string;
   readonly owner: IosSimulatorOwner;
   verifyOwnedTarget(signal: AbortSignal): Promise<boolean>;
+  /** True only when simctl answers that the Simulator was shut down or deleted. */
+  isShutDown?(signal: AbortSignal): Promise<boolean>;
   dispose(): Promise<void>;
 }
 
@@ -384,6 +386,24 @@ export async function createSystemIosSimulatorTarget(
         const device = await verify(AbortSignal.any([signal, lifecycle.signal]));
         return !disposed && activeLease && !signal.aborted && device.state === "Booted";
       } catch {
+        return false;
+      }
+    },
+    async isShutDown(signal) {
+      if (disposed || !activeLease || signal.aborted) return false;
+      try {
+        const listed = parseDevices(
+          (
+            await command(
+              ["list", "devices", "available", "--json"],
+              AbortSignal.any([signal, lifecycle.signal]),
+            )
+          ).stdout,
+        );
+        const state = listed[ownedId.toLowerCase()]?.state;
+        return !disposed && (state === undefined || state === "Shutdown");
+      } catch {
+        // A slow or failed query says nothing about the Simulator.
         return false;
       }
     },

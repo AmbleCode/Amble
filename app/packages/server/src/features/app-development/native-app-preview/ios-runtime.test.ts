@@ -370,3 +370,25 @@ test("the single-target live-touch helper is kept off iPhone Duo, watches and ca
   );
   expect(usesLiveTouch({ deviceType: type("iPhone-17"), watch: false, carPlay: {} })).toBe(false);
 });
+
+test("ends a preview once its simulator is reported shut down twice in a row", async () => {
+  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+  try {
+    const f = dependencies();
+    const isShutDown = vi.fn(async () => true);
+    isShutDown.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    Object.assign(f.target, { isShutDown });
+    const runtime = await launchSystemIosPreview(f.base);
+    // Shut down, then booted again: the count starts over.
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(runtime.leaseSignal.aborted).toBe(false);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(runtime.leaseSignal.aborted).toBe(true);
+    await runtime.stop();
+    expect(f.target.dispose).toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(isShutDown).toHaveBeenCalledTimes(4);
+  } finally {
+    vi.useRealTimers();
+  }
+});

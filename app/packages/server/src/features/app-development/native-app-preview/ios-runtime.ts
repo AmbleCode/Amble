@@ -22,7 +22,7 @@ import {
   type IosSimulatorOwner,
 } from "./ios-adapter.js";
 import { createSystemIosPreviewProcessOwner } from "./ios-process.js";
-import { createSystemIosSimulatorTarget } from "./ios-target.js";
+import { createSystemIosSimulatorTarget, type IosSystemSimulatorTarget } from "./ios-target.js";
 import { resolveNativeArtifactLocation } from "./artifact-path.js";
 import type { NativePreviewResolvedTarget } from "./channel.js";
 import type { NativeProjectTarget } from "./types.js";
@@ -178,6 +178,7 @@ async function prepareSelectedInput(options: SystemIosPreviewSelection, target: 
 
 // How often a gesture also asks whether Device Hub has taken the input since.
 const CONTROL_CHECK_MS = 2_000;
+const SHUTDOWN_CHECK_MS = 10_000;
 
 /** A car's screen has its own input, and without serve-sim there is no direct input to keep. */
 function directControl(options: SystemIosPreviewSelection): SimulatorControl | undefined {
@@ -592,6 +593,7 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
         throw error;
       }
     };
+    watchForShutdown(target, signal, abort);
     return {
       viewport: screen,
       leaseSignal: signal,
@@ -700,6 +702,36 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
     await stop();
     throw error;
   }
+}
+
+/**
+ * Ends a preview whose Simulator was shut down or deleted from outside Amble, which otherwise
+ * stays listed as running. Two readings in a row, so a restart in progress is left alone.
+ */
+function watchForShutdown(
+  target: Pick<IosSystemSimulatorTarget, "isShutDown">,
+  signal: AbortSignal,
+  end: () => void,
+): void {
+  if (!target.isShutDown || signal.aborted) return;
+  let seen = 0;
+  let checking = false;
+  const timer = setInterval(() => {
+    if (checking) return;
+    checking = true;
+    void target.isShutDown!(signal)
+      .then((gone) => {
+        seen = gone ? seen + 1 : 0;
+        if (seen >= 2 && !signal.aborted) end();
+        return undefined;
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        checking = false;
+      });
+  }, SHUTDOWN_CHECK_MS);
+  timer.unref?.();
+  signal.addEventListener("abort", () => clearInterval(timer), { once: true });
 }
 
 /**
