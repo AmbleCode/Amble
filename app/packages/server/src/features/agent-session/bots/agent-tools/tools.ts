@@ -385,7 +385,6 @@ export function registerBotsAgentToolsInScope(
       return { content: [], structuredContent: suggestSetupChange(raw) };
     },
   );
-  // Cards the Bot draws in its own conversation (ADR-0347). Render-only, like the offer.
   if (port.memorySource) {
     const memorySource = port.memorySource;
     register(

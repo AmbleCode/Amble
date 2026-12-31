@@ -1,4 +1,4 @@
-// The display cards a Bot draws (ADR-0347). Portions Copyright (c) 2026 CopilotKit. MIT License;
+// The chart and table cards of a dashboard artifact. Portions Copyright (c) 2026 CopilotKit. MIT License;
 // see legal/third-party-notices.txt. Modified by Amble: drawn with React Native and
 // Amble's tokens, with every value also readable as text, and no links.
 import { useCallback, useState } from "react";
