@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { OwnerApprovalsPanel, type OwnerApprovalPorts } from "../owner-approvals";
 import type { BotsRuntimeHostState, BotsRuntimeModel } from "./model";
-import { BotsRuntimePreflightError } from "./model";
 
 const updatedAtFormat = new Intl.DateTimeFormat(undefined, {
   dateStyle: "medium",
@@ -25,19 +24,11 @@ function persistedState(host: BotsRuntimeHostState): "Paused" | "Running" | null
   return host.result.paused ? "Paused" : "Running";
 }
 
-function notSent(state: "Paused" | "Running" | null): string {
-  return state
-    ? `${state} · not sent: a linked Bots conversation could not be re-enrolled`
-    : "Change not sent: a linked Bots conversation could not be re-enrolled";
-}
-
 function hostStatus(host: BotsRuntimeHostState): string {
   if (!host.online) return "Offline · change not confirmed";
   if (!host.supported) return "Update this computer for Bots pause support";
   if (host.status === "loading") return "Checking…";
   const state = persistedState(host);
-  const settled = host.status === "pending" || host.status === "failed";
-  if (settled && host.failure === "enroll") return notSent(state);
   if (host.status === "pending" && host.error)
     return state
       ? `${state} · change not confirmed · retry available`
@@ -72,7 +63,7 @@ export function BotsRuntimeControls({
   const parentActive = useRetainedPanelActive();
   const visible = active && parentActive;
   const snapshot = useSyncExternalStore(model.subscribe, model.getSnapshot, model.getSnapshot);
-  const [failure, setFailure] = useState<{ code: string; preflight: boolean } | null>(null);
+  const [failure, setFailure] = useState<string | null>(null);
   useEffect(() => {
     if (visible) void model.refresh();
   }, [model, visible]);
@@ -81,10 +72,7 @@ export function BotsRuntimeControls({
       if (!visible) return;
       setFailure(null);
       void model.setPaused(paused).catch((error: unknown) => {
-        setFailure({
-          code: error instanceof Error && error.message ? error.message : "BOT_RUNTIME_UNAVAILABLE",
-          preflight: error instanceof BotsRuntimePreflightError,
-        });
+        setFailure(error instanceof Error ? error.message : "");
       });
     },
     [model, visible],
@@ -122,7 +110,11 @@ export function BotsRuntimeControls({
               {` · ${t("Updated")} ${formatRuntimeUpdatedAt(host.result.updatedAt)}`}
             </Text>
           ) : null}
-          {host.error && <Text style={styles.muted}>{host.error}</Text>}
+          {host.result?.skipped?.length ? (
+            <Text style={styles.muted} accessibilityLiveRegion="polite">
+              {t("botsSettings.activitySkipped", { names: host.result.skipped.join(", ") })}
+            </Text>
+          ) : null}
         </View>
       ))}
       {approvalPorts && (
@@ -130,12 +122,9 @@ export function BotsRuntimeControls({
       )}
       {(failure || snapshot.storageError) && (
         <Text style={styles.error} accessibilityRole="alert">
-          {failure?.preflight
-            ? t(
-                "Bots activity was not changed: a linked Bots conversation could not be re-enrolled before the request was sent.",
-              )
-            : t("Bots activity could not be saved. Retry before closing this device.")}{" "}
-          ({failure?.code ?? "BOT_RUNTIME_UNAVAILABLE"})
+          {failure === "BOT_RUNTIME_DENIED"
+            ? t("botsSettings.activityDenied")
+            : t("Bots activity could not be saved. Retry before closing this device.")}
         </Text>
       )}
       <View style={styles.actions}>

@@ -1,4 +1,6 @@
-export { createBotsRuntimeModel, BotsRuntimePreflightError } from "./model";
+export { createBotsRuntimeModel } from "./model";
+export { createBotsRuntimeRequest } from "./request";
+export type { BotsRuntimeAnswer } from "./request";
 export { BotsRuntimeControls } from "./controls";
 export { BotsPersonaStatus, BotsPersonaStatusView } from "./persona";
 export { createBotsPersonaModel } from "./persona-model";

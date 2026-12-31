@@ -1,4 +1,5 @@
-import type { BotRuntimeRequest, BotRuntimeResult } from "@getpaseo/protocol/bot-runtime";
+import type { BotRuntimeRequest } from "@getpaseo/protocol/bot-runtime";
+import type { BotsRuntimeAnswer } from "./request";
 
 export interface BotsRuntimeHost {
   hostId: string;
@@ -8,10 +9,8 @@ export interface BotsRuntimeHost {
 }
 export interface BotsRuntimeHostState extends BotsRuntimeHost {
   status: "unknown" | "loading" | "confirmed" | "pending" | "unsupported" | "failed";
-  result: BotRuntimeResult | null;
+  result: BotsRuntimeAnswer | null;
   error: string | null;
-  /** Step that produced `error`; "enroll" aborted before set_paused was sent. */
-  failure: "enroll" | "request" | null;
 }
 interface PendingChange {
   hostId: string;
@@ -25,7 +24,7 @@ interface SavedIntent {
   pending: PendingChange[];
 }
 export interface BotsRuntimeModelPorts {
-  request(hostId: string, request: BotRuntimeRequest): Promise<BotRuntimeResult>;
+  request(hostId: string, request: BotRuntimeRequest): Promise<BotsRuntimeAnswer>;
   storage: { load(): unknown | Promise<unknown>; save(value: SavedIntent): void | Promise<void> };
   newId(): string;
 }
@@ -65,30 +64,15 @@ function readIntent(raw: unknown): SavedIntent {
   return structuredClone(value as SavedIntent);
 }
 
-/**
- * Raised by an adapter when a pre-request step (re-enrolling linked Chords
- * conversations) aborts before `set_paused` is sent. The code is the reason the
- * change never reached the computer, not a generic pause failure.
- */
-export class BotsRuntimePreflightError extends Error {
-  constructor(readonly code: string) {
-    super(code);
-    this.name = "BotRuntimePreflightError";
-  }
-}
-
 export interface BotsRuntimeFailure {
   hostId: string;
   code: string;
-  failure: "enroll" | "request";
 }
 
 const domainCode = /^BOT_(?:RUNTIME|CAPABILITY)_[A-Z0-9_]+$/;
 
 function runtimeError(error: unknown): string {
-  let code = "";
-  if (error instanceof BotsRuntimePreflightError) code = error.code;
-  else if (error instanceof Error) code = error.message;
+  const code = error instanceof Error ? error.message : "";
   return domainCode.test(code) ? code : "BOT_RUNTIME_UNAVAILABLE";
 }
 
@@ -143,7 +127,6 @@ export function createBotsRuntimeModel(ports: BotsRuntimeModelPorts) {
           status: "pending",
           result: null,
           error: "BOT_RUNTIME_OFFLINE",
-          failure: null,
         });
   };
   const load = () => {
@@ -178,7 +161,6 @@ export function createBotsRuntimeModel(ports: BotsRuntimeModelPorts) {
   ): Promise<BotsRuntimeFailure | null> => {
     if (!current(token, host.hostId)) return null;
     const code = runtimeError(error);
-    const failure = error instanceof BotsRuntimePreflightError ? "enroll" : "request";
     const retry = !!pending && retryable(code);
     if (pending && !retry) {
       // A definite rejection is not a retryable intent. Keep the confirmed state
@@ -187,8 +169,8 @@ export function createBotsRuntimeModel(ports: BotsRuntimeModelPorts) {
       await persist();
       if (!current(token, host.hostId)) return null;
     }
-    update(host.hostId, { status: retry ? "pending" : "failed", error: code, failure });
-    return { hostId: host.hostId, code, failure };
+    update(host.hostId, { status: retry ? "pending" : "failed", error: code });
+    return { hostId: host.hostId, code };
   };
   const syncHost = async (
     host: BotsRuntimeHostState,
@@ -199,7 +181,6 @@ export function createBotsRuntimeModel(ports: BotsRuntimeModelPorts) {
       update(host.hostId, {
         status: "unsupported",
         error: "BOT_RUNTIME_UNSUPPORTED",
-        failure: null,
       });
       return null;
     }
@@ -207,11 +188,10 @@ export function createBotsRuntimeModel(ports: BotsRuntimeModelPorts) {
       update(host.hostId, {
         status: pending ? "pending" : "unknown",
         error: "BOT_RUNTIME_OFFLINE",
-        failure: null,
       });
       return null;
     }
-    update(host.hostId, { status: "loading", error: null, failure: null });
+    update(host.hostId, { status: "loading", error: null });
     try {
       let result = await ports.request(host.hostId, { action: "status" });
       if (!current(token, host.hostId)) return null;
@@ -239,7 +219,6 @@ export function createBotsRuntimeModel(ports: BotsRuntimeModelPorts) {
         result,
         status: confirmed ? "confirmed" : "pending",
         error: null,
-        failure: null,
       });
       return null;
     } catch (error) {
@@ -287,7 +266,6 @@ export function createBotsRuntimeModel(ports: BotsRuntimeModelPorts) {
           ...host,
           result: old?.result ?? null,
           error: null,
-          failure: null,
           status: saved.pending.some((row) => row.hostId === host.hostId) ? "pending" : "unknown",
         };
       });
@@ -326,10 +304,7 @@ export function createBotsRuntimeModel(ports: BotsRuntimeModelPorts) {
       // Do not report success when a host rejected the change. The loaded result
       // still describes what persisted; the control announces the failure.
       const first = failures[0];
-      if (first)
-        throw first.failure === "enroll"
-          ? new BotsRuntimePreflightError(first.code)
-          : new Error(first.code);
+      if (first) throw new Error(first.code);
     },
     dispose() {
       disposed = true;
