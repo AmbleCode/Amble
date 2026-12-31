@@ -47,7 +47,10 @@ export async function startRelay(cleanups: Cleanups) {
     ws.on("message", (data, isBinary) => client.ws.send(data, { binary: isBinary }));
     client.ws.on("close", () => ws.close());
     ws.on("close", (code, reason) => {
-      if (client.ws.readyState === WebSocket.OPEN) client.ws.close(code, reason.toString());
+      if (client.ws.readyState !== WebSocket.OPEN) return;
+      // 1005 and 1006 report how a socket ended; they cannot be sent.
+      if (code === 1005 || code === 1006) client.ws.close();
+      else client.ws.close(code, reason.toString());
     });
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));

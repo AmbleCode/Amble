@@ -1,3 +1,4 @@
+import { invitationPermissions } from "@getpaseo/protocol/invitation-permissions";
 import { EventEmitter } from "node:events";
 import type { AddressInfo } from "node:net";
 import express from "express";
@@ -350,7 +351,8 @@ describe("owner management", () => {
       phone: admission.access.requirePrincipal("phone").permissions,
       manager: admission.access.requirePrincipal("manager").permissions,
       /** What a new invitation saved; the link itself leaves newer names out. */
-      invited: approved.mock.results[0]?.value.permissions ?? [],
+      invited:
+        (approved.mock.calls[0]?.[0] as { permissions: string[] } | undefined)?.permissions ?? [],
     };
   }
   const edit = (principalId: string, permissions: string[]) => ({
@@ -639,7 +641,7 @@ describe("chosen permissions reach the connected device", () => {
     const chosen = OWNER_PERMISSIONS.filter((permission) => permission !== "permissions.manage");
     const invitation = access.approve({ label: "Laptop", permissions: chosen });
     const enrolled = enrollTest(access, invitation.code);
-    expect(enrolled.permissions).toEqual(chosen);
+    expect(enrolled.permissions).toEqual(invitationPermissions(chosen));
     expect(access.requirePrincipal(enrolled.principalId).permissions).toEqual(chosen);
   });
 });

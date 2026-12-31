@@ -1,5 +1,6 @@
 import { recordDeviceError } from "@/features/diagnostics/error-history/record";
 import { connectionFailureCode } from "@/utils/connection-failure";
+import { directRequestFailureMessage, pairingErrorMessage } from "@/utils/pairing-error";
 
 const PAIRING_FAILURE_CODES = new Set([
   "OWNER_REPAIR_REQUIRED",
@@ -46,6 +47,10 @@ function pairingFailureMessage(code: string): string {
  */
 export function pairingFailure(failure: unknown): string {
   const message = failure instanceof Error ? failure.message : "";
+  // A version mismatch or a dropped network is not a wrong code.
+  if (failure instanceof Error && failure.name === "ZodError")
+    return pairingErrorMessage(failure, message);
+  if (failure instanceof TypeError) return directRequestFailureMessage({ stage: "transport" });
   // Desktop admission errors arrive wrapped by Electron IPC, so the code is read
   // from the message text before falling back to the generic denial.
   const bounded = PAIRING_FAILURE_CODES.has(message) ? message : connectionFailureCode(message);

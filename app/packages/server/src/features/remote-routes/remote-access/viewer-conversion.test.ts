@@ -111,7 +111,7 @@ describe("a stored Developer record is read as a Viewer (ADR-0146)", () => {
 
     expect(
       new RemoteAccess(store, () => {}).requirePrincipal(owner.principalId).permissions,
-    ).toEqual(owner.permissions);
+    ).toEqual([...OWNER_PERMISSIONS]);
     const fresh = new RemoteAccess(store, () => {});
     expect(fresh.requirePrincipal(dev.principalId).viewer).toBe(true);
     expect(() => fresh.authenticate(revokedDev.credential)).toThrow("OWNER_CREDENTIAL_DENIED");

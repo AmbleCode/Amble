@@ -61,7 +61,9 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { AppState, View } from "react-native";
+import { Alert, AppState, View } from "react-native";
+import { i18n } from "@/i18n/i18next";
+import { pairingErrorMessage } from "@/utils/pairing-error";
 import { GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
@@ -924,6 +926,11 @@ function OfferLinkListener() {
         // Declining the host confirmation is an answer, not a failure.
         if (isHostLinkCancelled(error)) return;
         console.warn("[OfferLinkListener] Pairing link failed", error);
+        // Opening a link or scanning with the camera must say why nothing happened.
+        Alert.alert(
+          i18n.t("pairing.link.alert.failedTitle"),
+          pairingErrorMessage(error, i18n.t("pairing.link.errors.unableToPair")),
+        );
       }
     };
 

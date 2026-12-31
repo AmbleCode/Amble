@@ -1,0 +1,30 @@
+{
+  "release": "v0.2.4",
+  "permissions": [
+    "daemon.read",
+    "daemon.manage",
+    "tunnel.manage",
+    "access.manage",
+    "app.share",
+    "workspace.read",
+    "workspace.write",
+    "workspace.manage",
+    "desktop.use",
+    "automation.manage",
+    "hub.execute",
+    "publish.manage",
+    "peer.manage",
+    "deploy.manage",
+    "deploy.admin"
+  ],
+  "enrollmentKinds": [
+    "lyre-owner-v1",
+    "amble-owner-v1"
+  ],
+  "enrollmentKeys": [
+    "kind",
+    "code",
+    "permissions"
+  ],
+  "codeOmits": []
+}

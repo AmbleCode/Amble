@@ -129,6 +129,13 @@ jobs:
       - name: Product name check
         working-directory: app/packages/desktop
         run: npx --no-install vitest run src/amble-name.test.ts
+      # Every release tag's pairing rules are tested below. A release without a committed
+      # fixture is recorded here from its tag, so a new release is covered with no edit.
+      - name: Record pairing rules of releases
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin '+refs/tags/v*:refs/tags/v*'
+          node packages/protocol/scripts/record-pairing-releases.mjs
       - name: Protocol tests
         run: npm run test --workspace=@getpaseo/protocol -- --maxWorkers=1
       - name: Highlighter tests
@@ -141,6 +148,32 @@ jobs:
           src/encrypted-channel.test.ts
           src/protected-records.test.ts
           src/secure-channel.test.ts
+          --maxWorkers=1
+      # How a first device reaches a computer (docs/connection-testing.md). These also run in the
+      # full suite; they are here so that every pull request and release check runs them.
+      - name: Connection tests (computer)
+        working-directory: app/packages/server
+        run: >-
+          npx --no-install vitest run
+          src/features/remote-routes/remote-access/connections.test.ts
+          src/features/remote-routes/remote-access/invitation-compat.test.ts
+          src/features/remote-routes/remote-access/nearby-pairing.test.ts
+          src/features/remote-routes/remote-access/owner-lan.test.ts
+          src/features/remote-routes/remote-access/owner-account.test.ts
+          src/features/remote-routes/remote-access/direct.test.ts
+          src/features/remote-routes/remote-access/lan-discovery.test.ts
+          --maxWorkers=1
+      - name: Connection tests (SSH)
+        working-directory: app/packages/client
+        run: npx --no-install vitest run src/node/ssh-tunnel.test.ts src/node/ssh-transport-close.test.ts --maxWorkers=1
+      - name: Connection tests (app)
+        working-directory: app/packages/app
+        run: >-
+          npx --no-install vitest run
+          src/utils/pairing-error.test.ts
+          src/features/pairing
+          src/features/remote-routes/remote-access/client
+          src/hosts/add-host
           --maxWorkers=1
       - name: Plugin licence rule tests
         working-directory: app/packages/server

@@ -18,6 +18,8 @@ import { ExternalLink } from "@/components/ui/external-link";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { useFetchQuery } from "@/data/query";
 import { daemonPairingOfferQueryKey } from "@/data/daemon-pairing";
+import { parseConnectionOfferFromUrl } from "@getpaseo/protocol/connection-offer";
+import { FULL_ACCESS_PERMISSIONS } from "@/devices/scope-summary";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { SELF_HOSTED_REMOTE_DOCS_URL } from "@/features/remote-desktop/remote-viewing-allowance";
 import { useHostRuntimeClient, useHostRuntimeSnapshot } from "@/runtime/host-runtime";
@@ -31,6 +33,17 @@ const RELAY_DOCS_URL = "https://www.amblecode.com/docs/security.html";
 export const CONNECTIVITY_DOCS_URL = "https://www.amblecode.com/docs/connectivity.html";
 export const TAILSCALE_DOCS_URL = `${CONNECTIVITY_DOCS_URL}#tailscale`;
 const FLEX_ONE_STYLE = { flex: 1 } as const;
+const OFFER_REFRESH_MS = 4 * 60 * 1000;
+
+/** An older computer ignores the approval and returns a code without an invitation. */
+function isCodelessOffer(url: string): boolean {
+  try {
+    const offer = parseConnectionOfferFromUrl(url);
+    return offer !== null && !offer.enrollment;
+  } catch {
+    return false;
+  }
+}
 const ThemedLoadingSpinner = withUnistyles(LoadingSpinner);
 const ThemedShieldCheck = withUnistyles(ShieldCheck);
 const ThemedNetwork = withUnistyles(Network);
@@ -86,11 +99,16 @@ function PairDeviceSectionEnabled({ serverId, onClose, onOpenPassword }: PairDev
     queryKey: daemonPairingOfferQueryKey(serverId),
     queryFn: async () => {
       if (!client) throw new Error(t("workspace.terminal.hostDisconnected"));
-      return client.getDaemonPairingOffer();
+      // Without an approval the computer returns a code that no device can redeem.
+      return client.getDaemonPairingOffer({
+        approval: { label: "Paired device", permissions: [...FULL_ACCESS_PERMISSIONS] },
+      });
     },
     enabled: supportsPairingRpc && Boolean(client && isConnected),
     dataShape: "value",
-    staleTimeMs: 5 * 60 * 1000,
+    // The code lasts five minutes; replace it before it runs out.
+    staleTimeMs: OFFER_REFRESH_MS,
+    refetchInterval: OFFER_REFRESH_MS,
     retry: 1,
   });
 
@@ -215,6 +233,9 @@ function PairDeviceBody(props: PairDeviceBodyProps) {
   if (!props.offer.url) {
     return <Text style={styles.stateLine}>{t("pairing.device.unavailable")}</Text>;
   }
+  if (isCodelessOffer(props.offer.url)) {
+    return <OfferLoadError message={t("pairing.device.updateRequired")} onRetry={props.onRetry} />;
+  }
   return <PairingOffer {...props} offer={props.offer} />;
 }
 
@@ -305,6 +326,7 @@ function PairingOffer(props: PairDeviceBodyProps & { offer: { url: string } }) {
   return (
     <View style={styles.offer}>
       <Text style={styles.offerHint}>{t("pairing.device.hint")}</Text>
+      <Text style={styles.offerHint}>{t("deviceList.add.linkOnce")}</Text>
       <View style={styles.qrTile}>
         <PairingQr svg={props.qrSvg} isError={props.qrError} />
       </View>

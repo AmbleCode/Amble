@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { OWNER_NEARBY_KINDS, OWNER_NEARBY_EMIT } from "./lyre-wire-names.js";
 import { OwnerLanOfferSchema, type OwnerLanOffer } from "./owner-lan.js";
-import { RemotePermissionsSchema } from "./remote-access.js";
+import { ReceivedPermissionsSchema } from "./remote-access.js";
 
 export const OWNER_NEARBY_START = "/api/owner-lan/pair/start";
 export const OWNER_NEARBY_REQUEST = "/api/owner-lan/pair/request";
@@ -47,7 +47,7 @@ export const OwnerNearbyChallengeSchema = z
     salt: hex(64),
     B: hex(768),
     offer: OwnerLanOfferSchema,
-    permissions: RemotePermissionsSchema,
+    permissions: ReceivedPermissionsSchema,
   })
   .strict();
 export const OwnerNearbyProofSchema = z

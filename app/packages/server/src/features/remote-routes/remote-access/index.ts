@@ -1,6 +1,6 @@
 import { TEAM_MEMBER_FRAME_PREFIX } from "@getpaseo/protocol/team-member";
 import { OWNER_V1_EMIT } from "@getpaseo/protocol/lyre-wire-names";
-import { withoutDesktopControl } from "@getpaseo/protocol/desktop-control-compat";
+import { invitationPermissions } from "@getpaseo/protocol/invitation-permissions";
 import { Router } from "express";
 import { z } from "zod";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
@@ -443,10 +443,7 @@ export class RemoteOwnerAdmission {
             permissions: input.permissions ?? OWNER_PERMISSIONS,
           });
       // The invitation keeps its old shape: the saved record, not the link, carries toggles.
-      // COMPAT(desktopControl): the link is read by the new device, which may be older and reject
-      // a name it does not know. The stored record, not the link, carries the grant.
-      const { code } = issued;
-      const { permissions } = withoutDesktopControl({ permissions: issued.permissions });
+      const { code, permissions } = issued;
       await socket.send(
         JSON.stringify({
           type: "lyre.owner.managed",
@@ -992,8 +989,7 @@ export function createRemoteOwnerRoutes(
       res.json({
         kind: OWNER_V1_EMIT,
         code,
-        // COMPAT(desktopControl): see the managed invitation above.
-        permissions: withoutDesktopControl({ permissions }).permissions,
+        permissions,
         offer: currentOffer,
       });
     } catch (error) {
@@ -1084,7 +1080,8 @@ export function createRemoteOwnerOfferRoute(offer: () => RemoteOffer) {
         relayEndpoint: current.relayEndpoint,
         relayUseTls: current.relayUseTls,
       },
-      permissions: OWNER_PERMISSIONS,
+      // A six-digit code typed by hand becomes an invitation from this list.
+      permissions: invitationPermissions(OWNER_PERMISSIONS),
     });
   };
 }
