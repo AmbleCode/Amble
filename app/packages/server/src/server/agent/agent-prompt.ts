@@ -61,7 +61,15 @@ export type AgentRunController = Pick<
   steerAgentRun?: AgentManager["steerAgentRun"];
 };
 
-export class AgentTurnBusyError extends Error {}
+export class AgentTurnBusyError extends Error {
+  constructor(
+    message: string,
+    /** Why a steer could not join the turn, for the log. Never message text. */
+    readonly reason?: string,
+  ) {
+    super(message);
+  }
+}
 
 /** The turn a steer targeted ended or changed before the provider took the steer. */
 export class AgentTurnChangedError extends Error {}
@@ -173,7 +181,7 @@ async function steerOrReplaceActiveRun(
     return { disposition: "steered" };
   }
   if (result.status === "busy") {
-    throw new AgentTurnBusyError(`Agent ${agentId} is running`);
+    throw new AgentTurnBusyError(`Agent ${agentId} is running`, result.reason);
   }
   if (result.status === "replaced") {
     return { disposition: "turn_started", iterator: result.iterator };
