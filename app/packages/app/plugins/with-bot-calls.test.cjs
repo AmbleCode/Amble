@@ -56,6 +56,8 @@ test("adds the intent and one starter to the iPhone app target, once", () => {
   assert.deepEqual(compiled.sort(), [
     "AmbleBotCallStarter.swift in Sources",
     "AmbleCallBotIntent.swift in Sources",
+    "AmbleFocusFilter.swift in Sources",
+    "AmbleFocusWatch.m in Sources",
   ]);
 });
 
@@ -133,7 +135,7 @@ test("requires an unlocked phone, keeps CallKit off in China and never fakes mut
 });
 
 test("keeps Apple and device names out of the intent and shortcut strings", () => {
-  const strings = source("AmbleCallBotIntent.swift")
+  const strings = `${source("AmbleCallBotIntent.swift")}\n${source("AmbleFocusFilter.swift")}`
     .split("\n")
     .filter((line) =>
       /IntentDescription\(|LocalizedStringResource|shortTitle:|phrases:|requestValueDialog|TypeDisplayRepresentation|Summary\(/.test(
