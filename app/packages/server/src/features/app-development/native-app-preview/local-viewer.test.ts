@@ -4,6 +4,10 @@ import { rm } from "node:fs/promises";
 import path from "node:path";
 import { WebSocket } from "ws";
 import { expect, test, vi } from "vitest";
+import {
+  NATIVE_PREVIEW_FRAME_V3_RECORD_BYTES,
+  NativePreviewOpenedV5Schema,
+} from "@getpaseo/protocol/native-preview";
 import { mountLocalNativePreview, LOCAL_NATIVE_PREVIEW_PATH } from "./local-viewer.js";
 import type { NativePreviewChannelAdapter } from "../../mobile-viewer/client-preview/index.js";
 import { createTempDir } from "../../../test-utils/temp-dir.js";
@@ -18,7 +22,7 @@ const request = {
   targetId: "ios",
   grant: "control",
 };
-async function fixture(tcp = false) {
+async function fixture(tcp = false, video: { video?: boolean; startEncodedVideo?: unknown } = {}) {
   const root = await createTempDir("native-ipc-", { cleanup: "manual" });
   const socketPath =
     process.platform === "win32"
@@ -41,13 +45,18 @@ async function fixture(tcp = false) {
     idleDeadlineAt: Date.now() + 300000,
     assertAuthorized: vi.fn(),
     close: vi.fn(),
+    ...(video.video ? { video: true } : {}),
   };
   const open = vi.fn(async () => lease);
   const message = vi.fn(async () => [JSON.stringify({ ack: true })]);
   const server = createServer();
   const closeMount = mountLocalNativePreview(
     server,
-    { open, message } as unknown as NativePreviewChannelAdapter,
+    {
+      open,
+      message,
+      startEncodedVideo: video.startEncodedVideo,
+    } as unknown as NativePreviewChannelAdapter,
     identity,
   );
   await new Promise<void>((resolve) =>
@@ -172,6 +181,59 @@ test("bounds oversized and binary input before dispatch", async () => {
     }
     expect(f.open).not.toHaveBeenCalled();
     expect(f.message).not.toHaveBeenCalled();
+  } finally {
+    await f.close();
+  }
+});
+
+test("a video open on this computer streams on the same socket and stops with the lease", async () => {
+  const stop = vi.fn();
+  const startEncodedVideo = vi.fn(async ({ deliver }) => {
+    queueMicrotask(() =>
+      deliver(
+        {
+          codec: "avc1.64001f",
+          keyframe: true,
+          width: 750,
+          height: 1334,
+          timestampUs: 1,
+          bytes: new Uint8Array([0, 0, 0, 1, 0x65]),
+        },
+        new AbortController().signal,
+      ),
+    );
+    return { stop, done: new Promise<void>(() => {}) };
+  });
+  const f = await fixture(false, { video: true, startEncodedVideo });
+  try {
+    f.lease.frameChunkRecordBytes = NATIVE_PREVIEW_FRAME_V3_RECORD_BYTES;
+    const ws = f.peer();
+    await connected(ws);
+    const response = reply(ws);
+    ws.send(JSON.stringify({ ...request, version: 5 }));
+    const opened = NativePreviewOpenedV5Schema.parse(await response);
+    expect(opened.video).toBe(true);
+    // The same computer keeps what its v4 open had.
+    expect(opened.frameChunkRecordBytes).toBe(NATIVE_PREVIEW_FRAME_V3_RECORD_BYTES);
+    expect(opened.idleDeadlineAt).toBe(f.lease.idleDeadlineAt);
+    expect(f.open).toHaveBeenCalledWith(expect.objectContaining({ version: 4 }));
+    const record = new Promise<boolean>((resolve) =>
+      ws.on("message", (_data, binary) => binary && resolve(true)),
+    );
+    ws.send(
+      JSON.stringify({
+        type: "lyre.native.stream.start",
+        sessionId: "session",
+        grantId: "grant",
+        generation: 1,
+        stream: 1,
+      }),
+    );
+    expect(await record).toBe(true);
+    const close = closed(ws);
+    f.controller.abort();
+    expect(await close).toBe(4003);
+    await vi.waitFor(() => expect(stop).toHaveBeenCalled());
   } finally {
     await f.close();
   }

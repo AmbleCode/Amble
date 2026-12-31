@@ -27,6 +27,7 @@ export async function createNativeSimulatorChannel(
   options: NativeSimulatorChannelOptions,
 ): Promise<NativeSimulatorChannel> {
   let inactivityRoute: "local" | "relay" | undefined;
+  let route: PreviewRouteName | undefined;
   const open = options.openChannel ?? nativeSimulatorChannelOpener(options);
   const channel = await createChannel({
     ...options,
@@ -38,12 +39,42 @@ export async function createNativeSimulatorChannel(
         "selectedOffer" in transport
           ? PreviewOfferSchema.safeParse(transport.selectedOffer)
           : undefined;
-      if (selected?.success) inactivityRoute = "version" in selected.data ? "local" : "relay";
+      if (selected?.success) {
+        inactivityRoute = "version" in selected.data ? "local" : "relay";
+        if (!("version" in selected.data)) route = "relay";
+        else route = selected.data.overlay ? "overlay" : "lan";
+      }
       return transport;
     },
   });
   return Object.assign(
     await attachNativeVideo(channel, options.signal, options.enableVideoRelayRetry === true),
-    { inactivityRoute },
+    {
+      inactivityRoute,
+      route,
+      // Only the pinned handshake a viewer would make, then closed: no lease is opened.
+      async probeRoute() {
+        const offer = options.offer;
+        if (!("version" in offer) || (route !== "relay" && route !== "overlay")) return false;
+        const better = route === "relay" ? (["direct", "overlay"] as const) : (["direct"] as const);
+        for (const name of better) {
+          if (!offer[name]) continue;
+          const only = {
+            ...offer,
+            direct: undefined,
+            overlay: undefined,
+            relay: undefined,
+            [name]: offer[name],
+          };
+          try {
+            (await open(only, options.signal)).close();
+            return true;
+          } catch {
+            if (options.signal?.aborted) return false;
+          }
+        }
+        return false;
+      },
+    },
   );
 }

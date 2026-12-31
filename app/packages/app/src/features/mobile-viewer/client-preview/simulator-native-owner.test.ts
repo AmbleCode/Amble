@@ -247,3 +247,39 @@ test("native media notifications cannot cross a stopped viewer", async () => {
     "PREVIEW_ACCESS_DENIED",
   );
 });
+
+test("live video and the route reach the viewer, and nothing arrives after it closes", async () => {
+  const stop = vi.fn();
+  let listener!: Parameters<NonNullable<NativeSimulatorChannel["stream"]>["start"]>[0];
+  const f = fixture();
+  f.connect.mockImplementation(async () => ({
+    ...f.channel,
+    route: "overlay" as const,
+    probeRoute: async () => true,
+    stream: {
+      start: (value: typeof listener) => {
+        listener = value;
+        return { stop };
+      },
+    },
+  }));
+  const opened = await f.bridge.simulatorOpen({ viewerId: id, connectionId: "saved" });
+  expect(opened).toMatchObject({ video: true, route: "overlay" });
+  expect(f.connect).toHaveBeenCalledWith(expect.objectContaining({ liveVideo: true }));
+  await expect(f.bridge.simulatorProbeRoute!({ viewerId: id })).resolves.toBe(true);
+  const units = vi.fn();
+  const ended = vi.fn();
+  const end = f.bridge.simulatorStream!({ viewerId: id }, { units, ended });
+  await listener.units([]);
+  expect(units).toHaveBeenCalledOnce();
+  end();
+  expect(stop).toHaveBeenCalledOnce();
+  await f.bridge.simulatorClose({ viewerId: id });
+  await listener.units([]);
+  listener.ended("ended");
+  expect(units).toHaveBeenCalledOnce();
+  expect(ended).not.toHaveBeenCalled();
+  expect(() => f.bridge.simulatorStream!({ viewerId: id }, { units, ended })).toThrow(
+    "PREVIEW_ACCESS_DENIED",
+  );
+});

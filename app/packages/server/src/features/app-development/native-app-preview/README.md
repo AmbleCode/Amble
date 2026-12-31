@@ -233,21 +233,27 @@ still attaches its car and takes its touches through baguette; serve-sim capture
 its size. serve-sim's own web server and token are not used. A frame whose size differs from the
 admitted viewport (rotation) ends the video source rather than being cropped.
 
-### Live video for a viewer on another computer
+### Live video for preview viewers
 
-The desktop app shows an Apple Simulator on another computer as live video. It asks with native
-preview version 5; a host that predates it refuses that open and the viewer opens again as before.
-The host answers `video: true` only for a target that declares `liveVideo` (a portrait iPhone
-screen with serve-sim present; iPad, iPhone Duo, Apple Watch and CarPlay keep screenshots). Any other target is served exactly as a screenshot viewer.
+The desktop app, the phone app and the web app show an Apple Simulator as live video. A viewer asks
+with native preview version 5; a host that predates it refuses that open and the viewer opens again
+as before. The host answers `video: true` only for a target that declares `liveVideo` (a portrait
+iPhone screen with serve-sim present; iPad, iPhone Duo, Apple Watch and CarPlay keep screenshots).
+Any other target is served exactly as a screenshot viewer.
 
 The pictures travel on the preview channel the viewer already holds (`stream-delivery.ts`), over
-whichever route that channel took: LAN first, then the overlay network, then the relay. Every
-record passes the same live lease and grant check as a screenshot. The viewer acknowledges what it
-has decoded, so a slow route makes the encoder wait and then lowers the bitrate; a relayed route
-is batched to send fewer messages than screenshot polling. If the stream stops, screenshots carry
-on in the same session.
+whichever route that channel took: LAN first, then the overlay network, then the relay. A viewer on
+the same computer uses the owner IPC socket (`local-viewer.ts`), and its video open keeps the larger
+screenshot records and the idle notice. Every record passes the same live lease and grant check as
+a screenshot. The viewer acknowledges what it has decoded, so a slow route makes the encoder wait
+and then lowers the bitrate; a relayed route is batched to send fewer messages than screenshot
+polling. If the stream stops, screenshots carry on in the same session.
 
-Android, CarPlay, the same computer, phones and browsers keep screenshots.
+Decoding uses what the viewer's system already has: WebCodecs in the desktop app and in a browser
+on a secure page, and the same in the system WebView on phones (`live-player-page.ts`, which loads
+nothing from any server; iOS 16.4 or later). A viewer that cannot decode keeps screenshots.
+
+Android and CarPlay targets keep screenshots.
 `ios-selection.ts` selects shared Debug schemes from bounded gateway metadata; it does
 not evaluate Xcode projects or replace build-time selection validation.
 
