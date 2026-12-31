@@ -124,9 +124,20 @@ export interface TerminalWorkerSources {
 function installedSources(): TerminalWorkerSources {
   const require = createRequire(import.meta.url);
   return {
-    bundleDirectory: fileURLToPath(new URL("../terminal-worker/", import.meta.url)),
+    bundleDirectory: installedBundleDirectory(import.meta.url),
     nodePtyDirectory: path.dirname(require.resolve("node-pty/package.json")),
   };
+}
+
+/**
+ * The build also compiles this module to dist/src, which the supervisor imports. The bundle is only
+ * under dist/server, so that copy has to look there or it would delete the copy the daemon keeps.
+ */
+export function installedBundleDirectory(moduleUrl: string): string {
+  const [beside, inServer] = ["../terminal-worker/", "../../server/terminal-worker/"].map((to) =>
+    fileURLToPath(new URL(to, moduleUrl)),
+  );
+  return existsSync(path.join(beside, TERMINAL_WORKER_BUNDLE_NAME)) ? beside : inServer;
 }
 
 function contentHash(input: TerminalWorkerSources): string {
@@ -334,11 +345,27 @@ export interface PruneTerminalWorkerRuntimesResult {
   failed: Array<{ directory: string; error: string }>;
 }
 
-/** How the name of this installation's own copy ends, or null when there is none to keep. */
-function ownCopySuffix(sources?: TerminalWorkerSources): string | null {
+export interface PruneTerminalWorkerRuntimesOptions {
+  /** The running version, when known. Without it, every copy with this build's contents stays. */
+  paseoVersion?: string;
+  /** Defaults to this installation's files. */
+  sources?: TerminalWorkerSources;
+}
+
+/** Recognizes this installation's own copy by name, or null when there is none to keep. */
+function ownCopyMatcher({
+  paseoVersion,
+  sources,
+}: PruneTerminalWorkerRuntimesOptions): ((name: string) => boolean) | null {
   if (!sources && import.meta.url.endsWith(".ts")) return null;
   try {
-    return `-${contentHash(sources ?? installedSources())}`;
+    const installation = sources ?? installedSources();
+    if (paseoVersion !== undefined) {
+      const own = runtimeName({ ...installation, paseoVersion });
+      return (name) => name === own;
+    }
+    const suffix = `-${contentHash(installation)}`;
+    return (name) => name.endsWith(suffix);
   } catch {
     return null;
   }
@@ -352,12 +379,12 @@ function ownCopySuffix(sources?: TerminalWorkerSources): string | null {
  */
 export async function pruneTerminalWorkerRuntimes(
   paseoHome: string,
-  installation?: TerminalWorkerSources,
+  options: PruneTerminalWorkerRuntimesOptions = {},
 ): Promise<PruneTerminalWorkerRuntimesResult> {
   const copied = new Set(copiesInProgress);
   copiedDuringPrune.add(copied);
   try {
-    return await pruneUnusedRuntimes(paseoHome, copied, ownCopySuffix(installation));
+    return await pruneUnusedRuntimes(paseoHome, copied, ownCopyMatcher(options));
   } finally {
     copiedDuringPrune.delete(copied);
   }
@@ -366,7 +393,7 @@ export async function pruneTerminalWorkerRuntimes(
 async function pruneUnusedRuntimes(
   paseoHome: string,
   copied: ReadonlySet<string>,
-  ownSuffix: string | null,
+  isOwnCopy: ((name: string) => boolean) | null,
 ): Promise<PruneTerminalWorkerRuntimesResult> {
   const result: PruneTerminalWorkerRuntimesResult = { removed: [], failed: [] };
   const root = terminalWorkerDirectory(paseoHome);
@@ -385,7 +412,7 @@ async function pruneUnusedRuntimes(
   }
   for (const name of names) {
     if (inUse.has(name) || copied.has(name)) continue;
-    if (ownSuffix && !name.startsWith(TEMP_PREFIX) && name.endsWith(ownSuffix)) continue;
+    if (!name.startsWith(TEMP_PREFIX) && isOwnCopy?.(name)) continue;
     const directory = path.join(root, name);
     // A temporary copy can be renamed into place after it was listed, so look for it again.
     const required = name.startsWith(TEMP_PREFIX)

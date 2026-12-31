@@ -12,9 +12,10 @@ import {
 } from "node:fs";
 import { builtinModules } from "node:module";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { isPlatform } from "../test-utils/platform.js";
 import {
+  installedBundleDirectory,
   prepareTerminalWorkerRuntime,
   pruneTerminalWorkerRuntimes,
   TerminalWorkerRuntimeError,
@@ -246,10 +247,40 @@ describe("terminal worker runtime copy", () => {
       ...other,
     });
 
-    const result = await pruneTerminalWorkerRuntimes(home, installed);
+    const result = await pruneTerminalWorkerRuntimes(home, { sources: installed });
 
     expect(result.removed).toEqual([path.join(terminalWorkerDirectory(home), old.runtime!)]);
     expect(existsSync(own.scriptPath)).toBe(true);
+  });
+
+  it("tells this version's copy from another version's when the files are the same", async () => {
+    const home = makeDir("tw-runtime-home-");
+    const installed = makeSources();
+    const prepare = (paseoVersion: string) =>
+      prepareTerminalWorkerRuntime({ paseoHome: home, paseoVersion, ...installed });
+    const own = await prepare("1.0.0");
+    const old = await prepare("0.9.0");
+
+    // The supervisor and the CLI do not say which version they are, so both stay.
+    expect((await pruneTerminalWorkerRuntimes(home, { sources: installed })).removed).toEqual([]);
+    const result = await pruneTerminalWorkerRuntimes(home, {
+      paseoVersion: "1.0.0",
+      sources: installed,
+    });
+
+    expect(result.removed).toEqual([path.join(terminalWorkerDirectory(home), old.runtime!)]);
+    expect(existsSync(own.scriptPath)).toBe(true);
+  });
+
+  it("finds the bundle from both compiled copies of the module", () => {
+    const dist = makeDir("tw-dist-");
+    const bundle = path.join(dist, "server", "terminal-worker");
+    mkdirSync(bundle, { recursive: true });
+    writeFileSync(path.join(bundle, "terminal-worker.mjs"), "export {};\n");
+    for (const tree of ["server", "src"]) {
+      const module = path.join(dist, tree, "terminal", "terminal-worker-runtime.js");
+      expect(path.resolve(installedBundleDirectory(pathToFileURL(module).href))).toBe(bundle);
+    }
   });
 
   it("leaves a copy that is still being written", async () => {
