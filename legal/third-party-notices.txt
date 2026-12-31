@@ -5226,6 +5226,10 @@ The recap prompt and its limits are adapted from the Recap plugin in paseo-plugi
 (https://github.com/kingsleydon/paseo-plugins, commit 203baff), MIT License, Copyright (c) 2026
 Kingsley. The licence text is legal/licenses/paseo-plugins-recap-MIT.txt.
 
+USAGE LIMIT PACE MARKER, built into Amble
+Adapted from Usage Pace (https://github.com/themattvision/paseo-usage-pace, commit f7ad1e5),
+MIT License, Copyright (c) 2026 Matteo Zampieri.
+
 GIT HISTORY, built into Amble
 Adapted from paseo-git-tree (https://github.com/ZFhuang/paseo-git-tree, commit 8c99642),
 MIT License, Copyright (c) 2025 Zifeng Huang.

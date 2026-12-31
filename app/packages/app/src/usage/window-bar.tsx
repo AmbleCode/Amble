@@ -15,7 +15,7 @@ import {
 } from "./format";
 import { UsageMeter } from "./meter";
 import { displayPercent, usagePinRowLabel } from "./model";
-import { usagePace } from "./pace";
+import { usageLowLimit, usagePace, usagePaceMarker } from "./pace";
 import { UsagePinGlyph, UsagePinRow, type UsagePinProps } from "./pin-row";
 import { UsageDatapointLine } from "./datapoint-line";
 import type { UsageDisplayAs } from "./preferences";
@@ -48,13 +48,30 @@ export function UsageWindowBar({
 
   const value =
     shownPct != null ? formatDisplayPct(shownPct, displayAs, i18n.resolvedLanguage, t) : "—";
-  const datapoints = [countdown, exactTime, forecast?.label ?? null];
+  const even = usagePaceMarker(window, forecastAt, now);
+  const overPct = even ? Math.round(even.overPct) : 0;
+  const overPace =
+    overPct >= 1
+      ? t("providerUsage.timing.overPace", {
+          defaultValue: "{{percent}}% over pace",
+          percent: overPct,
+        })
+      : null;
+  const low = usageLowLimit(window, forecastAt, now);
+  // A run-out forecast and a spent limit already have their own words.
+  const lowLabel =
+    low?.kind === "low" && low.remainingPct > 0
+      ? t("providerUsage.timing.lowLimit", { defaultValue: "Low limit" })
+      : null;
+  const datapoints = [lowLabel, countdown, exactTime, forecast?.label ?? null, overPace];
   const content = {
     label: formatProviderUsageLabel(window.id, window.label, t),
     value,
     datapoints,
     percent: shownPct ?? 0,
-    tone: forecast?.tone ?? windowTone(window),
+    tone: low?.kind === "low" ? "danger" : (forecast?.tone ?? windowTone(window)),
+    // The bar fills with what is shown, so the marker flips with the used/remaining preference.
+    marker: even ? (displayAs === "used" ? even.elapsedPct : 100 - even.elapsedPct) : undefined,
   };
   const selectionState = useMemo(() => ({ selected: selection?.selected }), [selection?.selected]);
   if (selection) {
@@ -66,7 +83,7 @@ export function UsageWindowBar({
         accessibilityLabel={usagePinRowLabel({
           pinLabel: selection.label,
           value,
-          trailing: [countdown, exactTime].filter(Boolean).join(" · "),
+          trailing: [lowLabel, countdown, exactTime, overPace].filter(Boolean).join(" · "),
         })}
         aria-pressed={selection.selected}
         style={styles.selectionRow}
@@ -94,6 +111,7 @@ function WindowRowContent({
   datapoints,
   percent,
   tone,
+  marker,
   pinnable,
   pinned,
   selected,
@@ -103,6 +121,7 @@ function WindowRowContent({
   datapoints: readonly (string | null)[];
   percent: number;
   tone: UsageTone;
+  marker?: number;
   pinnable: boolean;
   pinned: boolean;
   selected?: boolean;
@@ -123,7 +142,7 @@ function WindowRowContent({
           </View>
         ) : null}
       </View>
-      <UsageMeter percent={percent} tone={tone} />
+      <UsageMeter percent={percent} tone={tone} marker={marker} />
       <UsageDatapointLine datapoints={datapoints} />
     </>
   );

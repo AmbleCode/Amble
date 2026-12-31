@@ -25,12 +25,19 @@ export function UsageMeter({
   tone,
   quiet = false,
   style,
+  marker,
 }: {
   percent: number;
   tone: UsageTone;
   quiet?: boolean;
   style?: StyleProp<ViewStyle>;
+  /** Percent along the track to draw a tick at, such as where even use would be. */
+  marker?: number;
 }) {
+  const markerStyle = useMemo<StyleProp<ViewStyle>>(
+    () => (marker === undefined ? null : [styles.marker, { left: `${clampPct(marker)}%` }]),
+    [marker],
+  );
   const fillWidth = clampPct(percent);
   const fillStyle = useMemo<StyleProp<ViewStyle>>(
     () => [styles.fill, quiet ? styles.fillQuiet : fillToneStyle(tone), { width: `${fillWidth}%` }],
@@ -39,6 +46,7 @@ export function UsageMeter({
   return (
     <View style={[styles.track, style]}>
       <View style={fillStyle} />
+      {marker !== undefined ? <View style={markerStyle} testID="usage-pace-marker" /> : null}
     </View>
   );
 }
@@ -49,6 +57,14 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: 2,
     backgroundColor: theme.colors.surface3,
     overflow: "hidden",
+  },
+  marker: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    width: 2,
+    marginLeft: -1,
+    backgroundColor: theme.colors.foreground,
   },
   // Follows the track, so a caller that sizes the track sizes the bar.
   fill: {
