@@ -227,6 +227,28 @@ describe("terminal worker runtime copy", () => {
     expect(existsSync(socketDirectory)).toBe(true);
   });
 
+  it("keeps this installation's copy when no record names it", async () => {
+    const home = makeDir("tw-runtime-home-");
+    const installed = makeSources();
+    const other = makeSources();
+    writeFileSync(path.join(other.bundleDirectory, "terminal-worker.mjs"), "// an older build");
+    const own = await prepareTerminalWorkerRuntime({
+      paseoHome: home,
+      paseoVersion: "1.0.0",
+      ...installed,
+    });
+    const old = await prepareTerminalWorkerRuntime({
+      paseoHome: home,
+      paseoVersion: "0.9.0",
+      ...other,
+    });
+
+    const result = await pruneTerminalWorkerRuntimes(home, installed);
+
+    expect(result.removed).toEqual([path.join(terminalWorkerDirectory(home), old.runtime!)]);
+    expect(existsSync(own.scriptPath)).toBe(true);
+  });
+
   it("leaves a copy that is still being written", async () => {
     const home = makeDir("tw-runtime-home-");
     const executableSource = path.join(makeDir("tw-executable-"), "Amble.exe");
