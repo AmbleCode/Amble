@@ -12,7 +12,7 @@ export interface DirectoryWatcher {
  * came from outside the daemon must go through this first.
  *
  * Windows reports events under their long names. When the watched path holds an
- * 8.3 short name (`C:\\Users\\RUNNER~1`), libuv finds that an event is not under
+ * 8.3 short name (`C:\\Users\\example~1`), libuv finds that an event is not under
  * the watched path and aborts the whole process (`!_wcsnicmp(filename, dir,
  * dirlen)` in `fs-event.c`), which no `try` or `error` listener can catch. The
  * promise form of `realpath` expands short names; `realpathSync` does not.

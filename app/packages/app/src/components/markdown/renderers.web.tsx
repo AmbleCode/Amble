@@ -130,7 +130,7 @@ function resolveWebLinkTooltip(input: {
 }): WebLinkTooltipState {
   const { forgeUrl, tooltipPath, rawDestination, rawTitle, visibleText } = input;
   const knownDestination = forgeUrl ?? tooltipPath ?? null;
-  // File tokens like `README.md:10` or `C:\Users\Me\App.ts` parse as valid schemes in `new URL`;
+  // File tokens like `README.md:10` or `C:\Users\example\App.ts` parse as valid schemes in `new URL`;
   // require `isExternalHref` so unresolved file links do not show a lowercased pseudo-URL.
   const classified =
     !knownDestination && rawDestination && isExternalHref(rawDestination)
