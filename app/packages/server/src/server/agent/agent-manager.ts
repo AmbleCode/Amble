@@ -3872,14 +3872,14 @@ export class AgentManager {
     await this.requireHistory(id);
     const rows = await this.timeline.readRows({ agentId: id });
     return rows.map((row) => row.item);
+  }
+
   /**
    * A live entry stays in the map while idle runtime cleanup closes it, but using it would
    * race the close. Callers must take the loader's close barrier instead of the live entry.
    */
   private hasUsableResidentRuntime(agentId: string): boolean {
     return this.agents.has(agentId) && !this.collectingRuntimes.has(agentId);
-  }
-
   }
 
   /** Quiesced snapshot of the canonical timeline; fails when a write may still be pending. */

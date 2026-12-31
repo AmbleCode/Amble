@@ -128,9 +128,12 @@ interface FakeAgentSessionOptions {
   onInterrupt?: () => void;
   beforeSetMode?: (modeId: string) => Promise<void>;
   historyEvents?: readonly AgentStreamEvent[];
+  onSession?: TestAgentClientOptions["onSession"];
 }
 
 export interface TestAgentClientOptions {
+  /** Each opened session, so a test can emit provider events of its own. */
+  onSession?: (session: { emit: (event: AgentStreamEvent) => void }) => void;
   beforeCreateSession?: (config: AgentSessionConfig) => Promise<void>;
   beforeResumeSession?: (handle: AgentPersistenceHandle) => Promise<void>;
   closeSession?: () => Promise<void>;
@@ -438,6 +441,7 @@ class FakeAgentSession implements AgentSession {
     this.onStartTurn = options.onStartTurn;
     this.beforeTurnComplete = options.beforeTurnComplete;
     this.historyEvents = options.historyEvents;
+    options.onSession?.(this);
     this.historyPath = path.join(
       tmpdir(),
       "paseo-fake-provider-history",
@@ -539,6 +543,10 @@ class FakeAgentSession implements AgentSession {
     return () => {
       this.subscribers.delete(callback);
     };
+  }
+
+  emit(event: AgentStreamEvent): void {
+    this.notifySubscribers(event);
   }
 
   private notifySubscribers(event: AgentStreamEvent): void {
@@ -1378,6 +1386,7 @@ class FakeAgentClient implements AgentClient {
       onInterrupt: this.options.onInterrupt,
       beforeSetMode: this.options.beforeSetMode,
       historyEvents: this.options.historyEvents,
+      onSession: this.options.onSession,
     });
   }
 
@@ -1400,6 +1409,7 @@ class FakeAgentClient implements AgentClient {
       providerName: this.provider,
       config: cfg,
       supportsMcpServers: this.options.supportsMcpServers,
+      capabilities: this.options.capabilities,
       sessionId: handle.sessionId,
       memoryMarker: typeof marker === "string" ? marker : null,
       closeSession: this.options.closeSession,
@@ -1409,6 +1419,7 @@ class FakeAgentClient implements AgentClient {
       onInterrupt: this.options.onInterrupt,
       beforeSetMode: this.options.beforeSetMode,
       historyEvents: this.options.historyEvents,
+      onSession: this.options.onSession,
     });
   }
 

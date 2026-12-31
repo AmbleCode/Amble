@@ -1,8 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdtemp, rm } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { afterEach, describe, expect, onTestFinished, test } from "vitest";
 
 import { createTestLogger } from "../../../test-utils/test-logger.js";

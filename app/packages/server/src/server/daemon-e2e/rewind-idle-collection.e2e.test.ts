@@ -2,9 +2,10 @@ import { randomUUID } from "node:crypto";
 import pino from "pino";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 
+import type { AgentStreamEvent } from "../agent/agent-sdk-types.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestAgentClient } from "../test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestPaseoDaemon, type TestAmbleDaemon } from "../test-utils/paseo-daemon.js";
 import { createIdleRuntimeSweep } from "../test-utils/idle-runtime-sweep.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 import { fetchTimelineItems, userMessageIdForToken } from "./test-utils/rewind-helpers.js";
@@ -12,13 +13,13 @@ import { fetchTimelineItems, userMessageIdForToken } from "./test-utils/rewind-h
 const REWIND_CAPABILITIES = { supportsRewindConversation: true };
 
 describe("daemon E2E - rewind after idle runtime collection", () => {
-  let daemon: TestPaseoDaemon;
+  let daemon: TestAmbleDaemon;
   let client: DaemonClient;
 
   beforeAll(async () => {
     // The fake provider echoes each prompt back as its own user_message, as real
     // providers do, so the submitted prompt gains a provider message id for rewind.
-    let activeSession: { emit: (event: unknown) => void } | undefined;
+    let activeSession: { emit: (event: AgentStreamEvent) => void } | undefined;
     daemon = await createTestPaseoDaemon({
       agentClients: {
         claude: createTestAgentClient("claude", {
