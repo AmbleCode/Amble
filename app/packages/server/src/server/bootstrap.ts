@@ -5680,6 +5680,7 @@ async function assembleAmbleDaemon({
               wsServer?.evictAgentNotificationState(agentId),
             );
             // Queues are restored before anything can prompt an agent or observe it as finished.
+            await wsServer.restorePreLoadSends();
             await wsServer.agentMessages.start({
               waitForResume: (agentId) =>
                 restartRecovery.waitForResume(agentId, new AbortController().signal),
