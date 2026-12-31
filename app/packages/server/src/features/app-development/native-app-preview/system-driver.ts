@@ -60,6 +60,7 @@ export function createSystemNativePreviewDriver(options: {
         addonPath: serveSimAddon,
         orientation: (simulatorId, signal, screen) =>
           simulatorControl.orientation(simulatorId, signal, screen),
+        goHome: (simulatorId, signal) => simulatorControl.home(simulatorId, signal),
         ...(duoHelper ? { duoHelper } : {}),
         inputShadowed: (simulatorId, signal) =>
           legacyInputShadowed({

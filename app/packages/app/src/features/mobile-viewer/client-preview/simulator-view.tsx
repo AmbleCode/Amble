@@ -45,6 +45,7 @@ import { usePreviewActivity } from "@/features/preview-lifecycle/preview-idle";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import { simulatorRatingOutcome } from "./viewer-rating-outcome";
 import { screenGeometry, screenShapeFor } from "./screen-shape";
+import { areInAppSubscriptionsEnabled } from "@/features/account-billing/subscriptions/availability/index";
 import { usePreviewRating } from "@/features/navigation/product-help/rating-prompt/index";
 
 const MAX_INPUT_QUEUE = 8;
@@ -60,6 +61,7 @@ const SAFE_DIAGNOSTICS = new Set([
   "PREVIEW_CONNECTION_TIMEOUT",
   "PREVIEW_DISCONNECTED",
   "PREVIEW_CLIENT_FAILED",
+  "PREVIEW_PAID_REQUIRED",
   "NATIVE_CHANNEL_BUSY",
   "NATIVE_INPUT_DENIED",
   "NATIVE_INPUT_INVALID",
@@ -1428,6 +1430,7 @@ function SimulatorFrameMedia({ model }: { model: SimulatorViewModel }) {
 function SimulatorFramePicture({ model }: { model: SimulatorViewModel }) {
   const { video, generationRef, stoppedRef, videoReadyRef, setVideo, image, imageSource, status } =
     model;
+  const { diagnostic } = model;
   const onReady = useCallback(() => {
     if (video?.generation === generationRef.current && !stoppedRef.current)
       videoReadyRef.current = true;
@@ -1455,8 +1458,20 @@ function SimulatorFramePicture({ model }: { model: SimulatorViewModel }) {
         testID="simulator-frame"
       />
     );
+  if (diagnostic === "PREVIEW_PAID_REQUIRED") return <SimulatorPaidPlanNotice />;
   return (
     <Text style={styles.placeholder}>{status === "connecting" ? "Connecting…" : "No frame"}</Text>
+  );
+}
+
+/** Store builds without in-app plans must not send people to buy one. */
+function SimulatorPaidPlanNotice() {
+  return (
+    <Text accessibilityRole="alert" style={styles.placeholder}>
+      {areInAppSubscriptionsEnabled()
+        ? "This needs a paid plan. Viewing from outside the computer’s network is part of Amble Premium and above. On the same network it works on Free."
+        : "Remote viewing is unavailable here. Connect from the computer’s local network."}
+    </Text>
   );
 }
 

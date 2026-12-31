@@ -26,7 +26,7 @@ test("does not send new fields to older hosts", () => {
   });
   expect(nativeTargetGrant(target)).toBe("control");
 });
-test("negotiates watch inventory and requests only view authority", () => {
+test("negotiates watch inventory; only a host's viewOnly keeps it from control", () => {
   const watch = { ...target, platform: "watchos" as const, viewOnly: true };
   expect(nativeInspectionAction(false, true)).toEqual({ kind: "inspect", includeWatchos: true });
   expect(createStartAction(watch, "target")).toEqual({
@@ -36,7 +36,7 @@ test("negotiates watch inventory and requests only view authority", () => {
     includeWatchos: true,
   });
   expect(nativeTargetGrant(watch)).toBe("view");
-  expect(nativeTargetGrant({ ...watch, viewOnly: undefined })).toBe("view");
+  expect(nativeTargetGrant({ ...watch, viewOnly: undefined })).toBe("control");
 });
 test("retains Android variant selection", () => {
   expect(

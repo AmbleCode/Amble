@@ -58,6 +58,8 @@ export interface SimulatorControl {
    */
   take(simulatorId: string, signal: AbortSignal): Promise<boolean>;
   orientation(simulatorId: string, signal: AbortSignal, screen?: string): Promise<UiOrientation>;
+  /** Brings the home screen forward without sending input. */
+  home(simulatorId: string, signal: AbortSignal): Promise<boolean>;
 }
 
 export function createSimulatorControl(options: SimulatorControlOptions): SimulatorControl {
@@ -109,6 +111,10 @@ export function createSimulatorControl(options: SimulatorControlOptions): Simula
     async orientation(simulatorId, signal, screen) {
       const result = await simctl(["io", simulatorId, "enumerate"], signal);
       return (result.exitCode === 0 && parseUiOrientation(result.stdout, screen)) || "portrait";
+    },
+    async home(simulatorId, signal) {
+      const result = await simctl(["launch", simulatorId, "com.apple.springboard"], signal);
+      return result.exitCode === 0;
     },
   };
 }

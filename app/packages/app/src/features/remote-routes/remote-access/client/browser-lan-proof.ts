@@ -2,6 +2,24 @@ import {
   OWNER_BROWSER_LAN_PROOF_WINDOW_MS,
   ownerBrowserLanProofMessage,
 } from "@getpaseo/protocol/owner-lan";
+import { readBrowserOwnerRecord } from "./store.browser";
+
+/**
+ * The same proof the control connection presents, for a preview's direct route. Absent when
+ * this browser holds no pairing with that exact computer; the preview then uses its other route.
+ */
+export async function ownerPreviewLanProof(offer: {
+  serverId: string;
+  daemonPublicKeyB64: string;
+}): Promise<string | undefined> {
+  try {
+    const record = await readBrowserOwnerRecord(offer.serverId);
+    if (record.offer.daemonPublicKeyB64 !== offer.daemonPublicKeyB64) return undefined;
+    return await browserLanProof(record.credential, offer.serverId);
+  } catch {
+    return undefined;
+  }
+}
 
 /** The host stores SHA-256(credential), so a browser can prove pairing without sending it. */
 export async function browserLanProof(credential: string, serverId: string, now = Date.now()) {

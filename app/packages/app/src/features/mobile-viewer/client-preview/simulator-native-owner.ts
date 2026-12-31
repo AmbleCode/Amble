@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { createNativeSimulatorChannel, type NativeSimulatorChannel } from "./simulator-channel";
 import type { ClientPreviewOffer, ClientPreviewBridge } from "./contracts";
+import { openRefusal } from "./open-refusal";
 import type { NativePreviewShare } from "@getpaseo/protocol/native-preview";
 import { NativePreviewShareSchema } from "@getpaseo/protocol/native-preview";
 import {
@@ -210,9 +211,9 @@ export function createNativeSimulatorViewerOwner(deps: {
           throw new Error("PREVIEW_DISCONNECTED");
         }
         return openedChannelState(channel);
-      } catch {
+      } catch (error) {
         stop(owner);
-        throw new Error("PREVIEW_ACCESS_DENIED");
+        throw openRefusal(error);
       }
     },
     simulatorVideoStream({ viewerId }) {

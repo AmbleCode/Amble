@@ -48,7 +48,11 @@ import {
   type NativePreviewOpenV3,
   type NativePreviewOpenV4,
 } from "@getpaseo/protocol/native-preview";
-import { PreviewOfferSchema, type PreviewOffer } from "@getpaseo/protocol/client-preview";
+import {
+  PreviewDenialSchema,
+  PreviewOfferSchema,
+  type PreviewOffer,
+} from "@getpaseo/protocol/client-preview";
 export interface NativeSimulatorTransport {
   send(data: string | ArrayBuffer): Promise<void>;
   message(listener: (data: string | ArrayBuffer) => void): () => void;
@@ -320,7 +324,8 @@ export async function createNativeSimulatorChannel(
     } catch (error) {
       // An unreachable host is not an old host; only a refused open is retried without video.
       const code = error instanceof NativeSimulatorChannelError ? error.code : "";
-      if (options.signal?.aborted || code === "PREVIEW_PAIRING_REFUSED") throw error;
+      const refused = code === "PREVIEW_PAIRING_REFUSED" || code === "PREVIEW_PAID_REQUIRED";
+      if (options.signal?.aborted || refused) throw error;
       if (code === "TRANSPORT_UNREACHABLE")
         throw new NativeSimulatorChannelError("PREVIEW_DISCONNECTED");
     }
@@ -380,6 +385,12 @@ async function connectTransport(
   }
 }
 
+/** A viewer has to tell "this route needs a paid plan" from a revoked or wrong grant. */
+function refusePaidDenial(response: unknown): void {
+  const denied = PreviewDenialSchema.safeParse(response);
+  if (denied.success && denied.data.code === "PREVIEW_PAID_REQUIRED")
+    throw new NativeSimulatorChannelError(denied.data.code);
+}
 async function openSimulatorChannel(
   options: NativeSimulatorChannelOptions,
   liveVideo: boolean,
@@ -442,6 +453,7 @@ async function openSimulatorChannel(
     );
     if (closed || signal?.aborted) throw new NativeSimulatorChannelError("PREVIEW_DISCONNECTED");
     observeNativePreviewResponse(options.observe, opened);
+    refusePaidDenial(opened);
     const validated = diagnoseNativePreview(options.observe, "native-binding", () => {
       const parsed = NativePreviewOpenedAnySchema.parse(opened);
       const admittedBinding = Object.freeze(NativePreviewBindingSchema.parse(parsed.binding));

@@ -139,6 +139,7 @@ import {
   createOwnerOverlayStore,
   openOwnerOverlayDoor,
   startOwnerLanListener,
+  allowsPairedBrowser,
   createOwnerLanRearm,
   startDesktopOwnerIpcListener,
   stopDesktopOwnerIpcListener,
@@ -5939,6 +5940,15 @@ async function assembleAmbleDaemon({
                     daemonKeyPair.keyPair,
                     privatePreview,
                     "lan",
+                    undefined,
+                    // Only while the control door is open: preview never admits a browser
+                    // that could not already reach this computer directly.
+                    (origin, protocols) =>
+                      ownerLan?.available() === true &&
+                      allowsPairedBrowser(origin, protocols, {
+                        access: remoteOwner.access,
+                        serverId,
+                      }),
                   ),
                 )) ?? undefined;
               lanPreviewEndpoint = lanPreviewDirect?.endpoint;

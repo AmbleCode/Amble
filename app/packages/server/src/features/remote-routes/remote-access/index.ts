@@ -28,7 +28,7 @@ import {
 } from "@getpaseo/protocol/owner-preview";
 import type { PreviewOffer } from "@getpaseo/protocol/client-preview";
 import { WORKSPACE_SHARE_FRAME_PREFIX } from "@getpaseo/protocol/workspace-share";
-export { startOwnerLanListener } from "./owner-lan-listener.js";
+export { startOwnerLanListener, allowsPairedBrowser } from "./owner-lan-listener.js";
 export { OwnerLanSettings } from "./owner-lan-settings.js";
 export { createOwnerLanRearm, type OwnerLanRearm } from "./owner-lan-rearm.js";
 export {

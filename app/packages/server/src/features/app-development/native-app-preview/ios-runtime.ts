@@ -183,9 +183,13 @@ async function prepareSelectedInput(options: SystemIosPreviewSelection, target: 
 const CONTROL_CHECK_MS = 2_000;
 const SHUTDOWN_CHECK_MS = 10_000;
 
-/** A car's screen has its own input, and without serve-sim there is no direct input to keep. */
+/**
+ * A car's screen has its own input, a Duo's goes through a guest helper Device Hub does not block,
+ * and without serve-sim there is no direct input to keep.
+ */
 function directControl(options: SystemIosPreviewSelection): SimulatorControl | undefined {
-  return options.serveSim && !options.carPlay ? options.simulatorControl : undefined;
+  const own = options.carPlay || isDuo(options.deviceType);
+  return options.serveSim && !own ? options.simulatorControl : undefined;
 }
 
 /** The first event of an action, never the middle of a drag. */

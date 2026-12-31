@@ -251,6 +251,15 @@ test("a watch presses its crown and side button, not a home screen", async () =>
   expect(f.fake.hid.button).not.toHaveBeenCalledWith("home");
 });
 
+test("a watch Home that Device Hub blocks fails instead of reporting success", async () => {
+  const f = inputFixture(true);
+  const bridge = await start(f, "watchos");
+  await expect(bridge.sendInput({ input: { kind: "button", value: "home" } })).rejects.toThrow(
+    "NATIVE_INPUT_FAILED",
+  );
+  expect(f.fallback).not.toHaveBeenCalled();
+});
+
 test("rotation turns the screen through serve-sim", async () => {
   const f = inputFixture();
   const bridge = await start(f);
@@ -263,11 +272,13 @@ test("rotation turns the screen through serve-sim", async () => {
 function duoFixture(options: { helper?: string; turned?: UiOrientation; held?: boolean } = {}) {
   const fake = addon();
   const orientation = vi.fn(async () => options.turned ?? "portrait");
+  const goHome = vi.fn(async () => true);
   const sim = createServeSim({
     addonPath: "/x",
     load: () => fake.loaded,
     inputShadowed: async () => options.held ?? false,
     orientation,
+    goHome,
     ...(options.helper === "" ? {} : { duoHelper: options.helper ?? "/x/serve-sim-duo-hid" }),
     launchable: async (helper) => `${helper}.copy`,
   });
@@ -292,7 +303,7 @@ function duoFixture(options: { helper?: string; turned?: UiOrientation; held?: b
       session,
     });
   const unfold = () => Object.assign(viewport, { width: 2853, height: 2007 });
-  return { fake, fallback, orientation, open, unfold };
+  return { fake, fallback, goHome, orientation, open, unfold };
 }
 
 const tap = (x: number, y: number) => [
@@ -312,6 +323,29 @@ test("a Duo folds through its guest helper, never XCTest, even with Device Hub o
   ]);
   expect(f.fake.helpers).toEqual(["/x/serve-sim-duo-hid.copy"]);
   expect(f.fallback).not.toHaveBeenCalled();
+});
+
+test("Device Hub holding input leaves a Duo its Home and rotation, and XCTest its taps", async () => {
+  const f = duoFixture({ held: true });
+  const bridge = await f.open();
+  await bridge.sendInput({ input: { kind: "button", value: "home" } });
+  await bridge.sendInput({ input: { kind: "orientation", value: "landscape" } });
+  expect(f.goHome).toHaveBeenCalledWith("SIM", expect.anything());
+  expect(f.fake.hid.button).not.toHaveBeenCalled();
+  expect(f.fake.hid.orientation).toHaveBeenCalledWith(3);
+  expect(f.fallback).not.toHaveBeenCalled();
+  for (const envelope of tap(699, 1017)) await bridge.sendInput(envelope);
+  expect(f.fake.touches).toEqual([]);
+  expect(f.fallback).toHaveBeenCalledTimes(2);
+});
+
+test("an open Duo turns the other way round, because its inner panel is mounted sideways", async () => {
+  const f = duoFixture();
+  const bridge = await f.open();
+  f.unfold();
+  await bridge.sendInput({ input: { kind: "orientation", value: "portrait" } });
+  await bridge.sendInput({ input: { kind: "orientation", value: "landscape" } });
+  expect(f.fake.hid.orientation.mock.calls).toEqual([[3], [1]]);
 });
 
 test("a Duo's touches name the lit panel and are turned on the inner one", async () => {
