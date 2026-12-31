@@ -3424,6 +3424,7 @@ export class VoiceAssistantWebSocketServer {
       tunnelManager: this.tunnelManager ?? undefined,
       mcpServer: this.mcpServer,
       getSourceLocalEndpoint: (source) => this.socketLocalEndpoints.get(source),
+      isSourceOnRelay: (source) => this.isSourceOnRelay(source),
       getConnectedHostBufferedAmount: () => {
         let total = 0;
         for (const socket of this.sessions.keys()) {
@@ -4485,6 +4486,12 @@ export class VoiceAssistantWebSocketServer {
         botLiveVoice: true,
         // COMPAT(relayConfig): added in v0.2.6, remove gate after 2027-01-31.
         ...(this.advertiseRelayConfig ? { relayConfig: true } : {}),
+        // COMPAT(relayControls): added in v0.2.10, remove gate after 2027-06-30.
+        ...(this.advertiseDaemonStatusRpc &&
+        this.advertiseRelayConfig &&
+        this.daemonRuntimeConfig?.relayControl
+          ? { relayControls: true }
+          : {}),
         // COMPAT(pushTokenRevocation): added in v0.3.2, remove gate after 2027-02-10.
         pushTokenRevocation: true,
         // COMPAT(pushNotificationPreferences): added in v0.18.0, remove gate after 2027-06-01.
@@ -5025,9 +5032,76 @@ export class VoiceAssistantWebSocketServer {
     );
   }
 
-  private async evictConnectionAfterPasswordChange(
+  private isSourceOnRelay(source: object | undefined): boolean {
+    return (
+      source !== undefined &&
+      this.socketIdentities.get(source as WebSocketLike)?.transport === "relay"
+    );
+  }
+
+  /** A session that also has a direct socket keeps working without the relay. */
+  private dependsOnRelay(connection: SessionConnection): boolean {
+    if (connection.sockets.size === 0) return connection.lastIdentity?.transport === "relay";
+    return [...connection.sockets].every((socket) => this.isSourceOnRelay(socket));
+  }
+
+  private relaySessionConnections(): SessionConnection[] {
+    const connections = new Set<SessionConnection>([
+      ...this.sessions.values(),
+      ...this.externalSessionsByKey.values(),
+    ]);
+    return [...connections].filter(
+      (connection) =>
+        connection.lifecycle !== "ephemeral-plugin" && this.dependsOnRelay(connection),
+    );
+  }
+
+  /** Clients the host would disconnect by leaving its relay, without those in reconnect grace. */
+  public countRelayClients(): number {
+    return this.relaySessionConnections().filter((connection) => connection.sockets.size > 0)
+      .length;
+  }
+
+  /**
+   * Ends every session that needs the relay, including those waiting for a client to reconnect.
+   * Sockets close before this returns. Accounts and device sign-ins are untouched.
+   */
+  public disconnectRelayClients(): void {
+    for (const connection of this.relaySessionConnections()) {
+      void this.evictConnection(connection, {
+        // "Service restart": the client's access still stands, so it keeps its sign-in.
+        closeCode: 1012,
+        closeReason: "Relay disconnected",
+        hostLinkReason: "host_offline",
+        logMessage: "Session ended because the host left its relay",
+      }).catch((error) => {
+        this.logger.warn({ err: error }, "Failed to end a relay session");
+      });
+    }
+    this.broadcastCapabilitiesUpdate();
+    this.connectedClientsNotifier.notify();
+  }
+
+  private evictConnectionAfterPasswordChange(
     connection: SessionConnection,
     closeReason: "Password required" | "Incorrect password",
+  ): Promise<void> {
+    return this.evictConnection(connection, {
+      closeCode: WS_CLOSE_DAEMON_AUTH_FAILED,
+      closeReason,
+      hostLinkReason: "permission_denied",
+      logMessage: "Session evicted after daemon password change",
+    });
+  }
+
+  private async evictConnection(
+    connection: SessionConnection,
+    options: {
+      closeCode: number;
+      closeReason: string;
+      hostLinkReason: "host_offline" | "permission_denied";
+      logMessage: string;
+    },
   ): Promise<void> {
     if (connection.lifecycle === "reconnectable") {
       if (connection.externalDisconnectCleanupTimeout) {
@@ -5039,19 +5113,19 @@ export class VoiceAssistantWebSocketServer {
       }
     }
     for (const socket of Array.from(connection.sockets)) {
-      this.hostLinks.get(socket)?.close("permission_denied");
+      this.hostLinks.get(socket)?.close(options.hostLinkReason);
       this.hostLinks.delete(socket);
       this.sessions.delete(socket);
       this.socketIdentities.delete(socket);
       this.applicationSocketLease.release(socket);
       try {
-        socket.close(WS_CLOSE_DAEMON_AUTH_FAILED, closeReason);
+        socket.close(options.closeCode, options.closeReason);
       } catch {
         // ignore close errors
       }
     }
     this.networkTunnel.revokeSession(connection.session.getSessionId());
-    await this.cleanupConnection(connection, "Session evicted after daemon password change");
+    await this.cleanupConnection(connection, options.logMessage);
   }
 
   private broadcastCapabilitiesUpdate(): void {

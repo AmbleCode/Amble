@@ -501,6 +501,8 @@ describe("current -> previous release", () => {
     // COMPAT(workspaceArchiveWarnings): client inspectWorkspaceArchive throws unless
     // features.workspaceArchiveWarnings.
     "workspace.archive.inspect.request",
+    // COMPAT(relayControls): client setRelayConfig throws unless features.relayControls.
+    "daemon.relay.set.request",
   ];
   // Replies and pushes follow a request 0.2.3 cannot send, or a queue/tunnel event only a current
   // client subscribes to. agent.queue.update and agent.timeline.rewind answer a queue request or
@@ -613,6 +615,8 @@ describe("current -> previous release", () => {
     // The reply to a request only a newer app sends.
     "plugin.connected_accounts.set.response",
     "workspace.archive.inspect.response",
+    // COMPAT(relayControls): answers only the request above.
+    "daemon.relay.set.response",
   ];
 
   test("the browser messages differ from the previous release only by device emulation and the press probe", () => {

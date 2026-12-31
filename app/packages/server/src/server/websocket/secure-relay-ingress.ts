@@ -94,6 +94,9 @@ export async function admitSecuredRelaySocket(
       },
     });
     clearTimeout(handshakeTimeout);
+    // The host can leave its relay during the handshake. Admitting a closed socket now would
+    // leave a session behind that waits for a reconnect. 2 and 3 are CLOSING and CLOSED.
+    if (socket.readyState >= 2) return;
     const encryptedSocket = createEncryptedRelaySocket({
       channel,
       emitter,
