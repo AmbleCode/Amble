@@ -147,7 +147,7 @@ async function setup(
       );
     },
     async mcp(agentId?: string) {
-      const server = recorder.launches.at(-1)!.config.mcpServers?.lyre;
+      const server = recorder.launches.at(-1)!.config.mcpServers?.amble;
       let url: string;
       let requestInit: RequestInit;
       if (agentId) {
@@ -868,7 +868,7 @@ test("a reopen that a plugin's Paseo tool name fails is retried, keeps the runni
     await writePluginSource(h, "tools-test", ambleNameClashSource);
     await h.client.reloadPlugin("tools-test");
     const manager = h.daemon.daemon.agentManager;
-    const collision = /list_agents from plugin tools-test collides with Paseo tool/;
+    const collision = /list_agents from plugin tools-test collides with Amble tool/;
     await expect(manager.reloadStalePluginSession(a.id)).rejects.toThrow(collision);
     await expect(manager.reloadStalePluginSession(a.id)).rejects.toThrow(collision);
     expect(h.launches).toHaveLength(1);
@@ -1496,7 +1496,7 @@ export default function contribute(server) {
 `;
 
 test.each([
-  { native: false, serverNames: ["lyre", "company"] },
+  { native: false, serverNames: ["amble", "company"] },
   { native: true, serverNames: ["company"] },
 ])(
   "session-open MCP servers reach launch but never saved configuration (native=$native)",

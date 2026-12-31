@@ -142,6 +142,10 @@ const NON_AUTHORITY_DAEMON_KEYS = [
   "tools",
   // Where new worktrees go; an older host uses its default folder.
   "worktreeDirectory",
+  // Added prompt text, idle updating and preview input are preferences an older host lacks anyway.
+  "defaultSystemPrompt",
+  "updateWhenIdle",
+  "previewSimulatorControl",
 ];
 
 function knownDaemonKeys(): string[] {

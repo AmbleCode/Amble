@@ -21,7 +21,15 @@ test("Context compiles, installs in an isolated owner host, persists across relo
   const root = await createTempDir("amble-context-runtime-", { cleanup: "manual" });
   const workspaceDirectory = path.join(root, "workspace");
   await mkdir(workspaceDirectory);
+  // Connections are a paid feature, so this host remembers a paid plan.
+  const paseoHomeRoot = path.join(root, "host");
+  await mkdir(path.join(paseoHomeRoot, ".paseo"), { recursive: true });
+  await writeFile(
+    path.join(paseoHomeRoot, ".paseo", "connections-plan.json"),
+    JSON.stringify({ plan: "paid", paidUntil: Date.now() + 3_600_000 }),
+  );
   const host = await createTestPaseoDaemon({
+    paseoHomeRoot,
     daemonVersion: "0.1.6",
     foundationVersion: FIRST_PARTY_FOUNDATION_VERSION,
     pluginsEnabled: true,
