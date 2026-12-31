@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { StyleSheet as NativeStyles, View } from "react-native";
+import { StyleSheet as NativeStyleSheet, View } from "react-native";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import { Buffer } from "buffer";
 import { useStableEvent } from "@/hooks/use-stable-event";
@@ -118,7 +118,7 @@ export function SimulatorLive(props: SimulatorLiveProps) {
     // Touches belong to the viewer beneath, which maps them onto the simulator.
     <View
       pointerEvents="none"
-      style={[NativeStyles.absoluteFill, !visible && styles.hidden]}
+      style={[NativeStyleSheet.absoluteFill, !visible && styles.hidden]}
       testID="simulator-live"
     >
       <WebView
@@ -141,7 +141,7 @@ export function SimulatorLive(props: SimulatorLiveProps) {
   );
 }
 
-const styles = NativeStyles.create({
+const styles = NativeStyleSheet.create({
   hidden: { opacity: 0 },
   web: { flex: 1, backgroundColor: "transparent" },
 });

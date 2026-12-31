@@ -1389,6 +1389,7 @@ test("advertises client capabilities in hello", async () => {
       bot_live_browser_generation_v1: true,
       bot_run_target_v1: true,
       channel_agent_webhook_channels_v1: true,
+      channel_agent_imessage_v1: true,
       chat_bot_target_v1: true,
       amble_provider_ids_v1: true,
       permissions_manage_v1: true,

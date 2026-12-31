@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { TerminalReplayEvent } from "@getpaseo/client";
+import { DaemonRpcError, type TerminalReplayEvent } from "@getpaseo/client";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import type { SubscribeTerminalRequest } from "@getpaseo/protocol/messages";
 import type { TerminalOutputData } from "./terminal-emulator-runtime";
@@ -200,7 +200,9 @@ export class TerminalStreamController {
 
   private failAttach(terminalId: string, error: unknown): void {
     let message: string;
-    if (error instanceof Error) message = error.message;
+    // The client appends the request name to `message`; `userMessage` is what the host said.
+    if (error instanceof DaemonRpcError) message = error.userMessage;
+    else if (error instanceof Error) message = error.message;
     else if (typeof error === "string") message = error;
     else message = i18n.t("workspace.terminal.unableToSubscribe");
     this.resetSubscription();

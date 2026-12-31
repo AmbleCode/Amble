@@ -3,6 +3,7 @@ import { mkdtempSync, readdirSync, rmdirSync, unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
+import { invitationPermissions } from "@getpaseo/protocol/invitation-permissions";
 import {
   createSigningIdentity,
   identityAuthorityDigest,
@@ -195,7 +196,8 @@ test.each([user, other])(
           (record) => record.offer.serverId === offer.serverId,
         )!;
         expect(saved.accountPaired).toBe(true);
-        expect(saved.permissions).toEqual([...OWNER_PERMISSIONS]);
+        // The reply names what every released app can read; the computer keeps the full list.
+        expect(saved.permissions).toEqual(invitationPermissions(OWNER_PERMISSIONS));
         expect(host.access.authenticate(saved.credential).principalId).toBe(saved.principalId);
         expect(JSON.stringify(rendererReplies)).not.toMatch(
           /fixture-main-bearer|"credential"|"accessToken"|"permissions"/,
