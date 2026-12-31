@@ -3115,6 +3115,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/daemon-e2e/project-path-spaces.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/real-provider-test-config.ts`
 - `packages/server/src/server/daemon-e2e/relay-transport.e2e.test.ts`
+- `packages/server/src/server/daemon-e2e/rewind-idle-collection.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/rewind-user-message-dedupe-claude.real.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/send-during-tool-call-claude.real.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/send-during-tool-call-codex.real.e2e.test.ts`
