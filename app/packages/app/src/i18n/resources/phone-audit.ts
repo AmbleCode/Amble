@@ -41,6 +41,7 @@ const en = {
   },
   connect: {
     yourComputers: "Your computers",
+    pairingComputers: "Pairing",
     accountWaitingForSignOut:
       "Amble will connect your account once the earlier sign-out reaches this computer.",
     yourComputersHint: "Find computers signed in to your account.",
@@ -242,6 +243,7 @@ const es = {
   },
   connect: {
     yourComputers: "Tus computadoras",
+    pairingComputers: "Emparejando",
     accountWaitingForSignOut:
       "Amble conectará tu cuenta cuando el cierre de sesión anterior llegue a esta computadora.",
     yourComputersHint: "Busca computadoras con tu cuenta iniciada.",
@@ -450,6 +452,7 @@ const fr = {
   },
   connect: {
     yourComputers: "Vos ordinateurs",
+    pairingComputers: "Association en cours",
     accountWaitingForSignOut:
       "Amble connectera votre compte dès que la déconnexion précédente aura atteint cet ordinateur.",
     yourComputersHint: "Trouvez les ordinateurs connectés à votre compte.",
@@ -657,6 +660,7 @@ const ja = {
   },
   connect: {
     yourComputers: "お使いのコンピューター",
+    pairingComputers: "ペアリング中",
     accountWaitingForSignOut:
       "以前のサインアウトがこのコンピューターに届くと、Amble はアカウントを接続します。",
     yourComputersHint: "お使いのアカウントにサインインしているコンピューターを探します。",
@@ -857,6 +861,7 @@ const ko = {
   },
   connect: {
     yourComputers: "내 컴퓨터",
+    pairingComputers: "페어링 중",
     accountWaitingForSignOut: "이전 로그아웃이 이 컴퓨터에 전달되면 Amble이 계정을 연결합니다.",
     yourComputersHint: "내 계정에 로그인한 컴퓨터를 찾습니다.",
     nearbySearch: "근처 검색",
@@ -1054,6 +1059,7 @@ const ptBR = {
   },
   connect: {
     yourComputers: "Seus computadores",
+    pairingComputers: "Pareando",
     accountWaitingForSignOut:
       "O Amble conectará sua conta assim que a saída anterior chegar a este computador.",
     yourComputersHint: "Encontre computadores conectados à sua conta.",
@@ -1258,6 +1264,7 @@ const ru = {
   },
   connect: {
     yourComputers: "Ваши компьютеры",
+    pairingComputers: "Сопряжение",
     accountWaitingForSignOut:
       "Amble подключит ваш аккаунт, когда предыдущий выход из аккаунта дойдёт до этого компьютера.",
     yourComputersHint: "Найдите компьютеры, на которых выполнен вход в ваш аккаунт.",
@@ -1463,6 +1470,7 @@ const uk = {
   },
   connect: {
     yourComputers: "Ваші комп’ютери",
+    pairingComputers: "Сполучення",
     accountWaitingForSignOut:
       "Amble підключить ваш обліковий запис, щойно попередній вихід дійде до цього комп’ютера.",
     yourComputersHint: "Знайдіть комп’ютери, на яких виконано вхід у ваш обліковий запис.",
@@ -1667,6 +1675,7 @@ const zhCN = {
   },
   connect: {
     yourComputers: "你的电脑",
+    pairingComputers: "正在配对",
     accountWaitingForSignOut: "之前的退出登录请求送达这台电脑后，Amble 会连接你的账户。",
     yourComputersHint: "查找已登录你账户的电脑。",
     nearbySearch: "附近搜索",
@@ -1848,6 +1857,7 @@ const ar = {
   },
   connect: {
     yourComputers: "أجهزة الكمبيوتر الخاصة بك",
+    pairingComputers: "جارٍ الاقتران",
     accountWaitingForSignOut: "سيربط Amble حسابك عندما يصل تسجيل الخروج السابق إلى هذا الكمبيوتر.",
     yourComputersHint: "ابحث عن أجهزة الكمبيوتر المسجّلة الدخول إلى حسابك.",
     nearbySearch: "البحث عن الأجهزة القريبة",

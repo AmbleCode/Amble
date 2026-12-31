@@ -2,6 +2,7 @@
 import React, { act } from "react";
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { i18n } from "@/i18n/i18next";
 import { BrowserAccountComputers } from "./browser-account-computers";
 
 const fixture = vi.hoisted(() => ({
@@ -295,6 +296,36 @@ test("pairs every selected computer before continuing once and ignores duplicate
   await waitFor(() => expect(onSaved).toHaveBeenCalledOnce());
   expect(fixture.enroll).toHaveBeenCalledTimes(2);
   expect(onSaved).toHaveBeenCalledWith(expect.objectContaining({ serverId: "host-two" }));
+});
+
+test("shows a disabled Pairing button until a failed admission is ready to retry", async () => {
+  await i18n.changeLanguage("en");
+  let reject!: (error: Error) => void;
+  fixture.enroll.mockImplementationOnce(
+    () =>
+      new Promise((_resolve, fail) => {
+        reject = fail;
+      }),
+  );
+  const onSaved = vi.fn();
+  const view = render(<BrowserAccountComputers onSaved={onSaved} onContinue={vi.fn()} />);
+  fireEvent.click(await view.findByRole("checkbox", { name: /Office PC/ }));
+  await press(view.getByRole("button", { name: "Pair and continue" }));
+
+  const pending = view.getByRole("button", { name: "Pairing" });
+  expect(pending.getAttribute("aria-disabled")).toBe("true");
+  expect(pending.getAttribute("aria-busy")).toBe("true");
+  fireEvent.click(pending);
+  await waitFor(() => expect(fixture.enroll).toHaveBeenCalledOnce());
+
+  await act(async () => reject(new Error("denied")));
+  expect(view.getByRole("alert").textContent).toBe(
+    "Could not connect this computer. Check that Amble is running and try again.",
+  );
+  const retry = view.getByRole("button", { name: "Pair and continue" });
+  expect(retry.getAttribute("aria-disabled")).not.toBe("true");
+  expect(retry.getAttribute("aria-busy")).not.toBe("true");
+  expect(onSaved).not.toHaveBeenCalled();
 });
 
 test("partial failure retains selection and retries only the computer still needing pairing", async () => {
