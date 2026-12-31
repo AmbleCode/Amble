@@ -13,10 +13,10 @@ const enabled = { enabled: true, shareAgentCount: false };
 const cleanups: Array<() => Promise<void>> = [];
 
 function testEndpoint(): string {
-  const name = `amble-discord-test-${randomUUID()}`;
+  const id = randomUUID();
   return process.platform === "win32"
-    ? `\\\\?\\pipe\\${name}`
-    : path.join(tmpdir(), `${name}.sock`);
+    ? `\\\\?\\pipe\\amble-discord-test-${id}`
+    : path.join(tmpdir(), `ad-${id.slice(0, 12)}.sock`);
 }
 
 function frame(opcode: number, payload?: object): Buffer {

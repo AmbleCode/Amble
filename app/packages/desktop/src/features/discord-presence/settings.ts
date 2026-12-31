@@ -1,5 +1,5 @@
 // The public Application ID from Discord's Developer Portal.
-export const DISCORD_APPLICATION_ID = "";
+export const DISCORD_APPLICATION_ID = "1587998623617122398";
 
 export const discordPresenceAvailable = /^\d{17,20}$/.test(DISCORD_APPLICATION_ID);
 

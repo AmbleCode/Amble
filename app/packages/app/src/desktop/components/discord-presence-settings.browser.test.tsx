@@ -18,7 +18,8 @@ vi.mock("@/constants/platform", async (importOriginal) => ({
   getIsElectron: () => fixture.electron,
 }));
 
-vi.mock("@/desktop/settings/desktop-settings", () => ({
+vi.mock("@/desktop/settings/desktop-settings", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/desktop/settings/desktop-settings")>()),
   useDesktopSettings: () => ({
     settings: {
       discordPresenceAvailable: fixture.available,
