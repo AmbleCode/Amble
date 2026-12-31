@@ -444,7 +444,9 @@ interface BotCorrectionsTurnHost {
   /** The Bot a chat belongs to, including one made in the app, which has no label. */
   botIdOf(agent: { id: string; labels: Record<string, string> }): Promise<string | null>;
   observeOwnerMessage(message: { agentId: string; dotId: string; text: string }): Promise<void>;
-  turnContext(dotId: string): Promise<string | null>;
+  turnContext(dotId: string, missed?: () => void): Promise<string | null>;
+  /** Says in the chat that the learned rules did not load for a turn. */
+  missed?(agentId: string): void;
 }
 
 function submittedPromptText(prompt: AgentPromptInput): string {
@@ -3441,7 +3443,9 @@ export class AgentManager {
     if (!dotId || !this.botCorrections) return prepared;
     if (params.options?.ownerMessage)
       this.observeBotCorrection(dotId, params.agent.id, params.prompt);
-    const rules = await this.botCorrections.turnContext(dotId);
+    const rules = await this.botCorrections.turnContext(dotId, () =>
+      this.botCorrections?.missed?.(params.agent.id),
+    );
     if (!rules) return prepared;
     return typeof prepared === "string"
       ? `${prepared}\n\n${rules}`

@@ -85,6 +85,7 @@ import { startBotCostHistory } from "../../../work-tracking/reply-costs/bot-hist
 import { replyFrom } from "../../../work-tracking/reply-costs/reply.js";
 import { createCoordinatorHost } from "../coordinator/index.js";
 import { createBotChatCheck } from "../chat-membership/index.js";
+import { botMissingPartsNote, type BotMissingPart } from "../parts-note/index.js";
 import {
   createChordsBotHardening,
   createGrantComputerApplier,
@@ -882,6 +883,16 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     (await botsRuntime.enrolledDotId(agentId));
   // Turn admission leases a Bot operation before its prompt runs and releases it after a
   // bounded settle, so unload and pause checks observe the real turn.
+  /** Says in the chat which parts a turn goes on without. Never fails the turn. */
+  const noteMissingBotParts = (agentId: string, parts: BotMissingPart[]) => {
+    const message = botMissingPartsNote(parts);
+    if (!message) return;
+    void agentManager
+      .appendTimelineItem(agentId, { type: "notification", level: "info", message })
+      .catch((error: unknown) =>
+        logger.warn({ err: error }, "Could not note a Bot's missing parts"),
+      );
+  };
   const botsTurnAdmission = createBotsTurnAdmission<AgentPromptInput>({
     runtime: botsRuntime,
     knowledge: botsKnowledgeHost.tools,
@@ -891,7 +902,8 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       authorizeAgent: botsPagesHost.authorizeAgent,
     }),
     learning: botsLearning,
-    grantedSkills: async (agentId, firstMessage) => {
+    missingParts: (agentId, parts) => noteMissingBotParts(agentId, parts),
+    grantedSkills: async (agentId, firstMessage, missed) => {
       const authorize = () => botsPagesHost.authorizeAgent(agentId);
       return botsKnowledgeHost.service.readGrantedSkills(
         {
@@ -903,6 +915,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         agentId,
         undefined,
         firstMessage,
+        missed,
       );
     },
     callRules: async (agentId) => {
@@ -2246,7 +2259,11 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     scanner: createSkillGuardScanner(),
     diagnostic: (code) => logger.warn({ code }, "Bot corrections"),
   });
-  agentManager.setBotCorrections({ ...botCorrections, botIdOf: learningBotId });
+  agentManager.setBotCorrections({
+    ...botCorrections,
+    botIdOf: learningBotId,
+    missed: (agentId) => noteMissingBotParts(agentId, [{ kind: "rules" }]),
+  });
   // Trying a skill change before approving it: owner-only, tool-free, runs only when asked.
   const skillCompare = createSkillCompare({
     // A chat that is not loaded keeps its provider and model in storage.

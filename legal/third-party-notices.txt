@@ -618,6 +618,9 @@ follows OpenBot's signed-in sites at the same revision.
 The list of a Bot's recent looks
 (app/packages/app/src/features/agent-session/bots/recent-looks/) follows OpenBot's
 recent-looks component.
+The chat line naming the parts a Bot answered without
+(app/packages/server/src/features/agent-session/bots/parts-note/) follows OpenBot's
+parts-not-loaded notice.
 The three MIT notices are reproduced below. No
 upstream name, logo or brand asset is used as Amble branding.
 
