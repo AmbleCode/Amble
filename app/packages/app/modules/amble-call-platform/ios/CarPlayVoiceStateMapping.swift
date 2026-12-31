@@ -27,8 +27,8 @@ enum CarPlayVoiceState: String, CaseIterable, Equatable {
     case .processing: return ["Thinking…"]
     case .responding: return ["Responding…"]
     case .error: return [
-      "Something went wrong. See your iPhone.",
       "Something went wrong",
+      "Error",
     ]
     }
   }

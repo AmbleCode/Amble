@@ -8,17 +8,23 @@ import { carPlayAnswer, carPlayJobs, type CarPlayJob } from "./jobs";
 export function useCarInbox({
   hostNames,
   chats,
+  onlineHostIds,
 }: {
   hostNames: ReadonlyMap<string, string>;
+  onlineHostIds: ReadonlySet<string>;
   chats: readonly { agentId: string; botName: string }[];
 }) {
   // Compared as text, so a streaming agent does not rebuild the car's screens on every event.
   const json = useSessionStore((state) =>
     JSON.stringify(
-      carPlayJobs(state.sessions, {
-        host: (serverId) => hostNames.get(serverId) ?? "Computer",
-        bot: (agentId) => chats.find((chat) => chat.agentId === agentId)?.botName,
-      }),
+      carPlayJobs(
+        state.sessions,
+        {
+          host: (serverId) => hostNames.get(serverId) ?? "Computer",
+          bot: (agentId) => chats.find((chat) => chat.agentId === agentId)?.botName,
+        },
+        onlineHostIds,
+      ),
     ),
   );
   const jobs = useMemo(() => JSON.parse(json) as CarPlayJob[], [json]);

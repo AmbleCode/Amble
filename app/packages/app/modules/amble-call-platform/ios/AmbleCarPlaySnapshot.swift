@@ -18,6 +18,8 @@ struct AmbleCarPlaySnapshot: Codable {
     let agentId: String
     let hostName: String
     let detail: String?
+    /// "Computer offline", "Needs you" or "Working". Absent when there is nothing to say.
+    let state: String?
     /// A file:// URL of a PNG of the Bot's Pet, written by the phone. Absent: the orb or symbol.
     var picture: String?
     /// The stops of the Bot's ball, as #RRGGBB. Drawn when it has no picture.
@@ -40,12 +42,13 @@ struct AmbleCarPlaySnapshot: Codable {
     let destructive: Bool
   }
 
-  /// An agent that is working or waits for the person.
+  /// An agent that waits for the person, is working, or is idle and can be called.
   struct Job: Codable {
     let id: String
     let title: String
     let detail: String
     let needsYou: Bool
+    let idle: Bool?
     /// The waiting request, what it asks, and the answers safe to give from the car. Without
     /// choices it is answered on the phone, or by talking to the agent.
     let requestId: String?
@@ -168,7 +171,8 @@ struct AmbleCarPlaySnapshot: Codable {
       return Bot(
         id: id, name: name.isEmpty ? "Bot" : name, serverId: serverId, agentId: agentId,
         hostName: hostName.isEmpty ? "Computer" : hostName,
-        detail: clean(bot.detail ?? hostName), picture: validPicture(bot.picture),
+        detail: clean(bot.detail ?? hostName), state: bot.state.map { clean($0, max: 20) },
+        picture: validPicture(bot.picture),
         colors: validColors(bot.colors))
     }.prefix(12)
     func chats(_ rows: [Chat]) -> [Chat] {
@@ -209,7 +213,7 @@ struct AmbleCarPlaySnapshot: Codable {
         }.prefix(4)
         return Job(
           id: id, title: title.isEmpty ? "Agent" : title, detail: clean(job.detail),
-          needsYou: job.needsYou, requestId: job.requestId.flatMap(validId),
+          needsYou: job.needsYou, idle: job.idle, requestId: job.requestId.flatMap(validId),
           message: job.message.map { clean($0, max: 200) }, choices: Array(choices))
       }.prefix(12).map { $0 },
       shortcuts: (raw.shortcuts ?? []).compactMap { shortcut -> Shortcut? in
