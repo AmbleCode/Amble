@@ -30,6 +30,9 @@ export const botsProactivityResources = {
     saved: "Saved.",
     unavailable: "Proactivity settings are not available right now.",
     saveError: "Proactivity settings could not be saved.",
+    dailyLimit: "Most looks a day",
+    dailyLimitHint: "All Bots together. Your messages and the routines you set up never count.",
+    noLimit: "No limit",
   },
   ar: {
     title: "Bots الاستباقية",
@@ -57,6 +60,9 @@ export const botsProactivityResources = {
     saved: "تم الحفظ.",
     unavailable: "إعدادات العمل الاستباقي غير متاحة الآن.",
     saveError: "تعذّر حفظ إعدادات العمل الاستباقي.",
+    dailyLimit: "أقصى عدد للمراجعات يوميًا",
+    dailyLimitHint: "لكل البوتات معًا. رسائلك والإجراءات التي أعددتها لا تُحتسب.",
+    noLimit: "بلا حد",
   },
   es: {
     title: "Bots proactivos",
@@ -85,6 +91,9 @@ export const botsProactivityResources = {
     saved: "Guardado.",
     unavailable: "Los ajustes de proactividad no están disponibles ahora.",
     saveError: "No se pudieron guardar los ajustes de proactividad.",
+    dailyLimit: "Máximo de revisiones al día",
+    dailyLimitHint: "Todos los Bots juntos. Tus mensajes y las rutinas que configuras no cuentan.",
+    noLimit: "Sin límite",
   },
   fr: {
     title: "Bots proactifs",
@@ -114,6 +123,10 @@ export const botsProactivityResources = {
     saved: "Enregistré.",
     unavailable: "Les réglages de proactivité ne sont pas disponibles pour le moment.",
     saveError: "Impossible d'enregistrer les réglages de proactivité.",
+    dailyLimit: "Vérifications maximum par jour",
+    dailyLimitHint:
+      "Tous les Bots réunis. Vos messages et les routines que vous créez ne comptent pas.",
+    noLimit: "Sans limite",
   },
   ja: {
     title: "先回りする Bot",
@@ -142,6 +155,9 @@ export const botsProactivityResources = {
     saved: "保存しました。",
     unavailable: "先回り設定は現在利用できません。",
     saveError: "先回り設定を保存できませんでした。",
+    dailyLimit: "1 日の確認の上限",
+    dailyLimitHint: "全 Bot の合計です。あなたのメッセージと設定したルーティンは数えません。",
+    noLimit: "上限なし",
   },
   ko: {
     title: "선제적 Bot",
@@ -170,6 +186,9 @@ export const botsProactivityResources = {
     saved: "저장했습니다.",
     unavailable: "선제적 작업 설정을 지금은 사용할 수 없습니다.",
     saveError: "선제적 작업 설정을 저장하지 못했습니다.",
+    dailyLimit: "하루 최대 확인 횟수",
+    dailyLimitHint: "모든 Bot 합산입니다. 내 메시지와 직접 설정한 루틴은 세지 않습니다.",
+    noLimit: "제한 없음",
   },
   "pt-BR": {
     title: "Bots proativos",
@@ -199,6 +218,9 @@ export const botsProactivityResources = {
     saved: "Salvo.",
     unavailable: "As configurações de proatividade não estão disponíveis agora.",
     saveError: "Não foi possível salvar as configurações de proatividade.",
+    dailyLimit: "Máximo de verificações por dia",
+    dailyLimitHint: "Todos os Bots juntos. Suas mensagens e as rotinas que você cria não contam.",
+    noLimit: "Sem limite",
   },
   ru: {
     title: "Проактивные Bot",
@@ -228,6 +250,9 @@ export const botsProactivityResources = {
     saved: "Сохранено.",
     unavailable: "Настройки проактивности сейчас недоступны.",
     saveError: "Не удалось сохранить настройки проактивности.",
+    dailyLimit: "Максимум проверок в день",
+    dailyLimitHint: "Для всех ботов вместе. Ваши сообщения и настроенные вами рутины не считаются.",
+    noLimit: "Без ограничения",
   },
   uk: {
     title: "Проактивні Bot",
@@ -258,6 +283,10 @@ export const botsProactivityResources = {
     saved: "Збережено.",
     unavailable: "Налаштування проактивності зараз недоступні.",
     saveError: "Не вдалося зберегти налаштування проактивності.",
+    dailyLimit: "Найбільше перевірок на день",
+    dailyLimitHint:
+      "Для всіх ботів разом. Ваші повідомлення та налаштовані вами рутини не рахуються.",
+    noLimit: "Без обмеження",
   },
   "zh-CN": {
     title: "主动型 Bot",
@@ -285,5 +314,8 @@ export const botsProactivityResources = {
     saved: "已保存。",
     unavailable: "主动工作设置目前不可用。",
     saveError: "无法保存主动工作设置。",
+    dailyLimit: "每天最多查看次数",
+    dailyLimitHint: "所有 Bot 合计。你的消息和你设置的例行任务不计入。",
+    noLimit: "不限",
   },
 } as const;

@@ -17,6 +17,11 @@ export const BotProactivitySettingsSchema = z.object({
   /** A repeating schedule instead of times of day. When set, `lookTimes` is ignored. */
   lookEvery: BotProactivityLookEverySchema.nullable().default(null),
   allowedWithoutAsking: Items,
+  /**
+   * Most background looks a day across all Bots; null is no limit. A host that sends this field
+   * keeps the limit, so it is only set where it was received.
+   */
+  dailyLookLimit: z.number().int().min(1).max(500).nullable().optional(),
 });
 export type BotProactivitySettings = z.infer<typeof BotProactivitySettingsSchema>;
 
