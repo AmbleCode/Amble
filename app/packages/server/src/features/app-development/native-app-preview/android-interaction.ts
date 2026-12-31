@@ -8,6 +8,8 @@ import { androidTextCommands } from "./android-text.js";
 import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@getpaseo/protocol/native-preview";
 import { parseAndroidHierarchy, type NativeScreenSnapshot } from "./screen-elements.js";
 
+/** One press of a viewer's crown button (a quarter turn) is one rotary step. */
+const ROTARY_STEPS = 4;
 const MAX_PNG_BYTES = NATIVE_PREVIEW_MAX_FRAME_BYTES;
 const PNG_SIGNATURE = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
 
@@ -273,6 +275,23 @@ export function createAndroidInteractionAdapter(options: AndroidInteractionAdapt
           "user-rotation",
           "lock",
           input.value === "portrait" ? "0" : "1",
+        ]);
+        return;
+      case "button":
+        // Android has no counterpart of Apple's Action button.
+        if (input.value !== "home")
+          throw new AndroidInteractionError("ANDROID_INTERACTION_INVALID");
+        await command(["shell", "input", "keyevent", "KEYCODE_HOME"]);
+        return;
+      case "crown":
+        await command([
+          "shell",
+          "input",
+          "rotaryencoder",
+          "scroll",
+          "--axis",
+          // Android counts the other way: a positive value scrolls back toward the top.
+          `SCROLL,${-input.delta * ROTARY_STEPS}`,
         ]);
         return;
       default:
