@@ -12,6 +12,8 @@ import { Switch } from "@/components/ui/switch";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { settingsStyles } from "@/styles/settings";
 import { useFilePicker } from "@/hooks/use-file-picker";
+import { isWeb } from "@/constants/platform";
+import { pickSkillFolder } from "./pick-skill-folder";
 import * as Clipboard from "expo-clipboard";
 import {
   HostConfigurationPreflight,
@@ -262,14 +264,22 @@ function DraftPanel({ model, state, size, available }: FormProps) {
   const pick = useCallback(() => {
     void model.selectFiles(pickFiles);
   }, [model, pickFiles]);
+  const pickFolder = useCallback(() => {
+    void model.selectFiles(pickSkillFolder);
+  }, [model]);
   const review = useCallback(() => {
     void model.preview();
   }, [model]);
   return (
     <>
       <Button size={size} variant="outline" onPress={pick} disabled={state.busy}>
-        Choose SKILL.md and companion files
+        Choose SKILL.md and companion files, or a .zip
       </Button>
+      {isWeb ? (
+        <Button size={size} variant="outline" onPress={pickFolder} disabled={state.busy}>
+          Choose a skill folder
+        </Button>
+      ) : null}
       <View style={styles.actions}>
         <KindButton model={model} state={state} size={size} kind="skill" label="Skill package" />
         <KindButton
@@ -319,10 +329,10 @@ function DraftPanel({ model, state, size, available }: FormProps) {
         />
       ) : null}
       <Text style={settingsStyles.rowHint}>
-        Include license and referenced text files. The file picker supplies filenames; set nested
-        relative paths in companion JSON before review. Scripts, hooks and credential-bearing files
-        are rejected as a whole package. Importing instructions may influence future agent actions;
-        it grants no executable trust.
+        Include license and referenced text files. A folder or zip keeps its paths; separate files
+        come by name, so set nested paths in companion JSON before review. Scripts, hooks and
+        credential-bearing files are rejected as a whole package. Importing instructions may
+        influence future agent actions; it grants no executable trust.
       </Text>
       <Button
         size={size}
