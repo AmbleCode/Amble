@@ -343,14 +343,15 @@ enum CarPlayBrowseTemplateFactory {
     return item
   }
 
-  /// Agents that wait for the person, then those working.
+  /// Agents that wait for the person, then those working, then idle ones.
   static func jobSections(
     jobs: [AmbleCarPlaySnapshot.Job], handlers: CarPlayBrowseHandlers
   ) -> [CPListSection] {
     let items = jobs.prefix(drivingItemCap).map { job in
-      row(
+      let quiet = job.idle == true ? "bubble.left.fill" : "clock.fill"
+      return row(
         job.title, detail: job.detail,
-        image: symbolImage(job.needsYou ? "exclamationmark.circle.fill" : "clock.fill")
+        image: symbolImage(job.needsYou ? "exclamationmark.circle.fill" : quiet)
       ) { handlers.openJob(job) }
     }
     return items.isEmpty ? [] : [CPListSection(items: items)]
@@ -414,7 +415,7 @@ enum CarPlayBrowseTemplateFactory {
   static func jobsTemplate(handlers: CarPlayBrowseHandlers) -> CPListTemplate {
     let template = CPListTemplate(title: "Inbox", sections: [])
     template.emptyViewTitleVariants = ["Nothing waiting"]
-    template.emptyViewSubtitleVariants = ["Agents show here while they work or need you."]
+    template.emptyViewSubtitleVariants = ["Your agents show here."]
     return template
   }
 

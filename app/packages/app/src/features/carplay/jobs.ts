@@ -1,6 +1,6 @@
 /**
- * What the car's Inbox lists: every agent that waits for the person or is working, and the
- * answers that are safe to give from a car. Approvals follow the watch's rules (one request,
+ * What the car's Inbox lists: every agent that waits for the person or is working, then the idle
+ * ones that can be called, and the answers that are safe to give from a car. Approvals follow the watch's rules (one request,
  * a one-time allow or a deny, never "always"), and allowing needs the whole command on screen.
  */
 import {
@@ -34,6 +34,8 @@ export interface CarPlayJob {
   title: string;
   detail: string;
   needsYou: boolean;
+  /** Neither waiting nor working: listed last, only to be called. */
+  idle: boolean;
   requestId: string | null;
   message: string | null;
   choices: CarPlayChoice[];
@@ -119,10 +121,14 @@ export function carPlayAnswer(
   });
 }
 
-/** Who waits for the person, then who is working; the most recently active first in each. */
+/**
+ * Who waits for the person, then who is working, then who is idle on a computer that is online;
+ * the most recently active first in each.
+ */
 export function carPlayJobs(
   sessions: CarPlayJobSessions,
   names: { host: (serverId: string) => string; bot: (agentId: string) => string | undefined },
+  online: ReadonlySet<string>,
 ): CarPlayJob[] {
   const rows: (CarPlayJob & { at: number })[] = [];
   for (const [serverId, session] of Object.entries(sessions)) {
@@ -131,23 +137,33 @@ export function carPlayJobs(
       if (agent.archivedAt) continue;
       const requests = pendingRequestsFor(session, agent);
       const needsYou = requests.length > 0;
-      const working = agent.status === "running" && !agent.parentAgentId && !agent.background;
-      if (!needsYou && !working) continue;
+      const own = !agent.parentAgentId && !agent.background;
+      const working = own && agent.status === "running";
+      const idle = !needsYou && own && agent.status === "idle" && online.has(serverId);
+      if (!needsYou && !working && !idle) continue;
+      let state = idle ? "Idle" : "Working";
+      if (needsYou) state = "Needs you";
       const who = names.bot(agent.id) ?? names.host(serverId);
       rows.push({
         id: `${serverId}:${agent.id}`,
         serverId,
         agentId: agent.id,
         title: agent.title?.trim() || "Agent",
-        detail: `${needsYou ? "Needs you" : "Working"} · ${who}`,
+        detail: `${state} · ${who}`,
         needsYou,
+        idle,
         ...carPlayPrompt(requests),
         at: agent.lastActivityAt.getTime(),
       });
     }
   }
   return rows
-    .sort((left, right) => Number(right.needsYou) - Number(left.needsYou) || right.at - left.at)
+    .sort(
+      (left, right) =>
+        Number(right.needsYou) - Number(left.needsYou) ||
+        Number(left.idle) - Number(right.idle) ||
+        right.at - left.at,
+    )
     .slice(0, 12)
     .map(({ at: _at, ...row }) => row);
 }

@@ -50,6 +50,7 @@ export interface CarPlayJob {
   title: string;
   detail: string;
   needsYou: boolean;
+  idle?: boolean;
   requestId: string | null;
   message: string | null;
   choices: { id: string; label: string; destructive: boolean }[];
@@ -358,7 +359,7 @@ function botState(input: CarPlayBuildInput, bot: CarPlayBotInput): string | null
       (row) => `${row.serverId}:${row.agentId}`,
     ),
   );
-  const jobs = (input.jobs ?? []).filter((job) => agents.has(job.id));
+  const jobs = (input.jobs ?? []).filter((job) => !job.idle && agents.has(job.id));
   if (jobs.some((job) => job.needsYou)) return "Needs you";
   return jobs.length > 0 ? "Working" : null;
 }
@@ -397,9 +398,7 @@ function chatsPlaceholder(
   if (!input.admitted) return "Amble isn't ready yet";
   if (!input.hostsLoaded) return "Loading computers…";
   if (hosts.length === 0) {
-    return input.signedIn === false
-      ? "Not signed in to Amble"
-      : "No computer paired";
+    return input.signedIn === false ? "Not signed in to Amble" : "No computer paired";
   }
   if (!hosts.some((host) => host.online)) return "Can't reach your computer";
   const hasChats = input.chats.some((chat) => !chat.archived) && input.chats.length > 0;
