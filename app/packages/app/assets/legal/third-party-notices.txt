@@ -193,7 +193,9 @@ SOFTWARE.
 KEEFEERE/PASEO-APP — Apache License, Version 2.0
 Ukrainian locale strings and console-transcript highlighting by Chechulin Serhii
 (keefeere/paseo-app) are included under Apache-2.0 and were changed by Amble, in
-app/packages/app/src/i18n/resources/uk.ts and app/packages/highlight/src/parsers.ts.
+app/packages/app/src/i18n/resources/uk.ts,
+app/packages/highlight/src/line-tokens.ts and
+app/packages/app/src/file-panels/source/editor/language/index.ts.
 That license text is identical to the Paseo Apache-2.0 text reproduced below
 (Copyright (c) 2025-present Mohamed Boudra).
 
@@ -202,9 +204,16 @@ app/plugins/worktree-include: Copyright (c) 2026 Carlos Precioso.
 app/plugins/openrouter-host-usage-source: Copyright (c) 2026 Sian Lerk Lau.
 Each plugin folder keeps its MIT LICENSE, reproduced below.
 
+PIERRE HIGHLIGHTS — Apache License, Version 2.0
+Source: https://github.com/pierrecomputer/pierre
+@pierre/highlights 0.7.0, the WebAssembly syntax highlighting engine. Amble ships
+its engine with one change to how its tokenizer class is declared, recorded in
+app/patches/@pierre+highlights+0.7.0.patch. Its themes are not shipped. That license
+text is identical to the Apache-2.0 text reproduced below.
+
 CODE SYNTAX GRAMMARS — MIT License
 Generated Lezer grammars, reduced to pure parser primitives, in
-app/packages/highlight/src:
+app/packages/app/src/file-panels/source/editor/language/grammars:
   nix/ — @replit/codemirror-lang-nix 6.0.1, Copyright (c) 2021 Replit
   csharp/ — @replit/codemirror-lang-csharp 6.2.0, Copyright (c) 2021 Replit
   svelte/ — @replit/codemirror-lang-svelte 6.0.0, Copyright (c) 2021 Replit

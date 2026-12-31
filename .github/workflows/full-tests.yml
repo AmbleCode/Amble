@@ -188,7 +188,10 @@ jobs:
                 run "$p" "packages/$p" --maxWorkers=2
               done
               # The bundled add-ons are not workspaces, so no package run above reaches their tests.
-              npm run test:extensions || failed=1 ;;
+              npm run test:extensions || failed=1
+              # The native code highlighter. The install skips the script that downloads its grammars.
+              { node packages/react-native-enriched-markdown/postinstall.mjs &&
+                node --test packages/react-native-enriched-markdown/cpp/highlight/code-block-highlighter.test.mjs; } || failed=1 ;;
             server-unit-*)
               n=${SUITE##*-}
               run "$SUITE" packages/server --exclude '**/*.e2e.test.ts' --shard="$n/4" --maxWorkers=2 ;;
