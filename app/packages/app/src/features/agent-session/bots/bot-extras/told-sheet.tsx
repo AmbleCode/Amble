@@ -34,7 +34,7 @@ export function ToldSheet({ data, dot, onClose }: { data: DotsData; dot: Dot; on
   const { t } = useTranslation();
   const extras = useBotExtras();
   const text = [
-    buildDotContext(dot, null, undefined, { allowUnnamed: true }),
+    buildDotContext(dot, null, { allowUnnamed: true }),
     teamInstructionsFor(extras, data, dot.id),
   ]
     .filter(Boolean)
