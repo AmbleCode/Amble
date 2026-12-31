@@ -1754,9 +1754,10 @@ class PluginAgentSession implements AgentSession {
       ...this.nativeOutputSchema(options.outputSchema),
       clearPendingPermissions: options.clearPendingPermissions,
     });
-    return result.type === "steer" && result.turnId === options.expectedTurnId
-      ? { status: "accepted" }
-      : { status: "unavailable" };
+    if (result.type === "steer" && result.turnId === options.expectedTurnId)
+      return { status: "accepted" };
+    options.onUnavailable?.(result.type === "steer" ? "turn_changed" : "plugin_refused");
+    return { status: "unavailable" };
   }
 
   subscribe(callback: (event: AgentStreamEvent) => void): () => void {

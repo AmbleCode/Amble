@@ -391,6 +391,8 @@ export type SteerResult =
 
 export interface SteerActiveTurnOptions extends AgentSteerOptions {
   expectedTurnId: string;
+  /** A provider that answers `unavailable` may say why, for the log. Never message text. */
+  onUnavailable?(reason: string): void;
 }
 
 export interface AgentUsage {

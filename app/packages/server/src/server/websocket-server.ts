@@ -1463,6 +1463,8 @@ export class VoiceAssistantWebSocketServer {
         parentOf: (agentId) =>
           getParentAgentIdFromLabels(agentManager.getAgent(agentId)?.labels) ?? null,
       }),
+      onSteerDeferred: ({ recipientId, messageId, reason }) =>
+        this.logger.info({ agentId: recipientId, messageId, reason }, "Steer deferred"),
       subscribe: (notify) =>
         agentManager.subscribe(
           (event) => {

@@ -3314,6 +3314,7 @@ class ClaudeAgentSession implements AgentSession {
     options: SteerActiveTurnOptions,
   ): Promise<SteerResult> {
     if (this.resolveSlashCommandInvocation(prompt)) {
+      options.onUnavailable?.("slash_command");
       return { status: "unavailable" };
     }
     const activeTurnId = this.activeForegroundTurnId ?? this.autonomousTurn?.id;
@@ -3321,6 +3322,7 @@ class ClaudeAgentSession implements AgentSession {
     // compaction finishes. Refusing it makes the manager replace the turn, and that interrupt
     // cancels the compaction.
     if (this.interruption || activeTurnId !== options.expectedTurnId) {
+      options.onUnavailable?.("interrupting_or_turn_changed");
       return { status: "unavailable" };
     }
 
@@ -3329,6 +3331,7 @@ class ClaudeAgentSession implements AgentSession {
     const query = this.activeForegroundQuery;
     const input = this.activeForegroundInput;
     if (!query || !input || this.query !== query || this.input !== input) {
+      options.onUnavailable?.("no_live_stream");
       return { status: "unavailable" };
     }
     const message = this.toSdkUserMessage(prompt);
@@ -3340,6 +3343,7 @@ class ClaudeAgentSession implements AgentSession {
       this.query !== query ||
       this.input !== input
     ) {
+      options.onUnavailable?.("turn_changed");
       return { status: "unavailable" };
     }
     this.enqueueSteer(input, message, options.clearPendingPermissions === true);

@@ -6931,10 +6931,12 @@ export class CodexAppServerAgentSession implements AgentSession {
   ): Promise<SteerResult> {
     if (this.accountRecovery) {
       await this.cancelAccountRecovery();
+      options.onUnavailable?.("account_recovery");
       return { status: "unavailable" };
     }
     const admission = await this.resolveSteerAdmission(options.expectedTurnId);
     if (!admission || !(await this.canSteerPrompt(prompt, admission))) {
+      options.onUnavailable?.(admission ? "prompt_not_steerable" : "no_steerable_turn");
       return { status: "unavailable" };
     }
     return this.submitTurnSteer(prompt, options, admission);

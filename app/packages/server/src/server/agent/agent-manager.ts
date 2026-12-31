@@ -1074,7 +1074,8 @@ export interface AgentManagerOptions {
 }
 
 export type ActiveTurnSteerDispatchResult =
-  | { status: "inactive" | "steered" | "busy" }
+  | { status: "inactive" | "steered" }
+  | { status: "busy"; reason?: string }
   | { status: "replaced"; iterator: AsyncGenerator<AgentStreamEvent> };
 
 export interface AgentPromptSubmissionOptions extends AgentRunOptions {
@@ -8971,7 +8972,10 @@ export class AgentManager {
         },
         "agent.manager.stream.reject",
       );
-      throw new AgentTurnBusyError(`Agent ${agentId} already has an active run`);
+      throw new AgentTurnBusyError(
+        `Agent ${agentId} already has an active run`,
+        "no_active_turn_id",
+      );
     }
 
     const agent = existingAgent;
@@ -9525,6 +9529,7 @@ export class AgentManager {
     // back to replacing the turn retires it (streamAgent also retires the previous owner).
     const tracker = this.accountSwitch.beginSteerContinuation(agentId);
     if (!agent.session.steerActiveTurn) this.accountSwitch.retireAccountContinuation(agentId);
+    let refusal = agent.session.steerActiveTurn ? undefined : "no_steer_support";
 
     const result = agent.session.steerActiveTurn
       ? await this.runSteerAdmission(
@@ -9546,6 +9551,9 @@ export class AgentManager {
               return agent.session.steerActiveTurn!(validated, {
                 ...providerOptions,
                 expectedTurnId,
+                onUnavailable: (reason) => {
+                  refusal = `provider_unavailable:${reason}`;
+                },
               });
             };
             const admission = hasPromptImages(validated)
@@ -9603,7 +9611,7 @@ export class AgentManager {
 
     this.assertSteerAdmissionOwnsTurn(agent, expectedTurnId);
     if (!allowReplace) {
-      return { status: "busy" };
+      return { status: "busy", ...(refusal ? { reason: refusal } : {}) };
     }
 
     await this.beforeSteerUnavailableFallback?.({ agentId, expectedTurnId });
