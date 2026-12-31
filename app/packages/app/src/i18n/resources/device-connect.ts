@@ -8,7 +8,8 @@ export const deviceConnectResources = {
     fullAccess: "Same network. Gives full access.",
     olderApps: "Older phone apps can't read this QR. Use Nearby.",
     nearbyHint: "Nearby: pick this computer on your phone, then enter the code shown here.",
-    directHint: "Direct address: set a password, then enter this computer's local address on your phone.",
+    directHint:
+      "Direct address: set a password, then enter this computer's local address on your phone.",
     vpnHint: "VPN or Tailscale: set a password, then enter the VPN address on your phone.",
     relayTitle: "Relay link",
     directRowHint: "An address on this network.",
@@ -30,6 +31,8 @@ export const deviceConnectResources = {
     copy: "Copy",
     copied: "Copied",
     warning: "Treat this link like a password. Anyone with it can connect to this computer.",
+    scanRowHint: "A code from your computer, local or remote.",
+    pasteRowHint: "A pairing link from your computer.",
   },
   ar: {
     local: "محلي",
@@ -61,6 +64,8 @@ export const deviceConnectResources = {
     copy: "نسخ",
     copied: "تم النسخ",
     warning: "تعامل مع هذا الرابط ككلمة مرور. أي شخص يملكه يمكنه الاتصال بهذا الحاسوب.",
+    scanRowHint: "رمز من حاسوبك، محلي أو عن بُعد.",
+    pasteRowHint: "رابط إقران من حاسوبك.",
   },
   es: {
     local: "Local",
@@ -69,9 +74,12 @@ export const deviceConnectResources = {
     showLocalQr: "Mostrar QR local",
     fullAccess: "Misma red. Da acceso total.",
     olderApps: "Las apps antiguas del teléfono no leen este QR. Usa Cercanos.",
-    nearbyHint: "Cercanos: elige este ordenador en el teléfono e introduce el código que aparece aquí.",
-    directHint: "Dirección directa: pon una contraseña e introduce en el teléfono la dirección local de este ordenador.",
-    vpnHint: "VPN o Tailscale: pon una contraseña e introduce en el teléfono la dirección de la VPN.",
+    nearbyHint:
+      "Cercanos: elige este ordenador en el teléfono e introduce el código que aparece aquí.",
+    directHint:
+      "Dirección directa: pon una contraseña e introduce en el teléfono la dirección local de este ordenador.",
+    vpnHint:
+      "VPN o Tailscale: pon una contraseña e introduce en el teléfono la dirección de la VPN.",
     relayTitle: "Enlace por relé",
     directRowHint: "Una dirección de esta red.",
     vpnTitle: "VPN o Tailscale",
@@ -91,7 +99,10 @@ export const deviceConnectResources = {
     linkLabel: "Enlace de emparejamiento",
     copy: "Copiar",
     copied: "Copiado",
-    warning: "Trata este enlace como una contraseña. Quien lo tenga puede conectarse a este ordenador.",
+    warning:
+      "Trata este enlace como una contraseña. Quien lo tenga puede conectarse a este ordenador.",
+    scanRowHint: "Un código de tu ordenador, local o remoto.",
+    pasteRowHint: "Un enlace de emparejamiento de tu ordenador.",
   },
   fr: {
     local: "Local",
@@ -100,9 +111,12 @@ export const deviceConnectResources = {
     showLocalQr: "Afficher le QR local",
     fullAccess: "Même réseau. Donne un accès complet.",
     olderApps: "Les anciennes applis mobiles ne lisent pas ce QR. Utilisez À proximité.",
-    nearbyHint: "À proximité : choisissez cet ordinateur sur le téléphone, puis saisissez le code affiché ici.",
-    directHint: "Adresse directe : définissez un mot de passe, puis saisissez sur le téléphone l'adresse locale de cet ordinateur.",
-    vpnHint: "VPN ou Tailscale : définissez un mot de passe, puis saisissez l'adresse VPN sur le téléphone.",
+    nearbyHint:
+      "À proximité : choisissez cet ordinateur sur le téléphone, puis saisissez le code affiché ici.",
+    directHint:
+      "Adresse directe : définissez un mot de passe, puis saisissez sur le téléphone l'adresse locale de cet ordinateur.",
+    vpnHint:
+      "VPN ou Tailscale : définissez un mot de passe, puis saisissez l'adresse VPN sur le téléphone.",
     relayTitle: "Lien par relais",
     directRowHint: "Une adresse de ce réseau.",
     vpnTitle: "VPN ou Tailscale",
@@ -122,7 +136,10 @@ export const deviceConnectResources = {
     linkLabel: "Lien d'association",
     copy: "Copier",
     copied: "Copié",
-    warning: "Traitez ce lien comme un mot de passe. Toute personne qui l'a peut se connecter à cet ordinateur.",
+    warning:
+      "Traitez ce lien comme un mot de passe. Toute personne qui l'a peut se connecter à cet ordinateur.",
+    scanRowHint: "Un code de votre ordinateur, local ou à distance.",
+    pasteRowHint: "Un lien d'association de votre ordinateur.",
   },
   ja: {
     local: "ローカル",
@@ -131,8 +148,10 @@ export const deviceConnectResources = {
     showLocalQr: "ローカルQRを表示",
     fullAccess: "同じネットワーク。フルアクセスを許可します。",
     olderApps: "古いスマホアプリはこのQRを読み取れません。「近くのデバイス」を使ってください。",
-    nearbyHint: "近くのデバイス: スマホでこのコンピューターを選び、ここに表示されるコードを入力します。",
-    directHint: "直接アドレス: パスワードを設定し、このコンピューターのローカルアドレスをスマホに入力します。",
+    nearbyHint:
+      "近くのデバイス: スマホでこのコンピューターを選び、ここに表示されるコードを入力します。",
+    directHint:
+      "直接アドレス: パスワードを設定し、このコンピューターのローカルアドレスをスマホに入力します。",
     vpnHint: "VPN / Tailscale: パスワードを設定し、VPNアドレスをスマホに入力します。",
     relayTitle: "リレーリンク",
     directRowHint: "このネットワーク上のアドレス。",
@@ -153,7 +172,10 @@ export const deviceConnectResources = {
     linkLabel: "ペアリングリンク",
     copy: "コピー",
     copied: "コピーしました",
-    warning: "このリンクはパスワードと同じように扱ってください。知っている人はこのコンピューターに接続できます。",
+    warning:
+      "このリンクはパスワードと同じように扱ってください。知っている人はこのコンピューターに接続できます。",
+    scanRowHint: "コンピューターのコード（ローカルまたはリモート）。",
+    pasteRowHint: "コンピューターのペアリングリンク。",
   },
   ko: {
     local: "로컬",
@@ -185,6 +207,8 @@ export const deviceConnectResources = {
     copy: "복사",
     copied: "복사됨",
     warning: "이 링크는 암호처럼 다루세요. 링크가 있으면 누구나 이 컴퓨터에 연결할 수 있습니다.",
+    scanRowHint: "컴퓨터의 코드(로컬 또는 원격).",
+    pasteRowHint: "컴퓨터의 페어링 링크입니다.",
   },
   "pt-BR": {
     local: "Local",
@@ -194,7 +218,8 @@ export const deviceConnectResources = {
     fullAccess: "Mesma rede. Dá acesso total.",
     olderApps: "Apps antigos no celular não leem este QR. Use Por perto.",
     nearbyHint: "Por perto: escolha este computador no celular e digite o código mostrado aqui.",
-    directHint: "Endereço direto: defina uma senha e digite no celular o endereço local deste computador.",
+    directHint:
+      "Endereço direto: defina uma senha e digite no celular o endereço local deste computador.",
     vpnHint: "VPN ou Tailscale: defina uma senha e digite no celular o endereço da VPN.",
     relayTitle: "Link por relay",
     directRowHint: "Um endereço desta rede.",
@@ -215,7 +240,10 @@ export const deviceConnectResources = {
     linkLabel: "Link de pareamento",
     copy: "Copiar",
     copied: "Copiado",
-    warning: "Trate este link como uma senha. Quem tiver o link pode se conectar a este computador.",
+    warning:
+      "Trate este link como uma senha. Quem tiver o link pode se conectar a este computador.",
+    scanRowHint: "Um código do computador, local ou remoto.",
+    pasteRowHint: "Um link de pareamento do computador.",
   },
   ru: {
     local: "Локально",
@@ -225,7 +253,8 @@ export const deviceConnectResources = {
     fullAccess: "Та же сеть. Даёт полный доступ.",
     olderApps: "Старые приложения на телефоне не читают этот QR. Используйте «Рядом».",
     nearbyHint: "Рядом: выберите этот компьютер на телефоне и введите код, показанный здесь.",
-    directHint: "Прямой адрес: задайте пароль и введите на телефоне локальный адрес этого компьютера.",
+    directHint:
+      "Прямой адрес: задайте пароль и введите на телефоне локальный адрес этого компьютера.",
     vpnHint: "VPN или Tailscale: задайте пароль и введите на телефоне адрес в VPN.",
     relayTitle: "Ссылка через ретранслятор",
     directRowHint: "Адрес в этой сети.",
@@ -246,7 +275,10 @@ export const deviceConnectResources = {
     linkLabel: "Ссылка сопряжения",
     copy: "Копировать",
     copied: "Скопировано",
-    warning: "Обращайтесь с этой ссылкой как с паролем. Любой, у кого она есть, может подключиться к этому компьютеру.",
+    warning:
+      "Обращайтесь с этой ссылкой как с паролем. Любой, у кого она есть, может подключиться к этому компьютеру.",
+    scanRowHint: "Код с компьютера, локальный или удалённый.",
+    pasteRowHint: "Ссылка сопряжения с компьютера.",
   },
   uk: {
     local: "Локально",
@@ -256,7 +288,8 @@ export const deviceConnectResources = {
     fullAccess: "Та сама мережа. Дає повний доступ.",
     olderApps: "Старі застосунки на телефоні не читають цей QR. Скористайтеся «Поруч».",
     nearbyHint: "Поруч: виберіть цей комп'ютер на телефоні та введіть код, показаний тут.",
-    directHint: "Пряма адреса: задайте пароль і введіть на телефоні локальну адресу цього комп'ютера.",
+    directHint:
+      "Пряма адреса: задайте пароль і введіть на телефоні локальну адресу цього комп'ютера.",
     vpnHint: "VPN або Tailscale: задайте пароль і введіть на телефоні адресу у VPN.",
     relayTitle: "Посилання через ретранслятор",
     directRowHint: "Адреса в цій мережі.",
@@ -277,7 +310,10 @@ export const deviceConnectResources = {
     linkLabel: "Посилання сполучення",
     copy: "Копіювати",
     copied: "Скопійовано",
-    warning: "Поводьтеся з цим посиланням як з паролем. Кожен, хто його має, може підключитися до цього комп'ютера.",
+    warning:
+      "Поводьтеся з цим посиланням як з паролем. Кожен, хто його має, може підключитися до цього комп'ютера.",
+    scanRowHint: "Код із комп'ютера, локальний або віддалений.",
+    pasteRowHint: "Посилання сполучення з комп'ютера.",
   },
   "zh-CN": {
     local: "本地",
@@ -309,5 +345,7 @@ export const deviceConnectResources = {
     copy: "复制",
     copied: "已复制",
     warning: "请像密码一样保管此链接。拿到链接的人都能连接这台电脑。",
+    scanRowHint: "来自电脑的二维码（本地或远程）。",
+    pasteRowHint: "来自电脑的配对链接。",
   },
 };

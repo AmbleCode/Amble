@@ -666,3 +666,21 @@ it.each([
     useSessionStore.getState().clearSession("host");
   }
 });
+
+it("shows Full Access as Local and Remote, and makes no local code until asked", async () => {
+  Object.assign(fixture.owner, { prepareNearby: vi.fn() });
+  fixture.localServerId = "host";
+  const view = render(<PairDeviceAccessSection serverId="host" />);
+  act(() => requestAddDevice("host"));
+  fireEvent.click(await view.findByTestId("pair-device-type-owner"));
+
+  const local = within(view.getByTestId("pair-device-local"));
+  expect(view.getByTestId("pair-device-remote")).toBeTruthy();
+  expect(local.getByText(i18n.t("deviceList.connect.olderApps"))).toBeTruthy();
+  expect(view.queryByTestId("same-network-pairing")).toBeNull();
+
+  fireEvent.click(local.getByText(i18n.t("deviceList.connect.showLocalQr")));
+  expect(local.getByTestId("same-network-pairing")).toBeTruthy();
+  expect(fixture.owner.approve).not.toHaveBeenCalled();
+  Reflect.deleteProperty(fixture.owner, "prepareNearby");
+});

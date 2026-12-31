@@ -56,10 +56,11 @@ function useCanScan(): boolean {
 }
 
 /**
- * The Add connection methods offered beside Relay in "Ways to connect". Each row opens the Add
- * host flow at that method. Returned as a list so the settings card divides the rows.
+ * The Add connection methods offered beside Relay in "Ways to connect", split into the same
+ * network and everything further away. Each row opens the Add host flow at that method. Returned
+ * as lists so each settings card divides its rows.
  */
-export function useConnectMethodRows() {
+export function useConnectMethodRows({ withVpnAddress }: { withVpnAddress: boolean }) {
   const { t } = useTranslation();
   const scan = useAddHost({ method: "scan" });
   const nearby = useAddHost({ method: "nearby" });
@@ -68,62 +69,77 @@ export function useConnectMethodRows() {
   const ssh = useAddHost({ method: "ssh" });
   const computers = useAddHost({ method: "computers" });
   const canScan = useCanScan();
-  return [
-    canScan ? (
+  return {
+    local: [
+      canScan ? (
+        <SettingsDetailRow
+          key="scan"
+          leading={SCAN_ICON}
+          label={t("pairing.connectionMethods.scanQr.title")}
+          hint={t("deviceList.connect.scanRowHint")}
+          onPress={scan}
+          testID="devices-scan-qr"
+        />
+      ) : null,
+      // A hosted browser has no local network search; the account list below covers it.
+      canSearchLocalNetwork() ? (
+        <SettingsDetailRow
+          key="nearby"
+          leading={NEARBY_ICON}
+          label={t("phoneAudit.connect.nearbySearch")}
+          hint={t("phoneAudit.connect.nearbySearchHint")}
+          onPress={nearby}
+          testID="devices-nearby"
+        />
+      ) : null,
       <SettingsDetailRow
-        key="scan"
-        leading={SCAN_ICON}
-        label={t("pairing.connectionMethods.scanQr.title")}
-        hint={t("pairing.connectionMethods.scanQr.description")}
-        onPress={scan}
-        testID="devices-scan-qr"
-      />
-    ) : null,
-    // A hosted browser has no local network search; the account list below covers it.
-    canSearchLocalNetwork() ? (
+        key="direct"
+        leading={DIRECT_ICON}
+        label={t("pairing.connectionMethods.direct.title")}
+        hint={t("deviceList.connect.directRowHint")}
+        onPress={direct}
+        testID="devices-direct"
+      />,
+    ],
+    remote: [
       <SettingsDetailRow
-        key="nearby"
-        leading={NEARBY_ICON}
-        label={t("phoneAudit.connect.nearbySearch")}
-        hint={t("phoneAudit.connect.nearbySearchHint")}
-        onPress={nearby}
-        testID="devices-nearby"
-      />
-    ) : null,
-    <SettingsDetailRow
-      key="link"
-      leading={LINK_ICON}
-      label={t("pairing.connectionMethods.pasteLink.title")}
-      hint={t("pairing.connectionMethods.pasteLink.description")}
-      onPress={link}
-      testID="devices-paste-link"
-    />,
-    <SettingsDetailRow
-      key="direct"
-      leading={DIRECT_ICON}
-      label={t("pairing.connectionMethods.direct.title")}
-      hint={t("pairing.connectionMethods.direct.description")}
-      onPress={direct}
-      testID="devices-direct"
-    />,
-    // Remote SSH starts the connection from the desktop app, as in the Add host sheet.
-    isElectronRuntime() ? (
+        key="link"
+        leading={LINK_ICON}
+        label={t("pairing.connectionMethods.pasteLink.title")}
+        hint={t("deviceList.connect.pasteRowHint")}
+        onPress={link}
+        testID="devices-paste-link"
+      />,
       <SettingsDetailRow
-        key="ssh"
-        leading={SSH_ICON}
-        label={t("pairing.connectionMethods.remoteSsh.title")}
-        hint={t("pairing.connectionMethods.remoteSsh.description")}
-        onPress={ssh}
-        testID="devices-remote-ssh"
-      />
-    ) : null,
-    <SettingsDetailRow
-      key="computers"
-      leading={COMPUTERS_ICON}
-      label={t("phoneAudit.connect.yourComputers")}
-      hint={t("phoneAudit.connect.yourComputersHint")}
-      onPress={computers}
-      testID="devices-your-computers"
-    />,
-  ];
+        key="computers"
+        leading={COMPUTERS_ICON}
+        label={t("phoneAudit.connect.yourComputers")}
+        hint={t("phoneAudit.connect.yourComputersHint")}
+        onPress={computers}
+        testID="devices-your-computers"
+      />,
+      // The computer's own "Own VPN" row covers this when it is there.
+      withVpnAddress ? (
+        <SettingsDetailRow
+          key="vpn"
+          leading={DIRECT_ICON}
+          label={t("deviceList.connect.vpnTitle")}
+          hint={t("deviceList.connect.vpnRowHint")}
+          onPress={direct}
+          testID="devices-vpn-address"
+        />
+      ) : null,
+      // Remote SSH starts the connection from the desktop app, as in the Add host sheet.
+      isElectronRuntime() ? (
+        <SettingsDetailRow
+          key="ssh"
+          leading={SSH_ICON}
+          label={t("pairing.connectionMethods.remoteSsh.title")}
+          hint={t("pairing.connectionMethods.remoteSsh.description")}
+          onPress={ssh}
+          testID="devices-remote-ssh"
+        />
+      ) : null,
+    ],
+  };
 }

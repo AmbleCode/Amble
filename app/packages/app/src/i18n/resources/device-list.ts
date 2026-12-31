@@ -2386,8 +2386,16 @@ export const deviceListResources = {
   fr: { ...deviceListBase.fr, ...deviceListExtraResources.fr, connect: deviceConnectResources.fr },
   ja: { ...deviceListBase.ja, ...deviceListExtraResources.ja, connect: deviceConnectResources.ja },
   ko: { ...deviceListBase.ko, ...deviceListExtraResources.ko, connect: deviceConnectResources.ko },
-  "pt-BR": { ...deviceListBase["pt-BR"], ...deviceListExtraResources["pt-BR"], connect: deviceConnectResources["pt-BR"] },
+  "pt-BR": {
+    ...deviceListBase["pt-BR"],
+    ...deviceListExtraResources["pt-BR"],
+    connect: deviceConnectResources["pt-BR"],
+  },
   ru: { ...deviceListBase.ru, ...deviceListExtraResources.ru, connect: deviceConnectResources.ru },
   uk: { ...deviceListBase.uk, ...deviceListExtraResources.uk, connect: deviceConnectResources.uk },
-  "zh-CN": { ...deviceListBase["zh-CN"], ...deviceListExtraResources["zh-CN"], connect: deviceConnectResources["zh-CN"] },
+  "zh-CN": {
+    ...deviceListBase["zh-CN"],
+    ...deviceListExtraResources["zh-CN"],
+    connect: deviceConnectResources["zh-CN"],
+  },
 } as const;
