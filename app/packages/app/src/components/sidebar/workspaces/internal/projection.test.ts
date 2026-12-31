@@ -1098,3 +1098,54 @@ describe("buildSidebarProjection (unified Phase 2 data model)", () => {
     });
   });
 });
+
+describe("groups inside a project", () => {
+  const groups = { project: [{ id: "g", name: "Group", keys: ["srv:unpinned"] }] };
+
+  function groupedBlock(input: ProjectionInput) {
+    const projection = buildSidebarProjection(input);
+    const visit = (
+      sections: readonly SidebarSection[],
+    ): Extract<SidebarSection["body"][number], { kind: "workspaceGroups" }> | null => {
+      for (const section of sections) {
+        for (const block of section.body) {
+          if (block.kind === "workspaceGroups") return block;
+          if (block.kind === "sections") {
+            const found = visit(block.items);
+            if (found) return found;
+          }
+        }
+      }
+      return null;
+    };
+    return { projection, block: visit(projection.sections) };
+  }
+
+  it("puts a grouped workspace under its group and keeps it reachable", () => {
+    const { projection, block } = groupedBlock(baseInput({ workspaceGroups: groups }));
+    expect(block?.groups).toMatchObject([{ id: "g", count: 1, collapsed: false }]);
+    expect(collectVisibleKeys(projection.sections, null)).toContain("srv:unpinned");
+    expect(projection.shortcuts.shortcutTargets.map((target) => target.workspaceId)).toContain(
+      "unpinned",
+    );
+  });
+
+  it("hides a folded group's workspaces except the open one", () => {
+    const { projection, block } = groupedBlock(
+      baseInput({
+        workspaceGroups: groups,
+        collapsedWorkspaceGroupKeys: new Set(["custom:g"]),
+      }),
+    );
+    expect(block?.groups[0]?.status).toBe("needs_input");
+    expect(collectVisibleKeys(projection.sections, null)).not.toContain("srv:unpinned");
+    expect(collectVisibleKeys(projection.sections, "srv:unpinned")).toContain("srv:unpinned");
+    expect(projection.shortcuts.shortcutTargets.map((target) => target.workspaceId)).not.toContain(
+      "unpinned",
+    );
+  });
+
+  it("draws the plain list once the last group is gone", () => {
+    expect(groupedBlock(baseInput({ workspaceGroups: { project: [] } })).block).toBeNull();
+  });
+});

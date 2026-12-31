@@ -25,6 +25,7 @@ import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
 import { quotesResources } from "./quotes";
+import { workspaceGroupsResources } from "./workspace-groups";
 import { promptSuggestionsResources } from "./prompt-suggestions";
 import { restartRecoveryResources } from "./restart-recovery";
 import { turnWorkLogResources } from "./turn-work-log";
@@ -93,6 +94,7 @@ export const ptBRLocalePorted = {
   botsReviewDelegate: botsReviewDelegateResources["pt-BR"],
   chatExport: chatExportResources["pt-BR"],
   quotes: quotesResources["pt-BR"],
+  workspaceGroups: workspaceGroupsResources["pt-BR"],
   promptSuggestions: promptSuggestionsResources["pt-BR"],
   restartRecovery: restartRecoveryResources["pt-BR"],
   turnWorkLog: turnWorkLogResources["pt-BR"],
