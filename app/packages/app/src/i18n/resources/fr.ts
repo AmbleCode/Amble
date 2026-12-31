@@ -2056,6 +2056,10 @@ export const fr: TranslationResources = {
     errorTitle: "Une erreur s’est produite",
     errorDescription:
       "Le serveur local n’a pas pu démarrer. Si le problème persiste, signalez-le sur GitHub en joignant les journaux ci-dessous.",
+    starting: "Démarrage du serveur local…",
+    stillStarting:
+      "Démarrage toujours en cours. Le premier lancement peut prendre quelques minutes.",
+    autoContinue: "Amble continue de vérifier et reprend dès que le serveur est prêt.",
     logs: {
       loading: "Chargement des journaux du daemon…",
       unavailable: "Aucun journal du daemon disponible.",

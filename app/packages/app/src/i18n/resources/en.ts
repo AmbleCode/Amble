@@ -2019,6 +2019,9 @@ export const en = {
     errorTitle: "Something went wrong",
     errorDescription:
       "The local server failed to start. If this keeps happening, please report the issue on GitHub and include the logs below.",
+    starting: "Starting the local server…",
+    stillStarting: "Still starting. The first launch can take a few minutes.",
+    autoContinue: "Amble keeps checking and continues when the server is ready.",
     logs: {
       loading: "Loading daemon logs...",
       unavailable: "No daemon logs available.",

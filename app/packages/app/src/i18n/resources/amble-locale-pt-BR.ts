@@ -2268,6 +2268,9 @@ export const ptBRLocalePorted = {
     },
   },
   startup: {
+    starting: "Iniciando o servidor local…",
+    stillStarting: "Ainda iniciando. A primeira execução pode levar alguns minutos.",
+    autoContinue: "O Amble continua verificando e prossegue quando o servidor estiver pronto.",
     logs: {
       unavailable: "Nenhum log do daemon disponível.",
       loadFailed: "Não foi possível carregar logs do daemon: {{message}}",

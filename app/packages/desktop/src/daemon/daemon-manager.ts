@@ -571,7 +571,9 @@ async function startUnsharedDaemon(recovering: boolean): Promise<DesktopDaemonSt
   try {
     await startDaemonInstance({
       home,
-      timeoutMs: 30_000,
+      // A first launch can take over 30 seconds to publish its lock; without one this wait
+      // ends in an error although the process is alive.
+      timeoutMs: 120_000,
       ...invocation,
       env: {
         ...invocation.env,

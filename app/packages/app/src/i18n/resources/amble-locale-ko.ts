@@ -2997,6 +2997,9 @@ export const koLocalePorted = {
     errorTitle: "문제가 발생했습니다",
     errorDescription:
       "로컬 서버를 시작하지 못했습니다. 이 문제가 계속되면 아래 로그를 포함하여 GitHub에 문제를 보고해 주세요.",
+    starting: "로컬 서버를 시작하는 중…",
+    stillStarting: "아직 시작하는 중입니다. 첫 실행은 몇 분 걸릴 수 있습니다.",
+    autoContinue: "Amble이 계속 확인하며 서버가 준비되면 자동으로 진행합니다.",
     logs: {
       loading: "데몬 로그 불러오는 중...",
       unavailable: "사용 가능한 데몬 로그가 없습니다.",

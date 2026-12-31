@@ -2026,6 +2026,9 @@ export const ptBR: TranslationResources = {
     errorTitle: "Algo deu errado",
     errorDescription:
       "O servidor local falhou ao iniciar. Se isso continuar acontecendo, reporte o problema no GitHub e inclua os logs abaixo.",
+    starting: "Iniciando o servidor local…",
+    stillStarting: "Ainda iniciando. A primeira execução pode levar alguns minutos.",
+    autoContinue: "O Amble continua verificando e prossegue quando o servidor estiver pronto.",
     logs: {
       loading: "Carregando logs do daemon...",
       unavailable: "Nenhum log do daemon disponível.",
