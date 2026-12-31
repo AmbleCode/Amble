@@ -20,6 +20,7 @@ import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
 import { botsPauseResources } from "./bots-pause";
 import { botsProactivityResources } from "./bots-proactivity";
+import { botExtrasResources } from "./bot-extras";
 import { botsMorningBriefResources } from "./bots-morning-brief";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
@@ -92,6 +93,7 @@ export const koLocalePorted = {
   botsCheckIns: botsCheckInsResources["ko"],
   botsPause: botsPauseResources["ko"],
   botsProactivity: botsProactivityResources["ko"],
+  botExtras: botExtrasResources["ko"],
   botsMorningBrief: botsMorningBriefResources["ko"],
   botsReviewDelegate: botsReviewDelegateResources["ko"],
   chatExport: chatExportResources["ko"],

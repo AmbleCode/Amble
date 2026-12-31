@@ -19,6 +19,7 @@ import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
 import { botsPauseResources } from "./bots-pause";
 import { botsProactivityResources } from "./bots-proactivity";
+import { botExtrasResources } from "./bot-extras";
 import { botsMorningBriefResources } from "./bots-morning-brief";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
@@ -87,6 +88,7 @@ export const enPorted = {
   botsCheckIns: botsCheckInsResources["en"],
   botsPause: botsPauseResources["en"],
   botsProactivity: botsProactivityResources["en"],
+  botExtras: botExtrasResources["en"],
   botsMorningBrief: botsMorningBriefResources["en"],
   botsReviewDelegate: botsReviewDelegateResources["en"],
   chatExport: chatExportResources["en"],

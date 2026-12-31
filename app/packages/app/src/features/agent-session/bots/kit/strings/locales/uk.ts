@@ -709,4 +709,31 @@ export const uk: Readonly<Record<Source, string>> = {
     "Не вдалося створити групу. Нічого не змінено. DOTS_GROUP_UNSAVED",
   "Start a group with {{first}} and {{second}}?": "Створити групу з {{first}} і {{second}}?",
   "Start group": "Створити групу",
+  "Your presets": "Ваші заготовки",
+  "Delete preset {{name}}": "Видалити заготовку {{name}}",
+  "General Assistant": "Універсальний помічник",
+  "Inbox Triage": "Розбір пошти",
+  "Community Monitor": "Спостереження за спільнотою",
+  Operations: "Операції",
+  "Answers questions, drafts text and takes on what you hand it.":
+    "Відповідає на запитання, складає тексти й береться за те, що ви доручите.",
+  "Sorts your mail, flags what needs you and drafts replies for you to check.":
+    "Сортує пошту, позначає те, що потребує вас, і готує відповіді на перевірку.",
+  "Reads your community channels and reports what matters.":
+    "Читає канали вашої спільноти й повідомляє про важливе.",
+  "Keeps calendars, tasks and follow-ups moving before things slip.":
+    "Стежить за календарями, завданнями й нагадуваннями, поки нічого не втрачено.",
+  "Nothing to start. Give it files or apps as the work needs them.":
+    "Для початку нічого не потрібно. Надавайте файли чи застосунки за потреби.",
+  "Give it your mail.": "Надайте йому вашу пошту.",
+  "Give it the channels or forums to watch.": "Вкажіть канали чи форуми для спостереження.",
+  "Give it your calendar and task list.": "Надайте йому календар і список завдань.",
+  "Draft a reply to this message.": "Склади відповідь на це повідомлення.",
+  "Help me think this through.": "Допоможи це обміркувати.",
+  "What needs a reply today?": "На що треба відповісти сьогодні?",
+  "Summarize my unread mail.": "Стисло перекажи непрочитані листи.",
+  "What did I miss since yesterday?": "Що я пропустив із учорашнього дня?",
+  "Which questions are still unanswered?": "Які запитання досі без відповіді?",
+  "What is overdue?": "Що прострочено?",
+  "What do I owe people this week?": "Що я маю зробити для людей цього тижня?",
 };

@@ -699,4 +699,31 @@ export const ko: Readonly<Record<Source, string>> = {
     "이 그룹을 시작할 수 없습니다. 변경된 내용은 없습니다. DOTS_GROUP_UNSAVED",
   "Start a group with {{first}} and {{second}}?": "{{first}}, {{second}}(으)로 그룹을 시작할까요?",
   "Start group": "그룹 시작",
+  "Your presets": "내 프리셋",
+  "Delete preset {{name}}": "{{name}} 프리셋 삭제",
+  "General Assistant": "범용 도우미",
+  "Inbox Triage": "받은편지함 정리",
+  "Community Monitor": "커뮤니티 모니터",
+  Operations: "운영",
+  "Answers questions, drafts text and takes on what you hand it.":
+    "질문에 답하고, 글의 초안을 쓰고, 맡긴 일을 처리합니다.",
+  "Sorts your mail, flags what needs you and drafts replies for you to check.":
+    "메일을 분류하고, 확인이 필요한 것을 표시하며, 검토할 답장 초안을 씁니다.",
+  "Reads your community channels and reports what matters.":
+    "커뮤니티 채널을 읽고 중요한 내용을 알려 줍니다.",
+  "Keeps calendars, tasks and follow-ups moving before things slip.":
+    "놓치기 전에 일정, 할 일, 후속 조치를 챙깁니다.",
+  "Nothing to start. Give it files or apps as the work needs them.":
+    "시작할 때 필요한 것은 없습니다. 작업에 필요하면 파일이나 앱을 주세요.",
+  "Give it your mail.": "메일을 주세요.",
+  "Give it the channels or forums to watch.": "지켜볼 채널이나 포럼을 알려 주세요.",
+  "Give it your calendar and task list.": "일정과 할 일 목록을 주세요.",
+  "Draft a reply to this message.": "이 메시지의 답장 초안을 써 줘.",
+  "Help me think this through.": "이것을 함께 생각해 줘.",
+  "What needs a reply today?": "오늘 답장해야 할 것은?",
+  "Summarize my unread mail.": "읽지 않은 메일을 요약해 줘.",
+  "What did I miss since yesterday?": "어제부터 놓친 것은?",
+  "Which questions are still unanswered?": "아직 답이 없는 질문은?",
+  "What is overdue?": "기한이 지난 것은?",
+  "What do I owe people this week?": "이번 주에 사람들에게 해 줘야 할 것은?",
 };

@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { SaveMessageButton } from "@/features/agent-session/bots/bot-extras/save-message";
 import { AppearanceText } from "@/appearance/text";
 import { useDisclosureHold } from "@/agent-stream/disclosure";
 import { MessagePreview, MessageSender } from "@/components/user-message";
@@ -529,6 +530,12 @@ function UserMessageTrailingRow({
             getContent={getMessageContent}
             containerStyle={userMessageStylesheet.copyButton}
             accessibilityLabel={copyAccessibilityLabel}
+          />
+          <SaveMessageButton
+            messageId={messageId}
+            role="you"
+            getContent={getMessageContent}
+            containerStyle={userMessageStylesheet.copyButton}
           />
         </>
       ) : null}

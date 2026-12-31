@@ -709,4 +709,31 @@ export const ru: Readonly<Record<Source, string>> = {
     "Не удалось создать группу. Ничего не изменено. DOTS_GROUP_UNSAVED",
   "Start a group with {{first}} and {{second}}?": "Создать группу из {{first}} и {{second}}?",
   "Start group": "Создать группу",
+  "Your presets": "Ваши заготовки",
+  "Delete preset {{name}}": "Удалить заготовку {{name}}",
+  "General Assistant": "Универсальный помощник",
+  "Inbox Triage": "Разбор почты",
+  "Community Monitor": "Наблюдение за сообществом",
+  Operations: "Операции",
+  "Answers questions, drafts text and takes on what you hand it.":
+    "Отвечает на вопросы, составляет тексты и берётся за то, что вы поручите.",
+  "Sorts your mail, flags what needs you and drafts replies for you to check.":
+    "Сортирует почту, отмечает то, что требует вас, и готовит ответы на проверку.",
+  "Reads your community channels and reports what matters.":
+    "Читает каналы вашего сообщества и сообщает о важном.",
+  "Keeps calendars, tasks and follow-ups moving before things slip.":
+    "Следит за календарями, задачами и напоминаниями, пока ничего не упущено.",
+  "Nothing to start. Give it files or apps as the work needs them.":
+    "Для начала ничего не нужно. Давайте файлы или приложения по мере необходимости.",
+  "Give it your mail.": "Дайте ему вашу почту.",
+  "Give it the channels or forums to watch.": "Укажите каналы или форумы для наблюдения.",
+  "Give it your calendar and task list.": "Дайте ему календарь и список задач.",
+  "Draft a reply to this message.": "Составь ответ на это сообщение.",
+  "Help me think this through.": "Помоги всё это обдумать.",
+  "What needs a reply today?": "На что нужно ответить сегодня?",
+  "Summarize my unread mail.": "Кратко изложи непрочитанные письма.",
+  "What did I miss since yesterday?": "Что я пропустил со вчерашнего дня?",
+  "Which questions are still unanswered?": "Какие вопросы всё ещё без ответа?",
+  "What is overdue?": "Что просрочено?",
+  "What do I owe people this week?": "Что я должен людям на этой неделе?",
 };

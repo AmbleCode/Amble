@@ -3,6 +3,7 @@
 // (CopilotKit, MIT).
 import Check from "lucide-react-native/icons/check";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
+import Trash from "lucide-react-native/icons/trash";
 import { useState } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -17,6 +18,7 @@ import {
   SheetTitle,
   Text,
 } from "../kit/components";
+import type { BotPreset } from "../bot-extras/model";
 import { BOT_TEMPLATES, botTemplate, type BotTemplate } from "./bot-templates";
 import { GradientBall } from "../pets/look/gradient-ball";
 import { templateBallColors } from "./template-ball";
@@ -111,13 +113,64 @@ function TemplateDetails({
   );
 }
 
+/** A Bot the person saved as a starting point. */
+function PresetRow({
+  preset,
+  onUse,
+  onDelete,
+}: {
+  preset: BotPreset;
+  onUse(preset: BotPreset): void;
+  onDelete(presetId: string): void;
+}) {
+  const { t } = useBotsStrings();
+  return (
+    <View style={styles.presetRow}>
+      <PressRow
+        accessibilityRole="button"
+        accessibilityLabel={preset.name}
+        onPress={() => onUse(preset)}
+        style={styles.presetUse}
+        testID={`bot-preset-${preset.id}`}
+      >
+        <View style={styles.cardText}>
+          <Text variant="label" numberOfLines={1}>
+            {preset.name}
+          </Text>
+          {preset.identity || preset.instructions ? (
+            <Text variant="caption" tone="muted" numberOfLines={2}>
+              {preset.identity || preset.instructions}
+            </Text>
+          ) : null}
+        </View>
+      </PressRow>
+      <Button
+        size="sm"
+        variant="ghost"
+        isIconOnly
+        accessibilityLabel={t("Delete preset {{name}}", { name: preset.name })}
+        onPress={() => onDelete(preset.id)}
+        testID={`bot-preset-delete-${preset.id}`}
+      >
+        <Icon icon={Trash} size={16} color="foreground" />
+      </Button>
+    </View>
+  );
+}
+
 export function TemplateLibrary({
   chosenId,
   onUse,
   onBlank,
   onBack,
+  presets,
+  onUsePreset,
+  onDeletePreset,
 }: {
   chosenId: string | null;
+  presets: readonly BotPreset[];
+  onUsePreset(preset: BotPreset): void;
+  onDeletePreset(presetId: string): void;
   onUse(template: BotTemplate): void;
   onBlank(): void;
   onBack(): void;
@@ -133,6 +186,7 @@ export function TemplateLibrary({
   const shown = BOT_TEMPLATES.filter((template) =>
     `${t(template.templateName)} ${t(template.summary)}`.toLocaleLowerCase().includes(words),
   );
+  const saved = presets.filter((preset) => preset.name.toLocaleLowerCase().includes(words));
   return (
     <Screen>
       <SheetTitle title={t("New Bot")} />
@@ -149,6 +203,21 @@ export function TemplateLibrary({
           placeholder="Search templates"
           testID="bot-template-search"
         />
+        {saved.length ? (
+          <View style={styles.part} testID="bot-preset-list">
+            <Text variant="label" accessibilityRole="header">
+              {t("Your presets")}
+            </Text>
+            {saved.map((preset) => (
+              <PresetRow
+                key={preset.id}
+                preset={preset}
+                onUse={onUsePreset}
+                onDelete={onDeletePreset}
+              />
+            ))}
+          </View>
+        ) : null}
         {shown.length ? (
           <View style={styles.grid} testID="bot-template-list">
             {shown.map((template) => (
@@ -191,5 +260,16 @@ const styles = StyleSheet.create((theme) => ({
     backgroundColor: theme.colors.surface1,
   },
   cardChosen: { borderColor: theme.colors.foregroundMuted },
+  presetRow: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
+  presetUse: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: "row",
+    padding: theme.spacing[3],
+    borderRadius: theme.borderRadius.lg,
+    borderWidth: theme.borderWidth[1],
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.surface1,
+  },
   cardText: { flex: 1, minWidth: 0, gap: theme.spacing[0.5] },
 }));

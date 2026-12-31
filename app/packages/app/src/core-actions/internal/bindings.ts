@@ -620,6 +620,19 @@ export const CORE_BINDINGS: readonly KeybindingInput[] = [
     combo: "Ctrl+Alt+T",
     when: { mac: false, commandCenter: false, terminal: false },
   },
+  // --- Bots ---
+  {
+    id: "bots-latest-chat-cmd-alt-b-mac",
+    actionId: "amble/bots.latest-chat",
+    combo: "Cmd+Alt+B",
+    when: { mac: true, commandCenter: false },
+  },
+  {
+    id: "bots-latest-chat-ctrl-alt-b-non-mac",
+    actionId: "amble/bots.latest-chat",
+    combo: "Ctrl+Alt+B",
+    when: { mac: false, commandCenter: false, terminal: false },
+  },
   // --- Message input ---
   {
     id: "message-input-focus-cmd-l-mac",

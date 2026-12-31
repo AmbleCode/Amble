@@ -709,4 +709,31 @@ export const ptBR: Readonly<Record<Source, string>> = {
     "Não foi possível iniciar este grupo. Nada mudou. DOTS_GROUP_UNSAVED",
   "Start a group with {{first}} and {{second}}?": "Iniciar um grupo com {{first}} e {{second}}?",
   "Start group": "Iniciar grupo",
+  "Your presets": "Suas predefinições",
+  "Delete preset {{name}}": "Excluir a predefinição {{name}}",
+  "General Assistant": "Assistente geral",
+  "Inbox Triage": "Triagem de e-mails",
+  "Community Monitor": "Monitor da comunidade",
+  Operations: "Operações",
+  "Answers questions, drafts text and takes on what you hand it.":
+    "Responde perguntas, redige textos e cuida do que você passar.",
+  "Sorts your mail, flags what needs you and drafts replies for you to check.":
+    "Organiza seus e-mails, destaca o que precisa de você e redige respostas para revisão.",
+  "Reads your community channels and reports what matters.":
+    "Lê os canais da sua comunidade e relata o que importa.",
+  "Keeps calendars, tasks and follow-ups moving before things slip.":
+    "Mantém agendas, tarefas e retornos em dia antes que algo escape.",
+  "Nothing to start. Give it files or apps as the work needs them.":
+    "Nada para começar. Dê arquivos ou apps conforme o trabalho pedir.",
+  "Give it your mail.": "Dê acesso ao seu e-mail.",
+  "Give it the channels or forums to watch.": "Informe os canais ou fóruns a acompanhar.",
+  "Give it your calendar and task list.": "Dê sua agenda e sua lista de tarefas.",
+  "Draft a reply to this message.": "Redija uma resposta a esta mensagem.",
+  "Help me think this through.": "Me ajude a pensar nisso.",
+  "What needs a reply today?": "O que precisa de resposta hoje?",
+  "Summarize my unread mail.": "Resuma meus e-mails não lidos.",
+  "What did I miss since yesterday?": "O que perdi desde ontem?",
+  "Which questions are still unanswered?": "Quais perguntas seguem sem resposta?",
+  "What is overdue?": "O que está atrasado?",
+  "What do I owe people this week?": "O que devo às pessoas nesta semana?",
 };

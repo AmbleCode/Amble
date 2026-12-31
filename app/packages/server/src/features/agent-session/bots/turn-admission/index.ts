@@ -6,6 +6,7 @@ import {
 } from "../learning/index.js";
 import type { BotsKnowledgeToolPort } from "../knowledge/index.js";
 import type { BotsPagesService } from "../pages/index.js";
+import { scheduledSendBody } from "../../../../server/schedule/send-details.js";
 
 /** Internal owner lookup reveals no content and does not expand the agent's tools. */
 export function createBotsDeliveryPolicy(ports: {
@@ -96,6 +97,11 @@ export function createBotsTurnAdmission<Prompt>(ports: {
   ): Promise<{ id: string; name: string; content: string }[]>;
   /** The Bot's "call me when" rules, already worded. Read fresh each turn; failures add nothing. */
   callRules?(agentId: string): Promise<string | null>;
+  /**
+   * The team instructions and matching playbooks for a run a schedule or trigger started, which no
+   * device was there to add. `job` is what the run asks for. Failures add nothing.
+   */
+  scheduledExtras?(agentId: string, job: string): Promise<string | null>;
   /** Called once, after a chat's first message is admitted. Must not block the turn. */
   firstMessage?(agentId: string, text: string): void;
   promptText?(prompt: Prompt): string;
@@ -119,6 +125,14 @@ export function createBotsTurnAdmission<Prompt>(ports: {
   const joinContext = (context: string | null, more: string | null | undefined) => {
     if (!more) return context;
     return context ? `${context}\n\n${more}` : more;
+  };
+  /** What the Owner wrote for this Bot, as it applies to this turn. */
+  const ownerNotes = async (agentId: string, prompt: Prompt) => {
+    const rules = ports.callRules ? await ports.callRules(agentId).catch(() => null) : null;
+    if (!ports.scheduledExtras) return rules;
+    const job = scheduledSendBody(promptTextOf(prompt, ports.promptText));
+    if (job === null) return rules;
+    return joinContext(rules, await ports.scheduledExtras(agentId, job).catch(() => null));
   };
   const noteFirstMessage = (agentId: string, prompt: Prompt) => {
     if (!ports.firstMessage || firstTurnSeen.has(agentId)) return;
@@ -180,8 +194,7 @@ export function createBotsTurnAdmission<Prompt>(ports: {
           const skillContext = botsGrantedSkillContext(granted);
           context = joinContext(context, skillContext);
         }
-        if (ports.callRules)
-          context = joinContext(context, await ports.callRules(agentId).catch(() => null));
+        context = joinContext(context, await ownerNotes(agentId, prompt));
         await lease.assertCurrent();
         if (disposed || !isCurrent() || active.get(agentId) !== turn)
           throw new Error("BOT_RUNTIME_CANCELLED");

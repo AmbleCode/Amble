@@ -709,4 +709,31 @@ export const ja: Readonly<Record<Source, string>> = {
   "Start a group with {{first}} and {{second}}?":
     "{{first}} と {{second}} のグループを作成しますか？",
   "Start group": "グループを作成",
+  "Your presets": "保存したプリセット",
+  "Delete preset {{name}}": "プリセット{{name}}を削除",
+  "General Assistant": "汎用アシスタント",
+  "Inbox Triage": "受信トレイの仕分け",
+  "Community Monitor": "コミュニティの監視",
+  Operations: "運営",
+  "Answers questions, drafts text and takes on what you hand it.":
+    "質問に答え、文章を下書きし、任せた仕事を引き受けます。",
+  "Sorts your mail, flags what needs you and drafts replies for you to check.":
+    "メールを整理し、対応が必要なものを示し、確認用の返信を下書きします。",
+  "Reads your community channels and reports what matters.":
+    "コミュニティのチャンネルを読み、重要なことを報告します。",
+  "Keeps calendars, tasks and follow-ups moving before things slip.":
+    "抜け落ちる前に、予定・タスク・フォローアップを進めます。",
+  "Nothing to start. Give it files or apps as the work needs them.":
+    "始めるのに準備は不要です。必要に応じてファイルやアプリを渡してください。",
+  "Give it your mail.": "メールを渡してください。",
+  "Give it the channels or forums to watch.": "監視するチャンネルやフォーラムを指定してください。",
+  "Give it your calendar and task list.": "カレンダーとタスク一覧を渡してください。",
+  "Draft a reply to this message.": "このメッセージへの返信を下書きして。",
+  "Help me think this through.": "これを一緒に考えて。",
+  "What needs a reply today?": "今日返信が必要なものは？",
+  "Summarize my unread mail.": "未読メールを要約して。",
+  "What did I miss since yesterday?": "昨日から見逃したことは？",
+  "Which questions are still unanswered?": "まだ回答のない質問は？",
+  "What is overdue?": "期限を過ぎているものは？",
+  "What do I owe people this week?": "今週、人に返すべきことは？",
 };

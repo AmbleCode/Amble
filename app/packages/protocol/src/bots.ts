@@ -232,6 +232,14 @@ export const BotDocumentSchema = z
         invalid();
     for (const chat of document.chats) if (!bots.has(chat.dotId)) invalid();
   });
+/**
+ * COMPAT(botExtrasSync): added in 0.2.10. What the Bot screens keep beside the document (playbooks,
+ * presets, team instructions, earlier versions, saved messages), as small items in their own host
+ * file. Kept apart so an older app, which replaces the whole document, can never drop them. A host
+ * stores an item it does not understand untouched.
+ */
+export const BOT_EXTRAS_ITEM_KEY = /^[a-z][a-z0-9-]{0,30}(\/[^/]{1,130}){0,2}$/;
+const extrasItems = z.record(z.string().regex(BOT_EXTRAS_ITEM_KEY), z.unknown());
 export const BotsRequestSchema = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("list") }),
   z.strictObject({ action: z.literal("get") }),
@@ -265,6 +273,14 @@ export const BotsRequestSchema = z.discriminatedUnion("action", [
   // only after `features.botCapabilityDefaults`.
   z.object({ action: z.literal("capability_defaults") }),
   z.object({ action: z.literal("set_capability_defaults"), policy }),
+  // COMPAT(botExtrasSync): an older host rejects the unknown actions, so the app asks only after
+  // `features.botExtrasSync`. A save names only what changed; `null` removes an item.
+  z.object({ action: z.literal("extras") }),
+  z.object({
+    action: z.literal("save_extras"),
+    expectedGeneration: generation,
+    changes: extrasItems,
+  }),
 ]);
 export const BotsResultSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("document"), generation, document: BotDocumentSchema }),
@@ -288,6 +304,8 @@ export const BotsResultSchema = z.discriminatedUnion("type", [
   BotHandoffRuleResultSchema,
   // COMPAT(botCapabilityDefaults): null until a device has sent them to this computer.
   z.object({ type: z.literal("capability_defaults"), policy: policy.nullable() }),
+  // COMPAT(botExtrasSync): sent only in answer to the two extras actions.
+  z.object({ type: z.literal("extras"), generation, items: extrasItems }),
 ]);
 export const BotsSessionRequestSchema = z.strictObject({
   type: z.literal("bot.bots.request"),

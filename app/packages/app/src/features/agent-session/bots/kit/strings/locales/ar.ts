@@ -690,4 +690,30 @@ export const ar: Readonly<Record<Source, string>> = {
     "تعذّر بدء هذه المجموعة. لم يتغير شيء. DOTS_GROUP_UNSAVED",
   "Start a group with {{first}} and {{second}}?": "هل تريد بدء مجموعة تضم {{first}} و{{second}}؟",
   "Start group": "بدء المجموعة",
+  "Your presets": "قوالبك المحفوظة",
+  "Delete preset {{name}}": "حذف القالب المحفوظ {{name}}",
+  "General Assistant": "مساعد عام",
+  "Inbox Triage": "فرز البريد",
+  "Community Monitor": "مراقبة المجتمع",
+  Operations: "العمليات",
+  "Answers questions, drafts text and takes on what you hand it.":
+    "يجيب عن الأسئلة ويصوغ النصوص ويتولى ما تسنده إليه.",
+  "Sorts your mail, flags what needs you and drafts replies for you to check.":
+    "يرتّب بريدك وينبهك إلى ما يحتاجك ويصوغ ردودًا لتراجعها.",
+  "Reads your community channels and reports what matters.": "يقرأ قنوات مجتمعك ويبلغك بما يهم.",
+  "Keeps calendars, tasks and follow-ups moving before things slip.":
+    "يتابع التقاويم والمهام والمتابعات قبل أن يفوت شيء.",
+  "Nothing to start. Give it files or apps as the work needs them.":
+    "لا يلزم شيء للبدء. امنحه الملفات أو التطبيقات حسب حاجة العمل.",
+  "Give it your mail.": "امنحه بريدك.",
+  "Give it the channels or forums to watch.": "حدد له القنوات أو المنتديات التي يتابعها.",
+  "Give it your calendar and task list.": "امنحه تقويمك وقائمة مهامك.",
+  "Draft a reply to this message.": "صغ ردًا على هذه الرسالة.",
+  "Help me think this through.": "ساعدني على التفكير في هذا.",
+  "What needs a reply today?": "ما الذي يحتاج إلى رد اليوم؟",
+  "Summarize my unread mail.": "لخّص بريدي غير المقروء.",
+  "What did I miss since yesterday?": "ما الذي فاتني منذ أمس؟",
+  "Which questions are still unanswered?": "ما الأسئلة التي لم يُرد عليها بعد؟",
+  "What is overdue?": "ما الذي تأخر موعده؟",
+  "What do I owe people this week?": "ما الذي عليّ للآخرين هذا الأسبوع؟",
 };

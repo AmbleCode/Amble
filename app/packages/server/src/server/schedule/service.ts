@@ -652,6 +652,12 @@ function scheduleSendTrigger(
   return schedule.cadence.type === "atReset" ? "usage-reset" : "schedule";
 }
 
+/** What the unattended run stopped to ask for, so its record says more than "permission". */
+function waitingFor(request: { title?: string; name: string }): string {
+  const asked = (request.title || request.name).replace(/\s+/g, " ").trim().slice(0, 200);
+  return asked ? `: ${asked}` : "";
+}
+
 export class ScheduleService {
   private readonly botsCoordinator: ScheduleBotsCoordinator;
 
@@ -2344,7 +2350,9 @@ ${options.eventContext}`,
       waitForActive: true,
     });
     if (waitResult.permission) {
-      throw new Error(`Scheduled agent ${agentId} is waiting for permission`);
+      throw new Error(
+        `Scheduled agent ${agentId} is waiting for permission${waitingFor(waitResult.permission)}`,
+      );
     }
     // Idle and an interrupt ACK do not establish this attempt's outcome.
     // This receipt comes from the same canonical iterator that accepted it.
@@ -2684,7 +2692,9 @@ ${options.eventContext}`,
         throw new Error(`Scheduled agent ${agent.id} was canceled`);
       }
       if (waitResult.permission) {
-        throw new Error(`Scheduled agent ${agent.id} is waiting for permission`);
+        throw new Error(
+          `Scheduled agent ${agent.id} is waiting for permission${waitingFor(waitResult.permission)}`,
+        );
       }
       if (waitResult.status === "error") {
         throw new Error(waitResult.lastMessage ?? `Scheduled agent ${agent.id} failed`);

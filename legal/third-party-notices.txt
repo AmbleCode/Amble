@@ -5740,3 +5740,38 @@ under the same MIT license with this notice:
 Copyright (c) 2025 Mario Zechner
 Copyright (c) 2025-2026 Can Bölük
 Copyright (c) 2026 Stencil Labs, Inc.
+
+---
+
+PASEO BOTS - MIT License
+Source: https://github.com/oliexe/paseo-bots (version 0.15.1, commit
+cb48d0c7f64f74a4bd41b79ca6e38efcd65aacbd), by Ondrej Rehacek.
+Amble's Bot playbooks, the /learn command, four Bot role templates, saved Bot presets,
+team files, the team map, saved messages, the changed-instructions notice and suggested
+instructions and setup changes adapt this project's code and behaviour and are changed for Amble
+(app/packages/app/src/features/agent-session/bots/bot-extras/,
+app/packages/protocol/src/bot-playbooks.ts, the role templates in
+bots/next/bot-templates.ts, the setup-change card in bots/timeline/, and the instructions
+and setup suggestion tools in the server's Bot agent tools). The licence text is also in legal/licenses/paseo-bots-MIT.txt and follows.
+
+MIT License
+
+Copyright (c) 2026 Ondrej Rehacek
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
