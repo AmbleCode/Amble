@@ -39,6 +39,8 @@ interface SubscriptionNotificationBodyInput {
    * never answer the target's permission request; the person does that in that conversation.
    */
   peer?: boolean;
+  /** Set when the request is a card Amble put in the chat, not one of the provider's. */
+  hostPrompt?: "owner-only" | "parent-may-answer";
   /** Set when a queued prompt was dropped before delivery because the target was archived or deleted. */
   undeliveredMessageId?: string;
   /** The checks the child ran and the files it changed, read from its own tool results. */
@@ -111,9 +113,20 @@ export function formatSubscriptionNotificationBody(
     sections.push(
       `Waiting for the person to approve ${request}. Only the person can approve it in that conversation; do not answer another bot's permission request.`,
     );
+  } else if (
+    params.reason === "needs permission" &&
+    params.permissionRequest &&
+    params.hostPrompt === "owner-only"
+  ) {
+    const request = params.permissionRequest.title ?? params.permissionRequest.name;
+    sections.push(
+      `Waiting for the owner: ${request}\nOnly the owner can answer this, in Amble. \`respond_to_permission\` cannot answer it.`,
+    );
   } else if (params.reason === "needs permission" && params.permissionRequest) {
     sections.push(
-      "Respond with `respond_to_permission` using the `agentId` and `requestId` below.",
+      params.hostPrompt === "parent-may-answer"
+        ? "The owner lets you answer this browser request. Respond with `respond_to_permission` using the `agentId` and `requestId` below: `behavior` `allow` with `selectedActionId` `once` or `session`, or `behavior` `deny`. Only the owner can choose Always allow."
+        : "Respond with `respond_to_permission` using the `agentId` and `requestId` below.",
       `<permission-request>\n${JSON.stringify(
         {
           agentId: params.targetAgentId,

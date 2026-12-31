@@ -99,7 +99,15 @@ function cardActions(card: PressCard): AgentPermissionAction[] {
   }));
 }
 
+/** What was answered, for the record of who answered it. */
+export interface AnsweredCard {
+  title: string;
+  site: string;
+  kind: GuardKind;
+}
+
 interface OpenCard {
+  card: PressCard;
   choices: readonly GuardChoice[];
   settle(choice: GuardChoice | null): void;
 }
@@ -136,7 +144,7 @@ export class PressPrompts {
     };
     const expires = setTimeout(() => settle(null), this.lastsMs);
     expires.unref?.();
-    this.open.set(key, { choices: card.choices, settle });
+    this.open.set(key, { card, choices: card.choices, settle });
     try {
       await this.manager.publishSitePrompt(agentId, {
         id: requestId,
@@ -153,6 +161,27 @@ export class PressPrompts {
       return null;
     }
     return { answer };
+  }
+
+  /** Whether this is a press card still waiting for an answer. */
+  isOpen(agentId: string, requestId: string): boolean {
+    return this.open.has(`${agentId}\u001f${requestId}`);
+  }
+
+  /**
+   * Answers an open card for an agent the owner lets answer; the caller checks who may. Never
+   * "always". Null when the card is gone or does not offer the choice.
+   */
+  answerForParent(
+    agentId: string,
+    requestId: string,
+    choice: "once" | "session" | "deny",
+  ): AnsweredCard | null {
+    const open = this.open.get(`${agentId}\u001f${requestId}`);
+    if (!open || (choice !== "deny" && !open.choices.includes(choice))) return null;
+    open.settle(choice);
+    const { card } = open;
+    return { title: cardTitle(card), site: card.probe.site, kind: card.kind };
   }
 
   /**

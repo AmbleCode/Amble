@@ -15,3 +15,13 @@ this chat, always for the site, or deny. The daemon enforces it in the browser b
 Limits: what is read is what the page shows, so a page that disguises a control is not recognized.
 Going to an address is not a press. Bots use their own computer approvals, not this guard. An agent
 that can run shell commands on this computer is outside what the browser tools can limit.
+
+## Answers from a parent agent
+
+Off by default, and per computer. When the owner turns on **Let parent agents answer**, an agent
+may answer the browser cards of agents below it with `respond_to_permission`: once, for this chat,
+or deny. Never "Always allow", never its own or a sibling's card, and never another kind of card
+(sign-ins, passwords, codes, payment details, keys). Each answer is noted in the chat and logged
+with the agent that gave it. It also needs one of the agent protections that keep agents from
+rewriting who started whom. See `parent-answers.ts`.
+

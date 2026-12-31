@@ -7,6 +7,7 @@ import { GUARD_KINDS } from "./rules.js";
 const ChangeSchema = z.union([
   z.object({ level: z.enum(["ask", "every", "never"]) }).strict(),
   z.object({ askUnattended: z.boolean() }).strict(),
+  z.object({ parentAnswers: z.boolean() }).strict(),
   z
     .object({
       forget: z.object({ site: z.string().min(1).max(253), kind: z.enum(GUARD_KINDS) }).strict(),
@@ -17,6 +18,7 @@ const ChangeSchema = z.union([
 function apply(book: PressGuardBook, change: z.infer<typeof ChangeSchema>) {
   if ("level" in change) return book.setLevel(change.level);
   if ("askUnattended" in change) return book.setAskUnattended(change.askUnattended);
+  if ("parentAnswers" in change) return book.setParentAnswers(change.parentAnswers);
   return book.forget(change.forget.site, change.forget.kind);
 }
 

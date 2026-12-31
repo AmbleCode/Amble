@@ -105,6 +105,13 @@ function LocalSettings({
     [apply],
   );
 
+  const changeParentAnswers = useCallback(
+    (parentAnswers: boolean) => {
+      void apply({ parentAnswers });
+    },
+    [apply],
+  );
+
   const forget = useCallback(
     (entry: BrowserPressAllowance) => {
       void apply({ forget: { site: entry.site, kind: entry.kind } });
@@ -142,6 +149,9 @@ function LocalSettings({
       {level === "ask" && settings?.askUnattended !== undefined ? (
         <UnattendedRow value={settings.askUnattended} onChange={changeAskUnattended} />
       ) : null}
+      {level !== "never" && settings?.parentAnswers !== undefined ? (
+        <ParentAnswersRow value={settings.parentAnswers} onChange={changeParentAnswers} />
+      ) : null}
       <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
         <View style={settingsStyles.rowContent}>
           <Text style={settingsStyles.rowTitle}>{t("browserPressGuard.sitesTitle")}</Text>
@@ -171,6 +181,24 @@ function UnattendedRow({ value, onChange }: { value: boolean; onChange(value: bo
         onValueChange={onChange}
         accessibilityLabel={t("browserPressGuard.unattendedTitle")}
         testID="browser-press-guard-unattended"
+      />
+    </View>
+  );
+}
+
+function ParentAnswersRow({ value, onChange }: { value: boolean; onChange(value: boolean): void }) {
+  const { t } = useTranslation();
+  return (
+    <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
+      <View style={settingsStyles.rowContent}>
+        <Text style={settingsStyles.rowTitle}>{t("browserPressGuard.parentTitle")}</Text>
+        <Text style={settingsStyles.rowHint}>{t("browserPressGuard.parentHint")}</Text>
+      </View>
+      <Switch
+        value={value}
+        onValueChange={onChange}
+        accessibilityLabel={t("browserPressGuard.parentTitle")}
+        testID="browser-press-guard-parent-answers"
       />
     </View>
   );

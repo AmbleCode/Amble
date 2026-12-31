@@ -15,6 +15,8 @@ const RecordSchema = z.object({
   level: z.enum(["ask", "every", "never"]),
   /** Ask agents in a mode that asks for nothing too. Absent means they are not asked. */
   askUnattended: z.boolean().optional(),
+  /** Let an agent answer its own subagents' cards. Absent means only the owner answers. */
+  parentAnswers: z.boolean().optional(),
   always: z
     .array(
       z.object({
@@ -58,6 +60,7 @@ export class PressGuardBook {
     return {
       level: this.settings.level,
       askUnattended: this.askUnattended,
+      parentAnswers: this.parentAnswers,
       always: this.settings.always
         .map((entry) => ({ ...entry }))
         .sort((a, b) => a.site.localeCompare(b.site) || a.kind.localeCompare(b.kind)),
@@ -74,6 +77,15 @@ export class PressGuardBook {
 
   async setAskUnattended(askUnattended: boolean): Promise<PressGuardSettings> {
     await this.save({ ...this.settings, askUnattended });
+    return this.get();
+  }
+
+  get parentAnswers(): boolean {
+    return this.settings.parentAnswers === true;
+  }
+
+  async setParentAnswers(parentAnswers: boolean): Promise<PressGuardSettings> {
+    await this.save({ ...this.settings, parentAnswers });
     return this.get();
   }
 
