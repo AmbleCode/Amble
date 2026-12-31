@@ -227,6 +227,15 @@ describe("current -> previous release", () => {
     // (server hub/execution-controller.ts), so a caller can tell an older host ignored it.
     "hub.execution.agent.create.request":
       "COMPAT(toolPolicyEvaluation): no Amble client sends it; server hub/execution-controller.ts reports toolPolicyApplied",
+    // COMPAT(channelAgentImessage): also covers the WeCom and QQ platforms.
+    "channel.agent.connections.configure.request":
+      "COMPAT(channelAgentImessage): app channel-agent/settings-section.tsx offers the 0.2.10 platforms only to a host with features.channelAgentImessage",
+    // COMPAT(providerAccountReplace): the new "replace" operation.
+    "provider.pool.request":
+      "COMPAT(providerAccountReplace): app direct-provider-connections/copy-sign-in.ts sends replace only after the host's pool reply says it replaces accounts",
+    // COMPAT(providerSignInCode): the new sign-in actions.
+    provider_setup_request:
+      "COMPAT(providerSignInCode): app provider-setup/content.tsx sends them only when the host reports canLoginWithCode",
   };
   const GATED_OUTBOUND = {
     // COMPAT(botComputerErase): the erase result answers only the erase action.
@@ -369,10 +378,16 @@ describe("current -> previous release", () => {
     // plugins/notifications.ts validateOpenTarget sends only agent, workspace and screen targets.
     "plugin.notification":
       "COMPAT(pluginNotificationOpenTargets): server plugins/notifications.ts validateOpenTarget drops unknown target types",
+    "channel.agent.connections.list.response":
+      "COMPAT(channelAgentImessage): server session/channel-agent leaves 0.2.10 platforms out for a client without the capability",
+    "channel.agent.connections.configure.response":
+      "COMPAT(channelAgentImessage): answers only a configure request from a client that offers the platform",
   };
   // Types 0.2.3 does not know. Requests are sent only by current clients (an unknown request is
   // answered with `unknown_schema`); pushes are withheld from clients that lack the capability.
   const NEW_INBOUND = [
+    // COMPAT(markdownReportExport): the menu shows only for a host with features.markdownReportExport.
+    "fs.report.export.request",
     // COMPAT(connectorAgentAvailability): the client throws unless the host advertises
     // features.connectorAgentAvailability.
     "connectors.availability.request",
@@ -518,6 +533,8 @@ describe("current -> previous release", () => {
   // client subscribes to. agent.queue.update and agent.timeline.rewind answer a queue request or
   // a rewind the previous client never asks for.
   const NEW_OUTBOUND = [
+    // COMPAT(markdownReportExport): the menu shows only for a host with features.markdownReportExport.
+    "fs.report.export.response",
     // COMPAT(connectorAgentAvailability): answers only the gated availability request.
     "connectors.availability.response",
     // Answers provider.instance.secrets.set.request, which an older client cannot send.

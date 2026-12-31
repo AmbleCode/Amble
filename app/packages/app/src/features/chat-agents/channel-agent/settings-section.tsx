@@ -56,7 +56,10 @@ const EMPTY_MARK = <SettingsRowMark>{null}</SettingsRowMark>;
 
 const platformOptions = [...platforms];
 /** What an older host can set up: it rejects a platform it does not know. */
-const platformOptionsWithoutImessage = platformOptions.filter((entry) => entry.id !== "imessage");
+// Hosts older than 0.2.10 refuse these three.
+const platformOptionsWithoutImessage = platformOptions.filter(
+  (entry) => !["imessage", "wecom", "qq"].includes(entry.id),
+);
 const ThemedLeadIcon = withUnistyles(MessagesSquare);
 const leadIconProps = (theme: Theme) => ({
   size: theme.iconSize.md,

@@ -53,6 +53,9 @@ export interface ChannelAgentSessionService {
 const iso = (ms: number) => new Date(ms).toISOString();
 /** Platforms an older client's strict enum cannot parse; hidden unless it advertises the capability. */
 const WEBHOOK_CHANNEL_PLATFORMS = new Set(["nextcloud-talk", "synology-chat"]);
+// COMPAT(channelAgentImessage): added in 0.2.10 with WeCom and QQ. An older client cannot parse
+// these platform names; retain through 2027-12-30.
+const PLATFORMS_ADDED_IN_0210 = new Set(["imessage", "wecom", "qq"]);
 
 /** Existing SessionAuthorization admits management before this dispatcher. */
 export function createChannelAgentSessionHandler(options: {
@@ -93,7 +96,9 @@ export function createChannelAgentSessionHandler(options: {
                 !WEBHOOK_CHANNEL_PLATFORMS.has(value.platform),
             )
             .filter(
-              (value) => options.supportsImessage?.() !== false || value.platform !== "imessage",
+              (value) =>
+                options.supportsImessage?.() !== false ||
+                !PLATFORMS_ADDED_IN_0210.has(value.platform),
             )
             // COMPAT(chatBotTarget): an older client cannot parse the field; it keeps working.
             .filter((value) => options.supportsBotTarget?.() === true || !value.bot)
