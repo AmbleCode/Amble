@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { isRetiredCardTool } from "@getpaseo/protocol/retired-generative-ui";
 import { isTurnTrigger, isTurnBoundary } from "@/agent-stream/turn-membership";
 import type { ToolCallDetail, McpToolIdentity } from "@getpaseo/protocol/agent-types";
 import {
@@ -84,6 +85,8 @@ export function isGroupableToolCall(
   }
   if (item.payload.source === "agent" && hasStandingCard(item.payload.data)) return false;
   const descriptor = describeToolCall(item);
+  // COMPAT(retiredGenerativeUi): an old or 0.2.9 Bot card call keeps its own row, as it did.
+  if (isRetiredCardTool(descriptor.name)) return false;
   // Amble: the browser help card is how the Owner takes over, and a grouped row draws no card.
   if (/(?:^|__|[.:/])request_browser_help$/.test(descriptor.name)) return false;
   return descriptor.detail.type !== "plan" && descriptor.name.trim().toLowerCase() !== "speak";

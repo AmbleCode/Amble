@@ -2455,9 +2455,6 @@ export const zhCNRelease028Gaps = {
   deviceAccess: {
     rowLabel: "{{row}}",
   },
-  botsGenerative: {
-    routeFrom: "{{from}} → {{to}}",
-  },
   workOnThisComputer: {
     agentsTitle: "来自这台电脑的智能体",
     agentsHint:
