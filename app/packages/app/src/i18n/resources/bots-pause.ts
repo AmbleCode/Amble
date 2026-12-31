@@ -10,6 +10,8 @@ export const botsPauseResources = {
     forAWhile: "Pause for a while",
     oneHour: "1 hour",
     restOfToday: "Rest of today",
+    resumeToday: "Paused for today. Resume",
+    hintToday: "On hold for the rest of today, then resumes by itself.",
   },
   ar: {
     resume: "متوقف مؤقتاً. استئناف",
@@ -21,6 +23,8 @@ export const botsPauseResources = {
     forAWhile: "إيقاف مؤقت لفترة",
     oneHour: "ساعة واحدة",
     restOfToday: "بقية اليوم",
+    resumeToday: "متوقف لبقية اليوم. استئناف",
+    hintToday: "معلّق حتى نهاية اليوم، ثم يُستأنف تلقائيًا.",
   },
   es: {
     resume: "En pausa. Reanudar",
@@ -32,6 +36,8 @@ export const botsPauseResources = {
     forAWhile: "Pausar un rato",
     oneHour: "1 hora",
     restOfToday: "Resto del día",
+    resumeToday: "En pausa por hoy. Reanudar",
+    hintToday: "En espera el resto del día; luego se reanuda solo.",
   },
   fr: {
     resume: "En pause. Reprendre",
@@ -43,6 +49,8 @@ export const botsPauseResources = {
     forAWhile: "Mettre en pause un moment",
     oneHour: "1 heure",
     restOfToday: "Reste de la journée",
+    resumeToday: "En pause pour aujourd’hui. Reprendre",
+    hintToday: "En attente jusqu’à la fin de la journée, puis reprise automatique.",
   },
   ja: {
     resume: "一時停止中。再開",
@@ -54,6 +62,8 @@ export const botsPauseResources = {
     forAWhile: "しばらく一時停止",
     oneHour: "1 時間",
     restOfToday: "今日いっぱい",
+    resumeToday: "今日は一時停止中。再開",
+    hintToday: "今日いっぱい保留し、その後自動で再開します。",
   },
   ko: {
     resume: "일시 중지됨. 다시 시작",
@@ -65,6 +75,8 @@ export const botsPauseResources = {
     forAWhile: "잠시 일시 중지",
     oneHour: "1시간",
     restOfToday: "오늘 남은 시간",
+    resumeToday: "오늘은 일시 중지됨. 다시 시작",
+    hintToday: "오늘 남은 시간 동안 보류한 뒤 자동으로 다시 시작합니다.",
   },
   "pt-BR": {
     resume: "Pausado. Retomar",
@@ -76,6 +88,8 @@ export const botsPauseResources = {
     forAWhile: "Pausar por um tempo",
     oneHour: "1 hora",
     restOfToday: "Resto do dia",
+    resumeToday: "Pausado por hoje. Retomar",
+    hintToday: "Em espera pelo resto do dia; depois retoma sozinho.",
   },
   ru: {
     resume: "На паузе. Возобновить",
@@ -87,6 +101,8 @@ export const botsPauseResources = {
     forAWhile: "Пауза на время",
     oneHour: "1 час",
     restOfToday: "До конца дня",
+    resumeToday: "На паузе до конца дня. Возобновить",
+    hintToday: "Приостановлено до конца дня, затем возобновится само.",
   },
   uk: {
     resume: "На паузі. Відновити",
@@ -98,6 +114,8 @@ export const botsPauseResources = {
     forAWhile: "Пауза на час",
     oneHour: "1 година",
     restOfToday: "До кінця дня",
+    resumeToday: "На паузі до кінця дня. Відновити",
+    hintToday: "Призупинено до кінця дня, потім відновиться саме.",
   },
   "zh-CN": {
     resume: "已暂停。继续",
@@ -109,5 +127,7 @@ export const botsPauseResources = {
     forAWhile: "暂停一段时间",
     oneHour: "1 小时",
     restOfToday: "今天剩余时间",
+    resumeToday: "今天已暂停。继续",
+    hintToday: "今天剩余时间暂停，之后自动继续。",
   },
 };

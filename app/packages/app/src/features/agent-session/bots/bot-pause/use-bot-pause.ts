@@ -75,15 +75,17 @@ export function useBotPause(dotId: string, chats: readonly DotChat[], own: strin
     [change, dotId, serverIds],
   );
   const ends = paused && until !== null ? endText(until) : null;
+  // A pause to the next midnight reads as the rest of today, not as "12:00 AM".
+  const restOfDay = paused && until !== null && new Date(until).setHours(0, 0, 0, 0) === until;
   return useMemo(
     () => ({
       paused,
       pending,
       failure: failed ? t("botsPause.failed") : null,
       setPaused,
-      ...(timed ? { pauseFor, ends } : {}),
+      ...(timed ? { pauseFor, ends, restOfDay } : {}),
     }),
-    [paused, pending, failed, setPaused, timed, pauseFor, ends, t],
+    [paused, pending, failed, setPaused, timed, pauseFor, ends, restOfDay, t],
   );
 }
 

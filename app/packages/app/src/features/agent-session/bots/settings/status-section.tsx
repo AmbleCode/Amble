@@ -17,6 +17,7 @@ import { countLabel } from "./summaries";
 
 function activeHint(pause: NonNullable<BotSettingsHostPort["pause"]>, t: TFunction): string {
   if (!pause.paused) return t("Runs goals, routines, hand-offs and follow-ups.");
+  if (pause.restOfDay) return t("botsPause.hintToday");
   if (pause.ends) return t("botsPause.hintUntil", { time: pause.ends });
   return t("botsPause.hint");
 }

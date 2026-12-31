@@ -12,6 +12,7 @@ import { useBotPause } from "./use-bot-pause";
 
 function bannerLabel(pause: ReturnType<typeof useBotPause>, t: TFunction): string {
   if (pause.pending) return t("botsPause.resuming");
+  if (pause.restOfDay) return t("botsPause.resumeToday");
   if (pause.ends) return t("botsPause.resumeUntil", { time: pause.ends });
   return t("botsPause.resume");
 }
