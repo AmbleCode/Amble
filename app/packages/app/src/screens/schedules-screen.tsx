@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import {
   useCallback,
   useEffect,
@@ -559,7 +560,16 @@ function SchedulesEndedEmptyState(): ReactElement {
   );
 }
 
-function ScheduleHostWarningsBanner({
+function hostWarningText(warning: ScheduleHostWarning, t: TFunction): string {
+  if (warning.reason === "stalled") {
+    return t("botsProactivity.stalled", { time: new Date(warning.since ?? "").toLocaleString() });
+  }
+  return warning.reason === "connecting"
+    ? t("schedules.connecting")
+    : t("schedules.hostLoadFailed");
+}
+
+export function ScheduleHostWarningsBanner({
   warnings,
 }: {
   warnings: ScheduleHostWarning[];
@@ -569,7 +579,7 @@ function ScheduleHostWarningsBanner({
     <View style={styles.errorsBanner} testID="schedules-host-errors">
       {warnings.map((warning) => (
         <Text key={warning.serverId} style={styles.errorsBannerText}>
-          {`${warning.serverName}: ${warning.reason === "connecting" ? t("schedules.connecting") : t("schedules.hostLoadFailed")}`}
+          {`${warning.serverName}: ${hostWarningText(warning, t)}`}
         </Text>
       ))}
     </View>

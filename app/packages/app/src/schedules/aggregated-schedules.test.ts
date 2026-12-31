@@ -211,3 +211,26 @@ describe("fetchAggregatedSchedules load state", () => {
     });
   });
 });
+
+describe("fetchAggregatedSchedules stalled scheduler", () => {
+  it("warns with the time the computer's scheduler last ran", async () => {
+    const since = "2026-12-30T10:00:00.000Z";
+    const result = await fetchAggregatedSchedules({
+      hosts: [{ serverId: "a", serverName: "Desk" }],
+      runtime: {
+        getSnapshot: () => ({ connectionStatus: "online" }),
+        getClient: () => ({
+          scheduleList: async () => ({
+            requestId: "r",
+            schedules: [],
+            error: null,
+            schedulerStalledSince: since,
+          }),
+        }),
+      },
+    });
+    expect(result).toMatchObject({
+      hostWarnings: [{ serverId: "a", reason: "stalled", since }],
+    });
+  });
+});

@@ -172,6 +172,7 @@ const StoredTimelineItemSchema = z.discriminatedUnion("kind", [
     sourceType: z.enum(["error", "notification"]),
     level: z.enum(["info", "warning", "error"]),
     message: z.string(),
+    nudgeId: z.string().optional(),
   }),
   z.strictObject({
     ...TimelineItemBaseShape,
@@ -509,6 +510,7 @@ function serializeTimelineItem(item: StreamItem): StoredTimelineItem | null {
         sourceType: item.sourceType,
         level: item.level,
         message: item.message,
+        ...(item.nudgeId ? { nudgeId: item.nudgeId } : {}),
       };
     case "compaction":
       return {
@@ -641,6 +643,7 @@ function deserializeBuiltinTimelineItem(
         sourceType: item.sourceType,
         level: item.level,
         message: item.message,
+        ...(item.nudgeId ? { nudgeId: item.nudgeId } : {}),
       };
     case "compaction":
       return {

@@ -139,6 +139,20 @@ export function BotProactivityPanel({ client }: { client: BotsHermesClient }) {
           triggerTestID="bot-proactivity-look-button"
         />
       </PanelRow>
+      {settings?.skipQuietLooks === undefined ? null : (
+        <SettingsRow
+          label={t("botsProactivity.skipQuiet")}
+          hint={t("botsProactivity.skipQuietHint")}
+        >
+          <Switch
+            value={settings.skipQuietLooks}
+            disabled={busy || !settings.enabled}
+            onValueChange={(value) => void save({ skipQuietLooks: value })}
+            accessibilityLabel={t("botsProactivity.skipQuiet")}
+            testID="bot-proactivity-skip-quiet"
+          />
+        </SettingsRow>
+      )}
       <PanelRow>
         <Field label={t("botsProactivity.wants")}>
           <FormTextInput

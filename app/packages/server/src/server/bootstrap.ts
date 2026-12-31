@@ -2675,11 +2675,20 @@ async function assembleAmbleDaemon({
   const proactivitySettings = new ProactivitySettingsStore(config.paseoHome);
   const proactiveNudges = new ProactiveNudges({
     home: config.paseoHome,
-    appendNotification: async (agentId, title, body) => {
+    appendNotification: async (agentId, title, body, nudgeId) => {
       await agentManager.appendTimelineItem(agentId, {
         type: "notification",
         level: "info",
         message: `Nudge: ${title}\n${body}`,
+        nudgeId,
+      });
+    },
+    appendLookRow: async (agentId, nudgeId) => {
+      await agentManager.appendTimelineItem(agentId, {
+        type: "notification",
+        level: "info",
+        message: "From a background look.",
+        nudgeId,
       });
     },
     quietHours: () => wsServer?.quietHours() ?? null,
@@ -3803,6 +3812,7 @@ async function assembleAmbleDaemon({
     headlessBrowserHost,
     serverId,
     quietHours: () => wsServer?.quietHours() ?? null,
+    proactiveNudges,
     webAccess,
     workspaceRegistry,
     channelPromptBroker,

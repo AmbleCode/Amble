@@ -153,6 +153,8 @@ export const ScheduleListResponseSchema = z.object({
     requestId: z.string(),
     schedules: z.array(ScheduleSummarySchema),
     error: z.string().nullable(),
+    /** Set when active schedules exist but the scheduler has not run since this time. */
+    schedulerStalledSince: z.string().nullable().optional(),
   }),
 });
 

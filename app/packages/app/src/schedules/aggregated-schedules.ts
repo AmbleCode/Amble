@@ -38,7 +38,9 @@ export interface AggregatedSchedule extends ScheduleSummary {
 }
 
 export interface ScheduleHostWarning extends ScheduleHostInput {
-  reason: "connecting" | "request-failed";
+  reason: "connecting" | "request-failed" | "stalled";
+  /** For "stalled": when the computer's scheduler last ran. */
+  since?: string;
 }
 
 export interface FetchAggregatedSchedulesConnectingResult {
@@ -113,6 +115,10 @@ export async function fetchAggregatedSchedules(
         }
         for (const schedule of payload.schedules) {
           schedules.push({ ...schedule, serverId: host.serverId, serverName: host.serverName });
+        }
+        if (payload.schedulerStalledSince) {
+          const since = payload.schedulerStalledSince;
+          hostWarnings.push({ ...host, reason: "stalled", since });
         }
       } catch {
         failedAttempts += 1;

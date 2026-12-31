@@ -1117,6 +1117,7 @@ export interface NotificationItem {
   turnId?: string;
   timestamp: Date;
   level: NotificationLevel;
+  nudgeId?: string;
   message: string;
 }
 
@@ -2130,6 +2131,7 @@ function reduceTimelineEvent(
         timestamp,
         level: item.level,
         message: item.message,
+        ...(item.nudgeId ? { nudgeId: item.nudgeId } : {}),
       };
       return appendNotification(state, notification);
     }

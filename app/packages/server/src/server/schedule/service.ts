@@ -27,6 +27,9 @@ import {
   type ScheduleResponsibilityAdmission,
   type ScheduleResponsibilityLease,
   type SkippedScheduleWindow,
+  assessSweeperHealth,
+  recordSweep,
+  type SweeperHeartbeatRecord,
 } from "../../features/agent-session/bots/schedule-guard/index.js";
 import { PersonPresence } from "../../features/agent-session/bots/morning-brief/presence.js";
 import {
@@ -105,6 +108,8 @@ import { CHECK_IN_NAME_PREFIX, isCheckInUnanswered } from "@getpaseo/protocol/sc
 import type { FirstAgentContext, PromptTaskMode } from "@getpaseo/protocol/messages";
 
 const SCHEDULE_TICK_INTERVAL_MS = 1000;
+/** No completed sweep for this long, with schedules active, means scheduled work has stopped. */
+const SWEEP_STALE_MS = 5 * 60_000;
 
 /**
  * A run still `running` after this long outlived any turn a schedule can sensibly hold open. It is
@@ -788,6 +793,9 @@ export class ScheduleService {
   private dispatchReady: ReturnType<typeof createDispatchReadiness> | null = null;
   private stopped = false;
   private tickTimer: ReturnType<typeof setInterval> | null = null;
+  /** The last finished sweep; until there is one, staleness counts from construction. */
+  private sweep: SweeperHeartbeatRecord | null = null;
+  private readonly createdAt: string;
 
   constructor(options: ScheduleServiceOptions) {
     this.logger = options.logger.child({ module: "schedule-service" });
@@ -815,6 +823,7 @@ export class ScheduleService {
     this.resolveReset = options.resolveReset;
     this.runTarget = options.runTarget;
     this.maxRunMilliseconds = options.maxRunMilliseconds ?? DEFAULT_MAX_RUN_MS;
+    this.createdAt = this.now().toISOString();
     this.botsCoordinator = new ScheduleBotsCoordinator({
       logger: this.logger,
       isTargetBusy: (schedule) => this.targetBusy(schedule),
@@ -1490,6 +1499,20 @@ export class ScheduleService {
     return this.inspect(id);
   }
 
+  /**
+   * When active schedules exist but no sweep has finished lately, the time of the last one. It
+   * cannot speak for a computer that is off or a host that is down: nothing answers then.
+   */
+  stalledSince(schedules: readonly Pick<StoredSchedule, "status">[]): string | null {
+    const health = assessSweeperHealth({
+      record: this.sweep ?? { lastSweepAt: this.createdAt, sweepCount: 0 },
+      now: this.now(),
+      enabledScheduleCount: schedules.filter((schedule) => schedule.status === "active").length,
+      staleAfterMs: SWEEP_STALE_MS,
+    });
+    return health.status === "stalled" ? health.lastSweepAt : null;
+  }
+
   async tick(): Promise<void> {
     const now = this.now();
     const schedules = await this.store.listActive();
@@ -1535,6 +1558,7 @@ export class ScheduleService {
       }
       await this.runSchedule(schedule, now);
     }
+    this.sweep = recordSweep({ previous: this.sweep, now: this.now() });
   }
 
   /**

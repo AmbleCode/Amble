@@ -17,6 +17,8 @@ export const BotProactivitySettingsSchema = z.object({
   /** A repeating schedule instead of times of day. When set, `lookTimes` is ignored. */
   lookEvery: BotProactivityLookEverySchema.nullable().default(null),
   allowedWithoutAsking: Items,
+  /** Don't wake a Bot for a repeating look when nothing has happened. Absent on older hosts. */
+  skipQuietLooks: z.boolean().optional(),
 });
 export type BotProactivitySettings = z.infer<typeof BotProactivitySettingsSchema>;
 
@@ -25,6 +27,12 @@ export const BotProactivityRequestSchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("set"),
     settings: BotProactivitySettingsSchema.partial(),
+  }),
+  /** "Don't bring this up again": holds one chat's matter back for a while. */
+  z.object({
+    action: z.literal("mute"),
+    agentId: z.string().min(1).max(120),
+    nudgeId: z.string().min(1).max(120),
   }),
 ]);
 export type BotProactivityRequest = z.infer<typeof BotProactivityRequestSchema>;
