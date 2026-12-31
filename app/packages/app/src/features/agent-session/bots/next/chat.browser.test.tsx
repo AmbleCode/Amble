@@ -7,6 +7,7 @@ import { createRegistriesRoot } from "@/core-actions/testing";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { View } from "react-native";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
+import { useNotificationPreferences } from "@/features/navigation/notifications/preferences";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { Theme } from "@/styles/theme";
@@ -501,6 +502,12 @@ describe("a Bot's chat in the new layout", () => {
     expect(testId("bots-next-chat-status")).not.toBeNull();
     // The panel button is the one way from the header into the panel, computer settings included.
     expect(testId("bots-next-chat-computer")).toBeNull();
+    // Mute sits in the header once the chat shown has an agent.
+    await page.getByTestId("bots-next-chat-notifications").click();
+    await page.getByTestId("agent-notifications-menu").click();
+    await page.getByTestId("agent-notifications-off").click();
+    expect(useNotificationPreferences.getState().agentMutes.host).toEqual({ "agent-1": null });
+    useNotificationPreferences.setState({ agentMutes: {} });
     await page.getByTestId("bots-next-chat-settings").click();
     expect(showBotPanel).toHaveBeenLastCalledWith("writer");
     expect(showBotPanel).toHaveBeenCalledTimes(1);
