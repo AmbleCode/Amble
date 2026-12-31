@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
@@ -17,10 +18,12 @@ export function ProviderDetailPage({
   serverId,
   provider,
   onBack,
+  onOpenProvider,
 }: {
   serverId: string;
   provider: string;
   onBack: () => void;
+  onOpenProvider: (providerId: string) => void;
 }) {
   const { t } = useTranslation();
   const isCompact = useIsCompactFormFactor();
@@ -52,7 +55,7 @@ export function ProviderDetailPage({
         title={detail.label}
         titleTestID="provider-detail-title"
       />
-      <ProviderDetail serverId={serverId} detail={detail} />
+      <ProviderDetail serverId={serverId} detail={detail} onOpenProvider={onOpenProvider} />
     </View>
   );
 }

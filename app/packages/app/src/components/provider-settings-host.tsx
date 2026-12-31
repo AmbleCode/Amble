@@ -11,10 +11,18 @@ export function ProviderSettingsHost() {
   const overlayParentLayer = useProviderSettingsStore((state) => state.overlayParentLayer);
   const frame = useProviderSettingsStore((state) => state.frame);
   const close = useProviderSettingsStore((state) => state.close);
+  const open = useProviderSettingsStore((state) => state.open);
 
   const handleClose = useCallback(() => {
     close();
   }, [close]);
+
+  const openProvider = useCallback(
+    (providerId: string) => {
+      if (serverId) open({ serverId, provider: providerId, overlayParentLayer, frame });
+    },
+    [frame, open, overlayParentLayer, serverId],
+  );
 
   if (!serverId || !provider) {
     return null;
@@ -29,6 +37,7 @@ export function ProviderSettingsHost() {
         visible={visible}
         onClose={handleClose}
         frame={frame}
+        onOpenProvider={openProvider}
       />
     </OverlayLayerProvider>
   );

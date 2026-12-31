@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
 import type { ProviderInstallationState } from "@/components/provider-installation-section";
 
@@ -46,8 +47,12 @@ export function readShownInstallation(input: {
   installation: ProviderInstallationState;
   /** The catalog's install guide for this provider, or null. */
   installGuide: string | null;
+  /** A required secret is not set, so the host cannot start the provider to check it. */
+  secretMissing?: boolean;
 }): ProviderInstallationState {
-  const { entry, installation, installGuide } = input;
+  const { entry, installation, installGuide, secretMissing = false } = input;
+  // The check's failure would repeat the missing secret and offer to install what is installed.
+  if (secretMissing && checkFailed(installation)) return { status: "unsupported" };
   if (!installGuide) return installation;
   if (installation.status !== "ready" && installation.status !== "unsupported") return installation;
   const reported = installation.status === "ready" ? installation.installation : null;
@@ -64,6 +69,13 @@ export function readShownInstallation(input: {
       installUrl: installGuide,
     },
   };
+}
+
+function checkFailed(installation: ProviderInstallationState): boolean {
+  if (installation.status === "error") return true;
+  return (
+    installation.status === "ready" && installation.installation?.inspection?.status === "error"
+  );
 }
 
 export type DetailPresence =

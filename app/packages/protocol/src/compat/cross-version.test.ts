@@ -376,6 +376,8 @@ describe("current -> previous release", () => {
     // COMPAT(connectorAgentAvailability): the client throws unless the host advertises
     // features.connectorAgentAvailability.
     "connectors.availability.request",
+    // Sent only for a provider the host reports instance settings for, which older hosts never do.
+    "provider.instance.secrets.set.request",
     // Sent only by a current client that opens the managed worktree list; an older host answers
     // `unknown_schema`.
     "list_managed_worktrees_request",
@@ -510,6 +512,8 @@ describe("current -> previous release", () => {
   const NEW_OUTBOUND = [
     // COMPAT(connectorAgentAvailability): answers only the gated availability request.
     "connectors.availability.response",
+    // Answers provider.instance.secrets.set.request, which an older client cannot send.
+    "provider.instance.secrets.set.response",
     // Answers list_managed_worktrees_request, which 0.2.3 cannot send.
     "list_managed_worktrees_response",
     // Answers watch.call.request, which 0.2.3 cannot send.

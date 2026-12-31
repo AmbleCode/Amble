@@ -110,7 +110,11 @@ import {
   useSettingsHostSelection,
   useSettingsSidebarScroll,
 } from "@/navigation/settings-presentation";
-import { returnFromSettings, type SettingsView } from "@/navigation/settings-navigation";
+import {
+  openProviderSettings,
+  returnFromSettings,
+  type SettingsView,
+} from "@/navigation/settings-navigation";
 import {
   HOST_SECTION_ITEMS,
   HOST_SHORTCUT_ITEMS,
@@ -1501,6 +1505,14 @@ export default function SettingsScreen({
     });
   }, [guardNavigation, isCompactLayout, router, view]);
 
+  const handleOpenProvider = useCallback(
+    (providerId: string) => {
+      if (view.kind !== "provider") return;
+      guardNavigation(() => openProviderSettings(view.serverId, providerId));
+    },
+    [guardNavigation, view],
+  );
+
   const handleBackToWorkspace = useCallback(() => {
     const canOpenSidebar = isCompactLayout && sortedHosts.length > 0;
     guardNavigation(() => returnFromSettings({ kind: "root" }, { canOpenSidebar }));
@@ -1580,6 +1592,7 @@ export default function SettingsScreen({
           settingsLoading={settingsLoading}
           handleLanguageChange={handleLanguageChange}
           handleBackFromDetail={handleBackFromDetail}
+          handleOpenProvider={handleOpenProvider}
           handleAddHost={handleAddHost}
           handleHostRemoved={handleHostRemoved}
           handleSelectClientHost={handleSelectClientHost}
