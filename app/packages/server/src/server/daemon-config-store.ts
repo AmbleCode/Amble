@@ -98,6 +98,8 @@ const HOST_PREFERENCE_DEFAULTS = {
   worktreeDirectory: "",
   // "When a limit is hit": no default and no workspace choice until the owner makes one.
   whenUsageRunsOut: {},
+  // Owner decision (2026-12-30): Amble takes its preview Simulator's input unless turned off.
+  previewSimulatorControl: true,
 } as const;
 const HOST_PREFERENCE_KEYS = [
   ...(Object.keys(HOST_PREFERENCE_DEFAULTS) as (keyof typeof HOST_PREFERENCE_DEFAULTS)[]),
@@ -562,6 +564,7 @@ const RELOADABLE_PATHS = [
   "daemon.agentProfiles",
   "daemon.remoteDesktop",
   "daemon.previewIdle",
+  "daemon.previewSimulatorControl",
   "app.baseUrl",
   "agents.idleRuntimeCleanup",
   "agents.keepAgentsThroughRestart",
@@ -633,6 +636,7 @@ const PERSISTED_TO_MUTABLE_PATH = new Map<string, string>([
   ["daemon.agentProfiles", "agentProfiles"],
   ["daemon.remoteDesktop", "remoteDesktop"],
   ["daemon.previewIdle", "previewIdle"],
+  ["daemon.previewSimulatorControl", "previewSimulatorControl"],
   ["app.baseUrl", "app.baseUrl"],
   ["agents.idleRuntimeCleanup", "idleRuntimeCleanup"],
   ["agents.keepAgentsThroughRestart", "keepAgentsThroughRestart"],

@@ -31,6 +31,7 @@ import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
 import { contextHandoffSettingResources } from "@/i18n/resources/context-handoff-setting";
 import { chatRecapCompactResources } from "@/i18n/resources/chat-recap-compact";
+import { previewSimulatorControlResources } from "@/i18n/resources/preview-simulator-control";
 import { generativeUiCardsResources } from "@/i18n/resources/generative-ui-cards";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
@@ -79,6 +80,7 @@ export const zhCNDelta = {
   replySpeed: replySpeedResources["zh-CN"],
   contextHandoffSetting: contextHandoffSettingResources["zh-CN"],
   chatRecapCompact: chatRecapCompactResources["zh-CN"],
+  previewSimulatorControl: previewSimulatorControlResources["zh-CN"],
   generativeUiCards: generativeUiCardsResources["zh-CN"],
   failedReply: failedReplyResources["zh-CN"],
   builtInTools: builtInToolsResources["zh-CN"],

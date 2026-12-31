@@ -163,6 +163,12 @@ function portraitViewport(viewport: { width: number; height: number }) {
     ? { width: viewport.height, height: viewport.width }
     : { ...viewport };
 }
+/** An iPhone or iPad sends video in its panel's own shape, however the screen is turned. */
+function sendsPanelVideo(deviceLabel: string | undefined): boolean {
+  return /\b(?:iPhone|iPad)\b/u.test(deviceLabel ?? "");
+}
+// A turned screen is read after its rotation animation.
+const ROTATION_SETTLE_MS = 800;
 function moveInputKey(inputs: NativePreviewInput[]): "touch-move" | undefined {
   const first = inputs[0];
   return inputs.length === 1 && first?.kind === "touch" && first.action === "move"
@@ -782,6 +788,8 @@ function useSimulatorView({
   const liveShown = useCallback(
     (picture: { width: number; height: number }) => {
       videoReadyRef.current = true;
+      // Its shape says nothing about which way the screen is turned.
+      if (sendsPanelVideo(deviceLabel)) return;
       // Input is mapped on the device's own pixel grid; video may be scaled down.
       const next = picture.width > picture.height ? "landscape" : "portrait";
       const shown = frameDimensionsRef.current;
@@ -791,7 +799,7 @@ function useSimulatorView({
       setShownSize(size);
       setOrientation(next);
     },
-    [viewport],
+    [deviceLabel, viewport],
   );
   const liveStopped = useCallback(() => {
     videoReadyRef.current = false;
@@ -917,11 +925,23 @@ function useSimulatorView({
       if (!channel) return;
       await channel.input({ kind: "orientation", value: next });
       if (abortRef.current?.signal.aborted || generation !== generationRef.current) return;
-      frameDimensionsRef.current = orientedViewport(viewport, next);
-      setShownSize(null);
-      setOrientation(next);
+      let size = orientedViewport(viewport, next);
+      let shown: "portrait" | "landscape" = next;
+      if (videoReadyRef.current && sendsPanelVideo(deviceLabel)) {
+        // An app may stay upright, and panel video cannot say: one screenshot does.
+        await new Promise((resolve) => setTimeout(resolve, ROTATION_SETTLE_MS));
+        const actual = frameSizeOf(await channel.capture({ ...size }));
+        if (abortRef.current?.signal.aborted || generation !== generationRef.current) return;
+        if (actual) {
+          size = actual;
+          shown = actual.width > actual.height ? "landscape" : "portrait";
+        }
+      }
+      frameDimensionsRef.current = size;
+      setShownSize(shown === next ? null : size);
+      setOrientation(shown);
     });
-  }, [canControl, enqueue, orientation, releaseTouch, viewport]);
+  }, [canControl, deviceLabel, enqueue, orientation, releaseTouch, viewport]);
 
   const pressDevice = useCallback(
     (input: NativeDeviceInput) => {
@@ -1346,6 +1366,10 @@ function SimulatorLiveLayer({ model }: { model: SimulatorViewModel }) {
     <SimulatorLive
       stream={live}
       active={liveActive}
+      turned={
+        sendsPanelVideo(model.deviceLabel) &&
+        model.frameDimensions.width > model.frameDimensions.height
+      }
       maxDimension={Math.max(240, Math.max(layout.width, layout.height) * PixelRatio.get())}
       onPicture={liveShown}
       onStopped={liveStopped}

@@ -228,6 +228,25 @@ export function createNativePreviewLifecycle(deps: NativePreviewLifecycleDepende
     await pending?.catch(() => {});
     await release();
   };
+  /** Previews that would not shut down cleanly before a newer one was started. */
+  const leftovers = new Set<{ stop(): Promise<void> }>();
+  const retryLeftovers = () => {
+    for (const leftover of leftovers)
+      void leftover.stop().then(
+        () => leftovers.delete(leftover),
+        () => undefined,
+      );
+  };
+  // A preview that will not shut down must not stop the next one: each launch creates its own
+  // Simulator. An explicit Stop still reports the failure.
+  const clearForStart = async () => {
+    try {
+      await settle();
+    } catch {
+      if (owned) leftovers.add(owned);
+      owned = undefined;
+    }
+  };
   const execute = async (
     targetId: string,
     current: number,
@@ -398,7 +417,7 @@ export function createNativePreviewLifecycle(deps: NativePreviewLifecycleDepende
       idle = undefined;
       const current = invalidate();
       try {
-        await settle();
+        await clearForStart();
         if (current !== revision || !allowed())
           throw new NativePreviewLifecycleError("NATIVE_SESSION_STALE");
         controller = new AbortController();
@@ -516,6 +535,7 @@ export function createNativePreviewLifecycle(deps: NativePreviewLifecycleDepende
       disposed = true;
       leaseSignal.removeEventListener("abort", revoke);
       listeners.clear();
+      retryLeftovers();
       await stop();
       timeline.dispose();
     },

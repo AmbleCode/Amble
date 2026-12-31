@@ -424,3 +424,27 @@ test.each(["local", "relay", "unknown"] as const)(
     }
   },
 );
+
+test("a preview that will not shut down does not block the next start", async () => {
+  const stuck = vi.fn().mockRejectedValue(new Error("simulator is gone"));
+  const fresh = vi.fn(async () => {});
+  const launch = vi
+    .fn()
+    .mockResolvedValueOnce({ stop: stuck })
+    .mockResolvedValueOnce({ stop: fresh });
+  const runtime = createNativePreviewLifecycle({
+    projectId: "p",
+    workspaceId: "w",
+    leaseSignal: new AbortController().signal,
+    authorize: () => true,
+    launch,
+  });
+  await runtime.start("t");
+  await expect(runtime.stop()).rejects.toMatchObject({ code: "NATIVE_PREVIEW_CLEANUP_FAILED" });
+
+  await expect(runtime.start("t")).resolves.toMatchObject({ phase: "launched" });
+  await runtime.stop();
+
+  expect(fresh).toHaveBeenCalledOnce();
+  expect(runtime.snapshot().phase).toBe("stopped");
+});

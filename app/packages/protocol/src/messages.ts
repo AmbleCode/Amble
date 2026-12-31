@@ -1032,6 +1032,8 @@ export const MutableDaemonConfigSchema = z
     remoteDesktop: RemoteDesktopConfigSchema.optional(),
     // Optional presence advertises host-owned configurable preview inactivity.
     previewIdle: PreviewIdleSettingsSchema.optional(),
+    // Optional presence advertises that the host can take a preview Simulator's input.
+    previewSimulatorControl: z.boolean().optional(),
     skills: z.object({ selection: AgentSkillSelectionSchema.optional() }).optional(),
     orchestration: MutableOrchestrationConfigSchema.optional(),
     pluginsEnabled: z.boolean().optional(),
@@ -1117,6 +1119,7 @@ export const MutableDaemonConfigPatchSchema = z
     agentProfiles: z.array(AgentProfileSchema).optional(),
     remoteDesktop: RemoteDesktopConfigPatchSchema.optional(),
     previewIdle: PreviewIdleSettingsSchema.partial().optional(),
+    previewSimulatorControl: z.boolean().optional(),
     orchestration: OrchestrationConfigPatchSchema.optional(),
     pluginsEnabled: z.boolean().optional(),
     plugins: z.record(PluginIdSchema, PluginSourceSchema).optional(),
