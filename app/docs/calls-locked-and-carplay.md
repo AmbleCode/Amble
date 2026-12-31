@@ -81,7 +81,8 @@ production `app.config.js` also declares the CarPlay entitlement directly for it
     and CallKit call when one is active; an audio interruption shows Error and returns to the
     live voice state when audio comes back with `shouldResume`; one that ends without it stops the
     call and the car keeps saying Audio interrupted, with Listen to start again. The phone's Siri “Call a Bot”
-    intent still starts the same call path and the car follows it. An optional CarPlay-only call
+    intent also responds to “Ask Amble” and asks which Bot to call. The car follows the same call
+    path. An optional CarPlay-only call
     ends when the car disconnects and the phone screen is not in the foreground.
 
 ## Copied and adapted from Hermes Conduit (MIT)
