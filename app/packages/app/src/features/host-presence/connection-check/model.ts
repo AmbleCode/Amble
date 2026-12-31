@@ -91,9 +91,156 @@ export async function checkConnection(
   }
 }
 
+/** Maximum automatic repair+recheck cycles after a failed connection check. */
+export const MAX_CONNECTION_REPAIR_ATTEMPTS = 5;
+
+const NON_REPAIRABLE_PROBLEMS = new Set<CheckProblem>([
+  "refused",
+  "pairingRequired",
+  "passwordRequired",
+  "incorrectPassword",
+  "otherComputer",
+]);
+
 /** Repair only when no saved route passes: a working one means the computer is reachable. */
 export function needsRepair(reports: readonly ConnectionReport[]): boolean {
   return !reports.some((report) =>
     CHECK_STAGES.every((stage) => report[stage].status !== "failed"),
   );
+}
+
+/** Never retry/repair a deliberate host refusal, missing pairing, password error, or host mismatch. */
+export function canAttemptAutoRepair(reports: readonly ConnectionReport[]): boolean {
+  if (!needsRepair(reports)) return false;
+  for (const report of reports) {
+    for (const stage of CHECK_STAGES) {
+      const result = report[stage];
+      if (result.status === "failed" && NON_REPAIRABLE_PROBLEMS.has(result.problem)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+export type AutoRepairStatus =
+  | "healthy"
+  | "connected"
+  | "blocked"
+  | "no_previous_routes"
+  | "failed";
+
+export interface AutoRepairProgress<TOutcome> {
+  phase: "checking" | "repairing";
+  attempt: number;
+  maxAttempts: number;
+  reports: readonly ConnectionReport[];
+  outcome: TOutcome | null;
+}
+
+export interface AutoRepairResult<TOutcome> {
+  status: AutoRepairStatus;
+  attempts: number;
+  reports: ConnectionReport[];
+  outcome: TOutcome | null;
+}
+
+/**
+ * Automatically check previously connected routes and, on transient failures only, run up to
+ * `maxAttempts` repair+recheck cycles. Stops immediately when healthy, when the host refused or
+ * disconnected access, or when no previously connected paths exist.
+ */
+export async function runAutoConnectionCheckAndRepair<TOutcome extends { connected: boolean }>(
+  input: {
+    routes: readonly HostConnection[];
+    maxAttempts?: number;
+    isAccessEnded(): boolean;
+    isCancelled?(): boolean;
+    onProgress?(progress: AutoRepairProgress<TOutcome>): void;
+  },
+  deps: {
+    check(connection: HostConnection): Promise<ConnectionReport>;
+    repair(routes: readonly HostConnection[]): Promise<TOutcome>;
+    wait(ms: number): Promise<void>;
+    retryDelayMs?(attempt: number): number;
+  },
+): Promise<AutoRepairResult<TOutcome>> {
+  const maxAttempts = input.maxAttempts ?? MAX_CONNECTION_REPAIR_ATTEMPTS;
+  const cancelled = () => input.isCancelled?.() === true;
+  const retryDelayMs = deps.retryDelayMs ?? ((attempt: number) => attempt * 1_000);
+
+  if (input.routes.length === 0) {
+    return { status: "no_previous_routes", attempts: 0, reports: [], outcome: null };
+  }
+
+  const checkAll = async (
+    attempt: number,
+    outcome: TOutcome | null,
+  ): Promise<ConnectionReport[]> => {
+    const reports: ConnectionReport[] = [];
+    for (const route of input.routes) {
+      if (cancelled()) return reports;
+      const report = await deps.check(route);
+      reports.push(report);
+      if (!cancelled()) {
+        input.onProgress?.({
+          phase: "checking",
+          attempt,
+          maxAttempts,
+          reports: [...reports],
+          outcome,
+        });
+      }
+    }
+    return reports;
+  };
+
+  input.onProgress?.({ phase: "checking", attempt: 0, maxAttempts, reports: [], outcome: null });
+  const initialReports = await checkAll(0, null);
+  if (cancelled())
+    return { status: "blocked", attempts: 0, reports: initialReports, outcome: null };
+  if (!needsRepair(initialReports)) {
+    return { status: "healthy", attempts: 0, reports: initialReports, outcome: null };
+  }
+  if (input.isAccessEnded() || !canAttemptAutoRepair(initialReports)) {
+    return { status: "blocked", attempts: 0, reports: initialReports, outcome: null };
+  }
+
+  let lastReports = initialReports;
+  let lastOutcome: TOutcome | null = null;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    if (cancelled() || input.isAccessEnded()) {
+      return {
+        status: "blocked",
+        attempts: attempt - 1,
+        reports: lastReports,
+        outcome: lastOutcome,
+      };
+    }
+    input.onProgress?.({
+      phase: "repairing",
+      attempt,
+      maxAttempts,
+      reports: lastReports,
+      outcome: lastOutcome,
+    });
+    lastOutcome = await deps.repair(input.routes);
+    if (cancelled()) {
+      return { status: "blocked", attempts: attempt, reports: lastReports, outcome: lastOutcome };
+    }
+    lastReports = await checkAll(attempt, lastOutcome);
+    if (cancelled()) {
+      return { status: "blocked", attempts: attempt, reports: lastReports, outcome: lastOutcome };
+    }
+    if (!needsRepair(lastReports) || lastOutcome.connected) {
+      return { status: "connected", attempts: attempt, reports: lastReports, outcome: lastOutcome };
+    }
+    if (input.isAccessEnded() || !canAttemptAutoRepair(lastReports)) {
+      return { status: "blocked", attempts: attempt, reports: lastReports, outcome: lastOutcome };
+    }
+    if (attempt < maxAttempts) {
+      await deps.wait(retryDelayMs(attempt));
+    }
+  }
+  return { status: "failed", attempts: maxAttempts, reports: lastReports, outcome: lastOutcome };
 }
