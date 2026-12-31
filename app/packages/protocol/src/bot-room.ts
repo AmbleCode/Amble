@@ -36,7 +36,7 @@ export const BotRoomSendRequestSchema = z.strictObject({
 
 // COMPAT(botRoomStop): added in 0.2.10. A client sends it only for a status that carries a
 // `runToken`, which older hosts never report.
-export const BotRoomStopRequestSchema = z.strictObject({
+export const BotRoomStopRequestSchema = z.object({
   action: z.literal("stop"),
   projectId: idText,
   botId: idText,

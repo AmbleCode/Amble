@@ -18,6 +18,7 @@ import { DirectProviderKeys, ProviderConnections } from "../provider-keys/index.
 import {
   configuredSubscriptionCopy,
   copySignedIn,
+  refreshCopySignIn,
   type SubscriptionCopy,
 } from "../provider-copies/index.js";
 import { readClaudeCodeLogin, type ExternalEnv } from "./external-credentials.js";
@@ -422,6 +423,11 @@ export class CredentialPoolRuntime implements PoolConnectionBridge {
     return copies;
   }
 
+  /** Read which copies are signed in, before anything that depends on it. */
+  async refreshCopies(): Promise<void> {
+    await Promise.all([...this.providerCopies().values()].map(refreshCopySignIn));
+  }
+
   /**
    * Copies to mirror: signed in now, or already listed, so a sign-out keeps the account's place in
    * the order until the copy itself is removed.
@@ -643,6 +649,7 @@ export class CredentialPoolRuntime implements PoolConnectionBridge {
     });
     seedPool(pool, this.externalEnv);
     this.reportUnreadableLogin();
+    await this.refreshCopies();
     reconcilePool(pool, this.mirroredConnections());
     for (const provider of pool.providers()) {
       for (const entry of pool.list(provider)) {

@@ -807,10 +807,10 @@ describe("built-in Claude and Codex instances", () => {
     ]) {
       expect(definitions()[copy]?.cliAccountSource).toBe(base);
       expect(definitions()[copy]?.cliAccountKey).not.toBe(definitions()[base]?.cliAccountKey);
-      expect(definitions()[copy]?.signedIn?.()).toBe(false);
+      await vi.waitFor(() => expect(definitions()[copy]?.signedIn?.()).toBe(false));
       await mkdir(storage.directoryPath(copy), { recursive: true });
       await writeFile(path.join(storage.directoryPath(copy), login), "{}");
-      expect(definitions()[copy]?.signedIn?.()).toBe(true);
+      await vi.waitFor(() => expect(definitions()[copy]?.signedIn?.()).toBe(true));
       expect(definitions()[base]?.signedIn).toBeUndefined();
     }
     // A copy that uses a saved key is not a subscription account.

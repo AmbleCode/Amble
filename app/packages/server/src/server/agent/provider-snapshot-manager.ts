@@ -11,7 +11,11 @@ import {
 import type { RemoteModelInput, RemoteModelOutput } from "@getpaseo/protocol/remote-models";
 import { normalizeAgentModelCatalog, type ProviderOptions } from "@getpaseo/protocol/agent-types";
 import { directKeySource } from "@getpaseo/protocol/direct-key-sources";
-import { copySignedIn, subscriptionCopy } from "../../features/providers/provider-copies/index.js";
+import {
+  copySignedIn,
+  refreshCopySignIn,
+  subscriptionCopy,
+} from "../../features/providers/provider-copies/index.js";
 import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { stat } from "node:fs/promises";
@@ -1842,7 +1846,15 @@ export class ProviderSnapshotManager {
   /** Present for provider copies only: switching never moves to one that is not signed in. */
   private providerCopySignIn(provider: string, definition: ProviderDefinition) {
     const copy = this.providerCopy(definition.derivedFromProviderId ?? provider, definition);
-    return copy ? { signedIn: () => copySignedIn(copy) } : {};
+    if (!copy) return {};
+    void refreshCopySignIn(copy);
+    return {
+      // Switching asks synchronously: it gets the last answer and starts the next read.
+      signedIn: () => {
+        void refreshCopySignIn(copy);
+        return copySignedIn(copy);
+      },
+    };
   }
 
   private async refreshDiagnosticSnapshotEntry(
