@@ -195,11 +195,16 @@ export function useFrameBotSettings(input: FrameBotSettingsInput): {
     serverId: profileHost.serverId,
     openActivity,
   });
+  const openConnections = useCallback(
+    () => void leaveToRoute(`/settings/bots?bot=${encodeURIComponent(dot.id)}`),
+    [dot.id, leaveToRoute],
+  );
   const tools = useMemo<BotSettingsTools>(
     () => ({
       settingsHost,
       // The Memory place holds what the Bot remembers and its Memories & research sheet.
       memories: () => showUpkeep("memory", dot.id),
+      connections: openConnections,
       renderComputer: ({ close, section }) => (
         <BotComputerSettingsHost
           dot={dot}
@@ -264,6 +269,7 @@ export function useFrameBotSettings(input: FrameBotSettingsInput): {
       openChat,
       openCompanion,
       settingsHost,
+      openConnections,
       showRoutines,
       showUpkeep,
       shownDraftId,
