@@ -90,6 +90,7 @@ import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
 import { botsEraseComputerResources } from "./bots-erase-computer";
+import { botsMoveChatResources } from "./bots-move-chat";
 import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
@@ -259,6 +260,7 @@ const ukBase = {
   workOnThisComputer: workOnThisComputerResources["uk"],
   botsRoomTranscript: botsRoomTranscriptResources["uk"],
   botsHandoffRecovery: botsHandoffRecoveryResources["uk"],
+  botsMoveChat: botsMoveChatResources.uk,
   botsMoveData: botsMoveDataResources["uk"],
   botsEraseComputer: botsEraseComputerResources["uk"],
   botsLiveVoice: botsLiveVoiceResources["uk"],

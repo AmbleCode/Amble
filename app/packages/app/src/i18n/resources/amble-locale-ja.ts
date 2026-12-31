@@ -37,6 +37,7 @@ import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
 import { botsEraseComputerResources } from "./bots-erase-computer";
+import { botsMoveChatResources } from "./bots-move-chat";
 import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
@@ -102,6 +103,7 @@ export const jaLocalePorted = {
   workOnThisComputer: workOnThisComputerResources["ja"],
   botsRoomTranscript: botsRoomTranscriptResources["ja"],
   botsHandoffRecovery: botsHandoffRecoveryResources["ja"],
+  botsMoveChat: botsMoveChatResources["ja"],
   botsMoveData: botsMoveDataResources["ja"],
   botsEraseComputer: botsEraseComputerResources["ja"],
   botsLiveVoice: botsLiveVoiceResources["ja"],
