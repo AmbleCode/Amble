@@ -186,6 +186,21 @@ describe("CarPlay empty Bot list", () => {
 });
 
 describe("CarPlay voice states", () => {
+  it("shows a driver-safe error for a failed turn while keeping the call active", () => {
+    const snapshot = buildCarPlaySnapshot(
+      input({
+        voice: voice({
+          phase: "listening",
+          active: true,
+          error: { issue: "turnFailed", message: "raw provider failure" },
+        }),
+      }),
+    );
+    expect(snapshot.voice).toMatchObject({ state: "error", active: true });
+    expect(snapshot.voice.errorTitleVariants).toContain("Turn failed");
+    expect(JSON.stringify(snapshot)).not.toContain("raw provider failure");
+  });
+
   it("maps every voice phase and keeps the failure message off the car", () => {
     expect(voiceStateFor(voice())).toEqual({ state: "ready", issue: null });
     expect(voiceStateFor(voice({ active: true, phase: "starting" }))).toEqual({

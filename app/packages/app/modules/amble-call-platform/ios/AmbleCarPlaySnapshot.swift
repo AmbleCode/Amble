@@ -74,6 +74,7 @@ struct AmbleCarPlaySnapshot: Codable {
     let state: String
     let muted: Bool
     let canStopReply: Bool
+    let active: Bool?
     let activeBotName: String?
     let chatTitle: String?
     /// The called Bot's Pet picture, as for `Bot.picture`.
@@ -114,7 +115,7 @@ struct AmbleCarPlaySnapshot: Codable {
     shortcuts: nil,
     voicePicker: nil,
     voice: Voice(
-      state: "ready", muted: false, canStopReply: false, activeBotName: nil, chatTitle: nil,
+      state: "ready", muted: false, canStopReply: false, active: false, activeBotName: nil, chatTitle: nil,
       activePicture: nil, activeColors: nil, starting: false, errorTitleVariants: []))
 
   /// Decodes the JSON string from JavaScript, clamped to CarPlay's driving limits.
@@ -230,7 +231,7 @@ struct AmbleCarPlaySnapshot: Codable {
           botId: botId, selectedVoiceId: validId(picker.selectedVoiceId) ?? "default", choices: choices)
       },
       voice: Voice(
-        state: voice.state, muted: voice.muted, canStopReply: voice.canStopReply,
+        state: voice.state, muted: voice.muted, canStopReply: voice.canStopReply, active: voice.active,
         activeBotName: voice.activeBotName.flatMap { value -> String? in
           let cleaned = clean(value)
           return cleaned.isEmpty ? nil : cleaned

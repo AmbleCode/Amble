@@ -46,11 +46,14 @@ production `app.config.js` also declares the CarPlay entitlement directly for it
   pinned and recent Bot chats, and voice state. The car shows:
   - a voice control template with five states (Ready, Listening…, Thinking…, Responding…, Error)
     and, on iOS 26.4+, Listen and Browse at Ready/Error, Mute or Unmute plus End while active,
-    and Stop plus End while Amble speaks. Ready names the chat Listen continues; a live call
+    and Stop plus End while Amble speaks. Stop silences the spoken reply while the agent keeps
+    working. After a minute of silence during listening, the microphone pauses until Unmute.
+    In a call started with CarPlay connected and a compatible computer, say "Stop speaking" or
+    "Hang up" to control the call. Ready names the chat Listen continues; a live call
     names the Bot it is talking to (for example, Calling Scout…, Listening to Scout…,
     Scout is thinking… and Scout is speaking…); Error names the cause in plain words (access
     limited, sign in, no computer, computer offline, voice unavailable, voice not set up,
-    microphone not allowed, no Bots, call refused, audio interrupted) and never shows raw
+    microphone not allowed, no Bots, call refused, audio interrupted, or a failed turn) and never shows raw
     failure details;
   - a tab bar home, the car's first screen unless a call is already on, that takes turns with the
     voice screen as the root template: Bots (a grid of up to eight; a tap calls that Bot), Chats (New voice call, Pinned, Recent, and
@@ -60,7 +63,8 @@ production `app.config.js` also declares the CarPlay entitlement directly for it
     open Speaking voice to choose from its computer's voices or use Computer default. More voices
     opens the next page of choices. The setting is shared with the phone and applies on the next call.
     Choosing `Choose a chat first` opens on Chats first;
-  - on Chats, a Continue row for the open chat and up to eight shortcuts saved in Settings >
+  - on Chats, pins follow the phone sidebar order. A Continue row shows the open chat, and up to
+    eight shortcuts come from Settings >
     General on the phone; a shortcut calls the selected Bot and sends the saved prompt. A call
     waits up to 20 seconds for its computer, and a muted running call is unmuted when the car
     connects;

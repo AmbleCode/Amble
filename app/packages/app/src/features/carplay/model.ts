@@ -35,6 +35,7 @@ export type CarPlaySetupIssue =
   | "noBots"
   | "callRefused"
   | "audioInterrupted"
+  | "turnFailed"
   | "generic";
 
 export interface CarPlayHostInput {
@@ -163,6 +164,7 @@ export interface CarPlaySnapshot {
     state: CarPlayVoiceState;
     muted: boolean;
     canStopReply: boolean;
+    active: boolean;
     starting: boolean;
     activeBotName: string | null;
     activePicture: string | null;
@@ -206,6 +208,8 @@ export function setupIssueTitleVariants(issue: CarPlaySetupIssue): string[] {
       return ["Couldn't start the call. See your iPhone.", "Couldn't start the call"];
     case "audioInterrupted":
       return ["Audio interrupted", "Audio interrupted"];
+    case "turnFailed":
+      return ["That turn failed. Try again or check your iPhone.", "Turn failed"];
     case "generic":
       return ["Something went wrong. See your iPhone.", "Something went wrong"];
   }
@@ -462,6 +466,7 @@ export function buildCarPlaySnapshot(input: CarPlayBuildInput): CarPlaySnapshot 
       ...callProgress(input, voice.state),
       muted: input.voice.muted === true,
       canStopReply: input.voice.phase === "playing",
+      active: input.voice.active,
       activeBotName: active.name,
       activePicture: active.picture,
       activeColors: active.colors,

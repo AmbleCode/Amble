@@ -297,6 +297,44 @@ describe("voice runtime", () => {
     expect(runtime.getSnapshot().isVoiceMode).toBe(true);
   });
 
+  it("silences CarPlay reply chunks while the agent turn continues", async () => {
+    const adapter = createSessionAdapter();
+    const { runtime, engine } = createRuntime();
+    runtime.registerSession(adapter);
+    await runtime.startVoice("server-1", "agent-1");
+    runtime.onTurnEvent("server-1", "agent-1", "turn_started");
+    runtime.onAssistantAudioStarted("server-1");
+    runtime.stopSpeaking();
+
+    expect(adapter.abortRequest).toHaveBeenCalledExactlyOnceWith(true);
+    expect(runtime.getSnapshot()).toMatchObject({ phase: "waiting", isVoiceMode: true });
+    runtime.handleAudioOutput(
+      "server-1",
+      createAudioPayload({
+        id: "late-1",
+        groupId: "late",
+        chunkIndex: 0,
+        isLastChunk: true,
+      }),
+    );
+    expect(adapter.audioPlayed).toHaveBeenCalledWith("late-1");
+    expect(engine.play).not.toHaveBeenCalled();
+  });
+
+  it("releases the idle microphone and restarts capture when unmuted", async () => {
+    const adapter = createSessionAdapter();
+    const { runtime, engine } = createRuntime();
+    runtime.registerSession(adapter);
+    await runtime.startVoice("server-1", "agent-1");
+    runtime.pauseIdleMicrophone();
+
+    expect(engine.stopCapture).toHaveBeenCalledTimes(1);
+    expect(runtime.getSnapshot()).toMatchObject({ phase: "listening", isMuted: true });
+    runtime.toggleMute();
+    await vi.waitFor(() => expect(runtime.getSnapshot().isMuted).toBe(false));
+    expect(engine.startCapture).toHaveBeenCalledTimes(2);
+  });
+
   it("starts playback on the first chunk before isLastChunk arrives", async () => {
     const adapter = createSessionAdapter();
     let resolvePlay!: (duration: number) => void;

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { router, type Href } from "expo-router";
 import { useToast } from "@/contexts/toast-context";
-import { useVoiceOptional } from "@/contexts/voice-context";
+import { useVoiceOptional, useVoiceRuntimeOptional } from "@/contexts/voice-context";
 import {
   useAgeAssuranceAccess,
   useAgeAssuranceBlocked,
@@ -16,7 +16,6 @@ import {
   useHosts,
 } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
-import { useWorkspaceLayoutStore } from "@/stores/workspace-layout-store";
 import { hostDisplayName } from "@/types/host-connection";
 import { resolveVoiceUnavailableMessage } from "@/utils/server-info-capabilities";
 import {
@@ -39,7 +38,8 @@ import { carPlayBallColors } from "./bot-pictures";
 import { useCarPlayBotPictures } from "./use-bot-pictures";
 import { useCarAccess } from "./use-car-access";
 import { usableShortcuts, useCarPlayShortcuts } from "./shortcuts";
-import { useCarChatActivity } from "./use-chat-activity";
+import { useCarChatActivity, useCarPinnedChatIds } from "./use-chat-activity";
+import { useCarPlayIdleMicrophone } from "./use-idle-microphone";
 import { useCarInbox } from "./use-inbox";
 import { waitForHost } from "./wait-for-host";
 import {
@@ -112,6 +112,7 @@ function carPlayChats(data: DotsData): (CarPlayChatInput & { workspaceId: string
 
 function ActiveCarPlayBridge() {
   const voice = useVoiceOptional();
+  const voiceRuntime = useVoiceRuntimeOptional();
   const gateAdmitted = useAgeAssuranceAccess();
   const blocked = useAgeAssuranceBlocked();
   const accountState = useAccountServiceState();
@@ -124,7 +125,6 @@ function ActiveCarPlayBridge() {
     () => new Map(hosts.map((host) => [host.serverId, hostDisplayName(host)])),
     [hosts],
   );
-  const pinnedByWorkspace = useWorkspaceLayoutStore((state) => state.pinnedAgentIdsByWorkspace);
   const toast = useToast();
 
   const [selectedHostId, setSelectedHostId] = useState<string | null>(null);
@@ -145,6 +145,7 @@ function ActiveCarPlayBridge() {
   // The Bots list is otherwise refreshed only while a screen that shows it is open. The car is
   // one: while it is connected, keep the list in step with the computers and their conversations.
   const syncForCar = connected && admitted;
+  useCarPlayIdleMicrophone(voiceRuntime, connected);
   useAllDirectoryDemand({ serverIds: hostIds, enabled: syncForCar });
   useEffect(() => {
     if (syncForCar) void dotsRepository.load();
@@ -176,17 +177,7 @@ function ActiveCarPlayBridge() {
   const inbox = useCarInbox({ hostNames, chats });
   // Counts car starts, so End or a later tap drops a start still waiting for its computer.
   const startAttempt = useRef(0);
-  const pinnedChatIds = useMemo(
-    () =>
-      chats
-        .filter((chat) => {
-          if (!chat.workspaceId) return false;
-          const key = `${chat.serverId}:${chat.workspaceId}`;
-          return pinnedByWorkspace[key]?.has(chat.agentId) === true;
-        })
-        .map((chat) => chat.id),
-    [chats, pinnedByWorkspace],
-  );
+  const pinnedChatIds = useCarPinnedChatIds(savedChats);
 
   const voiceActive = !!voice && voice.phase !== "disabled";
   const voiceChat = useMemo(
@@ -280,7 +271,9 @@ function ActiveCarPlayBridge() {
             voiceError ??
             (voiceActive && voice?.activeServerId && statuses.get(voice.activeServerId) !== "online"
               ? { issue: "hostOffline" as const }
-              : null),
+              : voice?.turnFailed
+                ? { issue: "turnFailed" as const }
+                : null),
           interrupted,
         },
       }),
@@ -484,12 +477,14 @@ function ActiveCarPlayBridge() {
       if (!(await startTarget(target))) return;
       const client = getHostRuntimeStore().getClient(target.serverId);
       try {
-        await client?.sendAgentMessage(target.agentId, shortcut.prompt);
+        if (!client) throw new Error("Computer disconnected");
+        await client.sendAgentMessage(target.agentId, shortcut.prompt);
       } catch {
+        voiceRuntime?.onVoiceTurnFailed(target.serverId);
         toast.error("Could not send the shortcut.");
       }
     },
-    [resolveTarget, shortcuts, startTarget, toast],
+    [resolveTarget, shortcuts, startTarget, toast, voiceRuntime],
   );
 
   const selectHost = useCallback(
@@ -612,7 +607,7 @@ function ActiveCarPlayBridge() {
           voice?.toggleMute();
           return;
         case "stopReply":
-          voice?.stopReply();
+          voice?.stopSpeaking();
           return;
         case "end":
           await endCall();

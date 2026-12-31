@@ -59,6 +59,7 @@ struct CarPlayVoiceControls: Equatable {
   var isMicrophoneMuted: Bool
   var canStopReply: Bool
   var chatTitle: String?
+  var isCallActive = false
   /// The Bot being called, named in the live call's title the way the phone names it.
   var activeBotName: String? = nil
   /// While the phone places the call, Processing reads "Calling <Bot>…" instead of thinking.
@@ -85,13 +86,13 @@ enum CarPlayVoiceButton: Equatable {
     for state: CarPlayVoiceState, controls: CarPlayVoiceControls
   ) -> [CarPlayVoiceButton] {
     switch state {
-    case .ready, .error:
-      // New voice call is on the home's Talk and Chats tabs.
+    case .ready:
       return [.listen, .home]
-    case .responding where !controls.isMicrophoneMuted && controls.canStopReply:
-      // The microphone is closed while Amble speaks in the car, so the useful button is Stop.
+    case .error where !controls.isCallActive:
+      return [.listen, .home]
+    case .responding where controls.canStopReply:
       return [.stop, .end]
-    case .listening, .processing, .responding:
+    case .listening, .processing, .responding, .error:
       guard controls.isMicrophoneMuted else { return [.mute, .end] }
       return [.unmute, .end]
     }

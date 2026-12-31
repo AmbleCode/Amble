@@ -2577,7 +2577,10 @@ export const VoiceAudioChunkMessageSchema = z.object({
   isLast: z.boolean(),
 });
 
-export const AbortRequestMessageSchema = z.object({ type: z.literal("abort_request") });
+export const AbortRequestMessageSchema = z.object({
+  type: z.literal("abort_request"),
+  speechOnly: z.boolean().optional(),
+});
 
 export const AudioPlayedMessageSchema = z.object({
   type: z.literal("audio_played"),
@@ -2801,6 +2804,7 @@ export const SetVoiceModeMessageSchema = z.object({
   agentId: z.string().optional(),
   requestId: z.string().optional(),
   voice: BotLiveVoiceSchema.optional(),
+  carPlay: z.boolean().optional(),
 });
 
 // COMPAT(githubAttachmentKinds): legacy wire attachment retained when
@@ -6612,6 +6616,7 @@ export const TranscriptionResultMessageSchema = z.object({
   type: z.literal("transcription_result"),
   payload: z.object({
     text: z.string(),
+    callCommand: z.enum(["stopSpeaking", "hangUp"]).optional(),
     language: z.string().optional(),
     duration: z.number().optional(),
     requestId: z.string(), // Echoed back from request for tracking
@@ -6625,7 +6630,7 @@ export const TranscriptionResultMessageSchema = z.object({
 
 export const VoiceInputStateMessageSchema = z.object({
   type: z.literal("voice_input_state"),
-  payload: z.object({ isSpeaking: z.boolean() }),
+  payload: z.object({ isSpeaking: z.boolean(), failed: z.boolean().optional() }),
 });
 
 export const DictationStreamAckMessageSchema = z.object({
@@ -7565,6 +7570,7 @@ export const ServerInfoStatusPayloadSchema = z
         chatArtifacts: z.boolean().optional(),
         // Amble: a live bot call speaks with the voice named in `set_voice_mode.voice`.
         botLiveVoice: z.boolean().optional(),
+        carPlayVoiceControls: z.boolean().optional(),
         // COMPAT(relayConfig): added in v0.2.6, remove gate after 2027-01-31.
         relayConfig: z.boolean().optional(),
         // COMPAT(pushTokenRevocation): added in v0.3.2, remove gate after 2027-02-10.
