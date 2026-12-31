@@ -45,12 +45,16 @@ const schema = z.object({
   workspaceMutes: z.record(z.string(), WorkspaceNotificationMutesSchema).default({}),
   agentMutes: z.record(z.string(), AgentNotificationMutesSchema).default({}),
   completionDigest: CompletionDigestSchema.default(DEFAULT_COMPLETION_DIGEST),
+  mutedBots: z.record(z.string(), z.number()).default({}),
 });
 interface NotificationPreferences {
   mode: NotificationMode;
   workspaceMutes: Record<string, WorkspaceNotificationMutes>;
   agentMutes: Record<string, AgentNotificationMutes>;
   completionDigest: CompletionDigestPreferences;
+  /** Bots set to "Nothing" on this device, and since when; chats they start later are muted too. */
+  mutedBots: Record<string, number>;
+  setBotMuted(botId: string, muted: boolean): void;
   setMode(mode: NotificationMode): void;
   muteWorkspace(serverId: string, workspaceId: string, until: number | null): void;
   resumeWorkspace(serverId: string, workspaceId: string): void;
@@ -67,6 +71,14 @@ export function createNotificationPreferences(storage: StateStorage) {
         workspaceMutes: {},
         agentMutes: {},
         completionDigest: DEFAULT_COMPLETION_DIGEST,
+        mutedBots: {},
+        setBotMuted: (botId, muted) =>
+          set((state) => {
+            const mutedBots = { ...state.mutedBots };
+            if (muted) mutedBots[botId] = Date.now();
+            else delete mutedBots[botId];
+            return { mutedBots };
+          }),
         setMode: (mode) => set({ mode: schema.parse({ mode }).mode }),
         muteWorkspace: (serverId, workspaceId, until) =>
           set((state) => ({
@@ -118,7 +130,8 @@ export function createNotificationPreferences(storage: StateStorage) {
       {
         name: "amble-notifications-v1",
         storage: createValidatedPersistStorage(storage, schema),
-        partialize: ({ mode, workspaceMutes, agentMutes, completionDigest }) => ({
+        partialize: ({ mode, workspaceMutes, agentMutes, completionDigest, mutedBots }) => ({
+          mutedBots,
           mode,
           workspaceMutes,
           agentMutes,

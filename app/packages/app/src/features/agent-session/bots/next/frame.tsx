@@ -48,6 +48,7 @@ import { BotPetHost } from "../bot-pet-host";
 import { PetCommandCenter } from "@/features/agent-session/bots/pets";
 import { selectProjectCoordinator } from "../project-room/coordinator";
 import { FrameRoom, RoomPane, useFrameRoom } from "./room";
+import { useKeepMutedBotsQuiet } from "../settings/use-bot-status-port";
 import { readKindsAgain } from "../seams/live";
 import { HostedNeedsYou, useHostedNeedsYouCount } from "@/features/providers/hosted/chat";
 import { AnswerInChat, useNeedsYouCount, useSharedNeedsYou } from "./answer-in-chat";
@@ -565,6 +566,7 @@ function FrameBody({
     if (next > 0) setFrameWidthPx((current) => (Math.abs(current - next) > 0.5 ? next : current));
   }, []);
   const size: FrameWidth = frameWidth(frameWidthPx, compact);
+  useKeepMutedBotsQuiet(data.chats);
   const { stack } = useSharedNavigation();
   const [botId, setBotId] = useState<string | null>(linkedBotId);
   const [chatPushed, setChatPushed] = useState(Boolean(linkedBotId));
