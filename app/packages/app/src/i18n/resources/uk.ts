@@ -35,6 +35,7 @@ import { failedReplyResources } from "./failed-reply";
 import { builtInToolsResources } from "./built-in-tools";
 import { browserPushResources } from "./browser-push";
 import { botCostHistoryResources } from "./bot-cost-history";
+import { chatPillsResources } from "./chat-pills";
 import { settingsTabsResources } from "./settings-tabs";
 import { agentLimitResources } from "./agent-limit";
 import { connectorOutcomeResources } from "./connector-outcome";
@@ -202,6 +203,7 @@ const ukBase = {
   failedReply: failedReplyResources.uk,
   builtInTools: builtInToolsResources.uk,
   botCostHistory: botCostHistoryResources.uk,
+  chatPills: chatPillsResources.uk,
   settingsTabs: settingsTabsResources.uk,
   browserPush: browserPushResources.uk,
   agentLimit: agentLimitResources.uk,

@@ -26,6 +26,9 @@ export interface AmbleSubagentRow {
   waitingOn?: Agent["waitingOn"];
   turn: Agent["turn"];
   requiresAttention: Agent["requiresAttention"];
+  /** Permission requests and questions the child is holding for the person. */
+  pendingPermissionCount?: number;
+  attentionReason?: Agent["attentionReason"];
   createdAt: Agent["createdAt"];
 }
 
@@ -81,6 +84,8 @@ export function toSubagentRow(agent: Agent): SubagentRow {
     waitingOn: agent.waitingOn,
     turn: agent.turn,
     requiresAttention: agent.requiresAttention,
+    pendingPermissionCount: agent.pendingPermissions.length,
+    attentionReason: agent.attentionReason,
     createdAt: agent.createdAt,
   };
 }

@@ -1405,6 +1405,15 @@ describe("composer pills position", () => {
     });
     expect((await loadAppSettingsFromStorage(deps)).composerPillsPosition).toBe("bottom");
   });
+
+  it("keeps the pill types a person turned off and drops names it does not know", async () => {
+    const deps = makeDeps({
+      storage: createInMemoryKeyValueStorage({
+        [APP_SETTINGS_KEY]: JSON.stringify({ composerHiddenPills: ["artifacts", "gone"] }),
+      }),
+    });
+    expect((await loadAppSettingsFromStorage(deps)).composerHiddenPills).toEqual(["artifacts"]);
+  });
 });
 
 describe("notification preferences storage", () => {

@@ -53,7 +53,6 @@ export function BackgroundWorkTrack({
   return (
     <ComposerTrackPill
       testID="background-work"
-      align="end"
       panelTitle={t("message.backgroundWork.title")}
       accessibilityLabel={fullText}
       preserveLabel={isCompact}
