@@ -2493,6 +2493,9 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         !!agent?.pendingPermissions.size
       );
     },
+    needsYou: (agentId) => !!agentManager.getAgent(agentId)?.pendingPermissions.size,
+    activeRun: (agentId) => agentManager.getBotRunIdentity(agentId)?.runToken ?? null,
+    stopRun: (agentId) => cancelBotsAgentRun(agentManager, agentId),
     sendToAgent: async ({ agentId, prompt, messageId }) => {
       await sendPromptToAgent({
         agentMessages: agentMessages(),

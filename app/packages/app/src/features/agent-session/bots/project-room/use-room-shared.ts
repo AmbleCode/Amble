@@ -34,6 +34,11 @@ export interface RoomSharedModel {
   loadOlder(): void;
   /** Returns null when the room accepted the message, else why it did not. */
   send(text: string): Promise<RoomFailure | null>;
+  /** The Bot whose Stop is in flight. */
+  stoppingBotId: string | null;
+  stopFailed: boolean;
+  /** Stops the run shown for that Bot; a newer run is left alone. */
+  stop(botId: string, runToken: string): void;
 }
 
 // The newest page each connection last read, so reopening a room shows it at once while the host
@@ -64,6 +69,8 @@ export function useRoomShared(input: {
   const [recipientsLimited, setRecipientsLimited] = useState(false);
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<RoomFailure | null>(null);
+  const [stoppingBotId, setStoppingBotId] = useState<string | null>(null);
+  const [stopFailed, setStopFailed] = useState(false);
   const generation = useRef(0);
   const olderBusy = useRef(false);
   const polling = useRef(false);
@@ -141,7 +148,7 @@ export function useRoomShared(input: {
     };
   }, [active, load]);
 
-  const working = statuses.some((row) => row.status === "working");
+  const working = statuses.some((row) => row.status === "working" || row.runToken || row.needsYou);
   useEffect(() => {
     if (!active || !client || !working) return undefined;
     const timer = setInterval(() => load(true), pollMs);
@@ -201,6 +208,25 @@ export function useRoomShared(input: {
     [apply, client, projectId],
   );
 
+  const stop = useCallback(
+    (botId: string, runToken: string) => {
+      if (!client) return;
+      const mine = generation.current;
+      setStoppingBotId(botId);
+      setStopFailed(false);
+      void (async () => {
+        try {
+          apply(await client.botRoom({ action: "stop", projectId, botId, runToken }), mine);
+        } catch {
+          if (mine === generation.current) setStopFailed(true);
+        } finally {
+          setStoppingBotId(null);
+        }
+      })();
+    },
+    [apply, client, projectId],
+  );
+
   return {
     phase,
     entries,
@@ -217,5 +243,8 @@ export function useRoomShared(input: {
     refresh,
     loadOlder,
     send,
+    stoppingBotId,
+    stopFailed,
+    stop,
   };
 }
