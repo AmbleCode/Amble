@@ -29,6 +29,8 @@ is under the SIL Open Font License 1.1 (`assets/fonts/Excalifont-OFL.txt`).
   Amble's Settings > Appearance (`coreCards`, on; `extraCards`, off). The switches limit the agent
   instructions, the examples, and what `render_ui` and `genui.check_ui` accept. The renderer still
   draws every card.
+- Amble shows the settings screen in a drawer of its own, not on a plugin page, and its hints and
+  errors no longer print code fences or call the feature a plugin.
 
 ## Updating
 

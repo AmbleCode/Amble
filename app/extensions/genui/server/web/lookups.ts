@@ -25,7 +25,7 @@ export type WebPlace = ({ readonly ok: true } & Located) | WebFailure;
 const OFF: WebFailure = {
   ok: false,
   off: true,
-  error: "Web lookups are off in the Generative UI plugin settings",
+  error: "Web lookups are off in the Generative UI options",
 };
 
 function limiter(max: number): <T>(task: () => Promise<T>) => Promise<T> {
