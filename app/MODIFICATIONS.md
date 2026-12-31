@@ -418,6 +418,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/global.d.ts`
 - `packages/app/gpui/README.md`
 - `packages/app/gpui/markdown.native.test.ts`
+- `packages/app/gpui/metro-resolution.test.ts`
 - `packages/app/index.ts`
 - `packages/app/maestro/assert-online.yaml`
 - `packages/app/maestro/flows/launch.yaml`
@@ -1177,6 +1178,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/file-panels/settings/rows.ts`
 - `packages/app/src/file-panels/source/conflict-alert.tsx`
 - `packages/app/src/file-panels/source/editor/extensions.web.ts`
+- `packages/app/src/file-panels/source/editor/language/grammars/hcl/highlight.ts`
+- `packages/app/src/file-panels/source/editor/language/index.ts`
 - `packages/app/src/file-panels/source/editor/view.tsx`
 - `packages/app/src/file-panels/source/editor/view.web.tsx`
 - `packages/app/src/file-panels/source/panel.tsx`
@@ -1922,6 +1925,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/utils/file-mention-autocomplete.ts`
 - `packages/app/src/utils/highlight-cache.test.ts`
 - `packages/app/src/utils/highlight-cache.ts`
+- `packages/app/src/utils/highlight-engine.native.ts`
 - `packages/app/src/utils/host-route-browser.ts`
 - `packages/app/src/utils/host-routes.test.ts`
 - `packages/app/src/utils/host-routes.ts`
@@ -2369,8 +2373,10 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/highlight/package.json`
 - `packages/highlight/src/__tests__/dependency-closure.test.ts`
 - `packages/highlight/src/__tests__/highlighter.test.ts`
-- `packages/highlight/src/hcl/highlight.ts`
-- `packages/highlight/src/parsers.ts`
+- `packages/highlight/src/highlighter.ts`
+- `packages/highlight/src/languages.ts`
+- `packages/highlight/src/line-tokens.ts`
+- `packages/highlight/src/rules.ts`
 - `packages/highlight/src/themes.ts`
 - `packages/plugin/package.json`
 - `packages/plugin/src/boundaries.test.ts`
@@ -2528,7 +2534,6 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/LongPressSelectionInterceptTest.kt`
 - `packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/test/MarkdownRenderTestSupport.kt`
 - `packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/test/TestAstFactory.kt`
-- `packages/react-native-enriched-markdown/cpp/highlight/grammar-versions.json`
 - `packages/react-native-enriched-markdown/cpp/highlight/resolve-highlight-config.mjs`
 - `packages/react-native-enriched-markdown/cpp/md4c/md4c.c`
 - `packages/react-native-enriched-markdown/desktop/CMakeLists.txt`
