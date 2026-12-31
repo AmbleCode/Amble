@@ -41,6 +41,7 @@ import type { BotsComputerService } from "../computer-actions/index.js";
 import type { BotsComputerPolicyRpc } from "../computer-policy/index.js";
 import {
   isBotComputerAutoReviewRequest,
+  isBotComputerBrowserLogRequest,
   isBotComputerEraseRequest,
   isBotComputerPolicyRequest,
 } from "@getpaseo/protocol/bot-computer";
@@ -1167,6 +1168,22 @@ export function createBotsSessionHandler(ports: {
           "computerErase",
           "BOT_COMPUTER",
           () => ports.services!.computerErase!.execute(access(), request),
+          (result, error) =>
+            ports.emit({
+              type: "bot.computer.response",
+              payload: { requestId: message.requestId, result, error },
+            }),
+        );
+      }
+      if (
+        message.type === "bot.computer.request" &&
+        isBotComputerBrowserLogRequest(message.request)
+      ) {
+        const request = message.request;
+        return guarded(
+          "computer",
+          "BOT_COMPUTER",
+          () => ports.services!.computer!.browserLog(access(), request, signal),
           (result, error) =>
             ports.emit({
               type: "bot.computer.response",

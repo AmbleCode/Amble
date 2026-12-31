@@ -7237,6 +7237,8 @@ export const ServerInfoStatusPayloadSchema = z
         agentMemory: z.boolean().optional(),
         // COMPAT(botComputerErase): added in 0.2.9. The owner can erase one Bot's computer.
         botComputerErase: z.boolean().optional(),
+        // COMPAT(botComputerBrowserLog): added in 0.2.10. A Bot browser's console and network log.
+        botComputerBrowserLog: z.boolean().optional(),
         // COMPAT(botHostBrowser): optional; absent hosts offer no daemon-owned headless bot browser.
         botHostBrowser: z.boolean().optional(),
         botSpecialists: z.boolean().optional(),

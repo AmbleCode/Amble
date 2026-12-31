@@ -1,6 +1,8 @@
 import { z } from "zod";
 import {
   BrowserAutomationBrowserIdSchema,
+  BrowserAutomationConsoleLogEntrySchema,
+  BrowserAutomationNetworkLogEntrySchema,
   BrowserAutomationResultSchema,
 } from "./browser-automation/rpc-schemas.js";
 
@@ -69,6 +71,11 @@ export const BotComputerActionSchema = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("read") }),
   z.strictObject({ action: z.literal("snapshot") }),
   z.strictObject({ action: z.literal("screenshot") }),
+  // The page's console and network requests, with secrets removed by the host. Journaled as "read".
+  z.strictObject({
+    action: z.literal("logs"),
+    maxEntries: z.number().int().positive().max(200).optional(),
+  }),
   z.strictObject({ action: z.literal("click"), snapshotId: receipt, ref }),
   z.strictObject({
     action: z.literal("type"),
@@ -496,6 +503,25 @@ export const isBotComputerEraseRequest = (request: {
   action: string;
 }): request is BotComputerEraseRequest => request?.action === "erase";
 
+/**
+ * COMPAT(botComputerBrowserLog): added in 0.2.10. The owner reads the console and network log of one
+ * Bot's granted tab. Sent only to a host advertising `features.botComputerBrowserLog`.
+ */
+export const BotComputerBrowserLogRequestSchema = BotComputerTargetSchema.extend({
+  action: z.literal("browser_log"),
+});
+export type BotComputerBrowserLogRequest = z.infer<typeof BotComputerBrowserLogRequestSchema>;
+export const BotComputerBrowserLogSchema = z.object({
+  type: z.literal("bot_computer_browser_log"),
+  target: BotComputerTargetSchema,
+  console: z.array(BrowserAutomationConsoleLogEntrySchema).max(200),
+  network: z.array(BrowserAutomationNetworkLogEntrySchema).max(200),
+});
+export type BotComputerBrowserLog = z.infer<typeof BotComputerBrowserLogSchema>;
+export const isBotComputerBrowserLogRequest = (request: {
+  action: string;
+}): request is BotComputerBrowserLogRequest => request?.action === "browser_log";
+
 export const BotComputerCallRequestSchema = z.strictObject({
   type: z.literal("bot.computer.request"),
   requestId: Id,
@@ -504,6 +530,7 @@ export const BotComputerCallRequestSchema = z.strictObject({
     BotComputerPolicyRequestSchema,
     BotComputerAutoReviewRequestSchema,
     BotComputerEraseRequestSchema,
+    BotComputerBrowserLogRequestSchema,
   ]),
 });
 export const BotComputerCallResponseSchema = z.strictObject({
@@ -518,6 +545,7 @@ export const BotComputerCallResponseSchema = z.strictObject({
         BotComputerAutoReviewResultSchema,
         BotComputerLegacyAutoReviewResultSchema,
         BotComputerEraseResultSchema,
+        BotComputerBrowserLogSchema,
       ])
       .nullable(),
     error: z.string().max(160).nullable(),

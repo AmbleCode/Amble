@@ -7,6 +7,7 @@ const ACTION_LABELS: Record<string, string> = {
   type: "Type in browser",
   key: "Use keyboard",
   scroll: "Scroll page",
+  logs: "botsBrowserLog.action",
   files_read: "Read file",
   files_write: "Save file",
   files_list: "List files",
