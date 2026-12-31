@@ -11,6 +11,7 @@ import {
   runRoutine,
 } from "../src/api/generated/routines/routines";
 import { authClient } from "../src/auth";
+import { RunNotification } from "@/features/agent-session/bots/kit/components/run-notification";
 import {
   BotOrb,
   LoadMore,
@@ -236,6 +237,7 @@ export default function RoutineScreen() {
                         .filter(Boolean)
                         .join(" · ")}
                     </Text>
+                    <RunNotification run={run} />
                     {run.error ? (
                       // What stopped a failed run is in the color of what failed; why a run was skipped is not an error.
                       <Text

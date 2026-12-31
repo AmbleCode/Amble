@@ -19,6 +19,7 @@ import {
   validateBotsConversationTarget,
   type BotsConversationTarget,
 } from "../../amble-workflows/target";
+import type { ScheduleRunPushOutcome } from "@getpaseo/protocol/schedule/types";
 import type {
   CreateRoutineRequest,
   ListRoutineRunsParams,
@@ -306,7 +307,10 @@ export async function getRoutine(
   return { routine };
 }
 
-function runOf(run: StoredSchedule["runs"][number]): RoutineRun {
+/** A run as Run history draws it, with what became of its notification where the host kept that. */
+export type BotRoutineRun = RoutineRun & { pushOutcome?: ScheduleRunPushOutcome };
+
+function runOf(run: StoredSchedule["runs"][number]): BotRoutineRun {
   return {
     id: run.id,
     status: run.status,
@@ -315,6 +319,7 @@ function runOf(run: StoredSchedule["runs"][number]): RoutineRun {
     error: run.error ? mask(run.error) : run.error,
     source: "schedule",
     ...(run.chatNotice ? { chatNotice: run.chatNotice } : {}),
+    pushOutcome: run.pushOutcome,
   };
 }
 
