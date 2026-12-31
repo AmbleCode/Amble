@@ -612,6 +612,8 @@ export type AgentTimelineItem =
       type: "notification";
       level: "info" | "warning" | "error";
       message: string;
+      /** A matter the person can ask not to hear about again. */
+      nudgeId?: string;
     }
   | CompactionTimelineItem
   | PluginTimelineItem

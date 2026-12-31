@@ -744,7 +744,8 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
  * stays listed as running. Two readings in a row, so a restart in progress is left alone.
  */
 function watchForShutdown(
-  target: Pick<IosSystemSimulatorTarget, "isShutDown">,
+  // A watch target has no shutdown reading of its own.
+  target: { simulatorId: string } & Pick<IosSystemSimulatorTarget, "isShutDown">,
   signal: AbortSignal,
   end: () => void,
 ): void {
