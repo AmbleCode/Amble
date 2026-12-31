@@ -2460,13 +2460,45 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
    * Owner-only: the tools one connected app's server reports (ADR-0334). Listing only. Gate on
    * `server_info.features.connectorTools`.
    */
-  async listConnectorTools(connectorId: string) {
+  async listConnectorTools(connectorId: string, accountId?: string) {
     // COMPAT(connectorTools): remove after 2027-11-26.
     if (this.getLastServerInfoMessage()?.features?.connectorTools !== true)
       throw new Error("CONNECTOR_UNAVAILABLE");
     return this.sendNamespacedCorrelatedSessionRequest<"connectors.tools.list.response">({
-      message: { type: "connectors.tools.list.request", connectorId },
+      message: {
+        type: "connectors.tools.list.request",
+        connectorId,
+        ...(accountId ? { accountId } : {}),
+      },
       timeout: 20000,
+    });
+  }
+
+  /** Owner-only: read which connectors are switched off for one agent. */
+  async getConnectorAvailability(agentId: string) {
+    if (this.getLastServerInfoMessage()?.features?.connectorAgentAvailability !== true)
+      throw new Error("CONNECTOR_UNAVAILABLE");
+    return this.sendNamespacedCorrelatedSessionRequest<"connectors.availability.response">({
+      message: {
+        type: "connectors.availability.request",
+        agentId,
+        operation: { op: "get" },
+      },
+      timeout: 15000,
+    });
+  }
+
+  /** Owner-only: switch one connector on or off for one agent (launch + runtime enforced). */
+  async setConnectorAvailability(agentId: string, connectorId: string, enabled: boolean) {
+    if (this.getLastServerInfoMessage()?.features?.connectorAgentAvailability !== true)
+      throw new Error("CONNECTOR_UNAVAILABLE");
+    return this.sendNamespacedCorrelatedSessionRequest<"connectors.availability.response">({
+      message: {
+        type: "connectors.availability.request",
+        agentId,
+        operation: { op: "set", connectorId, enabled },
+      },
+      timeout: 15000,
     });
   }
 

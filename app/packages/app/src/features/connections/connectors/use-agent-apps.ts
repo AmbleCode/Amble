@@ -25,6 +25,10 @@ export interface AgentApps {
   computerName: string;
   /** The host takes a fixed sign-in return port and can reuse the client it kept. */
   oauthOptions: boolean;
+  /** The host enforces per-agent connector availability switches. */
+  agentAvailability: boolean;
+  /** The host supports adding and removing multiple accounts per connector. */
+  multiAccount: boolean;
   active: boolean;
   pendingId: string | null;
   feedback: ConnectorFeedback | null;
@@ -45,8 +49,16 @@ export function useAgentApps(
   { enabled = true }: { enabled?: boolean } = {},
 ): AgentApps {
   const { t } = useTranslation();
-  const { port, connected, supported, canManage, computerName, oauthOptions } =
-    useConnectorsPort(serverId);
+  const {
+    port,
+    connected,
+    supported,
+    canManage,
+    computerName,
+    oauthOptions,
+    agentAvailability,
+    multiAccount,
+  } = useConnectorsPort(serverId);
   const active = usePanelVisible() && enabled;
   const queryClient = useQueryClient();
   const allowed = connected && supported && canManage;
@@ -150,6 +162,8 @@ export function useAgentApps(
     failed: !connected || (allowed && load.status === "error"),
     computerName,
     oauthOptions,
+    agentAvailability,
+    multiAccount,
     active,
     pendingId,
     feedback,

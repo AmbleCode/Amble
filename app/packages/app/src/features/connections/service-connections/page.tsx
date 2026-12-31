@@ -1,5 +1,5 @@
 import { serviceSignInIsOneClick } from "./model";
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { LayoutChangeEvent, PressableStateCallbackType } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { Text, View } from "react-native";
@@ -47,7 +47,7 @@ import { connectedEmptyKey, useConnectedView } from "./use-connected-view";
 import { ApiKeysSection, SignInsSection } from "./saved-sections";
 import type { Theme } from "@/styles/theme";
 import { useSessionStore } from "@/stores/session-store";
-import { buildSettingsSectionRoute } from "@/utils/host-routes";
+import { buildSettingsHostSectionRoute, buildSettingsSectionRoute } from "@/utils/host-routes";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import {
   CONNECTION_VIEWS,
@@ -179,6 +179,7 @@ function ConnectionCard({
   const description = connection
     ? t(connectedApplicationDescriptionKey(entry.id), { service: entry.name })
     : (entry.agentApp?.definition.description ?? "");
+  const accountCount = entry.agentApp?.account.accounts?.length ?? 0;
   const vendor = connection ? connectedApplicationVendor(entry.id) : null;
   const open = useCallback(() => onOpen(entry), [entry, onOpen]);
   const cardStyle = useCallback(
@@ -221,6 +222,11 @@ function ConnectionCard({
         {vendor ? (
           <Text style={styles.cardVendor} numberOfLines={1}>
             {t("serviceConnections.card.vendorBy", { vendor })}
+          </Text>
+        ) : null}
+        {accountCount > 1 ? (
+          <Text style={styles.cardVendor} numberOfLines={1}>
+            {connectorText(t, "accountCountBadge", { count: accountCount })}
           </Text>
         ) : null}
       </View>
@@ -1219,10 +1225,19 @@ function ConnectionViewButton({
 export function ServiceConnectionsPage({
   serverId,
   setup,
+  discovery,
+  agentId,
+  initialConnectorId,
 }: {
   serverId: string;
   /** Setup sections composed by Settings; listed under All connections only. */
   setup?: ReactNode;
+  /** Explore owns search and its installed filter. Details still open here. */
+  discovery?: { query: string; installed: boolean };
+  /** Optional agent in scope for the host-enforced "Available to this agent" switch. */
+  agentId?: string;
+  /** Optional connector id whose detail sheet opens immediately. */
+  initialConnectorId?: string;
 }) {
   // The host decides; its tier also reads "free" on a computer that never learned a plan.
   const blocked = useSessionStore((state) => {
@@ -1232,7 +1247,17 @@ export function ServiceConnectionsPage({
   });
   const [view, setView] = useState<ConnectionView>("all");
   const Content = blocked ? ServiceConnectionsGate : ServiceConnectionsContent;
-  return <Content serverId={serverId} view={view} onView={setView} setup={setup} />;
+  return (
+    <Content
+      serverId={serverId}
+      view={discovery ? (discovery.installed ? "connected" : "all") : view}
+      onView={setView}
+      setup={setup}
+      discovery={discovery}
+      agentId={agentId}
+      initialConnectorId={initialConnectorId}
+    />
+  );
 }
 
 interface ServiceConnectionsViewProps {
@@ -1240,6 +1265,9 @@ interface ServiceConnectionsViewProps {
   view: ConnectionView;
   onView: (view: ConnectionView) => void;
   setup: ReactNode;
+  discovery?: { query: string; installed: boolean };
+  agentId?: string;
+  initialConnectorId?: string;
 }
 
 /** Hidden rather than unmounted, so a half-filled form survives a look at Connected. */
@@ -1248,7 +1276,14 @@ function AllOnly({ view, children }: { view: ConnectionView; children: ReactNode
 }
 
 /** Connections are paid. Below Premium only apps already connected are listed, to disconnect. */
-function ServiceConnectionsGate({ serverId, view, onView }: ServiceConnectionsViewProps) {
+function ServiceConnectionsGate({
+  serverId,
+  view,
+  onView,
+  discovery,
+  agentId,
+  initialConnectorId,
+}: ServiceConnectionsViewProps) {
   const { t } = useTranslation();
   const router = useRouter();
   const allAgentApps = useAgentApps(serverId);
@@ -1289,6 +1324,9 @@ function ServiceConnectionsGate({ serverId, view, onView }: ServiceConnectionsVi
         <AppDirectory
           view={view}
           onView={onView}
+          sharedSearch={discovery?.query}
+          agentId={agentId}
+          initialConnectorId={initialConnectorId}
           connections={NO_CONNECTIONS}
           agentApps={agentApps}
           agentTools={NO_AGENT_TOOLS}
@@ -1380,6 +1418,7 @@ function AgentAppsNotice({ notice }: { notice: NonNullable<AgentApps["notice"]> 
 function AgentSheet({
   row,
   agentApps,
+  agentId,
   onClose,
   onOpenAccount,
   accountOneClick,
@@ -1387,6 +1426,7 @@ function AgentSheet({
 }: {
   row: NonNullable<ConnectionEntry["agentApp"]>;
   agentApps: AgentApps;
+  agentId?: string;
   onClose: () => void;
   onOpenAccount?: () => void;
   accountOneClick: boolean;
@@ -1400,6 +1440,9 @@ function AgentSheet({
   return (
     <ConnectorSheet
       row={row}
+      serverId={agentApps.serverId}
+      agentId={agentId}
+      multiAccount={agentApps.multiAccount}
       onShowTools={onShowTools}
       computerName={agentApps.computerName}
       oauthOptions={agentApps.oauthOptions}
@@ -1522,6 +1565,7 @@ function SelectedSheet({
   entry,
   surface,
   agentApps,
+  agentId,
   onClose,
   onShowAccount,
   renderAccountSheet,
@@ -1531,6 +1575,7 @@ function SelectedSheet({
   entry: ConnectionEntry;
   surface: "agent" | "account";
   agentApps: AgentApps;
+  agentId?: string;
   onClose: () => void;
   onShowAccount: () => void;
   renderAccountSheet?: (input: AccountSheetInput) => ReactNode;
@@ -1542,6 +1587,7 @@ function SelectedSheet({
         key={agentApp.definition.id}
         row={agentApp}
         agentApps={agentApps}
+        agentId={agentId}
         onClose={onClose}
         onOpenAccount={connection && renderAccountSheet ? onShowAccount : undefined}
         accountOneClick={connection !== null && serviceSignInIsOneClick(connection)}
@@ -1653,6 +1699,52 @@ function emptyListKey(input: {
   return input.total > 0 ? "serviceConnections.noSearchResults" : null;
 }
 
+function directoryChrome(input: {
+  sharedSearch: string | undefined;
+  entryCount: number;
+  itemCount: number;
+  view: ConnectionView;
+  query: string;
+  installedCount: number;
+  checking: boolean;
+  unchecked: boolean;
+  listed: number;
+}) {
+  const showToolbar = input.sharedSearch === undefined && input.entryCount + input.itemCount > 0;
+  const showUnchecked =
+    input.view === "connected" && input.unchecked && !input.checking && input.installedCount > 0;
+  const showPopular =
+    input.sharedSearch === undefined &&
+    input.view === "all" &&
+    !input.query.trim() &&
+    input.installedCount === 0;
+  const collapsible = input.view === "all" && !input.query.trim();
+  const emptyKey = emptyListKey({
+    listed: input.listed,
+    total: input.entryCount + input.itemCount,
+    view: input.view,
+    installedCount: input.installedCount,
+    checking: input.checking,
+    unchecked: input.unchecked,
+  });
+  return { showToolbar, showUnchecked, showPopular, collapsible, emptyKey };
+}
+
+function useInitialConnectorSelection(
+  entries: readonly ConnectionEntry[],
+  initialConnectorId: string | undefined,
+  open: (entry: ConnectionEntry) => void,
+) {
+  const [appliedInitialId, setAppliedInitialId] = useState<string | null>(null);
+  useEffect(() => {
+    if (!initialConnectorId || appliedInitialId === initialConnectorId) return;
+    const match = entries.find((entry) => entry.id === initialConnectorId);
+    if (!match) return;
+    setAppliedInitialId(initialConnectorId);
+    open(match);
+  }, [appliedInitialId, entries, initialConnectorId, open]);
+}
+
 /** The one app list: search, filter, categories and whichever sheet the selected app needs. */
 function AppDirectory({
   connections,
@@ -1663,6 +1755,10 @@ function AppDirectory({
   others,
   accountChecking = false,
   accountUnchecked = false,
+  sharedSearch,
+  onManageOther,
+  agentId,
+  initialConnectorId,
   agentTools,
 }: {
   /** What each account connection gives agents, by providerId. */
@@ -1676,15 +1772,21 @@ function AppDirectory({
   others?: ConnectedItems;
   accountChecking?: boolean;
   accountUnchecked?: boolean;
+  sharedSearch?: string;
+  onManageOther?: () => void;
+  agentId?: string;
+  initialConnectorId?: string;
 }) {
   const { t } = useTranslation();
-  const [query, setQuery] = useState("");
+  const [localQuery, setQuery] = useState("");
+  const query = sharedSearch ?? localQuery;
   const { selection, open, close, showAgent, showAccount } = useSheetSelection();
 
   const entries = useMemo(
     () => mergeConnectionEntries(connections, agentApps.rows),
     [connections, agentApps.rows],
   );
+  useInitialConnectorSelection(entries, initialConnectorId, open);
   const installedApps = useMemo(() => entries.filter(isInstalledEntry).length, [entries]);
   const { items, shownItems, installedCount, checking, unchecked, selectView, manage } =
     useConnectedView({
@@ -1709,19 +1811,21 @@ function AppDirectory({
     () => (selected && toolList.access.has(selected) ? () => showTools(selected) : undefined),
     [selected, showTools, toolList.access],
   );
-
-  const emptyKey = emptyListKey({
-    listed: groups.length + shownItems.length,
-    total: entries.length + items.length,
+  const chrome = directoryChrome({
+    sharedSearch,
+    entryCount: entries.length,
+    itemCount: items.length,
     view,
+    query,
     installedCount,
     checking,
     unchecked,
+    listed: groups.length + shownItems.length,
   });
 
   return (
     <>
-      {entries.length > 0 || items.length > 0 ? (
+      {chrome.showToolbar ? (
         <DirectoryToolbar
           searchable={entries.length + items.length > SERVICE_CONNECTION_SEARCH_THRESHOLD}
           query={query}
@@ -1734,31 +1838,32 @@ function AppDirectory({
 
       {agentApps.notice ? <AgentAppsNotice notice={agentApps.notice} /> : null}
 
-      {view === "connected" && unchecked && !checking && installedCount > 0 ? (
+      {chrome.showUnchecked ? (
         <SettingsCard testID="service-connections-unchecked">
           <SettingsRow label={t("serviceConnections.connected.unchecked")} />
         </SettingsCard>
       ) : null}
 
-      {view === "all" && !query.trim() && installedCount === 0 ? (
+      {chrome.showPopular ? (
         <PopularRow entries={popular} onOpen={open} tools={toolList.access} />
       ) : null}
 
       <DirectoryGroups
         groups={groups}
-        emptyText={emptyKey ? t(emptyKey) : null}
-        collapsible={view === "all" && !query.trim()}
+        emptyText={chrome.emptyKey ? t(chrome.emptyKey) : null}
+        collapsible={chrome.collapsible}
         onOpen={open}
         tools={toolList.access}
       />
 
-      <ConnectedList items={shownItems} onManage={manage} />
+      <ConnectedList items={shownItems} onManage={onManageOther ?? manage} />
 
       {selected && selection ? (
         <SelectedSheet
           entry={selected}
           surface={selection.surface}
           agentApps={agentApps}
+          agentId={agentId}
           onClose={close}
           onShowAccount={showAccount}
           renderAccountSheet={renderAccountSheet}
@@ -1778,8 +1883,21 @@ function AppDirectory({
   );
 }
 
-function ServiceConnectionsContent({ serverId, view, onView, setup }: ServiceConnectionsViewProps) {
+function ServiceConnectionsContent({
+  serverId,
+  view,
+  onView,
+  setup,
+  discovery,
+  agentId,
+  initialConnectorId,
+}: ServiceConnectionsViewProps) {
   const { t } = useTranslation();
+  const router = useRouter();
+  const openConnections = useCallback(
+    () => router.push(buildSettingsHostSectionRoute(serverId, "integrations")),
+    [router, serverId],
+  );
   const isCompact = useIsCompactFormFactor();
   const controlSize = isCompact ? "md" : "sm";
   const {
@@ -1963,6 +2081,10 @@ function ServiceConnectionsContent({ serverId, view, onView, setup }: ServiceCon
           <AppDirectory
             view={view}
             onView={onView}
+            sharedSearch={discovery?.query}
+            onManageOther={discovery ? openConnections : undefined}
+            agentId={agentId}
+            initialConnectorId={initialConnectorId}
             connections={accountState ? NO_CONNECTIONS : all}
             agentApps={agentApps}
             renderAccountSheet={renderAccountSheet}
@@ -1973,19 +2095,21 @@ function ServiceConnectionsContent({ serverId, view, onView, setup }: ServiceCon
           />
         </SettingsSubpageOverview>
 
-        <AllOnly view={view}>
-          <ChatAppsSection serverId={serverId} />
+        {discovery ? null : (
+          <AllOnly view={view}>
+            <ChatAppsSection serverId={serverId} />
 
-          <SettingsSubpageOverview>
-            {accountState ? null : (
-              <>
-                <SignInsSection key={`sign-ins-${serverId}`} serverId={serverId} />
-                <ApiKeysSection key={`api-keys-${serverId}`} serverId={serverId} />
-              </>
-            )}
-            {setup}
-          </SettingsSubpageOverview>
-        </AllOnly>
+            <SettingsSubpageOverview>
+              {accountState ? null : (
+                <>
+                  <SignInsSection key={`sign-ins-${serverId}`} serverId={serverId} />
+                  <ApiKeysSection key={`api-keys-${serverId}`} serverId={serverId} />
+                </>
+              )}
+              {setup}
+            </SettingsSubpageOverview>
+          </AllOnly>
+        )}
       </SettingsSubpages>
     </View>
   );

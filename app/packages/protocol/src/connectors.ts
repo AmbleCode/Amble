@@ -118,6 +118,42 @@ export const ConnectorAccountStateSchema = z.enum([
 export type ConnectorAccountState = z.infer<typeof ConnectorAccountStateSchema>;
 
 /**
+ * Public summary for one saved account under a connector. It deliberately has no token, key,
+ * header or secret field, and no vendor account identifier.
+ */
+export const ConnectorAccountItemSchema = z.object({
+  accountId: z.string().min(1).max(40),
+  isDefault: z.boolean(),
+  /** Optional owner-chosen display label (e.g. "Work"). Never a secret. */
+  label: z.string().min(1).max(80).optional(),
+  state: ConnectorAccountStateSchema,
+  authKind: ConnectorAuthKindSchema.optional(),
+  connectedAt: z.number().optional(),
+  lastTestedAt: z.number().optional(),
+  verified: z.boolean(),
+  keySaved: z.boolean(),
+  managedServer: z.boolean(),
+  /** Managed MCP server name for this account (`amble-connector-<id>` or with `--<accountId>`). */
+  serverName: z.string().max(120).optional(),
+  clientId: z.string().max(500).optional(),
+  clientReusable: z.boolean().optional(),
+  callbackPort: z.number().int().min(1024).max(65535).optional(),
+  deviceSignIn: z
+    .object({
+      installUrl: z.string().max(500).refine(isHttpsUrl).optional(),
+      prompt: z
+        .object({
+          userCode: z.string().min(1).max(40),
+          verificationUri: z.string().max(500).refine(isHttpsUrl),
+          expiresAt: z.number(),
+        })
+        .optional(),
+    })
+    .optional(),
+});
+export type ConnectorAccountItem = z.infer<typeof ConnectorAccountItemSchema>;
+
+/**
  * Owner-visible account state. It deliberately has no token, key, header or secret field, and
  * no vendor account identifier.
  */
@@ -134,6 +170,11 @@ export const ConnectorAccountSummarySchema = z.object({
   keySaved: z.boolean(),
   /** True when the registry entry was created by this feature and may be removed on delete. */
   managedServer: z.boolean(),
+  /**
+   * COMPAT(connectorMultiAccount): added 2026-12-28. All saved accounts for this connector.
+   * Clients fall back to the top-level fields when absent on older hosts.
+   */
+  accounts: z.array(ConnectorAccountItemSchema).max(20).optional(),
   /**
    * COMPAT(connectorOauthOptions): added 2026-12-05. A client must gate on
    * `server_info.features.connectorOauthOptions`. Remove the gate after 2027-12-05.
@@ -230,6 +271,15 @@ export const ConnectorsAccountRequestSchema = z.object({
   reuseClient: z.boolean().optional(),
   /** COMPAT(connectorDeviceSignIn): see the account summary. Sign in with a short code. */
   deviceSignIn: z.boolean().optional(),
+  /**
+   * COMPAT(connectorMultiAccount): added 2026-12-28. Targets one saved account under this
+   * connector. Absent targets the default account.
+   */
+  accountId: z.string().min(1).max(40).optional(),
+  /** Optional non-secret display label (e.g. "Work") when connecting or adding an account. */
+  accountLabel: z.string().max(80).optional(),
+  /** When true with action "connect", creates an additional account instead of replacing default. */
+  addAccount: z.boolean().optional(),
 });
 
 export const ConnectorsAccountResponseSchema = z.object({
@@ -371,12 +421,17 @@ export const ConnectorsAgentAppsResponseSchema = z.object({
 // `server_info.features.connectorTools`. Remove the gate after 2027-11-26.
 export const CONNECTORS_TOOLS_REQUEST_TYPE = "connectors.tools.list.request" as const;
 export const CONNECTORS_TOOLS_RESPONSE_TYPE = "connectors.tools.list.response" as const;
+export const CONNECTORS_AVAILABILITY_REQUEST_TYPE = "connectors.availability.request" as const;
+export const CONNECTORS_AVAILABILITY_RESPONSE_TYPE = "connectors.availability.response" as const;
 
 /** One tool a connected app's server reports. Listing only: nothing here runs or approves it. */
 export const ConnectorToolSummarySchema = z.object({
   name: z.string().max(100),
   title: z.string().max(120).optional(),
   description: z.string().max(300).optional(),
+  /** Optional MCP annotation hints reported by the server, used only to group tools conservatively. */
+  readOnlyHint: z.boolean().optional(),
+  destructiveHint: z.boolean().optional(),
 });
 export type ConnectorToolSummary = z.infer<typeof ConnectorToolSummarySchema>;
 
@@ -384,6 +439,8 @@ export const ConnectorsToolsRequestSchema = z.object({
   type: z.literal(CONNECTORS_TOOLS_REQUEST_TYPE),
   requestId: Id,
   connectorId: z.string().min(2).max(60),
+  /** Optional saved account id whose managed server is queried. */
+  accountId: z.string().min(1).max(40).optional(),
 });
 
 export const ConnectorsToolsResponseSchema = z.object({
@@ -399,6 +456,45 @@ export const ConnectorsToolsResponseSchema = z.object({
   }),
 });
 
+// COMPAT(connectorAgentAvailability): added 2026-12-28. Owner-only per-agent connector
+// availability switch enforced at launch and runtime tool calls.
+export const ConnectorAvailabilityFileStateSchema = z.enum(["missing", "ok", "unreadable"]);
+export type ConnectorAvailabilityFileState = z.infer<typeof ConnectorAvailabilityFileStateSchema>;
+
+export const ConnectorsAvailabilityOperationSchema = z.discriminatedUnion("op", [
+  z.object({ op: z.literal("get") }),
+  z.object({
+    op: z.literal("set"),
+    connectorId: z.string().min(1).max(64),
+    enabled: z.boolean(),
+  }),
+]);
+
+export const ConnectorsAvailabilityRequestSchema = z.object({
+  type: z.literal(CONNECTORS_AVAILABILITY_REQUEST_TYPE),
+  requestId: Id,
+  agentId: z.string().min(1).max(200),
+  operation: ConnectorsAvailabilityOperationSchema,
+});
+
+export const ConnectorsAvailabilityResponseSchema = z.object({
+  type: z.literal(CONNECTORS_AVAILABILITY_RESPONSE_TYPE),
+  payload: z.object({
+    requestId: Id,
+    agentId: z.string().max(200),
+    /** True when the host can enforce hiding and blocking connector tools for this agent. */
+    enforceable: z.boolean(),
+    /** Present when enforceable is false (e.g. provider without MCP or Bot-isolated launch). */
+    reason: z.enum(["unsupported_provider", "withheld", "unknown_agent"]).optional(),
+    /** Connector IDs explicitly turned off for this agent. Default is available (empty). */
+    disabledConnectorIds: z.array(z.string().max(64)).max(500),
+    fileState: ConnectorAvailabilityFileStateSchema,
+    diagnostic: z.string().max(100).optional(),
+  }),
+});
+
+export type ConnectorsAvailabilityRequest = z.infer<typeof ConnectorsAvailabilityRequestSchema>;
+export type ConnectorsAvailabilityResponse = z.infer<typeof ConnectorsAvailabilityResponseSchema>;
 export type ConnectorsToolsRequest = z.infer<typeof ConnectorsToolsRequestSchema>;
 export type ConnectorsToolsResponse = z.infer<typeof ConnectorsToolsResponseSchema>;
 export type ConnectorsAgentAppsRequest = z.infer<typeof ConnectorsAgentAppsRequestSchema>;
