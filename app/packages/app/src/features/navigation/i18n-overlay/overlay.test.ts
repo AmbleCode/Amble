@@ -219,6 +219,8 @@ const UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY = [
 
 // Amble namespaces added after the snapshot was taken. They are removed before hashing too.
 const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
+  // The number of available plugin updates on Explore's Installed tab.
+  "settings.explore.installedUpdates",
   // New Settings tab headings are covered by settings-tabs-resources.test.ts.
   "settingsTabs",
   // Given a translation when settings search started finding the spending limit.
