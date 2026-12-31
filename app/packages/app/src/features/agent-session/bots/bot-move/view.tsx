@@ -82,14 +82,16 @@ function BotRow({ dot, onSelect }: { dot: Dot; onSelect(dot: Dot): void }) {
 export function BotMoveNotice({ from, to, onStay }: { from: string; to: string; onStay(): void }) {
   const { t } = useTranslation();
   return (
-    <View style={styles.notice} testID="bot-chat-move-notice">
-      <Text variant="heading">{t("botsMoveChat.noticeTitle", { to })}</Text>
-      <Text tone="muted">{t("botsMoveChat.noticeSend", { to })}</Text>
-      <Text tone="muted">{t("botsMoveChat.noticeKeeps", { from })}</Text>
-      <View style={styles.actions}>
-        <Button size="sm" variant="outline" onPress={onStay} testID="bot-chat-move-stay">
-          {t("botsMoveChat.stay", { from })}
-        </Button>
+    <View style={styles.noticeSlot}>
+      <View style={styles.notice} testID="bot-chat-move-notice">
+        <Text variant="heading">{t("botsMoveChat.noticeTitle", { to })}</Text>
+        <Text tone="muted">{t("botsMoveChat.noticeSend", { to })}</Text>
+        <Text tone="muted">{t("botsMoveChat.noticeKeeps", { from })}</Text>
+        <View style={styles.actions}>
+          <Button size="sm" variant="outline" onPress={onStay} testID="bot-chat-move-stay">
+            {t("botsMoveChat.stay", { from })}
+          </Button>
+        </View>
       </View>
     </View>
   );
@@ -115,12 +117,15 @@ const styles = StyleSheet.create((theme) => ({
   name: { flex: 1, minWidth: 0 },
   notice: {
     gap: theme.spacing[1],
-    margin: theme.spacing[3],
+    width: "100%",
+    maxWidth: 720,
+    alignSelf: "center",
     padding: theme.spacing[3],
     borderWidth: theme.borderWidth[1],
     borderColor: theme.colors.border,
     borderRadius: theme.borderRadius.lg,
     backgroundColor: theme.colors.surface1,
   },
+  noticeSlot: { padding: theme.spacing[3] },
   actions: { flexDirection: "row", paddingTop: theme.spacing[1] },
 }));

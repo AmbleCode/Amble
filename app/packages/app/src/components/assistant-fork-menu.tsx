@@ -44,6 +44,9 @@ export const AssistantForkMenu = memo(function AssistantForkMenu({
   const [isOpen, setIsOpen] = useState(false);
   const [pendingTarget, setPendingTarget] = useState<AssistantForkTarget | null>(null);
   const isLocked = pendingTarget !== null;
+  // Where the only entry moves the whole chat, "from here" would be wrong.
+  const menuTitle =
+    forkHidden && moveChat ? t("botsMoveChat.title") : t("message.actions.forkMenu");
 
   const handleOpenChange = useCallback(
     (next: boolean) => {
@@ -75,10 +78,10 @@ export const AssistantForkMenu = memo(function AssistantForkMenu({
   const tooltipContent = useMemo(
     () => (
       <TooltipContent side="top" align="center" offset={8}>
-        <Text style={styles.tooltipText}>{t("message.actions.forkMenu")}</Text>
+        <Text style={styles.tooltipText}>{menuTitle}</Text>
       </TooltipContent>
     ),
-    [t],
+    [menuTitle],
   );
 
   const forkIcon = useMemo(
@@ -103,7 +106,7 @@ export const AssistantForkMenu = memo(function AssistantForkMenu({
         <TooltipTrigger asChild>
           <View style={styles.triggerSlot} collapsable={false}>
             <DropdownMenuTrigger
-              accessibilityLabel={t("message.actions.forkMenu")}
+              accessibilityLabel={menuTitle}
               accessibilityRole="button"
               disabled={isLocked}
               style={triggerStyle}
@@ -124,7 +127,7 @@ export const AssistantForkMenu = memo(function AssistantForkMenu({
         align="start"
         minWidth={220}
         side="bottom"
-        sheetTitle={t("message.actions.forkMenu")}
+        sheetTitle={menuTitle}
         testID={`${testID}-content`}
       >
         {forkHidden ? null : (
