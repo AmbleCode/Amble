@@ -27,8 +27,14 @@ vi.mock("./command.js", () => ({
     return { exitCode: 0, stdout };
   }),
 }));
-vi.mock("./android-video.js", () => ({ startAndroidNativeVideoAccessUnits: vi.fn() }));
-import { startAndroidNativeVideoAccessUnits } from "./android-video.js";
+vi.mock("./android-scrcpy-video.js", () => ({ startAndroidScrcpyVideo: vi.fn() }));
+vi.mock("./android-scrcpy.js", () => ({
+  androidAdbServerPort: () => 5037,
+  openAndroidScrcpyControl: vi.fn(),
+  openAndroidScrcpyVideo: vi.fn(async () => ({})),
+}));
+import { startAndroidScrcpyVideo } from "./android-scrcpy-video.js";
+import { openAndroidScrcpyVideo } from "./android-scrcpy.js";
 import { launchSystemAndroidPreview } from "./android-runtime.js";
 import { createNativeInteractionSession } from "./interaction.js";
 
@@ -38,7 +44,7 @@ test("runtime starts only the resolved exact Android target and waits for record
     finish = resolve;
   });
   const stop = vi.fn();
-  vi.mocked(startAndroidNativeVideoAccessUnits).mockResolvedValue({ stop, done });
+  vi.mocked(startAndroidScrcpyVideo).mockResolvedValue({ stop, done });
   const runtime = await launchSystemAndroidPreview({
     projectRoot: "C:/project",
     projectPath: "C:/project",
@@ -65,19 +71,25 @@ test("runtime starts only the resolved exact Android target and waits for record
     authorization: { authorize: () => true },
   });
   const media = new AbortController();
+  const quality = { maxBitrate: 1_000_000, maxFps: 30, maxDimension: 640 };
   const source = await runtime.startEncodedVideo({
     session,
     signal: media.signal,
+    quality,
     deliver: async () => {},
   });
-  const request = vi.mocked(startAndroidNativeVideoAccessUnits).mock.calls[0]![0];
+  const request = vi.mocked(startAndroidScrcpyVideo).mock.calls[0]![0];
   expect(request.session).toBe(session);
   expect(request.target.serial).toBe("emulator-5580");
-  expect(request.adbExecutable).toBe(
-    path.join("C:/sdk", "platform-tools", process.platform === "win32" ? "adb.exe" : "adb"),
-  );
-  expect(request.cwd).toBe("C:/project");
-  expect(request.env.TEST_ENV).toBe("bound");
+  expect(request.quality).toBe(quality);
+  const video = { bitRate: 1_000_000, maxFps: 30, maxSize: 0 };
+  await request.open(video, new AbortController().signal);
+  expect(vi.mocked(openAndroidScrcpyVideo).mock.calls[0]![0]).toMatchObject({
+    serial: "emulator-5580",
+    adbServerPort: 5037,
+    directory: path.join("C:/avd", "amble-scrcpy"),
+    video,
+  });
   expect(request.viewport).toEqual({ width: 640, height: 360 });
   await expect(
     runtime.startEncodedVideo({ session, signal: media.signal, deliver: async () => {} }),

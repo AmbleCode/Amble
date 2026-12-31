@@ -37,6 +37,14 @@ Herdr v0.9.5 (https://github.com/herdrdev/herdr), licensed under the Apache Lice
 Version 2.0. Adapted and copied files are listed in
 app/packages/server/src/terminal/agent-detection/herdr/NOTICE.md.
 
+scrcpy
+Copyright (C) 2018 Genymobile, Copyright (C) 2018-2025 Romain Vimont
+
+Android emulator preview runs the unmodified scrcpy server 3.3.3
+(https://github.com/Genymobile/scrcpy), licensed under the Apache License, Version 2.0. It is
+downloaded from the project's release at first use. The Tango libraries that drive it
+(https://github.com/yume-chan/ya-webadb) are MIT; see legal/third-party-notices.txt.
+
 Rakazo
 Copyright 2026 Rakazo contributors
 
