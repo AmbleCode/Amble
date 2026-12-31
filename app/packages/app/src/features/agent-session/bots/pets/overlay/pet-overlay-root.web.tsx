@@ -18,6 +18,7 @@ import {
   isOpaqueAt,
   OVERLAY_PAD,
   overlayWindowSize,
+  zoomedRoom,
   readOverlayState,
   resizeAnchoredAtFeet,
   type OverlayState,
@@ -101,10 +102,21 @@ export function PetOverlayRoot(): ReactElement | null {
   const size = state?.size ?? null;
   useEffect(() => {
     if (!bridge || size === null) return;
-    const wanted = overlayWindowSize(size);
-    const current = currentBounds();
-    if (current.width === wanted.width && current.height === wanted.height) return;
-    bridge.setBounds(resizeAnchoredAtFeet(current, wanted));
+    const fit = () => {
+      const wanted = zoomedRoom(overlayWindowSize(size), window.outerWidth, window.innerWidth);
+      const current = currentBounds();
+      // Above 100% display scaling the size read back can be a pixel or two off.
+      if (
+        Math.abs(current.width - wanted.width) <= 2 &&
+        Math.abs(current.height - wanted.height) <= 2
+      )
+        return;
+      bridge.setBounds(resizeAnchoredAtFeet(current, wanted));
+    };
+    fit();
+    // The interface size is applied after the page loads, which shows as a resize.
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
   }, [bridge, size]);
 
   // Alt + wheel resizes it, as in the app window.
@@ -173,7 +185,10 @@ export function PetOverlayRoot(): ReactElement | null {
       active.moved = true;
       // Ask for the pet's own size: above 100% display scaling Windows rounds the size read back
       // from the window up, and echoing that grows the window on every drag.
-      const room = size === null ? active.start : overlayWindowSize(size);
+      const room =
+        size === null
+          ? active.start
+          : zoomedRoom(overlayWindowSize(size), window.outerWidth, window.innerWidth);
       bridge?.setBounds({
         x: active.start.x + dx,
         y: active.start.y + dy,

@@ -4,6 +4,18 @@ export const DEFAULT_INTERFACE_ZOOM = 100;
 
 export const INTERFACE_ZOOM_RESET_LEVEL = 100;
 
+let appliedZoom = DEFAULT_INTERFACE_ZOOM;
+
+/** The zoom last applied to a window, for windows sized before the setting can be read. */
+export function noteInterfaceZoom(level: number): void {
+  appliedZoom = normalizeInterfaceZoom(level);
+}
+
+/** Multiply a window's size by this so it fits its zoomed page, 1 at actual size. */
+export function interfaceScale(): number {
+  return appliedZoom / 100;
+}
+
 export type InterfaceZoomDirection = 1 | -1;
 
 export type InterfaceZoomKeyIntent =

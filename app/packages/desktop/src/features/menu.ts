@@ -5,6 +5,7 @@ import { getActivePaseoBrowserWebContentsForHostWindow } from "./browser-access/
 import { getDesktopSettingsStore } from "../settings/desktop-settings-electron.js";
 import {
   INTERFACE_ZOOM_RESET_LEVEL,
+  noteInterfaceZoom,
   stepInterfaceZoom,
   type InterfaceZoomDirection,
 } from "../settings/interface-zoom.js";
@@ -78,6 +79,7 @@ function applyHostInterfaceZoomFactor(win: BrowserWindow, level: number): void {
     return;
   }
   win.webContents.setZoomFactor(level / 100);
+  noteInterfaceZoom(level);
 }
 
 async function syncHostInterfaceZoom(win: BrowserWindow): Promise<void> {
