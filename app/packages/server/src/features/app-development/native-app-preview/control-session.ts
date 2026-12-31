@@ -244,6 +244,16 @@ export class NativePreviewControlSession {
       : undefined;
   }
 
+  /**
+   * A reloaded page asks for its tab while the page before it is still being torn down, which can
+   * take as long as stopping a Simulator. Waits for that; a live owner is left as it is.
+   */
+  private async afterTeardown(key: string) {
+    const held = this.controls.get(key);
+    if (held?.owner.signal.aborted) await held.owner.release();
+    return this.controls.get(key);
+  }
+
   private async execute(request: NativePreviewControlRequest): Promise<Result> {
     const { factory, delivery } = this.options;
     const early = await this.admit(request);
@@ -251,7 +261,7 @@ export class NativePreviewControlSession {
     const authorized = (workspaceId: string) => this.authorized(workspaceId);
     if (!factory) return { ok: false, code: "NATIVE_PREVIEW_UNAVAILABLE" };
     const key = controlKey(request);
-    let current = this.controls.get(key);
+    let current = await this.afterTeardown(key);
     if (request.previewId && current && current.owner.source !== delivery.currentSource)
       return { ok: false, code: "NATIVE_TARGET_DENIED" };
     const releaseStale = async () => {
