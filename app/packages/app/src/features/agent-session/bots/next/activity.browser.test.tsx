@@ -131,6 +131,7 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeClient: () => world.client,
   useHostRuntimeIsConnected: () => true,
   useHostRuntimeSnapshot: () => ({}),
+  useHostRuntimeHelloRejection: () => null,
   useHostRuntimeConnectionStatus: () => "online",
   useHostRuntimeConnectionStatuses: () => new Map(),
   useHostRuntimeLastError: () => null,

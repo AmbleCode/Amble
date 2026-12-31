@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
+import { ActionRegistryProvider, createActionRegistry, createActionScopeStore } from "@/actions";
 import { SharedScreenTheme } from "../kit/compat/uniwind";
 import { emptyDotsData, type Dot, type DotsData } from "../model";
 import { BotsChat } from "./chat";
@@ -90,22 +91,26 @@ async function mount(input: { data?: DotsData; dot?: Dot } = {}) {
   document.body.append(container);
   const root = createRoot(container);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const scopes = createActionScopeStore();
+  const actions = createActionRegistry({ scopes });
   await act(async () =>
     root.render(
-      <QueryClientProvider client={client}>
-        <ReducedMotionConfig mode={ReduceMotion.Always} />
-        <SharedScreenTheme>
-          <BotsChat
-            data={input.data ?? device()}
-            dot={input.dot ?? writer}
-            hostId={null}
-            size="wide"
-            showBotPanel={vi.fn()}
-            openBot={vi.fn()}
-            openBotChat={vi.fn()}
-          />
-        </SharedScreenTheme>
-      </QueryClientProvider>,
+      <ActionRegistryProvider actions={actions} scopes={scopes}>
+        <QueryClientProvider client={client}>
+          <ReducedMotionConfig mode={ReduceMotion.Always} />
+          <SharedScreenTheme>
+            <BotsChat
+              data={input.data ?? device()}
+              dot={input.dot ?? writer}
+              hostId={null}
+              size="wide"
+              showBotPanel={vi.fn()}
+              openBot={vi.fn()}
+              openBotChat={vi.fn()}
+            />
+          </SharedScreenTheme>
+        </QueryClientProvider>
+      </ActionRegistryProvider>,
     ),
   );
   return {
