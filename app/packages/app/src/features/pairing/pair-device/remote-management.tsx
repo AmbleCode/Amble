@@ -28,6 +28,7 @@ import {
 import { usePanelVisible } from "@/components/settings/panel-visibility";
 import type { DeviceToggle } from "@getpaseo/protocol/remote-access";
 import { useSessionStore } from "@/stores/session-store";
+import { RelayLinkPlanNotice } from "@/features/account-billing/onboarding-plan-gate/relay-link-notice";
 
 const noTargets: UserTarget[] = [];
 
@@ -446,6 +447,7 @@ function RemotePairDeviceAccessForHost({
               onChange={changePermissions}
             />
           ) : null}
+          <RelayLinkPlanNotice serverId={serverId} />
           <OwnerDeviceInvitationForm
             label={label}
             onLabel={setLabel}

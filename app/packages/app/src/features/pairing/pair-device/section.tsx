@@ -1,6 +1,7 @@
 import { subscribeAddDeviceRequest, useAddSheetClosed } from "./add-device-request";
 import { Switch } from "@/components/ui/switch";
 import { useSessionStore } from "@/stores/session-store";
+import { RelayLinkPlanNotice } from "@/features/account-billing/onboarding-plan-gate/relay-link-notice";
 import Check from "lucide-react-native/icons/check";
 import MonitorSmartphone from "lucide-react-native/icons/monitor-smartphone";
 import SquareTerminal from "lucide-react-native/icons/square-terminal";
@@ -698,6 +699,8 @@ export function LocalPairDeviceAccessSection({
             onSelect={selectViewer}
           />
 
+          <OwnerLinkPlanNotice addMode={addMode} serverId={serverId} />
+
           {addMode === "owner" ? (
             <>
               <PairingPermissions
@@ -817,6 +820,11 @@ export function LocalPairDeviceAccessSection({
       </View>
     </View>
   );
+}
+
+function OwnerLinkPlanNotice({ addMode, serverId }: { addMode: AddMode; serverId: string }) {
+  if (addMode !== "owner" && addMode !== "limited") return null;
+  return <RelayLinkPlanNotice serverId={serverId} />;
 }
 
 /** Full Access and limited devices pair with the same kind of link. */

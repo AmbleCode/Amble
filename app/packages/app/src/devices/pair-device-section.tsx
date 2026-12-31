@@ -12,6 +12,7 @@ import RotateCw from "lucide-react-native/icons/rotate-cw";
 import ShieldCheck from "lucide-react-native/icons/shield-check";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
+import { RelayLinkPlanNotice } from "@/features/account-billing/onboarding-plan-gate/relay-link-notice";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ExternalLink } from "@/components/ui/external-link";
@@ -171,6 +172,7 @@ function PairDeviceSectionEnabled({ serverId, onClose, onOpenPassword }: PairDev
 
   return (
     <View testID="pair-device-content">
+      <RelayLinkPlanNotice serverId={serverId} />
       <PairDeviceBody
         isPending={supportsPairingRpc && pairingQuery.isPending}
         isDisconnected={isDisconnected}
