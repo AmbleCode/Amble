@@ -636,11 +636,7 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: 32,
   },
   pillOutline: { borderWidth: 1, borderColor: theme.colors.border },
-  pillContents: {
-    flexDirection: "row",
-    borderTopWidth: 1,
-    borderTopColor: "rgba(255,255,255,0.24)",
-  },
+  pillContents: { flexDirection: "row" },
   iconButton: {
     width: 48,
     height: 48,
