@@ -732,6 +732,7 @@ export type ResolvedDaemonSettings = Pick<
   | "relayPublicUseTls"
   | "appBaseUrl"
   | "idleRuntimeCleanup"
+  | "keepAgentsThroughRestart"
   | "resumeOnStartup"
   | "resumePrompt"
   | "providerCatalogRefreshTimeoutMs"
@@ -1007,6 +1008,8 @@ function resolveSpeechOverrideControlledPaths(
 function resolveRestartRecoveryConfig(agents: PersistedConfig["agents"]) {
   return {
     // On unless a person turned it off: cut-off chats carried on after a restart in 0.2.5.
+    // Off unless the Owner turns it on: the process then works on while no daemon runs.
+    keepAgentsThroughRestart: agents?.keepAgentsThroughRestart ?? false,
     resumeOnStartup: agents?.resumeOnStartup ?? true,
     resumePrompt: agents?.resumePrompt ?? DEFAULT_RESUME_PROMPT,
   };

@@ -83,7 +83,7 @@ import { HostRefusalAlert } from "@/hosts/host-refusal-alert";
 import { ICON_SIZE } from "@/styles/theme";
 import type { Theme } from "@/styles/theme";
 import { HostAgentToolsRow } from "./agent-tools-row";
-import { RestartRecoveryRow } from "./restart-recovery-card";
+import { KeepAgentsRunningRow, RestartRecoveryRow } from "./restart-recovery-card";
 import { IdleRuntimeCleanupRow } from "./idle-runtime-cleanup-card";
 import { restartDaemonFromSettings, updateDaemonFromSettings } from "./daemon-lifecycle";
 
@@ -487,6 +487,7 @@ export function HostAgentRuntimeSection({ serverId }: { serverId: string }) {
   return (
     <SettingsSection title={t("settings.host.daemon.runtimeTitle")}>
       <SettingsCard>
+        <KeepAgentsRunningRow serverId={serverId} />
         {supportsResume ? <RestartRecoveryRow serverId={serverId} /> : null}
         <AgentLimitRow serverId={serverId} />
         {supportsIdleCleanup ? <IdleRuntimeCleanupRow serverId={serverId} /> : null}

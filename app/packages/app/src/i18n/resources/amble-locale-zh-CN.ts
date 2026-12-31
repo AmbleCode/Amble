@@ -4049,6 +4049,11 @@ export const zhCNLocalePorted = {
         },
       },
       agents: {
+        keepRunning: {
+          title: "重启时保持代理运行",
+          info: "正在工作的 Claude 代理会在主机重启、更新或崩溃后继续运行。停止主机仍会结束它们。默认关闭。",
+          hint: "仅限 Claude。重启不会停止它们。",
+        },
         resumeOnStartup: {
           title: "重启后恢复智能体",
           info: "重新打开主机停止时正在工作的智能体，并发送恢复提示。适用于正常重启和崩溃后的恢复。",

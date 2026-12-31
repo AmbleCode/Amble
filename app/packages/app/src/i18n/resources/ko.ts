@@ -3821,6 +3821,11 @@ export const ko: TranslationResources = {
       },
       agents: {
         unavailable: "에이전트를 관리하려면 이 호스트에 연결하세요",
+        keepRunning: {
+          title: "재시작 중에도 에이전트 계속 실행",
+          info: "작업 중인 Claude 에이전트는 호스트가 재시작 또는 업데이트되는 동안이나 비정상 종료 후에도 계속 실행됩니다. 호스트를 중지하면 종료됩니다. 기본값은 꺼짐입니다.",
+          hint: "Claude만 해당. 재시작해도 멈추지 않습니다.",
+        },
         resumeOnStartup: {
           title: "재시작 후 에이전트 재개",
           info: "호스트가 중지될 때 작업 중이던 에이전트를 다시 열고 재개 메시지를 보냅니다. 정상 재시작과 비정상 종료 후 모두 적용됩니다.",

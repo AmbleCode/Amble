@@ -3166,7 +3166,6 @@ e1942207f13be349cafa3cced8480c02d1ff0e591c47127b56d982d599e80c28  app/packages/s
 af87e20ec5822048670898781975babd4954f763fac4c8935732a18c0bf5aba6  app/packages/server/scripts/reproduce-file-observer-teardown.ts
 d9e0652bec496a56803fbcb212162e6a924e2df500e86c8754aa748d68cc650f  app/packages/server/scripts/supervision-parity.test.ts
 2f3fcd4e70549406d68a33b66cfe49db272df0eb5c83f8907c116fcc7f704078  app/packages/server/scripts/supervisor.logging.test.ts
-beb3cda077455795bd55d327446dec4954c68b97105d7fed1167a88df2fd00fa  app/packages/server/scripts/supervisor.terminal-cleanup.test.ts
 ac6b8d1df93fa0507acf5788170ba2144fb70273e05aac15a85b3f97b4f469b6  app/packages/server/scripts/test-codex-mcp-servers.ts
 ec69d3b0001ce898406a631a286cf5ec363a44869be17c172663d4b49a823571  app/packages/server/scripts/test-mcp-inject.ts
 a4f225b861bfaf708f5b9c7b258dfca2f0b1419defc12d03e94abe44a63d77db  app/packages/server/scripts/transcribe-local-wav.test.ts
@@ -3187,8 +3186,6 @@ e4cd3ca18662c859e7f57b7645a095cbaf12f6877adeca4c1de054ae5060e685  app/packages/s
 4a95023496296275caa38500904a4264f57ab45824f3f42353c575a98c665e18  app/packages/server/src/server/agent/agent-response-loop.test.ts
 f1d1a91bc47802379e46127319a24f0a84925e7ebf977ad3cfe4d45f06e5d385  app/packages/server/src/server/agent/agent-response-loop.ts
 7eb95ed60a1a77ba70d55356b03d231c8d0b298d4cae30d7df2a1a16313c62b1  app/packages/server/src/server/agent/agent-sdk-capabilities.md
-db291f46494af58f83a4a1fde44fec47931279be6d1558d46b1bce1ed7d8e67b  app/packages/server/src/server/agent/agent-stream-coalescer.test.ts
-f1df05c69f33ee8a2f9e1c656cd350a17c96d7413804a277391b8ff3c3ee72a0  app/packages/server/src/server/agent/agent-stream-coalescer.ts
 bc0068f6fd85040d405c9dc2900ce873f569f582238ccde60ce5622e4bd9292e  app/packages/server/src/server/agent/audio-utils.ts
 1f72f8303f586f4b5b2eabb803ff64f3b3e275522a6476e255e1f175d911e74c  app/packages/server/src/server/agent/chat-search/index.test.ts
 91cfc73d22ef9e66339f0180e2fbec155a0794568c1cefebd0b784d23358dbf7  app/packages/server/src/server/agent/chat-search/index.ts

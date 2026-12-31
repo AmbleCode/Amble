@@ -478,7 +478,8 @@ import { createSpeechService, type SpeechService } from "./speech/speech-runtime
 import { createSpeechSettingsOwner } from "./speech/speech-settings.js";
 import { ConnectedCliAgentService } from "../features/providers/connected-cli-agents/index.js";
 import { createSpeechSettingsService } from "./speech/speech-settings-service.js";
-import { AgentManager } from "./agent/agent-manager.js";
+import { AgentProcessStore } from "./agent/agent-process/agent-process-store.js";
+import { AgentManager, type ManagedAgent } from "./agent/agent-manager.js";
 import {
   createStoredAgentTimeline,
   timelineSchema,
@@ -897,6 +898,7 @@ export interface PaseoDaemonConfig {
   downloadTokenTtlMs?: number;
   agentProviderSettings?: AgentProviderRuntimeSettingsMap;
   idleRuntimeCleanup?: boolean;
+  keepAgentsThroughRestart?: boolean;
   resumeOnStartup?: boolean;
   resumePrompt?: string;
   providerCatalogRefreshTimeoutMs?: number;
@@ -959,7 +961,12 @@ export interface PaseoDaemon {
   attachPluginSocket: VoiceAssistantWebSocketServer["attachPluginSocket"];
   start(): Promise<void>;
   /** Stops the daemon. Terminals keep running for the next daemon only with keepTerminals. */
-  stop(options?: { keepTerminals?: boolean; chatDrainTimeoutMs?: number }): Promise<void>;
+  stop(options?: {
+    keepTerminals?: boolean;
+    /** A restart: working agents may be left for the next daemon, if the setting allows it. */
+    keepAgents?: boolean;
+    chatDrainTimeoutMs?: number;
+  }): Promise<void>;
   getListenTarget(): ListenTarget | null;
   getOwnerEndpoint(): string | undefined;
   getServerId(): string;
@@ -1124,6 +1131,7 @@ function createInitialMutableDaemonConfig(config: ResolvedDaemonSettings): Mutab
     autoArchiveAfterMerge: config.autoArchiveAfterMerge ?? false,
     enableTerminalAgentHooks: config.enableTerminalAgentHooks ?? false,
     idleRuntimeCleanup: config.idleRuntimeCleanup !== false,
+    keepAgentsThroughRestart: config.keepAgentsThroughRestart === true,
     resumeOnStartup: config.resumeOnStartup !== false,
     resumePrompt: config.resumePrompt ?? DEFAULT_RESUME_PROMPT,
     appendSystemPrompt: config.appendSystemPrompt ?? "",
@@ -1643,6 +1651,12 @@ async function assembleAmbleDaemon({
   // Reconcile the helper-process ledger in the background so it never blocks the
   // daemon from coming up; terminating a live leftover can take a few seconds.
   // Best-effort, so a failure is logged here rather than crashing startup.
+  const agentProcesses = new AgentProcessStore({
+    paseoHome: config.paseoHome,
+    logger,
+    enabled: () => daemonConfigStore.get().keepAgentsThroughRestart === true,
+  });
+  await agentProcesses.collect();
   void reconcileManagedProcessLedger(managedProcesses, logger).catch((error) => {
     logger.warn({ err: error }, "Failed to reconcile managed helper process ledger");
   });
@@ -1713,8 +1727,8 @@ async function assembleAmbleDaemon({
   // pattern.
   const agentMcpAuthToken = dependencies.agentMcpAuthToken ?? randomUUID();
   // Per-agent capability tokens authenticating local agent processes to the
-  // Agent MCP endpoint (/_internal/mcp/agents). Random 256-bit tokens kept strictly in
-  // memory and revoked on close, archive, delete, or daemon shutdown.
+  // Agent MCP endpoint (/_internal/mcp/agents). Random 256-bit tokens, revoked on close,
+  // archive, delete, or daemon shutdown.
   const agentMcpTokens = new AgentMcpTokenRegistry();
 
   const listenTarget = parseListenString(splitListen(config.listen)[0]);
@@ -2588,6 +2602,7 @@ async function assembleAmbleDaemon({
     },
     onAgentClosedOrArchived: (agentId) => agentTerminals.disposeForAgent(agentId, terminalManager),
     mcpTokenRegistry: agentMcpTokens,
+    agentProcesses,
     hasActiveVoiceTools,
     resolvePaseoToolPolicy: (provider) =>
       resolvePaseoToolPolicy(provider, daemonConfigStore.get().providers),
@@ -5189,6 +5204,12 @@ async function assembleAmbleDaemon({
   setEffectFences(effectFences);
   // COMPAT(amble): Amble's unfinished-turn recovery runs after host services are ready.
   const agentRestartRecovery = new AgentRestartRecovery({
+    processes: {
+      isInterrupted: (id) => agentProcesses.isInterrupted(id),
+      wasTakenOver: (id) => agentProcesses.wasTakenOver(id),
+      discard: (id) => agentProcesses.discard(id),
+      discardUnclaimed: () => agentProcesses.discardUnclaimed(),
+    },
     enabled: () => daemonConfigStore.get().resumeOnStartup !== false,
     claim: (id) => agentStorage.claimRestartRecovery(id),
     abandon: (id) => agentStorage.dropRestartRecovery(id),
@@ -6173,7 +6194,11 @@ async function assembleAmbleDaemon({
     await loopbackAgentEndpoint?.stop();
   }
 
-  const stop = async (options?: { keepTerminals?: boolean; chatDrainTimeoutMs?: number }) => {
+  const stop = async (options?: {
+    keepTerminals?: boolean;
+    keepAgents?: boolean;
+    chatDrainTimeoutMs?: number;
+  }) => {
     try {
       clearInterval(mcpOauthTimer);
       if (browserHostAnnounceTimer) clearTimeout(browserHostAnnounceTimer);
@@ -6213,7 +6238,15 @@ async function assembleAmbleDaemon({
       }).catch((error) => logger.warn({ err: error }, "Subagent cleanup did not finish"));
       agentManager.prepareForShutdown();
       await restartRecovery.captureRunningAgents();
-      await closeAllAgents(logger, agentManager);
+      await closeAllAgents(logger, agentManager, (agent) =>
+        Boolean(
+          options?.keepAgents &&
+          // Only what restart recovery will reopen; anything else would be ended on startup.
+          !agent.internal &&
+          agent.persistence?.sessionId &&
+          agentProcesses.release(agent.id),
+        ),
+      );
       await managerPeer?.close();
       await managerHost?.dispose();
       multitaskTaskQueue?.dispose();
@@ -6357,8 +6390,14 @@ async function assembleAmbleDaemon({
  */
 const AGENT_CLOSE_TIMEOUT_MS = 5_000;
 
-async function closeAllAgents(logger: Logger, agentManager: AgentManager): Promise<void> {
-  const agents = agentManager.listAgents({ includeInternal: true });
+async function closeAllAgents(
+  logger: Logger,
+  agentManager: AgentManager,
+  leaveRunning: (agent: ManagedAgent) => boolean,
+): Promise<void> {
+  const agents = agentManager
+    .listAgents({ includeInternal: true })
+    .filter((agent) => !leaveRunning(agent));
   await Promise.all(
     agents.map(async (agent) => {
       try {
