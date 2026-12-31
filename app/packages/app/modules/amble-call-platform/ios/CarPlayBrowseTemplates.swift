@@ -173,8 +173,7 @@ enum CarPlayBrowseTemplateFactory {
 
   static func setVoiceEmptyText(_ voice: CPListTemplate, placeholder: String?) {
     voice.emptyViewTitleVariants = [placeholder ?? "No computers or Bots"]
-    voice.emptyViewSubtitleVariants =
-      placeholder == nil ? ["Add a computer in Amble on your iPhone."] : []
+    voice.emptyViewSubtitleVariants = []
   }
 
   private static func newVoiceCallItem(handlers: CarPlayBrowseHandlers) -> CPListItem {
@@ -352,7 +351,7 @@ enum CarPlayBrowseTemplateFactory {
     answer: @escaping @MainActor (AmbleCarPlaySnapshot.Choice) -> Void,
     talk: @escaping @MainActor () -> Void
   ) -> CPListTemplate {
-    let lines = wrapped(job.message ?? "Answer this one on your iPhone.", width: 55)
+    let lines = wrapped(job.message ?? "This can't be answered here.", width: 55)
     let message = stride(from: 0, to: lines.count, by: 2).map { index in
       let item = CPListItem(
         text: lines[index], detailText: index + 1 < lines.count ? lines[index + 1] : nil)

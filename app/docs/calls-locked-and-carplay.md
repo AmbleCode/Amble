@@ -77,7 +77,7 @@ production `app.config.js` also declares the CarPlay entitlement directly for it
     working agent is called; one that waits shows what it asks, with Talk to it and Cancel. The
     answers offered follow the watch's rules: one pending request, Allow once or Deny, never a
     lasting allow, and Allow only when the whole command fits on screen. A single single-choice
-    question offers its options. Everything else is answered on the iPhone. End stops the call
+    question offers its options. The car offers no answer for anything else. Nothing the car shows or says tells the driver to use the phone. End stops the call
     and CallKit call when one is active; an audio interruption shows Error and returns to the
     live voice state when audio comes back with `shouldResume`; one that ends without it stops the
     call and the car keeps saying Audio interrupted, with Listen to start again. The phone's Siri “Call a Bot”
