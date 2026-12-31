@@ -64,7 +64,7 @@ describe("settings task groups", () => {
     for (const slug of ["providers", "usage", "model-connections", "omniroute"] as const) {
       expect(hostRailSlug(slug)).toBe("ai");
     }
-    expect(hostRailSlug("addons")).toBe("plugins");
+    expect(hostRailSlug("addons")).toBe("explore");
     expect(hostRailSlug("service-connections")).toBe("integrations");
   });
 

@@ -180,17 +180,21 @@ import { mergeResources } from "./merge";
 // Proactive Bots placeholders changed. New strings are excluded below.
 // Re-pinned 2026-12-30 for 0.2.10: only the unused skill-library Hermes requirement note
 // was removed. Restoring that leaf alone reproduces every previous locale hash.
+// Re-pinned 2026-12-31 for all ten locales on the 0.2.10 release tree, compared key by key with
+// main. The only removals are the Generative UI strings, the retired "Needs Hermes Agent" hint,
+// settingsTabs.openPermissions and the old label of the active-device notification setting. The
+// nine changed strings are reviewed wording of merged features; no translation was lost.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "31872cbdcd27a44ee9636bcb5773eaba5e134449dcc2f45ee2f1d691e179439f",
-  en: "da4e99454c0a8f0c11356e22c3a019f8e3f30012cf089c298a2e5ac3c02e0136",
-  es: "076b9e5580b32385839ca8084e0a6679fb1e413e600a14025c94823a2d599979",
-  fr: "d42ddcfb5740208ddf0f52729fc25a3b1a24e9d7881b5671ebfd59087163992b",
-  ja: "00b250c016c99bfec9f9e3fa28e582860c390610d867d5b4e340070d4159cc25",
-  ko: "3b7b29a8551f708598d576f7b7d5dd27aa3f5445c8d444b14d568f72f81c7be5",
-  "pt-BR": "a962a5800c33b831f1eee67c053d77a7d229e287b87eda77443156ef1d0db425",
-  ru: "dd6af815d3e3dfa1c92df570bb9a4755d24b1063825d805d31c4133a0ee51b54",
-  "zh-CN": "9d5c6fd0e7c4227634885c195de07668b5a57b7d989a3d057d2fbfc81d8098ad",
-  uk: "af7f0ac9e927f65face1b418a777e6b1ea8093239843b911f8fe52b032daee5d",
+  ar: "46efabc79b0318a6645e4f4df399ddc4e8612f5dd5e66ade5ebe742f3b56713a",
+  en: "16569685336ac99cd5ac02106b502f490ee6fa42c686736a163e4654afa71841",
+  es: "e7209fd895e3328d85e71688630f9a3c91e9a1e6e483d991f36d7195c3ad08ea",
+  fr: "5ab36bfd49b575c4352565dab3d7141902524c25af0b76fb8dd332a6a45e495a",
+  ja: "f58cf49879860b86fb95c5f7ba801492bf8c28528b6159f14a0711a12717cb7b",
+  ko: "50217a323ef7d763c49a0a96f98822665e1c8959cd5357fa04d23ea464734144",
+  "pt-BR": "01c241928a6041d36784e9e0cbde1895ad726091a3267733f4e8a811da602a8f",
+  ru: "9561929dc13726dca59542c8060f050157acb202e34a43356bcbf710a412076b",
+  "zh-CN": "fe0c454900bcdbcaaa5e1ccea6bed207a9e1ecbefc466d44841857d4ad6365d4",
+  uk: "4d19192f2efcc7b9699d08dc1dacae773b8567c3b0b1442470dbe8a3e76be178",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.

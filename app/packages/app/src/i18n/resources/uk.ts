@@ -146,6 +146,7 @@ import { ambleRoutingResources } from "./amble-routing";
 import { ambleToolsResources } from "./amble-tools";
 import { mergeResources } from "@/features/navigation/i18n-overlay";
 import { ukCurrent } from "./uk-current";
+import { exploreResources } from "./explore";
 import {
   ukCatalogGaps,
   ukIntakeGaps,
@@ -8180,6 +8181,8 @@ const ukMerged = mergeResources(
         },
       },
       settings: {
+        explore: exploreResources.uk,
+        shortcuts: { help: { toggleMaximizePane: "Розгорнути або відновити панель" } },
         general: {
           externalAppLinks: {
             label: "Посилання на зовнішні програми",
