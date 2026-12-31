@@ -24,15 +24,9 @@ import type {
   ReplicaRowStore,
 } from "./row-store";
 
-const SERVER_ID = "cached-host";
+import { createDeferred as deferred } from "@/test-utils/deferred";
 
-function deferred(): { promise: Promise<void>; resolve(): void } {
-  let resolve!: () => void;
-  const promise = new Promise<void>((resolvePromise) => {
-    resolve = resolvePromise;
-  });
-  return { promise, resolve };
-}
+const SERVER_ID = "cached-host";
 
 class MemoryStorage implements ReplicaRowStore {
   readonly rows = new Map<string, ReplicaRow>();
@@ -1462,6 +1456,12 @@ describe("ReplicaCache", () => {
   describe.each(["timeline", "directory"] as const)(
     "while another agent streams %s updates",
     (kind) => {
+      // A streaming agent has an open turn. An idle one is saved at once.
+      const streaming = (id: string): Agent => ({
+        ...agent(id),
+        status: "running",
+        turn: { phase: "open", turnId: "turn-1", startedAt: null, cancellationRequestId: null },
+      });
       async function streamingCache() {
         const storage = new MemoryStorage();
         const cache = createCache(storage);
@@ -1482,7 +1482,7 @@ describe("ReplicaCache", () => {
           } else {
             cache.commitDirectoryMutations(
               SERVER_ID,
-              [{ type: "upsert", kind: "agent", id: "agent-2", value: agent("agent-2") }],
+              [{ type: "upsert", kind: "agent", id: "agent-2", value: streaming("agent-2") }],
               { agents: { generation: "g", afterSeq: 12 + chunks } },
             );
           }
@@ -1509,7 +1509,7 @@ describe("ReplicaCache", () => {
         const { cache, expectReads } = await streamingCache();
 
         expect((await cache.readWorkspace(SERVER_ID, "workspace-1"))?.workspace.name).toBe("main");
-        expectReads(2, 1);
+        expectReads(2, 0);
         await cache.flush();
       });
 

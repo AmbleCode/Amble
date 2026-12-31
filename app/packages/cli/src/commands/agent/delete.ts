@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Command } from "commander";
+import { parseAgentSelection } from "../../utils/agent-directory.js";
 import { connectToDaemon } from "../../utils/client.js";
 import { isSameOrDescendantPath } from "../../utils/paths.js";
 import type { DaemonClient, FetchAgentHistoryEntry } from "@getpaseo/client/internal/daemon-client";
@@ -54,14 +55,7 @@ export async function runDeleteCommand(
   options: AgentDeleteOptions,
   _command: Command,
 ): Promise<AgentDeleteResult> {
-  if (!id && !options.all && !options.cwd) {
-    const error: CommandError = {
-      code: "MISSING_ARGUMENT",
-      message: "Agent ID required unless --all or --cwd is specified",
-      details: "Usage: amble agent delete <id> | --all | --cwd <path>",
-    };
-    throw error;
-  }
+  const selection = parseAgentSelection("delete", id, options);
 
   const client = await connectToDaemon({ target: options.daemonTarget });
 
@@ -69,17 +63,17 @@ export async function runDeleteCommand(
     const deletedIds: string[] = [];
     let agents: FetchAgentHistoryEntry["agent"][];
 
-    if (options.all || options.cwd) {
+    if (selection.kind !== "id") {
       agents = await fetchHistoryAgents(client);
-      if (!options.all) {
-        agents = agents.filter((a) => isSameOrDescendantPath(options.cwd!, a.cwd));
+      if (selection.kind === "cwd") {
+        agents = agents.filter((a) => isSameOrDescendantPath(selection.cwd, a.cwd));
       }
     } else {
-      const fetchResult = await client.fetchAgent({ agentId: id! });
+      const fetchResult = await client.fetchAgent({ agentId: selection.id });
       if (!fetchResult) {
         const error: CommandError = {
           code: "AGENT_NOT_FOUND",
-          message: `No agent found matching: ${id}`,
+          message: `No agent found matching: ${selection.id}`,
           details: "Use `amble ls` to list available agents",
         };
         throw error;

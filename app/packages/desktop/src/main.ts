@@ -169,6 +169,7 @@ import {
   getAmbleBrowserProfileSession,
   getPaseoBrowserProfileSessions,
   listBrowserPartitionDirectories,
+  listRoutedBrowserProfilePartitions,
   listPaseoBrowserProfileGuests,
   pruneOrphanedBrowserProfilePartitions,
   readHostBrowserProxyPartitions,
@@ -1729,6 +1730,13 @@ async function bootstrap(): Promise<void> {
         fromPartition: (partition) => session.fromPartition(partition),
         listWebContents: () => webContents.getAllWebContents(),
         createWindow: (options) => new BrowserWindow(options),
+        routedPartitions: async (profileId) =>
+          listRoutedBrowserProfilePartitions(
+            await listBrowserPartitionDirectories(app.getPath("userData")),
+            browserProxy.manager.listKnownPartitions(),
+            profileId,
+          ),
+        releaseRouted: (profileId) => browserProxy.manager.releaseProfile(profileId),
         initializePartition: (profileSession) => {
           if (profileSession !== session.fromPartition(PASEO_BROWSER_PROFILE_PARTITION))
             installWebsitePermissions(profileSession);

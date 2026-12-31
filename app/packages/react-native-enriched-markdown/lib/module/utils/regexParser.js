@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 "use strict";
 
 const DISABLED_REGEX = {
@@ -24,7 +25,10 @@ export const toNativeRegexConfig = regex => {
   const source = regex.source;
   const hasLookbehind = source.includes('(?<=') || source.includes('(?<!');
   if (hasLookbehind) {
-    const lookbehindContent = source.match(/\(\?<[=!](.*?)\)/)?.[1] || '';
+    // Scanned by position: a pattern match here backtracks on repeated openings.
+    const start = source.search(/\(\?<[=!]/);
+    const end = start < 0 ? -1 : source.indexOf(')', start + 4);
+    const lookbehindContent = end < 0 ? '' : source.slice(start + 4, end);
     if (/[*+{]/.test(lookbehindContent)) {
       if (__DEV__) {
         console.error('Variable-width lookbehinds are not supported. Using default link regex.');

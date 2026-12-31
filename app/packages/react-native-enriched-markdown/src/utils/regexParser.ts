@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { LinkNativeRegex } from '../EnrichedMarkdownTextInputNativeComponent';
 import type { LinkRecognition } from '../types/MarkdownTextProps';
 
@@ -33,7 +34,10 @@ export const toNativeRegexConfig = (
   const hasLookbehind = source.includes('(?<=') || source.includes('(?<!');
 
   if (hasLookbehind) {
-    const lookbehindContent = source.match(/\(\?<[=!](.*?)\)/)?.[1] || '';
+    // Scanned by position: a pattern match here backtracks on repeated openings.
+    const start = source.search(/\(\?<[=!]/);
+    const end = start < 0 ? -1 : source.indexOf(')', start + 4);
+    const lookbehindContent = end < 0 ? '' : source.slice(start + 4, end);
     if (/[*+{]/.test(lookbehindContent)) {
       if (__DEV__) {
         console.error(

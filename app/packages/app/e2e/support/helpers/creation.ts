@@ -19,6 +19,7 @@ import {
   switchWorkspaceViaSidebar,
   workspaceDeckEntryLocator,
 } from "./workspace-ui";
+import { expectRememberedModel } from "./model-memory";
 import { getServerId } from "./server-id";
 import { waitForConnectedHost } from "./hosts";
 import { revealSidebarProjectWorkspaces } from "./sidebar";
@@ -142,6 +143,12 @@ export async function retryNextAgentCreation(page: Page) {
   };
 }
 
+/** Send rejects the prompt until model defaults load; the picker then names the seeded model. */
+async function openReadyAgentDraft(page: Page) {
+  await createAgentTabFromMenu(page);
+  await expectRememberedModel(page, "Ten second stream");
+}
+
 export async function createCreationScenario(page: Page) {
   const requests = await observeCreationRequests(page);
   const project = await seedWorkspace({ repoPrefix: "creation-idempotency-" });
@@ -164,10 +171,10 @@ export async function createCreationScenario(page: Page) {
     },
     async openAgentDraft() {
       await gotoWorkspace(page, project.workspaceId);
-      await createAgentTabFromMenu(page);
+      await openReadyAgentDraft(page);
     },
     async startAnotherDraft() {
-      await createAgentTabFromMenu(page);
+      await openReadyAgentDraft(page);
     },
     async submitPrompt(prompt: string, button = "Send message") {
       await fillComposerDraft(page, prompt);

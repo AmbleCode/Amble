@@ -198,6 +198,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/owned-subscriptions-old-daemon.spec.ts`
 - `packages/app/e2e/browser/pair-device-relay.spec.ts`
 - `packages/app/e2e/browser/pane-find.spec.ts`
+- `packages/app/e2e/browser/pane-maximize-shortcut.spec.ts`
 - `packages/app/e2e/browser/plan-approval.claude.real.spec.ts`
 - `packages/app/e2e/browser/plan-card-markdown.spec.ts`
 - `packages/app/e2e/browser/plugin-buttons.spec.ts`
@@ -415,6 +416,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/recovery-app.tsx`
 - `packages/app/eas.json`
 - `packages/app/global.d.ts`
+- `packages/app/gpui/README.md`
+- `packages/app/gpui/markdown.native.test.ts`
 - `packages/app/index.ts`
 - `packages/app/maestro/assert-online.yaml`
 - `packages/app/maestro/flows/launch.yaml`
@@ -509,6 +512,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/agent-stream/presentation.ts`
 - `packages/app/src/agent-stream/reading-anchor.test.ts`
 - `packages/app/src/agent-stream/reading-anchor.ts`
+- `packages/app/src/agent-stream/strategy-native.browser.test.tsx`
 - `packages/app/src/agent-stream/strategy-native.tsx`
 - `packages/app/src/agent-stream/strategy-web.browser.test.tsx`
 - `packages/app/src/agent-stream/strategy-web.test.tsx`
@@ -647,6 +651,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/branch-switcher.tsx`
 - `packages/app/src/components/combined-model-selector.tsx`
 - `packages/app/src/components/community-links.tsx`
+- `packages/app/src/components/compact-attachments/compact-attachments.browser.test.tsx`
 - `packages/app/src/components/connection-failure-copy.test.ts`
 - `packages/app/src/components/connection-failure-copy.ts`
 - `packages/app/src/components/context-window-details.browser.test.tsx`
@@ -1019,6 +1024,10 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/contexts/toast-api-context.tsx`
 - `packages/app/src/contexts/toast-context.tsx`
 - `packages/app/src/contexts/voice-context.tsx`
+- `packages/app/src/core-actions/internal/actions.ts`
+- `packages/app/src/core-actions/internal/bindings.ts`
+- `packages/app/src/core-actions/internal/core-bindings.test.ts`
+- `packages/app/src/core-actions/internal/sections.ts`
 - `packages/app/src/create-agent-preferences/preferences.test.ts`
 - `packages/app/src/create-agent-preferences/preferences.ts`
 - `packages/app/src/create-agent-preferences/service.ts`
@@ -1130,12 +1139,16 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/features/models/remote-models/remote-agent-panel.tsx`
 - `packages/app/src/features/navigation/pending-input/permission-card.tsx`
 - `packages/app/src/features/remote-desktop/whole-desktop/README.md`
+- `packages/app/src/file-explorer/directory-listings.test.ts`
+- `packages/app/src/file-explorer/directory-listings.ts`
 - `packages/app/src/file-explorer/filter/index.ts`
 - `packages/app/src/file-explorer/filter/internal/field.tsx`
 - `packages/app/src/file-explorer/filter/internal/store.ts`
 - `packages/app/src/file-explorer/preview-target.test.ts`
 - `packages/app/src/file-explorer/preview-target.ts`
 - `packages/app/src/file-explorer/reveal-request.ts`
+- `packages/app/src/file-explorer/tree.test.ts`
+- `packages/app/src/file-explorer/tree.ts`
 - `packages/app/src/file-explorer/use-scroll-to-revealed-entry.ts`
 - `packages/app/src/file-explorer/workspace-tree.ts`
 - `packages/app/src/file-pane/bar.tsx`
@@ -1507,6 +1520,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/notification-open.ts`
 - `packages/app/src/plugins/platform.ts`
 - `packages/app/src/plugins/popover.tsx`
+- `packages/app/src/plugins/provider-snapshots.test.ts`
 - `packages/app/src/plugins/react-native/composer-controls.browser.test.tsx`
 - `packages/app/src/plugins/react-native/markdown.browser.test.tsx`
 - `packages/app/src/plugins/react-native/modal.tsx`
@@ -1516,6 +1530,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/registry.test.ts`
 - `packages/app/src/plugins/registry.ts`
 - `packages/app/src/plugins/routes.ts`
+- `packages/app/src/plugins/server-channel.ts`
 - `packages/app/src/plugins/settings/device.ts`
 - `packages/app/src/plugins/settings/index.tsx`
 - `packages/app/src/plugins/settings/use-settings.ts`
@@ -1732,6 +1747,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/screens/workspace/workspace-tab-presentation.tsx`
 - `packages/app/src/screens/workspace/workspace-tab-trailing-accessory.test.tsx`
 - `packages/app/src/screens/workspace/workspace-tab-trailing-accessory.tsx`
+- `packages/app/src/shell-layout/shell-layout.browser.test.tsx`
 - `packages/app/src/sidebar-nav/model.test.ts`
 - `packages/app/src/sidebar-nav/model.ts`
 - `packages/app/src/sidebar-selection/internal/archive-selected.test.ts`
@@ -2017,6 +2033,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/workspace/open-in-editor/planner.test.ts`
 - `packages/app/src/workspace/open-in-editor/planner.ts`
 - `packages/app/src/workspace/open-in-file-manager/menu-item.tsx`
+- `packages/app/src/workspace/screen-model/switch-cover-relinquish.browser.test.tsx`
 - `packages/app/src/workspace/use-workspace-archive.ts`
 - `packages/app/src/workspace/workspace-archive.test.ts`
 - `packages/app/src/workspace/workspace-archive.ts`
@@ -2514,7 +2531,11 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/test/MarkdownRenderTestSupport.kt`
 - `packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/test/TestAstFactory.kt`
 - `packages/react-native-enriched-markdown/cpp/highlight/grammar-versions.json`
+- `packages/react-native-enriched-markdown/cpp/highlight/resolve-highlight-config.mjs`
 - `packages/react-native-enriched-markdown/cpp/md4c/md4c.c`
+- `packages/react-native-enriched-markdown/desktop/CMakeLists.txt`
+- `packages/react-native-enriched-markdown/desktop/cpp/GpuiMarkdownBridge.cpp`
+- `packages/react-native-enriched-markdown/desktop/src/model.rs`
 - `packages/react-native-enriched-markdown/ios/EnrichedMarkdown.mm`
 - `packages/react-native-enriched-markdown/ios/EnrichedMarkdownText.mm`
 - `packages/react-native-enriched-markdown/ios/internals/ENRMViewFreeMeasurement.h`
@@ -2523,8 +2544,11 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/react-native-enriched-markdown/ios/internals/ShadowMeasurementUtils.h`
 - `packages/react-native-enriched-markdown/ios/renderer/LinkRenderer.m`
 - `packages/react-native-enriched-markdown/ios/utils/ENRMSpoilerOverlayView.m`
+- `packages/react-native-enriched-markdown/lib/module/EnrichedMarkdownNativeComponent.ts`
+- `packages/react-native-enriched-markdown/lib/module/EnrichedMarkdownTextNativeComponent.ts`
 - `packages/react-native-enriched-markdown/lib/module/index.js`
 - `packages/react-native-enriched-markdown/lib/module/index.web.js`
+- `packages/react-native-enriched-markdown/lib/module/utils/regexParser.js`
 - `packages/react-native-enriched-markdown/lib/module/web/EnrichedMarkdownText.js`
 - `packages/react-native-enriched-markdown/lib/module/web/globalStyles.js`
 - `packages/react-native-enriched-markdown/lib/module/web/katex.js`
@@ -2536,6 +2560,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/react-native-enriched-markdown/lib/module/web/utils.js`
 - `packages/react-native-enriched-markdown/lib/module/web/wasm/md4c.js`
 - `packages/react-native-enriched-markdown/lib/module/web/wasm/md4c.js.map`
+- `packages/react-native-enriched-markdown/lib/typescript/src/EnrichedMarkdownNativeComponent.d.ts`
+- `packages/react-native-enriched-markdown/lib/typescript/src/EnrichedMarkdownTextNativeComponent.d.ts`
 - `packages/react-native-enriched-markdown/lib/typescript/src/index.d.ts`
 - `packages/react-native-enriched-markdown/lib/typescript/src/index.web.d.ts`
 - `packages/react-native-enriched-markdown/lib/typescript/src/types/MarkdownRenderers.d.ts`
@@ -2546,10 +2572,13 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/react-native-enriched-markdown/package.json`
 - `packages/react-native-enriched-markdown/postinstall.mjs`
 - `packages/react-native-enriched-markdown/react-native.config.js`
+- `packages/react-native-enriched-markdown/src/EnrichedMarkdownNativeComponent.ts`
+- `packages/react-native-enriched-markdown/src/EnrichedMarkdownTextNativeComponent.ts`
 - `packages/react-native-enriched-markdown/src/index.tsx`
 - `packages/react-native-enriched-markdown/src/index.web.tsx`
 - `packages/react-native-enriched-markdown/src/types/MarkdownRenderers.ts`
 - `packages/react-native-enriched-markdown/src/types/MarkdownStyle.ts`
+- `packages/react-native-enriched-markdown/src/utils/regexParser.ts`
 - `packages/react-native-enriched-markdown/src/web/EnrichedMarkdownText.tsx`
 - `packages/react-native-enriched-markdown/src/web/globalStyles.ts`
 - `packages/react-native-enriched-markdown/src/web/katex.ts`
@@ -2597,6 +2626,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/features/mcp/mcp-servers/registry-service.ts`
 - `packages/server/src/features/mcp/mcp-servers/registry.test.ts`
 - `packages/server/src/features/mcp/mcp-servers/registry.ts`
+- `packages/server/src/git-metadata/git-metadata.parity.test.ts`
 - `packages/server/src/server/agent-attention-policy.test.ts`
 - `packages/server/src/server/agent-attention-policy.ts`
 - `packages/server/src/server/agent-history-search.test.ts`
@@ -2940,6 +2970,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/tools/types.ts`
 - `packages/server/src/server/agent/tts-manager.test.ts`
 - `packages/server/src/server/agent/tts-manager.ts`
+- `packages/server/src/server/archive/test/archive-host.ts`
 - `packages/server/src/server/atomic-file.test.ts`
 - `packages/server/src/server/atomic-file.ts`
 - `packages/server/src/server/auth.test.ts`
@@ -3232,6 +3263,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/plugins/lifecycle/handlers.test.ts`
 - `packages/server/src/server/plugins/lifecycle/index.ts`
 - `packages/server/src/server/plugins/managed-source.posix.test.ts`
+- `packages/server/src/server/plugins/managed-source.test.ts`
 - `packages/server/src/server/plugins/managed-source.ts`
 - `packages/server/src/server/plugins/managed-source/registry.ts`
 - `packages/server/src/server/plugins/managed-update.e2e.test.ts`
@@ -3389,6 +3421,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/speech/speech-runtime.ts`
 - `packages/server/src/server/speech/speech-settings.ts`
 - `packages/server/src/server/sync/sync.test.ts`
+- `packages/server/src/server/sync/versioned-collection.ts`
 - `packages/server/src/server/terminal-activity-route.test.ts`
 - `packages/server/src/server/test-utils/agent-messages.ts`
 - `packages/server/src/server/test-utils/daemon-client.ts`
@@ -3677,6 +3710,8 @@ Paths are relative to `app/`. Keep this list current with
 - `plugins/hermes-provider/server/provider.ts`
 - `plugins/hermes-provider/server/terminal-command.ts`
 - `plugins/kimi-usage-source/index.server.ts`
+- `plugins/mistral-vibe-provider/server/health.ts`
+- `plugins/mistral-vibe-provider/server/provider.test.ts`
 - `plugins/muse-provider/server/catalog.ts`
 - `plugins/muse-provider/server/connection.ts`
 - `plugins/muse-provider/test/fake-muse.mjs`
