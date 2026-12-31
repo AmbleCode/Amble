@@ -3945,6 +3945,11 @@ export const frLocalePorted = {
       },
       agents: {
         unavailable: "Connectez-vous à cet hôte pour gérer les agents",
+        keepRunning: {
+          title: "Garder les agents actifs pendant les redémarrages",
+          info: "Les agents Claude au travail continuent pendant le redémarrage ou la mise à jour de l’hôte, ou après un plantage. Arrêter l’hôte les termine. Désactivé par défaut.",
+          hint: "Claude uniquement. Un redémarrage ne les arrête pas.",
+        },
         resumeOnStartup: {
           title: "Reprendre les agents après un redémarrage",
           info: "Rouvre les agents qui travaillaient lorsque l’hôte s’est arrêté et envoie le message de reprise. S’applique après un redémarrage normal ou un plantage.",

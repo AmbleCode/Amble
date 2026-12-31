@@ -16,6 +16,7 @@ import {
   RewindFilesystem,
 } from "../../../../features/agent-session/safe-rewind/index.js";
 import { ClaudeResultMeter } from "./metrics.js";
+import { isReplayEnd, readOutputOffset } from "./process-output.js";
 import { ClaudeRuntimeSafety } from "./runtime-safety.js";
 import { checkProviderInstallation } from "../../../../features/providers/provider-setup/index.js";
 import { AGENT_LIFECYCLE_DIAGNOSTIC_CODES as LIFECYCLE_CODES } from "@getpaseo/protocol/errors";
@@ -235,6 +236,8 @@ import {
   type ProviderRuntimeSettings,
   type ResolvedProviderLaunch,
 } from "../../provider-launch-config.js";
+import type { AgentProcessHost } from "../../agent-process/agent-process-host.js";
+import { InterruptedOutputGate } from "../../agent-process/interrupted-output-gate.js";
 import { withTimeout } from "../../../../utils/promise-timeout.js";
 import { terminateWithTreeKill } from "../../../../utils/tree-kill.js";
 import {
@@ -678,6 +681,17 @@ type ClaudeImportDescriptorResult =
   | { type: "parsed"; descriptor: ImportableProviderSession | null }
   | { type: "unreadable"; error: Error };
 
+interface ProcessTakeover {
+  /** The turn the process is working on, by the id the timeline has for it. */
+  turnId: string | null;
+  turnFrom: number;
+  /** The output offset of the message being replayed. */
+  offset: number;
+  finish: () => void;
+}
+
+const PROCESS_TAKEOVER_TIMEOUT_MS = 30_000;
+
 interface ClaudeAgentSessionOptions {
   mcpIsolation?: "amble-only";
   botSlackTools?: true;
@@ -693,6 +707,7 @@ interface ClaudeAgentSessionOptions {
   launchEnv?: Record<string, string>;
   wrap?: AgentLaunchContext["wrap"];
   paseoTools?: AmbleToolCatalog;
+  processHost?: AgentProcessHost;
   persistSession?: boolean;
   logger: Logger;
   queryFactory?: ClaudeQueryFactory;
@@ -2036,6 +2051,7 @@ export class ClaudeAgentClient implements AgentClient {
       launchEnv: launchContext?.env,
       wrap: launchContext?.wrap,
       paseoTools: launchContext?.paseoTools,
+      processHost: launchContext?.processHost,
       persistSession: options?.persistSession,
       logger: this.logger,
       queryFactory: this.queryFactory,
@@ -2095,6 +2111,7 @@ export class ClaudeAgentClient implements AgentClient {
       launchEnv: launchContext?.env,
       wrap: launchContext?.wrap,
       paseoTools: launchContext?.paseoTools,
+      processHost: launchContext?.processHost,
       logger: this.logger,
       queryFactory: this.queryFactory,
       resolveBinary: this.resolveBinary,
@@ -2105,6 +2122,7 @@ export class ClaudeAgentClient implements AgentClient {
     });
     try {
       await session.ensureHistoryReady();
+      await session.takeOverInterruptedProcess();
       return session;
     } catch (error) {
       await session.close();
@@ -2839,6 +2857,10 @@ class ClaudeAgentSession implements AgentSession {
   private readonly launchEnv?: Record<string, string>;
   private readonly wrap?: AgentLaunchContext["wrap"];
   private readonly paseoTools?: AmbleToolCatalog;
+  private readonly processHost?: AgentProcessHost;
+  private readonly outputGate = new InterruptedOutputGate();
+  /** Set while output an earlier daemon recorded is replayed. */
+  private takeover: ProcessTakeover | null = null;
   private readonly agentId?: string;
   private readonly defaults?: { agents?: Record<string, AgentDefinition> };
   private readonly runtimeSettings?: ProviderRuntimeSettings;
@@ -3046,6 +3068,7 @@ class ClaudeAgentSession implements AgentSession {
     this.launchEnv = options.launchEnv;
     this.wrap = options.wrap;
     this.paseoTools = options.paseoTools;
+    this.processHost = options.processHost;
     this.agentId = options.agentId;
     this.defaults = options.defaults;
     this.runtimeSettings = options.runtimeSettings;
@@ -3289,6 +3312,7 @@ class ClaudeAgentSession implements AgentSession {
       this.activeForegroundInput = this.input;
       this.runtimeSafety.notePromptSent();
       this.idleRuntimeState.observePrompt(extractUserMessageText(sdkMessage.message.content) ?? "");
+      this.processHost?.beginTurn(turnId);
       this.input.push(sdkMessage);
       setTimeout(() => {
         if (this.activeForegroundTurnId === turnId) {
@@ -3372,6 +3396,7 @@ class ClaudeAgentSession implements AgentSession {
 
   subscribe(callback: (event: AgentStreamEvent) => void): () => void {
     this.subscribers.add(callback);
+    for (const event of this.outputGate.release()) this.deliver(event);
     return () => {
       this.subscribers.delete(callback);
     };
@@ -4845,6 +4870,7 @@ class ClaudeAgentSession implements AgentSession {
     let built: Awaited<ReturnType<ClaudeAgentSession["buildLaunchOptions"]>>;
     let pendingAmbleMcpServer: McpServer | null = null;
     try {
+      const preparedProcess = await this.processHost?.prepare();
       built = await this.buildLaunchOptions(launchMode, skipExternalMcp);
       pendingAmbleMcpServer = built.mcpPlan.paseoMcpServer;
       // Closure can finish while launch options are being prepared.
@@ -4870,6 +4896,7 @@ class ClaudeAgentSession implements AgentSession {
             launchEnv: this.launchEnv,
             wrap: this.wrap,
             queryFactory: this.queryFactory,
+            preparedProcess,
             onChildProcess: (child) => {
               this.childProcess = child;
               recordChildSpawnTimestamp(child);
@@ -5795,9 +5822,9 @@ class ClaudeAgentSession implements AgentSession {
       return;
     }
     this.rejectedRateLimit = null;
-    this.autonomousTurn = {
-      id: this.notificationTurnId ?? this.createTurnId("autonomous"),
-    };
+    const id = this.replayedTurnId() ?? this.notificationTurnId ?? this.createTurnId("autonomous");
+    if (!this.takeover) this.processHost?.beginTurn(id);
+    this.autonomousTurn = { id };
     this.notificationTurnId = null;
     this.activeForegroundQuery = this.query;
     this.activeForegroundInput = this.input;
@@ -5906,6 +5933,61 @@ class ClaudeAgentSession implements AgentSession {
     ]);
   }
 
+  /**
+   * Continues with the process an earlier daemon left working. Its recorded output is replayed to
+   * rebuild this session's state, then the turn under way goes on as if nothing had happened.
+   */
+  async takeOverInterruptedProcess(): Promise<void> {
+    const interrupted = this.processHost?.interrupted;
+    if (!interrupted) return;
+    this.outputGate.startReplay();
+    const { turnId, turnFrom } = interrupted;
+    const replayed = new Promise<void>((resolve) => {
+      this.takeover = { turnId, turnFrom, offset: 0, finish: resolve };
+    });
+    await this.ensureQuery();
+    await withTimeout(
+      replayed,
+      PROCESS_TAKEOVER_TIMEOUT_MS,
+      "Timed out replaying the output of the running Claude process",
+    );
+  }
+
+  private finishTakeover(): void {
+    const { takeover } = this;
+    if (!takeover) return;
+    this.takeover = null;
+    const { turnId } = takeover;
+    // Only the earlier daemon knows whether a prompt it sent is still unanswered.
+    this.autonomousTurn = turnId ? { id: turnId } : null;
+    if (turnId) {
+      this.notificationTurnId = null;
+      this.runtimeSafety.notePromptSent();
+    }
+    this.syncTurnState("took over a running process");
+    this.outputGate.endReplay(turnId ? { type: "turn_started", provider: "claude", turnId } : null);
+    takeover.finish();
+  }
+
+  /** The recorded id of the turn under way, once the replay has reached it. */
+  private replayedTurnId(): string | null {
+    const { takeover } = this;
+    return takeover && takeover.offset > takeover.turnFrom ? takeover.turnId : null;
+  }
+
+  private reportOutputHandled(offset: number): void {
+    if (!this.processHost || this.takeover) return;
+    this.deliver(
+      this.processHost.handled(offset, {
+        turnId: this.activeForegroundTurnId ?? this.autonomousTurn?.id ?? null,
+        settled:
+          this.isRuntimeSafeToStop() &&
+          !this.notificationTurnId &&
+          !this.taskProtocolSource.hasRunningTasks(),
+      }),
+    );
+  }
+
   private async runQueryPump(activeQuery: Query): Promise<void> {
     let consecutiveInterruptAbortRecoveries = 0;
     const logRawMessage = (message: SDKMessage): void => {
@@ -5949,9 +6031,16 @@ class ClaudeAgentSession implements AgentSession {
     };
     const drainActiveQuery = async (): Promise<boolean> => {
       for await (const message of activeQuery) {
+        if (isReplayEnd(message)) {
+          this.finishTakeover();
+          continue;
+        }
+        const offset = readOutputOffset(message);
+        if (this.takeover && offset !== null) this.takeover.offset = offset;
         if (await handlePumpedMessage(message)) {
           return true;
         }
+        if (offset !== null) this.reportOutputHandled(offset);
       }
       return false;
     };
@@ -7444,6 +7533,11 @@ class ClaudeAgentSession implements AgentSession {
       }
     }
     const tagged = turnId ? { ...event, turnId } : event;
+    this.deliver(tagged);
+  }
+
+  private deliver(tagged: AgentStreamEvent): void {
+    if (!this.outputGate.admit(tagged)) return;
     this.logger.trace(
       {
         agentId: this.agentId,
