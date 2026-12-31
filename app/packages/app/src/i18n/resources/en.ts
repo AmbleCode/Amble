@@ -2233,6 +2233,10 @@ export const en = {
     relay: {
       title: "Relay",
       hint: "No setup, end-to-end encrypted, scan a QR code",
+      switchLabel: "Relay on",
+      offTitle: "Turn Relay off?",
+      offMessage: "Devices connected through Relay, including this one, will disconnect.",
+      offAction: "Turn off",
     },
     tailscale: {
       hint: "Direct over your tailnet, enter an address",

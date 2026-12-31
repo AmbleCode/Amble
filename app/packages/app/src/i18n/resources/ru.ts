@@ -2260,6 +2260,10 @@ export const ru: TranslationResources = {
     relay: {
       title: "Ретранслятор",
       hint: "Без настройки, сквозное шифрование, отсканируйте QR-код",
+      switchLabel: "Relay включён",
+      offTitle: "Выключить Relay?",
+      offMessage: "Устройства, подключённые через Relay, включая это, отключатся.",
+      offAction: "Выключить",
     },
     tailscale: {
       hint: "Прямое подключение через ваш tailnet, по адресу",

@@ -2199,7 +2199,14 @@ export const zhCN: TranslationResources = {
     },
     docs: "文档",
     docsAccessibility: "打开连接文档",
-    relay: { title: "中继", hint: "无需配置，端到端加密，扫描二维码" },
+    relay: {
+      title: "中继",
+      hint: "无需配置，端到端加密，扫描二维码",
+      switchLabel: "启用中继",
+      offTitle: "要关闭中继吗？",
+      offMessage: "通过中继连接的设备（包括本设备）将断开连接。",
+      offAction: "关闭",
+    },
     tailscale: {
       hint: "通过你的 tailnet 直连，输入地址即可",
       unavailable: "此主机未运行 Tailscale",

@@ -2240,6 +2240,10 @@ export const ptBR: TranslationResources = {
     relay: {
       title: "Relay",
       hint: "Sem configuração, criptografia de ponta a ponta, escaneie um código QR",
+      switchLabel: "Relay ativado",
+      offTitle: "Desativar o Relay?",
+      offMessage: "Os dispositivos conectados pelo Relay, inclusive este, serão desconectados.",
+      offAction: "Desativar",
     },
     tailscale: {
       hint: "Conexão direta pela sua tailnet, digite um endereço",

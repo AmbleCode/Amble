@@ -2233,6 +2233,10 @@ export const ko: TranslationResources = {
     relay: {
       title: "릴레이",
       hint: "설정 불필요, 엔드투엔드 암호화, QR 코드를 스캔하세요",
+      switchLabel: "Relay 사용",
+      offTitle: "Relay를 끌까요?",
+      offMessage: "이 기기를 포함해 Relay로 연결된 기기의 연결이 끊어집니다.",
+      offAction: "끄기",
     },
     tailscale: {
       hint: "tailnet으로 직접 연결, 주소 입력",

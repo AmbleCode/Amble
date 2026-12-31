@@ -2273,6 +2273,10 @@ export const fr: TranslationResources = {
     relay: {
       title: "Relais",
       hint: "Aucune configuration, chiffré de bout en bout, scannez un QR code",
+      switchLabel: "Relay activé",
+      offTitle: "Désactiver Relay ?",
+      offMessage: "Les appareils connectés via Relay, dont celui-ci, seront déconnectés.",
+      offAction: "Désactiver",
     },
     tailscale: {
       hint: "Connexion directe via votre tailnet, saisissez une adresse",

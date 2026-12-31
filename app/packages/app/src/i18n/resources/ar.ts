@@ -2236,6 +2236,10 @@ export const ar: TranslationResources = {
     relay: {
       title: "التتابع",
       hint: "دون إعداد، مشفّر من طرف إلى طرف، امسح رمز QR",
+      switchLabel: "تشغيل Relay",
+      offTitle: "إيقاف Relay؟",
+      offMessage: "ستنقطع الأجهزة المتصلة عبر Relay، ومنها هذا الجهاز.",
+      offAction: "إيقاف",
     },
     tailscale: {
       hint: "اتصال مباشر عبر شبكة tailnet الخاصة بك، أدخل عنوانًا",
