@@ -264,7 +264,7 @@ Decoding uses what the viewer's system already has: WebCodecs in the desktop app
 on a secure page, and the same in the system WebView on phones (`live-player-page.ts`, which loads
 nothing from any server; iOS 16.4 or later). A viewer that cannot decode keeps screenshots.
 
-Android and CarPlay targets keep screenshots.
+Android emulators have their own live video, described above.
 `ios-selection.ts` selects shared Debug schemes from bounded gateway metadata; it does
 not evaluate Xcode projects or replace build-time selection validation.
 
