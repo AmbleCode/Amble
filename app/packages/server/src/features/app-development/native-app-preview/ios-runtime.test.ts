@@ -4,6 +4,7 @@ import { createNativeInteractionSession } from "./interaction.js";
 import {
   launchSystemIosPreview,
   offersLiveVideo,
+  usesLiveTouch,
   type SystemIosPreviewSelection,
 } from "./ios-runtime.js";
 
@@ -360,4 +361,15 @@ test("live video is offered on iPhone-shaped screens only", () => {
   expect(offersLiveVideo({ ...phone, width: 1398, height: 2034 })).toBe(false);
   expect(offersLiveVideo({ width: 416, height: 496, carPlay: false, watch: true })).toBe(false);
   expect(offersLiveVideo({ width: 800, height: 480, carPlay: true, watch: false })).toBe(false);
+});
+
+test("the single-target live-touch helper is kept off iPhone Duo, watches and car screens", () => {
+  const type = (name: string) => `com.apple.CoreSimulator.SimDeviceType.${name}`;
+  expect(usesLiveTouch({ deviceType: type("iPad-A16"), watch: false })).toBe(true);
+  expect(usesLiveTouch({ deviceType: type("iPhone-17"), watch: false })).toBe(true);
+  expect(usesLiveTouch({ deviceType: type("iPhone-Duo"), watch: false })).toBe(false);
+  expect(usesLiveTouch({ deviceType: type("Apple-Watch-Series-10-42mm"), watch: true })).toBe(
+    false,
+  );
+  expect(usesLiveTouch({ deviceType: type("iPhone-17"), watch: false, carPlay: {} })).toBe(false);
 });

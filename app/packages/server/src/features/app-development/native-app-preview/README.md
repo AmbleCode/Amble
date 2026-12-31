@@ -227,7 +227,8 @@ which move with Xcode. It is used only as an optional accelerator, through the b
 CarPlay screens live H.264 over the same video channel Android uses (about 60 fps against one
 `simctl` frame per 0.4 s; `serve-sim-video.ts` converts its AVCC output to Annex-B access
 units), and sends touch, swipe, home and the Digital Crown as HID events. Text, rotation and the
-action button stay with the XCTest helper, which also remains the screenshot fallback. CarPlay
+action button stay with the XCTest helper, which also remains the screenshot fallback. iPhone Duo
+never uses `live-touch.ts`, which addresses a touch target its screens do not have. CarPlay
 still attaches its car and takes its touches through baguette; serve-sim captures that display by
 its size. serve-sim's own web server and token are not used. A frame whose size differs from the
 admitted viewport (rotation) ends the video source rather than being cropped.
