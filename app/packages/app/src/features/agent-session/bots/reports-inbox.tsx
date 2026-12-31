@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 import Inbox from "lucide-react-native/icons/inbox";
 import Plus from "lucide-react-native/icons/plus";
 import RefreshCw from "lucide-react-native/icons/refresh-cw";
-import Trash2 from "lucide-react-native/icons/trash-2";
+import Trash2 from "lucide-react-native/icons/trash";
 import type { BotReport, BotReportFeed } from "@getpaseo/protocol/bot-knowledge";
 import { SettingsInfoTip } from "@/components/settings/headings/settings-info-tip";
 import { Button } from "@/components/ui/button";
