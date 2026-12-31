@@ -21,6 +21,10 @@ export const browserPageResources = {
     certificateMessage:
       "Continue only if you know this server. Someone on the network could read or change what you send.",
     certificateOpen: "Open anyway",
+    searchWeb: "Search the web for {{text}}",
+    visited: "Visited pages",
+    searchEngine: "Search engine",
+    addressPlaceholder: "Search or enter address",
   },
   ar: {
     add: "إضافة الصفحة إلى الرسالة",
@@ -41,6 +45,10 @@ export const browserPageResources = {
     certificateMessage:
       "تابع فقط إذا كنت تعرف هذا الخادم. قد يقرأ شخص على الشبكة ما ترسله أو يغيّره.",
     certificateOpen: "فتح على أي حال",
+    searchWeb: "البحث في الويب عن {{text}}",
+    visited: "الصفحات التي تمت زيارتها",
+    searchEngine: "محرك البحث",
+    addressPlaceholder: "ابحث أو أدخل عنوانًا",
   },
   es: {
     add: "Añadir la página al mensaje",
@@ -61,6 +69,10 @@ export const browserPageResources = {
     certificateMessage:
       "Continúa solo si conoces este servidor. Alguien en la red podría leer o cambiar lo que envíes.",
     certificateOpen: "Abrir de todos modos",
+    searchWeb: "Buscar {{text}} en la web",
+    visited: "Páginas visitadas",
+    searchEngine: "Buscador",
+    addressPlaceholder: "Buscar o escribir dirección",
   },
   fr: {
     add: "Ajouter la page au message",
@@ -81,6 +93,10 @@ export const browserPageResources = {
     certificateMessage:
       "Continuez seulement si vous connaissez ce serveur. Quelqu’un sur le réseau pourrait lire ou modifier vos envois.",
     certificateOpen: "Ouvrir quand même",
+    searchWeb: "Rechercher {{text}} sur le Web",
+    visited: "Pages visitées",
+    searchEngine: "Moteur de recherche",
+    addressPlaceholder: "Rechercher ou saisir une adresse",
   },
   ja: {
     add: "ページをメッセージに追加",
@@ -101,6 +117,10 @@ export const browserPageResources = {
     certificateMessage:
       "このサーバーを知っている場合のみ続行してください。ネットワーク上の第三者が送信内容を読んだり変更したりできる可能性があります。",
     certificateOpen: "そのまま開く",
+    searchWeb: "ウェブで {{text}} を検索",
+    visited: "閲覧したページ",
+    searchEngine: "検索エンジン",
+    addressPlaceholder: "検索またはアドレスを入力",
   },
   ko: {
     add: "메시지에 페이지 추가",
@@ -121,6 +141,10 @@ export const browserPageResources = {
     certificateMessage:
       "아는 서버인 경우에만 계속하세요. 네트워크의 다른 사람이 보내는 내용을 읽거나 바꿀 수 있습니다.",
     certificateOpen: "그래도 열기",
+    searchWeb: "웹에서 {{text}} 검색",
+    visited: "방문한 페이지",
+    searchEngine: "검색 엔진",
+    addressPlaceholder: "검색어 또는 주소 입력",
   },
   "pt-BR": {
     add: "Adicionar a página à mensagem",
@@ -141,6 +165,10 @@ export const browserPageResources = {
     certificateMessage:
       "Continue só se você conhece este servidor. Alguém na rede pode ler ou alterar o que você enviar.",
     certificateOpen: "Abrir mesmo assim",
+    searchWeb: "Pesquisar {{text}} na web",
+    visited: "Páginas visitadas",
+    searchEngine: "Mecanismo de busca",
+    addressPlaceholder: "Pesquisar ou digitar endereço",
   },
   ru: {
     add: "Добавить страницу в сообщение",
@@ -161,6 +189,10 @@ export const browserPageResources = {
     certificateMessage:
       "Продолжайте, только если знаете этот сервер. Кто-то в сети может прочитать или изменить отправляемое.",
     certificateOpen: "Всё равно открыть",
+    searchWeb: "Искать «{{text}}» в интернете",
+    visited: "Посещённые страницы",
+    searchEngine: "Поисковая система",
+    addressPlaceholder: "Поиск или адрес",
   },
   uk: {
     add: "Додати сторінку до повідомлення",
@@ -181,6 +213,10 @@ export const browserPageResources = {
     certificateMessage:
       "Продовжуйте, лише якщо знаєте цей сервер. Хтось у мережі може прочитати або змінити надіслане.",
     certificateOpen: "Усе одно відкрити",
+    searchWeb: "Шукати «{{text}}» в інтернеті",
+    visited: "Відвідані сторінки",
+    searchEngine: "Пошукова система",
+    addressPlaceholder: "Пошук або адреса",
   },
   "zh-CN": {
     add: "将网页添加到消息",
@@ -200,5 +236,9 @@ export const browserPageResources = {
     certificateTitle: "仍要打开 {{site}} 吗？",
     certificateMessage: "仅在你了解此服务器时继续。网络中的他人可能读取或篡改你发送的内容。",
     certificateOpen: "仍要打开",
+    searchWeb: "在网上搜索 {{text}}",
+    visited: "访问过的网页",
+    searchEngine: "搜索引擎",
+    addressPlaceholder: "搜索或输入网址",
   },
 };

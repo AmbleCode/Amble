@@ -26,6 +26,8 @@ import { useFindInPage } from "./use-find-in-page";
 import { usePageZoom } from "./use-page-zoom";
 import { findShortcutPlatform, isFindShortcut } from "@/pane-find";
 import { BrowserSignInBar } from "./sign-in-bar";
+import { AddressSuggestions } from "./address-suggestions";
+import { useAddressField, useRecordVisits } from "./use-address-field";
 import { useBrowserSignIn } from "./use-sign-in";
 import type { BrowserRecord, PreviewSizeScope } from "@/desktop/browser/store";
 export type { BrowserAppNavigation, RenderBrowserAppControls } from "./app-controls";
@@ -891,7 +893,7 @@ interface BrowserPaneChromeProps {
   handleForward: () => void;
   handleRefresh: () => void;
   handleUrlBarFocus: () => void;
-  handleSubmitUrlBar: () => void;
+  navigate: (url: string) => void;
   urlInputRef: RefObject<EditingTextInputHandle | null>;
   urlInputStyle: ComponentProps<typeof TextInput>["style"];
   urlBarText: string;
@@ -1105,6 +1107,85 @@ function BrowserPageViewItems({
   );
 }
 
+/** The browser tab's address field: an address or words to search for, with visited pages. */
+export function BrowserAddressBar({
+  wrapStyle,
+  inputStyle,
+  inputRef,
+  urlBarText,
+  navigate,
+  onFocus,
+  profile,
+  readOnly,
+}: {
+  wrapStyle: StyleProp<ViewStyle>;
+  inputStyle: ComponentProps<typeof TextInput>["style"];
+  inputRef: RefObject<EditingTextInputHandle | null>;
+  urlBarText: string;
+  navigate: (url: string) => void;
+  onFocus: () => void;
+  profile: string;
+  readOnly: boolean;
+}) {
+  const { theme } = useUnistyles();
+  const { t } = useTranslation();
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const setAnchorNode = useCallback((node: unknown) => {
+    setAnchor(node instanceof HTMLElement ? node : null);
+  }, []);
+  const searchLabel = useCallback(
+    (text: string) => t("browserPage.searchWeb", { text, interpolation: { escapeValue: false } }),
+    [t],
+  );
+  // The typed text, only for suggestions. A new page address replaces it.
+  const [typed, setTyped] = useState({ shown: urlBarText, draft: urlBarText });
+  const draft = typed.shown === urlBarText ? typed.draft : urlBarText;
+  const setDraft = useCallback(
+    (value: string) => setTyped({ shown: urlBarText, draft: value }),
+    [urlBarText],
+  );
+  const field = useAddressField({ profile, draft, setDraft, navigate, searchLabel });
+  const { rows, submit } = field;
+  // With no suggestion list open, Enter opens exactly what the field shows.
+  const submitShown = useCallback(() => {
+    if (rows.length) submit();
+    else navigate(inputRef.current?.getText() ?? "");
+  }, [rows.length, submit, navigate, inputRef]);
+  return (
+    <View ref={setAnchorNode} style={wrapStyle}>
+      <TextInput
+        accessibilityLabel={t("workspace.browser.controls.browserUrl")}
+        autoCapitalize="none"
+        autoCorrect={false}
+        onChangeText={field.change}
+        onFocus={onFocus}
+        onBlur={field.close}
+        onKeyPress={field.keyPress}
+        onSubmitEditing={submitShown}
+        placeholder={t("browserPage.addressPlaceholder")}
+        placeholderTextColor={theme.colors.foregroundMuted}
+        ref={inputRef}
+        style={inputStyle}
+        initialValue={urlBarText}
+        resetKey={urlBarText}
+        readOnly={readOnly}
+      />
+      <AddressSuggestions
+        anchor={anchor}
+        rows={field.rows}
+        active={field.active}
+        onOpen={field.open}
+      />
+    </View>
+  );
+}
+
+/** Visited pages are kept per browser profile, like its cookies. */
+function addressProfile(browser: BrowserPaneChromeProps["browser"]): string {
+  if (browser?.profileId && browser.profileId !== "default") return browser.profileId;
+  return browser?.profileSlug ?? "default";
+}
+
 export function BrowserPaneChrome({
   browserId,
   active,
@@ -1130,7 +1211,7 @@ export function BrowserPaneChrome({
   handleForward,
   handleRefresh,
   handleUrlBarFocus,
-  handleSubmitUrlBar,
+  navigate,
   urlInputRef,
   urlInputStyle,
   urlBarText,
@@ -1206,22 +1287,16 @@ export function BrowserPaneChrome({
         {!fitToPane ? (
           <>
             {" "}
-            <View style={styles.urlBarWrap}>
-              <TextInput
-                accessibilityLabel={t("workspace.browser.controls.browserUrl")}
-                autoCapitalize="none"
-                autoCorrect={false}
-                onFocus={handleUrlBarFocus}
-                onSubmitEditing={handleSubmitUrlBar}
-                placeholder={t("workspace.browser.controls.enterUrl")}
-                placeholderTextColor={theme.colors.foregroundMuted}
-                ref={urlInputRef}
-                style={urlInputStyle}
-                initialValue={urlBarText}
-                resetKey={urlBarText}
-                readOnly={Boolean(privatePartition)}
-              />
-            </View>
+            <BrowserAddressBar
+              wrapStyle={styles.urlBarWrap}
+              inputStyle={urlInputStyle}
+              inputRef={urlInputRef}
+              urlBarText={urlBarText}
+              navigate={navigate}
+              onFocus={handleUrlBarFocus}
+              profile={addressProfile(browser)}
+              readOnly={Boolean(privatePartition)}
+            />
           </>
         ) : null}
         {profilePicker}
@@ -2071,6 +2146,13 @@ export function BrowserPane({
     presented: isPresented,
   });
 
+  useRecordVisits({
+    guestRef: webviewRef,
+    guestReadyRevision,
+    profile: addressProfile(browser),
+    record: !browser?.profilePartition && !browser?.createdByAgentId,
+  });
+
   const navigate = useCallback(
     (nextUrl: string) => {
       if (!nextUrl.trim()) {
@@ -2269,10 +2351,6 @@ export function BrowserPane({
       void unsubscribe?.then((dispose) => dispose());
     };
   }, [changeZoom, focusUrlBar, isInteractive, openFind]);
-
-  const handleSubmitUrlBar = useCallback(() => {
-    navigate(urlInputRef.current?.getText() ?? "");
-  }, [navigate]);
 
   const addElementAttachment = useCallback(
     (
@@ -2984,7 +3062,7 @@ export function BrowserPane({
       handleForward={handleForward}
       handleRefresh={handleRefresh}
       handleUrlBarFocus={handleUrlBarFocus}
-      handleSubmitUrlBar={handleSubmitUrlBar}
+      navigate={navigate}
       urlInputRef={urlInputRef}
       urlInputStyle={urlInputStyle}
       urlBarText={urlBarText}
