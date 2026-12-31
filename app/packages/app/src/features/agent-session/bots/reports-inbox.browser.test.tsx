@@ -28,6 +28,16 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeConnectionStatus: () => host.status ?? (host.connected ? "online" : "offline"),
   useHosts: () => [{ serverId: "host", label: "Studio Mac" }],
 }));
+// The speech engine, as far as a report's button asks it.
+const spoken = vi.hoisted(() => ({ toggled: [] as string[], stopped: [] as string[] }));
+vi.mock("@/features/voice/reply-speech", () => ({
+  ReplySpeechProvider: ({ children }: { children: React.ReactNode }) => children,
+  useReplySpeechOptional: () => ({
+    speakingId: null,
+    toggle: (id: string, text: string) => spoken.toggled.push(`${id}|${text}`),
+    stopIfSpeaking: (id: string) => spoken.stopped.push(id),
+  }),
+}));
 vi.mock("@/components/settings/headings/settings-info-tip", () => ({
   SettingsInfoTip: () => null,
 }));
@@ -253,4 +263,15 @@ test("a computer already offline says so, but not while it is first connecting",
   await draw();
   await expect.element(page.getByTestId("reports-offline")).toBeVisible();
   expect(find("reports-empty")).toBeNull();
+});
+
+test("an opened report can be read aloud, and closing it stops the voice", async () => {
+  twoFeeds();
+  await draw();
+  expect(find("report-read-r_1")).toBeNull();
+  await press("report-open-r_1");
+  await press("report-read-r_1");
+  expect(spoken.toggled[0]).toContain("report:r_1|Backup done.");
+  await press("report-open-r_1");
+  expect(spoken.stopped).toContain("report:r_1");
 });

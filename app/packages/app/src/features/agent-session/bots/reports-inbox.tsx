@@ -17,12 +17,14 @@ import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useIsCompactFormFactor } from "@/constants/layout";
+import { ReplySpeechProvider } from "@/features/voice/reply-speech";
 import { useAppVisible } from "@/hooks/use-app-visible";
 import { hostDisplayName } from "@/hosts/host-display-name";
 import { useHostRuntimeConnectionStatus, useHosts } from "@/runtime/host-runtime";
 import type { Theme } from "@/styles/theme";
 import { hubStyles } from "./bots-overview/hub-styles";
 import { requestBotsKnowledge, supportsBotsKnowledge } from "./host-capabilities";
+import { ReportReadAloud } from "./report-read-aloud";
 
 /** A Bot files a report without telling the app, so the open inbox asks again this often. */
 export const REPORTS_REFRESH_MS = 30_000;
@@ -246,7 +248,9 @@ export function ReportsInbox({ hostId }: { hostId: string | null }) {
           {error}
         </Text>
       ) : null}
-      <Reports inbox={inbox} />
+      <ReplySpeechProvider autoRead={false} serverId={hostId}>
+        <Reports inbox={inbox} />
+      </ReplySpeechProvider>
     </View>
   );
 }
@@ -477,6 +481,11 @@ function ReportRow({
           {report.body}
         </Text>
       ) : null}
+      {open ? (
+        <View style={styles.reportActions}>
+          <ReportReadAloud report={report} />
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -523,6 +532,13 @@ const styles = StyleSheet.create((theme) => ({
     paddingLeft: theme.spacing[3] + theme.spacing[2] + theme.spacing[3],
     paddingRight: theme.spacing[3],
     paddingBottom: theme.spacing[3],
+  },
+  reportActions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: theme.spacing[1],
+    paddingHorizontal: theme.spacing[3],
+    paddingBottom: theme.spacing[2],
   },
   dot: {
     width: theme.spacing[2],
