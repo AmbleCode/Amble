@@ -7,6 +7,9 @@ const BEFORE_TEXT = [
   "// Format a price for display",
   "export function formatPrice(cents: number) {",
   "  const amount = cents / 100;",
+  "  if (!Number.isFinite(amount)) {",
+  '    return "";',
+  "  }",
   '  return "$" + amount;',
   "}",
 ];
@@ -15,6 +18,9 @@ const AFTER_TEXT = [
   "// Format a price for display",
   "export function formatPrice(cents: number): string {",
   "  const amount = cents / 100;",
+  "  if (!Number.isFinite(amount)) {",
+  '    return "";',
+  "  }",
   "  return `$${amount.toFixed(2)}`;",
   "}",
 ];
@@ -62,9 +68,12 @@ describe("buildPreviewRows", () => {
       ["remove", "- ", BEFORE_TEXT[1]],
       ["add", "+ ", AFTER_TEXT[1]],
       ["context", "  ", BEFORE_TEXT[2]],
-      ["remove", "- ", BEFORE_TEXT[3]],
-      ["add", "+ ", AFTER_TEXT[3]],
+      ["context", "  ", BEFORE_TEXT[3]],
       ["context", "  ", BEFORE_TEXT[4]],
+      ["context", "  ", BEFORE_TEXT[5]],
+      ["remove", "- ", BEFORE_TEXT[6]],
+      ["add", "+ ", AFTER_TEXT[6]],
+      ["context", "  ", BEFORE_TEXT[7]],
     ]);
     expect(rows.every(isHighlighted)).toBe(true);
   });
