@@ -19,3 +19,14 @@ export function pairingErrorMessage(error: unknown, fallback: string): string {
     return UNREACHABLE;
   return describeConnectionFailure(text)?.message ?? fallback;
 }
+
+/**
+ * A failed Nearby request. Only a request that never got an answer is "couldn't reach"; a computer
+ * that answered and said no is reported as that, so people do not go looking at the network.
+ */
+export function directRequestFailureMessage(failure: unknown): string {
+  const stage = (failure as { stage?: unknown } | null)?.stage;
+  if (stage === "http_status" || stage === "acknowledgement")
+    return "This computer answered but did not accept the request. Check that both devices are on the same Wi-Fi and have the latest Amble. (PAIRING_REQUEST_FAILED)";
+  return "Couldn't reach this computer. Check that Amble is open there and its firewall allows Amble. (PAIRING_REQUEST_FAILED)";
+}

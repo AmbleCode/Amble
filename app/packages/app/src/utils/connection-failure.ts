@@ -43,6 +43,17 @@ const MESSAGES: Record<string, string> = {
   OWNER_PAIRING_RATE_LIMITED: "Too many pairing attempts. Wait a minute, then try again.",
   OWNER_ACCESS_LIMIT:
     "This computer has reached its paired-device limit. Remove an unused device, then try again.",
+  OWNER_ACCESS_REVOKED:
+    "This device's access was removed. Pair it again from Devices & Access on the computer.",
+  OWNER_BUFFER_LIMIT: "The connection was interrupted. Try again.",
+  OWNER_CONNECTION_FAILED: "The connection closed before it finished. Try again.",
+  OWNER_HOST_LIMIT: "This device has reached its saved-computer limit. Remove one, then try again.",
+  OWNER_RECORD_LIMIT:
+    "This device has reached its saved-computer limit. Remove one, then try again.",
+  OWNER_LAN_DENIED:
+    "The computer only accepts this from its own local network. Join the same Wi-Fi, then try again.",
+  OWNER_NATIVE_CLIENT_REQUIRED: "Use the Amble phone or desktop app for this.",
+  PAIRING_RUNTIME_UPDATE_REQUIRED: "Update Amble on the computer, then try again.",
   OWNER_HOST_UPDATE_REQUIRED:
     "This pairing code cannot add a device. Update Amble on the computer, then use Devices > Add a device.",
   OWNER_PERMISSION_DENIED:

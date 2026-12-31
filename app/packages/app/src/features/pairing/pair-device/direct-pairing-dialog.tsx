@@ -19,6 +19,7 @@ import type { HostProfile } from "@/types/host-connection";
 import type { NearbyHost } from "./host-discovery";
 import { requestDirectPairing } from "./direct-pairing";
 import { pairingFailure } from "./pairing-failure";
+import { directRequestFailureMessage } from "@/utils/pairing-error";
 
 const CloseIcon = withUnistyles(X, (theme) => ({ color: theme.colors.foregroundMuted }));
 
@@ -304,5 +305,5 @@ function requestFailure(failure: unknown): string {
     return pairingFailure(failure);
   if (failure instanceof Error && failure.message === "OWNER_PAIRING_RATE_LIMITED")
     return "Too many requests. Wait a minute and try again. (OWNER_PAIRING_RATE_LIMITED)";
-  return "Couldn't reach this computer. Check that Amble is open there and its firewall allows Amble. (PAIRING_REQUEST_FAILED)";
+  return directRequestFailureMessage(failure);
 }
