@@ -14,6 +14,8 @@ export type CarPlayAction =
   | { type: "newCall"; botId?: string }
   | { type: "openChat"; chatId: string }
   | { type: "shortcut"; shortcutId: string }
+  | { type: "talk"; jobId: string }
+  | { type: "answer"; jobId: string; requestId: string; choiceId: string }
   | { type: "selectBot"; botId: string }
   | { type: "selectHost"; hostId: string }
   | { type: "toggleMicrophone" }

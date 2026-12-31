@@ -6,6 +6,7 @@ import {
   setCarPlayChooseChatFirst,
   setCarPlayPlaysSounds,
 } from "@/native/call-platform";
+import { useCarPlayShortcuts } from "./shortcuts";
 import { CarPlayShortcutsSettings } from "./shortcuts-settings";
 
 /** CarPlay preferences kept on this device; shown in Settings > General on CarPlay builds. */
@@ -27,6 +28,8 @@ function CarPlaySettingsBody() {
     setPlaysSounds(enabled);
     setCarPlayPlaysSounds(enabled);
   }, []);
+  const callOnOpen = useCarPlayShortcuts((state) => state.callOnOpen);
+  const setCallOnOpen = useCarPlayShortcuts((state) => state.setCallOnOpen);
   return (
     <>
       <SettingsSection title="CarPlay" testID="settings-carplay">
@@ -37,6 +40,13 @@ function CarPlaySettingsBody() {
             hint="CarPlay opens on your pinned and recent chats, with New voice call at the top. Off: CarPlay opens on your Bots."
             value={chooseChatFirst}
             onValueChange={changeChooseChatFirst}
+          />
+          <SettingsSwitch
+            testID="settings-carplay-call-on-open"
+            label="Call when CarPlay opens"
+            hint="Starts a voice call with your selected Bot right away."
+            value={callOnOpen}
+            onValueChange={setCallOnOpen}
           />
           <SettingsSwitch
             testID="settings-carplay-sounds"

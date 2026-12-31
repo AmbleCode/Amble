@@ -102,6 +102,18 @@ export function setCarPlayPlaysSounds(enabled: boolean): void {
   void module?.setCarPlayPlaysSounds(enabled).catch(() => {});
 }
 
+/** A tap in the car's Inbox: talk to an agent, or answer what it asks. */
+function inboxActionOf(payload: Record<string, unknown>): CarPlayAction | null {
+  const id = (field: unknown) =>
+    typeof field === "string" && field.length > 0 && field.length <= 200 ? field : null;
+  const jobId = id(payload.jobId);
+  if (!jobId) return null;
+  if (payload.type === "talk") return { type: "talk", jobId };
+  const requestId = id(payload.requestId);
+  const choiceId = id(payload.choiceId);
+  return requestId && choiceId ? { type: "answer", jobId, requestId, choiceId } : null;
+}
+
 function actionOf(payload: Record<string, unknown>): CarPlayAction | null {
   const id = (field: unknown) =>
     typeof field === "string" && field.length > 0 && field.length <= 200 ? field : null;
@@ -128,6 +140,9 @@ function actionOf(payload: Record<string, unknown>): CarPlayAction | null {
       const shortcutId = id(payload.shortcutId);
       return shortcutId ? { type: "shortcut", shortcutId } : null;
     }
+    case "talk":
+    case "answer":
+      return inboxActionOf(payload);
     case "selectBot": {
       const botId = id(payload.botId);
       return botId ? { type: "selectBot", botId } : null;

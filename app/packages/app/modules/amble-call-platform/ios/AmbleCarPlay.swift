@@ -6,7 +6,7 @@
 // Built only into a build that declares the CarPlay voice-conversation entitlement. The car
 // screen is a state/control surface over Amble's own voice runtime: the phone publishes rows
 // and voice state in a snapshot and applies every tap through the same access, consent, host
-// and voice checks as the phone. No approval or destructive action is offered from the car.
+// and voice checks as the phone. What an agent asks is answered only as the phone's rules allow.
 
 import CarPlay
 import UIKit
@@ -26,6 +26,10 @@ enum AmblePhoneScenePresence {
 }
 
 final class AmbleCarPlay {
+  /// The request the sheet on screen asks about.
+  private var promptedRequestId: String?
+  private var prompt: CPListTemplate?
+
   private struct PresentedTemplate {
     let template: CPVoiceControlTemplate
     let controls: CarPlayVoiceControls
@@ -105,6 +109,8 @@ final class AmbleCarPlay {
     interfaceController = nil
     template = nil
     home = nil
+    promptedRequestId = nil
+    prompt = nil
     selectedTab = nil
     pendingTabReselect = nil
     tabBarObserver = nil
@@ -165,6 +171,12 @@ final class AmbleCarPlay {
     guard isConnected else { return }
     controls = controlsFromSnapshot()
     refreshHomeLists()
+    // Answered on the phone or gone: the list must not outlive what it asks about.
+    if let asked = promptedRequestId,
+      snapshot.jobs?.contains(where: { ($0.requestId ?? $0.id) == asked }) != true
+    {
+      closePrompt()
+    }
     let target = stateFromSnapshot()
     // A call the phone is still placing needs the voice screen too: recording is only allowed
     // while it is up.
@@ -458,10 +470,10 @@ final class AmbleCarPlay {
           self.newCall(botId: botId)
         }
       },
-      openJob: { [weak self] chatId in
+      openJob: { [weak self] job in
         MainActor.assumeIsolated {
           guard let self, self.isCurrent(generation) else { return }
-          self.startCall(["type": "openChat", "chatId": chatId])
+          self.openJob(job)
         }
       },
       runShortcut: { [weak self] shortcutId in
@@ -495,6 +507,51 @@ final class AmbleCarPlay {
   @MainActor
   private func openChat(_ chat: AmbleCarPlaySnapshot.Chat) {
     startCall(["type": "openChat", "chatId": chat.id])
+  }
+
+  /// A working agent is called; one that waits for an answer shows what it asks first.
+  @MainActor
+  private func openJob(_ job: AmbleCarPlaySnapshot.Job) {
+    guard isConnected, let interfaceController else { return }
+    guard job.needsYou else {
+      startCall(["type": "talk", "jobId": job.id])
+      return
+    }
+    let generation = connectionGeneration
+    let list = CarPlayBrowseTemplateFactory.promptList(
+      job: job,
+      answer: { [weak self] choice in
+        guard let self, self.isCurrent(generation), let requestId = job.requestId else { return }
+        self.closePrompt()
+        self.sendAction([
+          "type": "answer", "jobId": job.id, "requestId": requestId, "choiceId": choice.id,
+        ])
+      },
+      talk: { [weak self] in
+        guard let self, self.isCurrent(generation) else { return }
+        self.closePrompt {
+          self.startCall(["type": "talk", "jobId": job.id])
+        }
+      }
+    )
+    prompt = list
+    promptedRequestId = job.requestId ?? job.id
+    interfaceController.pushTemplate(list, animated: true, completion: nil)
+  }
+
+  @MainActor
+  private func closePrompt(then: (@MainActor () -> Void)? = nil) {
+    promptedRequestId = nil
+    let shown = prompt
+    prompt = nil
+    // Back may have taken it away already.
+    guard let interfaceController, let shown, interfaceController.topTemplate === shown else {
+      then?()
+      return
+    }
+    interfaceController.popTemplate(animated: false) { _, _ in
+      Task { @MainActor in then?() }
+    }
   }
 
   /// Brings the voice screen up at once and asks the phone to place the call.
