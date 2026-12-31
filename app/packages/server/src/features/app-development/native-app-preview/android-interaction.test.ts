@@ -374,3 +374,19 @@ test("adb carries a gesture that began before the connection, or whose live send
     "NATIVE_INPUT_REFUSED:text-unsupported",
   );
 });
+
+test("presses Home and turns a watch's crown, and refuses Apple's Action button", async () => {
+  const { session, commands, adapter } = rig();
+  await adapter.sendInput(envelope(session, { kind: "button", value: "home" }));
+  await adapter.sendInput(envelope(session, { kind: "crown", delta: 0.25 }, 1));
+  await adapter.sendInput(envelope(session, { kind: "crown", delta: -0.25 }, 2));
+  await expect(
+    adapter.sendInput(envelope(session, { kind: "button", value: "action" }, 3)),
+  ).rejects.toMatchObject({ code: "ANDROID_INTERACTION_INVALID" });
+  const rotary = ["-s", "emulator-5554", "shell", "input", "rotaryencoder", "scroll", "--axis"];
+  expect(commands).toEqual([
+    ["-s", "emulator-5554", "shell", "input", "keyevent", "KEYCODE_HOME"],
+    [...rotary, "SCROLL,-1"],
+    [...rotary, "SCROLL,1"],
+  ]);
+});
