@@ -23,6 +23,10 @@ export function botsSessionFeatureFlags(session: {
     botHandoffNote:
       session.allowsBotCapability("bots") &&
       session.supports?.(CLIENT_CAPS.botHandoffNote) === true,
+    // COMPAT(botExtrasSync): the host keeps playbooks and the other Bot extras for the Owner.
+    ...(session.supports?.(CLIENT_CAPS.botExtrasSync) === true
+      ? { botExtrasSync: session.allowsBotCapability("botExtras") }
+      : {}),
     // COMPAT(botCallRules): the host stores "call me when" rules and reminds the Bot of them.
     botCallRules:
       session.allowsBotCapability("bots") && session.supports?.(CLIENT_CAPS.botCallRules) === true,

@@ -7044,6 +7044,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(botHandoffNote): the synced one-line note on what to hand this Bot. Absent hosts
         // reject a bot carrying it, so the note stays on the device that wrote it.
         botHandoffNote: z.boolean().optional(),
+        // COMPAT(botExtrasSync): added in 0.2.10; the host keeps playbooks, presets, team
+        // instructions, earlier versions and saved messages. Absent hosts leave them on the device.
+        botExtrasSync: z.boolean().optional(),
         // COMPAT(botCallRules): the host keeps each Bot's "call me when" rules, offers `call_rules`
         // and reminds the Bot of them each turn.
         botCallRules: z.boolean().optional(),

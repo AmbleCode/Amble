@@ -705,4 +705,31 @@ export const es: Readonly<Record<Source, string>> = {
     "No se pudo iniciar este grupo. No cambió nada. DOTS_GROUP_UNSAVED",
   "Start a group with {{first}} and {{second}}?": "¿Iniciar un grupo con {{first}} y {{second}}?",
   "Start group": "Iniciar grupo",
+  "Your presets": "Tus ajustes guardados",
+  "Delete preset {{name}}": "Eliminar el ajuste {{name}}",
+  "General Assistant": "Asistente general",
+  "Inbox Triage": "Clasificación del correo",
+  "Community Monitor": "Seguimiento de la comunidad",
+  Operations: "Operaciones",
+  "Answers questions, drafts text and takes on what you hand it.":
+    "Responde preguntas, redacta textos y se ocupa de lo que le encargues.",
+  "Sorts your mail, flags what needs you and drafts replies for you to check.":
+    "Ordena tu correo, marca lo que te necesita y redacta respuestas para que las revises.",
+  "Reads your community channels and reports what matters.":
+    "Lee los canales de tu comunidad e informa de lo importante.",
+  "Keeps calendars, tasks and follow-ups moving before things slip.":
+    "Mantiene al día calendarios, tareas y seguimientos antes de que algo se escape.",
+  "Nothing to start. Give it files or apps as the work needs them.":
+    "No necesita nada para empezar. Dale archivos o aplicaciones según lo requiera el trabajo.",
+  "Give it your mail.": "Dale acceso a tu correo.",
+  "Give it the channels or forums to watch.": "Indícale los canales o foros que debe seguir.",
+  "Give it your calendar and task list.": "Dale tu calendario y tu lista de tareas.",
+  "Draft a reply to this message.": "Redacta una respuesta a este mensaje.",
+  "Help me think this through.": "Ayúdame a pensarlo bien.",
+  "What needs a reply today?": "¿Qué necesita respuesta hoy?",
+  "Summarize my unread mail.": "Resume mi correo sin leer.",
+  "What did I miss since yesterday?": "¿Qué me he perdido desde ayer?",
+  "Which questions are still unanswered?": "¿Qué preguntas siguen sin respuesta?",
+  "What is overdue?": "¿Qué está atrasado?",
+  "What do I owe people this week?": "¿Qué le debo a otras personas esta semana?",
 };

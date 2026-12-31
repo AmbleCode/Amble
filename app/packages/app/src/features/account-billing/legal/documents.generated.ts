@@ -24,8 +24,8 @@ export const legalManifest = {
     {
       file: "third-party-notices.txt",
       source: "scripts/build-legal-notices.mjs",
-      sha256: "1a967bcd72e11946118fa4b24b1cd12346b7dbc4a35e962f48f746625063b492",
-      bytes: 2912629,
+      sha256: "7ba49242c6ed9163590b4bb5f23d8140291f3491b94c3b2121b702d099812072",
+      bytes: 2914490,
     },
     {
       file: "Orca-LICENSE.txt",
@@ -86,8 +86,8 @@ export const legalManifest = {
   inputs: [
     {
       source: "legal/third-party-notices.txt",
-      sha256: "d2584ef2555cf0942d20d2972e0d3fa389ddf81e3243b83989ede292f652ccf7",
-      bytes: 293025,
+      sha256: "67d7c6acf8a2059d6018e3dfaa3310c25233b6d27c9933b90a817117db2e10e7",
+      bytes: 294886,
     },
     {
       source: "legal/licenses/paseo-relay.txt",

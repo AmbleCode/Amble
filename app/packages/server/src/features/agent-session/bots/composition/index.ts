@@ -176,6 +176,11 @@ import {
   createCapabilityFollow,
   FileBotCapabilityDefaultsStore,
 } from "../capability-defaults/index.js";
+import {
+  BotExtrasSyncService,
+  botRunExtrasContext,
+  FileBotExtrasStore,
+} from "../bot-extras-sync/index.js";
 import { BotRunScheduleService, FileBotRunScheduleStore } from "../bot-run-schedule/index.js";
 import {
   BotHandoffRuleService,
@@ -845,6 +850,12 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       botsBotsService.retitleChatForAgent({ actor: "owner", current: () => true }, change),
     logger,
   });
+  const botsExtras = new BotExtrasSyncService(
+    new FileBotExtrasStore(path.join(config.paseoHome, "bot", "bots")),
+  );
+  const botOfAgent = async (agentId: string) =>
+    readBotAgentDescriptor(agentManager.getAgent(agentId)?.labels ?? {})?.dotId ??
+    (await botsRuntime.enrolledDotId(agentId));
   // Turn admission leases a Bot operation before its prompt runs and releases it after a
   // bounded settle, so unload and pause checks observe the real turn.
   const botsTurnAdmission = createBotsTurnAdmission<AgentPromptInput>({
@@ -871,12 +882,26 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       );
     },
     callRules: async (agentId) => {
-      const dotId =
-        readBotAgentDescriptor(agentManager.getAgent(agentId)?.labels ?? {})?.dotId ??
-        (await botsRuntime.enrolledDotId(agentId));
+      const dotId = await botOfAgent(agentId);
       if (!dotId) return null;
       const { document } = await chordsBotAssignmentStore.read();
       return callRulesContext(document.bots.find((bot) => bot.id === dotId)?.callRules ?? []);
+    },
+    scheduledExtras: async (agentId, job) => {
+      const botId = await botOfAgent(agentId);
+      if (!botId) return null;
+      const agent = agentManager.getAgent(agentId);
+      const { document } = await chordsBotAssignmentStore.read();
+      return botRunExtrasContext({
+        items: await botsExtras.current(),
+        document,
+        botId,
+        job,
+        known: [
+          agent?.config.systemPrompt ?? "",
+          readBotAgentDescriptor(agent?.labels ?? {})?.instructions ?? "",
+        ].join("\n"),
+      });
     },
     firstMessage: botChatTitler,
     appendContext: (prompt, context) =>
@@ -2435,6 +2460,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     }),
     botLook: botsBotLookService,
     botCapabilityDefaults: botsCapabilityDefaults,
+    botExtras: botsExtras,
     botRunSchedules: botsRunSchedules,
     botHandoffRules: botsHandoffRules,
     costHistory: {

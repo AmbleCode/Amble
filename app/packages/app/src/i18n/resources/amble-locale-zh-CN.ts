@@ -19,6 +19,7 @@ import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
 import { botsProactivityResources } from "./bots-proactivity";
+import { botExtrasResources } from "./bot-extras";
 import { botsMorningBriefResources } from "./bots-morning-brief";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
@@ -86,6 +87,7 @@ export const zhCNLocalePorted = {
   botsPersonMemory: botsPersonMemoryResources["zh-CN"],
   botsCheckIns: botsCheckInsResources["zh-CN"],
   botsProactivity: botsProactivityResources["zh-CN"],
+  botExtras: botExtrasResources["zh-CN"],
   botsMorningBrief: botsMorningBriefResources["zh-CN"],
   botsReviewDelegate: botsReviewDelegateResources["zh-CN"],
   chatExport: chatExportResources["zh-CN"],

@@ -11,6 +11,7 @@ import {
 import { useSessionStore } from "@/stores/session-store";
 import type { DotsRepository } from "../repository";
 import { sendCapabilityDefaults } from "./capability-defaults";
+import { useBotExtrasSync } from "./extras";
 import { createHostSyncController, type HostSyncCache } from "./controller";
 import { useHostLinks, type HostLink } from "./links";
 import { adoptionPorts, loadOwnership, ownerFor } from "./ownership-storage";
@@ -169,6 +170,19 @@ function HostLinkRunner({
     client: linkable && info?.features?.botCapabilityDefaults === true ? client : null,
     epoch,
   });
+
+  const keepsExtras = linkable && info?.features?.botExtrasSync === true;
+  const extrasRequest = useMemo(
+    () =>
+      keepsExtras && client
+        ? (input: Parameters<typeof client.bots>[0]) =>
+            linkIsCurrent(serverId, client, epoch)
+              ? client.bots(input)
+              : Promise.reject(new Error("BOTS_UNAVAILABLE"))
+        : null,
+    [keepsExtras, client, epoch, serverId],
+  );
+  useBotExtrasSync({ serverId, controller, request: extrasRequest });
 
   const kind = linkKind({ linkable, online, hasPermissions: !!info?.permissions, owner });
 

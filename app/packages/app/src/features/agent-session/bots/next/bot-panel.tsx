@@ -19,6 +19,7 @@ import {
   resolveBotsSettingsServerId,
   resolveDotComputerServerId,
 } from "../computer/resolve-computer";
+import { BotExtrasSection } from "../bot-extras/section";
 import { DotSettings, type SpecialistSettingsGroup } from "../dot-home";
 import { BotsImportSection } from "../hermes";
 import { Icon, type KitIcon } from "../kit/components/icon";
@@ -198,8 +199,13 @@ export function BotPanel({
     resolveDotComputerServerId(dot, data.chats, data.runsOn) ??
     resolveBotsSettingsServerId(data, actions.profileHostId, actions.hosts);
   const trail = useMemo(
-    () => (upkeepServerId ? <BotsImportSection serverId={upkeepServerId} /> : null),
-    [upkeepServerId],
+    () => (
+      <>
+        <BotExtrasSection data={data} dot={dot} />
+        {upkeepServerId ? <BotsImportSection serverId={upkeepServerId} /> : null}
+      </>
+    ),
+    [data, dot, upkeepServerId],
   );
   return (
     <View style={styles.root} testID="bots-next-bot-panel">

@@ -26,6 +26,7 @@ import {
   requestBotsLiveBrowser,
 } from "./host-capabilities";
 import { ComposerPurposeProvider } from "@/composer/purpose";
+import { SaveMessagesProvider } from "./bot-extras/save-message";
 import { RetainedPanelActivity, useRetainedPanelActive } from "@/components/retained-panel";
 import {
   ComposerEditingScope,
@@ -252,12 +253,18 @@ function BotsConversationBody(props: BotsConversationPanelProps & { tabId: strin
       testID="bot-conversation"
     >
       {selection.workspaceId && selection.target ? (
-        <BotsWorkspaceConversation
-          {...props}
-          tabId={tabId}
-          workspaceId={selection.workspaceId}
-          target={selection.target}
-        />
+        <SaveMessagesProvider
+          serverId={selection.serverId}
+          agentId={selection.target.kind === "agent" ? selection.target.agentId : null}
+          draftId={selection.draftId}
+        >
+          <BotsWorkspaceConversation
+            {...props}
+            tabId={tabId}
+            workspaceId={selection.workspaceId}
+            target={selection.target}
+          />
+        </SaveMessagesProvider>
       ) : (
         <NewWorkspaceScreen
           key={selection.draftId}
