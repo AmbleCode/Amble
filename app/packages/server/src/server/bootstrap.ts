@@ -3776,6 +3776,7 @@ async function assembleAmbleDaemon({
     browserToolsBroker,
     headlessBrowserHost,
     serverId,
+    quietHours: () => wsServer?.quietHours() ?? null,
     webAccess,
     workspaceRegistry,
     channelPromptBroker,
