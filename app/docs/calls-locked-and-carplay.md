@@ -37,6 +37,11 @@ production `app.config.js` also declares the CarPlay entitlement directly for it
   checking; the silent background eligibility check the watch uses stands in then, and a refusal
   is never overridden. Only Bots with a conversation on a computer are listed; with none, the
   Voice tab says why.
+- **CarPlay with no phone screen.** The car can open Amble while no phone screen exists. React
+  Native starts when a phone screen connects, so the CarPlay scene asks the app delegate to start
+  it (`plugins/with-watch-launch.js`, shared with the watch link). The root safe-area provider
+  renders nothing until it has insets and only a visible screen reports them, so it starts from
+  `rootSafeAreaMetrics()`. Without either, the car keeps its native "Loading…" placeholder.
 - **CarPlay.** The phone publishes a validated snapshot of Amble's own computers, callable Bots,
   pinned and recent Bot chats, and voice state. The car shows:
   - a voice control template with five states (Ready, Listening…, Thinking…, Responding…, Error)

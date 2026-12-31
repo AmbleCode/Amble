@@ -576,6 +576,10 @@ public final class AmbleCarPlaySceneDelegate: UIResponder, CPTemplateApplication
   ) {
     MainActor.assumeIsolated {
       interfaceController.delegate = self
+      // The car can open Amble with no phone screen, where React Native has not started and
+      // nothing would ever send the car its computers, Bots and chats.
+      NotificationCenter.default.post(
+        name: Notification.Name("AmbleCarPlayNeedsRuntime"), object: nil)
       AmbleCallPlatform.shared.carPlay.connect(interfaceController)
     }
   }
