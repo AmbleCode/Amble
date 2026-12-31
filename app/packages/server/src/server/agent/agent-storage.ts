@@ -18,6 +18,11 @@ import {
 } from "@getpaseo/protocol/messages";
 import { TeamAssignmentStore } from "./multitask-team/index.js";
 import { quarantineIfCorrupt } from "../corrupt-file-quarantine.js";
+import {
+  fileSignature,
+  type CachedAgentRecord,
+  type RecordDatabase,
+} from "../record-database/index.js";
 import { toStoredAgentRecord } from "./agent-projections.js";
 import type { ManagedAgent } from "./agent-manager.js";
 import type { AgentSessionConfig } from "./agent-sdk-types.js";
@@ -325,6 +330,8 @@ export interface AgentRecordChange {
 export type AgentRecordChangeListener = (change: AgentRecordChange) => void;
 
 export interface AgentStorageOptions {
+  /** Keeps a copy of each record file so a later start does not have to read them all. */
+  recordDatabase?: RecordDatabase;
   /**
    * Persists one record to disk. Defaults to the atomic JSON writer; tests
    * inject a writer that signals when a write starts and can reject on
@@ -358,12 +365,14 @@ export class AgentStorage {
     record: StoredAgentRecord,
     options?: AtomicWriteOptions,
   ) => Promise<void>;
+  private readonly recordDatabase: RecordDatabase | undefined;
 
   constructor(baseDir: string, logger: Logger, options?: AgentStorageOptions) {
     this.multitaskAssignments = new TeamAssignmentStore(path.join(baseDir, ".multitask", "teams"));
     this.baseDir = baseDir;
     this.logger = logger.child({ module: "agent", component: "agent-storage" });
     this.writeRecordToDisk = options?.writeRecord ?? writeJsonFileAtomic;
+    this.recordDatabase = options?.recordDatabase;
   }
 
   async initialize(): Promise<void> {
@@ -576,6 +585,8 @@ export class AgentStorage {
       }
       await this.writeRecord(record, guarded);
       guarded?.committed();
+      // After publication, still inside this agent's write queue.
+      if (this.recordDatabase) await this.copyToDatabase(record);
       return undefined;
     });
 
@@ -610,6 +621,7 @@ export class AgentStorage {
         ]);
         if (previous.dev !== next.dev || previous.ino !== next.ino) {
           await fs.unlink(previousPath);
+          this.recordDatabase?.writeAgents({ remove: [this.databaseKey(previousPath)] });
         }
       } catch {
         // ignore cleanup errors
@@ -653,6 +665,9 @@ export class AgentStorage {
         }
       }),
     );
+    this.recordDatabase?.writeAgents({
+      remove: paths.map((filePath) => this.databaseKey(filePath)),
+    });
 
     const workspaceId = this.workspaceById.get(agentId);
     this.workspaceById.delete(agentId);
@@ -880,12 +895,36 @@ export class AgentStorage {
     );
 
     const allFilePaths = [...rootRecordPaths, ...projectFileLists.flat()];
+    const cached = this.recordDatabase?.readAgents();
+    const changed: [string, CachedAgentRecord][] = [];
     const loaded = await Promise.all(
       allFilePaths.map(async (filePath) => {
-        const record = await this.readRecordFile(filePath);
-        return record ? { record, filePath } : null;
+        if (!cached) {
+          const read = await this.readRecordFile(filePath);
+          return read ? { record: read.record, filePath } : null;
+        }
+        const key = this.databaseKey(filePath);
+        // Before the read, so a file changed in between is read again next time.
+        const signature = await fileSignature(filePath);
+        const copy = cached.get(key);
+        if (copy && copy.signature === signature) {
+          const record = parseCopy(copy.content);
+          if (record) {
+            cached.delete(key);
+            return { record, filePath };
+          }
+        }
+        const read = await this.readRecordFile(filePath);
+        if (!read) return null;
+        cached.delete(key);
+        if (signature) changed.push([key, { signature, content: read.content }]);
+        return { record: read.record, filePath };
       }),
     );
+    // What is left in `cached` has no readable record file any more.
+    if (cached && (changed.length > 0 || cached.size > 0)) {
+      this.recordDatabase?.writeAgents({ put: changed, remove: cached.keys() });
+    }
 
     for (const item of loaded) {
       if (!item) continue;
@@ -900,11 +939,28 @@ export class AgentStorage {
   /** Corrupt record files moved aside since this process started. */
   quarantinedRecordCount = 0;
 
-  private async readRecordFile(filePath: string): Promise<StoredAgentRecord | null> {
+  private databaseKey(filePath: string): string {
+    return path.relative(this.baseDir, filePath).split(path.sep).join("/");
+  }
+
+  private async copyToDatabase(record: StoredAgentRecord): Promise<void> {
+    const filePath = this.pathById.get(record.id);
+    if (!filePath) return;
+    const signature = await fileSignature(filePath);
+    if (!signature) return;
+    const content = JSON.stringify(recordForDisk(record), null, 2);
+    this.recordDatabase?.writeAgents({
+      put: [[this.databaseKey(filePath), { signature, content }]],
+    });
+  }
+
+  private async readRecordFile(
+    filePath: string,
+  ): Promise<{ record: StoredAgentRecord; content: string } | null> {
     try {
       const content = await fs.readFile(filePath, "utf8");
       const parsed = JSON.parse(content);
-      return parseStoredAgentRecord(parsed);
+      return { record: parseStoredAgentRecord(parsed), content };
     } catch (error) {
       if (
         await quarantineIfCorrupt({
@@ -975,6 +1031,14 @@ export class AgentStorage {
    */
   private waitForPendingWrite(agentId: string): Promise<void> {
     return (this.pendingWrites.get(agentId) ?? Promise.resolve()).catch(() => undefined);
+  }
+}
+
+function parseCopy(content: string): StoredAgentRecord | null {
+  try {
+    return parseStoredAgentRecord(JSON.parse(content));
+  } catch {
+    return null;
   }
 }
 

@@ -484,6 +484,12 @@ import {
 } from "./agent/timeline/index.js";
 import { type DaemonDatabase } from "./database/index.js";
 import { openDaemonDatabaseOrQuarantine } from "../features/queueing/database-recovery/index.js";
+import {
+  backupBeforeRecordDatabase,
+  createRecordDatabase,
+  recordsSchema,
+  type RecordDatabase,
+} from "./record-database/index.js";
 import { toRecoveredDatabaseNotice } from "./recovered-database-notice.js";
 import { AgentStorage } from "./agent/agent-storage.js";
 import { attachAgentStoragePersistence } from "./persistence-hooks.js";
@@ -1164,14 +1170,23 @@ export async function createPaseoDaemon(
     await migrateLegacyBotsData(config.paseoHome, logger);
     // The recovery itself reports no time; the daemon notes when it learned of it.
     const recoveredAt = new Date().toISOString();
+    const databasePath = path.join(config.paseoHome, "paseo.db");
+    // Records go into the database only once a backup of them exists.
+    const recordsBackedUp = await backupBeforeRecordDatabase({
+      home: config.paseoHome,
+      agentsPath: config.agentStoragePath,
+      databasePath,
+      logger,
+    });
     const opened = await openDaemonDatabaseOrQuarantine({
-      path: path.join(config.paseoHome, "paseo.db"),
+      path: databasePath,
       modules: [
         timelineSchema,
         agentMessageQueueSchema,
         agentSubscriptionsSchema,
         chatArtifactsSchema,
         mcpServerSchema,
+        ...(recordsBackedUp ? [recordsSchema] : []),
       ],
       logger: rootLogger.child({ module: "database" }),
     });
@@ -1187,6 +1202,7 @@ export async function createPaseoDaemon(
       database,
       timeline,
       agentMessageQueueStore,
+      recordDatabase: recordsBackedUp ? createRecordDatabase(database, logger) : undefined,
       startupCleanups,
       recoveredDatabase: quarantined
         ? toRecoveredDatabaseNotice(quarantined, recoveredAt)
@@ -1224,6 +1240,7 @@ interface AmbleDaemonAssembly {
   database: DaemonDatabase;
   timeline: AgentTimeline;
   agentMessageQueueStore: AgentMessageQueueStore;
+  recordDatabase: RecordDatabase | undefined;
   /** Release steps for resources opened during assembly; run only if assembly throws. */
   startupCleanups: Array<() => void | Promise<void>>;
   /** Set when this run replaced an unreadable database; shown to managing clients. */
@@ -1407,6 +1424,7 @@ async function assembleAmbleDaemon({
   database,
   timeline,
   agentMessageQueueStore,
+  recordDatabase,
   startupCleanups,
   recoveredDatabase,
   releaseProcessLauncher,
@@ -2322,7 +2340,7 @@ async function assembleAmbleDaemon({
   // that is not a service route, and the daemon's `/ws` handler skips the ones that are.
   httpServer.on("upgrade", serviceProxy.upgradeHandler({ passthroughUnknown: true }));
 
-  const agentStorage = new AgentStorage(config.agentStoragePath, logger);
+  const agentStorage = new AgentStorage(config.agentStoragePath, logger, { recordDatabase });
   const projectRegistry = new FileBackedProjectRegistry(
     path.join(config.paseoHome, "projects", "projects.json"),
     logger,
@@ -2350,6 +2368,7 @@ async function assembleAmbleDaemon({
   const workspaceRegistryFile = workspaceRegistryFiles(config.paseoHome);
   workspaceRegistry = new FileBackedWorkspaceRegistry(workspaceRegistryFile.filePath, logger, {
     legacyFilePath: workspaceRegistryFile.legacyFilePath,
+    recordDatabase,
   });
   const workspaceLabelService = createWorkspaceLabelService({
     paseoHome: config.paseoHome,
