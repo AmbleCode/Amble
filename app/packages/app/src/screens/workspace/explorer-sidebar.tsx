@@ -50,7 +50,8 @@ interface ExplorerSidebarDockProps extends Pick<
     paneId: string;
     tab: WorkspaceTabDescriptor;
   }) => WorkspacePaneContentModel;
-  headerAction?: ReactNode;
+  /** Shows or hides the dock. Leads the tab row, away from the window buttons. */
+  toggleAction?: ReactNode;
   /** The edge of the workspace the dock sits on. */
   side: ExplorerSide;
 }
@@ -75,17 +76,17 @@ export function ExplorerSidebarDock({
   onRenameTab,
   onExitFocusMode,
   buildPaneContentModel,
-  headerAction,
+  toggleAction,
   side,
 }: ExplorerSidebarDockProps) {
   const { commands } = useWorkspaceScreenModel();
   const { activeDragTabId, tabDropPreview, externalDndContext } = useWorkspaceTabDrag();
   const isCompact = useIsCompactFormFactor();
   const trailing = useTrailingRegionLayout();
-  const headerActionWidth = headerAction
+  const toggleActionWidth = toggleAction
     ? ICON_BUTTON_SIZES.large[controlSizingForLayout(isCompact)] + SPACING[1]
     : 0;
-  const explorerTabRailWidth = Math.max(0, trailing.tabRailWidth - headerActionWidth);
+  const explorerTabRailWidth = Math.max(0, trailing.tabRailWidth - toggleActionWidth);
   const paneState = useMemo(() => deriveWorkspacePaneState({ pane, tabs: uiTabs }), [pane, uiTabs]);
   const tabs = useMemo(() => paneState.tabs.map((tab) => tab.descriptor), [paneState.tabs]);
   const activeTabId = paneState.activeTabId;
@@ -168,6 +169,7 @@ export function ExplorerSidebarDock({
         <View style={styles.dock} testID="workspace-explorer-sidebar">
           <TitlebarDragSurface style={styles.tabRailDragSurface}>
             <WindowChromeSafeArea placement="inline" style={styles.tabRail}>
+              {toggleAction ? <View style={styles.toggleAction}>{toggleAction}</View> : null}
               <View style={styles.tabRow}>
                 <ExplorerSidebarTabConfiguration
                   side={side}
@@ -181,7 +183,6 @@ export function ExplorerSidebarDock({
                   {tabsRow}
                 </ExplorerSidebarTabConfiguration>
               </View>
-              {headerAction ? <View style={styles.headerAction}>{headerAction}</View> : null}
               <View pointerEvents="none" style={styles.tabRailDivider} />
             </WindowChromeSafeArea>
           </TitlebarDragSurface>
@@ -224,8 +225,8 @@ const styles = StyleSheet.create((theme) => ({
     flex: 1,
     minWidth: 0,
   },
-  headerAction: {
-    marginRight: theme.spacing[1],
+  toggleAction: {
+    marginLeft: theme.spacing[1],
   },
   tabRailDivider: {
     position: "absolute",

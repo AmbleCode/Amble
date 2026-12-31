@@ -3618,6 +3618,7 @@ function WorkspaceScreenContent({
         compact={isMobile}
         hideCompactHeader={hideCompactSplitHeader}
         onExitFocusMode={toggleFocusMode}
+        explorerSide={explorerSide}
         workspace={workspace}
         isWorkspaceFocused={isPaneRouteFocused}
         uiTabs={uiTabs}
@@ -3645,6 +3646,7 @@ function WorkspaceScreenContent({
     isMobile,
     hideCompactSplitHeader,
     toggleFocusMode,
+    explorerSide,
     workspace,
     isPaneRouteFocused,
     uiTabs,
@@ -3802,7 +3804,7 @@ function WorkspaceScreenContent({
         onRenameTab={handleRenameTab}
         onExitFocusMode={toggleFocusMode}
         buildPaneContentModel={buildDesktopPaneContentModel}
-        headerAction={explorerControls.dockAction}
+        toggleAction={explorerControls.dockAction}
         side={explorerSide}
       />
     );
@@ -3967,7 +3969,6 @@ function WorkspaceScreenContent({
               onReorderTabsInPane={commands.tabs.reorder}
               onSplitPane={commands.panes.split}
             >
-              {explorerControls.titlebarAction}
               {workspaceCenterColumn}
               {sharedExplorer}
             </WorkspaceTabDragScope>
