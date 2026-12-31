@@ -83,6 +83,7 @@ export interface VoiceSessionAdapter {
     agentId?: string,
     voice?: BotLiveVoice,
     carPlay?: boolean,
+    voiceApprovals?: { allow: boolean },
   ): Promise<{ voiceApplied?: boolean } | void>;
   sendVoiceAudioChunk(audioData: string, mimeType: string): Promise<void>;
   audioPlayed(chunkId: string): Promise<void>;
@@ -99,6 +100,8 @@ export interface VoiceRuntimeDeps {
   deactivateKeepAwake(tag: string): Promise<void>;
   loadThinkingCue(): Promise<ThinkingCue>;
   isCarPlayConnected?(): boolean;
+  /** The phone's "Allow by voice" switch, read when a car call starts. */
+  carPlayVoiceAllow?(): boolean;
   endSystemCall?(): void;
 }
 
@@ -248,14 +251,22 @@ export function createVoiceRuntime(deps: VoiceRuntimeDeps): VoiceRuntime {
   // The bot voice asked for this call; kept so a reconnect asks the computer for it again.
   let requestedBotVoice: BotLiveVoice | null = null;
   let carPlayCall = false;
+  let carPlayVoiceAllow = false;
   let speechStopped = false;
   // Preserve the original request shape for a call without overrides.
   const enableVoiceMode = (adapter: VoiceSessionAdapter, agentId: string) =>
     carPlayCall
-      ? adapter.setVoiceMode(true, agentId, requestedBotVoice ?? undefined, true)
+      ? adapter.setVoiceMode(true, agentId, requestedBotVoice ?? undefined, true, {
+          allow: carPlayVoiceAllow,
+        })
       : requestedBotVoice
         ? adapter.setVoiceMode(true, agentId, requestedBotVoice)
         : adapter.setVoiceMode(true, agentId);
+  /** A call that starts with the car connected stays a car call until it ends. */
+  const readCarCall = () => {
+    carPlayCall = deps.isCarPlayConnected?.() === true;
+    carPlayVoiceAllow = deps.carPlayVoiceAllow?.() === true;
+  };
   const listeners = new Set<() => void>();
   const telemetryListeners = new Set<() => void>();
   const sessions = new Map<string, RuntimeSessionState>();
@@ -917,7 +928,7 @@ export function createVoiceRuntime(deps: VoiceRuntimeDeps): VoiceRuntime {
 
         await deps.engine.initialize();
         requestedBotVoice = options?.voice ?? null;
-        carPlayCall = deps.isCarPlayConnected?.() === true;
+        readCarCall();
         speechStopped = false;
         const ack = await enableVoiceMode(session.adapter, agentId);
         enabledCurrentVoiceMode = true;

@@ -143,3 +143,28 @@ A build with CarPlay on also declares the `audio` background mode and turns on t
 keeper, so a call keeps going with the phone locked in the car (Hermes Conduit declares it too).
 `LYRE_CALL_BACKGROUND_AUDIO=1` still adds it to builds without CarPlay. App Review guideline 2.5.4
 is the known risk; the owner accepted it for CarPlay on 2026-12-23.
+
+## Approvals and questions by voice
+
+In a call the phone marks as a car call, the computer reads the call agent's pending request out
+and matches the next utterance in code (`server/session/voice/approvals/`). No model reads the
+request or interprets the reply.
+
+- Deny and questions work by default. Allow needs "Allow by voice" (Settings, CarPlay), off by
+  default, and the exact phrase "Amble allow once" or "Amble approve once". Never "always".
+- One pending request at a time, bound by its id and input. A replaced or answered one is dropped.
+- Allow needs a one-line printable command of at most 120 characters, read out whole with its
+  punctuation. Dangerous commands, secrets, extra tool options, file edits, shared chats and
+  questions worded like a permission can only be refused.
+- Speech that starts while the car is speaking, or just after, is ignored. So is a request that
+  was cut off or not played. The answer window lasts 20 seconds.
+- A spoken answer passes the same authorization, device, computer-control and shared chat checks
+  as a tapped one.
+
+The phrase cannot tell the driver from a passenger: anyone in the car who says it is heard.
+
+## No wake word
+
+Amble does not listen outside a call. Apple's CarPlay Developer Guide (October 2026) says a
+voice-based conversational app must "Only hold an audio session open when voice features are
+actively being used", and may record only with the voice control template on screen.

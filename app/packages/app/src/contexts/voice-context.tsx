@@ -10,6 +10,7 @@ import {
 } from "react";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { endSystemCall, isCarPlayConnected } from "@/native/call-platform";
+import { useCarPlayShortcuts } from "@/features/carplay/shortcuts";
 import { useSessionStore } from "@/stores/session-store";
 import { managedVoiceUsage } from "@/features/voice/managed-voice";
 import { createAudioEngine } from "@/audio";
@@ -167,6 +168,7 @@ export function VoiceProvider({ children }: VoiceProviderProps) {
       },
       loadThinkingCue,
       isCarPlayConnected,
+      carPlayVoiceAllow: () => useCarPlayShortcuts.getState().allowByVoice,
       endSystemCall,
     });
 

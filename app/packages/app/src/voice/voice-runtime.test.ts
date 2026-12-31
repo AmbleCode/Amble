@@ -76,6 +76,8 @@ function createRuntime(options?: {
   engine?: AudioEngine;
   getServerInfo?: (serverId: string) => DaemonServerInfo | null;
   isThirdPartyAiAllowed?: () => boolean;
+  isCarPlayConnected?: () => boolean;
+  carPlayVoiceAllow?: () => boolean;
 }) {
   const engine = options?.engine ?? createAudioEngineMock();
   const deactivateKeepAwake = vi.fn().mockResolvedValue(undefined);
@@ -85,6 +87,8 @@ function createRuntime(options?: {
     isThirdPartyAiAllowed: options?.isThirdPartyAiAllowed ?? (() => true),
     activateKeepAwake: vi.fn().mockResolvedValue(undefined),
     deactivateKeepAwake,
+    isCarPlayConnected: options?.isCarPlayConnected,
+    carPlayVoiceAllow: options?.carPlayVoiceAllow,
     loadThinkingCue: loadPreloadedCue,
   });
 
@@ -98,6 +102,18 @@ describe("voice runtime", () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it.each([true, false])("tells the computer whether a car call may allow (%s)", async (allow) => {
+    const adapter = createSessionAdapter();
+    const { runtime } = createRuntime({
+      isCarPlayConnected: () => true,
+      carPlayVoiceAllow: () => allow,
+    });
+    runtime.registerSession(adapter);
+    await runtime.startVoice("server-1", "agent-1");
+    expect(adapter.setVoiceMode).toHaveBeenCalledWith(true, "agent-1", undefined, true, { allow });
+    await runtime.stopVoice();
   });
 
   it("asks for the bot's voice and reports whether the computer confirmed it", async () => {

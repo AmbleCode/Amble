@@ -231,11 +231,11 @@ function SessionProviderInternal({ children, serverId, client }: SessionProvider
   useEffect(() => {
     const unregister = voiceRuntime?.registerSession({
       serverId,
-      setVoiceMode: async (enabled, agentId, voice, carPlay) => {
+      setVoiceMode: async (enabled, agentId, voice, carPlay, voiceApprovals) => {
         if (!client) {
           throw new Error(t("common.errors.daemonUnavailable"));
         }
-        const ack = await client.setVoiceMode(enabled, agentId, voice, carPlay);
+        const ack = await client.setVoiceMode(enabled, agentId, voice, carPlay, voiceApprovals);
         return { voiceApplied: ack.voiceApplied };
       },
       sendVoiceAudioChunk: async (audioData, mimeType) => {

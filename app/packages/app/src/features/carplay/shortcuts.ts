@@ -15,6 +15,9 @@ interface CarPlayShortcutState {
   /** Call the selected Bot as soon as CarPlay opens. */
   callOnOpen: boolean;
   setCallOnOpen: (value: boolean) => void;
+  /** Let a spoken phrase approve one short command during a car call. Off unless chosen. */
+  allowByVoice: boolean;
+  setAllowByVoice: (value: boolean) => void;
   add: () => void;
   change: (id: string, patch: Partial<Pick<CarPlayShortcut, "title" | "prompt">>) => void;
   remove: (id: string) => void;
@@ -26,6 +29,8 @@ export const useCarPlayShortcuts = create<CarPlayShortcutState>()(
       shortcuts: [],
       callOnOpen: false,
       setCallOnOpen: (callOnOpen) => set({ callOnOpen }),
+      allowByVoice: false,
+      setAllowByVoice: (allowByVoice) => set({ allowByVoice }),
       add: () =>
         set((state) =>
           state.shortcuts.length >= CARPLAY_MAX_SHORTCUTS
