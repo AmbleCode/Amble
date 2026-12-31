@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   normalizeNotificationPreferences,
   type NotificationPreferences,
@@ -66,6 +67,13 @@ export function setNotificationEventEnabled(
   });
 }
 
+export function setNotificationHidePreviews(
+  preferences: NotificationPreferences,
+  hidePreviews: boolean,
+): NotificationPreferences {
+  return normalizeNotificationPreferences({ ...preferences, hidePreviews });
+}
+
 export function setNotificationPluginMuted(
   preferences: NotificationPreferences,
   pluginId: string,
@@ -101,4 +109,15 @@ export function hasConnectedHostMissingPushPreferences(
     }
   }
   return false;
+}
+
+export function hasConnectedHostMissingPushHidePreviews(
+  hosts: readonly { serverId: string }[],
+  sessions: HostFeatureSessionState["sessions"],
+): boolean {
+  return hosts.some((host) => {
+    const serverInfo = sessions[host.serverId]?.serverInfo;
+    // COMPAT(pushNotificationHidePreviews): added in 0.2.10, remove gate after 2027-06-30.
+    return Boolean(serverInfo) && serverInfo?.features?.pushNotificationHidePreviews !== true;
+  });
 }

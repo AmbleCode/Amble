@@ -501,6 +501,7 @@ describe("push notifications", () => {
     const phoneCPrefs: NotificationPreferences = {
       ...DEFAULT_NOTIFICATION_PREFERENCES,
       enabled: false,
+      hidePreviews: false,
       events: {
         agentPermission: true,
         agentError: true,
@@ -526,4 +527,55 @@ describe("push notifications", () => {
     );
     expect(deliveries).toEqual([["ExponentPushToken[phone-a]"], ["ExponentPushToken[phone-b]"]]);
   });
+});
+
+test("a device that hides previews gets no message text, command, path or approve buttons", async () => {
+  const home = createTempDirSync("amble-push-hide-previews-", { cleanup: "manual" });
+  const delivered: Array<{ tokens: string[]; payload: unknown }> = [];
+  const notifications = createPushNotifications({
+    logger: createLogger(),
+    filePath: path.join(home, "tokens.json"),
+    deliver: async (tokens, payload) => {
+      delivered.push({ tokens, payload });
+    },
+  });
+  const payload = {
+    title: "Agent needs permission",
+    body: "rm -rf /home/sam/project",
+    categoryId: "agent-permission",
+    data: {
+      serverId: "host",
+      workspaceId: "workspace",
+      agentId: "agent",
+      reason: "permission",
+      permissionRequestId: "request",
+      botName: "Payroll",
+    },
+  };
+  try {
+    notifications.renew("full", DEFAULT_NOTIFICATION_PREFERENCES);
+    notifications.renew("hidden", { ...DEFAULT_NOTIFICATION_PREFERENCES, hidePreviews: true });
+
+    await notifications.send(payload, { kind: "agent", reason: "permission" });
+
+    expect(delivered).toEqual([
+      { tokens: ["full"], payload },
+      {
+        tokens: ["hidden"],
+        payload: {
+          title: "Agent needs permission",
+          body: "Open Amble to view.",
+          data: {
+            serverId: "host",
+            workspaceId: "workspace",
+            agentId: "agent",
+            reason: "permission",
+          },
+        },
+      },
+    ]);
+  } finally {
+    notifications.dispose();
+    removeTempDirSync(home);
+  }
 });

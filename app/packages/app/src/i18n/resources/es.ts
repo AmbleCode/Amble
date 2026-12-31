@@ -3053,6 +3053,13 @@ export const es: TranslationResources = {
         },
         empty: "Los plugins instalados aparecen aquí para que puedas silenciarlos individualmente",
       },
+      hidePreviews: {
+        label: "Ocultar vistas previas de notificaciones",
+        description:
+          "Las alertas del teléfono y del navegador no muestran mensajes, comandos ni rutas",
+      },
+      legacyHidePreviewsHostTitle: "Actualiza el equipo para ocultar vistas previas",
+      legacyHidePreviewsHostHint: "Un equipo sin actualizar aún envía las vistas previas completas",
       legacyHostTitle: "Actualiza el host para preferencias push",
       legacyHostHint:
         "Actualiza los hosts conectados para sincronizar preferencias de notificaciones push desde este dispositivo",

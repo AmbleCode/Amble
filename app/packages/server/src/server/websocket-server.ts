@@ -132,6 +132,7 @@ import {
 } from "../features/navigation/sidebar-sync/index.js";
 import { rejectPreparseFrame } from "../features/pairing/session-admission/index.js";
 import { withNotificationSender } from "../features/navigation/notification-avatars/index.js";
+import { terminalAttentionTitle } from "./push/redact.js";
 import { supportsHostApps } from "../features/remote-desktop/host-apps/index.js";
 import { supportsProjectToolRegistration } from "../features/app-development/project-tools/index.js";
 import type { HostProviderInstallation } from "../features/providers/provider-install/index.js";
@@ -531,10 +532,6 @@ function resolveTerminalAttentionReason(input: {
   if (input.state === "attention") return "needs_input";
   if (input.previousState === "working" && input.state === "idle") return "finished";
   return null;
-}
-
-function terminalAttentionTitle(reason: TerminalAttentionReason): string {
-  return reason === "needs_input" ? "Terminal needs input" : "Terminal finished";
 }
 
 function createFallbackWorkspaceGitSnapshot(cwd: string): WorkspaceGitRuntimeSnapshot {
@@ -4476,6 +4473,8 @@ export class VoiceAssistantWebSocketServer {
         pushTokenRevocation: true,
         // COMPAT(pushNotificationPreferences): added in v0.18.0, remove gate after 2027-06-01.
         pushNotificationPreferences: true,
+        // COMPAT(pushNotificationHidePreviews): added in 0.2.10, remove gate after 2027-06-30.
+        pushNotificationHidePreviews: true,
         // COMPAT(pushAppBadge): added in v0.2.3, remove gate after 2027-05-28.
         pushAppBadge: true,
         // Amble 0.2.7: a push can carry the phone's picked notification sound.

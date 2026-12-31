@@ -3027,6 +3027,12 @@ export const ja: TranslationResources = {
         },
         empty: "インストールされたプラグインがここに表示され、個別にミュートできます",
       },
+      hidePreviews: {
+        label: "通知のプレビューを非表示",
+        description: "スマートフォンとブラウザの通知にメッセージ、コマンド、パスを表示しません",
+      },
+      legacyHidePreviewsHostTitle: "プレビューを隠すにはコンピューターを更新",
+      legacyHidePreviewsHostHint: "古いバージョンのコンピューターは引き続き全文を送信します",
       legacyHostTitle: "プッシュ通知設定にはホストの更新が必要です",
       legacyHostHint:
         "このデバイスのカスタムプッシュ通知設定を同期するには、接続中のホストを更新してください",
