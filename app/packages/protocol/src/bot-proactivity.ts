@@ -68,7 +68,9 @@ export const BotProactivityCallResponseSchema = z.object({
   type: z.literal("bot.proactivity.response"),
   payload: z.object({
     requestId: Id,
-    result: z.union([BotLooksSchema, BotProactivitySettingsSchema]).nullable(),
+    result: BotProactivitySettingsSchema.nullable(),
+    /** Answers `looks` only. */
+    looks: BotLooksSchema.optional(),
     /** `BOT_PROACTIVITY_DENIED | _INVALID | _UNAVAILABLE`. */
     error: z.string().max(160).nullable(),
   }),

@@ -1398,7 +1398,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
       timeout: 30000,
     });
     if (response.error) throw new Error(response.error);
-    return BotLooksSchema.parse(response.result);
+    return BotLooksSchema.parse(response.looks);
   }
 
   async botProactivity(
