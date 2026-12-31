@@ -68,33 +68,37 @@ function excerpt(items: AgentTimelineItem[]): string {
  */
 export class HostMemoryReview {
   private readonly abort = new AbortController();
-  private running: Promise<void> | null = null;
+  private queue: Promise<void> = Promise.resolve();
 
   constructor(private readonly ports: HostMemoryReviewPorts) {}
 
-  /** Starts a review when one is due; the returned promise is for tests and never rejects. */
+  /**
+   * Starts a review when one is due; the returned promise is for tests and never rejects. Reviews
+   * run one at a time, and one that comes due while another is running waits its turn.
+   */
   turnCompleted(agentId: string): Promise<void> {
-    if (this.running || this.abort.signal.aborted) return Promise.resolve();
-    const run = this.review(agentId)
-      .catch((error) => this.ports.onError(error, agentId))
-      .finally(() => {
-        this.running = null;
-      });
-    this.running = run;
-    return run;
+    if (this.abort.signal.aborted) return Promise.resolve();
+    // Counted now: the chat may have moved on by the time an earlier review finishes.
+    const turns = this.ports.turns(agentId);
+    turns.catch(() => {});
+    this.queue = this.queue
+      .then(() => this.review(agentId, turns))
+      .catch((error) => this.ports.onError(error, agentId));
+    return this.queue;
   }
 
   close(): void {
     this.abort.abort();
   }
 
-  private async review(agentId: string): Promise<void> {
+  private async review(agentId: string, counted: Promise<number>): Promise<void> {
+    if (this.abort.signal.aborted) return;
     const memory = await this.ports.memoryFor(agentId);
     if (!memory) return;
     const state = await memory.state();
     const { reviewEnabled, memoryEnabled, userProfileEnabled } = state.settings;
     if (!reviewEnabled || !(memoryEnabled || userProfileEnabled)) return;
-    const turns = await this.ports.turns(agentId);
+    const turns = await counted;
     if (turns === 0 || turns % REVIEW_EVERY_TURNS !== 0) return;
     const chat = this.ports.model(agentId);
     if (!chat) return;
