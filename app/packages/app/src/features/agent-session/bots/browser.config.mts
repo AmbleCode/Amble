@@ -67,6 +67,7 @@ const files = [
   "next/chats.browser.test.tsx",
   "next/amble-tools.browser.test.tsx",
   "next/host-sync.browser.test.tsx",
+  "subagent-modal/modal.browser.test.tsx",
   "reports-inbox.browser.test.tsx",
 ];
 export default defineConfig({
