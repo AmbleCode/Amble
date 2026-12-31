@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { generativeUiToText } from "@getpaseo/protocol/retired-generative-ui";
 import { SaveMessageButton } from "@/features/agent-session/bots/bot-extras/save-message";
 import { AppearanceText } from "@/appearance/text";
 import { useDisclosureHold } from "@/agent-stream/disclosure";
@@ -1484,7 +1485,7 @@ const expandableBadgeStylesheet = StyleSheet.create((theme) => ({
 export const AssistantMessage = memo(function AssistantMessage({
   renderFullContent = false,
   occurrenceKey,
-  message,
+  message: written,
   timestamp,
   workspaceRoot,
   serverId,
@@ -1495,6 +1496,8 @@ export const AssistantMessage = memo(function AssistantMessage({
   sideChatKey,
 }: AssistantMessageProps) {
   const { t } = useTranslation();
+  // COMPAT(retiredGenerativeUi): a reply cached here or sent by a 0.2.9 computer can hold cards.
+  const message = useMemo(() => generativeUiToText(written), [written]);
   const renderedMessage = useMemo(
     () =>
       renderFullContent ? { text: message, capped: false } : capAssistantMessageForRender(message),

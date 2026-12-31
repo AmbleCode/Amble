@@ -30,7 +30,6 @@ import { replySpeedResources } from "@/i18n/resources/reply-speed";
 import { contextHandoffSettingResources } from "@/i18n/resources/context-handoff-setting";
 import { chatRecapCompactResources } from "@/i18n/resources/chat-recap-compact";
 import { previewSimulatorControlResources } from "@/i18n/resources/preview-simulator-control";
-import { generativeUiCardsResources } from "@/i18n/resources/generative-ui-cards";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
 import { browserPushResources } from "@/i18n/resources/browser-push";
@@ -80,7 +79,6 @@ export const koDelta = {
   contextHandoffSetting: contextHandoffSettingResources.ko,
   chatRecapCompact: chatRecapCompactResources.ko,
   previewSimulatorControl: previewSimulatorControlResources.ko,
-  generativeUiCards: generativeUiCardsResources.ko,
   failedReply: failedReplyResources.ko,
   builtInTools: builtInToolsResources.ko,
   botCostHistory: botCostHistoryResources["ko"],

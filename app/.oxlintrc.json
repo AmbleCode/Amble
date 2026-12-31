@@ -14,9 +14,7 @@
     "packages/react-native-enriched-markdown/**",
     // Third-party Kokoro sources are hash-pinned by kokoro/vendor-pins.json and verified by
     // scripts/copy-speech-assets.mjs, so the linter must not edit them.
-    "packages/server/src/server/speech/providers/local/kokoro/vendor/**",
-    // Third-party add-on reproduced from a reviewed commit (extensions/genui/NOTICE.md).
-    "extensions/genui/**"
+    "packages/server/src/server/speech/providers/local/kokoro/vendor/**"
   ],
   "plugins": ["react", "react-perf", "unicorn", "typescript", "oxc", "import", "promise"],
   "jsPlugins": ["./scripts/oxlint/paseo-plugin.mjs"],

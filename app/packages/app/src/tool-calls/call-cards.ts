@@ -6,7 +6,7 @@ import {
   botsCredentialHandoff,
   isBotsComputerTool,
 } from "@/features/agent-session/bots/computer/tool-results";
-import { parseGenerativeCard } from "@/features/agent-session/bots/generative-results/model";
+import { retiredCardCallText } from "@/features/agent-session/bots/retired-cards/model";
 import {
   deriveOwnerApprovalIntent,
   parseOwnerApprovalRequest,
@@ -24,7 +24,7 @@ import { hasNativeCodexMcpOrigin } from "@/features/mcp/conversation-mcp-apps/re
 const standingCards = new WeakMap<AgentToolCallData, boolean>();
 
 /**
- * A card the person has to see or answer: a drawing or question, an approval, a held action, a
+ * A card the person has to see or answer: an old card's words, an approval, a held action, a
  * hand-off, an offer, a proposal, a changed page or schedule. It stays out of tool-call groups and
  * stays in the chat when its turn folds. Showing it grants nothing: each card still checks who may
  * see and act on it.
@@ -40,7 +40,7 @@ export function hasStandingCard(data: AgentToolCallData): boolean {
 
 function readStandingCard({ name, status, detail }: AgentToolCallData): boolean {
   return Boolean(
-    parseGenerativeCard(name, status, detail) ||
+    retiredCardCallText(name, status, detail) ||
     parseOwnerApprovalRequest(status, detail) ||
     deriveOwnerApprovalIntent(name, status, detail) ||
     parseHeldConnectionAction(name, status, detail) ||

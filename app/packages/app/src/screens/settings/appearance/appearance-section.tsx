@@ -17,7 +17,6 @@ import { SettingsCard, SettingsRow, SettingsSelect } from "@/components/settings
 import { FormTextInput } from "@/components/ui/form-field";
 import { ThemePicker } from "@/appearance/theme-picker";
 import { AppBackgroundSection } from "@/features/navigation/app-background/section";
-import { GenerativeUiCardsSection } from "@/features/agent-session/generative-ui-cards/section";
 
 import { SelectField, type SelectFieldOption } from "@/components/ui/select-field";
 import {
@@ -521,7 +520,6 @@ export function AppearanceSection() {
         </View>
       </SettingsSection>
       <AppBackgroundSection />
-      <GenerativeUiCardsSection />
       <SettingsSection
         title={t("settings.appearance.composerIndicator.title")}
         testID="settings-appearance-indicator"

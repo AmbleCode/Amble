@@ -5371,21 +5371,6 @@ schedule-controls.tsx shows the outcome beside each saved run. All are changed. 
 keeps the outcome on its own schedule run record; the notifier's separate store, relay
 and dashboard route are not copied. The MIT notice is reproduced below.
 
-==============================================================================
-Hermes Conduit (floating live cards) - MIT
-https://github.com/kaishi00/hermes-conduit, adapted. Source files:
-ios/Conduit/Cards/FloatingLiveCardThrottle.swift,
-ios/Conduit/Cards/FloatingLiveCardController.swift,
-ios/Conduit/Cards/FloatingLiveCardOverlay.swift and
-ios/ConduitTests/RichCardTests+Floating.swift
-Copyright (c) 2026 Hermes Conduit
-
-The floating live card's controller, throttled live updates, corner snapping, float button
-and overlay are adapted into:
-app/packages/app/src/features/agent-session/bots/floating-live-card, the card row in
-app/packages/app/src/features/agent-session/bots/generative-results/row.tsx, and the
-desktop window in app/packages/desktop/src/features/agent-session/floating-live-card.
-
 HERMES CONDUIT ADAPTATIONS: UNREAD DOTS ON BOTS AND ROOMS — MIT License
 Sources: https://github.com/kaishi00/hermes-conduit-desktop (revision 9670763,
 src/renderer/src/state/botsUnread.ts, src/renderer/src/components/BotsHome.tsx,
@@ -5418,30 +5403,6 @@ people and for other Bots, from this project. Amble's implementation only lists
 titles and counts of what a Bot keeps, leaves out Hermes' who-can-see-it settings
 (ADR-0435 #9), and uses Amble's own knowledge store rather than a separate Conduit
 directory store. The MIT notice is reproduced below.
-==============================================================================
-Hermes Conduit (image cards) - MIT
-https://github.com/kaishi00/hermes-conduit, adapted. Source files:
-notifier/card_schema.py (gateway-local media rules) and
-notifier/show_tool.py (local media validation)
-Copyright (c) 2026 Hermes Conduit
-
-The local-image checks for a show_image card (allowed folders, image extensions, size,
-regular-file and symlink-safe real path checks, mtime stamping and the error wording) are
-adapted into:
-app/packages/server/src/features/agent-session/bots/generative-results/image-card.ts and
-tools.ts, with the shared card schema in
-app/packages/protocol/src/bot-generative-results.ts.
-HERMES CONDUIT ADAPTATIONS: REVIEW CARDS — MIT License
-Sources: https://github.com/kaishi00/hermes-conduit (revision 1442b62, Conduit/Cards/RichReviewCard.swift,
-Conduit/Cards/RichReviewCardViews.swift and their tests) and
-https://github.com/kaishi00/hermes-conduit-notifier (revision e3a0af4, card_schema.py, card_templates.py,
-cards/card-schema.json, tests/test_review_cards.py and tests/test_composed_cards.py)
-Copyright (c) 2026 Hermes Conduit
-Amble's show_review card (app/packages/protocol/src/bot-generative-results.ts,
-app/packages/app/src/features/agent-session/bots/generative-results/review-card.tsx and the
-model/row wiring) adapts the review-options design — Approve, Change or Skip each option,
-add notes, send once — and its cases from this project, changed for Amble's cards and
-ordinary-message answer flow. The MIT notice is reproduced below.
 HERMES CONDUIT ADAPTATIONS: REPORTS INBOX — MIT License
 Sources: https://github.com/kaishi00/hermes-conduit-notifier (revision e3a0af4,
 feed_store.py, feed_tool.py, feed_listener.py, dashboard/api/feeds.py and
@@ -5747,17 +5708,6 @@ The status mark and open-workspace shading on a folded project group in the side
 follow the idea of this project, with no code copied from it.
 
 ---
-
-GENERATIVE UI -- Apache License, Version 2.0 (bundled add-on)
-
-Source: https://github.com/anh-chu/paseo-plugin-genui (version 0.4.1,
-commit 65bf5f6d371a957cf7849054396d96470c1c894e), by anh-chu.
-Ported by its author from https://github.com/ComicBit/bb-plugin-genui
-(Apache-2.0), which wrote the DSL, component catalogue and gallery examples.
-Bundled, with changes, in app/extensions/genui/. The changes are listed in
-app/extensions/genui/NOTICE.md and the licence text is
-app/extensions/genui/LICENSE. Its Excalifont font is under the SIL Open Font
-License 1.1: app/extensions/genui/assets/fonts/Excalifont-OFL.txt.
 
 WEAR OS APP AND PHONE LINK (Android; not in F-Droid builds)
 The Wear OS app, and the Android phone app's link to it, use Google Play services

@@ -6,14 +6,10 @@ import { ScrollView, Text, View, type LayoutChangeEvent } from "react-native";
 import Svg, { Circle, Polygon, Polyline } from "react-native-svg";
 import type {
   BarChartArgs,
-  ChecklistArgs,
   LineChartArgs,
   MetricsArgs,
-  NoticeArgs,
   PieChartArgs,
   ProgressArgs,
-  QuoteArgs,
-  RecordArgs,
   TableArgs,
 } from "@getpaseo/protocol/bot-generative-results";
 import { Button } from "@/components/ui/button";
@@ -334,29 +330,6 @@ export function TableCard({ value }: { value: TableArgs }) {
   );
 }
 
-export function RecordCard({ value }: { value: RecordArgs }) {
-  return (
-    <CardFrame
-      title={value.title}
-      caption={value.subtitle}
-      badge={value.status}
-      tone={value.statusTone}
-      testID="bot-generative-record"
-    >
-      <View style={styles.list}>
-        {keyed(value.fields, (entry) => entry.label).map(({ item: field, key }) => (
-          <View key={key} style={styles.stack}>
-            <Text style={styles.heading}>{field.label}</Text>
-            <Text selectable style={styles.text}>
-              {field.value}
-            </Text>
-          </View>
-        ))}
-      </View>
-    </CardFrame>
-  );
-}
-
 export function MetricsCard({ value }: { value: MetricsArgs }) {
   return (
     <CardFrame title={value.title} caption={value.caption} testID="bot-generative-metrics">
@@ -372,67 +345,6 @@ export function MetricsCard({ value }: { value: MetricsArgs }) {
         ))}
       </View>
       <Provenance basis={value.basis} sources={value.sources} asOf={value.asOf} />
-    </CardFrame>
-  );
-}
-
-export function ChecklistCard({ value }: { value: ChecklistArgs }) {
-  const tx = useGenerativeText();
-  const done = value.items.filter((item) => item.done).length;
-  return (
-    <CardFrame
-      title={value.title}
-      caption={value.caption}
-      badge={tx("doneCount", { done, total: value.items.length })}
-      testID="bot-generative-checklist"
-    >
-      <View style={styles.list}>
-        {keyed(value.items, (entry) => entry.text).map(({ item, key }) => (
-          <View
-            key={key}
-            accessible
-            accessibilityLabel={`${item.done ? tx("done") : tx("notDone")}: ${item.text}${item.note ? `, ${item.note}` : ""}`}
-            style={styles.stack}
-          >
-            <Text selectable style={styles.text}>{`${item.done ? "✓" : "○"}  ${item.text}`}</Text>
-            {item.note ? <Text style={styles.hint}>{item.note}</Text> : null}
-          </View>
-        ))}
-      </View>
-    </CardFrame>
-  );
-}
-
-export function NoticeCard({ value }: { value: NoticeArgs }) {
-  const tx = useGenerativeText();
-  const badge = {
-    neutral: undefined,
-    positive: tx("toneGood"),
-    caution: tx("toneCaution"),
-    negative: tx("toneProblem"),
-  }[value.tone ?? "neutral"];
-  return (
-    <CardFrame title={value.title} badge={badge} tone={value.tone} testID="bot-generative-notice">
-      <Text selectable style={styles.text}>
-        {value.body}
-      </Text>
-      {keyed(value.points ?? [], (point) => point).map(({ item: point, key }) => (
-        <Text key={key} selectable style={styles.text}>{`•  ${point}`}</Text>
-      ))}
-    </CardFrame>
-  );
-}
-
-export function QuoteCard({ value }: { value: QuoteArgs }) {
-  return (
-    <CardFrame testID="bot-generative-quote">
-      <View style={styles.quote}>
-        <Text selectable style={styles.title}>
-          {value.quote}
-        </Text>
-        <Text selectable style={styles.hint}>{`— ${value.attribution}`}</Text>
-        {value.context ? <Text style={styles.source}>{value.context}</Text> : null}
-      </View>
     </CardFrame>
   );
 }

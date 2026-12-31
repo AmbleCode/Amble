@@ -77,7 +77,6 @@ import {
 } from "@/screens/settings/settings-reveal-match";
 import { usePluginDisplayName } from "@/plugins/plugin-list";
 import type { PluginPageSubject } from "@/plugins/gallery";
-import { GENERATIVE_UI_PLUGIN_ID } from "@/plugins/built-in-features";
 import {
   CONTAINERS_PLUGIN_ID,
   useHostSidebarScreens,
@@ -571,15 +570,6 @@ function SidebarPluginScreenButton({
       isSelected={isSelected}
       onSelect={handleSelect}
     />
-  );
-}
-
-/** The options of a feature that ships with Amble, which is installed as a plugin underneath. */
-function isBuiltInFeatureView(view: SettingsView): boolean {
-  return (
-    view.kind === "plugin" &&
-    view.pluginId === GENERATIVE_UI_PLUGIN_ID &&
-    view.screenId !== undefined
   );
 }
 
@@ -1526,9 +1516,7 @@ export default function SettingsScreen({
   // A plugin's page draws its own header; the compact back header names the plugin.
   // A screen with its own sidebar row reads as a settings page, not as part of the plugin's page.
   const sidebarRowTitle = usePluginSidebarRows(view, activeHostServerId).selected?.title;
-  const sidebarScreenTitle = isBuiltInFeatureView(view)
-    ? t("generativeUiCards.title")
-    : sidebarRowTitle;
+  const sidebarScreenTitle = sidebarRowTitle;
   const pluginPage = useMemo((): { serverId: string; subject: PluginPageSubject } | null => {
     if (sidebarScreenTitle !== undefined) return null;
     if (view.kind === "plugin")

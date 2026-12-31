@@ -32,7 +32,6 @@ import { replySpeedResources } from "./reply-speed";
 import { contextHandoffSettingResources } from "./context-handoff-setting";
 import { chatRecapCompactResources } from "./chat-recap-compact";
 import { previewSimulatorControlResources } from "./preview-simulator-control";
-import { generativeUiCardsResources } from "./generative-ui-cards";
 import { failedReplyResources } from "./failed-reply";
 import { builtInToolsResources } from "./built-in-tools";
 import { browserPushResources } from "./browser-push";
@@ -215,7 +214,6 @@ const ukBase = {
   contextHandoffSetting: contextHandoffSettingResources.uk,
   chatRecapCompact: chatRecapCompactResources.uk,
   previewSimulatorControl: previewSimulatorControlResources.uk,
-  generativeUiCards: generativeUiCardsResources.uk,
   failedReply: failedReplyResources.uk,
   builtInTools: builtInToolsResources.uk,
   botCostHistory: botCostHistoryResources.uk,

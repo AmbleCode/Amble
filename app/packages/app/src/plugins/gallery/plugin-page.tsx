@@ -32,7 +32,6 @@ import {
 import { useToast } from "@/contexts/toast-api-context";
 import { VSCODIUM_PLUGIN_ID, VscodiumRemove } from "@/features/plugin-inventory/extensions";
 import { useContainerWidthBelow } from "@/hooks/use-container-width";
-import { isBuiltInFeature } from "@/plugins/built-in-features";
 import { pluginExecutionApprovals, usePluginExecutionDecision } from "@/plugins/execution-approval";
 import { pluginDisplayName, pluginListQueryKey } from "@/plugins/plugin-list";
 import {
@@ -634,7 +633,7 @@ function UnlistedPluginView({
               <StatusBadge label={t("settings.plugins.status.failed")} variant="error" size="xs" />
             ) : null}
           </View>
-          {plugin && plugin.name && plugin.name !== plugin.id && !isBuiltInFeature(plugin.id) ? (
+          {plugin && plugin.name && plugin.name !== plugin.id ? (
             <Text style={styles.subline} numberOfLines={1}>
               {plugin.id}
             </Text>

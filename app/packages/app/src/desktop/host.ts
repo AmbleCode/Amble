@@ -146,16 +146,6 @@ export interface DesktopWindowChromeUpdate {
   trafficLightOffsetY?: number;
 }
 
-/** The floating live card window (desktop app only). */
-export interface DesktopFloatingLiveCardBridge {
-  isOverlayWindow: boolean;
-  open: (state: unknown) => Promise<{ ok: boolean }>;
-  close: () => Promise<{ ok: boolean }>;
-  sendState: (state: unknown) => void;
-  sendControl: (control: unknown) => void;
-  onState: (handler: (payload: unknown) => void) => () => void;
-  onControl: (handler: (payload: unknown) => void) => () => void;
-}
 /** Work on this computer (#16): the laptop's switch, grants, active work and typed requests. */
 export interface DesktopWorkActiveOperation {
   operationId: string;
@@ -1260,8 +1250,6 @@ export interface DesktopHostBridge {
   window?: DesktopWindowModuleBridge;
   /** The pop-out pet window (desktop app only). */
   petOverlay?: DesktopPetOverlayBridge;
-  /** The floating live card window (desktop app only). */
-  floatingLiveCard?: DesktopFloatingLiveCardBridge;
   /** Work on this computer (#16), desktop app only. */
   workOnThisComputer?: DesktopWorkOnThisComputerBridge;
   dialog?: DesktopDialogBridge;

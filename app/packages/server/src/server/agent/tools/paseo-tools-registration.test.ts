@@ -308,7 +308,6 @@ test("every Amble family has a host switch and unknown tools use the remaining A
     ["create_bot", "bots"],
     ["get_publish_preparation", "publishing"],
     ["cross_host_agent", "crossHost"],
-    ["show_table", "genui"],
     ["publish_artifact", "amble"],
     ["future_amble_tool", "amble"],
   ]) {

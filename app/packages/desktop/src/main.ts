@@ -2067,17 +2067,6 @@ async function bootstrap(): Promise<void> {
     requireAppRequest,
     isQuitting: () => desktopRecovery.isQuitting(),
   });
-  features.floatingLiveCard.registerDesktopFloatingLiveCard({
-    preloadPath: getPreloadPath,
-    additionalArguments: () => [
-      `--amble-host-edition=${hostDistribution.edition}`,
-      windowChromeModeArgument(DESKTOP_WINDOW_CHROME_MODE),
-      appVersionArgument(features.daemonManager.resolveDesktopAppVersion()),
-    ],
-    appUrl: app.isPackaged ? `${APP_SCHEME}://app/` : DEV_SERVER_URL,
-    requireAppRequest,
-    isQuitting: () => desktopRecovery.isQuitting(),
-  });
   startupProfilePrune = profileCatalog
     .list()
     .then((profiles) =>

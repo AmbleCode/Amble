@@ -1,7 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { buildPluginSettingsRoute } from "./settings/routes";
-import { GENERATIVE_UI_PLUGIN_ID } from "./built-in-features";
-import { useGenerativeUiDrawerStore } from "@/features/agent-session/generative-ui-cards/drawer-store";
 import { router } from "expo-router";
 import { createContext, createElement, useCallback, useContext, type ReactNode } from "react";
 import type {
@@ -125,11 +123,6 @@ export function createPluginNavigation(
   return {
     openSettings(pluginId, screenId) {
       usePanelStore.getState().showMobileAgent();
-      // Generative UI is part of Amble: its options open in place, not on a plugin page.
-      if (pluginId === GENERATIVE_UI_PLUGIN_ID) {
-        useGenerativeUiDrawerStore.getState().open(serverId);
-        return;
-      }
       const route = buildPluginSettingsRoute(serverId, pluginId, screenId);
       if (navigate) {
         navigate(route);

@@ -1,5 +1,6 @@
 import { setImmediate } from "node:timers/promises";
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { stripGenerativeUiInstructions } from "@getpaseo/protocol/retired-generative-ui";
 import type { InitialPromptHold } from "../../features/queueing/agent-limit/index.js";
 import type { AgentAttachment, AgentRecap, PromptTaskMode } from "@getpaseo/protocol/messages";
 import { autoCompactEnv } from "./auto-compact-env.js";
@@ -1853,6 +1854,15 @@ function extractSwitchSourceFromStored(storedRecord: StoredAgentRecord) {
 
 const PROVIDER_AVAILABILITY_TTL_MS = 60_000;
 const PROVIDER_AVAILABILITY_ERROR_TTL_MS = 10_000;
+
+/** COMPAT(retiredGenerativeUi): an agent made before 0.2.10 still carries its card instructions. */
+function withoutGenerativeUiInstructions(config: AgentSessionConfig): AgentSessionConfig {
+  if (!config.systemPrompt) return config;
+  const systemPrompt = stripGenerativeUiInstructions(config.systemPrompt);
+  if (systemPrompt === config.systemPrompt) return config;
+  const { systemPrompt: _retired, ...rest } = config;
+  return systemPrompt ? { ...rest, systemPrompt } : rest;
+}
 
 export class AgentManager {
   /** Host-only support for trusted per-request admission inside the foreground queue. */
@@ -14695,7 +14705,9 @@ export class AgentManager {
     });
     // Provider configuration is a host-owned typed transform of reviewed input.
     declareExternalMcpServers(normalizedConfig.mcpServers);
-    const storedConfig = stripInternalAmbleMcpServer(normalizedConfig);
+    const storedConfig = withoutGenerativeUiInstructions(
+      stripInternalAmbleMcpServer(normalizedConfig),
+    );
     if (
       storedConfig.managerCoordinator &&
       (projectMcpServers(storedConfig.mcpServers).externalServers.amble ||
