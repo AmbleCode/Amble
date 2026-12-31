@@ -185,6 +185,7 @@ export class ScheduleSession {
             .filter((schedule) => this.supportsCadence(schedule.cadence))
             .map((schedule) => this.toScheduleSummary(schedule)),
           error: null,
+          schedulerStalledSince: this.scheduleService.stalledSince?.(schedules) ?? null,
         },
       });
     } catch (error) {

@@ -2321,6 +2321,8 @@ export const AgentTimelineItemPayloadSchema: z.ZodType<AgentTimelineItem, unknow
     type: z.literal("notification"),
     level: z.enum(["info", "warning", "error"]),
     message: z.string(),
+    /** A matter the person can ask not to hear about again (bot.proactivity "mute"). */
+    nudgeId: z.string().optional(),
   }),
   z.object({
     type: z.literal("compaction"),

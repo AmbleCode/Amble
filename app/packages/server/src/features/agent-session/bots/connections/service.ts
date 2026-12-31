@@ -1841,6 +1841,11 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     if (ownerId !== "owner") fail("BOT_CONNECTIONS_DENIED");
     return !!(await this.ports.persistence.loadReservation(ownerId, agentId));
   }
+  /** True when this Bot has any connected account or app tool bound to it. */
+  async hasBindings(ownerId: string, agentId: string): Promise<boolean> {
+    if (ownerId !== "owner") fail("BOT_CONNECTIONS_DENIED");
+    return (await this.load(ownerId)).bindings.some((binding) => binding.agentId === agentId);
+  }
   async agentTarget(access: BotsConnectionsAccess): Promise<BotConnectionTarget> {
     await this.check(access);
     if (access.actor !== "agent" || !access.agentId) fail("BOT_CONNECTIONS_DENIED");

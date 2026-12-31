@@ -12,7 +12,10 @@ export class BotsProactivityError extends Error {
 }
 
 /** Owner-session entry for the proactivity setting. Owner authority is checked before parsing and before the write. */
-export function createBotsProactivityRpc(store: Pick<ProactivitySettingsStore, "get" | "update">) {
+export function createBotsProactivityRpc(
+  store: Pick<ProactivitySettingsStore, "get" | "update">,
+  nudges?: { dismiss(agentId: string, nudgeId: string): Promise<boolean> },
+) {
   return {
     async execute(
       access: { ownerAllowed(): boolean },
@@ -23,6 +26,11 @@ export function createBotsProactivityRpc(store: Pick<ProactivitySettingsStore, "
       if (!parsed.success) throw new BotsProactivityError("BOT_PROACTIVITY_INVALID");
       if (parsed.data.action === "get") return store.get();
       if (!access.ownerAllowed()) throw new BotsProactivityError("BOT_PROACTIVITY_DENIED");
+      if (parsed.data.action === "mute") {
+        if (!(await nudges?.dismiss(parsed.data.agentId, parsed.data.nudgeId)))
+          throw new BotsProactivityError("BOT_PROACTIVITY_INVALID");
+        return store.get();
+      }
       return store.update(parsed.data.settings);
     },
   };

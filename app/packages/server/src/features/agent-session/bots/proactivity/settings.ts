@@ -29,6 +29,8 @@ export const ProactivitySettingsSchema = z.object({
   lookEvery: z.enum(LOOK_EVERY).nullable(),
   /** Kinds of action they have said a Bot may take without asking first. */
   allowedWithoutAsking: Items,
+  /** Don't wake a Bot for a repeating look when nothing has happened. */
+  skipQuietLooks: z.boolean(),
 });
 
 export type ProactivitySettings = z.infer<typeof ProactivitySettingsSchema>;
@@ -44,6 +46,7 @@ export const DEFAULT_PROACTIVITY_SETTINGS: ProactivitySettings = {
   lookTimes: ["morning"],
   lookEvery: null,
   allowedWithoutAsking: [],
+  skipQuietLooks: true,
 };
 
 /**
