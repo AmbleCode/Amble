@@ -19,6 +19,7 @@ import { settingsStyles } from "@/styles/settings";
 import type { Theme } from "@/styles/theme";
 import {
   canRefresh,
+  canReplaceSignIn,
   canReset,
   duplicateLabel,
   formatCooldownTime,
@@ -47,6 +48,10 @@ export interface PoolConnectionActions {
   toggle(connection: PoolConnectionSummary): void;
   edit(connection: PoolConnectionSummary): void;
   signIn(connection: PoolConnectionSummary): void;
+  /** Replace a saved login with a new one. Absent on a computer that cannot. */
+  signInAgain?(entry: PoolEntrySummary): void;
+  /** Stop what is running for a connection that is about to be removed. */
+  removing?(connection: PoolConnectionSummary): Promise<void>;
   /** Open the agent's setup, which explains how to install it. */
   setUpAgent?(connection: PoolConnectionSummary, agent: MissingAgent): void;
 }
@@ -138,7 +143,7 @@ function ConnectionItems({
   return (
     <>
       {toggleLabel ? <DropdownMenuItem onSelect={toggle}>{toggleLabel}</DropdownMenuItem> : null}
-      {connection.cliSignIn ? (
+      {connection.cliSignIn && !(actions.signInAgain && canReplaceSignIn(entry)) ? (
         <DropdownMenuItem onSelect={signIn}>{t("credentialPool.menu.signIn")}</DropdownMenuItem>
       ) : null}
       {editable ? (
@@ -164,6 +169,7 @@ function RowMenu({
   const refresh = useCallback(() => onAction(entry, "refresh"), [entry, onAction]);
   const reset = useCallback(() => onAction(entry, "reset"), [entry, onAction]);
   const remove = useCallback(() => onAction(entry, "remove"), [entry, onAction]);
+  const signInAgain = useCallback(() => connections?.signInAgain?.(entry), [connections, entry]);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -178,6 +184,11 @@ function RowMenu({
       <DropdownMenuContent align="end" width={220}>
         {connections && entry.connection ? (
           <ConnectionItems entry={entry} connection={entry.connection} actions={connections} />
+        ) : null}
+        {connections?.signInAgain && canReplaceSignIn(entry) ? (
+          <DropdownMenuItem onSelect={signInAgain}>
+            {t("credentialPool.menu.signInAgain")}
+          </DropdownMenuItem>
         ) : null}
         {moveTarget(index, count, "up") !== null ? (
           <DropdownMenuItem onSelect={up}>{t("credentialPool.menu.moveUp")}</DropdownMenuItem>

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { PoolEntrySummary } from "@getpaseo/protocol/credential-pool";
 import {
   canRefresh,
+  canReplaceSignIn,
   canReset,
   defaultLabel,
   duplicateLabel,
@@ -11,6 +12,7 @@ import {
   newEntries,
   providerTitle,
   reasonTranslationKey,
+  removalMessageKey,
   sourceNote,
   statusView,
 } from "./model";
@@ -157,5 +159,32 @@ describe("newEntries and defaultLabel", () => {
   it("numbers a default label by provider", () => {
     expect(defaultLabel("anthropic", [entry({ id: "a" })])).toBe("Claude 2");
     expect(defaultLabel("openai", [])).toBe("OpenAI 1");
+  });
+});
+
+describe("sign in again and removal", () => {
+  const copy = {
+    id: "claude-work",
+    provider: "claude",
+    kind: "account" as const,
+    enabled: true,
+    cliSignIn: true,
+    providerCopy: true,
+  };
+
+  it("replaces only a saved sign-in the person made", () => {
+    const saved = entry({ authType: "oauth", source: "manual:oauth" });
+    expect(canReplaceSignIn(saved)).toBe(true);
+    expect(canReplaceSignIn({ ...saved, source: "claude_code" })).toBe(false);
+    expect(canReplaceSignIn({ ...saved, connection: copy })).toBe(false);
+    expect(canReplaceSignIn(entry())).toBe(false);
+  });
+
+  it("names the folder only for a copy that owns it", () => {
+    expect(removalMessageKey(entry({ connection: { ...copy, ownsSignInFolder: true } }))).toBe(
+      "credentialPool.remove.copyMessage",
+    );
+    expect(removalMessageKey(entry({ connection: copy }))).toBe("credentialPool.remove.cliMessage");
+    expect(removalMessageKey(entry())).toBe("credentialPool.remove.message");
   });
 });

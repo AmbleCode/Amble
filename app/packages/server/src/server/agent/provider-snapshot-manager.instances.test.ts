@@ -121,6 +121,17 @@ describe("provider snapshot manager instances", () => {
     expect(environment).toMatchObject({ env: { INSTANCE_KEY: "sk-work" } });
   });
 
+  test("account setup for a copy launches with the copy's own settings", async () => {
+    manager.replacePluginProviders([plugin("inst", hooks())]);
+    useInstance();
+    await manager.setInstanceSecrets("work", { apiKey: "sk-work" });
+
+    const setup = await manager.resolveProviderSetup("work");
+
+    expect(setup.settings?.env).toMatchObject({ INSTANCE_KEY: "sk-work" });
+    expect(setup.settings?.unsetEnv).toContain("INSTANCE_AMBIENT");
+  });
+
   test("a locator the instance hook sets reaches a usage source that reads that locator", async () => {
     manager.replacePluginProviders([
       plugin("inst", hooks({ resolveInstance: () => ({ env: { HOME: "/instance-home" } }) })),

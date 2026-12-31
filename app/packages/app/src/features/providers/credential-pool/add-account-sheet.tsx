@@ -26,6 +26,11 @@ export interface PoolAddFlows {
   /** Agents whose own CLI can sign in on this computer. */
   cliAgents: ReadonlyArray<{ id: string; label: string }>;
   cliSignIn(agent: string): void;
+  /**
+   * Add a Claude or Codex account as a provider copy and sign it in. When present this is the one
+   * way to sign in to those two.
+   */
+  copySignIn?(agent: PoolCliAgent): void;
   /** Claude and Codex when the computer can also sign them in with their own CLI. */
   signInCliAgents?: readonly PoolCliAgent[];
   /** The agent program a sign-in for this pool provider needs, when it is not installed. */
@@ -266,16 +271,20 @@ function ChooseStep({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const claude = useCallback(
-    () => onChoose(signInStep("claude", flows?.signInCliAgents)),
-    [flows, onChoose],
+  const signIn = useCallback(
+    (agent: PoolCliAgent) => {
+      if (!flows?.copySignIn) return onChoose(signInStep(agent, flows?.signInCliAgents));
+      onClose();
+      flows.copySignIn(agent);
+    },
+    [flows, onChoose, onClose],
   );
-  const codex = useCallback(
-    () => onChoose(signInStep("codex", flows?.signInCliAgents)),
-    [flows, onChoose],
-  );
+  const claude = useCallback(() => signIn("claude"), [signIn]);
+  const codex = useCallback(() => signIn("codex"), [signIn]);
   const hint = (agent: PoolCliAgent, code: string) =>
-    flows?.signInCliAgents?.includes(agent) ? t("credentialPool.sheet.chooseMethodHint") : code;
+    flows?.copySignIn || flows?.signInCliAgents?.includes(agent)
+      ? t("credentialPool.sheet.chooseMethodHint")
+      : code;
   // The screen's flows open their own sheet, so this one closes first.
   const key = useCallback(() => {
     if (!flows) return onChoose("key");

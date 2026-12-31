@@ -21,7 +21,14 @@ import { ProviderGlyph } from "./provider-glyph";
  * The provider copies of one computer, listed beside its accounts and keys. A row opens the copy's
  * own detail. Hidden on hosts that cannot make copies.
  */
-export function ProviderCopiesSection({ serverId }: { serverId: string }) {
+export function ProviderCopiesSection({
+  serverId,
+  listedAsAccounts,
+}: {
+  serverId: string;
+  /** Copies already shown as rows in Accounts and keys, which is their one place. */
+  listedAsAccounts?: readonly string[];
+}) {
   const { t } = useTranslation();
   const supported = useHostFeature(serverId, "providerInstances");
   const connected = useHostRuntimeIsConnected(serverId);
@@ -43,8 +50,13 @@ export function ProviderCopiesSection({ serverId }: { serverId: string }) {
     [open],
   );
   const copies = useMemo(
-    () => (config ? listProviderCopies(entries ?? [], config.providers) : []),
-    [config, entries],
+    () =>
+      config
+        ? listProviderCopies(entries ?? [], config.providers).filter(
+            (entry) => !listedAsAccounts?.includes(entry.provider),
+          )
+        : [],
+    [config, entries, listedAsAccounts],
   );
   if (!supported || !connected || !config) return null;
 
