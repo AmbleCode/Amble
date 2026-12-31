@@ -34,6 +34,7 @@ import {
   subagentsNeedAnswer,
   useSubagentsForParent,
 } from "@/subagents";
+import { useSubagentOpener } from "@/subagents/opener";
 import { ParentAgentPill } from "@/subagents/parent";
 import type { SubagentRow } from "@/subagents";
 import { SubagentsTrack } from "@/subagents/track";
@@ -113,6 +114,8 @@ export const AgentTracks = memo(function AgentTracks({
   const closeSubagent = useCloseSubagent({ serverId, workspaceId });
   const archiveProviderSubagent = useArchiveProviderSubagent(serverId);
   const detachSubagent = useDetachSubagent();
+  // Bots shows subagents over its own chat; elsewhere they open in the workspace.
+  const opener = useSubagentOpener();
   const openSubagentTarget = useCallback(
     (target: WorkspaceTabTarget) => {
       openPreferredWorkspaceTarget({
@@ -127,6 +130,13 @@ export const AgentTracks = memo(function AgentTracks({
   );
   const handleOpenSubagent = useCallback(
     ({ serverId: targetServerId, agentId: subagentId }: AgentAddress) => {
+      const shown = opener?.({
+        kind: "agent",
+        serverId: targetServerId,
+        agentId: subagentId,
+        listed: true,
+      });
+      if (shown) return;
       const session = useSessionStore.getState().sessions[targetServerId];
       const agent = session?.agents.get(subagentId) ?? session?.agentDetails.get(subagentId);
       // A subagent in another workspace lives in that workspace's tabs.
@@ -143,24 +153,27 @@ export const AgentTracks = memo(function AgentTracks({
       }
       openSubagentTarget({ kind: "agent", agentId: subagentId });
     },
-    [openSubagentTarget, serverId, workspaceId],
+    [opener, openSubagentTarget, serverId, workspaceId],
   );
   const handleOpenProviderSubagent = useCallback(
     (ownerAgentId: string, subagentId: string) => {
+      if (opener?.({ kind: "provider", serverId, parentAgentId: ownerAgentId, subagentId })) return;
       openSubagentTarget({
         kind: "provider_subagent",
         parentAgentId: ownerAgentId,
         subagentId,
       });
     },
-    [openSubagentTarget],
+    [opener, openSubagentTarget, serverId],
   );
   const localSheetTabFor = useSubagentSheetTab(workspace.key, tabId);
   // A child on another computer opens in that computer's workspace, never as a sheet here.
   const sheetTabFor = useCallback(
     (row: SubagentRow) =>
-      row.kind === "paseo" && row.address.serverId !== serverId ? null : localSheetTabFor(row),
-    [localSheetTabFor, serverId],
+      opener || (row.kind === "paseo" && row.address.serverId !== serverId)
+        ? null
+        : localSheetTabFor(row),
+    [localSheetTabFor, opener, serverId],
   );
   const trackViewportRef = useRef<View | null>(null);
   const handleOpenChanges = useCallback(() => {

@@ -34,6 +34,7 @@ import {
 import { ForkHiddenProvider } from "@/hooks/fork-chat-destination";
 import { useImportSession } from "@/hooks/use-import-session";
 import { AgentConversationPanel } from "@/panels/agent-panel";
+import { SubagentOpenerContext, type SubagentOpener } from "@/subagents/opener";
 import { HideParentReturnContext } from "@/subagents/parent";
 import {
   PaneFocusProvider,
@@ -54,6 +55,7 @@ import { BotSettingsToggle } from "./bot-settings-pane";
 import type { BotsCompanionView } from "./computer/companion-view";
 import { BotsFilesPane } from "./next/companion-files";
 import { styles } from "./styles";
+import { useBotsSubagentModal } from "./subagent-modal";
 import {
   getHostRuntimeStore,
   useHostRuntimeConnectionStatuses,
@@ -128,6 +130,7 @@ function ChatColumn({
   status,
   pane,
   focus,
+  opener,
 }: {
   serverId: string;
   agentId: string | null;
@@ -135,6 +138,7 @@ function ChatColumn({
   status: string | undefined;
   pane: PaneContextValue;
   focus: ReturnType<typeof createPaneFocusContextValue>;
+  opener: SubagentOpener;
 }) {
   const { t } = useTranslation();
   const unreachable = useComputerUnreachable(status);
@@ -159,9 +163,11 @@ function ChatColumn({
     <View style={styles.conversationChat}>
       <PaneProvider value={pane}>
         <PaneFocusProvider value={focus}>
-          <HideParentReturnContext value>
-            <AgentConversationPanel />
-          </HideParentReturnContext>
+          <SubagentOpenerContext.Provider value={opener}>
+            <HideParentReturnContext value>
+              <AgentConversationPanel />
+            </HideParentReturnContext>
+          </SubagentOpenerContext.Provider>
         </PaneFocusProvider>
       </PaneProvider>
     </View>
@@ -502,10 +508,18 @@ function BotsWorkspaceConversation({
     () => ({ ...basePane, openFileInWorkspace: fileModal.open }),
     [basePane, fileModal.open],
   );
+  // A subagent opens over this chat, which gives up keyboard focus while it is covered.
+  const subagentModal = useBotsSubagentModal({
+    serverId: selection.serverId,
+    agentId,
+    workspaceId,
+    basePane,
+  });
+  const chatFocused = interactive && !subagentModal.isOpen;
   const focus = useMemo(
     () =>
-      createPaneFocusContextValue({ isWorkspaceFocused: interactive, isPaneFocused: interactive }),
-    [interactive],
+      createPaneFocusContextValue({ isWorkspaceFocused: interactive, isPaneFocused: chatFocused }),
+    [chatFocused, interactive],
   );
   const browserHere = useBrowserOnThisDevice(deviceBrowser);
   // "Allow browser access" in the Computer pane: the same grant the settings panel makes, for the tab
@@ -568,6 +582,7 @@ function BotsWorkspaceConversation({
       status={hostStatuses.get(selection.serverId)}
       pane={pane}
       focus={focus}
+      opener={subagentModal.opener}
     />
   );
   return (
@@ -614,6 +629,7 @@ function BotsWorkspaceConversation({
       )}
       {interactive && importSession.sheet}
       {interactive && fileModal.modal}
+      {interactive && subagentModal.modal}
     </>
   );
 }

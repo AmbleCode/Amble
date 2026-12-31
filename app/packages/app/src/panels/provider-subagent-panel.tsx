@@ -21,6 +21,7 @@ import { providerSubagentTabLabel } from "@/panels/tab-labels";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import type { SheetTab } from "@/stores/workspace-layout-store";
+import { useSubagentOpener } from "@/subagents/opener";
 import { ParentAgentCallout } from "@/subagents/parent";
 import { type SubagentRow, useSubagentsForParent } from "@/subagents/select";
 import { useSettings } from "@/hooks/use-settings";
@@ -255,7 +256,12 @@ function ProviderSubagentPanel() {
     isCompact,
     trackBarHeight,
   );
-  const sheetTabFor = useSubagentSheetTab(workspace.key, tabId);
+  const localSheetTabFor = useSubagentSheetTab(workspace.key, tabId);
+  const opener = useSubagentOpener();
+  const sheetTabFor = useCallback(
+    (row: SubagentRow) => (opener ? null : localSheetTabFor(row)),
+    [localSheetTabFor, opener],
+  );
   const openOutsideDirectory = useOpenOutsideWorkspaceFolder(workspace.serverId);
   const openWorkspaceDirectory = useCallback(
     (directoryPath: string) => {

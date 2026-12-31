@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import { PressHighlight } from "@/components/ui/press-highlight";
-import { navigateToAgent } from "@/utils/navigate-to-agent";
+import { useOpenAgentLink } from "@/subagents/opener";
 import { tx } from "../review-delegate";
 import { dismissTagReceipt, useTagReceipts, type TagReceipt } from "./composer-tags";
 import type { TagSource } from "./targets";
@@ -14,9 +14,10 @@ const Receipt = memo(function Receipt({
   receipt,
 }: TagSource & { receipt: TagReceipt }) {
   const { t } = useTranslation();
+  const openAgentLink = useOpenAgentLink();
   const open = useCallback(
-    () => void navigateToAgent({ serverId: receipt.serverId, agentId: receipt.agentId }),
-    [receipt],
+    () => openAgentLink({ serverId: receipt.serverId, agentId: receipt.agentId }),
+    [openAgentLink, receipt],
   );
   const dismiss = useCallback(
     () => dismissTagReceipt({ serverId, agentId }, receipt.id),
