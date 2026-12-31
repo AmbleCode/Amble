@@ -166,7 +166,9 @@ final class AmbleCarPlay {
     controls = controlsFromSnapshot()
     refreshHomeLists()
     let target = stateFromSnapshot()
-    if isBrowsing, target == .listening || target == .responding {
+    // A call the phone is still placing needs the voice screen too: recording is only allowed
+    // while it is up.
+    if isBrowsing, target == .listening || target == .responding || snapshot.voice.starting == true {
       returnToVoiceScreen(presenting: target)
       return
     }
@@ -181,6 +183,13 @@ final class AmbleCarPlay {
     guard let home else { return }
     let handlers = makeBrowseHandlers()
     refreshBotsTab(handlers: handlers)
+    home.jobs.updateSections(
+      CarPlayBrowseTemplateFactory.jobSections(jobs: snapshot.jobs ?? [], handlers: handlers))
+    let needsYou = snapshot.jobs?.contains { $0.needsYou } == true
+    if home.jobs.showsTabBadge != needsYou {
+      home.jobs.showsTabBadge = needsYou
+      home.tabBar.updateTemplates(self.home?.templates(chatsFirst: preferences.choosesChatFirst) ?? [])
+    }
     home.chats.updateSections(
       CarPlayBrowseTemplateFactory.chatSections(
         chats: snapshot,
@@ -449,6 +458,18 @@ final class AmbleCarPlay {
           self.newCall(botId: botId)
         }
       },
+      openJob: { [weak self] chatId in
+        MainActor.assumeIsolated {
+          guard let self, self.isCurrent(generation) else { return }
+          self.startCall(["type": "openChat", "chatId": chatId])
+        }
+      },
+      runShortcut: { [weak self] shortcutId in
+        MainActor.assumeIsolated {
+          guard let self, self.isCurrent(generation) else { return }
+          self.startCall(["type": "shortcut", "shortcutId": shortcutId])
+        }
+      },
       selectHost: { [weak self] hostId in
         guard let self, self.isCurrent(generation) else { return }
         self.sendAction(["type": "selectHost", "hostId": hostId])
@@ -466,22 +487,24 @@ final class AmbleCarPlay {
 
   @MainActor
   private func newCall(botId: String? = nil) {
-    guard isConnected else { return }
-    returnToVoiceScreen(presenting: .processing)
-    pendingPresentationState = .processing
-    forward(.processing)
     var action: [String: Any] = ["type": "newCall"]
     action["botId"] = botId
-    sendAction(action)
+    startCall(action)
   }
 
   @MainActor
   private func openChat(_ chat: AmbleCarPlaySnapshot.Chat) {
+    startCall(["type": "openChat", "chatId": chat.id])
+  }
+
+  /// Brings the voice screen up at once and asks the phone to place the call.
+  @MainActor
+  private func startCall(_ action: [String: Any]) {
     guard isConnected else { return }
     returnToVoiceScreen(presenting: .processing)
     pendingPresentationState = .processing
     forward(.processing)
-    sendAction(["type": "openChat", "chatId": chat.id])
+    sendAction(action)
   }
 
   @MainActor

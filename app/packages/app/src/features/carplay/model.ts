@@ -8,6 +8,7 @@
 
 export const CARPLAY_MAX_LIST_ITEMS = 12;
 /** With New voice call at the top, a chat list holds twelve rows while driving. */
+export const CARPLAY_MAX_SHORTCUTS = 8;
 export const CARPLAY_MAX_CHATS = 11;
 const MAX_TEXT = 80;
 const MAX_ID = 200;
@@ -42,6 +43,14 @@ export interface CarPlayHostInput {
   online: boolean;
 }
 
+/** A Bot chat whose work is running or waits for the person. */
+export interface CarPlayJob {
+  id: string;
+  title: string;
+  detail: string;
+  needsYou: boolean;
+}
+
 export interface CarPlayBotInput {
   id: string;
   name: string;
@@ -63,6 +72,10 @@ export interface CarPlayChatInput {
   agentId: string;
   updatedAt: number;
   archived?: boolean;
+  /** The chat's agent is working. */
+  running?: boolean;
+  /** The chat's agent waits for an approval or an answer. */
+  needsYou?: boolean;
 }
 
 export interface CarPlayHostRow {
@@ -118,6 +131,10 @@ export interface CarPlayBuildInput {
   voiceAvailable: boolean;
   microphoneDenied: boolean;
   voice: CarPlayVoiceInput;
+  /** Saved prompts; the car lists their titles. */
+  shortcuts?: readonly { id: string; title: string }[];
+  /** A call from the car is waiting for its computer to connect. */
+  connecting?: boolean;
 }
 
 export interface CarPlaySnapshot {
@@ -131,6 +148,8 @@ export interface CarPlaySnapshot {
   placeholder: string | null;
   /** Why the Voice tab lists no Bots; null while it lists some. */
   botsPlaceholder: string | null;
+  jobs: CarPlayJob[];
+  shortcuts: { id: string; title: string }[];
   voice: {
     state: CarPlayVoiceState;
     muted: boolean;
@@ -284,6 +303,39 @@ function chatList(input: CarPlayBuildInput): {
   };
 }
 
+/** What needs the person first, then what is running; newest first within each. */
+function jobRows(input: CarPlayBuildInput): CarPlayJob[] {
+  return input.chats
+    .filter((chat) => !chat.archived && (chat.needsYou || chat.running))
+    .sort(
+      (left, right) =>
+        Number(right.needsYou ?? false) - Number(left.needsYou ?? false) ||
+        right.updatedAt - left.updatedAt,
+    )
+    .slice(0, CARPLAY_MAX_LIST_ITEMS)
+    .map((chat) => ({
+      id: chat.id,
+      title: cleanText(chat.title) || "New chat",
+      detail: `${chat.needsYou ? "Needs you" : "Working"} · ${cleanText(chat.botName)}`,
+      needsYou: chat.needsYou === true,
+    }));
+}
+
+function shortcutRows(input: CarPlayBuildInput): { id: string; title: string }[] {
+  return (input.shortcuts ?? [])
+    .slice(0, CARPLAY_MAX_SHORTCUTS)
+    .map((row) => ({ id: row.id, title: cleanText(row.title) }));
+}
+
+/** A call still being placed, or waiting for its computer, shows as starting. */
+function callProgress(
+  input: CarPlayBuildInput,
+  state: CarPlayVoiceState,
+): { state: CarPlayVoiceState; starting: boolean } {
+  if (input.connecting) return { state: "processing", starting: true };
+  return { state, starting: input.voice.active === true && input.voice.phase === "starting" };
+}
+
 function hostRows(input: readonly CarPlayHostInput[]): CarPlayHostRow[] {
   const rows: CarPlayHostRow[] = [];
   for (const host of input) {
@@ -403,11 +455,12 @@ export function buildCarPlaySnapshot(input: CarPlayBuildInput): CarPlaySnapshot 
     activeChatId: cleanId(input.activeChatId),
     placeholder,
     botsPlaceholder: bots.length > 0 ? null : botsPlaceholder(input, hosts),
+    jobs: jobRows(input),
+    shortcuts: shortcutRows(input),
     voice: {
-      state: voice.state,
+      ...callProgress(input, voice.state),
       muted: input.voice.muted === true,
       canStopReply: input.voice.phase === "playing",
-      starting: input.voice.active === true && input.voice.phase === "starting",
       activeBotName: active.name,
       activePicture: active.picture,
       activeColors: active.colors,

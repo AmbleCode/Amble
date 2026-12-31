@@ -19,6 +19,8 @@ struct CarPlayBrowseHandlers {
   var newCall: () -> Void = {}
   var selectBot: (String) -> Void = { _ in }
   var callBot: (String) -> Void = { _ in }
+  var openJob: (String) -> Void = { _ in }
+  var runShortcut: (String) -> Void = { _ in }
   var selectHost: (String) -> Void = { _ in }
 }
 
@@ -226,7 +228,27 @@ enum CarPlayBrowseTemplateFactory {
     attachedChatID: String?,
     handlers: CarPlayBrowseHandlers
   ) -> [CPListSection] {
-    var sections = [CPListSection(items: [newVoiceCallItem(handlers: handlers)])]
+    var top = [newVoiceCallItem(handlers: handlers)]
+    if let chat = (chats.pinnedChats + chats.recentChats).first(where: { $0.id == attachedChatID }) {
+      top.append(
+        row(
+          chat.title, detail: "Continue",
+          image: botPicture(for: chat.botId, in: chats.bots) ?? symbolImage("bubble.left.fill")
+        ) { handlers.openChat(chat) })
+    }
+    var sections = [CPListSection(items: top)]
+    if let shortcuts = chats.shortcuts, !shortcuts.isEmpty {
+      sections.append(
+        CPListSection(
+          items: shortcuts.map { shortcut in
+            row(shortcut.title, detail: nil, image: symbolImage("bolt.fill")) {
+              handlers.runShortcut(shortcut.id)
+            }
+          },
+          header: "Shortcuts",
+          sectionIndexTitle: nil
+        ))
+    }
     if !chats.pinnedChats.isEmpty {
       sections.append(
         CPListSection(
@@ -290,10 +312,36 @@ enum CarPlayBrowseTemplateFactory {
     }
   }
 
+  private static func row(
+    _ title: String, detail: String?, image: UIImage, action: @escaping @MainActor () -> Void
+  ) -> CPListItem {
+    let item = CPListItem(text: title, detailText: detail, image: image)
+    item.handler = { _, completion in
+      CarPlayMainThread.run {
+        action()
+        completion()
+      }
+    }
+    return item
+  }
+
+  /// Bot work that is running or waits for an answer; a tap calls into that chat.
+  static func jobSections(
+    jobs: [AmbleCarPlaySnapshot.Job], handlers: CarPlayBrowseHandlers
+  ) -> [CPListSection] {
+    let items = jobs.prefix(drivingItemCap).map { job in
+      row(
+        job.title, detail: job.detail,
+        image: symbolImage(job.needsYou ? "exclamationmark.circle.fill" : "clock.fill")
+      ) { handlers.openJob(job.id) }
+    }
+    return items.isEmpty ? [] : [CPListSection(items: items)]
+  }
+
   static func jobsTemplate(handlers: CarPlayBrowseHandlers) -> CPListTemplate {
-    let template = CPListTemplate(title: "Voice Jobs", sections: [])
-    template.emptyViewTitleVariants = ["No Voice Jobs"]
-    template.emptyViewSubtitleVariants = ["Voice jobs aren't available in Amble yet."]
+    let template = CPListTemplate(title: "Jobs", sections: [])
+    template.emptyViewTitleVariants = ["Nothing running"]
+    template.emptyViewSubtitleVariants = ["Bot work shows here while it runs or needs you."]
     return template
   }
 

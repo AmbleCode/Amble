@@ -491,3 +491,62 @@ describe("the Bot a car call goes to", () => {
     expect(pickCarPlayBot(bots, { selected: null })?.id).toBe("scout");
   });
 });
+
+describe("jobs and waiting in the car", () => {
+  const chat = (id: string, more: object) => ({
+    id,
+    title: id,
+    botId: "scout",
+    botName: "Scout",
+    serverId: "h",
+    agentId: id,
+    updatedAt: 1,
+    archived: false,
+    ...more,
+  });
+  const base = {
+    signedIn: true,
+    accessBlocked: false,
+    admitted: true,
+    hostsLoaded: true,
+    hosts: [{ id: "h", name: "Mac", online: true }],
+    bots: [],
+    chats: [],
+    chatsLoading: false,
+    pinnedChatIds: [],
+    selectedHostId: null,
+    selectedBotId: null,
+    activeChatId: null,
+    voiceAvailable: true,
+    microphoneDenied: false,
+    voice: {
+      phase: "disabled",
+      active: false,
+      muted: false,
+      activeBotId: null,
+      chatTitle: null,
+      error: null,
+      interrupted: false,
+    },
+  } as Parameters<typeof buildCarPlaySnapshot>[0];
+
+  it("lists what needs the person first, and leaves out finished work", () => {
+    const snapshot = buildCarPlaySnapshot({
+      ...base,
+      chats: [
+        chat("working", { running: true, updatedAt: 9 }),
+        chat("done", {}),
+        chat("asking", { needsYou: true }),
+      ],
+    });
+    expect(snapshot.jobs.map((job) => [job.id, job.detail, job.needsYou])).toEqual([
+      ["asking", "Needs you · Scout", true],
+      ["working", "Working · Scout", false],
+    ]);
+  });
+
+  it("shows a call as starting while its computer is still connecting", () => {
+    const snapshot = buildCarPlaySnapshot({ ...base, connecting: true });
+    expect(snapshot.voice).toMatchObject({ state: "processing", starting: true });
+  });
+});

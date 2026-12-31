@@ -124,6 +124,10 @@ function actionOf(payload: Record<string, unknown>): CarPlayAction | null {
       const chatId = id(payload.chatId);
       return chatId ? { type: "openChat", chatId } : null;
     }
+    case "shortcut": {
+      const shortcutId = id(payload.shortcutId);
+      return shortcutId ? { type: "shortcut", shortcutId } : null;
+    }
     case "selectBot": {
       const botId = id(payload.botId);
       return botId ? { type: "selectBot", botId } : null;

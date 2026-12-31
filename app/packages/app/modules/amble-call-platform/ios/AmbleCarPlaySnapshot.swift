@@ -33,6 +33,20 @@ struct AmbleCarPlaySnapshot: Codable {
     let agentId: String
   }
 
+  /// A Bot chat whose work is running or waits for an answer.
+  struct Job: Codable {
+    let id: String
+    let title: String
+    let detail: String
+    let needsYou: Bool
+  }
+
+  /// A prompt saved on the phone; the car shows its title and sends its id.
+  struct Shortcut: Codable {
+    let id: String
+    let title: String
+  }
+
   struct Voice: Codable {
     let state: String
     let muted: Bool
@@ -58,6 +72,8 @@ struct AmbleCarPlaySnapshot: Codable {
   let placeholder: String?
   /// Why the Voice tab lists no Bots.
   let botsPlaceholder: String?
+  let jobs: [Job]?
+  let shortcuts: [Shortcut]?
   var voice: Voice
 
   static let empty = AmbleCarPlaySnapshot(
@@ -70,6 +86,8 @@ struct AmbleCarPlaySnapshot: Codable {
     activeChatId: nil,
     placeholder: "Loading…",
     botsPlaceholder: nil,
+    jobs: nil,
+    shortcuts: nil,
     voice: Voice(
       state: "ready", muted: false, canStopReply: false, activeBotName: nil, chatTitle: nil,
       activePicture: nil, activeColors: nil, starting: false, errorTitleVariants: []))
@@ -156,6 +174,18 @@ struct AmbleCarPlaySnapshot: Codable {
       activeChatId: raw.activeChatId.flatMap(validId),
       placeholder: message(raw.placeholder),
       botsPlaceholder: message(raw.botsPlaceholder),
+      jobs: (raw.jobs ?? []).compactMap { job -> Job? in
+        guard let id = validId(job.id) else { return nil }
+        let title = clean(job.title)
+        return Job(
+          id: id, title: title.isEmpty ? "New chat" : title, detail: clean(job.detail),
+          needsYou: job.needsYou)
+      }.prefix(12).map { $0 },
+      shortcuts: (raw.shortcuts ?? []).compactMap { shortcut -> Shortcut? in
+        guard let id = validId(shortcut.id) else { return nil }
+        let title = clean(shortcut.title)
+        return title.isEmpty ? nil : Shortcut(id: id, title: title)
+      }.prefix(8).map { $0 },
       voice: Voice(
         state: voice.state, muted: voice.muted, canStopReply: voice.canStopReply,
         activeBotName: voice.activeBotName.flatMap { value -> String? in

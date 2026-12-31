@@ -13,6 +13,7 @@ export type CarPlayAction =
   | { type: "listen" }
   | { type: "newCall"; botId?: string }
   | { type: "openChat"; chatId: string }
+  | { type: "shortcut"; shortcutId: string }
   | { type: "selectBot"; botId: string }
   | { type: "selectHost"; hostId: string }
   | { type: "toggleMicrophone" }
