@@ -390,8 +390,10 @@ d00f1820d3e962a7326197f7dd0a940457c9c5f727dbef7ad61c2b2028f140e7  app/packages/a
 092501fce87af40ca4187566478532998a639ffd43531c3b50f1248e5fd50305  app/packages/app/plugins/with-paste-input.test.ts
 331ea9090db0c9f6f597bd9840fd5b171830f6e0b3ba1cb24dfa91f0c95aedc1  app/packages/app/public/robots.txt
 61312433c09a69cb00cc21adec66f3b9aef34f037c259ccf528fd96fc1a5a088  app/packages/app/react-native-web.d.ts
+3a55a57a53dc067eb7151089fdc370eef80e6d4f2c04839f8c1590d38e696852  app/packages/app/scripts/generate-lucide-icon-names.mjs
 9b7de965446148f720f7a0f358e58327dbc0ae2b2184439c1043b84af7b8e243  app/packages/app/scripts/generate-markdown-image-placeholder.mjs
 61348131ef1915d5e706862922b3c6bd7d0e6fc30b3e52945aee74db40c1a910  app/packages/app/scripts/lower-thinking-tone.mjs
+0b8f98dbd787631cf451bcbd1810bedf52330e0c2f5a7e0ce83e55b58377bf88  app/packages/app/scripts/lucide-icon-names.mjs
 76537ed3a5466b177c3c43371ca598f0f1b3b0f002e9aaf95a35e2b5166b6272  app/packages/app/scripts/profile-explorer-toggle.mjs
 ac0324199ca57cb55ba53ee46a57c5fa87474ec39afe42e7b0085d9301cc326c  app/packages/app/scripts/profile-workspace-tabs.mjs
 2f60cad2a2295b80c40e5cc7f3fa6a46a5a3a64bf04e433fc538a5d9733ca507  app/packages/app/scripts/reset-project.js
@@ -489,7 +491,7 @@ a29c16c4850f778c90ca4011a210a5fa68ce2e9238322a06a65d9bcb3c4ef5a2  app/packages/a
 39f70ec93b71949506d2df7839bc9576e7ccb5b70376eae4ef646b88e2b3873c  app/packages/app/src/agent-stream/stream-row.browser.test.tsx
 d39b25ae202865654d650af8189ce8e86368fcdb2b3c81a56145018486bde0fb  app/packages/app/src/agent-stream/stream-row.tsx
 3226773250494ba55f49c72f088ec458d68da7033f99fd206291c6293099a6f6  app/packages/app/src/agent-stream/stream-tick.bench.ts
-6ad6a2354230f8d3be2bf1053c49df814e09d545898a7d2012d00e57e4e475a7  app/packages/app/src/agent-stream/text-reveal.test.ts
+b98d63ae7ce46fb5ed04a3973d7549dd1e43b9d0cb42dac8a61c6034d2f9c937  app/packages/app/src/agent-stream/text-reveal.test.ts
 f33a548aef0cb206bad5c4be659574a3db8af9ee4af1e3a33270530a8baf53d8  app/packages/app/src/agent-stream/timeline-tail-navigation.test.ts
 43edab7789cc110036f0925c6f14677efa9c6a1f18bdc114665db0f9209e1d93  app/packages/app/src/agent-stream/timeline-tail-navigation.ts
 d30fe90a53ebbbbfda8ad238507b05a3f2001c8a750dfafc3e8088fa6bff5bd7  app/packages/app/src/agent-stream/top-overlay.ts
@@ -686,6 +688,7 @@ b4c5ae45941bb136903bcca908f2c0a1b607bc2ef3b7d83ed508914eac999751  app/packages/a
 ff72553b9a6c02c77231b0894928f7eae9dd2feb44cf40b31875f618ec19e839  app/packages/app/src/components/indicator-motion/steps.ts
 fd30ab71b4c2197130e674bafca9363adf6fb4c4919d6e0d93c677237525bd06  app/packages/app/src/components/label-shimmer/measurements.ts
 f44c85c70153e55e84a0611868bfcd7a056902b71529bb883e551293dcaa2b18  app/packages/app/src/components/markdown/block-copy-button.browser.test.tsx
+922206513704541328619ce9e5ccc81215eb2be4d06e5679e3e84fdb6ddb096c  app/packages/app/src/components/markdown/fence/closing-lines.ts
 ec9ad18b7348838ecebfed4e0aae5b5ce9931bafab015224c0e74c5db6a8a7b3  app/packages/app/src/components/markdown/fence/mermaid/build-runtime.mjs
 56f7583a61084d10f3578580836aaeeab291992c8aec9b6b0f6cab3fb9c8e547  app/packages/app/src/components/markdown/fence/mermaid/fullscreen-viewer.browser.test.tsx
 8957c1ba3ee4a1632f3a6b174a20fd5081a76ef97dbf591d583127596d471105  app/packages/app/src/components/markdown/fence/mermaid/host.tsx
@@ -1350,6 +1353,9 @@ f1269a2735e6da9d3f965c9c4ad034c8f4b42bebab2c59a854b28cdbeb65135f  app/packages/a
 7c8d7db5f047cbe70b9b6887cb08fe9224514b17c6db077c3d9f24f4b9d8ca4d  app/packages/app/src/plugins/host-navigation.test.ts
 7fbec18dd75f766a569403b8553fc8f16de506199cfc9e0ea241360b5e8fc941  app/packages/app/src/plugins/host-navigation.test.tsx
 7a5873fac9b95fc642de0ad631124eb5e9a26876f1c44369a80f9151eabd8f4b  app/packages/app/src/plugins/item-host.tsx
+3fdecf01bed095a176c3fc2c403e46b1476c97e2aeebbd11f0b2958d5b702136  app/packages/app/src/plugins/lucide-catalog/catalog.ts
+909ddcfbb50285bb8bbad8bc3794b0d3c2714abf485f8155ea40fb93a69cab6b  app/packages/app/src/plugins/lucide-catalog/index.ts
+ff09e42315460bef7ddc50f446c61943552d9c3a57f2a415f527e55610534782  app/packages/app/src/plugins/lucide-catalog/names.test.ts
 3da22b855716d6ed7ce61fb3d5c368fd5815f22cb49404afb3a5dc6a7e3a28aa  app/packages/app/src/plugins/new-workspace-items/index.tsx
 d22d398e85af6658a3280c95c7ddc9791c880dd83f63289e7442f5ea140f0c9b  app/packages/app/src/plugins/new-workspace-items/model.ts
 a632f554ffaab8f4524a441d3b50b42dc736d1df032a7b2c1cee35f9f886b6b6  app/packages/app/src/plugins/plugin-list.ts
