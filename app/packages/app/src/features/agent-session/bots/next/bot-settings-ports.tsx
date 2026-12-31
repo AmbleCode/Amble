@@ -198,6 +198,8 @@ export function useFrameBotSettings(input: FrameBotSettingsInput): {
   const tools = useMemo<BotSettingsTools>(
     () => ({
       settingsHost,
+      // The Memory place holds what the Bot remembers and its Memories & research sheet.
+      memories: () => showUpkeep("memory", dot.id),
       renderComputer: ({ close, section }) => (
         <BotComputerSettingsHost
           dot={dot}
