@@ -3,6 +3,15 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import type { TerminalProfile } from "@getpaseo/protocol/messages";
+import { createTerminalId } from "@getpaseo/protocol/terminal-id";
+import { useShallow } from "zustand/shallow";
+import { useHostFeature } from "@/runtime/host-features";
+import { getHostRuntimeStore } from "@/runtime/host-runtime";
+import {
+  selectPendingTerminalIds,
+  startPendingTerminal,
+  usePendingTerminalStore,
+} from "@/terminal/pending-terminals";
 import { resolveTerminalProfileLaunch } from "@getpaseo/protocol/terminal-profiles";
 import type { WorkspaceDescriptor } from "@/stores/session-store";
 import { useTranslation } from "react-i18next";
@@ -116,9 +125,21 @@ export function useWorkspaceTerminals(input: UseWorkspaceTerminalsInput) {
     setPendingScriptTerminalIds(reconcilePendingScriptTerminals(liveTerminalIds, dataUpdatedAt));
   }, [liveTerminalIds, dataUpdatedAt]);
 
+  // A tab opened ahead of the host must not be pruned before the list names its terminal.
+  const openingTerminalIds = usePendingTerminalStore(
+    useShallow((state) =>
+      selectPendingTerminalIds(state.terminals, normalizedServerId, normalizedWorkspaceId),
+    ),
+  );
   const knownTerminalIds = useMemo(
-    () => collectKnownTerminalIds({ liveTerminalIds, pendingScriptTerminalIds }),
-    [liveTerminalIds, pendingScriptTerminalIds],
+    () =>
+      Array.from(
+        new Set([
+          ...collectKnownTerminalIds({ liveTerminalIds, pendingScriptTerminalIds }),
+          ...openingTerminalIds,
+        ]),
+      ),
+    [liveTerminalIds, pendingScriptTerminalIds, openingTerminalIds],
   );
   const scriptTerminalIds = useMemo(
     () => collectScriptTerminalIds({ pendingScriptTerminalIds, scripts: workspaceScripts }),
@@ -208,6 +229,72 @@ export function useWorkspaceTerminals(input: UseWorkspaceTerminalsInput) {
     pendingCreateInput,
   ]);
 
+  const supportsClientId = useHostFeature(normalizedServerId, "terminalCreateWithId");
+
+  /** Opens the tab at once and lets the host catch up. Needs a host that takes our id. */
+  const openTerminalNow = useCallback(
+    (createInput: PendingTerminalCreateInput, directory: string) => {
+      const terminalId = createTerminalId();
+      const workspaceId = normalizedWorkspaceId || undefined;
+      const launch = createInput.profile
+        ? resolveTerminalProfileLaunch(createInput.profile, "")
+        : undefined;
+      const getClient = () => getHostRuntimeStore().getClient(normalizedServerId) ?? client;
+      startPendingTerminal(
+        { terminalId, serverId: normalizedServerId, workspaceId: normalizedWorkspaceId },
+        {
+          create: async () => {
+            const current = getClient();
+            if (!current) {
+              return { kind: "failed", reason: t("workspace.terminal.hostDisconnected") };
+            }
+            const payload = await current.createTerminal(directory, launch?.name, undefined, {
+              terminalId,
+              ...(launch ? { command: launch.command, args: launch.args } : {}),
+              workspaceId,
+              defaultColors: getActiveTerminalDefaultColors(),
+            });
+            const createdTerminal = payload.terminal;
+            // "In use" answers a retry whose first attempt did reach the host.
+            if (!createdTerminal && payload.error !== "terminal_id_in_use") {
+              return {
+                kind: "failed",
+                reason: payload.error ?? t("workspace.terminal.hostDisconnected"),
+              };
+            }
+            if (createdTerminal) {
+              queryClient.setQueryData<ListTerminalsPayload>(queryKey, (cached) =>
+                upsertCreatedTerminalPayload({
+                  current: cached,
+                  terminal: createdTerminal,
+                  workspaceDirectory: directory,
+                }),
+              );
+            }
+            void queryClient.invalidateQueries({ queryKey });
+            return { kind: "created" };
+          },
+          discard: () => {
+            void getClient()
+              ?.killTerminal(terminalId)
+              .catch(() => undefined)
+              .finally(() => void queryClient.invalidateQueries({ queryKey }));
+          },
+        },
+      );
+      onTerminalCreated({ terminalId, destination: createInput.destination });
+    },
+    [
+      client,
+      normalizedServerId,
+      normalizedWorkspaceId,
+      onTerminalCreated,
+      queryClient,
+      queryKey,
+      t,
+    ],
+  );
+
   const createTerminal = useCallback(
     (createInput: PendingTerminalCreateInput) => {
       if (isCreatePending || pendingCreateInput) {
@@ -215,6 +302,10 @@ export function useWorkspaceTerminals(input: UseWorkspaceTerminalsInput) {
       }
 
       if (canCreateNow) {
+        if (supportsClientId && workspaceDirectory) {
+          openTerminalNow(createInput, workspaceDirectory);
+          return;
+        }
         mutateCreate(createInput);
         return;
       }
@@ -235,7 +326,10 @@ export function useWorkspaceTerminals(input: UseWorkspaceTerminalsInput) {
       mutateCreate,
       onTerminalCreateQueued,
       onWorkspacePathUnavailable,
+      openTerminalNow,
       pendingCreateInput,
+      supportsClientId,
+      workspaceDirectory,
     ],
   );
 

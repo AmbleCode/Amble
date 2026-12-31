@@ -18,6 +18,7 @@ export interface TerminalBufferSnapshot {
   mounted: boolean;
   text: string;
   rows: number;
+  viewportY: number;
   lineStyles: Array<{ prefix: string; isRedPalette: boolean }>;
 }
 
@@ -33,6 +34,7 @@ export async function getTerminalBufferSnapshot(
         mounted: false,
         text: "",
         rows: 0,
+        viewportY: 0,
         lineStyles: prefixes.map((prefix) => ({ prefix, isRedPalette: false })),
       };
     }
@@ -59,6 +61,7 @@ export async function getTerminalBufferSnapshot(
       mounted: true,
       text: lines.join("\n"),
       rows: term.rows,
+      viewportY: buf.viewportY,
       lineStyles: prefixes.map((prefix) => ({
         prefix,
         isRedPalette: stylesByPrefix.get(prefix)?.isRedPalette ?? false,

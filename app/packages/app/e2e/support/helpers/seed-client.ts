@@ -249,6 +249,7 @@ export interface SeedDaemonClient extends Pick<
   onTerminalStreamEvent(
     handler: (event: { terminalId: string; type: string; data?: Uint8Array }) => void,
   ): () => void;
+  restartServer(reason?: string): Promise<unknown>;
   killTerminal(terminalId: string): Promise<{ error: string | null }>;
   scheduleCreate(input: {
     name?: string;

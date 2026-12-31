@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import * as pty from "node-pty";
-import { randomUUID } from "crypto";
+import { createTerminalId } from "@getpaseo/protocol/terminal-id";
 import {
   accessSync,
   chmodSync,
@@ -682,7 +682,7 @@ export async function createTerminal(
   } = options;
   const resolvedShell = shell ?? resolveDefaultTerminalShell({ env: baseEnv });
 
-  const id = options.id ?? randomUUID();
+  const id = options.id ?? createTerminalId();
   let activeDefaultColors: TerminalDefaultColors | undefined = defaultColors;
   let activePalette: ResolvedTerminalPalette = resolveTerminalPalette(defaultColors);
   const listeners = new Set<(msg: ServerMessage) => void>();

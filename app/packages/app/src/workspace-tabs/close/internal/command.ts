@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { cancelPendingTerminal } from "@/terminal/pending-terminals";
 import type { QueryClient } from "@tanstack/react-query";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import type { JsonValue } from "@getpaseo/protocol/agent-types";
@@ -582,6 +583,8 @@ export function createWorkspaceTabClose(ports: WorkspaceTabClosePorts) {
   }
 
   async function killTerminal(serverId: string, terminalId: string): Promise<void> {
+    // The host has no terminal yet for a tab closed while it was still opening.
+    if (cancelPendingTerminal(terminalId)) return;
     const client = ports.getClient(serverId);
     if (!client) {
       throw new Error(i18n.t("workspace.terminal.hostDisconnected"));
