@@ -1,6 +1,10 @@
 import { setTimeout as delay } from "node:timers/promises";
 import type { NativeAccountSetup, NativeAccountSetupStatus } from "../native-account.js";
-import { openCodeAccountServices, OPENCODE_ACCOUNT_AUTH_UNVERIFIED } from "./opencode.js";
+import {
+  openCodeAccountServices,
+  openCodeDeviceChallenge,
+  OPENCODE_ACCOUNT_AUTH_UNVERIFIED,
+} from "./opencode.js";
 
 export interface OpenCodeV2OAuthTransport {
   get(
@@ -15,7 +19,7 @@ export interface OpenCodeV2OAuthTransport {
     connect(
       input: { integrationID: string; methodID: string; location: { directory: string } },
       options?: { signal?: AbortSignal },
-    ): Promise<{ data: { attemptID: string; url: string; mode: string } }>;
+    ): Promise<{ data: { attemptID: string; url: string; mode: string; instructions?: string } }>;
     status(
       input: { integrationID: string; attemptID: string; location: { directory: string } },
       options?: { signal?: AbortSignal },
@@ -84,6 +88,14 @@ export function checkedOpenCodeV2AuthorizationUrl(value: string): string | undef
   }
 }
 
+type SignInMethod = "browser" | "code";
+
+/** Methods qualified against 2.1.2; each is matched by both its ID and its label. */
+const oauthMethods = {
+  browser: { id: "chatgpt-token-sharing", label: "Sign in with ChatGPT" },
+  code: { id: "chatgpt-headless", label: "Codex device code (legacy)" },
+} as const;
+
 export class OpenCodeV2NativeOAuthSetup implements NativeAccountSetup {
   private controller = new AbortController();
   private connection?: Awaited<ReturnType<Dependencies["connect"]>>;
@@ -92,10 +104,14 @@ export class OpenCodeV2NativeOAuthSetup implements NativeAccountSetup {
   private attempt?: string;
   private authenticated = false;
   private closed = false;
+  private challenge?: ReturnType<typeof openCodeDeviceChallenge>;
+  private canLoginWithCode = false;
   constructor(private readonly dependencies: Dependencies) {}
   private status(auth: NativeAccountSetupStatus["auth"]): NativeAccountSetupStatus {
     return {
       auth,
+      ...(auth === "required" && this.canLoginWithCode ? { canLoginWithCode: true } : {}),
+      ...(auth === "required" ? this.challenge : {}),
       accountServices: [...openCodeAccountServices],
       ...(this.dependencies.service === "openai" ? { accountService: "openai" } : {}),
       ...(auth === "unknown" ? { diagnosticCode: OPENCODE_ACCOUNT_AUTH_UNVERIFIED } : {}),
@@ -119,39 +135,44 @@ export class OpenCodeV2NativeOAuthSetup implements NativeAccountSetup {
       });
     return this.connecting;
   }
-  private async method() {
+  private async methods() {
     const { client } = await this.connect();
     const integration = await client.integration!.get(
       { integrationID: "openai", location: { directory: this.dependencies.cwd } },
       { signal: this.controller.signal },
     );
-    return integration.data.methods.find(
-      (method) =>
-        method.type === "oauth" &&
-        method.id === "chatgpt-token-sharing" &&
-        method.label === "Sign in with ChatGPT" &&
-        !method.form?.length,
-    );
+    const offered = (wanted: (typeof oauthMethods)[SignInMethod]) =>
+      integration.data.methods.some(
+        (method) =>
+          method.type === "oauth" &&
+          method.id === wanted.id &&
+          method.label === wanted.label &&
+          !method.form?.length,
+      );
+    return { browser: offered(oauthMethods.browser), code: offered(oauthMethods.code) };
   }
   async check() {
     if (this.closed || this.dependencies.service !== "openai" || !this.dependencies.openUrl)
       return this.status("unknown");
     if (this.authenticated) return this.status("authenticated");
     try {
-      return this.status((await this.method()) ? "required" : "unknown");
+      if (this.job) return this.status("required");
+      const methods = await this.methods();
+      this.canLoginWithCode = methods.browser && methods.code;
+      return this.status(methods.browser ? "required" : "unknown");
     } catch {
       return this.status("unknown");
     }
   }
-  login() {
-    this.job ??= this.performLogin()
+  login(method: SignInMethod = "browser") {
+    this.job ??= this.performLogin(method)
       .catch(() => this.status("unknown"))
       .finally(() => {
         this.job = undefined;
       });
     return this.job;
   }
-  private async performLogin() {
+  private async performLogin(mode: SignInMethod) {
     if (this.closed || this.dependencies.service !== "openai" || !this.dependencies.openUrl)
       return this.status("unknown");
     if (this.authenticated) return this.status("authenticated");
@@ -160,19 +181,25 @@ export class OpenCodeV2NativeOAuthSetup implements NativeAccountSetup {
     }, 180_000);
     timer.unref();
     try {
-      if (!(await this.method())) return this.status("unknown");
+      if (!(await this.methods())[mode]) return this.status("unknown");
       const { client } = await this.connect();
       const integration = client.integration!;
       const location = { directory: this.dependencies.cwd };
       const result = await integration.oauth.connect(
-        { integrationID: "openai", methodID: "chatgpt-token-sharing", location },
+        { integrationID: "openai", methodID: oauthMethods[mode].id, location },
         { signal: this.controller.signal },
       );
       this.attempt = result.data.attemptID;
-      const url = checkedOpenCodeV2AuthorizationUrl(result.data.url);
-      if (!this.attempt || result.data.mode !== "auto" || !url || this.closed)
+      const challenge =
+        mode === "code"
+          ? openCodeDeviceChallenge(result.data.url, result.data.instructions ?? "")
+          : undefined;
+      const url =
+        mode === "browser" ? checkedOpenCodeV2AuthorizationUrl(result.data.url) : undefined;
+      if (!this.attempt || result.data.mode !== "auto" || !(challenge || url) || this.closed)
         return this.status("unknown");
-      await this.dependencies.openUrl(url);
+      this.challenge = challenge;
+      if (url) await this.dependencies.openUrl(url);
       while (!this.closed) {
         const status = await integration.oauth.status(
           { integrationID: "openai", attemptID: this.attempt, location },
@@ -190,6 +217,7 @@ export class OpenCodeV2NativeOAuthSetup implements NativeAccountSetup {
       return this.status("unknown");
     } finally {
       clearTimeout(timer);
+      this.challenge = undefined;
       await this.release();
     }
   }

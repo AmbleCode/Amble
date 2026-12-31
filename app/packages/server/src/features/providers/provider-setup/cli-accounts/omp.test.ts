@@ -230,6 +230,51 @@ describe("OMP native account setup", () => {
       await f.setup.cancel();
     }
   });
+  test.each(["openai-codex", "anthropic"])(
+    "%s browser sign-in waits for the callback instead of failing on the paste box",
+    async (service) => {
+      const f = fixture(service);
+      f.rows[1]!.authenticated = false;
+      if (service === "openai-codex")
+        f.rows.push({
+          id: "openai-codex-device",
+          name: "Native device flow",
+          available: true,
+          authenticated: false,
+        });
+      const url =
+        service === "anthropic"
+          ? "https://claude.ai/oauth/authorize?state=fixture"
+          : "https://auth.openai.com/oauth/authorize?state=fixture";
+      const selected = f.rows.find((row) => row.id === service)!;
+      let finish: () => void = () => {};
+      const callback = new Promise<void>((resolve) => {
+        finish = resolve;
+      });
+      f.login.mockImplementation(async () => {
+        const session = f.fake.latestSession();
+        session.emit({ type: "extension_ui_request", id: "url", method: "open_url", url });
+        session.emit({
+          type: "extension_ui_request",
+          id: "paste",
+          method: "input",
+          title: "Paste the authorization code (or full redirect URL):",
+        });
+        await callback;
+        selected.authenticated = true;
+      });
+      try {
+        const work = f.setup.login("browser");
+        await vi.waitFor(() => expect(f.openUrl).toHaveBeenCalledWith(url));
+        finish();
+        expect((await work).auth).toBe("authenticated");
+        expect(f.login).toHaveBeenCalledWith(service);
+      } finally {
+        finish();
+        await f.setup.cancel();
+      }
+    },
+  );
   test("cancel before/during startup cannot open a browser or retain a process", async () => {
     const f = fixture();
     await f.setup.cancel();

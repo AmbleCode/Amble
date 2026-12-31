@@ -27,5 +27,14 @@ export function isHostedCloudComputer(env: NodeJS.ProcessEnv = process.env): boo
  */
 export function withoutHostedLogin(state: ProviderSetupState): ProviderSetupState {
   if (!state.canLogin || state.auth === "authenticated") return state;
-  return { ...state, canLogin: false, login: "idle", instructions: HOSTED_LOGIN_UNAVAILABLE };
+  return {
+    ...state,
+    canLogin: false,
+    canLoginWithCode: undefined,
+    acceptsAuthorizationCode: undefined,
+    verificationUrl: undefined,
+    userCode: undefined,
+    login: "idle",
+    instructions: HOSTED_LOGIN_UNAVAILABLE,
+  };
 }
