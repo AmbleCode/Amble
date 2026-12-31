@@ -78,15 +78,15 @@ function createCanvasDecoder(
   };
 }
 
-/** The picture as it is shown: a turned panel is drawn a quarter turn clockwise. */
+/** The picture as it is shown: a turned panel is drawn a quarter turn back. */
 function uprightCanvas(source: HTMLCanvasElement, turned: boolean): HTMLCanvasElement {
   if (!turned || source.width >= source.height) return source;
   const copy = document.createElement("canvas");
   copy.width = source.height;
   copy.height = source.width;
   const context = copy.getContext("2d");
-  context?.translate(copy.width, 0);
-  context?.rotate(Math.PI / 2);
+  context?.translate(0, copy.height);
+  context?.rotate(-Math.PI / 2);
   context?.drawImage(source, 0, 0);
   return copy;
 }
@@ -98,7 +98,7 @@ const TURNED_STYLE = {
   top: "50%",
   width: "100cqh",
   height: "100cqw",
-  transform: "translate(-50%, -50%) rotate(90deg)",
+  transform: "translate(-50%, -50%) rotate(-90deg)",
 } as const;
 const UPRIGHT_STYLE = { position: "absolute", inset: 0, width: "100%", height: "100%" } as const;
 const BOX_STYLE = {
