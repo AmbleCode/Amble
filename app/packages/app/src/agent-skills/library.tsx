@@ -15,6 +15,12 @@ import { useSessionStore } from "@/stores/session-store";
 import { settingsStyles } from "@/styles/settings";
 import { confirmDialog } from "@/utils/confirm-dialog";
 
+const STARTERS = [
+  ["weekly-review-planning", "settings.explore.promptReview"],
+  ["llm-wiki", "settings.explore.promptWiki"],
+  ["excalidraw", "settings.explore.promptDiagram"],
+] as const;
+
 /**
  * Optional skills that ship with the computer and stay off until added.
  * Only an added skill reaches an agent.
@@ -22,9 +28,17 @@ import { confirmDialog } from "@/utils/confirm-dialog";
 export function SkillLibrarySection({
   serverId,
   computerName,
+  search: sharedSearch,
+  installedOnly = false,
+  featuredOnly = false,
+  onShowAll,
 }: {
   serverId: string;
   computerName: string;
+  search?: string;
+  installedOnly?: boolean;
+  featuredOnly?: boolean;
+  onShowAll?(): void;
 }) {
   const { t } = useTranslation();
   const toast = useToast();
@@ -47,7 +61,8 @@ export function SkillLibrarySection({
     dataShape: "value",
     staleTimeMs: 0,
   });
-  const [search, setSearch] = useState("");
+  const [localSearch, setSearch] = useState("");
+  const search = sharedSearch ?? localSearch;
   const [openId, setOpenId] = useState<string | null>(null);
   const [instructions, setInstructions] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -57,7 +72,11 @@ export function SkillLibrarySection({
     const term = search.trim().toLowerCase();
     const grouped = new Map<string, AgentSkillCatalogItem[]>();
     for (const item of query.data ?? []) {
-      if (!item.library) continue;
+      if (
+        !item.library ||
+        (sharedSearch !== undefined && Boolean(item.installed) !== installedOnly)
+      )
+        continue;
       if (term) {
         const haystack = `${item.name} ${item.description} ${item.library.category}`;
         if (!haystack.toLowerCase().includes(term)) continue;
@@ -72,7 +91,7 @@ export function SkillLibrarySection({
         ([category, rows]) =>
           [category, [...rows].sort((a, b) => a.name.localeCompare(b.name))] as const,
       );
-  }, [query.data, search]);
+  }, [installedOnly, query.data, search, sharedSearch]);
 
   const view = useCallback(
     async (item: AgentSkillCatalogItem) => {
@@ -148,28 +167,45 @@ export function SkillLibrarySection({
   );
 
   if (!connected || !supported || !canManage) return null;
+  if (featuredOnly) {
+    return (
+      <StarterSkillsSection
+        items={query.data}
+        openId={openId}
+        instructions={instructions}
+        busy={busyId !== null}
+        onView={view}
+        onAdd={add}
+        onRemove={remove}
+        onShowAll={onShowAll}
+      />
+    );
+  }
   return (
-    <SettingsSection title={t("settings.host.skills.library.title")}>
+    <SettingsSection
+      title={t(
+        installedOnly ? "settings.explore.installedLibrary" : "settings.host.skills.library.title",
+      )}
+    >
       <View style={styles.body} testID="skill-library">
-        <Text style={styles.muted}>{t("settings.host.skills.library.intro")}</Text>
-        <SearchField
-          value={search}
-          onChangeText={setSearch}
-          placeholder={t("settings.host.skills.catalog.search")}
-          clearAccessibilityLabel={t("settings.host.skills.catalog.clearSearch")}
-          testID="skill-library-search"
+        {installedOnly ? null : (
+          <Text style={styles.muted}>{t("settings.host.skills.library.intro")}</Text>
+        )}
+        {sharedSearch === undefined ? (
+          <SearchField
+            value={search}
+            onChangeText={setSearch}
+            placeholder={t("settings.host.skills.catalog.search")}
+            clearAccessibilityLabel={t("settings.host.skills.catalog.clearSearch")}
+            testID="skill-library-search"
+          />
+        ) : null}
+        ) : null}
+        <LibraryStatus
+          loading={query.isLoading}
+          error={Boolean(query.error)}
+          empty={Boolean(query.data && categories.length === 0)}
         />
-        {query.isLoading ? (
-          <Text style={styles.muted}>{t("settings.host.skills.catalog.loading")}</Text>
-        ) : null}
-        {query.error ? (
-          <Text style={settingsStyles.rowError}>
-            {t("settings.host.skills.library.loadFailed")}
-          </Text>
-        ) : null}
-        {query.data && categories.length === 0 ? (
-          <Text style={styles.muted}>{t("settings.host.skills.catalog.noResults")}</Text>
-        ) : null}
         <ScrollView
           style={styles.list}
           contentContainerStyle={styles.listContent}
@@ -200,8 +236,83 @@ export function SkillLibrarySection({
   );
 }
 
+function StarterSkillsSection({
+  items,
+  openId,
+  instructions,
+  busy,
+  onView,
+  onAdd,
+  onRemove,
+  onShowAll,
+}: {
+  items: AgentSkillCatalogItem[] | undefined;
+  openId: string | null;
+  instructions: string | null;
+  busy: boolean;
+  onView(item: AgentSkillCatalogItem): Promise<void>;
+  onAdd(item: AgentSkillCatalogItem): Promise<void>;
+  onRemove(item: AgentSkillCatalogItem): Promise<void>;
+  onShowAll?(): void;
+}) {
+  const { t } = useTranslation();
+  const rows = STARTERS.flatMap(([name, prompt]) => {
+    const item = items?.find((candidate) => candidate.name === name && !candidate.installed);
+    return item ? [{ item, prompt }] : [];
+  });
+  if (!rows.length) return null;
+  return (
+    <SettingsSection title={t("settings.explore.starterSkills")}>
+      <View style={styles.starters}>
+        {rows.map(({ item, prompt }) => (
+          <LibraryRow
+            key={item.id}
+            item={item}
+            prompt={t(prompt)}
+            open={openId === item.id}
+            instructions={openId === item.id ? instructions : null}
+            busy={busy}
+            onView={onView}
+            onAdd={onAdd}
+            onRemove={onRemove}
+          />
+        ))}
+      </View>
+      <Button size="sm" variant="outline" onPress={onShowAll}>
+        {t("settings.explore.showAllSkills")}
+      </Button>
+    </SettingsSection>
+  );
+}
+
+function LibraryStatus({
+  loading,
+  error,
+  empty,
+}: {
+  loading: boolean;
+  error: boolean;
+  empty: boolean;
+}) {
+  const { t } = useTranslation();
+  return (
+    <>
+      {loading ? (
+        <Text style={styles.muted}>{t("settings.host.skills.catalog.loading")}</Text>
+      ) : null}
+      {error ? (
+        <Text style={settingsStyles.rowError}>{t("settings.host.skills.library.loadFailed")}</Text>
+      ) : null}
+      {empty ? (
+        <Text style={styles.muted}>{t("settings.host.skills.catalog.noResults")}</Text>
+      ) : null}
+    </>
+  );
+}
+
 function LibraryRow({
   item,
+  prompt,
   open,
   instructions,
   busy,
@@ -210,6 +321,7 @@ function LibraryRow({
   onRemove,
 }: {
   item: AgentSkillCatalogItem;
+  prompt?: string;
   open: boolean;
   instructions: string | null;
   busy: boolean;
@@ -224,11 +336,11 @@ function LibraryRow({
     [item, onAdd, onRemove],
   );
   return (
-    <View style={styles.row} testID={`skill-library-row-${item.name}`}>
-      <View style={styles.rowTop}>
+    <View style={[styles.row, prompt && styles.starter]} testID={`skill-library-row-${item.name}`}>
+      <View style={[styles.rowTop, prompt && styles.starterTop]}>
         <View style={styles.rowText}>
-          <Text style={styles.name}>{item.name}</Text>
-          <Text style={styles.muted}>{item.description}</Text>
+          <Text style={styles.name}>{prompt ?? item.name}</Text>
+          <Text style={styles.muted}>{prompt ? item.name : item.description}</Text>
         </View>
         <View style={styles.rowActions}>
           <Button size="sm" variant="ghost" onPress={handleView}>
@@ -238,6 +350,7 @@ function LibraryRow({
             size="sm"
             variant="outline"
             onPress={handleToggle}
+            accessibilityLabel={`${t(item.installed ? "settings.host.skills.actions.remove" : "settings.host.skills.library.add")} ${item.name}`}
             disabled={busy}
             testID={`skill-library-${item.installed ? "remove" : "add"}-${item.name}`}
           >
@@ -261,6 +374,19 @@ function LibraryRow({
 }
 
 const styles = StyleSheet.create((theme) => ({
+  starters: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: theme.spacing[2],
+    marginBottom: theme.spacing[3],
+  },
+  starter: {
+    flexGrow: 1,
+    flexBasis: 215,
+    padding: theme.spacing[3],
+    backgroundColor: theme.colors.surface1,
+  },
+  starterTop: { flexDirection: "column", alignItems: "stretch" },
   body: { gap: theme.spacing[3] },
   list: { maxHeight: 480, flexGrow: 0 },
   listContent: { gap: theme.spacing[4], paddingBottom: theme.spacing[2] },

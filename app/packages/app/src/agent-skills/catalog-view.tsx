@@ -37,6 +37,7 @@ interface CatalogProps {
   canManage: boolean;
   pendingEdit: boolean;
   search: string;
+  sharedSearch?: boolean;
   onSearch(value: string): void;
   searchInput: RefObject<EditingTextInputHandle | null>;
   providerFilter: string | null;
@@ -110,15 +111,17 @@ function CatalogList(props: CatalogProps) {
   return (
     <View style={styles.listColumn}>
       <View style={styles.searchRow}>
-        <SearchField
-          value={props.search}
-          onChangeText={props.onSearch}
-          placeholder={t("settings.host.skills.catalog.search")}
-          clearAccessibilityLabel={t("settings.host.skills.catalog.clearSearch")}
-          testID="skill-catalog-search"
-          inputRef={props.searchInput}
-          style={styles.search}
-        />
+        {props.sharedSearch ? null : (
+          <SearchField
+            value={props.search}
+            onChangeText={props.onSearch}
+            placeholder={t("settings.host.skills.catalog.search")}
+            clearAccessibilityLabel={t("settings.host.skills.catalog.clearSearch")}
+            testID="skill-catalog-search"
+            inputRef={props.searchInput}
+            style={styles.search}
+          />
+        )}
         <Button size="sm" variant="outline" onPress={props.onRefresh} disabled={props.busy}>
           {t("settings.host.skills.catalog.refresh")}
         </Button>
@@ -162,7 +165,7 @@ function CatalogList(props: CatalogProps) {
             })}
           </Text>
         ) : null}
-        {props.search.trim() || props.providerFilter ? (
+        {(!props.sharedSearch && props.search.trim()) || props.providerFilter ? (
           <Button
             size="sm"
             variant="outline"

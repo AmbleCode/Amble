@@ -42,11 +42,14 @@ function SettingsDaemonRedirect() {
 }
 
 // COMPAT(settingsRemovedSlugRedirect): a removed device slug opens its new computer home on the
-// selected computer: Marketplace is now the Plugins inventory, and Voice and Pair a device are
+// selected computer: Marketplace opens Explore, and Voice and Pair a device are
 // computer pages. /settings/bots is the same kind of short link to the selected computer's Bots
 // page. With no computer the link lands on Settings home.
 const REMOVED_DEVICE_SLUG_HOME: Readonly<Record<string, HostSectionSlug>> = {
-  marketplace: "plugins",
+  marketplace: "explore",
+  plugins: "explore",
+  explore: "explore",
+  skills: "skills",
   integrations: "integrations",
   voice: "voice",
   "pair-device": "devices",

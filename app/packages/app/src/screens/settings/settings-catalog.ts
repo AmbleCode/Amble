@@ -130,7 +130,7 @@ export const HOST_SECTION_ITEMS: HostSectionItem[] = [
   { id: "voice", labelKey: "settings.hostSections.voice", icon: Mic },
   { id: "usage", labelKey: "settings.hostSections.usage", icon: Gauge },
   { id: "terminals", labelKey: "settings.hostSections.terminals", icon: SquareTerminal },
-  { id: "plugins", labelKey: "settings.hostSections.plugins", icon: Blocks },
+  { id: "explore", labelKey: "settings.explore.title", icon: Blocks },
   { id: "amble-tools", labelKey: "settings.ambleTools.title", icon: Wrench },
   { id: "containers", labelKey: "settings.hostSections.containers", icon: Container },
   { id: "experiments", labelKey: "settings.aiAgents.tabs.experiments", icon: FlaskConical },
