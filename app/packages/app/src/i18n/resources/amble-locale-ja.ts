@@ -3573,6 +3573,7 @@ export const jaLocalePorted = {
           archive: "アーカイブ",
           source: "ソース",
           video: "動画",
+          audio: "音声",
         },
       },
       directoryMissing: "ワークスペースディレクトリが見つかりません。",

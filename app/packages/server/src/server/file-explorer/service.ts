@@ -240,6 +240,12 @@ const BINARY_MIME_TYPES: Record<string, string> = {
   ".zip": "application/zip",
   ".gz": "application/gzip",
   ".mp3": "audio/mpeg",
+  ".wav": "audio/wav",
+  ".ogg": "audio/ogg",
+  ".m4a": "audio/mp4",
+  ".flac": "audio/flac",
+  ".aac": "audio/aac",
+  ".opus": "audio/ogg",
   ".mp4": "video/mp4",
   ".woff2": "font/woff2",
 };
@@ -273,6 +279,9 @@ const IMAGE_MIME_TYPES: Record<string, string> = {
   ".gif": "image/gif",
   ".webp": "image/webp",
   ".svg": "image/svg+xml",
+  ".avif": "image/avif",
+  ".bmp": "image/bmp",
+  ".ico": "image/x-icon",
 };
 
 const VIDEO_MIME_TYPES: Record<string, string> = {

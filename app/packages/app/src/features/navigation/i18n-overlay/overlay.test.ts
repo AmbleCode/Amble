@@ -307,6 +307,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "panels.file.filePanels.builtin.ebook",
   // Added with the Files-tab archive reader panel.
   "panels.file.filePanels.builtin.archive",
+  // Added with the Files-tab audio player.
+  "panels.file.filePanels.builtin.audio",
   // Added with the 0.2.5 integration: Amble Cloud usage, the recovered-database notice, browser agent
   // access, the recent-workspace switcher, remote sign-in help, the Play/App Store tool requirement
   // messages and a few single labels. Reviewed additions; no existing string was lost.
