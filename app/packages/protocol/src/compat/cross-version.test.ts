@@ -383,6 +383,9 @@ describe("current -> previous release", () => {
     "workspace.language.request",
     // COMPAT(transcriptSearch): sent only to a host that advertises features.transcriptSearch.
     "history.transcripts.search.request",
+    // COMPAT(scheduleChatNotice): Resend is offered only for a run with chatNotice "missed",
+    // which only a host that answers this request reports.
+    "schedule/resend_notice",
     // Sent only by a current client that opens the managed worktree list; an older host answers
     // `unknown_schema`.
     "list_managed_worktrees_request",
@@ -524,6 +527,9 @@ describe("current -> previous release", () => {
     "workspace.language.response",
     // COMPAT(transcriptSearch): sent only to a host that advertises features.transcriptSearch.
     "history.transcripts.search.response",
+    // COMPAT(scheduleChatNotice): Resend is offered only for a run with chatNotice "missed",
+    // which only a host that answers this request reports.
+    "schedule/resend_notice/response",
     // Answers list_managed_worktrees_request, which 0.2.3 cannot send.
     "list_managed_worktrees_response",
     // Answers watch.call.request, which 0.2.3 cannot send.

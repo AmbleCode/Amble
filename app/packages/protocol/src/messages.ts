@@ -12797,6 +12797,7 @@ type SessionOutboundMessageOptions = [
   typeof MessageReactionsChangedSchema,
   typeof ScheduleInspectResponseSchema,
   typeof ScheduleLogsResponseSchema,
+  typeof ScheduleResendNoticeResponseSchema,
   typeof SchedulePauseResponseSchema,
   typeof ScheduleResumeResponseSchema,
   typeof ScheduleDeleteResponseSchema,
