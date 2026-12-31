@@ -421,6 +421,12 @@ export function createServeSim(options: {
             const name = input.value === "open" ? "open" : "closed";
             delivered(await device().pose?.(name, from));
           };
+          /** XCTest has no Home on a watch and would report success for doing nothing. */
+          const leaveToXctest = (input: NativeInteractionInput): false => {
+            if (watch && input.kind === "button" && input.value === "home")
+              throw new Error("NATIVE_INPUT_FAILED");
+            return false;
+          };
           /** True when serve-sim took it; false leaves it to the XCTest helper. */
           const direct = async (input: NativeInteractionInput): Promise<boolean> => {
             if (input.kind === "touch") return directTouch(input);
@@ -431,7 +437,7 @@ export function createServeSim(options: {
               return true;
             }
             const on = await readScreen();
-            if (on.ignored && !unblockable(input)) return false;
+            if (on.ignored && !unblockable(input)) return leaveToXctest(input);
             if (input.kind === "swipe") await directSwipe(input, on);
             else if (input.kind === "crown") await device().digitalCrown(input.delta * CROWN_UNITS);
             else if (input.kind === "orientation") return directRotation(input);

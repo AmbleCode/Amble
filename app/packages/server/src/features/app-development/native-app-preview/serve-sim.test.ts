@@ -251,6 +251,15 @@ test("a watch presses its crown and side button, not a home screen", async () =>
   expect(f.fake.hid.button).not.toHaveBeenCalledWith("home");
 });
 
+test("a watch Home that Device Hub blocks fails instead of reporting success", async () => {
+  const f = inputFixture(true);
+  const bridge = await start(f, "watchos");
+  await expect(bridge.sendInput({ input: { kind: "button", value: "home" } })).rejects.toThrow(
+    "NATIVE_INPUT_FAILED",
+  );
+  expect(f.fallback).not.toHaveBeenCalled();
+});
+
 test("rotation turns the screen through serve-sim", async () => {
   const f = inputFixture();
   const bridge = await start(f);
