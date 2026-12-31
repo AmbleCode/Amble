@@ -95,12 +95,25 @@ describe("shared agent descriptor", () => {
   });
 
   it.each([null, "", "   ", "New Agent", " new agent "])(
-    "leaves an untitled agent loading: %s",
+    "gives a loaded but untitled agent a plain name: %s",
     (title) => {
       expect(resolveAgentLabel(title)).toBeNull();
-      expect(describeAgent({ title })).toMatchObject({ label: "", titleState: "loading" });
+      expect(describeAgent({ title })).toMatchObject({
+        label: "Codex agent",
+        titleState: "ready",
+        untitled: true,
+      });
     },
   );
+
+  it("reads as loading only while a missing record is being fetched", () => {
+    const missing = { title: null, status: null, isMissing: true };
+    expect(describeAgent({ ...missing, isFetching: true }).titleState).toBe("loading");
+    expect(describeAgent({ ...missing, isFetching: false })).toMatchObject({
+      label: "Agent",
+      titleState: "ready",
+    });
+  });
 
   it("shows an active turn as running before the lifecycle update arrives", () => {
     expect(describeAgent({ isTurnActive: true }).statusBucket).toBe("running");

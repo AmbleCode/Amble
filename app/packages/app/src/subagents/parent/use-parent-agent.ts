@@ -69,7 +69,7 @@ export function useParentAgent(
   }, [leaveSheet, parentAgentId, serverId]);
   // A parent on another computer reads "<title> on <computer>", with no error when that computer
   // is offline: the title is simply the generic name until it is known.
-  const baseLabel = descriptor.label || null;
+  const baseLabel = descriptor.untitled ? null : descriptor.label || null;
   const label =
     serverId === childServerId
       ? baseLabel

@@ -77,7 +77,8 @@ function useTerminalPanelDescriptor(
     label,
     subtitle: t("workspace.tabs.fallback.terminal"),
     tooltip: label,
-    titleState: terminalsQuery.isPending ? "loading" : "ready",
+    // Not isPending: that stays true forever while an offline host leaves the query disabled.
+    titleState: terminalsQuery.isLoading ? "loading" : "ready",
     icon: Terminal,
     statusBucket: deriveTerminalActivityStatusBucket(terminal?.activity),
   };
