@@ -35,7 +35,7 @@ import { addDot, setDefaultSpace, setBotSpaceAccess } from "./actions";
 import { PendingSpaceGrantActions, useSpaceGrants, type SpaceGrantPorts } from "./owner-approvals";
 import { BotRunScheduleSetting, rememberBotRunSchedule } from "./run-schedule";
 import { BotHandoffRuleSetting } from "./handoff-rules/setting";
-import { resolveDotComputerServerId } from "./computer/resolve-computer";
+import { botVoiceComputerId, resolveDotComputerServerId } from "./computer/resolve-computer";
 import { DotMascot } from "./mascot";
 import { CreateBotSheet, type CreateBotValues } from "./create-bot";
 import { BotLookPicker } from "./bot-look-picker";
@@ -346,12 +346,7 @@ export function DotSettings({
   // Computer voices (Kokoro, OpenAI) read aloud through the bot's computer, so they work on any device.
   // Older Bots (Chats coordinators) have no model or profile binding; fall back to the computer
   // they run on, as the rest of these settings do.
-  const hostVoices = useHostKokoroVoices(
-    dot.profileBinding?.serverId ??
-      dot.modelBinding?.serverId ??
-      dot.computerBinding?.serverId ??
-      resolveDotComputerServerId(dot, data.chats, data.runsOn),
-  );
+  const hostVoices = useHostKokoroVoices(botVoiceComputerId(dot, data));
   const speechAvailable = deviceSpeechAvailable || hostVoices.length > 0;
   const deviceVoices = useMemo(
     () => [...hostVoices, ...(deviceSpeechAvailable ? deviceOnlyVoices : [])],

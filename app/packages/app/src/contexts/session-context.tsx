@@ -231,11 +231,11 @@ function SessionProviderInternal({ children, serverId, client }: SessionProvider
   useEffect(() => {
     const unregister = voiceRuntime?.registerSession({
       serverId,
-      setVoiceMode: async (enabled, agentId, voice) => {
+      setVoiceMode: async (enabled, agentId, voice, carPlay) => {
         if (!client) {
           throw new Error(t("common.errors.daemonUnavailable"));
         }
-        const ack = await client.setVoiceMode(enabled, agentId, voice);
+        const ack = await client.setVoiceMode(enabled, agentId, voice, carPlay);
         return { voiceApplied: ack.voiceApplied };
       },
       sendVoiceAudioChunk: async (audioData, mimeType) => {
@@ -250,11 +250,11 @@ function SessionProviderInternal({ children, serverId, client }: SessionProvider
         }
         await client.audioPlayed(chunkId);
       },
-      abortRequest: async () => {
+      abortRequest: async (speechOnly) => {
         if (!client) {
           throw new Error(t("common.errors.daemonUnavailable"));
         }
-        await client.abortRequest();
+        await client.abortRequest(speechOnly);
       },
       setAssistantAudioPlaying: (isPlaying) => {
         setIsPlayingAudio(serverId, isPlaying);
@@ -599,12 +599,13 @@ function SessionProviderInternal({ children, serverId, client }: SessionProvider
       if (message.type !== "transcription_result") return;
 
       const transcriptText = message.payload.text.trim();
-      voiceRuntime?.onTranscriptionResult(serverId, transcriptText);
+      voiceRuntime?.onTranscriptionResult(serverId, transcriptText, message.payload.callCommand);
     });
 
     const unsubVoiceInputState = client.on("voice_input_state", (message) => {
       if (message.type !== "voice_input_state") return;
       voiceRuntime?.onServerSpeechStateChanged(serverId, message.payload.isSpeaking);
+      if (message.payload.failed) voiceRuntime?.onVoiceTurnFailed(serverId);
     });
 
     const unsubTerminalAttention = onFeed("terminal_attention_required", (message) => {

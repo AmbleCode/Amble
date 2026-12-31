@@ -4505,6 +4505,7 @@ export class VoiceAssistantWebSocketServer {
         speechSynthesize: true,
         watchLiveRuntime: true,
         botLiveVoice: true,
+        carPlayVoiceControls: true,
         // COMPAT(relayConfig): added in v0.2.6, remove gate after 2027-01-31.
         ...(this.advertiseRelayConfig ? { relayConfig: true } : {}),
         // COMPAT(relayControls): added in v0.2.10, remove gate after 2027-06-30.

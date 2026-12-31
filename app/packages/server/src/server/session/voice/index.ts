@@ -196,7 +196,7 @@ export class VoiceSessions {
       case "voice_audio_chunk":
         return voice.handleAudioChunk(message);
       case "abort_request":
-        return voice.handleAbort();
+        return voice.handleAbort(message.speechOnly);
       case "audio_played":
         return voice.handleAudioPlayed(message.id);
       case "set_voice_mode":
@@ -205,6 +205,7 @@ export class VoiceSessions {
           message.agentId,
           message.requestId,
           message.voice,
+          message.carPlay,
         );
       case "dictation_stream_start":
         return voice.handleDictationStreamStart(message);
