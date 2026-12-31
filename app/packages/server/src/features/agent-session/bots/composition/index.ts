@@ -40,6 +40,7 @@ import { cancelBotsAgentRun } from "./cancel-run.js";
 import {
   BOTS_USAGE_HOLD_KIND,
   FileBotPauseStore,
+  FileBotNotifyStore,
   FileBotsRuntimePersistence,
   FileBotsUsageHoldStore,
   BotsRuntimeService,
@@ -620,6 +621,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   const botsRuntime: BotsRuntimeService = new BotsRuntimeService({
     persistence: new FileBotsRuntimePersistence(path.join(config.paseoHome, "bot", "runtime")),
     botPauses: new FileBotPauseStore(path.join(config.paseoHome, "bot", "runtime")),
+    botNotify: new FileBotNotifyStore(path.join(config.paseoHome, "bot", "runtime")),
     isBotAgent: async (ownerId, agentId): Promise<boolean> =>
       (await botsPageMembership(agentId)) || botsWorkflows.isBotAgent(ownerId, agentId),
     recordedDotIds: async (_ownerId, agentId) => {

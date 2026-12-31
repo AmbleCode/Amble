@@ -1,4 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { BotNotifyLevel } from "@getpaseo/protocol/bot-runtime";
+import { botNotificationMuted } from "../features/agent-session/bots/runtime/bot-notify.js";
 import { resolveDesktopUpdateBridgeClient } from "./session/daemon/desktop-update-bridge-client.js";
 import { createCrossHostToolAccess } from "../features/cross-host/cross-host-tools/index.js";
 import { LRUCache } from "lru-cache";
@@ -1074,6 +1076,7 @@ export class VoiceAssistantWebSocketServer {
   private readonly workspaceBaseBranch: WorkspaceBaseBranchService;
   private readonly workspaceLabelService: WorkspaceLabelService | null;
   private readonly scheduleService: ScheduleService;
+  private botNotifyLevel: ((agentId: string) => Promise<BotNotifyLevel>) | null = null;
   private readonly checkoutDiffManager: CheckoutDiffManager;
   private readonly github: ForgeService;
   private readonly workspaceGitService: WorkspaceGitService;
@@ -6051,17 +6054,21 @@ export class VoiceAssistantWebSocketServer {
     // A finished turn that wrote nothing still updates every client, but notifies nobody and
     // does not use up the one notification an unread finish gets.
     const silent = await this.finishedWithoutReply(params.agentId, params.reason, params.notice);
-    const plan = silent
-      ? { inAppRecipientIndex: null, shouldPush: false, suppressedByFocus: false }
-      : this.planOncePerUnreadFinish(
-          params,
-          computeNotificationPlan({
-            allStates,
-            focusTarget: { kind: "agent", id: params.agentId },
-            pushEligible: isPushEligibleAttentionReason(params.reason),
-            nowMs,
-          }),
-        );
+    // A muted Bot still updates every client's badges; it just notifies nobody.
+    const muted = await this.mutedByBotLevel(params.agentId, params.reason);
+    if (muted && scheduledRun) this.recordMutedScheduledPush(params.agentId, scheduledRun);
+    const plan =
+      silent || muted
+        ? { inAppRecipientIndex: null, shouldPush: false, suppressedByFocus: false }
+        : this.planOncePerUnreadFinish(
+            params,
+            computeNotificationPlan({
+              allStates,
+              focusTarget: { kind: "agent", id: params.agentId },
+              pushEligible: isPushEligibleAttentionReason(params.reason),
+              nowMs,
+            }),
+          );
 
     this.notifyAgentAttentionPush({
       plan,
@@ -6071,7 +6078,7 @@ export class VoiceAssistantWebSocketServer {
       kind: { kind: "agent", reason: params.reason },
       sources: params.sources,
       agentId: params.agentId,
-      scheduledRun,
+      scheduledRun: muted ? null : scheduledRun,
     });
 
     for (const { ws } of clientEntries) {
@@ -6115,6 +6122,35 @@ export class VoiceAssistantWebSocketServer {
         this.sessions.get(ws)!.session.publishToSource(ws, message.message);
       else this.sendToClient(ws, message);
     }
+  }
+
+  setBotNotifyLevels(read: (agentId: string) => Promise<BotNotifyLevel>): void {
+    this.botNotifyLevel = read;
+  }
+
+  private async mutedByBotLevel(
+    agentId: string,
+    reason: "finished" | "error" | "permission",
+  ): Promise<boolean> {
+    try {
+      const level = (await this.botNotifyLevel?.(agentId)) ?? "all";
+      return botNotificationMuted(level, reason);
+    } catch (err) {
+      // An unreadable level must not silence a question that is waiting.
+      this.logger.warn({ err, agentId }, "Failed to read the Bot's notification level");
+      return false;
+    }
+  }
+
+  private recordMutedScheduledPush(
+    agentId: string,
+    run: { scheduleId: string; runId: string },
+  ): void {
+    void this.scheduleService
+      .recordScheduledPushOutcome(run, { outcome: "muted", reason: "job_muted" })
+      .catch((err) => {
+        this.logger.warn({ err, agentId, ...run }, "Failed to record scheduled push outcome");
+      });
   }
 
   private async finishedWithoutReply(

@@ -5543,6 +5543,7 @@ async function assembleAmbleDaemon({
             wsServer.setCloudComputerId(cloudRuntimeConfig?.computerId ?? null);
             wsServer.setHarnessExperiments(harnessExperiments);
             wsServer.setSlackAgent(slackAgentService);
+            wsServer.setBotNotifyLevels((agentId) => botsRuntime.agentNotifyLevel(agentId));
             wsServer.setSkillProposals(skillAuthoring.service);
             wsServer.setChannelAgent(channelAgentService);
             wsServer.setA2A(a2aService);

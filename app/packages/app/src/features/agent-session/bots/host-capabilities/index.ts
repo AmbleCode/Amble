@@ -11,7 +11,11 @@ import type {
 import type { BotLiveBrowserRequest } from "@getpaseo/protocol/bot-live-browser";
 import type { BotDesktopRequest } from "@getpaseo/protocol/bot-desktop";
 import type { BotOwnerApprovalsRequest } from "@getpaseo/protocol/bot-owner-approvals";
-import type { BotPauseRequest, BotRuntimeRequest } from "@getpaseo/protocol/bot-runtime";
+import type {
+  BotNotifyRequest,
+  BotPauseRequest,
+  BotRuntimeRequest,
+} from "@getpaseo/protocol/bot-runtime";
 import type { BotResearchRequest } from "@getpaseo/protocol/bot-research";
 import type { BotSlackToolsRequest } from "@getpaseo/protocol/bot-slack-tools";
 import type { BotRunSchedule } from "@getpaseo/protocol/bot-creation";
@@ -59,6 +63,11 @@ export const supportsBotsHostBrowser = (serverId: string) =>
 export const supportsBotCloudDesktop = (serverId: string) =>
   supportsParity(serverId, "botCloudDesktop");
 export const supportsBotsRuntime = (serverId: string) => supportsParity(serverId, "botRuntime");
+// COMPAT(botNotifications): added in 0.2.10. Never sent to a host that does not offer it.
+export const supportsBotNotifications = (serverId: string) =>
+  supportsParity(serverId, "botNotifications");
+export const requestBotNotifyLevels = (serverId: string, request: BotNotifyRequest) =>
+  parityRequest(serverId, supportsBotNotifications, (client) => client.botNotifyLevels(request));
 // COMPAT(botPause): added in 0.2.10. Never sent to a host that does not offer it.
 export const supportsBotPause = (serverId: string) => supportsParity(serverId, "botPause");
 export const requestBotPauses = (serverId: string, request: BotPauseRequest) =>

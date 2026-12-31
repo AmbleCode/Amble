@@ -39,6 +39,10 @@ import {
   BotRuntimeResultSchema,
   BotPauseRequestSchema,
   BotPausesSchema,
+  BotNotifyRequestSchema,
+  BotNotifyLevelsSchema,
+  type BotNotifyRequest,
+  type BotNotifyLevels,
   type BotPauseRequest,
   type BotPauses,
   type BotRuntimeRequest,
@@ -1596,6 +1600,17 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     });
     if (response.error) throw new Error(response.error);
     return BotPausesSchema.parse(response.result);
+  }
+
+  async botNotifyLevels(request: BotNotifyRequest): Promise<BotNotifyLevels> {
+    if (this.getLastServerInfoMessage()?.features?.botNotifications !== true)
+      throw new Error("BOT_RUNTIME_UNAVAILABLE");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.runtime.response">({
+      message: { type: "bot.runtime.request", request: BotNotifyRequestSchema.parse(request) },
+      timeout: 30000,
+    });
+    if (response.error) throw new Error(response.error);
+    return BotNotifyLevelsSchema.parse(response.result);
   }
 
   async botRuntime(request: BotRuntimeRequest): Promise<BotRuntimeResult> {

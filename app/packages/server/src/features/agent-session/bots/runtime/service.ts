@@ -1,7 +1,10 @@
 import { randomUUID } from "node:crypto";
 import {
+  BotNotifyRequestSchema,
   BotPauseRequestSchema,
   BotRuntimeRequestSchema,
+  type BotNotifyLevel,
+  type BotNotifyLevels,
   type BotPauses,
   type BotRuntimeResult,
   type BotRuntimeOperationKind,
@@ -311,6 +314,47 @@ export class BotsRuntimeService {
     return { type: "bot_pauses", paused };
   }
 
+  /** Lists the Bots' notification levels, or sets one. The Owner only. */
+  async executeNotify(
+    access: BotsRuntimeAccess | null,
+    raw: unknown,
+    signal?: AbortSignal,
+  ): Promise<BotNotifyLevels> {
+    await this.authorize(access, signal);
+    const parsed = BotNotifyRequestSchema.safeParse(raw);
+    if (!parsed.success) throw new BotsRuntimeError("BOT_RUNTIME_INVALID");
+    const store = this.ports.botNotify;
+    if (!store) throw new BotsRuntimeError("BOT_RUNTIME_UNAVAILABLE");
+    const request = parsed.data;
+    let levels: BotNotifyLevels["levels"];
+    try {
+      levels =
+        request.action === "set_bot_notify_level"
+          ? await store.set(request.dotId, request.level)
+          : await store.list();
+    } catch {
+      throw new BotsRuntimeError("BOT_RUNTIME_UNAVAILABLE");
+    }
+    await this.authorize(access, signal);
+    return { type: "bot_notify_levels", levels };
+  }
+
+  /** The quietest level of the Bot this conversation belongs to; "all" for any other chat. */
+  async agentNotifyLevel(agentId: string, ownerId = "owner"): Promise<BotNotifyLevel> {
+    const rows = await this.ports.botNotify?.list();
+    if (!rows?.length) return "all";
+    const dotIds = await this.agentDotIds(agentId, ownerId);
+    const levels = rows.filter((row) => dotIds.includes(row.dotId)).map((row) => row.level);
+    if (levels.includes("none")) return "none";
+    return levels[0] ?? "all";
+  }
+
+  private async agentDotIds(agentId: string, ownerId: string): Promise<readonly string[]> {
+    const enrolled = await this.enrolledDotId(agentId, ownerId);
+    if (enrolled) return [enrolled];
+    return (await this.ports.recordedDotIds?.(ownerId, agentId)) ?? [];
+  }
+
   /**
    * True when the Bot this conversation belongs to is paused. Holds automatic work only: the
    * person's own messages are not affected.
@@ -318,10 +362,7 @@ export class BotsRuntimeService {
   async isAgentPaused(agentId: string, ownerId = "owner"): Promise<boolean> {
     const paused = await this.ports.botPauses?.list();
     if (!paused?.length) return false;
-    const enrolled = await this.enrolledDotId(agentId, ownerId);
-    const dotIds = enrolled
-      ? [enrolled]
-      : ((await this.ports.recordedDotIds?.(ownerId, agentId)) ?? []);
+    const dotIds = await this.agentDotIds(agentId, ownerId);
     return dotIds.some((dotId) => paused.includes(dotId));
   }
 
