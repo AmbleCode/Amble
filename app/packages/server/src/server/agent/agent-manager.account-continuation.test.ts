@@ -655,7 +655,7 @@ test("native home aliases count as one attempt across the whole request", async 
 });
 
 test("a provider copy that is not signed in is never switched to", async () => {
-  const f = await fixture();
+  const f = await fixture(["start", "success", "success"]);
   f.manager.updateProviderRegistry({
     clients: f.clients,
     providerDefinitions: {
