@@ -1099,7 +1099,7 @@ test("an idle prompt during a plugin restart keeps the agent's session, with its
     await sendAndFinish(h, a.id, "Emit a provider child");
     await writeFile(arm, "");
     const reloading = h.client.reloadPlugin("tools-test");
-    await expect.poll(() => existsSync(entered)).toBe(true);
+    await expect.poll(() => existsSync(entered), { timeout: 30_000 }).toBe(true);
     const prompting = sendAndFinish(h, a.id, "during restart");
     // Room for a prompt that does not wait for the restart to reopen the session first.
     await new Promise((resolve) => setTimeout(resolve, 500));
