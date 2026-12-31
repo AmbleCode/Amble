@@ -63,6 +63,17 @@ acceptance checks require the actual operator configuration.
   LINE direct chats). They are never stored; the agent manager validates them.
 - Feishu `connectionMode: "websocket"` needs no public URL; `channelAgentUsesCallback` says whether a connection has a callback.
 
+## Telegram while a turn runs
+
+- The chat shows typing. A turn longer than 2.5 seconds gets one message with a Stop button, which the answer then
+  replaces. Only General chat streams the answer into it, redacted and without the unfinished last word; project work and
+  Bot conversations never do. Tool calls, commands and file contents are never shown, and approvals are unchanged
+  (ADR-0201). Only the turn's author can press Stop.
+- Photos, and up to three files of 8 MiB, are downloaded after access control. General chat reads text files only; project
+  work saves the file for the agent. A file and its caption are not kept across a restart.
+- `/new` starts a fresh conversation for that chat or topic (not in a shared group or Bot conversation); `/status` reports
+  mode, agent and whether it is working. Neither reaches an agent.
+
 ## Nextcloud Talk, Synology Chat and shared budgets (ADR-0135, ADR-0196)
 
 - `integrations/chat-platforms/nextcloud-talk.ts`: HMAC-SHA256 over the Nextcloud random header plus raw body, verified
