@@ -4,6 +4,7 @@
  * without a phone. The car's own drawing (circle, ring, state badge) is the native side's.
  */
 import { customIdOfChoice } from "../agent-session/bots/pets/custom-pets";
+import { resolveBotLookSource, type BallColors } from "../agent-session/bots/pets/look/bot-look";
 import { petForChoice } from "../agent-session/bots/pets/petdex";
 import { FRAME_H, FRAME_W } from "../agent-session/bots/pets/pet-sheet";
 
@@ -42,6 +43,16 @@ export function carPlayPetSource(
   }
   const pet = petForChoice(choice);
   return pet ? { key: `pet:${pet.slug}`, uri: pet.spritesheetUrl } : null;
+}
+
+/**
+ * The colours of a Bot's ball, as the phone draws it: its own when chosen, else seeded. A Bot
+ * that shows a Pet gets its seeded colours, which the car uses until the Pet can be drawn.
+ */
+export function carPlayBallColors(botId: string, choice: string | undefined): BallColors {
+  const source = resolveBotLookSource({ look: "pet", botId, choice, pet: null });
+  // With no Pet resolved the source is always a ball.
+  return source.kind === "ball" ? source.colors : ["#CBD5FF", "#3F4BC7"];
 }
 
 function hashText(text: string): string {

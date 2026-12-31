@@ -19,7 +19,9 @@ struct AmbleCarPlaySnapshot: Codable {
     let hostName: String
     let detail: String?
     /// A file:// URL of a PNG of the Bot's Pet, written by the phone. Absent: the orb or symbol.
-    let picture: String?
+    var picture: String?
+    /// The stops of the Bot's ball, as #RRGGBB. Drawn when it has no picture.
+    let colors: [String]?
   }
 
   struct Chat: Codable {
@@ -31,6 +33,20 @@ struct AmbleCarPlaySnapshot: Codable {
     let agentId: String
   }
 
+  /// A Bot chat whose work is running or waits for an answer.
+  struct Job: Codable {
+    let id: String
+    let title: String
+    let detail: String
+    let needsYou: Bool
+  }
+
+  /// A prompt saved on the phone; the car shows its title and sends its id.
+  struct Shortcut: Codable {
+    let id: String
+    let title: String
+  }
+
   struct Voice: Codable {
     let state: String
     let muted: Bool
@@ -38,21 +54,27 @@ struct AmbleCarPlaySnapshot: Codable {
     let activeBotName: String?
     let chatTitle: String?
     /// The called Bot's Pet picture, as for `Bot.picture`.
-    let activePicture: String?
+    var activePicture: String?
+    /// The called Bot's ball, as for `Bot.colors`.
+    let activeColors: [String]?
     /// True while the phone is placing the call, before the mic is listening.
     let starting: Bool?
     let errorTitleVariants: [String]?
   }
 
   let hosts: [Host]
-  let bots: [Bot]
+  var bots: [Bot]
   let pinnedChats: [Chat]
   let recentChats: [Chat]
   let selectedHostId: String?
   let selectedBotId: String?
   let activeChatId: String?
   let placeholder: String?
-  let voice: Voice
+  /// Why the Voice tab lists no Bots.
+  let botsPlaceholder: String?
+  let jobs: [Job]?
+  let shortcuts: [Shortcut]?
+  var voice: Voice
 
   static let empty = AmbleCarPlaySnapshot(
     hosts: [],
@@ -63,9 +85,12 @@ struct AmbleCarPlaySnapshot: Codable {
     selectedBotId: nil,
     activeChatId: nil,
     placeholder: "Loading…",
+    botsPlaceholder: nil,
+    jobs: nil,
+    shortcuts: nil,
     voice: Voice(
       state: "ready", muted: false, canStopReply: false, activeBotName: nil, chatTitle: nil,
-      activePicture: nil, starting: false, errorTitleVariants: []))
+      activePicture: nil, activeColors: nil, starting: false, errorTitleVariants: []))
 
   /// Decodes the JSON string from JavaScript, clamped to CarPlay's driving limits.
   static func decode(_ json: String) -> AmbleCarPlaySnapshot? {
@@ -95,6 +120,13 @@ struct AmbleCarPlaySnapshot: Codable {
     return value
   }
 
+  private static func validColors(_ value: [String]?) -> [String]? {
+    let stops = (value ?? []).filter {
+      $0.range(of: "^#[0-9a-fA-F]{6}$", options: .regularExpression) != nil
+    }.prefix(3)
+    return stops.count >= 2 ? Array(stops) : nil
+  }
+
   private static func sanitized(_ raw: AmbleCarPlaySnapshot) -> AmbleCarPlaySnapshot {
     let hosts = raw.hosts.compactMap { host -> Host? in
       guard let id = validId(host.id) else { return nil }
@@ -110,7 +142,8 @@ struct AmbleCarPlaySnapshot: Codable {
       return Bot(
         id: id, name: name.isEmpty ? "Bot" : name, serverId: serverId, agentId: agentId,
         hostName: hostName.isEmpty ? "Computer" : hostName,
-        detail: clean(bot.detail ?? hostName), picture: validPicture(bot.picture))
+        detail: clean(bot.detail ?? hostName), picture: validPicture(bot.picture),
+        colors: validColors(bot.colors))
     }.prefix(12)
     func chats(_ rows: [Chat]) -> [Chat] {
       Array(
@@ -125,6 +158,9 @@ struct AmbleCarPlaySnapshot: Codable {
             agentId: agentId)
         }.prefix(11))
     }
+    func message(_ value: String?) -> String? {
+      value.map { clean($0) }.flatMap { $0.isEmpty ? nil : $0 }
+    }
     let voice = raw.voice
     let errorTitles = (voice.errorTitleVariants ?? []).compactMap { title -> String? in
       let cleaned = clean(title, max: 120)
@@ -136,10 +172,20 @@ struct AmbleCarPlaySnapshot: Codable {
       selectedHostId: raw.selectedHostId.flatMap(validId),
       selectedBotId: raw.selectedBotId.flatMap(validId),
       activeChatId: raw.activeChatId.flatMap(validId),
-      placeholder: raw.placeholder.flatMap { value -> String? in
-        let cleaned = clean(value)
-        return cleaned.isEmpty ? nil : cleaned
-      },
+      placeholder: message(raw.placeholder),
+      botsPlaceholder: message(raw.botsPlaceholder),
+      jobs: (raw.jobs ?? []).compactMap { job -> Job? in
+        guard let id = validId(job.id) else { return nil }
+        let title = clean(job.title)
+        return Job(
+          id: id, title: title.isEmpty ? "New chat" : title, detail: clean(job.detail),
+          needsYou: job.needsYou)
+      }.prefix(12).map { $0 },
+      shortcuts: (raw.shortcuts ?? []).compactMap { shortcut -> Shortcut? in
+        guard let id = validId(shortcut.id) else { return nil }
+        let title = clean(shortcut.title)
+        return title.isEmpty ? nil : Shortcut(id: id, title: title)
+      }.prefix(8).map { $0 },
       voice: Voice(
         state: voice.state, muted: voice.muted, canStopReply: voice.canStopReply,
         activeBotName: voice.activeBotName.flatMap { value -> String? in
@@ -151,6 +197,7 @@ struct AmbleCarPlaySnapshot: Codable {
           return cleaned.isEmpty ? nil : cleaned
         },
         activePicture: validPicture(voice.activePicture),
+        activeColors: validColors(voice.activeColors),
         starting: voice.starting == true,
         errorTitleVariants: Array(errorTitles)))
   }

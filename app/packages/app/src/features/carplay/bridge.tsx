@@ -6,9 +6,11 @@ import {
   useAgeAssuranceAccess,
   useAgeAssuranceBlocked,
 } from "@/features/account-billing/age-assurance";
+import { useAllDirectoryDemand } from "@/hooks/use-directory-demand";
 import { useAccountServiceState } from "@/features/account-billing/account/session/signed-in";
 import { liveCallVoiceFor } from "@/features/voice/reply-speech";
 import {
+  getHostRuntimeStore,
   useHostRegistryLoaded,
   useHostRuntimeConnectionStatuses,
   useHosts,
@@ -26,15 +28,24 @@ import {
   type CarPlayAction,
 } from "@/native/call-platform";
 import { dotsRepository } from "../agent-session/bots/device-store";
+import { BotsHostSyncOwner } from "../agent-session/bots/host-sync";
 import type { DotChat, DotsData } from "../agent-session/bots/model";
 import { PetLibraryHosts } from "../agent-session/bots/pets/host-pets-sync";
+import { readBotLook } from "../agent-session/bots/pets/look/bot-look";
+import { rawBotLook, useBotLookStore } from "../agent-session/bots/pets/look-store/look-store";
 import { botCallTarget } from "../agent-session/bots/phone-calls/model";
+import { carPlayBallColors } from "./bot-pictures";
 import { useCarPlayBotPictures } from "./use-bot-pictures";
+import { useCarAccess } from "./use-car-access";
+import { usableShortcuts, useCarPlayShortcuts } from "./shortcuts";
+import { useCarChatActivity } from "./use-chat-activity";
+import { waitForHost } from "./wait-for-host";
 import {
   applyCarPlayInterruption,
   buildCarPlaySnapshot,
   decideCarPlayStart,
   endsCallOnCarDisconnect,
+  pickCarPlayBot,
   type CarPlayBotInput,
   type CarPlayChatInput,
   type CarPlaySetupIssue,
@@ -70,6 +81,7 @@ function carPlayBots(
         agentId: target.agentId,
         hostName: hostNames.get(target.serverId) ?? "Computer",
         picture: pictures.get(dot.id) ?? null,
+        colors: carPlayBallColors(dot.id, dot.mascot),
       },
     ];
   });
@@ -97,7 +109,7 @@ function carPlayChats(data: DotsData): (CarPlayChatInput & { workspaceId: string
 
 function ActiveCarPlayBridge() {
   const voice = useVoiceOptional();
-  const admitted = useAgeAssuranceAccess();
+  const gateAdmitted = useAgeAssuranceAccess();
   const blocked = useAgeAssuranceBlocked();
   const accountState = useAccountServiceState();
   const dots = useSyncExternalStore(dotsRepository.subscribe, dotsRepository.getSnapshot);
@@ -126,13 +138,40 @@ function ActiveCarPlayBridge() {
   interruptedRef.current = interrupted;
   const voiceErrorRef = useRef(voiceError);
   voiceErrorRef.current = voiceError;
+  const admitted = useCarAccess({ connected, admitted: gateAdmitted, blocked });
+  // The Bots list is otherwise refreshed only while a screen that shows it is open. The car is
+  // one: while it is connected, keep the list in step with the computers and their conversations.
+  const syncForCar = connected && admitted;
+  useAllDirectoryDemand({ serverIds: hostIds, enabled: syncForCar });
+  useEffect(() => {
+    if (syncForCar) void dotsRepository.load();
+  }, [syncForCar]);
 
-  const pictures = useCarPlayBotPictures(dots.data.dots, dots.ready);
+  // With the Ball look chosen for a computer, its Bots show their balls, never their Pets.
+  const looks = useBotLookStore();
+  const petDots = useMemo(
+    () =>
+      dots.data.dots.filter((dot) => {
+        const host = botCallTarget(dots.data, dot.id)?.serverId ?? null;
+        return readBotLook(rawBotLook(looks, host)).id !== "orb";
+      }),
+    [dots.data, looks],
+  );
+  const pictures = useCarPlayBotPictures(petDots, dots.ready);
   const bots = useMemo(
     () => (dots.ready ? carPlayBots(dots.data, hostNames, pictures) : []),
     [dots.data, dots.ready, hostNames, pictures],
   );
-  const chats = useMemo(() => (dots.ready ? carPlayChats(dots.data) : []), [dots.data, dots.ready]);
+  const savedChats = useMemo(
+    () => (dots.ready ? carPlayChats(dots.data) : []),
+    [dots.data, dots.ready],
+  );
+  const chats = useCarChatActivity(savedChats);
+  const savedShortcuts = useCarPlayShortcuts((state) => state.shortcuts);
+  const shortcuts = useMemo(() => usableShortcuts(savedShortcuts), [savedShortcuts]);
+  const [connecting, setConnecting] = useState(false);
+  // Counts car starts, so End or a later tap drops a start still waiting for its computer.
+  const startAttempt = useRef(0);
   const pinnedChatIds = useMemo(
     () =>
       chats
@@ -191,6 +230,8 @@ function ActiveCarPlayBridge() {
         chats,
         chatsLoading: !dots.ready,
         pinnedChatIds,
+        shortcuts,
+        connecting,
         selectedHostId,
         selectedBotId,
         activeChatId: effectiveActiveChatId,
@@ -202,7 +243,12 @@ function ActiveCarPlayBridge() {
           muted: voice?.isMuted ?? false,
           activeBotId,
           chatTitle: activeChat?.title ?? null,
-          error: voiceError,
+          // A computer lost mid-call is said on the car until it is back.
+          error:
+            voiceError ??
+            (voiceActive && voice?.activeServerId && statuses.get(voice.activeServerId) !== "online"
+              ? { issue: "hostOffline" as const }
+              : null),
           interrupted,
         },
       }),
@@ -214,7 +260,9 @@ function ActiveCarPlayBridge() {
       blocked,
       bots,
       chats,
+      connecting,
       dots.ready,
+      shortcuts,
       effectiveActiveChatId,
       hostNames,
       hosts,
@@ -256,9 +304,9 @@ function ActiveCarPlayBridge() {
   }, [voiceActive, voiceError]);
 
   const resolveTarget = useCallback(
-    (kind: "listen" | "newCall" | "openChat", chatId?: string): CarPlayStartTarget | null => {
+    (kind: "listen" | "newCall" | "openChat", id?: string): CarPlayStartTarget | null => {
       if (kind === "openChat") {
-        const chat = chats.find((row) => row.id === chatId);
+        const chat = chats.find((row) => row.id === id);
         if (!chat) return null;
         return {
           botId: chat.botId,
@@ -276,17 +324,43 @@ function ActiveCarPlayBridge() {
           chatId: chat.id,
         };
       }
-      const wanted = selectedBotId ?? snapshot.selectedBotId;
-      const bot = bots.find((row) => row.id === wanted) ?? bots[0];
+      const bot = pickCarPlayBot(bots, {
+        tapped: kind === "newCall" ? id : undefined,
+        selected: selectedBotId ?? snapshot.selectedBotId,
+      });
       if (!bot) return null;
       return { botId: bot.id, serverId: bot.serverId, agentId: bot.agentId };
     },
     [activeChat, bots, chats, selectedBotId, snapshot.selectedBotId],
   );
 
+  // In a car the phone is often locked and still reconnecting: give the computer a moment.
+  // Null when End or a later tap dropped this start meanwhile.
+  const reachHost = useCallback(
+    async (target: CarPlayStartTarget | null, attempt: number): Promise<boolean | null> => {
+      if (!target) return false;
+      if (statuses.get(target.serverId) === "online") return true;
+      if (!admitted || blocked || voiceActive) return false;
+      setConnecting(true);
+      const online = await waitForHost(getHostRuntimeStore(), target.serverId);
+      if (attempt !== startAttempt.current) return null;
+      setConnecting(false);
+      return online;
+    },
+    [admitted, blocked, statuses, voiceActive],
+  );
+
   const startTarget = useCallback(
     async (target: CarPlayStartTarget | null) => {
-      if (!voice) return;
+      const attempt = ++startAttempt.current;
+      // Says the car's screen back, so it never waits on a state that will not change.
+      const restate = () => setCarPlaySnapshot(snapshotJsonRef.current);
+      if (!voice) {
+        restate();
+        return false;
+      }
+      const hostOnline = await reachHost(target, attempt);
+      if (hostOnline === null) return false;
       const decision = decideCarPlayStart({
         target,
         admitted,
@@ -296,7 +370,7 @@ function ActiveCarPlayBridge() {
         activeCall: voiceActive,
         activeServerId: voice.activeServerId,
         activeAgentId: voice.activeAgentId,
-        hostOnline: target ? statuses.get(target.serverId) === "online" : false,
+        hostOnline,
         voiceReadiness: target
           ? resolveVoiceUnavailableMessage({
               serverInfo: useSessionStore.getState().sessions[target.serverId]?.serverInfo,
@@ -307,12 +381,13 @@ function ActiveCarPlayBridge() {
       });
       if (decision.kind === "wait") {
         toast.show(decision.message);
-        return;
+        restate();
+        return false;
       }
       if (decision.kind === "refuse") {
         setVoiceError({ issue: decision.issue, message: decision.message });
         toast.error(decision.message);
-        return;
+        return false;
       }
       const { serverId, agentId, botId } = decision.target;
       setVoiceError(null);
@@ -342,10 +417,69 @@ function ActiveCarPlayBridge() {
         setVoiceError({ issue, message });
         toast.error(message);
         carPlayStartedCall.current = false;
+        return false;
+      }
+      return true;
+    },
+    [admitted, blocked, dots.data.dots, dots.ready, reachHost, toast, voice, voiceActive],
+  );
+
+  // A tapped Bot also becomes the selected one, as a tap on the Voice tab makes it.
+  const startNewCall = useCallback(
+    async (botId?: string) => {
+      const tapped = bots.find((row) => row.id === botId);
+      if (tapped) {
+        setSelectedBotId(tapped.id);
+        setSelectedHostId(tapped.serverId);
+      }
+      await startTarget(resolveTarget("newCall", botId));
+    },
+    [bots, resolveTarget, startTarget],
+  );
+
+  // Calls the selected Bot, then sends it the saved prompt as the person's own message.
+  const runShortcut = useCallback(
+    async (shortcutId: string) => {
+      const shortcut = shortcuts.find((row) => row.id === shortcutId);
+      const target = resolveTarget("newCall");
+      if (!shortcut || !target) {
+        setCarPlaySnapshot(snapshotJsonRef.current);
+        return;
+      }
+      if (!(await startTarget(target))) return;
+      const client = getHostRuntimeStore().getClient(target.serverId);
+      try {
+        await client?.sendAgentMessage(target.agentId, shortcut.prompt);
+      } catch {
+        toast.error("Could not send the shortcut.");
       }
     },
-    [admitted, blocked, dots.data.dots, dots.ready, statuses, toast, voice, voiceActive],
+    [resolveTarget, shortcuts, startTarget, toast],
   );
+
+  const selectHost = useCallback(
+    (hostId: string) => {
+      const host = hosts.find((row) => row.serverId === hostId);
+      if (!host) return;
+      setSelectedHostId(host.serverId);
+      const chosen = selectedBotId ? bots.find((row) => row.id === selectedBotId) : undefined;
+      if (!chosen || chosen.serverId !== host.serverId) {
+        const first = bots.find((row) => row.serverId === host.serverId);
+        setSelectedBotId(first?.id ?? null);
+      }
+      setVoiceError(null);
+    },
+    [bots, hosts, selectedBotId],
+  );
+
+  const endCall = useCallback(async () => {
+    startAttempt.current += 1;
+    setConnecting(false);
+    setVoiceError(null);
+    setInterrupted(false);
+    carPlayStartedCall.current = false;
+    await voice?.stopVoice().catch(() => undefined);
+  }, [voice]);
 
   const performAction = useCallback(
     async (action: CarPlayAction) => {
@@ -354,7 +488,7 @@ function ActiveCarPlayBridge() {
           await startTarget(resolveTarget("listen"));
           return;
         case "newCall":
-          await startTarget(resolveTarget("newCall"));
+          await startNewCall(action.botId);
           return;
         case "openChat": {
           const target = resolveTarget("openChat", action.chatId);
@@ -362,6 +496,9 @@ function ActiveCarPlayBridge() {
           await startTarget(target);
           return;
         }
+        case "shortcut":
+          await runShortcut(action.shortcutId);
+          return;
         case "selectBot": {
           const bot = bots.find((row) => row.id === action.botId);
           if (!bot) return;
@@ -370,18 +507,9 @@ function ActiveCarPlayBridge() {
           setVoiceError(null);
           return;
         }
-        case "selectHost": {
-          const host = hosts.find((row) => row.serverId === action.hostId);
-          if (!host) return;
-          setSelectedHostId(host.serverId);
-          const chosen = selectedBotId ? bots.find((row) => row.id === selectedBotId) : undefined;
-          if (!chosen || chosen.serverId !== host.serverId) {
-            const first = bots.find((row) => row.serverId === host.serverId);
-            setSelectedBotId(first?.id ?? null);
-          }
-          setVoiceError(null);
+        case "selectHost":
+          selectHost(action.hostId);
           return;
-        }
         case "toggleMicrophone":
           voice?.toggleMute();
           return;
@@ -389,25 +517,27 @@ function ActiveCarPlayBridge() {
           voice?.stopReply();
           return;
         case "end":
-          setVoiceError(null);
-          setInterrupted(false);
-          carPlayStartedCall.current = false;
-          await voice?.stopVoice().catch(() => undefined);
+          await endCall();
           return;
       }
     },
-    [bots, hosts, resolveTarget, selectedBotId, startTarget, voice],
+    [bots, endCall, resolveTarget, runShortcut, selectHost, startNewCall, startTarget, voice],
   );
   const performActionRef = useRef(performAction);
   performActionRef.current = performAction;
 
   useEffect(() => {
+    // The car may have connected or left between the first render and this subscription.
+    setConnected(isCarPlayConnected());
     return subscribeCallPlatform((event) => {
       switch (event.type) {
         case "carPlayState":
           setConnected(event.connected);
           if (event.connected) {
             setCarPlaySnapshot(snapshotJsonRef.current);
+            getHostRuntimeStore().ensureConnectedAll({ verify: true });
+            // A call muted on the phone is unmuted for the driver.
+            if (voice?.isMuted && voiceActive) voice.toggleMute();
           } else if (
             endsCallOnCarDisconnect({
               startedFromCar: carPlayStartedCall.current,
@@ -443,5 +573,10 @@ function ActiveCarPlayBridge() {
     if (connected) setCarPlaySnapshot(snapshotJsonRef.current);
   }, [connected]);
 
-  return <PetLibraryHosts />;
+  return (
+    <>
+      {syncForCar ? <BotsHostSyncOwner repository={dotsRepository} /> : null}
+      <PetLibraryHosts />
+    </>
+  );
 }

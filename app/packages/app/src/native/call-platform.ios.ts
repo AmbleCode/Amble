@@ -108,8 +108,12 @@ function actionOf(payload: Record<string, unknown>): CarPlayAction | null {
   switch (payload.type) {
     case "listen":
       return { type: "listen" };
-    case "newCall":
-      return { type: "newCall" };
+    case "newCall": {
+      // A tap on a Bot names it; New voice call leaves the choice to the phone.
+      if (payload.botId === undefined) return { type: "newCall" };
+      const botId = id(payload.botId);
+      return botId ? { type: "newCall", botId } : null;
+    }
     case "toggleMicrophone":
       return { type: "toggleMicrophone" };
     case "stopReply":
@@ -119,6 +123,10 @@ function actionOf(payload: Record<string, unknown>): CarPlayAction | null {
     case "openChat": {
       const chatId = id(payload.chatId);
       return chatId ? { type: "openChat", chatId } : null;
+    }
+    case "shortcut": {
+      const shortcutId = id(payload.shortcutId);
+      return shortcutId ? { type: "shortcut", shortcutId } : null;
     }
     case "selectBot": {
       const botId = id(payload.botId);

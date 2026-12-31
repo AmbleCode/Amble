@@ -4,6 +4,7 @@ import {
   applyCarPlayInterruption,
   endsCallOnCarDisconnect,
   decideCarPlayStart,
+  pickCarPlayBot,
   buildCarPlaySnapshot,
   setupIssueTitleVariants,
   voiceStateFor,
@@ -145,6 +146,27 @@ describe("CarPlay snapshot rows", () => {
     expect(buildCarPlaySnapshot(input({ accessBlocked: true })).placeholder).toBe(
       "Access is limited on your iPhone",
     );
+  });
+});
+
+describe("CarPlay empty Bot list", () => {
+  const empty = (overrides: Partial<CarPlayBuildInput> = {}) =>
+    buildCarPlaySnapshot(input({ bots: [], chats: [], ...overrides })).botsPlaceholder;
+
+  it("says why there are no Bots instead of leaving the list blank", () => {
+    expect(empty()).toBe("Chat with a Bot on your iPhone first");
+    expect(empty({ chatsLoading: true })).toBe("Loading Bots…");
+    expect(empty({ hosts: [{ id: "host-a", name: "Mac", online: false }] })).toBe(
+      "Can't reach your computer",
+    );
+    expect(empty({ hostsLoaded: false })).toBe("Loading computers…");
+    expect(empty({ hosts: [], signedIn: false })).toBe("Sign in to Amble on your iPhone");
+    expect(empty({ accessBlocked: true })).toBe("Access is limited on your iPhone");
+    expect(empty({ admitted: false })).toBe("Open Amble on your iPhone");
+  });
+
+  it("has no message once a Bot is listed, even with no chat rows", () => {
+    expect(buildCarPlaySnapshot(input({ chats: [] })).botsPlaceholder).toBeNull();
   });
 });
 
@@ -450,5 +472,81 @@ describe("CarPlay interruption and disconnect recovery", () => {
       input({ voice: voice({ active: true, phase: "listening" }) }),
     );
     expect([playing.voice.canStopReply, stopped.voice.canStopReply]).toEqual([true, false]);
+  });
+});
+
+describe("the Bot a car call goes to", () => {
+  const bots = [{ id: "scout" }, { id: "keeper" }];
+
+  it("calls the tapped Bot over the selected one", () => {
+    expect(pickCarPlayBot(bots, { tapped: "keeper", selected: "scout" })?.id).toBe("keeper");
+  });
+
+  it("calls nobody when the tapped Bot has gone", () => {
+    expect(pickCarPlayBot(bots, { tapped: "atlas", selected: "scout" })).toBeUndefined();
+  });
+
+  it("without a tap calls the selected Bot, else the first", () => {
+    expect(pickCarPlayBot(bots, { selected: "keeper" })?.id).toBe("keeper");
+    expect(pickCarPlayBot(bots, { selected: null })?.id).toBe("scout");
+  });
+});
+
+describe("jobs and waiting in the car", () => {
+  const chat = (id: string, more: object) => ({
+    id,
+    title: id,
+    botId: "scout",
+    botName: "Scout",
+    serverId: "h",
+    agentId: id,
+    updatedAt: 1,
+    archived: false,
+    ...more,
+  });
+  const base = {
+    signedIn: true,
+    accessBlocked: false,
+    admitted: true,
+    hostsLoaded: true,
+    hosts: [{ id: "h", name: "Mac", online: true }],
+    bots: [],
+    chats: [],
+    chatsLoading: false,
+    pinnedChatIds: [],
+    selectedHostId: null,
+    selectedBotId: null,
+    activeChatId: null,
+    voiceAvailable: true,
+    microphoneDenied: false,
+    voice: {
+      phase: "disabled",
+      active: false,
+      muted: false,
+      activeBotId: null,
+      chatTitle: null,
+      error: null,
+      interrupted: false,
+    },
+  } as Parameters<typeof buildCarPlaySnapshot>[0];
+
+  it("lists what needs the person first, and leaves out finished work", () => {
+    const snapshot = buildCarPlaySnapshot({
+      ...base,
+      chats: [
+        chat("working", { running: true, updatedAt: 9 }),
+        chat("done", {}),
+        chat("asking", { needsYou: true }),
+      ],
+    });
+    expect(snapshot.jobs.map((job) => [job.id, job.detail, job.needsYou])).toEqual([
+      ["asking", "Needs you · Scout", true],
+      ["working", "Working · Scout", false],
+    ]);
+  });
+
+  it("shows a call as starting while its computer is still connecting", () => {
+    const snapshot = buildCarPlaySnapshot({ ...base, connecting: true });
+    expect(snapshot.voice).toMatchObject({ state: "processing", starting: true });
   });
 });

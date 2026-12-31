@@ -85,7 +85,13 @@ final class AmbleCarPlay {
     templateControls = controls
     installHome()
     refreshHomeLists()
-    installVoiceTemplate(presenting: stateFromSnapshot(), replacing: nil)
+    // The car opens on the Bots; the voice screen is first only when a call is already on.
+    let state = stateFromSnapshot()
+    if state == .ready || state == .error, snapshot.voice.starting != true {
+      showHomeInsteadOfVoiceScreen()
+    } else {
+      installVoiceTemplate(presenting: state, replacing: nil)
+    }
     onConnectedChanged?(true)
     onEvent?("onCarPlayState", ["connected": true])
   }
@@ -125,7 +131,7 @@ final class AmbleCarPlay {
   func update(snapshotJson: String) {
     guard enabled else { return }
     guard let decoded = AmbleCarPlaySnapshot.decode(snapshotJson) else { return }
-    snapshot = decoded
+    snapshot = CarPlayBallPicture.filling(decoded)
     guard isConnected else { return }
     syncFromSnapshot()
   }
@@ -160,7 +166,9 @@ final class AmbleCarPlay {
     controls = controlsFromSnapshot()
     refreshHomeLists()
     let target = stateFromSnapshot()
-    if isBrowsing, target == .listening || target == .responding {
+    // A call the phone is still placing needs the voice screen too: recording is only allowed
+    // while it is up.
+    if isBrowsing, target == .listening || target == .responding || snapshot.voice.starting == true {
       returnToVoiceScreen(presenting: target)
       return
     }
@@ -174,10 +182,14 @@ final class AmbleCarPlay {
   private func refreshHomeLists() {
     guard let home else { return }
     let handlers = makeBrowseHandlers()
-    let chat = activeChat()
-    home.talk.updateSections(
-      CarPlayBrowseTemplateFactory.talkSections(
-        continuing: chat, bots: snapshot.bots, handlers: handlers))
+    refreshBotsTab(handlers: handlers)
+    home.jobs.updateSections(
+      CarPlayBrowseTemplateFactory.jobSections(jobs: snapshot.jobs ?? [], handlers: handlers))
+    let needsYou = snapshot.jobs?.contains { $0.needsYou } == true
+    if home.jobs.showsTabBadge != needsYou {
+      home.jobs.showsTabBadge = needsYou
+      home.tabBar.updateTemplates(self.home?.templates(chatsFirst: preferences.choosesChatFirst) ?? [])
+    }
     home.chats.updateSections(
       CarPlayBrowseTemplateFactory.chatSections(
         chats: snapshot,
@@ -185,19 +197,31 @@ final class AmbleCarPlay {
         attachedChatID: snapshot.activeChatId,
         handlers: handlers
       ))
+    // With no computer to list, the tab's empty view names why (loading, signed out, access).
+    CarPlayBrowseTemplateFactory.setVoiceEmptyText(home.voice, placeholder: snapshot.placeholder)
     home.voice.updateSections(
       CarPlayBrowseTemplateFactory.voiceSections(
         hosts: snapshot.hosts,
         bots: snapshot.bots,
         selectedHostId: snapshot.selectedHostId,
         selectedBotId: snapshot.selectedBotId,
+        botsPlaceholder: snapshot.botsPlaceholder,
         handlers: handlers
       ))
   }
 
-  private func activeChat() -> AmbleCarPlaySnapshot.Chat? {
-    guard let id = snapshot.activeChatId else { return nil }
-    return (snapshot.pinnedChats + snapshot.recentChats).first { $0.id == id }
+  @MainActor
+  private func refreshBotsTab(handlers: CarPlayBrowseHandlers) {
+    guard var home else { return }
+    home.botGrid.updateGridButtons(
+      CarPlayBrowseTemplateFactory.botButtons(
+        bots: snapshot.bots, selectedBotId: snapshot.selectedBotId, handlers: handlers))
+    CarPlayBrowseTemplateFactory.setBotsEmptyText(
+      home.noBots, placeholder: snapshot.botsPlaceholder ?? snapshot.placeholder)
+    guard home.showsBotGrid == snapshot.bots.isEmpty else { return }
+    home.showsBotGrid = !snapshot.bots.isEmpty
+    self.home = home
+    home.tabBar.updateTemplates(home.templates(chatsFirst: preferences.choosesChatFirst))
   }
 
   @MainActor
@@ -214,7 +238,7 @@ final class AmbleCarPlay {
   }
 
   private var firstHomeTab: CarPlayHomeTab {
-    preferences.choosesChatFirst ? .chats : .talk
+    preferences.choosesChatFirst ? .chats : .bots
   }
 
   @MainActor
@@ -333,9 +357,15 @@ final class AmbleCarPlay {
     selectedTab = firstHomeTab
     let generation = connectionGeneration
     interfaceController.setRootTemplate(home.tabBar, animated: false) { [weak self] success, error in
-      if !success || error != nil { return }
       Task { @MainActor [weak self] in
-        self?.homeShown(generation: generation, success: true, error: nil)
+        guard let self, self.isCurrent(generation) else { return }
+        guard success, error == nil else {
+          // A home the car refuses must not leave it blank. Not after a refused voice screen,
+          // so two failing installs never loop.
+          if !self.didTemplateInstallFail { self.returnToVoiceScreen() }
+          return
+        }
+        self.homeShown(generation: generation, success: true, error: nil)
       }
     }
   }
@@ -422,6 +452,24 @@ final class AmbleCarPlay {
         guard let self, self.isCurrent(generation) else { return }
         self.sendAction(["type": "selectBot", "botId": botId])
       },
+      callBot: { [weak self] botId in
+        MainActor.assumeIsolated {
+          guard let self, self.isCurrent(generation) else { return }
+          self.newCall(botId: botId)
+        }
+      },
+      openJob: { [weak self] chatId in
+        MainActor.assumeIsolated {
+          guard let self, self.isCurrent(generation) else { return }
+          self.startCall(["type": "openChat", "chatId": chatId])
+        }
+      },
+      runShortcut: { [weak self] shortcutId in
+        MainActor.assumeIsolated {
+          guard let self, self.isCurrent(generation) else { return }
+          self.startCall(["type": "shortcut", "shortcutId": shortcutId])
+        }
+      },
       selectHost: { [weak self] hostId in
         guard let self, self.isCurrent(generation) else { return }
         self.sendAction(["type": "selectHost", "hostId": hostId])
@@ -438,21 +486,25 @@ final class AmbleCarPlay {
   }
 
   @MainActor
-  private func newCall() {
-    guard isConnected else { return }
-    returnToVoiceScreen(presenting: .processing)
-    pendingPresentationState = .processing
-    forward(.processing)
-    sendAction(["type": "newCall"])
+  private func newCall(botId: String? = nil) {
+    var action: [String: Any] = ["type": "newCall"]
+    action["botId"] = botId
+    startCall(action)
   }
 
   @MainActor
   private func openChat(_ chat: AmbleCarPlaySnapshot.Chat) {
+    startCall(["type": "openChat", "chatId": chat.id])
+  }
+
+  /// Brings the voice screen up at once and asks the phone to place the call.
+  @MainActor
+  private func startCall(_ action: [String: Any]) {
     guard isConnected else { return }
     returnToVoiceScreen(presenting: .processing)
     pendingPresentationState = .processing
     forward(.processing)
-    sendAction(["type": "openChat", "chatId": chat.id])
+    sendAction(action)
   }
 
   @MainActor
@@ -573,6 +625,10 @@ public final class AmbleCarPlaySceneDelegate: UIResponder, CPTemplateApplication
   ) {
     MainActor.assumeIsolated {
       interfaceController.delegate = self
+      // The car can open Amble with no phone screen, where React Native has not started and
+      // nothing would ever send the car its computers, Bots and chats.
+      NotificationCenter.default.post(
+        name: Notification.Name("AmbleCarPlayNeedsRuntime"), object: nil)
       AmbleCallPlatform.shared.carPlay.connect(interfaceController)
     }
   }
