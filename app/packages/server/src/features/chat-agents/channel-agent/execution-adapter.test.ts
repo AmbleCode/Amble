@@ -376,3 +376,42 @@ it.each(["npm test -- --run", "npm ci\r\nnpm test"])(
     );
   },
 );
+
+it("puts a text file in a General chat prompt and streams only there", async () => {
+  const general = { ...connection, mode: "chat" as const, projectId: null };
+  const withFile = {
+    ...message,
+    files: [
+      { name: "a.txt", mimeType: "text/plain", data: Buffer.from("inside").toString("base64") },
+      { name: "b.bin", mimeType: "application/octet-stream", data: "AAD/" },
+    ],
+  };
+  const conversation = await adapter.create(general, withFile, "key", new AbortController().signal);
+  const onText = vi.fn();
+  await adapter.run(
+    general,
+    withFile,
+    conversation,
+    new AbortController().signal,
+    () => undefined,
+    undefined,
+    onText,
+  );
+  const prompt = vi.mocked(deps.agentManager.streamAgent).mock.calls[0]![1];
+  expect(prompt).toContain("inside");
+  expect(prompt).toContain("b.bin is not text");
+  expect(onText).toHaveBeenCalledWith("Actual answer");
+
+  const project = await adapter.create(connection, message, "other", new AbortController().signal);
+  onText.mockClear();
+  await adapter.run(
+    connection,
+    message,
+    project,
+    new AbortController().signal,
+    () => undefined,
+    undefined,
+    onText,
+  );
+  expect(onText).not.toHaveBeenCalled();
+});
