@@ -107,6 +107,7 @@ export class ScheduleSession {
           | "schedule/list"
           | "schedule/inspect"
           | "schedule/logs"
+          | "schedule/resend_notice"
           | "schedule/pause"
           | "schedule/resume"
           | "schedule/delete"
@@ -224,6 +225,21 @@ export class ScheduleSession {
           runs,
           error: null,
         },
+      });
+    } catch (error) {
+      this.emitScheduleRpcError(request, error);
+    }
+  }
+
+  async handleScheduleResendNoticeRequest(
+    request: Extract<SessionInboundMessage, { type: "schedule/resend_notice" }>,
+  ): Promise<void> {
+    try {
+      await this.assertCompatibleSchedule(request.scheduleId);
+      const run = await this.scheduleService.resendRunNotice(request.scheduleId, request.runId);
+      this.host.emit({
+        type: "schedule/resend_notice/response",
+        payload: { requestId: request.requestId, run, error: null },
       });
     } catch (error) {
       this.emitScheduleRpcError(request, error);

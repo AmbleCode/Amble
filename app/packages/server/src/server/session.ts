@@ -9342,6 +9342,8 @@ export class Session {
         return this.scheduleSession.handleScheduleInspectRequest(msg);
       case "schedule/logs":
         return this.scheduleSession.handleScheduleLogsRequest(msg);
+      case "schedule/resend_notice":
+        return this.scheduleSession.handleScheduleResendNoticeRequest(msg);
       case "schedule/pause":
         return this.scheduleSession.handleSchedulePauseRequest(msg);
       case "schedule/resume":
