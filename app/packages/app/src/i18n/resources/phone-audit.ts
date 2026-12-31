@@ -158,6 +158,7 @@ const en = {
     modeViewer: "Viewer",
     modeDeveloper: "Developer",
     loadingApps: "Loading apps…",
+    slowLoading: "Taking a second to load",
     appsUnreachable:
       "Couldn't reach the built-in host to list apps. Make sure the host shows Connected.",
     chooseApp: "Choose the app for viewers in the Share app dropdown, then reopen this form.",
@@ -365,6 +366,7 @@ const es = {
     modeViewer: "Espectador",
     modeDeveloper: "Desarrollador",
     loadingApps: "Cargando apps…",
+    slowLoading: "Está tardando un momento en cargar",
     appsUnreachable:
       "No se pudo contactar con el anfitrión integrado para listar las apps. Comprueba que el anfitrión aparezca como Conectado.",
     chooseApp:
@@ -574,6 +576,7 @@ const fr = {
     modeViewer: "Lecteur",
     modeDeveloper: "Développeur",
     loadingApps: "Chargement des apps…",
+    slowLoading: "Le chargement prend un instant",
     appsUnreachable:
       "Impossible de joindre l’hôte intégré pour lister les apps. Vérifiez que l’hôte affiche Connecté.",
     chooseApp:
@@ -778,6 +781,7 @@ const ja = {
     modeViewer: "閲覧者",
     modeDeveloper: "開発者",
     loadingApps: "アプリを読み込み中…",
+    slowLoading: "読み込みに少し時間がかかっています",
     appsUnreachable:
       "内蔵ホストに接続してアプリを一覧表示できませんでした。ホストが「接続済み」と表示されていることを確認してください。",
     chooseApp:
@@ -975,6 +979,7 @@ const ko = {
     modeViewer: "뷰어",
     modeDeveloper: "개발자",
     loadingApps: "앱을 불러오는 중…",
+    slowLoading: "불러오는 데 잠시 걸리고 있어요",
     appsUnreachable:
       "내장 호스트에 연결해 앱 목록을 가져올 수 없습니다. 호스트가 연결됨으로 표시되는지 확인하세요.",
     chooseApp: "앱 공유 드롭다운에서 뷰어용 앱을 선택한 다음 이 양식을 다시 여세요.",
@@ -1179,6 +1184,7 @@ const ptBR = {
     modeViewer: "Visualizador",
     modeDeveloper: "Desenvolvedor",
     loadingApps: "Carregando apps…",
+    slowLoading: "Está demorando um pouco para carregar",
     appsUnreachable:
       "Não foi possível alcançar o host integrado para listar os apps. Confirme que o host aparece como Conectado.",
     chooseApp:
@@ -1385,6 +1391,7 @@ const ru = {
     modeViewer: "Зритель",
     modeDeveloper: "Разработчик",
     loadingApps: "Загрузка приложений…",
+    slowLoading: "Загрузка занимает чуть больше времени",
     appsUnreachable:
       "Не удалось связаться со встроенным хостом, чтобы получить список приложений. Убедитесь, что хост отображается как «Подключён».",
     chooseApp:
@@ -1591,6 +1598,7 @@ const uk = {
     modeViewer: "Глядач",
     modeDeveloper: "Розробник",
     loadingApps: "Завантаження застосунків…",
+    slowLoading: "Завантаження триває трохи довше",
     appsUnreachable:
       "Не вдалося зв’язатися зі вбудованим хостом, щоб отримати список застосунків. Переконайтеся, що хост показано як «Підключено».",
     chooseApp:
@@ -1781,6 +1789,7 @@ const zhCN = {
     modeViewer: "查看者",
     modeDeveloper: "开发者",
     loadingApps: "正在加载应用…",
+    slowLoading: "加载需要一点时间",
     appsUnreachable: "无法连接内置主机以列出应用。请确认主机显示为“已连接”。",
     chooseApp: "请在“共享应用”下拉菜单中选择供查看者使用的应用，然后重新打开此表单。",
     chooseAppHere: "此项目有多个应用。请选择要共享的应用。",
@@ -1973,6 +1982,7 @@ const ar = {
     modeViewer: "مشاهد",
     modeDeveloper: "مطوّر",
     loadingApps: "جارٍ تحميل التطبيقات…",
+    slowLoading: "يستغرق التحميل لحظة",
     appsUnreachable: "تعذّر الوصول إلى المضيف المدمج لعرض التطبيقات. تأكد من أن المضيف يظهر كمتصل.",
     chooseApp: "اختر التطبيق للمشاهدين من قائمة مشاركة التطبيق، ثم أعد فتح هذا النموذج.",
     chooseAppHere: "يحتوي هذا المشروع على أكثر من تطبيق. اختر التطبيق الذي تريد مشاركته.",

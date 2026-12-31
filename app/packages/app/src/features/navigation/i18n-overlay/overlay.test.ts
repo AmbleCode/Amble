@@ -392,6 +392,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "devices.connected",
   "pairing.device.passwordProtected",
   "phoneAudit.share.appsUnreachable",
+  // Added with the slow-load note in the Share dialogs, present in all ten locales.
+  "phoneAudit.share.slowLoading",
   "phoneAudit.share.projectUnavailable",
   "phoneAudit.share.projectsUnreachable",
   // The memory page no longer carries its long info line; its removal changes every pin, so the

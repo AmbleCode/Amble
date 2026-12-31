@@ -38,12 +38,15 @@ type SheetState =
       target: SharedTarget | null;
       rows?: SharedContentRow[];
       remotePreview?: boolean;
+      itemsPending?: boolean;
       itemsFailed?: boolean;
     };
 
 interface SharedContentSheetProps {
   visible: boolean;
   onClose(): void;
+  onRetry(): void;
+  slow?: boolean;
   context: string;
   state: SheetState;
   label: string;
@@ -452,8 +455,12 @@ function SharedContentInventory({
   compact,
   selected,
   onSelect,
+  onRetry,
+  slow,
   busy,
 }: {
+  onRetry(): void;
+  slow?: boolean;
   state: SheetState;
   compact: boolean;
   selected?: string;
@@ -479,19 +486,29 @@ function SharedContentInventory({
         busy={busy}
         onSelect={onSelect}
       />
-      {!rows.length ? (
+      {!rows.length || (state.status === "ready" && state.itemsPending) ? (
         <Hint>
           {t(
             state.status === "error"
               ? "sharedContent.loadError"
-              : state.status === "ready"
+              : state.status === "ready" && !state.itemsPending
                 ? "sharedContent.empty"
                 : "sharedContent.loading",
           )}
         </Hint>
       ) : null}
+      {slow ? (
+        <Text style={styles.hint} accessibilityLiveRegion="polite">
+          {t("phoneAudit.share.slowLoading")}
+        </Text>
+      ) : null}
       {state.status === "ready" && state.itemsFailed ? (
         <Hint>{t("sharedContent.itemsError")}</Hint>
+      ) : null}
+      {slow || state.status === "error" || (state.status === "ready" && state.itemsFailed) ? (
+        <Button variant="outline" size="sm" onPress={onRetry} testID="workspace-share-app-retry">
+          {t("common.actions.retry")}
+        </Button>
       ) : null}
     </View>
   );
@@ -589,6 +606,8 @@ export function SharedContentSheet(props: SharedContentSheetProps) {
             compact={compact}
             selected={selected}
             onSelect={select}
+            onRetry={props.onRetry}
+            slow={props.slow}
             busy={props.busy}
           />
         ) : null}
