@@ -18,6 +18,7 @@ export interface BotsTrackingHostPorts<
 > {
   directory: string;
   authorizeBot: TrackingPorts["authorizeBot"];
+  held?: TrackingPorts["held"];
   /** The host-owned public page reader (the one `read_bot_public_sources` uses; two concurrent reads). */
   readPage(
     url: string,
@@ -53,6 +54,7 @@ export function createBotsTrackingHost<
   const service = new BotsTrackingService({
     store: new FileTrackingStore(ports.directory),
     authorizeBot: ports.authorizeBot,
+    held: ports.held,
     access: {
       readPublic: (botId, url, signal) =>
         ports.readPage(url, { signal, authorize: () => ports.authorizeBot(botId) }),

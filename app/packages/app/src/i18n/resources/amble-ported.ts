@@ -17,6 +17,7 @@ import { elevatedInputResources } from "./elevated-input";
 import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
+import { botsPauseResources } from "./bots-pause";
 import { botsProactivityResources } from "./bots-proactivity";
 import { botsMorningBriefResources } from "./bots-morning-brief";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
@@ -81,6 +82,7 @@ export const enPorted = {
   attachmentReader: attachmentReaderResources["en"],
   botsPersonMemory: botsPersonMemoryResources["en"],
   botsCheckIns: botsCheckInsResources["en"],
+  botsPause: botsPauseResources["en"],
   botsProactivity: botsProactivityResources["en"],
   botsMorningBrief: botsMorningBriefResources["en"],
   botsReviewDelegate: botsReviewDelegateResources["en"],

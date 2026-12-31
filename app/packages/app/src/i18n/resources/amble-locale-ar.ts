@@ -18,6 +18,7 @@ import { elevatedInputResources } from "./elevated-input";
 import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
+import { botsPauseResources } from "./bots-pause";
 import { botsProactivityResources } from "./bots-proactivity";
 import { botsMorningBriefResources } from "./bots-morning-brief";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
@@ -86,6 +87,7 @@ export const arLocalePorted = {
   attachmentReader: attachmentReaderResources["ar"],
   botsPersonMemory: botsPersonMemoryResources["ar"],
   botsCheckIns: botsCheckInsResources["ar"],
+  botsPause: botsPauseResources["ar"],
   botsProactivity: botsProactivityResources["ar"],
   botsMorningBrief: botsMorningBriefResources["ar"],
   botsReviewDelegate: botsReviewDelegateResources["ar"],

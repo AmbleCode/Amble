@@ -18,6 +18,7 @@ import { elevatedInputResources } from "./elevated-input";
 import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
+import { botsPauseResources } from "./bots-pause";
 import { botsProactivityResources } from "./bots-proactivity";
 import { botsMorningBriefResources } from "./bots-morning-brief";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
@@ -86,6 +87,7 @@ export const esLocalePorted = {
   attachmentReader: attachmentReaderResources["es"],
   botsPersonMemory: botsPersonMemoryResources["es"],
   botsCheckIns: botsCheckInsResources["es"],
+  botsPause: botsPauseResources["es"],
   botsProactivity: botsProactivityResources["es"],
   botsMorningBrief: botsMorningBriefResources["es"],
   botsReviewDelegate: botsReviewDelegateResources["es"],

@@ -39,6 +39,7 @@ import { createBotsPagesHost } from "../pages-host/index.js";
 import { cancelBotsAgentRun } from "./cancel-run.js";
 import {
   BOTS_USAGE_HOLD_KIND,
+  FileBotPauseStore,
   FileBotsRuntimePersistence,
   FileBotsUsageHoldStore,
   BotsRuntimeService,
@@ -618,6 +619,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   const botsImport = new BotsImportService();
   const botsRuntime: BotsRuntimeService = new BotsRuntimeService({
     persistence: new FileBotsRuntimePersistence(path.join(config.paseoHome, "bot", "runtime")),
+    botPauses: new FileBotPauseStore(path.join(config.paseoHome, "bot", "runtime")),
     isBotAgent: async (ownerId, agentId): Promise<boolean> =>
       (await botsPageMembership(agentId)) || botsWorkflows.isBotAgent(ownerId, agentId),
     recordedDotIds: async (_ownerId, agentId) => {
@@ -768,6 +770,15 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         });
       },
       wake: async (agentId, text) => {
+        // A paused Bot is told in its chat and not woken.
+        if (await botsRuntime.isAgentPaused(agentId)) {
+          await agentManager.appendTimelineItem(agentId, {
+            type: "notification",
+            level: "info",
+            message: text,
+          });
+          return;
+        }
         // The event's words stay framed outside content; the Bot keeps its own tools,
         // permission mode and budgets. This never grants anything.
         const result = await startAgentRun(agentManager, agentId, text, logger, {
@@ -1127,6 +1138,8 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     },
     currentRunId: (agentId) => agentManager.getAgent(agentId)?.activeForegroundTurnId ?? null,
     sendPrompt: async ({ askerAgentId, targetAgentId, prompt, attachments }) => {
+      // A paused Bot takes no hand-offs; the ledger records the failed delivery for a later retry.
+      if (await botsRuntime.isAgentPaused(targetAgentId)) throw new Error("BOT_PAUSED");
       const files = attachments ?? [];
       const resolved =
         files.length > 0
@@ -2265,6 +2278,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
           return false;
         try {
           await botsTurnAdmission.admission.assertRunning(agentId);
+          if (await botsRuntime.isAgentPaused(agentId)) return false;
           return true;
         } catch {
           return false;
@@ -2292,6 +2306,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   const botsTracking = createBotsTrackingHost({
     directory: path.join(config.paseoHome, "bot", "page-tracking"),
     authorizeBot: (botId) => botsPagesHost.authorizeAgent(botId),
+    held: (botId) => botsRuntime.isAgentPaused(botId),
     readPage: (url, options) => {
       if (!botsResearchTools.readPage) throw new Error("BOT_TRACKING_UNAVAILABLE");
       return botsResearchTools.readPage(url, options);

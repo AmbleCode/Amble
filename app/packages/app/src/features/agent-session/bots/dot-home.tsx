@@ -53,6 +53,7 @@ import { BotComputerList } from "./computer-list";
 import { botsComputerSettingsKeys } from "./computer/computer-pane-keys";
 import { BotConnectionSection } from "./settings/connection-section";
 import { useBotSettingsCapabilities, type BotSettingsHostPort } from "./settings/bot-settings-host";
+import { useBotSettingsHost } from "./bot-pause/use-bot-pause";
 import { BotManageSection } from "./settings/manage-section";
 import { duplicateBot, duplicateName } from "./settings/model";
 import { useBotsRosterPreferences } from "./settings/roster-preferences";
@@ -525,6 +526,7 @@ export function DotSettings({
   const botServerId = modelHost ?? dot.computerBinding?.serverId ?? computerServerId ?? null;
   const costServerId = computerServerId ?? botServerId;
   const capabilities = useBotSettingsCapabilities(botServerId);
+  const settingsHost = useBotSettingsHost(dot.id, data.chats, botServerId, tools?.settingsHost);
   const rosterPreferences = useBotsRosterPreferences();
   const ring = useIncomingCallPrefsStore(
     (state) => incomingCallSettingFor(state.settings, dot) === "ring",
@@ -835,7 +837,7 @@ export function DotSettings({
       dot={dot}
       preferences={rosterPreferences}
       capabilities={capabilities}
-      port={tools?.settingsHost}
+      port={settingsHost}
       onDuplicate={duplicate}
       duplicateResult={duplicateResult}
     />
@@ -847,7 +849,7 @@ export function DotSettings({
       <View key={dot.id} ref={contentRef} collapsable={false} style={styles.section}>
         {identitySection}
         {places ? chatsSection : null}
-        <BotStatusSection capabilities={capabilities} port={tools?.settingsHost} />
+        <BotStatusSection capabilities={capabilities} port={settingsHost} />
         {actions.renderSharingControls?.(dot, visible)}
         {permissionsSection}
         <SettingsSection title={t("Where it runs")} testID="bot-settings-runs">
@@ -915,7 +917,7 @@ export function DotSettings({
                   <PetSettings choice={dot.mascot} botId={dot.id} />
                   {voiceRow}
                   {callRulesSection}
-                  <BotStatusSection capabilities={capabilities} port={tools?.settingsHost} />
+                  <BotStatusSection capabilities={capabilities} port={settingsHost} />
                   {managementSection}
                   {trail}
                 </>

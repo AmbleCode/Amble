@@ -119,6 +119,8 @@ describe("current -> previous release", () => {
   // Differences from 0.2.3 that exist in the schema but are kept off the wire for that peer.
   // Every entry names its gate; adding one without a gate is a compatibility defect.
   const GATED_INBOUND = {
+    "bot.runtime.request":
+      "COMPAT(botPause): client rpc-settings-bot-tools.ts botPauses checks features.botPause",
     // COMPAT(botComputerErase): the erase action is sent only to a host advertising it.
     "bot.computer.request":
       "COMPAT(botComputerErase): client rpc-settings-bot-tools.ts botComputerErase checks features.botComputerErase",
@@ -242,6 +244,8 @@ describe("current -> previous release", () => {
     "hub.management.daemon.permissions.update.response":
       "COMPAT(permissionsManage): server session.ts emit drops the name for clients without the capability",
     // COMPAT(botDesktopAct): the `act` result answers only the `act` action, which no app sends.
+    "bot.runtime.response":
+      "COMPAT(botPause): the bot_pauses result answers only the pause actions, which 0.2.3 clients never send",
     "bot.bot-desktop.response":
       "COMPAT(botDesktopAct): the act result answers only an act request, which 0.2.3 clients never send",
     // COMPAT(botPackageV2): team, memory and tool settings appear in a draft only for an

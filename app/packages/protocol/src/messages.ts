@@ -7211,6 +7211,8 @@ export const ServerInfoStatusPayloadSchema = z
         botHandoffRules: z.boolean().optional(),
         // COMPAT(Bot parity): never send these RPCs without the peer's individual flag.
         botRuntime: z.boolean().optional(),
+        // COMPAT(botPause): added in 0.2.10. One Bot can be paused on its own.
+        botPause: z.boolean().optional(),
         botLearning: z.boolean().optional(),
         botComputerActions: z.boolean().optional(),
         botResearch: z.boolean().optional(),
