@@ -522,6 +522,14 @@ Moving between the pictures of a message or folder
 (app/packages/app/src/components/lightbox-gallery.tsx) is adapted from
 Conduit/Views/Components/ImageGalleryViewer.swift and changed.
 
+HERMES CONDUIT, KEPT FILES — MIT License
+Source: https://github.com/kaishi00/hermes-conduit (revision e52edee3,
+Conduit/Services/ArtifactPins.swift)
+Copyright (c) 2026 Hermes Conduit
+Keeping a copy of an attachment with a note (artifacts/kept.ts in the server;
+artifacts/kept-file.ts, keep.tsx and artifacts-library/kept-section.tsx in the app) is
+adapted from it and changed. The MIT notice with this copyright line is reproduced below.
+
 HERMES CONDUIT DESKTOP — MIT License
 Source: https://github.com/kaishi00/hermes-conduit-desktop
 Revision: cc86cae
@@ -532,6 +540,10 @@ project and changed. The published item header in artifacts/viewer.tsx also adap
 its page title and adjacent actions. Each file names what it took and changed.
 The Read aloud button on a report in the Reports inbox is adapted from its
 src/renderer/src/components/ReportReadButton.tsx and changed.
+Deleting one report and the day headings in the Reports inbox are adapted from
+its Inbox.tsx and state/inbox.ts and changed.
+The composer's Screenshot entry is adapted from its
+src/renderer/src/components/ScreenshotButton.tsx and changed.
 The MIT notice is reproduced below.
 
 MIT License
@@ -622,7 +634,24 @@ Bot Templates and are changed for Amble. Erasing a Bot's computer
 (app/packages/server/src/features/agent-session/bots/computer-erase/) follows OpenBot's
 resetComputer action. Pausing one Bot
 (app/packages/app/src/features/agent-session/bots/bot-pause/) follows OpenBot's pause
-banner. The three MIT notices are reproduced below. No
+banner.
+A Bot browser's console and network log
+(app/packages/server/src/features/agent-session/bots/computer-actions/redact-log.ts and
+app/packages/app/src/features/agent-session/bots/computer/browser-log.tsx) follows
+OpenBot's browser log at revision 2f5db8302c68685d4463270174e24378176259a8; the row
+layout is adapted and changed for Amble. The list of sites a Bot browser is signed in to
+(app/packages/app/src/features/agent-session/bots/computer/browser-sign-ins.tsx)
+follows OpenBot's signed-in sites at the same revision.
+The list of a Bot's recent looks
+(app/packages/app/src/features/agent-session/bots/recent-looks/) follows OpenBot's
+recent-looks component.
+The chat line naming the parts a Bot answered without
+(app/packages/server/src/features/agent-session/bots/parts-note/) follows OpenBot's
+parts-not-loaded notice.
+Moving a Bot's chat to another Bot
+(app/packages/app/src/features/agent-session/bots/bot-move/) follows OpenBot's
+move-conversation dialog at revision 2f5db8302c68685d4463270174e24378176259a8.
+The three MIT notices are reproduced below. No
 upstream name, logo or brand asset is used as Amble branding.
 
 RUBY FOR HERMES - MIT License
@@ -5226,6 +5255,11 @@ Adapted from Token Tally (https://github.com/matchy233/paseo-token-tally,
 commit c364ba46), MIT License, Copyright (c) 2026 Matchy. Parts of the scanner, pricing and
 aggregation are in turn ported from T3 Code (https://github.com/pingdotgg/t3code), MIT License,
 Copyright (c) 2026 T3 Tools Inc.
+
+CHAT RECAPS, built into Amble
+The recap prompt and its limits are adapted from the Recap plugin in paseo-plugins
+(https://github.com/kingsleydon/paseo-plugins, commit 203baff), MIT License, Copyright (c) 2026
+Kingsley. The licence text is legal/licenses/paseo-plugins-recap-MIT.txt.
 
 USAGE LIMIT PACE MARKER, built into Amble
 Adapted from Usage Pace (https://github.com/themattvision/paseo-usage-pace, commit f7ad1e5),
