@@ -49,7 +49,7 @@ export function publishedStore() {
           kind: "list",
           artifacts: artifacts.filter((entry) => action.includeArchived || !entry.archivedAt),
         };
-      if (action.op === "publish") return missing;
+      if (action.op === "publish" || !("artifactId" in action)) return missing;
       const found = artifacts.find((entry) => entry.id === action.artifactId);
       if (!found) return missing;
       if (action.op === "get") {
