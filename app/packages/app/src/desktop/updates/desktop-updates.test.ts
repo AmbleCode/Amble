@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 async function loadModuleForPlatform(platform: "web" | "ios" | "android") {
   vi.resetModules();
   vi.doMock("@/features/navigation/branding", () => ({
-    LYRE_RELEASES_URL: "https://github.com/AmbleCode/amble-releases/releases",
+    LYRE_RELEASES_URL: "https://github.com/AmbleCode/Amble/releases",
   }));
   vi.doMock("react-native", () => ({
     Platform: {
@@ -132,7 +132,7 @@ describe("desktop-updates helpers", () => {
     const { buildMacAppleSiliconDownloadUrl } = await loadModuleForPlatform("web");
 
     expect(buildMacAppleSiliconDownloadUrl("v0.1.64")).toBe(
-      "https://github.com/AmbleCode/amble-releases/releases/download/v0.1.64/Amble-0.1.64-arm64.dmg",
+      "https://github.com/AmbleCode/Amble/releases/download/v0.1.64/Amble-0.1.64-arm64.dmg",
     );
     expect(buildMacAppleSiliconDownloadUrl(null)).toBeNull();
   });

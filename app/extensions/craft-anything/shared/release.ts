@@ -8,7 +8,7 @@
  * workflow; the owner still attaches them to the craft-anything-v0.2.7 release when approving.
  */
 export const CRAFT_ANYTHING_VERSION = "0.2.7";
-export const CRAFT_ANYTHING_REPOSITORY = "AmbleCode/amble-releases";
+export const CRAFT_ANYTHING_REPOSITORY = "AmbleCode/amble-plugins";
 export const CRAFT_ANYTHING_TAG = `craft-anything-v${CRAFT_ANYTHING_VERSION}`;
 
 export type ArtifactKind = "zip" | "tar.gz";

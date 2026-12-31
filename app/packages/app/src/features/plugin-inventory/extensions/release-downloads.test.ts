@@ -8,14 +8,14 @@ import {
   parseTaggedReleaseDownload,
 } from "./release-downloads";
 
-const base = "https://github.com/AmbleCode/amble-releases/releases/download/v0.1.8/";
+const base = "https://github.com/AmbleCode/amble-plugins/releases/download/v0.1.8/";
 const craft = builtExtensions.find((entry) => entry.id === "craft-anything")!;
 const craftTag = craft.releaseTag!;
-const craftBase = `https://github.com/AmbleCode/amble-releases/releases/download/${craftTag}/`;
+const craftBase = `https://github.com/AmbleCode/amble-plugins/releases/download/${craftTag}/`;
 const craftName = `${craft.id}-${craft.version}.zip`;
 const videoEditor = builtExtensions.find((entry) => entry.id === "video-editor")!;
 const videoEditorTag = videoEditor.releaseTag!;
-const videoEditorBase = `https://github.com/AmbleCode/amble-releases/releases/download/${videoEditorTag}/`;
+const videoEditorBase = `https://github.com/AmbleCode/amble-plugins/releases/download/${videoEditorTag}/`;
 const videoEditorName = `${videoEditor.id}-${videoEditor.version}.zip`;
 
 // A held product publishes no download, so release discovery skips it.
@@ -46,7 +46,7 @@ function release(includeTagged = true) {
 
 function packageRelease(entry: typeof craft) {
   const tag = entry.releaseTag!;
-  const downloadBase = `https://github.com/AmbleCode/amble-releases/releases/download/${tag}/`;
+  const downloadBase = `https://github.com/AmbleCode/amble-plugins/releases/download/${tag}/`;
   const archive = `${entry.id}-${entry.version}.zip`;
   return {
     tag_name: tag,
@@ -115,7 +115,7 @@ test.each(["draft", "prerelease"])("%s releases are rejected", (key) => {
 test("every exact package release supplies its own ZIP and checksum file", () => {
   for (const entry of taggedExtensions) {
     const tag = entry.releaseTag!;
-    const downloadBase = `https://github.com/AmbleCode/amble-releases/releases/download/${tag}/`;
+    const downloadBase = `https://github.com/AmbleCode/amble-plugins/releases/download/${tag}/`;
     const archive = `${entry.id}-${entry.version}.zip`;
     expect(parseTaggedReleaseDownload(packageRelease(entry), tag)).toEqual({
       [entry.id]: {
@@ -160,7 +160,7 @@ test("duplicate names, foreign URLs, missing hashes and invalid sizes are reject
 test("an unsafe release tag cannot build a download URL", () => {
   expect(() => extensionReleaseTagUrl("../../../evil")).toThrow("MARKETPLACE_CATALOG_INVALID");
   expect(extensionReleaseTagUrl(craftTag)).toBe(
-    `https://api.github.com/repos/AmbleCode/amble-releases/releases/tags/${craftTag}`,
+    `https://api.github.com/repos/AmbleCode/amble-plugins/releases/tags/${craftTag}`,
   );
 });
 

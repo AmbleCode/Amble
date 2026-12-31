@@ -6,7 +6,7 @@ the usual `daemon.manage` authorization and the `external-plugin` distribution c
 
 The client sends `{ id, version, url, checksumsUrl, sha256 }`, but the host trusts none of it:
 
-- `url` must be exactly `https://github.com/AmbleCode/amble-releases/releases/download/<tag>/<id>-<version>.zip`;
+- `url` must be exactly `https://github.com/AmbleCode/amble-plugins/releases/download/<tag>/<id>-<version>.zip`;
   `checksumsUrl` must be that release's `SHA256SUMS-extensions.txt` or `SHA256SUMS-<id>.txt`.
 - The checksum file's single entry for the archive must equal the request digest, and the
   downloaded bytes must hash to it (`downloadVerifiedToFile`, 50 MiB cap).

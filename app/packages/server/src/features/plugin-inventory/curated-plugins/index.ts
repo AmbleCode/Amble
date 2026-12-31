@@ -58,7 +58,7 @@ function releaseListing(entry: BuiltAddon): CuratedListing {
     // Add-ons are Amble plugins like the rest; the gallery has no separate Add-ons category.
     categories: ["amble"],
     author: { github: "AmbleCode", name: "Amble" },
-    repository: { url: "https://github.com/AmbleCode/amble-releases" },
+    repository: { url: "https://github.com/AmbleCode/amble-plugins" },
     artifact: { kind: "release", version: entry.version, tag: entry.releaseTag ?? "" },
     icon: ICONS[entry.id],
     media: [],

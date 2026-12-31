@@ -3,7 +3,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { openSidebarHelp } from "./quick-access";
 
 const CHANGELOG_SOURCE_URL =
-  "https://api.github.com/repos/AmbleCode/amble-releases/releases?per_page=30";
+  "https://api.github.com/repos/AmbleCode/Amble/releases?per_page=30";
 
 /**
  * Serves published Amble release records without contacting the release service.

@@ -17,7 +17,7 @@ const REMOVE = new Set(["off", "removeListener"]);
 /**
  * Wraps electron-updater's autoUpdater for Amble's ordered feeds (ADR-0407). Everything passes
  * through except:
- * - `checkForUpdates()` runs the ordered check (AmbleCode/Amble, then amble-releases);
+ * - `checkForUpdates()` checks the AmbleCode/Amble feed;
  * - "error" listeners skip a feed failure that falls through to the next feed;
  * - assigning `isUpdateSupported` keeps the feed guard in front of the new check;
  * - `checkForUpdatesAndNotify()` is refused, because it would skip the feed order.

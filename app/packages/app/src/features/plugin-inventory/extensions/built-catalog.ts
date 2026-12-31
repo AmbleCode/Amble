@@ -25,7 +25,7 @@ export interface BuiltExtension {
   credits?: readonly string[];
   status: "source" | "held";
   /**
-   * Exact stable release tag in `AmbleCode/amble-releases` carrying this package's
+   * Exact stable release tag in `AmbleCode/amble-plugins` carrying this package's
    * `<id>-<version>.zip` and a checksum file, for packages released outside a Amble
    * release. Absent means the package is only downloadable through a Amble release.
    */
