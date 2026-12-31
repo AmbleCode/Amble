@@ -200,6 +200,23 @@ export function RoomPane({
   );
   const header = useMemo(() => ({ title: t("Spaces") }), [t]);
   const coordinator = listedCoordinator(data, project.id);
+  const chats = useMemo(
+    () =>
+      coordinator ? (
+        <CoordinatorChats
+          data={data}
+          dot={coordinator}
+          hosts={hosts}
+          shownDraftId={shownDraftId}
+          notify={notify}
+          openChat={openChat}
+          chatGone={chatGone}
+          showRoutines={showRoutines}
+          showUpkeep={showUpkeep}
+        />
+      ) : null,
+    [chatGone, coordinator, data, hosts, notify, openChat, showRoutines, showUpkeep, shownDraftId],
+  );
   return (
     <View style={styles.pane} testID="bots-next-room-pane">
       {top}
@@ -209,21 +226,7 @@ export function RoomPane({
         project={project}
         board={board}
         close={close}
-        chats={
-          coordinator ? (
-            <CoordinatorChats
-              data={data}
-              dot={coordinator}
-              hosts={hosts}
-              shownDraftId={shownDraftId}
-              notify={notify}
-              openChat={openChat}
-              chatGone={chatGone}
-              showRoutines={showRoutines}
-              showUpkeep={showUpkeep}
-            />
-          ) : null
-        }
+        chats={chats}
       />
       {spaceOpen ? (
         <AdaptiveModalSheet
