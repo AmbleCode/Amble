@@ -27,6 +27,7 @@ import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
 import { contextHandoffSettingResources } from "@/i18n/resources/context-handoff-setting";
+import { previewSimulatorControlResources } from "@/i18n/resources/preview-simulator-control";
 import { generativeUiCardsResources } from "@/i18n/resources/generative-ui-cards";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
@@ -72,6 +73,7 @@ export const jaDelta = {
   botsHeadings: botsHeadingsResources.ja,
   replySpeed: replySpeedResources.ja,
   contextHandoffSetting: contextHandoffSettingResources.ja,
+  previewSimulatorControl: previewSimulatorControlResources.ja,
   generativeUiCards: generativeUiCardsResources.ja,
   failedReply: failedReplyResources.ja,
   builtInTools: builtInToolsResources.ja,

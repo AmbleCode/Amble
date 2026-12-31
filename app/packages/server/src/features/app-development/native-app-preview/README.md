@@ -226,18 +226,30 @@ which move with Xcode. It is used only as an optional accelerator, through the b
 `LYRE_SERVE_SIM_DIR`). Where it is present, `serve-sim.ts` gives the iPhone, iPad, Apple Watch and
 CarPlay screens live H.264 over the same video channel Android uses (about 60 fps against one
 `simctl` frame per 0.4 s; `serve-sim-video.ts` converts its AVCC output to Annex-B access
-units), and sends touch, swipe, home and the Digital Crown as HID events. Text, rotation and the
-action button stay with the XCTest helper, which also remains the screenshot fallback. CarPlay
-still attaches its car and takes its touches through baguette; serve-sim captures that display by
-its size. serve-sim's own web server and token are not used. A frame whose size differs from the
-admitted viewport (rotation) ends the video source rather than being cropped.
+units), and sends touch, swipe, rotation, Home, the Watch's buttons and the Digital Crown as HID
+events, so `live-touch.ts` is not used beside it. Text and the iPhone action button stay with the
+XCTest helper, which also remains the screenshot fallback. CarPlay still attaches its car and takes
+its touches through baguette; serve-sim captures that display by its size. serve-sim's own web
+server and token are not used. A turned iPhone or iPad keeps sending its panel's own frame shape:
+the host turns the touches and the desktop viewer turns the picture. A frame of any other size ends
+the video source.
+
+iPhone Duo keeps screenshots: its two screens need serve-sim's in-Simulator helper, which is not
+bundled.
+
+**Taking control.** Xcode's Device Hub can take a Simulator's input, after which HID events are
+silently dropped. With the computer's `previewSimulatorControl` setting on (the default),
+`simulator-control.ts` takes it back after boot, and again when a gesture finds it gone. That
+restarts the Simulator's input daemon, which closes its apps (the preview launches its app again),
+and Device Hub can no longer control that Simulator. With the setting off, input goes through
+XCTest while Device Hub holds it, and the panel says control may be limited.
 
 ### Live video for a viewer on another computer
 
 The desktop app shows an Apple Simulator on another computer as live video. It asks with native
 preview version 5; a host that predates it refuses that open and the viewer opens again as before.
-The host answers `video: true` only for a target that declares `liveVideo` (a portrait iPhone
-screen with serve-sim present; iPad, iPhone Duo, Apple Watch and CarPlay keep screenshots). Any other target is served exactly as a screenshot viewer.
+The host answers `video: true` only for a target that declares `liveVideo` (with serve-sim present,
+every Apple screen but iPhone Duo's two). Any other target is served exactly as a screenshot viewer.
 
 The pictures travel on the preview channel the viewer already holds (`stream-delivery.ts`), over
 whichever route that channel took: LAN first, then the overlay network, then the relay. Every

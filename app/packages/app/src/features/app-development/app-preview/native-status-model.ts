@@ -147,7 +147,7 @@ export function nativeDiagnosticRemediation(code: NativePreviewDiagnosticCode): 
   if (code === "NATIVE_IOS_WATCH_ONLY_REQUIRED")
     return "This Watch app does not declare WKWatchOnly. Add WKWatchOnly = YES to the Watch app's Info.plist (watch-only apps), then rebuild.";
   if (code.includes("CLEANUP"))
-    return "Cleanup did not finish safely. Retry Stop, then start again.";
+    return "The last preview did not close cleanly. Press Start to open a fresh Simulator.";
   if (code.includes("CANCEL")) return "The preview was cancelled. Start it again when ready.";
   if (code.includes("BUILD") || code.includes("TOOLCHAIN"))
     return "The native build failed. Check the project setup and retry.";

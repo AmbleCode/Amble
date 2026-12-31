@@ -30,6 +30,7 @@ import { voicePreviewResources } from "./voice-preview";
 import { botsHeadingsResources } from "./bots-headings";
 import { replySpeedResources } from "./reply-speed";
 import { contextHandoffSettingResources } from "./context-handoff-setting";
+import { previewSimulatorControlResources } from "./preview-simulator-control";
 import { generativeUiCardsResources } from "./generative-ui-cards";
 import { failedReplyResources } from "./failed-reply";
 import { builtInToolsResources } from "./built-in-tools";
@@ -197,6 +198,7 @@ const ukBase = {
   botsHeadings: botsHeadingsResources.uk,
   replySpeed: replySpeedResources.uk,
   contextHandoffSetting: contextHandoffSettingResources.uk,
+  previewSimulatorControl: previewSimulatorControlResources.uk,
   generativeUiCards: generativeUiCardsResources.uk,
   failedReply: failedReplyResources.uk,
   builtInTools: builtInToolsResources.uk,

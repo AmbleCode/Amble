@@ -4,6 +4,7 @@ import { createSystemAndroidPreviewDriver } from "./android-driver.js";
 import { createSystemIosPreviewDriver } from "./ios-driver.js";
 import { createCarPlayScreen, resolveBaguette } from "./carplay.js";
 import { createServeSim, resolveServeSim } from "./serve-sim.js";
+import { createSimulatorControl } from "./simulator-control.js";
 import { legacyInputShadowed } from "./live-touch.js";
 import { createXCTestBuildFactory } from "./xctest-build.js";
 import { createXCTestInputBridgeFactory } from "./xctest-helper.js";
@@ -21,6 +22,8 @@ import { watchPreviewEnabled, wearPreviewEnabled } from "./experimental-flags.js
 export function createSystemNativePreviewDriver(options: {
   managedRoot: string;
   environment: NodeJS.ProcessEnv;
+  /** The person's choice to let Amble take a preview Simulator's input. On when not said. */
+  controlsSimulator?(): boolean;
   commandLineToolsRoot?: () => Promise<string | undefined>;
   managedAndroidSdkRoot?: () => Promise<string | undefined>;
   managedJavaHome?: () => Promise<string | undefined>;
@@ -45,9 +48,15 @@ export function createSystemNativePreviewDriver(options: {
   });
   const serveSimAddon = resolveServeSim(options.environment);
   // The desktop app sets the directory only when the packaged addon is present.
+  const simulatorControl = createSimulatorControl({
+    enabled: options.controlsSimulator ?? (() => true),
+    environment: nativeToolEnvironment(options.environment),
+    cwd: "/",
+  });
   const serveSim = serveSimAddon
     ? createServeSim({
         addonPath: serveSimAddon,
+        orientation: (simulatorId, signal) => simulatorControl.orientation(simulatorId, signal),
         inputShadowed: (simulatorId, signal) =>
           legacyInputShadowed({
             simulatorId,
@@ -65,7 +74,7 @@ export function createSystemNativePreviewDriver(options: {
     watchEnabled: watchPreviewEnabled(options.environment),
     managedRoot: path.join(options.managedRoot, "ios-v1"),
     inputBridge,
-    ...(serveSim ? { serveSim } : {}),
+    ...(serveSim ? { serveSim, simulatorControl } : {}),
     ...(baguette
       ? {
           carPlay: createCarPlayScreen({
