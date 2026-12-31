@@ -44,6 +44,7 @@ import { resolveEntryPaths } from "./entries.js";
 import {
   bundledAddonVersion,
   dropUnbundledAddonEntries,
+  removeRetiredGenerativeUi,
   releaseInstallVersion,
   samePluginPath,
   type BundledAddonLoader,
@@ -548,6 +549,14 @@ export class PluginService {
         (error: unknown) => this.logger.error({ err: error }, "Failed to adopt the plugin switch"),
       );
     }
+    await removeRetiredGenerativeUi(
+      this.dependencies.bundledAddons,
+      this.configStore,
+      this.dependencies.settingsDirectory,
+      this.logger,
+    ).catch((error: unknown) =>
+      this.logger.warn({ err: error }, "Could not finish removing Generative UI"),
+    );
     try {
       await this.registerBundledAddons();
     } catch (error) {

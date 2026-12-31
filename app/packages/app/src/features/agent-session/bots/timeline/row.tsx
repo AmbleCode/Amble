@@ -33,7 +33,8 @@ import {
   parseOwnerApprovalRequest,
 } from "../owner-approvals";
 import { CheckInOfferCard, parseCheckInOffer } from "../check-ins";
-import { GenerativeResultCard, parseGenerativeCard } from "../generative-results";
+import { RetiredCardText } from "../retired-cards/card";
+import { retiredCardCallText } from "../retired-cards/model";
 import { useHostFeature } from "@/runtime/host-features";
 import type { Dot, DotChat, DotsData } from "../model";
 import { BotsChatPageLinkNote, useBotsChatPageLink } from "../page-chat-link-hook";
@@ -89,20 +90,13 @@ export function BotsTimelineToolRow(props: Props) {
   );
 }
 function BotsTimelineToolRowContent(props: Props) {
-  const card = parseGenerativeCard(props.toolName, props.status, props.detail);
-  // A card the Bot drew (ADR-0347) sits under its ordinary tool row, in any transcript.
-  if (card)
+  const oldCard = retiredCardCallText(props.toolName, props.status, props.detail);
+  // What an old Bot card said sits under its ordinary tool row, in any transcript.
+  if (oldCard)
     return (
       <>
         {props.children}
-        <GenerativeResultCard
-          result={card}
-          serverId={props.serverId}
-          agentId={props.agentId}
-          active={props.active}
-          readOnly={props.readOnly}
-          detail={props.detail}
-        />
+        <RetiredCardText text={oldCard} />
       </>
     );
   // Keyed by the tool and its input, like a schedule card; the result only pins down which request it was.

@@ -386,25 +386,6 @@ const desktopBridge = {
       });
     },
   },
-  // The floating live card window. Main validates every message and who sent it.
-  floatingLiveCard: {
-    isOverlayWindow: process.argv.includes("--amble-floating-live-card"),
-    open: (state: unknown) => ipcRenderer.invoke("amble:floating-live-card:open", state),
-    close: () => ipcRenderer.invoke("amble:floating-live-card:close"),
-    sendState: (state: unknown) => ipcRenderer.send("amble:floating-live-card:state", state),
-    sendControl: (control: unknown) =>
-      ipcRenderer.send("amble:floating-live-card:control", control),
-    onState: (handler: EventHandler): (() => void) => {
-      const listener = (_event: Electron.IpcRendererEvent, payload: unknown) => handler(payload);
-      ipcRenderer.on("amble:floating-live-card:state", listener);
-      return () => ipcRenderer.removeListener("amble:floating-live-card:state", listener);
-    },
-    onControl: (handler: EventHandler): (() => void) => {
-      const listener = (_event: Electron.IpcRendererEvent, payload: unknown) => handler(payload);
-      ipcRenderer.on("amble:floating-live-card:control", listener);
-      return () => ipcRenderer.removeListener("amble:floating-live-card:control", listener);
-    },
-  },
   // Work on this computer (#16): main owns the switch, grants, approval and runner.
   workOnThisComputer: {
     status: (serverId: string) =>

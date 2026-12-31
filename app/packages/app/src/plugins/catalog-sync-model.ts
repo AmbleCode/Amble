@@ -14,7 +14,7 @@ type CatalogPlugin = Awaited<ReturnType<DaemonClient["getPluginCatalog"]>>[numbe
  * Plugins Amble used to ship. An older computer still offers them; this app neither asks about nor
  * loads them.
  */
-const RETIRED_PLUGIN_IDS: ReadonlySet<string> = new Set(["claude-code-mods"]);
+const RETIRED_PLUGIN_IDS: ReadonlySet<string> = new Set(["claude-code-mods", "genui"]);
 
 /**
  * Add-ons that ship inside Amble, which no computer's copy is asked about (owner decision
@@ -23,7 +23,7 @@ const RETIRED_PLUGIN_IDS: ReadonlySet<string> = new Set(["claude-code-mods"]);
  * The risk the owner accepted: a tampered computer can mark its own code as one of these and run it
  * here unasked. The app cannot check the code itself, since each computer builds its own bundle.
  */
-export const SHIPPED_ADDON_IDS: ReadonlySet<string> = new Set(["genui"]);
+export const SHIPPED_ADDON_IDS: ReadonlySet<string> = new Set();
 
 interface CatalogSyncInput {
   serverId: string;

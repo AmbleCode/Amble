@@ -16,9 +16,9 @@ const OUTPUT = path.resolve(__dirname, "../dist/server/addons");
 // Keep identical to BUNDLED_ADDON_IDS in
 // ../src/server/plugins/builtin/addons.ts (build-bundled-addons.node-test.cjs compares them).
 // The server build writes these into dist/server, so desktop, npm and container installs all carry
-// them and none downloads anything on first run. Amble Design and Video Editor stay downloads
-// (owner decision 2026-12-02); Generative UI ships (owner decision 2026-12-26).
-const SHIPPED_ADDON_IDS = ["genui"];
+// them and none downloads anything on first run. None ships: Amble Design and Video Editor stay
+// downloads (owner decision 2026-12-02) and Generative UI was removed (owner decision 2026-12-31).
+const SHIPPED_ADDON_IDS = [];
 
 const SKIP_DIRECTORIES = new Set([
   "node_modules",

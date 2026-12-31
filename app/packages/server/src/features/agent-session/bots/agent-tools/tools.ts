@@ -45,7 +45,6 @@ import {
   RequestCallInputSchema,
   type BotCallRequestService,
 } from "../call-request/index.js";
-import { registerGenerativeResultTools } from "../generative-results/index.js";
 import { registerChordsControlTools, type ChordsControlPort } from "./control.js";
 import type { SpaceCreatorStore } from "./space-creators.js";
 import { registerChordsStructureTools } from "./structure.js";
@@ -386,8 +385,6 @@ export function registerBotsAgentToolsInScope(
       return { content: [], structuredContent: suggestSetupChange(raw) };
     },
   );
-  // Cards the Bot draws in its own conversation (ADR-0347). Render-only, like the offer.
-  registerGenerativeResultTools(register, requireBotCaller);
   if (port.memorySource) {
     const memorySource = port.memorySource;
     register(

@@ -93,8 +93,6 @@ const MANIFEST_EXCEPTIONS = [
   // Software Mansion react-native-enriched-markdown and its prebuilt module markers.
   { path: /^app\/packages\/react-native-enriched-markdown\/package\.json$/, allowed: ["MIT"] },
   { path: /^app\/packages\/react-native-enriched-markdown\/lib\//, allowed: [undefined, "MIT"] },
-  // Third-party Generative UI add-on (anh-chu, ported from ComicBit), shipped with the app.
-  { path: /^app\/extensions\/genui\/package\.json$/, allowed: ["Apache-2.0"] },
   // Carries the VSCodium licence and mark.
   { path: /^app\/extensions\/vscodium-ide\/package\.json$/, allowed: ["MIT"] },
 ];
@@ -102,7 +100,6 @@ const MANIFEST_EXCEPTIONS = [
 // Package folders whose own LICENSE file is not a copy of the repository LICENSE.
 const PACKAGE_LICENSE_EXCEPTIONS = new Set([
   "app/extensions/vscodium-ide/LICENSE", // VSCodium, MIT
-  "app/extensions/genui/LICENSE", // third-party, Apache-2.0 as published upstream
   "app/extensions/terminal-appearance/LICENSE", // Apache-2.0 text as adopted with its source
   "app/plugin-examples/modal-ui/LICENSE", // copy of app/LICENSE, checked above
 ]);

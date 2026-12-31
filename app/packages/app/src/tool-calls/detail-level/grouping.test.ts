@@ -18,7 +18,7 @@ function toolCall(
   } as ToolCallItem;
 }
 
-describe("a Bot's drawing cards stay out of tool-call groups", () => {
+describe("an old Bot card call stays out of tool-call groups", () => {
   it.each([
     "show_bar_chart",
     "mcp__amble__show_table",

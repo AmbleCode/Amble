@@ -144,7 +144,6 @@ export const styles = StyleSheet.create((theme) => ({
   hint: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   source: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   caution: { color: theme.colors.statusWarning, fontSize: theme.fontSize.sm },
-  error: { color: theme.colors.destructive, fontSize: theme.fontSize.sm },
   row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: theme.spacing[2] },
   spread: { flexDirection: "row", justifyContent: "space-between", gap: theme.spacing[2] },
   stack: { gap: theme.spacing[1] },
@@ -185,10 +184,4 @@ export const styles = StyleSheet.create((theme) => ({
   },
   cell: { width: 140, paddingVertical: theme.spacing[1], paddingRight: theme.spacing[3] },
   heading: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
-  quote: {
-    borderLeftWidth: 3,
-    borderLeftColor: theme.colors.borderAccent,
-    paddingLeft: theme.spacing[3],
-    gap: theme.spacing[1],
-  },
 }));

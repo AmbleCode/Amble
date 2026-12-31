@@ -12,7 +12,6 @@ import { ExternalLink } from "@/components/ui/external-link";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { useInstalledPlugins } from "@/plugins/registry";
-import { withoutBuiltInFeatures } from "@/plugins/built-in-features";
 import { useSectionContentReport } from "@/features/navigation/settings-timing";
 import { BrowseTab } from "./browse-tab";
 import { CommunityTab } from "./community/community-tab";
@@ -61,7 +60,6 @@ export function PluginGalleryPage({
   const [installTarget, setInstallTarget] = useState<InstallTarget | null>(null);
   const installed = useMemo(() => plugins.data ?? [], [plugins.data]);
   const byListing = useMemo(() => installedByListing(installed), [installed]);
-  const listed = useMemo(() => withoutBuiltInFeatures(installed), [installed]);
   const listings = useMemo(
     () => new Map((directory.query.data?.plugins ?? []).map((listing) => [listing.id, listing])),
     [directory.query.data],
@@ -118,7 +116,7 @@ export function PluginGalleryPage({
       content = (
         <InstalledTab
           serverId={serverId}
-          plugins={listed}
+          plugins={installed}
           listings={listings}
           query={query}
           onBrowse={onBrowse}

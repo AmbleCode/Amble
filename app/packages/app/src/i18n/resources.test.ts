@@ -402,7 +402,6 @@ describe("translation resources", () => {
         "artifactsLibrary.publishedKind.html",
         "artifactsLibrary.publishedKind.markdown",
         "botCheckpoints.bot",
-        "botsGenerative.routeFrom",
         "botsRoomTranscript.unknownBot",
         "botsSettings.title",
         "browserAgentAccess.placeholder",
