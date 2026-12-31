@@ -340,6 +340,28 @@ describe("replay", () => {
     expect(Buffer.from(bytes).toString()).toContain("\x1b[?25l");
   });
 
+  it("replays the 16 basic colors as basic colors and the rest as palette colors", async () => {
+    const harness = open({ rows: 2, cols: 16 });
+    harness.terminal.write("\x1b[31;44mA\x1b[92;103mB\x1b[38;5;16;48;5;200mC\x1b[0m é");
+    const client = await replayIntoXterm(harness.terminal.serializeReplay(), { rows: 2, cols: 16 });
+    const line = client.buffer.active.getLine(0)!;
+    const colors = [0, 1, 2].map((column) => {
+      const cell = line.getCell(column)!;
+      return [
+        cell.getFgColorMode() >> 24,
+        cell.getFgColor(),
+        cell.getBgColorMode() >> 24,
+        cell.getBgColor(),
+      ];
+    });
+    expect(colors).toEqual([
+      [1, 1, 1, 4],
+      [1, 10, 1, 11],
+      [2, 16, 2, 200],
+    ]);
+    expect(line.translateToString(true)).toBe("ABC é");
+  });
+
   it("replays SGR and SGR-pixel mouse encoding", () => {
     const sgr = open();
     sgr.terminal.write("\x1b[?1000h\x1b[?1006h");
