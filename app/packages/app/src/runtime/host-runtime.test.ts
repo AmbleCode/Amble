@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const ownerFixture = vi.hoisted(() => ({
   pairings: [] as Array<{ serverId: string }>,
   accountAdmissions: [] as string[],
+  enrollFailure: null as string | null,
 }));
 vi.mock("@/features/remote-routes/remote-access/client", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -15,11 +16,10 @@ vi.mock("@/features/remote-routes/remote-access/client", async (importOriginal) 
       ownerFixture.accountAdmissions.push(offer.serverId);
       return { serverId: offer.serverId, label: "owner", offer };
     },
-    enroll: async (invitation: { offer: { serverId: string } }) => ({
-      serverId: invitation.offer.serverId,
-      label: "owner",
-      offer: invitation.offer,
-    }),
+    enroll: async (invitation: { offer: { serverId: string } }) => {
+      if (ownerFixture.enrollFailure) throw new Error(ownerFixture.enrollFailure);
+      return { serverId: invitation.offer.serverId, label: "owner", offer: invitation.offer };
+    },
   }),
 }));
 import { DEFAULT_DAEMON_PORT } from "@getpaseo/protocol/daemon-endpoints";
@@ -5414,6 +5414,30 @@ describe("HostRuntimeStore", () => {
     expect(store.getHosts().find((host) => host.serverId === "srv_labeled")?.label).toBe(
       "Studio Mac",
     );
+
+    store.syncHosts([]);
+  });
+
+  it("keeps a working computer when a later code for it is refused", async () => {
+    const storage = createMemoryHostRuntimeStorage();
+    const store = createPairingStore({ storage });
+    answerHostConfirmations(store, true);
+    const link = encodeOfferUrl(makeOffer());
+    await store.upsertConnectionFromOfferUrl(link, "Studio Mac");
+
+    ownerFixture.enrollFailure = "OWNER_INVITATION_DENIED";
+    try {
+      await expect(store.upsertConnectionFromOfferUrl(link)).rejects.toThrow(
+        "OWNER_INVITATION_DENIED",
+      );
+    } finally {
+      ownerFixture.enrollFailure = null;
+    }
+
+    expect(store.getHosts().map((host) => host.label)).toEqual(["Studio Mac"]);
+    expect(await readRegistry(storage)).toMatchObject([
+      { serverId: "srv_offer", label: "Studio Mac" },
+    ]);
 
     store.syncHosts([]);
   });

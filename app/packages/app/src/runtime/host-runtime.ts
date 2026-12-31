@@ -3296,7 +3296,15 @@ export class HostRuntimeStore {
     const previous = this.hosts.find((host) => host.serverId === serverId);
     try {
       await this.retireHostAuthority(serverId);
-      const enrolled = await input.enroll();
+      let enrolled: Awaited<ReturnType<HostEnrollmentInput["enroll"]>>;
+      try {
+        enrolled = await input.enroll();
+      } catch (error) {
+        // A refused or unanswered code issued nothing, so the saved credential is the one this
+        // computer already worked with. Keep the computer instead of forgetting it.
+        if (previous) await this.restoreRetiredHost(previous);
+        throw error;
+      }
       if (enrolled.serverId !== serverId || !equal(enrolled.offer, invitation.offer)) {
         throw new Error("OWNER_ENROLLMENT_HOST_MISMATCH");
       }
@@ -3465,6 +3473,12 @@ export class HostRuntimeStore {
     } finally {
       scope.release();
     }
+  }
+
+  private async restoreRetiredHost(previous: HostProfile): Promise<void> {
+    if (this.hosts.some((host) => host.serverId === previous.serverId)) return;
+    this.setHostsAndSync([...this.hosts, previous]);
+    await this.persistHosts();
   }
 
   /** Stop every live controller and persisted authority for one host before re-enrollment. */
