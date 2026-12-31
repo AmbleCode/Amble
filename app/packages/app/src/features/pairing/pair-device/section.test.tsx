@@ -8,6 +8,7 @@ import { PERMISSION_ROWS } from "@/devices/permission-model";
 import { FULL_ACCESS_PERMISSIONS } from "@/devices/scope-summary";
 import { ownerInvitationLink } from "@/features/remote-routes/remote-access/owner-invitation";
 import { PairDeviceAccessSection } from "./section";
+import { useSessionStore } from "@/stores/session-store";
 vi.mock("@/projects/icons", () => ({ useProjectIcons: () => new Map() }));
 
 const fixture = vi.hoisted(() => ({
@@ -645,4 +646,23 @@ it("shows only the relay link and the self-hosted option, with no second same-ne
   expect(view.queryByRole("button", { name: "Pair on this network" })).toBeNull();
   expect(view.queryByText(/Phone on the same network/)).toBeNull();
   expect(samePhone.render).not.toHaveBeenCalled();
+});
+
+it.each([
+  ["free", true],
+  ["pro", false],
+])("says a full-access link needs a paid plan when this computer is %s", (hostTier, shown) => {
+  useSessionStore.getState().initializeSession("host", null);
+  useSessionStore
+    .getState()
+    .updateSessionServerInfo("host", { serverId: "host", hostTier } as never);
+  try {
+    const view = render(<PairDeviceAccessSection serverId="host" />);
+    act(() => requestAddDevice());
+    expect(view.queryByText(/This link needs Premium/)).toBeNull();
+    fireEvent.click(view.getByTestId("pair-device-type-owner"));
+    expect(view.queryByText(/This link needs Premium/) !== null).toBe(shown);
+  } finally {
+    useSessionStore.getState().clearSession("host");
+  }
 });

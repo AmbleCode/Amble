@@ -414,3 +414,24 @@ it("retires the old host list and labels when the selected computer changes", as
     expect.objectContaining({ serverId: "other-pc", action: "list" }),
   );
 });
+
+it.each([
+  ["free", true],
+  ["pro", false],
+  [undefined, false],
+])("says a link needs a paid plan when the computer is %s", async (hostTier, shown) => {
+  useSessionStore.getState().initializeSession("remote-pc", null);
+  useSessionStore
+    .getState()
+    .updateSessionServerInfo("remote-pc", { serverId: "remote-pc", hostTier } as never);
+  manage.mockResolvedValue({ action: "list", serverId: "remote-pc", principals: [], users: [] });
+  try {
+    const view = render(<RemotePairDeviceAccessSection serverId="remote-pc" />);
+    await view.findByText("No devices paired yet");
+    act(() => requestAddDevice());
+    // Shown before the link is made, so nobody scans a code that cannot connect.
+    expect(view.queryByText(/This link needs Premium/) !== null).toBe(shown);
+  } finally {
+    useSessionStore.getState().clearSession("remote-pc");
+  }
+});

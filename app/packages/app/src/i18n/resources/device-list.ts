@@ -163,6 +163,8 @@ const deviceListBase = {
       createNewLink: "Create new pairing link",
       linkTitle: "Pairing link",
       linkOnce: "Use this link once within five minutes.",
+      relayPlanNotice:
+        "This link needs Premium on this computer. On Free, connect over your local network or Tailscale.",
       copyLink: "Copy pairing link",
       code: "Pairing code: {{code}}",
       codeReady: "Pairing code ready. Use it once within five minutes.",
@@ -393,6 +395,8 @@ const deviceListBase = {
       createNewLink: "إنشاء رابط اقتران جديد",
       linkTitle: "رابط الاقتران",
       linkOnce: "استخدم هذا الرابط مرة واحدة خلال خمس دقائق.",
+      relayPlanNotice:
+        "يتطلب هذا الرابط اشتراك Premium على هذا الكمبيوتر. في الخطة المجانية، اتصل عبر شبكتك المحلية أو Tailscale.",
       copyLink: "نسخ رابط الاقتران",
       code: "رمز الاقتران: {{code}}",
       codeReady: "رمز الاقتران جاهز. استخدمه مرة واحدة خلال خمس دقائق.",
@@ -628,6 +632,8 @@ const deviceListBase = {
       createNewLink: "Crear otro enlace de vinculación",
       linkTitle: "Enlace de vinculación",
       linkOnce: "Usa este enlace una vez en los próximos cinco minutos.",
+      relayPlanNotice:
+        "Este enlace requiere Premium en este ordenador. Con Free, conéctate por tu red local o Tailscale.",
       copyLink: "Copiar enlace de vinculación",
       code: "Código de vinculación: {{code}}",
       codeReady: "Código de vinculación listo. Úsalo una vez en los próximos cinco minutos.",
@@ -872,6 +878,8 @@ const deviceListBase = {
       createNewLink: "Créer un nouveau lien d’association",
       linkTitle: "Lien d’association",
       linkOnce: "Utilisez ce lien une seule fois dans les cinq minutes.",
+      relayPlanNotice:
+        "Ce lien nécessite Premium sur cet ordinateur. Avec Free, connectez-vous via votre réseau local ou Tailscale.",
       copyLink: "Copier le lien d’association",
       code: "Code d’association : {{code}}",
       codeReady: "Code d’association prêt. Utilisez-le une fois dans les cinq minutes.",
@@ -1113,6 +1121,8 @@ const deviceListBase = {
       createNewLink: "新しいペアリングリンクを作成",
       linkTitle: "ペアリングリンク",
       linkOnce: "このリンクは5分以内に1回だけ使えます。",
+      relayPlanNotice:
+        "このリンクには、このコンピューターの Premium が必要です。Free ではローカルネットワークか Tailscale で接続します。",
       copyLink: "ペアリングリンクをコピー",
       code: "ペアリングコード: {{code}}",
       codeReady: "ペアリングコードの準備ができました。5分以内に1回だけ使えます。",
@@ -1350,6 +1360,8 @@ const deviceListBase = {
       createNewLink: "새 페어링 링크 만들기",
       linkTitle: "페어링 링크",
       linkOnce: "이 링크는 5분 안에 한 번 사용하세요.",
+      relayPlanNotice:
+        "이 링크를 사용하려면 이 컴퓨터에 Premium이 필요합니다. Free에서는 로컬 네트워크나 Tailscale로 연결하세요.",
       copyLink: "페어링 링크 복사",
       code: "페어링 코드: {{code}}",
       codeReady: "페어링 코드가 준비되었습니다. 5분 안에 한 번 사용하세요.",
@@ -1587,6 +1599,8 @@ const deviceListBase = {
       createNewLink: "Criar novo link de pareamento",
       linkTitle: "Link de pareamento",
       linkOnce: "Use este link uma vez em até cinco minutos.",
+      relayPlanNotice:
+        "Este link precisa do Premium neste computador. No Free, conecte pela rede local ou pelo Tailscale.",
       copyLink: "Copiar link de pareamento",
       code: "Código de pareamento: {{code}}",
       codeReady: "Código de pareamento pronto. Use uma vez em até cinco minutos.",
@@ -1826,6 +1840,8 @@ const deviceListBase = {
       createNewLink: "Создать новую ссылку для сопряжения",
       linkTitle: "Ссылка для сопряжения",
       linkOnce: "Используйте эту ссылку один раз в течение пяти минут.",
+      relayPlanNotice:
+        "Для этой ссылки на компьютере нужен Premium. На Free подключайтесь по локальной сети или через Tailscale.",
       copyLink: "Скопировать ссылку для сопряжения",
       code: "Код сопряжения: {{code}}",
       codeReady: "Код сопряжения готов. Используйте его один раз в течение пяти минут.",
@@ -2064,6 +2080,8 @@ const deviceListBase = {
       createNewLink: "Створити нове посилання для спарювання",
       linkTitle: "Посилання для спарювання",
       linkOnce: "Скористайтеся цим посиланням один раз протягом п’яти хвилин.",
+      relayPlanNotice:
+        "Для цього посилання на комп’ютері потрібен Premium. На Free підключайтеся локальною мережею або через Tailscale.",
       copyLink: "Скопіювати посилання для спарювання",
       code: "Код спарювання: {{code}}",
       codeReady: "Код спарювання готовий. Скористайтеся ним один раз протягом п’яти хвилин.",
@@ -2297,6 +2315,7 @@ const deviceListBase = {
       createNewLink: "创建新的配对链接",
       linkTitle: "配对链接",
       linkOnce: "请在五分钟内使用此链接一次。",
+      relayPlanNotice: "此链接需要本机开通 Premium。Free 版请通过局域网或 Tailscale 连接。",
       copyLink: "复制配对链接",
       code: "配对码：{{code}}",
       codeReady: "配对码已就绪。请在五分钟内使用一次。",
