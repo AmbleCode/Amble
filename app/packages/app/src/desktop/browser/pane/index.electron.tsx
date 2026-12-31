@@ -21,6 +21,10 @@ import { useDeviceEmulation } from "./use-device-emulation";
 import { resolvePaneSessionProfile } from "./session-profile";
 import { useDisplayFeature } from "./use-display-feature";
 import { usePreviewSizeMemory } from "./use-preview-size-memory";
+import { BrowserFindBar } from "./find-bar";
+import { useFindInPage } from "./use-find-in-page";
+import { usePageZoom } from "./use-page-zoom";
+import { findShortcutPlatform, isFindShortcut } from "@/pane-find";
 import type { BrowserRecord, PreviewSizeScope } from "@/desktop/browser/store";
 export type { BrowserAppNavigation, RenderBrowserAppControls } from "./app-controls";
 import {
@@ -64,6 +68,7 @@ import RotateCw from "lucide-react-native/icons/rotate-cw";
 import X from "lucide-react-native/icons/x";
 import { StyleSheet, useUnistyles, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
+import { DEFAULT_PAGE_ZOOM, type PageZoomAction } from "../page-zoom/model";
 import * as Clipboard from "expo-clipboard";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -467,7 +472,13 @@ function isDesktopBrowserShortcutEvent(payload: unknown): payload is DesktopBrow
     return false;
   }
   const event = payload as Partial<DesktopBrowserShortcutEvent>;
-  return event.action === "focus-url";
+  return (
+    event.action === "focus-url" ||
+    event.action === "find" ||
+    event.action === "zoom-in" ||
+    event.action === "zoom-out" ||
+    event.action === "zoom-reset"
+  );
 }
 
 function ToolbarButton({
@@ -888,6 +899,9 @@ interface BrowserPaneChromeProps {
   handleOpenVisualControls: () => void;
   handleAttachPage: () => void;
   selectorMode: "annotate" | "screenshot" | null;
+  handleOpenFind: () => void;
+  pageZoom: number;
+  handleZoom: (action: PageZoomAction) => void;
 }
 
 function browserUrlOrFallback(browser: BrowserPaneChromeProps["browser"], fallback: string) {
@@ -1030,6 +1044,65 @@ function BrowserToolbarButtons({
   );
 }
 
+/** Shown only while a page is zoomed; pressing it returns to 100%. */
+function PageZoomButton({
+  percent,
+  onZoom,
+}: {
+  percent: number;
+  onZoom: (action: PageZoomAction) => void;
+}) {
+  const { t } = useTranslation();
+  const reset = useCallback(() => onZoom("zoom-reset"), [onZoom]);
+  if (percent === DEFAULT_PAGE_ZOOM) return null;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t("browserPage.zoomReset")}
+      onPress={reset}
+      style={styles.zoomChip}
+      testID="browser-zoom-chip"
+    >
+      <Text style={styles.zoomChipText}>{`${percent}%`}</Text>
+    </Pressable>
+  );
+}
+
+function BrowserPageViewItems({
+  onFind,
+  pageZoom,
+  onZoom,
+}: {
+  onFind: () => void;
+  pageZoom: number;
+  onZoom: (action: PageZoomAction) => void;
+}) {
+  const { t } = useTranslation();
+  const zoomIn = useCallback(() => onZoom("zoom-in"), [onZoom]);
+  const zoomOut = useCallback(() => onZoom("zoom-out"), [onZoom]);
+  const reset = useCallback(() => onZoom("zoom-reset"), [onZoom]);
+  return (
+    <>
+      <DropdownMenuItem testID="browser-tools-find" onSelect={onFind}>
+        {t("browserPage.find")}
+      </DropdownMenuItem>
+      <DropdownMenuItem testID="browser-tools-zoom-in" onSelect={zoomIn}>
+        {t("browserPage.zoomIn")}
+      </DropdownMenuItem>
+      <DropdownMenuItem testID="browser-tools-zoom-out" onSelect={zoomOut}>
+        {t("browserPage.zoomOut")}
+      </DropdownMenuItem>
+      <DropdownMenuItem
+        testID="browser-tools-zoom-reset"
+        onSelect={reset}
+        disabled={pageZoom === DEFAULT_PAGE_ZOOM}
+      >
+        {t("browserPage.zoomReset")}
+      </DropdownMenuItem>
+    </>
+  );
+}
+
 export function BrowserPaneChrome({
   browserId,
   active,
@@ -1065,6 +1138,9 @@ export function BrowserPaneChrome({
   handleOpenVisualControls,
   handleAttachPage,
   selectorMode,
+  handleOpenFind,
+  pageZoom,
+  handleZoom,
 }: BrowserPaneChromeProps) {
   const { theme } = useUnistyles();
   const { t } = useTranslation();
@@ -1152,6 +1228,7 @@ export function BrowserPaneChrome({
         ) : null}
         <PreviewCustomDimensions dimensions={dimensions} onChange={handleViewportChange} />
         <View style={[styles.chromeRight, (compact || !fitToPane) && styles.compactChromeRight]}>
+          <PageZoomButton percent={pageZoom} onZoom={handleZoom} />
           <BrowserToolbarButtons
             visible={!privatePartition && !fitToPane}
             baseIconButtonStyle={baseIconButtonStyle}
@@ -1183,6 +1260,11 @@ export function BrowserPaneChrome({
                     </DropdownMenuItem>
                   </>
                 )}
+                <BrowserPageViewItems
+                  onFind={handleOpenFind}
+                  pageZoom={pageZoom}
+                  onZoom={handleZoom}
+                />
                 <DropdownMenuItem testID="browser-tools-add-page" onSelect={handleAttachPage}>
                   {t("browserPage.add")}
                 </DropdownMenuItem>
@@ -1220,6 +1302,7 @@ function BrowserPanePresentation({
   appControls,
   appControlsRef,
   errorTextStyle,
+  find,
   setWebviewClipNode,
   webviewWrapStyle,
   browserId,
@@ -1242,6 +1325,7 @@ function BrowserPanePresentation({
   appControls?: ReactNode;
   appControlsRef: RefObject<HTMLDivElement | null>;
   errorTextStyle: ComponentProps<typeof Text>["style"];
+  find: ReturnType<typeof useFindInPage>;
   setWebviewClipNode: (node: unknown) => void;
   webviewWrapStyle: StyleProp<ViewStyle>;
   browserId: string;
@@ -1278,6 +1362,7 @@ function BrowserPanePresentation({
           </Text>
         </View>
       ) : null}
+      <BrowserFindBar find={find} hidden={Boolean(appControls)} />
       <View
         ref={setWebviewClipNode}
         style={webviewWrapStyle}
@@ -1958,6 +2043,24 @@ export function BrowserPane({
     foldActive: foldLayout !== null,
   });
 
+  const find = useFindInPage({
+    guestRef: webviewRef,
+    guestReadyRevision,
+    presented: isPresented,
+  });
+  const openFind = find.openFind;
+  const { percent: pageZoom, change: changeZoom } = usePageZoom({
+    guestRef: webviewRef,
+    guestReadyRevision,
+    presented: isPresented,
+    url: browser?.url ?? "",
+    profileId:
+      browser?.profileId && browser.profileId !== "default"
+        ? browser.profileId
+        : browser?.profileSlug,
+    profilePartition: browser?.profilePartition,
+  });
+
   const navigate = useCallback(
     (nextUrl: string) => {
       if (!nextUrl.trim()) {
@@ -2104,6 +2207,13 @@ export function BrowserPane({
     }
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (!appModeRef.current && isFindShortcut(event, findShortcutPlatform())) {
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation();
+        openFind();
+        return;
+      }
       if (isBrowserShortcutKey(event, "l")) {
         event.preventDefault();
         event.stopPropagation();
@@ -2123,7 +2233,7 @@ export function BrowserPane({
     return () => {
       window.removeEventListener("keydown", handleKeyDown, true);
     };
-  }, [focusUrlBar, handleRefresh, isInteractive]);
+  }, [focusUrlBar, handleRefresh, isInteractive, openFind]);
 
   useEffect(() => {
     if (!isElectronRuntime()) {
@@ -2133,17 +2243,13 @@ export function BrowserPane({
       if (!isDesktopBrowserShortcutEvent(payload)) {
         return;
       }
-      if (payload.browserId) {
-        if (payload.browserId !== browserIdRef.current) {
-          return;
-        }
-        focusUrlBar();
+      if (payload.browserId ? payload.browserId !== browserIdRef.current : !isInteractive) {
         return;
       }
-      if (!isInteractive) {
-        return;
-      }
-      focusUrlBar();
+      if (payload.action === "focus-url") focusUrlBar();
+      else if (appModeRef.current) return;
+      else if (payload.action === "find") openFind();
+      else if (payload.action !== "new-tab") changeZoom(payload.action);
     });
 
     if (typeof unsubscribe === "function") {
@@ -2152,7 +2258,7 @@ export function BrowserPane({
     return () => {
       void unsubscribe?.then((dispose) => dispose());
     };
-  }, [focusUrlBar, isInteractive]);
+  }, [changeZoom, focusUrlBar, isInteractive, openFind]);
 
   const handleSubmitUrlBar = useCallback(() => {
     navigate(urlInputRef.current?.getText() ?? "");
@@ -2878,6 +2984,9 @@ export function BrowserPane({
       handleOpenVisualControls={handleOpenVisualControls}
       handleAttachPage={handleAttachPage}
       selectorMode={selectorMode}
+      handleOpenFind={openFind}
+      pageZoom={pageZoom}
+      handleZoom={changeZoom}
     />
   );
 
@@ -2904,6 +3013,7 @@ export function BrowserPane({
         expanded={expanded}
         fitToPane={fitToPane}
         errorTextStyle={errorTextStyle}
+        find={find}
         setWebviewClipNode={setWebviewClipNode}
         webviewWrapStyle={webviewWrapStyle}
         browserId={browserId}
@@ -3079,6 +3189,13 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     justifyContent: "center",
   },
+  zoomChip: {
+    height: PREVIEW_TOOLBAR_CONTROL_HEIGHT,
+    justifyContent: "center",
+    paddingHorizontal: theme.spacing[1],
+    borderRadius: theme.borderRadius.md,
+  },
+  zoomChipText: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   menuTriggerSlot: {
     alignItems: "center",
     justifyContent: "center",

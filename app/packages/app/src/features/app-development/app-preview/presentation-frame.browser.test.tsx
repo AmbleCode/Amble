@@ -213,6 +213,9 @@ function UrlBarChrome({ active = true }: { active?: boolean }) {
       handleAttachPage={noop}
       handleOpenVisualControls={noop}
       selectorMode={null}
+      handleOpenFind={noop}
+      pageZoom={100}
+      handleZoom={noop}
     />
   );
 }
@@ -252,6 +255,9 @@ function CompleteToolbar({ compact, custom = false }: { compact: boolean; custom
       handleAttachPage={noop}
       handleOpenVisualControls={noop}
       selectorMode={null}
+      handleOpenFind={noop}
+      pageZoom={100}
+      handleZoom={noop}
     />
   );
 }
