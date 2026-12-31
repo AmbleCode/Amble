@@ -117,8 +117,7 @@ enum CarPlayBrowseTemplateFactory {
     let voice = tab(.voice)
     // With nothing paired the Voice tab has no rows; say so, as Jobs and Chats do, instead of
     // showing a blank screen (seen in the iOS 27.2 simulator, 2026-12-22).
-    voice.emptyViewTitleVariants = ["No computers or Bots"]
-    voice.emptyViewSubtitleVariants = ["Add a computer in Amble on your iPhone."]
+    setVoiceEmptyText(voice, placeholder: nil)
     let tabs = CarPlayHome.order(chatsFirst: chatsFirst).map { tab -> CPTemplate in
       switch tab {
       case .talk: return talk
@@ -129,6 +128,12 @@ enum CarPlayBrowseTemplateFactory {
     }
     let tabBar = CPTabBarTemplate(templates: tabs)
     return CarPlayHome(tabBar: tabBar, talk: talk, chats: chats, jobs: jobs, voice: voice)
+  }
+
+  static func setVoiceEmptyText(_ voice: CPListTemplate, placeholder: String?) {
+    voice.emptyViewTitleVariants = [placeholder ?? "No computers or Bots"]
+    voice.emptyViewSubtitleVariants =
+      placeholder == nil ? ["Add a computer in Amble on your iPhone."] : []
   }
 
   /// The Talk tab: New voice call and the chat Listen continues, then the shortcuts hint.
@@ -299,6 +304,7 @@ enum CarPlayBrowseTemplateFactory {
     bots: [AmbleCarPlaySnapshot.Bot],
     selectedHostId: String?,
     selectedBotId: String?,
+    botsPlaceholder: String? = nil,
     handlers: CarPlayBrowseHandlers,
     limit: Int? = nil
   ) -> [CPListSection] {
@@ -342,6 +348,11 @@ enum CarPlayBrowseTemplateFactory {
           header: "Bots",
           sectionIndexTitle: nil
         ))
+    } else if !visibleHosts.isEmpty, visibleHosts.count < cap, let botsPlaceholder {
+      let waiting = CPListItem(text: botsPlaceholder, detailText: nil)
+      waiting.isEnabled = false
+      sections.append(
+        CPListSection(items: [waiting], header: "Bots", sectionIndexTitle: nil))
     }
     return sections
   }

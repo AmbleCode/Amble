@@ -185,12 +185,15 @@ final class AmbleCarPlay {
         attachedChatID: snapshot.activeChatId,
         handlers: handlers
       ))
+    // With no computer to list, the tab's empty view names why (loading, signed out, access).
+    CarPlayBrowseTemplateFactory.setVoiceEmptyText(home.voice, placeholder: snapshot.placeholder)
     home.voice.updateSections(
       CarPlayBrowseTemplateFactory.voiceSections(
         hosts: snapshot.hosts,
         bots: snapshot.bots,
         selectedHostId: snapshot.selectedHostId,
         selectedBotId: snapshot.selectedBotId,
+        botsPlaceholder: snapshot.botsPlaceholder,
         handlers: handlers
       ))
   }

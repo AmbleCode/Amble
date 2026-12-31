@@ -6,6 +6,7 @@ import {
   useAgeAssuranceAccess,
   useAgeAssuranceBlocked,
 } from "@/features/account-billing/age-assurance";
+import { useAllDirectoryDemand } from "@/hooks/use-directory-demand";
 import { useAccountServiceState } from "@/features/account-billing/account/session/signed-in";
 import { liveCallVoiceFor } from "@/features/voice/reply-speech";
 import {
@@ -26,10 +27,12 @@ import {
   type CarPlayAction,
 } from "@/native/call-platform";
 import { dotsRepository } from "../agent-session/bots/device-store";
+import { BotsHostSyncOwner } from "../agent-session/bots/host-sync";
 import type { DotChat, DotsData } from "../agent-session/bots/model";
 import { PetLibraryHosts } from "../agent-session/bots/pets/host-pets-sync";
 import { botCallTarget } from "../agent-session/bots/phone-calls/model";
 import { useCarPlayBotPictures } from "./use-bot-pictures";
+import { useCarAccess } from "./use-car-access";
 import {
   applyCarPlayInterruption,
   buildCarPlaySnapshot,
@@ -97,7 +100,7 @@ function carPlayChats(data: DotsData): (CarPlayChatInput & { workspaceId: string
 
 function ActiveCarPlayBridge() {
   const voice = useVoiceOptional();
-  const admitted = useAgeAssuranceAccess();
+  const gateAdmitted = useAgeAssuranceAccess();
   const blocked = useAgeAssuranceBlocked();
   const accountState = useAccountServiceState();
   const dots = useSyncExternalStore(dotsRepository.subscribe, dotsRepository.getSnapshot);
@@ -126,6 +129,14 @@ function ActiveCarPlayBridge() {
   interruptedRef.current = interrupted;
   const voiceErrorRef = useRef(voiceError);
   voiceErrorRef.current = voiceError;
+  const admitted = useCarAccess({ connected, admitted: gateAdmitted, blocked });
+  // The Bots list is otherwise refreshed only while a screen that shows it is open. The car is
+  // one: while it is connected, keep the list in step with the computers and their conversations.
+  const syncForCar = connected && admitted;
+  useAllDirectoryDemand({ serverIds: hostIds, enabled: syncForCar });
+  useEffect(() => {
+    if (syncForCar) void dotsRepository.load();
+  }, [syncForCar]);
 
   const pictures = useCarPlayBotPictures(dots.data.dots, dots.ready);
   const bots = useMemo(
@@ -402,6 +413,8 @@ function ActiveCarPlayBridge() {
   performActionRef.current = performAction;
 
   useEffect(() => {
+    // The car may have connected or left between the first render and this subscription.
+    setConnected(isCarPlayConnected());
     return subscribeCallPlatform((event) => {
       switch (event.type) {
         case "carPlayState":
@@ -443,5 +456,10 @@ function ActiveCarPlayBridge() {
     if (connected) setCarPlaySnapshot(snapshotJsonRef.current);
   }, [connected]);
 
-  return <PetLibraryHosts />;
+  return (
+    <>
+      {syncForCar ? <BotsHostSyncOwner repository={dotsRepository} /> : null}
+      <PetLibraryHosts />
+    </>
+  );
 }

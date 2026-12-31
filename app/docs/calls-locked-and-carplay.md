@@ -30,6 +30,13 @@ production `app.config.js` also declares the CarPlay entitlement directly for it
   reported as missed. A push older than 90 seconds, or one that cannot be read, reports a short
   call and ends at once. The in-app ring is suppressed while the system call rings, so a request
   does not ring twice.
+- **CarPlay while the phone is away.** While the car is connected the CarPlay bridge itself keeps
+  the saved Bots list in step with the computers (the same single-owner host sync the Bots screen
+  and the watch use) and demands their conversation directories, so the car does not depend on
+  which screen the phone is on. With the phone locked the foreground access gate reads as still
+  checking; the silent background eligibility check the watch uses stands in then, and a refusal
+  is never overridden. Only Bots with a conversation on a computer are listed; with none, the
+  Voice tab says why.
 - **CarPlay.** The phone publishes a validated snapshot of Amble's own computers, callable Bots,
   pinned and recent Bot chats, and voice state. The car shows:
   - a voice control template with five states (Ready, Listening…, Thinking…, Responding…, Error)

@@ -52,6 +52,8 @@ struct AmbleCarPlaySnapshot: Codable {
   let selectedBotId: String?
   let activeChatId: String?
   let placeholder: String?
+  /// Why the Voice tab lists no Bots.
+  let botsPlaceholder: String?
   let voice: Voice
 
   static let empty = AmbleCarPlaySnapshot(
@@ -63,6 +65,7 @@ struct AmbleCarPlaySnapshot: Codable {
     selectedBotId: nil,
     activeChatId: nil,
     placeholder: "Loading…",
+    botsPlaceholder: nil,
     voice: Voice(
       state: "ready", muted: false, canStopReply: false, activeBotName: nil, chatTitle: nil,
       activePicture: nil, starting: false, errorTitleVariants: []))
@@ -125,6 +128,9 @@ struct AmbleCarPlaySnapshot: Codable {
             agentId: agentId)
         }.prefix(11))
     }
+    func message(_ value: String?) -> String? {
+      value.map { clean($0) }.flatMap { $0.isEmpty ? nil : $0 }
+    }
     let voice = raw.voice
     let errorTitles = (voice.errorTitleVariants ?? []).compactMap { title -> String? in
       let cleaned = clean(title, max: 120)
@@ -136,10 +142,8 @@ struct AmbleCarPlaySnapshot: Codable {
       selectedHostId: raw.selectedHostId.flatMap(validId),
       selectedBotId: raw.selectedBotId.flatMap(validId),
       activeChatId: raw.activeChatId.flatMap(validId),
-      placeholder: raw.placeholder.flatMap { value -> String? in
-        let cleaned = clean(value)
-        return cleaned.isEmpty ? nil : cleaned
-      },
+      placeholder: message(raw.placeholder),
+      botsPlaceholder: message(raw.botsPlaceholder),
       voice: Voice(
         state: voice.state, muted: voice.muted, canStopReply: voice.canStopReply,
         activeBotName: voice.activeBotName.flatMap { value -> String? in

@@ -148,6 +148,27 @@ describe("CarPlay snapshot rows", () => {
   });
 });
 
+describe("CarPlay empty Bot list", () => {
+  const empty = (overrides: Partial<CarPlayBuildInput> = {}) =>
+    buildCarPlaySnapshot(input({ bots: [], chats: [], ...overrides })).botsPlaceholder;
+
+  it("says why there are no Bots instead of leaving the list blank", () => {
+    expect(empty()).toBe("Chat with a Bot on your iPhone first");
+    expect(empty({ chatsLoading: true })).toBe("Loading Bots…");
+    expect(empty({ hosts: [{ id: "host-a", name: "Mac", online: false }] })).toBe(
+      "Can't reach your computer",
+    );
+    expect(empty({ hostsLoaded: false })).toBe("Loading computers…");
+    expect(empty({ hosts: [], signedIn: false })).toBe("Sign in to Amble on your iPhone");
+    expect(empty({ accessBlocked: true })).toBe("Access is limited on your iPhone");
+    expect(empty({ admitted: false })).toBe("Open Amble on your iPhone");
+  });
+
+  it("has no message once a Bot is listed, even with no chat rows", () => {
+    expect(buildCarPlaySnapshot(input({ chats: [] })).botsPlaceholder).toBeNull();
+  });
+});
+
 describe("CarPlay voice states", () => {
   it("maps every voice phase and keeps the failure message off the car", () => {
     expect(voiceStateFor(voice())).toEqual({ state: "ready", issue: null });

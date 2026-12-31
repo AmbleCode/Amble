@@ -126,6 +126,8 @@ export interface CarPlaySnapshot {
   selectedBotId: string | null;
   activeChatId: string | null;
   placeholder: string | null;
+  /** Why the Voice tab lists no Bots; null while it lists some. */
+  botsPlaceholder: string | null;
   voice: {
     state: CarPlayVoiceState;
     muted: boolean;
@@ -319,7 +321,8 @@ function chatsPlaceholder(
   input: CarPlayBuildInput,
   hosts: readonly CarPlayHostRow[],
 ): string | null {
-  if (input.accessBlocked || !input.admitted) return "Access is limited on your iPhone";
+  if (input.accessBlocked) return "Access is limited on your iPhone";
+  if (!input.admitted) return "Open Amble on your iPhone";
   if (!input.hostsLoaded) return "Loading computers…";
   if (hosts.length === 0) {
     return input.signedIn === false
@@ -330,6 +333,16 @@ function chatsPlaceholder(
   const hasChats = input.chats.some((chat) => !chat.archived) && input.chats.length > 0;
   if (input.chatsLoading && !hasChats) return "Loading chats…";
   return null;
+}
+
+/** The Bots come from the saved list, so their empty state does not depend on any chat rows. */
+function botsPlaceholder(
+  input: CarPlayBuildInput,
+  hosts: readonly CarPlayHostRow[],
+): string | null {
+  const blocking = chatsPlaceholder({ ...input, chatsLoading: false }, hosts);
+  if (blocking) return blocking;
+  return input.chatsLoading ? "Loading Bots…" : "Chat with a Bot on your iPhone first";
 }
 
 function activeBotFields(
@@ -380,6 +393,7 @@ export function buildCarPlaySnapshot(input: CarPlayBuildInput): CarPlaySnapshot 
     selectedBotId,
     activeChatId: cleanId(input.activeChatId),
     placeholder,
+    botsPlaceholder: bots.length > 0 ? null : botsPlaceholder(input, hosts),
     voice: {
       state: voice.state,
       muted: input.voice.muted === true,
