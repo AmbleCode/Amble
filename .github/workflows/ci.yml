@@ -166,6 +166,11 @@ jobs:
       - name: Connection tests (SSH)
         working-directory: app/packages/client
         run: npx --no-install vitest run src/node/ssh-tunnel.test.ts src/node/ssh-transport-close.test.ts --maxWorkers=1
+      # The connection folders below include browser tests.
+      - name: Install Chromium for the app browser tests
+        working-directory: app/packages/app
+        run: npx --no-install playwright install --with-deps chromium
+
       - name: Connection tests (app)
         working-directory: app/packages/app
         run: >-
