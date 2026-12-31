@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import History from "lucide-react-native/icons/history";
+import History from "lucide-react-native/icons/rotate-ccw-clock";
 import Search from "lucide-react-native/icons/search";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { getOverlayRoot } from "@/lib/overlay-root";
