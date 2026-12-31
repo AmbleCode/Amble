@@ -179,7 +179,7 @@ export const jaDelta = {
         uninstallMessage:
           "~/.agents、~/.claude、~/.codexからすべてのAmbleオーケストレーションスキルを削除します。",
         library: {
-          title: "スキルライブラリ",
+          title: "オプションのスキル",
           intro: "エージェント用のすぐ使えるスキルです。追加するまでオフです。",
           builtIn: "標準",
           optional: "オプション",

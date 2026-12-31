@@ -920,7 +920,7 @@ export const enDelta = {
         uninstallMessage:
           "Removes all Amble orchestration skills from ~/.agents, ~/.claude, ~/.codex on this host.",
         library: {
-          title: "Skill library",
+          title: "Optional skills",
           intro: "Ready-made skills for your agents. None is on until you add it.",
           builtIn: "Built-in",
           optional: "Optional",

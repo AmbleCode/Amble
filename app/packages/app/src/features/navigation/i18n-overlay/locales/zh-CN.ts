@@ -180,7 +180,7 @@ export const zhCNDelta = {
         uninstallMessage:
           "会从此主机上的 ~/.agents、~/.claude、~/.codex 移除所有 Amble 编排 skills。",
         library: {
-          title: "技能库",
+          title: "可选技能",
           intro: "为代理准备好的现成技能。添加之前均不启用。",
           builtIn: "内置",
           optional: "可选",
