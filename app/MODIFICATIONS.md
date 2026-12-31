@@ -139,6 +139,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/command-center-workspace-management.spec.ts`
 - `packages/app/e2e/browser/command-center-workspaces.spec.ts`
 - `packages/app/e2e/browser/commit-diff-panel.spec.ts`
+- `packages/app/e2e/browser/compact-git-actions-menu.spec.ts`
 - `packages/app/e2e/browser/compact-workspace-header.spec.ts`
 - `packages/app/e2e/browser/compact-workspace-sheet.spec.ts`
 - `packages/app/e2e/browser/composer-attachments.spec.ts`
@@ -204,6 +205,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/plugin-buttons.spec.ts`
 - `packages/app/e2e/browser/plugin-composer-items.spec.ts`
 - `packages/app/e2e/browser/plugin-composer-pill-items.spec.ts`
+- `packages/app/e2e/browser/plugin-directory.spec.ts`
 - `packages/app/e2e/browser/plugin-file-panel-examples.spec.ts`
 - `packages/app/e2e/browser/plugin-file-panel-picker.spec.ts`
 - `packages/app/e2e/browser/plugin-file-panel-settings.spec.ts`

@@ -43,7 +43,6 @@ d695b1aad677d7db64e9b217c5fb491c494c69361800b47ffc1ef6a4bdc1c3cc  app/packages/a
 c713d09019240cab2dce79d81baa7639fbaad311ac8c0737f688161ccbf90806  app/packages/app/e2e/browser/changes-shortcut-placement.spec.ts
 54ce0439fce71306cf4facc73d3c221aee010a714a993efbc3d1592735a1f576  app/packages/app/e2e/browser/claude-workflow-project-inspection.real.spec.ts
 ed69651d135699b59eb7a70dba3b364ac386fc3e1d806282ed25445433bdfbbb  app/packages/app/e2e/browser/codex-plan-approval.spec.ts
-7a8e3292050676e8d619089418f08c06424c4b053064cd8bac48dec7fb608fc2  app/packages/app/e2e/browser/compact-git-actions-menu.spec.ts
 b7a3e3882ff8b024c7a9a6aabaf95ca04af486e2a37a680626bf78180515f4d5  app/packages/app/e2e/browser/composer-recall.spec.ts
 ac746aad0cbf1650ddb1458a95d4eca7a7080a9dbbd50f828eb9872519b8ae2b  app/packages/app/e2e/browser/daemon-lifecycle.spec.ts
 6c25b2310868cc7e430f55268b984149d46123a5380b20f899ef4d36f4ff0249  app/packages/app/e2e/browser/developer-ui.spec.ts
@@ -75,7 +74,6 @@ d3afdcc825c2719a24121507cafcc640540ea8dae2b79e130ad784ddb2b3a531  app/packages/a
 08623640f53175c2108929050d1ed6261d5f147e3d4166bbe48961346818523e  app/packages/app/e2e/browser/plugin-button-example.spec.ts
 c1d9d006badad8130d9108cb6754f304fb29c85e75a2a061e989db3c6449655e  app/packages/app/e2e/browser/plugin-clipboard.spec.ts
 da1096a11261c5067e6980a19823a81445f00a0ca8614d570a84e75082d14709  app/packages/app/e2e/browser/plugin-composers-by-reference.spec.ts
-89e6afaaa2394aa4a3054cf2443c5dd7fc19cf41b83a686be90520c68b009a11  app/packages/app/e2e/browser/plugin-directory.spec.ts
 0429c6c1c108480bc436481847b69ea72186cf3e7667311f2835563baf97aed7  app/packages/app/e2e/browser/plugin-new-workspace-items.spec.ts
 6df4cb0f36be64f96d4101933fc486860c226e164d416ad3eba2e373390ab145  app/packages/app/e2e/browser/plugin-provider-icons.spec.ts
 7821a21e970e3d98e02eecf840076c0dc737fd843a2e17c36c780689ad1052d2  app/packages/app/e2e/browser/plugin-settings.spec.ts

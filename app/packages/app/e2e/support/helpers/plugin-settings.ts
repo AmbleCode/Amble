@@ -6,7 +6,7 @@ import { approveClientPluginsInUi } from "./plugin-execution-approval";
 import { copyPluginExample, pluginRequirements } from "./plugin-fixture";
 import { expect, test as base, type Page } from "../fixtures";
 import { gotoAppShell, openSettings } from "./app";
-import { goBackInSettings, openCompactSettings, openHostSection } from "./settings";
+import { goBackInSettings, openCompactSettings } from "./settings";
 import { getServerId } from "./server-id";
 import { expectAppRoute } from "./route-assertions";
 import { buildNewWorkspaceRoute } from "@/utils/host-routes";
