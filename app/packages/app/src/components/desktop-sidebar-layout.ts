@@ -77,6 +77,25 @@ export function resolveDesktopSidebarWidth(input: {
   });
 }
 
+/**
+ * Dragging the sidebar this far under its narrowest width folds it into the icon rail. The gap
+ * below the minimum keeps the narrowest full sidebar usable.
+ */
+export const SIDEBAR_RAIL_SNAP_WIDTH = MIN_SIDEBAR_WIDTH - 32;
+/** Above the snap width, so a pointer resting on the threshold does not flicker between the two. */
+export const SIDEBAR_RAIL_RESTORE_WIDTH = MIN_SIDEBAR_WIDTH - 16;
+
+/** Whether a drag that asks for `requestedWidth` shows the icon rail. */
+export function resolveSidebarRailSnap(input: {
+  requestedWidth: number;
+  snapped: boolean;
+}): boolean {
+  "worklet";
+  return input.snapped
+    ? input.requestedWidth < SIDEBAR_RAIL_RESTORE_WIDTH
+    : input.requestedWidth < SIDEBAR_RAIL_SNAP_WIDTH;
+}
+
 export function resolveSidebarActivity(
   visible: boolean,
   compact: boolean,

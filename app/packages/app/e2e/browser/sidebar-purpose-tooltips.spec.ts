@@ -57,7 +57,8 @@ for (const experienceMode of ["developer"] as const) {
         ["sidebar-schedules", sidebarTooltipResources.en.schedules],
         ["sidebar-dots", sidebarTooltipResources.en.dots],
         ["sidebar-usage-icon", sidebarTooltipResources.en.usage],
-        ["sidebar-account-menu", "Account"],
+        // Signed out, the account button is a Settings button.
+        ["sidebar-account-menu", "Settings"],
       ]);
 
       await openAccountMenu(page);

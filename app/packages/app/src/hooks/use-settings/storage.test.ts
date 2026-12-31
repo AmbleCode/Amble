@@ -1511,3 +1511,39 @@ describe("Remote Desktop viewer switches", () => {
     expect(loaded.remoteDesktopPointerAcceleration).toBe(false);
   });
 });
+
+describe("the sidebar icon order", () => {
+  const stored = (value: object) =>
+    makeDeps({
+      storage: createInMemoryKeyValueStorage({ [APP_SETTINGS_KEY]: JSON.stringify(value) }),
+    });
+
+  it("moves Computers to the front of a saved order once, then keeps the person's order", async () => {
+    const deps = stored({ sidebarIconOrder: ["sidebar-a", "computers", "sidebar-b"] });
+    expect((await loadAppSettingsFromStorage(deps)).sidebarIconOrder).toEqual([
+      "computers",
+      "sidebar-a",
+      "sidebar-b",
+    ]);
+
+    const moved = ["sidebar-a", "sidebar-b", "computers"];
+    await saveAppSettings({
+      queryClient: new QueryClient(),
+      deps,
+      updates: { sidebarIconOrder: moved },
+    });
+    expect((await loadAppSettingsFromStorage(deps)).sidebarIconOrder).toEqual(moved);
+  });
+
+  it("keeps a later order when the first one did not name Computers", async () => {
+    const deps = stored({ sidebarIconOrder: [] });
+    await loadAppSettingsFromStorage(deps);
+    const moved = ["sidebar-a", "computers"];
+    await saveAppSettings({
+      queryClient: new QueryClient(),
+      deps,
+      updates: { sidebarIconOrder: moved },
+    });
+    expect((await loadAppSettingsFromStorage(deps)).sidebarIconOrder).toEqual(moved);
+  });
+});
