@@ -1,4 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type {
+  LanguageServiceRequest,
+  LanguageServiceResult,
+} from "@getpaseo/protocol/language-services";
 import {
   withLegacyDesktopControl,
   withoutDesktopControl,
@@ -7408,6 +7412,19 @@ export class DaemonClientCore extends AmbleClientHost {
     });
     return payload.result;
   }
+  /** Editor language features. Send only when `server_info.features.languageServices`. */
+  async languageService(
+    input: Omit<LanguageServiceRequest, "type" | "requestId">,
+  ): Promise<LanguageServiceResult> {
+    const payload = await this.sendCorrelatedSessionRequest({
+      message: { type: "workspace.language.request", ...input },
+      responseType: "workspace.language.response",
+      // A server's first answer includes starting it and reading the project.
+      timeout: 45_000,
+    });
+    return payload.result;
+  }
+
   async createFileEntry(input: {
     cwd: string;
     parentPath: string;

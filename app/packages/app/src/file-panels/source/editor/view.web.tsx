@@ -7,6 +7,9 @@ import { useHighlightEngine } from "@/utils/highlight-cache";
 import { getCM, vim } from "@replit/codemirror-vim";
 import type { WorkspaceFileLocation } from "@/workspace/file-open";
 import type { FileEditorModel } from "./model";
+import { LanguageBar } from "../language/bar";
+import { useLanguageEditor } from "../language/use-language-editor.web";
+import type { useLanguageSession } from "../language/use-language";
 import { editorBaseExtensions, editorTheme, type EditorVisualTheme } from "./extensions.web";
 
 interface FileEditorViewProps {
@@ -20,12 +23,15 @@ interface FileEditorViewProps {
   onVimModeChange(mode: string | null): void;
   /** The editor shows the file's content. */
   onReady(): void;
+  language?: ReturnType<typeof useLanguageSession>;
+  hostLabel?: string;
 }
 
 const languageCompartment = new Compartment();
 const wrappingCompartment = new Compartment();
 const themeCompartment = new Compartment();
 const vimCompartment = new Compartment();
+const languageCompartmentForServices = new Compartment();
 
 /** Markdown is prose, so its paragraphs wrap; code keeps its lines. */
 const WRAPPED_EXTENSIONS = new Set(["md", "markdown"]);
@@ -45,6 +51,8 @@ export function FileEditorView({
   onCursorChange,
   onVimModeChange,
   onReady,
+  language,
+  hostLabel = "",
 }: FileEditorViewProps) {
   const [find] = useState(() => new FileFindModel());
   const hostRef = useRef<HTMLDivElement>(null);
@@ -73,6 +81,7 @@ export function FileEditorView({
         extensions: [
           vimCompartment.of(values.vimEnabled ? vim() : []),
           find.extension,
+          languageCompartmentForServices.of([]),
           ...editorBaseExtensions(() => void values.model.save()),
           languageCompartment.of(
             values.highlightEngine?.getLanguageForFile(values.filename)?.extension ?? [],
@@ -142,6 +151,13 @@ export function FileEditorView({
     });
   }, [filename, highlightEngine]);
 
+  const services = useLanguageEditor({
+    viewRef,
+    compartment: languageCompartmentForServices,
+    language,
+    model,
+  });
+
   useEffect(() => {
     viewRef.current?.dispatch({
       effects: themeCompartment.reconfigure(editorTheme(theme, highlightEngine)),
@@ -167,20 +183,38 @@ export function FileEditorView({
   }, [onVimModeChange, vimEnabled]);
 
   return (
-    <div style={FRAME_STYLE}>
-      <div
-        ref={hostRef}
-        data-pmono=""
-        data-testid="file-source-editor"
-        aria-label={`Source editor for ${filename}`}
-        style={HOST_STYLE}
-      />
-      <FileFind model={find} editor={viewRef} />
+    <div style={COLUMN_STYLE}>
+      <div style={FRAME_STYLE}>
+        <div
+          ref={hostRef}
+          data-pmono=""
+          data-testid="file-source-editor"
+          aria-label={`Source editor for ${filename}`}
+          style={HOST_STYLE}
+        />
+        <FileFind model={find} editor={viewRef} />
+      </div>
+      {language?.session ? (
+        <LanguageBar
+          status={language.status}
+          host={hostLabel}
+          dismissed={language.dismissed}
+          onDismiss={language.dismiss}
+          {...services}
+        />
+      ) : null}
     </div>
   );
 }
 
 const remoteUpdate = Annotation.define<boolean>();
+const COLUMN_STYLE = {
+  display: "flex",
+  flexDirection: "column",
+  flex: 1,
+  minHeight: 0,
+  minWidth: 0,
+} as const;
 const FRAME_STYLE = {
   display: "flex",
   position: "relative",

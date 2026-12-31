@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { LanguageServices } from "../features/app-development/language-services/index.js";
 import { resolveDesktopUpdateBridgeClient } from "./session/daemon/desktop-update-bridge-client.js";
 import { createCrossHostToolAccess } from "../features/cross-host/cross-host-tools/index.js";
 import { LRUCache } from "lru-cache";
@@ -471,6 +472,7 @@ interface WebSocketServerConfig {
   monotonicNow?: () => number;
   suspendGapDetector?: SuspendGapDetector;
   workspaceFileObserver: FileObserver;
+  languageServices?: LanguageServices;
   projectConfigStore: ProjectConfigStore;
 }
 
@@ -1066,6 +1068,7 @@ export class VoiceAssistantWebSocketServer {
   readonly agentQueue: AgentQueueBackend;
   private readonly archiveHeads: ArchiveHeads;
   private readonly workspaceFileObserver: FileObserver;
+  private readonly languageServices: LanguageServices | undefined;
   private readonly projectConfigStore: ProjectConfigStore;
   private readonly creationService: CreationService;
   private readonly projectRegistry: ProjectRegistry;
@@ -1308,6 +1311,7 @@ export class VoiceAssistantWebSocketServer {
   ) {
     this.logger = logger.child({ module: "websocket-server" });
     this.workspaceFileObserver = wsConfig.workspaceFileObserver;
+    this.languageServices = wsConfig.languageServices;
     this.projectConfigStore = wsConfig.projectConfigStore;
     // Amble: a tunnel never connects back to this daemon's own listener.
     this.networkTunnel = new NetworkTunnelService({
@@ -3474,6 +3478,7 @@ export class VoiceAssistantWebSocketServer {
       agentQueue: this.agentQueue,
       archiveHeads: this.archiveHeads,
       workspaceFileObserver: this.workspaceFileObserver,
+      languageServices: this.languageServices,
       projectConfigStore: this.projectConfigStore,
       creationService: this.creationService,
       projectRegistry: this.projectRegistry,
@@ -4777,6 +4782,8 @@ export class VoiceAssistantWebSocketServer {
         projectCustomIcon: true,
         // COMPAT(fsEntryOps): added in v0.3.0, remove gate after 2027-02-08.
         fsEntryOps: true,
+        // COMPAT(languageServices): added in v0.2.10; editor language features.
+        languageServices: true,
         // COMPAT(fsEntryDuplicate): added in v0.3.0, remove gate after 2027-02-09.
         fsEntryDuplicate: true,
         // COMPAT(checkoutDiscardChanges): added in v0.3.0, remove gate after 2027-02-08.

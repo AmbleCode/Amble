@@ -1,5 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { NATIVE_REVIEW_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import {
+  dispatchLanguageServiceMessage,
+  type LanguageServices,
+} from "../features/app-development/language-services/index.js";
 import { handleSidebarAndHistoryRequest } from "./session/sidebar-and-history.js";
 import { HostMemorySession } from "../features/agent-tools/host-memory/index.js";
 import {
@@ -1071,6 +1075,7 @@ export interface SessionOptions {
   archiveHeads?: ArchiveHeads;
   /** The daemon's file observer, owned by bootstrap and shared by every session. */
   workspaceFileObserver: FileObserver;
+  languageServices?: LanguageServices;
   /** The daemon's project config store, owned by bootstrap and shared by every session. */
   projectConfigStore: ProjectConfigStore;
   creationService: Pick<CreationService, "create" | "subscribe">;
@@ -1597,6 +1602,8 @@ export class Session {
   private readonly agentStorage: AgentStorage;
   private readonly projectRegistry: ProjectRegistry;
   private readonly workspaceRegistry: WorkspaceRegistry;
+  private readonly languageServices: LanguageServices | undefined;
+  private readonly languageClientKey = uuidv4();
   private readonly agentDirectory: AgentDirectory;
   private readonly directorySync: DirectorySyncService;
   private readonly filesystem: SessionFileSystem;
@@ -2569,6 +2576,7 @@ export class Session {
       sessionId: this.sessionId,
     });
     this.workspaceFileObserver = options.workspaceFileObserver;
+    this.languageServices = options.languageServices;
     this.projectConfigStore = options.projectConfigStore;
     this.installWorktreeRetention();
     this.workspaceFilesSession = new WorkspaceFilesSession({
@@ -5877,6 +5885,7 @@ export class Session {
       this.dispatchCheckoutMessage(msg) ??
       this.dispatchWorkspaceLifecycleMessage(msg) ??
       this.dispatchWorkspaceFileMessage(msg, source) ??
+      this.dispatchLanguageMessage(msg) ??
       this.dispatchProviderMessage(msg, source) ??
       this.dispatchOrchestrationSkillsMessage(msg) ??
       this.dispatchAgentSetupMessage(msg) ??
@@ -9014,6 +9023,17 @@ export class Session {
       default:
         return undefined;
     }
+  }
+
+  private dispatchLanguageMessage(msg: SessionInboundMessage): Promise<void> | undefined {
+    return dispatchLanguageServiceMessage(this.languageServices, msg, {
+      clientKey: this.languageClientKey,
+      untrusted: (root) => isCheckoutUntrusted(this.workspaceRegistry, root),
+      authorized: () => !this.isCleanedUp && this.authorization.allowsInbound(msg),
+      reachesDaemonState: (cwd, relativePath) =>
+        this.daemonState.reachesDaemonState({ cwd, relativePath }),
+      emit: (response) => this.emit(response),
+    });
   }
 
   private dispatchWorkspaceFileMessage(
