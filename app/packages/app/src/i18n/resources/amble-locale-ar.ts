@@ -44,6 +44,7 @@ import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
 import { botsEraseComputerResources } from "./bots-erase-computer";
 import { botsBrowserLogResources } from "./bots-browser-log";
 import { botsSignInsResources } from "./bots-sign-ins";
+import { botsMoveChatResources } from "./bots-move-chat";
 import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
@@ -116,6 +117,7 @@ export const arLocalePorted = {
   workOnThisComputer: workOnThisComputerResources["ar"],
   botsRoomTranscript: botsRoomTranscriptResources["ar"],
   botsHandoffRecovery: botsHandoffRecoveryResources["ar"],
+  botsMoveChat: botsMoveChatResources["ar"],
   botsMoveData: botsMoveDataResources["ar"],
   botsEraseComputer: botsEraseComputerResources["ar"],
   botsBrowserLog: botsBrowserLogResources["ar"],

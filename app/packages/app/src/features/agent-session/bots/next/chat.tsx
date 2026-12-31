@@ -54,6 +54,8 @@ import { BotCallButton } from "./call-button";
 import { buttonGlyph } from "../kit/components/icon";
 import { botsColor } from "../kit/tokens";
 import { useChatComputerMove } from "../computer-move/controller";
+import { useBotChatMove } from "../bot-move/controller";
+import { ForkMoveProvider } from "@/hooks/fork-chat-destination";
 import { prepareDotChat } from "../handoff";
 import type { SpecialistSettingsGroup } from "../dot-home";
 import type { Dot, DotChat, DotsData, Page } from "../model";
@@ -408,6 +410,10 @@ export interface BotsChatProps {
   size: FrameWidth;
   /** The host's first list of agents has not arrived yet: status is not claimed until it does. */
   loading?: boolean;
+  /** Shows another Bot's empty chat, where a chat moving to it is written. */
+  openBot(botId: string): void;
+  /** Shows a saved chat in its Bot's place. */
+  openBotChat(chat: DotChat): void;
   /** Phones push a chat over the tabs; this goes back to the list. */
   onBack?(): void;
   /** Opens the Bot panel for `dotId`, at one part of its settings when `group` is given. */
@@ -433,11 +439,15 @@ function useChatExtras({
   dot,
   selection,
   setSelection,
+  openBot,
+  openBotChat,
 }: {
   data: DotsData;
   dot: Dot;
   selection: BotsConversationSelection | null;
   setSelection(next: BotsConversationSelection): void;
+  openBot: BotsChatProps["openBot"];
+  openBotChat: BotsChatProps["openBotChat"];
 }) {
   const linkedChat = selection ? linkedChatOf(data, selection) : null;
   const showChat = useCallback(
@@ -459,7 +469,19 @@ function useChatExtras({
     enabled: true,
     showChat,
   });
-  return { linkedChat, coordinator, coordinated, move };
+  const botMove = useBotChatMove({
+    data,
+    dot,
+    shownDraftId: selection?.draftId ?? null,
+    linkedChat,
+    openBot,
+    openChat: openBotChat,
+  });
+  // The start composer writes whichever move is waiting for its first message.
+  const composer = botMove.move
+    ? { key: botMove.move.draftId, move: botMove.move, ready: false }
+    : move.composer;
+  return { linkedChat, coordinator, coordinated, move, botMove, composer };
 }
 
 /**
@@ -654,6 +676,8 @@ export function BotsChat({
   loading = false,
   onBack,
   showBotPanel,
+  openBot,
+  openBotChat,
   panelOpen = false,
   chatRequest,
   onChatRequestApplied,
@@ -777,11 +801,13 @@ export function BotsChat({
   const openMore = useCallback(() => setMoreOpen(true), []);
   const closeMore = useCallback(() => setMoreOpen(false), []);
   const hideInlineLabels = size !== "wide" || panelOpen;
-  const { linkedChat, coordinator, coordinated, move } = useChatExtras({
+  const { linkedChat, coordinator, coordinated, move, botMove, composer } = useChatExtras({
     data,
     dot,
     selection,
     setSelection,
+    openBot,
+    openBotChat,
   });
   const shownSelection = move.conversationOf(selection);
   const driftNotice = useDriftNotice(dot, linkedChat, newChat);
@@ -847,32 +873,36 @@ export function BotsChat({
       ) : null}
       {move.notice}
       {move.problem}
-      {!shownSelection && move.selector ? (
+      {botMove.notice}
+      {botMove.sheet}
+      {!shownSelection && move.selector && !botMove.move ? (
         <View style={styles.draftComputer}>{move.selector}</View>
       ) : null}
       {shownSelection ? (
         <BotsBrowserPanelContext.Provider value={browserPanel}>
-          <BotsConversationPanel
-            key={shownSelection.draftId}
-            selection={shownSelection}
-            active
-            isCurrent={isCurrentChat}
-            onDestination={receivePanelDestination}
-            onClose={closeChat}
-            openCompanion={(view) => openView(dot.id, view)}
-            computerSelector={move.selector}
-            headerNotice={driftNotice}
-            coordinated={coordinated}
-            botName={dot.name}
-            readAloud={dot.readAloud === true}
-            voice={dot.voice}
-            companion={watch.companion}
-            deviceBrowser={deviceBrowserFor(dot)}
-            hasBrowser={watch.hasBrowser}
-            onCloseCompanion={watch.close}
-            onCompanionTabChange={watch.setTab}
-            onOpenComputerSettings={openComputerSettings}
-          />
+          <ForkMoveProvider value={botMove.action}>
+            <BotsConversationPanel
+              key={shownSelection.draftId}
+              selection={shownSelection}
+              active
+              isCurrent={isCurrentChat}
+              onDestination={receivePanelDestination}
+              onClose={closeChat}
+              openCompanion={(view) => openView(dot.id, view)}
+              computerSelector={move.selector}
+              headerNotice={driftNotice}
+              coordinated={coordinated}
+              botName={dot.name}
+              readAloud={dot.readAloud === true}
+              voice={dot.voice}
+              companion={watch.companion}
+              deviceBrowser={deviceBrowserFor(dot)}
+              hasBrowser={watch.hasBrowser}
+              onCloseCompanion={watch.close}
+              onCompanionTabChange={watch.setTab}
+              onOpenComputerSettings={openComputerSettings}
+            />
+          </ForkMoveProvider>
         </BotsBrowserPanelContext.Provider>
       ) : (
         <View style={styles.fill}>
@@ -882,12 +912,12 @@ export function BotsChat({
           {/* The composer and its quick actions sit at the bottom of the chat area, like any chat. */}
           <View style={styles.startDock}>
             <BotsStartComposer
-              key={move.composer.key}
-              move={move.composer.move}
+              key={composer.key}
+              move={composer.move}
               dot={dot}
               page={null}
               disabled={disabled}
-              available={[available, move.composer.ready].includes(true)}
+              available={[available, composer.ready].includes(true)}
               prepareChat={prepareChat}
               getSnapshot={getSnapshot}
               change={repository.change}

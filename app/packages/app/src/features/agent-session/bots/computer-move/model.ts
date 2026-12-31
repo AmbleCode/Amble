@@ -28,6 +28,8 @@ export function settleComputerMoves(data: DotsData): DotsData {
   const imports = new Set(data.hostBotImports ?? []);
   for (const row of created) {
     const { continues, ...own } = row;
+    // A chat carried to another Bot is finished by ../bot-move, which archives the old one.
+    if (chats.some((chat) => chat.draftId === continues && chat.dotId !== row.dotId)) continue;
     const old = chats.find((chat) => chat.draftId === continues && chat.dotId === row.dotId);
     if (!old) {
       chats = chats.map((chat) => (chat === row ? own : chat));

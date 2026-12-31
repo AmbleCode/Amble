@@ -285,6 +285,8 @@ async function mount(input: {
             hostId={input.hostId ?? null}
             size="wide"
             showBotPanel={showBotPanel}
+            openBot={vi.fn()}
+            openBotChat={vi.fn()}
             chatRequest={chatRequest}
             onChatRequestApplied={onChatRequestApplied}
             onShownChat={onShownChat}

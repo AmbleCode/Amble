@@ -957,6 +957,18 @@ function FrameBody({
     },
     [leaveRoutines, nextChatKey],
   );
+  // A chat moving to another Bot is written in that Bot's empty chat.
+  const openBotNewChat = useCallback(
+    (dotId: string) => {
+      leaveRoutines();
+      setBotId(dotId);
+      setChatPushed(true);
+      setHome(null);
+      setPanel(null);
+      setChatRequest({ dotId, key: nextChatKey(), action: "new" });
+    },
+    [leaveRoutines, nextChatKey],
+  );
   useLinkedChat({
     botId: linkedBotId,
     link: linkedChat,
@@ -1047,6 +1059,8 @@ function FrameBody({
       size={size}
       onBack={onBack}
       showBotPanel={showChatSettings}
+      openBot={openBotNewChat}
+      openBotChat={openBotChat}
       panelOpen={Boolean(panelFor(target))}
       chatRequest={chatRequest?.dotId === target.id ? chatRequest : undefined}
       onChatRequestApplied={consumeChatRequest}

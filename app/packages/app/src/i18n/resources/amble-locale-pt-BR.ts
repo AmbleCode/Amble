@@ -44,6 +44,7 @@ import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
 import { botsEraseComputerResources } from "./bots-erase-computer";
 import { botsBrowserLogResources } from "./bots-browser-log";
 import { botsSignInsResources } from "./bots-sign-ins";
+import { botsMoveChatResources } from "./bots-move-chat";
 import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
@@ -116,6 +117,7 @@ export const ptBRLocalePorted = {
   workOnThisComputer: workOnThisComputerResources["pt-BR"],
   botsRoomTranscript: botsRoomTranscriptResources["pt-BR"],
   botsHandoffRecovery: botsHandoffRecoveryResources["pt-BR"],
+  botsMoveChat: botsMoveChatResources["pt-BR"],
   botsMoveData: botsMoveDataResources["pt-BR"],
   botsEraseComputer: botsEraseComputerResources["pt-BR"],
   botsBrowserLog: botsBrowserLogResources["pt-BR"],

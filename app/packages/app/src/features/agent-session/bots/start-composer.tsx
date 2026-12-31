@@ -45,18 +45,22 @@ export interface BotsStartComposerProps {
   onOpenSettings?(group: SpecialistSettingsGroup): void;
   textRequest?: { key: string; text: string };
   onTextRequestApplied?(key: string): void;
-  /** This composer writes the first message of a chat's continuation on another computer. */
-  move?: ChatComputerMove;
+  /** This composer writes the first message of a chat's continuation: on another computer, or Bot. */
+  move?: ChatComputerMove & { toDotId?: string };
 }
 
 function requireMovedHistory(
-  move: ChatComputerMove | undefined,
+  move: BotsStartComposerProps["move"],
   payload: MessagePayload,
   t: (key: string) => string,
 ) {
   if (!move || payload.attachments.some((entry) => entry.kind === "chat_history")) return;
   throw new Error(
-    t("The earlier messages are not attached, so this was not sent. Choose the computer again."),
+    move.toDotId
+      ? t("botsMoveChat.missingHistory")
+      : t(
+          "The earlier messages are not attached, so this was not sent. Choose the computer again.",
+        ),
   );
 }
 

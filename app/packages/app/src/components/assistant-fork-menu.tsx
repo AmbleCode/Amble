@@ -2,6 +2,7 @@
 import { memo, useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
+import ArrowRightLeft from "lucide-react-native/icons/arrow-right-left";
 import Share2 from "lucide-react-native/icons/share-2";
 import Split from "lucide-react-native/icons/split";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
@@ -13,7 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useInviteToChatAction } from "@/features/conversations/workspace-share/invite-action/index";
-import { useForkChatDestination } from "@/hooks/fork-chat-destination";
+import { useForkChatDestination, useForkHidden, useForkMove } from "@/hooks/fork-chat-destination";
 import { ICON_SIZE, type Theme } from "@/styles/theme";
 
 export type AssistantForkTarget = "tab" | "workspace";
@@ -25,6 +26,7 @@ interface AssistantForkMenuProps {
 
 const ThemedSplit = withUnistyles(Split);
 const ThemedShare = withUnistyles(Share2);
+const ThemedMove = withUnistyles(ArrowRightLeft);
 
 const foregroundColorMapping = (theme: Theme) => ({ color: theme.colors.foreground });
 const foregroundMutedColorMapping = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
@@ -35,10 +37,16 @@ export const AssistantForkMenu = memo(function AssistantForkMenu({
 }: AssistantForkMenuProps) {
   const { t } = useTranslation();
   const forksIntoChat = useForkChatDestination() !== null;
+  // One-chat surfaces (a Bot's chat) offer only what moves the chat: no second chat, no share.
+  const forkHidden = useForkHidden();
+  const moveChat = useForkMove();
   const inviteToChat = useInviteToChatAction();
   const [isOpen, setIsOpen] = useState(false);
   const [pendingTarget, setPendingTarget] = useState<AssistantForkTarget | null>(null);
   const isLocked = pendingTarget !== null;
+  // Where the only entry moves the whole chat, "from here" would be wrong.
+  const menuTitle =
+    forkHidden && moveChat ? t("botsMoveChat.title") : t("message.actions.forkMenu");
 
   const handleOpenChange = useCallback(
     (next: boolean) => {
@@ -70,10 +78,10 @@ export const AssistantForkMenu = memo(function AssistantForkMenu({
   const tooltipContent = useMemo(
     () => (
       <TooltipContent side="top" align="center" offset={8}>
-        <Text style={styles.tooltipText}>{t("message.actions.forkMenu")}</Text>
+        <Text style={styles.tooltipText}>{menuTitle}</Text>
       </TooltipContent>
     ),
-    [t],
+    [menuTitle],
   );
 
   const forkIcon = useMemo(
@@ -87,13 +95,18 @@ export const AssistantForkMenu = memo(function AssistantForkMenu({
     [],
   );
 
+  const moveIcon = useMemo(
+    () => <ThemedMove size={ICON_SIZE.sm} uniProps={foregroundColorMapping} />,
+    [],
+  );
+
   return (
     <DropdownMenu open={isOpen} onOpenChange={handleOpenChange} compactMode="sheet">
       <Tooltip delayDuration={250} enabledOnDesktop enabledOnMobile={false}>
         <TooltipTrigger asChild>
           <View style={styles.triggerSlot} collapsable={false}>
             <DropdownMenuTrigger
-              accessibilityLabel={t("message.actions.forkMenu")}
+              accessibilityLabel={menuTitle}
               accessibilityRole="button"
               disabled={isLocked}
               style={triggerStyle}
@@ -114,39 +127,55 @@ export const AssistantForkMenu = memo(function AssistantForkMenu({
         align="start"
         minWidth={220}
         side="bottom"
-        sheetTitle={t("message.actions.forkMenu")}
+        sheetTitle={menuTitle}
         testID={`${testID}-content`}
       >
-        <DropdownMenuItem
-          closeOnSelect={false}
-          disabled={isLocked && pendingTarget !== "tab"}
-          leading={forkIcon}
-          onSelect={handleSelect("tab")}
-          status={pendingTarget === "tab" ? "pending" : undefined}
-          testID={`${testID}-new-tab`}
-        >
-          {forksIntoChat ? t("message.actions.forkInNewChat") : t("message.actions.forkInNewTab")}
-        </DropdownMenuItem>
-        {!forksIntoChat && (
-          <DropdownMenuItem
-            closeOnSelect={false}
-            disabled={isLocked && pendingTarget !== "workspace"}
-            leading={forkIcon}
-            onSelect={handleSelect("workspace")}
-            status={pendingTarget === "workspace" ? "pending" : undefined}
-            testID={`${testID}-new-workspace`}
-          >
-            {t("message.actions.forkInNewWorkspace")}
-          </DropdownMenuItem>
+        {forkHidden ? null : (
+          <>
+            <DropdownMenuItem
+              closeOnSelect={false}
+              disabled={isLocked && pendingTarget !== "tab"}
+              leading={forkIcon}
+              onSelect={handleSelect("tab")}
+              status={pendingTarget === "tab" ? "pending" : undefined}
+              testID={`${testID}-new-tab`}
+            >
+              {forksIntoChat
+                ? t("message.actions.forkInNewChat")
+                : t("message.actions.forkInNewTab")}
+            </DropdownMenuItem>
+            {!forksIntoChat && (
+              <DropdownMenuItem
+                closeOnSelect={false}
+                disabled={isLocked && pendingTarget !== "workspace"}
+                leading={forkIcon}
+                onSelect={handleSelect("workspace")}
+                status={pendingTarget === "workspace" ? "pending" : undefined}
+                testID={`${testID}-new-workspace`}
+              >
+                {t("message.actions.forkInNewWorkspace")}
+              </DropdownMenuItem>
+            )}
+            {inviteToChat ? (
+              <DropdownMenuItem
+                disabled={isLocked}
+                leading={shareIcon}
+                onSelect={inviteToChat}
+                testID={`${testID}-share`}
+              >
+                {t("chatShare.shareEntry")}
+              </DropdownMenuItem>
+            ) : null}
+          </>
         )}
-        {inviteToChat ? (
+        {moveChat ? (
           <DropdownMenuItem
             disabled={isLocked}
-            leading={shareIcon}
-            onSelect={inviteToChat}
-            testID={`${testID}-share`}
+            leading={moveIcon}
+            onSelect={moveChat.onMove}
+            testID={`${testID}-move`}
           >
-            {t("chatShare.shareEntry")}
+            {moveChat.label}
           </DropdownMenuItem>
         ) : null}
       </DropdownMenuContent>

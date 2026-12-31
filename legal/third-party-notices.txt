@@ -642,6 +642,9 @@ recent-looks component.
 The chat line naming the parts a Bot answered without
 (app/packages/server/src/features/agent-session/bots/parts-note/) follows OpenBot's
 parts-not-loaded notice.
+Moving a Bot's chat to another Bot
+(app/packages/app/src/features/agent-session/bots/bot-move/) follows OpenBot's
+move-conversation dialog at revision 2f5db8302c68685d4463270174e24378176259a8.
 The three MIT notices are reproduced below. No
 upstream name, logo or brand asset is used as Amble branding.
 
