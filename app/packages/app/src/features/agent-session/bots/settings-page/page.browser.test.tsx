@@ -14,6 +14,8 @@ import { i18n } from "@/i18n/i18next";
 import { darkTheme } from "@/styles/theme";
 import { dotsRepository } from "../device-store";
 import { emptyDotsData } from "../model";
+import { Text } from "react-native";
+import { chordsContributionRegistry } from "../extensions/bridge";
 import { BotsSettingsPage } from "./page";
 
 // The shared native-only stand-in draws no sheet; a phone width needs the web one.
@@ -382,6 +384,33 @@ test("an older computer says to update and is sent nothing", async () => {
   await expect.element(page.getByTestId("bots-host-mode")).not.toBeInTheDocument();
   expect(fixture.requests).toEqual([]);
   await page.screenshot({ path: `${OUT}/older-computer-390.png` });
+});
+
+test("an add-on's settings section is drawn for the computer it is installed on", async () => {
+  const section = (text: string) => ({
+    kind: "settings-section" as const,
+    id: "settings",
+    label: "Settings",
+    Component: () => <Text>{text}</Text>,
+  });
+  const removeHere = chordsContributionRegistry.register(
+    { serverId: "host", pluginId: "test" },
+    section("Add-on on this computer"),
+  );
+  const removeThere = chordsContributionRegistry.register(
+    { serverId: "other", pluginId: "test" },
+    section("Add-on somewhere else"),
+  );
+  try {
+    await show();
+    await expect.element(page.getByText("Add-on on this computer")).toBeInTheDocument();
+    expect(page.getByText("Add-on somewhere else").query()).toBeNull();
+  } finally {
+    act(() => {
+      removeHere();
+      removeThere();
+    });
+  }
 });
 
 test("a link that names a Bot opens its overrides", async () => {

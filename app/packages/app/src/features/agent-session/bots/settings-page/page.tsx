@@ -22,6 +22,7 @@ import { BotsAmbleControlSetting } from "@/features/safety/computer-use/bots-amb
 import { BotApprovalsSheet } from "../approvals-settings/sheet";
 import { BotLookChooser } from "../bot-look-chooser";
 import { dotsRepository } from "../device-store";
+import { ChordsExtensionSlot, useChordsScope } from "../extensions/index";
 import { BotsPolicyControls, type BotsPolicyActions } from "../capability-controls";
 import { HostBotLookProvider } from "../pets/look-store";
 import { RunAuditSection } from "../run-audit";
@@ -196,6 +197,7 @@ function ComputerBotsSettings({
       {admin ? <RunAuditSection serverId={serverId} /> : null}
       {/* An administrator has these in Settings > Connections. */}
       {admin ? null : <SignInsSection key={serverId} serverId={serverId} />}
+      <BotAddOnSettings serverId={serverId} />
       <BotCostHistorySetting />
       {ready ? <BotsAdvancedSection data={data} hosts={importHosts} /> : null}
       {opened ? (
@@ -215,6 +217,14 @@ function ComputerBotsSettings({
       ) : null}
     </View>
   );
+}
+
+const NO_SELECTION = {};
+
+/** The settings sections add-ons on this computer give Bots. */
+function BotAddOnSettings({ serverId }: { serverId: string }) {
+  const scope = useChordsScope(serverId, NO_SELECTION);
+  return <ChordsExtensionSlot {...scope} slot="settings" />;
 }
 
 /** Stored on this device, so everyone sees it whatever their access to the computer. */
