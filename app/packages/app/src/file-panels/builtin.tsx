@@ -4,7 +4,6 @@ import type { BuiltinFilePanelProps } from "./panels";
 import { useCallback, useMemo, useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, Text, View } from "react-native";
-import { useTranslation } from "react-i18next";
 import Images from "lucide-react-native/icons/images";
 import { resolveFilePreviewReadTarget } from "@/file-explorer/preview-target";
 import { FolderPictures } from "./image-folder";

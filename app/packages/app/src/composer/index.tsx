@@ -1539,6 +1539,8 @@ function ComposerContentImpl({
       setSelectedAttachments,
       replaceUserInput,
       serverId,
+      agentId,
+      openOrchestration,
     ],
   );
 

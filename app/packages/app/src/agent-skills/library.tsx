@@ -200,7 +200,6 @@ export function SkillLibrarySection({
             testID="skill-library-search"
           />
         ) : null}
-        ) : null}
         <LibraryStatus
           loading={query.isLoading}
           error={Boolean(query.error)}
