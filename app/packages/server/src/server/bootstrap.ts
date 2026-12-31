@@ -1,5 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mountTurnAftercare } from "../features/conversations/turn-aftercare/mount.js";
+import {
+  createApprovalStore,
+  createLanguageServices,
+} from "../features/app-development/language-services/index.js";
 import { watchGrantRegistryFor } from "../features/mobile-viewer/watch-calls/index.js";
 import { createSecureKeyEntry } from "../features/safety/secure-key-entry/index.js";
 import { startScratchCleanup } from "../features/agent-session/scratch-cleanup/index.js";
@@ -1758,6 +1762,9 @@ async function assembleAmbleDaemon({
   applyTerminalAgentHookSetting({ store: daemonConfigStore, logger });
 
   const workspaceFileObserver = new FileObserver();
+  const languageServices = createLanguageServices({
+    approvals: createApprovalStore(path.join(config.paseoHome, "language-services.json")),
+  });
   const projectConfigStore = new ProjectConfigStore({
     fileObserver: workspaceFileObserver,
     logger: logger.child({ module: "project-config" }),
@@ -5490,6 +5497,7 @@ async function assembleAmbleDaemon({
                   : [...LOCAL_PREVIEW_UPGRADE_PATHS],
                 startPaused: true,
                 workspaceFileObserver,
+                languageServices,
                 projectConfigStore,
               },
               workspaceAutoName,
@@ -6102,6 +6110,7 @@ async function assembleAmbleDaemon({
       await wsServer?.agentMessages.close().catch(() => undefined);
       projectConfigStore.dispose();
       workspaceFileObserver.dispose();
+      languageServices.dispose();
       try {
         await timeline.close();
         database.close();
@@ -6360,6 +6369,7 @@ async function assembleAmbleDaemon({
       ownerListener = null;
       projectConfigStore.dispose();
       workspaceFileObserver.dispose();
+      languageServices.dispose();
       try {
         await timeline.close();
         database.close();

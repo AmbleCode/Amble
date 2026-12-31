@@ -25,6 +25,7 @@ import { FilePanelLoading } from "../loading";
 import type { FileConflictAlertState } from "./conflict-alert";
 import { FileEditorModel, getFileConflictCallout } from "./editor/model";
 import { FileEditorView } from "./editor/view";
+import { useLanguageSession } from "./language/use-language";
 import { selectSourcePresentation } from "./readonly/presentation";
 import { FileSourceView } from "./readonly/view";
 import { TextFileToolbar, type TextFileView } from "./toolbar";
@@ -188,6 +189,7 @@ function EditableTextFile({
   const [cursor, setCursor] = useState({ line: 1, column: 1 });
   const [vimMode, setVimMode] = useState<string | null>(settings.vimKeybindings ? "NORMAL" : null);
   const snapshot = useSyncExternalStore(model.subscribe, model.getSnapshot, model.getSnapshot);
+  const language = useLanguageSession(host.id, workspaceId, params.path);
 
   useEffect(() => {
     model.open();
@@ -285,6 +287,8 @@ function EditableTextFile({
           vimEnabled={settings.vimKeybindings}
           onCursorChange={setCursor}
           onVimModeChange={setVimMode}
+          language={language}
+          hostLabel={host.label}
         />
       </RetainedView>
     </View>

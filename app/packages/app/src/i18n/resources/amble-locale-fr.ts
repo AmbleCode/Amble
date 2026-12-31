@@ -27,6 +27,7 @@ import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
 import { quotesResources } from "./quotes";
 import { workspaceGroupsResources } from "./workspace-groups";
+import { languageServicesResources } from "./language-services";
 import { promptSuggestionsResources } from "./prompt-suggestions";
 import { restartRecoveryResources } from "./restart-recovery";
 import { turnWorkLogResources } from "./turn-work-log";
@@ -99,6 +100,7 @@ export const frLocalePorted = {
   chatExport: chatExportResources["fr"],
   quotes: quotesResources["fr"],
   workspaceGroups: workspaceGroupsResources["fr"],
+  languageServices: languageServicesResources["fr"],
   promptSuggestions: promptSuggestionsResources["fr"],
   restartRecovery: restartRecoveryResources["fr"],
   turnWorkLog: turnWorkLogResources["fr"],

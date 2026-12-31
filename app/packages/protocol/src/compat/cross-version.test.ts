@@ -378,6 +378,9 @@ describe("current -> previous release", () => {
     "connectors.availability.request",
     // Sent only for a provider the host reports instance settings for, which older hosts never do.
     "provider.instance.secrets.set.request",
+    // COMPAT(languageServices): sent only to a host that advertises features.languageServices
+    // (app file-panels/source/language/use-language.ts).
+    "workspace.language.request",
     // Sent only by a current client that opens the managed worktree list; an older host answers
     // `unknown_schema`.
     "list_managed_worktrees_request",
@@ -514,6 +517,9 @@ describe("current -> previous release", () => {
     "connectors.availability.response",
     // Answers provider.instance.secrets.set.request, which an older client cannot send.
     "provider.instance.secrets.set.response",
+    // COMPAT(languageServices): sent only to a host that advertises features.languageServices
+    // (app file-panels/source/language/use-language.ts).
+    "workspace.language.response",
     // Answers list_managed_worktrees_request, which 0.2.3 cannot send.
     "list_managed_worktrees_response",
     // Answers watch.call.request, which 0.2.3 cannot send.

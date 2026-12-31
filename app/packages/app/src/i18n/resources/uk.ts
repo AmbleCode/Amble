@@ -85,6 +85,7 @@ import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
 import { quotesResources } from "./quotes";
 import { workspaceGroupsResources } from "./workspace-groups";
+import { languageServicesResources } from "./language-services";
 import { promptSuggestionsResources } from "./prompt-suggestions";
 import { restartRecoveryResources } from "./restart-recovery";
 import { turnWorkLogResources } from "./turn-work-log";
@@ -266,6 +267,7 @@ const ukBase = {
   chatExport: chatExportResources["uk"],
   quotes: quotesResources["uk"],
   workspaceGroups: workspaceGroupsResources["uk"],
+  languageServices: languageServicesResources["uk"],
   promptSuggestions: promptSuggestionsResources["uk"],
   restartRecovery: restartRecoveryResources["uk"],
   turnWorkLog: turnWorkLogResources["uk"],

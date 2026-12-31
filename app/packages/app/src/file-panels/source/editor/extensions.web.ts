@@ -86,6 +86,19 @@ export function editorTheme(theme: EditorVisualTheme) {
           backgroundColor: theme.selection,
         },
         "&.cm-focused": { outline: "none" },
+        // Completion, hover and problem pop-ups wear the app's colors, not CodeMirror's.
+        ".cm-tooltip": {
+          backgroundColor: theme.background,
+          color: theme.foreground,
+          border: `1px solid ${theme.border}`,
+          borderRadius: "8px",
+          overflow: "hidden",
+        },
+        ".cm-tooltip.cm-tooltip-autocomplete > ul > li": { padding: "4px 8px" },
+        ".cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]": {
+          backgroundColor: theme.selection,
+          color: theme.foreground,
+        },
       },
       { dark: theme.colorScheme === "dark" },
     ),
