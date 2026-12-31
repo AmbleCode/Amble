@@ -45,6 +45,7 @@ import {
   StaleProviderSessionError,
 } from "./stale-provider-session-error.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
+import { HostImageValidator } from "../../features/file-previews/image-input/validation.js";
 
 test("long concurrent plugin and child streams retain text-sized history through archive and release it on delete", () => {
   const fixture = fileURLToPath(new URL("./test-utils/plugin-stream-memory.ts", import.meta.url));
@@ -53,7 +54,8 @@ test("long concurrent plugin and child streams retain text-sized history through
     ["--expose-gc", "--max-old-space-size=512", "--import", "tsx", fixture],
     {
       encoding: "utf8",
-      timeout: 20_000,
+      // A cold child compiles the server's module graph first, over 15 s on a busy Windows PC.
+      timeout: 90_000,
     },
   );
   const memory = JSON.parse(output) as { retained: number; archived: number; closed: number };
@@ -63,7 +65,7 @@ test("long concurrent plugin and child streams retain text-sized history through
   // Deleting the agents releases their histories and their children's.
   expect(memory.closed).toBeLessThan(memory.archived);
   expect(memory.closed).toBeLessThan(6 * 1024 * 1024);
-});
+}, 100_000);
 
 const CAPABILITIES = [
   "prompt.message",
@@ -4712,6 +4714,8 @@ test("plugin provider receives only { type, data, mimeType } for uploaded images
     logger,
     clients: plugins.clients(),
     providerDefinitions: plugins.definitions(),
+    // This test is about the prompt's shape. The real checker is a native binary a checkout lacks.
+    imageValidator: new HostImageValidator({ validate: async () => undefined }),
   });
 
   try {
