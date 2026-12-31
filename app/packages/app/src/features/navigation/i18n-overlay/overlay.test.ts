@@ -184,17 +184,19 @@ import { mergeResources } from "./merge";
 // main. The only removals are the Generative UI strings, the retired "Needs Hermes Agent" hint,
 // settingsTabs.openPermissions and the old label of the active-device notification setting. The
 // nine changed strings are reviewed wording of merged features; no translation was lost.
+// Re-pinned 2026-12-31: error codes were removed from six invitation and shared-app sentences in
+// phoneAudit, in all ten locales. No other served string changed.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "46efabc79b0318a6645e4f4df399ddc4e8612f5dd5e66ade5ebe742f3b56713a",
-  en: "16569685336ac99cd5ac02106b502f490ee6fa42c686736a163e4654afa71841",
-  es: "e7209fd895e3328d85e71688630f9a3c91e9a1e6e483d991f36d7195c3ad08ea",
-  fr: "5ab36bfd49b575c4352565dab3d7141902524c25af0b76fb8dd332a6a45e495a",
-  ja: "f58cf49879860b86fb95c5f7ba801492bf8c28528b6159f14a0711a12717cb7b",
-  ko: "50217a323ef7d763c49a0a96f98822665e1c8959cd5357fa04d23ea464734144",
-  "pt-BR": "01c241928a6041d36784e9e0cbde1895ad726091a3267733f4e8a811da602a8f",
-  ru: "9561929dc13726dca59542c8060f050157acb202e34a43356bcbf710a412076b",
-  "zh-CN": "fe0c454900bcdbcaaa5e1ccea6bed207a9e1ecbefc466d44841857d4ad6365d4",
-  uk: "4d19192f2efcc7b9699d08dc1dacae773b8567c3b0b1442470dbe8a3e76be178",
+  ar: "d115c577bf0672fc1b9cbebbe980a6502bac4fad7182f34512a0871310e8e806",
+  en: "57106c62458043d3a3d636530726cd3be3d46f51bdddb8b0df47080cfb7ced94",
+  es: "d932dd1234f6be579e22ad8a194eceb64acfb7e65eb461b892ff342d99164224",
+  fr: "cbe3011a74e2234b26a4af527e75180ed32d77c6f1d393b24b873ce55c546d75",
+  ja: "1021abf0cb1b511eb3a9e9771320b7293dd5901ab08285835b2ef8e13c3bbc17",
+  ko: "a636192807ae8983ece32acc456bffe9cfc86754a00d781e7775c40a028a028b",
+  "pt-BR": "2134acdcb5f3a434abd0824e855473a1a7f7ab485eea6a26fb7ab2593691f665",
+  ru: "dc81e9ab5239a72c911802b348d768f1a4cca941ad05f360381f2a688e3e7365",
+  "zh-CN": "b85c50b4759998bc13763fbda0aa3f8688745acfb6634bce7f0613e9dd34773d",
+  uk: "6f16eef3feae4c1192d75b5533e9079c263556eb689caf09834a5cfe63c40760",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
