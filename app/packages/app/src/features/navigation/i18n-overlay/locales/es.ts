@@ -609,7 +609,7 @@ export const esDelta = {
         uninstallMessage:
           "Elimina todas las habilidades de orquestación de Amble de ~/.agents, ~/.claude, ~/.codex.",
         library: {
-          title: "Biblioteca de habilidades",
+          title: "Habilidades opcionales",
           intro: "Habilidades listas para tus agentes. Ninguna está activa hasta que la añadas.",
           builtIn: "Integradas",
           optional: "Opcionales",

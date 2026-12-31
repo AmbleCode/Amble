@@ -183,7 +183,7 @@ export const arDelta = {
       skills: {
         uninstallMessage: "يزيل جميع مهارات تنسيق Amble من ~/.agents ، ~/.claude ، ~/.codex.",
         library: {
-          title: "مكتبة المهارات",
+          title: "المهارات الاختيارية",
           intro: "مهارات جاهزة لوكلائك. لا تعمل أي مهارة حتى تضيفها.",
           builtIn: "مدمجة",
           optional: "اختيارية",

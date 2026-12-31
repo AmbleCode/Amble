@@ -193,7 +193,7 @@ export const ptBRDelta = {
         uninstallMessage:
           "Remove todas as skills de orquestração do Amble de ~/.agents, ~/.claude e ~/.codex.",
         library: {
-          title: "Biblioteca de habilidades",
+          title: "Habilidades opcionais",
           intro: "Habilidades prontas para seus agentes. Nenhuma fica ativa até você adicionar.",
           builtIn: "Incluídas",
           optional: "Opcionais",

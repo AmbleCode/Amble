@@ -193,7 +193,7 @@ export const frDelta = {
         uninstallMessage:
           "Supprime tous les skills d’orchestration Amble de ~/.agents, ~/.claude et ~/.codex sur cet hôte.",
         library: {
-          title: "Bibliothèque de compétences",
+          title: "Compétences facultatives",
           intro:
             "Des compétences prêtes pour vos agents. Aucune n’est active tant que vous ne l’ajoutez pas.",
           builtIn: "Intégrées",

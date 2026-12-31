@@ -113,9 +113,9 @@ export function HostAgentSkillsPage({ serverId }: { serverId: string }) {
     <View style={settingsStyles.section}>
       {/* First, because it shows only while something waits and the library below is long. */}
       <SkillProposalsSection serverId={serverId} />
+      <AgentSkillsSection serverId={serverId} />
       <SkillLibrarySection serverId={serverId} computerName={hostDisplayName(host)} />
       <SkillCatalogSection serverId={serverId} computerName={hostDisplayName(host)} />
-      <AgentSkillsSection serverId={serverId} />
     </View>
   );
 }
