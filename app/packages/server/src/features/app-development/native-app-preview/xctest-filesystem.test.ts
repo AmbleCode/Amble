@@ -148,7 +148,7 @@ test("integrates the real filesystem adapter with the XCTest input bridge", asyn
 test("removing from a folder already cleared away is not a failure", async () => {
   const f = await fixture();
   const fs = await createXCTestIpcFilesystem(f);
-  await rm(f.directory, { recursive: true });
+  await removeTempDir(f.directory);
   await expect(fs.remove("request.json")).resolves.toBeUndefined();
   await removeTempDir(f.root);
 });
