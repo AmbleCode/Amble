@@ -3153,7 +3153,6 @@ a3ae574c7667c44ba9bb784dd2313d705c507ef8ab741e7f111560939126b4c6  app/packages/r
 2ddb0a0c348f3feac9cc311bdfb20b414ed9f16270ea5eccfddf26d356e62297  app/packages/server/scripts/analyze-observer-metrics.ts
 0e6e586455614f74aa17aa099e57024e4e600d8b1ae18791c1396adaf2b9e630  app/packages/server/scripts/benchmark-startup-git-real-home.ts
 0a517e3c42be4a3f830b071fd84daa985ea114860f3d686ec68687e0f17ba8f6  app/packages/server/scripts/build-opencode-bridge-plugin.mjs
-50a03a2e6f886db7e1ea8631de084c504f44c8873eabe4a3eab79c6d9033334d  app/packages/server/scripts/build-terminal-worker.mjs
 057f9410f0c640709a8cd7a659d131ceaed7f1e9a367d3cf372fd810ea0cc028  app/packages/server/scripts/dev-runner.ts
 aca7e7e298ab67ede7eb6dce203b682d35022fa8e0f37064093f9c4b47a44c7f  app/packages/server/scripts/download-speech-models.ts
 3b0eec2573bd6c6ae09db91d08908fb5a70f3d8540581f613795b433195c3405  app/packages/server/scripts/list-speech-models.ts
@@ -3634,7 +3633,6 @@ f4ebe910905980f7a1dee02168af7b6b8f4c0567f8e257883f3b465e31a435bb  app/packages/s
 4aa71607f591c5e710f0b4b279e57ca30176bcf7d66d1c07e2089c16f54fee9e  app/packages/server/src/terminal/headless-terminal.test.ts
 074fec39a533d45a9451d9fa72d04dcf1e6b8599f5b48f1ddfb4ec062135713d  app/packages/server/src/terminal/shell-integration/zsh/.zshenv
 80f4855e59a718df1f58f7011a9130b2bca09e6b94922c9cfd3bfa67c5224084  app/packages/server/src/terminal/shell-integration/zsh/paseo-integration.zsh
-708851378a0bde023c1205222c87f85a99f88e7b847342542135bdc3bad4e1b8  app/packages/server/src/terminal/terminal-capture.ts
 684a28a0094933528082f04121eb824f41398da2dc2b165c05c14bb9fa9c3ff4  app/packages/server/src/terminal/terminal-create-hook.ts
 994b16a8e91e4d67310b6e15ce4aa50c33ee15ea36015ed91df12a86cab9d107  app/packages/server/src/terminal/terminal-output-coalescer.test.ts
 af961424e1832f0795522e963db53592afa037876757219cfb6eb20b3f45b45c  app/packages/server/src/terminal/terminal-output-coalescer.ts
