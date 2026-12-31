@@ -42,12 +42,13 @@ struct AmbleCarPlaySnapshot: Codable {
     let destructive: Bool
   }
 
-  /// An agent that is working or waits for the person.
+  /// An agent that waits for the person, is working, or is idle and can be called.
   struct Job: Codable {
     let id: String
     let title: String
     let detail: String
     let needsYou: Bool
+    let idle: Bool?
     /// The waiting request, what it asks, and the answers safe to give from the car. Without
     /// choices it is answered on the phone, or by talking to the agent.
     let requestId: String?
@@ -212,7 +213,7 @@ struct AmbleCarPlaySnapshot: Codable {
         }.prefix(4)
         return Job(
           id: id, title: title.isEmpty ? "Agent" : title, detail: clean(job.detail),
-          needsYou: job.needsYou, requestId: job.requestId.flatMap(validId),
+          needsYou: job.needsYou, idle: job.idle, requestId: job.requestId.flatMap(validId),
           message: job.message.map { clean($0, max: 200) }, choices: Array(choices))
       }.prefix(12).map { $0 },
       shortcuts: (raw.shortcuts ?? []).compactMap { shortcut -> Shortcut? in

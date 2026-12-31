@@ -539,7 +539,7 @@ final class AmbleCarPlay {
     interfaceController.pushTemplate(list, animated: true, completion: nil)
   }
 
-  /// A working agent is called; one that waits for an answer shows what it asks first.
+  /// A working or idle agent is called; one that waits for an answer shows what it asks first.
   @MainActor
   private func openJob(_ job: AmbleCarPlaySnapshot.Job) {
     guard isConnected, let interfaceController else { return }

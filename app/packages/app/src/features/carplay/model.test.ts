@@ -174,9 +174,7 @@ describe("CarPlay snapshot rows", () => {
     expect(buildCarPlaySnapshot(input({ hosts: [], signedIn: false })).placeholder).toBe(
       "Not signed in to Amble",
     );
-    expect(buildCarPlaySnapshot(input({ hosts: [] })).placeholder).toBe(
-      "No computer paired",
-    );
+    expect(buildCarPlaySnapshot(input({ hosts: [] })).placeholder).toBe("No computer paired");
     expect(
       buildCarPlaySnapshot(input({ hosts: [{ id: "host-a", name: "Mac", online: false }] }))
         .placeholder,
