@@ -183,10 +183,10 @@ export function registerAgentPreviewTools(
   tool(
     "preview_press_button",
     "Press preview device button",
-    "Press a device button on a running native preview: home or action, or turn the watch crown by delta. Android previews have no device buttons.",
+    "Press a device button on a running native preview: home or action, turn the watch crown by delta, or fold and unfold an iPhone Duo. Take a new screenshot after folding. Android previews have no device buttons.",
     {
       preview: Preview,
-      button: z.enum(["home", "action", "crown"]),
+      button: z.enum(["home", "action", "crown", "fold", "unfold"]),
       delta: z.number().min(-10).max(10).optional().describe("Crown rotation; crown only."),
     },
     async ({ preview, button, delta }, agent) => {
@@ -196,9 +196,7 @@ export function registerAgentPreviewTools(
           "Give delta with the crown, and only with the crown.",
         );
       await service.input(agent, "preview_press_button", preview, [
-        NativePreviewInputSchema.parse(
-          button === "crown" ? { kind: "crown", delta } : { kind: "button", value: button },
-        ),
+        NativePreviewInputSchema.parse(deviceButton(button, delta)),
       ]);
       return success({ preview, pressed: button });
     },
@@ -224,6 +222,13 @@ export function registerAgentPreviewTools(
     { preview: Preview.optional() },
     async ({ preview }, agent) => success({ previews: await service.logs(agent, preview) }),
   );
+}
+
+function deviceButton(button: "home" | "action" | "crown" | "fold" | "unfold", delta?: number) {
+  if (button === "crown") return { kind: "crown", delta };
+  if (button === "fold") return { kind: "fold", value: "folded" };
+  if (button === "unfold") return { kind: "fold", value: "open" };
+  return { kind: "button", value: button };
 }
 
 function success(value: object): AmbleToolResult {

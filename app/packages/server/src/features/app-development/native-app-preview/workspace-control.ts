@@ -474,6 +474,7 @@ export function createNativeWorkspaceControl(deps: NativeWorkspaceControlDepende
           },
           "Native preview workspace request failed",
         );
+        // Clients accept only these codes; a cleanup failure is in the preview's state.
         return failure("NATIVE_PREVIEW_FAILED");
       } finally {
         deps.settled?.();

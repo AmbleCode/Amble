@@ -5,6 +5,7 @@ import {
   createNativeWorkspaceHost,
   type NativeWorkspaceDriver,
 } from "../native-app-preview/index.js";
+import { NativeInputRefused } from "../native-app-preview/interaction.js";
 import type { PaseoToolDefinition, AmbleToolResult } from "../../../server/agent/tools/types.js";
 import {
   connectAgentPreviewLifecycle,
@@ -280,6 +281,8 @@ test("an agent starts, sees, drives, reads and stops its own preview", async () 
   await f.agent.call("preview_rotate", { preview, orientation: "landscape" });
   await f.agent.call("preview_press_button", { preview, button: "home" });
   await f.agent.call("preview_press_button", { preview, button: "crown", delta: 1 });
+  await f.agent.call("preview_press_button", { preview, button: "unfold" });
+  await f.agent.call("preview_press_button", { preview, button: "fold" });
   expect(f.device.inputs).toEqual([
     { kind: "touch", action: "down", pointerId: 0, x: 10, y: 20 },
     { kind: "touch", action: "up", pointerId: 0, x: 10, y: 20 },
@@ -289,6 +292,8 @@ test("an agent starts, sees, drives, reads and stops its own preview", async () 
     { kind: "orientation", value: "landscape" },
     { kind: "button", value: "home" },
     { kind: "crown", delta: 1 },
+    { kind: "fold", value: "open" },
+    { kind: "fold", value: "folded" },
   ]);
 
   expect(data(await f.agent.call("preview_logs", { preview }))).toMatchObject({
@@ -516,6 +521,15 @@ test("logs why an input failed without telling the agent", async () => {
     }),
     "An agent's preview input failed",
   );
+});
+
+test("says so when the preview refuses what was typed", async () => {
+  const f = setup();
+  const preview = await f.startMine();
+  f.device.state.inputError = new NativeInputRefused("text-no-field");
+  const result = await f.agent.call("preview_type", { preview, text: "hi" });
+  expect(await errorCode(Promise.resolve(result))).toBe("preview_unsupported");
+  expect(JSON.stringify(result)).toContain("No text field has focus");
 });
 
 test("rejects arguments outside the schema without reaching the device", async () => {
