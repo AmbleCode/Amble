@@ -122,7 +122,7 @@ export class HostMemoryReview {
     for (const { target, ...operation } of operations) {
       // One at a time, so a refused change does not lose the others.
       await memory
-        .agentWrite(target, [operation])
+        .agentWrite(target, [operation], "review")
         .catch((error) => this.ports.onError(error, agentId));
     }
   }
