@@ -1696,6 +1696,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/screens/settings/ai-agents-page.tsx`
 - `packages/app/src/screens/settings/appearance/appearance-preview.tsx`
 - `packages/app/src/screens/settings/appearance/appearance-section.tsx`
+- `packages/app/src/screens/settings/appearance/preview-rows.test.ts`
 - `packages/app/src/screens/settings/appearance/preview-snippet.ts`
 - `packages/app/src/screens/settings/chat/chat-section.tsx`
 - `packages/app/src/screens/settings/client-hosts-page.tsx`
@@ -2029,6 +2030,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/workspace-recovery/use-workspace-recovery.ts`
 - `packages/app/src/workspace-rename/internal/inline-title-field.tsx`
 - `packages/app/src/workspace-rename/internal/rename-surface.ts`
+- `packages/app/src/workspace-status/index.ts`
 - `packages/app/src/workspace-switcher/internal/candidates.test.ts`
 - `packages/app/src/workspace-switcher/internal/candidates.ts`
 - `packages/app/src/workspace-switcher/internal/hud-key-action.test.ts`

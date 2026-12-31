@@ -5,17 +5,17 @@ proves and what still has to be tried by hand. Add a row when you add a way to c
 
 "Real host" means a running daemon and a client, with a stand-in relay where one is needed.
 
-| Way in | Automated | Not covered; check by hand |
-| --- | --- | --- |
-| Pairing link over the relay | Real host: the daemon makes the link, the app's parser reads it, the device pairs, connects and reconnects after a restart. Used code and unknown credential refused. | Opening the link from another app on a phone. |
-| QR code | Same link as above (the code holds exactly the link). | Camera scan on iOS and Android, with and without the app installed. |
-| Nearby | Real HTTP exchange with the app's client, code, enrollment, rate limits; discovery packet format. | Multicast discovery on a real network, the iOS local network prompt, the computer's firewall. |
-| Six-digit code over the local network | Real listener and encrypted channel: admit, revoke, refused origins and hosts. | A second physical device. |
-| Direct address, with or without password | Real host: connects, wrong password refused, nothing listening fails. | Tailscale or another VPN address. |
-| Sign in to see your computers | Host side with a stand-in account service: enroll, other account denied. | The live account directory and a real sign-in. |
-| SSH | Tunnel and transport unit tests (`packages/client`, `packages/protocol`). | No test against a real SSH server: connect from the desktop app. |
-| Another computer's host, added to this one | `connected-hosts/hosts.e2e.test.ts` in the full suite. | Two real computers. |
-| Reconnect after the computer restarts | Real host, over the relay. | After a phone reboot, and after the computer changes network. |
+| Way in                                     | Automated                                                                                                                                                             | Not covered; check by hand                                                                    |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Pairing link over the relay                | Real host: the daemon makes the link, the app's parser reads it, the device pairs, connects and reconnects after a restart. Used code and unknown credential refused. | Opening the link from another app on a phone.                                                 |
+| QR code                                    | Same link as above (the code holds exactly the link).                                                                                                                 | Camera scan on iOS and Android, with and without the app installed.                           |
+| Nearby                                     | Real HTTP exchange with the app's client, code, enrollment, rate limits; discovery packet format.                                                                     | Multicast discovery on a real network, the iOS local network prompt, the computer's firewall. |
+| Six-digit code over the local network      | Real listener and encrypted channel: admit, revoke, refused origins and hosts.                                                                                        | A second physical device.                                                                     |
+| Direct address, with or without password   | Real host: connects, wrong password refused, nothing listening fails.                                                                                                 | Tailscale or another VPN address.                                                             |
+| Sign in to see your computers              | Host side with a stand-in account service: enroll, other account denied.                                                                                              | The live account directory and a real sign-in.                                                |
+| SSH                                        | Tunnel and transport unit tests (`packages/client`, `packages/protocol`).                                                                                             | No test against a real SSH server: connect from the desktop app.                              |
+| Another computer's host, added to this one | `connected-hosts/hosts.e2e.test.ts` in the full suite.                                                                                                                | Two real computers.                                                                           |
+| Reconnect after the computer restarts      | Real host, over the relay.                                                                                                                                            | After a phone reboot, and after the computer changes network.                                 |
 
 Version skew: `packages/protocol/src/pairing-releases.test.ts` holds today's codes against the
 rules of every released app, and today's app against what every released computer sends. CI

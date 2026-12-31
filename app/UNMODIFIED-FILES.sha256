@@ -1490,7 +1490,6 @@ c69d69711f95f8a837d4a6c5e537e2ac24ed33f8c7c1e76fb55bd10ef8384a97  app/packages/a
 5889d053718ffd139fdc59f66ed3f162d16c300799da9463b27ca38ac88cc7b0  app/packages/app/src/screens/new-workspace/project-icon-targets.ts
 5c6a2c61c1f7d6d376373c7dd5034ffae2c3c44299e23361e3b0ffc3e371a616  app/packages/app/src/screens/new-workspace/project-selection.test.ts
 3f06b9fcd712bb0816bf0815bd9c76d5d08dfc6339634d8b56f1000239870ca9  app/packages/app/src/screens/new-workspace/project-selection.ts
-06a26a0a2a6ae25c3bae5970016ea9531fced0f326076ec1a61aa7b4ed566197  app/packages/app/src/screens/settings/appearance/preview-rows.test.ts
 5c4be5d30bea375e9181d3641a11e07c5e08ed1d0631f80b6499a9f4ec21027f  app/packages/app/src/screens/settings/appearance/preview-rows.ts
 e373d1c5dc83e27dbf97b2f746ccbfc7d07f3c366f239028223a0b9cefdce0ff  app/packages/app/src/screens/settings/daemon-lifecycle.test.ts
 8416eb178d10e0686ff9709afd2d95d985f1787905cf2796c47b6ee71f4cc29d  app/packages/app/src/screens/settings/daemon-reconnect.test.ts
@@ -1802,7 +1801,6 @@ d5473decd2de747b621b1ea1e99c3be36cccec97f22c3f536b3882893dcd01e2  app/packages/a
 a3e52eb3e192215812b13d2f7fdf5ca8a97c65e4736e05ef1a6a810c5d9b4e70  app/packages/app/src/workspace-rename/internal/modal.tsx
 dafe598fd62185a9c6873fd832b5ea61c155375156e575aa2bfcb5ee0ad0be45  app/packages/app/src/workspace-rename/internal/set-workspace-title.ts
 f007650e0c97629114c49526c69db79140f20a7e89be849fbd4b070ea5977ff1  app/packages/app/src/workspace-rename/internal/use-sidebar-workspace-rename.tsx
-8edecfefdbca66d2dbdbf11c7cbae43856201e70e605625db4ef0a68530b789e  app/packages/app/src/workspace-status/index.ts
 ec3f3ec5ee0a8363bf96a02fed63246a09df13be8a5e27c52a66f86cd11bd637  app/packages/app/src/workspace-switcher/index.ts
 f144f154ca591311a9cd711fa41f30270c0fd566def81f728bef69b8918c5264  app/packages/app/src/workspace-switcher/internal/mru-store.test.ts
 38ded7ee4580d41323f17f426a982bdb7e43cad0ab03e0d41bad2bedde5c1512  app/packages/app/src/workspace-switcher/internal/mru-store.ts

@@ -149,9 +149,7 @@ describe("ordered Amble update feeds", () => {
 
 describe("feed allowlist and release checks", () => {
   it("lists only the Amble release feed", () => {
-    expect(AMBLE_UPDATE_FEEDS.map((f) => `${f.owner}/${f.repo}`)).toEqual([
-      "AmbleCode/Amble",
-    ]);
+    expect(AMBLE_UPDATE_FEEDS.map((f) => `${f.owner}/${f.repo}`)).toEqual(["AmbleCode/Amble"]);
     expect(AMBLE_UPDATE_FEEDS.every(isAllowedUpdateFeed)).toBe(true);
     expect(isAllowedUpdateFeed({ ...AMBLE_UPDATE_FEEDS[0], owner: "amblecode" })).toBe(false);
     expect(isAllowedUpdateFeed(null)).toBe(false);

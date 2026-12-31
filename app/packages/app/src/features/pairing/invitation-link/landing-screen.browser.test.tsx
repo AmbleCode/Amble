@@ -86,9 +86,7 @@ test("relay link landing renders the browser and desktop choices in a real brows
     await act(async () =>
       page.getByRole("button", { name: "All downloads and release notes" }).click(),
     );
-    expect(onOpenDownload).toHaveBeenLastCalledWith(
-      "https://github.com/AmbleCode/Amble/releases",
-    );
+    expect(onOpenDownload).toHaveBeenLastCalledWith("https://github.com/AmbleCode/Amble/releases");
     expect(onOpenDownload).toHaveBeenCalledTimes(2);
     expect(onOpenDownload.mock.calls.every(([url]) => !url.includes(fragment))).toBe(true);
     // The payload never renders as page text.

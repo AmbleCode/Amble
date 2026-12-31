@@ -24,4 +24,3 @@ or deny. Never "Always allow", never its own or a sibling's card, and never anot
 (sign-ins, passwords, codes, payment details, keys). Each answer is noted in the chat and logged
 with the agent that gave it. It also needs one of the agent protections that keep agents from
 rewriting who started whom. See `parent-answers.ts`.
-
