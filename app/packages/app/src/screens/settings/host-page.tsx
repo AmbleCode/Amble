@@ -54,6 +54,7 @@ import { describeActiveConnection, type HostConnectionDisplay } from "@/hosts/co
 import { HostWakeSection } from "./host-wake-section";
 import { PublicLinkMigrationNotice } from "@/features/remote-routes/public-links";
 import { useHostFeature } from "@/runtime/host-features";
+import { HostDefaultSystemPromptRow } from "./default-system-prompt-row";
 import {
   getHostRuntimeStore,
   isHostRuntimeConnected,
@@ -317,6 +318,7 @@ export function HostToolsPage({ serverId }: { serverId: string }) {
   const { t } = useTranslation();
   const host = useHostProfile(serverId);
   const isConnected = useHostRuntimeIsConnected(serverId);
+  const supportsDefaultSystemPrompt = useHostFeature(serverId, "defaultSystemPrompt");
 
   if (!host) {
     return <HostNotFound />;
@@ -328,6 +330,9 @@ export function HostToolsPage({ serverId }: { serverId: string }) {
         <>
           <SettingsSection title={t("settings.host.tools.instructionsTitle")}>
             <SettingsCard>
+              {supportsDefaultSystemPrompt ? (
+                <HostDefaultSystemPromptRow serverId={serverId} />
+              ) : null}
               <AppendSystemPromptRow serverId={serverId} />
             </SettingsCard>
           </SettingsSection>

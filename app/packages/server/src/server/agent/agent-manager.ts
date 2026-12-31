@@ -32,6 +32,7 @@ import {
   AMBLE_PRODUCT_LANGUAGE_INSTRUCTIONS,
   readProjectDesign,
 } from "../../features/knowledge-and-memory/project-instructions/design-document.js";
+import { buildDefaultSystemPrompt } from "./system-prompt.js";
 import { AMBLE_CAPABILITY_INSTRUCTIONS } from "../../features/agent-session/agent-capabilities/index.js";
 import { admitHarnessExperiment } from "../../features/providers/harness-experiments/index.js";
 import type {
@@ -1078,6 +1079,10 @@ export interface AgentManagerOptions {
   appendSystemPrompt?: string;
   /** The host's "compact at N%" setting, 0 when off. Read at each provider launch. */
   autoCompactAtPercent?: () => number;
+  /** Adds the built-in prompt about Amble to interactive agents. Off unless the host turns it on. */
+  defaultSystemPromptEnabled?: boolean;
+  /** Whether the host offers browser tools now, so the built-in prompt may name them. */
+  browserToolsOffered?: () => boolean;
   agentStreamCoalesceWindowMs?: number;
   rescueTimeouts?: AgentManagerRescueTimeouts;
   beforeSteerUnavailableFallback?: (input: {
@@ -2042,6 +2047,8 @@ export class AgentManager {
   ) => ProviderPaseoToolsPolicy | undefined;
   private appendSystemPrompt: string;
   private readonly autoCompactAtPercent: () => number;
+  private defaultSystemPromptEnabled: boolean;
+  private readonly browserToolsOffered: () => boolean;
   private onAgentAttention?: AgentAttentionCallback;
   private onAgentArchived?: AgentArchivedCallback;
   private onAgentRemoved?: AgentRemovedCallback;
@@ -2150,6 +2157,8 @@ export class AgentManager {
     this.resolveWorkspaceProjectResourceApproval = options.resolveWorkspaceProjectResourceApproval;
     this.appendSystemPrompt = options.appendSystemPrompt ?? "";
     this.autoCompactAtPercent = options.autoCompactAtPercent ?? (() => 0);
+    this.defaultSystemPromptEnabled = options.defaultSystemPromptEnabled === true;
+    this.browserToolsOffered = options.browserToolsOffered ?? (() => false);
     this.logger = options.logger.child({ module: "agent", component: "agent-manager" });
     this.authorizeManagedGoal = options.authorizeManagedGoal;
     this.agentAssists = createAgentAssists(this, {
@@ -3145,6 +3154,10 @@ export class AgentManager {
    */
   isAgentMcpCallerActive(agentId: string): boolean {
     return this.launchingAgents.has(agentId) || this.agents.has(agentId);
+  }
+
+  setDefaultSystemPromptEnabled(enabled: boolean): void {
+    this.defaultSystemPromptEnabled = enabled;
   }
 
   setAppendSystemPrompt(prompt: string | null | undefined): void {
@@ -14808,6 +14821,21 @@ export class AgentManager {
     };
   }
 
+  /** Only an interactive agent a person works with gets one. */
+  private defaultSystemPromptFor(
+    toolSupport: ReturnType<AgentManager["resolveSessionToolSupport"]>,
+    config: AgentSessionConfig,
+    internal: boolean | undefined,
+  ): string | undefined {
+    if (!this.defaultSystemPromptEnabled || !toolSupport.isInteractive) return undefined;
+    if (internal === true || config.remoteInference) return undefined;
+    const { tools, disabledTools } = toolSupport.capabilities;
+    return buildDefaultSystemPrompt({
+      orchestration: tools && !disabledTools?.includes("create_agent"),
+      browser: tools && this.browserToolsOffered() && !disabledTools?.includes("browser_new_tab"),
+    });
+  }
+
   private applyDaemonAppendSystemPrompt(config: AgentSessionConfig): AgentSessionConfig {
     const next = { ...config };
     delete next.daemonAppendSystemPrompt;
@@ -14906,6 +14934,8 @@ export class AgentManager {
       const prompts = [memory, shared].filter(Boolean);
       if (prompts.length) appendSystemPrompt = [...(appendSystemPrompt ?? []), ...prompts];
     }
+    const defaultPrompt = this.defaultSystemPromptFor(toolSupport, storedConfig, opening?.internal);
+    if (defaultPrompt) appendSystemPrompt = [defaultPrompt, ...(appendSystemPrompt ?? [])];
     const launchContext: AgentLaunchContext = {
       agentId,
       startupCleanup: this.startupCleanup.launch({

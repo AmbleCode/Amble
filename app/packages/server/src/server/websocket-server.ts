@@ -4172,6 +4172,8 @@ export class VoiceAssistantWebSocketServer {
       features: {
         connectedHosts: true,
         hostMultiplexing: true,
+        // COMPAT(defaultSystemPrompt): added in v0.23.0, remove gate after 2027-06-30.
+        defaultSystemPrompt: true,
         hostRemoteAccessPolicy: true,
         // COMPAT(agentReplyAlwaysSteer): added in Amble 0.2.9, remove gate after 2027-12-01.
         agentReplyAlwaysSteer: true,

@@ -3805,6 +3805,10 @@ export const ar: TranslationResources = {
           accessibilityLabel: "تمكين الأدوات",
           updateFailed: "تعذر تحديث الأدوات.",
         },
+        defaultSystemPrompt: {
+          title: "موجه النظام الافتراضي",
+          hint: "إخبار الوكلاء بأنهم يعملون داخل Amble وبميزات Amble المفعّلة",
+        },
         systemPrompt: {
           title: "موجه النظام",
           hint: "إضافة موجه النظام إلى كافة الوكلاء",

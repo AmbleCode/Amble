@@ -3776,6 +3776,10 @@ export const ja: TranslationResources = {
           accessibilityLabel: "ツールを有効にする",
           updateFailed: "ツールを更新できませんでした。",
         },
+        defaultSystemPrompt: {
+          title: "デフォルトのシステムプロンプト",
+          hint: "Amble 内で実行していることと、有効な Amble の機能をエージェントに伝えます",
+        },
         systemPrompt: {
           title: "システムプロンプト",
           hint: "すべてのエージェントにシステムプロンプトを追加します",
