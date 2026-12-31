@@ -462,6 +462,8 @@ Source: https://github.com/NousResearch/hermes-agent
 Copyright (c) 2025 Nous Research
 Amble includes code adapted from this project and changed. Its pet packing is itself
 derived from OpenAI's Apache-2.0 hatch-pet skill. The MIT notice is reproduced below.
+The Word and PDF export of a previewed Markdown report is adapted from
+apps/desktop/src/app/chat/right-rail/report-export-menu.tsx at 29c584e6 and changed.
 
 HERMES AGENT SKILLS — MIT License, with Apache-2.0 files
 Source: https://github.com/NousResearch/hermes-agent

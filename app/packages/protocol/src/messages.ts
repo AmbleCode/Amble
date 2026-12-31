@@ -1776,6 +1776,10 @@ export {
   HostLockStateMessageSchema,
 } from "./host-session-rpc.js";
 
+// Markdown report export RPC (Amble-owned).
+import { ReportExportRequestSchema, ReportExportResponseSchema } from "./report-export.js";
+export { ReportExportRequestSchema, ReportExportResponseSchema } from "./report-export.js";
+
 // Archived workspace catalogue entries (Amble-owned).
 import { ArchivedWorkspaceEntrySchema } from "./archived-workspaces.js";
 export { ArchivedWorkspaceEntrySchema } from "./archived-workspaces.js";
@@ -6400,6 +6404,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   FileWriteRequestSchema,
   FileEntryCreateRequestSchema,
   FileImportRequestSchema,
+  ReportExportRequestSchema,
   FileEntryRenameRequestSchema,
   FileEntryDuplicateRequestSchema,
   FileEntryDeleteRequestSchema,
@@ -8034,6 +8039,7 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(fsEntryDuplicate): added in v0.3.0, remove gate after 2027-02-09.
         fsEntryDuplicate: z.boolean().optional(),
         localFileImport: z.boolean().optional(),
+        markdownReportExport: z.boolean().optional(),
         // COMPAT(filesSearch): added in v0.8.1, remove gate after 2027-03-16.
         filesSearch: z.boolean().optional(),
         // COMPAT(checkoutDiscardChanges): added in v0.3.0, remove gate after 2027-02-08.
@@ -13327,6 +13333,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   FileWriteResponseSchema,
   FileEntryCreateResponseSchema,
   FileImportResponseSchema,
+  ReportExportResponseSchema,
   FileEntryRenameResponseSchema,
   FileEntryDuplicateResponseSchema,
   FileEntryDeleteResponseSchema,

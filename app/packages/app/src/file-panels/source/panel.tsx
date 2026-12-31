@@ -62,6 +62,8 @@ export interface TextFilePreviewProps {
 type TextFilePanelProps = BuiltinFilePanelProps & {
   /** The panel's Preview; with one, the toolbar switches between Preview and Source. */
   preview?: ComponentType<TextFilePreviewProps>;
+  /** Extra toolbar controls, shown while the Preview is. */
+  previewActions?: ComponentType<TextFilePreviewProps>;
 };
 
 /**
@@ -115,6 +117,7 @@ function ReadonlyTextFile({
   workspaceId,
   host,
   preview: Preview,
+  previewActions: PreviewActions,
   presentation,
 }: TextFilePanelProps & { presentation: "highlighted" | "plain" }) {
   const text = useFileText(file);
@@ -140,7 +143,11 @@ function ReadonlyTextFile({
         lineCount={text.text.split("\n").length}
         view={Preview ? view : undefined}
         onViewChange={Preview ? setView : undefined}
-      />
+      >
+        {showPreview && PreviewActions ? (
+          <PreviewActions text={text.text} params={params} workspaceId={workspaceId} host={host} />
+        ) : null}
+      </TextFileToolbar>
       {Preview ? (
         <RetainedPreview
           active={showPreview}
@@ -172,6 +179,7 @@ function EditableTextFile({
   workspaceId,
   host,
   preview: Preview,
+  previewActions: PreviewActions,
 }: TextFilePanelProps) {
   const { settings } = useAppSettings();
   const { t } = useTranslation();
@@ -248,7 +256,16 @@ function EditableTextFile({
         cursor={showPreview ? undefined : cursor}
         vimMode={showPreview ? null : vimMode}
         conflict={conflict}
-      />
+      >
+        {showPreview && PreviewActions ? (
+          <PreviewActions
+            text={snapshot.content}
+            params={params}
+            workspaceId={workspaceId}
+            host={host}
+          />
+        ) : null}
+      </TextFileToolbar>
       {Preview ? (
         <RetainedPreview
           active={showPreview}
