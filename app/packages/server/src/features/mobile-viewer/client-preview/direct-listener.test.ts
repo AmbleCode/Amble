@@ -214,3 +214,53 @@ test("enrolled native proof requires the live host hook and subprotocol, then en
     await removeTempDir(home);
   }
 });
+
+test("a paired browser is admitted only by the composition's rule, and only on the LAN", async () => {
+  const host = {
+    attachDirect: vi.fn(),
+    revokeDirectSessions: vi.fn(),
+    enableDirectSessions: vi.fn(),
+    access: { allowsBrowserLan: vi.fn(() => false) },
+  };
+  const paired = vi.fn(
+    (origin: string, protocols: string | undefined) =>
+      origin === "https://app.lyrestudio.net" && protocols === "paseo.bearer.paired",
+  );
+  const clients: WebSocket[] = [];
+  network.allows.mockReturnValue(true);
+  for (const mode of ["lan", "overlay"] as const) {
+    const listener = await startDirectPreviewListener(
+      { interfaceName: "fixture", address: "127.0.0.1", port: 0 },
+      generateKeyPair(),
+      host as unknown as PrivatePreviewHost,
+      mode,
+      mode === "overlay"
+        ? { validate: () => ({ address: "127.0.0.1" }), allowsPeer: () => true }
+        : undefined,
+      paired,
+    );
+    const attempt = (protocols: string[], Origin: string) =>
+      new Promise<string>((resolve) => {
+        const socket = new WebSocket(
+          `ws://127.0.0.1:${listener.endpoint.port}${DIRECT_PREVIEW_PATH}`,
+          protocols,
+          { headers: { Origin } },
+        );
+        clients.push(socket);
+        socket.once("open", () => resolve("admitted"));
+        socket.once("error", () => resolve("denied"));
+        socket.once("close", () => resolve("denied"));
+      });
+    try {
+      expect(await attempt(["paseo.bearer.paired"], "https://app.lyrestudio.net")).toBe(
+        mode === "lan" ? "admitted" : "denied",
+      );
+      expect(await attempt(["paseo.bearer.other"], "https://app.lyrestudio.net")).toBe("denied");
+      expect(await attempt(["paseo.bearer.paired"], "https://elsewhere.example")).toBe("denied");
+    } finally {
+      for (const peer of clients) peer.terminate();
+      await listener.close();
+    }
+  }
+  expect(host.attachDirect).not.toHaveBeenCalled();
+});

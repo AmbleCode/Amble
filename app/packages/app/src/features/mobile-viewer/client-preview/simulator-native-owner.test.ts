@@ -283,3 +283,20 @@ test("live video and the route reach the viewer, and nothing arrives after it cl
     "PREVIEW_ACCESS_DENIED",
   );
 });
+
+test("a paid plan refusal keeps its code; every other open failure stays undisclosed", async () => {
+  for (const [thrown, shown] of [
+    ["PREVIEW_PAID_REQUIRED", "PREVIEW_PAID_REQUIRED"],
+    ["private host detail", "PREVIEW_ACCESS_DENIED"],
+  ] as const) {
+    const owner = createNativeSimulatorViewerOwner({
+      connections: async () => [record],
+      connect: vi.fn().mockRejectedValue(new Error(thrown)),
+      background: () => () => {},
+    });
+    await expect(
+      owner.bridge.simulatorOpen({ viewerId: id, connectionId: "saved" }),
+    ).rejects.toThrow(shown);
+    owner.close();
+  }
+});

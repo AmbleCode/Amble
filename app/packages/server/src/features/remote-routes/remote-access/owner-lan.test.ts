@@ -14,7 +14,9 @@ import {
   type Transport,
 } from "@getpaseo/relay/e2ee";
 import { expect, test, vi } from "vitest";
-import { startOwnerLanListener } from "./owner-lan-listener.js";
+import { allowsPairedBrowser, startOwnerLanListener } from "./owner-lan-listener.js";
+import { RemoteAccess } from "./access.js";
+import { enrollTest } from "../../pairing/client-identity/testing.js";
 import { RemoteOwnerAdmission } from "./index.js";
 import { DirectPairingRequests } from "./direct-requests.js";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
@@ -203,7 +205,7 @@ test("owner LAN rejects Android default and browser origins, partial markers, wr
     await listener.close();
   }
 });
-import { enrollTest, identityWireRequest } from "../../pairing/client-identity/testing.js";
+import { identityWireRequest } from "../../pairing/client-identity/testing.js";
 import { createTempDir } from "../../../test-utils/temp-dir.js";
 
 test("paired browser may upgrade on LAN; missing, wrong, and revoked proofs are refused", async () => {
@@ -429,5 +431,36 @@ test("owner LAN lets a shared-chat guest in a desktop or web app past the upgrad
     await expect(upgrade("http://attacker.example", proof)).rejects.toThrow();
   } finally {
     await listener.close();
+  }
+});
+
+test("a paired browser is recognised only by its own origin and a live pairing's proof", async () => {
+  const home = await createTempDir("amble-paired-browser-", { cleanup: "manual" });
+  try {
+    const access = new RemoteAccess(new PairingSnapshot(home), () => {});
+    const enrolled = enrollTest(
+      access,
+      access.approve({ permissions: [...OWNER_PERMISSIONS] }).code,
+    );
+    const window = Math.floor(Date.now() / OWNER_BROWSER_LAN_PROOF_WINDOW_MS);
+    const protocol = `paseo.bearer.${createHmac(
+      "sha256",
+      createHash("sha256").update(enrolled.credential).digest(),
+    )
+      .update(ownerBrowserLanProofMessage("host", window))
+      .digest("base64url")}`;
+    const allows = (origin: string | undefined, offered: string | undefined, serverId = "host") =>
+      allowsPairedBrowser(origin, offered, { access, serverId });
+    expect(allows("https://app.amblecode.com", protocol)).toBe(true);
+    expect(allows("http://localhost:8081", protocol)).toBe(true);
+    for (const origin of [undefined, "null", "http://attacker.example", "paseo://app"])
+      expect(allows(origin, protocol)).toBe(false);
+    expect(allows("https://app.amblecode.com", undefined)).toBe(false);
+    expect(allows("https://app.amblecode.com", `paseo.bearer.${"q".repeat(43)}`)).toBe(false);
+    expect(allows("https://app.amblecode.com", protocol, "other")).toBe(false);
+    access.revoke(enrolled.principalId);
+    expect(allows("https://app.amblecode.com", protocol)).toBe(false);
+  } finally {
+    await rm(home, { recursive: true, force: true });
   }
 });
