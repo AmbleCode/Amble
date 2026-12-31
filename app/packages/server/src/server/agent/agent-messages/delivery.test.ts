@@ -1997,6 +1997,20 @@ test("a person's prompt runs alone without sweeping the queue, including path pr
   await recipient.delivery.close();
 });
 
+test("an idle agent receives a queued /compact and the next question in separate turns", async () => {
+  const recipient = createRecipient({ running: false });
+  recipient.send("queue", "/compact");
+  recipient.send("queue", "What changed?");
+
+  await recipient.tick();
+  expect(recipient.sent.map((entry) => entry.ids)).toEqual([["/compact"]]);
+
+  await recipient.endTurn();
+  await recipient.tick();
+  expect(recipient.sent.map((entry) => entry.ids)).toEqual([["/compact"], ["What changed?"]]);
+  await recipient.delivery.close();
+});
+
 test("an interrupt the provider runs as a command beside the turn takes no queued message along", async () => {
   const recipient = createRecipient({ outOfBand: (prompt) => prompt === "/compact" });
   recipient.send("queue", "report");

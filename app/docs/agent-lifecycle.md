@@ -187,8 +187,10 @@ queue holds references. An empty message is refused, and a recipient holds at mo
 messages.
 
 A message is marked `dispatching` before the provider can receive it and removed when the provider
-admits it. A dispatch that fails transiently (busy/non-steering turn, run-start timeout, mode/RPC
-error, or rejected start) returns the batch to the queue rather than deleting it; non-busy failures
+admits it. When the start of a turn times out, the batch stays `dispatching` and the queue is held
+until the provider answers: a started turn completes the batch, a refused one returns it to the queue.
+A slash command always gets a turn of its own, also when another agent queued it. A dispatch that
+fails transiently (busy/non-steering turn, mode/RPC error, or rejected start) returns the batch to the queue rather than deleting it; non-busy failures
 also hold the queue until the next prompt reopens it. Only pre-dispatch unresolvable payloads (such
 as missing local attachments) or rejected out-of-band commands are discarded so they do not block later messages.
 
