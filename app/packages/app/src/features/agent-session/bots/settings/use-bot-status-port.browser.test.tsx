@@ -13,15 +13,15 @@ vi.mock("react-i18next", () => ({
 afterEach(() => {
   cleanup();
   useSessionStore.setState({ sessions: {} });
-  useNotificationPreferences.setState({ agentMutes: {}, mutedBots: [] });
+  useNotificationPreferences.setState({ agentMutes: {}, mutedBots: {} });
 });
 
-const chat = (agentId: string): DotChat =>
+const chat = (agentId: string, createdAt = 1): DotChat =>
   ({
     draftId: agentId,
     dotId: "bot",
     title: "",
-    createdAt: 1,
+    createdAt,
     serverId: "host",
     workspaceId: "w",
     agentId,
@@ -46,11 +46,22 @@ test("Nothing mutes this Bot's chats, new ones too, and Everything resumes them"
     },
     { initialProps: { chats: first } },
   );
-  act(() => port.result.current.notifications?.setLevel("none"));
+  act(() => {
+    port.result.current.notifications?.setLevel("none");
+  });
   expect(port.result.current.notifications?.level).toBe("none");
-  port.rerender({ chats: [...first, chat("two")] });
+  const later = [...first, chat("two", Date.now() + 1000)];
+  port.rerender({ chats: later });
   expect(useNotificationPreferences.getState().agentMutes.host).toEqual({ one: null, two: null });
-  act(() => port.result.current.notifications?.setLevel("all"));
+  // One chat turned back on by hand stays on when the Bot's chats change again.
+  act(() => {
+    useNotificationPreferences.getState().resumeAgent("host", "one");
+  });
+  port.rerender({ chats: [...later] });
+  expect(useNotificationPreferences.getState().agentMutes.host).toEqual({ two: null });
+  act(() => {
+    port.result.current.notifications?.setLevel("all");
+  });
   expect(port.result.current.notifications?.level).toBe("all");
   expect(useNotificationPreferences.getState().agentMutes.host).toEqual({});
 });

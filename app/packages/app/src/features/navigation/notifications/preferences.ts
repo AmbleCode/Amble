@@ -45,15 +45,15 @@ const schema = z.object({
   workspaceMutes: z.record(z.string(), WorkspaceNotificationMutesSchema).default({}),
   agentMutes: z.record(z.string(), AgentNotificationMutesSchema).default({}),
   completionDigest: CompletionDigestSchema.default(DEFAULT_COMPLETION_DIGEST),
-  mutedBots: z.array(z.string()).max(64).default([]),
+  mutedBots: z.record(z.string(), z.number()).default({}),
 });
 interface NotificationPreferences {
   mode: NotificationMode;
   workspaceMutes: Record<string, WorkspaceNotificationMutes>;
   agentMutes: Record<string, AgentNotificationMutes>;
   completionDigest: CompletionDigestPreferences;
-  /** Bots set to "Nothing" on this device; their new chats are muted as they appear. */
-  mutedBots: string[];
+  /** Bots set to "Nothing" on this device, and since when; chats they start later are muted too. */
+  mutedBots: Record<string, number>;
   setBotMuted(botId: string, muted: boolean): void;
   setMode(mode: NotificationMode): void;
   muteWorkspace(serverId: string, workspaceId: string, until: number | null): void;
@@ -71,11 +71,13 @@ export function createNotificationPreferences(storage: StateStorage) {
         workspaceMutes: {},
         agentMutes: {},
         completionDigest: DEFAULT_COMPLETION_DIGEST,
-        mutedBots: [],
+        mutedBots: {},
         setBotMuted: (botId, muted) =>
           set((state) => {
-            const others = state.mutedBots.filter((id) => id !== botId);
-            return { mutedBots: muted ? [...others, botId].slice(-64) : others };
+            const mutedBots = { ...state.mutedBots };
+            if (muted) mutedBots[botId] = Date.now();
+            else delete mutedBots[botId];
+            return { mutedBots };
           }),
         setMode: (mode) => set({ mode: schema.parse({ mode }).mode }),
         muteWorkspace: (serverId, workspaceId, until) =>

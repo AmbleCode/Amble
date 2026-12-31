@@ -20,14 +20,17 @@ function sentChats(chats: readonly DotChat[], botId: string): SentChat[] {
   );
 }
 
-/** Mutes the chats a muted Bot has started since it was muted. */
+/**
+ * Mutes the chats a muted Bot has started since it was muted. Older ones were muted then, so one the
+ * person has since turned back on stays on.
+ */
 export function useKeepMutedBotsQuiet(chats: readonly DotChat[]): void {
   const mutedBots = useNotificationPreferences((state) => state.mutedBots);
   useEffect(() => {
     const { agentMutes, muteAgent } = useNotificationPreferences.getState();
-    for (const botId of mutedBots) {
+    for (const [botId, since] of Object.entries(mutedBots)) {
       for (const chat of sentChats(chats, botId)) {
-        if (agentMutes[chat.serverId]?.[chat.agentId] !== null) {
+        if (chat.createdAt >= since && agentMutes[chat.serverId]?.[chat.agentId] !== null) {
           muteAgent(chat.serverId, chat.agentId, null);
         }
       }
@@ -74,7 +77,7 @@ export function useBotStatusPort({
       return { running, needsInput, finished };
     }),
   );
-  const muted = useNotificationPreferences((state) => state.mutedBots.includes(dot.id));
+  const muted = useNotificationPreferences((state) => dot.id in state.mutedBots);
   const setLevel = useCallback(
     (level: BotNotifyLevel) => {
       const preferences = useNotificationPreferences.getState();
