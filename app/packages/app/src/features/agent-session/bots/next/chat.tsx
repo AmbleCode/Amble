@@ -840,7 +840,7 @@ export function BotsChat({
             size={size}
             hideLabel={hideInlineLabels}
           />
-          {shownSelection?.target.kind === "agent" ? (
+          {shownSelection?.target?.kind === "agent" ? (
             <ChatNotifications
               serverId={shownSelection.serverId}
               agentId={shownSelection.target.agentId}
