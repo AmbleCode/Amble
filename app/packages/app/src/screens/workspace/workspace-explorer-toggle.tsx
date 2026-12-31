@@ -3,17 +3,15 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import PanelLeft from "lucide-react-native/icons/panel-left";
 import PanelRight from "lucide-react-native/icons/panel-right";
-import { View, type StyleProp, type ViewStyle } from "react-native";
+import type { StyleProp, ViewStyle } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { WINDOW_NO_DRAG_DATASET } from "@/components/desktop/titlebar-drag-region";
-import { HeaderToggleButton, headerIconSlotStyle } from "@/components/headers/header-toggle-button";
+import { HeaderToggleButton } from "@/components/headers/header-toggle-button";
 import { SidebarCloseButton } from "@/components/headers/sidebar-close-button";
 import {
   extraMutedIconColorMapping,
   iconButtonChromeGlyphSize,
   mutedIconColorMapping,
 } from "@/components/ui/icon-button-chrome";
-import { WORKSPACE_SECONDARY_HEADER_HEIGHT } from "@/constants/layout";
 import { useHasWindowChromeObstruction } from "@/utils/desktop-window";
 import type { ShortcutKey } from "@/utils/format-shortcut";
 
@@ -29,6 +27,7 @@ interface WorkspaceExplorerToggleProps {
   accessibilityState: { expanded: boolean };
   mobile: boolean;
   side: "left" | "right";
+  tooltipSide?: "left" | "bottom";
   style?: StyleProp<ViewStyle>;
 }
 
@@ -39,6 +38,7 @@ function WorkspaceExplorerToggle({
   accessibilityState,
   mobile,
   side,
+  tooltipSide = "left",
   style,
 }: WorkspaceExplorerToggleProps) {
   const Icon = side === "left" ? ThemedPanelLeft : ThemedPanelRight;
@@ -48,7 +48,7 @@ function WorkspaceExplorerToggle({
       onPress={onPress}
       tooltipLabel={tooltipLabel}
       tooltipKeys={EXPLORER_TOGGLE_KEYS}
-      tooltipSide="left"
+      tooltipSide={tooltipSide}
       style={style}
       accessible
       accessibilityRole="button"
@@ -80,9 +80,11 @@ export function useWorkspaceExplorerControls({
 }) {
   const { t } = useTranslation();
   const hasLeadingWindowControls = useHasWindowChromeObstruction("top-left");
-  // The titlebar slot is at the right edge, so it serves only a dock on that side.
+  // A compact header beside a right-hand dock takes the titlebar's height on macOS.
   const inDesktopTitlebar =
     side === "right" && hasLeadingWindowControls && hasWorkspace && !compact && !focusMode;
+  // An open dock carries its own toggle, so the workspace header draws none.
+  const docked = expanded && !compact && !focusMode;
 
   return useMemo(() => {
     const props = {
@@ -95,34 +97,18 @@ export function useWorkspaceExplorerControls({
       side,
     };
 
-    if (inDesktopTitlebar) {
-      // Keep the button in the header Tab order. The active rail carves its slot out of the drag region.
-      const headerSlot = expanded ? null : (
-        <View
-          pointerEvents="none"
-          style={[headerIconSlotStyle.slot, styles.headerAction]}
-          dataSet={WINDOW_NO_DRAG_DATASET}
-        />
-      );
+    if (docked) {
       return {
         inDesktopTitlebar,
-        headerAction: headerSlot,
-        compactAction: headerSlot,
+        headerAction: null,
+        compactAction: null,
         dockAction: (
-          <View
-            pointerEvents="none"
-            style={[headerIconSlotStyle.slot, styles.dockAction]}
-            dataSet={WINDOW_NO_DRAG_DATASET}
+          <WorkspaceExplorerToggle
+            {...props}
+            mobile={false}
+            tooltipSide="bottom"
+            style={styles.dockAction}
           />
-        ),
-        titlebarAction: (
-          <View
-            pointerEvents="box-none"
-            style={styles.titlebarSlot}
-            dataSet={WINDOW_NO_DRAG_DATASET}
-          >
-            <WorkspaceExplorerToggle {...props} mobile={false} />
-          </View>
         ),
       };
     }
@@ -141,9 +127,8 @@ export function useWorkspaceExplorerControls({
           accessibilityState={props.accessibilityState}
         />
       ) : null,
-      titlebarAction: null,
     };
-  }, [compact, expanded, inDesktopTitlebar, onToggle, side, t]);
+  }, [compact, docked, expanded, inDesktopTitlebar, onToggle, side, t]);
 }
 
 const styles = StyleSheet.create((theme) => ({
@@ -154,16 +139,5 @@ const styles = StyleSheet.create((theme) => ({
   dockAction: {
     // The dock divider is absolutely positioned. Match the other headers' content center.
     marginBottom: theme.borderWidth[1],
-  },
-  titlebarSlot: {
-    position: "absolute",
-    top: 0,
-    right: theme.spacing[1],
-    height: WORKSPACE_SECONDARY_HEADER_HEIGHT,
-    // Center with the bordered workspace header and Explorer tabs row.
-    borderBottomWidth: theme.borderWidth[1],
-    borderBottomColor: "transparent",
-    justifyContent: "center",
-    zIndex: 1,
   },
 }));

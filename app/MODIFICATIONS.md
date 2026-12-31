@@ -1711,6 +1711,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/screens/workspace/workspace-deck-retention.ts`
 - `packages/app/src/screens/workspace/workspace-desktop-tabs-row.tsx`
 - `packages/app/src/screens/workspace/workspace-explorer-toggle.tsx`
+- `packages/app/src/screens/workspace/workspace-explorer-toggle.test.tsx`
 - `packages/app/src/screens/workspace/workspace-header-menu.tsx`
 - `packages/app/src/screens/workspace/workspace-header-project-row.tsx`
 - `packages/app/src/screens/workspace/workspace-header-source.ts`
