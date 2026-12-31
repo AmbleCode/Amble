@@ -6,7 +6,13 @@ export interface SalvageReport {
   tables: Record<string, { restored: number; unreadable: number }>;
 }
 
-const SKIPPED_TABLES = new Set(["schema_versions"]);
+// The records tables are copies of files that are still there, and are rebuilt from them.
+const SKIPPED_TABLES = new Set([
+  "schema_versions",
+  "records_agents",
+  "records_workspaces",
+  "records_files",
+]);
 
 interface Row {
   [column: string]: unknown;
