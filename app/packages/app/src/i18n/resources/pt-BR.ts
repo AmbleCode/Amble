@@ -2022,6 +2022,12 @@ export const ptBR: TranslationResources = {
     body: "Tente novamente para recarregar o app. Se isso continuar acontecendo, inclua os detalhes abaixo ao relatar o problema.",
     details: "Detalhes",
   },
+  phoneAccess: {
+    explain: "O Firewall do Windows bloqueia conexões diretas. Permitir o Amble em redes privadas?",
+    failed: "Ainda bloqueado. O pareamento funciona pelo relay.",
+    allow: "Permitir",
+    notNow: "Agora não",
+  },
   startup: {
     errorTitle: "Algo deu errado",
     errorDescription:

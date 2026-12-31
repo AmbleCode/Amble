@@ -31,38 +31,39 @@ Var /GLOBAL LyreDesktopLinkExisted
 ; to this interactive Windows account and starts the service automatically.
 ; Staging the unchanged package creates no global monitor or root device.
 ; ISS-006: one scoped inbound allow rule ("Amble", Program=<installed exe>, Private+Domain).
-; All-users installs are already elevated and run the script directly, so Windows never asks
-; about the app. A per-user install is not elevated and adds no rule: the installer does not
-; raise its own UAC prompt, which named PowerShell and the old Lyre executables and never said
-; why. Windows shows its own "allow public and private networks to access this app?" prompt at
-; the first non-loopback listen, and the person answers it there. Only the uninstall removes a
-; rule from a per-user install: an interactive, non-update run asks for UAC once, and only when
-; a rule exists (a read needs no elevation). Silent and auto-update runs never prompt. A
-; declined UAC prompt or any failure never blocks the install or uninstall.
+; All-users installs are already elevated and run the script directly. An interactive per-user
+; install says why, then asks for UAC once, and only when a rule is missing or a block rule
+; overrides it. Declining never blocks the install: the app then stays off the local network,
+; so Windows shows no prompt of its own, and offers again when the person pairs a device.
+; Silent and auto-update runs never prompt. Uninstall removes every rule for the programs.
 ; ACTION is Add or Remove; the caller has already extracted the script to $PLUGINSDIR.
 !macro lyreApplyFirewall ACTION
   Push $R0
   Push $R1
   Push $R2
-  StrCpy $R2 '-Action ${ACTION} -Exe "$INSTDIR\${APP_EXECUTABLE_FILENAME}","$INSTDIR\${LYRE_PREVIOUS_EXECUTABLE}","$INSTDIR\${LYRE_LEGACY_EXECUTABLE}"'
+  ; One quoted, "|" separated argument: a comma list after -File arrives as one string.
+  StrCpy $R2 '-Exe "$INSTDIR\${APP_EXECUTABLE_FILENAME}|$INSTDIR\${LYRE_PREVIOUS_EXECUTABLE}|$INSTDIR\${LYRE_LEGACY_EXECUTABLE}"'
   ${If} $installMode == "all"
-    nsExec::ExecToStack '"$PowerShellPath" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\lyre-apply-firewall.ps1" $R2'
+    nsExec::ExecToStack '"$PowerShellPath" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\lyre-apply-firewall.ps1" -Action ${ACTION} $R2'
     Pop $R0
     Pop $R1
     DetailPrint "Amble firewall rule ${ACTION} ($R0): $R1"
-  !if "${ACTION}" == "Remove"
   ${ElseIfNot} ${Silent}
   ${AndIfNot} ${isUpdated}
-    nsExec::ExecToStack '"$PowerShellPath" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\lyre-apply-firewall.ps1" -Action Check -Exe "$INSTDIR\${APP_EXECUTABLE_FILENAME}","$INSTDIR\${LYRE_PREVIOUS_EXECUTABLE}","$INSTDIR\${LYRE_LEGACY_EXECUTABLE}"'
+    nsExec::ExecToStack '"$PowerShellPath" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\lyre-apply-firewall.ps1" -Action Check${ACTION} $R2'
     Pop $R0
     Pop $R1
-    StrCpy $R1 $R1 9
-    ; Remove needs elevation only when a rule exists.
-    ${If} $R1 != "present=0"
-      ExecShellWait "runas" "$PowerShellPath" '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "$PLUGINSDIR\lyre-apply-firewall.ps1" $R2' SW_HIDE
+    StrCpy $R1 $R1 8
+    ${If} $R1 == "needed=1"
+      !if "${ACTION}" == "Add"
+      MessageBox MB_YESNO|MB_ICONQUESTION "Let your phone and other devices on your private network connect to Amble?$\r$\n$\r$\nWindows asks for permission once. Public networks stay blocked." IDNO lyreFirewallDone_${ACTION}
+      !endif
+      ExecShellWait "runas" "$PowerShellPath" '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "$PLUGINSDIR\lyre-apply-firewall.ps1" -Action ${ACTION} $R2' SW_HIDE
       DetailPrint "Amble firewall rule ${ACTION}: elevated request sent"
+      !if "${ACTION}" == "Add"
+      lyreFirewallDone_${ACTION}:
+      !endif
     ${EndIf}
-  !endif
   ${EndIf}
   Pop $R2
   Pop $R1
@@ -158,8 +159,8 @@ Var /GLOBAL LyreDesktopLinkExisted
 !macro customUnInstall
   ; A true uninstall (not an upgrade) leaves nothing that starts or allows the removed app:
   ; the Run value Electron wrote (under this and earlier product names), Task Manager's
-  ; approval record and, for an elevated all-users uninstall, the firewall rules keyed to the
-  ; executable. Per-user rules need an administrator to remove and stay.
+  ; approval record and the firewall rules keyed to the executable (a per-user uninstall asks
+  ; for UAC once to remove them; declining leaves them).
   ${IfNot} ${isUpdated}
     DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "electron.app.Amble"
     DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "electron.app.Lyre"

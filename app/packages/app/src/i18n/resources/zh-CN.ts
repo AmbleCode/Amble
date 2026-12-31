@@ -1987,6 +1987,12 @@ export const zhCN: TranslationResources = {
     body: "请重试以重新加载应用。如果问题持续发生，请在报告时附上下面的详细信息。",
     details: "详情",
   },
+  phoneAccess: {
+    explain: "Windows 防火墙阻止了直接连接。允许 Amble 访问专用网络吗？",
+    failed: "仍被阻止。可通过中继配对。",
+    allow: "允许",
+    notNow: "暂不",
+  },
   startup: {
     errorTitle: "出现问题",
     errorDescription: "本地服务器启动失败。如果持续发生，请在 GitHub 报告问题并附上下方日志。",

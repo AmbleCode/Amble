@@ -100,6 +100,8 @@ export interface PreviewCompositionDeps {
   logger: Logger;
   pairings: PairingSnapshot;
   remoteOwner: Pick<RemoteOwnerAdmission, "access">;
+  /** The operating system firewall would stop a LAN listener. */
+  lanBlocked?(): boolean;
   ownerLanSettings: Pick<OwnerLanSettings, "selection"> &
     Partial<Pick<OwnerLanSettings, "nearbyInterfaces">>;
   daemonConfigStore: Pick<
@@ -565,6 +567,7 @@ export function createPreviewComposition(deps: PreviewCompositionDeps): PreviewC
   const previewLanSettings = new PreviewLanSettings({
     read: () => deps.daemonConfigStore.getPreviewLan(),
     ownerLanSelection: () => deps.ownerLanSettings.selection(),
+    blocked: () => deps.lanBlocked?.() === true,
     // Nearby app viewing also never uses an adapter the Owner named as their VPN (ADR-0323).
     ...(deps.ownerLanSettings.nearbyInterfaces
       ? { interfaces: () => deps.ownerLanSettings.nearbyInterfaces!() }

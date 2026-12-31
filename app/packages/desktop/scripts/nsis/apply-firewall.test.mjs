@@ -81,36 +81,49 @@ windowsOnly("Add creates one program-scoped inbound allow for Private and Domain
   ]);
 });
 
-windowsOnly("Add is idempotent: it deletes its own stale rule first, never another name", () => {
+windowsOnly("Add splits the one string the installer passes for all executables", () => {
+  const s = run({ action: "Add", exes: ["<REAL>|C:\\L\\Lyre.exe|C:\\L\\Lyre Foundation.exe"] });
+  assert.equal(s.output, "removed=0 created=1");
+  assert.equal(s.created[0].Program, s.real);
+});
+
+windowsOnly("Add is idempotent and leaves another rule's allow alone", () => {
   const s = run({
     action: "Add",
     exes: ["<REAL>"],
-    rules: [rule(), rule({ DisplayName: "Electron" }), rule({ DisplayName: "lyre.exe" })],
+    rules: [rule(), rule({ DisplayName: "Electron" }), rule({ DisplayName: "Lyre" })],
   });
-  assert.equal(s.output, "removed=1 created=1");
-  assert.equal(s.removed.length, 1);
-  assert.match(s.removed[0], /^Amble\|/);
+  assert.equal(s.output, "removed=2 created=1");
+  assert.deepEqual(
+    s.removed.map((entry) => entry.split("|")[0]),
+    ["Amble", "Lyre"],
+  );
 });
 
-windowsOnly("Add also replaces this script's own rule from before the Amble rename", () => {
-  // The rule was named "Lyre" for the earlier executables; an upgrade must leave one rule.
-  const s = run({
-    action: "Add",
-    exes: ["<REAL>"],
-    rules: [rule({ DisplayName: "Lyre" }), rule({ DisplayName: "Electron" })],
-  });
-  assert.equal(s.output, "removed=1 created=1");
-  assert.match(s.removed[0], /^Lyre\|/);
-  assert.equal(s.created[0].DisplayName, "Amble");
-});
+windowsOnly(
+  "Add removes the block rules a dismissed Windows prompt left, whatever their name",
+  () => {
+    const s = run({
+      action: "Add",
+      exes: ["<REAL>"],
+      rules: [
+        rule({ DisplayName: "amble.exe", Action: "Block" }),
+        rule({ DisplayName: "out", Direction: "Outbound", Action: "Block" }),
+        rule({ DisplayName: "other", Program: "C:\\other.exe", Action: "Block" }),
+      ],
+    });
+    assert.equal(s.output, "removed=1 created=1");
+    assert.match(s.removed[0], /^amble\.exe\|/);
+  },
+);
 
-windowsOnly("Remove deletes only the named rule for the given programs", () => {
+windowsOnly("Remove deletes every inbound rule for the uninstalled programs only", () => {
   const s = run({
     action: "Remove",
     exes: ["<REAL>"],
-    rules: [rule(), rule({ DisplayName: "Other" })],
+    rules: [rule(), rule({ DisplayName: "amble.exe" }), rule({ Program: "C:\\other.exe" })],
   });
-  assert.equal(s.output, "removed=1 created=0");
+  assert.equal(s.output, "removed=2 created=0");
   assert.equal(s.created.length, 0);
 });
 
@@ -120,15 +133,16 @@ windowsOnly("without elevation nothing is created or removed", () => {
   assert.equal(s.created.length + s.removed.length, 0);
 });
 
-windowsOnly("Check reads without elevation and counts only the named rule", () => {
-  const s = run({
-    action: "Check",
-    exes: ["<REAL>"],
-    rules: [rule(), rule({ DisplayName: "Electron" })],
-    elevated: false,
-  });
-  assert.equal(s.output, "present=1");
-  assert.equal(run({ action: "Check", exes: ["<REAL>"], elevated: false }).output, "present=0");
+windowsOnly("the checks ask only when something would change", () => {
+  const check = (action, rules) => run({ action, exes: ["<REAL>"], rules, elevated: false }).output;
+  assert.equal(check("CheckAdd", []), "needed=1");
+  assert.equal(check("CheckAdd", [rule()]), "needed=0");
+  assert.equal(
+    check("CheckAdd", [rule(), rule({ DisplayName: "x", Action: "Block" })]),
+    "needed=1",
+  );
+  assert.equal(check("CheckRemove", []), "needed=0");
+  assert.equal(check("CheckRemove", [rule({ DisplayName: "amble.exe" })]), "needed=1");
 });
 
 nodeTest("the installer applies the rule on install and removes it on a true uninstall", () => {
@@ -139,23 +153,16 @@ nodeTest("the installer applies the rule on install and removes it on a true uni
   const guard = un.indexOf("${IfNot} ${isUpdated}");
   const remove = un.indexOf("!insertmacro lyreApplyFirewall Remove");
   assert.ok(guard >= 0 && remove > guard, "removal is inside the not-an-upgrade branch");
-  // Both executable names, never a port-wide or any-program rule.
   const macro = installerNsh.slice(
     installerNsh.indexOf("!macro lyreApplyFirewall"),
     installerNsh.indexOf("!macro customInstall"),
   );
   assert.match(
     macro,
-    /\$\{APP_EXECUTABLE_FILENAME\}.*\$\{LYRE_PREVIOUS_EXECUTABLE\}.*\$\{LYRE_LEGACY_EXECUTABLE\}/,
+    /\$\{APP_EXECUTABLE_FILENAME\}\|.*\$\{LYRE_PREVIOUS_EXECUTABLE\}\|.*\$\{LYRE_LEGACY_EXECUTABLE\}/,
   );
-  // A per-user install adds no rule and raises no UAC prompt of its own: Windows shows its own
-  // firewall prompt at first launch. Only the per-user uninstall elevates, and only when it is
-  // interactive and not an auto-update.
-  const removeOnly = macro.indexOf('!if "${ACTION}" == "Remove"');
-  const elevate = macro.indexOf('ExecShellWait "runas"');
-  assert.ok(removeOnly >= 0 && elevate > removeOnly, "elevation is inside the Remove-only branch");
+  // One elevation, never on a silent or auto-update run, and never a port or any-program rule.
   assert.match(macro, /\$\{ElseIfNot\} \$\{Silent\}\s+\$\{AndIfNot\} \$\{isUpdated\}/);
-  assert.doesNotMatch(macro, /ACTION\}" == "Add"/);
   assert.equal(macro.split('ExecShellWait "runas"').length - 1, 1);
   assert.doesNotMatch(macro, /localport|program=any|remoteip/i);
 });

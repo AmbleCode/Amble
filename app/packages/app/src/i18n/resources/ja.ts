@@ -2012,6 +2012,13 @@ export const ja: TranslationResources = {
     body: "アプリを再読み込みするにはもう一度お試しください。繰り返し発生する場合は、以下の詳細を添えて報告してください。",
     details: "詳細",
   },
+  phoneAccess: {
+    explain:
+      "Windows ファイアウォールが直接接続をブロックしています。プライベートネットワークで Amble を許可しますか？",
+    failed: "引き続きブロックされています。ペアリングはリレー経由で行えます。",
+    allow: "許可",
+    notNow: "今はしない",
+  },
   startup: {
     errorTitle: "問題が発生しました",
     errorDescription:

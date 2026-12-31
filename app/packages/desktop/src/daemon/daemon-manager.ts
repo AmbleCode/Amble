@@ -59,6 +59,7 @@ import { getDesktopSettingsStore } from "../settings/desktop-settings-electron.j
 import { createRealProfileCommandHandlers } from "../features/browser-access/real-browser-profile/index.js";
 import { createScreenAskCommandHandlers } from "../features/screen-ask/commands.js";
 import { createOpenOnStartupCommandHandlers } from "../features/navigation/open-on-startup/index.js";
+import { requestFirewallAccess } from "../features/remote-routes/firewall-access/index.js";
 import { isRunningUnderARM64Translation } from "../system/arm64-translation.js";
 import { readSandboxStatus } from "../diagnostics/sandbox.js";
 import { getMacDesktopPermissions, openMacPermissionPane } from "../diagnostics/mac-permissions.js";
@@ -1029,6 +1030,13 @@ export function createDaemonCommandHandlers(options?: {
       ),
     restart_desktop_daemon: () => restartDaemon(),
     desktop_daemon_logs: () => getDaemonLogs(),
+    desktop_allow_firewall_access: () =>
+      requestFirewallAccess({
+        platform: process.platform,
+        isPackaged: app.isPackaged,
+        executablePath: process.execPath,
+        resourcesPath: process.resourcesPath,
+      }),
     repair_startup_files: () => repairStartupFilesForHome(),
     desktop_sandbox_diagnostics: () =>
       readSandboxStatus({

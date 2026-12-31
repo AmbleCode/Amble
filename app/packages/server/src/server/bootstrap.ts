@@ -137,6 +137,7 @@ import {
   stopDesktopOwnerIpcListener,
   type OwnerLanRearm,
 } from "../features/remote-routes/remote-access/index.js";
+import { createFirewallGate } from "../features/remote-routes/remote-access/windows-firewall.js";
 import {
   createBootstrapLockedHost,
   createLockedHostRoutes,
@@ -2003,7 +2004,11 @@ async function assembleAmbleDaemon({
     nearbyAddresses: () => [ownerLan?.endpoint.address, lanPreviewEndpoint?.address],
     logger,
   });
+  // Windows desktop only: listening without a firewall rule would raise the system's own prompt
+  // at first launch, so the network listeners wait for a rule (windows-firewall.ts).
+  const firewall = createFirewallGate({ desktopManaged: config.desktopManaged === true });
   const ownerLanSettings: OwnerLanSettings = new OwnerLanSettings({
+    blocked: firewall.blocked,
     read: () => daemonConfigStore.getOwnerLan(),
     save: (selection) => daemonConfigStore.saveOwnerLan(selection),
     environment: process.env,
@@ -4343,6 +4348,7 @@ async function assembleAmbleDaemon({
     pairings,
     remoteOwner,
     ownerLanSettings,
+    lanBlocked: firewall.blocked,
     daemonConfigStore,
     workspaceRegistry,
     projectRegistry,
@@ -5722,6 +5728,11 @@ async function assembleAmbleDaemon({
             // firewall or another process is holding the port.
             const reportOwnerLanStartFailure = (error: unknown) => {
               const cause = (error as NodeJS.ErrnoException | undefined)?.code;
+              if (error instanceof Error && error.message === "OWNER_LAN_FIREWALL") {
+                ownerLanSettings.markUnavailable("OWNER_LAN_FIREWALL");
+                logger.info("Owner LAN listener is waiting for a firewall rule");
+                return;
+              }
               const blocked = cause === "EACCES" || cause === "EPERM" || cause === "EADDRINUSE";
               ownerLanSettings.markUnavailable(
                 blocked ? "OWNER_LAN_FIREWALL" : "OWNER_LAN_UNAVAILABLE",
@@ -5786,36 +5797,44 @@ async function assembleAmbleDaemon({
               }
               return ownerLan !== undefined;
             };
-            ownerLanRearm = createOwnerLanRearm({
-              selection: () => ownerLanSettings.selection(),
-              start: bindOwnerLan,
-              onRearmed: () => logger.info("Owner LAN listener reopened"),
-            });
-            if (!(await bindOwnerLan())) ownerLanRearm.schedule();
             // The owner-LAN direct preview listener is the first candidate in the owner offer.
             // It starts only when a LAN preview selection exists; failure keeps overlay/relay.
-            try {
-              lanPreviewDirect =
-                (await previewComposition.previewLanSettings.start((selection) =>
-                  startDirectPreviewListener(
-                    selection,
-                    daemonKeyPair.keyPair,
-                    privatePreview,
-                    "lan",
-                  ),
-                )) ?? undefined;
-              lanPreviewEndpoint = lanPreviewDirect?.endpoint;
-              lanPreviewAvailable = lanPreviewDirect !== undefined;
-            } catch (error) {
-              lanPreviewAvailable = false;
-              logger.warn(
-                {
-                  code: "PREVIEW_LAN_UNAVAILABLE",
-                  cause: (error as NodeJS.ErrnoException | undefined)?.code,
-                },
-                "Owner LAN preview listener is unavailable",
-              );
-            }
+            const bindLanPreview = async (): Promise<void> => {
+              try {
+                lanPreviewDirect =
+                  (await previewComposition.previewLanSettings.start((selection) =>
+                    startDirectPreviewListener(
+                      selection,
+                      daemonKeyPair.keyPair,
+                      privatePreview,
+                      "lan",
+                    ),
+                  )) ?? undefined;
+                lanPreviewEndpoint = lanPreviewDirect?.endpoint;
+                lanPreviewAvailable = lanPreviewDirect !== undefined;
+              } catch (error) {
+                lanPreviewAvailable = false;
+                logger.warn(
+                  {
+                    code: "PREVIEW_LAN_UNAVAILABLE",
+                    cause: (error as NodeJS.ErrnoException | undefined)?.code,
+                  },
+                  "Owner LAN preview listener is unavailable",
+                );
+              }
+            };
+            ownerLanRearm = createOwnerLanRearm({
+              selection: () => ownerLanSettings.bindableSelection(),
+              start: bindOwnerLan,
+              onRearmed: () => {
+                logger.info("Owner LAN listener reopened");
+                // Held back with it at startup, so it opens with it.
+                if (!lanPreviewDirect) void bindLanPreview();
+              },
+            });
+            await firewall.refresh();
+            if (!(await bindOwnerLan())) ownerLanRearm.schedule();
+            await bindLanPreview();
             // Overlay reconnect is owner opt-in and off by default (owner-overlay-host.ts).
             await ownerOverlay.start({
               listen: openOwnerOverlayDoor({

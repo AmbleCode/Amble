@@ -3,18 +3,19 @@
 # WebRTC UDP). Until someone answers, direct LAN is blocked, and the modal sits over the app.
 #
 # This script owns ONE inbound allow rule per installed executable, keyed by program path:
-#   -Action Add     removes this script's own rules for the given programs, then adds
-#                   "Amble" inbound allow, Program=<exe>, Profile=Private,Domain (no port,
-#                   no any-program rule). Remove-then-add makes an upgrade idempotent.
-#   -Action Remove  removes the rules named -RuleName whose program is one of -Exe.
-# The rule was named "Lyre" before the 2026-11-06 Amble rename. Rules carrying a name in
-# -LegacyRuleName are this script's own older rules and are removed and counted like the
-# current ones, so an upgrade leaves one rule, not two. Nothing else is touched.
-# It never touches a rule with another name or another program, and it does nothing unless
-# elevated (an all-users install, or the single UAC prompt of an interactive per-user
-# install). A failure never blocks the installer: output is one `key=value` line, exit 0.
+#   -Action Add     removes this script's own rules and any inbound BLOCK rule for the programs
+#                   (Windows writes block rules when its own prompt is dismissed, and they win
+#                   over an allow), then adds "Amble" inbound allow, Program=<exe>,
+#                   Profile=Private,Domain (never Public, no port or any-program rule).
+#   -Action Remove  removes every inbound rule for the programs: they are being uninstalled.
+#   -Action CheckAdd / CheckRemove  print needed=1 or needed=0. Reads need no elevation.
+# The rule was named "Lyre" before the 2026-11-06 Amble rename; -LegacyRuleName covers it.
+# -Exe takes one string per program or several joined with "|": Windows PowerShell passes a
+# comma list given to -File as one string. A rule for another program is never touched.
+# Changes need elevation (an all-users install, or one UAC prompt). A failure never blocks the
+# installer: output is one `key=value` line, exit 0.
 param(
-  [Parameter(Mandatory = $true)][ValidateSet('Add', 'Remove', 'Check')][string]$Action,
+  [Parameter(Mandatory = $true)][ValidateSet('Add', 'Remove', 'CheckAdd', 'CheckRemove')][string]$Action,
   [Parameter(Mandatory = $true)][string[]]$Exe,
   [string]$RuleName = 'Amble',
   [string[]]$LegacyRuleName = @('Lyre'),
@@ -33,17 +34,13 @@ if (-not (Test-Path -LiteralPath Function:\Test-Elevated)) {
   }
 }
 
-function Remove-OwnRules([string]$Program) {
-  $removed = 0
-  $filters = @(Get-NetFirewallApplicationFilter -Program $Program -ErrorAction SilentlyContinue)
-  foreach ($filter in $filters) {
+$programs = @($Exe | ForEach-Object { $_ -split '\|' } | Where-Object { $_ })
+
+function Get-InboundRules([string]$Program) {
+  foreach ($filter in @(Get-NetFirewallApplicationFilter -Program $Program -ErrorAction SilentlyContinue)) {
     $rule = $filter | Get-NetFirewallRule -ErrorAction SilentlyContinue
-    if ($rule -and $OwnRuleNames -contains "$($rule.DisplayName)") {
-      $rule | Remove-NetFirewallRule -ErrorAction Stop
-      $removed++
-    }
+    if ($rule -and "$($rule.Direction)" -eq 'Inbound') { $rule }
   }
-  $removed
 }
 
 try {
@@ -51,17 +48,23 @@ try {
     Write-Output 'skipped=firewall-cmdlets-unavailable'
     exit 0
   }
-  if ($Action -eq 'Check') {
-    # Reads need no elevation. Lets a per-user install skip the UAC prompt when the rule
-    # already exists (Add: all present; Remove: none present).
-    $present = 0
-    foreach ($program in $Exe) {
-      foreach ($filter in @(Get-NetFirewallApplicationFilter -Program $program -ErrorAction SilentlyContinue)) {
-        $rule = $filter | Get-NetFirewallRule -ErrorAction SilentlyContinue
-        if ($rule -and $OwnRuleNames -contains "$($rule.DisplayName)") { $present++ }
-      }
+  if ($Action -eq 'CheckAdd') {
+    # Needed when an installed program has no allow rule, or a block rule overrides it.
+    $needed = 0
+    foreach ($program in $programs) {
+      if (-not (Test-Path -LiteralPath $program)) { continue }
+      $rules = @(Get-InboundRules $program)
+      $allowed = @($rules | Where-Object { "$($_.Action)" -eq 'Allow' }).Count
+      $blocked = @($rules | Where-Object { "$($_.Action)" -eq 'Block' }).Count
+      if ($allowed -eq 0 -or $blocked -gt 0) { $needed = 1 }
     }
-    Write-Output "present=$present"
+    Write-Output "needed=$needed"
+    exit 0
+  }
+  if ($Action -eq 'CheckRemove') {
+    $needed = 0
+    foreach ($program in $programs) { if (@(Get-InboundRules $program).Count) { $needed = 1 } }
+    Write-Output "needed=$needed"
     exit 0
   }
   if (-not (Test-Elevated)) {
@@ -70,8 +73,15 @@ try {
   }
   $removed = 0
   $created = 0
-  foreach ($program in $Exe) {
-    $removed += Remove-OwnRules $program
+  $ownNames = @($RuleName) + @($LegacyRuleName)
+  foreach ($program in $programs) {
+    foreach ($rule in @(Get-InboundRules $program)) {
+      $own = $ownNames -contains "$($rule.DisplayName)"
+      if ($Action -eq 'Remove' -or $own -or "$($rule.Action)" -eq 'Block') {
+        $rule | Remove-NetFirewallRule -ErrorAction Stop
+        $removed++
+      }
+    }
     # Add only for an executable that exists; the older names are absent after migration.
     if ($Action -eq 'Add' -and (Test-Path -LiteralPath $program)) {
       [void](New-NetFirewallRule -DisplayName $RuleName -Direction Inbound -Action Allow `
