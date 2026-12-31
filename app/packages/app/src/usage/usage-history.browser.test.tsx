@@ -123,15 +123,48 @@ it("offers history only when the host advertises it and refreshes on demand", as
 
   fixture.supported = true;
   await mount();
-  await vi.waitFor(() => expect(fixture.getUsageHistory).toHaveBeenCalledOnce());
+  // The range itself and the previous period it is compared with.
+  await vi.waitFor(() => expect(fixture.getUsageHistory).toHaveBeenCalledTimes(2));
   await vi.waitFor(() => expect(container.textContent).toContain("Refresh"));
   const refresh = Array.from(container.querySelectorAll('[role="button"]')).find((element) =>
     element.textContent?.includes("Refresh"),
   ) as HTMLElement | undefined;
   expect(refresh).toBeTruthy();
   await act(async () => refresh!.click());
-  await vi.waitFor(() => expect(fixture.getUsageHistory).toHaveBeenCalledTimes(2));
-  expect(fixture.getUsageHistory.mock.calls[1]?.[0]).toMatchObject({ refresh: true });
+  // Refresh re-reads the range, then the comparison.
+  await vi.waitFor(() => expect(fixture.getUsageHistory).toHaveBeenCalledTimes(4));
+  expect(fixture.getUsageHistory.mock.calls[2]?.[0]).toMatchObject({ refresh: true });
+});
+
+const press = (testID: string) =>
+  act(async () => (container.querySelector(`[data-testid="${testID}"]`) as HTMLElement).click());
+
+it("charts the whole of All time and switches the breakdown to time of day", async () => {
+  const day = (bucket: string) => ({ ...summary.buckets[0]!, bucket });
+  fixture.getUsageHistory.mockImplementation((input: { resolution: string }) =>
+    Promise.resolve({
+      ...summary,
+      buckets:
+        input.resolution === "hour"
+          ? [day("2026-12-17T09")]
+          : [day("2025-01-05"), day("2026-12-17")],
+    }),
+  );
+  await mount();
+  await vi.waitFor(() => expect(container.textContent).toContain("claude-opus-5-5"));
+  await press("usage-history-range-all");
+  await vi.waitFor(() => expect(container.textContent).toContain("by month"));
+  // The oldest usage is still on the chart.
+  expect(container.textContent).toContain("1/25");
+  expect(container.textContent).toContain("By cost type");
+  await press("usage-history-view-projects");
+  expect(container.textContent).toContain("No project");
+  await press("usage-history-view-hours");
+  await vi.waitFor(() =>
+    expect(fixture.getUsageHistory).toHaveBeenLastCalledWith(
+      expect.objectContaining({ resolution: "hour" }),
+    ),
+  );
 });
 
 it("shows an honest empty state when the range has no records", async () => {

@@ -5072,6 +5072,10 @@ commit c364ba46), MIT License, Copyright (c) 2026 Matchy. Parts of the scanner, 
 aggregation are in turn ported from T3 Code (https://github.com/pingdotgg/t3code), MIT License,
 Copyright (c) 2026 T3 Tools Inc.
 
+USAGE LIMIT PACE MARKER, built into Amble
+Adapted from Usage Pace (https://github.com/themattvision/paseo-usage-pace, commit f7ad1e5),
+MIT License, Copyright (c) 2026 Matteo Zampieri.
+
 GIT HISTORY, built into Amble
 Adapted from paseo-git-tree (https://github.com/ZFhuang/paseo-git-tree, commit 8c99642),
 MIT License, Copyright (c) 2025 Zifeng Huang.

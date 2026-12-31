@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { usagePace } from "./pace";
+import { usageLowLimit, usagePace, usagePaceMarker } from "./pace";
 import type { UsageWindow } from "./types";
 
 const day = "2026-11-20T";
@@ -54,5 +54,47 @@ describe("usage pace", () => {
     expect(usagePace(window, reading("10:01"), now)).toEqual({ kind: "unknown" });
     expect(usagePace(window, sampledAt, Date.parse(window.resetsAt!))).toEqual({ kind: "unknown" });
     expect(usagePace({ ...window, usedPct: 100 }, sampledAt, now)).toEqual({ kind: "reached" });
+  });
+});
+
+describe("usage pace marker", () => {
+  it("places even use at the share of the window that has passed", () => {
+    // 12:00 is two hours into the five-hour window that resets at 15:00.
+    const now = Date.parse(reading("12:00"));
+    expect(usagePaceMarker(window, reading("12:00"), now)).toEqual({ elapsedPct: 40, overPct: 25 });
+  });
+
+  it("has no marker without a current reading, a length or a future reset", () => {
+    const now = Date.parse(reading("12:00"));
+    expect(usagePaceMarker(window, null, now)).toBeNull();
+    expect(usagePaceMarker({ ...window, durationSeconds: undefined }, reading("12:00"), now)).toBe(
+      null,
+    );
+    expect(usagePaceMarker(window, reading("12:00"), Date.parse(reading("16:00")))).toBeNull();
+  });
+});
+
+describe("low limit warning", () => {
+  const at = reading("12:00");
+  const now = Date.parse(at);
+
+  it("warns at 10% or less left", () => {
+    expect(usageLowLimit({ ...window, usedPct: 92 }, at, now)).toEqual({
+      kind: "low",
+      remainingPct: 8,
+    });
+  });
+
+  it("warns for a run-out forecast only once half is used", () => {
+    expect(usageLowLimit(window, at, now)).toEqual({
+      kind: "runsOut",
+      at: `${day}13:04:36.923Z`,
+    });
+    expect(usageLowLimit({ ...window, usedPct: 45 }, at, now)).toBeNull();
+  });
+
+  it("stays quiet on a stale reading or a window that has reset", () => {
+    expect(usageLowLimit({ ...window, usedPct: 99 }, null, now)).toBeNull();
+    expect(usageLowLimit({ ...window, usedPct: 99 }, at, Date.parse(reading("16:00")))).toBeNull();
   });
 });

@@ -37,6 +37,7 @@ import { useUsageDisplay } from "./display";
 import { useSidebarUsageHost } from "./hosts";
 import { useUsageHostReports } from "./queries";
 import { UsageSourceIcon } from "./source-icon";
+import { useLowLimitWarning } from "./low-limit-warning";
 import { UsageMeter } from "./meter";
 import {
   choosePinnedUsageLayout,
@@ -73,6 +74,7 @@ function useUsageSidebarItemState(): UsageSidebarItemState {
     serverId: host.serverId,
     shouldPoll: active && isAppVisible,
   });
+  useLowLimitWarning(host.serverId, reports);
   const { preferences } = useUsageDisplay(reports);
   const sources = useMemo(
     () => resolvePinnedUsage(reports, preferences, t),
