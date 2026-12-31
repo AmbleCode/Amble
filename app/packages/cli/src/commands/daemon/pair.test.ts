@@ -6,6 +6,7 @@ import path from "node:path";
 import type { DaemonTarget } from "../../utils/daemon-target.js";
 import { describe, expect, test, vi } from "vitest";
 import { OWNER_PERMISSIONS } from "@getpaseo/server/owner-permissions";
+import { invitationPermissions } from "@getpaseo/protocol/invitation-permissions";
 
 import {
   runPairCommand,
@@ -33,7 +34,8 @@ const enabledOffer: PairingOffer = {
         enrollment: {
           kind: "amble-owner-v1",
           code: "one-time",
-          permissions: [...OWNER_PERMISSIONS],
+          // A real host trims the code to what every released app knows.
+          permissions: invitationPermissions(OWNER_PERMISSIONS),
         },
       }),
     ).toString("base64url"),
