@@ -13,7 +13,12 @@ import {
   SetupImportHostSection,
   useSetupImportHost,
 } from "@/features/knowledge-and-memory/setup-import";
-import { PluginGalleryMenu, PluginGalleryPage, type PluginGalleryView } from "@/plugins/gallery";
+import {
+  PluginGalleryMenu,
+  PluginGalleryPage,
+  usePluginUpdates,
+  type PluginGalleryView,
+} from "@/plugins/gallery";
 import { useHosts } from "@/runtime/host-runtime";
 import { hostDisplayName } from "@/types/host-connection";
 
@@ -62,6 +67,7 @@ export function ExplorePage({
   const { t } = useTranslation();
   const host = useHosts().find((profile) => profile.serverId === serverId);
   const computerName = host ? hostDisplayName(host) : serverId;
+  const updates = usePluginUpdates(serverId).data?.length ?? 0;
   const { available: canImport } = useSetupImportHost(serverId);
   const [tab, setTab] = useState<ExploreTab>("browse");
   const [filter, setFilter] = useState<ExploreFilter>(initialFilter);
@@ -94,7 +100,10 @@ export function ExplorePage({
               { value: "browse", label: t("settings.explore.browse"), testID: "explore-browse" },
               {
                 value: "installed",
-                label: t("settings.explore.installed"),
+                label:
+                  updates > 0
+                    ? t("settings.explore.installedUpdates", { updates })
+                    : t("settings.explore.installed"),
                 testID: "explore-installed",
               },
             ]}
