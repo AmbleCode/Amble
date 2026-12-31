@@ -3291,9 +3291,8 @@ export const frLocalePorted = {
         soft: "Doux",
       },
       activeDeviceFirst: {
-        title: "Notifier d’abord l’appareil que vous utilisez",
-        label: "Notifier d’abord l’appareil que vous utilisez",
-        hint: "L’appareil utilisé au cours des deux dernières minutes est notifié tout de suite. Les autres attendent 90 secondes et ne sont prévenus que pour les discussions non lues. Les demandes d’autorisation et les questions vont à tous les appareils en même temps.",
+        title: "Différer les alertes de fin et d’échec sur les autres appareils",
+        hint: "Pour chaque ordinateur activé, l’appareil utilisé ces 2 dernières minutes est prévenu en premier. Les autres attendent 90 secondes et ne sont prévenus que si la discussion est toujours non lue. Les demandes d’autorisation et les questions ne sont jamais différées.",
       },
       delivery: {
         title: "État de livraison",

@@ -616,9 +616,8 @@ export const enDelta = {
         soft: "Soft",
       },
       activeDeviceFirst: {
-        title: "Notify the device you're using first",
-        label: "Notify the device you're using first",
-        hint: "The device used in the last two minutes is notified at once. Others wait 90 seconds and only hear about unread chats. Permission requests and questions go to all devices at once.",
+        title: "Delay finished and failed alerts on other devices",
+        hint: "For each computer turned on, the device you used in the last 2 minutes is alerted first. Others wait 90 seconds and are alerted only if the chat is still unread. Permission requests and questions are never delayed.",
       },
       delivery: {
         title: "Delivery status",
