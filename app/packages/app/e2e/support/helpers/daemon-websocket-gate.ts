@@ -558,6 +558,8 @@ export async function installDaemonWebSocketGate(page: Page, options: { port?: n
       }
       if (request?.type === heldClientRequestType) {
         heldClientRequest = { server, frames: assembled.frames };
+        // Only the next one: a retry after a reconnect has to reach the host.
+        heldClientRequestType = null;
         resolveHeldClientRequest?.();
         resolveHeldClientRequest = null;
         return;

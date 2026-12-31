@@ -11,6 +11,7 @@ import { clickSettingsBackToWorkspace, openSettingsSection } from "../support/he
 import { TerminalE2EHarness } from "../support/helpers/terminal-dsl";
 import { getTerminalBufferText, waitForTerminalContent } from "../support/helpers/terminal-perf";
 import { openSidebarSettings } from "../support/helpers/quick-access";
+import { expectTerminalReconnected } from "../support/helpers/terminal-disconnect";
 
 const OSC11_CAPTURE_SCRIPT = `
 let captured = Buffer.alloc(0);
@@ -638,10 +639,13 @@ test.describe("Terminal protocol queries", () => {
       await upload.waitUntilHeld();
 
       await upload.disconnect();
-      await expect(page.getByTestId("app-toast-message")).toHaveText(
+      // The kept terminal also shows its "Reconnecting" toast.
+      await expect(page.getByTestId("app-toast").getByTestId("app-toast-message")).toHaveText(
         "Failed to paste file: Host is not connected",
       );
 
+      // Input typed while the host is away is dropped, so wait for the terminal to be back.
+      await expectTerminalReconnected(page);
       await typeLine(page, "after");
       await expectTerminalOutput(terminal.id, "TYPED:after");
       expect(await terminalOutput(terminal.id)).not.toContain(fileRead(pngBytes(8), "upload"));

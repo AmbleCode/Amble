@@ -1742,7 +1742,8 @@ it.each([
   { version: 4, rows: "empty", savedWorkspaces: [], savedProjects: [] },
   { version: 4, rows: "partial", savedWorkspaces: [0], savedProjects: [1] },
 ])(
-  "loads and resumes a version-$version checkpoint with $rows directory rows",
+  // Paseo resumes any version-5 cursor; Amble only when the saved rows are complete.
+  "loads a version-$version checkpoint with $rows directory rows and refreshes what is missing",
   async ({ version, rows, savedWorkspaces, savedProjects }) => {
     const serverId = `directory-v${version}-${rows}`;
     serverIds.add(serverId);
@@ -1875,8 +1876,9 @@ it.each([
 
     try {
       const saved = { workspaces: cachedWorkspaces, projects: cachedProjects };
-      const expected = version === 4 ? { workspaces, projects } : saved;
-      await run(version === 4 ? {} : cursor, saved, expected);
+      const resumes = version === 5 && rows === "complete";
+      const expected = resumes ? saved : { workspaces, projects };
+      await run(resumes ? cursor : {}, saved, expected);
       const [checkpoint] = await storage.read(serverId, ["checkpoint"]);
       expect(JSON.parse(checkpoint.payload)).toMatchObject({
         version: 5,
