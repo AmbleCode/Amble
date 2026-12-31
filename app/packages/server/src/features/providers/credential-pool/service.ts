@@ -151,6 +151,7 @@ export class CredentialPoolService {
     switch (msg.operation) {
       case "list":
         // A copy that just signed in is listed at once rather than on the next pass.
+        await runtime.refreshCopies();
         runtime.mirrorNow();
         await runtime.refreshKeychain();
         // A new chat opening lists the pool; its start order uses each sign-in's room.
@@ -247,6 +248,7 @@ export class CredentialPoolService {
     const { runtime } = this.options;
     const connectionId = runtime.connectionIdFor(provider, id);
     const inUse = !!connectionId && ((await this.options.isAccountInUse?.(connectionId)) ?? false);
+    await runtime.refreshCopies();
     const outcome = runtime.replaceAccount(provider, id, copyId, inUse);
     if (outcome === "not-signed-in")
       return { diagnostic: "The new sign-in did not finish, so nothing was replaced." };

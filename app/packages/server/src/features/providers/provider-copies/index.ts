@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { access, readFile } from "node:fs/promises";
 import path from "node:path";
 
 /**
@@ -54,12 +54,32 @@ export function configuredSubscriptionCopy(
  * Whether the copy's folder holds a sign-in. Nothing secret is read. Claude Code on macOS keeps the
  * tokens in the Keychain, so the account it records in `.claude.json` counts too.
  */
-export function copySignedIn(copy: SubscriptionCopy): boolean {
-  if (copy.provider === "codex") return existsSync(path.join(copy.home, "auth.json"));
-  if (existsSync(path.join(copy.home, ".credentials.json"))) return true;
+async function readSignIn(copy: SubscriptionCopy): Promise<boolean> {
+  const exists = (name: string) =>
+    access(path.join(copy.home, name)).then(
+      () => true,
+      () => false,
+    );
+  if (copy.provider === "codex") return exists("auth.json");
+  if (await exists(".credentials.json")) return true;
   try {
-    return readFileSync(path.join(copy.home, ".claude.json"), "utf8").includes('"oauthAccount"');
+    const account = await readFile(path.join(copy.home, ".claude.json"), "utf8");
+    return account.includes('"oauthAccount"');
   } catch {
     return false;
   }
+}
+
+const signedInCopies = new Set<string>();
+const signInKey = (copy: SubscriptionCopy) => `${copy.provider}:${copy.home}`;
+
+/** Read the copy's folder again and remember the answer for `copySignedIn`. */
+export async function refreshCopySignIn(copy: SubscriptionCopy): Promise<void> {
+  if (await readSignIn(copy)) signedInCopies.add(signInKey(copy));
+  else signedInCopies.delete(signInKey(copy));
+}
+
+/** The answer of the last read. A copy not read yet counts as signed out. */
+export function copySignedIn(copy: SubscriptionCopy): boolean {
+  return signedInCopies.has(signInKey(copy));
 }

@@ -668,6 +668,12 @@ function composerDisabled(dot: Dot, data: DotsData): boolean {
   return !dot.name.trim() || data.chats.length >= CHAT_LIMIT;
 }
 
+/** The notification control of the shown chat, once it has an agent. */
+function ShownChatNotifications({ selection }: { selection: BotsConversationSelection | null }) {
+  if (selection?.target?.kind !== "agent") return null;
+  return <ChatNotifications serverId={selection.serverId} agentId={selection.target.agentId} />;
+}
+
 export function BotsChat({
   data,
   dot,
@@ -840,12 +846,7 @@ export function BotsChat({
             size={size}
             hideLabel={hideInlineLabels}
           />
-          {shownSelection?.target?.kind === "agent" ? (
-            <ChatNotifications
-              serverId={shownSelection.serverId}
-              agentId={shownSelection.target.agentId}
-            />
-          ) : null}
+          <ShownChatNotifications selection={shownSelection} />
           <HeaderExtras
             compact={size === "compact"}
             watch={watch}

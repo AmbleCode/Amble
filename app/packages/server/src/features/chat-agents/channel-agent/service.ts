@@ -205,6 +205,20 @@ const PROMPT_PLATFORMS: ReadonlySet<string> = new Set([
 ]);
 const isPromptPlatform = (platform: string): platform is ChannelPromptPlatform =>
   PROMPT_PLATFORMS.has(platform);
+type ChannelCredentials = ChannelAgentConnectionConfig["credentials"];
+type AppIdCredentials = Extract<
+  ChannelCredentials,
+  { platform: "feishu" | "dingtalk" | "wecom" | "qq" }
+>;
+const APP_ID_PLATFORMS = new Set<string>(["feishu", "dingtalk", "wecom", "qq"]);
+const hasAppId = (credential: ChannelCredentials): credential is AppIdCredentials =>
+  APP_ID_PLATFORMS.has(credential.platform);
+const appIdIdentity = (credential: AppIdCredentials) => {
+  if (credential.platform === "feishu") return `feishu:${credential.region}:${credential.appId}`;
+  if (credential.platform === "dingtalk") return `dingtalk:${credential.clientId}`;
+  if (credential.platform === "wecom") return `wecom:${credential.botId}`;
+  return `qq:${credential.appId}`;
+};
 const botIdentity = (connection: ChannelAgentConnectionConfig) => {
   const credential = connection.credentials;
   if (credential.platform === "telegram") return `telegram:${credential.botToken.split(":")[0]}`;
@@ -226,10 +240,7 @@ const botIdentity = (connection: ChannelAgentConnectionConfig) => {
     return `zulip:${new URL(credential.serverUrl).host}:${credential.email.toLowerCase()}`;
   if (credential.platform === "rocketchat")
     return `rocketchat:${new URL(credential.serverUrl).host}:${credential.userId}`;
-  if (credential.platform === "feishu") return `feishu:${credential.region}:${credential.appId}`;
-  if (credential.platform === "dingtalk") return `dingtalk:${credential.clientId}`;
-  if (credential.platform === "wecom") return `wecom:${credential.botId}`;
-  if (credential.platform === "qq") return `qq:${credential.appId}`;
+  if (hasAppId(credential)) return appIdIdentity(credential);
   if (credential.platform === "irc")
     return `irc:${credential.server.toLowerCase()}:${credential.nickname.toLowerCase()}`;
   if (credential.platform === "nextcloud-talk")
