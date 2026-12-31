@@ -97,7 +97,7 @@ export class VoiceApprovals {
       return "consume";
     if (startedAt > entry.openedAt + VOICE_ANSWER_WINDOW_MS) {
       if (!explicit) return "pass";
-      void this.speak("The time to answer by voice has passed. Check your iPhone.");
+      void this.speak("The time to answer by voice has passed.");
       return "consume";
     }
     const answer = matchVoiceAnswer(text, entry.request);
@@ -112,7 +112,7 @@ export class VoiceApprovals {
       done = "Answered.";
     }
     if (!response) {
-      void this.speak("That cannot be done by voice. Check your iPhone.");
+      void this.speak("That cannot be done by voice.");
       return "consume";
     }
     // Used once: a repeat of the phrase finds nothing to answer.
@@ -121,7 +121,7 @@ export class VoiceApprovals {
       await this.options.source.respond(this.options.agentId, entry.request.requestId, response);
     } catch (error) {
       this.options.logger.warn({ err: error }, "A spoken answer was refused");
-      done = "That could not be answered by voice. Check your iPhone.";
+      done = "That could not be answered by voice.";
     }
     void this.speak(done);
     return "consume";

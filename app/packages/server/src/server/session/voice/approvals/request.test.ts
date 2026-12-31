@@ -39,6 +39,10 @@ describe("what voice may answer", () => {
     const off = describeVoiceRequest([tool()], { allowByVoice: false });
     expect(off?.allow).toBeNull();
     expect(off?.spoken).toContain("you can only refuse");
+    expect(off?.spoken).not.toMatch(/\b(iphone|phone)\b/i);
+    expect(describeVoiceRequest([question()], { allowByVoice: true })?.spoken).not.toMatch(
+      /\bphone\b/i,
+    );
   });
 
   test("reads punctuation and capitals, which speech would otherwise drop", () => {

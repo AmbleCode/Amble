@@ -162,8 +162,9 @@ enum CarPlayBrowseTemplateFactory {
   ) -> [CPGridButton] {
     visibleIndices(bots, cap: maximumGridBots) { $0.id == selectedBotId }.map { index in
       let bot = bots[index]
+      // A grid button has only a title, so the state joins the name where it fits.
       return CPGridButton(
-        titleVariants: [bot.name],
+        titleVariants: bot.state.map { ["\(bot.name) · \($0)", bot.name] } ?? [bot.name],
         image: botPicture(bot) ?? symbolImage("person.crop.circle.fill")
       ) { _ in
         CarPlayMainThread.run { handlers.callBot(bot.id) }
@@ -173,8 +174,7 @@ enum CarPlayBrowseTemplateFactory {
 
   static func setVoiceEmptyText(_ voice: CPListTemplate, placeholder: String?) {
     voice.emptyViewTitleVariants = [placeholder ?? "No computers or Bots"]
-    voice.emptyViewSubtitleVariants =
-      placeholder == nil ? ["Add a computer in Amble on your iPhone."] : []
+    voice.emptyViewSubtitleVariants = []
   }
 
   private static func newVoiceCallItem(handlers: CarPlayBrowseHandlers) -> CPListItem {
@@ -228,6 +228,9 @@ enum CarPlayBrowseTemplateFactory {
   /// New voice call, then pinned and recent chats. `placeholder` stands in for the chats while
   /// none are listed because the phone is still loading, signed out or offline. `attachedChatID`
   /// is the chat Listen talks in, which the list marks like what is playing.
+  ///
+  /// The car discards rows past its limit, counted across sections, so the rows are handed out
+  /// here: New voice call, Continue, pinned chats, shortcuts, then recent chats.
   static func chatSections(
     chats: AmbleCarPlaySnapshot,
     placeholder: String?,
@@ -242,8 +245,17 @@ enum CarPlayBrowseTemplateFactory {
           image: botPicture(for: chat.botId, in: chats.bots) ?? symbolImage("bubble.left.fill")
         ) { handlers.openChat(chat) })
     }
-    var sections = [CPListSection(items: top)]
-    if let shortcuts = chats.shortcuts, !shortcuts.isEmpty {
+    var room = max(0, drivingItemCap - top.count)
+    func take<Row>(_ rows: [Row]) -> [Row] {
+      let taken = Array(rows.prefix(room))
+      room -= taken.count
+      return taken
+    }
+    let pinned = take(chats.pinnedChats)
+    let shortcuts = take(chats.shortcuts ?? [])
+    let recent = take(chats.recentChats)
+    var sections = [CPListSection(items: Array(top.prefix(drivingItemCap)))]
+    if !shortcuts.isEmpty {
       sections.append(
         CPListSection(
           items: shortcuts.map { shortcut in
@@ -255,23 +267,23 @@ enum CarPlayBrowseTemplateFactory {
           sectionIndexTitle: nil
         ))
     }
-    if !chats.pinnedChats.isEmpty {
+    if !pinned.isEmpty {
       sections.append(
         CPListSection(
-          items: chatItems(chats.pinnedChats, bots: chats.bots, attachedChatID: attachedChatID, handlers: handlers),
+          items: chatItems(pinned, bots: chats.bots, attachedChatID: attachedChatID, handlers: handlers),
           header: "Pinned",
           sectionIndexTitle: nil
         ))
     }
-    if !chats.recentChats.isEmpty {
+    if !recent.isEmpty {
       sections.append(
         CPListSection(
-          items: chatItems(chats.recentChats, bots: chats.bots, attachedChatID: attachedChatID, handlers: handlers),
+          items: chatItems(recent, bots: chats.bots, attachedChatID: attachedChatID, handlers: handlers),
           header: "Recent",
           sectionIndexTitle: nil
         ))
     }
-    if let placeholder, chats.pinnedChats.isEmpty, chats.recentChats.isEmpty {
+    if let placeholder, chats.pinnedChats.isEmpty, chats.recentChats.isEmpty, room > 0 {
       let waiting = CPListItem(text: placeholder, detailText: nil)
       waiting.isEnabled = false
       sections.append(CPListSection(items: [waiting]))
@@ -331,14 +343,15 @@ enum CarPlayBrowseTemplateFactory {
     return item
   }
 
-  /// Agents that wait for the person, then those working.
+  /// Agents that wait for the person, then those working, then idle ones.
   static func jobSections(
     jobs: [AmbleCarPlaySnapshot.Job], handlers: CarPlayBrowseHandlers
   ) -> [CPListSection] {
     let items = jobs.prefix(drivingItemCap).map { job in
-      row(
+      let quiet = job.idle == true ? "bubble.left.fill" : "clock.fill"
+      return row(
         job.title, detail: job.detail,
-        image: symbolImage(job.needsYou ? "exclamationmark.circle.fill" : "clock.fill")
+        image: symbolImage(job.needsYou ? "exclamationmark.circle.fill" : quiet)
       ) { handlers.openJob(job) }
     }
     return items.isEmpty ? [] : [CPListSection(items: items)]
@@ -352,15 +365,22 @@ enum CarPlayBrowseTemplateFactory {
     answer: @escaping @MainActor (AmbleCarPlaySnapshot.Choice) -> Void,
     talk: @escaping @MainActor () -> Void
   ) -> CPListTemplate {
-    let lines = wrapped(job.message ?? "Answer this one on your iPhone.", width: 55)
-    let message = stride(from: 0, to: lines.count, by: 2).map { index in
+    let lines = wrapped(job.message ?? "This can't be answered here.", width: 55)
+    var message = stride(from: 0, to: lines.count, by: 2).map { index in
       let item = CPListItem(
         text: lines[index], detailText: index + 1 < lines.count ? lines[index + 1] : nil)
       // Enabled so it reads at full strength; a tap does nothing.
       item.handler = { _, completion in completion() }
       return item
     }
-    var actions = (job.choices ?? []).map { choice in
+    // With a car limit too small for all of it, only refusing and talking stay: an answer is
+    // never offered beside a request that is cut off.
+    var choices = job.choices ?? []
+    if message.count + choices.count + 1 > drivingItemCap {
+      choices = choices.filter { $0.destructive }
+      message = Array(message.prefix(max(0, drivingItemCap - choices.count - 1)))
+    }
+    var actions = choices.map { choice in
       row(
         choice.label, detail: nil,
         image: symbolImage(choice.destructive ? "xmark.circle.fill" : "checkmark.circle.fill")
@@ -395,7 +415,7 @@ enum CarPlayBrowseTemplateFactory {
   static func jobsTemplate(handlers: CarPlayBrowseHandlers) -> CPListTemplate {
     let template = CPListTemplate(title: "Inbox", sections: [])
     template.emptyViewTitleVariants = ["Nothing waiting"]
-    template.emptyViewSubtitleVariants = ["Agents show here while they work or need you."]
+    template.emptyViewSubtitleVariants = ["Your agents show here."]
     return template
   }
 

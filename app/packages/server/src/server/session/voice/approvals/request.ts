@@ -184,7 +184,7 @@ function describeTool(
   return {
     spoken: allow
       ? `Permission needed ${what}. To allow it once, say Amble allow once. To refuse, say Amble deny.`
-      : `Permission needed ${what}. By voice you can only refuse: say Amble deny, or check your iPhone.`,
+      : `Permission needed ${what}. By voice you can only refuse: say Amble deny.`,
     allow,
   };
 }
@@ -227,7 +227,7 @@ function describeQuestion(
   return {
     spoken: choices.length
       ? `A question. ${question} ${listed} To answer, say Amble and the option. To dismiss it, say Amble deny.`
-      : `A question. ${question} Answer it on your iPhone, or say Amble deny.`,
+      : `A question. ${question} It cannot be answered by voice. To dismiss it, say Amble deny.`,
     options: choices,
   };
 }
