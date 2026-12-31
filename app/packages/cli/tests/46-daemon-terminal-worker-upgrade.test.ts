@@ -541,7 +541,9 @@ try {
     () => "daemon stop left the newer worker or its terminal running",
   );
   assert.deepEqual(workerRecords(), [], "no worker record is left");
-  assert.deepEqual(runtimeCopies(), [ownRuntime], "only B's own copy is kept");
+  // A's daemon, which left this worker, already dropped B's unused copy, and B made no new one
+  // while the newer worker held the home.
+  assert.deepEqual(runtimeCopies(), [], "no copy is left");
   console.log("✓ reported, untouched, closed by stop\n");
   passed = true;
 } finally {
