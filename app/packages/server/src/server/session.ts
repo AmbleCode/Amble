@@ -3706,6 +3706,22 @@ export class Session {
           },
           interruptAgentIfRunning: (agentId) => this.interruptAgentIfRunning(agentId),
           hasActiveAgentRun: (agentId) => this.hasActiveAgentRun(agentId),
+          approvals: {
+            // Site sign-in prompts carry credentials and are answered on screen only.
+            pending: (agentId) =>
+              [...(this.agentManager.getAgent(agentId)?.pendingPermissions.values() ?? [])].filter(
+                (request) => !this.agentManager.hasSitePrompt(agentId, request.id),
+              ),
+            subscribe: (agentId, onChange) =>
+              this.agentManager.subscribe(() => onChange(), { agentId }),
+            respond: (agentId, requestId, response) =>
+              this.answerPermissionByVoice({
+                type: "agent_permission_response",
+                agentId,
+                requestId,
+                response,
+              }),
+          },
         },
         logger: this.sessionLogger,
         sessionId: this.sessionId,
@@ -12363,6 +12379,33 @@ export class Session {
       });
       throw error;
     }
+  }
+
+  /**
+   * A spoken answer passes the checks a tapped one does. It is never the Owner's own tap, so
+   * it cannot allow anything in a shared chat.
+   */
+  private async answerPermissionByVoice(
+    message: Extract<SessionInboundMessage, { type: "agent_permission_response" }>,
+  ): Promise<void> {
+    const { agentId, requestId, response } = message;
+    const lockMs = ambleUiLockWindow(message);
+    if (lockMs > 0 && this.computerUse?.isAmbleUnderControl(lockMs))
+      throw new Error(AMBLE_UI_LOCKED);
+    if (
+      !this.authorization.allowsInbound(message) ||
+      (this.isLimitedDevice() && !(await this.deviceMayName(message)))
+    )
+      throw new Error(`Session is not authorized for ${message.type}`);
+    if (response.behavior !== "deny") await this.assertDeviceMaySpeakInto(agentId);
+    await respondToAgentPermission({
+      agentManager: this.agentManager,
+      agentId,
+      requestId,
+      response,
+      logger: this.sessionLogger,
+      ownerDecision: false,
+    });
   }
 
   private async handleDirectorySuggestionsRequest(msg: DirectorySuggestionsRequest): Promise<void> {

@@ -32,6 +32,9 @@ import {
   type FileTransferFrame,
 } from "@getpaseo/protocol/binary-frames/index";
 import { Session } from "./session.js";
+import { AgentManager } from "./agent/agent-manager.js";
+import type { AgentPermissionRequest } from "./agent/agent-sdk-types.js";
+import type { VoiceApprovalSource } from "./session/voice/approvals/index.js";
 import { createServer } from "node:net";
 import { TunnelManager } from "./tunnels/index.js";
 import { WorkspaceScriptRuntimeStore } from "./workspace-script-runtime-store.js";
@@ -93,6 +96,7 @@ import {
   createProviderSnapshot,
   createProviderSnapshotManagerStub,
 } from "./test-utils/session-stubs.js";
+import { createStub } from "./test-utils/class-mocks.js";
 import { isPlatform } from "../test-utils/platform.js";
 import {
   GitHubAuthenticationError,
@@ -399,6 +403,10 @@ interface SessionForTestOptions {
   messageReceipts?: SessionOptions["messageReceipts"];
   isRemote?: boolean;
   tunnelManager?: SessionOptions["tunnelManager"];
+  computerUse?: SessionOptions["computerUse"];
+  deviceToggles?: SessionOptions["deviceToggles"];
+  principalId?: SessionOptions["principalId"];
+  revalidatePrincipal?: SessionOptions["revalidatePrincipal"];
 }
 
 function createSourceMessageHandler(
@@ -532,6 +540,10 @@ function createSessionForTest(options: SessionForTestOptions = {}): Session {
     permissions: options.permissions ?? OWNER_PERMISSIONS,
     isRemote: options.isRemote,
     tunnelManager: options.tunnelManager,
+    computerUse: options.computerUse,
+    deviceToggles: options.deviceToggles,
+    principalId: options.principalId,
+    revalidatePrincipal: options.revalidatePrincipal,
   };
   if (options.sendToSource) sessionOptions.onMessageToSource = options.sendToSource;
   return new Session(sessionOptions);
@@ -9621,5 +9633,150 @@ describe("agent follow-up modes in Session", () => {
     } finally {
       await harness.cleanup();
     }
+  });
+});
+
+describe("spoken permission answers (car call)", () => {
+  const VOICE_CHAT = "11111111-1111-4111-8111-111111111111";
+  const command: AgentPermissionRequest = {
+    id: "r1",
+    provider: "claude",
+    name: "Bash",
+    kind: "tool",
+    input: { command: "git push" },
+  };
+  const signIn: AgentPermissionRequest = { ...command, id: "site-1", kind: "question" };
+
+  /** The approvals a real Session hands its voice calls. */
+  function voiceApprovals(options: SessionForTestOptions = {}) {
+    const respondToPermission = vi.fn(async (..._args: unknown[]) => undefined);
+    const assertMaySpeakInto = vi.fn(async () => {});
+    const session = createSessionForTest({
+      ...options,
+      agentManager: { respondToPermission, assertMaySpeakInto, ...options.agentManager },
+    });
+    const approvals = asSessionInternalsHelper<{
+      voiceSessions: { options: { host: { approvals: VoiceApprovalSource } } };
+    }>(session).voiceSessions.options.host.approvals;
+    const answer = (behavior: "allow" | "deny") =>
+      approvals.respond(VOICE_CHAT, "r1", { behavior });
+    return { session, approvals, answer, respondToPermission, assertMaySpeakInto };
+  }
+
+  test("reaches the agent without ever claiming to be the Owner's own tap", async () => {
+    const call = voiceApprovals();
+    await call.answer("allow");
+    await call.answer("deny");
+    expect(call.respondToPermission.mock.calls).toEqual([
+      [VOICE_CHAT, "r1", { behavior: "allow" }],
+      [VOICE_CHAT, "r1", { behavior: "deny" }],
+    ]);
+  });
+
+  test("refuses an allow while the computer is being controlled, and takes a deny", async () => {
+    const call = voiceApprovals({
+      computerUse: createStub<NonNullable<SessionOptions["computerUse"]>>({
+        isAmbleUnderControl: () => true,
+      }),
+    });
+    await expect(call.answer("allow")).rejects.toThrow("COMPUTER_USE_AMBLE_CONTROL_ACTIVE");
+    expect(call.respondToPermission).not.toHaveBeenCalled();
+    await call.answer("deny");
+    expect(call.respondToPermission).toHaveBeenCalledTimes(1);
+  });
+
+  test("refuses both answers from a connection that may not answer requests", async () => {
+    const call = voiceApprovals({ permissions: ["workspace.read"] });
+    await expect(call.answer("allow")).rejects.toThrow("not authorized");
+    await expect(call.answer("deny")).rejects.toThrow("not authorized");
+    expect(call.respondToPermission).not.toHaveBeenCalled();
+  });
+
+  test("follows a limited device's toggles", async () => {
+    const reading = voiceApprovals({ deviceToggles: () => new Set(["chats.read"] as const) });
+    await expect(reading.answer("allow")).rejects.toThrow("not authorized");
+    await expect(reading.answer("deny")).rejects.toThrow("not authorized");
+    expect(reading.respondToPermission).not.toHaveBeenCalled();
+
+    const sending = voiceApprovals({ deviceToggles: () => new Set(["chats.send"] as const) });
+    await sending.answer("allow");
+    expect(sending.respondToPermission).toHaveBeenCalledTimes(1);
+  });
+
+  test("refuses when the limited device may not name what it asks for", async () => {
+    const call = voiceApprovals({ deviceToggles: () => new Set(["chats.send"] as const) });
+    // No folder rule covers a permission answer today; the check must still be asked.
+    const mayName = vi
+      .spyOn(
+        asSessionInternalsHelper<{ deviceMayName(): Promise<boolean> }>(call.session),
+        "deviceMayName",
+      )
+      .mockResolvedValue(false);
+    await expect(call.answer("allow")).rejects.toThrow("not authorized");
+    expect(mayName).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "agent_permission_response", requestId: "r1" }),
+    );
+    expect(call.respondToPermission).not.toHaveBeenCalled();
+  });
+
+  test("lets a paired device that may not speak into the chat only deny", async () => {
+    const assertMaySpeakInto = vi.fn(async () => {
+      throw new Error("may not speak into this chat");
+    });
+    const call = voiceApprovals({
+      isRemote: true,
+      principalId: "paired-phone",
+      revalidatePrincipal: () => ({ permissions: OWNER_PERMISSIONS }),
+      agentManager: { assertMaySpeakInto },
+    });
+    await expect(call.answer("allow")).rejects.toThrow("may not speak into this chat");
+    expect(assertMaySpeakInto).toHaveBeenCalledWith(
+      [{ kind: "device", principalId: "paired-phone" }],
+      VOICE_CHAT,
+    );
+    expect(call.respondToPermission).not.toHaveBeenCalled();
+    await call.answer("deny");
+    expect(call.respondToPermission).toHaveBeenCalledExactlyOnceWith(VOICE_CHAT, "r1", {
+      behavior: "deny",
+    });
+  });
+
+  test("cannot allow anything in a shared chat", async () => {
+    const native = vi.fn(async () => undefined);
+    // The real manager check, over just enough of a shared chat.
+    const manager = {
+      requireAgent: () => ({
+        inFlightPermissionResponses: new Set(),
+        session: { respondToPermission: native },
+      }),
+      workspaceShare: { isShared: () => true },
+    };
+    const respondToPermission = vi.fn((...args: unknown[]) =>
+      Reflect.apply(AgentManager.prototype.respondToPermission, manager, args),
+    );
+    const call = voiceApprovals({ agentManager: { respondToPermission } });
+    await expect(call.answer("allow")).rejects.toThrow("OWNER_APPROVAL_REQUIRED");
+    expect(respondToPermission.mock.calls).toEqual([[VOICE_CHAT, "r1", { behavior: "allow" }]]);
+    expect(native).not.toHaveBeenCalled();
+  });
+
+  test("never offers a site sign-in prompt", () => {
+    const sitePrompts = new Map([[VOICE_CHAT, new Map([[signIn.id, signIn]])]]);
+    const call = voiceApprovals({
+      agentManager: {
+        getAgent: () => ({
+          pendingPermissions: new Map([
+            [command.id, command],
+            [signIn.id, signIn],
+          ]),
+        }),
+        hasSitePrompt: (agentId: string, requestId: string) =>
+          Reflect.apply(AgentManager.prototype.hasSitePrompt, { sitePrompts }, [
+            agentId,
+            requestId,
+          ]),
+      },
+    });
+    expect(call.approvals.pending(VOICE_CHAT)).toEqual([command]);
   });
 });

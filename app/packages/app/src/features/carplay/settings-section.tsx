@@ -30,6 +30,8 @@ function CarPlaySettingsBody() {
   }, []);
   const callOnOpen = useCarPlayShortcuts((state) => state.callOnOpen);
   const setCallOnOpen = useCarPlayShortcuts((state) => state.setCallOnOpen);
+  const allowByVoice = useCarPlayShortcuts((state) => state.allowByVoice);
+  const setAllowByVoice = useCarPlayShortcuts((state) => state.setAllowByVoice);
   return (
     <>
       <SettingsSection title="CarPlay" testID="settings-carplay">
@@ -47,6 +49,13 @@ function CarPlaySettingsBody() {
             hint="Starts a voice call with your selected Bot right away."
             value={callOnOpen}
             onValueChange={setCallOnOpen}
+          />
+          <SettingsSwitch
+            testID="settings-carplay-allow-by-voice"
+            label="Allow by voice"
+            hint="In a car call, saying “Amble allow once” approves one short command that was read out. Anyone in the car who says it is heard. Applies from the next call."
+            value={allowByVoice}
+            onValueChange={setAllowByVoice}
           />
           <SettingsSwitch
             testID="settings-carplay-sounds"

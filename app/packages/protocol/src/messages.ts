@@ -2873,6 +2873,9 @@ export const SetVoiceModeMessageSchema = z.object({
   requestId: z.string().optional(),
   voice: BotLiveVoiceSchema.optional(),
   carPlay: z.boolean().optional(),
+  // COMPAT(carPlayVoiceApprovals): added 2026-12-31. Sent only to a host that advertises it;
+  // the host then reads a car call's pending request out. `allow` also lets voice approve once.
+  voiceApprovals: z.object({ allow: z.boolean() }).optional(),
 });
 
 // COMPAT(githubAttachmentKinds): legacy wire attachment retained when
@@ -7716,6 +7719,8 @@ export const ServerInfoStatusPayloadSchema = z
         // Amble: a live bot call speaks with the voice named in `set_voice_mode.voice`.
         botLiveVoice: z.boolean().optional(),
         carPlayVoiceControls: z.boolean().optional(),
+        // COMPAT(carPlayVoiceApprovals): added 2026-12-31.
+        carPlayVoiceApprovals: z.boolean().optional(),
         // COMPAT(relayConfig): added in v0.2.6, remove gate after 2027-01-31.
         relayConfig: z.boolean().optional(),
         // COMPAT(relayControls): added in v0.2.10, remove gate after 2027-06-30.

@@ -93,14 +93,12 @@ export async function resolveTerminalWorkerEntry(input: {
       runtime: null,
     };
   }
-  const bundleDirectory = fileURLToPath(new URL("../terminal-worker/", import.meta.url));
+  const { bundleDirectory, nodePtyDirectory } = installedSources();
   if (!existsSync(path.join(bundleDirectory, TERMINAL_WORKER_BUNDLE_NAME))) {
     throw new TerminalWorkerRuntimeError(
       `The terminal worker bundle is missing from ${bundleDirectory}; rebuild @getpaseo/server (npm run build).`,
     );
   }
-  const require = createRequire(import.meta.url);
-  const nodePtyDirectory = path.dirname(require.resolve("node-pty/package.json"));
   return prepareTerminalWorkerRuntime({
     paseoHome: input.paseoHome,
     paseoVersion: input.paseoVersion,
@@ -117,11 +115,21 @@ export async function resolveTerminalWorkerEntry(input: {
   });
 }
 
-function runtimeName(input: {
-  paseoVersion: string;
+/** Where a built installation keeps what a copy is made from. */
+export interface TerminalWorkerSources {
   bundleDirectory: string;
   nodePtyDirectory: string;
-}): string {
+}
+
+function installedSources(): TerminalWorkerSources {
+  const require = createRequire(import.meta.url);
+  return {
+    bundleDirectory: fileURLToPath(new URL("../terminal-worker/", import.meta.url)),
+    nodePtyDirectory: path.dirname(require.resolve("node-pty/package.json")),
+  };
+}
+
+function contentHash(input: TerminalWorkerSources): string {
   const hash = createHash("sha256");
   hash.update(readFileSync(path.join(input.bundleDirectory, TERMINAL_WORKER_BUNDLE_NAME)));
   const wasmDirectory = path.join(input.bundleDirectory, GHOSTTY_WASM_DIRECTORY);
@@ -131,8 +139,12 @@ function runtimeName(input: {
   }
   hash.update(readFileSync(path.join(input.nodePtyDirectory, "package.json")));
   hash.update(`${process.platform}-${process.arch}`);
+  return hash.digest("hex").slice(0, 12);
+}
+
+function runtimeName(input: TerminalWorkerSources & { paseoVersion: string }): string {
   const version = input.paseoVersion.replace(/[^A-Za-z0-9._-]/g, "_");
-  return `${version}-${hash.digest("hex").slice(0, 12)}`;
+  return `${version}-${contentHash(input)}`;
 }
 
 // Plain fs calls on purpose: inside the desktop app the sources live in app.asar, which
@@ -322,17 +334,30 @@ export interface PruneTerminalWorkerRuntimesResult {
   failed: Array<{ directory: string; error: string }>;
 }
 
+/** How the name of this installation's own copy ends, or null when there is none to keep. */
+function ownCopySuffix(sources?: TerminalWorkerSources): string | null {
+  if (!sources && import.meta.url.endsWith(".ts")) return null;
+  try {
+    return `-${contentHash(sources ?? installedSources())}`;
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Deletes every copy no worker record names. With an unreadable record it deletes nothing: that
+ * Deletes every copy no worker record names, except the one made from this installation. A quit
+ * or a reboot leaves no record naming it, and writing its executable again makes antivirus scan
+ * a new file while the launch holds up the daemon. With an unreadable record it deletes nothing: that
  * record could name a copy a live worker runs from.
  */
 export async function pruneTerminalWorkerRuntimes(
   paseoHome: string,
+  installation?: TerminalWorkerSources,
 ): Promise<PruneTerminalWorkerRuntimesResult> {
   const copied = new Set(copiesInProgress);
   copiedDuringPrune.add(copied);
   try {
-    return await pruneUnusedRuntimes(paseoHome, copied);
+    return await pruneUnusedRuntimes(paseoHome, copied, ownCopySuffix(installation));
   } finally {
     copiedDuringPrune.delete(copied);
   }
@@ -341,6 +366,7 @@ export async function pruneTerminalWorkerRuntimes(
 async function pruneUnusedRuntimes(
   paseoHome: string,
   copied: ReadonlySet<string>,
+  ownSuffix: string | null,
 ): Promise<PruneTerminalWorkerRuntimesResult> {
   const result: PruneTerminalWorkerRuntimesResult = { removed: [], failed: [] };
   const root = terminalWorkerDirectory(paseoHome);
@@ -359,6 +385,7 @@ async function pruneUnusedRuntimes(
   }
   for (const name of names) {
     if (inUse.has(name) || copied.has(name)) continue;
+    if (ownSuffix && !name.startsWith(TEMP_PREFIX) && name.endsWith(ownSuffix)) continue;
     const directory = path.join(root, name);
     // A temporary copy can be renamed into place after it was listed, so look for it again.
     const required = name.startsWith(TEMP_PREFIX)
