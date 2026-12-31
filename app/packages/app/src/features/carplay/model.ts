@@ -91,6 +91,8 @@ export interface CarPlayBotRow {
   agentId: string;
   hostName: string;
   detail: string;
+  /** "Computer offline", "Needs you" or "Working"; null when there is nothing to say. */
+  state: string | null;
   picture: string | null;
   colors: readonly string[];
 }
@@ -346,7 +348,23 @@ function hostRows(input: readonly CarPlayHostInput[]): CarPlayHostRow[] {
   return rows;
 }
 
-function botRows(input: readonly CarPlayBotInput[]): CarPlayBotRow[] {
+/** What a Bot is doing, from the Inbox's agents across all of its chats. */
+function botState(input: CarPlayBuildInput, bot: CarPlayBotInput): string | null {
+  if (input.hosts.some((host) => host.id === bot.serverId && !host.online)) {
+    return "Computer offline";
+  }
+  const agents = new Set(
+    [bot, ...input.chats.filter((chat) => chat.botId === bot.id && !chat.archived)].map(
+      (row) => `${row.serverId}:${row.agentId}`,
+    ),
+  );
+  const jobs = (input.jobs ?? []).filter((job) => agents.has(job.id));
+  if (jobs.some((job) => job.needsYou)) return "Needs you";
+  return jobs.length > 0 ? "Working" : null;
+}
+
+function botRows(build: CarPlayBuildInput): CarPlayBotRow[] {
+  const input = build.bots;
   const rows: CarPlayBotRow[] = [];
   for (const bot of input) {
     const id = cleanId(bot.id);
@@ -354,13 +372,15 @@ function botRows(input: readonly CarPlayBotInput[]): CarPlayBotRow[] {
     const agentId = cleanId(bot.agentId);
     if (!id || !serverId || !agentId) continue;
     const hostName = cleanText(bot.hostName) || "Computer";
+    const state = botState(build, bot);
     rows.push({
       id,
       name: cleanText(bot.name) || "Bot",
       serverId,
       agentId,
       hostName,
-      detail: hostName,
+      detail: state ? cleanText(`${state} · ${hostName}`) : hostName,
+      state,
       picture: cleanPictureUrl(bot.picture),
       colors: cleanBallColors(bot.colors),
     });
@@ -420,7 +440,7 @@ function voicePickerFor(
 
 export function buildCarPlaySnapshot(input: CarPlayBuildInput): CarPlaySnapshot {
   const hosts = hostRows(input.hosts);
-  const bots = botRows(input.bots);
+  const bots = botRows(input);
   const selectedHostId =
     hosts.find((host) => host.id === input.selectedHostId)?.id ??
     hosts.find((host) => host.online)?.id ??
