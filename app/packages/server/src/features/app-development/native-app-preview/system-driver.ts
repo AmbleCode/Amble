@@ -198,7 +198,9 @@ export function composeNativePreviewDrivers(
         return Promise.reject(new Error("NATIVE_TARGET_DENIED"));
       if (input.expo?.androidApp || /^(?:android|wearos)_[a-f0-9]{24}$/u.test(input.targetId))
         return android.launch(input);
-      if (/^(?:ios|watchos)_[a-f0-9]{24}$/u.test(input.targetId)) return ios.launch(input);
+      // A CarPlay entry is an iPhone target with its own suffix.
+      if (/^(?:ios|watchos)_[a-f0-9]{24}(?:_carplay)?$/u.test(input.targetId))
+        return ios.launch(input);
       return Promise.reject(new Error("NATIVE_TARGET_DENIED"));
     },
   };

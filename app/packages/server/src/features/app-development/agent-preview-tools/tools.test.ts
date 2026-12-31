@@ -5,6 +5,7 @@ import {
   createNativeWorkspaceHost,
   type NativeWorkspaceDriver,
 } from "../native-app-preview/index.js";
+import { NativeInputRefused } from "../native-app-preview/interaction.js";
 import type { PaseoToolDefinition, AmbleToolResult } from "../../../server/agent/tools/types.js";
 import {
   connectAgentPreviewLifecycle,
@@ -520,6 +521,15 @@ test("logs why an input failed without telling the agent", async () => {
     }),
     "An agent's preview input failed",
   );
+});
+
+test("says so when the preview refuses what was typed", async () => {
+  const f = setup();
+  const preview = await f.startMine();
+  f.device.state.inputError = new NativeInputRefused("text-no-field");
+  const result = await f.agent.call("preview_type", { preview, text: "hi" });
+  expect(await errorCode(Promise.resolve(result))).toBe("preview_unsupported");
+  expect(JSON.stringify(result)).toContain("No text field has focus");
 });
 
 test("rejects arguments outside the schema without reaching the device", async () => {

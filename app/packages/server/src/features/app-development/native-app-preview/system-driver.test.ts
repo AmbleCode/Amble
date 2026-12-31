@@ -48,6 +48,28 @@ test("keeps readiness platform-scoped and dispatches only opaque native target I
   expect(android.launch).toHaveBeenCalledTimes(1);
 });
 
+test("an iPhone and its CarPlay entry both launch on iOS", async () => {
+  const ios = { inspect: vi.fn(), launch: vi.fn() };
+  const driver = composeNativePreviewDrivers(
+    { inspect: vi.fn(), launch: vi.fn() } as NativeWorkspaceDriver,
+    ios as NativeWorkspaceDriver,
+  );
+  const launch = {
+    root: "/project",
+    workspaceId: "workspace",
+    signal: new AbortController().signal,
+    authorize: () => true,
+    phase: vi.fn(),
+  };
+  const phone = `ios_${"a".repeat(24)}`;
+  await driver.launch({ ...launch, targetId: phone });
+  await driver.launch({ ...launch, targetId: `${phone}_carplay` });
+  expect(ios.launch).toHaveBeenCalledTimes(2);
+  await expect(driver.launch({ ...launch, targetId: `${phone}_other` })).rejects.toThrow(
+    "NATIVE_TARGET_DENIED",
+  );
+});
+
 test("merges host device inventories without physical-device records", async () => {
   const android = {
     inspect: vi.fn(),
