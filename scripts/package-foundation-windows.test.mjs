@@ -385,6 +385,7 @@ test('allows only known generated output roots, not arbitrary ignored paths', (t
   const highlightAssets = join(f.stage, 'app/packages/highlight/src/generated/pierre-assets.ts');
   mkdirSync(join(highlightAssets, '..'), { recursive: true });
   writeFileSync(highlightAssets, 'generated');
+  writeFileSync(join(highlightAssets, '../pierre-scopes.json'), '{}');
   assert.throws(() => verifyFrozenSource(f), /Additional non-generated/);
   assert.equal(verifyFrozenSource({ ...f, allowProtocolValidator: true }).sourceFiles, 2);
   writeFileSync(join(f.stage, 'app/local.config.js'), 'unexpected');

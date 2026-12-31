@@ -76,7 +76,8 @@ function generated(path, allowProtocolValidator) {
     (allowProtocolValidator &&
       (path === 'app/packages/protocol/src/generated/validation/ws-outbound.aot.ts' ||
         path === 'app/packages/protocol/src/generated/validation/message-defaults.ts' ||
-        path === 'app/packages/highlight/src/generated/pierre-assets.ts')) ||
+        path === 'app/packages/highlight/src/generated/pierre-assets.ts' ||
+        path === 'app/packages/highlight/src/generated/pierre-scopes.json')) ||
     /^app\/packages\/desktop\/\.cache(?:\/|$)/.test(path) ||
     /^app\/packages\/desktop\/release(?:\/|$)/.test(path) ||
     path === sourceMapToolingPath
