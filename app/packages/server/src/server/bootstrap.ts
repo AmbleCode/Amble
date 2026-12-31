@@ -1603,6 +1603,7 @@ async function assembleAmbleDaemon({
     cloudRuntime.assertNewWork();
   };
   const daemonKeyPair = await loadOrCreateDaemonKeyPair(config.paseoHome, logger);
+  logger.info({ elapsed: elapsed() }, "Daemon keys ready");
   const managedProcesses = createBootstrapManagedProcessRegistry(config, logger);
   // Reconcile the helper-process ledger in the background so it never blocks the
   // daemon from coming up; terminating a live leftover can take a few seconds.
@@ -1685,6 +1686,7 @@ async function assembleAmbleDaemon({
   let boundListenTarget: ListenTarget | null = null;
   let loopbackAgentEndpoint: LoopbackAgentEndpoint | null = null;
   let workspaceRegistry: FileBackedWorkspaceRegistry | null = null;
+  logger.info({ elapsed: elapsed() }, "Preparing terminal manager");
   const terminalManager = withTerminalCreateHook(
     await createConfiguredTerminalManager({
       paseoHome: config.paseoHome,
@@ -1696,6 +1698,7 @@ async function assembleAmbleDaemon({
     }),
     pluginRuntime,
   );
+  logger.info({ elapsed: elapsed() }, "Terminal manager ready");
   const agentTerminals = new AgentTerminalTracker();
   applyTerminalAgentHookSetting({ store: daemonConfigStore, logger });
 
@@ -5707,6 +5710,7 @@ async function assembleAmbleDaemon({
               },
               logger,
             });
+            logger.info({ elapsed: elapsed() }, "Plugins loaded");
             // Composition has installed Bot admission, the wake observer and the Chords schedule
             // guard. Scheduled runs open agents, so dispatch also waits for plugin startup.
             await scheduleService.start();

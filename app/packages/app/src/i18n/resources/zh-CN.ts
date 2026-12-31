@@ -1990,6 +1990,9 @@ export const zhCN: TranslationResources = {
   startup: {
     errorTitle: "出现问题",
     errorDescription: "本地服务器启动失败。如果持续发生，请在 GitHub 报告问题并附上下方日志。",
+    starting: "正在启动本地服务器…",
+    stillStarting: "仍在启动。首次启动可能需要几分钟。",
+    autoContinue: "Amble 会持续检查，服务器就绪后自动继续。",
     logs: {
       loading: "正在加载守护进程日志...",
       unavailable: "没有可用的守护进程日志。",

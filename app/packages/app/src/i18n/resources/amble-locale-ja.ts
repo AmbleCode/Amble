@@ -3011,6 +3011,9 @@ export const jaLocalePorted = {
     errorTitle: "問題が発生しました",
     errorDescription:
       "ローカルサーバーの起動に失敗しました。この問題が続く場合は、以下のログを添えてGitHubでIssueを作成してください。",
+    starting: "ローカルサーバーを起動中…",
+    stillStarting: "まだ起動中です。初回の起動は数分かかることがあります。",
+    autoContinue: "Amble は確認を続け、サーバーの準備ができたら自動で進みます。",
     logs: {
       loading: "デーモンログを読み込み中...",
       unavailable: "利用可能なデーモンログがありません。",
