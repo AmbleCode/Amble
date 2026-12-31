@@ -3016,6 +3016,12 @@ export const zhCN: TranslationResources = {
         },
         empty: "已安装的插件会显示在这里，方便你单独静音",
       },
+      hidePreviews: {
+        label: "隐藏通知预览",
+        description: "手机和浏览器通知不显示消息、命令或路径",
+      },
+      legacyHidePreviewsHostTitle: "更新电脑以隐藏预览",
+      legacyHidePreviewsHostHint: "旧版本的电脑仍会发送完整预览",
       legacyHostTitle: "更新主机以同步推送偏好",
       legacyHostHint: "更新已连接的主机，以同步此设备上的自定义推送通知偏好设置",
       desktop: {

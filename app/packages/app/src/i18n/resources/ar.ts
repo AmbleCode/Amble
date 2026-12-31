@@ -3061,6 +3061,12 @@ export const ar: TranslationResources = {
         },
         empty: "تظهر الإضافات المثبتة هنا لكتمها بشكل فردي",
       },
+      hidePreviews: {
+        label: "إخفاء معاينات الإشعارات",
+        description: "لا تعرض تنبيهات الهاتف والمتصفح أي رسالة أو أمر أو مسار",
+      },
+      legacyHidePreviewsHostTitle: "حدّث الكمبيوتر لإخفاء المعاينات",
+      legacyHidePreviewsHostHint: "ما زال كمبيوتر بإصدار أقدم يرسل المعاينات كاملة",
       legacyHostTitle: "حدّث المضيف لتفضيلات الإشعارات الفورية",
       legacyHostHint: "حدّث المضيفين المتصلين لمزامنة تفضيلات الإشعارات المخصصة من هذا الجهاز",
       desktop: {

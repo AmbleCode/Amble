@@ -785,6 +785,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/settings/headings/settings-info-tip.tsx`
 - `packages/app/src/components/settings/headings/settings-section.tsx`
 - `packages/app/src/components/settings/index.tsx`
+- `packages/app/src/components/settings/notifications-model.ts`
 - `packages/app/src/components/settings/notifications-section.tsx`
 - `packages/app/src/components/settings/panel-visibility.tsx`
 - `packages/app/src/components/settings/row-density.browser.test.tsx`

@@ -7589,6 +7589,8 @@ export const ServerInfoStatusPayloadSchema = z
         agentNotificationPreferences: z.boolean().optional(),
         // COMPAT(pushNotificationPreferences): added in v0.18.0, remove gate after 2027-06-01.
         pushNotificationPreferences: z.boolean().optional(),
+        // COMPAT(pushNotificationHidePreviews): added in 0.2.10, remove gate after 2027-06-30.
+        pushNotificationHidePreviews: z.boolean().optional(),
         // COMPAT(pushAppBadge): added in v0.2.3, remove gate after 2027-05-28.
         pushAppBadge: z.boolean().optional(),
         // Amble 0.2.7: the app sends its picked notification sound with push registration.

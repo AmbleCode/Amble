@@ -3114,6 +3114,13 @@ export const fr: TranslationResources = {
         empty:
           "Les plugins installés apparaissent ici pour les mettre en sourdine individuellement",
       },
+      hidePreviews: {
+        label: "Masquer les aperçus des notifications",
+        description:
+          "Les alertes du téléphone et du navigateur n’affichent ni message, ni commande, ni chemin",
+      },
+      legacyHidePreviewsHostTitle: "Mettez l’ordinateur à jour pour masquer les aperçus",
+      legacyHidePreviewsHostHint: "Un ordinateur non mis à jour envoie encore les aperçus complets",
       legacyHostTitle: "Mettez à jour l’hôte pour les préférences push",
       legacyHostHint:
         "Mettez à jour les hôtes connectés pour synchroniser les préférences de notifications push de cet appareil",

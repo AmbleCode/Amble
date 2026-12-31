@@ -1875,6 +1875,7 @@ test("registers a push token with or without notification preferences", async ()
 
   const preferences = {
     enabled: true,
+    hidePreviews: false,
     events: {
       agentPermission: true,
       agentError: true,

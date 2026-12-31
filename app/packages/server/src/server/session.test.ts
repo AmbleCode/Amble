@@ -2396,6 +2396,7 @@ test("push token registration forwards notification preferences to pushNotificat
 
   const preferences = {
     enabled: true,
+    hidePreviews: false,
     events: {
       agentPermission: true,
       agentError: true,
