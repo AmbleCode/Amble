@@ -3472,6 +3472,7 @@ f3e73c071879465e8e004b154024f7351dd2377ea93d3753c53d9ac30f7ee1a9  app/packages/s
 281bdde702675e1a80021596f960fa012cbb42357f661f43dace4bb2653a4a8a  app/packages/server/src/server/daemon-e2e/mode-switch-propagation.e2e.test.ts
 7232dbddbbb3c2f5737971a3d2dcbac798999de8c77a3656a93ea0aa27e0d5b3  app/packages/server/src/server/daemon-e2e/opencode-omo-autonomous.real.e2e.test.ts
 9a1fc18493098345e392be2a163ee8e92426ef0ecb8a7051849eaaeb3db5d727  app/packages/server/src/server/daemon-e2e/opencode-omo-real-runtime.test.ts
+988acf243b38ebe0ea29946f321e7f854a61f7e24ec93a6c327cd8ff7ed0371b  app/packages/server/src/server/daemon-e2e/rewind-idle-collection.e2e.test.ts
 e0beba26a823c596a645015ddc9733c78eea59bcca17fac20abda78c2a7a208f  app/packages/server/src/server/daemon-e2e/send-while-running-stuck-test-utils.test.ts
 a818008d2c7b8d8d6b616b93298af7d221b18ad323c433f33378fa4e42f4e340  app/packages/server/src/server/daemon-e2e/send-while-running-stuck-test-utils.ts
 4596fc91c6fcd70d8a7cc5ce22c12ca247b9e16689b12e4e7b26bc96bd62dc7b  app/packages/server/src/server/daemon-e2e/test-utils/github-watch-fixture.ts
@@ -3586,6 +3587,7 @@ afab69e8293c7ae5ab3473db9f083875c783def075375774b1c339e2d9905f49  app/packages/s
 e6061c244bd75c40219f8a2e2937959e8aec58f87f3e7b4fc6f3ff9f89f6e8b2  app/packages/server/src/server/test-fixtures/reconciliation-responsiveness.ts
 32c17877062db7960d38a42cdb4dad78d570d608151ce0f830c37ae91902fb60  app/packages/server/src/server/test-utils/class-mocks.ts
 efee586e90b042ba68d2d04ee138bfd5092c94dbdf5d03ae336858ffe37793cb  app/packages/server/src/server/test-utils/dictation-e2e.ts
+43b572573e6ee7f6cb176180c5c2d5c1578fae47fd02e73879394e0b1181cd50  app/packages/server/src/server/test-utils/idle-runtime-sweep.ts
 8b8e25581f44c856e790a845dc8107f802f5c5e8eefaeebf1810313112989332  app/packages/server/src/server/test-utils/message-collector.ts
 52056d68172ea89ed56499c100f699db4a5b1dea58ce7ce73bebe7eda047cb8b  app/packages/server/src/server/test-utils/outdated-daemon-process.ts
 e7c42a1abc2685a86c8a37e6b637873dfb9b5c19672a3d610ff8a59f77429fea  app/packages/server/src/server/test-utils/question-response-daemon.ts

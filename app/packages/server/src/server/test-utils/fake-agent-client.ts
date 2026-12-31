@@ -22,6 +22,7 @@ import type {
   AgentStreamEvent,
   AgentSlashCommand,
   AgentUsage,
+  ConversationRewindResult,
   FetchCatalogOptions,
 } from "../agent/agent-sdk-types.js";
 import type { AgentPermissionRequest, AgentPermissionResponse } from "../agent/agent-sdk-types.js";
@@ -1033,6 +1034,11 @@ class FakeAgentSession implements AgentSession {
 
   async close(): Promise<void> {
     await this.closeSession?.();
+  }
+
+  /** Rewind support, unused unless the client's capabilities enable it. */
+  async revertConversation(_input: { messageId: string }): Promise<ConversationRewindResult> {
+    return { kind: "at_target" };
   }
 
   async listCommands(): Promise<AgentSlashCommand[]> {
