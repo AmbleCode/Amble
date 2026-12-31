@@ -885,7 +885,10 @@ export function createBotsSessionHandler(ports: {
           (result, error) =>
             ports.emit({
               type: "bot.proactivity.response",
-              payload: { requestId: message.requestId, result, error },
+              payload:
+                result && "type" in result
+                  ? { requestId: message.requestId, result: null, looks: result, error }
+                  : { requestId: message.requestId, result, error },
             }),
         );
       if (message.type === "bot.bot-checkpoints.request")
