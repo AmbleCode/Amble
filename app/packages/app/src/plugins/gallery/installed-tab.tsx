@@ -18,7 +18,13 @@ import { usePluginEvaluationError } from "@/plugins/registry";
 import { usePluginExecutionDecision } from "@/plugins/execution-approval";
 import { pluginDisplayName } from "@/plugins/plugin-list";
 import { usePluginActions } from "./actions";
-import { listingAuthor, listingAuthorAvatar, installedListingId, listingText, matchesListingText } from "./listing";
+import {
+  listingAuthor,
+  listingAuthorAvatar,
+  installedListingId,
+  listingText,
+  matchesListingText,
+} from "./listing";
 import { updatePlugins, usePluginOperation } from "./operations";
 import { hostIcon, PluginRow } from "./plugin-row";
 import { usePluginUpdates, usePrefetchPluginListing } from "./queries";
