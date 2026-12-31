@@ -673,6 +673,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/file-actions-menu.tsx`
 - `packages/app/src/components/file-change-icon.tsx`
 - `packages/app/src/components/file-drop/file-drop-backdrop.tsx`
+- `packages/app/src/components/file-drop/use-drop-listeners.ts`
 - `packages/app/src/components/file-explorer-pane.tsx`
 - `packages/app/src/components/floating-header/index.tsx`
 - `packages/app/src/components/headers/back-header.tsx`

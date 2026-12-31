@@ -644,7 +644,6 @@ cad484db44aa2829e9494415b02af0de750f70fc627422ad14beb4ff8dad7a6a  app/packages/a
 5eb6d8311e1358ff714311372fb2ab339ff26365813970f33fcaf65dbac63aba  app/packages/app/src/components/file-drop/context.ts
 a48277e225071a6b5aa497070c8309d390715662488360abb289081d4ae9fca6  app/packages/app/src/components/file-drop/file-drop-zone.tsx
 7e1aed31cb11def73841c28dc04ab99498c25e0a1d74364be1a928b94a8d26e5  app/packages/app/src/components/file-drop/types.ts
-2146e3811880c618d5ff81abc5806db611156fdaa55b6f0fe00739ce44d489dc  app/packages/app/src/components/file-drop/use-drop-listeners.ts
 3f1984f7f76de0d6c332038f0b4d87181bf3512e4a19ae117e760dfad8a7dda1  app/packages/app/src/components/file-drop/use-file-drop.ts
 8c511ec2b48456ecd2e13b87156f5fe198d97e0b735fb1a1e8c87e8404ebfb65  app/packages/app/src/components/file-icon-svg.test.ts
 acdaba4b6d0239f01b82d8d90ad061f09e39a424d6c354406d3843c0253f5e2c  app/packages/app/src/components/file-icon-svg.ts
