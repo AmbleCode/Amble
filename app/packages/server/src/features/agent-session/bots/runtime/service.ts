@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import {
+  BotPauseRequestSchema,
   BotRuntimeRequestSchema,
+  type BotPauses,
   type BotRuntimeResult,
   type BotRuntimeOperationKind,
   type BotRuntimeRequest,
@@ -282,6 +284,45 @@ export class BotsRuntimeService {
       await this.authorize(current);
       return this.result(state);
     });
+  }
+
+  /** Lists the paused Bots, or pauses or resumes one. The Owner only. */
+  async executePause(
+    access: BotsRuntimeAccess | null,
+    raw: unknown,
+    signal?: AbortSignal,
+  ): Promise<BotPauses> {
+    await this.authorize(access, signal);
+    const parsed = BotPauseRequestSchema.safeParse(raw);
+    if (!parsed.success) throw new BotsRuntimeError("BOT_RUNTIME_INVALID");
+    const store = this.ports.botPauses;
+    if (!store) throw new BotsRuntimeError("BOT_RUNTIME_UNAVAILABLE");
+    const request = parsed.data;
+    let paused: string[];
+    try {
+      paused =
+        request.action === "set_bot_paused"
+          ? await store.set(request.dotId, request.paused)
+          : await store.list();
+    } catch {
+      throw new BotsRuntimeError("BOT_RUNTIME_UNAVAILABLE");
+    }
+    await this.authorize(access, signal);
+    return { type: "bot_pauses", paused };
+  }
+
+  /**
+   * True when the Bot this conversation belongs to is paused. Holds automatic work only: the
+   * person's own messages are not affected.
+   */
+  async isAgentPaused(agentId: string, ownerId = "owner"): Promise<boolean> {
+    const paused = await this.ports.botPauses?.list();
+    if (!paused?.length) return false;
+    const enrolled = await this.enrolledDotId(agentId, ownerId);
+    const dotIds = enrolled
+      ? [enrolled]
+      : ((await this.ports.recordedDotIds?.(ownerId, agentId)) ?? []);
+    return dotIds.some((dotId) => paused.includes(dotId));
   }
 
   async assertAgentAllowed(agentId: string, ownerId = "owner"): Promise<void> {

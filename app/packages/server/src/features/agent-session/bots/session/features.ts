@@ -54,6 +54,8 @@ export function botsSessionFeatureFlags(session: {
     // COMPAT(botMemoryCuration): the host keeps which memories are pinned and archived.
     botMemoryCuration: session.allowsBotCapability("knowledge"),
     botRuntime: session.allowsBotCapability("runtime"),
+    // COMPAT(botPause): added in 0.2.10.
+    botPause: session.allowsBotCapability("runtime"),
     botLearning: session.allowsBotCapability("learning"),
     botComputerActions: session.allowsBotCapability("computer"),
     // COMPAT(botComputerErase): added in 0.2.9.
