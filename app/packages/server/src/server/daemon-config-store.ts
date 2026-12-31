@@ -92,6 +92,8 @@ const HOST_PREFERENCE_DEFAULTS = {
   // Owner decision (2026-12-30): chat recaps are off unless turned on.
   chatRecaps: false,
   autoCompactAtPercent: 0,
+  // Owner decision (2026-12-30): updates wait for idle agents only when switched on.
+  updateWhenIdle: false,
   // Absent or null means no monthly API spending cap (Nod-derived spend control).
   monthlyApiLimitUsd: null,
   maxRunningAgents: 0,
@@ -552,6 +554,7 @@ const RELOADABLE_PATHS = [
   "daemon.notifyActiveClientFirst",
   "daemon.chatRecaps",
   "daemon.autoCompactAtPercent",
+  "daemon.updateWhenIdle",
   "daemon.monthlyApiLimitUsd",
   "daemon.maxRunningAgents",
   "daemon.worktreeDirectory",
@@ -624,6 +627,7 @@ const PERSISTED_TO_MUTABLE_PATH = new Map<string, string>([
   ["daemon.notifyActiveClientFirst", "notifyActiveClientFirst"],
   ["daemon.chatRecaps", "chatRecaps"],
   ["daemon.autoCompactAtPercent", "autoCompactAtPercent"],
+  ["daemon.updateWhenIdle", "updateWhenIdle"],
   ["daemon.monthlyApiLimitUsd", "monthlyApiLimitUsd"],
   ["daemon.maxRunningAgents", "maxRunningAgents"],
   ["daemon.worktreeDirectory", "worktreeDirectory"],

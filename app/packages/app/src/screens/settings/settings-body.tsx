@@ -46,6 +46,8 @@ import { ExternalAppLinksRow } from "@/desktop/components/external-app-links-row
 import { getExternalProtocolApprovalsHandle } from "@/external-protocol";
 import { IntegrationsSection } from "@/desktop/components/integrations-section";
 import { useDesktopSettings, type DesktopUpdateMode } from "@/desktop/settings/desktop-settings";
+import { UpdateWhenIdleRow } from "@/features/host-presence/update-when-idle/setting-row";
+import { useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
 import { useDesktopAppUpdater } from "@/desktop/updates/use-desktop-app-updater";
 import { formatVersionWithPrefix } from "@/desktop/updates/desktop-updates";
 import { resolveAppVersion } from "@/utils/app-version";
@@ -684,6 +686,7 @@ function WhatsNewRow() {
 function getUpdateButtonLabel(
   t: TFunction,
   input: {
+    isWaitingForAgents: boolean;
     isInstalling: boolean;
     isDownloading: boolean;
     isActionable: boolean;
@@ -691,6 +694,7 @@ function getUpdateButtonLabel(
     latestVersion: string | null | undefined;
   },
 ): string {
+  if (input.isWaitingForAgents) return t("updateWhenIdle.updateNow");
   if (input.isInstalling) {
     return input.isDownloading
       ? t("settings.about.updates.downloading")
@@ -735,6 +739,26 @@ function getUpdateConfirmDialogCopy(t: TFunction, isUpdateReady: boolean) {
   };
 }
 
+function CancelWaitingButton({ waiting, onPress }: { waiting: boolean; onPress: () => void }) {
+  const { t } = useTranslation();
+  if (!waiting) return null;
+  return (
+    <Button variant="outline" onPress={onPress}>
+      {t("common.actions.cancel")}
+    </Button>
+  );
+}
+
+function LocalUpdateWhenIdleRow() {
+  const localServerId = useLocalDaemonServerId();
+  if (!localServerId) return null;
+  return (
+    <View style={settingsStyles.rowBorder}>
+      <UpdateWhenIdleRow serverId={localServerId} />
+    </View>
+  );
+}
+
 function DesktopAppUpdateRow() {
   const { t } = useTranslation();
   const {
@@ -754,6 +778,8 @@ function DesktopAppUpdateRow() {
     isInstalling,
     checkForUpdates,
     installUpdate,
+    isWaitingForAgents,
+    cancelWaitingInstall,
   } = useDesktopAppUpdater();
 
   useFocusEffect(
@@ -807,7 +833,7 @@ function DesktopAppUpdateRow() {
         if (!confirmed) {
           return;
         }
-        void installUpdate();
+        void installUpdate({ now: isWaitingForAgents });
         return;
       })
       .catch((error) => {
@@ -817,7 +843,7 @@ function DesktopAppUpdateRow() {
           t("settings.about.updates.alertMessage"),
         );
       });
-  }, [installUpdate, isDesktopApp, isUpdateReady, t]);
+  }, [installUpdate, isDesktopApp, isUpdateReady, isWaitingForAgents, t]);
 
   if (!isDesktopApp) {
     return null;
@@ -865,12 +891,14 @@ function DesktopAppUpdateRow() {
           >
             {isChecking ? t("settings.about.updates.checking") : t("settings.about.updates.check")}
           </Button>
+          <CancelWaitingButton waiting={isWaitingForAgents} onPress={cancelWaitingInstall} />
           <Button
             variant="default"
             onPress={handleInstallUpdate}
             disabled={isChecking || isInstalling || !isUpdateActionable}
           >
             {getUpdateButtonLabel(t, {
+              isWaitingForAgents,
               isInstalling,
               isDownloading: isInstalling && downloadProgress != null,
               isActionable: isUpdateActionable,
@@ -880,6 +908,7 @@ function DesktopAppUpdateRow() {
           </Button>
         </View>
       </View>
+      <LocalUpdateWhenIdleRow />
     </>
   );
 }

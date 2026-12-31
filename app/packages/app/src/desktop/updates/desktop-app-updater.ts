@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type {
   DesktopAppUpdateCheckResult,
   DesktopAppUpdateCheckIntent,
@@ -28,6 +29,8 @@ export interface DesktopAppUpdaterSnapshot {
   lastCheckedAt: number | null;
   isChecking: boolean;
   isInstalling: boolean;
+  /** An install was asked for and waits for the local host's agents. */
+  isWaitingForAgents: boolean;
 }
 
 export interface DesktopAppUpdaterPort {
@@ -47,6 +50,8 @@ export interface DesktopAppUpdaterErrorReport {
 }
 
 export interface DesktopAppUpdaterDeps {
+  /** Read at each install request; true holds the install until the agents are idle. */
+  shouldWaitForAgents?(): boolean;
   port: DesktopAppUpdaterPort;
   now(): number;
   reportInstallError?(report: DesktopAppUpdaterErrorReport): void;
@@ -63,7 +68,10 @@ export interface DesktopAppUpdater {
   }): Promise<DesktopAppUpdateCheckResult | null>;
   installUpdate(options: {
     releaseChannel: DesktopReleaseChannel;
+    /** Install even while agents work. */
+    now?: boolean;
   }): Promise<DesktopAppUpdateInstallResult | null>;
+  cancelWaitingInstall(): void;
 }
 
 interface InternalState {
@@ -74,6 +82,7 @@ interface InternalState {
   installMessage: string | null;
   lastCheckedAt: number | null;
   isInstalling: boolean;
+  isWaitingForAgents: boolean;
   requestVersion: number;
 }
 
@@ -85,6 +94,7 @@ const INITIAL_STATE: InternalState = {
   installMessage: null,
   lastCheckedAt: null,
   isInstalling: false,
+  isWaitingForAgents: false,
   requestVersion: 0,
 };
 
@@ -98,6 +108,7 @@ function buildSnapshot(state: InternalState): DesktopAppUpdaterSnapshot {
     lastCheckedAt: state.lastCheckedAt,
     isChecking: state.status === "checking",
     isInstalling: state.status === "installing" || state.isInstalling,
+    isWaitingForAgents: state.isWaitingForAgents,
   };
 }
 
@@ -265,6 +276,11 @@ export function formatStatusText(input: {
   return i18n.t("desktop.updates.status.idle");
 }
 
+/** A waiting install outlives a re-check only while there is still something to install. */
+function keepsWaiting(waiting: boolean, status: DesktopAppUpdateStatus): boolean {
+  return waiting && (status === "available" || status === "pending");
+}
+
 export function createDesktopAppUpdater(deps: DesktopAppUpdaterDeps): DesktopAppUpdater {
   let state: InternalState = { ...INITIAL_STATE };
   let cachedSnapshot: DesktopAppUpdaterSnapshot = buildSnapshot(state);
@@ -339,6 +355,7 @@ export function createDesktopAppUpdater(deps: DesktopAppUpdaterDeps): DesktopApp
 
       commit({
         ...state,
+        isWaitingForAgents: keepsWaiting(state.isWaitingForAgents, outcome.status),
         status: outcome.status,
         availableUpdate: outcome.availableUpdate,
         downloadProgress: outcome.status === "pending" ? state.downloadProgress : null,
@@ -371,13 +388,19 @@ export function createDesktopAppUpdater(deps: DesktopAppUpdaterDeps): DesktopApp
 
   async function installUpdate(options: {
     releaseChannel: DesktopReleaseChannel;
+    now?: boolean;
   }): Promise<DesktopAppUpdateInstallResult | null> {
     if (state.isInstalling) {
+      return null;
+    }
+    if (!options.now && deps.shouldWaitForAgents?.() === true) {
+      commit({ ...state, isWaitingForAgents: true });
       return null;
     }
 
     commit({
       ...state,
+      isWaitingForAgents: false,
       status: "installing",
       errorMessage: null,
       isInstalling: true,
@@ -439,5 +462,8 @@ export function createDesktopAppUpdater(deps: DesktopAppUpdaterDeps): DesktopApp
     setDownloadProgress,
     checkForUpdates,
     installUpdate,
+    cancelWaitingInstall() {
+      if (state.isWaitingForAgents) commit({ ...state, isWaitingForAgents: false });
+    },
   };
 }

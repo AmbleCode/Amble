@@ -21,6 +21,7 @@ import {
   type DaemonWebSocketRuntimeDiagnosticSnapshot,
 } from "./diagnostics.js";
 import { DaemonSelfUpdateSessionController } from "./daemon-self-update-session-controller.js";
+import type { UpdateWhenIdleHost } from "../../../features/host-presence/update-when-idle/index.js";
 import type { ManagedAgent } from "../../agent/agent-manager.js";
 import type { PersistedProjectRecord, PersistedWorkspaceRecord } from "../../workspace-registry.js";
 import type { HubRelationshipManagement } from "../../hub/relationship-controller.js";
@@ -103,6 +104,7 @@ export interface DaemonSessionOptions {
   getPermissions: () => readonly DaemonPermission[];
   hubRelationships?: HubRelationshipManagement;
   reloadConfig: () => Promise<DaemonConfigReloadResult>;
+  updateWhenIdle?: UpdateWhenIdleHost;
 }
 
 /**
@@ -169,6 +171,7 @@ export class DaemonSession {
       emit: (msg) => this.host.emit(msg),
       emitLifecycleIntent: (intent) => this.host.emitLifecycleIntent(intent),
       sessionLogger: this.logger,
+      updateWhenIdle: options.updateWhenIdle,
     });
   }
 

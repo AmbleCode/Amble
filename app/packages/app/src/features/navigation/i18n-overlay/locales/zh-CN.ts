@@ -40,6 +40,7 @@ import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
 import { chatPillsResources } from "@/i18n/resources/chat-pills";
 import { settingsTabsResources } from "@/i18n/resources/settings-tabs";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
+import { updateWhenIdleResources } from "@/i18n/resources/update-when-idle";
 import { connectorOutcomeResources } from "@/i18n/resources/connector-outcome";
 import { queueReceiptResources } from "@/i18n/resources/queue-receipt";
 import { simulatorsResources } from "@/i18n/resources/simulators";
@@ -89,6 +90,7 @@ export const zhCNDelta = {
   settingsTabs: settingsTabsResources["zh-CN"],
   browserPush: browserPushResources["zh-CN"],
   agentLimit: agentLimitResources["zh-CN"],
+  updateWhenIdle: updateWhenIdleResources["zh-CN"],
   connectorOutcome: connectorOutcomeResources["zh-CN"],
   queueReceipt: queueReceiptResources["zh-CN"],
   simulators: simulatorsResources["zh-CN"],

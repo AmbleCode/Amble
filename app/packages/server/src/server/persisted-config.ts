@@ -652,6 +652,7 @@ export const PersistedConfigSchema = z
         notifyActiveClientFirst: z.boolean().optional(),
         chatRecaps: z.boolean().optional(),
         autoCompactAtPercent: z.number().int().min(0).max(95).optional(),
+        updateWhenIdle: z.boolean().optional(),
         // Absent or null means no cap: stop new turns after this much provider-reported cost
         // in the current calendar month. Unpriced replies do not count toward the cap.
         monthlyApiLimitUsd: z.number().min(0).max(1_000_000).nullable().optional(),

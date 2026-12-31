@@ -38,6 +38,7 @@ import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
 import { chatPillsResources } from "@/i18n/resources/chat-pills";
 import { settingsTabsResources } from "@/i18n/resources/settings-tabs";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
+import { updateWhenIdleResources } from "@/i18n/resources/update-when-idle";
 import { connectorOutcomeResources } from "@/i18n/resources/connector-outcome";
 import { queueReceiptResources } from "@/i18n/resources/queue-receipt";
 import { simulatorsResources } from "@/i18n/resources/simulators";
@@ -87,6 +88,7 @@ export const frDelta = {
   settingsTabs: settingsTabsResources.fr,
   browserPush: browserPushResources["fr"],
   agentLimit: agentLimitResources.fr,
+  updateWhenIdle: updateWhenIdleResources.fr,
   connectorOutcome: connectorOutcomeResources.fr,
   queueReceipt: queueReceiptResources.fr,
   simulators: simulatorsResources.fr,
