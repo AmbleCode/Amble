@@ -7239,6 +7239,8 @@ export const ServerInfoStatusPayloadSchema = z
         botComputerErase: z.boolean().optional(),
         // COMPAT(botComputerBrowserLog): added in 0.2.10. A Bot browser's console and network log.
         botComputerBrowserLog: z.boolean().optional(),
+        // COMPAT(botComputerSignIns): added in 0.2.10. Sites a Bot's browser is signed in to.
+        botComputerSignIns: z.boolean().optional(),
         // COMPAT(botHostBrowser): optional; absent hosts offer no daemon-owned headless bot browser.
         botHostBrowser: z.boolean().optional(),
         botSpecialists: z.boolean().optional(),

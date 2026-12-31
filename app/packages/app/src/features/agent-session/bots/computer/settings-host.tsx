@@ -7,6 +7,8 @@ import {
   requestBotsComputerPolicy,
   requestBotsComputerAutoReview,
   requestBotsComputerBrowserLog,
+  requestBotsComputerSignIns,
+  supportsBotsComputerSignIns,
   supportsBotsComputer,
   supportsBotsComputerBrowserLog,
 } from "../host-capabilities";
@@ -28,6 +30,8 @@ const botsComputerPorts = {
   request: requestBotsComputer,
   supportsBrowserLog: supportsBotsComputerBrowserLog,
   browserLog: requestBotsComputerBrowserLog,
+  supportsSignIns: supportsBotsComputerSignIns,
+  signIns: requestBotsComputerSignIns,
 };
 
 /**

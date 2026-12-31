@@ -63,6 +63,11 @@ export interface TabContents {
     task: () => Promise<T>,
   ): Promise<{ result: T; dialogs: BrowserAutomationDialogEvent[] }>;
   sendDebugCommand?(command: string, params?: Record<string, unknown>): Promise<unknown>;
+  /** Absent on a tab of the person's own browser profile, whose sign-ins Amble leaves alone. */
+  signIns?: {
+    list(): Promise<string[]>;
+    signOut(site: string): Promise<void>;
+  };
 }
 
 export interface TabImage {
@@ -356,6 +361,14 @@ const commandHandlers: Record<BrowserAutomationCommand["command"], CommandHandle
     fail(requestId, "browser_unsupported", "View focus is handled by the app runtime."),
   focus_view: ({ requestId }) =>
     fail(requestId, "browser_unsupported", "View focus is handled by the app runtime."),
+  sign_ins: ({ command, requestId, scope, registry }) => {
+    const { args } = command as Extract<BrowserAutomationCommand, { command: "sign_ins" }>;
+    return executeSignIns(requestId, scope, args.browserId, null, registry);
+  },
+  sign_out: ({ command, requestId, scope, registry }) => {
+    const { args } = command as Extract<BrowserAutomationCommand, { command: "sign_out" }>;
+    return executeSignIns(requestId, scope, args.browserId, args.site, registry);
+  },
   probe_press: ({ command, requestId, scope, registry, snapshotEngine }) => {
     const probeCommand = command as Extract<BrowserAutomationCommand, { command: "probe_press" }>;
     return executeProbePress(
@@ -960,6 +973,30 @@ async function executeLogs(
       },
     };
   });
+}
+
+/** Lists sign-ins, or signs out of `site` when one is named. */
+async function executeSignIns(
+  requestId: string,
+  scope: BrowserWorkspaceScope,
+  browserId: string,
+  site: string | null,
+  registry: BrowserRegistry,
+): Promise<AutomationCommandPayload> {
+  const target = resolveTabTarget({ requestId, scope, browserId, registry });
+  if ("ok" in target) {
+    return target;
+  }
+  const signIns = target.contents.signIns;
+  if (!signIns) {
+    return fail(requestId, "browser_unsupported", "This browser keeps its own sign-ins.");
+  }
+  if (site === null) {
+    const sites = await signIns.list();
+    return { requestId, ok: true, result: { command: "sign_ins", browserId, sites } };
+  }
+  await signIns.signOut(site);
+  return { requestId, ok: true, result: { command: "sign_out", browserId } };
 }
 
 async function executeEvaluate(

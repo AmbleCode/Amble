@@ -77,6 +77,10 @@ import {
   BotComputerEraseResultSchema,
   BotComputerBrowserLogRequestSchema,
   BotComputerBrowserLogSchema,
+  BotComputerSignInsRequestSchema,
+  BotComputerSignInsSchema,
+  type BotComputerSignIns,
+  type BotComputerSignInsRequest,
   type BotComputerBrowserLog,
   type BotComputerBrowserLogRequest,
   type BotComputerEraseResult,
@@ -1703,6 +1707,21 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     });
     if (response.error) throw new Error(response.error);
     return BotComputerBrowserLogSchema.parse(response.result);
+  }
+
+  /** COMPAT(botComputerSignIns): added in 0.2.10. Lists, or signs out of, a Bot browser's sites. */
+  async botComputerSignIns(request: BotComputerSignInsRequest): Promise<BotComputerSignIns> {
+    if (this.getLastServerInfoMessage()?.features?.botComputerSignIns !== true)
+      throw new Error("BOT_COMPUTER_UNAVAILABLE");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.computer.response">({
+      message: {
+        type: "bot.computer.request",
+        request: BotComputerSignInsRequestSchema.parse(request),
+      },
+      timeout: 30000,
+    });
+    if (response.error) throw new Error(response.error);
+    return BotComputerSignInsSchema.parse(response.result);
   }
 
   /** COMPAT(botComputerErase): added in 0.2.9. The owner erases one Bot's computer on this host. */

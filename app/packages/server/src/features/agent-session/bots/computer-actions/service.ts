@@ -10,6 +10,9 @@ import {
   type BotComputerBrowserLog,
   type BotComputerBrowserLogRequest,
   BotComputerBrowserLogRequestSchema,
+  type BotComputerSignIns,
+  type BotComputerSignInsRequest,
+  BotComputerSignInsRequestSchema,
   type BotComputerGrant,
   type BotComputerHostBrowserStatus,
   type BotComputerJournalEntry,
@@ -1061,6 +1064,33 @@ export class BotsComputerService {
     await this.grant(access, target, grant, signal);
     const { console, network } = redactBrowserLog(result);
     return { type: "bot_computer_browser_log", target, console, network };
+  }
+  /** The owner's list of sites the granted browser is signed in to, and signing out of one. */
+  async signIns(
+    access: BotsComputerAccess,
+    raw: BotComputerSignInsRequest,
+    signal?: AbortSignal,
+  ): Promise<BotComputerSignIns> {
+    const parsed = BotComputerSignInsRequestSchema.safeParse(raw);
+    if (!parsed.success) fail("BOT_COMPUTER_INVALID");
+    if (access.actor !== "owner") fail("BOT_COMPUTER_DENIED");
+    const { serverId, agentId, dotId, workspaceId } = parsed.data;
+    const target = { serverId, agentId, dotId, workspaceId };
+    const { browserId } = await this.grant(access, target, undefined, signal);
+    await this.tab(access, target, browserId, signal);
+    if (parsed.data.action === "sign_out") {
+      const { site } = parsed.data;
+      this.snapshots.delete(this.key(access.ownerId, agentId));
+      await this.native(access, target, { command: "sign_out", args: { browserId, site } }, signal);
+    }
+    const listed = await this.native(
+      access,
+      target,
+      { command: "sign_ins", args: { browserId } },
+      signal,
+    );
+    if (listed.command !== "sign_ins") fail("BOT_COMPUTER_BROWSER_UNAVAILABLE");
+    return { type: "bot_computer_sign_ins", target, sites: listed.sites };
   }
   async action(
     access: BotsComputerAccess,

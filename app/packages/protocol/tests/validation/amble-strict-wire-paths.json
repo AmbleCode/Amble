@@ -1745,6 +1745,8 @@
     "|session.message|bot.computer.request.request|2|autoreview_replay",
     "|session.message|bot.computer.request.request|erase",
     "|session.message|bot.computer.request.request|browser_log",
+    "|session.message|bot.computer.request.request|5|sign_ins",
+    "|session.message|bot.computer.request.request|5|sign_out",
     "|session.message|bot.connections.request",
     "|session.message|bot.connections.request.request|0|capture_monitor_source",
     "|session.message|bot.connections.request.request|0|cleanup_binding",
