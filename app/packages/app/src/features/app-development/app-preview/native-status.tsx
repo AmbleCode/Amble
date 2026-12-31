@@ -264,16 +264,34 @@ export function NativeEmptyState({
 }
 
 /** Renders a sanitized `CODE · remediation` diagnostic. Raw host errors never reach here. */
-export function NativePreviewFailure({ diagnostic }: { diagnostic: string | undefined }) {
+/** How many of the build's own errors the failure card quotes; the rest are in the issue list. */
+const QUOTED_ERRORS = 3;
+
+export function NativePreviewFailure({
+  diagnostic,
+  issues,
+}: {
+  diagnostic: string | undefined;
+  issues?: readonly { severity: string; message: string }[];
+}) {
   if (!diagnostic) return null;
   const [code = diagnostic, message] = diagnostic.split(" · ");
+  // What the build itself said beats a general "check the setup".
+  const errors = code.includes("BUILD")
+    ? [...new Set(issues?.filter((issue) => issue.severity === "error").map((i) => i.message))]
+    : [];
   return (
     <Alert
       variant="error"
       title={nativeDiagnosticTitle(code)}
       description={
         <>
-          {message ? <Text style={styles.muted}>{message}</Text> : null}
+          {errors.slice(0, QUOTED_ERRORS).map((error) => (
+            <Text key={error} selectable style={styles.muted}>
+              {error}
+            </Text>
+          ))}
+          {message && !errors.length ? <Text style={styles.muted}>{message}</Text> : null}
           <Text selectable style={styles.code}>
             {code}
           </Text>
