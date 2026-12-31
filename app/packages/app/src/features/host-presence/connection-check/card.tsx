@@ -1,28 +1,28 @@
 import type { TFunction } from "i18next";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { SettingsRow } from "@/components/settings";
-import { Button } from "@/components/ui/button";
-import {
-  remainingHostRepairCooldownMs,
-  repairHostConnection,
-  type HostRepairOutcome,
-} from "@/screens/settings/host-repair";
+import { isHostAccessEnded } from "@/runtime/host-access-ended";
+import { getHostRuntimeStore } from "@/runtime/host-runtime";
+import { repairHostConnection, type HostRepairOutcome } from "@/screens/settings/host-repair";
 import type { HostConnection, HostProfile } from "@/types/host-connection";
 import { formatLatency } from "@/utils/latency";
-import { CHECK_STAGES, needsRepair, type ConnectionReport, type StageResult } from "./model";
+import {
+  CHECK_STAGES,
+  MAX_CONNECTION_REPAIR_ATTEMPTS,
+  runAutoConnectionCheckAndRepair,
+  type AutoRepairStatus,
+  type ConnectionReport,
+  type StageResult,
+} from "./model";
+import { resolvePreviouslyConnectedRoutes } from "./previous-routes";
 import { runConnectionCheck } from "./run";
 
 interface CheckedRoute {
   id: string;
   label: string;
   report: ConnectionReport;
-}
-
-// A saved route through another computer is never opened, so there is nothing to check.
-function checkable(connection: HostConnection): boolean {
-  return connection.type !== "routed";
 }
 
 function routeLabel(connection: HostConnection): string {
@@ -45,25 +45,7 @@ function StageRow({ label, result }: { label: string; result: StageResult }) {
   );
 }
 
-// What the repair found, in one line under the button.
-function repairResult(
-  t: TFunction,
-  outcome: HostRepairOutcome | null,
-  error: string | null,
-): { text: string; failed: boolean } | null {
-  if (error)
-    return { text: t("settings.host.daemon.repair.error", { message: error }), failed: true };
-  if (!outcome) return null;
-  if (!outcome.connected) {
-    if (outcome.authFailureReason === "password_required") {
-      return { text: t("settings.host.daemon.repair.passwordRequired"), failed: true };
-    }
-    if (outcome.authFailureReason === "incorrect_password") {
-      return { text: t("settings.host.daemon.repair.incorrectPassword"), failed: true };
-    }
-    const text = outcome.failureMessage ?? t("settings.host.daemon.repair.stillOffline");
-    return { text, failed: true };
-  }
+function connectedSummary(t: TFunction, outcome: HostRepairOutcome): string {
   let route: string;
   if (outcome.routeKind === "relay") {
     route = t("settings.host.badges.relay");
@@ -74,107 +56,175 @@ function repairResult(
   } else {
     route = outcome.routeDisplay ?? t("settings.host.daemon.repair.unknownRoute");
   }
-  const text =
-    outcome.latencyMs === null
-      ? t("settings.host.daemon.repair.connected", { route })
-      : t("settings.host.daemon.repair.connectedLatency", {
-          route,
-          latency: formatLatency(outcome.latencyMs),
-        });
-  return { text, failed: false };
+  return outcome.latencyMs === null
+    ? t("settings.host.daemon.repair.connected", { route })
+    : t("settings.host.daemon.repair.connectedLatency", {
+        route,
+        latency: formatLatency(outcome.latencyMs),
+      });
 }
 
-/** One button: test every saved route, and repair only when none of them works. */
+function summaryMessage(
+  t: TFunction,
+  input: {
+    phase: "checking" | "repairing" | "done";
+    attempt: number;
+    status: AutoRepairStatus | null;
+    outcome: HostRepairOutcome | null;
+    error: string | null;
+  },
+): { text: string; failed: boolean } {
+  if (input.error) {
+    return { text: t("settings.host.daemon.repair.error", { message: input.error }), failed: true };
+  }
+  if (input.phase === "checking") {
+    return { text: t("connectionCheck.checking"), failed: false };
+  }
+  if (input.phase === "repairing") {
+    return {
+      text: t("connectionCheck.repairingAttempt", {
+        attempt: input.attempt,
+        max: MAX_CONNECTION_REPAIR_ATTEMPTS,
+      }),
+      failed: false,
+    };
+  }
+  if (input.status === "no_previous_routes") {
+    return { text: t("connectionCheck.noPreviousRoutes"), failed: false };
+  }
+  if (input.status === "blocked") {
+    return { text: t("connectionCheck.stoppedByHost"), failed: true };
+  }
+  if (input.status === "connected" && input.outcome?.connected) {
+    return { text: connectedSummary(t, input.outcome), failed: false };
+  }
+  if (input.status === "failed") {
+    if (input.outcome?.authFailureReason === "password_required") {
+      return { text: t("settings.host.daemon.repair.passwordRequired"), failed: true };
+    }
+    if (input.outcome?.authFailureReason === "incorrect_password") {
+      return { text: t("settings.host.daemon.repair.incorrectPassword"), failed: true };
+    }
+    return {
+      text: t("connectionCheck.failedAfterAttempts", { max: MAX_CONNECTION_REPAIR_ATTEMPTS }),
+      failed: true,
+    };
+  }
+  return { text: t("connectionCheck.hint"), failed: false };
+}
+
+/**
+ * Automatically checks previously connected paths and, on transient failures only, runs up to
+ * five repair-and-recheck attempts. Never reconnects a host that disconnected access on purpose.
+ */
 export function ConnectionCheckCard({ host }: { host: HostProfile }) {
   const { t } = useTranslation();
-  const [phase, setPhase] = useState<"idle" | "checking" | "repairing">("idle");
+  const [phase, setPhase] = useState<"checking" | "repairing" | "done">("checking");
+  const [attempt, setAttempt] = useState(0);
+  const [status, setStatus] = useState<AutoRepairStatus | null>(null);
   const [routes, setRoutes] = useState<CheckedRoute[]>([]);
-  const [lastRepairAt, setLastRepairAt] = useState<number | null>(null);
-  const [now, setNow] = useState(() => Date.now());
   const [outcome, setOutcome] = useState<HostRepairOutcome | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const isMountedRef = useRef(true);
 
   useEffect(() => {
-    isMountedRef.current = true;
-    return () => {
-      isMountedRef.current = false;
-    };
-  }, []);
+    let cancelled = false;
+    let waitTimer: ReturnType<typeof setTimeout> | undefined;
+    const runtime = getHostRuntimeStore();
+    const previousRoutes = resolvePreviouslyConnectedRoutes(
+      host,
+      runtime.getSnapshot(host.serverId),
+    );
+    const allowedIds = previousRoutes.map((route) => route.id);
 
-  useEffect(() => {
-    if (phase !== "idle" || lastRepairAt === null) return;
-    if (remainingHostRepairCooldownMs(lastRepairAt) <= 0) return;
-    const interval = setInterval(() => {
-      const current = Date.now();
-      setNow(current);
-      if (remainingHostRepairCooldownMs(lastRepairAt, current) <= 0) clearInterval(interval);
-    }, 1_000);
-    return () => clearInterval(interval);
-  }, [phase, lastRepairAt]);
-
-  const remainingMs = remainingHostRepairCooldownMs(lastRepairAt, now);
-
-  const handlePress = useCallback(() => {
     setPhase("checking");
+    setAttempt(0);
+    setStatus(null);
     setRoutes([]);
     setOutcome(null);
     setError(null);
-    void (async () => {
+
+    const run = async () => {
       try {
-        const reports: ConnectionReport[] = [];
-        // One route at a time, so a slow one cannot make another look slow.
-        for (const connection of host.connections.filter(checkable)) {
-          const report = await runConnectionCheck({ host, connection });
-          reports.push(report);
-          const checked = { id: connection.id, label: routeLabel(connection), report };
-          if (isMountedRef.current) setRoutes((current) => [...current, checked]);
-        }
-        if (!needsRepair(reports) || !isMountedRef.current) return;
-        const startedAt = Date.now();
-        setLastRepairAt(startedAt);
-        setNow(startedAt);
-        setPhase("repairing");
-        const next = await repairHostConnection(host.serverId);
-        if (isMountedRef.current) setOutcome(next);
+        const result = await runAutoConnectionCheckAndRepair<HostRepairOutcome>(
+          {
+            routes: previousRoutes,
+            maxAttempts: MAX_CONNECTION_REPAIR_ATTEMPTS,
+            isAccessEnded: () => {
+              const snapshot = runtime.getSnapshot(host.serverId);
+              return snapshot !== null && isHostAccessEnded(snapshot);
+            },
+            isCancelled: () => cancelled,
+            onProgress: (progress) => {
+              if (cancelled) return;
+              setPhase(progress.phase);
+              setAttempt(progress.attempt);
+              setOutcome(progress.outcome);
+              setRoutes(
+                progress.reports.map((report, index) => {
+                  const connection = previousRoutes[index];
+                  return {
+                    id: connection.id,
+                    label: routeLabel(connection),
+                    report,
+                  };
+                }),
+              );
+            },
+          },
+          {
+            check: (connection) => runConnectionCheck({ host, connection }),
+            repair: () =>
+              repairHostConnection(host.serverId, {
+                onlyPreviousPaths: true,
+                allowedConnectionIds: allowedIds,
+                allowAccountReenroll: false,
+              }),
+            wait: (ms) =>
+              new Promise<void>((resolve) => {
+                waitTimer = setTimeout(resolve, ms);
+              }),
+          },
+        );
+        if (cancelled) return;
+        setStatus(result.status);
+        setAttempt(result.attempts);
+        setOutcome(result.outcome);
+        setRoutes(
+          result.reports.map((report, index) => {
+            const connection = previousRoutes[index];
+            return {
+              id: connection.id,
+              label: routeLabel(connection),
+              report,
+            };
+          }),
+        );
+        setPhase("done");
       } catch (cause) {
         console.error(`[HostPage] Failed to check or repair ${host.label}`, cause);
-        if (isMountedRef.current) {
-          setError(cause instanceof Error ? cause.message : String(cause));
-        }
-      } finally {
-        if (isMountedRef.current) setPhase("idle");
+        if (cancelled) return;
+        setError(cause instanceof Error ? cause.message : String(cause));
+        setPhase("done");
       }
-    })();
+    };
+    void run();
+
+    return () => {
+      cancelled = true;
+      if (waitTimer) clearTimeout(waitTimer);
+    };
   }, [host]);
 
-  let buttonLabel = t("connectionCheck.action");
-  if (phase === "checking") buttonLabel = t("connectionCheck.checking");
-  else if (phase === "repairing") buttonLabel = t("settings.host.daemon.repair.repairing");
-  else if (remainingMs > 0) {
-    const seconds = Math.ceil(remainingMs / 1000);
-    buttonLabel = t("settings.host.daemon.repair.retryIn", { seconds });
-  }
-  const result = repairResult(t, outcome, error);
+  const result = summaryMessage(t, { phase, attempt, status, outcome, error });
 
   return (
     <View testID="host-page-connection-check-card">
       <SettingsRow
         label={t("connectionCheck.title")}
-        hint={result && !result.failed ? result.text : t("connectionCheck.hint")}
-        error={result?.failed ? result.text : undefined}
+        hint={result.failed ? undefined : result.text}
+        error={result.failed ? result.text : undefined}
         errorTestID="host-page-repair-result"
-      >
-        <Button
-          variant="outline"
-          size="sm"
-          onPress={handlePress}
-          disabled={phase !== "idle" || remainingMs > 0}
-          testID="host-page-connection-check-button"
-        >
-          {buttonLabel}
-        </Button>
-      </SettingsRow>
+      />
       {routes.map((route) => (
         <View key={route.id}>
           <SettingsRow label={route.label} />
