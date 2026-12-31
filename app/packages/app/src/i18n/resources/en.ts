@@ -2702,6 +2702,7 @@ export const en = {
           image: "Image",
           source: "Source",
           video: "Video",
+          audio: "Audio",
         },
       },
       directoryMissing: "Workspace directory not found.",

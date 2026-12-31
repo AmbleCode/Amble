@@ -2660,6 +2660,7 @@ export const zhCN: TranslationResources = {
           image: "图片",
           source: "源代码",
           video: "视频",
+          audio: "音频",
         },
       },
       directoryMissing: "未找到工作区目录。",

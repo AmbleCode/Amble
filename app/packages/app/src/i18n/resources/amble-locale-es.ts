@@ -2584,6 +2584,7 @@ export const esLocalePorted = {
           archive: "Archivo comprimido",
           source: "Código fuente",
           video: "Vídeo",
+          audio: "Audio",
         },
       },
       directoryMissing: "No se encontró el directorio de Workspace.",

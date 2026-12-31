@@ -16,9 +16,11 @@ const renderingPanels = [
     fileKind: "text",
   },
   {
+    // AVIF, BMP and ICO, and the audio panel below: formats listed by
+    // WGeorgezzzz/paseo-media-studio (MIT), owner approved 2026-12-30. No code copied.
     id: "builtin:image",
     builtin: true,
-    files: { extensions: ["png", "jpg", "jpeg", "gif", "webp", "svg"] },
+    files: { extensions: ["png", "jpg", "jpeg", "gif", "webp", "svg", "avif", "bmp", "ico"] },
     fileKind: "image",
   },
   {
@@ -44,6 +46,12 @@ const renderingPanels = [
     id: "builtin:video",
     builtin: true,
     files: { extensions: ["mp4", "m4v", "mov", "webm", "ogv"] },
+  },
+  {
+    // The player reads the bytes itself, whatever the host classifies the file as.
+    id: "builtin:audio",
+    builtin: true,
+    files: { extensions: ["mp3", "wav", "ogg", "m4a", "flac", "aac", "opus"] },
   },
   {
     id: "builtin:spreadsheet",

@@ -2602,6 +2602,7 @@ export const ptBRLocalePorted = {
           ebook: "E-book",
           archive: "Arquivo compactado",
           video: "Vídeo",
+          audio: "Áudio",
         },
       },
       directoryMissing: "Diretório do workspace não encontrado.",

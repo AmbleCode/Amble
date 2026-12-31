@@ -3043,6 +3043,7 @@ export const zhCNLocalePorted = {
           archive: "压缩包",
           source: "源代码",
           video: "视频",
+          audio: "音频",
         },
       },
       loading: "正在加载文件...",

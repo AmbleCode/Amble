@@ -2744,6 +2744,7 @@ export const fr: TranslationResources = {
           image: "Image",
           source: "Source",
           video: "Vidéo",
+          audio: "Audio",
         },
       },
       directoryMissing: "Répertoire de l’espace de travail introuvable.",

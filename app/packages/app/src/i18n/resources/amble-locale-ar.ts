@@ -3513,6 +3513,7 @@ export const arLocalePorted = {
           archive: "أرشيف",
           source: "المصدر",
           video: "فيديو",
+          audio: "صوت",
         },
       },
       directoryMissing: "لم يتم العثور على دليل Workspace.",

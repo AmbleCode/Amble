@@ -3513,6 +3513,7 @@ const ukBase = {
           archive: "Архів",
           source: "Джерело",
           video: "Відео",
+          audio: "Аудіо",
         },
       },
       noPreview: "Попередній перегляд недоступний",
