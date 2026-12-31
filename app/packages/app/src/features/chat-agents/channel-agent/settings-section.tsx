@@ -55,6 +55,8 @@ const NAMED_PLATFORMS = 7;
 const EMPTY_MARK = <SettingsRowMark>{null}</SettingsRowMark>;
 
 const platformOptions = [...platforms];
+/** What an older host can set up: it rejects a platform it does not know. */
+const platformOptionsWithoutImessage = platformOptions.filter((entry) => entry.id !== "imessage");
 const ThemedLeadIcon = withUnistyles(MessagesSquare);
 const leadIconProps = (theme: Theme) => ({
   size: theme.iconSize.md,
@@ -202,6 +204,7 @@ export function ChannelAgentSettingsForm({
   const { t } = useTranslation();
   const state = useSyncExternalStore(model.subscribe, model.getState, model.getState);
   const { openEditor, addConnection, addButton, cancel } = useConnectionEditor(model, state);
+  const imessage = useHostFeature(serverId ?? null, "channelAgentImessage");
   const panels = useMemo(
     () => ({ pairing: <PairingPanel model={model} />, topics: <TopicsPanel model={model} /> }),
     [model],
@@ -275,6 +278,7 @@ export function ChannelAgentSettingsForm({
             model={model}
             providerLabels={providerLabels}
             onCancel={cancel}
+            imessage={imessage}
           />
         ) : null}
       </SettingsSubpage>
@@ -550,7 +554,9 @@ function ChannelConnectionEditor({
   model,
   providerLabels,
   onCancel,
+  imessage,
 }: {
+  imessage: boolean;
   model: ChannelSetupForm;
   providerLabels?: Record<string, string>;
   onCancel: () => void;
@@ -645,7 +651,7 @@ function ChannelConnectionEditor({
               value={draft.platform}
               selectedDisplay={displays.platform}
               triggerLeading={platformMark}
-              options={platformOptions}
+              options={imessage ? platformOptions : platformOptionsWithoutImessage}
               placeholder="Select a platform"
               emptyText="No platforms available"
               disabled={disabled}
@@ -1108,6 +1114,7 @@ const CREDENTIAL_KEYS = [
   "ncDmRooms",
   "synIncomingUrl",
   "synToken",
+  "imPassword",
 ] as const;
 type CredentialKey = (typeof CREDENTIAL_KEYS)[number];
 interface CredentialField {
@@ -1249,6 +1256,11 @@ function credentialFields(platform: ChannelAgentPlatform): CredentialField[] {
         { key: "synToken", label: "Outgoing webhook token", secret: true },
         CALLBACK_FIELD,
       ];
+    case "imessage":
+      return [
+        { key: "serverUrl", label: "BlueBubbles server URL" },
+        { key: "imPassword", label: "Server password", secret: true },
+      ];
     case "discord":
       return [
         { key: "botToken", label: "Bot token", secret: true },
@@ -1282,6 +1294,18 @@ function RevealButton({
         {revealed ? "Hide credentials" : "Show credentials"}
       </Button>
     </View>
+  );
+}
+
+function ImessageHint({ platform }: { platform: ChannelAgentPlatform }) {
+  if (platform !== "imessage") return null;
+  return (
+    <Text style={settingsStyles.rowHint}>
+      This computer asks your BlueBubbles server for new messages; no public callback is needed. Use
+      https, or http only on this computer or your private network. List people by the phone number
+      or email they message from. List a group by its chat GUID; one-to-one chats need no channel
+      ID. Text only.
+    </Text>
   );
 }
 
@@ -1424,6 +1448,7 @@ function ChannelCredentialFields({ model }: { model: ChannelSetupForm }) {
           list people by their numeric Synology user ID. No room IDs are needed.
         </Text>
       ) : null}
+      <ImessageHint platform={draft.platform} />
       {draft.platform === "telegram" ? (
         <Text style={settingsStyles.rowHint}>
           This computer polls your bot. Existing webhooks are preserved; migrate them explicitly

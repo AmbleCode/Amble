@@ -2816,6 +2816,7 @@ export class Session {
       emit: (message) => this.emit(message),
       active: () => !this.isCleanedUp,
       captureManagement: () => this.captureChannelManagement(),
+      supportsImessage: () => this.clientCapabilities.has(CLIENT_CAPS.channelAgentImessage),
       supportsWebhookChannels: () =>
         this.clientCapabilities.has(CLIENT_CAPS.channelAgentWebhookChannels),
       supportsBotTarget: () => this.clientCapabilities.has(CLIENT_CAPS.chatBotTarget),

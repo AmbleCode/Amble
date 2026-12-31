@@ -10,6 +10,7 @@ export type ChannelPromptPlatform =
   | "whatsapp-cloud"
   | "email"
   | "sms"
+  | "imessage"
   | "line"
   | "webex"
   | "zulip"

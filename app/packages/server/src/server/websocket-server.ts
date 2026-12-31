@@ -4220,6 +4220,9 @@ export class VoiceAssistantWebSocketServer {
         // COMPAT(channelAgentWebhookChannels): Nextcloud Talk and Synology Chat; retain through 2027-11-25.
         channelAgentWebhookChannels:
           Boolean(this.channelAgent) && session.allowsPermission("daemon.manage"),
+        // COMPAT(channelAgentImessage): added in 0.2.10; retain through 2027-12-30.
+        channelAgentImessage:
+          Boolean(this.channelAgent) && session.allowsPermission("daemon.manage"),
         // COMPAT(a2aChannel): ADR-0136 owner-created A2A peers; retain through 2027-11-25.
         a2aChannel: Boolean(this.a2a) && session.allowsPermission("daemon.manage"),
         externalBots: Boolean(this.externalBots) && session.allowsPermission("daemon.manage"),

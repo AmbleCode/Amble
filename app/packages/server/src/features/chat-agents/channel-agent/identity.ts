@@ -9,7 +9,9 @@ export function canonicalSenderId(platform: string, id: string): string {
   // An email address (Webex identifies people by one) is the same sender in any letter case.
   if (platform === "email" || platform === "webex" || platform === "irc")
     return id.trim().toLowerCase();
-  if (platform !== "whatsapp-cloud" && platform !== "sms") return id;
+  // An iMessage address is an email address or a phone number.
+  if (platform === "imessage" && id.includes("@")) return id.trim().toLowerCase();
+  if (platform !== "whatsapp-cloud" && platform !== "sms" && platform !== "imessage") return id;
   const digits = id.replace(/[\s()+.-]/gu, "");
   return /^[0-9]{5,20}$/u.test(digits) ? digits : id;
 }

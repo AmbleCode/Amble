@@ -117,6 +117,12 @@ export const platforms = [
     label: "Synology Chat",
     guide: "https://kb.synology.com/en-us/DSM/help/Chat/chat_integration",
   },
+  {
+    id: "imessage",
+    value: "imessage",
+    label: "iMessage",
+    guide: "https://docs.bluebubbles.app/",
+  },
 ] as const;
 const platformMarks = {
   telegram: withUnistyles(TelegramMarkIcon),
