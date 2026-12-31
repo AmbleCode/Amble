@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { mountTurnAftercare } from "../features/conversations/turn-aftercare/mount.js";
 import { watchGrantRegistryFor } from "../features/mobile-viewer/watch-calls/index.js";
 import { createSecureKeyEntry } from "../features/safety/secure-key-entry/index.js";
 import { startScratchCleanup } from "../features/agent-session/scratch-cleanup/index.js";
@@ -2550,6 +2551,7 @@ async function assembleAmbleDaemon({
     credentialPoolBridge: credentialPool.runtime,
     timeline,
     appendSystemPrompt: config.appendSystemPrompt,
+    autoCompactAtPercent: () => daemonConfigStore.get().autoCompactAtPercent ?? 0,
     onWorkspaceStateMayHaveChanged: ({ cwd }) => {
       workspaceGitService.onWorkspaceStateMayHaveChanged(cwd);
     },
@@ -2699,6 +2701,7 @@ async function assembleAmbleDaemon({
     },
     { replayState: false },
   );
+  mountTurnAftercare({ agentManager, daemonConfigStore, providerSnapshotManager, logger });
   const finishedSubagentCleanup = new FinishedSubagentCleanup({
     manager: agentManager,
     enabled: () => daemonConfigStore.get().autoArchiveFinishedSubagents === true,

@@ -44,6 +44,7 @@ import type {
   ServerCapabilities,
   WorkspaceDescriptorPayload,
   WorkspaceProjectDescriptorPayload,
+  AgentRecap,
 } from "@getpaseo/protocol/messages";
 import {
   normalizeWorkspaceOpaqueId,
@@ -99,6 +100,8 @@ export interface Agent {
   runtimeInfo?: AgentRuntimeInfo;
   usageScopeKey?: string;
   lastUsage?: AgentUsage;
+  /** The host's display-only note about the last finished turn. */
+  recap?: AgentRecap;
   /** What the provider reports about the session, as label and value rows. */
   sessionMetrics?: AgentMetric[];
   lastError?: string | null;

@@ -976,6 +976,12 @@ export const MutableDaemonConfigSchema = z
     // COMPAT(notifyActiveClientFirst): added in 0.2.7. Presence advertises the host setting;
     // absent hosts always notify every push device together.
     notifyActiveClientFirst: z.boolean().optional(),
+    // COMPAT(chatRecaps): added in 0.2.10. Presence advertises the host setting. Off by default:
+    // one small-model note after a finished turn, shown to people and never sent to the agent.
+    chatRecaps: z.boolean().optional(),
+    // COMPAT(autoCompactAtPercent): added in 0.2.10. Presence advertises the host setting; 0 leaves
+    // compaction to each provider's own defaults.
+    autoCompactAtPercent: z.number().int().min(0).max(95).optional(),
     // COMPAT(monthlyApiLimit): added in 0.3.x. Absent means no cap; null also clears it. The
     // host stops new turns once the calendar month's provider-reported cost reaches this amount.
     monthlyApiLimitUsd: z.number().min(0).max(1_000_000).nullable().optional(),
@@ -1069,6 +1075,8 @@ export const MutableDaemonConfigPatchSchema = z
     idleChatUnloadAfterMinutes: z.number().int().min(0).max(1440).optional(),
     autoRestart: z.boolean().optional(),
     notifyActiveClientFirst: z.boolean().optional(),
+    chatRecaps: z.boolean().optional(),
+    autoCompactAtPercent: z.number().int().min(0).max(95).optional(),
     // COMPAT(monthlyApiLimit): added in 0.3.x; null clears the cap.
     monthlyApiLimitUsd: z.number().min(0).max(1_000_000).nullable().optional(),
     maxRunningAgents: z.number().int().min(0).max(1000).optional(),
@@ -2464,6 +2472,14 @@ export const AgentBackgroundWorkSummarySchema = z.object({
 
 export type AgentBackgroundWorkSummary = z.infer<typeof AgentBackgroundWorkSummarySchema>;
 
+export const AgentRecapSchema = z.object({
+  goal: z.string(),
+  done: z.string(),
+  next: z.string().nullable(),
+  createdAt: z.string(),
+});
+export type AgentRecap = z.infer<typeof AgentRecapSchema>;
+
 export const AgentSnapshotPayloadSchema = z.object({
   id: z.string(),
   provider: AgentProviderSchema,
@@ -2506,6 +2522,8 @@ export const AgentSnapshotPayloadSchema = z.object({
   lastUsage: AgentUsageSchema.optional(),
   sessionMetrics: z.array(AgentMetricSchema).optional(),
   lastError: z.string().optional(),
+  /** A display-only note about the last finished turn. The agent never reads it. */
+  recap: AgentRecapSchema.optional(),
   title: z.string().nullable(),
   labels: z.record(z.string(), z.string()).default({}),
   metadata: EntityMetadataSchema.optional(),
