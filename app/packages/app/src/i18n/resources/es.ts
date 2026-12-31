@@ -1108,6 +1108,21 @@ export const es: TranslationResources = {
           pending: "Emprendedor...",
           success: "Empujado",
         },
+        pullRebase: {
+          label: "Pull (rebase)",
+          pending: "Haciendo pull...",
+          success: "Pull completado",
+        },
+        forcePush: {
+          label: "Forzar push",
+          pending: "Haciendo push...",
+          success: "Push completado",
+        },
+        commitAndPush: {
+          label: "Commit y push",
+          pending: "Haciendo commit y push...",
+          success: "Commit y push completados",
+        },
         pullAndPush: {
           label: "Tirar y empujar",
           pending: "Tirando y empujando...",
@@ -1175,6 +1190,7 @@ export const es: TranslationResources = {
           pushNothing: "Push no está disponible porque no hay nada nuevo que enviar",
           pushUpstreamGone:
             "Push no está disponible porque la rama que sigue esta rama ya no existe",
+          forcePushUnpublished: "Publica la rama antes de forzar el push.",
           pullAndPushNoRemote:
             "Tirar y empujar no está disponible aquí porque esta rama aún no está conectada a un control remoto",
           pullAndPushDirty:
@@ -1228,6 +1244,8 @@ export const es: TranslationResources = {
           failedCommit: "No se pudo comprometer",
           failedPull: "No se pudo tirar",
           failedPush: "No se pudo empujar",
+          failedForcePush: "No se pudo forzar el push",
+          failedCommitAndPush: "No se pudo hacer commit y push",
           failedPullAndPush: "No se pudo tirar y empujar",
           failedCreatePr: "No se pudo crearPR",
           failedMergePr: "No se pudo fusionarPR",

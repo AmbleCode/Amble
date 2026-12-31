@@ -4297,6 +4297,8 @@ export class VoiceAssistantWebSocketServer {
         workspaceBaseBranch: true,
         // COMPAT(checkoutWorktreeList): added after v0.16.2, remove gate after 2027-11-19.
         checkoutWorktreeList: true,
+        // COMPAT(checkoutRemoteOps): added in Amble 0.2.10, remove gate after 2027-06-30.
+        checkoutRemoteOps: true,
         // COMPAT(worktreeRefActions): added after v0.16.2, remove gate after 2027-11-19.
         worktreeRefActions: true,
         // COMPAT(directorySync): added in v0.3.x, remove gate after 2027-02-12.

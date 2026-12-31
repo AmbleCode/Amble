@@ -4722,12 +4722,16 @@ export const CheckoutMergeFromBaseRequestSchema = z.object({
 export const CheckoutPullRequestSchema = z.object({
   type: z.literal("checkout_pull_request"),
   cwd: z.string(),
+  // Rebase local commits onto the remote ones instead of merging.
+  rebase: z.boolean().optional(),
   requestId: z.string(),
 });
 
 export const CheckoutPushRequestSchema = z.object({
   type: z.literal("checkout_push_request"),
   cwd: z.string(),
+  // Replace the remote branch, but only when this branch has held everything in it.
+  forceWithLease: z.boolean().optional(),
   requestId: z.string(),
 });
 
@@ -7561,6 +7565,9 @@ export const ServerInfoStatusPayloadSchema = z
         workspaceBaseBranch: z.boolean().optional(),
         // COMPAT(checkoutWorktreeList): added after v0.16.2, remove gate after 2027-11-19.
         checkoutWorktreeList: z.boolean().optional(),
+        // COMPAT(checkoutRemoteOps): added in Amble 0.2.10, remove gate after 2027-06-30. An older
+        // host ignores the pull and push options, so clients hide those actions without this.
+        checkoutRemoteOps: z.boolean().optional(),
         // COMPAT(worktreeRefActions): added after v0.16.2, remove gate after 2027-11-19.
         // Hosts without it check out a change request even when asked to branch off it.
         worktreeRefActions: z.boolean().optional(),

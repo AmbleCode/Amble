@@ -1096,6 +1096,21 @@ export const en = {
           pending: "Pushing...",
           success: "Pushed",
         },
+        pullRebase: {
+          label: "Pull (Rebase)",
+          pending: "Pulling...",
+          success: "Pulled",
+        },
+        forcePush: {
+          label: "Force Push",
+          pending: "Pushing...",
+          success: "Pushed",
+        },
+        commitAndPush: {
+          label: "Commit & Push",
+          pending: "Committing and pushing...",
+          success: "Committed and pushed",
+        },
         pullAndPush: {
           label: "Pull and push",
           pending: "Pulling and pushing...",
@@ -1162,6 +1177,7 @@ export const en = {
           pushNothing: "Push isn't available because there is nothing new to send",
           pushUpstreamGone:
             "Push isn't available because the branch this one tracks no longer exists",
+          forcePushUnpublished: "Publish the branch before force pushing.",
           pullAndPushNoRemote:
             "Pull and push isn't available here because this branch is not connected to a remote yet",
           pullAndPushDirty:
@@ -1204,6 +1220,8 @@ export const en = {
           failedCommit: "Failed to commit",
           failedPull: "Failed to pull",
           failedPush: "Failed to push",
+          failedForcePush: "Failed to force push",
+          failedCommitAndPush: "Failed to commit and push",
           failedPullAndPush: "Failed to pull and push",
           failedCreatePr: "Failed to create PR",
           failedMergePr: "Failed to merge PR",

@@ -2057,6 +2057,21 @@ const ukBase = {
           pending: "Надсилання...",
           success: "Надіслано",
         },
+        pullRebase: {
+          label: "Pull (rebase)",
+          pending: "Виконується pull...",
+          success: "Pull виконано",
+        },
+        forcePush: {
+          label: "Примусовий push",
+          pending: "Виконується push...",
+          success: "Push виконано",
+        },
+        commitAndPush: {
+          label: "Commit і push",
+          pending: "Виконуються commit і push...",
+          success: "Commit і push виконано",
+        },
         pullAndPush: {
           label: "Pull і push",
           pending: "Отримання й надсилання...",
@@ -2120,6 +2135,7 @@ const ukBase = {
             "Push тут недоступний, бо ця гілка ще не пов'язана з віддаленим репозиторієм",
           pushBehind: "Push поки недоступний, бо спершу треба отримати новіші зміни",
           pushNothing: "Push недоступний, бо немає нічого нового для надсилання",
+          forcePushUnpublished: "Опублікуйте гілку перед примусовим push.",
           pullAndPushNoRemote:
             "Pull і push тут недоступні, бо ця гілка ще не пов'язана з віддаленим репозиторієм",
           pullAndPushDirty:
@@ -2158,6 +2174,8 @@ const ukBase = {
           failedCommit: "Не вдалося закомітити",
           failedPull: "Не вдалося виконати pull",
           failedPush: "Не вдалося виконати push",
+          failedForcePush: "Не вдалося виконати примусовий push",
+          failedCommitAndPush: "Не вдалося виконати commit і push",
           failedPullAndPush: "Не вдалося виконати pull і push",
           failedCreatePr: "Не вдалося створити PR",
           failedMergePr: "Не вдалося злити PR",

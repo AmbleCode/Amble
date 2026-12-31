@@ -5326,6 +5326,7 @@ export async function pullCurrentBranch(
   cwd: string,
   forgeService?: ForgeService,
   context?: CheckoutContext,
+  options: { rebase?: boolean } = {},
 ): Promise<void> {
   await requireGitRepo(cwd, context);
   const gitDir = await resolveAbsoluteGitDir(cwd, context);
@@ -5344,7 +5345,8 @@ export async function pullCurrentBranch(
   // Git decides whether there is something to pull from. It does not need origin, and it can
   // pull some branches that have no upstream, as in a single-branch clone.
   try {
-    await getRunGitCommand(context)(["pull"], { cwd, timeout: 120_000 });
+    const args = options.rebase ? ["pull", "--rebase"] : ["pull"];
+    await getRunGitCommand(context)(args, { cwd, timeout: 120_000 });
     forgeService?.invalidate({ cwd });
   } catch (error) {
     const operation = await readPullOperation(gitDir).catch(() => null);
@@ -5371,6 +5373,7 @@ export async function pushCurrentBranch(
   cwd: string,
   forgeService?: ForgeService,
   context?: CheckoutContext,
+  options: { forceWithLease?: boolean } = {},
 ): Promise<void> {
   await requireGitRepo(cwd);
   // Not the branch a rebase remembers: its temporary HEAD must not be sent there.
@@ -5381,6 +5384,11 @@ export async function pushCurrentBranch(
   // The status a client acted on can be older than the git configuration, so the destination is
   // resolved again before anything is sent.
   const target = await resolvePushTarget({ cwd, storedBranchName, context });
+  if (options.forceWithLease && target.kind !== "refused") {
+    await forcePushBranch(cwd, storedBranchName, target, context);
+    forgeService?.invalidate({ cwd });
+    return;
+  }
   switch (target.kind) {
     case "refused":
       throw new Error(target.reason);
@@ -5405,6 +5413,66 @@ export async function pushCurrentBranch(
       break;
   }
   forgeService?.invalidate({ cwd });
+}
+
+// Replaces the remote branch, but only with a commit this branch has held. Background fetch
+// moves the remote-tracking ref, so a bare --force-with-lease could drop commits nobody here has
+// looked at.
+async function forcePushBranch(
+  cwd: string,
+  storedBranchName: string,
+  target: PushTarget,
+  context?: CheckoutContext,
+): Promise<void> {
+  const headRef = target.kind === "publish" ? storedBranchName : target.headRef;
+  const tracked = await getRunGitCommand(context)(
+    ["rev-parse", "--verify", "--quiet", `refs/remotes/${target.remoteName}/${headRef}^{commit}`],
+    { cwd, envOverlay: READ_ONLY_GIT_ENV, acceptExitCodes: [0, 1] },
+  );
+  // Empty means the remote branch must not exist yet.
+  const expected = tracked.stdout.trim();
+  if (expected && !(await hasBranchHeldCommit(cwd, storedBranchName, expected, context))) {
+    throw new Error("Push rejected: fetch and integrate remote changes before pushing again.");
+  }
+  const branchRef = `refs/heads/${storedBranchName}`;
+  const upstreamFlag = target.kind === "configured" ? [] : ["-u"];
+  await getRunGitCommand(context)(
+    [
+      "push",
+      `--force-with-lease=refs/heads/${headRef}:${expected}`,
+      ...upstreamFlag,
+      target.remoteName,
+      `${branchRef}:refs/heads/${headRef}`,
+    ],
+    { cwd, timeout: 120_000 },
+  );
+  if (target.kind === "configured") {
+    await refreshCurrentBranchTrackedRefAfterPush(cwd, storedBranchName, target);
+  }
+}
+
+// Whether the commit is, or ever was, part of the branch, going by its reflog.
+async function hasBranchHeldCommit(
+  cwd: string,
+  storedBranchName: string,
+  oid: string,
+  context?: CheckoutContext,
+): Promise<boolean> {
+  const branchRef = `refs/heads/${storedBranchName}`;
+  const { stdout: tips } = await getRunGitCommand(context)(
+    ["reflog", "show", "--format=%H", branchRef, "--"],
+    { cwd, envOverlay: READ_ONLY_GIT_ENV },
+  );
+  const held = [branchRef, ...tips.split("\n").filter(Boolean)];
+  const { stdout: missing } = await getRunGitCommand(context)(
+    ["rev-list", "--ignore-missing", "--max-count=1", "--stdin"],
+    {
+      cwd,
+      envOverlay: READ_ONLY_GIT_ENV,
+      input: [oid, ...held.map((tip) => `^${tip}`), ""].join("\n"),
+    },
+  );
+  return missing.trim() === "";
 }
 
 // A branch with no upstream on a remote is published here.

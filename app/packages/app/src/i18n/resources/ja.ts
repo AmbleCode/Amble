@@ -1104,6 +1104,21 @@ export const ja: TranslationResources = {
           pending: "プッシュ中...",
           success: "プッシュしました",
         },
+        pullRebase: {
+          label: "プル（リベース）",
+          pending: "プル中...",
+          success: "プルしました",
+        },
+        forcePush: {
+          label: "強制プッシュ",
+          pending: "プッシュ中...",
+          success: "プッシュしました",
+        },
+        commitAndPush: {
+          label: "コミットしてプッシュ",
+          pending: "コミットしてプッシュ中...",
+          success: "コミットしてプッシュしました",
+        },
         pullAndPush: {
           label: "プルしてプッシュ",
           pending: "プルしてプッシュ中...",
@@ -1169,6 +1184,7 @@ export const ja: TranslationResources = {
           pushNothing: "プッシュする変更がないため、プッシュは利用できません",
           pushUpstreamGone:
             "このブランチが追跡しているブランチが存在しないため、プッシュは利用できません",
+          forcePushUnpublished: "強制プッシュする前にブランチを公開してください。",
           pullAndPushNoRemote:
             "このブランチはまだリモートに接続されていないため、プル＆プッシュはここでは利用できません",
           pullAndPushDirty:
@@ -1208,6 +1224,8 @@ export const ja: TranslationResources = {
           failedCommit: "コミットに失敗しました",
           failedPull: "プルに失敗しました",
           failedPush: "プッシュに失敗しました",
+          failedForcePush: "強制プッシュに失敗しました",
+          failedCommitAndPush: "コミットとプッシュに失敗しました",
           failedPullAndPush: "プル＆プッシュに失敗しました",
           failedCreatePr: "PRの作成に失敗しました",
           failedMergePr: "PRのマージに失敗しました",

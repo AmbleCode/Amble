@@ -1104,6 +1104,21 @@ export const ptBR: TranslationResources = {
           pending: "Fazendo push...",
           success: "Push concluído",
         },
+        pullRebase: {
+          label: "Pull (rebase)",
+          pending: "Fazendo pull...",
+          success: "Pull concluído",
+        },
+        forcePush: {
+          label: "Forçar push",
+          pending: "Fazendo push...",
+          success: "Push concluído",
+        },
+        commitAndPush: {
+          label: "Commit e push",
+          pending: "Fazendo commit e push...",
+          success: "Commit e push concluídos",
+        },
         pullAndPush: {
           label: "Pull e push",
           pending: "Fazendo pull e push...",
@@ -1171,6 +1186,7 @@ export const ptBR: TranslationResources = {
           pushNothing: "Push não está disponível porque não há nada novo para enviar",
           pushUpstreamGone:
             "Push não está disponível porque a branch que esta branch acompanha não existe mais",
+          forcePushUnpublished: "Publique a branch antes de forçar o push.",
           pullAndPushNoRemote:
             "Pull e push não estão disponíveis aqui porque esta branch ainda não está conectada a um remoto",
           pullAndPushDirty:
@@ -1218,6 +1234,8 @@ export const ptBR: TranslationResources = {
           failedCommit: "Falha ao fazer commit",
           failedPull: "Falha ao fazer pull",
           failedPush: "Falha ao fazer push",
+          failedForcePush: "Falha ao forçar o push",
+          failedCommitAndPush: "Falha no commit e push",
           failedPullAndPush: "Falha ao fazer pull e push",
           failedCreatePr: "Falha ao criar PR",
           failedMergePr: "Falha ao fazer merge da PR",

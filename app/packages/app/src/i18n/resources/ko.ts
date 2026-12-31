@@ -1099,6 +1099,21 @@ export const ko: TranslationResources = {
           pending: "푸시하는 중...",
           success: "푸시됨",
         },
+        pullRebase: {
+          label: "풀 (리베이스)",
+          pending: "풀하는 중...",
+          success: "풀 완료",
+        },
+        forcePush: {
+          label: "강제 푸시",
+          pending: "푸시하는 중...",
+          success: "푸시 완료",
+        },
+        commitAndPush: {
+          label: "커밋 및 푸시",
+          pending: "커밋 및 푸시하는 중...",
+          success: "커밋 및 푸시 완료",
+        },
         pullAndPush: {
           label: "풀 후 푸시",
           pending: "가져온 뒤 푸시하는 중...",
@@ -1161,6 +1176,7 @@ export const ko: TranslationResources = {
           pushBehind: "먼저 가져와야 할 최신 변경 사항이 있어 아직 푸시를 사용할 수 없습니다",
           pushNothing: "새로 보낼 항목이 없어 푸시를 사용할 수 없습니다",
           pushUpstreamGone: "이 브랜치가 추적하는 브랜치가 더 이상 없어 푸시를 사용할 수 없습니다",
+          forcePushUnpublished: "강제 푸시하기 전에 브랜치를 게시하세요.",
           pullAndPushNoRemote:
             "이 브랜치가 아직 원격에 연결되어 있지 않아 여기서 풀 후 푸시를 사용할 수 없습니다",
           pullAndPushDirty:
@@ -1200,6 +1216,8 @@ export const ko: TranslationResources = {
           failedCommit: "커밋하지 못했습니다",
           failedPull: "가져오지 못했습니다",
           failedPush: "푸시하지 못했습니다",
+          failedForcePush: "강제 푸시에 실패했습니다",
+          failedCommitAndPush: "커밋 및 푸시에 실패했습니다",
           failedPullAndPush: "풀 후 푸시하지 못했습니다",
           failedCreatePr: "PR을 생성하지 못했습니다",
           failedMergePr: "PR을 병합하지 못했습니다",

@@ -1191,6 +1191,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/file-panels/view.tsx`
 - `packages/app/src/git/action-icons.tsx`
 - `packages/app/src/git/actions-split-button.tsx`
+- `packages/app/src/git/actions-store.ts`
 - `packages/app/src/git/check-presentation-copy.ts`
 - `packages/app/src/git/check-presentation.view.tsx`
 - `packages/app/src/git/commits-section/commit-row.tsx`
