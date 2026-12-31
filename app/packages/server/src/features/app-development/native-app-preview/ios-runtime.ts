@@ -742,7 +742,7 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
  * screens are not followed yet, so it keeps screenshots; its CarPlay screen is its own display.
  */
 export function offersLiveVideo(preview: { deviceType: string; carPlay: boolean }): boolean {
-  return preview.carPlay || !!isDuo(preview.deviceType);
+  return preview.carPlay || !isDuo(preview.deviceType);
 }
 
 /**

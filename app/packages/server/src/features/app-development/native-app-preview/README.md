@@ -48,8 +48,8 @@ targets without adding a port, token or physical-device path. Setup actions dist
 vendor/OS decisions, such as accepting the Android SDK license or installing Xcode, from
 Amble-managed installation work that has verified release pins.
 
-Experimental watchOS discovery is opt-in through `nativeWatchPreview` and
-`includeWatchos`, with `LYRE_NATIVE_WATCH_PREVIEW=1` on the Mac. It reuses the Apple
+watchOS discovery is offered through `nativeWatchPreview` and `includeWatchos`, on
+by default; `LYRE_NATIVE_WATCH_PREVIEW=0` on the Mac turns it off. It reuses the Apple
 adapter and frame owner, classifies the exact shared runnable's bounded project
 metadata, and creates a disposable Watch/iPhone simulator pair. A Watch takes taps,
 swipes and the Digital Crown through the same XCTest helper, built for the watch

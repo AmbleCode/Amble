@@ -17,6 +17,7 @@ import { inspectExpoProject } from "./expo-project.js";
 import type { CarPlayScreen } from "./carplay.js";
 import type { ServeSim } from "./serve-sim.js";
 import { listApplePreviewSelections } from "./apple-selections.js";
+import { isDuo } from "./duo.js";
 import type { NativePreviewTarget } from "@getpaseo/protocol/native-preview-control";
 
 export interface SystemIosPreviewDriverOptions {
@@ -78,7 +79,9 @@ function sizeClass(deviceType: string): string {
 
 /**
  * Product policy: offer the newest phone of every size class, then fill up to
- * eight with the next newest. The incoming newest-first order is kept.
+ * eight with the next newest. The incoming newest-first order is kept, except that
+ * a folding phone never leads: the first entry is what a new install previews, hosts
+ * CarPlay and pairs with a Watch, and iPhone Duo has no live video.
  */
 export function offeredPhones<T extends { deviceType: string }>(newestFirst: T[]): T[] {
   const classes = new Set<string>();
@@ -93,7 +96,9 @@ export function offeredPhones<T extends { deviceType: string }>(newestFirst: T[]
     if (picked.size >= 8) break;
     picked.add(item);
   }
-  return newestFirst.filter((item) => picked.has(item));
+  const offered = newestFirst.filter((item) => picked.has(item));
+  const first = offered.findIndex((item) => !isDuo(item.deviceType));
+  return first > 0 ? [offered[first]!, ...offered.filter((_, index) => index !== first)] : offered;
 }
 
 /** Passive discovery and explicit scheme/destination IDs, revalidated on launch. */

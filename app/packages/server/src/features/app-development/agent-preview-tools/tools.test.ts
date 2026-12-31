@@ -280,6 +280,8 @@ test("an agent starts, sees, drives, reads and stops its own preview", async () 
   await f.agent.call("preview_rotate", { preview, orientation: "landscape" });
   await f.agent.call("preview_press_button", { preview, button: "home" });
   await f.agent.call("preview_press_button", { preview, button: "crown", delta: 1 });
+  await f.agent.call("preview_press_button", { preview, button: "unfold" });
+  await f.agent.call("preview_press_button", { preview, button: "fold" });
   expect(f.device.inputs).toEqual([
     { kind: "touch", action: "down", pointerId: 0, x: 10, y: 20 },
     { kind: "touch", action: "up", pointerId: 0, x: 10, y: 20 },
@@ -289,6 +291,8 @@ test("an agent starts, sees, drives, reads and stops its own preview", async () 
     { kind: "orientation", value: "landscape" },
     { kind: "button", value: "home" },
     { kind: "crown", delta: 1 },
+    { kind: "fold", value: "open" },
+    { kind: "fold", value: "folded" },
   ]);
 
   expect(data(await f.agent.call("preview_logs", { preview }))).toMatchObject({
