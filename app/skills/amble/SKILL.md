@@ -137,7 +137,7 @@ amble-foundation script stop <name> [--cwd <path> | --workspace <workspace-id>]
 
 ## Agents
 
-**`create_agent`** — required: `title`, `initialPrompt`. Top-level creation and creation on another host also require an explicit `<provider>/<model>` from the available providers and models. Agent-scoped creation on your own host may omit `provider` to use configured helpers or inherit the caller's known provider/model when none are enabled. A provider-only request selects that provider's least busy saved helper when configured; do not guess an unknown model. Optional: `workspaceId`, `detached`, `subscribe`, `settings`, `labels`. Returns `{ agentId, workspaceId, … }`.
+**`create_agent`** — required: `title`, `initialPrompt`. Top-level creation and creation on another host also require an explicit `<provider>/<model>` from the available providers and models. Agent-scoped creation on your own host may omit `provider` to use configured helpers or inherit the caller's known provider and model when none are enabled. A provider-only request selects that provider's least busy saved helper when configured; do not guess an unknown model. Optional: `workspaceId`, `detached`, `subscribe`, `settings`, `labels`. Returns `{ agentId, workspaceId, … }`.
 
 Initial runtime settings live under `settings`: `modeId`, `thinkingOptionId`, and provider-specific `features`. Agent profiles are the preferred source for these values. For Codex fast mode, pass `settings: { features: { "fast_mode": true } }` when creating the agent.
 

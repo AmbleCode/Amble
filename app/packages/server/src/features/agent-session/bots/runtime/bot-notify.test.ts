@@ -3,8 +3,8 @@ import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js
 import { botNotificationMuted, FileBotNotifyStore } from "./bot-notify.js";
 
 let directory: string;
-beforeEach(() => {
-  directory = createTempDir("bot-notify-");
+beforeEach(async () => {
+  directory = await createTempDir("bot-notify-", { cleanup: "manual" });
 });
 afterEach(() => removeTempDir(directory));
 

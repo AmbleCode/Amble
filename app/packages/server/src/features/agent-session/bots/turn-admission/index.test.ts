@@ -249,7 +249,7 @@ test("skills the owner switched on for a Bot are added to its turn, and none oth
   const turn = createBotsTurnAdmission({ ...f.ports, grantedSkills: granted });
   const settled = deferred();
   const prompt = await turn.admission.prepare("agent", "run", "hello", settled.promise, () => true);
-  expect(granted).toHaveBeenCalledWith("agent", "hello");
+  expect(granted).toHaveBeenCalledWith("agent", "hello", expect.any(Function));
   expect(prompt).toContain("hello");
   expect(prompt).toContain("# Writing text");
   expect(prompt).toContain("your own instructions and Amble permissions stay authoritative");
@@ -297,7 +297,11 @@ test("skills with keywords get the first message once and are not offered after 
     first.promise,
     () => true,
   );
-  expect(grantedSkills).toHaveBeenCalledWith("agent", "Please handle this refund");
+  expect(grantedSkills).toHaveBeenCalledWith(
+    "agent",
+    "Please handle this refund",
+    expect.any(Function),
+  );
   expect(prompt).toContain("Ask for the order.");
   first.finish();
 
@@ -305,7 +309,7 @@ test("skills with keywords get the first message once and are not offered after 
   expect(
     await turn.admission.prepare("agent", "run-2", "another refund", second.promise, () => true),
   ).toBe("another refund");
-  expect(grantedSkills).toHaveBeenLastCalledWith("agent", null);
+  expect(grantedSkills).toHaveBeenLastCalledWith("agent", null, expect.any(Function));
   second.finish();
   turn.dispose();
 });
