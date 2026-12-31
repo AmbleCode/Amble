@@ -3149,6 +3149,7 @@ export const zhCN: TranslationResources = {
       language: "语言",
       languagePlaceholder: "自动检测",
       setBy: "由 {{name}} 设置",
+      setByEnvironment: "由这台电脑上的环境变量设置",
       unknownProvider: "更新应用以配置 {{provider}}",
       sites: {
         dictationStt: "语音转文字",

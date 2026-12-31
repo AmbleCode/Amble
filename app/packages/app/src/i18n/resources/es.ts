@@ -3186,6 +3186,7 @@ export const es: TranslationResources = {
       language: "Idioma",
       languagePlaceholder: "Detección automática",
       setBy: "Definido por {{name}}",
+      setByEnvironment: "Definido por una variable de entorno en este equipo",
       unknownProvider: "Actualiza la app para configurar {{provider}}",
       sites: {
         dictationStt: "Voz a texto",
