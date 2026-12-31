@@ -1114,7 +1114,7 @@ test.each([320, 960])(
       await act(async () => root.render(render(true, false)));
       await expect.element(code).not.toBeInTheDocument();
       await expect
-        .element(page.getByRole("button", { name: "Open browser sign-in on host" }))
+        .element(page.getByRole("button", { name: "Sign in with the browser" }))
         .toBeVisible();
     } finally {
       act(() => root.unmount());

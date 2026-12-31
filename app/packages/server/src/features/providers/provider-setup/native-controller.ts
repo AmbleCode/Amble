@@ -125,8 +125,7 @@ function nativeInstructions(
 ): string {
   if (auth === "authenticated")
     return "Account connected. Next, Amble will refresh this provider's models.";
-  if (login === "running")
-    return "Finish signing in in the browser. Amble will check again automatically.";
+  if (login === "running") return "Finish in the browser. Amble checks automatically.";
   if (auth === "unknown")
     return "The installed CLI cannot verify this account. Complete sign-in on the host computer; the account stays inactive until native verification is supported.";
   return "Sign in with the provider CLI on the host computer, then check again.";
@@ -152,8 +151,8 @@ function nativeJobState(job: Job, safe: ProviderSetupState, canLogin: boolean): 
     instructions:
       login === "running" && job.method === "code"
         ? challenge?.userCode
-          ? "Enter the one-time code on the provider's sign-in page."
-          : "Requesting a sign-in code."
+          ? "Enter this code on the sign-in page."
+          : "Getting a sign-in code."
         : nativeInstructions(auth, login),
   };
 }

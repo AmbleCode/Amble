@@ -191,7 +191,7 @@ function checkedOpenCodeAuthorizationUrl(value: string): string | undefined {
   return url.toString();
 }
 
-function openCodeDeviceChallenge(url: string, instructions: string) {
+export function openCodeDeviceChallenge(url: string, instructions: string) {
   if (url !== "https://auth.openai.com/codex/device") return undefined;
   const userCode = /^Enter code: ([A-Z0-9]{4}-[A-Z0-9]{4,5})$/.exec(instructions)?.[1];
   return userCode ? { verificationUrl: url, userCode } : undefined;

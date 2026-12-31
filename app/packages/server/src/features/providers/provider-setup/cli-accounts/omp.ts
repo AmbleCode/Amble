@@ -47,6 +47,10 @@ function validatedLoginInfo(
   }
 }
 
+function isPasteFallback(request: { method: string; title?: string }): boolean {
+  return request.method === "input" && /^Paste the authorization code\b/.test(request.title ?? "");
+}
+
 function selectedNativeProvider(
   providers: Array<{ id: string; available: boolean; authenticated: boolean }>,
   service: string | undefined,
@@ -85,6 +89,7 @@ export function createOmpCliAccountSetup(input: {
   const service = nativeAccountService(input.service);
   let loginProviderId = service;
   let selectedMethod: "browser" | "code" | undefined;
+  let openedBrowser = false;
   const unknown = (diagnosticCode = "OMP_ACCOUNT_AUTH_UNSUPPORTED"): NativeAccountSetupStatus => ({
     auth: "unknown",
     diagnosticCode,
@@ -120,6 +125,7 @@ export function createOmpCliAccountSetup(input: {
           method: string;
           url?: string;
           instructions?: string;
+          title?: string;
         };
         if (request.method === "open_url") {
           const info = validatedLoginInfo(loginProviderId, request);
@@ -127,6 +133,7 @@ export function createOmpCliAccountSetup(input: {
             verification = info.verification;
           } else if (info && input.openUrl) {
             verification = info.verification;
+            openedBrowser = true;
             void Promise.resolve()
               .then(() => input.openUrl!(info.url))
               .catch(() => {
@@ -137,6 +144,9 @@ export function createOmpCliAccountSetup(input: {
             loginFailed = true;
             void cancel();
           }
+        } else if (openedBrowser && isPasteFallback(request)) {
+          // OMP offers a paste box beside its own loopback callback. Leave it
+          // unanswered: the browser returns to the callback and finishes sign-in.
         } else if (["input", "editor", "confirm", "select"].includes(request.method)) {
           // Pasted callbacks and secret inputs need a separately authorized host terminal.
           loginFailed = true;
@@ -189,6 +199,7 @@ export function createOmpCliAccountSetup(input: {
           const session = await runtime();
           if (!session.login) return unknown();
           selectedMethod = method;
+          openedBrowser = false;
           loginProviderId = method === "browser" ? service : (loginProviderId ?? service);
           loginRunning = true;
           await session.login(loginProviderId);

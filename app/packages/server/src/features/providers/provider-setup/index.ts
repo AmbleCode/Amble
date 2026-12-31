@@ -95,16 +95,15 @@ function describeLogin(state: ProviderSetupState, job?: LoginJob): ProviderSetup
       ...state,
       ...job.challenge,
       instructions: job.challenge
-        ? "Enter the one-time code on the provider's sign-in page."
-        : "Requesting a sign-in code. Enable device code sign-in in your ChatGPT settings if required.",
+        ? "Enter this code on the sign-in page. If ChatGPT refuses it, turn on device code sign-in in its settings."
+        : "Getting a sign-in code.",
     };
   }
   let instructions = "Sign in with the provider CLI on the host computer, then check again.";
   if (state.auth === "authenticated")
     instructions = "Account connected. Next, Amble will refresh this provider's models.";
   else if (state.login === "running")
-    instructions =
-      "Finish signing in in the browser on the host computer. Amble will check again automatically.";
+    instructions = "Finish in the browser on the host computer. Amble checks automatically.";
   return { ...state, instructions };
 }
 
