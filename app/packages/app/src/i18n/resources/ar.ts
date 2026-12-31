@@ -2710,6 +2710,7 @@ export const ar: TranslationResources = {
     pillLabelWorking: "{{count}} قيد التشغيل",
     pillLabelWaiting: "{{count}} في الانتظار",
     pillLabelFailed: "{{count}} فشلت",
+    waitingForYou: "بانتظارك",
     pillLabelNeedsInputOne: "واحد يحتاج إدخالاً",
     pillLabelNeedsInputMany: "{{count}} تحتاج إدخالاً",
     pillLabelReadyToReview: "{{count}} جاهزة للمراجعة",

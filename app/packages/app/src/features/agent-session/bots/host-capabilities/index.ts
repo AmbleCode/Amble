@@ -38,7 +38,9 @@ function supportsParity(
     | "botTeachDrafts"
     | "botOwnerApprovals"
     | "botHostBrowser"
-    | "botCloudDesktop",
+    | "botCloudDesktop"
+    | "botNotifications"
+    | "botRecentLooks",
 ) {
   const runtime = getHostRuntimeStore();
   const client = runtime.getClient(serverId);

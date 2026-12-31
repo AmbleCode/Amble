@@ -737,6 +737,8 @@ describe("loadSettingsFromStorage", () => {
           model: null,
           thinkingOptionId: null,
         },
+        discordPresence: { enabled: false, shareAgentCount: false },
+        discordPresenceAvailable: false,
         interfaceZoom: 110,
       },
     });

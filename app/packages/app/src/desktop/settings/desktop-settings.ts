@@ -350,6 +350,7 @@ export function mergeDesktopSettings(
     },
     interfaceZoom: updates.interfaceZoom ?? current.interfaceZoom,
     discordPresence: { ...current.discordPresence, ...updates.discordPresence },
+    discordPresenceAvailable: current.discordPresenceAvailable,
   };
 }
 

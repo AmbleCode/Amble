@@ -2753,6 +2753,7 @@ export const fr: TranslationResources = {
     pillLabelWorking: "{{count}} en cours",
     pillLabelWaiting: "{{count}} en attente",
     pillLabelFailed: "{{count}} en échec",
+    waitingForYou: "En attente de vous",
     pillLabelNeedsInputOne: "1 attend une réponse",
     pillLabelNeedsInputMany: "{{count}} attendent une réponse",
     pillLabelReadyToReview: "{{count}} à relire",

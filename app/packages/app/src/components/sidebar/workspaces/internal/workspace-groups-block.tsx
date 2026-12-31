@@ -197,7 +197,7 @@ const styles = StyleSheet.create((theme) => ({
   empty: {
     paddingVertical: theme.spacing[1],
     paddingLeft: theme.spacing[8],
-    fontSize: theme.fontSize.xs,
+    fontSize: theme.fontSize.sm,
     color: theme.colors.foregroundExtraMuted,
   },
 }));

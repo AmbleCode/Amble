@@ -2740,6 +2740,7 @@ export const ru: TranslationResources = {
     pillLabelWorking: "{{count}} в работе",
     pillLabelWaiting: "{{count}} в ожидании",
     pillLabelFailed: "{{count}} с ошибкой",
+    waitingForYou: "Ждёт вас",
     pillLabelNeedsInputOne: "1 ожидает ввода",
     pillLabelNeedsInputMany: "{{count}} ожидают ввода",
     pillLabelReadyToReview: "{{count}} на проверку",
