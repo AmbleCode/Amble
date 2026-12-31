@@ -974,6 +974,26 @@ export interface DesktopShortcutStatus {
   registered: boolean;
 }
 
+export interface DesktopScreenAskPickerState {
+  /** The providers and models that can answer about the screen. */
+  targets: { provider: string; providerLabel: string; models: { id: string; label: string }[] }[];
+  provider: string | null;
+  model: string | null;
+  thinkingOptionId: string | null;
+  /** The host takes a reasoning effort. */
+  effort: boolean;
+}
+
+export interface DesktopScreenAskPickerBridge {
+  ready(): Promise<DesktopScreenAskPickerState>;
+  act(
+    action:
+      | { type: "choose"; provider: string; model: string; thinkingOptionId: string | null }
+      | { type: "done" },
+  ): Promise<void>;
+  onState(listener: (state: DesktopScreenAskPickerState) => void): () => void;
+}
+
 export interface DesktopQuickAskBridge {
   isQuickAskWindow: boolean;
   status: () => Promise<DesktopShortcutStatus>;
@@ -1001,6 +1021,8 @@ export interface DesktopHostBridge {
     release(url: string): Promise<void>;
   };
   quickAsk?: DesktopQuickAskBridge;
+  /** Present only in the model picker window of "Ask about your screen". */
+  screenAskPicker?: DesktopScreenAskPickerBridge;
   recipientConsent?: (
     input:
       | { action: "list" }

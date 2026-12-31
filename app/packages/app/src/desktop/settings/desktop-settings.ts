@@ -38,12 +38,17 @@ export interface DesktopSettings {
   background: {
     keepRunningWhenClosed: boolean;
     quickAskShortcut: string | null;
+    quickAskModel: { provider: string; model: string; thinkingOptionId: string | null } | null;
     keepAwakeWhileAgents: boolean;
   };
   screenAsk: {
     enabled: boolean;
     shortcut: ScreenAskShortcut;
     excludedApps: string[];
+    /** The model that answers, also chosen in the overlay; null until one is. */
+    provider: string | null;
+    model: string | null;
+    thinkingOptionId: string | null;
   };
   interfaceZoom: number;
 }
@@ -78,12 +83,16 @@ export const DEFAULT_DESKTOP_SETTINGS: DesktopSettings = {
   background: {
     keepRunningWhenClosed: true,
     quickAskShortcut: null,
+    quickAskModel: null,
     keepAwakeWhileAgents: false,
   },
   screenAsk: {
     enabled: false,
     shortcut: "CommandOrControl+Shift+Space",
     excludedApps: [],
+    provider: null,
+    model: null,
+    thinkingOptionId: null,
   },
   interfaceZoom: 100,
 };
@@ -205,6 +214,17 @@ function parseUpdateMode(value: unknown): DesktopUpdateMode {
   return DEFAULT_DESKTOP_SETTINGS.updates.mode;
 }
 
+function parseQuickAskModel(raw: unknown): DesktopSettings["background"]["quickAskModel"] {
+  if (!isRecord(raw)) return null;
+  const { provider, model, thinkingOptionId } = raw;
+  if (typeof provider !== "string" || typeof model !== "string" || !provider || !model) return null;
+  return {
+    provider,
+    model,
+    thinkingOptionId: typeof thinkingOptionId === "string" ? thinkingOptionId : null,
+  };
+}
+
 function parseBackground(raw: unknown): DesktopSettings["background"] {
   const background = isRecord(raw) ? raw : {};
   return {
@@ -216,6 +236,7 @@ function parseBackground(raw: unknown): DesktopSettings["background"] {
       typeof background.quickAskShortcut === "string"
         ? background.quickAskShortcut
         : DEFAULT_DESKTOP_SETTINGS.background.quickAskShortcut,
+    quickAskModel: parseQuickAskModel(background.quickAskModel),
     keepAwakeWhileAgents:
       typeof background.keepAwakeWhileAgents === "boolean"
         ? background.keepAwakeWhileAgents
@@ -280,6 +301,9 @@ function parseScreenAsk(raw: Record<string, unknown>): DesktopSettings["screenAs
     excludedApps: Array.isArray(raw.excludedApps)
       ? raw.excludedApps.filter((name): name is string => typeof name === "string")
       : fallback.excludedApps,
+    provider: typeof raw.provider === "string" ? raw.provider : null,
+    model: typeof raw.model === "string" ? raw.model : null,
+    thinkingOptionId: typeof raw.thinkingOptionId === "string" ? raw.thinkingOptionId : null,
   };
 }
 

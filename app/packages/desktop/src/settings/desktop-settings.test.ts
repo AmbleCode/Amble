@@ -109,9 +109,25 @@ describe("desktop-settings", () => {
       keepRunningWhenClosed: false,
       quickAskShortcut: null,
       keepAwakeWhileAgents: false,
+      quickAskModel: null,
     };
     expect((await createDesktopSettingsStore({ userDataPath }).get()).background).toEqual(expected);
     expect(seen).toEqual([expected, expected]);
+  });
+
+  it("saves the Quick Ask model until it is put back to the default", async () => {
+    const userDataPath = await createTempUserDataDir();
+    directories.add(userDataPath);
+    const store = createDesktopSettingsStore({ userDataPath });
+    const quickAskModel = { provider: "claude", model: "m1", thinkingOptionId: null };
+    const saved = async () =>
+      (await createDesktopSettingsStore({ userDataPath }).get()).background.quickAskModel;
+
+    await store.patch({ background: { quickAskModel } });
+    await store.patch({ background: { quickAskModel: { provider: "" } as never } });
+    expect(await saved()).toEqual(quickAskModel);
+    await store.patch({ background: { quickAskModel: null } });
+    expect(await saved()).toBeNull();
   });
 
   it("defaults keep awake while agents work off and persists an explicit choice", async () => {

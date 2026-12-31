@@ -54,7 +54,12 @@ function setup(
   const ports: ControllerPorts = {
     ownPid: 1,
     platform: "win32",
-    settings: async () => ({ excludedApps: ["Secret Notes"], provider: null, model: null }),
+    settings: async () => ({
+      excludedApps: ["Secret Notes"],
+      provider: null,
+      model: null,
+      thinkingOptionId: null,
+    }),
     remember: async () => undefined,
     missingPermissions: options.missing ?? (() => []),
     guard: {
@@ -81,6 +86,7 @@ function setup(
           { provider: "claude", providerLabel: "Claude", models: [{ id: "m1", label: "M1" }] },
         ],
         followUps: options.followUps ?? true,
+        effort: false,
       }),
       ask,
     },
@@ -93,7 +99,7 @@ function setup(
 const open = (controller: ScreenAskController) => controller.open(async () => undefined);
 const whole = { x: 0, y: 0, width: 100, height: 100 };
 const send = (controller: ScreenAskController, extra: { text?: string } = {}) =>
-  controller.send({ question: "What is this?", provider: "claude", model: "m1", ...extra });
+  controller.send({ question: "What is this?", ...extra });
 
 describe("highlighted text", () => {
   it("sends only the question and the text left in the box, after Send", async () => {
@@ -354,5 +360,47 @@ describe("parts", () => {
     expect(ScreenAskSettingsSchema.parse(undefined).enabled).toBe(false);
     expect(ScreenAskSettingsSchema.parse({ enabled: "yes" }).enabled).toBe(false);
     expect(coerceScreenAskPatch({ shortcut: "A", enabled: true })).toEqual({ enabled: true });
+  });
+});
+
+describe("choosing the model", () => {
+  const choice = { provider: "claude", model: "m1", thinkingOptionId: "high" };
+
+  it("remembers a pick the host offers and sends its effort", async () => {
+    const { controller, ask } = setup({ selected: "text" });
+    const ports = (controller as unknown as { ports: ControllerPorts }).ports;
+    const targets = await ports.host.targets();
+    ports.host.targets = async () => ({ ...targets, effort: true });
+    const remember = vi.spyOn(ports, "remember");
+    await open(controller);
+    await expect(controller.chooseModel(choice)).resolves.toBe(true);
+    expect(remember).toHaveBeenCalledWith(choice);
+    await send(controller, { text: "text" });
+    expect(ask).toHaveBeenCalledWith(
+      expect.objectContaining({ thinkingOptionId: "high" }),
+      expect.anything(),
+    );
+  });
+
+  it("refuses a model the host does not offer", async () => {
+    const { controller } = setup({ selected: "text" });
+    await open(controller);
+    await expect(controller.chooseModel({ ...choice, provider: "opencode" })).resolves.toBe(false);
+    expect(controller.state().provider).toBe("claude");
+  });
+
+  it("keeps saying why there is no model after a selection, and can ask again", async () => {
+    const { controller } = setup({ selected: "text" });
+    const ports = (controller as unknown as { ports: ControllerPorts }).ports;
+    const listed = ports.host.targets;
+    ports.host.targets = async () => {
+      throw new Error("down");
+    };
+    await open(controller);
+    controller.useText();
+    expect(controller.state()).toMatchObject({ modelProblem: "host-unavailable", model: null });
+    ports.host.targets = listed;
+    await controller.reloadModels();
+    expect(controller.state()).toMatchObject({ modelProblem: null, model: "m1" });
   });
 });

@@ -167,7 +167,6 @@ export function ConnectionCheckCard({ host }: { host: HostProfile }) {
       >
         <Button
           variant="outline"
-          size="sm"
           onPress={handlePress}
           disabled={phase !== "idle" || remainingMs > 0}
           testID="host-page-connection-check-button"

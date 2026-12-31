@@ -17,6 +17,10 @@ import {
   QuickAskListener,
   QuickAskWindow,
 } from "@/features/navigation/desktop-background";
+import {
+  isScreenAskPickerWindow,
+  ScreenAskPickerWindow,
+} from "@/features/navigation/screen-ask-model/picker-window";
 import { StudioRootAdapter } from "@/features/app-development/vscode-studio/composition/root-adapter/index";
 import { LaunchScreen, useNativeSplashLaunchCommit } from "@/native-splash";
 import {
@@ -363,7 +367,7 @@ const STARTUP_SETUP_WAIT_TIMEOUT_MS = 3_000;
 
 async function shouldStartBuiltInDaemon(): Promise<boolean> {
   // A detached panel window only connects to the hosts the main window already runs.
-  if (isDetachedPanelWindow() || !shouldUseDesktopDaemon()) {
+  if (isDetachedPanelWindow() || isScreenAskPickerWindow() || !shouldUseDesktopDaemon()) {
     return false;
   }
   if (hasConfiguredLocalDaemonOverride()) {
@@ -1259,7 +1263,7 @@ function PreviewTree() {
       <AddHostProvider>
         <RootProviders>
           <RuntimeProviders>
-            <AppShell />
+            {isScreenAskPickerWindow() ? <ScreenAskPickerWindow /> : <AppShell />}
           </RuntimeProviders>
           {/* Chat media opened from a link needs the root action, gesture and chrome providers. */}
           <ChatMediaViewerHost />

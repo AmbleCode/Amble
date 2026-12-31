@@ -3,6 +3,8 @@ import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useFetchQuery } from "@/data/query";
 import { FormTextInput } from "@/components/ui/form-field";
+import { ModelChoice, type ModelChoiceValue } from "@/features/models/model-choice/model-choice";
+import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Switch } from "@/components/ui/switch";
 import { getIsElectron, getIsElectronMac } from "@/constants/platform";
@@ -24,11 +26,70 @@ function parseApps(text: string): string[] {
     .slice(0, 100);
 }
 
+/** The same saved choice as the model button in the overlay. */
+function ScreenAskModelRow({ serverId }: { serverId: string }) {
+  const { t } = useTranslation();
+  const { settings, updateSettings } = useDesktopSettings();
+  const client = useHostRuntimeClient(serverId);
+  const connected = useHostRuntimeIsConnected(serverId);
+  const targets = useFetchQuery({
+    queryKey: ["screen-ask-targets", serverId],
+    queryFn: async () => (await client!.screenAskTargets()).targets,
+    enabled: Boolean(client) && connected,
+    dataShape: "value",
+    staleTimeMs: 0,
+    retry: false,
+  });
+  const usable = useMemo(
+    () => ({
+      models: new Map(
+        (targets.data ?? []).map((target) => [
+          target.provider,
+          new Set(target.models.map((model) => model.id)),
+        ]),
+      ),
+      reason: t("desktopBackground.model.cannotAnswer"),
+    }),
+    [targets.data, t],
+  );
+  const { provider, model, thinkingOptionId } = settings.screenAsk;
+  const value = useMemo(
+    () => (provider && model ? { provider, model, thinkingOptionId } : null),
+    [provider, model, thinkingOptionId],
+  );
+  const change = useCallback(
+    (next: ModelChoiceValue) => void updateSettings({ screenAsk: next }),
+    [updateSettings],
+  );
+  return (
+    <View style={[settingsStyles.row, settingsStyles.rowBorder]} testID="settings-screen-ask-model">
+      <View style={settingsStyles.rowContent}>
+        <Text style={settingsStyles.rowTitle}>{t("desktopBackground.model.title")}</Text>
+      </View>
+      {targets.data ? (
+        <ModelChoice
+          serverId={serverId}
+          value={value}
+          onChange={change}
+          placeholder={t("desktopBackground.model.choose")}
+          usable={usable}
+        />
+      ) : (
+        <Text style={settingsStyles.rowHint}>
+          {targets.isError
+            ? t("desktopBackground.model.unavailable")
+            : t("desktopBackground.model.loading")}
+        </Text>
+      )}
+    </View>
+  );
+}
+
 /**
  * Settings for "Ask about your screen". This computer only, off by default. The desktop app
  * owns the shortcut and every capture; this card only saves the choices.
  */
-export function ScreenAskCard() {
+export function ScreenAskCard({ serverId }: { serverId: string | null }) {
   const { t } = useTranslation();
   const { settings, updateSettings, isLoading, isSaving } = useDesktopSettings();
   const screenAsk = settings.screenAsk;
@@ -114,6 +175,7 @@ export function ScreenAskCard() {
               testID="settings-screen-ask-shortcut"
             />
           </View>
+          {serverId ? <ScreenAskModelRow serverId={serverId} /> : null}
           <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
             <View style={settingsStyles.rowContent}>
               <Text style={settingsStyles.rowTitle}>

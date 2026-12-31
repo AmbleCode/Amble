@@ -2028,7 +2028,18 @@ async function bootstrap(): Promise<void> {
     movePrivateViewer: features.clientPreview.movePrivatePreviewViewer,
   });
 
-  app.once("will-quit", features.screenAsk.registerScreenAsk());
+  app.once(
+    "will-quit",
+    features.screenAsk.registerScreenAsk({
+      preloadPath: getPreloadPath,
+      additionalArguments: () => [
+        `--amble-host-edition=${hostDistribution.edition}`,
+        windowChromeModeArgument(DESKTOP_WINDOW_CHROME_MODE),
+        appVersionArgument(features.daemonManager.resolveDesktopAppVersion()),
+      ],
+      appUrl: app.isPackaged ? `${APP_SCHEME}://app/` : DEV_SERVER_URL,
+    }),
+  );
   registerDesktopPetOverlay({
     preloadPath: getPreloadPath,
     additionalArguments: () => [
