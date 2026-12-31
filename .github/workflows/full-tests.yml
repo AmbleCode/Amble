@@ -186,7 +186,9 @@ jobs:
             packages)
               for p in protocol client highlight plugin workflows relay; do
                 run "$p" "packages/$p" --maxWorkers=2
-              done ;;
+              done
+              # The bundled add-ons are not workspaces, so no package run above reaches their tests.
+              npm run test:extensions || failed=1 ;;
             server-unit-*)
               n=${SUITE##*-}
               run "$SUITE" packages/server --exclude '**/*.e2e.test.ts' --shard="$n/4" --maxWorkers=2 ;;
