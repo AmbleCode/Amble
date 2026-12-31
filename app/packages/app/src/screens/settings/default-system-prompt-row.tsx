@@ -2,9 +2,10 @@
 // Apache-2.0).
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
+import { useMutation } from "@tanstack/react-query";
 import { SettingsRow } from "@/components/settings";
 import { Switch } from "@/components/ui/switch";
-import { useDaemonConfig, useDaemonConfigMutation } from "@/hooks/use-daemon-config";
+import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 
 /** The "Default system prompt" switch for Settings and setup. Each caller owns the value. */
@@ -44,8 +45,8 @@ export function DefaultSystemPromptSwitchRow({
  */
 export function HostDefaultSystemPromptRow({ serverId }: { serverId: string }) {
   const isConnected = useHostRuntimeIsConnected(serverId);
-  const { config } = useDaemonConfig(serverId);
-  const { mutate, isPending, error } = useDaemonConfigMutation(serverId);
+  const { config, patchConfig } = useDaemonConfig(serverId);
+  const { mutate, isPending, error } = useMutation({ mutationFn: patchConfig });
   const handleValueChange = useCallback(
     (enabled: boolean) => mutate({ defaultSystemPrompt: enabled }),
     [mutate],
