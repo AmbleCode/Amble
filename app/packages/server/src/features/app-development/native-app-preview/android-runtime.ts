@@ -10,7 +10,13 @@ import { createNativeMetadataGateway } from "./filesystem.js";
 import { runNativeCommand, runNativeBinaryCommand, type NativeCommandOptions } from "./command.js";
 import type { NativePreviewResolvedTarget } from "./channel.js";
 import type { NativeInteractionSession } from "./interaction.js";
-import { startAndroidNativeVideoAccessUnits } from "./android-video.js";
+import {
+  androidAdbServerPort,
+  openAndroidScrcpyControl,
+  openAndroidScrcpyVideo,
+} from "./android-scrcpy.js";
+import { createAndroidScrcpyControl } from "./android-scrcpy-control.js";
+import { startAndroidScrcpyVideo } from "./android-scrcpy-video.js";
 import type { NativeEncodedVideoSource } from "./channel.js";
 import type { NativeLaunchObservations } from "./workspace-host.js";
 import { startAndroidRuntimeConsole } from "./runtime-console-android.js";
@@ -174,6 +180,19 @@ export async function launchSystemAndroidPreview(input: SystemAndroidPreviewSele
     NativeInteractionSession,
     ReturnType<typeof createAndroidInteractionAdapter>
   >();
+  const scrcpyTarget = (signal: AbortSignal) => ({
+    serial: target.serial,
+    adbServerPort: androidAdbServerPort(env),
+    directory: path.join(options.avdHome, "amble-scrcpy"),
+    signal,
+  });
+  const liveInput = createAndroidScrcpyControl({
+    signal: controller.signal,
+    open: async (signal) => {
+      assertAllowed();
+      return openAndroidScrcpyControl(scrcpyTarget(signal));
+    },
+  });
   const interaction = (session: NativeInteractionSession) => {
     assertAllowed();
     if (controller.signal.aborted || session.signal.aborted)
@@ -183,6 +202,7 @@ export async function launchSystemAndroidPreview(input: SystemAndroidPreviewSele
       value = createAndroidInteractionAdapter({
         target,
         session,
+        live: liveInput,
         operations: {
           run: async (executable, args, command) => {
             assertAllowed();
@@ -234,6 +254,7 @@ export async function launchSystemAndroidPreview(input: SystemAndroidPreviewSele
     stopping = (async () => {
       await consoleSource?.stop();
       await Promise.allSettled(operations);
+      await liveInput.close();
       try {
         await adapter.stop();
       } finally {
@@ -316,10 +337,13 @@ export async function launchSystemAndroidPreview(input: SystemAndroidPreviewSele
       viewport,
       leaseSignal: controller.signal,
       stop,
+      // scrcpy turns the picture with the emulator and scales it to what the route asked for.
+      scaledVideo: true,
       startEncodedVideo: async ({
         session,
         signal,
         deliver,
+        quality,
       }: Parameters<NonNullable<NativePreviewResolvedTarget["startEncodedVideo"]>>[0]) => {
         assertAllowed();
         session.assertAuthorized("frame");
@@ -332,8 +356,9 @@ export async function launchSystemAndroidPreview(input: SystemAndroidPreviewSele
         combined.addEventListener("abort", stopVideo, { once: true });
         try {
           source = await tracked(async () => {
-            const started = await startAndroidNativeVideoAccessUnits({
+            const started = await startAndroidScrcpyVideo({
               session,
+              ...(quality ? { quality } : {}),
               target: {
                 serial: target.serial,
                 verifyOwnedTarget: async (operationSignal) => {
@@ -346,10 +371,12 @@ export async function launchSystemAndroidPreview(input: SystemAndroidPreviewSele
                   return owned && !combined.aborted;
                 },
               },
-              adbExecutable: adb,
-              cwd: options.projectRoot,
-              env,
               viewport,
+              open: (video, openSignal) =>
+                openAndroidScrcpyVideo({
+                  ...scrcpyTarget(AbortSignal.any([combined, openSignal])),
+                  video,
+                }),
               deliver: async (unit, producerSignal) => {
                 assertAllowed();
                 session.assertAuthorized("frame");
