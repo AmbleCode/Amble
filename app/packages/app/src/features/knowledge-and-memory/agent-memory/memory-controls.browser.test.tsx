@@ -193,3 +193,48 @@ test("shows nothing to someone who is not the owner", async () => {
   await show();
   expect(container.textContent).toBe("");
 });
+
+test("turns one Bot's memory off and undoes a change to its notes", async () => {
+  const controlled: AgentMemoryState = {
+    ...state,
+    bots: [
+      {
+        ...state.bots[0]!,
+        memoryEnabled: true,
+        reviewEnabled: true,
+        history: [
+          {
+            id: "h1",
+            target: "memory",
+            at: 0,
+            actor: "review",
+            added: ["Scout watches releases."],
+            removed: ["Scout watches commits."],
+            undone: false,
+            canUndo: true,
+          },
+        ],
+      },
+    ],
+  };
+  fixture.client.getAgentMemory.mockResolvedValue({ state: controlled, error: null });
+  fixture.client.applyAgentMemoryChange.mockImplementation(async (change: AgentMemoryChange) => {
+    fixture.changes.push(change);
+    return { state: controlled, error: null };
+  });
+  container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+  await act(async () => root!.render(<AgentMemoryControls serverId="host" />));
+  expect(container.textContent).toContain("Removed: Scout watches commits.");
+  for (const label of ["Scout · Look back", "Scout · Memory"])
+    await act(async () => container.querySelector<HTMLElement>(`[aria-label="${label}"]`)!.click());
+  await act(async () =>
+    container.querySelector<HTMLElement>('[data-testid="agent-memory-undo-h1"]')!.click(),
+  );
+  expect(fixture.changes).toEqual([
+    { kind: "bot_settings", botId: "scout", reviewEnabled: false },
+    { kind: "bot_settings", botId: "scout", memoryEnabled: false },
+    { kind: "undo", botId: "scout", historyId: "h1" },
+  ]);
+});
