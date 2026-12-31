@@ -40,6 +40,49 @@ function setup(answer: unknown, overrides: Partial<HostMemoryReviewPorts> = {}) 
   return { review, prompts, errors, userEntries };
 }
 
+test.each([false, true])(
+  "B1: review refuses synthetic credentials before saving or queuing (approval=%s)",
+  async (writeApproval) => {
+    await memory.updateSettings({
+      reviewEnabled: true,
+      userProfileEnabled: true,
+      writeApproval,
+    });
+    const { review, errors, userEntries } = setup({
+      operations: [
+        add("password=synthetic-only"),
+        add("sk-test-only-0123456789abcdef"),
+        add("Bearer synthetic-token-0123456789"),
+        add("Prefers tea."),
+      ],
+    });
+    await review.turnCompleted("chat");
+    expect(errors).toHaveLength(3);
+    expect(await userEntries()).toEqual(writeApproval ? [] : ["Prefers tea."]);
+    expect((await memory.state()).pending.map((row) => row.operations[0].content)).toEqual(
+      writeApproval ? ["Prefers tea."] : [],
+    );
+  },
+);
+
+test("does not review ordinary chats by default, and still reviews Bots by default", async () => {
+  const ordinary = setup({ operations: [add("Answer in French.")] });
+  await ordinary.review.turnCompleted("chat");
+  expect(ordinary.prompts).toEqual([]);
+  expect(await ordinary.userEntries()).toEqual([]);
+
+  const scout = memory.forBot("scout");
+  const bot = setup(
+    { operations: [add("Keep replies concise.")] },
+    { memoryFor: async () => scout },
+  );
+  await bot.review.turnCompleted("bot-chat");
+  expect(bot.prompts).toHaveLength(1);
+  expect((await scout.state()).stores.find((store) => store.target === "user")!.entries).toEqual([
+    "Keep replies concise.",
+  ]);
+});
+
 test("does not review ordinary chats by default, and still reviews Bots by default", async () => {
   const ordinary = setup({ operations: [add("Answer in French.")] });
   await ordinary.review.turnCompleted("chat");
@@ -121,4 +164,29 @@ test("an unusable answer is reported, not saved", async () => {
   await review.turnCompleted("chat");
   expect(errors).toHaveLength(1);
   expect(await userEntries()).toEqual([]);
+});
+
+test("B3: a look back that comes due while another runs waits its turn", async () => {
+  await memory.updateSettings({
+    reviewEnabled: true,
+    userProfileEnabled: true,
+  });
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const asked: string[] = [];
+  const { review, errors } = setup(null, {
+    complete: async () => {
+      asked.push("call");
+      await gate;
+      return JSON.stringify({ operations: [] });
+    },
+  });
+  const first = review.turnCompleted("chat");
+  const second = review.turnCompleted("other-chat");
+  release();
+  await Promise.all([first, second]);
+  expect(asked).toHaveLength(2);
+  expect(errors).toEqual([]);
 });
