@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { PreviewSimulatorControlNotice } from "./simulator-control-setting";
 import { ScrollView, Text, View, type LayoutChangeEvent } from "react-native";
 import Play from "lucide-react-native/icons/play";
 import RefreshCw from "lucide-react-native/icons/refresh-cw";
@@ -1405,12 +1404,6 @@ export function NativePreviewStartPanel({
                 onKeepRunning={keepRunning}
                 renderToolbar={renderNativeToolbar}
                 deviceLabel={deviceLabel}
-                appleHostId={
-                  activeEntry?.wireTarget.platform === "ios" ||
-                  activeEntry?.wireTarget.platform === "watchos"
-                    ? activeEntry.hostServerId
-                    : undefined
-                }
               />
             </View>
             {connect && observation ? (
@@ -1824,11 +1817,8 @@ function NativeRunStatus({
   onKeepRunning,
   renderToolbar,
   deviceLabel,
-  appleHostId,
 }: {
   deviceLabel?: string;
-  /** The computer running an Apple preview. */
-  appleHostId?: string;
   state: NativePreviewState | null;
   connect?: React.ComponentProps<typeof SimulatorView>["connect"];
   onKeepRunning(): void;
@@ -1869,7 +1859,6 @@ function NativeRunStatus({
           description="App stopped after inactivity. Start it again when ready."
         />
       ) : null}
-      {connect && appleHostId ? <PreviewSimulatorControlNotice serverId={appleHostId} /> : null}
       {connect ? (
         <SimulatorView
           connect={connect}
