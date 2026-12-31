@@ -4,6 +4,10 @@ import type { BuiltinFilePanelProps } from "./panels";
 import { useCallback, useMemo, useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
+import Images from "lucide-react-native/icons/images";
+import { resolveFilePreviewReadTarget } from "@/file-explorer/preview-target";
+import { FolderPictures } from "./image-folder";
 import { StyleSheet } from "react-native-unistyles";
 import { ZoomableImage } from "@/components/zoomable-viewport/image";
 import { useSessionStore } from "@/stores/session-store";
@@ -99,11 +103,48 @@ function HtmlPreview({ text }: TextFilePreviewProps) {
   );
 }
 
-function ImagePanel({ file }: BuiltinFilePanelProps) {
+function ImagePanel({ file, params, workspaceId, host }: BuiltinFilePanelProps) {
   const url = useFileUrl(file);
+  const { t } = useTranslation();
+  const workspaceRoot = useSessionStore(
+    (state) => state.sessions[host.id]?.workspaces.get(workspaceId)?.workspaceDirectory,
+  );
+  const target = useMemo(
+    () => resolveFilePreviewReadTarget({ path: params.path, workspaceRoot: workspaceRoot ?? "" }),
+    [params.path, workspaceRoot],
+  );
+  const [browsing, setBrowsing] = useState(false);
+  const stopBrowsing = useCallback(() => setBrowsing(false), []);
+  const actions = useMemo(
+    () => [
+      {
+        icon: Images,
+        label: t("Pictures in this folder"),
+        onPress: () => setBrowsing(true),
+        testID: "image-folder-pictures",
+      },
+    ],
+    [t],
+  );
   if (url.status === "loading") return <FilePanelLoading />;
   if (url.status === "error") return <FilePanelError message={url.error.message} />;
-  return <ZoomableImage uri={url.url} testID="image-file-preview" />;
+  return (
+    <>
+      <ZoomableImage
+        uri={url.url}
+        actions={target ? actions : undefined}
+        testID="image-file-preview"
+      />
+      {browsing && target ? (
+        <FolderPictures
+          serverId={host.id}
+          cwd={target.cwd}
+          path={target.path}
+          onClose={stopBrowsing}
+        />
+      ) : null}
+    </>
+  );
 }
 
 /**

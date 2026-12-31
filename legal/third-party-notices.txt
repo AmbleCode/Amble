@@ -509,6 +509,13 @@ Source: https://github.com/kaishi00/hermes-conduit
 Copyright (c) 2026 kaishi00
 The MIT notice is reproduced below.
 
+HERMES CONDUIT, PICTURE GALLERY — MIT License
+Source: https://github.com/kaishi00/hermes-conduit
+Copyright (c) 2026 Hermes Conduit
+Moving between the pictures of a message or folder
+(app/packages/app/src/components/lightbox-gallery.tsx) is adapted from
+Conduit/Views/Components/ImageGalleryViewer.swift and changed.
+
 HERMES CONDUIT DESKTOP — MIT License
 Source: https://github.com/kaishi00/hermes-conduit-desktop
 Revision: cc86cae
