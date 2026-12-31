@@ -3648,7 +3648,13 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
           `,
           ],
           { timeout: 20_000 },
-        );
+        ).catch((error: Error & { code?: number; signal?: string; stderr?: string }) => {
+          // This has failed with no output on a loaded Windows PC; say how the child ended.
+          throw new Error(
+            `listing child exited with code ${error.code}, signal ${error.signal}, heap cap ${heapCapMiB} MiB: ${error.stderr?.slice(-2000)}`,
+            { cause: error },
+          );
+        });
 
         expect(JSON.parse(stdout)).toEqual([
           {
