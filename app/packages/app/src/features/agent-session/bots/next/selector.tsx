@@ -3,7 +3,7 @@
 // role, paused schedule, and on highlight next run and cost) and its menu, through the tile details `bot-tiles.tsx`
 // provides. Nothing here changes what a Bot may do.
 import { useFetchQuery } from "@/data/query";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, type ReactNode } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { setMessageOrder } from "../actions";
@@ -35,6 +35,8 @@ export interface BotsSelectorProps {
   atLimit: boolean;
   selectedDotId: string | null;
   notify(message: string): void;
+  /** Shown above the footer. */
+  hostNotice?: ReactNode;
   /** The footer's buttons. */
   tools: BotsNavigationTools;
   openRoom(projectId: string): void;
@@ -71,6 +73,7 @@ export function BotsSelector({
   selectedDotId,
   notify,
   tools,
+  hostNotice,
   openRoom,
   newBot,
   newProject,
@@ -119,6 +122,7 @@ export function BotsSelector({
           data={data}
           listing={listing}
           tools={tools}
+          footerNotice={hostNotice}
           selectDot={openBot}
           openProject={openRoom}
           showOverview={openHome}

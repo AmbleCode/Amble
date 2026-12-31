@@ -97,6 +97,8 @@ const NO_HOSTS: readonly FrameSettingsHost[] = [];
 
 export interface BotsFrameProps {
   data: DotsData;
+  /** Computers that cannot be reached: under the Bots list, or above a phone's tabs. */
+  hostNotice?: ReactNode;
   /** The host the shared screens read from, or null when none that keeps Bots is connected. */
   hostId: string | null;
   /**
@@ -149,6 +151,7 @@ function Place({
 
 interface ColumnProps {
   data: DotsData;
+  hostNotice?: ReactNode;
   hostId: string | null;
   /** The host's first list of agents has not arrived yet. */
   loading: boolean;
@@ -536,6 +539,7 @@ function useCreating(data: DotsData, setNotice: (message: string) => void) {
 
 function FrameBody({
   data,
+  hostNotice,
   hostId,
   loading = false,
   hosts,
@@ -986,6 +990,7 @@ function FrameBody({
   );
   const column: ColumnProps = {
     data,
+    hostNotice,
     tools: showBotsSettings
       ? {
           data,
@@ -1199,6 +1204,7 @@ function FrameBody({
             </TabBody>
           )}
         </View>
+        {hostNotice}
         <FrameTabs hostId={hostId} loading={loading} />
       </View>
     );
