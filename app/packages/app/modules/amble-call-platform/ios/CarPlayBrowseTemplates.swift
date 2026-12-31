@@ -162,8 +162,9 @@ enum CarPlayBrowseTemplateFactory {
   ) -> [CPGridButton] {
     visibleIndices(bots, cap: maximumGridBots) { $0.id == selectedBotId }.map { index in
       let bot = bots[index]
+      // A grid button has only a title, so the state joins the name where it fits.
       return CPGridButton(
-        titleVariants: [bot.name],
+        titleVariants: bot.state.map { ["\(bot.name) · \($0)", bot.name] } ?? [bot.name],
         image: botPicture(bot) ?? symbolImage("person.crop.circle.fill")
       ) { _ in
         CarPlayMainThread.run { handlers.callBot(bot.id) }

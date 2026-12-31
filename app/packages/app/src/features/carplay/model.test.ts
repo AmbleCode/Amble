@@ -111,6 +111,35 @@ describe("CarPlay snapshot rows", () => {
     expect(snapshot.recentChats[0]?.detail).toBe("Keeper");
   });
 
+  it("says what each Bot is doing, from any of its chats and its computer", () => {
+    const job = (id: string, needsYou: boolean) => ({
+      id,
+      title: id,
+      detail: "",
+      needsYou,
+      requestId: null,
+      message: null,
+      choices: [],
+    });
+    const states = (overrides: Partial<CarPlayBuildInput>) =>
+      buildCarPlaySnapshot(input(overrides)).bots.map((bot) => bot.state);
+    expect(states({})).toEqual([null, null]);
+    expect(states({ jobs: [job("host-a:agent-1", false), job("host-a:agent-2", true)] })).toEqual([
+      "Working",
+      "Needs you",
+    ]);
+    const offline = buildCarPlaySnapshot(
+      input({
+        hosts: [{ id: "host-a", name: "Studio Mac", online: false }],
+        jobs: [job("host-a:agent-1", true)],
+      }),
+    );
+    expect(offline.bots[0]).toMatchObject({
+      state: "Computer offline",
+      detail: "Computer offline · Studio Mac",
+    });
+  });
+
   it("caps the combined chat list at eleven rows with New voice call above them", () => {
     const chats = Array.from({ length: 20 }, (_, index) => ({
       id: `chat-${index}`,

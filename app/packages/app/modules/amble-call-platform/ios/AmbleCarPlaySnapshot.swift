@@ -18,6 +18,8 @@ struct AmbleCarPlaySnapshot: Codable {
     let agentId: String
     let hostName: String
     let detail: String?
+    /// "Computer offline", "Needs you" or "Working". Absent when there is nothing to say.
+    let state: String?
     /// A file:// URL of a PNG of the Bot's Pet, written by the phone. Absent: the orb or symbol.
     var picture: String?
     /// The stops of the Bot's ball, as #RRGGBB. Drawn when it has no picture.
@@ -168,7 +170,8 @@ struct AmbleCarPlaySnapshot: Codable {
       return Bot(
         id: id, name: name.isEmpty ? "Bot" : name, serverId: serverId, agentId: agentId,
         hostName: hostName.isEmpty ? "Computer" : hostName,
-        detail: clean(bot.detail ?? hostName), picture: validPicture(bot.picture),
+        detail: clean(bot.detail ?? hostName), state: bot.state.map { clean($0, max: 20) },
+        picture: validPicture(bot.picture),
         colors: validColors(bot.colors))
     }.prefix(12)
     func chats(_ rows: [Chat]) -> [Chat] {
