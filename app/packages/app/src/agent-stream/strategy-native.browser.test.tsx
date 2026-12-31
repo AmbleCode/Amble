@@ -18,7 +18,7 @@ import { createNativeStreamStrategy } from "./strategy-native";
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
 // The real frame scheduler, with a note of each time it widens the draw distance.
-const expansions = vi.hoisted(() => ({ rows: [] as number[], countRows: () => 0 }));
+const expansions = vi.hoisted(() => ({ rows: [] as number[], countRows: (): number => 0 }));
 vi.mock("./initial-draw-distance", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./initial-draw-distance")>();
   return {
