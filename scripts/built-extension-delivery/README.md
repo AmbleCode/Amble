@@ -114,7 +114,7 @@ To release version `X`:
 2. Run that repository's **Release** workflow. It is rehearsal-only by default; publishing needs
    the approval phrase and the `release` environment. It uses no secrets.
 3. Here, download the published ZIP and run
-   `node scripts/plugin-release.mjs adopt <id> X --zip <zip> --commit <released commit>`.
+   `node scripts/plugin-release.mjs adopt <id> X --zip <zip> --commit <released commit> --report <report.json>`.
    Copy any new required notices and reviewed runtime files from the add-on's file list into the
    inventory entry, and update the catalog entry if operations or description changed. Merging this
    pull request is Amble's review of the bytes that will ship.

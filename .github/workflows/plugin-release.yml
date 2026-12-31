@@ -3,6 +3,8 @@ name: Plugin release
 # Package or verify the exact reviewed add-on archive, publish it on
 # AmbleCode/amble-plugins, and propose the catalog update after anonymous verification.
 # The plugin-release environment retains its approval requirement.
+# Adopting an add-on release needs its suite report:
+# `node scripts/plugin-release.mjs adopt <id> <version> --zip <zip> --commit <sha> --report <suite report.json>`
 
 on:
   workflow_dispatch:

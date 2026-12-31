@@ -261,7 +261,18 @@ test('an add-on with its own repository is pinned by its published bytes, withou
   const zip = join(root, 'demo.zip');
   assert.throws(() => adopt(root, 'demo', '0.1.0', { zip, commit }), /newer/);
   assert.throws(() => adopt(root, 'demo', '0.2.0', { zip, commit: 'main' }), /full commit/);
-  const pin = adopt(root, 'demo', '0.2.0', { zip, commit });
+  const sha256 = createHash('sha256').update('published bytes').digest('hex');
+  const passed = { plugin: 'demo', version: '0.2.0', sha256, verdict: 'pass' };
+  const report = join(root, 'report.json');
+  const refuses = (content, message) => {
+    put('report.json', JSON.stringify(content));
+    assert.throws(() => adopt(root, 'demo', '0.2.0', { zip, commit, report }), message);
+  };
+  assert.throws(() => adopt(root, 'demo', '0.2.0', { zip, commit }), /--report/);
+  refuses({ ...passed, verdict: 'fail' }, /did not pass/);
+  refuses({ ...passed, sha256: 'other' }, /different package/);
+  put('report.json', JSON.stringify(passed));
+  const pin = adopt(root, 'demo', '0.2.0', { zip, commit, report });
   assert.deepEqual(pin, {
     tag: 'demo-v0.2.0',
     sha256: createHash('sha256').update('published bytes').digest('hex'),
