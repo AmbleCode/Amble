@@ -124,6 +124,7 @@ export interface AccountSwitchProviderDefinition {
   cliAccountService?: string;
   cliAccountKey?: string;
   directKeySource?: string;
+  signedIn?: () => boolean;
 }
 
 type RoutingContinuationAdmission = Pick<
@@ -720,6 +721,7 @@ export class AccountSwitchCoordinator {
                 ([id, candidate]) =>
                   switchingSource(candidate) === source &&
                   candidate.enabled &&
+                  (id === provider || candidate.signedIn?.() !== false) &&
                   this.host.providerEnabled.get(id) !== false,
               )
               .map(([id, candidate]) => ({ id, cliAccountKey: candidate.cliAccountKey })),

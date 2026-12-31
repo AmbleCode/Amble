@@ -654,6 +654,30 @@ test("native home aliases count as one attempt across the whole request", async 
   expect(f.starts.map((s) => s.provider)).toEqual(["p0", "p1"]);
 });
 
+test("a provider copy that is not signed in is never switched to", async () => {
+  const f = await fixture();
+  f.manager.updateProviderRegistry({
+    clients: f.clients,
+    providerDefinitions: {
+      p0: { enabled: true, cliAccountSource: "codex", cliAccountKey: "a".repeat(64) },
+      p1: {
+        enabled: true,
+        cliAccountSource: "codex",
+        cliAccountKey: "b".repeat(64),
+        signedIn: () => false,
+      },
+      p2: {
+        enabled: true,
+        cliAccountSource: "codex",
+        cliAccountKey: "c".repeat(64),
+        signedIn: () => true,
+      },
+    },
+  });
+  await f.manager.runAgent(f.agent.id, "Finish");
+  expect(f.starts.map((s) => s.provider)).toEqual(["p0", "p2"]);
+});
+
 test("provider-owned background work prevents automatic runtime replacement", async () => {
   const f = await fixture();
   f.sessions[0].getIdleRuntimeReleaseSafety = async () => "busy";
