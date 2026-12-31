@@ -4,6 +4,7 @@ import {
   applyCarPlayInterruption,
   endsCallOnCarDisconnect,
   decideCarPlayStart,
+  pickCarPlayBot,
   buildCarPlaySnapshot,
   setupIssueTitleVariants,
   voiceStateFor,
@@ -471,5 +472,22 @@ describe("CarPlay interruption and disconnect recovery", () => {
       input({ voice: voice({ active: true, phase: "listening" }) }),
     );
     expect([playing.voice.canStopReply, stopped.voice.canStopReply]).toEqual([true, false]);
+  });
+});
+
+describe("the Bot a car call goes to", () => {
+  const bots = [{ id: "scout" }, { id: "keeper" }];
+
+  it("calls the tapped Bot over the selected one", () => {
+    expect(pickCarPlayBot(bots, { tapped: "keeper", selected: "scout" })?.id).toBe("keeper");
+  });
+
+  it("calls nobody when the tapped Bot has gone", () => {
+    expect(pickCarPlayBot(bots, { tapped: "atlas", selected: "scout" })).toBeUndefined();
+  });
+
+  it("without a tap calls the selected Bot, else the first", () => {
+    expect(pickCarPlayBot(bots, { selected: "keeper" })?.id).toBe("keeper");
+    expect(pickCarPlayBot(bots, { selected: null })?.id).toBe("scout");
   });
 });

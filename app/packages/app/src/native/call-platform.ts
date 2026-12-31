@@ -11,7 +11,7 @@ export interface CallPlatformCapabilities {
 /** A tap on the car's screen or voice template that changes Amble's own call state. */
 export type CarPlayAction =
   | { type: "listen" }
-  | { type: "newCall" }
+  | { type: "newCall"; botId?: string }
   | { type: "openChat"; chatId: string }
   | { type: "selectBot"; botId: string }
   | { type: "selectHost"; hostId: string }

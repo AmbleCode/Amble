@@ -420,6 +420,18 @@ export type CarPlayStartDecision =
   | { kind: "refuse"; issue: CarPlaySetupIssue; message: string };
 
 /** Applies the same access, voice, computer and microphone checks as the call button. */
+/**
+ * The Bot a call from the car goes to. A tapped Bot that has since gone gives none, never
+ * another Bot; without a tap it is the selected one, else the first.
+ */
+export function pickCarPlayBot<Bot extends { id: string }>(
+  bots: readonly Bot[],
+  wanted: { tapped?: string; selected: string | null },
+): Bot | undefined {
+  if (wanted.tapped) return bots.find((bot) => bot.id === wanted.tapped);
+  return bots.find((bot) => bot.id === wanted.selected) ?? bots[0];
+}
+
 export function decideCarPlayStart(input: {
   target: CarPlayStartTarget | null;
   admitted: boolean;

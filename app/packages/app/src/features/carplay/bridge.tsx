@@ -38,6 +38,7 @@ import {
   buildCarPlaySnapshot,
   decideCarPlayStart,
   endsCallOnCarDisconnect,
+  pickCarPlayBot,
   type CarPlayBotInput,
   type CarPlayChatInput,
   type CarPlaySetupIssue,
@@ -267,9 +268,9 @@ function ActiveCarPlayBridge() {
   }, [voiceActive, voiceError]);
 
   const resolveTarget = useCallback(
-    (kind: "listen" | "newCall" | "openChat", chatId?: string): CarPlayStartTarget | null => {
+    (kind: "listen" | "newCall" | "openChat", id?: string): CarPlayStartTarget | null => {
       if (kind === "openChat") {
-        const chat = chats.find((row) => row.id === chatId);
+        const chat = chats.find((row) => row.id === id);
         if (!chat) return null;
         return {
           botId: chat.botId,
@@ -287,8 +288,10 @@ function ActiveCarPlayBridge() {
           chatId: chat.id,
         };
       }
-      const wanted = selectedBotId ?? snapshot.selectedBotId;
-      const bot = bots.find((row) => row.id === wanted) ?? bots[0];
+      const bot = pickCarPlayBot(bots, {
+        tapped: kind === "newCall" ? id : undefined,
+        selected: selectedBotId ?? snapshot.selectedBotId,
+      });
       if (!bot) return null;
       return { botId: bot.id, serverId: bot.serverId, agentId: bot.agentId };
     },
@@ -358,6 +361,19 @@ function ActiveCarPlayBridge() {
     [admitted, blocked, dots.data.dots, dots.ready, statuses, toast, voice, voiceActive],
   );
 
+  // A tapped Bot also becomes the selected one, as a tap on the Voice tab makes it.
+  const startNewCall = useCallback(
+    async (botId?: string) => {
+      const tapped = bots.find((row) => row.id === botId);
+      if (tapped) {
+        setSelectedBotId(tapped.id);
+        setSelectedHostId(tapped.serverId);
+      }
+      await startTarget(resolveTarget("newCall", botId));
+    },
+    [bots, resolveTarget, startTarget],
+  );
+
   const performAction = useCallback(
     async (action: CarPlayAction) => {
       switch (action.type) {
@@ -365,7 +381,7 @@ function ActiveCarPlayBridge() {
           await startTarget(resolveTarget("listen"));
           return;
         case "newCall":
-          await startTarget(resolveTarget("newCall"));
+          await startNewCall(action.botId);
           return;
         case "openChat": {
           const target = resolveTarget("openChat", action.chatId);
@@ -407,7 +423,7 @@ function ActiveCarPlayBridge() {
           return;
       }
     },
-    [bots, hosts, resolveTarget, selectedBotId, startTarget, voice],
+    [bots, hosts, resolveTarget, selectedBotId, startNewCall, startTarget, voice],
   );
   const performActionRef = useRef(performAction);
   performActionRef.current = performAction;

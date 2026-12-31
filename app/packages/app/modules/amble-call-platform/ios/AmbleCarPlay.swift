@@ -85,7 +85,13 @@ final class AmbleCarPlay {
     templateControls = controls
     installHome()
     refreshHomeLists()
-    installVoiceTemplate(presenting: stateFromSnapshot(), replacing: nil)
+    // The car opens on the Bots; the voice screen is first only when a call is already on.
+    let state = stateFromSnapshot()
+    if state == .ready || state == .error, snapshot.voice.starting != true {
+      showHomeInsteadOfVoiceScreen()
+    } else {
+      installVoiceTemplate(presenting: state, replacing: nil)
+    }
     onConnectedChanged?(true)
     onEvent?("onCarPlayState", ["connected": true])
   }
@@ -174,10 +180,7 @@ final class AmbleCarPlay {
   private func refreshHomeLists() {
     guard let home else { return }
     let handlers = makeBrowseHandlers()
-    let chat = activeChat()
-    home.talk.updateSections(
-      CarPlayBrowseTemplateFactory.talkSections(
-        continuing: chat, bots: snapshot.bots, handlers: handlers))
+    refreshBotsTab(handlers: handlers)
     home.chats.updateSections(
       CarPlayBrowseTemplateFactory.chatSections(
         chats: snapshot,
@@ -198,9 +201,18 @@ final class AmbleCarPlay {
       ))
   }
 
-  private func activeChat() -> AmbleCarPlaySnapshot.Chat? {
-    guard let id = snapshot.activeChatId else { return nil }
-    return (snapshot.pinnedChats + snapshot.recentChats).first { $0.id == id }
+  @MainActor
+  private func refreshBotsTab(handlers: CarPlayBrowseHandlers) {
+    guard var home else { return }
+    home.botGrid.updateGridButtons(
+      CarPlayBrowseTemplateFactory.botButtons(
+        bots: snapshot.bots, selectedBotId: snapshot.selectedBotId, handlers: handlers))
+    CarPlayBrowseTemplateFactory.setBotsEmptyText(
+      home.noBots, placeholder: snapshot.botsPlaceholder ?? snapshot.placeholder)
+    guard home.showsBotGrid == snapshot.bots.isEmpty else { return }
+    home.showsBotGrid = !snapshot.bots.isEmpty
+    self.home = home
+    home.tabBar.updateTemplates(home.templates(chatsFirst: preferences.choosesChatFirst))
   }
 
   @MainActor
@@ -217,7 +229,7 @@ final class AmbleCarPlay {
   }
 
   private var firstHomeTab: CarPlayHomeTab {
-    preferences.choosesChatFirst ? .chats : .talk
+    preferences.choosesChatFirst ? .chats : .bots
   }
 
   @MainActor
@@ -336,9 +348,15 @@ final class AmbleCarPlay {
     selectedTab = firstHomeTab
     let generation = connectionGeneration
     interfaceController.setRootTemplate(home.tabBar, animated: false) { [weak self] success, error in
-      if !success || error != nil { return }
       Task { @MainActor [weak self] in
-        self?.homeShown(generation: generation, success: true, error: nil)
+        guard let self, self.isCurrent(generation) else { return }
+        guard success, error == nil else {
+          // A home the car refuses must not leave it blank. Not after a refused voice screen,
+          // so two failing installs never loop.
+          if !self.didTemplateInstallFail { self.returnToVoiceScreen() }
+          return
+        }
+        self.homeShown(generation: generation, success: true, error: nil)
       }
     }
   }
@@ -425,6 +443,12 @@ final class AmbleCarPlay {
         guard let self, self.isCurrent(generation) else { return }
         self.sendAction(["type": "selectBot", "botId": botId])
       },
+      callBot: { [weak self] botId in
+        MainActor.assumeIsolated {
+          guard let self, self.isCurrent(generation) else { return }
+          self.newCall(botId: botId)
+        }
+      },
       selectHost: { [weak self] hostId in
         guard let self, self.isCurrent(generation) else { return }
         self.sendAction(["type": "selectHost", "hostId": hostId])
@@ -441,12 +465,14 @@ final class AmbleCarPlay {
   }
 
   @MainActor
-  private func newCall() {
+  private func newCall(botId: String? = nil) {
     guard isConnected else { return }
     returnToVoiceScreen(presenting: .processing)
     pendingPresentationState = .processing
     forward(.processing)
-    sendAction(["type": "newCall"])
+    var action: [String: Any] = ["type": "newCall"]
+    action["botId"] = botId
+    sendAction(action)
   }
 
   @MainActor

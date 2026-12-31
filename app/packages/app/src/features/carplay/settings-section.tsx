@@ -32,7 +32,7 @@ function CarPlaySettingsBody() {
         <SettingsSwitch
           testID="settings-carplay-choose-chat"
           label="Choose a chat first"
-          hint="CarPlay opens on your pinned and recent chats, with New voice call at the top. Off: Voice starts as soon as CarPlay opens."
+          hint="CarPlay opens on your pinned and recent chats, with New voice call at the top. Off: CarPlay opens on your Bots."
           value={chooseChatFirst}
           onValueChange={changeChooseChatFirst}
         />

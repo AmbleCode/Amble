@@ -52,8 +52,8 @@ production `app.config.js` also declares the CarPlay entitlement directly for it
     limited, sign in, no computer, computer offline, voice unavailable, voice not set up,
     microphone not allowed, no Bots, call refused, audio interrupted) and never shows raw
     failure details;
-  - a tab bar home that takes turns with the voice screen as the root template: Talk (New voice
-    call, the continuing chat and a shortcuts hint), Chats (New voice call, Pinned, Recent, and
+  - a tab bar home, the car's first screen unless a call is already on, that takes turns with the
+    voice screen as the root template: Bots (a grid of up to eight; a tap calls that Bot), Chats (New voice call, Pinned, Recent, and
     placeholders for access limited, loading, signed out, no computer, offline or loading chats),
     Jobs (empty state; Amble has no background voice jobs yet) and Voice (computers with
     Online/Offline status and Bots, each with a selected checkmark). Choosing `Choose a chat
