@@ -1097,6 +1097,10 @@ const CREDENTIAL_KEYS = [
   "feishuMode",
   "dingClientId",
   "dingClientSecret",
+  "wecomBotId",
+  "wecomSecret",
+  "qqAppId",
+  "qqAppSecret",
   "ircServer",
   "ircPort",
   "ircNick",
@@ -1227,6 +1231,16 @@ function credentialFields(platform: ChannelAgentPlatform): CredentialField[] {
         { key: "dingClientId", label: "Client ID (AppKey)" },
         { key: "dingClientSecret", label: "Client secret (AppSecret)", secret: true },
       ];
+    case "wecom":
+      return [
+        { key: "wecomBotId", label: "Bot ID" },
+        { key: "wecomSecret", label: "Secret", secret: true },
+      ];
+    case "qq":
+      return [
+        { key: "qqAppId", label: "AppID" },
+        { key: "qqAppSecret", label: "AppSecret", secret: true },
+      ];
     case "irc":
       return [
         { key: "ircServer", label: "IRC server (TLS)" },
@@ -1283,6 +1297,17 @@ function RevealButton({
       </Button>
     </View>
   );
+}
+
+const SERVICE_HINTS: Partial<Record<string, string>> = {
+  wecom:
+    "No public callback is needed. Create a smart bot in long connection mode and list people by user ID. In a group it answers when mentioned.",
+  qq: "No public callback is needed. IDs are QQ openids, so pairing is the easy way to add a person. QQ only allows replies for 60 minutes (groups: 5) after a message.",
+};
+
+function ServiceHint({ platform }: { platform: string }) {
+  const hint = SERVICE_HINTS[platform];
+  return hint ? <Text style={settingsStyles.rowHint}>{hint}</Text> : null;
 }
 
 function ChannelCredentialFields({ model }: { model: ChannelSetupForm }) {
@@ -1399,6 +1424,7 @@ function ChannelCredentialFields({ model }: { model: ChannelSetupForm }) {
           message is answered only within that time.
         </Text>
       ) : null}
+      <ServiceHint platform={draft.platform} />
       {draft.platform === "irc" ? (
         <Text style={settingsStyles.rowHint}>
           This computer connects out over TLS; no public callback is needed. A nickname is not an

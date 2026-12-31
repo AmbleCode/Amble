@@ -222,6 +222,8 @@ export function createChannelAgentExecutionAdapter(
               rocketchat: "Rocket.Chat",
               feishu: "Feishu / Lark",
               dingtalk: "DingTalk",
+              wecom: "WeCom",
+              qq: "QQ",
               irc: "IRC",
               "nextcloud-talk": "Nextcloud Talk",
               "synology-chat": "Synology Chat",
