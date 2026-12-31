@@ -54,6 +54,8 @@ vi.mock("@/components/adaptive-modal-sheet", async () => {
 });
 // Its own feature with its own tests; it brings most of the app with it.
 vi.mock("@/features/prompt-cache", () => ({ PromptCacheStatus: () => null }));
+// Its own tests cover it; loading it here pulls in the whole conversation stack.
+vi.mock("@/features/conversations/chat-recap/compact-now", () => ({ CompactNow: () => null }));
 vi.mock("@/usage", () => ({
   useHostReportsUsage: () => true,
   AgentUsage: () => (
@@ -92,7 +94,8 @@ vi.mock("@/components/ui/hover-card", () => ({
     </div>
   ),
 }));
-vi.mock("react-i18next", () => ({
+vi.mock("react-i18next", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useTranslation: () => ({
     t: (key: string, values?: Record<string, unknown>) => {
       if (key === "contextWindow.title") return "Context window";

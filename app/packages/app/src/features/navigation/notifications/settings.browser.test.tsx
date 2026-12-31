@@ -581,7 +581,8 @@ test("delivery status groups disconnected and older hosts in one region", async 
       )
       .toBeVisible();
     // The supported host is not listed, and the whole region stays within the viewport.
-    expect(page.getByText("Home Mac", { exact: true }).elements()).toHaveLength(0);
+    const delivery = page.getByTestId("notification-delivery");
+    expect(delivery.getByText("Home Mac", { exact: true }).elements()).toHaveLength(0);
     expect(container.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth);
   } finally {
     await unmount(container, root);

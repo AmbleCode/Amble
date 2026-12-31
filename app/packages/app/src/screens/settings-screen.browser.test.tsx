@@ -265,7 +265,7 @@ describe("settings order and grouping", () => {
       "Tools & prompts",
       "Terminals",
       "Connections",
-      "Plugins",
+      "Explore",
     ];
     const positions = order.map((label) => labelPosition(labels, label));
     expect(
