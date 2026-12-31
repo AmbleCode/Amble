@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { DesktopSettingsStore } from "./desktop-settings.js";
+import type { DesktopSettings, DesktopSettingsStore } from "./desktop-settings.js";
+import { discordPresenceAvailable } from "../features/discord-presence/settings.js";
 
 export interface DesktopCommandContext {
   senderWebContentsId?: number;
@@ -17,9 +18,14 @@ export function createDesktopSettingsCommandHandlers({
 }: {
   settingsStore: DesktopSettingsStore;
 }): Record<string, DesktopCommandHandler> {
+  const expose = async (settings: Promise<DesktopSettings>) => ({
+    ...(await settings),
+    discordPresenceAvailable,
+  });
   return {
-    get_desktop_settings: () => settingsStore.get(),
-    patch_desktop_settings: (args) => settingsStore.patch(args),
-    migrate_legacy_desktop_settings: (args) => settingsStore.migrateLegacyRendererSettings(args),
+    get_desktop_settings: () => expose(settingsStore.get()),
+    patch_desktop_settings: (args) => expose(settingsStore.patch(args)),
+    migrate_legacy_desktop_settings: (args) =>
+      expose(settingsStore.migrateLegacyRendererSettings(args)),
   };
 }

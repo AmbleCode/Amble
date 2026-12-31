@@ -53,6 +53,7 @@ import { phoneActionsResources } from "@/i18n/resources/phone-actions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
 import { desktopBackgroundResources } from "@/i18n/resources/desktop-background";
+import { discordPresenceResources } from "@/i18n/resources/discord-presence";
 import { appBackgroundResources } from "@/i18n/resources/app-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { remoteAudioQualityResources } from "@/i18n/resources/remote-audio-quality";
@@ -104,6 +105,7 @@ export const jaDelta = {
   remoteDesktopSession: remoteDesktopSessionResources.ja,
   remoteDesktopViewer: remoteDesktopViewerResources.ja,
   appBackground: appBackgroundResources.ja,
+  discordPresence: discordPresenceResources.ja,
   recoveredDatabase: recoveredDatabaseResources.ja,
   shareIn: shareInResources["ja"],
   sharedChat: sharedChatResources["ja"],
