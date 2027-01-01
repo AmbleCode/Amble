@@ -147,6 +147,10 @@ test.describe("Composer attachments", () => {
       ).toHaveCount(2);
       await workspace.client.waitForFinish(workspace.agentId, 30_000);
       await page.reload();
+      // The reload starts the app again; wait for the workspace before timing the composer.
+      await expect(
+        page.getByTestId("workspace-header-title").filter({ visible: true }).first(),
+      ).toBeVisible();
       await expectComposerVisible(page);
       await expect(row.getByText(TEST_JSON.name, { exact: true })).toBeVisible();
       await expect(

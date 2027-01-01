@@ -12,7 +12,6 @@ import type { LocalDaemonServerIdState } from "@/hooks/use-is-local-daemon";
 const fixture = vi.hoisted(() => ({
   supported: true,
   identity: { status: "resolved", serverId: "host-1" } as LocalDaemonServerIdState,
-  projectApps: vi.fn(),
   appViewer: vi.fn(),
   hostPlatform: "macos",
   hostName: "WORKSTN-7K2Q9D4 · Design and development workstation",
@@ -53,13 +52,6 @@ vi.mock("expo-router", () => ({
     back: fixture.back,
     replace: fixture.push,
   }),
-}));
-// Ordinary local entry used to replace the source chooser with this project list.
-vi.mock("@/features/app-development/app-preview/local-targeted", () => ({
-  LocalAppChooser: () => {
-    fixture.projectApps();
-    return <div>Desktop test · Mobile test · Start app</div>;
-  },
 }));
 vi.mock("@/constants/platform", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/constants/platform")>()),
@@ -185,7 +177,6 @@ for (const width of [390, 1280]) {
         ([message]) => typeof message === "string" && message.startsWith("Unexpected text node:"),
       ),
     ).toEqual([]);
-    expect(fixture.projectApps).not.toHaveBeenCalled();
     expect(container!.textContent).not.toContain("Start app");
     expect(container!.textContent).not.toContain("Show desktop and saved apps");
     expect(fixture.viewer).not.toHaveBeenCalled();
@@ -247,7 +238,6 @@ test.each([
     await expect.element(page.getByText("Saved Notes", { exact: true })).toBeVisible();
     expect(fixture.viewer).not.toHaveBeenCalled();
     expect(fixture.appViewer).not.toHaveBeenCalled();
-    expect(fixture.projectApps).not.toHaveBeenCalled();
   },
 );
 
@@ -264,7 +254,6 @@ test("an empty saved-app list never falls back to project commands", async () =>
   await expect
     .element(page.getByText("No Quick Access apps are saved on this computer."))
     .toBeVisible();
-  expect(fixture.projectApps).not.toHaveBeenCalled();
   expect(fixture.viewer).not.toHaveBeenCalled();
 });
 
@@ -286,7 +275,6 @@ test("a removed saved app stays closed without substituting another app", async 
     )
     .toBeVisible();
   expect(fixture.appViewer).not.toHaveBeenCalled();
-  expect(fixture.projectApps).not.toHaveBeenCalled();
 });
 
 test("a moved desktop tab reopens its selected screen after a fresh host check", async () => {

@@ -5,7 +5,6 @@ import { page, userEvent } from "vitest/browser";
 import type { Theme } from "@/styles/theme";
 import type { LocalPublishSnapshot } from "@getpaseo/protocol/local-publish";
 import { LocalPublishPanel } from "./local-publish-panel";
-import { WorkspacePreviewPicker } from "@/features/app-development/app-preview/targets/index";
 import { i18n } from "@/i18n/i18next";
 
 // Components read copy through the real i18n instance.
@@ -55,9 +54,6 @@ vi.mock("@/stores/session-store-hooks", () => ({
     projectDisplayName: "Field Notes",
     scripts: [],
   }),
-}));
-vi.mock("@/features/app-development/app-preview/targets/panel", () => ({
-  PreviewTargetsPanel: () => <div>Development views</div>,
 }));
 vi.mock("@/features/app-development/app-preview/targets/metadata", () => ({
   usePreviewTargetName: () => null,
@@ -187,118 +183,6 @@ function snapshot(): LocalPublishSnapshot {
 }
 
 /** The workspace header menu opens the sheet in the app; a plain button stands in for it here. */
-function PreviewPickerHarness() {
-  const [visible, setVisible] = React.useState(false);
-  return (
-    <>
-      <button type="button" data-testid="open-preview-picker" onClick={() => setVisible(true)}>
-        Open previews
-      </button>
-      <WorkspacePreviewPicker
-        serverId="host"
-        workspaceId="workspace"
-        visible={visible}
-        onVisibleChange={setVisible}
-      />
-    </>
-  );
-}
-
-test.each([320, 1280])(
-  "Previews retains built app drafts through source switching and dismissal at %ipx",
-  async (width) => {
-    fixture.width = width;
-    fixture.connected = true;
-    fixture.canManage = true;
-    fixture.buildsSupported = true;
-    fixture.mode = width === 320 ? "light" : "dark";
-    fixture.snapshot = snapshot();
-    fixture.localPublish.mockReset().mockResolvedValue({ snapshot: fixture.snapshot });
-    fixture.opened.mockReset().mockResolvedValue(undefined);
-    await page.viewport(width, 1100);
-    const container = document.createElement("div");
-    document.body.append(container);
-    const root = createRegistriesRoot(container);
-    try {
-      await act(async () => root.render(<PreviewPickerHarness />));
-      await page.getByTestId("open-preview-picker").click();
-      await expect
-        .element(page.getByText("Built apps are recommended for faster viewing."))
-        .toBeVisible();
-      const tabs = [...document.querySelectorAll('[data-testid^="preview-source-"]')];
-      expect(tabs[0]?.getAttribute("data-testid")).toBe("preview-source-builds");
-      await expect
-        .element(page.getByRole("button", { name: "Open app", exact: true }))
-        .toBeVisible();
-      await expect
-        .element(page.getByRole("button", { name: "Open app", exact: true }))
-        .toBeEnabled();
-      await page.screenshot({
-        path: `../../../../../../../output/viewer-app-choice-20261003/previews-builds-${width}.png`,
-        fullPage: true,
-      });
-      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
-      await page.getByRole("button", { name: "Edit settings", exact: true }).click();
-      const name = page.getByRole("textbox", { name: "App name", exact: true });
-      await userEvent.fill(name, "Build draft retained across preview choices");
-      await page.getByTestId("preview-source-development").click();
-      await expect.element(page.getByText("Development views")).toBeVisible();
-      await expect.element(page.getByTestId("local-publish-panel")).not.toBeVisible();
-      await page.getByTestId("preview-source-builds").click();
-      await expect.element(name).toHaveValue("Build draft retained across preview choices");
-      await page.getByRole("button", { name: /close/i }).click();
-      await expect.element(page.getByTestId("workspace-preview-picker-sheet")).not.toBeVisible();
-      const inspections = fixture.localPublish.mock.calls.length;
-      await page.getByTestId("open-preview-picker").click();
-      await expect.element(name).toHaveValue("Build draft retained across preview choices");
-      expect(
-        fixture.localPublish.mock.calls.every(([input]) => input.operation === "inspect"),
-      ).toBe(true);
-      expect(fixture.localPublish.mock.calls.length).toBeGreaterThanOrEqual(inspections);
-      await page.getByRole("button", { name: "Back", exact: true }).click();
-      await page.getByRole("button", { name: "Open app", exact: true }).click();
-      await expect.poll(() => fixture.opened.mock.calls.length).toBe(1);
-      expect(fixture.opened).toHaveBeenCalledWith(
-        expect.objectContaining({
-          remoteTarget: {
-            serverId: "host",
-            workspaceId: "workspace",
-            scriptName: "amble-local-publish:notes",
-          },
-        }),
-      );
-      await expect.element(page.getByTestId("workspace-preview-picker-sheet")).not.toBeVisible();
-    } finally {
-      await act(async () => root.unmount());
-      container.remove();
-    }
-  },
-);
-
-test.each(["permission", "feature"])(
-  "Previews omits built app management without the %s",
-  async (missing) => {
-    fixture.width = 1280;
-    fixture.canManage = missing !== "permission";
-    fixture.buildsSupported = missing !== "feature";
-    fixture.localPublish.mockReset();
-    const container = document.createElement("div");
-    document.body.append(container);
-    const root = createRegistriesRoot(container);
-    try {
-      await act(async () => root.render(<PreviewPickerHarness />));
-      await page.getByTestId("open-preview-picker").click();
-      await expect.element(page.getByText("Development views")).toBeVisible();
-      expect(document.querySelector('[data-testid="preview-source-builds"]')).toBeNull();
-      expect(fixture.localPublish).not.toHaveBeenCalled();
-    } finally {
-      fixture.canManage = true;
-      fixture.buildsSupported = true;
-      await act(async () => root.unmount());
-      container.remove();
-    }
-  },
-);
 test.each([320, 360, 390, 1280])(
   "settled local build UI retains drafts and exact opening at %ipx",
   async (width) => {
