@@ -6350,10 +6350,7 @@ export class CodexAppServerAgentSession implements AgentSession {
     }
   }
 
-  private async isThreadAttached(
-    client: CodexAppServerClient,
-    threadId: string,
-  ): Promise<boolean> {
+  private async isThreadAttached(client: CodexAppServerClient, threadId: string): Promise<boolean> {
     const loaded = toObjectRecord(
       await client.request("thread/loaded/list", {}, this.accountRecoveryTimeout()),
     );

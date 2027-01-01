@@ -91,9 +91,7 @@ function needsPairing(
  * may well be connected, so that failure is about pairing it, never about connecting it.
  */
 function accountPairingError(error: unknown, alreadySaved: boolean): string {
-  const lead = alreadySaved
-    ? "Could not pair this computer."
-    : "Could not connect this computer.";
+  const lead = alreadySaved ? "Could not pair this computer." : "Could not connect this computer.";
   const generic = `${lead} Check that Amble is running and try again.`;
   if (error instanceof Error && error.name === "ZodError")
     return pairingErrorMessage(error, generic);
@@ -306,9 +304,7 @@ export function BrowserAccountComputers({
           return;
         const { serverId, daemonPublicKeyB64, relayEndpoint, relayUseTls } = entry.offer;
         alreadySaved = savedHosts.some((host) => host.serverId === serverId);
-        const admit = alreadySaved
-          ? repairAccountConnection
-          : enrollAccountHost;
+        const admit = alreadySaved ? repairAccountConnection : enrollAccountHost;
         const profile = await admit({
           offer: { serverId, daemonPublicKeyB64, relayEndpoint, relayUseTls },
           accessToken,

@@ -3896,7 +3896,7 @@ export class Session {
           agentIds,
           requestId: msg.requestId,
           subscriptionId: owner.responseId,
-          ...(freshness ?? {}),
+          ...freshness,
         },
       },
       source,

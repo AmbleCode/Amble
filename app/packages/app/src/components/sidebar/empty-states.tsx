@@ -4,7 +4,7 @@ import {
   SIDEBAR_CONTENT_END_INSET,
   SIDEBAR_ITEM_HIT_SLOP,
 } from "@/components/sidebar/sidebar-metrics";
-import { type ComponentType, useCallback } from "react";
+import { type ComponentType } from "react";
 import FolderPlus from "lucide-react-native/icons/folder-plus";
 import FunnelX from "lucide-react-native/icons/funnel-x";
 import Import from "lucide-react-native/icons/import";

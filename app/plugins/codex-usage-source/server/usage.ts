@@ -338,6 +338,16 @@ function individualLimitBalance(
   };
 }
 
+function usageHeaders(auth: NonNullable<Awaited<ReturnType<typeof readAuth>>>) {
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${auth.token}`,
+    Accept: "application/json",
+    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
+  };
+  if (auth.accountId) headers["ChatGPT-Account-Id"] = auth.accountId;
+  return headers;
+}
+
 export async function fetchUsage(
   input: CodexUsageInput,
   fetchApi: typeof fetch = fetch,
@@ -354,12 +364,7 @@ export async function fetchUsage(
       expiresAt: new Date(auth.expires).toISOString(),
       refreshedBy,
     });
-  const headers: Record<string, string> = {
-    Authorization: `Bearer ${auth.token}`,
-    Accept: "application/json",
-    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
-  };
-  if (auth.accountId) headers["ChatGPT-Account-Id"] = auth.accountId;
+  const headers = usageHeaders(auth);
   const response = await fetchApi("https://chatgpt.com/backend-api/wham/usage", {
     headers,
     signal: AbortSignal.timeout(15_000),

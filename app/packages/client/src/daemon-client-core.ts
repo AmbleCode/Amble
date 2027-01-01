@@ -5662,30 +5662,21 @@ export class DaemonClientCore extends AmbleClientHost {
     text: string,
     options: SendMessageOptions,
   ): void {
-    if (
-      /^\s*\/btw(?:\s|$)/u.test(text) &&
-      this.hostFeatures()?.sideQuestions !== true
-    )
+    if (/^\s*\/btw(?:\s|$)/u.test(text) && this.hostFeatures()?.sideQuestions !== true)
       throw new AgentMessageRejectedError(
         agentId,
         messageId,
         "before-dispatch",
         "Update the Amble host to ask side questions with /btw.",
       );
-    if (
-      options.safeFollowup &&
-      this.hostFeatures()?.crossHostAgentSafeSend !== true
-    )
+    if (options.safeFollowup && this.hostFeatures()?.crossHostAgentSafeSend !== true)
       throw new AgentMessageRejectedError(
         agentId,
         messageId,
         "before-dispatch",
         "CROSS_HOST_SAFE_SEND_UNSUPPORTED",
       );
-    if (
-      options.sourceAgentId &&
-      this.hostFeatures()?.agentMessageProvenance !== true
-    ) {
+    if (options.sourceAgentId && this.hostFeatures()?.agentMessageProvenance !== true) {
       throw new AgentMessageRejectedError(
         agentId,
         messageId,
@@ -5693,10 +5684,7 @@ export class DaemonClientCore extends AmbleClientHost {
         "Update the Amble host to send messages with agent provenance.",
       );
     }
-    if (
-      options.sourceAgentServerId &&
-      this.hostFeatures()?.agentMessageBatching !== true
-    ) {
+    if (options.sourceAgentServerId && this.hostFeatures()?.agentMessageBatching !== true) {
       throw new Error("Update the Amble host to send messages with a qualified agent address.");
     }
   }
@@ -5838,10 +5826,7 @@ export class DaemonClientCore extends AmbleClientHost {
     if (!options.sourceAgentId) {
       // COMPAT(nonAgentMessageQueue): added in v0.18.2, remove after 2027-06-01 once daemon
       // floor >= v0.18.2. Older hosts reject activeTurnBehavior "queue" without sourceAgentId.
-      if (
-        requested === "queue" &&
-        this.hostFeatures()?.nonAgentMessageQueue !== true
-      ) {
+      if (requested === "queue" && this.hostFeatures()?.nonAgentMessageQueue !== true) {
         throw new Error(
           "Update Amble on that computer to queue a message behind a running turn without an agent sender.",
         );
@@ -6619,10 +6604,7 @@ export class DaemonClientCore extends AmbleClientHost {
   } {
     // COMPAT(checkoutComparisonBase): older hosts cannot compare against a named base.
     if (compare.comparisonBaseRef !== undefined) {
-      if (
-        compare.mode !== "base" ||
-        this.hostFeatures()?.checkoutComparisonBase !== true
-      )
+      if (compare.mode !== "base" || this.hostFeatures()?.checkoutComparisonBase !== true)
         throw new Error("CHECKOUT_COMPARISON_UNAVAILABLE");
     }
     if (compare.mode === "uncommitted") {
@@ -6886,10 +6868,7 @@ export class DaemonClientCore extends AmbleClientHost {
   ): Promise<{ baseRef: string | null; commits: CheckoutCommit[] }> {
     const requestId = typeof options === "string" ? options : options?.requestId;
     const comparisonBaseRef = typeof options === "object" ? options.comparisonBaseRef : undefined;
-    if (
-      comparisonBaseRef !== undefined &&
-      this.hostFeatures()?.checkoutComparisonBase !== true
-    )
+    if (comparisonBaseRef !== undefined && this.hostFeatures()?.checkoutComparisonBase !== true)
       throw new Error("CHECKOUT_COMPARISON_UNAVAILABLE");
     const payload =
       await this.sendNamespacedCorrelatedSessionRequest<"checkout.commits.list.response">({
@@ -7285,10 +7264,7 @@ export class DaemonClientCore extends AmbleClientHost {
     requestId?: string,
   ): Promise<WorkspaceCreatePayload> {
     // COMPAT(ambleChatWorkspaces): beta.3; old hosts cannot allocate a safe chat directory.
-    if (
-      input.source.kind === "chat" &&
-      this.hostFeatures()?.ambleChatWorkspaces !== true
-    ) {
+    if (input.source.kind === "chat" && this.hostFeatures()?.ambleChatWorkspaces !== true) {
       throw new Error(
         "CHAT_WORKSPACE_HOST_UPDATE_REQUIRED: Update the host to start a general chat.",
       );
@@ -9202,10 +9178,7 @@ export class DaemonClientCore extends AmbleClientHost {
     signal?: AbortSignal;
   }): OwnedSubscription<CorrelatedResponsePayload<"terminals_changed">> {
     // COMPAT(terminalCollection): added in v0.16, remove after 2027-06.
-    if (
-      input.cwd === undefined &&
-      this.hostFeatures()?.terminalCollection !== true
-    )
+    if (input.cwd === undefined && this.hostFeatures()?.terminalCollection !== true)
       throw new Error("Update the host to list terminals across workspaces.");
     const { signal, ...query } = input;
     return this.observe(
@@ -9470,10 +9443,7 @@ export class DaemonClientCore extends AmbleClientHost {
   async scheduleCreate(options: CreateScheduleOptions): Promise<ScheduleCreatePayload> {
     this.assertCadenceSupported(options.cadence);
     // COMPAT(botRunTarget): older hosts ignore placement and would run locally.
-    if (
-      options.runOn?.type === "cloud" &&
-      this.hostFeatures()?.botRunTarget !== true
-    )
+    if (options.runOn?.type === "cloud" && this.hostFeatures()?.botRunTarget !== true)
       throw new Error("BOT_RUN_TARGET_UNSUPPORTED");
     if (options.contextFrom) this.assertScheduleContextFromSupported();
     return this.sendCorrelatedSessionRequest({

@@ -137,9 +137,7 @@ export class VoiceSessions {
         }
       }
       if (active.closing) return this.emitClosingDictationError(message);
-      return this.deny(message)
-        ? undefined
-        : this.dispatch(active.voice, message);
+      return this.deny(message) ? undefined : this.dispatch(active.voice, message);
     });
     active.pending.add(pending);
     const finished = () => {

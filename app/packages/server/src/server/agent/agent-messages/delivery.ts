@@ -1395,7 +1395,6 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
       const request = requestFor(recipientId, dispatching, stopped, options);
       const runningAtDispatch = isRunning(recipientId);
       try {
-        const runningAtDispatch = isRunning(recipientId);
         for (const message of messages) {
           message.beforeDispatch?.();
         }

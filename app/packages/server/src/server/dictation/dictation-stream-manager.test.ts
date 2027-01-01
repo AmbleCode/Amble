@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { EventEmitter } from "node:events";
@@ -1607,7 +1606,7 @@ describe("DictationStreamManager (progress-resetting watchdog and debug audio ga
   });
 
   it("buffers debugAudioChunks only when PASEO_DICTATION_DEBUG is enabled", async () => {
-    const debugDir = mkdtempSync(path.join(tmpdir(), "dictation-debug-gating-"));
+    const debugDir = createTempDirSync("dictation-debug-gating-");
     try {
       process.env.DICTATION_DEBUG_AUDIO_DIR = debugDir;
 
@@ -1675,7 +1674,7 @@ describe("DictationStreamManager (progress-resetting watchdog and debug audio ga
           : undefined,
       ).toEqual(expect.stringMatching(/combined\.wav$/));
     } finally {
-      rmSync(debugDir, { recursive: true, force: true });
+      removeTempDirSync(debugDir);
     }
   });
 

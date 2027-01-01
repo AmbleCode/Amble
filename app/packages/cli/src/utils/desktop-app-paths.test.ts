@@ -28,12 +28,7 @@ test("Windows also searches Program Files after the per-user install", () => {
     platform: "win32",
     home: "C:\\Users\\test",
     localAppData: "C:\\Local",
-    programFiles: [
-      "C:\\Program Files",
-      "c:\\program files",
-      undefined,
-      "C:\\Program Files (x86)",
-    ],
+    programFiles: ["C:\\Program Files", "c:\\program files", undefined, "C:\\Program Files (x86)"],
     arch: "x64",
   });
   expect(candidates.filter((candidate) => candidate.endsWith("\\Amble\\Amble.exe"))).toEqual([

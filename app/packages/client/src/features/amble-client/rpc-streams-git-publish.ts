@@ -1546,8 +1546,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
       | "gitToolsMaintenance",
   ) {
     this.assertGitToolsSupported();
-    if (this.hostFeatures()?.[feature] !== true)
-      throw new Error("GIT_TOOLS_HOST_UPDATE_REQUIRED");
+    if (this.hostFeatures()?.[feature] !== true) throw new Error("GIT_TOOLS_HOST_UPDATE_REQUIRED");
     if (
       [
         "stashDetails",
@@ -2081,8 +2080,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   }
 
   protected assertGitToolsSupported(): void {
-    if (this.hostFeatures()?.gitTools !== true)
-      throw new Error("GIT_TOOLS_HOST_UPDATE_REQUIRED");
+    if (this.hostFeatures()?.gitTools !== true) throw new Error("GIT_TOOLS_HOST_UPDATE_REQUIRED");
   }
 
   async configureSlackAgentConnection(
@@ -2125,14 +2123,12 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
 
   protected assertSlackPromptAppSupported(): void {
     assertHostAnswered(this.lastServerInfoMessage);
-    if (this.hostFeatures()?.slackPromptApp !== true)
-      throw new Error("SLACK_HOST_UPDATE_REQUIRED");
+    if (this.hostFeatures()?.slackPromptApp !== true) throw new Error("SLACK_HOST_UPDATE_REQUIRED");
   }
 
   protected assertSlackAgentSupported(): void {
     assertHostAnswered(this.lastServerInfoMessage);
-    if (this.hostFeatures()?.slackAgent !== true)
-      throw new Error("SLACK_HOST_UPDATE_REQUIRED");
+    if (this.hostFeatures()?.slackAgent !== true) throw new Error("SLACK_HOST_UPDATE_REQUIRED");
   }
 
   protected assertChannelAgentSupported(): void {
@@ -2184,8 +2180,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
     channelId: string;
     room?: import("@getpaseo/protocol/channel-rooms").ChannelRoom | null;
   }): Promise<CorrelatedResponsePayload<"channel.agent.rooms.response">> {
-    if (this.hostFeatures()?.channelRooms !== true)
-      throw new Error("CHANNEL_HOST_UPDATE_REQUIRED");
+    if (this.hostFeatures()?.channelRooms !== true) throw new Error("CHANNEL_HOST_UPDATE_REQUIRED");
     return this.sendNamespacedCorrelatedSessionRequest<"channel.agent.rooms.response">({
       message: { type: "channel.agent.rooms.request", ...input },
     });
@@ -2585,10 +2580,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
     provider: import("@getpaseo/protocol/store-submission").WebProvider;
     useCliConnection?: true;
   }) {
-    if (
-      input.useCliConnection &&
-      this.hostFeatures()?.storePublishWebConnections !== true
-    ) {
+    if (input.useCliConnection && this.hostFeatures()?.storePublishWebConnections !== true) {
       throw new Error("WEB_CLI_ACCOUNT_HOST_UNSUPPORTED");
     }
     return this.sendNamespacedCorrelatedSessionRequest<"publish.web.run.response">({
@@ -2905,10 +2897,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   ): Promise<ViewerAppResponse["payload"]> {
     if (this.hostFeatures()?.viewerAppSelection !== true)
       throw new Error("PREVIEW_CLIENT_UNAVAILABLE");
-    if (
-      input.includeBuildVersions &&
-      this.hostFeatures()?.viewerAppBuildVersions !== true
-    )
+    if (input.includeBuildVersions && this.hostFeatures()?.viewerAppBuildVersions !== true)
       throw new Error("PREVIEW_CLIENT_UNAVAILABLE");
     return this.sendCorrelatedSessionRequest({
       requestId,

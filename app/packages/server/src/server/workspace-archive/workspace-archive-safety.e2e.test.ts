@@ -321,7 +321,7 @@ test("archive does not warn about a submodule commit that Git fetched", async ()
     const empty = path.join(makeTempDir("archive-safety-empty-"), "repo");
     run(tmpdir(), "init", empty);
     expect(() => run(worktreePath, "submodule", "add", empty, "empty")).toThrow();
-    rmSync(path.join(worktreePath, "empty"), { recursive: true });
+    removeTempDirSync(path.join(worktreePath, "empty"));
     await expectNoWarnings();
 
     const archived = await capable.archiveWorkspace(workspaceId);
@@ -373,7 +373,7 @@ test("archive checks a repository that was added in place without .gitmodules", 
       warnings: [{ code: "worktree.unpushed_submodule_commits", params: { count: 1 } }],
     });
 
-    rmSync(embedded, { recursive: true });
+    removeTempDirSync(embedded);
     mkdirSync(embedded);
     const archived = await capable.archiveWorkspace(workspaceId);
     expect(archived).toMatchObject({ error: null, archivedAt: expect.any(String) });

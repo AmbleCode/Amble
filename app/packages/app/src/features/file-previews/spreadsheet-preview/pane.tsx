@@ -94,8 +94,8 @@ export function SpreadsheetFilePane({
         {!available
           ? t("workspace.terminal.hostDisconnected")
           : live.error
-              ? describeFileReadError(live.error, t)
-              : t("panels.file.loading")}
+            ? describeFileReadError(live.error, t)
+            : t("panels.file.loading")}
       </Text>
       {available && live.error ? (
         <Button variant="outline" size="sm" onPress={live.refresh} loading={live.isRetrying}>

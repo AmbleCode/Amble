@@ -228,7 +228,9 @@ function EditableTextFile({
     return (
       <View style={styles.centerState}>
         <Text style={styles.errorText}>
-          {snapshot.error ? describeFileReadError(snapshot.error, t) : t("panels.file.failedToLoad")}
+          {snapshot.error
+            ? describeFileReadError(snapshot.error, t)
+            : t("panels.file.failedToLoad")}
         </Text>
         <Button variant="outline" onPress={handleRetry}>
           {t("common.actions.retry")}

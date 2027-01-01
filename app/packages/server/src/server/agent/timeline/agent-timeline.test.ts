@@ -2142,9 +2142,9 @@ describe.each(TIMELINE_CONTRACT_BACKENDS)(
       expect(
         await timeline.reconcileProviderHistory(scope, [prompt, reply], { replies }),
       ).toMatchObject({ kind: "appended" });
-      expect(
-        await timeline.reconcileProviderHistory(scope, [prompt, reply], { replies }),
-      ).toEqual({ kind: "unchanged" });
+      expect(await timeline.reconcileProviderHistory(scope, [prompt, reply], { replies })).toEqual({
+        kind: "unchanged",
+      });
       expect((await timeline.readRows(scope)).map((row) => row.item.type)).toEqual([
         "user_message",
         "notification",
@@ -2168,9 +2168,9 @@ describe.each(TIMELINE_CONTRACT_BACKENDS)(
         notice,
       ]);
 
-      expect(
-        await timeline.reconcileProviderHistory(scope, [prompt, reply], { replies }),
-      ).toEqual({ kind: "unchanged" });
+      expect(await timeline.reconcileProviderHistory(scope, [prompt, reply], { replies })).toEqual({
+        kind: "unchanged",
+      });
     });
   },
 );
