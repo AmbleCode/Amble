@@ -1,8 +1,14 @@
-const LEGACY_DATABASE_NAME = "paseo-replica-cache";
+// The blob cache, and the row store under its earlier name. Both are downloaded copies, and chat
+// content must not stay behind after signing out or removing a computer.
+const LEGACY_DATABASE_NAMES = ["paseo-replica-cache", "paseo-replica-row-store"];
 
-export function clearLegacyReplicaCache(): Promise<void> {
+export async function clearLegacyReplicaCache(): Promise<void> {
+  await Promise.all(LEGACY_DATABASE_NAMES.map(deleteDatabase));
+}
+
+function deleteDatabase(name: string): Promise<void> {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.deleteDatabase(LEGACY_DATABASE_NAME);
+    const request = indexedDB.deleteDatabase(name);
     request.addEventListener("success", () => resolve());
     request.addEventListener("error", () =>
       reject(request.error ?? new Error("Failed to delete legacy replica cache")),

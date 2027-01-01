@@ -42,6 +42,15 @@ describe("desktop profile move", () => {
     });
   });
 
+  test("stays on the Amble folder after an earlier release has run in between", () => {
+    moveDesktopProfile(previous, target);
+    write(previous, "Local State", "made by 0.2.9");
+    expect(moveDesktopProfile(previous, target)).toMatchObject({
+      outcome: "already",
+      userDataPath: target,
+    });
+  });
+
   test("copies sign-ins and settings, skips caches and leaves the old folder as it was", () => {
     signedInProfile();
     expect(moveDesktopProfile(previous, target)).toMatchObject({

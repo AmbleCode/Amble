@@ -33,6 +33,21 @@ describe("clearLegacyReplicaCache", () => {
     await clearLegacyReplicaCache();
   });
 
+  it("deletes the row store under its earlier name", async () => {
+    const name = "paseo-replica-row-store";
+    await new Promise<void>((resolve) => {
+      const request = indexedDB.open(name, 1);
+      request.addEventListener("success", () => {
+        request.result.close();
+        resolve();
+      });
+    });
+
+    await clearLegacyReplicaCache();
+
+    expect((await indexedDB.databases()).map((database) => database.name)).not.toContain(name);
+  });
+
   it("reports a blocked deletion so a later launch can retry", async () => {
     const open = await openLegacyDatabase();
 

@@ -16,6 +16,8 @@ const connection = {
     return JSON.parse(Desktop.sqlite(sql, JSON.stringify(params)));
   },
 };
+// GPUI never made a database under an earlier name.
+export async function deleteDatabaseAsync() {}
 export async function openDatabaseAsync(name) {
   if (name !== "amble-replica-row-store.db") throw new Error(`Unknown GPUI database: ${name}`);
   return {

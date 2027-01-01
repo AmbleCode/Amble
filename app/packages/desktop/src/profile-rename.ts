@@ -117,6 +117,26 @@ function removeAbandonedCopies(target: string): void {
   }
 }
 
+/**
+ * Without this record, an earlier release run later would leave a profile under the earlier name,
+ * and the next upgrade would pick it over the one holding the person's data.
+ */
+function recordFreshStart(target: string, record: string): void {
+  try {
+    mkdirSync(target, { recursive: true });
+    writeFileSync(
+      record,
+      JSON.stringify(
+        { version: 1, from: null, completedAt: new Date().toISOString(), files: 0 },
+        null,
+        2,
+      ),
+    );
+  } catch {
+    // The app still starts; the next run tries again.
+  }
+}
+
 export function moveDesktopProfile(
   previous: string,
   target: string,
@@ -125,7 +145,10 @@ export function moveDesktopProfile(
 ): ProfileRenameResult {
   const record = path.join(target, PROFILE_MIGRATION_RECORD);
   if (existsSync(record)) return { userDataPath: target, outcome: "already", files: 0 };
-  if (!existsSync(previous)) return { userDataPath: target, outcome: "fresh", files: 0 };
+  if (!existsSync(previous)) {
+    recordFreshStart(target, record);
+    return { userDataPath: target, outcome: "fresh", files: 0 };
+  }
   // Something else made this folder. Keep the profile that holds the person's data.
   if (existsSync(target)) return { userDataPath: previous, outcome: "both-present", files: 0 };
   const staging = `${target}${STAGING_SUFFIX}${process.pid}`;
