@@ -3531,6 +3531,7 @@ test.each(["steer", "interrupt"] as const)(
         ids: ["notif-1"],
         behavior: "steer",
         idleOnly: true,
+        replaceRunning: false,
         mode: undefined,
       },
     ]);
@@ -3541,6 +3542,7 @@ test.each(["steer", "interrupt"] as const)(
         ids: ["notif-1"],
         behavior: "steer",
         idleOnly: true,
+        replaceRunning: false,
         mode: undefined,
       },
       {

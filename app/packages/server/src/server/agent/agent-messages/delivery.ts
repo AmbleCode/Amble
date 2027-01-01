@@ -1260,6 +1260,7 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
     start: Promise<void>,
     recipientId: string,
     messages: Admitted[],
+    completion: CompletionContext,
   ): Promise<void> {
     const inbox = inboxes.get(recipientId);
     if (closed || !inbox || messages.every(isWithdrawn)) return;
@@ -1276,7 +1277,7 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
     run(recipientId, async () => {
       if (closed || inboxes.get(recipientId) !== inbox) return;
       const remaining = messages.filter((message) => !isWithdrawn(message));
-      if (started) await complete(recipientId, remaining, "turn_started");
+      if (started) await complete(recipientId, remaining, "turn_started", completion);
       else await handBack(recipientId, remaining);
     });
   }
@@ -1384,8 +1385,8 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
         continue;
       }
       const request = requestFor(recipientId, dispatching, stopped, options);
+      const runningAtDispatch = isRunning(recipientId);
       try {
-        const runningAtDispatch = isRunning(recipientId);
         for (const message of messages) {
           message.beforeDispatch?.();
         }
@@ -1398,7 +1399,10 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
         return;
       } catch (error) {
         if (error instanceof AgentTurnStartTimeoutError && error.started) {
-          void trackLateStart(error, error.started, recipientId, messages);
+          void trackLateStart(error, error.started, recipientId, messages, {
+            activeTurnBehavior: request.activeTurnBehavior,
+            interruptedRunningTurn: runningAtDispatch,
+          });
           return;
         }
         const outcome = await handleDispatchError({

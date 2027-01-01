@@ -8506,13 +8506,7 @@ export class AgentManager {
             provider: agent.provider,
             reason: "interrupted",
           });
-          const wakeFollowUp = this.finalizeForegroundTurn(
-            agent,
-            undefined,
-            undefined,
-            true,
-            true,
-          );
+          const wakeFollowUp = this.finalizeForegroundTurn(agent, undefined, undefined, true, true);
           this.runs.settleForegroundRun(agentId, pendingRun.token);
           if (wakeFollowUp) this.queuedFollowUpHook?.onForegroundTurnFinalized(agent.id);
         }

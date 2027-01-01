@@ -133,7 +133,7 @@ test("a subagent's queued reply to its parent follows Subagent replies (steer)",
       sourceAgentId: child.id,
       activeTurnBehavior: "queue",
     });
-    expect(receipt).toMatchObject({ deliveryStatus: "queued", activeTurnBehavior: "steer" });
+    expect(receipt).toMatchObject({ disposition: "steered", activeTurnBehavior: "steer" });
     await expect.poll(() => runtime.prompts.length).toBe(2);
     expect(runtime.prompts[1]).toContain("Milestone done");
   } finally {
