@@ -86,6 +86,8 @@ import ArrowRightLeft from "lucide-react-native/icons/arrow-right-left";
 import Square from "lucide-react-native/icons/square";
 import AudioLines from "lucide-react-native/icons/audio-lines";
 import ImageIcon from "lucide-react-native/icons/image";
+import ScreenShareIcon from "lucide-react-native/icons/scan";
+import { useScreenshotAttachment } from "./attachments/use-screenshot";
 import ClipboardPaste from "lucide-react-native/icons/clipboard-paste";
 import Paperclip from "lucide-react-native/icons/paperclip";
 import History from "lucide-react-native/icons/rotate-ccw-clock";
@@ -2960,6 +2962,9 @@ function ComposerContentImpl({
     ],
   );
 
+  const showScreenshotError = useCallback((message: string) => toastErrorRef.current(message), []);
+  const takeScreenshot = useScreenshotAttachment({ addImages, onError: showScreenshotError });
+
   const attachmentMenuItems = useMemo<AttachmentMenuItem[]>(() => {
     const items: AttachmentMenuItem[] = [
       {
@@ -3000,6 +3005,14 @@ function ComposerContentImpl({
         onSelect: () => {
           void handlePasteImage();
         },
+      });
+    }
+    if (takeScreenshot) {
+      items.push({
+        id: "screenshot",
+        label: t("Screenshot"),
+        icon: <ThemedScreenshot size={ICON_SIZE.md} uniProps={iconForegroundMutedMapping} />,
+        onSelect: takeScreenshot,
       });
     }
     items.push(
@@ -3046,6 +3059,7 @@ function ComposerContentImpl({
     openRecentPrompts,
     pluginAttachments.menuItems,
     showRecentPrompts,
+    takeScreenshot,
     t,
   ]);
 
@@ -3762,6 +3776,7 @@ const ThemedAudioLines = withUnistyles(AudioLines);
 const ThemedPaperclip = withUnistyles(Paperclip);
 const ThemedCamera = withUnistyles(Camera);
 const ThemedVideo = withUnistyles(Video);
+const ThemedScreenshot = withUnistyles(ScreenShareIcon);
 const ThemedImageIcon = withUnistyles(ImageIcon);
 const ThemedClipboardPaste = withUnistyles(ClipboardPaste);
 const ThemedHistory = withUnistyles(History);
