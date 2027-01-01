@@ -3,6 +3,7 @@ import React from "react";
 import { act, render, cleanup } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { collectRetainedAttachmentIds } from "@/attachments/gc-retention";
 import { useRewindAgentMutation } from "./use-rewind-agent-mutation";
 
 afterEach(cleanup);
@@ -19,6 +20,9 @@ vi.mock("@/stores/session-store", () => ({
 }));
 vi.mock("@/runtime/host-runtime", () => ({
   getHostRuntimeStore: () => ({ fetchAgentTimeline: fixture.fetch }),
+}));
+vi.mock("@/attachments/service", () => ({
+  persistAttachmentFromDataUrl: async () => ({ id: "restored-image" }),
 }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("@tanstack/react-query", async () => {
@@ -150,4 +154,47 @@ test("restores the draft when the rewound prompt leaves the timeline before the 
   expect(fixture.complete).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({ text: "LATEST PROMPT" }),
   );
+});
+test("keeps the restored pictures from clean-up until they are back in the draft", async () => {
+  fixture.complete.mockClear();
+  let finish!: () => void;
+  const client = {
+    rewindAgent: vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+    ),
+  } as unknown as DaemonClient;
+  let held = false;
+  fixture.complete.mockImplementationOnce(() => {
+    held = collectRetainedAttachmentIds().has("restored-image");
+  });
+  let mutation!: ReturnType<typeof useRewindAgentMutation>;
+  function Probe() {
+    mutation = useRewindAgentMutation({
+      serverId: "host",
+      agentId: "agent",
+      messageId: "message",
+      client,
+      images: undefined,
+      inlineImages: [{ mimeType: "image/png", data: "aGk=" }],
+      attachments: undefined,
+    });
+    return null;
+  }
+  render(<Probe />);
+  let operation!: Promise<void>;
+  act(() => {
+    operation = mutation.rewindAgent({ mode: "conversation", rewoundText: "MESSAGE" });
+  });
+  await vi.waitFor(() => expect(finish).toBeTypeOf("function"));
+  // The rewind removes the message here, and with it the only other reference.
+  expect(collectRetainedAttachmentIds().has("restored-image")).toBe(true);
+  await act(async () => {
+    finish();
+    await operation;
+  });
+  expect(held).toBe(true);
+  expect(collectRetainedAttachmentIds().has("restored-image")).toBe(false);
 });

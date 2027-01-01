@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { retainAttachmentForGarbageCollection } from "@/attachments/gc-retention";
 import { buildBrowserPageAttachment, READ_SELECTION_SCRIPT } from "@/attachments/browser-page";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import {
@@ -1535,6 +1536,7 @@ export function BrowserPane({
   // Screenshot is captured at selection time (overlay already torn down, no
   // scroll drift) and reused when the annotation card is submitted.
   const pendingScreenshotRef = useRef<AttachmentMetadata | undefined>(undefined);
+  const releaseScreenshotRef = useRef<(() => void) | undefined>(undefined);
   // The URL bar owns what is typed in it. The tab's URL replaces that text only when it changes.
   const urlBarText = browser?.url === "about:blank" ? "" : (browser?.url ?? "");
   const workspaceAttachmentScopeKey = useMemo(
@@ -2320,9 +2322,13 @@ export function BrowserPane({
         return;
       }
       pendingScreenshotRef.current = undefined;
+      releaseScreenshotRef.current?.();
       setPendingSelection(selection);
       void captureElementScreenshot(selection).then((screenshot) => {
         pendingScreenshotRef.current = screenshot;
+        // Nothing refers to the picture until the annotation is submitted.
+        releaseScreenshotRef.current =
+          screenshot && retainAttachmentForGarbageCollection(screenshot.id);
         return undefined;
       });
     },
@@ -2339,12 +2345,14 @@ export function BrowserPane({
         return;
       }
       addElementAttachment(selection, annotation, screenshot);
+      releaseScreenshotRef.current?.();
     },
     [addElementAttachment, pendingSelection],
   );
 
   const cancelAnnotation = useCallback(() => {
     pendingScreenshotRef.current = undefined;
+    releaseScreenshotRef.current?.();
     setPendingSelection(null);
   }, []);
 
