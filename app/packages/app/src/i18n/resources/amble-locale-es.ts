@@ -3367,14 +3367,13 @@ export const esLocalePorted = {
           unableToReconnectMessage:
             "{{name}} no volvió a conectarse. Por favor verifique que se haya reiniciado.",
           unavailableMessage:
-            "Este host no está conectado. Espere a que se conecte antes de reiniciar.",
-          offlineTitle: "Host fuera de línea",
+            "Este demonio no está conectado. Espera a que se conecte antes de reiniciar.",
+          offlineTitle: "Demonio sin conexión",
           offlineMessage:
-            "Este anfitrión está desconectado. Amble se vuelve a conectar automáticamente; espere hasta que vuelva a estar en línea antes de reiniciar.",
+            "Este demonio está sin conexión. Amble se reconecta automáticamente; espera a que vuelva a estar en línea antes de reiniciar.",
           requestFailedMessage:
-            "No se pudo enviar la solicitud de reinicio. Amble se vuelve a conectar automáticamente; inténtelo nuevamente una vez que el host se muestre en línea.",
-          closeTerminalsHint:
-            "Reinicia y además cierra todas las terminales abiertas en este host.",
+            "No se pudo enviar la solicitud de reinicio. Amble se reconecta automáticamente; inténtalo de nuevo cuando el demonio aparezca en línea.",
+          closeTerminalsHint: "También cierra todas las terminales que ejecuta el demonio.",
           closeTerminalsConfirmMessage:
             "Esto reiniciará el daemon y cerrará todas sus terminales, terminando los programas que se ejecutan en ellas. La app se reconectará automáticamente.",
           dialogFailedMessage:
@@ -3382,7 +3381,7 @@ export const esLocalePorted = {
         },
         update: {
           desktopManagedHint:
-            "Este daemon está administrado por Amble Desktop. Actualiza Amble Desktop en el host.",
+            "Amble Desktop administra este demonio. Actualiza Amble Desktop en ese equipo.",
         },
         remove: {
           confirmMessage: "¿Quitar {{name}}? Esto eliminará sus conexiones guardadas.",

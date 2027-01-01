@@ -3385,21 +3385,21 @@ export const ptBRLocalePorted = {
           unableToReconnectTitle: "Não foi possível reconectar",
           unableToReconnectMessage:
             "{{name}} não voltou a ficar online. Verifique se ele reiniciou.",
-          unavailableTitle: "Host indisponível",
+          unavailableTitle: "Daemon indisponível",
           unavailableMessage:
-            "Este host não está conectado. Aguarde até ele ficar online antes de reiniciar.",
+            "Este daemon não está conectado. Aguarde até ele ficar online antes de reiniciar.",
           offlineMessage:
-            "Este host está offline. O Amble reconecta automaticamente. Aguarde ele voltar a ficar online antes de reiniciar.",
+            "Este daemon está offline. O Amble reconecta automaticamente; aguarde ele voltar a ficar online antes de reiniciar.",
           requestFailedMessage:
-            "Falha ao enviar a solicitação de reinício. O Amble reconecta automaticamente. Tente novamente quando o host aparecer como online.",
-          closeTerminalsHint: "Reinicia e também fecha todos os terminais abertos neste host.",
+            "Falha ao enviar a solicitação de reinício. O Amble reconecta automaticamente; tente novamente quando o daemon aparecer como online.",
+          closeTerminalsHint: "Também fecha todos os terminais que o daemon está executando.",
           closeTerminalsConfirmMessage:
             "Isso reiniciará o daemon e fechará todos os terminais dele, encerrando os programas que rodam neles. O app vai se reconectar automaticamente.",
           dialogFailedMessage: "Não foi possível abrir o diálogo de confirmação de reinício.",
         },
         update: {
           desktopManagedHint:
-            "Este daemon é gerenciado pelo Amble Desktop. Atualize o Amble Desktop no host.",
+            "Este daemon é gerenciado pelo Amble Desktop. Atualize o Amble Desktop nesse computador.",
           hint: "Atualiza o daemon para a versão mais recente e o reinicia",
           confirmMessage:
             "Isso vai atualizar o daemon para a versão mais recente e reiniciá-lo. Agentes em execução serão interrompidos brevemente.",
@@ -3408,11 +3408,11 @@ export const ptBRLocalePorted = {
           unableToReconnectTitle: "Não foi possível reconectar",
           unableToReconnectMessage:
             "{{name}} não voltou a ficar online após a atualização. Verifique se o daemon reiniciou.",
-          unavailableTitle: "Host indisponível",
+          unavailableTitle: "Daemon indisponível",
           unavailableMessage:
-            "Este host não está conectado. Aguarde até ele ficar online antes de atualizar.",
+            "Este daemon não está conectado. Aguarde até ele ficar online antes de atualizar.",
           offlineMessage:
-            "Este host está offline. Aguarde até ele voltar a ficar online antes de atualizar.",
+            "Este daemon está offline. Aguarde até ele voltar a ficar online antes de atualizar.",
           requestFailedTitle: "Falha na atualização",
           dialogFailedMessage: "Não foi possível abrir o diálogo de confirmação da atualização.",
         },

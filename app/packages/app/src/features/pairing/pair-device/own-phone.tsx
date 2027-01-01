@@ -107,11 +107,11 @@ function LocalPhonePairing({ serverId, onPaired }: OwnPhonePairingProps) {
             kind: OWNER_LAN_ENROLLMENT_EMIT,
             offer: pin,
             code: issued.code,
-            permissions: state.permissions,
+            permissions: issued.permissions,
           }),
           code: issued.code,
           previousPrincipals: new Set(state.principals.map((principal) => principal.id)),
-          permissions: state.permissions,
+          permissions: issued.permissions,
           expires: Date.now() + 5 * 60_000,
         });
       } catch {
@@ -147,7 +147,6 @@ function LocalPhonePairing({ serverId, onPaired }: OwnPhonePairingProps) {
         const addedOwner = state.principals.some(
           (principal) =>
             !invitation.previousPrincipals.has(principal.id) &&
-            principal.permissions.length === invitation.permissions.length &&
             invitation.permissions.every((permission) =>
               principal.permissions.includes(permission),
             ),
@@ -382,8 +381,8 @@ function requireMatchingInvitation(
 ) {
   if (
     JSON.stringify(issued.offer) !== JSON.stringify(pin) ||
-    issued.permissions.length !== permissions.length ||
-    permissions.some((permission) => !issued.permissions.includes(permission))
+    // The computer decides what a device code grants. It is never more than the owner holds.
+    issued.permissions.some((permission) => !permissions.includes(permission))
   )
     throw new Error("OWNER_IDENTITY_DENIED");
 }

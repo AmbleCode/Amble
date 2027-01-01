@@ -673,6 +673,12 @@ function PublishedFailure({
   );
 }
 
+/** On a phone the search box has its own row, so its hint fits and the labelled filter lines up. */
+function searchStyle(compact: boolean) {
+  // Chosen here: a native stylesheet must not depend on breakpoints.
+  return compact ? styles.compactSearch : styles.search;
+}
+
 function LibraryControls({
   snapshot,
   published,
@@ -810,7 +816,7 @@ function LibraryControls({
           inputRef={inputRef}
           placeholder={t("artifactsLibrary.search")}
           clearAccessibilityLabel={t("artifactsLibrary.clearSearch")}
-          style={styles.search}
+          style={searchStyle(compact)}
           size={controlSize}
           testID="artifacts-search"
         />
@@ -946,11 +952,17 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "flex-end",
     gap: theme.spacing[2],
   },
-  // On a phone the search box has its own row, so its hint fits and the labelled filter lines up.
   search: {
     flexGrow: 1,
     flexShrink: 1,
-    flexBasis: { xs: "100%", md: 0 },
+    flexBasis: 0,
+    minWidth: 180,
+    maxWidth: "100%",
+  },
+  compactSearch: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: "100%",
     minWidth: 180,
     maxWidth: "100%",
   },
