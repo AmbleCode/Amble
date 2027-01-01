@@ -483,9 +483,9 @@ bool launchWorker(DWORD sessionId, WorkerLink& link) {
   HANDLE readEnd = nullptr, writeEnd = nullptr;
   if (!CreatePipe(&readEnd, &writeEnd, nullptr, 64 * 1024)) return false;
   Handle childRead(readEnd), parentWrite(writeEnd);
-  HANDLE replyRead = nullptr, replyWrite = nullptr;
-  if (!CreatePipe(&replyRead, &replyWrite, nullptr, 64 * 1024)) return false;
-  Handle parentRead(replyRead), childWrite(replyWrite);
+  HANDLE pictureRead = nullptr, pictureWrite = nullptr;
+  if (!CreatePipe(&pictureRead, &pictureWrite, nullptr, 64 * 1024)) return false;
+  Handle parentRead(pictureRead), childWrite(pictureWrite);
 
   Handle self, token;
   if (!OpenProcessToken(GetCurrentProcess(), TOKEN_ALL_ACCESS, &self.h)) return false;
