@@ -103,6 +103,10 @@ vi.mock("@/runtime/host-runtime", async () => ({
   getHostRuntimeStore: () => ({
     getClient: () => world.client,
     getSnapshot: () => ({}),
+    // What the chats list reads to place each chat's agent.
+    subscribeAll: () => () => undefined,
+    getVersion: () => 0,
+    refreshDirectories: async () => undefined,
   }),
   isHostRuntimeConnected: () => true,
   isHostRuntimeDirectoryLoading: () => false,
@@ -529,6 +533,8 @@ describe("a project's room", () => {
     await expect.element(page.getByTestId("bot-project-space-row")).toBeInTheDocument();
     await expect.element(page.getByText("Reply to Dana")).toBeInTheDocument();
     await expect.element(page.getByTestId("fake-conversation")).toBeVisible();
+    // The Coordinator's chats are listed under the project's settings.
+    await expect.element(page.getByTestId("bot-settings-chats")).toBeInTheDocument();
     // The project settings header has no X: the chat header's sidebar button closes it instead.
     expect(testId("bot-project-sidebar-close")).toBeNull();
     await page.getByTestId("bots-next-chat-settings").click();
