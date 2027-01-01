@@ -97,6 +97,11 @@ function pinnedFirst<T extends { id: string }>(rows: T[], pinned: ReadonlySet<st
   return rows.toSorted((a, b) => Number(pinned.has(b.id)) - Number(pinned.has(a.id)));
 }
 
+// A saved memory is sent to the provider in later chats, so a password or key never goes in.
+function refuseCredentials(...values: string[]): void {
+  if (values.some(hasCredential)) fail("BOT_KNOWLEDGE_INVALID");
+}
+
 export class BotsKnowledgeService {
   private tail: Promise<unknown> = Promise.resolve();
   private readonly now: () => number;
@@ -497,6 +502,7 @@ export class BotsKnowledgeService {
     this.owner(access);
     const approved = this.requirePolicy(bound(), "memory");
     if ((request.generation ?? 0) !== state.generation) fail("BOT_KNOWLEDGE_RETIRED");
+    refuseCredentials(request.title, request.text);
     const previous = state.memories.find((row) => row.id === request.memoryId);
     if (previous) own(previous);
     if (previous && isReplayedMemorySave(previous, request))
