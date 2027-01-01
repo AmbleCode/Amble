@@ -383,9 +383,9 @@
     "id": "amble-design",
     "category": "addon",
     "name": "Amble Design",
-    "version": "0.2.3",
+    "version": "0.2.4",
     "directory": "extensions/amble-design",
-    "releaseTag": "amble-design-v0.2.3",
+    "releaseTag": "amble-design-v0.2.4",
     "license": "Apache-2.0",
     "summary": "Turn a brief into an editable HTML design in the workspace panel while Amble agents edit the same artifacts.",
     "overview": [

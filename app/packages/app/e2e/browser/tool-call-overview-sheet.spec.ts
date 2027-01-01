@@ -13,6 +13,7 @@ import {
   sendWsFrames,
 } from "../support/helpers/ws-frames";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
+import { waitForSettledPosition } from "../support/helpers/sheet-layout";
 import {
   readReactRenders,
   recordReactRenders,
@@ -370,6 +371,8 @@ for (const display of ["collapseToolCalls", "collapseTurns"] as const) {
       await test.step("the second call forms an open group around the opened call", async () => {
         // Reading above the tail, the row holds still; at the tail the new rows push it up.
         await scrollChatAwayFromBottom(page, { deltaY: -160, minDistanceFromBottom: 72 });
+        // A busy runner can leave the wheel scroll unfinished; measure once the row has stopped.
+        await waitForSettledPosition(lone);
         const loneTop = await topOf(lone);
         const loneRow = await timelineRowOf(lone);
         await resetReactRenders(page);
