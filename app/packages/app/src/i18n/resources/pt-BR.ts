@@ -540,6 +540,10 @@ export const ptBR: TranslationResources = {
         noTranscript: "Nenhuma transcrição foi retornada. Toque para tentar novamente.",
       },
 
+      kept: "Gravação mantida.",
+
+      saveRecording: "Salvar gravação",
+
       liveStarted: "Dictating. Words appear in the message as they are recognised.",
       liveDone: "Dictation added {{count}} words.",
       liveDone_one: "Dictation added {{count}} word.",

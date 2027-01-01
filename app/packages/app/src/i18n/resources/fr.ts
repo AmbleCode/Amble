@@ -541,6 +541,10 @@ export const fr: TranslationResources = {
         noTranscript: "Aucune transcription reçue. Appuyez sur Réessayer.",
       },
 
+      kept: "Enregistrement conservé.",
+
+      saveRecording: "Enregistrer l’audio",
+
       liveStarted: "Dictating. Words appear in the message as they are recognised.",
       liveDone: "Dictation added {{count}} words.",
       liveDone_one: "Dictation added {{count}} word.",

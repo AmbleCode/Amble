@@ -534,6 +534,10 @@ export const en = {
         noTranscript: "No transcription was returned. Tap retry to try again.",
       },
 
+      kept: "Recording kept.",
+
+      saveRecording: "Save recording",
+
       liveStarted: "Dictating. Words appear in the message as they are recognised.",
       liveDone: "Dictation added {{count}} words.",
       liveDone_one: "Dictation added {{count}} word.",

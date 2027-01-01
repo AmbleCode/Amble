@@ -9,7 +9,8 @@ export type DictationStatus =
   | { kind: "paused" }
   | { kind: "waiting" }
   | { kind: "uploading" }
-  | { kind: "failed" }
+  // `kept`: the composer let go of the recording before it had a transcript.
+  | { kind: "failed"; kept?: true }
   // Finished without text; captured audio remains available for retry.
   | Extract<DictationResult, { kind: "empty" }>;
 
@@ -23,6 +24,11 @@ export interface UseDictationOptions {
   canStart?: () => boolean;
   canConfirm?: () => boolean;
   enableDuration?: boolean;
+  /**
+   * The chat being dictated into. With it, a recording is kept until it is transcribed or
+   * discarded, can be saved, and can start while the computer is unreachable.
+   */
+  recordingKey?: string;
 }
 
 export interface UseDictationResult {
@@ -41,6 +47,8 @@ export interface UseDictationResult {
   confirmDictation: () => Promise<void>;
   retryFailedDictation: () => Promise<void>;
   discardFailedDictation: () => void;
+  canSaveRecording: boolean;
+  saveRecording: () => Promise<void>;
   reset: () => void;
 }
 

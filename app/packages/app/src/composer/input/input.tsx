@@ -71,6 +71,7 @@ import {
   showsInlineVoiceMode,
 } from "@/composer/input/voice-controls-fit";
 import { awaitsDictationDecision, useDictation } from "@/hooks/use-dictation";
+import { keptRecordingKey } from "@/dictation/kept-recordings";
 import { useLiveDictationDraft } from "@/composer/input/use-live-dictation-draft";
 import { hasFinePointer } from "@/hooks/pointer-capabilities";
 import { DictationOverlay } from "@/components/dictation-controls";
@@ -696,6 +697,7 @@ function MessageInputOverlay({
   onAcceptAndSendRecording,
   onRetryFailedRecording,
   onDiscardFailedRecording,
+  onSaveRecording,
   onRealtimeVoiceStop,
 }: {
   showDictationOverlay: boolean;
@@ -719,6 +721,7 @@ function MessageInputOverlay({
   onAcceptAndSendRecording: () => Promise<void>;
   onRetryFailedRecording: () => void;
   onDiscardFailedRecording: () => void;
+  onSaveRecording: (() => void) | undefined;
   onRealtimeVoiceStop: () => void;
 }) {
   if (showDictationOverlay) {
@@ -736,6 +739,7 @@ function MessageInputOverlay({
         onAcceptAndSend={onAcceptAndSendRecording}
         onRetry={awaitsAcknowledgement ? onRetryFailedRecording : undefined}
         onDiscard={awaitsAcknowledgement ? onDiscardFailedRecording : undefined}
+        onSave={onSaveRecording}
       />
     );
   }
@@ -1284,6 +1288,15 @@ function computeShouldShowDictationOverlay(
   return isDictating || isDictationProcessing || awaitsDictationDecision(dictationStatus);
 }
 
+/** Offline, a chat can still record: the audio waits on this device. */
+function resolveDictationReady(
+  isReadyForDictation: boolean | undefined,
+  client: { isConnected: boolean } | null,
+  chat: string | undefined,
+): boolean | undefined {
+  return client && !client.isConnected && chat ? true : isReadyForDictation;
+}
+
 function computeIsDictationStartEnabled(
   isReadyForDictation: boolean | undefined,
   isConnected: boolean,
@@ -1493,6 +1506,10 @@ function shouldShowFocusBorder(state: {
   disabled?: boolean;
 }): boolean {
   return state.isInputFocused && !state.readOnly && !state.disabled;
+}
+
+function useSaveRecordingAction(canSave: boolean, save: () => Promise<void>) {
+  return useMemo(() => (canSave ? () => void save() : undefined), [canSave, save]);
 }
 
 export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
@@ -1830,14 +1847,15 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
           isReadyForDictation,
           disabled,
           dictationUnavailableMessage,
+          allowOffline: !!voiceAgentId,
         }),
-      [client, disabled, dictationUnavailableMessage, isReadyForDictation],
+      [client, disabled, dictationUnavailableMessage, isReadyForDictation, voiceAgentId],
     );
 
     const canConfirmDictation = useCallback(() => client?.isConnected ?? false, [client]);
     const isConnected = client?.isConnected ?? false;
     const isDictationStartEnabled = computeIsDictationStartEnabled(
-      isReadyForDictation,
+      resolveDictationReady(isReadyForDictation, client, voiceAgentId),
       isConnected,
       disabled,
     );
@@ -1858,6 +1876,8 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       confirmDictation,
       retryFailedDictation,
       discardFailedDictation: discardFailedRecordingAudio,
+      canSaveRecording,
+      saveRecording,
     } = useDictation({
       client,
       serverId: voiceServerId,
@@ -1867,6 +1887,7 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       canStart: canStartDictation,
       canConfirm: canConfirmDictation,
       enableDuration: true,
+      recordingKey: voiceAgentId,
     });
 
     const liveMessages = useMemo(
@@ -1886,6 +1907,7 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       isProcessing: isDictationProcessing,
       status: dictationStatus.kind,
       messages: liveMessages,
+      resumeKey: keptRecordingKey(voiceServerId, voiceAgentId),
     });
     liveDraftRef.current = liveDraft;
     // Cancelling puts the draft back exactly as it was before recording.
@@ -2021,6 +2043,8 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
     const handleDiscardFailedRecording = useCallback(() => {
       discardFailedDictation();
     }, [discardFailedDictation]);
+
+    const handleSaveRecording = useSaveRecordingAction(canSaveRecording, saveRecording);
 
     const handleStopRealtimeVoice = useCallback(async () => {
       try {
@@ -2727,6 +2751,7 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
             onAcceptAndSendRecording={handleAcceptAndSendRecording}
             onRetryFailedRecording={handleRetryFailedRecording}
             onDiscardFailedRecording={handleDiscardFailedRecording}
+            onSaveRecording={handleSaveRecording}
             onRealtimeVoiceStop={handleRealtimeVoiceStop}
           />
         </View>
@@ -2748,6 +2773,7 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
         handleAcceptAndSendRecording,
         handleRetryFailedRecording,
         handleDiscardFailedRecording,
+        handleSaveRecording,
         handleRealtimeVoiceStop,
       ],
     );

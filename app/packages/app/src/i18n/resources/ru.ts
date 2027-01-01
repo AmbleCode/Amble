@@ -543,6 +543,10 @@ export const ru: TranslationResources = {
         noTranscript: "Текст не получен. Нажмите «Повторить».",
       },
 
+      kept: "Запись сохранена.",
+
+      saveRecording: "Сохранить запись",
+
       liveStarted: "Dictating. Words appear in the message as they are recognised.",
       liveDone: "Диктовка добавила {{count}} слова.",
       liveDone_one: "Диктовка добавила {{count}} слово.",

@@ -414,6 +414,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "settings.general.pluginExecutionBypass",
   // Added with live dictation, the pills position setting and the dependency alert reasons.
   "dependencyAlerts",
+  "message.dictation.kept",
+  "message.dictation.saveRecording",
   "message.dictation.liveStarted",
   "message.dictation.liveDone",
   "message.dictation.liveDone_one",
