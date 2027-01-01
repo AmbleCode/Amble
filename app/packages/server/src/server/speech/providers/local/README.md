@@ -60,6 +60,17 @@ records the new pins, owner-trusted Windows/Linux inventory admission and pendin
 native requalification. Both new Mac targets remain denied; earlier signed
 derivative and native receipts apply only to their original bytes.
 
+## Kokoro downloads and the Chinese voices
+
+The release archives of the Kokoro 1.0 and 1.1 models are overwritten in place, so their members are
+fetched one by one from a pinned commit of the maintainer's Hugging Face repositories
+(`KOKORO_PINNED_FILE_BASES`). The member hashes in `kokoro/assets/` are unchanged by this, so
+installed copies stay valid.
+
+`kokoro-int8-multi-lang-v1_1` is Kokoro v1.1-zh. `kokoro/chinese-frontend.ts` speaks it from the
+release's `lexicon-zh.txt`, with no eSpeak, jieba or rule files. Only its 100 Chinese speakers are
+offered: speakers 0-2 are English voices trained on synthetic recordings of unclear origin.
+
 ## Recognition model downloads
 
 `sherpa/model-catalog.ts` pins every download by size and SHA-256. The sherpa-onnx GitHub release

@@ -9,7 +9,11 @@ import type { KokoroSource } from "./model-assets.js";
 
 vi.mock("../../../../../utils/spawn.js", () => ({ spawnProcess: vi.fn() }));
 import { spawnProcess } from "../../../../../utils/spawn.js";
-import { extractKokoroMember, readKokoroArchiveMembers } from "./model-transport.js";
+import {
+  downloadKokoroFiles,
+  extractKokoroMember,
+  readKokoroArchiveMembers,
+} from "./model-transport.js";
 
 const directories: string[] = [];
 afterEach(async () => {
@@ -147,4 +151,42 @@ describe("Kokoro archive transport with non-executable fixtures", () => {
       );
     },
   );
+});
+
+describe("per-file model download", () => {
+  const bytes = Buffer.from("test-only member");
+  const source = (): KokoroSource => ({
+    ...sourceFor(bytes),
+    files: [
+      {
+        name: "voices.bin",
+        bytes: bytes.length,
+        sha256: createHash("sha256").update(bytes).digest("hex"),
+      },
+    ],
+  });
+
+  it("writes each pinned file from the pinned revision", async () => {
+    const fetched = vi.fn(async (_url: string) => new Response(bytes));
+    vi.stubGlobal("fetch", fetched);
+    const directory = await staging();
+    await downloadKokoroFiles({
+      filesBaseUrl: "https://example.invalid/resolve/abc",
+      source: source(),
+      staging: directory,
+    });
+    expect(fetched.mock.calls[0][0]).toBe("https://example.invalid/resolve/abc/voices.bin");
+    await expect(readFile(path.join(directory, "voices.bin"))).resolves.toEqual(bytes);
+  });
+
+  it("refuses changed bytes", async () => {
+    vi.stubGlobal("fetch", async () => new Response(Buffer.from("test-only MEMBER")));
+    await expect(
+      downloadKokoroFiles({
+        filesBaseUrl: "https://example.invalid/resolve/abc",
+        source: source(),
+        staging: await staging(),
+      }),
+    ).rejects.toThrow("KOKORO_DOWNLOAD_HASH_MISMATCH");
+  });
 });

@@ -25,6 +25,8 @@ export interface KokoroVoice {
   name: string;
   language: KokoroVoiceLanguage;
   gender: "female" | "male";
+  /** A Chinese voice of the model that has a Mandarin frontend on the host. */
+  mandarin?: true;
 }
 
 function voice(
@@ -110,11 +112,36 @@ const BASE_VOICES: Record<string, readonly KokoroVoice[]> = {
   ],
 };
 
+// v1.1-zh names its Chinese speakers by number only: ids 3-57 are female, 58-102 male. Ids 0-2 are
+// English voices the host does not offer. The numbers are the upstream ones, which have gaps.
+const V1_1_FEMALE = (
+  "001 002 003 004 005 006 007 008 017 018 019 021 022 023 024 026 027 028 032 036 038 039 040 " +
+  "042 043 044 046 047 048 049 051 059 060 067 070 071 072 073 074 075 076 077 078 079 083 084 " +
+  "085 086 087 088 090 092 093 094 099"
+).split(" ");
+const V1_1_MALE = (
+  "009 010 011 012 013 014 015 016 020 025 029 030 031 033 034 035 037 041 045 050 052 053 054 " +
+  "055 056 057 058 061 062 063 064 065 066 068 069 080 081 082 089 091 095 096 097 098 100"
+).split(" ");
+const V1_1_FIRST_SPEAKER = 3;
+const V1_1_MODEL_ID = "kokoro-int8-multi-lang-v1_1";
+
+const V1_1_VOICES: readonly KokoroVoice[] = [
+  ...V1_1_FEMALE.map((number) => ({ number, gender: "female" as const })),
+  ...V1_1_MALE.map((number) => ({ number, gender: "male" as const })),
+].map(
+  ({ number, gender }, index): KokoroVoice =>
+    Object.assign(voice(V1_1_FIRST_SPEAKER + index, `Mandarin ${number}`, "chinese", gender), {
+      mandarin: true as const,
+    }),
+);
+
 // The int8 downloads are quantized graphs with the same voice table as their full-size model.
 const KOKORO_VOICES: Record<string, readonly KokoroVoice[]> = {
   ...BASE_VOICES,
   "kokoro-int8-en-v0_19": BASE_VOICES["kokoro-en-v0_19"],
   "kokoro-int8-multi-lang-v1_0": BASE_VOICES["kokoro-multi-lang-v1_0"],
+  [V1_1_MODEL_ID]: V1_1_VOICES,
 };
 
 /** True for the American and British voices, which the host's English frontend can speak. */
@@ -133,6 +160,11 @@ export function needsPronunciationAddon(entry: KokoroVoice): boolean {
   );
 }
 
+/** True when the host reads this voice's own language, possibly with the add-on. */
+export function isSpokenByHost(entry: KokoroVoice): boolean {
+  return isEnglishVoice(entry) || needsPronunciationAddon(entry) || entry.mandarin === true;
+}
+
 /** The host's default read-aloud model, used while none is saved (`DEFAULT_LOCAL_TTS_MODEL`). */
 export const KOKORO_DEFAULT_MODEL_ID = "kokoro-en-v0_19";
 
@@ -143,15 +175,13 @@ export function kokoroVoicesFor(modelId: string): readonly KokoroVoice[] {
 
 /** False only when the model is known and the speaker is outside its table. */
 export function isSpeakerValidForModel(modelId: string, speakerId: number): boolean {
-  // Speaker ids run from 0 with no gaps, so the list length is the size of the model's table.
-  const count = KOKORO_VOICES[modelId]?.length;
-  return (
-    count === undefined || (Number.isInteger(speakerId) && speakerId >= 0 && speakerId < count)
-  );
+  const voices = KOKORO_VOICES[modelId];
+  return voices === undefined || voices.some((entry) => entry.speakerId === speakerId);
 }
 
 /** The speaker the host uses when none is saved (`kokoroModelProfile.defaultSpeakerId`). */
 export function defaultSpeakerFor(modelId: string): number {
+  if (modelId === V1_1_MODEL_ID) return V1_1_FIRST_SPEAKER;
   return KOKORO_VOICES[modelId] === BASE_VOICES["kokoro-multi-lang-v1_0"] ? 3 : 0;
 }
 

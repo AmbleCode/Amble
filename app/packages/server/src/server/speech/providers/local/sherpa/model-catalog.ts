@@ -453,7 +453,7 @@ export const SHERPA_ONNX_MODEL_CATALOG = {
     label: "Kokoro 1.0 (English)",
     description: "Newer Kokoro release with more voices. English read-aloud only.",
     languages: ["en"],
-    downloadSizeBytes: 349_886_476,
+    downloadSizeBytes: 353_773_561,
     sha256: "60703707bc05ccd48d60e1eb723f38b07d6e474795a0b6a588d7220400e0f7a4",
   },
   "kokoro-int8-en-v0_19": {
@@ -490,8 +490,27 @@ export const SHERPA_ONNX_MODEL_CATALOG = {
     description:
       "Smaller download of Kokoro 1.0. English read-aloud only. May sound or perform differently.",
     languages: ["en"],
-    downloadSizeBytes: 132_353_410,
+    downloadSizeBytes: 142_415_998,
     sha256: "72c347230107ef8a31098ec4d468a605244beef5f1ed00db97efa13518800653",
+  },
+  "kokoro-int8-multi-lang-v1_1": {
+    kind: "tts",
+    archiveUrl:
+      "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-int8-multi-lang-v1_1.tar.bz2",
+    extractedDir: "kokoro-int8-multi-lang-v1_1/amble-runtime-v1",
+    requiredFiles: [
+      "model.int8.onnx",
+      "voices.bin",
+      "tokens.txt",
+      "lexicon-zh.txt",
+      "LICENSE",
+      "component-manifest.json",
+    ],
+    label: "Kokoro (Chinese)",
+    description: "100 Mandarin Chinese voices. English words inside a reply may be unclear.",
+    languages: ["zh", "en"],
+    downloadSizeBytes: 170_186_790,
+    sha256: "6ea79a9e7384721688b715d0fd4075a057559ca98e82b17760ead993918c777c",
   },
 } as const satisfies Record<string, SherpaOnnxCatalogEntry>;
 

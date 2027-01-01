@@ -4,6 +4,8 @@ import {
   defaultSpeakerFor,
   isEnglishVoice,
   isSpeakerValidForModel,
+  selectedSpeakerFor,
+  isSpokenByHost,
   kokoroVoicesFor,
   nearestSpeed,
 } from "./kokoro-voices";
@@ -55,6 +57,20 @@ describe("kokoro voices", () => {
     expect(voices[45]).toMatchObject({ name: "Xiaobei", language: "chinese" });
     expect(voices[28]).toMatchObject({ name: "Dora", language: "spanish" });
     expect(voices[53]).toMatchObject({ name: "Santa", language: "spanish", gender: "male" });
+  });
+
+  it("offers the 100 Chinese voices of Kokoro 1.1 and none of its English ones", () => {
+    const voices = kokoroVoicesFor("kokoro-int8-multi-lang-v1_1");
+    expect(voices.map((voice) => voice.speakerId)).toEqual(
+      Array.from({ length: 100 }, (_, i) => i + 3),
+    );
+    expect(voices[0]).toMatchObject({ name: "Mandarin 001", gender: "female" });
+    expect(voices[55]).toMatchObject({ name: "Mandarin 009", gender: "male" });
+    expect(voices[99]).toMatchObject({ speakerId: 102, name: "Mandarin 100" });
+    expect(voices.every(isSpokenByHost)).toBe(true);
+    expect(isSpeakerValidForModel("kokoro-int8-multi-lang-v1_1", 0)).toBe(false);
+    expect(selectedSpeakerFor("kokoro-int8-multi-lang-v1_1", null, 1)).toBe(3);
+    expect(kokoroVoicesFor("kokoro-multi-lang-v1_0").filter(isSpokenByHost)).toHaveLength(41);
   });
 
   it("snaps a saved speed to an offered one", () => {
