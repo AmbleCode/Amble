@@ -204,6 +204,7 @@ import {
 import { InternalNavigationInbox, parseInternalLinkFromArgv } from "./agent-navigation.js";
 import { applyProductEnvAliases } from "@getpaseo/server/product-env";
 import { readLocalDaemonStatus } from "./daemon/local-status.js";
+import { startDiscordPresence } from "./features/discord-presence/index.js";
 import {
   appVersionArgument,
   configureDesktopStorage,
@@ -2088,6 +2089,15 @@ async function bootstrap(): Promise<void> {
       { name: "nearby-browser", start: () => features.remoteAccess.startNearbyBrowser() },
       { name: "schedule-keep-awake", start: () => scheduleKeepAwake.start() },
       {
+        name: "discord-presence",
+        start: () => {
+          closeDiscordPresence = startDiscordPresence(
+            features.desktopSettings.getDesktopSettingsStore(),
+            countLocalRunningAgents,
+          );
+        },
+      },
+      {
         name: "manager-peer-enrollment",
         start: () => {
           void (async () => {
@@ -2171,6 +2181,13 @@ function showDaemonShutdownDialog(): void {
 let closeVscodium: () => Promise<void> = async () => {};
 let closeFileDownloads: () => Promise<void> = async () => {};
 let closeFileMedia: () => void = () => {};
+async function countLocalRunningAgents(signal?: AbortSignal): Promise<number> {
+  const daemon = await features.daemonManager.resolveDesktopDaemonStatus();
+  if (daemon.status !== "running" || signal?.aborted) return 0;
+  const local = await readLocalDaemonStatus(daemon.home);
+  return typeof local.runningAgentCount === "number" ? local.runningAgentCount : 0;
+}
+
 // Holds the app awake while an enabled schedule is due, or while agents run with the switch on.
 // Adapted from get-bb/bb plugins/keep-awake (MIT); the display may still sleep.
 const scheduleKeepAwake = createScheduleKeepAwake({
@@ -2180,12 +2197,7 @@ const scheduleKeepAwake = createScheduleKeepAwake({
   isAgentsKeepAwakeEnabled: async () =>
     (await features.desktopSettings.getDesktopSettingsStore().get()).background
       .keepAwakeWhileAgents === true,
-  countRunningAgents: async () => {
-    const daemon = await features.daemonManager.resolveDesktopDaemonStatus();
-    if (daemon.status !== "running") return 0;
-    const local = await readLocalDaemonStatus(daemon.home);
-    return typeof local.runningAgentCount === "number" ? local.runningAgentCount : 0;
-  },
+  countRunningAgents: countLocalRunningAgents,
   now: () => new Date(),
   setInterval: (task, ms) => setInterval(task, ms),
   clearInterval: (handle) => clearInterval(handle as ReturnType<typeof setInterval>),
@@ -2200,6 +2212,7 @@ let closeStreamRelay: () => Promise<void> = async () => {};
 let closeElevatedInput: () => void = () => {};
 let closePreviewRtc: () => Promise<void> = async () => {};
 let closeRecipientConsent: () => void = () => {};
+let closeDiscordPresence: () => Promise<void> = async () => {};
 app.on("will-quit", () => {
   // Nothing to dispose when the feature modules never loaded (a second instance that quits early).
   if (features) void features.realBrowserProfile.getRealProfileRuntime().dispose();
@@ -2238,6 +2251,7 @@ const quitLifecycle = createQuitLifecycle({
       return result;
     } finally {
       if (!isMacStoreHost || confirmed) {
+        await closeDiscordPresence();
         // Main sessions are disposable; durable task grants remain with the daemon.
         await closeManagerPeerEnrollment();
         await closeStreamRelay();

@@ -53,6 +53,8 @@ const DEFAULT_DESKTOP: DesktopSettings = {
     excludedApps: [],
   },
   interfaceZoom: 100,
+  discordPresence: { enabled: false, shareAgentCount: false },
+  discordPresenceAvailable: false,
 };
 
 export function createFakeDesktopBridge(

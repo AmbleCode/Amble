@@ -46,6 +46,8 @@ export interface DesktopSettings {
     excludedApps: string[];
   };
   interfaceZoom: number;
+  discordPresence: { enabled: boolean; shareAgentCount: boolean };
+  discordPresenceAvailable: boolean;
 }
 
 export interface DesktopSettingsPatch {
@@ -57,6 +59,7 @@ export interface DesktopSettingsPatch {
   background?: Partial<DesktopSettings["background"]>;
   screenAsk?: Partial<DesktopSettings["screenAsk"]>;
   interfaceZoom?: number;
+  discordPresence?: Partial<DesktopSettings["discordPresence"]>;
 }
 
 export const DEFAULT_DESKTOP_SETTINGS: DesktopSettings = {
@@ -86,6 +89,8 @@ export const DEFAULT_DESKTOP_SETTINGS: DesktopSettings = {
     excludedApps: [],
   },
   interfaceZoom: 100,
+  discordPresence: { enabled: false, shareAgentCount: false },
+  discordPresenceAvailable: false,
 };
 
 export function useDesktopSettings(): {
@@ -231,6 +236,7 @@ function parseDesktopSettings(raw: unknown): DesktopSettings {
   const browser = isRecord(record.browser) ? record.browser : {};
   const background = parseBackground(record.background);
   const screenAsk = isRecord(record.screenAsk) ? record.screenAsk : {};
+  const discordPresence = isRecord(record.discordPresence) ? record.discordPresence : {};
 
   return {
     releaseChannel: record.releaseChannel === "beta" ? "beta" : "stable",
@@ -261,6 +267,11 @@ function parseDesktopSettings(raw: unknown): DesktopSettings {
     },
     background,
     screenAsk: parseScreenAsk(screenAsk),
+    discordPresence: {
+      enabled: discordPresence.enabled === true,
+      shareAgentCount: discordPresence.shareAgentCount === true,
+    },
+    discordPresenceAvailable: record.discordPresenceAvailable === true,
     interfaceZoom:
       typeof record.interfaceZoom === "number"
         ? record.interfaceZoom
@@ -314,6 +325,7 @@ export function mergeDesktopSettings(
       ...updates.screenAsk,
     },
     interfaceZoom: updates.interfaceZoom ?? current.interfaceZoom,
+    discordPresence: { ...current.discordPresence, ...updates.discordPresence },
   };
 }
 
@@ -326,6 +338,7 @@ function normalizePatch(updates: DesktopSettingsPatch): Record<string, unknown> 
     ...(updates.browser ? { browser: updates.browser } : {}),
     ...(updates.background ? { background: updates.background } : {}),
     ...(updates.screenAsk ? { screenAsk: updates.screenAsk } : {}),
+    ...(updates.discordPresence ? { discordPresence: updates.discordPresence } : {}),
     ...(updates.interfaceZoom !== undefined ? { interfaceZoom: updates.interfaceZoom } : {}),
   };
 }

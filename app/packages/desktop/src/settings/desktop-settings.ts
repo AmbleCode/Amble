@@ -17,6 +17,13 @@ import {
   isQuickAskShortcut,
 } from "../features/navigation/background/accelerator.js";
 
+import {
+  coerceDiscordPresencePatch,
+  DEFAULT_DISCORD_PRESENCE_SETTINGS,
+  discordPresenceAvailable,
+  type DiscordPresenceSettings,
+} from "../features/discord-presence/settings.js";
+
 export type DesktopUpdateMode = "automatic" | "notify" | "off";
 
 export interface DesktopSettings {
@@ -44,11 +51,13 @@ export interface DesktopSettings {
     keepAwakeWhileAgents: boolean;
   };
   screenAsk: ScreenAskSettings;
+  discordPresence: DiscordPresenceSettings;
   interfaceZoom: number;
 }
 
 interface DesktopSettingsPatch {
   screenAsk?: Partial<ScreenAskSettings>;
+  discordPresence?: Partial<DiscordPresenceSettings>;
   releaseChannel?: AppReleaseChannel;
   updates?: Partial<DesktopSettings["updates"]>;
   notifications?: Partial<DesktopSettings["notifications"]>;
@@ -88,6 +97,7 @@ export const DEFAULT_DESKTOP_SETTINGS: DesktopSettings = {
     keepAwakeWhileAgents: false,
   },
   screenAsk: DEFAULT_SCREEN_ASK_SETTINGS,
+  discordPresence: DEFAULT_DISCORD_PRESENCE_SETTINGS,
   interfaceZoom: DEFAULT_INTERFACE_ZOOM,
 };
 
@@ -175,6 +185,10 @@ function parseStoredSettings(raw: unknown): StoredDesktopSettings {
     browser: { ...rawBrowser, useRealProfile },
     background: parseBackgroundSettings(raw.background),
     screenAsk: ScreenAskSettingsSchema.parse(raw.screenAsk),
+    discordPresence: {
+      ...DEFAULT_DISCORD_PRESENCE_SETTINGS,
+      ...coerceDiscordPresencePatch(raw.discordPresence),
+    },
     interfaceZoom: isInterfaceZoomLevel(raw.interfaceZoom)
       ? raw.interfaceZoom
       : DEFAULT_DESKTOP_SETTINGS.interfaceZoom,
@@ -231,6 +245,7 @@ function buildDefaultSettings(): StoredDesktopSettings {
     browser: { ...DEFAULT_DESKTOP_SETTINGS.browser },
     background: { ...DEFAULT_DESKTOP_SETTINGS.background },
     screenAsk: { ...DEFAULT_SCREEN_ASK_SETTINGS, excludedApps: [] },
+    discordPresence: { ...DEFAULT_DISCORD_PRESENCE_SETTINGS },
     interfaceZoom: DEFAULT_DESKTOP_SETTINGS.interfaceZoom,
   };
 }
@@ -268,6 +283,7 @@ function toDesktopSettings(stored: StoredDesktopSettings): DesktopSettings {
       provider: stored.screenAsk.provider,
       model: stored.screenAsk.model,
     },
+    discordPresence: { ...stored.discordPresence },
     interfaceZoom: stored.interfaceZoom,
   };
 }
@@ -340,6 +356,11 @@ function coerceDesktopSettingsPatch(input: unknown): DesktopSettingsPatch {
     if (Object.keys(screenAsk).length > 0) patch.screenAsk = screenAsk;
   }
 
+  if (discordPresenceAvailable) {
+    const discordPresence = coerceDiscordPresencePatch(input.discordPresence);
+    if (Object.keys(discordPresence).length > 0) patch.discordPresence = discordPresence;
+  }
+
   if (isInterfaceZoomLevel(input.interfaceZoom)) {
     patch.interfaceZoom = input.interfaceZoom;
   }
@@ -381,6 +402,7 @@ function mergeDesktopSettings(
     browser: { ...current.browser, ...patch.browser },
     background: { ...current.background, ...patch.background },
     screenAsk: { ...current.screenAsk, ...patch.screenAsk },
+    discordPresence: { ...current.discordPresence, ...patch.discordPresence },
     interfaceZoom: patch.interfaceZoom ?? current.interfaceZoom,
   };
 }
