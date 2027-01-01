@@ -61,6 +61,31 @@ phone stores (`storesLiveOn` in that file).
 - Session message types have an Amble spelling, used only when both sides announce it. Others
   keep receiving the earlier one.
 
+## 0.2.10: devices, the desktop app and stored keys
+
+- Pairing, invitation and route kinds and record owners are written in the Amble spelling, which
+  every release from 0.2.0 reads. Phone, preview and desktop channels accept the Amble message
+  spelling and keep sending the earlier one, which is all 0.2.9 reads there.
+- The desktop profile `Lyre Foundation` is copied to `Amble Desktop`, every file compared, then
+  used. The old folder is not changed; if anything fails it stays in use. Caches are not copied.
+- App storage keys are `amble.*`. A value saved under `lyre.*` is read and copied forward, and
+  removing a key removes both. Downloaded caches are rebuilt under their new names.
+- The daemon names any setting made only under an earlier environment variable, never its value.
+
+### Still under an earlier name
+
+| What                                                                            | Why                                                                                                                             |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `worktrees`, `chat-workspaces` inside an upgraded install's old home            | Git records them by full path, and provider CLIs file conversation history by working folder. Moving them would break resuming. |
+| `*-accounts` inside the old home                                                | Provider sign-ins are tied to the folder path. Moving them would sign the person out.                                           |
+| `plugins`, `addons` inside the old home                                         | Installed plugins are recorded by full path.                                                                                    |
+| macOS and Linux keychain entry (`Lyre Studio Safe Storage`)                     | Renaming it makes saved passwords and browser sign-ins unreadable.                                                              |
+| Linux package `lyre-foundation`, command `lyre`, desktop entry and window class | An update finds the installed app by these. Changing them needs an upgrade test on Linux first.                                 |
+| Mac App Store build's profile folder                                            | Saved folder permissions point into it by full path.                                                                            |
+| Consent version strings                                                         | The deployed account service compares them.                                                                                     |
+| Provider ids                                                                    | Sent according to the other side's capability.                                                                                  |
+| App ids (`net.lyrestudio.*`)                                                    | A new id is a new app in the stores.                                                                                            |
+
 ## Checks
 
 - `app/scripts/cross-version-check.mjs`: this build against the released 0.2.8 packages, both ways.
