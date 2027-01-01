@@ -1558,6 +1558,7 @@ async function assembleAmbleDaemon({
     configStore: daemonConfigStore,
     logger,
     agents: () => ({ storage: agentStorage, manager: agentManager }),
+    agentStoragePath: config.agentStoragePath,
   });
   const orchestrationSkills = createOrchestrationSkills(daemonConfigStore);
   void orchestrationSkills.autoUpdate().catch((error) => {

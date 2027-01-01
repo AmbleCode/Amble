@@ -18,6 +18,7 @@ import {
   ProviderConnectionsSection,
   ProvidersSection,
 } from "./providers-section";
+import { confirmDialog } from "@/utils/confirm-dialog";
 
 // Hosted provider settings are exercised through their own browser fixture.
 vi.mock("@/features/providers/hosted/settings", () => ({
@@ -88,6 +89,11 @@ vi.mock("@/provider-settings", async () => {
   const { AdaptiveModalSheet } = await import("@/components/adaptive-modal-sheet");
   return {
     ...(await vi.importActual<object>("@/provider-settings/internal/row-summary")),
+    readRemovalCopy: (
+      await vi.importActual<typeof import("@/provider-settings/internal/instance")>(
+        "@/provider-settings/internal/instance",
+      )
+    ).readRemovalCopy,
     ProviderCopiesSection: () => null,
     AddProviderModal: ({
       registry,
@@ -173,7 +179,7 @@ const {
   openProviderSettingsMock: vi.fn(),
   modeState: { guided: false },
   catalogState: { fail: false },
-  hostRuntimeState: { connected: true },
+  hostRuntimeState: { connected: true, removal: false },
 }));
 
 // The section takes one pure rule from the credential pool; its entry would also load the account UI.
@@ -584,7 +590,8 @@ vi.mock("@/runtime/host-runtime", () => ({
 }));
 
 vi.mock("@/runtime/host-features", () => ({
-  useHostFeature: () => false,
+  useHostFeature: (_serverId: string, feature: string) =>
+    feature === "providerRemoval" && hostRuntimeState.removal,
 }));
 
 vi.mock("@/utils/confirm-dialog", () => ({
@@ -678,6 +685,7 @@ describe("ProvidersSection", () => {
     modeState.guided = false;
     catalogState.fail = false;
     hostRuntimeState.connected = true;
+    hostRuntimeState.removal = false;
     hostedState.supported = false;
     hostedState.providers = [];
     toastApi.error.mockReset();
@@ -1109,6 +1117,22 @@ describe("ProvidersSection", () => {
       serverId: "server-1",
       provider: "direct-key-one",
     });
+  });
+
+  it("warns from the row menu that removing a copy deletes its conversations", async () => {
+    hostRuntimeState.removal = true;
+    snapshotState.entries = [{ ...claudeEntry, provider: "work", label: "Work", source: "custom" }];
+    configState.config = makeConfig({ work: { extends: "claude", instanceDir: true } });
+    render();
+
+    const remove = [...container!.querySelectorAll("button")].find(
+      (button) => button.textContent === "Remove provider",
+    );
+    await act(async () => remove!.click());
+
+    expect(confirmDialog).toHaveBeenCalledWith(
+      expect.objectContaining({ message: "settings.providers.instance.removeMessage" }),
+    );
   });
 
   it("composes the row as chevron, icon, label, status, model count, then switch", () => {

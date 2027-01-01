@@ -20,7 +20,7 @@ import {
 import os from "node:os";
 import path from "node:path";
 
-import { DEFAULT_HOME_DIRECTORY, PREVIOUS_HOME_DIRECTORY } from "./amble-home.js";
+import { DEFAULT_HOME_DIRECTORY, isDaemonHome, PREVIOUS_HOME_DIRECTORY } from "./amble-home.js";
 import { HOME_MIGRATION_RECORD, isKeptInPlace } from "./home-folder.js";
 import { acquirePidLock, PidLockError, releasePidLock } from "./pid-lock.js";
 import { ensurePrivateDirectory } from "./private-files.js";
@@ -32,7 +32,7 @@ export const HOME_MIGRATION_STAGING = `${DEFAULT_HOME_DIRECTORY}.migrating`;
 export type HomeRenameResult =
   /** An explicit home was chosen, or there is nothing under the previous name. */
   | { outcome: "not-needed" }
-  /** Both folders exist. The new one is in use, as in 0.2.9; nothing is merged. */
+  /** Both folders exist. The one holding daemon data is in use; nothing is merged. */
   | { outcome: "both-present" }
   /** Saved records point into the previous home by full path, so it stays in use. */
   | { outcome: "kept"; folders: string[] }
@@ -82,7 +82,7 @@ export async function migrateDefaultHome(
   if (!sourceStats) return { outcome: "not-needed" };
   if (await exists(target)) {
     if (!(await exists(path.join(target, HOME_MIGRATION_RECORD)))) {
-      log(`Amble home: using ${target}. ${source} also exists and was left untouched.`);
+      reportBothPresent(log, source, target);
       return { outcome: "both-present" };
     }
     return { outcome: "not-needed" };
@@ -153,6 +153,13 @@ export async function migrateDefaultHome(
   } finally {
     await releasePidLock(source, { ownerPid: process.pid });
   }
+}
+
+/** Names the home in use; see `resolveDefaultHome`. */
+function reportBothPresent(log: (message: string) => void, source: string, target: string): void {
+  const [used, other] =
+    isDaemonHome(target) || !isDaemonHome(source) ? [target, source] : [source, target];
+  log(`Amble home: using ${used}. ${other} also exists and was left untouched.`);
 }
 
 async function foldersRecordedByPath(home: string): Promise<string[]> {
