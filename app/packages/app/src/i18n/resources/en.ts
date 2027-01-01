@@ -3822,6 +3822,12 @@ export const en = {
         ssh: "SSH",
         direct: "Direct",
         routed: "Via",
+        localOwner: "Local owner link",
+        localApp: "Local app link",
+      },
+      connectionHints: {
+        localOwner: "Private to your user account",
+        localApp: "Amble's standard local connection",
       },
       connections: {
         title: "Connections",

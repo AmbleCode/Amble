@@ -379,6 +379,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/project-ownership.ts`
 - `packages/app/e2e/support/helpers/project-settings.ts`
 - `packages/app/e2e/support/helpers/provider-update-failure.ts`
+- `packages/app/e2e/support/helpers/react-renders.ts`
 - `packages/app/e2e/support/helpers/relay-deployment.ts`
 - `packages/app/e2e/support/helpers/replica-cache-perf.ts`
 - `packages/app/e2e/support/helpers/replica-cache-storage.ts`

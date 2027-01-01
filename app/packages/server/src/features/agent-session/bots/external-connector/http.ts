@@ -41,6 +41,10 @@ const PUBLIC_CONNECTOR_PATHS = new Set([
   "/.well-known/oauth-authorization-server/api/external-bots",
 ]);
 
+export function isPublicConnectorPath(path: string): boolean {
+  return PUBLIC_CONNECTOR_PATHS.has(path);
+}
+
 /**
  * Whether the Host allowlist should let this request through: a Connector route, addressed to the
  * public origin the owner saved, while the connector is on. The routes still authenticate.
@@ -49,7 +53,7 @@ export function isPublicConnectorRequest(
   service: ExternalConnectorService | undefined,
   request: { path: string; hostHeader: string | undefined },
 ): boolean {
-  if (!PUBLIC_CONNECTOR_PATHS.has(request.path)) return false;
+  if (!isPublicConnectorPath(request.path)) return false;
   const hostname = service?.publicHostname();
   return Boolean(hostname) && isSameHostname(request.hostHeader, hostname!);
 }

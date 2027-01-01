@@ -23,12 +23,8 @@ export function boundClientErrorText(text: string, maxChars: number): string {
   return `${normalized.slice(0, maxChars)}\n[truncated]`;
 }
 
-/**
- * The message an entry would carry for this input, unbounded. `capture.ts` reuses
- * this so the persisted error history and the in-memory crash list describe the
- * same failure with one formatting rule.
- */
-export function resolveClientErrorMessage(input: CaptureClientErrorInput): string {
+/** The message an entry would carry for this input, unbounded. */
+function resolveClientErrorMessage(input: CaptureClientErrorInput): string {
   const explicit = typeof input.message === "string" ? input.message.trim() : "";
   if (explicit) return explicit;
   if (input.error !== undefined && input.error !== null) {

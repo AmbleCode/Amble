@@ -468,7 +468,6 @@ describe("translation resources", () => {
         "settings.appearance.theme.options.zinc",
         "settings.containers.details.cpu",
         "settings.containers.form.namePlaceholder",
-        "settings.diagnostics.errorHistory.entryMeta",
         "settings.general.language.options.en",
         "settings.general.sendShortcut.options.enter",
         "settings.general.sendShortcut.options.mod-enter",

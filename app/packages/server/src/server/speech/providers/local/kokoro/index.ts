@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { KokoroTTS, type KokoroConfig, type KokoroResources } from "./adapter.js";
+import { createChineseFrontend, readChineseLexicon } from "./chinese-frontend.js";
 import { createEnglishFrontend } from "./english-frontend.js";
 import { kokoroModelProfile, readTokenVocabulary, readVoiceStyles } from "./model-inputs.js";
 import { assertCleanKokoroModel } from "./model-assets.js";
@@ -44,15 +45,24 @@ export async function createKokoroResources(config: KokoroConfig): Promise<Kokor
     await session.release();
     throw new Error("KOKORO_MODEL_INTERFACE_INVALID");
   }
+  const chinese =
+    profile.id === "kokoro-int8-multi-lang-v1_1"
+      ? createChineseFrontend(
+          readChineseLexicon(await readFile(path.join(config.modelDir, "lexicon-zh.txt"), "utf8")),
+          phonemize,
+        )
+      : undefined;
   return {
     vocabulary,
     voices: styles,
-    phonemize: choosePhonemizer({
-      modelsDir: config.modelsDir,
-      modelId: profile.id,
-      speakerId: config.speakerId ?? profile.defaultSpeakerId,
-      english: phonemize,
-    }),
+    phonemize:
+      chinese ??
+      choosePhonemizer({
+        modelsDir: config.modelsDir,
+        modelId: profile.id,
+        speakerId: config.speakerId ?? profile.defaultSpeakerId,
+        english: phonemize,
+      }),
     inference: {
       async run(inputs) {
         const feeds = {
