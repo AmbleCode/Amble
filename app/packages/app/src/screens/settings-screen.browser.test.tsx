@@ -427,18 +427,3 @@ describe("settings order and grouping", () => {
 // Keep theme objects referenced so a bundler never tree-shakes the mock's dynamic import.
 void darkTheme;
 void lightTheme;
-
-// SHOT-TMP
-test("shot: agent profiles page", async () => {
-  for (const [name, width] of [["desktop", 1280], ["phone", 390]] as const) {
-    await renderSettings(
-      { kind: "host", serverId: "studio-pc", section: "agent-profiles" },
-      width,
-      true,
-      name === "desktop" ? "settings-sidebar" : "agent-profiles-shared-configuration",
-    );
-    await new Promise((resolve) => setTimeout(resolve, 4000));
-    await page.screenshot({ path: `../../.vitest-screenshots/add-provider-0210/agent-profiles-${name}.png` });
-    cleanup();
-  }
-}, 60_000);
