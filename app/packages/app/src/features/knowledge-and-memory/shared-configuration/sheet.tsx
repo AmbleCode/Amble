@@ -226,7 +226,7 @@ export function SharedConfigurationSheet({
 }
 
 const styles = StyleSheet.create((theme) => ({
-  body: { padding: theme.spacing[4], gap: theme.spacing[3] },
+  body: { gap: theme.spacing[3] },
   text: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.base },
   heading: { color: theme.colors.foreground, fontSize: theme.fontSize.base, fontWeight: "600" },
   input: {
