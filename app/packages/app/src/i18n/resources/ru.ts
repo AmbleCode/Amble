@@ -546,6 +546,9 @@ export const ru: TranslationResources = {
       kept: "Запись сохранена.",
 
       saveRecording: "Сохранить запись",
+      microphoneBusy: "Микрофон уже записывает.",
+      notSaved: "Запись не сохранена на этом устройстве.",
+      muteOtherSound: "Отключать другие звуки при диктовке",
 
       liveStarted: "Dictating. Words appear in the message as they are recognised.",
       liveDone: "Диктовка добавила {{count}} слова.",

@@ -70,9 +70,16 @@ import {
   shouldCondenseVoiceControls,
   showsInlineVoiceMode,
 } from "@/composer/input/voice-controls-fit";
-import { awaitsDictationDecision, useDictation } from "@/hooks/use-dictation";
-import { keptRecordingKey } from "@/dictation/kept-recordings";
-import { useLiveDictationDraft } from "@/composer/input/use-live-dictation-draft";
+import { awaitsDictationDecision } from "@/hooks/use-dictation";
+import {
+  dictationKey,
+  isDictationRecordingElsewhere,
+  useComposerDictation,
+} from "@/dictation/sessions";
+import {
+  takeLeftLiveDraft,
+  useLiveDictationDraft,
+} from "@/composer/input/use-live-dictation-draft";
 import { hasFinePointer } from "@/hooks/pointer-capabilities";
 import { DictationOverlay } from "@/components/dictation-controls";
 import { RealtimeVoiceOverlay } from "@/components/realtime-voice-overlay";
@@ -184,6 +191,10 @@ export interface MessageInputProps {
   value: string;
   onChangeText: (text: string) => void;
   onSubmit: (payload: MessagePayload) => void;
+  /** The draft as stored, readable after this input is gone. */
+  readDraft?: () => string;
+  /** Settings or a panel covers the composer. */
+  isCovered?: boolean;
   /** When true, the submit button is enabled even without text or images (e.g. external attachment selected). */
   hasExternalContent?: boolean;
   /** When true, the submit button stays visible and can submit even with no content. */
@@ -1363,6 +1374,8 @@ function computeSendButtonState(input: SendButtonStateInput): SendButtonStateOut
 }
 
 interface ResolvedMessageInputProps {
+  readDraft: (() => string) | undefined;
+  isCovered: boolean;
   value: string;
   onChangeText: (text: string) => void;
   onSubmit: (payload: MessagePayload) => void;
@@ -1416,6 +1429,8 @@ interface ResolvedMessageInputProps {
 
 function resolveMessageInputProps(props: MessageInputProps): ResolvedMessageInputProps {
   return {
+    readDraft: props.readDraft,
+    isCovered: props.isCovered ?? false,
     value: props.value,
     onChangeText: props.onChangeText,
     onSubmit: props.onSubmit,
@@ -1515,6 +1530,8 @@ function useSaveRecordingAction(canSave: boolean, save: () => Promise<void>) {
 export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
   function MessageInput(props, ref) {
     const {
+      readDraft,
+      isCovered,
       value,
       onChangeText,
       onSubmit,
@@ -1751,6 +1768,10 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       getNativeElement: () => (isWeb ? getTextInputNativeElement(textInputRef.current) : null),
     }));
     const sendAfterTranscriptRef = useRef(false);
+    const isPanelActive = useRetainedPanelActive();
+    const onScreen = isPanelActive && !isCovered;
+    const onScreenRef = useRef(onScreen);
+    onScreenRef.current = onScreen;
     const serverInfo = useSessionStore(
       useCallback(
         (state) => {
@@ -1798,7 +1819,8 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
     );
     const handleDictationTranscript = useCallback(
       (text: string, _meta: { requestId: string }) => {
-        const autoSend = sendAfterTranscriptRef.current;
+        // Never send what the user has not had a chance to read.
+        const autoSend = sendAfterTranscriptRef.current && onScreenRef.current;
         sendAfterTranscriptRef.current = false;
         // Live text already sits in the draft; the final transcript replaces it, not follows it.
         const draft = liveDraftRef.current?.settle(text) ?? valueRef.current;
@@ -1878,16 +1900,29 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       discardFailedDictation: discardFailedRecordingAudio,
       canSaveRecording,
       saveRecording,
-    } = useDictation({
-      client,
-      serverId: voiceServerId,
-      onTranscript: handleDictationTranscript,
-      onPartialTranscript: whenVoiceShown(mode.showVoice, handlePartialTranscript),
-      onError: handleDictationError,
+    } = useComposerDictation(voiceServerId, voiceAgentId, {
+      onScreen,
+      receiveTranscript: (text) => handleDictationTranscript(text, { requestId: "" }),
+      receivePartial: whenVoiceShown(mode.showVoice, handlePartialTranscript),
+      receiveError: handleDictationError,
       canStart: canStartDictation,
       canConfirm: canConfirmDictation,
-      enableDuration: true,
-      recordingKey: voiceAgentId,
+      writeToDraft: (text) => {
+        const key = `${voiceServerId}\n${voiceAgentId}`;
+        const draft = takeLeftLiveDraft(key, readDraft?.() ?? valueRef.current);
+        applyDictationTranscript(text, {
+          value: draft,
+          isSubmitDisabled: true,
+          defaultSendBehavior,
+          isAgentRunning,
+          onQueue: undefined,
+          onSubmit,
+          replaceText: onChangeText,
+          attachments,
+          cwd,
+          autoSend: false,
+        });
+      },
     });
 
     const liveMessages = useMemo(
@@ -1907,7 +1942,10 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       isProcessing: isDictationProcessing,
       status: dictationStatus.kind,
       messages: liveMessages,
-      resumeKey: keptRecordingKey(voiceServerId, voiceAgentId),
+      resumeKey:
+        voiceServerId && voiceAgentId
+          ? dictationKey({ serverId: voiceServerId, chatKey: voiceAgentId })
+          : null,
     });
     liveDraftRef.current = liveDraft;
     // Cancelling puts the draft back exactly as it was before recording.
@@ -1970,15 +2008,6 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       }
       sendAfterTranscriptRef.current = false;
     }, [dictationStatus, isDictating, isDictationProcessing]);
-
-    // A chat that is switched away from stays mounted, so its microphone would keep recording
-    // unseen. Finish there instead: the words stay in that chat's draft, unsent.
-    const isPanelActive = useRetainedPanelActive();
-    useEffect(() => {
-      if (isPanelActive || !isDictating) return;
-      sendAfterTranscriptRef.current = false;
-      void confirmDictation();
-    }, [isPanelActive, isDictating, confirmDictation]);
 
     useEffect(() => {
       if (showRealtimeOverlay) {
@@ -2065,6 +2094,10 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
     }, [client, isAgentRunning, isRealtimeVoiceForCurrentAgent, toast, voice, voiceAgentId]);
 
     const handleToggleRealtimeVoiceShortcut = useCallback(() => {
+      if (isDictationRecordingElsewhere(null)) {
+        toast.error(t("message.dictation.microphoneBusy"));
+        return;
+      }
       toggleRealtimeVoiceImpl({
         voice,
         voiceServerId,

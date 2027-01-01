@@ -546,6 +546,9 @@ export const ar: TranslationResources = {
       kept: "تم الاحتفاظ بالتسجيل.",
 
       saveRecording: "حفظ التسجيل",
+      microphoneBusy: "الميكروفون يسجّل بالفعل.",
+      notSaved: "لم يُحفظ التسجيل على هذا الجهاز.",
+      muteOtherSound: "كتم الأصوات الأخرى أثناء الإملاء",
 
       liveStarted: "Dictating. Words appear in the message as they are recognised.",
       liveDone: "Dictation added {{count}} words.",

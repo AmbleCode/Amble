@@ -544,6 +544,9 @@ export const fr: TranslationResources = {
       kept: "Enregistrement conservé.",
 
       saveRecording: "Enregistrer l’audio",
+      microphoneBusy: "Le micro enregistre déjà.",
+      notSaved: "Enregistrement non sauvegardé sur cet appareil.",
+      muteOtherSound: "Couper les autres sons pendant la dictée",
 
       liveStarted: "Dictating. Words appear in the message as they are recognised.",
       liveDone: "Dictation added {{count}} words.",

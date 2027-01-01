@@ -272,7 +272,9 @@ export function DictationOverlay({
   onRetry,
   onDiscard,
   onSave,
-}: Omit<DictationControlsProps, "onStart" | "disabled" | "transcript"> & {
+}: Omit<DictationControlsProps, "onStart" | "disabled" | "transcript" | "onAcceptAndSend"> & {
+  /** Absent off screen, where nothing is sent for the user. */
+  onAcceptAndSend?: () => void;
   errorText?: string;
 }) {
   const { theme } = useUnistyles();
@@ -328,7 +330,7 @@ export function DictationOverlay({
             <LoadingSpinner size="small" color={theme.colors.foregroundMuted} />
           </View>
         ) : null}
-        {!actionsDisabled && isFailed && canRetry ? (
+        {!actionsDisabled && isFailed && canRetry && onRetry ? (
           <Pressable
             onPress={onRetry}
             accessibilityRole="button"
@@ -348,14 +350,16 @@ export function DictationOverlay({
             >
               <Pencil size={theme.iconSize.md} color={theme.colors.foregroundMuted} />
             </Pressable>
-            <Pressable
-              onPress={onAcceptAndSend}
-              accessibilityRole="button"
-              accessibilityLabel={t("message.dictation.insertAndSend")}
-              style={overlayStyles.confirmButton}
-            >
-              <ArrowUp size={theme.iconSize.md} color={theme.colors.accentForeground} />
-            </Pressable>
+            {onAcceptAndSend ? (
+              <Pressable
+                onPress={onAcceptAndSend}
+                accessibilityRole="button"
+                accessibilityLabel={t("message.dictation.insertAndSend")}
+                style={overlayStyles.confirmButton}
+              >
+                <ArrowUp size={theme.iconSize.md} color={theme.colors.accentForeground} />
+              </Pressable>
+            ) : null}
           </>
         ) : null}
       </View>

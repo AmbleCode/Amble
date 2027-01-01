@@ -537,6 +537,9 @@ export const en = {
       kept: "Recording kept.",
 
       saveRecording: "Save recording",
+      microphoneBusy: "Microphone is already recording.",
+      notSaved: "Recording not saved on this device.",
+      muteOtherSound: "Mute other sound while dictating",
 
       liveStarted: "Dictating. Words appear in the message as they are recognised.",
       liveDone: "Dictation added {{count}} words.",

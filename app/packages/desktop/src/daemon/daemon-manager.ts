@@ -1,4 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import {
+  createOutputMuteCommandHandlers,
+  type OutputMuteController,
+} from "../features/output-mute/index.js";
 import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { assertHostOperation } from "@getpaseo/server/host-distribution";
@@ -1000,6 +1004,7 @@ async function resolveRequestedReleaseChannel(
 
 export function createDaemonCommandHandlers(options?: {
   attachments?: DesktopAttachmentManager;
+  outputMute?: OutputMuteController;
 }): Record<string, DesktopCommandHandler> {
   const attachments = options?.attachments ?? createDesktopAttachmentManager();
   const crossHostAgentBridge = new DesktopCrossHostAgentBridge(
@@ -1013,6 +1018,9 @@ export function createDaemonCommandHandlers(options?: {
     localServerId: async () => (await resolveDesktopDaemonStatus()).serverId || null,
   });
   return {
+    ...(options?.outputMute
+      ? createOutputMuteCommandHandlers({ controller: options.outputMute })
+      : {}),
     ...settingsHandlers,
     ...profileHandlers,
     ...createScreenAskCommandHandlers({ ...settingsHandlers, ...profileHandlers }),
@@ -1092,6 +1100,7 @@ export function createDaemonCommandHandlers(options?: {
     },
 
     install_app_update: async (args) => {
+      await options?.outputMute?.restoreAll();
       const currentVersion = resolveDesktopAppVersion();
       const { downloadAndInstallUpdate } = await loadAutoUpdater();
       return downloadAndInstallUpdate(
@@ -1131,7 +1140,7 @@ export function createDaemonCommandHandlers(options?: {
 
 export function registerDaemonManager(
   isTrustedRequest: (event: Electron.IpcMainInvokeEvent) => boolean,
-  options?: { attachments?: DesktopAttachmentManager },
+  options?: { attachments?: DesktopAttachmentManager; outputMute?: OutputMuteController },
 ): void {
   ipcMain.handle(
     "paseo:invoke",

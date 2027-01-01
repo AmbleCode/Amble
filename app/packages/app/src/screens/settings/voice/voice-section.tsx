@@ -3,6 +3,9 @@ import { Text } from "react-native";
 import { useTranslation } from "react-i18next";
 import { SettingsCard, SettingsGroup, SettingsRow, SettingsSection } from "@/components/settings";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { outputMute } from "@/audio/output-mute";
+import { useAppSettings } from "@/hooks/use-settings";
 import { useVoiceAudioEngineOptional } from "@/contexts/voice-context";
 import { useHostRuntimeIsConnected, useHosts } from "@/runtime/host-runtime";
 import { hostDisplayName } from "@/types/host-connection";
@@ -84,6 +87,7 @@ export function VoiceSettingsSection({ serverId }: { serverId: string | null }) 
               </Button>
             </SettingsRow>
           </SettingsCard>
+          {outputMute.isSupported ? <MuteWhileDictatingCard /> : null}
           <StatusNote text={t("settings.voice.deviceNote")} />
         </SettingsSection>
       </SettingsGroup>
@@ -114,6 +118,29 @@ export function VoiceSettingsSection({ serverId }: { serverId: string | null }) 
         </SettingsSection>
       </SettingsGroup>
     </>
+  );
+}
+
+function MuteWhileDictatingCard() {
+  const { t } = useTranslation();
+  const { settings, updateSettings } = useAppSettings();
+  const label = t("message.dictation.muteOtherSound");
+  const change = useCallback(
+    (muteAudioWhileDictating: boolean) => {
+      void updateSettings({ muteAudioWhileDictating }).catch(() => undefined);
+    },
+    [updateSettings],
+  );
+  return (
+    <SettingsCard>
+      <SettingsRow label={label}>
+        <Switch
+          value={settings.muteAudioWhileDictating}
+          onValueChange={change}
+          accessibilityLabel={label}
+        />
+      </SettingsRow>
+    </SettingsCard>
   );
 }
 

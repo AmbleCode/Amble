@@ -543,6 +543,9 @@ export const ptBR: TranslationResources = {
       kept: "Gravação mantida.",
 
       saveRecording: "Salvar gravação",
+      microphoneBusy: "O microfone já está gravando.",
+      notSaved: "Gravação não salva neste dispositivo.",
+      muteOtherSound: "Silenciar outros sons ao ditar",
 
       liveStarted: "Dictating. Words appear in the message as they are recognised.",
       liveDone: "Dictation added {{count}} words.",

@@ -539,6 +539,9 @@ export const ko: TranslationResources = {
       kept: "녹음이 보관되었습니다.",
 
       saveRecording: "녹음 저장",
+      microphoneBusy: "마이크가 이미 녹음 중입니다.",
+      notSaved: "녹음을 이 기기에 저장하지 못했습니다.",
+      muteOtherSound: "받아쓰기 중 다른 소리 끄기",
 
       liveStarted: "Dictating. Words appear in the message as they are recognised.",
       liveDone: "Dictation added {{count}} words.",

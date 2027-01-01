@@ -6,6 +6,8 @@ import {
 } from "./editing-session";
 import { FileFreshnessPanel } from "@/features/file-previews/file-freshness";
 import type { ComposerTextSource } from "./text-source";
+import { isDictationRecordingElsewhere } from "@/dictation/sessions";
+import { i18n } from "@/i18n/i18next";
 import { ComposerQuotePreview } from "./quote-preview";
 import { useRewindComposerRestore } from "@/components/rewind/composer-restore";
 import { DraftGuessesRow, useDraftGuesses } from "@/features/draft-guesses";
@@ -573,6 +575,11 @@ function attemptStartRealtimeVoice(args: AttemptStartRealtimeVoiceArgs): void {
   if (!voice || !isConnected || !hasAgent) return;
   if (voice.isVoiceSwitching) return;
   if (voice.isVoiceModeForAgent(serverId, agentId)) return;
+  // The microphone is already recording a dictation.
+  if (isDictationRecordingElsewhere(null)) {
+    toastErrorRef.current(i18n.t("message.dictation.microphoneBusy"));
+    return;
+  }
   void voice.startVoice(serverId, agentId).catch((error) => {
     console.error("[Composer] Failed to start voice mode", error);
     const message = resolveErrorMessage(error);
@@ -1041,19 +1048,20 @@ export function Composer({ isPaneFocused, ...props }: ComposerProps) {
     >
       <OverlayDismissalScope>
         <RenderProfile id="ComposerContent">
-          <ComposerContent {...props} />
+          <ComposerContent {...props} isCovered={coveredByOverlayPanel || coveredBySettings} />
         </RenderProfile>
       </OverlayDismissalScope>
     </ComposerKeyboardScopeProvider>
   );
 }
 
-type ComposerContentProps = Omit<ComposerProps, "isPaneFocused">;
+type ComposerContentProps = Omit<ComposerProps, "isPaneFocused"> & { isCovered: boolean };
 
 const ComposerContent = memo(ComposerContentImpl);
 
 // oxlint-disable-next-line complexity
 function ComposerContentImpl({
+  isCovered,
   agentId,
   serverId,
   workspaceId,
@@ -3368,6 +3376,8 @@ function ComposerContentImpl({
         onPasteFiles={mode.showAttachments ? handlePasteFiles : undefined}
         onPasteImages={mode.showAttachments ? handleNativePasteImages : undefined}
         client={client}
+        readDraft={textSource.getSnapshot}
+        isCovered={isCovered}
         isReadyForDictation={isDictationReady}
         placeholder={messagePlaceholder}
         ghostSuffix={ghostSuffix ?? undefined}
