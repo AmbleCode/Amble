@@ -18,7 +18,13 @@ import { usePluginEvaluationError } from "@/plugins/registry";
 import { usePluginExecutionDecision } from "@/plugins/execution-approval";
 import { pluginDisplayName } from "@/plugins/plugin-list";
 import { usePluginActions } from "./actions";
-import { listingAuthor, listingAuthorAvatar, installedListingId, listingText } from "./listing";
+import {
+  listingAuthor,
+  listingAuthorAvatar,
+  installedListingId,
+  listingText,
+  matchesListingText,
+} from "./listing";
 import { updatePlugins, usePluginOperation } from "./operations";
 import { hostIcon, PluginRow } from "./plugin-row";
 import { usePluginUpdates, usePrefetchPluginListing } from "./queries";
@@ -47,16 +53,12 @@ export function matchesInstalledQuery(
 ): boolean {
   const normalized = query.trim().toLowerCase();
   if (!normalized) return true;
-  const localized = listing ? listingText(listing, language) : undefined;
-  return [
-    plugin.id,
-    plugin.name ?? "",
-    plugin.description ?? "",
-    ...(localized ? [localized.name, localized.description] : []),
-  ]
-    .join("\n")
-    .toLowerCase()
-    .includes(normalized);
+  if (listing && matchesListingText(listing, language, normalized)) {
+    return true;
+  }
+  return [plugin.id, plugin.name, plugin.description].some((field) =>
+    field?.toLowerCase().includes(normalized),
+  );
 }
 
 /** "author · version" for a listed plugin; where it was installed from otherwise. */

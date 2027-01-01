@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { retainAttachmentForGarbageCollection } from "@/attachments/gc-retention";
 import type { AttachmentMetadata } from "@/attachments/types";
 import { acquireUserMessageImage } from "@/attachments/daemon-uploaded-image";
 import { persistAttachmentFromDataUrl } from "@/attachments/service";
@@ -77,6 +78,14 @@ export function useRewindAgentMutation(input: UseRewindAgentMutationInput): {
       const client = input.client;
       const restore = composerRestore && shouldRestoreComposerForRewindMode(mode);
       let images: PromiseSettledResult<AttachmentMetadata>[] = [];
+      // Once the rewind removes the message, nothing refers to its pictures until they are back
+      // in the draft, so the attachment clean-up would delete them.
+      const releases: Array<() => void> = [];
+      const release = () => releases.forEach((done) => done());
+      const keep = (metadata: AttachmentMetadata) => {
+        releases.push(retainAttachmentForGarbageCollection(metadata.id));
+        return metadata;
+      };
       if (restore) {
         const reads = (input.images ?? []).map((image) =>
           acquireUserMessageImage({ image, client, serverId: input.serverId }),
@@ -92,41 +101,49 @@ export function useRewindAgentMutation(input: UseRewindAgentMutationInput): {
             );
           }
         }
-        images = await Promise.allSettled(reads);
+        images = await Promise.allSettled(reads.map((read) => read.then(keep)));
       }
-      if (providerRestore)
-        await client.rewindAgent(input.agentId, input.messageId, mode, undefined, true);
-      else await client.rewindAgent(input.agentId, input.messageId, mode, reviewToken);
-      // COMPAT(timelineRewindOperations): added in v0.18.0, remove after 2027-05-25. A daemon with
-      // the feature delivers the rewind on the live timeline; an older one replaced the timeline
-      // and this client has to read it again.
-      const appliesLive =
-        input.serverId !== undefined &&
-        hostSupportsFeature(
-          useSessionStore.getState().sessions[input.serverId]?.serverInfo,
-          "timelineRewindOperations",
-        );
-      if (mode !== "files" && !appliesLive) {
-        const cursor = input.serverId
-          ? useSessionStore
-              .getState()
-              .sessions[input.serverId]?.agentTimelineCursor.get(input.agentId)
-          : undefined;
-        if (!input.serverId) throw new Error(t("common.errors.daemonClientUnavailable"));
-        await getHostRuntimeStore().fetchAgentTimeline(input.serverId, input.agentId, {
-          ...planTimelineTailFetch(),
-          ...(cursor ? { cursor: { epoch: cursor.epoch, seq: cursor.endSeq } } : {}),
-        });
-      }
+      const deliver = async (agentId: string, messageId: string) => {
+        if (providerRestore) await client.rewindAgent(agentId, messageId, mode, undefined, true);
+        else await client.rewindAgent(agentId, messageId, mode, reviewToken);
+        // COMPAT(timelineRewindOperations): added in v0.18.0, remove after 2027-05-25. A daemon with
+        // the feature delivers the rewind on the live timeline; an older one replaced the timeline
+        // and this client has to read it again.
+        const appliesLive =
+          input.serverId !== undefined &&
+          hostSupportsFeature(
+            useSessionStore.getState().sessions[input.serverId]?.serverInfo,
+            "timelineRewindOperations",
+          );
+        if (mode !== "files" && !appliesLive) {
+          const cursor = input.serverId
+            ? useSessionStore.getState().sessions[input.serverId]?.agentTimelineCursor.get(agentId)
+            : undefined;
+          if (!input.serverId) throw new Error(t("common.errors.daemonClientUnavailable"));
+          await getHostRuntimeStore().fetchAgentTimeline(input.serverId, agentId, {
+            ...planTimelineTailFetch(),
+            ...(cursor ? { cursor: { epoch: cursor.epoch, seq: cursor.endSeq } } : {}),
+          });
+        }
+      };
+      await deliver(input.agentId, input.messageId).catch((error: unknown) => {
+        release();
+        throw error;
+      });
       if (!restore) return null;
-      return { text: rewoundText, images, attachments: input.attachments };
+      return { text: rewoundText, images, attachments: input.attachments, release };
     },
     onSuccess: (draft, variables) => {
-      if (!draft || variables.targetKey !== currentTarget.current) return;
+      if (!draft) return;
+      if (variables.targetKey !== currentTarget.current) {
+        draft.release();
+        return;
+      }
       const images = draft.images.flatMap((result) =>
         result.status === "fulfilled" ? [result.value] : [],
       );
       composerRestore?.completeRewind({ ...draft, images });
+      draft.release();
       if (images.length < draft.images.length) toast.show(t("rewind.errors.missingImages"));
     },
     onError: (error) => {

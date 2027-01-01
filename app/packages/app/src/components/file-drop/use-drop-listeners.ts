@@ -1,9 +1,14 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useEffect, useRef } from "react";
 import type { RefObject } from "react";
 import type { SharedValue } from "react-native-reanimated";
 import type { ImageAttachment } from "@/composer/types";
 import { getDesktopHost } from "@/desktop/host";
-import { persistAttachmentFromBlob, persistAttachmentFromFileUri } from "@/attachments/service";
+import {
+  holdSavedAttachments,
+  persistAttachmentFromBlob,
+  persistAttachmentFromFileUri,
+} from "@/attachments/service";
 import {
   isRasterImageFile,
   isRasterImagePath,
@@ -154,21 +159,21 @@ export function useDropListeners({
             return;
           }
 
-          void Promise.all(imagePaths.map(filePathToImageAttachment))
-            .then((attachments) => {
-              if (attachments.length === 0) {
-                return;
-              }
-              // Use the sink captured at drop time, not a fresh getSink() — routing belongs to the
-              // composer the user dropped on (matches the web path below). No post-persist busy
-              // re-check: a mixed drop's own generic upload flips the busy flag, and re-checking
-              // would discard the image from the same drop.
-              onFiles(attachments);
+          // Held until delivered: a generic upload from the same drop changes the draft, which
+          // collects attachments that no draft references yet.
+          void holdSavedAttachments(async () => {
+            const attachments = await Promise.all(imagePaths.map(filePathToImageAttachment));
+            if (attachments.length === 0) {
               return;
-            })
-            .catch((error) => {
-              console.error("[useDropListeners] Failed to persist dropped files:", error);
-            });
+            }
+            // Use the sink captured at drop time, not a fresh getSink() — routing belongs to the
+            // composer the user dropped on (matches the web path below). No post-persist busy
+            // re-check: a mixed drop's own generic upload flips the busy flag, and re-checking
+            // would discard the image from the same drop.
+            onFiles(attachments);
+          }).catch((error) => {
+            console.error("[useDropListeners] Failed to persist dropped files:", error);
+          });
         });
 
         if (disposed) {
@@ -269,11 +274,13 @@ export function useDropListeners({
         if (!onFiles || imageFiles.length === 0) return;
 
         try {
-          const attachments = await Promise.all(imageFiles.map(fileToImageAttachment));
-          // No post-persist busy re-check: a mixed drop's own generic upload flips the busy flag,
-          // and re-checking would discard the image from the same drop. The guard at drop start
-          // already rejects drops that begin while busy.
-          onFiles(attachments);
+          await holdSavedAttachments(async () => {
+            const attachments = await Promise.all(imageFiles.map(fileToImageAttachment));
+            // No post-persist busy re-check: a mixed drop's own generic upload flips the busy flag,
+            // and re-checking would discard the image from the same drop. The guard at drop start
+            // already rejects drops that begin while busy.
+            onFiles(attachments);
+          });
         } catch (error) {
           console.error("[useDropListeners] Failed to process dropped files:", error);
         }
