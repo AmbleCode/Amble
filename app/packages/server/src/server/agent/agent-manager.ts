@@ -7958,7 +7958,9 @@ export class AgentManager {
       nextRecord = {
         ...record,
         ...(updates?.workspaceId ? { workspaceId: updates.workspaceId } : {}),
-        ...(updates?.labels ? { labels: applyRecordPatch(record.labels, updates.labels) } : {}),
+        ...(updates?.labels
+          ? { labels: applyRecordPatch(record.labels, withBothLabelNames(updates.labels)) }
+          : {}),
         archivedAt: null,
         updatedAt: new Date().toISOString(),
       };

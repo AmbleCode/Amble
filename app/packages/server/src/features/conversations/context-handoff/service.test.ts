@@ -60,7 +60,11 @@ function fixture(options: { reuseChat?: boolean } = {}) {
       thinkingOptionId: "high",
     },
     currentModeId: "review",
-    labels: { personal: "keep", "amble.open-agent-tab.desktop": "1" },
+    labels: {
+      personal: "keep",
+      "amble.open-agent-tab.desktop": "1",
+      "paseo.open-agent-tab.desktop": "1",
+    },
     lifecycle: "idle",
     pendingPermissions: new Map(),
     activeTurnId: null,
@@ -250,6 +254,7 @@ test("unowned local Owner transfers only a summary into a fresh configured agent
     labels: { personal: "keep", [HANDOFF_PREVIOUS]: "original" },
   });
   expect(options.labels["amble.open-agent-tab.desktop"]).toBeUndefined();
+  expect(options.labels["paseo.open-agent-tab.desktop"]).toBeUndefined();
   expect(f.source.labels).toMatchObject({
     [HANDOFF_STATE]: "continued",
     [HANDOFF_NEXT]: successorId,

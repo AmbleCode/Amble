@@ -89,7 +89,7 @@ test("real gateway persists reviewed Memory decision and proposal provenance acr
   const brief = JSON.parse(
     await fs.readFile(path.join(f.root, ".amble/project-brief.json"), "utf8"),
   );
-  expect(brief.owner).toBe("lyre-project-brief");
+  expect(brief.owner).toBe("amble-project-brief");
   expect(brief.decisions[0]).toMatchObject({
     text: "Use current test evidence.",
     origin: { conversationId: "conversation", provider: "provider", method: "explicit-save" },
