@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentPermissionRequest } from "@getpaseo/protocol/agent-types";
 import type { AgentSnapshotPayload } from "@getpaseo/protocol/messages";
 import { describe, expect, it } from "vitest";
@@ -37,6 +38,14 @@ describe("permit ls output", () => {
     ]);
   });
 
+  it("prints full request ids in table output", () => {
+    const result = listPendingPermissions([agent]);
+    const table = render(result, { format: "table", noColor: true });
+
+    expect(table).toContain(writeRequest.id);
+    expect(table).toContain(editRequest.id);
+  });
+
   it("emits full request ids that permit allow accepts", () => {
     const result = listPendingPermissions([agent]);
 
@@ -47,6 +56,17 @@ describe("permit ls output", () => {
 });
 
 describe("permit allow and deny output", () => {
+  it("prints the full id of the answered request in table output", () => {
+    const result = {
+      type: "list" as const,
+      data: [toPermissionResponseItem(agentId, writeRequest, "allowed")],
+      schema: permitResponseSchema,
+    };
+
+    const table = render(result, { format: "table", noColor: true });
+    expect(table).toContain(writeRequest.id);
+  });
+
   it("emits the full id of the request that was answered", () => {
     const result = {
       type: "list" as const,

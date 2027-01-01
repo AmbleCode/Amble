@@ -1226,6 +1226,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/git/diff-document/word-boundaries.test.ts`
 - `packages/app/src/git/diff-document/word-boundaries.ts`
 - `packages/app/src/git/diff-document/workspace-cache.tsx`
+- `packages/app/src/git/diff-pane.browser.test.tsx`
 - `packages/app/src/git/diff-pane.tsx`
 - `packages/app/src/git/diff-sharing.test.ts`
 - `packages/app/src/git/diff-sharing.ts`
@@ -1384,6 +1385,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/keyboard/focus-scope.ts`
 - `packages/app/src/keyboard/index.ts`
 - `packages/app/src/keyboard/internal/focus-surfaces.ts`
+- `packages/app/src/keyboard/internal/key-event.ts`
 - `packages/app/src/keyboard/internal/overlay-contract.ts`
 - `packages/app/src/keyboard/internal/overlay-dispatch.ts`
 - `packages/app/src/keyboard/internal/overlay-registration.ts`
@@ -1406,6 +1408,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/keyboard/shortcut-override-store.ts`
 - `packages/app/src/keyboard/shortcut-string.test.ts`
 - `packages/app/src/keyboard/shortcut-string.ts`
+- `packages/app/src/keyboard/use-shortcuts.browser.test.tsx`
 - `packages/app/src/keyboard/use-shortcuts.ts`
 - `packages/app/src/lib/overlay-root.browser.test.tsx`
 - `packages/app/src/lib/overlay-root.ts`
@@ -2181,6 +2184,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/cli/src/commands/permit/allow.ts`
 - `packages/cli/src/commands/permit/deny.ts`
 - `packages/cli/src/commands/permit/index.ts`
+- `packages/cli/src/commands/permit/permit-output.test.ts`
 - `packages/cli/src/commands/permit/permit-response.test.ts`
 - `packages/cli/src/commands/plugin/index.test.ts`
 - `packages/cli/src/commands/plugin/index.ts`
