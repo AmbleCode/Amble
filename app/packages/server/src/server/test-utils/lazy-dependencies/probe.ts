@@ -107,7 +107,7 @@ await firstUse("openai speech", async () => {
 });
 
 await firstUse("pairing QR", async () => {
-  const qr = await renderPairingQr("https://app.paseo.sh/#offer=test");
+  const qr = await renderPairingQr("https://app.example.com/#offer=test");
   return qr.split("\n").length > 10;
 });
 
