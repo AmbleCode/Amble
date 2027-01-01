@@ -8259,23 +8259,21 @@ export class Session {
         // Read the reviewed registry detail first; older hosts and cached bundles fall through to
         // the curated compatibility path below.
         if (/^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(source)) {
-          try {
-            const listing = await pluginRuntime.getRegistryPlugin(source);
-            const request = releaseDownloadFor(source, listing.artifact);
-            if (request) {
-              const plugin = await installAddonDownload({
-                request,
-                plugins: pluginRuntime,
-                home: this.paseoHome,
-              });
-              this.emit({
-                type: "plugin.source.install.response",
-                payload: { requestId: msg.requestId, plugin },
-              });
-              return;
-            }
-          } catch {
-            // A missing or unreachable registry record leaves the compatible path in control.
+          // Only a failed lookup falls back. An install that fails is reported, never retried
+          // along another path.
+          const listing = await pluginRuntime.getRegistryPlugin(source).catch(() => null);
+          const request = listing ? releaseDownloadFor(source, listing.artifact) : null;
+          if (request) {
+            const plugin = await installAddonDownload({
+              request,
+              plugins: pluginRuntime,
+              home: this.paseoHome,
+            });
+            this.emit({
+              type: "plugin.source.install.response",
+              payload: { requestId: msg.requestId, plugin },
+            });
+            return;
           }
         }
         // An Amble-released package installs from its verified release download, like add-ons did.
