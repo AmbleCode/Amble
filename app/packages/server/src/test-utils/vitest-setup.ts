@@ -12,6 +12,8 @@ dotenv.config({ path: path.resolve(serverRoot, ".env.test"), override: true });
 dotenv.config({ path: path.resolve(serverRoot, "../.env") });
 
 process.env.PASEO_SUPERVISED = "0";
+// Tests isolate daemons with PASEO_HOME and PASEO_LISTEN, also on machines that have Paseo.
+process.env.AMBLE_INHERIT_PASEO_ENV = "1";
 process.env.GIT_TERMINAL_PROMPT = "0";
 process.env.GIT_SSH_COMMAND = "ssh -oBatchMode=yes";
 process.env.SSH_ASKPASS = "/usr/bin/false";
