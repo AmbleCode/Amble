@@ -1,6 +1,7 @@
 // Electron wiring for the floating live card window, like the pop-out pet overlay next door.
 import { BrowserWindow, ipcMain, screen, webContents } from "electron";
 import log from "electron-log/main";
+import { interfaceScale } from "../../../settings/interface-zoom.js";
 import type { IpcMainEvent, IpcMainInvokeEvent } from "electron";
 import { registerFloatingLiveCard } from "./index.js";
 import { FLOATING_LIVE_CARD_ARGUMENT, type FloatingCardCorner } from "./protocol.js";
@@ -22,10 +23,10 @@ async function createFloatingLiveCardWindow(
     show: false,
     frame: false,
     resizable: true,
-    minWidth: 280,
-    minHeight: 180,
-    maxWidth: 560,
-    maxHeight: 560,
+    minWidth: Math.round(280 * interfaceScale()),
+    minHeight: Math.round(180 * interfaceScale()),
+    maxWidth: Math.round(560 * interfaceScale()),
+    maxHeight: Math.round(560 * interfaceScale()),
     minimizable: false,
     maximizable: false,
     fullscreenable: false,

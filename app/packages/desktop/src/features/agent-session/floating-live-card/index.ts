@@ -3,6 +3,7 @@
 // (MIT, Copyright (c) 2026 Hermes Conduit): ios/Conduit/Cards/FloatingLiveCardController.swift
 // and FloatingLiveCardOverlay.swift.
 import type { BrowserWindow, IpcMainEvent, IpcMainInvokeEvent } from "electron";
+import { interfaceScale } from "../../../settings/interface-zoom.js";
 import {
   FLOATING_LIVE_CARD_CHANNELS,
   readFloatingLiveCardControl,
@@ -20,8 +21,12 @@ export interface Rect {
 
 export const FLOATING_LIVE_CARD_MARGIN = 16;
 
-export function floatingLiveCardSize(expanded: boolean): { width: number; height: number } {
-  return expanded ? { width: 400, height: 380 } : { width: 320, height: 240 };
+export function floatingLiveCardSize(
+  expanded: boolean,
+  scale = 1,
+): { width: number; height: number } {
+  const size = expanded ? { width: 400, height: 380 } : { width: 320, height: 240 };
+  return { width: Math.round(size.width * scale), height: Math.round(size.height * scale) };
 }
 
 /** Where the card sits inside a display's work area for a remembered corner. */
@@ -29,8 +34,9 @@ export function floatingLiveCardBounds(
   workArea: Rect,
   corner: FloatingCardCorner,
   expanded: boolean,
+  scale = 1,
 ): Rect {
-  const size = floatingLiveCardSize(expanded);
+  const size = floatingLiveCardSize(expanded, scale);
   const width = Math.min(size.width, workArea.width);
   const height = Math.min(size.height, workArea.height);
   const right = corner === "topTrailing" || corner === "bottomTrailing";
@@ -134,6 +140,7 @@ export function registerFloatingLiveCard(input: Dependencies): void {
         input.workAreaFor(origin ?? overlay.window),
         state.corner,
         state.expanded,
+        interfaceScale(),
       ),
     );
   };
@@ -164,7 +171,12 @@ export function registerFloatingLiveCard(input: Dependencies): void {
         return { ok: true };
       }
     }
-    const bounds = floatingLiveCardBounds(input.workAreaFor(opener), state.corner, state.expanded);
+    const bounds = floatingLiveCardBounds(
+      input.workAreaFor(opener),
+      state.corner,
+      state.expanded,
+      interfaceScale(),
+    );
     const creating = input.createOverlayWindow(bounds).then(
       (window): Overlay => ({
         window,
