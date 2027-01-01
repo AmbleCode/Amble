@@ -93,15 +93,14 @@ export const ukCurrent = {
     plugins: {
       gallery: {
         actions: { autoUpdate: "Оновлювати автоматично" },
-        tabs: { community: "Спільнота" },
         community: {
           official: "Amble",
+          badge: "Спільнота",
           unreviewed: "Не перевірено",
           noLicense: "Без ліцензії",
           commit: "Коміт",
           license: "Ліцензія",
           trust: "Довіра",
-          empty: "Плагінів спільноти поки немає",
           error: "Не вдалося завантажити плагіни спільноти",
           limit: "Досягнуто ліміт GitHub. Спробуйте пізніше.",
           update: "Оновіть цей хост, щоб встановлювати плагіни спільноти",

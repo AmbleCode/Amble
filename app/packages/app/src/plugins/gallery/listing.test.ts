@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
+import type { PluginListItem } from "@getpaseo/protocol/messages";
 import type {
   PluginListingDetail,
   PluginListingIndex,
@@ -10,11 +11,14 @@ import {
   featuredListings,
   filterDirectory,
   formatInstallCount,
+  installedForListing,
   listingFirstImage,
   listingImages,
   listingOverview,
   listingText,
+  mergePluginEntries,
 } from "./listing";
+import type { CommunityPlugin } from "./community/discovery";
 
 function listing(id: string, overrides: Partial<PluginListing> = {}): PluginListing {
   return {
@@ -174,5 +178,57 @@ describe("listing presentation", () => {
       ["acme/zeta", "gone/plugin", "acme/alpha"],
     );
     expect(ids(featuredListings(index))).toEqual(["acme/zeta", "acme/alpha"]);
+  });
+});
+
+function community(repository: string, official = false): CommunityPlugin {
+  return {
+    repository,
+    url: `https://github.com/${repository}`,
+    name: repository.split("/")[1] ?? repository,
+    commit: "a".repeat(40),
+    official,
+  };
+}
+
+describe("mergePluginEntries", () => {
+  const amble = listing("amble/zeta", { author: { github: "AmbleCode" } });
+  const other = listing("sam/alpha");
+  const listings = [other, amble];
+  const merge = (filter: Partial<Parameters<typeof mergePluginEntries>[0]["filter"]> = {}) =>
+    mergePluginEntries({
+      listings,
+      directory: listings,
+      community: [community("Sam/Alpha"), community("kit/tool"), community("AmbleCode/new", true)],
+      filter: { query: "", category: ALL_CATEGORIES, sort: "popular", ...filter },
+    }).map((entry) => entry.key);
+
+  it("puts Amble's first and lists a repository once", () => {
+    expect(merge()).toEqual([
+      "amble/zeta",
+      "community:AmbleCode/new",
+      "sam/alpha",
+      "community:kit/tool",
+    ]);
+  });
+
+  it("searches community plugins and leaves them out of a category", () => {
+    expect(merge({ query: "TOOL" })).toContain("community:kit/tool");
+    expect(merge({ query: "TOOL" })).not.toContain("community:AmbleCode/new");
+    expect(merge({ category: "git" })).toEqual(["amble/zeta", "sam/alpha"]);
+  });
+});
+
+describe("installedForListing", () => {
+  const fromRepository = {
+    id: "alpha",
+    installation: { identity: { kind: "git", remote: "https://github.com/sam/alpha.git" } },
+  } as unknown as PluginListItem;
+
+  it("recognises a plugin installed straight from the listed repository", () => {
+    expect(installedForListing(listing("sam/alpha"), new Map(), [fromRepository])).toBe(
+      fromRepository,
+    );
+    expect(installedForListing(listing("sam/beta"), new Map(), [fromRepository])).toBeUndefined();
   });
 });

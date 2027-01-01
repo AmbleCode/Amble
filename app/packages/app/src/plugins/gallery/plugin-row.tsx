@@ -209,7 +209,13 @@ const styles = StyleSheet.create((theme) => ({
   initial: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.base },
   initialLarge: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.xl },
   text: { flex: 1, minWidth: 0 },
-  titleRow: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
+  // A badge that does not fit beside the name goes under it rather than cutting the name short.
+  titleRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    columnGap: theme.spacing[2],
+  },
   title: { flexShrink: 1, color: theme.colors.foreground, fontSize: theme.fontSize.base },
   description: {
     color: theme.colors.foregroundMuted,
