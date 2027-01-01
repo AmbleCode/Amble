@@ -255,6 +255,11 @@ import {
   createProactiveLooks,
   ProactivitySettingsStore,
 } from "../proactivity/index.js";
+import {
+  ambleGatesOff,
+  isAmbleOwnAgent,
+  outsideSteeringFor,
+} from "../../../safety/amble-permissions/index.js";
 
 export interface BotsCompositionInput {
   /** The owner's view of standing intents (list and cancel), when the host keeps the store. */
@@ -1085,7 +1090,9 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   const botsHandoffRules = new BotHandoffRuleService(
     new FileBotHandoffRuleStore(path.join(config.paseoHome, "bot", "bots")),
   );
-  const handoffGate = (callerAgentId: string) => {
+  const handoffGate = async (callerAgentId: string) => {
+    // Amble permissions off: the owner's "can hand work to" rule is kept but not applied.
+    if (await ambleGatesOff(callerAgentId)) return null;
     // One document read per decision, however long the lineage.
     let documentRead: ReturnType<typeof chordsBotAssignmentStore.read> | undefined;
     return botHandoffGate(
@@ -1186,6 +1193,9 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     sendPrompt: async ({ askerAgentId, targetAgentId, prompt, attachments }) => {
       // A paused Bot takes no hand-offs; the ledger records the failed delivery for a later retry.
       if (await botsRuntime.isAgentPaused(targetAgentId)) throw new Error("BOT_PAUSED");
+      // A hand-off carries its asker's words, so it carries who steered them.
+      if (!(await isAmbleOwnAgent(askerAgentId)))
+        outsideSteeringFor(agentManager)?.mark(targetAgentId);
       const files = attachments ?? [];
       const resolved =
         files.length > 0
@@ -1436,7 +1446,9 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   const existingScheduleIds = (await scheduleService.list()).map((schedule) => schedule.id);
   scheduleService.setChordsGuard(
     createChordsScheduleGuard({
-      isChordsAgent: (agentId) => botsRuntime.isBotAgent(agentId),
+      // Amble permissions off sets the Bot schedule floor and cap aside.
+      isChordsAgent: async (agentId) =>
+        !(await ambleGatesOff(agentId)) && (await botsRuntime.isBotAgent(agentId)),
       store: createFileChordsScheduleGuardStore(
         path.join(config.paseoHome, "bot", "schedule-guard"),
       ),

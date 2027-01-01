@@ -372,6 +372,11 @@ import {
   isOwnersOwnAgent,
   registerWorkOnThisComputerTools,
 } from "../../../features/cross-host/work-on-this-computer/index.js";
+import {
+  ambleCeilingLifted,
+  isAmbleOwnAgent,
+  outsideSteeringFor,
+} from "../../../features/safety/amble-permissions/index.js";
 import { registerAppBuildToolsInScope } from "../../../features/app-development/app-build/index.js";
 import {
   registerAgentPreviewTools,
@@ -3940,13 +3945,17 @@ function createToolCatalog(
       // Someone else's agent must not borrow the owner's permissions by messaging the owner's chat.
       if (callerAgentId && !isOwnersOwnAgent(ownerAgentFacts, callerAgentId))
         options.secureKeys?.noteSender(agentId, false);
+      // Bots and shared chats between guest turns are not the owner's own either.
+      if (callerAgentId && !(await isAmbleOwnAgent(callerAgentId)))
+        outsideSteeringFor(agentManager)?.mark(agentId);
       const useQueue = Boolean(callerAgentId) || requestedBehavior === "queue";
       if (useQueue) await assertQueueRecipientExists(agentId);
       // A mode change riding on a prompt is a permission change like any other.
       if (sessionMode) {
         await protect.assertMayManage(agentId, "change the mode of");
         await protect.assertHelperFreedom({ agentId, modeId: sessionMode });
-        assertActorMayChangeMode(modeActor, agentManager, agentId, sessionMode);
+        if (!(await ambleCeilingLifted(modeActor, agentId)))
+          assertActorMayChangeMode(modeActor, agentManager, agentId, sessionMode);
       }
       // `/btw` and `/busy` answer in this response and never create a turn.
       const assist = await prepareAssistRpc({
@@ -4425,8 +4434,10 @@ function createToolCatalog(
           bridge: options.crossHostAgentBridge,
           ...(options.connectedCliAgents ? { connectedCliAgents: options.connectedCliAgents } : {}),
           resolveCaller: resolveCallerAgent,
-          assertMayCreate: ({ provider, modeId }) =>
-            assertActorMayCreateWith({ actor: modeActor, lookup: agentManager, provider, modeId }),
+          assertMayCreate: async ({ provider, modeId }) => {
+            if (await ambleCeilingLifted(modeActor)) return;
+            assertActorMayCreateWith({ actor: modeActor, lookup: agentManager, provider, modeId });
+          },
           checkRequest: protect.checkCrossHostRequest,
         }
       : undefined,
@@ -5282,7 +5293,9 @@ function createToolCatalog(
         archiveOnFinish,
       });
       // Runs of an agent-created schedule never exceed the creating agent's tier.
-      const modeCeiling = ceilingForNewSchedule(modeActor, agentManager);
+      const modeCeiling = (await ambleCeilingLifted(modeActor))
+        ? undefined
+        : ceilingForNewSchedule(modeActor, agentManager);
       const target =
         modeCeiling !== undefined
           ? { ...baseTarget, config: { ...baseTarget.config, modeCeiling } }

@@ -462,7 +462,7 @@ export function createHostResolver(input: {
             const parsed = remoteCreate.parse(args);
             const { provider, model } = resolveRequiredProviderModel(parsed.provider);
             input.callerPolicy.assertMutableLabels(parsed.labels);
-            input.callerPolicy.assertRemoteSettings?.({
+            await input.callerPolicy.assertRemoteSettings?.({
               provider,
               modeId: parsed.settings?.modeId,
               features: parsed.settings?.features,

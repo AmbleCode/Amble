@@ -79,6 +79,8 @@ export interface ComputerUseServiceDependencies {
    * only for an agent `isAgentAllowed` refused. Absent means no Bot.
    */
   isBotSwitchedOn?: (agentId: string) => Promise<boolean>;
+  /** "Amble permissions" off for the owner's own agent: any app, with no Bot switch. */
+  ambleOff?: (agentId: string) => Promise<boolean>;
   /**
    * The agent that started this one as its subagent, so a Stop on it covers this one too. A
    * failure refuses the action. Absent means no agent has a parent.
@@ -286,9 +288,9 @@ export class ComputerUseService {
       );
     }
     // Talk, it clicks and agents follow the main Amble switch; a Bot also needs the Bots switch.
-    const viaBot = admitAgent ? await this.assertAgentAllowed(callerAgentId) : false;
+    const { anyApp, viaBot } = await this.admitCaller(callerAgentId, admitAgent);
     const settings = this.dependencies.readSettings();
-    let decision = decideComputerUseCall(settings, name, input, this.ambleNameFor(viaBot));
+    let decision = decideComputerUseCall(settings, name, input, this.ambleNameFor(viaBot), anyApp);
     let callInput = input;
     let controlApp: string | null = null;
     let controlPid: number | null = null;
@@ -303,7 +305,7 @@ export class ComputerUseService {
           ownerApproved,
           action: describeAmbleAction(name, input),
         });
-        decision = this.reassess(name, input, viaBot);
+        decision = this.reassess(name, input, viaBot, anyApp);
       }
       if (decision.app && this.control.isStopped(callerAgentId, decision.app)) {
         decision = await this.passStop(callerAgentId, decision, {
@@ -311,6 +313,7 @@ export class ComputerUseService {
           input,
           admitAgent,
           viaBot,
+          anyApp,
         });
       }
       // Resolve the approved name to a process on Windows, and only ever send that identity to
@@ -345,11 +348,11 @@ export class ComputerUseService {
         !!controlApp && (this.isAmbleName(controlApp) || this.isAmbleName(decision.app ?? "")),
       // The switches are read once more with nothing left to await, so turning one off, or a card
       // appearing while the helper started, stops this action too.
-      stillAllowed: () => void this.reassess(name, input, viaBot),
+      stillAllowed: () => void this.reassess(name, input, viaBot, anyApp),
     });
 
     if (decision.ocuTool === "list_apps") {
-      return withAllowlistNote(result, settings);
+      return withAllowlistNote(result, settings, anyApp);
     }
     if (controlApp && controlPid !== null) {
       assertResultIdentity(result, controlApp, controlPid);
@@ -395,13 +398,29 @@ export class ComputerUseService {
    * Reads the switch, mode and allowlist again after an answer that can take minutes, and decides
    * again with them.
    */
-  private reassess(name: string, input: unknown, viaBot: boolean): ComputerUseDecision {
+  /** Who is calling: the owner's Run, an agent, or a Bot, and whether the app list applies. */
+  private async admitCaller(
+    callerAgentId: string,
+    admitAgent: boolean,
+  ): Promise<{ anyApp: boolean; viaBot: boolean }> {
+    if (!admitAgent) return { anyApp: false, viaBot: false };
+    const anyApp = (await this.dependencies.ambleOff?.(callerAgentId)) === true;
+    return { anyApp, viaBot: await this.assertAgentAllowed(callerAgentId, anyApp) };
+  }
+
+  private reassess(
+    name: string,
+    input: unknown,
+    viaBot: boolean,
+    anyApp: boolean,
+  ): ComputerUseDecision {
     this.assertUsable();
     const decision = decideComputerUseCall(
       this.dependencies.readSettings(),
       name,
       input,
       this.ambleNameFor(viaBot),
+      anyApp,
     );
     if (decision.app) this.assertNotOwned(decision.app, viaBot);
     return decision;
@@ -411,7 +430,7 @@ export class ComputerUseService {
   private async passStop(
     callerAgentId: string,
     decision: ComputerUseDecision,
-    call: { name: string; input: unknown; admitAgent: boolean; viaBot: boolean },
+    call: { name: string; input: unknown; admitAgent: boolean; viaBot: boolean; anyApp: boolean },
   ): Promise<ComputerUseDecision> {
     const app = decision.app;
     if (!app) return decision;
@@ -421,7 +440,7 @@ export class ComputerUseService {
       return decision;
     }
     await this.askToContinue(callerAgentId, app);
-    const next = this.reassess(call.name, call.input, call.viaBot);
+    const next = this.reassess(call.name, call.input, call.viaBot, call.anyApp);
     // A newer Stop than the one just answered still holds.
     if (next.app && this.control.isStopped(callerAgentId, next.app)) {
       throw new ComputerUseError("COMPUTER_USE_STOPPED", STOPPED_MESSAGE);
@@ -734,12 +753,12 @@ export class ComputerUseService {
   }
 
   /** Refuses an agent the host keeps off the desktop; true for a Bot the owner switched on. */
-  private async assertAgentAllowed(callerAgentId: string): Promise<boolean> {
+  private async assertAgentAllowed(callerAgentId: string, lifted = false): Promise<boolean> {
     if (
       this.dependencies.isAgentAllowed &&
       !(await this.dependencies.isAgentAllowed(callerAgentId))
     ) {
-      if (await this.dependencies.isBotSwitchedOn?.(callerAgentId)) return true;
+      if (lifted || (await this.dependencies.isBotSwitchedOn?.(callerAgentId))) return true;
       throw new ComputerUseError(
         "COMPUTER_USE_AGENT_NOT_ALLOWED",
         "This agent is not allowed to control the desktop. Start the task in a project agent instead.",
@@ -907,10 +926,21 @@ function isContentBlock(value: unknown): boolean {
  * must say which apps are allowed. Without this the model would see every
  * running app and assume all of them are usable.
  */
-function withAllowlistNote(raw: unknown, settings: ComputerUseSettings): ComputerUseResult {
+function withAllowlistNote(
+  raw: unknown,
+  settings: ComputerUseSettings,
+  anyApp: boolean,
+): ComputerUseResult {
   const appAllowlist = settings.appAllowlist;
   const amble = ambleControlOf(settings);
   const result = normalizeResult(raw);
+  if (anyApp) {
+    result.content = [
+      ...result.content,
+      { type: "text", text: `Any application may be controlled. ${ambleNote(amble)}` },
+    ];
+    return result;
+  }
   const note =
     appAllowlist.length === 0
       ? "No applications are allowlisted on this computer, so every app-scoped tool will be refused."

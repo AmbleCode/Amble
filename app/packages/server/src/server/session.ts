@@ -750,6 +750,11 @@ import {
 } from "./authorization/index.js";
 import { folderRequestAllowed, togglesAllowOutbound } from "./authorization/device-toggles.js";
 import { mayEnterKeys, noteMessageSender } from "../features/safety/secure-key-entry/index.js";
+import {
+  ambleGatesOff,
+  isAmbleOwnAgent,
+  outsideSteeringFor,
+} from "../features/safety/amble-permissions/index.js";
 
 function resolveWorkspaceSetupRuntime(
   runtime: WorkspaceSetupRuntime | undefined,
@@ -6046,6 +6051,7 @@ export class Session {
     this.admitLockedHostPrompt();
     this.assertAgentProviderAllowed(entry.agentId);
     await this.assertDeviceMaySpeakInto(entry.agentId);
+    await this.noteMessageSteering(entry.agentId);
     const messageId = `shared:${entry.sourceId}:${entry.id}`;
     const send = async () => {
       const remoteRunOptions = this.remoteTurnRunOptions(entry.agentId, routingEntryBlocked);
@@ -12314,7 +12320,10 @@ export class Session {
   }: Extract<SessionInboundMessage, { type: "agent_permission_response" }>): Promise<void> {
     try {
       // Approving, or answering a question, steers the chat like a message does. Denying is free.
-      if (response.behavior !== "deny") await this.assertDeviceMaySpeakInto(agentId);
+      if (response.behavior !== "deny") {
+        await this.assertDeviceMaySpeakInto(agentId);
+        this.noteLimitedSteering(agentId);
+      }
       // Site sign-in prompts carry credentials in the response; they never reach the provider
       // path, logs or the echo below.
       const sitePrompt = await this.agentManager.respondSitePrompt(agentId, requestId, response, {
@@ -17937,6 +17946,26 @@ export class Session {
   }
 
   /** A blocker for a new turn once this calendar month's reported API cost reaches the cap. */
+  /** A limited device can steer a chat with a message or an answer; the switch then skips it. */
+  private noteLimitedSteering(agentId: string): boolean {
+    const limited =
+      this.authorization.deviceToggles() !== null ||
+      !this.authorization.allowsInbound({ type: "terminal_input" });
+    if (limited) outsideSteeringFor(this.agentManager)?.mark(agentId);
+    return limited;
+  }
+
+  /** Records whose words a message carries, for "Amble permissions". */
+  private async noteMessageSteering(agentId: string, sourceAgentId?: string): Promise<void> {
+    if (this.noteLimitedSteering(agentId) || isPluginConnection(this.clientId)) return;
+    const steering = outsideSteeringFor(this.agentManager);
+    if (sourceAgentId) {
+      if (!(await isAmbleOwnAgent(sourceAgentId))) steering?.mark(agentId);
+      return;
+    }
+    steering?.ownerSpoke(agentId, this.agentManager.getAgent(agentId)?.lifecycle === "running");
+  }
+
   private async monthlySpendRefusal(): Promise<string | null> {
     const limitUsd = this.daemonConfigStore.get().monthlyApiLimitUsd;
     if (typeof limitUsd !== "number") return null;
@@ -17973,6 +18002,7 @@ export class Session {
         authorization: this.authorization,
         fromAgent: Boolean(msg.sourceAgentId),
       });
+      await this.noteMessageSteering(agentId, msg.sourceAgentId);
 
       // Host-owned fail-closed gate: refuse a remote prompt to a locked host when the
       // opt-in is off, before building a prompt or touching a provider.
@@ -17990,7 +18020,7 @@ export class Session {
         observeRequestPhase(this.delivery.requestTimings, "serialize");
         return;
       }
-      const spendRefusal = await this.monthlySpendRefusal();
+      const spendRefusal = (await ambleGatesOff(agentId)) ? null : await this.monthlySpendRefusal();
       if (spendRefusal) {
         this.emit({
           type: "send_agent_message_response",

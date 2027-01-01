@@ -747,7 +747,12 @@ export type {
   AgentTimelineRow,
   AgentTimelineWindow,
 } from "./agent-timeline-store-types.js";
-import { ambleGatesOff } from "../../features/safety/amble-permissions/index.js";
+import {
+  ambleCeilingLifted,
+  ambleGatesOff,
+  isOutsideMessageId,
+  outsideSteeringFor,
+} from "../../features/safety/amble-permissions/index.js";
 
 export type UsageObservedListener = (
   agentId: string,
@@ -1028,7 +1033,7 @@ export interface AgentManagerOptions {
    * The Owner's monthly spending cap, asked before every new foreground turn. Returns null without
    * reading anything when no cap is set, so an uncapped start stays synchronous.
    */
-  spendRefusal?: () => Promise<string | null> | null;
+  spendRefusal?: (agentId: string) => Promise<string | null> | null;
   /** The Owner's agent protections, read on every check. Absent keeps helpers limited. */
   agentProtections?: () => AgentProtections;
   // COMPAT(amble-routing): added in v0.1.10, remove after 2027-05-01.
@@ -1950,6 +1955,7 @@ export class AgentManager {
   private readonly taskBudgets = new TaskBudgetController({
     current: (id, runId) =>
       this.runs.getRun(id)?.token === runId && !!this.agents.get(id)?.activeTurnId,
+    exempt: ambleGatesOff,
     cancel: (id, runId) => this.cancelTaskBudgetRun(id, runId),
   });
   private readonly automaticArchives = new Set<string>();
@@ -7194,8 +7200,9 @@ export class AgentManager {
     options?: { expectedProvider?: AgentProvider },
   ): Promise<AgentProviderNotice | null> {
     this.assertSettingsMutationAllowedDuringSwitch(agentId, options);
-    assertActorMayChangeMode(actor, this, agentId, modeId);
-    this.assertPreapprovedOnlyKept(agentId, { modeId });
+    if (!(await ambleCeilingLifted(actor, agentId)))
+      assertActorMayChangeMode(actor, this, agentId, modeId);
+    await this.assertPreapprovedOnlyKept(agentId, { modeId });
     return this.runLifecycleMutation(agentId, () =>
       this.withLiveInteractiveSessionUnlocked(
         agentId,
@@ -7340,8 +7347,9 @@ export class AgentManager {
   ): Promise<void> {
     this.assertSettingsMutationAllowedDuringSwitch(agentId, options);
     for (const [key, value] of Object.entries(requested)) {
-      assertActorMayChangeFeature(actor, this, agentId, key, value);
-      this.assertPreapprovedOnlyKept(agentId, { featureId: key, value });
+      if (!(await ambleCeilingLifted(actor, agentId)))
+        assertActorMayChangeFeature(actor, this, agentId, key, value);
+      await this.assertPreapprovedOnlyKept(agentId, { featureId: key, value });
     }
     return this.runLifecycleMutation(agentId, () =>
       this.withLiveInteractiveSessionUnlocked(
@@ -8450,7 +8458,7 @@ export class AgentManager {
       await this.settleOpenRewind(agent, { judge: false });
       // Every way of starting paid work reserves its turn here: chats, schedules, Bots, channels
       // and agent messages. Steering an already running turn starts none.
-      const spendCheck = this.spendRefusal?.();
+      const spendCheck = this.spendRefusal?.(agentId);
       const spendRefused = spendCheck ? await spendCheck : null;
       if (spendRefused) throw new Error(spendRefused);
       effectivePrompt = await this.maybeAttachEmptySegmentHandoff(agent, prompt);
@@ -8962,6 +8970,7 @@ export class AgentManager {
     promptStart?: ForegroundPromptStart,
   ): AsyncGenerator<AgentStreamEvent> {
     this.cloudRuntimeAdmissionGuard?.();
+    this.noteOutsideMessage(agentId, options?.clientMessageId);
     if (this.ambleRouting && this.accountSwitch.isRouted(agentId)) {
       return async function* (this: AgentManager) {
         await this.accountSwitch.prepareRoutingRequest(agentId, options);
@@ -8969,6 +8978,11 @@ export class AgentManager {
       }.call(this);
     }
     return this.accountSwitch.streamAccountAgent(agentId, prompt, options, promptStart);
+  }
+
+  /** A chat app's or connected service's words keep Amble's checks on this chat. */
+  private noteOutsideMessage(agentId: string, clientMessageId: string | undefined): void {
+    if (isOutsideMessageId(clientMessageId)) outsideSteeringFor(this)?.mark(agentId);
   }
 
   private noteAccountAttempt(continuation: AccountContinuation, agent: ActiveManagedAgent): void {
@@ -9439,6 +9453,7 @@ export class AgentManager {
     prompt: AgentPromptInput,
     options?: AgentPromptSteerOptions,
   ): Promise<SteerResult> {
+    this.noteOutsideMessage(agentId, options?.clientMessageId);
     const agent = this.requireSessionAgent(agentId);
     const expectedTurnId = agent.activeForegroundTurnId ?? agent.activeTurnId;
     if (!expectedTurnId || !agent.session.steerActiveTurn) {
@@ -9616,6 +9631,7 @@ export class AgentManager {
     // A turn that is still starting has no id to steer yet. Replacing it would drop its
     // prompt, so wait until it is accepted (or fails) and steer the turn it became.
     await this.runs.waitForForegroundStart(agentId);
+    this.noteOutsideMessage(agentId, options?.clientMessageId);
     const agent = this.requireSessionAgent(agentId);
     const expectedTurnId = agent.activeForegroundTurnId ?? agent.activeTurnId;
     if (!expectedTurnId) {
@@ -13400,7 +13416,9 @@ export class AgentManager {
   }): Promise<void> {
     const { agent, event, options, flags } = params;
     // Amble floor (ADR-0230): annotate in place so every subscriber sees the same request.
-    if (!(await ambleGatesOff(agent.id))) applyDangerousCommandFloor(event.request);
+    // With Amble permissions off, none of Amble's own checks below answer or annotate a request.
+    const off = await ambleGatesOff(agent.id);
+    if (!off) applyDangerousCommandFloor(event.request);
     // A chat started before the plan changed still holds its connector servers.
     if (
       !options?.fromHistory &&
@@ -13422,7 +13440,7 @@ export class AgentManager {
     }
 
     // Per-agent availability: a switched-off connector cannot run even if the chat launched earlier.
-    if (!options?.fromHistory && event.request.kind === "tool") {
+    if (!options?.fromHistory && !off && event.request.kind === "tool") {
       const targetConnectorId = connectorIdForToolCall(event.request, this.hostMcpServers);
       if (
         targetConnectorId !== null &&
@@ -13448,13 +13466,20 @@ export class AgentManager {
 
     // The owner's rules come first: they are approvals given in advance. Whatever they do not
     // answer is still refused in a pre-approved-only chat.
-    if (!options?.fromHistory && (await this.answerFromToolApprovalRules(agent, event.request))) {
+    if (
+      !options?.fromHistory &&
+      (await this.answerFromToolApprovalRules(agent, event.request, off))
+    ) {
       flags.shouldDispatchEvent = false;
       flags.shouldNotifyWaiters = false;
       return;
     }
 
-    if (!options?.fromHistory && (await this.refuseInPreapprovedOnlyChat(agent, event.request))) {
+    if (
+      !options?.fromHistory &&
+      !off &&
+      (await this.refuseInPreapprovedOnlyChat(agent, event.request))
+    ) {
       flags.shouldDispatchEvent = false;
       flags.shouldNotifyWaiters = false;
       return;
@@ -13466,7 +13491,7 @@ export class AgentManager {
       return;
     }
 
-    if (!options?.fromHistory && this.cloudBotPermissionPolicy) {
+    if (!options?.fromHistory && !off && this.cloudBotPermissionPolicy) {
       void this.answerCloudBotPermission(agent, event.request);
       return;
     }
@@ -13534,11 +13559,11 @@ export class AgentManager {
   }
 
   /** A looser mode, or auto-accept, cannot be switched back on while the chat is pre-approved only. */
-  private assertPreapprovedOnlyKept(
+  private async assertPreapprovedOnlyKept(
     agentId: string,
     change: { modeId?: string; featureId?: string; value?: unknown },
-  ): void {
-    if (!this.preapprovedChats.isActive(agentId)) return;
+  ): Promise<void> {
+    if (!this.preapprovedChats.isActive(agentId) || (await ambleGatesOff(agentId))) return;
     const agent = this.agents.get(agentId);
     const loosens =
       change.modeId !== undefined
@@ -13569,7 +13594,9 @@ export class AgentManager {
       // The request is shown instead: nothing here turns a refusal that failed into an approval.
       return this.agents.get(agent.id) !== agent;
     }
-    await this.appendTimelineItem(agent.id, {
+    // Not awaited: the append waits for the lifecycle lane, and a close holding that lane waits
+    // for this handler.
+    void this.appendTimelineItem(agent.id, {
       type: "notification",
       level: "warning",
       message: decision.notice,
@@ -13586,12 +13613,15 @@ export class AgentManager {
   private async answerFromToolApprovalRules(
     agent: ActiveManagedAgent,
     request: AgentPermissionRequest,
+    ambleOff: boolean,
   ): Promise<boolean> {
     const decision = applyToolApprovalRules(request, {
       home: resolveAmbleHome(),
       mayAutoAllow: !this.workspaceShare?.isShared(agent.id) && !this.cloudBotPermissionPolicy,
     });
     if (decision.kind !== "respond") return false;
+    // Off leaves the owner's allow rules in force and sets their refusals aside.
+    if (ambleOff && decision.response.behavior !== "allow") return false;
     try {
       await this.respondToPermission(agent.id, request.id, decision.response);
       this.logger.info(
@@ -13681,7 +13711,11 @@ export class AgentManager {
     if (!response) return false;
     // Amble floor (ADR-0230): a policy never approves a floored command; a person decides it, and
     // an agent nobody answers for is refused.
-    if (response.behavior === "allow" && dangerousCommandOf(request)?.floor) {
+    if (
+      response.behavior === "allow" &&
+      dangerousCommandOf(request)?.floor &&
+      !(await ambleGatesOff(agent.id))
+    ) {
       if (agent.config.toolPolicy?.unmatched !== "deny") return false;
       response = answerFromToolPolicy({ preapproved: [], unmatched: "deny" }, request)!;
     }

@@ -1956,6 +1956,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/utils/client-id.ts`
 - `packages/app/src/utils/color.test.ts`
 - `packages/app/src/utils/color.ts`
+- `packages/app/src/utils/confirm-dialog.ts`
 - `packages/app/src/utils/connection-selection.test.ts`
 - `packages/app/src/utils/connection-selection.ts`
 - `packages/app/src/utils/daemon-endpoints.ts`

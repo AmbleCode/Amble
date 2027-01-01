@@ -8,6 +8,7 @@ import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 import { PressGuardBook } from "../../browser-access/press-guard/book.js";
 import { BrowserPressGuard } from "../../browser-access/press-guard/guard.js";
 import { isOwnAgentForAmblePermissions, type OwnAgentFacts } from "./own-agent.js";
+import { isOutsideMessageId, OutsideSteering } from "./outside-steering.js";
 import { createAmblePermissionsRoutes } from "./routes.js";
 import {
   AMBLE_PERMISSIONS_DEFAULT_ON,
@@ -87,15 +88,15 @@ describe("Amble permissions", () => {
     expect(book.get()).toEqual(before);
   });
 
-  it("reaches only the owner's own agents", async () => {
+  it("reaches only the owner's own agents, Bots included", () => {
     const child = { labels: { "paseo.parent-agent-id": "shared" } };
     const agents: Record<string, { owner?: never; labels?: Record<string, string> }> = {
       mine: {},
+      bot: {},
       shared: {},
       guest: {},
       limited: {},
       member: { owner: { kind: "device", principalId: "team-member" } as never },
-      bot: {},
       helper: child,
     };
     const facts: OwnAgentFacts = {
@@ -104,11 +105,37 @@ describe("Amble permissions", () => {
       isGuestTurn: (id) => id === "guest",
       startedByLimitedDevice: (id) => id === "limited",
       isOwnerHeld: () => false,
-      isBot: async (id) => id === "bot",
     };
-    expect(await isOwnAgentForAmblePermissions(facts, "mine")).toBe(true);
-    for (const id of ["shared", "guest", "limited", "member", "bot", "helper", "unknown"])
-      expect(await isOwnAgentForAmblePermissions(facts, id), id).toBe(false);
+    for (const id of ["mine", "bot"])
+      expect(isOwnAgentForAmblePermissions(facts, id), id).toBe(true);
+    for (const id of ["shared", "guest", "limited", "member", "helper", "unknown"])
+      expect(isOwnAgentForAmblePermissions(facts, id), id).toBe(false);
+  });
+
+  it("keeps a chat someone else steered until the owner speaks to it while idle", async () => {
+    const steering = new OutsideSteering(directory);
+    await steering.load();
+    steering.mark("chat");
+    await steering.saved();
+    const restarted = new OutsideSteering(directory);
+    await restarted.load();
+    expect(restarted.has("chat")).toBe(true);
+    // The other sender's turn may still be running.
+    restarted.ownerSpoke("chat", true);
+    expect(restarted.has("chat")).toBe(true);
+    restarted.ownerSpoke("chat", false);
+    expect(restarted.has("chat")).toBe(false);
+    await restarted.saved();
+    await writeFile(path.join(directory, "amble-permissions-steered.json"), "{ not json");
+    const damaged = new OutsideSteering(directory);
+    await damaged.load();
+    expect(damaged.has("any chat")).toBe(true);
+  });
+
+  it("knows chat apps' and connected services' turns by their message ids", () => {
+    for (const id of ["channel-1", "slack-1", "connector-event-1"])
+      expect(isOutsideMessageId(id), id).toBe(true);
+    for (const id of [undefined, "a-person-typed-this"]) expect(isOutsideMessageId(id)).toBe(false);
   });
 
   it("refuses a change from anyone but the person at this computer", async () => {

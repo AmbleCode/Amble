@@ -60,6 +60,47 @@ export async function ambleGatesOff(agentId: string | null | undefined): Promise
   }
 }
 
+let switchOff: () => boolean = () => false;
+
+/** Set once by the daemon: the switch alone, for choices made before a chat exists. */
+export function setAmbleSwitchOff(resolver: () => boolean): void {
+  switchOff = resolver;
+}
+
+export function ambleSwitchOff(): boolean {
+  return switchOff();
+}
+
+let ownAgent: GatesOff | null = null;
+
+/** Set once by the daemon: whether an agent is the owner's own, whatever the switch says. */
+export function setAmbleOwnAgent(resolver: GatesOff | null): void {
+  ownAgent = resolver;
+}
+
+/** Whether only the owner has steered this agent. Anything unknown is not the owner's. */
+export async function isAmbleOwnAgent(agentId: string): Promise<boolean> {
+  try {
+    return (await ownAgent?.(agentId)) === true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Whether an agent caller may act above the mode ceiling Amble adds for helpers and other agents.
+ * An agent's ceiling on itself is Paseo's and is never lifted.
+ */
+export async function ambleCeilingLifted(
+  actor: { kind: string; callerAgentId?: string } | undefined,
+  targetAgentId?: string,
+): Promise<boolean> {
+  // A missing actor is left for the guard itself to refuse.
+  if (actor?.kind !== "agent" || targetAgentId === actor.callerAgentId) return false;
+  if (!(await ambleGatesOff(actor.callerAgentId))) return false;
+  return targetAgentId === undefined || (await ambleGatesOff(targetAgentId));
+}
+
 /** A provider hook that does nothing while Amble permissions are off for its agent. */
 export function unlessAmbleOff<A extends unknown[], R>(
   agentId: () => string | null | undefined,

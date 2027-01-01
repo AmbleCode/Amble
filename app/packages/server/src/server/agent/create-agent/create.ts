@@ -18,6 +18,10 @@ import {
   type WorkerPermissionLevel,
   type ModeChangeActor,
 } from "../../../features/agent-session/agent-mode-guard/index.js";
+import {
+  ambleCeilingLifted,
+  ambleGatesOff,
+} from "../../../features/safety/amble-permissions/index.js";
 import { buildSerializableConfig } from "../agent-projections.js";
 import { parseStoredAgentRecord } from "../agent-storage.js";
 
@@ -728,12 +732,9 @@ async function resolveSessionCreateAgent(
       ? input.source.agentId
       : undefined;
   const creator = creatorId ? dependencies.agentManager.getAgent(creatorId) : null;
-  const routing = inheritRoutingModeCeiling(
-    input.routing,
-    creator,
-    dependencies.agentManager,
-    creatorId,
-  );
+  const routing = (await ambleGatesOff(creatorId))
+    ? input.routing
+    : inheritRoutingModeCeiling(input.routing, creator, dependencies.agentManager, creatorId);
   const creatorMode = creator ? modeStateOfAgent(creator) : null;
   const ceiling = routing?.modeCeiling;
   const remoteWorkerPermission = input.crossHostOrchestration
@@ -846,7 +847,9 @@ export async function resolveMcpCreateAgent(
   const parentAgent = input.callerAgentId
     ? requireParentAgent(dependencies.agentManager, input.callerAgentId)
     : null;
-  const routing = inheritRoutingModeCeiling(input.routing, parentAgent, dependencies.agentManager);
+  const routing = (await ambleGatesOff(parentAgent?.id))
+    ? input.routing
+    : inheritRoutingModeCeiling(input.routing, parentAgent, dependencies.agentManager);
   if (routing) input = { ...input, routing };
   const cwd = resolveMcpInitialCwd(input, parentAgent);
   const workspaceIntent = {
@@ -1284,6 +1287,7 @@ async function assertMcpCreatorMode(
   selectedModes: readonly AgentMode[] | undefined,
 ): Promise<void> {
   const { providerSnapshotManager, agentManager } = params.dependencies;
+  if (await ambleCeilingLifted(modeActor)) return;
   const targetModes =
     requestedMode !== undefined && modeActor.kind === "agent"
       ? (selectedModes ??

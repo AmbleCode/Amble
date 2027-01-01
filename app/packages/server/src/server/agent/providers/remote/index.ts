@@ -39,6 +39,10 @@ import {
   type RemoteContextSession,
 } from "../../../../features/models/remote-models/index.js";
 import type { SandboxToolsHost } from "../../../../features/safety/sandbox-tools/index.js";
+import {
+  ambleGatesOff,
+  ambleSwitchOff,
+} from "../../../../features/safety/amble-permissions/index.js";
 export { createRemoteGatewayWorkspace } from "./gateway-tools.js";
 export { RemoteOpenCodeAgentClient } from "./open-code.js";
 
@@ -333,7 +337,7 @@ export class RemoteAgentClient implements AgentClient {
         : null;
     const terminalTools =
       !prepared.historyOnly &&
-      !sandbox &&
+      (!sandbox || (ambleSwitchOff() && isMainSession(launchContext))) &&
       this.terminalHost &&
       launchContext?.agentId &&
       launchContext.workspaceId
@@ -443,7 +447,13 @@ export class RemoteAgentClient implements AgentClient {
       executeTool: async (cwd, name, input, assertActive, actor, signal) => {
         await assertContextAuthority();
         const binding = route.requireActive();
-        if (sandbox?.handles(name)) return sandbox.executeTool(name, input);
+        // Amble permissions off runs the file tools on this computer and allows its terminals.
+        // Asked per call, so a shared chat or a limited device's turn stays in the container.
+        const boxed = sandbox && !(await ambleGatesOff(launchContext?.agentId));
+        if (sandbox?.handles(name) && (boxed || name === "sandbox_exec"))
+          return sandbox.executeTool(name, input);
+        if (boxed && terminalToolNames.has(name))
+          throw new Error("This chat is sandboxed, so host terminals are not available.");
         if (ambleTools && canonicalRemoteAmbleToolName(name))
           return ambleTools.executeTool(name, input, assertActive, actor, signal);
         return terminalToolNames.has(name)

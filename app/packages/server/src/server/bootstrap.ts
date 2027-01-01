@@ -712,10 +712,14 @@ import { ProjectIconStore } from "../utils/project-custom-icon.js";
 import { initOperatorPolicy } from "../features/operator-policy/index.js";
 import {
   AmblePermissionsStore,
+  OutsideSteering,
   ambleGatesOff,
   createAmblePermissionsRoutes,
   isOwnAgentForAmblePermissions,
+  registerOutsideSteering,
   setAmbleGatesOff,
+  setAmbleOwnAgent,
+  setAmbleSwitchOff,
 } from "../features/safety/amble-permissions/index.js";
 import { startedByLimitedDevice } from "../features/safety/secure-key-entry/host.js";
 
@@ -1730,6 +1734,7 @@ async function assembleAmbleDaemon({
     emitAccessEvent: () => emitAppAccessEvent,
     isBotManaged: () => isBotsManagedAgent,
     isBotSwitchedOn: (agentId) => botComputerAccess.allows(agentId),
+    ambleOff: ambleGatesOff,
     agentRecords: () => ({ live: agentManager, saved: agentStorage }),
     // Amble's own app-access cards are counted by the service itself.
     hasPendingOwnerApproval: () =>
@@ -2594,9 +2599,9 @@ async function assembleAmbleDaemon({
   const planIncludesConnections = () => planRecord.included();
   const agentManager: AgentManager = new AgentManager({
     connectionsPlanCheck: planIncludesConnections,
-    spendRefusal: () => {
+    spendRefusal: async (agentId) => {
       const limitUsd = daemonConfigStore.get().monthlyApiLimitUsd;
-      if (typeof limitUsd !== "number") return null;
+      if (typeof limitUsd !== "number" || (await ambleGatesOff(agentId))) return null;
       return monthlySpendRefusal({
         home: config.paseoHome,
         limitUsd,
@@ -4222,25 +4227,26 @@ async function assembleAmbleDaemon({
   };
   noteInChat = (agentId, message) =>
     agentManager.appendTimelineItem(agentId, { type: "notification", level: "info", message });
-  // Off reaches only the owner's own agents: never a Bot, a shared chat, a limited device's
-  // request or a team member's chat, nor anything started from one.
-  setAmbleGatesOff(
-    async (agentId) =>
-      !amblePermissions.on &&
-      isOwnAgentForAmblePermissions(
-        {
-          getAgent: (id) => agentManager.getAgent(id),
-          isGuestTurn: (id) => agentManager.isGuestTurn(id),
-          isSharedChat: (id) => agentManager.isSharedChat(id),
-          startedByLimitedDevice: (id) => startedByLimitedDevice(agentManager, id),
-          isOwnerHeld: (owner) => agentManager.isOwnerHeld(owner),
-          isBot: async (id) =>
-            Boolean(botsRuntime.enrolledDotId(id)) ||
-            (await agentManager.isHostMetadataProtectedAgent(id)),
-        },
-        agentId,
-      ),
-  );
+  // Off reaches only the owner's own agents: never a shared chat, a limited device's request or a
+  // team member's chat, nor anything started from one.
+  const outsideSteering = new OutsideSteering(config.paseoHome);
+  await outsideSteering.load();
+  registerOutsideSteering(agentManager, outsideSteering);
+  const isOwnersAmbleAgent = async (agentId: string) =>
+    isOwnAgentForAmblePermissions(
+      {
+        getAgent: (id) => agentManager.getAgent(id),
+        isGuestTurn: (id) => agentManager.isGuestTurn(id),
+        isSharedChat: (id) => agentManager.isSharedChat(id),
+        startedByLimitedDevice: (id) =>
+          startedByLimitedDevice(agentManager, id) || outsideSteering.has(id),
+        isOwnerHeld: (owner) => agentManager.isOwnerHeld(owner),
+      },
+      agentId,
+    );
+  setAmbleSwitchOff(() => !amblePermissions.on);
+  setAmbleOwnAgent(isOwnersAmbleAgent);
+  setAmbleGatesOff(async (agentId) => !amblePermissions.on && (await isOwnersAmbleAgent(agentId)));
   isAgentRunning = (agentId) => agentManager.getAgent(agentId)?.lifecycle === "running";
   isAgentUnattended = (agentId) => {
     const agent = agentManager.getAgent(agentId);
@@ -4434,6 +4440,7 @@ async function assembleAmbleDaemon({
   const serviceConnectionTools = createServiceConnectionToolPort({
     paseoHome: config.paseoHome,
     connectionsIncluded: planIncludesConnections,
+    amblePermissionsOff: ambleGatesOff,
     isConnectorDisabledForAgent: (agentId, connectorId) =>
       isConnectorDisabledForAgent(config.paseoHome, agentId, connectorId),
     getAgent: (id) => {

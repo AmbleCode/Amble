@@ -7512,7 +7512,7 @@ class ClaudeAgentSession implements AgentSession {
         { hooks: [observe] },
         { matcher: "Bash", hooks: [unlessAmbleOff(() => this.agentId, floorHook)] },
         { hooks: [unlessAmbleOff(() => this.agentId, fenceHook)] },
-        { hooks: [toolRulesHook] },
+        { hooks: [unlessAmbleOff(() => this.agentId, toolRulesHook)] },
       ],
       PostToolUse: [{ hooks: [observe] }],
       PostToolUseFailure: [{ hooks: [observe] }],
