@@ -143,7 +143,7 @@
     {
       "id": "video-editor",
       "directory": "app/extensions/video-editor",
-      "version": "0.2.5",
+      "version": "0.2.6",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
@@ -173,10 +173,10 @@
         }
       ],
       "publishedFrom": {
-        "tag": "video-editor-v0.2.5",
-        "sha256": "cbb8e028857cd3ac7a3e646e097371533b0b239ee0faf4b46fd41fbbaf7703c1",
-        "bytes": 104548104,
-        "commit": "37186977257dd20b5ea5bd7c130825b38d5fb45b"
+        "tag": "video-editor-v0.2.6",
+        "sha256": "2b4897b3ccf060890db4bf4f0a9cd6ad5a5473b568d039791707e51117f3e4bb",
+        "bytes": 104549130,
+        "commit": "71d0389a4e4c8dcd40208a31a67a24656bb8a140"
       }
     },
     {
@@ -378,7 +378,7 @@
     {
       "id": "craft-anything",
       "directory": "app/extensions/craft-anything",
-      "version": "0.2.11",
+      "version": "0.2.12",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
@@ -412,10 +412,10 @@
       "blockers": [],
       "expectedLicense": "Apache-2.0",
       "publishedFrom": {
-        "tag": "craft-anything-v0.2.11",
-        "sha256": "e0ce9d32760a8677c5b509bd389fab0ac9a14d119168a4f369fe08dde3bbca6d",
-        "bytes": 126171,
-        "commit": "23daa82cbdc0b3e25e7e72b6500748cce0d8b99b"
+        "tag": "craft-anything-v0.2.12",
+        "sha256": "ffbc14b6574d30baac05fbac0416c91ea671ca830b5835ba370b4590e4856628",
+        "bytes": 128694,
+        "commit": "d636530239debe7aeeaab4d45b52bbabbaf9ff95"
       }
     }
   ],
