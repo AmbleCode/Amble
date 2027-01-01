@@ -7,14 +7,12 @@ import type { PluginListing } from "@getpaseo/protocol/plugin-registry";
 import { preloadMarkdownParser } from "@/components/markdown/parser-ready";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { SettingsSection } from "@/components/settings";
 import { ExternalLink } from "@/components/ui/external-link";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { useInstalledPlugins } from "@/plugins/registry";
 import { useSectionContentReport } from "@/features/navigation/settings-timing";
 import { BrowseTab } from "./browse-tab";
-import { CommunityTab } from "./community/community-tab";
 import type { CommunityPlugin } from "./community/discovery";
 import { InstallPluginSheet, type InstallTarget } from "./install-sheet";
 import { InstalledTab } from "./installed-tab";
@@ -25,7 +23,7 @@ import { PluginRowsSkeleton } from "./skeletons";
 import { SUBMIT_PLUGIN_URL } from "./submit-plugin";
 import { pluginErrorText } from "./error-text";
 
-export type PluginGalleryView = "installed" | "browse" | "community";
+export type PluginGalleryView = "installed" | "browse";
 
 function pluginListState(plugins: { isLoading: boolean; isError: boolean }) {
   if (plugins.isLoading) return "loading";
@@ -37,14 +35,12 @@ export function PluginGalleryPage({
   view,
   query,
   compactBrowse,
-  includeCommunity = false,
   onBrowse,
 }: {
   serverId: string;
   view: PluginGalleryView;
   query: string;
   compactBrowse: boolean;
-  includeCommunity?: boolean;
   onBrowse(): void;
 }) {
   const { t } = useTranslation();
@@ -106,8 +102,10 @@ export function PluginGalleryPage({
       <BrowseTab
         serverId={serverId}
         installed={byListing}
+        plugins={installed}
         query={query}
         onInstall={install}
+        onInstallCommunity={installCommunity}
         featuredOnly={compactBrowse}
         onShowAll={onBrowse}
       />
@@ -122,31 +120,12 @@ export function PluginGalleryPage({
           onBrowse={onBrowse}
         />
       );
-    if (view === "community")
-      content = (
-        <CommunityTab
-          serverId={serverId}
-          plugins={installed}
-          query={query}
-          onInstall={installCommunity}
-        />
-      );
   }
 
   return (
     <View>
       {view === "installed" ? <PluginsOffAlert serverId={serverId} /> : null}
       {content}
-      {includeCommunity && plugins.data && !plugins.isError ? (
-        <SettingsSection title={t("settings.plugins.gallery.tabs.community")}>
-          <CommunityTab
-            serverId={serverId}
-            plugins={installed}
-            query={query}
-            onInstall={installCommunity}
-          />
-        </SettingsSection>
-      ) : null}
       <View style={styles.submit}>
         <ExternalLink
           href={SUBMIT_PLUGIN_URL}
