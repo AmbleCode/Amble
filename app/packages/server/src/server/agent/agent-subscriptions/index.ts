@@ -138,6 +138,12 @@ export interface QueuedMessageDroppedInput {
 }
 
 export interface AgentSubscriptionsDependencies extends SubscriptionObservation {
+  /** How a card Amble put in the target's chat can be answered; absent for a provider request. */
+  hostPrompt?(
+    subscriberAgentId: string,
+    targetAgentId: string,
+    requestId: string,
+  ): Promise<"owner-only" | "parent-may-answer" | undefined>;
   store: AgentSubscriptionStore;
   messages(): SubscriptionMessages;
   callerIsActive(agentId: string): Promise<boolean>;
@@ -576,6 +582,14 @@ export function createAgentSubscriptions(deps: AgentSubscriptionsDependencies): 
     if (input.watch) input.watch.activeDeliveries += 1;
     try {
       const checks = await receiptsFor(input);
+      const hostPrompt =
+        input.permissionRequest && input.targetServerId === null
+          ? await deps.hostPrompt?.(
+              input.subscriberAgentId,
+              input.targetAgentId,
+              input.permissionRequest.id,
+            )
+          : undefined;
       const receipt = await deps.messages().enqueue({
         recipientId: input.subscriberAgentId,
         messageId: input.messageId,
@@ -589,6 +603,7 @@ export function createAgentSubscriptions(deps: AgentSubscriptionsDependencies): 
           permissionRequest: input.permissionRequest,
           undeliveredMessageId: input.undeliveredMessageId,
           peer: input.watch?.record.peer === true,
+          hostPrompt,
           checks,
         }),
         source: {

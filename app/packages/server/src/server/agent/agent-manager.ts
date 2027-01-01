@@ -10663,6 +10663,11 @@ export class AgentManager {
     return merged;
   }
 
+  /** A chat others can write into, where only the Owner's own client can allow anything. */
+  isSharedChat(agentId: string): boolean {
+    return this.workspaceShare?.isShared(agentId) === true;
+  }
+
   hasSitePrompt(agentId: string, requestId: string): boolean {
     return this.sitePrompts.get(agentId)?.has(requestId) === true;
   }
