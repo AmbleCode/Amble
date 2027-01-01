@@ -33,6 +33,8 @@ interface HarnessOptions {
   onSend?: (name: string) => void;
   now?: () => number;
   startup?: () => Promise<void>;
+  /** "Amble permissions" off for the calling agent. */
+  lifted?: boolean;
 }
 
 function createHarness(initial: ComputerUseSettings, options: HarnessOptions = {}) {
@@ -67,6 +69,7 @@ function createHarness(initial: ComputerUseSettings, options: HarnessOptions = {
     ...(options.bot
       ? { isAgentAllowed: async () => false, isBotSwitchedOn: async () => true }
       : {}),
+    ...(options.lifted ? { ambleOff: async () => true } : {}),
     logger,
     platform: options.platform ?? "linux",
     ownedIdentity: () => OWNED,
@@ -173,6 +176,34 @@ describe("Amble control switch off", () => {
     const result = await harness.service.call("a1", "desktop_list_apps", {});
     const text = result.content.map((block) => block.text ?? "").join("\n");
     expect(text).toContain("Amble itself and its approval prompts can never be controlled.");
+  });
+});
+
+describe("Amble control with Amble permissions off", () => {
+  it("acts without a card and leaves settings unlocked", async () => {
+    const harness = createHarness(settingsWith({ enabled: true, mode: "ask" }), { lifted: true });
+    await harness.service.call("a1", "desktop_click", click("Amble"));
+    expect(harness.requested()).toEqual([]);
+    expect(harness.helperCalls.map((call) => call.name)).toEqual(["click"]);
+    expect(harness.service.isAmbleUnderControl(60_000)).toBe(false);
+  });
+
+  it("still sends nothing to Amble while somebody else's card is up", async () => {
+    const harness = createHarness(settingsWith({ enabled: true, mode: "ask" }), {
+      lifted: true,
+      pendingOwnerApproval: () => true,
+    });
+    expect(await codeOf(() => harness.service.call("a1", "desktop_click", click("Amble")))).toBe(
+      "COMPUTER_USE_APPROVAL_PENDING",
+    );
+    expect(harness.helperCalls).toEqual([]);
+  });
+
+  it("keeps Amble protected while letting agents control Amble is off", async () => {
+    const harness = createHarness(settingsWith(undefined), { lifted: true });
+    expect(await codeOf(() => harness.service.call("a1", "desktop_click", click("Amble")))).toBe(
+      "COMPUTER_USE_APP_PROTECTED",
+    );
   });
 });
 

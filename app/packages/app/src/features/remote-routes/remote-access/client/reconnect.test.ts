@@ -118,7 +118,10 @@ test("native account pairing uses LAN with its existing credential and reports t
   transport.onOpen(opened);
   expect(transport.getConnectionRoute?.()).toBeUndefined();
   await vi.waitFor(() => expect(opened).toHaveBeenCalledOnce());
-  expect(open).toHaveBeenCalledExactlyOnceWith(initial.offer, expect.any(AbortSignal));
+  expect(open).toHaveBeenCalledExactlyOnceWith(
+    { ...initial.offer, kind: "amble-owner-lan-v1" },
+    expect.any(AbortSignal),
+  );
   expect(exchange).toHaveBeenCalledWith(expect.anything(), {
     type: "lyre.owner.admit",
     credential: initial.credential,
@@ -290,7 +293,7 @@ test("a Nearby pairing learns and prefers its overlay route over the relay", asy
   let record: EnrollmentRecord = initial;
   let nearby = true;
   const open = vi.fn(async (offer: EnrollmentRecord["offer"]) => {
-    if ("kind" in offer && offer.kind === "lyre-owner-lan-v1" && !nearby)
+    if ("kind" in offer && offer.kind.endsWith("owner-lan-v1") && !nearby)
       throw new Error("PREVIEW_DISCONNECTED");
     return channel();
   });
@@ -337,7 +340,7 @@ test("native owner transport persists a pinned LAN route from authenticated serv
     }),
   };
   const learnedLan = {
-    kind: "lyre-owner-lan-v1" as const,
+    kind: "amble-owner-lan-v1" as const,
     ...identity,
     endpoint: { address: "192.168.1.44", port: 6792 },
   };

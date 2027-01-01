@@ -4,7 +4,7 @@ import type {
   CrossHostAgentResult,
 } from "@getpaseo/protocol/cross-host-agent-bridge";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import { stripSecretsFromText } from "../../diagnostics/error-history";
+import { stripSecretsFromText } from "../../safety/strip-secrets";
 import {
   crossHostFailure,
   type ClientLookup,

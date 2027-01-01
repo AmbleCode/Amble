@@ -347,7 +347,7 @@ describe("who is attending", () => {
   it.each([
     ["a scheduled or agent-sent turn", agent("default"), false],
     ["a daemon-run agent", agent("default", { owner: { kind: "daemon" } }), true],
-    ["a delegated agent", agent("default", { labels: { "paseo.parent-agent-id": "p" } }), true],
+    ["a delegated agent", agent("default", { labels: { "amble.parent-agent-id": "p" } }), true],
     ["a missing agent", null, true],
   ])("refuses %s", (_name, value, personRequestTurn) => {
     expect(publishSetupAttendance({ agent: value, personRequestTurn })).toBe("unattended");

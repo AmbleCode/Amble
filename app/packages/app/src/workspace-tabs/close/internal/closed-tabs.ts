@@ -41,7 +41,6 @@ const RECOVERABLE_BY_KIND: Record<WorkspaceTabTarget["kind"], boolean> = {
   chat_history: true,
   publish: true,
   repository: true,
-  git_history: true,
   workspace_attention: true,
   changes_tree: true,
   files: true,

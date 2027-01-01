@@ -153,8 +153,9 @@ function ScheduleMeta({
   const createdAgo = useTimeAgo(new Date(schedule.createdAt));
   const lastRunAgo = useTimeAgo(schedule.lastRunAt ? new Date(schedule.lastRunAt) : null);
   const meta = buildMeta({ schedule, state, createdAgo, lastRunAgo, serverName, singleHost });
+  const isCompact = useIsCompactFormFactor();
   return (
-    <Text style={styles.meta} numberOfLines={1}>
+    <Text style={styles.meta} numberOfLines={isCompact ? 2 : 1}>
       {meta}
     </Text>
   );

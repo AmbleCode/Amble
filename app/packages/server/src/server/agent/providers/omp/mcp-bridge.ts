@@ -28,8 +28,9 @@ export class OmpMcpBridge {
     env: NodeJS.ProcessEnv;
     /** Start each stdio server as `[...wrap, command, ...args]`. */
     wrap?: readonly [string, ...string[]];
+    unrestricted?: boolean;
   }): Promise<OmpMcpBridge> {
-    const { servers, cwd, logger, env, wrap } = input;
+    const { servers, cwd, logger, env, wrap, unrestricted } = input;
     const bridge = new OmpMcpBridge();
     const connections = await Promise.all(
       Object.entries(servers ?? {}).map(async ([serverName, config]) => {
@@ -39,6 +40,7 @@ export class OmpMcpBridge {
             cwd,
             env,
             wrap,
+            unrestricted,
             clientName: "paseo-omp-mcp",
           });
           return { serverName, connection };

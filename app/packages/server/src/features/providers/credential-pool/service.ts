@@ -81,6 +81,7 @@ export class CredentialPoolService {
     | "strategies"
     | "adoptExternalLogins"
     | "describesConnections"
+    | "replacesAccounts"
     | "startOrder"
     | "keychainCopy"
   > {
@@ -102,6 +103,7 @@ export class CredentialPoolService {
       strategies: pool.strategyMap(),
       adoptExternalLogins: pool.adoptsExternalLogins(),
       describesConnections: true,
+      replacesAccounts: true,
       startOrder: this.options.runtime.startOrder().slice(0, 1000),
     };
   }
@@ -148,6 +150,9 @@ export class CredentialPoolService {
     const { pool } = runtime;
     switch (msg.operation) {
       case "list":
+        // A copy that just signed in is listed at once rather than on the next pass.
+        await runtime.refreshCopies();
+        runtime.mirrorNow();
         await runtime.refreshKeychain();
         // A new chat opening lists the pool; its start order uses each sign-in's room.
         // Without usage answers the saved order stands.
@@ -174,6 +179,8 @@ export class CredentialPoolService {
         return this.loginFinish(msg);
       case "remove":
         return this.remove(msg.provider, msg.id);
+      case "replace":
+        return this.replace(msg.provider, msg.id, msg.connectionId);
       case "move": {
         if (pool.moveEntry(msg.provider, msg.id, msg.position) === undefined)
           return { diagnostic: "This account is no longer in the pool." };
@@ -234,6 +241,24 @@ export class CredentialPoolService {
       return { diagnostic: "Switch conversations using this account before removing it." };
     if (!runtime.removeAccount(provider, id))
       return { diagnostic: "This account is no longer in the pool." };
+    return {};
+  }
+
+  private async replace(provider: string, id: string, copyId: string): Promise<Extra> {
+    const { runtime } = this.options;
+    const connectionId = runtime.connectionIdFor(provider, id);
+    const inUse = !!connectionId && ((await this.options.isAccountInUse?.(connectionId)) ?? false);
+    await runtime.refreshCopies();
+    const outcome = runtime.replaceAccount(provider, id, copyId, inUse);
+    if (outcome === "not-signed-in")
+      return { diagnostic: "The new sign-in did not finish, so nothing was replaced." };
+    if (outcome === "not-replaceable")
+      return { diagnostic: "This sign-in could not be replaced. The saved one is unchanged." };
+    if (inUse && runtime.pool.get(provider, id))
+      return {
+        diagnostic:
+          "The new sign-in took its place. A conversation still uses the old one, so it stays below until you remove it.",
+      };
     return {};
   }
 

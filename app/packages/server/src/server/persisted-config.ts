@@ -590,10 +590,12 @@ export const PersistedConfigSchema = z
         // defaults in daemon-config-store's HOST_PREFERENCE_DEFAULTS.
         chordsBotsOnOwnComputer: z.boolean().optional(),
         appendSystemPrompt: z.string().optional(),
+        defaultSystemPrompt: z.boolean().optional(),
         terminalProfiles: z.array(TerminalProfileSchema).optional(),
         agentProfiles: z.array(AgentProfileSchema).optional(),
         remoteDesktop: RemoteDesktopConfigSchema.optional(),
         previewIdle: PreviewIdleSettingsSchema.optional(),
+        previewSimulatorControl: z.boolean().optional(),
         cors: z
           .object({
             allowedOrigins: z.array(z.string()).optional(),
@@ -649,6 +651,9 @@ export const PersistedConfigSchema = z
         codeWarnings: z.boolean().optional(),
         // Absent means off: send finished and error pushes to every device at once.
         notifyActiveClientFirst: z.boolean().optional(),
+        chatRecaps: z.boolean().optional(),
+        autoCompactAtPercent: z.number().int().min(0).max(95).optional(),
+        updateWhenIdle: z.boolean().optional(),
         // Absent or null means no cap: stop new turns after this much provider-reported cost
         // in the current calendar month. Unpriced replies do not count toward the cap.
         monthlyApiLimitUsd: z.number().min(0).max(1_000_000).nullable().optional(),
@@ -691,6 +696,7 @@ export const PersistedConfigSchema = z
         // Written only when creating a home; retired after noninteractive CLI checks.
         initialProviderChecksPending: z.boolean().optional(),
         idleRuntimeCleanup: z.boolean().optional(),
+        keepAgentsThroughRestart: z.boolean().optional(),
         resumeOnStartup: z.boolean().optional(),
         resumePrompt: z.string().optional(),
         catalogRefreshTimeoutMs: z.number().int().positive().max(2_147_483_647).optional(),

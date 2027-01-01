@@ -1,3 +1,5 @@
+import { isBotNotifyRequest, isBotPauseRequest } from "@getpaseo/protocol/bot-runtime";
+import type { BotNotifyLevels, BotPauses, BotRuntimeResult } from "@getpaseo/protocol/bot-runtime";
 import type {
   BotsSpecialistsService,
   BotsSpecialistsAccess,
@@ -9,6 +11,7 @@ import {
   downgradeHandoffNotes,
   downgradeHostBrowserSources,
   downgradeMascots,
+  type BotsResult,
 } from "@getpaseo/protocol/bots";
 import { ConnectorEventRequestSchema } from "@getpaseo/protocol/bot-knowledge";
 import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
@@ -40,7 +43,9 @@ import type { BotsComputerService } from "../computer-actions/index.js";
 import type { BotsComputerPolicyRpc } from "../computer-policy/index.js";
 import {
   isBotComputerAutoReviewRequest,
+  isBotComputerBrowserLogRequest,
   isBotComputerEraseRequest,
+  isBotComputerSignInsRequest,
   isBotComputerPolicyRequest,
 } from "@getpaseo/protocol/bot-computer";
 import type { BotsAutoReviewRpc } from "../auto-review/rpc.js";
@@ -95,6 +100,14 @@ export interface BotsSessionServices {
       input: unknown,
       signal?: AbortSignal,
     ): Promise<import("@getpaseo/protocol/bots").BotsResult>;
+  };
+  /** COMPAT(botExtrasSync): playbooks and the other Bot extras; present only when mounted. */
+  botExtras?: {
+    execute(
+      access: { actor: string; current(): boolean } | null,
+      input: unknown,
+      signal?: AbortSignal,
+    ): Promise<BotsResult>;
   };
   /** COMPAT(botCapabilityDefaults): the Bots defaults; present only when mounted; drives the flag. */
   botCapabilityDefaults?: {
@@ -241,7 +254,10 @@ export interface BotsSessionServices {
     execute(
       access: { ownerAllowed(): boolean },
       request: import("@getpaseo/protocol/bot-proactivity").BotProactivityRequest,
-    ): Promise<import("@getpaseo/protocol/bot-proactivity").BotProactivitySettings>;
+    ): Promise<
+      | import("@getpaseo/protocol/bot-proactivity").BotProactivitySettings
+      | import("@getpaseo/protocol/bot-proactivity").BotLooks
+    >;
   };
   specialists?: BotsSpecialistsService;
   responsibilities?: {
@@ -351,6 +367,7 @@ const REPORT_ACTIONS = new Set([
   "report_list",
   "report_get",
   "report_mark",
+  "report_delete",
   "report_mark_all_read",
   "report_create_feed",
   "report_post",
@@ -379,7 +396,14 @@ const isConnectorEventRequest = (
  */
 function botsRequestOwner(
   action: string,
-): "bots" | "botLook" | "botRunSchedules" | "botHandoffRules" | "botCapabilityDefaults" {
+):
+  | "bots"
+  | "botLook"
+  | "botRunSchedules"
+  | "botHandoffRules"
+  | "botCapabilityDefaults"
+  | "botExtras" {
+  if (action === "extras" || action === "save_extras") return "botExtras";
   if (action === "handoff_rule" || action === "set_handoff_rule") return "botHandoffRules";
   if (action === "look" || action === "set_look") return "botLook";
   if (action === "run_schedule" || action === "set_run_schedule") return "botRunSchedules";
@@ -861,7 +885,10 @@ export function createBotsSessionHandler(ports: {
           (result, error) =>
             ports.emit({
               type: "bot.proactivity.response",
-              payload: { requestId: message.requestId, result, error },
+              payload:
+                result && "type" in result
+                  ? { requestId: message.requestId, result: null, looks: result, error }
+                  : { requestId: message.requestId, result, error },
             }),
         );
       if (message.type === "bot.bot-checkpoints.request")
@@ -1106,7 +1133,14 @@ export function createBotsSessionHandler(ports: {
         return guarded(
           "runtime",
           "BOT_RUNTIME",
-          () => ports.services!.runtime!.execute(access(), message.request, signal),
+          (): Promise<BotRuntimeResult | BotPauses | BotNotifyLevels> => {
+            const runtime = ports.services!.runtime!;
+            if (isBotPauseRequest(message.request))
+              return runtime.executePause(access(), message.request, signal);
+            if (isBotNotifyRequest(message.request))
+              return runtime.executeNotify(access(), message.request, signal);
+            return runtime.execute(access(), message.request, signal);
+          },
           (result, error) =>
             ports.emit({
               type: "bot.runtime.response",
@@ -1159,6 +1193,35 @@ export function createBotsSessionHandler(ports: {
           "computerErase",
           "BOT_COMPUTER",
           () => ports.services!.computerErase!.execute(access(), request),
+          (result, error) =>
+            ports.emit({
+              type: "bot.computer.response",
+              payload: { requestId: message.requestId, result, error },
+            }),
+        );
+      }
+      if (
+        message.type === "bot.computer.request" &&
+        isBotComputerBrowserLogRequest(message.request)
+      ) {
+        const request = message.request;
+        return guarded(
+          "computer",
+          "BOT_COMPUTER",
+          () => ports.services!.computer!.browserLog(access(), request, signal),
+          (result, error) =>
+            ports.emit({
+              type: "bot.computer.response",
+              payload: { requestId: message.requestId, result, error },
+            }),
+        );
+      }
+      if (message.type === "bot.computer.request" && isBotComputerSignInsRequest(message.request)) {
+        const request = message.request;
+        return guarded(
+          "computer",
+          "BOT_COMPUTER",
+          () => ports.services!.computer!.signIns(access(), request, signal),
           (result, error) =>
             ports.emit({
               type: "bot.computer.response",

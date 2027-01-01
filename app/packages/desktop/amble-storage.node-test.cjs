@@ -27,7 +27,7 @@ test("real Electron keeps the staged profile and browser session isolated", () =
       assert.equal(result.status, 0, result.stderr);
       assert.match(result.stdout, /LYRE_STORAGE_PROBE_PASSED/);
     }
-    assert.equal(existsSync(path.join(root, "Lyre Foundation")), true);
+    assert.equal(existsSync(path.join(root, "Amble Desktop")), true);
     assert.equal(existsSync(path.join(root, "Paseo")), false);
     assert.equal(existsSync(path.join(root, "Amble")), false);
   } finally {

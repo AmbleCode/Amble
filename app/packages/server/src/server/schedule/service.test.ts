@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { chmod, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { deriveAgentStateBucket } from "@getpaseo/protocol/agent-state-bucket";
 import type { ScheduleRun } from "@getpaseo/protocol/schedule/types";
@@ -346,6 +347,11 @@ function runWithId(runs: ScheduleRun[], id: string | undefined): ScheduleRun | u
   return runs.find((run) => run.id === id);
 }
 
+import {
+  asOutsideWork,
+  OutsideSteering,
+  registerOutsideSteering,
+} from "../../features/safety/amble-permissions/index.js";
 describe("ScheduleService", () => {
   let tempDir: string;
   let agentStorage: AgentStorage;
@@ -5511,14 +5517,23 @@ describe("ScheduleService", () => {
       status: "succeeded",
       endedAt: committed.runs[0]!.endedAt,
     });
+    const runId = committed.runs[0]!.id;
+    expect(committed.runs[0]!.chatNotice).toBe("sent");
+    recordRunReceipt.mockRejectedValueOnce(new Error("chat unavailable"));
+    expect((await service.resendRunNotice(schedule.id, runId)).chatNotice).toBe("missed");
+    expect((await service.inspect(schedule.id)).runs[0]!.chatNotice).toBe("missed");
+    expect((await service.resendRunNotice(schedule.id, runId)).chatNotice).toBe("sent");
+    expect((await service.inspect(schedule.id)).runs[0]!.chatNotice).toBe("sent");
+    expect(dispatch).toHaveBeenCalledTimes(1);
     recordRunReceipt.mockRejectedValueOnce(new Error("still unavailable"));
     expect(await service.retryRunReceipts(schedule.id)).toEqual({
       attempted: 2,
       failed: 1,
       unavailable: 0,
     });
-    expect(recordRunReceipt.mock.calls[2]![0]).toEqual(startReceipt);
-    expect(recordRunReceipt.mock.calls[3]![0]).toEqual(finalReceipt);
+    // Calls 2 and 3 are the two resent notices above.
+    expect(recordRunReceipt.mock.calls[4]![0]).toEqual(startReceipt);
+    expect(recordRunReceipt.mock.calls[5]![0]).toEqual(finalReceipt);
     expect((await service.inspect(schedule.id)).runs).toEqual(committed.runs);
     expect(dispatch).toHaveBeenCalledTimes(1);
   });
@@ -5767,5 +5782,69 @@ describe("ScheduleService atReset cadence", () => {
         target: { type: "new-agent", config: { provider: "mock", cwd: tempDir } },
       }),
     ).rejects.toThrow("SCHEDULE_ATRESET_AGENT_TARGET_REQUIRED");
+  });
+});
+
+describe("stalled scheduler", () => {
+  test("is reported only with active schedules and no recent sweep", async () => {
+    const dir = createTempDirSync("schedule-stall-", { cleanup: "manual" });
+    let now = new Date("2026-12-30T10:00:00.000Z");
+    const service = new ScheduleService({
+      paseoHome: dir,
+      logger: createTestLogger(),
+      agentManager: {} as AgentManager,
+      agentStorage: {} as AgentStorage,
+      now: () => now,
+    } as unknown as ScheduleServiceOptions);
+    const active = [{ status: "active" as const }];
+    expect(service.stalledSince(active)).toBeNull();
+    now = new Date("2026-12-30T10:06:00.000Z");
+    expect(service.stalledSince([])).toBeNull();
+    expect(service.stalledSince(active)).toBe("2026-12-30T10:00:00.000Z");
+    await service.tick();
+    expect(service.stalledSince(active)).toBeNull();
+    removeTempDirSync(dir);
+  });
+});
+
+const CHAT = "11111111-1111-4111-8111-111111111111";
+describe("schedules somebody other than the owner wrote", () => {
+  test("mark the chat each time they run in it", async () => {
+    const dir = createTempDirSync("schedule-outside-", { cleanup: "manual" });
+    const agentManager = {
+      getAgent: () => null,
+      listAgents: () => [],
+      hasInFlightRun: () => false,
+      setDaemonBackgroundWork: () => undefined,
+      removeDaemonBackgroundWork: () => undefined,
+    } as unknown as AgentManager;
+    const steering = new OutsideSteering(dir);
+    registerOutsideSteering(agentManager, steering);
+    const service = new ScheduleService({
+      paseoHome: dir,
+      logger: createTestLogger(),
+      agentManager,
+      agentStorage: { get: async () => null, list: async () => [] } as unknown as AgentStorage,
+      runner: async () => ({ agentId: CHAT, workspaceId: null, output: null }),
+    } as unknown as ScheduleServiceOptions);
+    const input = {
+      prompt: "later",
+      cadence: { type: "every" as const, everyMs: 3_600_000 },
+      target: { type: "agent" as const, agentId: CHAT },
+      runOnCreate: false,
+    };
+    const own = await service.create(input);
+    await service.runOnce(own.id);
+    expect(steering.has(CHAT)).toBe(false);
+    const other = await asOutsideWork(() => service.create(input));
+    await service.runOnce(other.id);
+    expect(steering.has(CHAT)).toBe(true);
+    // The owner writes to the idle chat; the next run marks it again.
+    steering.ownerSpoke(CHAT, false);
+    await service.runOnce(other.id);
+    expect(steering.has(CHAT)).toBe(true);
+    await steering.saved();
+    await service.stop();
+    removeTempDirSync(dir);
   });
 });

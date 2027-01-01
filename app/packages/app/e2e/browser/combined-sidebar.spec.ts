@@ -87,6 +87,36 @@ test("a collapsed sidebar keeps the bar at every width, and reopening brings the
   await expect(shown(page, "sidebar-icon-row")).toBeVisible();
 });
 
+test("dragging the sidebar past its narrowest folds it into the bar, and back out opens it", async ({
+  page,
+}) => {
+  await gotoAppShell(page);
+  const bar = page.getByTestId("quick-access-bar");
+  const drag = async (testId: string, toX: number) => {
+    const box = (await page.getByTestId(testId).boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, 300);
+    await page.mouse.down();
+    await page.mouse.move(toX, 300, { steps: 16 });
+  };
+  // A little under the narrowest sidebar (200) is still the sidebar.
+  await drag("left-sidebar-resize-handle", 180);
+  await expect(page.getByTestId("sidebar-rail-preview")).toHaveCount(0);
+  await page.mouse.up();
+  await expect(shown(page, "sidebar-icon-row")).toBeVisible();
+  await expect(bar).toHaveCount(0);
+
+  await drag("left-sidebar-resize-handle", 100);
+  await expect(page.getByTestId("sidebar-rail-preview")).toBeVisible();
+  await page.mouse.up();
+  await expect(shown(page, "sidebar-icon-row")).toHaveCount(0);
+  await expect(bar).toBeVisible();
+
+  await drag("quick-access-expand-handle", 260);
+  await page.mouse.up();
+  await expect(shown(page, "sidebar-icon-row")).toBeVisible();
+  await expect(bar).toHaveCount(0);
+});
+
 test("signed out, sign-in is reached through the Settings button", async ({ page }) => {
   await gotoAppShell(page);
   await page.getByTestId("sidebar-settings").click();
@@ -98,7 +128,7 @@ test("signed out, sign-in is reached through the Settings button", async ({ page
   await expect(page.getByTestId("account-settings")).toBeVisible();
 });
 
-test("signed in, the row has the account, and Settings still ends it", async ({ page }) => {
+test("signed in, the account ends the row and Settings is in its menu", async ({ page }) => {
   await installLocalDesktopHost(page, "demo");
   await page.addInitScript(() => {
     const host = (window as unknown as { paseoDesktop: Record<string, unknown> }).paseoDesktop;
@@ -109,8 +139,10 @@ test("signed in, the row has the account, and Settings still ends it", async ({ 
   await gotoAppShell(page);
   const row = shown(page, "sidebar-icon-row");
   await expect(row.getByTestId("sidebar-account-menu")).toHaveAccessibleName("Account");
-  await expect(row.getByTestId("sidebar-settings")).toBeVisible();
+  await expect(row.getByTestId("sidebar-settings")).toHaveCount(0);
   await openAccountMenu(page);
+  await expect(page.getByTestId("sidebar-settings")).toBeVisible();
+  await expect(page.getByTestId("sidebar-help-center")).toBeVisible();
   await expect(page.getByTestId("quick-access-account-identity")).toHaveText("alex@example.com");
 });
 

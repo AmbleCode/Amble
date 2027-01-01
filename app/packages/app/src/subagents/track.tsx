@@ -39,6 +39,7 @@ import {
   buildSubagentPillPresentation,
   buildSubagentRowPresentationData,
   countFinishedSubagents,
+  subagentRowStatusText,
 } from "./track-presentation";
 
 const ThemedArchive = withUnistyles(Archive);
@@ -303,6 +304,15 @@ function SubagentsTrackRow({
           <Text style={styles.rowTitle} numberOfLines={1}>
             {displayLabel}
           </Text>
+          <Text
+            style={
+              presentation.statusBucket === "needs_input" ? styles.rowWaiting : styles.rowFacts
+            }
+            numberOfLines={presentation.statusBucket === "needs_input" ? 2 : 1}
+            testID={`subagents-track-row-status-${row.id}`}
+          >
+            {subagentRowStatusText(t, row)}
+          </Text>
           {row.kind === "paseo" ? (
             <>
               <SubagentLocation
@@ -348,6 +358,7 @@ function SubagentsTrackRow({
       row,
       showProviderArchive,
       serverId,
+      t,
       workspaceId,
       currentProjectId,
       hostBadges,
@@ -583,6 +594,11 @@ const styles = StyleSheet.create((theme) => ({
   rowFacts: {
     fontSize: theme.fontSize.sm,
     color: theme.colors.foregroundMuted,
+  },
+  rowWaiting: {
+    fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.medium,
+    color: theme.colors.statusWarning,
   },
   // Progress on the archive row. It shrinks twice as fast as the label, so a long retry count
   // gives way first instead of squeezing the thing that names the row.

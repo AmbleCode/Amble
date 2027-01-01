@@ -55,6 +55,11 @@ const NAMED_PLATFORMS = 7;
 const EMPTY_MARK = <SettingsRowMark>{null}</SettingsRowMark>;
 
 const platformOptions = [...platforms];
+/** What an older host can set up: it rejects a platform it does not know. */
+// Hosts older than 0.2.10 refuse these three.
+const platformOptionsWithoutImessage = platformOptions.filter(
+  (entry) => !["imessage", "wecom", "qq"].includes(entry.id),
+);
 const ThemedLeadIcon = withUnistyles(MessagesSquare);
 const leadIconProps = (theme: Theme) => ({
   size: theme.iconSize.md,
@@ -202,6 +207,7 @@ export function ChannelAgentSettingsForm({
   const { t } = useTranslation();
   const state = useSyncExternalStore(model.subscribe, model.getState, model.getState);
   const { openEditor, addConnection, addButton, cancel } = useConnectionEditor(model, state);
+  const imessage = useHostFeature(serverId ?? null, "channelAgentImessage");
   const panels = useMemo(
     () => ({ pairing: <PairingPanel model={model} />, topics: <TopicsPanel model={model} /> }),
     [model],
@@ -275,6 +281,7 @@ export function ChannelAgentSettingsForm({
             model={model}
             providerLabels={providerLabels}
             onCancel={cancel}
+            imessage={imessage}
           />
         ) : null}
       </SettingsSubpage>
@@ -550,7 +557,9 @@ function ChannelConnectionEditor({
   model,
   providerLabels,
   onCancel,
+  imessage,
 }: {
+  imessage: boolean;
   model: ChannelSetupForm;
   providerLabels?: Record<string, string>;
   onCancel: () => void;
@@ -645,7 +654,7 @@ function ChannelConnectionEditor({
               value={draft.platform}
               selectedDisplay={displays.platform}
               triggerLeading={platformMark}
-              options={platformOptions}
+              options={imessage ? platformOptions : platformOptionsWithoutImessage}
               placeholder="Select a platform"
               emptyText="No platforms available"
               disabled={disabled}
@@ -1097,6 +1106,10 @@ const CREDENTIAL_KEYS = [
   "feishuMode",
   "dingClientId",
   "dingClientSecret",
+  "wecomBotId",
+  "wecomSecret",
+  "qqAppId",
+  "qqAppSecret",
   "ircServer",
   "ircPort",
   "ircNick",
@@ -1108,6 +1121,7 @@ const CREDENTIAL_KEYS = [
   "ncDmRooms",
   "synIncomingUrl",
   "synToken",
+  "imPassword",
 ] as const;
 type CredentialKey = (typeof CREDENTIAL_KEYS)[number];
 interface CredentialField {
@@ -1227,6 +1241,16 @@ function credentialFields(platform: ChannelAgentPlatform): CredentialField[] {
         { key: "dingClientId", label: "Client ID (AppKey)" },
         { key: "dingClientSecret", label: "Client secret (AppSecret)", secret: true },
       ];
+    case "wecom":
+      return [
+        { key: "wecomBotId", label: "Bot ID" },
+        { key: "wecomSecret", label: "Secret", secret: true },
+      ];
+    case "qq":
+      return [
+        { key: "qqAppId", label: "AppID" },
+        { key: "qqAppSecret", label: "AppSecret", secret: true },
+      ];
     case "irc":
       return [
         { key: "ircServer", label: "IRC server (TLS)" },
@@ -1248,6 +1272,11 @@ function credentialFields(platform: ChannelAgentPlatform): CredentialField[] {
         { key: "synIncomingUrl", label: "Incoming webhook URL (https)", secret: true },
         { key: "synToken", label: "Outgoing webhook token", secret: true },
         CALLBACK_FIELD,
+      ];
+    case "imessage":
+      return [
+        { key: "serverUrl", label: "BlueBubbles server URL" },
+        { key: "imPassword", label: "Server password", secret: true },
       ];
     case "discord":
       return [
@@ -1283,6 +1312,29 @@ function RevealButton({
       </Button>
     </View>
   );
+}
+
+function ImessageHint({ platform }: { platform: ChannelAgentPlatform }) {
+  if (platform !== "imessage") return null;
+  return (
+    <Text style={settingsStyles.rowHint}>
+      This computer asks your BlueBubbles server for new messages; no public callback is needed. Use
+      https, or http only on this computer or your private network. List people by the phone number
+      or email they message from. List a group by its chat GUID; one-to-one chats need no channel
+      ID. Text only.
+    </Text>
+  );
+}
+
+const SERVICE_HINTS: Partial<Record<string, string>> = {
+  wecom:
+    "No public callback is needed. Create a smart bot in long connection mode and list people by user ID. In a group it answers when mentioned.",
+  qq: "No public callback is needed. IDs are QQ openids, so pairing is the easy way to add a person. QQ only allows replies for 60 minutes (groups: 5) after a message.",
+};
+
+function ServiceHint({ platform }: { platform: string }) {
+  const hint = SERVICE_HINTS[platform];
+  return hint ? <Text style={settingsStyles.rowHint}>{hint}</Text> : null;
 }
 
 function ChannelCredentialFields({ model }: { model: ChannelSetupForm }) {
@@ -1399,6 +1451,7 @@ function ChannelCredentialFields({ model }: { model: ChannelSetupForm }) {
           message is answered only within that time.
         </Text>
       ) : null}
+      <ServiceHint platform={draft.platform} />
       {draft.platform === "irc" ? (
         <Text style={settingsStyles.rowHint}>
           This computer connects out over TLS; no public callback is needed. A nickname is not an
@@ -1424,6 +1477,7 @@ function ChannelCredentialFields({ model }: { model: ChannelSetupForm }) {
           list people by their numeric Synology user ID. No room IDs are needed.
         </Text>
       ) : null}
+      <ImessageHint platform={draft.platform} />
       {draft.platform === "telegram" ? (
         <Text style={settingsStyles.rowHint}>
           This computer polls your bot. Existing webhooks are preserved; migrate them explicitly

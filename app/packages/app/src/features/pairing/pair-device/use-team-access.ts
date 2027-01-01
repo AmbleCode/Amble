@@ -60,6 +60,8 @@ interface UseTeamAccessInput {
   busy: boolean;
   buildDownloadsSupported?: boolean;
   run: RunAccessAction;
+  /** Run before a link is made: it travels over Relay. */
+  turnOnRelay: () => Promise<void>;
   setStatus: (message: string) => void;
 }
 
@@ -71,6 +73,7 @@ export function useTeamAccess({
   busy,
   buildDownloadsSupported = false,
   run,
+  turnOnRelay,
   setStatus,
 }: UseTeamAccessInput) {
   const { t } = useTranslation();
@@ -162,6 +165,7 @@ export function useTeamAccess({
         return;
       }
       void run(async (publish) => {
+        await turnOnRelay();
         const name = teamName.trim();
         const chosen = targets.filter((item) =>
           selectedTargets.includes(`${item.workspaceId}:${item.scriptName}`),
@@ -200,6 +204,7 @@ export function useTeamAccess({
     },
     [
       run,
+      turnOnRelay,
       clientPreview,
       teamName,
       teamExpiry,
@@ -288,6 +293,7 @@ export function useTeamAccess({
         return;
       }
       void run(async (publish) => {
+        await turnOnRelay();
         const invitation = (await clientPreview.teamInvitation!({ teamId }))!;
         const link = teamInvitationLink({
           code: invitation.code,
@@ -300,7 +306,7 @@ export function useTeamAccess({
         await refresh();
       });
     },
-    [run, clientPreview, setStatus, t],
+    [run, turnOnRelay, clientPreview, setStatus, t],
   );
 
   const copyTeamLink = useCallback(() => {

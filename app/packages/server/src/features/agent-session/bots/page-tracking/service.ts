@@ -67,6 +67,8 @@ export interface TrackingPorts {
   store: TrackingStore;
   /** True when the Bot exists, is Owner-bound and may be used now. */
   authorizeBot(botId: string): Promise<boolean>;
+  /** A paused Bot: scheduled checks wait. Checks the Owner starts still run. */
+  held?(botId: string): Promise<boolean>;
   access: AccessPorts;
   /** One note in the Bot's own conversation, through the existing notification row. */
   notify(botId: string, text: string): Promise<void>;
@@ -504,6 +506,7 @@ export class BotsTrackingService {
         // Re-read: the Owner may have paused or removed it while earlier checks ran.
         const current = (await this.load()).records.find((row) => row.id === id);
         if (current?.status !== "active" || current.needsSignIn) continue;
+        if (await this.ports.held?.(current.botId)) continue;
         await this.runCheck(id, "schedule");
       }
     } catch (error) {

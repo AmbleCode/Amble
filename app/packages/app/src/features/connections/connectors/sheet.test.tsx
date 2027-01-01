@@ -22,6 +22,7 @@ import type {
 vi.mock("react-i18next", async () => {
   const { connectorsResources: resources } = await import("@/i18n/resources/connectors");
   return {
+    initReactI18next: { type: "3rdParty", init() {} },
     useTranslation: () => ({
       t: (key: string, values: Record<string, unknown> = {}) => {
         const template = key.startsWith("connectors.")
@@ -926,9 +927,7 @@ describe("tool list (ADR-0334)", () => {
   it("shows no tool list before the app is connected, only the way to set it up", () => {
     dialog("needs-sign-in");
     expect(screen.queryByTestId("connector-tools-github")).toBeNull();
-    expect(
-      screen.getByText("Connect its app tools to see what GitHub's server offers."),
-    ).toBeTruthy();
+    expect(screen.getByText("From GitHub's server")).toBeTruthy();
     expect(screen.getByText("Set up app tools")).toBeTruthy();
   });
 });

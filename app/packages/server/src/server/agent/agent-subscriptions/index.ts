@@ -138,6 +138,12 @@ export interface QueuedMessageDroppedInput {
 }
 
 export interface AgentSubscriptionsDependencies extends SubscriptionObservation {
+  /** How a card Amble put in the target's chat can be answered; absent for a provider request. */
+  hostPrompt?(
+    subscriberAgentId: string,
+    targetAgentId: string,
+    requestId: string,
+  ): Promise<"owner-only" | "parent-may-answer" | undefined>;
   store: AgentSubscriptionStore;
   messages(): SubscriptionMessages;
   callerIsActive(agentId: string): Promise<boolean>;
@@ -574,8 +580,18 @@ export function createAgentSubscriptions(deps: AgentSubscriptionsDependencies): 
   }): Promise<void> {
     const serverId = input.targetServerId ?? deps.serverId;
     if (input.watch) input.watch.activeDeliveries += 1;
+    // Another bot's result waits until the asker is idle; it never steers a running turn.
+    const peer = input.watch?.record.peer === true;
     try {
       const checks = await receiptsFor(input);
+      const hostPrompt =
+        input.permissionRequest && input.targetServerId === null
+          ? await deps.hostPrompt?.(
+              input.subscriberAgentId,
+              input.targetAgentId,
+              input.permissionRequest.id,
+            )
+          : undefined;
       const receipt = await deps.messages().enqueue({
         recipientId: input.subscriberAgentId,
         messageId: input.messageId,
@@ -588,7 +604,8 @@ export function createAgentSubscriptions(deps: AgentSubscriptionsDependencies): 
           error: input.error,
           permissionRequest: input.permissionRequest,
           undeliveredMessageId: input.undeliveredMessageId,
-          peer: input.watch?.record.peer === true,
+          peer,
+          hostPrompt,
           checks,
         }),
         source: {
@@ -600,13 +617,18 @@ export function createAgentSubscriptions(deps: AgentSubscriptionsDependencies): 
         },
         // The owner chooses. A steer waits for turn end when the provider cannot steer, and an
         // interrupt waits while the recipient has a permission request open.
-        activeTurnBehavior: replySettingBehavior(deps.replyDelivery?.()),
+        activeTurnBehavior: peer ? "queue" : replySettingBehavior(deps.replyDelivery?.()),
         unarchive: false,
       });
       const acknowledged = receipt.dispatched.catch((error) => {
         if (!(error instanceof DOMException) || error.name !== "AbortError") throw error;
       });
-      if (input.awaitDispatch === false) {
+      // A peer notice can wait a long time. The queue has saved it, so end this one-shot watch
+      // now; otherwise a follow-up handoff made meanwhile would be removed with it.
+      if (input.awaitDispatch === false || peer) {
+        void acknowledged.catch((error) => {
+          deps.logger.warn({ err: error }, "A queued agent notice was not delivered");
+        });
         return;
       }
       if (input.signal) {

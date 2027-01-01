@@ -10,6 +10,7 @@ const fixture = vi.hoisted(() => ({
   unlisten: vi.fn(),
   replace: vi.fn(),
   importLink: vi.fn(async () => ({ status: "connected", serverId: "computer" })),
+  showMessage: vi.fn(),
 }));
 vi.mock("expo-router", () => ({ useRouter: () => ({ replace: fixture.replace }) }));
 vi.mock("@/constants/platform", () => ({ isNative: false }));
@@ -36,6 +37,11 @@ vi.mock("@/runtime/host-runtime", () => ({
   getHostRuntimeStore: () => ({ importConnectionLink: fixture.importLink }),
 }));
 vi.mock("@/utils/host-routes", () => ({ buildOpenProjectRoute: () => "/open-project" }));
+vi.mock("@/utils/show-message", () => ({ showMessage: fixture.showMessage }));
+vi.mock("@/utils/pairing-error", () => ({
+  pairingErrorMessage: (error: Error) => `explained ${error.message}`,
+}));
+vi.mock("@/i18n/i18next", () => ({ i18n: { t: (key: string) => key } }));
 
 beforeEach(() => {
   fixture.pending = null;
@@ -62,4 +68,17 @@ it("takes a team invitation to the page where it is accepted", async () => {
   render(<DesktopInvitationLinkListener />);
   await waitFor(() => expect(fixture.replace).toHaveBeenCalledWith("/join#teaminvite=abc"));
   expect(fixture.importLink).not.toHaveBeenCalled();
+});
+
+it("says why a link that opened the desktop app did not pair", async () => {
+  fixture.pending = "lyre://pair#offer=used";
+  fixture.importLink.mockRejectedValueOnce(new Error("OWNER_INVITATION_DENIED"));
+  render(<DesktopInvitationLinkListener />);
+  await waitFor(() =>
+    expect(fixture.showMessage).toHaveBeenCalledWith(
+      "pairing.link.alert.failedTitle",
+      "explained OWNER_INVITATION_DENIED",
+    ),
+  );
+  expect(fixture.replace).not.toHaveBeenCalled();
 });

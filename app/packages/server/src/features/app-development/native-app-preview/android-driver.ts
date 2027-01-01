@@ -26,7 +26,6 @@ import {
   inspectWearChoices,
   wearTarget,
   wearRequirements,
-  wearViewOnly,
   type WearPreviewChoice,
 } from "./wear-selection.js";
 import type { NativePreviewRequirement } from "@getpaseo/protocol/native-preview-control";
@@ -518,7 +517,7 @@ export function createSystemAndroidPreviewDriver(options: {
           phase: input.phase,
         });
         return {
-          ...(watch ? wearViewOnly(running) : running),
+          ...running,
           async stop() {
             await running.stop();
             ports.delete(port);

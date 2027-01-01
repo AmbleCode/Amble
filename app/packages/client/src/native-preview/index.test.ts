@@ -293,3 +293,46 @@ test("a host that refuses the video open is reopened as before, without video", 
   expect(channel.stream).toBeUndefined();
   channel.close();
 });
+
+test("a paid plan refusal keeps its code; other denials are not echoed", async () => {
+  for (const [code, shown] of [
+    ["PREVIEW_PAID_REQUIRED", "PREVIEW_PAID_REQUIRED"],
+    ["PREVIEW_ACCESS_DENIED", "PREVIEW_ACCESS_DENIED"],
+  ] as const) {
+    for (const liveVideo of [false, true]) {
+      let opens = 0;
+      await expect(
+        createNativeSimulatorChannel({
+          offer: offer(),
+          credential: "credential",
+          target: { workspaceId: "workspace", scriptName: "app" },
+          targetId: "sim-1",
+          grant: "control",
+          expectedProjectId: "project",
+          liveVideo,
+          openChannel: async () => {
+            opens++;
+            const listeners = new Set<(data: string | ArrayBuffer) => void>();
+            return {
+              send: async () => {
+                queueMicrotask(() =>
+                  listeners.forEach((listener) =>
+                    listener(JSON.stringify({ type: "lyre.preview.denied", code })),
+                  ),
+                );
+              },
+              message: (listener) => {
+                listeners.add(listener);
+                return () => listeners.delete(listener);
+              },
+              closed: () => () => {},
+              close: () => {},
+            };
+          },
+        }),
+      ).rejects.toThrow(shown);
+      // A plan refusal is final: asking again without video cannot change it.
+      if (code === "PREVIEW_PAID_REQUIRED") expect(opens).toBe(1);
+    }
+  }
+});

@@ -8,7 +8,14 @@ function setup(options: { local?: boolean; isolation?: "claude" | "opencode" } =
   const createSession = vi.fn();
   const source = {
     getClient: () => ({ provider: "claude", createSession }),
-    getCatalog: async () => [{ provider: "claude", id: "m1", label: "M1" }],
+    getCatalog: async () => [
+      {
+        provider: "claude",
+        id: "m1",
+        label: "M1",
+        thinkingOptions: [{ id: "high", label: "High" }],
+      },
+    ],
     getInferenceConfig: () => ({
       isolation: options.isolation ?? "claude",
       providerOptions: {},
@@ -77,6 +84,20 @@ describe("screen ask on the host", () => {
     expect(sent).toContain("earlierTurns");
     expect(sent).toContain("question 9 ");
     expect(sent).not.toContain("question 0 ");
+  });
+
+  it("starts the session with a chosen effort, only when the model has it", async () => {
+    const { session, emitted, createSession } = setup();
+    createSession.mockRejectedValue(new Error("stop here"));
+    await session.handle({ ...ask, thinkingOptionId: "max" });
+    expect(createSession).not.toHaveBeenCalled();
+    expect(emitted[0]).toMatchObject({ payload: { error: "SOURCE_DENIED" } });
+    await session.handle({ ...ask, thinkingOptionId: "high" });
+    expect(createSession).toHaveBeenCalledWith(
+      expect.objectContaining({ thinkingOptionId: "high" }),
+      undefined,
+      { persistSession: false },
+    );
   });
 
   it("starts an unsaved session with no tools or MCP servers and returns a code on failure", async () => {

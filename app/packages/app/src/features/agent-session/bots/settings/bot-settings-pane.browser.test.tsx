@@ -10,7 +10,7 @@ import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { darkTheme, lightTheme } from "@/styles/theme";
-import { DotSettings, type DotsWorkspaceActions } from "../dot-home";
+import { DotSettings, type BotSettingsTools, type DotsWorkspaceActions } from "../dot-home";
 import { emptyDotsData, type Dot, type DotsData } from "../model";
 import { useSessionStore } from "@/stores/session-store";
 import { useBotsRosterPreferences } from "./roster-preferences";
@@ -198,6 +198,7 @@ async function renderPane(
     height?: number;
     saved?: DotsData;
     shown?: Dot;
+    tools?: BotSettingsTools;
   } = {},
 ) {
   await mount(options.width ?? 1200, options.height ?? 900, options.mode ?? "dark");
@@ -210,6 +211,7 @@ async function renderPane(
           actions={paneActions}
           close={close}
           placement={options.placement ?? "bar"}
+          tools={options.tools}
         />
       </Shell>,
     );
@@ -302,6 +304,53 @@ test("status rows stay absent until the computer advertises them", async () => {
   expect(page.getByTestId("bot-settings-status").query()).toBeNull();
   expect(page.getByText("Notifications", { exact: true }).query()).toBeNull();
 });
+
+// The Status card with every row, for the owner to look at. Active and the counts are sample
+// values: no computer can pause one Bot yet, so the app itself supplies no pause row.
+const STATUS_EVIDENCE = ".vitest-screenshots/bot-status-20261230";
+for (const mode of ["dark", "light"] as const) {
+  for (const width of [1200, 390]) {
+    test(`capture bot status card ${mode} ${width}`, async () => {
+      useSessionStore.setState({
+        sessions: { host: { serverInfo: { features: { botPause: true } } } } as never,
+      });
+      const setLevel = vi.fn();
+      await renderPane(actions(), {
+        width,
+        mode,
+        height: width >= 900 ? 1200 : 844,
+        placement: width >= 900 ? "bar" : "sheet",
+        shown: {
+          ...dot,
+          computerBinding: { serverId: "host", workspaceId: "w", source: null },
+        } as Dot,
+        tools: {
+          settingsHost: {
+            pause: { paused: false, pending: false, failure: null, setPaused: vi.fn() },
+            notifications: {
+              level: "all",
+              levels: ["all", "none"],
+              hint: "For this Bot's chats on this device. Sidebar badges always show.",
+              pending: false,
+              failure: null,
+              setLevel,
+            },
+            activity: { running: 1, needsInput: 2, queued: 0, finished: 14, open: vi.fn() },
+          },
+        },
+      });
+      // A phone draws one long form; a wide pane keeps the card on its Profile page.
+      if (width >= 900) await openPage("Profile");
+      const card = page.getByTestId("bot-settings-status");
+      await expect.element(card).toBeVisible();
+      await expect
+        .element(page.getByText("1 running · 2 waiting on you · 14 finished"))
+        .toBeVisible();
+      card.element().scrollIntoView({ block: width >= 900 ? "center" : "start" });
+      await page.screenshot({ path: `${STATUS_EVIDENCE}/bot-status-${width}-${mode}.png` });
+    });
+  }
+}
 
 // Design evidence for the 2026-12-03 redesign: the pane at four widths in both themes. Vite's fs
 // allow list keeps writes inside the app; the folder is copied to the evidence root after the run.

@@ -283,7 +283,10 @@ export function chromiumExecutable(key: ChromiumKey, env: BrowserEnvironment): s
   const spec = BY_KEY.get(key);
   if (!spec) return null;
   const p = pathFor(env.platform);
-  if (env.platform === "darwin") return env.isFile(spec.macApp) ? spec.macApp : null;
+  if (env.platform === "darwin") {
+    const own = p.join(env.homedir, spec.macApp);
+    return [spec.macApp, own].find((c) => env.isFile(c)) ?? null;
+  }
   if (env.platform === "win32") {
     const bases = [
       env.env.PROGRAMFILES || "C:\\Program Files",

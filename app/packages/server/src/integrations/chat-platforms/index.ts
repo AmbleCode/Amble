@@ -21,6 +21,16 @@ import {
   interceptTelegramCode,
   type TelegramCall,
 } from "./telegram-prompts.js";
+import {
+  STOP_ENDED_NOTICE,
+  TELEGRAM_STOP_ACTION,
+  createTelegramLiveMessage,
+  telegramLiveTimings,
+  type TelegramLiveMessage,
+  type TelegramLiveTimings,
+  type TelegramStopRegistry,
+} from "./telegram-live.js";
+import { TELEGRAM_UNREADABLE_NOTICE, receiveTelegramAttachments } from "./telegram-files.js";
 import { TELEGRAM_TOPIC_GONE, isPrivateTelegramChat, isTopicGoneError } from "./telegram-topics.js";
 import {
   createTelegramTopicStore,
@@ -46,6 +56,8 @@ import { createEmailTransport } from "./email.js";
 import { createSmsTransport } from "./sms.js";
 import { createIrcTransport } from "./irc.js";
 import { createDingTalkTransport } from "./dingtalk.js";
+import { createWeComTransport } from "./wecom.js";
+import { createQqTransport } from "./qq.js";
 import { createFeishuTransport } from "./feishu.js";
 import { createRocketChatTransport } from "./rocketchat.js";
 import { createZulipTransport } from "./zulip.js";
@@ -57,6 +69,7 @@ import { createGoogleChatTransport } from "./google-chat.js";
 import { createWhatsAppCloudTransport } from "./whatsapp-cloud.js";
 import { createNextcloudTalkTransport } from "./nextcloud-talk.js";
 import { createSynologyChatTransport } from "./synology-chat.js";
+import { createBlueBubblesTransport } from "./bluebubbles.js";
 
 interface FactoryDependencies {
   teams?: typeof createTeamsAdapter;
@@ -69,6 +82,8 @@ interface FactoryDependencies {
   telegramRecoveryDelayMs?: number;
   /** Quiet wait for the continuation of a split Telegram paste; tests shorten it. */
   telegramSplitPasteQuietMs?: number;
+  /** When the working message appears and how often it is edited; tests shorten them. */
+  telegramLiveTimings?: TelegramLiveTimings;
   extra?: ExtraPlatformDependencies;
 }
 const delay = (signal: AbortSignal, milliseconds: number) =>
@@ -80,6 +95,10 @@ const TELEGRAM_APPROVAL_SCOPE: Partial<Record<string, "session" | "always">> = {
   [TELEGRAM_APPROVE_SESSION_ACTION]: "session",
   [TELEGRAM_APPROVE_ALWAYS_ACTION]: "always",
 };
+/** Commands Telegram delivers as slash commands rather than as messages. */
+const TELEGRAM_COMMANDS = ["/stop", "/new", "/status", "/restart"];
+const TELEGRAM_BARE_COMMAND = /^(?:\/?stop|\/(?:new|status|restart))(?:@\w+)?$/iu;
+type InboundAttached = Pick<ChannelDelivery["message"], "images" | "files">;
 const TEAMS_CHAT_KIND = { personal: "dm", channel: "group", groupChat: "group" } as const;
 function teamsConversationType(value: unknown): keyof typeof TEAMS_CHAT_KIND | undefined {
   return value === "personal" || value === "channel" || value === "groupChat" ? value : undefined;
@@ -105,9 +124,12 @@ export function createChatPlatformTransportFactory(
       rocketchat: createRocketChatTransport,
       feishu: createFeishuTransport,
       dingtalk: createDingTalkTransport,
+      wecom: createWeComTransport,
+      qq: createQqTransport,
       irc: createIrcTransport,
       "nextcloud-talk": createNextcloudTalkTransport,
       "synology-chat": createSynologyChatTransport,
+      imessage: createBlueBubblesTransport,
     }[config.platform as string];
     if (extra) return extra(options, { fetch: deps.fetch, ...deps.extra });
     const lifetime = new AbortController();
@@ -138,6 +160,7 @@ export function createChatPlatformTransportFactory(
     let teamsReference: TeamsConversationReference | undefined;
     const background = new Set<Promise<unknown>>();
     const codeCards = createCodeCardTracker();
+    const stops: TelegramStopRegistry = new Map();
     const splitPaste = createSplitPasteMerger({ quietMs: deps.telegramSplitPasteQuietMs });
     const verifyTeams = deps.verifyTeamsToken ?? createTeamsTokenVerifier();
     const setState = (value: typeof state, code?: string) => {
@@ -329,7 +352,12 @@ export function createChatPlatformTransportFactory(
             })
           : undefined);
       const messageId = raw.message_id;
-      if (token && typeof messageId === "number" && !/^\/?stop$/iu.test(inputText.trim())) {
+      if (
+        token &&
+        typeof messageId === "number" &&
+        inputText.trim() &&
+        !TELEGRAM_BARE_COMMAND.test(inputText.trim())
+      ) {
         await interceptTelegramCode(
           {
             prompts,
@@ -372,8 +400,9 @@ export function createChatPlatformTransportFactory(
       route: InboundRoute;
       inputText: string;
       surface: ChannelDelivery["prompts"];
+      attached: InboundAttached;
     }) {
-      const { thread, message, route, inputText, surface } = input;
+      const { thread, message, route, inputText, surface, attached } = input;
       if (inputText.length > 40_000 || !Number.isFinite(message.metadata.dateSent.getTime()))
         throw new Error("CHANNEL_MESSAGE_INVALID");
       setState("online");
@@ -388,6 +417,7 @@ export function createChatPlatformTransportFactory(
           text,
           surface,
           route.chatKind,
+          attached,
         );
       };
       // Only authorized senders reach this point, so unauthorized text is never held.
@@ -396,7 +426,8 @@ export function createChatPlatformTransportFactory(
           key: JSON.stringify([thread.id, message.author.userId]),
           text: inputText,
           deliver,
-          bypass: /^\/?stop$/iu.test(inputText.trim()),
+          bypass:
+            TELEGRAM_BARE_COMMAND.test(inputText.trim()) || !!attached.images || !!attached.files,
         });
       else await deliver(inputText);
     }
@@ -404,7 +435,8 @@ export function createChatPlatformTransportFactory(
       if (closed || signal.aborted || !adapter || !allowedAuthor(message)) return;
       const raw = record(message.raw);
       if (config.platform === "telegram") followTelegramTopic(message, raw);
-      if (!inputText.trim()) return;
+      const attachments = telegramAttachments(message, raw);
+      if (!inputText.trim() && !attachments.length) return;
       const route = resolveRoute(thread, message, raw);
       if (!route || !(await authorizeInbound(thread, message, route))) return;
       // Authorized above, before the text was read. While this author has an open code prompt,
@@ -427,7 +459,49 @@ export function createChatPlatformTransportFactory(
       } else if (config.platform === "discord" && prompts) {
         surface = createDiscordPromptSurface({ thread });
       }
-      await deliverInbound({ thread, message, route, inputText, surface });
+      // Downloaded only now: the sender is admitted and this is not a one-time code.
+      const received = await receiveAttached(thread, inputText, attachments);
+      if (!received) return;
+      await deliverInbound({
+        thread,
+        message,
+        route,
+        inputText: received.text,
+        surface,
+        attached: received.attached,
+      });
+    }
+    const telegramAttachments = (message: Message, raw: Record<string, unknown>) =>
+      config.platform === "telegram" && !raw.sticker ? (message.attachments ?? []) : [];
+    async function receiveAttached(
+      thread: Thread,
+      inputText: string,
+      attachments: Message["attachments"],
+    ): Promise<{ text: string; attached: InboundAttached } | undefined> {
+      if (!attachments.length) return { text: inputText, attached: {} };
+      if (config.credentials.platform !== "telegram" || !telegramCall) return undefined;
+      const { images, files, skipped } = await receiveTelegramAttachments({
+        attachments,
+        token: config.credentials.botToken,
+        call: telegramCall,
+        fetch: deps.fetch ?? fetch,
+        signal,
+      });
+      if (!images.length && !files.length && !inputText.trim()) {
+        await thread.post({ raw: TELEGRAM_UNREADABLE_NOTICE });
+        return undefined;
+      }
+      const label = files.length
+        ? `[File: ${files.map((file) => file.name).join(", ")}]`
+        : "[Photo]";
+      const note = skipped ? "\n\n[An attachment could not be received.]" : "";
+      return {
+        text: `${inputText.trim() || label}${note}`,
+        attached: {
+          ...(images.length ? { images } : {}),
+          ...(files.length ? { files } : {}),
+        },
+      };
     }
     async function dispatch(
       thread: Thread,
@@ -437,7 +511,9 @@ export function createChatPlatformTransportFactory(
       inputText: string,
       surface: ChannelDelivery["prompts"],
       chatKind: ChatKind,
+      attached: InboundAttached,
     ) {
+      let live: TelegramLiveMessage | undefined;
       await options.onMessage({
         message: {
           eventId: message.id,
@@ -449,7 +525,14 @@ export function createChatPlatformTransportFactory(
           text: inputText,
           occurredAt: message.metadata.dateSent.toISOString(),
           chatKind,
+          ...attached,
         },
+        ...(config.platform === "telegram" && telegramCall
+          ? {
+              progress: (stop: () => Promise<void>) =>
+                (live = telegramProgress(thread, message, telegramCall!, stop)),
+            }
+          : {}),
         ...(surface ? { prompts: surface } : {}),
         reply: async (text, replySignal) => {
           if (closed || signal.aborted || replySignal.aborted)
@@ -461,6 +544,10 @@ export function createChatPlatformTransportFactory(
           for (const part of splitReply(plain)) {
             if (closed || signal.aborted || replySignal.aborted)
               throw new Error("CHANNEL_GRANT_REVOKED");
+            if (first && (await live?.settle(part))) {
+              first = false;
+              continue;
+            }
             if (config.platform === "telegram") await postTelegram(thread, message, part, first);
             else await thread.post({ raw: part });
             first = false;
@@ -469,6 +556,41 @@ export function createChatPlatformTransportFactory(
       });
       if (!closed && !signal.aborted) await thread.subscribe();
     }
+    function telegramRoute(thread: Thread, message: Message) {
+      const target = (adapter as ReturnType<typeof createTelegramAdapter>).decodeThreadId(
+        thread.id,
+      ) as { chatId: string; messageThreadId?: number };
+      const routing = routeOf.get(message);
+      const route = telegramSendRoute({
+        chatId: target.chatId,
+        messageThreadId: target.messageThreadId ?? routing?.adopted,
+        directMessagesTopicId: routing?.direct,
+      });
+      return { target, routing, route };
+    }
+    function telegramProgress(
+      thread: Thread,
+      message: Message,
+      call: TelegramCall,
+      stop: () => Promise<void>,
+    ) {
+      const { target, route } = telegramRoute(thread, message);
+      const messageId = record(message.raw).message_id;
+      return createTelegramLiveMessage({
+        call,
+        chatId: target.chatId,
+        userId: message.author.userId,
+        route: { ...route },
+        ...(config.replyAnchor === true && typeof messageId === "number"
+          ? { anchorMessageId: messageId }
+          : {}),
+        stops,
+        stop,
+        signal,
+        timings:
+          deps.telegramLiveTimings ?? telegramLiveTimings(isPrivateTelegramChat(target.chatId)),
+      });
+    }
     /**
      * One Telegram reply part. With the reply anchor on, the first part replies to the message
      * that started the turn. A topic that no longer exists is retried once in a private chat
@@ -476,17 +598,9 @@ export function createChatPlatformTransportFactory(
      * reply is not posted anywhere else.
      */
     async function postTelegram(thread: Thread, message: Message, text: string, first: boolean) {
-      const target = (adapter as ReturnType<typeof createTelegramAdapter>).decodeThreadId(
-        thread.id,
-      ) as { chatId: string; messageThreadId?: number };
+      const { target, routing, route } = telegramRoute(thread, message);
       const messageId = record(message.raw).message_id;
       const anchored = config.replyAnchor === true && first && typeof messageId === "number";
-      const routing = routeOf.get(message);
-      const route = telegramSendRoute({
-        chatId: target.chatId,
-        messageThreadId: target.messageThreadId ?? routing?.adopted,
-        directMessagesTopicId: routing?.direct,
-      });
       const routed = Object.keys(route).length > 0;
       try {
         // The SDK thread only knows the topic in its own id: an adopted or native DM topic needs
@@ -781,6 +895,32 @@ export function createChatPlatformTransportFactory(
         },
       );
     }
+    /** The Stop button on the working message: only the turn's author may press it. */
+    function registerTelegramStop(sdkChat: Chat) {
+      sdkChat.onAction([TELEGRAM_STOP_ACTION], async (event) => {
+        if (closed || signal.aborted || !adapter || !telegramCall) return;
+        const target = (adapter as ReturnType<typeof createTelegramAdapter>).decodeThreadId(
+          event.threadId,
+        );
+        if (
+          event.user.isBot ||
+          !accessAdmits(config, {
+            userId: event.user.userId,
+            channelId: target.chatId,
+            chatKind: isPrivateTelegramChat(target.chatId) ? "dm" : "group",
+            topicId: (target as { messageThreadId?: number }).messageThreadId,
+          })
+        )
+          return;
+        const request = event.value ? stops.get(event.value) : undefined;
+        if (request?.chatId === target.chatId && request.userId === event.user.userId)
+          return request.stop();
+        await telegramCall("sendMessage", {
+          chat_id: target.chatId,
+          text: request ? "That request is not yours." : STOP_ENDED_NOTICE,
+        }).catch(() => undefined);
+      });
+    }
     /** Wires the message, slash-command and approval handlers onto a fresh SDK chat. */
     function registerChatHandlers(sdkChat: Chat) {
       // Handler argument three belongs to the SDK (message context or DM
@@ -790,14 +930,22 @@ export function createChatPlatformTransportFactory(
       sdkChat.onSubscribedMessage(receiveMessage);
       sdkChat.onDirectMessage(receiveMessage);
       // Telegram routes native slash commands separately from messages.
-      // Re-enter the same authenticated sender/thread admission for /stop.
-      sdkChat.onSlashCommand("/stop", async (event) => {
-        if (closed || signal.aborted || config.platform !== "telegram" || !chat || !adapter) return;
-        const message = (adapter as ReturnType<typeof createTelegramAdapter>).parseMessage(
-          event.raw as Parameters<ReturnType<typeof createTelegramAdapter>["parseMessage"]>[0],
-        );
-        await receive(chat.thread(message.threadId), message, "/stop");
-      });
+      // Re-enter the same authenticated sender/thread admission for Amble's own commands.
+      for (const command of TELEGRAM_COMMANDS)
+        sdkChat.onSlashCommand(command, async (event) => {
+          if (closed || signal.aborted || config.platform !== "telegram" || !chat || !adapter)
+            return;
+          const message = (adapter as ReturnType<typeof createTelegramAdapter>).parseMessage(
+            event.raw as Parameters<ReturnType<typeof createTelegramAdapter>["parseMessage"]>[0],
+          );
+          const rest = event.text?.trim();
+          await receive(
+            chat.thread(message.threadId),
+            message,
+            rest ? `${command} ${rest}` : command,
+          );
+        });
+      if (config.platform === "telegram") registerTelegramStop(sdkChat);
       if (config.platform === "telegram" && options.prompts)
         registerTelegramApprovals(sdkChat, options.prompts);
     }

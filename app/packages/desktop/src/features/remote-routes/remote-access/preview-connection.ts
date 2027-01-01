@@ -1,3 +1,4 @@
+import { fromAmbleWire } from "@getpaseo/protocol/amble-wire-names";
 import { pinnedOwnerPreviewOffer } from "@getpaseo/protocol/owner-preview";
 import { ownerConnections } from "./store.js";
 import { ownerRequest } from "./owner-channel.js";
@@ -17,7 +18,7 @@ export function noteOwnerServerInfo(serverId: string, data: unknown): void {
     };
   } | null;
   try {
-    frame = JSON.parse(data);
+    frame = fromAmbleWire(JSON.parse(data));
   } catch {
     return;
   }

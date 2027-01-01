@@ -18,16 +18,9 @@ function readServerList(name) {
   return [...source.slice(open, close).matchAll(/"([^"]+)"/g)].map((match) => match[1]);
 }
 
-test("the shipped add-ons are built as JavaScript with their manifest", () => {
-  assert.deepEqual(buildBundledAddons(), ["genui"]);
-  const genui = path.join(OUTPUT, "genui");
-  for (const name of ["amble-plugin.json", "index.client.js", "index.server.js", "LICENSE"]) {
-    assert.ok(fs.existsSync(path.join(genui, name)), name);
-  }
-  const typescript = fs
-    .readdirSync(OUTPUT, { recursive: true })
-    .filter((name) => /\.(?:[cm]?ts|tsx)$/.test(name));
-  assert.deepEqual(typescript, []);
+test("no add-on is built into the app, and the folder the packages copy is still made", () => {
+  assert.deepEqual(buildBundledAddons(), []);
+  assert.deepEqual(fs.readdirSync(OUTPUT), []);
 });
 
 test("every desktop package ships the built add-on folder", () => {

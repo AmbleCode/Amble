@@ -36,3 +36,14 @@ export {
   type ConnectorToolLister,
   type RawConnectorTool,
 } from "./tools.js";
+export {
+  CONNECTOR_AVAILABILITY_FILE,
+  connectorAvailabilityPath,
+  getAgentConnectorAvailability,
+  isConnectorDisabledForAgent,
+  readConnectorAvailability,
+  setAgentConnectorAvailability,
+  type AgentConnectorAvailabilitySnapshot,
+  type ConnectorAvailabilityRead,
+  type SetConnectorAvailabilityResult,
+} from "./availability.js";

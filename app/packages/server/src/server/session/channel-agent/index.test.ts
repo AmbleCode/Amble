@@ -197,3 +197,39 @@ it("answers Telegram topic requests with the fixed outcome and never platform te
     },
   ]);
 });
+
+it("leaves platforms added in 0.2.10 out of an older client's list", async () => {
+  const emit = vi.fn();
+  const service = {
+    async list() {
+      return ["telegram", "imessage", "wecom", "qq"].map((platform) => ({
+        platform,
+        connectionId: platform,
+        enabled: true,
+        mode: "chat" as const,
+        projectId: null,
+        provider: "claude",
+        allowedUserIds: ["alice"],
+        allowedChannelIds: ["room"],
+        state: "online" as const,
+      }));
+    },
+    configure: vi.fn(),
+    remove: vi.fn(),
+  };
+  for (const supportsImessage of [() => false, () => true]) {
+    const handle = createChannelAgentSessionHandler({
+      service: service as never,
+      active: () => true,
+      emit,
+      captureManagement,
+      supportsImessage,
+    });
+    await handle({ type: "channel.agent.connections.list.request", requestId: "r" });
+  }
+  expect(
+    emit.mock.calls.map(([sent]) =>
+      sent.payload.connections.map((c: { platform: string }) => c.platform),
+    ),
+  ).toEqual([["telegram"], ["telegram", "imessage", "wecom", "qq"]]);
+});

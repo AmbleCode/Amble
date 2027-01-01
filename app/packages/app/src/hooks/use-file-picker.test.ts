@@ -1,5 +1,15 @@
-import { describe, expect, it } from "vitest";
-import { type PickedFileAccess, selectedFileFromPickerAsset } from "./use-file-picker";
+import { describe, expect, it, vi } from "vitest";
+import {
+  type PickedFileAccess,
+  pickFilesWithDesktopDialog,
+  selectedFileFromPickerAsset,
+} from "./use-file-picker";
+
+const dialog = vi.hoisted(() => ({ open: vi.fn<() => Promise<string[]>>() }));
+vi.mock("@/desktop/host", async (original) => ({
+  ...(await original<object>()),
+  getDesktopHost: () => ({ dialog }),
+}));
 
 const LIMIT = 50 * 1024 * 1024;
 
@@ -65,5 +75,19 @@ describe("native document picker files", () => {
       new Uint8Array([1, 2, 3]),
     );
     expect(files.reads).toEqual(["file:///cache/video.mp4"]);
+  });
+});
+
+describe("desktop dialog files", () => {
+  it.each([
+    ["C:\\Users\\me\\Documents\\SKILL.md", "SKILL.md"],
+    ["\\\\server\\share\\notes\\report.final.pdf", "report.final.pdf"],
+    ["/Users/me/Pictures/icon.ico", "icon.ico"],
+  ])("names %s by its file name", async (path, name) => {
+    dialog.open.mockResolvedValueOnce([path]);
+
+    const [file] = (await pickFilesWithDesktopDialog()) ?? [];
+
+    expect(file?.fileName).toBe(name);
   });
 });

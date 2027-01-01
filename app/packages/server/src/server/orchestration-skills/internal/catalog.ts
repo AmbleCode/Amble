@@ -34,7 +34,6 @@ export interface SkillCatalogItem {
     group: "built-in" | "optional";
     category: string;
     hasScripts: boolean;
-    needsHermes?: boolean;
   };
 }
 

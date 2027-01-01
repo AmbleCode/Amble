@@ -28,6 +28,8 @@ export interface PublishSetupPorts {
   attendance(agentId: string): Promise<PublishSetupAttendance>;
   /** Identity of the running turn, so a card left over from an earlier turn cannot write. */
   turn(agentId: string): unknown;
+  /** Amble permissions off for the owner's own agent: the change is written without a card. */
+  skipApproval?(agentId: string): Promise<boolean>;
   environment: StoreReleaseEnvironment;
 }
 
@@ -190,14 +192,17 @@ export function createPublishSetupService(ports: PublishSetupPorts) {
         throw new PublishSetupError("PUBLISH_SETUP_SECRET");
       if (!turn || ports.turn(access.agentId) !== turn)
         throw new PublishSetupError("PUBLISH_SETUP_NOT_APPROVED");
-      const approved = await ports.approvals.ask({
-        agentId: access.agentId,
-        projectId: access.projectId,
-        cwd: access.cwd,
-        plan,
-        ...(reason ? { reason } : {}),
-        ...(signal ? { signal } : {}),
-      });
+      const skipped = (await ports.skipApproval?.(access.agentId)) === true;
+      const approved =
+        skipped ||
+        (await ports.approvals.ask({
+          agentId: access.agentId,
+          projectId: access.projectId,
+          cwd: access.cwd,
+          plan,
+          ...(reason ? { reason } : {}),
+          ...(signal ? { signal } : {}),
+        }));
       if (!approved) throw new PublishSetupError("PUBLISH_SETUP_NOT_APPROVED");
       const destination = await projectFile(access.cwd, plan.path);
       if (writing.has(destination)) throw new PublishSetupError("PUBLISH_SETUP_BUSY");

@@ -5,6 +5,7 @@ import type { TFunction } from "i18next";
 import { StyleSheet } from "react-native-unistyles";
 import type { SpeechSettingsPatch } from "@getpaseo/protocol/speech/rpc-schemas";
 import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
+import { setByHint } from "./set-by-hint";
 import { SettingsDetailRow } from "./settings-detail-row";
 import { Alert } from "@/components/ui/alert";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
@@ -266,7 +267,7 @@ function FeatureSwitchRow({
 }) {
   const { t } = useTranslation();
   return (
-    <SettingsRow label={label} hint={envVar ? t("settings.voice.setBy", { name: envVar }) : hint}>
+    <SettingsRow label={label} hint={envVar ? setByHint(t, envVar) : hint}>
       <Switch
         value={value}
         onValueChange={onChange}

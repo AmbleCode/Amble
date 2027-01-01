@@ -14,7 +14,7 @@ import mountSource from "./host-sync-mount.tsx?raw";
 import screenSource from "../screen.tsx?raw";
 
 const fixture = vi.hoisted(() => ({
-  hosts: [] as Array<{ serverId: string }>,
+  hosts: [] as Array<{ serverId: string; label: string }>,
   runtimes: {} as Record<string, { client: unknown; connectionEpoch: number; online: boolean }>,
   sessions: {} as Record<string, { client: unknown; serverInfo: unknown }>,
   repository: null as unknown,
@@ -61,7 +61,7 @@ function computer(id: string) {
     document: emptyHostDocument(),
   }));
   const client = { bots };
-  fixture.hosts.push({ serverId: id });
+  fixture.hosts.push({ serverId: id, label: `Computer ${id}` });
   fixture.runtimes[id] = { client, connectionEpoch: 1, online: true };
   fixture.sessions[id] = {
     client,
@@ -99,7 +99,27 @@ test("the new layout's sync mount links a computer and reads its Bots", async ()
   await settle();
   expect(kinds()).toEqual({ one: "linked" });
   expect(host).toHaveBeenCalledWith({ action: "get" });
-  expect(document.querySelector('[data-testid="bot-host-sync"]')).not.toBeNull();
+});
+
+const press = (testID: string) =>
+  act(async () => document.querySelector<HTMLElement>(`[data-testid="${testID}"]`)?.click());
+
+test("a computer that does not answer gets a sidebar notice with Try again and Details", async () => {
+  fixture.repository = createDotsRepository(memory());
+  const { NextBotsHostSync, nextBotsHostNotice } = await import("./host-sync-mount");
+  const host = computer("one");
+  host.mockRejectedValue(new Error("No response to bot.bots.request after 30000ms"));
+  mount(createElement("div", null, createElement(NextBotsHostSync), nextBotsHostNotice));
+  await settle();
+  const notice = () => document.querySelector('[data-testid="bot-host-notice"]')?.textContent ?? "";
+  expect(notice()).toContain("Computer one");
+  expect(notice()).not.toContain("bot.bots.request");
+  await press("bot-host-notice-action-1");
+  expect(notice()).toContain("No response to bot.bots.request after 30000ms");
+  const asked = host.mock.calls.length;
+  await press("bot-host-notice-action-0");
+  await settle();
+  expect(host.mock.calls.length).toBeGreaterThan(asked);
 });
 
 test("two layouts present at once run one sync, and the other takes over when it leaves", async () => {
@@ -125,6 +145,7 @@ test("two layouts present at once run one sync, and the other takes over when it
 
 test("the Bots layout mounts the guarded owner, and nothing mounts the bare runner", () => {
   expect(entrySource).toContain("<NextBotsHostSync />");
+  expect(entrySource).toContain("hostNotice={nextBotsHostNotice}");
   expect(mountSource).toContain("<BotsHostSyncOwner");
   for (const source of [screenSource, entrySource, mountSource])
     expect(source).not.toContain("<BotsHostLinks");

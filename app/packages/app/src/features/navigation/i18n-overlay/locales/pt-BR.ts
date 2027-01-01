@@ -24,16 +24,20 @@ import { sideChatResources } from "@/i18n/resources/side-chat";
 import { projectRemovalSchedulesResources } from "@/i18n/resources/project-removal-schedules";
 import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
+import { exploreResources } from "@/i18n/resources/explore";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
 import { contextHandoffSettingResources } from "@/i18n/resources/context-handoff-setting";
-import { generativeUiCardsResources } from "@/i18n/resources/generative-ui-cards";
+import { chatRecapCompactResources } from "@/i18n/resources/chat-recap-compact";
+import { previewSimulatorControlResources } from "@/i18n/resources/preview-simulator-control";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
 import { browserPushResources } from "@/i18n/resources/browser-push";
 import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
+import { chatPillsResources } from "@/i18n/resources/chat-pills";
 import { settingsTabsResources } from "@/i18n/resources/settings-tabs";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
+import { updateWhenIdleResources } from "@/i18n/resources/update-when-idle";
 import { connectorOutcomeResources } from "@/i18n/resources/connector-outcome";
 import { queueReceiptResources } from "@/i18n/resources/queue-receipt";
 import { simulatorsResources } from "@/i18n/resources/simulators";
@@ -53,6 +57,7 @@ import { phoneActionsResources } from "@/i18n/resources/phone-actions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
 import { desktopBackgroundResources } from "@/i18n/resources/desktop-background";
+import { discordPresenceResources } from "@/i18n/resources/discord-presence";
 import { appBackgroundResources } from "@/i18n/resources/app-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { remoteAudioQualityResources } from "@/i18n/resources/remote-audio-quality";
@@ -72,13 +77,16 @@ export const ptBRDelta = {
   botsHeadings: botsHeadingsResources["pt-BR"],
   replySpeed: replySpeedResources["pt-BR"],
   contextHandoffSetting: contextHandoffSettingResources["pt-BR"],
-  generativeUiCards: generativeUiCardsResources["pt-BR"],
+  chatRecapCompact: chatRecapCompactResources["pt-BR"],
+  previewSimulatorControl: previewSimulatorControlResources["pt-BR"],
   failedReply: failedReplyResources["pt-BR"],
   builtInTools: builtInToolsResources["pt-BR"],
   botCostHistory: botCostHistoryResources["pt-BR"],
+  chatPills: chatPillsResources["pt-BR"],
   settingsTabs: settingsTabsResources["pt-BR"],
   browserPush: browserPushResources["pt-BR"],
   agentLimit: agentLimitResources["pt-BR"],
+  updateWhenIdle: updateWhenIdleResources["pt-BR"],
   connectorOutcome: connectorOutcomeResources["pt-BR"],
   queueReceipt: queueReceiptResources["pt-BR"],
   simulators: simulatorsResources["pt-BR"],
@@ -104,6 +112,7 @@ export const ptBRDelta = {
   remoteDesktopSession: remoteDesktopSessionResources["pt-BR"],
   remoteDesktopViewer: remoteDesktopViewerResources["pt-BR"],
   appBackground: appBackgroundResources["pt-BR"],
+  discordPresence: discordPresenceResources["pt-BR"],
   recoveredDatabase: recoveredDatabaseResources["pt-BR"],
   shareIn: shareInResources["pt-BR"],
   sharedChat: sharedChatResources["pt-BR"],
@@ -152,6 +161,7 @@ export const ptBRDelta = {
     },
   },
   settings: {
+    explore: exploreResources["pt-BR"],
     sections: {
       watch: "Apple Watch",
     },
@@ -169,6 +179,7 @@ export const ptBRDelta = {
           japanese: "Japonês",
           portuguese: "Português",
           chinese: "Chinês",
+          german: "Alemão",
         },
         addonHint:
           "Soa natural com o complemento de pronúncia. Sem ele, o Amble lê texto em alfabeto latino com pronúncia inglesa e não consegue ler a escrita híndi.",
@@ -189,14 +200,13 @@ export const ptBRDelta = {
         uninstallMessage:
           "Remove todas as skills de orquestração do Amble de ~/.agents, ~/.claude e ~/.codex.",
         library: {
-          title: "Biblioteca de habilidades",
+          title: "Habilidades opcionais",
           intro: "Habilidades prontas para seus agentes. Nenhuma fica ativa até você adicionar.",
           builtIn: "Incluídas",
           optional: "Opcionais",
           add: "Adicionar",
           view: "Ver",
           hide: "Ocultar",
-          needsHermes: "Requer o Hermes Agent instalado.",
           confirmTitle: "Adicionar {{name}}?",
           confirmMessage:
             "Seus agentes em {{computer}} poderão usar esta habilidade. Até ela ser usada, só o nome e a descrição são carregados.",

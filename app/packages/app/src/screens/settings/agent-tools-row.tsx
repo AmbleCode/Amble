@@ -31,7 +31,6 @@ const GROUP_TRANSLATION_KEYS: Record<
       | "settings.host.tools.groups.publishing.title"
       | "settings.host.tools.groups.remoteDesktop.title"
       | "settings.host.tools.groups.crossHost.title"
-      | "settings.host.tools.groups.genui.title"
       | "settings.host.tools.groups.amble.title";
     hint:
       | "settings.host.tools.groups.orchestration.hint"
@@ -42,7 +41,6 @@ const GROUP_TRANSLATION_KEYS: Record<
       | "settings.host.tools.groups.publishing.hint"
       | "settings.host.tools.groups.remoteDesktop.hint"
       | "settings.host.tools.groups.crossHost.hint"
-      | "settings.host.tools.groups.genui.hint"
       | "settings.host.tools.groups.amble.hint";
   }
 > = {
@@ -61,10 +59,6 @@ const GROUP_TRANSLATION_KEYS: Record<
   crossHost: {
     title: "settings.host.tools.groups.crossHost.title",
     hint: "settings.host.tools.groups.crossHost.hint",
-  },
-  genui: {
-    title: "settings.host.tools.groups.genui.title",
-    hint: "settings.host.tools.groups.genui.hint",
   },
   amble: {
     title: "settings.host.tools.groups.amble.title",

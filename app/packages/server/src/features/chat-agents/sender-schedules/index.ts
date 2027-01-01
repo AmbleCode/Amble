@@ -6,9 +6,9 @@ import { accessAdmits } from "../channel-agent/index.js";
 import { writePrivateFileAtomic } from "../../../server/private-files.js";
 
 /** The labels this feature follows. Chat conversation agents carry the first one. */
-const CONNECTION_LABEL = "lyre.channel.connection";
-const PARENT_LABEL = "paseo.parent-agent-id";
-const SCHEDULE_LABEL = "paseo.schedule-id";
+const CONNECTION_LABEL = "amble.channel.connection";
+const PARENT_LABEL = "amble.parent-agent-id";
+const SCHEDULE_LABEL = "amble.schedule-id";
 
 const SenderSchema = z.object({
   userId: z.string(),

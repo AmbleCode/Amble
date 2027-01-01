@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import Settings2 from "lucide-react-native/icons/settings-2";
@@ -67,19 +67,39 @@ export function ProjectSidebar({
   close(): void;
 }) {
   const { t } = useTranslation();
+  const coordinator = useMemo(
+    () => (
+      <CoordinatorSettingsSection project={project} actions={board.actions} active={board.active} />
+    ),
+    [project, board.actions, board.active],
+  );
+  const extras = useMemo(
+    () => (
+      <>
+        <RoomItems data={data} project={project} />
+        {chats ? (
+          <View testID="bot-project-chats">
+            <Text style={styles.chatsTitle} accessibilityRole="header">
+              {t("Chats")}
+            </Text>
+            {chats}
+          </View>
+        ) : null}
+      </>
+    ),
+    [data, project, chats, t],
+  );
   return (
     <SettingsSidebarShell title={t("Project settings")} testID="bot-project-sidebar">
-      <BotsProjectSettings {...board} data={data} project={project} close={close} spaceRow />
-      <CoordinatorSettingsSection project={project} actions={board.actions} active={board.active} />
-      <RoomItems data={data} project={project} />
-      {chats ? (
-        <View testID="bot-project-chats">
-          <Text style={styles.chatsTitle} accessibilityRole="header">
-            {t("Chats")}
-          </Text>
-          {chats}
-        </View>
-      ) : null}
+      <BotsProjectSettings
+        {...board}
+        data={data}
+        project={project}
+        close={close}
+        spaceRow
+        afterIdentity={coordinator}
+        beforeRemove={extras}
+      />
     </SettingsSidebarShell>
   );
 }

@@ -101,9 +101,9 @@ export function botChatRows(input: {
 }
 
 /** The host-written display labels a chat carries (never a source of authority). */
-export const AUTOMATIC_FAILOVER_LABEL = "lyre.keys.autoFailover";
-export const ROUTING_ENTRY_LABEL = "lyre.routing.entry";
-export const ROUTING_ENABLED_LABEL = "lyre.routing.enabled";
+export const AUTOMATIC_FAILOVER_LABEL = "amble.keys.autoFailover";
+export const ROUTING_ENTRY_LABEL = "amble.routing.entry";
+export const ROUTING_ENABLED_LABEL = "amble.routing.enabled";
 
 export function modelStatus(input: {
   status: AgentLifecycleStatus | undefined;

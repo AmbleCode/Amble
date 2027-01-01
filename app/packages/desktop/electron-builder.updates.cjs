@@ -21,7 +21,7 @@ module.exports = {
     publish: {
       provider: "github",
       owner: "AmbleCode",
-      repo: "amble-releases",
+      repo: "Amble",
       private: false,
       releaseType: "release",
     },
@@ -30,7 +30,7 @@ module.exports = {
     publish: {
       provider: "github",
       owner: "AmbleCode",
-      repo: "amble-releases",
+      repo: "Amble",
       private: false,
       releaseType: "release",
     },
@@ -40,7 +40,7 @@ module.exports = {
     publish: {
       provider: "github",
       owner: "AmbleCode",
-      repo: "amble-releases",
+      repo: "Amble",
       private: false,
       releaseType: "release",
     },

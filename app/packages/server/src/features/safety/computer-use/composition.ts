@@ -14,6 +14,7 @@ export function createComputerUseComposition(input: {
   emitAccessEvent: () => (agentId: string, event: AppAccessEvent) => void;
   isBotManaged: () => (agentId: string) => Promise<boolean>;
   isBotSwitchedOn: (agentId: string) => Promise<boolean>;
+  ambleOff?: (agentId: string) => Promise<boolean>;
   agentRecords: () => AgentLabelRecords;
   /** True while an owner approval other than this feature's own waits anywhere on this computer. */
   hasPendingOwnerApproval?: () => boolean;
@@ -25,6 +26,7 @@ export function createComputerUseComposition(input: {
     emitAccessEvent: (agentId, event) => input.emitAccessEvent()(agentId, event),
     isAgentAllowed: async (agentId) => !(await input.isBotManaged()(agentId)),
     isBotSwitchedOn: input.isBotSwitchedOn,
+    ...(input.ambleOff ? { ambleOff: input.ambleOff } : {}),
     parentOf: parentAgentReader(input.agentRecords),
     ...(input.hasPendingOwnerApproval
       ? { hasPendingOwnerApproval: input.hasPendingOwnerApproval }

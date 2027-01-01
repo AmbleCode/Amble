@@ -26,16 +26,20 @@ import { sideChatResources } from "@/i18n/resources/side-chat";
 import { projectRemovalSchedulesResources } from "@/i18n/resources/project-removal-schedules";
 import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
+import { exploreResources } from "@/i18n/resources/explore";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
 import { contextHandoffSettingResources } from "@/i18n/resources/context-handoff-setting";
-import { generativeUiCardsResources } from "@/i18n/resources/generative-ui-cards";
+import { chatRecapCompactResources } from "@/i18n/resources/chat-recap-compact";
+import { previewSimulatorControlResources } from "@/i18n/resources/preview-simulator-control";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
 import { browserPushResources } from "@/i18n/resources/browser-push";
 import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
+import { chatPillsResources } from "@/i18n/resources/chat-pills";
 import { settingsTabsResources } from "@/i18n/resources/settings-tabs";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
+import { updateWhenIdleResources } from "@/i18n/resources/update-when-idle";
 import { connectorOutcomeResources } from "@/i18n/resources/connector-outcome";
 import { queueReceiptResources } from "@/i18n/resources/queue-receipt";
 import { simulatorsResources } from "@/i18n/resources/simulators";
@@ -55,6 +59,7 @@ import { phoneActionsResources } from "@/i18n/resources/phone-actions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
 import { desktopBackgroundResources } from "@/i18n/resources/desktop-background";
+import { discordPresenceResources } from "@/i18n/resources/discord-presence";
 import { appBackgroundResources } from "@/i18n/resources/app-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { remoteAudioQualityResources } from "@/i18n/resources/remote-audio-quality";
@@ -74,13 +79,16 @@ export const zhCNDelta = {
   botsHeadings: botsHeadingsResources["zh-CN"],
   replySpeed: replySpeedResources["zh-CN"],
   contextHandoffSetting: contextHandoffSettingResources["zh-CN"],
-  generativeUiCards: generativeUiCardsResources["zh-CN"],
+  chatRecapCompact: chatRecapCompactResources["zh-CN"],
+  previewSimulatorControl: previewSimulatorControlResources["zh-CN"],
   failedReply: failedReplyResources["zh-CN"],
   builtInTools: builtInToolsResources["zh-CN"],
   botCostHistory: botCostHistoryResources["zh-CN"],
+  chatPills: chatPillsResources["zh-CN"],
   settingsTabs: settingsTabsResources["zh-CN"],
   browserPush: browserPushResources["zh-CN"],
   agentLimit: agentLimitResources["zh-CN"],
+  updateWhenIdle: updateWhenIdleResources["zh-CN"],
   connectorOutcome: connectorOutcomeResources["zh-CN"],
   queueReceipt: queueReceiptResources["zh-CN"],
   simulators: simulatorsResources["zh-CN"],
@@ -106,6 +114,7 @@ export const zhCNDelta = {
   remoteDesktopSession: remoteDesktopSessionResources["zh-CN"],
   remoteDesktopViewer: remoteDesktopViewerResources["zh-CN"],
   appBackground: appBackgroundResources["zh-CN"],
+  discordPresence: discordPresenceResources["zh-CN"],
   recoveredDatabase: recoveredDatabaseResources["zh-CN"],
   shareIn: shareInResources["zh-CN"],
   sharedChat: sharedChatResources["zh-CN"],
@@ -147,6 +156,7 @@ export const zhCNDelta = {
     },
   },
   settings: {
+    explore: exploreResources["zh-CN"],
     sections: {
       watch: "Apple Watch",
     },
@@ -164,6 +174,7 @@ export const zhCNDelta = {
           japanese: "日语",
           portuguese: "葡萄牙语",
           chinese: "中文",
+          german: "德语",
         },
         addonHint:
           "使用发音附加组件时听起来像母语。没有它时，Amble 会用英语发音朗读拉丁文字，并且无法朗读印地语文字。",
@@ -180,14 +191,13 @@ export const zhCNDelta = {
         uninstallMessage:
           "会从此主机上的 ~/.agents、~/.claude、~/.codex 移除所有 Amble 编排 skills。",
         library: {
-          title: "技能库",
+          title: "可选技能",
           intro: "为代理准备好的现成技能。添加之前均不启用。",
           builtIn: "内置",
           optional: "可选",
           add: "添加",
           view: "查看",
           hide: "收起",
-          needsHermes: "需要安装 Hermes 智能体。",
           confirmTitle: "添加 {{name}}？",
           confirmMessage: "{{computer}} 上的代理将可以使用此技能。使用之前只会加载其名称和描述。",
           confirmScripts: "其中包含代理可以运行的脚本。",

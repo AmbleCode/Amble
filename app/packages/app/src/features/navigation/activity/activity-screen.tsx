@@ -344,6 +344,7 @@ function ActivityScreenContent(): ReactElement {
                   testID: "activity-live-wire-tab",
                 },
               ]}
+              style={styles.panelSwitch}
               value={panel}
               onValueChange={setPanel}
             />
@@ -947,6 +948,8 @@ const styles = StyleSheet.create((theme) => ({
   },
   sideColumn: { width: "100%" },
   sideColumnWide: { flexGrow: 1, flexShrink: 0, flexBasis: UPCOMING_PANEL_WIDTH, width: "auto" },
+  // The column would otherwise stretch the track far past its two tabs.
+  panelSwitch: { alignSelf: "flex-start" },
   filterBar: {
     flexDirection: "row",
     flexWrap: "wrap",

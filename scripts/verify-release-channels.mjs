@@ -6,7 +6,6 @@ import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 
 const GITHUB = 'https://api.github.com';
-const RELEASES = 'AmbleCode/amble-releases';
 const SOURCE = 'AmbleCode/Amble';
 const EXTENSIONS = ['lyrestudio.amble-studio', 'lyrestudio.amble-agents'];
 const APK = ['Amble-Foundation-android-arm64.apk', 'SHA256SUMS-android.txt'];
@@ -52,7 +51,7 @@ export async function channelChecks(version, { fetcher = fetch, token = '' } = {
   const { request, json, text } = client({ fetcher, token });
   let assets;
   const releaseAssets = async () => {
-    assets ??= (await json(`${GITHUB}/repos/${RELEASES}/releases/tags/v${version}`)).assets.map((a) => a.name);
+    assets ??= (await json(`${GITHUB}/repos/${SOURCE}/releases/tags/v${version}`)).assets.map((a) => a.name);
     return assets;
   };
   const requireAssets = async (names) => {
@@ -92,6 +91,18 @@ export async function channelChecks(version, { fetcher = fetch, token = '' } = {
   const checks = {
     'Desktop downloads': () => requireAssets(desktopAssets(version)),
     'Android APK': () => requireAssets(APK),
+    'Add-on bundle and catalog': async () => {
+      const repo = 'AmbleCode/amble-plugins';
+      const release = await json(GITHUB + '/repos/' + repo + '/releases/tags/v' + version);
+      assert.equal(release.draft, false);
+      assert.equal(release.prerelease, false);
+      for (const name of ['amble-extensions.json', 'SHA256SUMS-extensions.txt']) {
+        assert.ok(release.assets.some((asset) => asset.name === name), 'missing ' + name);
+      }
+      const catalog = await json(raw(repo, 'main', 'public-addons.json'));
+      assert.equal(catalog.schemaVersion, 1);
+      assert.ok(Array.isArray(catalog.addons), 'invalid public add-on catalog');
+    },
     'iOS App Review': () => storeStep('Submit the TestFlight build for App Review'),
     'Google Play production': () => storeStep('Release the internal build to the Play production track'),
     npm: async () => {
@@ -148,7 +159,7 @@ export async function channelChecks(version, { fetcher = fetch, token = '' } = {
 
 export async function latestVersion({ fetcher = fetch, token = '' } = {}) {
   const { json } = client({ fetcher, token });
-  const release = await json(`${GITHUB}/repos/${RELEASES}/releases/latest`);
+  const release = await json(`${GITHUB}/repos/${SOURCE}/releases/latest`);
   return release.tag_name.replace(/^v/, '');
 }
 

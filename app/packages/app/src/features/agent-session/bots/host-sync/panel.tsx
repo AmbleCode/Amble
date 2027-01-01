@@ -1,10 +1,9 @@
-import { useCallback, useSyncExternalStore } from "react";
-import { Text, View } from "react-native";
+import { useCallback, useState, useSyncExternalStore } from "react";
+import { View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
+import { SidebarCallout, type SidebarCalloutAction } from "@/components/sidebar-callout";
 import { useHosts } from "@/runtime/host-runtime";
 import { hostDisplayName } from "@/types/host-connection";
-import { styles } from "../styles";
 import { useHostLinks, type HostSyncController } from "./links";
 
 const UNAVAILABLE_TEXT =
@@ -24,20 +23,21 @@ function LinkedControls({ controller, name }: { controller: HostSyncController; 
   const refresh = useCallback(() => {
     void controller.refresh();
   }, [controller]);
+  // The request's own words are for whoever asks for them, not the main text.
+  const [detailsShown, setDetailsShown] = useState(false);
+  const toggleDetails = useCallback(() => setDetailsShown((shown) => !shown), []);
   if (state.phase !== "unavailable") return null;
+  const actions: SidebarCalloutAction[] = [{ label: t("botsActions.tryAgain"), onPress: refresh }];
+  if (state.detail) actions.push({ label: t("rootError.details"), onPress: toggleDetails });
+  const message = t(UNAVAILABLE_TEXT);
   return (
-    <View style={styles.hostSyncNotice}>
-      <Text style={styles.muted}>{name}</Text>
-      <Text style={styles.muted} accessibilityLiveRegion="polite">
-        {t(UNAVAILABLE_TEXT)}
-      </Text>
-      {state.detail ? <Text style={styles.muted}>{state.detail}</Text> : null}
-      <View style={styles.row}>
-        <Button size="sm" variant="outline" onPress={refresh}>
-          {t("botsActions.tryAgain")}
-        </Button>
-      </View>
-    </View>
+    <SidebarCallout
+      variant="error"
+      title={name}
+      description={detailsShown && state.detail ? `${message}\n\n${state.detail}` : message}
+      actions={actions}
+      testID="bot-host-notice"
+    />
   );
 }
 

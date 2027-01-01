@@ -330,6 +330,8 @@ export async function startRunningMockAgent(
     workspace.id,
   )}?open=${encodeURIComponent(`agent:${agent.id}`)}`;
   await page.goto(agentUrl);
+  // A cold load compiles the whole web bundle first; let the workspace open before judging its composer.
+  await expect(page.getByTestId("workspace-header-title")).toBeVisible();
   await expectComposerVisible(page);
   await client.sendAgentMessage(agent.id, opts.prompt);
   await expect(agentStopButton(page).first()).toBeVisible({ timeout: 30_000 });

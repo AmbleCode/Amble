@@ -61,6 +61,7 @@ function areNotificationPreferencesEqual(
   if (left === right) return true;
   if (!left || !right) return false;
   if (left.enabled !== right.enabled) return false;
+  if (left.hidePreviews !== right.hidePreviews) return false;
   if (
     left.events.agentPermission !== right.events.agentPermission ||
     left.events.agentError !== right.events.agentError ||

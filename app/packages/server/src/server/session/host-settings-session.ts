@@ -40,6 +40,7 @@ type HostSettingsMessage = Extract<
       | "connectors.composio.request"
       | "connectors.agent_apps.list.request"
       | "connectors.tools.list.request"
+      | "connectors.availability.request"
       | "integrations.connection.list.request"
       | "integrations.connection.save.request"
       | "integrations.connection.remove.request"
@@ -112,6 +113,7 @@ export class HostSettingsSession {
       case "connectors.composio.request":
       case "connectors.agent_apps.list.request":
       case "connectors.tools.list.request":
+      case "connectors.availability.request":
         if (this.denied(msg, "Connectors require computer management access.")) return;
         await this.handleConnectors(msg);
         return;
@@ -362,6 +364,7 @@ export class HostSettingsSession {
           name: msg.name,
           serverUrl: remote.url,
           ...(msg.scope ? { scope: msg.scope } : {}),
+          ...(msg.allowPrivateAddress ? { allowPrivateAddress: true } : {}),
           ...(msg.clientId
             ? {
                 client: {
@@ -396,6 +399,74 @@ export class HostSettingsSession {
       case "connectors.tools.list.request":
         await this.handleConnectorsTools(msg);
         return;
+      case "connectors.availability.request":
+        await this.handleConnectorsAvailability(msg);
+        return;
+    }
+  }
+
+  /** Owner-only per-agent connector availability switch (launch + runtime enforcement). */
+  private async handleConnectorsAvailability(
+    msg: Extract<HostSettingsMessage, { type: "connectors.availability.request" }>,
+  ): Promise<void> {
+    const { emit, connectors } = this.options;
+    const reply = (payload: {
+      enforceable: boolean;
+      reason?: "unsupported_provider" | "withheld" | "unknown_agent";
+      disabledConnectorIds: string[];
+      fileState: "missing" | "ok" | "unreadable";
+      diagnostic?: string;
+    }) =>
+      emit({
+        type: "connectors.availability.response",
+        payload: {
+          requestId: msg.requestId,
+          agentId: msg.agentId,
+          ...payload,
+        },
+      });
+    if (!connectors) {
+      return reply({
+        enforceable: false,
+        reason: "unknown_agent",
+        disabledConnectorIds: [],
+        fileState: "missing",
+        diagnostic: CONNECTOR_DIAGNOSTIC_CODES.UNAVAILABLE,
+      });
+    }
+    try {
+      const result =
+        msg.operation.op === "get"
+          ? await connectors.agentAvailability(msg.agentId)
+          : await connectors.setAgentAvailability(
+              msg.agentId,
+              msg.operation.connectorId,
+              msg.operation.enabled,
+            );
+      if (!this.options.canManage()) {
+        return reply({
+          enforceable: false,
+          reason: "unknown_agent",
+          disabledConnectorIds: [],
+          fileState: result.fileState,
+          diagnostic: CONNECTOR_DIAGNOSTIC_CODES.DENIED,
+        });
+      }
+      reply({
+        enforceable: result.enforceable,
+        ...(result.reason ? { reason: result.reason } : {}),
+        disabledConnectorIds: result.disabledConnectorIds,
+        fileState: result.fileState,
+        ...(result.diagnostic ? { diagnostic: result.diagnostic } : {}),
+      });
+    } catch (error) {
+      reply({
+        enforceable: false,
+        reason: "unknown_agent",
+        disabledConnectorIds: [],
+        fileState: "missing",
+        diagnostic: this.connectorCode(error),
+      });
     }
   }
 
@@ -421,7 +492,7 @@ export class HostSettingsSession {
     const none = { tools: [], partial: false };
     if (!connectors) return reply(none, CONNECTOR_DIAGNOSTIC_CODES.UNAVAILABLE);
     try {
-      const result = await connectors.tools(msg.connectorId);
+      const result = await connectors.tools(msg.connectorId, msg.accountId);
       // Authority is rechecked after the network read: a revoked Owner gets no list.
       if (!this.options.canManage()) return reply(none, CONNECTOR_DIAGNOSTIC_CODES.DENIED);
       reply(result);
@@ -537,23 +608,26 @@ export class HostSettingsSession {
             ...(msg.callbackPort !== undefined ? { callbackPort: msg.callbackPort } : {}),
             ...(msg.reuseClient ? { reuseClient: true } : {}),
             ...(msg.deviceSignIn ? { deviceSignIn: true } : {}),
+            ...(msg.accountId ? { accountId: msg.accountId } : {}),
+            ...(msg.accountLabel ? { accountLabel: msg.accountLabel } : {}),
+            ...(msg.addAccount ? { addAccount: true } : {}),
           }),
         );
         return;
       }
       if (msg.action === "test") {
-        reply(await connectors.test(msg.connectorId));
+        reply(await connectors.test(msg.connectorId, msg.accountId));
         return;
       }
       if (msg.action === "refresh") {
-        reply(await connectors.refresh(msg.connectorId));
+        reply(await connectors.refresh(msg.connectorId, msg.accountId));
         return;
       }
       if (msg.action === "disconnect") {
-        reply(await connectors.disconnect(msg.connectorId));
+        reply(await connectors.disconnect(msg.connectorId, msg.accountId));
         return;
       }
-      reply(await connectors.delete(msg.connectorId));
+      reply(await connectors.delete(msg.connectorId, msg.accountId));
     } catch (error) {
       reply({
         account: this.failedConnector(msg.connectorId),

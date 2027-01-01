@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ComponentType } from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
@@ -18,6 +19,8 @@ export interface PanelDescriptor {
   subtitle: string;
   tooltip: string;
   titleState: "ready" | "loading";
+  /** The label is a stand-in: the thing has no title of its own, or none is known. */
+  untitled?: boolean;
   icon: ComponentType<PanelIconProps>;
   statusBucket: SidebarStateBucket | null;
 }

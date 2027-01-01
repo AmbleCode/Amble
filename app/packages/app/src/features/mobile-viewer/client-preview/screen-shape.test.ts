@@ -34,7 +34,14 @@ test("fits the outline to the picture and moves the cut-out to the left in lands
 test("offers only the buttons a device has", () => {
   const controls = (device: string, os = "iOS") =>
     deviceControlsFor(`App / App / ${device} / ${os} 27.2`);
-  expect(controls("iPhone 18 Pro")).toEqual({ watch: false, car: false, home: true, action: true });
+  expect(controls("iPhone 18 Pro")).toEqual({
+    watch: false,
+    car: false,
+    fold: false,
+    home: true,
+    action: true,
+  });
+  expect(controls("iPhone Duo")).toMatchObject({ fold: true, home: true });
   for (const name of ["iPhone 16e", "iPhone 17e", "iPhone Air", "iPhone 15 Pro Max"])
     expect(controls(name).action).toBe(true);
   for (const name of ["iPhone 15", "iPhone 14 Pro", "iPad Pro 11-inch (M5)"])
@@ -42,11 +49,19 @@ test("offers only the buttons a device has", () => {
   expect(controls("Apple Watch Ultra 3 (49mm)", "watchOS")).toEqual({
     watch: true,
     car: false,
+    fold: false,
     home: false,
     action: true,
   });
   expect(controls("Apple Watch Series 11 (46mm)", "watchOS").action).toBe(false);
-  expect(deviceControlsFor("Android · app · debug · Pixel 9").home).toBe(false);
+  for (const label of ["Android · app · debug · Pixel 9", "Android emulator · Pixel 9"])
+    expect(deviceControlsFor(label)).toMatchObject({ home: true, watch: false, action: false });
+  expect(deviceControlsFor("Wear OS · app · debug · Large round")).toMatchObject({
+    home: true,
+    watch: true,
+    action: false,
+  });
+  expect(deviceControlsFor("Android application target").home).toBe(false);
 });
 
 test("treats a CarPlay screen as a car, not as the phone it is attached to", () => {

@@ -1,5 +1,12 @@
 # Settings navigation
 
+## Explore (0.2.10)
+
+Explore is the selected computer's destination for discovering and managing skills,
+plugins and connectors. The same search drives Browse and Installed. Skills,
+Plugins, Add-ons and Marketplace links open Explore, and plugin detail routes stay
+available. Connections from Explore open the existing connection details.
+
 ## Permissions and Workspaces tabs (0.2.9)
 
 This section replaces the placement statements below where they differ.
@@ -12,7 +19,7 @@ This section replaces the placement statements below where they differ.
   projects only.
 - **Daemon** keeps status, wake, the built-in daemon, updates and restart. Resume on startup, the
   agent limit and idle cleanup are on **Performance**.
-- **AI & agents** owns skills (Skills tab), AG-UI providers (Providers tab) and the usage limits
+- **AI & agents** owns AG-UI providers (Providers tab) and the usage limits
   (Usage tab). **Tools & prompts** keeps instructions, the Amble tools switch and sandboxed tools.
 - Switches of the desktop app are under **General**; the real browser profile and token speed are
   under **Chat & panes**; Bot cost history is on the **Bots** page.
@@ -30,26 +37,25 @@ This section replaces the placement statements below where they differ.
   Orchestration > On this computer** keeps Model orchestration and Subagent replies; it no longer
   repeats the Enable Amble tools switch or the instruction editor. The unused duplicate
   `paseo-tools-card.tsx` and `browser-tools-card.tsx` views are removed.
-- **Sidebar owns Sidebar and tabs.** The built-in rows toggles for CPU/memory/disk, Reply costs and
-  Git history moved out of Appearance into `sidebar/built-in-tools-section.tsx`, next to the
-  sidebar's own visibility and order controls.
+- **Sidebar owns the built-in footer rows.** The toggles for CPU/memory/disk and Reply costs live in
+  `sidebar/built-in-tools-section.tsx` and are listed under Footer, next to the footer's own
+  visibility and order controls. The Git history tab and its setting were removed in 0.2.10; the
+  branch graph is in the GitHub panel.
 - **Search follows ownership.** Show thinking, Always expand reasoning, Detail level and Chat
-  outline index under Chat; Sidebar and tabs index under Sidebar; command-line installation indexes
+  outline index under Chat; the footer rows index under Sidebar; command-line installation indexes
   under General (desktop only); Sandboxed agent tools index under Tools & prompts.
 - Dead duplicate host-section branches in `settings-body.tsx` were removed. AI & agents, Tools &
   prompts and their aliases render through `host-section-content.tsx` once.
 
-## Shared chats (2026-12-06)
+## Shared chats moved to the Shared page (2026-12-30)
 
-**This device > Shared chats** (`/settings/shared-chats`, slug `shared-chats`, rail position right
-after Chat) lists the chats this device joined by link, with the existing Open and Remove actions,
-the ended and expired notes, and a **Join a shared chat** button. With none saved it says "No shared
-chats yet. Join one with a link." The section is `SharedChatsSettingsSection` in
-`features/conversations/workspace-share/saved-chats-section.tsx`; it shares `SavedChatRow` and the
-device-local store (`saved-chats.ts`) with the guest screen and reads no computer, so it works with
-none paired and never appears under a computer. The welcome screen no longer carries a "Your shared
-chats" button; its Settings link reaches the section. Search finds it by name, empty state and join
-entry (`APP_SECTION_ROW_KEYS["shared-chats"]`).
+The **This device > Shared chats** tab and the **Shared Content** sidebar entry are one **Shared**
+page at `/viewer`, with a Chats section and an Apps section that load separately. The `shared-chats`
+slug stays routable and redirects there, as `shared-apps` does; neither is on the rail or in Settings
+search. The sidebar's Shared row is always present, so joining a chat stays reachable with nothing
+saved. A device with no computer but saved chats opens on the page. The chats section is
+`SharedChatsSection` in `features/conversations/workspace-share/saved-chats-section.tsx`; it reads no
+computer.
 
 ## Add-provider recovery (2026-10-27)
 
@@ -173,7 +179,7 @@ The upstream slug `mcp-server` is a legacy alias for `mcp`. Old saved-tool links
 The `tools` and `amble-tools` host slugs open Tools & prompts; `mcp` opens the
 separate MCP Server page. The former `HostAmbleToolsSection` composition was removed.
 Each moved component keeps its state and authorization owner. AG-UI providers live
-in AI & agents > Agent software, Bot take-over from other devices lives in Permissions, and the real-browser profile lives in This device >
+in AI & agents > Agent software, Bot take-over from other devices and the per-Bot computer-use switches live in Bots (Permissions links there), and the real-browser profile lives in This device >
 Chat on desktop. The computer's Connections page owns the tool registry and service catalog.
 
 The continuity owner keeps its optional-host capability and offline/save gates.
@@ -288,7 +294,7 @@ label, then falls back to row copy. `settings-search.ts` owns the pure matcher;
 `settings-search-index.ts` lists the row keys it searches and is validated against the
 English resource. Marketplace remains directly routable for existing links, but is
 temporarily hidden from Settings navigation and search until its owner resumes work; its
-section and catalog data remain intact. Permissions appears in the Computer group. Its local device owner keeps its
+section and catalog data remain intact. Permissions appears in the Computer group; access from other computers is on Devices, "Talk, it clicks" on Voice. Its local device owner keeps its
 platform gate; negotiated remote app access is available to authenticated Owners
 in supported browser/phone/desktop clients. Paired devices & apps has its own Computer
 tab and retains the existing `pair-device` route. Legacy AI section

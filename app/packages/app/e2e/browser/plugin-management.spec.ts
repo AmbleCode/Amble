@@ -47,6 +47,7 @@ import {
   reloadPluginFromPage,
   removePluginFromPage,
   searchInstalled,
+  openPlugins,
   selectInstalledTab,
   selectPluginPageAction,
   submitSourceInstall,
@@ -58,7 +59,6 @@ import {
 import {
   expectSettingsHeader,
   openCompactSettings,
-  openHostSection,
   openSettingsHost,
 } from "../support/helpers/settings";
 
@@ -98,7 +98,8 @@ const test = base.extend<
           try {
             await client.close();
           } finally {
-            await rm(directory, { recursive: true, force: true });
+            // Windows keeps a Git folder busy for a moment after git has exited.
+            await rm(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
           }
         }
       }
@@ -209,16 +210,16 @@ async function openPluginSettings(page: Page): Promise<void> {
   const serverId = getServerId();
   await openSettings(page);
   await openSettingsHost(page, serverId);
-  await openHostSection(page, serverId, "plugins");
-  await expectSettingsHeader(page, "Plugins");
-  // Plugins always opens on Browse; installed rows are on the Installed tab.
+  await openPlugins(page, serverId);
+  await expectSettingsHeader(page, "Explore");
+  // Explore opens on Browse; installed rows are on the Installed tab.
   await selectInstalledTab(page);
 }
 
 async function openCompactPluginSettings(page: Page): Promise<void> {
   const serverId = getServerId();
   await openCompactSettings(page, buildNewWorkspaceRoute({ serverId }));
-  await openHostSection(page, serverId, "plugins");
+  await openPlugins(page, serverId);
   await selectInstalledTab(page);
 }
 

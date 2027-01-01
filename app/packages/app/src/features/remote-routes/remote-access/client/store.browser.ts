@@ -1,6 +1,6 @@
 import { OwnerConnectionOfferSchema } from "@getpaseo/protocol/owner-lan";
 import { z } from "zod";
-import { RemoteOfferSchema, RemotePermissionsSchema } from "@getpaseo/protocol/remote-access";
+import { RemoteOfferSchema, ReceivedPermissionsSchema } from "@getpaseo/protocol/remote-access";
 import type { EnrollmentRecord } from "./enrollment-client";
 import { matchesOwnerPairingIdentity } from "./contracts";
 import { savedRecordAsViewer } from "./saved-viewer";
@@ -28,7 +28,7 @@ const recordsSchema = z
         accountPaired: z.boolean().optional(),
         label: z.string().max(80),
         credential: z.string().min(1).max(128),
-        permissions: RemotePermissionsSchema,
+        permissions: ReceivedPermissionsSchema,
         offer: OwnerConnectionOfferSchema,
         relayOffer: RemoteOfferSchema.optional(),
       })

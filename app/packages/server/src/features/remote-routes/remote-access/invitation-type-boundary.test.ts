@@ -1,3 +1,4 @@
+import { invitationPermissions } from "@getpaseo/protocol/invitation-permissions";
 import { rmSync as originalRmSync } from "node:fs";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { RemoteAccess } from "./access.js";
@@ -60,7 +61,9 @@ describe("invitation type boundaries", () => {
         preview.enroll(developerCode, verifiedTestIdentity(developerCode, "preview.enroll")),
       ).toThrow("PREVIEW_ACCESS_DENIED");
       // The owner invitation is untouched; the retired Developer-shaped code never redeems.
-      expect(enrollTest(owner, ownerCode).permissions).toEqual([...OWNER_PERMISSIONS]);
+      expect(enrollTest(owner, ownerCode).permissions).toEqual(
+        invitationPermissions(OWNER_PERMISSIONS),
+      );
       expect(() => enrollTest(owner, developerCode)).toThrow("DEVELOPER_INVITATION_DENIED");
     } finally {
       rmSync(home, { recursive: true, force: true });
@@ -92,7 +95,7 @@ describe("invitation type boundaries", () => {
         owner,
         owner.approve({ permissions: [...OWNER_PERMISSIONS] }).code,
       );
-      expect(fullOwner.permissions).toEqual([...OWNER_PERMISSIONS]);
+      expect(fullOwner.permissions).toEqual(invitationPermissions(OWNER_PERMISSIONS));
       expect(fullOwner).not.toHaveProperty("developer");
 
       const viewer = enrollTest(preview, preview.approve("Viewer", targetA));

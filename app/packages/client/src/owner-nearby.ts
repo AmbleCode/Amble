@@ -37,14 +37,17 @@ export async function verifyNearbyOwner(
 ): Promise<z.infer<typeof OwnerLanInvitationSchema>> {
   const { baseUrl, code } = Input.parse(raw);
   return withNearbyHttp(baseUrl, signal, request, async (post, endpoint, current) => {
-    const challenge = OwnerNearbyChallengeSchema.parse(await post(OWNER_NEARBY_START, {}));
+    const received = await post(OWNER_NEARBY_START, {});
+    const challenge = OwnerNearbyChallengeSchema.parse(received);
+    // The computer bound the proof to the list it sent, including names this app does not know.
+    const sent = (received as { permissions: string[] }).permissions;
     if (
       challenge.offer.endpoint.address !== endpoint.address ||
       challenge.offer.endpoint.port !== endpoint.port
     )
       throw new Error("OWNER_INVITATION_DENIED");
     const client = await startNearbyClient(
-      ownerNearbyContext(challenge.offer, challenge.permissions, challenge.kind),
+      ownerNearbyContext(challenge.offer, sent, challenge.kind),
       code,
       challenge.salt,
       challenge.B,

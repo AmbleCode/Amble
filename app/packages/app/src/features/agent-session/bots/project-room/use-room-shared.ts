@@ -34,7 +34,16 @@ export interface RoomSharedModel {
   loadOlder(): void;
   /** Returns null when the room accepted the message, else why it did not. */
   send(text: string): Promise<RoomFailure | null>;
+  /** The Bot whose Stop is in flight. */
+  stoppingBotId: string | null;
+  stopFailed: boolean;
+  /** Stops the run shown for that Bot; a newer run is left alone. */
+  stop(botId: string, runToken: string): void;
 }
+
+// The newest page each connection last read, so reopening a room shows it at once while the host
+// reads again. In memory only; the host still checks every read, and a refusal drops it.
+const lastRead = new WeakMap<RoomSharedClient, Map<string, BotRoomResult>>();
 
 /**
  * Reads and drives one project's shared room while `active`. One page at a time; it reads on
@@ -60,6 +69,8 @@ export function useRoomShared(input: {
   const [recipientsLimited, setRecipientsLimited] = useState(false);
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<RoomFailure | null>(null);
+  const [stoppingBotId, setStoppingBotId] = useState<string | null>(null);
+  const [stopFailed, setStopFailed] = useState(false);
   const generation = useRef(0);
   const olderBusy = useRef(false);
   const polling = useRef(false);
@@ -67,6 +78,10 @@ export function useRoomShared(input: {
   const apply = useCallback(
     (result: BotRoomResult, mine: number) => {
       if (mine !== generation.current || result.projectId !== projectId) return false;
+      if (client) {
+        const rooms = lastRead.get(client) ?? new Map<string, BotRoomResult>();
+        lastRead.set(client, rooms.set(projectId, result));
+      }
       setEntries(result.entries);
       setMembers(result.members);
       setStatuses(result.statuses);
@@ -77,7 +92,7 @@ export function useRoomShared(input: {
       setPhase("ready");
       return true;
     },
-    [projectId],
+    [client, projectId],
   );
 
   const load = useCallback(
@@ -92,7 +107,9 @@ export function useRoomShared(input: {
         setPhase("unavailable");
         return;
       }
-      if (!silent) setPhase("loading");
+      const cached = silent ? undefined : lastRead.get(client)?.get(projectId);
+      if (cached) apply(cached, mine);
+      else if (!silent) setPhase("loading");
       if (silent) polling.current = true;
       void (async () => {
         try {
@@ -100,11 +117,16 @@ export function useRoomShared(input: {
           apply(result, mine);
         } catch (error) {
           if (!silent && mine === generation.current) {
-            setEntries([]);
-            setMembers([]);
-            setStatuses([]);
-            setCursor(null);
-            setPhase(classifyRoomError(error));
+            const failure = classifyRoomError(error);
+            // A failed or timed out re-read keeps what is shown; a refusal never does.
+            if (!cached || failure !== "error") {
+              lastRead.get(client)?.delete(projectId);
+              setEntries([]);
+              setMembers([]);
+              setStatuses([]);
+              setCursor(null);
+            }
+            setPhase(failure);
           }
         } finally {
           if (silent) polling.current = false;
@@ -126,7 +148,7 @@ export function useRoomShared(input: {
     };
   }, [active, load]);
 
-  const working = statuses.some((row) => row.status === "working");
+  const working = statuses.some((row) => row.status === "working" || row.runToken || row.needsYou);
   useEffect(() => {
     if (!active || !client || !working) return undefined;
     const timer = setInterval(() => load(true), pollMs);
@@ -186,6 +208,25 @@ export function useRoomShared(input: {
     [apply, client, projectId],
   );
 
+  const stop = useCallback(
+    (botId: string, runToken: string) => {
+      if (!client) return;
+      const mine = generation.current;
+      setStoppingBotId(botId);
+      setStopFailed(false);
+      void (async () => {
+        try {
+          apply(await client.botRoom({ action: "stop", projectId, botId, runToken }), mine);
+        } catch {
+          if (mine === generation.current) setStopFailed(true);
+        } finally {
+          setStoppingBotId(null);
+        }
+      })();
+    },
+    [apply, client, projectId],
+  );
+
   return {
     phase,
     entries,
@@ -202,5 +243,8 @@ export function useRoomShared(input: {
     refresh,
     loadOlder,
     send,
+    stoppingBotId,
+    stopFailed,
+    stop,
   };
 }

@@ -5,7 +5,18 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
-import { GUARD_KINDS, type GuardKind, type GuardLevel } from "./rules.js";
+import {
+  GUARD_KINDS,
+  OPTIONAL_CARDS,
+  PAYMENT_MODES,
+  SECRET_FIELD_MODES,
+  type GuardKind,
+  type GuardLevel,
+  type OptionalCard,
+  type PaymentMode,
+  type SecretField,
+  type SecretFieldMode,
+} from "./rules.js";
 
 const MAX_ALLOWANCES = 200;
 /** How long an "allow once" given after the agent stopped waiting stays good for its next try. */
@@ -15,6 +26,13 @@ const RecordSchema = z.object({
   level: z.enum(["ask", "every", "never"]),
   /** Ask agents in a mode that asks for nothing too. Absent means they are not asked. */
   askUnattended: z.boolean().optional(),
+  /** Let an agent answer its own subagents' cards. Absent means only the owner answers. */
+  parentAnswers: z.boolean().optional(),
+  /** The kinds of card the owner turned off. Absent means every card is asked. */
+  unasked: z.array(z.enum(OPTIONAL_CARDS)).optional(),
+  password: z.enum(SECRET_FIELD_MODES).optional(),
+  code: z.enum(SECRET_FIELD_MODES).optional(),
+  payments: z.enum(PAYMENT_MODES).optional(),
   always: z
     .array(
       z.object({
@@ -58,6 +76,11 @@ export class PressGuardBook {
     return {
       level: this.settings.level,
       askUnattended: this.askUnattended,
+      parentAnswers: this.parentAnswers,
+      unasked: OPTIONAL_CARDS.filter((card) => !this.asks(card)),
+      password: this.secretField("password"),
+      code: this.secretField("code"),
+      payments: this.payments,
       always: this.settings.always
         .map((entry) => ({ ...entry }))
         .sort((a, b) => a.site.localeCompare(b.site) || a.kind.localeCompare(b.kind)),
@@ -74,6 +97,52 @@ export class PressGuardBook {
 
   async setAskUnattended(askUnattended: boolean): Promise<PressGuardSettings> {
     await this.save({ ...this.settings, askUnattended });
+    return this.get();
+  }
+
+  get parentAnswers(): boolean {
+    return this.settings.parentAnswers === true;
+  }
+
+  async setParentAnswers(parentAnswers: boolean): Promise<PressGuardSettings> {
+    await this.save({ ...this.settings, parentAnswers });
+    return this.get();
+  }
+
+  asks(card: OptionalCard): boolean {
+    return this.settings.unasked?.includes(card) !== true;
+  }
+
+  async setAsks(card: OptionalCard, ask: boolean): Promise<PressGuardSettings> {
+    const others = (this.settings.unasked ?? []).filter((entry) => entry !== card);
+    await this.save({ ...this.settings, unasked: ask ? others : [...others, card] });
+    return this.get();
+  }
+
+  secretField(field: SecretField): SecretFieldMode {
+    return this.settings[field] ?? "scripts";
+  }
+
+  async setSecretField(field: SecretField, mode: SecretFieldMode): Promise<PressGuardSettings> {
+    await this.save({ ...this.settings, [field]: mode });
+    return this.get();
+  }
+
+  /** Buying, card fields and scripts on payment pages: asked in every mode unless turned off. */
+  get payments(): PaymentMode {
+    return this.settings.payments ?? "ask";
+  }
+
+  async setPayments(payments: PaymentMode): Promise<PressGuardSettings> {
+    await this.save({ ...this.settings, payments });
+    return this.get();
+  }
+
+  /** "Ask for everything" or "Ask for nothing", the password, code and payment choices included. */
+  async setAll(ask: boolean): Promise<PressGuardSettings> {
+    const mode = ask ? "ask" : "off";
+    const unasked: OptionalCard[] = ask ? [] : [...OPTIONAL_CARDS];
+    await this.save({ ...this.settings, unasked, password: mode, code: mode, payments: mode });
     return this.get();
   }
 

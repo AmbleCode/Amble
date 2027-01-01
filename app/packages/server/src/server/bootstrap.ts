@@ -1,4 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { mountTurnAftercare } from "../features/conversations/turn-aftercare/mount.js";
+import {
+  createApprovalStore,
+  createLanguageServices,
+} from "../features/app-development/language-services/index.js";
+import { closeTranscriptIndex } from "../features/conversations/transcript-search/index.js";
 import { watchGrantRegistryFor } from "../features/mobile-viewer/watch-calls/index.js";
 import { createSecureKeyEntry } from "../features/safety/secure-key-entry/index.js";
 import { startScratchCleanup } from "../features/agent-session/scratch-cleanup/index.js";
@@ -65,7 +71,13 @@ import {
 import {
   createExternalConnectorRoutes,
   createExternalConnectorWellKnownRoutes,
+  isPublicConnectorRequest,
 } from "../features/agent-session/bots/external-connector/http.js";
+import {
+  createConnectorListenerApp,
+  createConnectorLocalAccess,
+} from "../features/agent-session/bots/external-connector/local-listener.js";
+import { createConnectorTunnel } from "../features/agent-session/bots/external-connector/tunnel.js";
 import {
   ExternalConnectorService,
   type ExternalConnectorService as ExternalConnectorServiceType,
@@ -89,6 +101,7 @@ import {
 import {
   ConnectorAccountStore,
   ConnectorsService,
+  isConnectorDisabledForAgent,
 } from "../features/connections/connectors/index.js";
 import type { PreviewOffer } from "@getpaseo/protocol/client-preview";
 import { startAlwaysOnBackfill } from "../features/agent-session/bots/agent-tools/index.js";
@@ -132,6 +145,7 @@ import {
   createOwnerOverlayStore,
   openOwnerOverlayDoor,
   startOwnerLanListener,
+  allowsPairedBrowser,
   createOwnerLanRearm,
   startDesktopOwnerIpcListener,
   stopDesktopOwnerIpcListener,
@@ -476,7 +490,8 @@ import { createSpeechService, type SpeechService } from "./speech/speech-runtime
 import { createSpeechSettingsOwner } from "./speech/speech-settings.js";
 import { ConnectedCliAgentService } from "../features/providers/connected-cli-agents/index.js";
 import { createSpeechSettingsService } from "./speech/speech-settings-service.js";
-import { AgentManager } from "./agent/agent-manager.js";
+import { AgentProcessStore } from "./agent/agent-process/agent-process-store.js";
+import { AgentManager, type ManagedAgent } from "./agent/agent-manager.js";
 import {
   createStoredAgentTimeline,
   timelineSchema,
@@ -484,6 +499,12 @@ import {
 } from "./agent/timeline/index.js";
 import { type DaemonDatabase } from "./database/index.js";
 import { openDaemonDatabaseOrQuarantine } from "../features/queueing/database-recovery/index.js";
+import {
+  backupBeforeRecordDatabase,
+  createRecordDatabase,
+  recordsSchema,
+  type RecordDatabase,
+} from "./record-database/index.js";
 import { toRecoveredDatabaseNotice } from "./recovered-database-notice.js";
 import { AgentStorage } from "./agent/agent-storage.js";
 import { attachAgentStoragePersistence } from "./persistence-hooks.js";
@@ -557,6 +578,8 @@ import {
   createBrowserPressGuardRoutes,
   PressGuardBook,
   PressPrompts,
+  createParentAnswers,
+  type HostPromptAnswers,
 } from "../features/browser-access/press-guard/index.js";
 import { getParentAgentIdFromLabels } from "@getpaseo/protocol/agent-labels";
 import { BrowserToolsBroker, DEFAULT_MAX_TABS_PER_WORKSPACE } from "./browser-tools/broker.js";
@@ -584,7 +607,9 @@ import { createConfiguredTerminalManager } from "../terminal/terminal-manager-fa
 import { withTerminalCreateHook } from "../terminal/terminal-create-hook.js";
 import { applyTerminalAgentHookSetting } from "../terminal/agent-hooks/terminal-agent-hook-setting.js";
 import { daemonKeyFingerprint, loadOrCreateDaemonKeyPair } from "./daemon-keypair.js";
+import { createRelayControl } from "./relay-control.js";
 import { createRelayRuntime, type RelayRuntime } from "./relay-runtime.js";
+import { resolveRelayLocks } from "./relay-settings.js";
 import { admitSecuredRelaySocket } from "./websocket/secure-relay-ingress.js";
 import type { PushNotifications, PushNotificationSender } from "./push/index.js";
 import { VoipRingService, type VoipPushSender } from "./push/voip-ring.js";
@@ -639,6 +664,12 @@ import { terminateWithTreeKill } from "../utils/tree-kill.js";
 import { withTimeout } from "../utils/promise-timeout.js";
 import { isHostnameAllowed, type HostnamesConfig } from "./hostnames.js";
 import {
+  desktopLoopbackOrigins,
+  desktopLoopbackPort,
+  startDesktopLoopback,
+  type DesktopLoopback,
+} from "./desktop-loopback.js";
+import {
   createRequireBearerMiddleware,
   extractHttpBearerToken,
   type DaemonAuthConfig,
@@ -691,6 +722,23 @@ import { ManagedPluginSources } from "./plugins/managed-source.js";
 import { AMBLE_PLUGINS_REGISTRY_URL } from "./plugins/managed-source/registry.js";
 import { ProjectIconStore } from "../utils/project-custom-icon.js";
 import { initOperatorPolicy } from "../features/operator-policy/index.js";
+import {
+  AmblePermissionsStore,
+  OutsideSteering,
+  ambleGatesOff,
+  createAmblePermissionsRoutes,
+  isAmbleOwnAgent,
+  isOwnAgentForAmblePermissions,
+  registerOutsideSteering,
+  type LaunchingAgent,
+  setAmbleGatesOff,
+  isOutsideWork,
+  setAmbleLaunchCheck,
+  setAmbleKnownOutside,
+  setAmbleOwnAgent,
+  setAmbleSwitchOff,
+} from "../features/safety/amble-permissions/index.js";
+import { startedByLimitedDevice } from "../features/safety/secure-key-entry/host.js";
 
 const MCP_DEBUG_BATCH_LIMIT = 10;
 const MCP_DEBUG_SECRET = "[redacted]";
@@ -820,6 +868,8 @@ export interface PaseoDaemonConfig {
   /** Test seam: the foundation version that plugin `paseo` requirements are checked against. */
   foundationVersion?: string;
   desktopManaged?: boolean;
+  /** The 127.0.0.1 port beside a desktop host's pipe or socket. Defaults to the daemon port. */
+  desktopLoopbackPort?: number;
   worktreesRoot?: string;
   corsAllowedOrigins: string[];
   allowedHosts?: HostnamesConfig;
@@ -841,6 +891,7 @@ export interface PaseoDaemonConfig {
   /** Absent means on. Off runs terminals in-process and closes them on every stop. */
   terminalSurvival?: boolean;
   appendSystemPrompt?: string;
+  defaultSystemPrompt?: boolean;
   terminalProfiles?: TerminalProfile[];
   agentProfiles?: AgentProfile[];
   remoteDesktop?: import("@getpaseo/protocol/host-settings").RemoteDesktopConfig;
@@ -887,6 +938,7 @@ export interface PaseoDaemonConfig {
   downloadTokenTtlMs?: number;
   agentProviderSettings?: AgentProviderRuntimeSettingsMap;
   idleRuntimeCleanup?: boolean;
+  keepAgentsThroughRestart?: boolean;
   resumeOnStartup?: boolean;
   resumePrompt?: string;
   providerCatalogRefreshTimeoutMs?: number;
@@ -949,7 +1001,12 @@ export interface PaseoDaemon {
   attachPluginSocket: VoiceAssistantWebSocketServer["attachPluginSocket"];
   start(): Promise<void>;
   /** Stops the daemon. Terminals keep running for the next daemon only with keepTerminals. */
-  stop(options?: { keepTerminals?: boolean; chatDrainTimeoutMs?: number }): Promise<void>;
+  stop(options?: {
+    keepTerminals?: boolean;
+    /** A restart: working agents may be left for the next daemon, if the setting allows it. */
+    keepAgents?: boolean;
+    chatDrainTimeoutMs?: number;
+  }): Promise<void>;
   getListenTarget(): ListenTarget | null;
   getOwnerEndpoint(): string | undefined;
   getServerId(): string;
@@ -1042,10 +1099,21 @@ function resolveExpressTrustProxySetting(config: PaseoDaemonConfig): true | stri
 }
 
 function createInitialRelayConfig(config: ResolvedDaemonSettings): MutableDaemonConfig["relay"] {
+  const endpoint = config.relayEndpoint ?? "relay.amblecode.com:443";
+  const useTls = config.relayUseTls ?? endpoint === "relay.amblecode.com:443";
   return {
     enabled: config.relayEnabled ?? true,
+    endpoint,
+    publicEndpoint: config.relayPublicEndpoint ?? endpoint,
+    useTls,
+    publicUseTls: config.relayPublicUseTls ?? useTls,
     requireProtectedSecurity: config.relayRequireProtectedSecurity ?? true,
   };
+}
+
+/** The relay settings a launch override holds, which clients cannot change. */
+function resolveDaemonRelayLocks(config: PaseoDaemonConfig) {
+  return resolveRelayLocks(resolveReloadEnv(config), config.configReload?.cli);
 }
 
 function createInitialMetadataGenerationConfig(
@@ -1103,9 +1171,11 @@ function createInitialMutableDaemonConfig(config: ResolvedDaemonSettings): Mutab
     autoArchiveAfterMerge: config.autoArchiveAfterMerge ?? false,
     enableTerminalAgentHooks: config.enableTerminalAgentHooks ?? false,
     idleRuntimeCleanup: config.idleRuntimeCleanup !== false,
+    keepAgentsThroughRestart: config.keepAgentsThroughRestart === true,
     resumeOnStartup: config.resumeOnStartup !== false,
     resumePrompt: config.resumePrompt ?? DEFAULT_RESUME_PROMPT,
     appendSystemPrompt: config.appendSystemPrompt ?? "",
+    defaultSystemPrompt: config.defaultSystemPrompt ?? false,
     pluginsEnabled: config.pluginsEnabled ?? true,
     plugins: config.plugins ?? {},
     skills: { selection: config.skillSelection },
@@ -1164,14 +1234,23 @@ export async function createPaseoDaemon(
     await migrateLegacyBotsData(config.paseoHome, logger);
     // The recovery itself reports no time; the daemon notes when it learned of it.
     const recoveredAt = new Date().toISOString();
+    const databasePath = path.join(config.paseoHome, "paseo.db");
+    // Records go into the database only once a backup of them exists.
+    const recordsBackedUp = await backupBeforeRecordDatabase({
+      home: config.paseoHome,
+      agentsPath: config.agentStoragePath,
+      databasePath,
+      logger,
+    });
     const opened = await openDaemonDatabaseOrQuarantine({
-      path: path.join(config.paseoHome, "paseo.db"),
+      path: databasePath,
       modules: [
         timelineSchema,
         agentMessageQueueSchema,
         agentSubscriptionsSchema,
         chatArtifactsSchema,
         mcpServerSchema,
+        ...(recordsBackedUp ? [recordsSchema] : []),
       ],
       logger: rootLogger.child({ module: "database" }),
     });
@@ -1187,6 +1266,7 @@ export async function createPaseoDaemon(
       database,
       timeline,
       agentMessageQueueStore,
+      recordDatabase: recordsBackedUp ? createRecordDatabase(database, logger) : undefined,
       startupCleanups,
       recoveredDatabase: quarantined
         ? toRecoveredDatabaseNotice(quarantined, recoveredAt)
@@ -1224,6 +1304,7 @@ interface AmbleDaemonAssembly {
   database: DaemonDatabase;
   timeline: AgentTimeline;
   agentMessageQueueStore: AgentMessageQueueStore;
+  recordDatabase: RecordDatabase | undefined;
   /** Release steps for resources opened during assembly; run only if assembly throws. */
   startupCleanups: Array<() => void | Promise<void>>;
   /** Set when this run replaced an unreadable database; shown to managing clients. */
@@ -1407,6 +1488,7 @@ async function assembleAmbleDaemon({
   database,
   timeline,
   agentMessageQueueStore,
+  recordDatabase,
   startupCleanups,
   recoveredDatabase,
   releaseProcessLauncher,
@@ -1451,8 +1533,10 @@ async function assembleAmbleDaemon({
   // Voice input admission reads the local model of the speech service in use.
   localSpeech = speechService;
   logger.info({ elapsed: elapsed() }, "Speech service created");
+  const relayLocks = resolveDaemonRelayLocks(config);
   const daemonConfigStore = new DaemonConfigStore(config.paseoHome, initialMutableConfig, logger, {
     relayEnabledMutable: runtimeSettings.relayEnabledMutable,
+    relayLocks,
     startupPersisted: config.configReload?.startupPersisted,
     speech: createSpeechSettingsOwner({
       paseoHome: config.paseoHome,
@@ -1495,6 +1579,9 @@ async function assembleAmbleDaemon({
   // client can patch; only the host owner's local route changes it.
   const browserAccess = new BrowserAccessStore(path.join(config.paseoHome, "browser-access"));
   await browserAccess.load();
+  // "Amble permissions": beside the other browser choices, out of reach of paired clients.
+  const amblePermissions = new AmblePermissionsStore(config.paseoHome);
+  await amblePermissions.load();
   const pressGuardBook = new PressGuardBook(path.join(config.paseoHome, "browser-access"));
   await pressGuardBook.load();
   // Asks in the agent's chat before its browser press buys, sends or deletes. The chat lives in the
@@ -1502,6 +1589,8 @@ async function assembleAmbleDaemon({
   let pressPrompts: PressPrompts | null = null;
   let isAgentRunning: (agentId: string) => boolean = () => false;
   let isAgentUnattended: (agentId: string) => boolean = () => false;
+  let isChatShared: (agentId: string) => boolean = () => true;
+  let noteInChat: ((agentId: string, message: string) => Promise<unknown>) | null = null;
   // Filled once the agent manager exists. Until then a held press always asks.
   let requestTrust: HostRequestTrust | null = null;
   const browserPressGuard = new BrowserPressGuard({
@@ -1509,6 +1598,9 @@ async function assembleAmbleDaemon({
     prompts: { ask: async (agentId, card) => pressPrompts?.ask(agentId, card) ?? null },
     isLive: (agentId) => isAgentRunning(agentId),
     skipsPrompts: (agentId) => isAgentUnattended(agentId),
+    ambleOff: ambleGatesOff,
+    isSharedChat: (agentId) => isChatShared(agentId),
+    note: async (agentId, message) => noteInChat?.(agentId, message),
     trust: {
       check: async (input) => {
         if (!requestTrust) return false;
@@ -1603,10 +1695,17 @@ async function assembleAmbleDaemon({
     cloudRuntime.assertNewWork();
   };
   const daemonKeyPair = await loadOrCreateDaemonKeyPair(config.paseoHome, logger);
+  logger.info({ elapsed: elapsed() }, "Daemon keys ready");
   const managedProcesses = createBootstrapManagedProcessRegistry(config, logger);
   // Reconcile the helper-process ledger in the background so it never blocks the
   // daemon from coming up; terminating a live leftover can take a few seconds.
   // Best-effort, so a failure is logged here rather than crashing startup.
+  const agentProcesses = new AgentProcessStore({
+    paseoHome: config.paseoHome,
+    logger,
+    enabled: () => daemonConfigStore.get().keepAgentsThroughRestart === true,
+  });
+  await agentProcesses.collect();
   void reconcileManagedProcessLedger(managedProcesses, logger).catch((error) => {
     logger.warn({ err: error }, "Failed to reconcile managed helper process ledger");
   });
@@ -1635,6 +1734,12 @@ async function assembleAmbleDaemon({
     setRelayEnabled: (enabled) => relayRuntime?.setEnabled(enabled),
     saveEnabled: (enabled) => daemonConfigStore.saveWebAccess(enabled),
   });
+  const relayControl = createRelayControl({
+    store: daemonConfigStore,
+    runtime: () => relayRuntime,
+    locks: relayLocks,
+    webAccessEnabled: () => webAccess.state().enabled,
+  });
   // Host-owned desktop-control permission for agents. Off unless the local owner
   // turned it on and allowlisted apps.
   let isBotsManagedAgent: (agentId: string) => Promise<boolean> = async () => false;
@@ -1648,6 +1753,7 @@ async function assembleAmbleDaemon({
     emitAccessEvent: () => emitAppAccessEvent,
     isBotManaged: () => isBotsManagedAgent,
     isBotSwitchedOn: (agentId) => botComputerAccess.allows(agentId),
+    ambleOff: ambleGatesOff,
     agentRecords: () => ({ live: agentManager, saved: agentStorage }),
     // Amble's own app-access cards are counted by the service itself.
     hasPendingOwnerApproval: () =>
@@ -1671,8 +1777,8 @@ async function assembleAmbleDaemon({
   // pattern.
   const agentMcpAuthToken = dependencies.agentMcpAuthToken ?? randomUUID();
   // Per-agent capability tokens authenticating local agent processes to the
-  // Agent MCP endpoint (/_internal/mcp/agents). Random 256-bit tokens kept strictly in
-  // memory and revoked on close, archive, delete, or daemon shutdown.
+  // Agent MCP endpoint (/_internal/mcp/agents). Random 256-bit tokens, revoked on close,
+  // archive, delete, or daemon shutdown.
   const agentMcpTokens = new AgentMcpTokenRegistry();
 
   const listenTarget = parseListenString(splitListen(config.listen)[0]);
@@ -1685,6 +1791,7 @@ async function assembleAmbleDaemon({
   let boundListenTarget: ListenTarget | null = null;
   let loopbackAgentEndpoint: LoopbackAgentEndpoint | null = null;
   let workspaceRegistry: FileBackedWorkspaceRegistry | null = null;
+  logger.info({ elapsed: elapsed() }, "Preparing terminal manager");
   const terminalManager = withTerminalCreateHook(
     await createConfiguredTerminalManager({
       paseoHome: config.paseoHome,
@@ -1696,10 +1803,14 @@ async function assembleAmbleDaemon({
     }),
     pluginRuntime,
   );
+  logger.info({ elapsed: elapsed() }, "Terminal manager ready");
   const agentTerminals = new AgentTerminalTracker();
   applyTerminalAgentHookSetting({ store: daemonConfigStore, logger });
 
   const workspaceFileObserver = new FileObserver();
+  const languageServices = createLanguageServices({
+    approvals: createApprovalStore(path.join(config.paseoHome, "language-services.json")),
+  });
   const projectConfigStore = new ProjectConfigStore({
     fileObserver: workspaceFileObserver,
     logger: logger.child({ module: "project-config" }),
@@ -1792,10 +1903,15 @@ async function assembleAmbleDaemon({
 
   // Host allowlist / DNS rebinding protection (vite-like semantics).
   // Validate the accepted connection so extra TCP listeners also enforce the allowlist.
+  // The one addition: the Amble Connector's own routes accept the public origin saved for them.
+  let externalBotsService: ExternalConnectorServiceType | undefined;
   app.use((req, res, next) => {
     if (req.socket.localPort !== undefined) {
       const hostHeader = typeof req.headers.host === "string" ? req.headers.host : undefined;
-      if (!isHostnameAllowed(hostHeader, configuredHostnames)) {
+      if (
+        !isHostnameAllowed(hostHeader, configuredHostnames) &&
+        !isPublicConnectorRequest(externalBotsService, { path: req.path, hostHeader })
+      ) {
         res.status(403).json({ error: "Invalid Host header" });
         return;
       }
@@ -1821,6 +1937,14 @@ async function assembleAmbleDaemon({
     mcpServerRoutes(req, res, next);
   });
 
+  // A desktop host's pipe or socket cannot be forwarded or opened in a browser.
+  const loopbackPort = desktopLoopbackPort({
+    desktopManaged: config.desktopManaged,
+    listenType: listenTarget.type,
+    setting: readAmbleEnv(process.env, "DESKTOP_LOOPBACK"),
+    port: config.desktopLoopbackPort,
+  });
+
   // CORS - credentialed access only for the exact origins this host trusts.
   const fixedAllowedOrigins = [
     // Packaged desktop renderers use the custom paseo:// protocol scheme.
@@ -1833,6 +1957,7 @@ async function assembleAmbleDaemon({
           `http://127.0.0.1:${listenTarget.port}`,
         ]
       : []),
+    ...desktopLoopbackOrigins(loopbackPort),
   ];
   const allowedOrigins = new Set([...config.corsAllowedOrigins, ...fixedAllowedOrigins]);
   daemonConfigStore.onFieldChange("cors.allowedOrigins", (value) => {
@@ -1853,7 +1978,6 @@ async function assembleAmbleDaemon({
     handleTerminalActivityRequest,
   );
 
-  let externalBotsService: ExternalConnectorServiceType | undefined;
   app.use(createExternalConnectorWellKnownRoutes(() => externalBotsService));
 
   // Serve the bundled browser web UI when enabled. Mounted after host/CORS
@@ -1892,13 +2016,19 @@ async function assembleAmbleDaemon({
     report: (code) => logger.warn({ code }, "Account owner binding was not saved"),
   });
   const buildRemoteOffer = () => {
+    // The running relay, which an owner can move while the host runs.
+    const running = relayRuntime?.getConfig();
     const relayEndpoint =
-      config.relayPublicEndpoint ?? config.relayEndpoint ?? "relay.amblecode.com:443";
+      running?.publicEndpoint ??
+      config.relayPublicEndpoint ??
+      config.relayEndpoint ??
+      "relay.amblecode.com:443";
     return {
       serverId,
       daemonPublicKeyB64: daemonKeyPair.publicKeyB64,
       relayEndpoint,
       relayUseTls:
+        running?.publicUseTls ??
         config.relayPublicUseTls ??
         config.relayUseTls ??
         relayEndpoint === "relay.amblecode.com:443",
@@ -1973,6 +2103,7 @@ async function assembleAmbleDaemon({
   let ownerLan: Awaited<ReturnType<typeof startOwnerLanListener>> | undefined;
   let ownerLanRearm: OwnerLanRearm = { schedule: () => {}, dispose: () => {} };
   let ownerIpcListener: Awaited<ReturnType<typeof startDesktopOwnerIpcListener>> = null;
+  let desktopLoopback: DesktopLoopback | null = null;
   const ownerLanOffer = () =>
     ownerLan?.available()
       ? {
@@ -2193,11 +2324,18 @@ async function assembleAmbleDaemon({
   );
   // Before the other local-owner routes: an agent driving Amble may not click its way into them.
   app.use(
-    ["/api/web-access", "/api/browser-access", "/api/browser-press-guard", "/api/remote-access"],
+    [
+      "/api/web-access",
+      "/api/browser-access",
+      "/api/browser-press-guard",
+      "/api/amble-permissions",
+      "/api/remote-access",
+    ],
     refuseOwnerWritesWhileAmbleControlled(computerUse),
   );
   app.use("/api/web-access", createWebAccessRoutes({ service: webAccess }));
   app.use("/api/browser-access", createBrowserAccessRoutes({ store: browserAccess }));
+  app.use("/api/amble-permissions", createAmblePermissionsRoutes({ store: amblePermissions }));
   app.use("/api/browser-press-guard", createBrowserPressGuardRoutes({ book: pressGuardBook }));
   app.use(
     "/api/computer-use",
@@ -2322,7 +2460,7 @@ async function assembleAmbleDaemon({
   // that is not a service route, and the daemon's `/ws` handler skips the ones that are.
   httpServer.on("upgrade", serviceProxy.upgradeHandler({ passthroughUnknown: true }));
 
-  const agentStorage = new AgentStorage(config.agentStoragePath, logger);
+  const agentStorage = new AgentStorage(config.agentStoragePath, logger, { recordDatabase });
   const projectRegistry = new FileBackedProjectRegistry(
     path.join(config.paseoHome, "projects", "projects.json"),
     logger,
@@ -2350,6 +2488,7 @@ async function assembleAmbleDaemon({
   const workspaceRegistryFile = workspaceRegistryFiles(config.paseoHome);
   workspaceRegistry = new FileBackedWorkspaceRegistry(workspaceRegistryFile.filePath, logger, {
     legacyFilePath: workspaceRegistryFile.legacyFilePath,
+    recordDatabase,
   });
   const workspaceLabelService = createWorkspaceLabelService({
     paseoHome: config.paseoHome,
@@ -2493,9 +2632,9 @@ async function assembleAmbleDaemon({
   const planIncludesConnections = () => planRecord.included();
   const agentManager: AgentManager = new AgentManager({
     connectionsPlanCheck: planIncludesConnections,
-    spendRefusal: () => {
+    spendRefusal: async (agentId) => {
       const limitUsd = daemonConfigStore.get().monthlyApiLimitUsd;
-      if (typeof limitUsd !== "number") return null;
+      if (typeof limitUsd !== "number" || (await ambleGatesOff(agentId))) return null;
       return monthlySpendRefusal({
         home: config.paseoHome,
         limitUsd,
@@ -2531,11 +2670,15 @@ async function assembleAmbleDaemon({
     credentialPoolBridge: credentialPool.runtime,
     timeline,
     appendSystemPrompt: config.appendSystemPrompt,
+    autoCompactAtPercent: () => daemonConfigStore.get().autoCompactAtPercent ?? 0,
+    defaultSystemPromptEnabled: config.defaultSystemPrompt,
+    browserToolsOffered: () => daemonConfigStore.get().browserTools.enabled,
     onWorkspaceStateMayHaveChanged: ({ cwd }) => {
       workspaceGitService.onWorkspaceStateMayHaveChanged(cwd);
     },
     onAgentClosedOrArchived: (agentId) => agentTerminals.disposeForAgent(agentId, terminalManager),
     mcpTokenRegistry: agentMcpTokens,
+    agentProcesses,
     hasActiveVoiceTools,
     resolvePaseoToolPolicy: (provider) =>
       resolvePaseoToolPolicy(provider, daemonConfigStore.get().providers),
@@ -2650,11 +2793,20 @@ async function assembleAmbleDaemon({
   const proactivitySettings = new ProactivitySettingsStore(config.paseoHome);
   const proactiveNudges = new ProactiveNudges({
     home: config.paseoHome,
-    appendNotification: async (agentId, title, body) => {
+    appendNotification: async (agentId, title, body, nudgeId) => {
       await agentManager.appendTimelineItem(agentId, {
         type: "notification",
         level: "info",
         message: `Nudge: ${title}\n${body}`,
+        nudgeId,
+      });
+    },
+    appendLookRow: async (agentId, nudgeId) => {
+      await agentManager.appendTimelineItem(agentId, {
+        type: "notification",
+        level: "info",
+        message: "From a background look.",
+        nudgeId,
       });
     },
     quietHours: () => wsServer?.quietHours() ?? null,
@@ -2680,6 +2832,7 @@ async function assembleAmbleDaemon({
     },
     { replayState: false },
   );
+  mountTurnAftercare({ agentManager, daemonConfigStore, providerSnapshotManager, logger });
   const finishedSubagentCleanup = new FinishedSubagentCleanup({
     manager: agentManager,
     enabled: () => daemonConfigStore.get().autoArchiveFinishedSubagents === true,
@@ -2699,6 +2852,12 @@ async function assembleAmbleDaemon({
       ]),
     );
   };
+  const forgetWhatCredentialsProduced = (providers: readonly AgentProvider[]) => {
+    for (const provider of providers) agentManager.invalidateProviderAvailability(provider);
+  };
+  const unsubscribeInstanceSecrets = providerSnapshotManager.onInstanceSecretsChanged(
+    forgetWhatCredentialsProduced,
+  );
   const unsubscribePluginProviders =
     pluginRuntime.subscribeProviderRegistrations(syncPluginProviders);
   const unsubscribeObservedUsage = agentManager.onUsageObserved((agentId, observation) =>
@@ -3324,6 +3483,16 @@ async function assembleAmbleDaemon({
   externalBotsService = new ExternalConnectorService({
     directory: path.join(config.paseoHome, "external-bots"),
     logger,
+    localAccess: createConnectorLocalAccess({
+      service: () => externalBotsService,
+      getDaemonAddress: () => (boundListenTarget?.type === "tcp" ? boundListenTarget : null),
+      logger,
+    }),
+    tunnel: createConnectorTunnel({
+      tunnels: tunnelManager,
+      handler: createConnectorListenerApp(() => externalBotsService),
+      logger,
+    }),
     onQuestion: (question) =>
       logger.info(
         { questionId: question.id, botId: question.botId },
@@ -3373,7 +3542,13 @@ async function assembleAmbleDaemon({
     enabled: () => daemonConfigStore.get().cleanUpAgentScratchFiles === true,
     logger,
   });
+  // Bound once the prompts exist, further down.
+  let hostPromptAccess: HostPromptAnswers["access"] | null = null;
   const agentSubscriptions = createAgentSubscriptions({
+    hostPrompt: async (subscriber, target, requestId) =>
+      agentManager.hasSitePrompt(target, requestId)
+        ? ((await hostPromptAccess?.(subscriber, target, requestId)) ?? "owner-only")
+        : undefined,
     store: createSqliteAgentSubscriptionStore(database),
     serverId,
     // Imports the finish notices an earlier build saved in finish-subscriptions.json.
@@ -3776,6 +3951,8 @@ async function assembleAmbleDaemon({
     browserToolsBroker,
     headlessBrowserHost,
     serverId,
+    quietHours: () => wsServer?.quietHours() ?? null,
+    proactiveNudges,
     webAccess,
     workspaceRegistry,
     channelPromptBroker,
@@ -3996,6 +4173,7 @@ async function assembleAmbleDaemon({
   const publishSetup = {
     service: createPublishSetupService({
       approvals: publishSetupApprovals,
+      skipApproval: ambleGatesOff,
       environment: createStoreReleaseEnvironment(),
       turn: (agentId) => agentManager.getTurnMarker(agentId),
       attendance: async (agentId) =>
@@ -4062,6 +4240,67 @@ async function assembleAmbleDaemon({
   });
   const browserPressPrompts = new PressPrompts(agentManager);
   pressPrompts = browserPressPrompts;
+  const parentAnswers = createParentAnswers({
+    serverId,
+    enabled: () => pressGuardBook.parentAnswers,
+    lineageProtected: () => {
+      const protections = currentAgentProtections(config.paseoHome);
+      return protections.approveOwnAgentsOnly || protections.manageOwnAgentsOnly;
+    },
+    prompts: browserPressPrompts,
+    agent: (agentId) => {
+      const agent = agentManager.getAgent(agentId);
+      return agent ? { labels: agent.labels, title: agent.config.title } : null;
+    },
+    savedLabels: async (agentId) => (await agentStorage.get(agentId))?.labels,
+    isSharedChat: (agentId) => agentManager.isSharedChat(agentId),
+    record: (agentId, item) => agentManager.appendTimelineItem(agentId, item),
+    logger,
+  });
+  hostPromptAccess = parentAnswers.access;
+  // A subagent of a shared chat acts on what its guests say too.
+  isChatShared = (agentId) => {
+    const seen = new Set<string>();
+    for (let id: string | null = agentId; id && !seen.has(id); ) {
+      if (agentManager.isSharedChat(id)) return true;
+      seen.add(id);
+      id = getParentAgentIdFromLabels(agentManager.getAgent(id)?.labels);
+    }
+    return false;
+  };
+  noteInChat = (agentId, message) =>
+    agentManager.appendTimelineItem(agentId, { type: "notification", level: "info", message });
+  // Off reaches only the owner's own agents: never a shared chat, a limited device's request or a
+  // team member's chat, nor anything started from one.
+  const outsideSteering = new OutsideSteering(config.paseoHome);
+  await outsideSteering.load();
+  registerOutsideSteering(agentManager, outsideSteering);
+  const isOwnersAmbleChat = (agentId: string, launching?: LaunchingAgent) =>
+    isOwnAgentForAmblePermissions(
+      {
+        getAgent: (id) => (id === agentId && launching ? launching : agentManager.getAgent(id)),
+        isGuestTurn: (id) => agentManager.isGuestTurn(id),
+        isSharedChat: (id) => agentManager.isSharedChat(id),
+        startedByLimitedDevice: (id) =>
+          startedByLimitedDevice(agentManager, id) || outsideSteering.has(id),
+        isOwnerHeld: (owner) => agentManager.isOwnerHeld(owner),
+      },
+      agentId,
+    );
+  const isOwnersAmbleAgent = async (agentId: string) => isOwnersAmbleChat(agentId);
+  setAmbleSwitchOff(() => !amblePermissions.on);
+  setAmbleLaunchCheck(
+    (agentId, launching) =>
+      !amblePermissions.on && !isOutsideWork() && isOwnersAmbleChat(agentId, launching),
+  );
+  setAmbleOwnAgent(isOwnersAmbleAgent);
+  setAmbleKnownOutside(
+    async (agentId) =>
+      outsideSteering.has(agentId) ||
+      isChatShared(agentId) ||
+      (!!agentManager.getAgent(agentId) && !isOwnersAmbleChat(agentId)),
+  );
+  setAmbleGatesOff(async (agentId) => !amblePermissions.on && (await isOwnersAmbleAgent(agentId)));
   isAgentRunning = (agentId) => agentManager.getAgent(agentId)?.lifecycle === "running";
   isAgentUnattended = (agentId) => {
     const agent = agentManager.getAgent(agentId);
@@ -4255,6 +4494,9 @@ async function assembleAmbleDaemon({
   const serviceConnectionTools = createServiceConnectionToolPort({
     paseoHome: config.paseoHome,
     connectionsIncluded: planIncludesConnections,
+    amblePermissionsOff: ambleGatesOff,
+    isConnectorDisabledForAgent: (agentId, connectorId) =>
+      isConnectorDisabledForAgent(config.paseoHome, agentId, connectorId),
     getAgent: (id) => {
       const agent = agentManager.getAgent(id);
       return agent
@@ -4396,6 +4638,11 @@ async function assembleAmbleDaemon({
     decide: (caller, command) => browserAccess.decide(caller, command),
     listServices: (workspaceId) => privatePreviewScripts.list(workspaceId),
     logger,
+    turnId: (agentId) => {
+      const agent = agentManager.getAgent(agentId);
+      if (agent?.lifecycle !== "running") return null;
+      return agent.activeForegroundTurnId ?? "autonomous";
+    },
   });
   const disconnectAgentPreview = connectAgentPreviewLifecycle(agentPreview, {
     agents: agentManager,
@@ -4602,6 +4849,7 @@ async function assembleAmbleDaemon({
     requirePrincipal: (principalId) => remoteOwner.access.requirePrincipal(principalId),
     hostTier: () => privatePreview.entitlement.tier(),
     setLabels: (agentId, labels) => agentManager.setLabels(agentId, labels),
+    ownersChat: isAmbleOwnAgent,
   });
   app.use("/api/cross-host-agent", crossHostAgents.ownerRoutes);
   const connectedBuild = previewComposition.connectedBuild;
@@ -4638,6 +4886,7 @@ async function assembleAmbleDaemon({
       return wsServer.toolHosts(OWNER_PERMISSIONS);
     },
     agentProtections: () => currentAgentProtections(config.paseoHome),
+    hostPrompts: parentAnswers,
     agentManager,
     agentStorage,
     chatUnloading: {
@@ -4955,6 +5204,7 @@ async function assembleAmbleDaemon({
   // host-private files and registry entries are ordinary MCP servers reached through the
   // existing Tools and Bots connections path.
   const connectors = new ConnectorsService({
+    home: config.paseoHome,
     planAllows: planIncludesConnections,
     accounts: new ConnectorAccountStore(path.join(config.paseoHome, "connectors", "accounts.json")),
     oauth: mcpOauth,
@@ -5122,6 +5372,12 @@ async function assembleAmbleDaemon({
   setEffectFences(effectFences);
   // COMPAT(amble): Amble's unfinished-turn recovery runs after host services are ready.
   const agentRestartRecovery = new AgentRestartRecovery({
+    processes: {
+      isInterrupted: (id) => agentProcesses.isInterrupted(id),
+      wasTakenOver: (id) => agentProcesses.wasTakenOver(id),
+      discard: (id) => agentProcesses.discard(id),
+      discardUnclaimed: () => agentProcesses.discardUnclaimed(),
+    },
     enabled: () => daemonConfigStore.get().resumeOnStartup !== false,
     claim: (id) => agentStorage.claimRestartRecovery(id),
     abandon: (id) => agentStorage.dropRestartRecovery(id),
@@ -5284,6 +5540,9 @@ async function assembleAmbleDaemon({
     daemonConfigStore.onFieldChange("browserTools.enabled", () => {
       syncAgentToolsState();
     });
+    daemonConfigStore.onFieldChange("defaultSystemPrompt", (value) => {
+      agentManager.setDefaultSystemPromptEnabled(value === true);
+    });
     daemonConfigStore.onFieldChange("appendSystemPrompt", (value) => {
       agentManager.setAppendSystemPrompt(typeof value === "string" ? value : "");
     });
@@ -5382,6 +5641,11 @@ async function assembleAmbleDaemon({
                 restartRecovery: restartRecoveryNotice,
                 webAccess,
                 computerUse,
+                agentPreviewActivity: {
+                  native: agentPreview,
+                  browser: botsLiveBrowser.activity,
+                  listServices: (workspaceId) => privatePreviewScripts.list(workspaceId),
+                },
                 messageReactions,
                 hostMemory,
                 chatArtifacts: chatArtifacts.service,
@@ -5396,6 +5660,7 @@ async function assembleAmbleDaemon({
                   : [...LOCAL_PREVIEW_UPGRADE_PATHS],
                 startPaused: true,
                 workspaceFileObserver,
+                languageServices,
                 projectConfigStore,
               },
               workspaceAutoName,
@@ -5449,6 +5714,7 @@ async function assembleAmbleDaemon({
                     permissions: issued.permissions,
                   };
                 },
+                relayControl,
                 getRelayConfig: () => ({
                   ...(relayRuntime?.getConfig() ?? {
                     enabled: daemonConfigStore.get().relay?.enabled ?? relayEnabled,
@@ -5513,6 +5779,7 @@ async function assembleAmbleDaemon({
             wsServer.setCloudComputerId(cloudRuntimeConfig?.computerId ?? null);
             wsServer.setHarnessExperiments(harnessExperiments);
             wsServer.setSlackAgent(slackAgentService);
+            wsServer.setBotNotifyLevels((agentId) => botsRuntime.agentNotifyLevel(agentId));
             wsServer.setSkillProposals(skillAuthoring.service);
             wsServer.setChannelAgent(channelAgentService);
             wsServer.setA2A(a2aService);
@@ -5680,6 +5947,7 @@ async function assembleAmbleDaemon({
               wsServer?.evictAgentNotificationState(agentId),
             );
             // Queues are restored before anything can prompt an agent or observe it as finished.
+            await wsServer.restorePreLoadSends();
             await wsServer.agentMessages.start({
               waitForResume: (agentId) =>
                 restartRecovery.waitForResume(agentId, new AbortController().signal),
@@ -5707,6 +5975,7 @@ async function assembleAmbleDaemon({
               },
               logger,
             });
+            logger.info({ elapsed: elapsed() }, "Plugins loaded");
             // Composition has installed Bot admission, the wake observer and the Chords schedule
             // guard. Scheduled runs open agents, so dispatch also waits for plugin startup.
             await scheduleService.start();
@@ -5798,6 +6067,15 @@ async function assembleAmbleDaemon({
                     daemonKeyPair.keyPair,
                     privatePreview,
                     "lan",
+                    undefined,
+                    // Only while the control door is open: preview never admits a browser
+                    // that could not already reach this computer directly.
+                    (origin, protocols) =>
+                      ownerLan?.available() === true &&
+                      allowsPairedBrowser(origin, protocols, {
+                        access: remoteOwner.access,
+                        serverId,
+                      }),
                   ),
                 )) ?? undefined;
               lanPreviewEndpoint = lanPreviewDirect?.endpoint;
@@ -5884,6 +6162,22 @@ async function assembleAmbleDaemon({
                   },
                 ),
               serverId,
+              clients: {
+                count: () => wsServer?.countRelayClients() ?? 0,
+                disconnect: () => wsServer?.disconnectRelayClients(),
+              },
+            });
+            // Registered before "relay.enabled", so a change of both never dials the old relay.
+            daemonConfigStore.onFieldChange("relay", () => {
+              const relay = daemonConfigStore.get().relay;
+              const current = relayRuntime?.getConfig();
+              if (!current) return;
+              relayRuntime?.reconfigure({
+                endpoint: relay?.endpoint ?? current.endpoint,
+                publicEndpoint: relay?.publicEndpoint ?? current.publicEndpoint,
+                useTls: relay?.useTls ?? current.useTls,
+                publicUseTls: relay?.publicUseTls ?? current.publicUseTls,
+              });
             });
             daemonConfigStore.onFieldChange("relay.enabled", () => {
               webAccess.apply();
@@ -5922,6 +6216,12 @@ async function assembleAmbleDaemon({
           rtc: previewRtcSessions,
         });
       }
+
+      desktopLoopback = await startDesktopLoopback({
+        target: httpServer,
+        port: loopbackPort,
+        logger,
+      });
 
       // Start speech service after listening so synchronous Sherpa native
       // model loading doesn't block the server from accepting connections.
@@ -5965,6 +6265,7 @@ async function assembleAmbleDaemon({
       agentMcpTokens.clear();
       await ownerListener?.close().catch(() => undefined);
       ownerListener = null;
+      unsubscribeInstanceSecrets();
       unsubscribePluginProviders();
       unsubscribeServiceTunnelStatus();
       await mcpServer.stop().catch(() => undefined);
@@ -5987,8 +6288,10 @@ async function assembleAmbleDaemon({
       await wsServer?.agentMessages.close().catch(() => undefined);
       projectConfigStore.dispose();
       workspaceFileObserver.dispose();
+      languageServices.dispose();
       try {
         await timeline.close();
+        await closeTranscriptIndex(config.paseoHome);
         database.close();
       } finally {
         await releaseProcessLauncher().catch(() => undefined);
@@ -6003,6 +6306,7 @@ async function assembleAmbleDaemon({
     // down, so plugin shutdown cannot withdraw a provider from under an agent
     // that is still open. Plugins themselves are stopped once every session
     // they serve has been closed, further down.
+    unsubscribeInstanceSecrets();
     unsubscribePluginProviders();
     unsubscribeObservedUsage();
     unsubscribeRunningAgentInvalidation();
@@ -6066,6 +6370,8 @@ async function assembleAmbleDaemon({
     await ownerOverlay.close();
     await stopDesktopOwnerIpcListener(ownerIpcListener).catch(() => undefined);
     ownerIpcListener = null;
+    await desktopLoopback?.close().catch(() => undefined);
+    desktopLoopback = null;
     remoteOwner.close();
     previewRtcSessions?.closeAll();
     lanPreviewEndpoint = undefined;
@@ -6086,7 +6392,11 @@ async function assembleAmbleDaemon({
     await loopbackAgentEndpoint?.stop();
   }
 
-  const stop = async (options?: { keepTerminals?: boolean; chatDrainTimeoutMs?: number }) => {
+  const stop = async (options?: {
+    keepTerminals?: boolean;
+    keepAgents?: boolean;
+    chatDrainTimeoutMs?: number;
+  }) => {
     try {
       clearInterval(mcpOauthTimer);
       if (browserHostAnnounceTimer) clearTimeout(browserHostAnnounceTimer);
@@ -6126,7 +6436,15 @@ async function assembleAmbleDaemon({
       }).catch((error) => logger.warn({ err: error }, "Subagent cleanup did not finish"));
       agentManager.prepareForShutdown();
       await restartRecovery.captureRunningAgents();
-      await closeAllAgents(logger, agentManager);
+      await closeAllAgents(logger, agentManager, (agent) =>
+        Boolean(
+          options?.keepAgents &&
+          // Only what restart recovery will reopen; anything else would be ended on startup.
+          !agent.internal &&
+          agent.persistence?.sessionId &&
+          agentProcesses.release(agent.id),
+        ),
+      );
       await managerPeer?.close();
       await managerHost?.dispose();
       multitaskTaskQueue?.dispose();
@@ -6232,8 +6550,10 @@ async function assembleAmbleDaemon({
       ownerListener = null;
       projectConfigStore.dispose();
       workspaceFileObserver.dispose();
+      languageServices.dispose();
       try {
         await timeline.close();
+        await closeTranscriptIndex(config.paseoHome);
         database.close();
       } finally {
         await releaseProcessLauncher().catch(() => undefined);
@@ -6270,8 +6590,14 @@ async function assembleAmbleDaemon({
  */
 const AGENT_CLOSE_TIMEOUT_MS = 5_000;
 
-async function closeAllAgents(logger: Logger, agentManager: AgentManager): Promise<void> {
-  const agents = agentManager.listAgents({ includeInternal: true });
+async function closeAllAgents(
+  logger: Logger,
+  agentManager: AgentManager,
+  leaveRunning: (agent: ManagedAgent) => boolean,
+): Promise<void> {
+  const agents = agentManager
+    .listAgents({ includeInternal: true })
+    .filter((agent) => !leaveRunning(agent));
   await Promise.all(
     agents.map(async (agent) => {
       try {

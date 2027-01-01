@@ -151,6 +151,8 @@ test.each(
     }
   },
 );
+// The notice reads the computer's settings, which this panel test has no query client for.
+vi.mock("./simulator-control-setting", () => ({ PreviewSimulatorControlNotice: () => null }));
 vi.mock("@/runtime/host-runtime", async () => ({
   ...(await import("../../../../test-stubs/host-runtime")),
   getHostRuntimeStore: () => undefined,

@@ -16,8 +16,6 @@ import type { BrowserNewTabRequest } from ".";
 
 /** Whether the tab's traffic goes through the workspace's computer rather than this one. */
 function isRoutedThroughHost(serverId: string, source: BrowserRecord | null): boolean {
-  // Named profiles keep their own session on this computer.
-  if (source?.profileId && source.profileId !== "default") return false;
   const isRemoteHost = readHostBrowserRouting(serverId).kind === "remote";
   return resolveBrowserRoutingMode(source, isRemoteHost) === "host";
 }

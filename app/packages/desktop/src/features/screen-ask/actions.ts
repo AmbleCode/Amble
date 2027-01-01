@@ -12,13 +12,14 @@ export const ActionSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("window"), id: z.number().int().nonnegative() }),
   z.strictObject({ type: z.literal("black-out"), rect }),
   z.strictObject({ type: z.literal("remove") }),
+  z.strictObject({ type: z.literal("attach") }),
   z.strictObject({
     type: z.literal("send"),
     question: z.string().max(SCREEN_ASK_MAX_QUESTION),
     text: z.string().max(SCREEN_ASK_MAX_TEXT).optional(),
-    provider: id,
-    model: id,
   }),
+  /** Opens Amble's model picker under the button that asked, in overlay units. */
+  z.strictObject({ type: z.literal("pick-model"), anchor: rect }),
   z.strictObject({
     type: z.literal("follow-up"),
     question: z.string().max(SCREEN_ASK_MAX_QUESTION),
@@ -31,3 +32,14 @@ export const ActionSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("close") }),
 ]);
 export type Action = z.infer<typeof ActionSchema>;
+
+/** Everything the model picker window can request. */
+export const PickerActionSchema = z.discriminatedUnion("type", [
+  z.strictObject({
+    type: z.literal("choose"),
+    provider: id,
+    model: id,
+    thinkingOptionId: id.nullable(),
+  }),
+  z.strictObject({ type: z.literal("done") }),
+]);

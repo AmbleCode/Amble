@@ -719,7 +719,9 @@ export function buildGitPatchArgs(command: "diff" | "show", extra: string[]): st
     "-c",
     "diff.suppressBlankEmpty=false",
     command,
+    // A repository's own config can name programs for both; reading a diff must run neither.
     "--no-ext-diff",
+    "--no-textconv",
     "--no-color",
     "--src-prefix=a/",
     "--dst-prefix=b/",
@@ -1965,50 +1967,51 @@ async function resolveQualifiedComparisonBaseRef(
   return resolveCommitComparisonRef(cwd, ref, context);
 }
 
-async function resolveMostAheadBaseRef(cwd: string, baseRef: string): Promise<string> {
-  if (isExactCommitBaseRef(baseRef)) return resolveCommitComparisonRef(cwd, baseRef);
+interface SelectedBaseRef {
+  ref: string;
+  name: string;
+}
+
+async function resolveMostAheadBaseRef(cwd: string, baseRef: string): Promise<SelectedBaseRef> {
+  if (isExactCommitBaseRef(baseRef)) {
+    const ref = await resolveCommitComparisonRef(cwd, baseRef);
+    return { ref, name: ref };
+  }
   if (isQualifiedBranchRef(baseRef)) {
     if (await doesGitRefExist(cwd, baseRef)) {
-      return baseRef;
+      return { ref: baseRef, name: baseRef };
     }
     throw new Error(`Base ref not found: ${baseRef}`);
   }
-  const normalizedBaseRef = branchNameFromRef(baseRef);
+  // Keep short names for display only. Git resolves a same-named tag before either branch.
+  const name = branchNameFromRef(baseRef);
+  const local = { ref: `refs/heads/${name}`, name };
+  const origin = { ref: `refs/remotes/origin/${name}`, name: `origin/${name}` };
   const [tracked, hasLocal, hasOrigin] = await Promise.all([
     resolveBareBaseTrackedRef(cwd, baseRef),
-    doesGitRefExist(cwd, `refs/heads/${normalizedBaseRef}`),
-    doesGitRefExist(cwd, `refs/remotes/origin/${normalizedBaseRef}`),
+    doesGitRefExist(cwd, local.ref),
+    doesGitRefExist(cwd, origin.ref),
   ]);
   // Origin keeps the local-vs-origin choice below; another remote is the base the user tracks.
-  if (tracked && tracked !== `refs/remotes/origin/${normalizedBaseRef}`) {
-    return tracked;
+  if (tracked && tracked !== origin.ref) {
+    return { ref: tracked, name: tracked };
   }
 
-  if (hasLocal && !hasOrigin) {
-    return normalizedBaseRef;
-  }
-  if (!hasLocal && hasOrigin) {
-    return `origin/${normalizedBaseRef}`;
-  }
   if (!hasLocal && !hasOrigin) {
-    return resolveUnmatchedBareBaseRef(cwd, baseRef);
+    const ref = await resolveUnmatchedBareBaseRef(cwd, baseRef);
+    return { ref, name: ref };
   }
+  if (!hasOrigin) return local;
+  if (!hasLocal) return origin;
 
   const { stdout } = await runGitCommand(
-    ["rev-list", "--left-right", "--count", `${normalizedBaseRef}...origin/${normalizedBaseRef}`],
+    ["rev-list", "--left-right", "--count", `${local.ref}...${origin.ref}`],
     { cwd, envOverlay: READ_ONLY_GIT_ENV },
   );
   const [localOnlyRaw, originOnlyRaw] = stdout.trim().split(/\s+/);
   const localOnly = Number.parseInt(localOnlyRaw ?? "0", 10);
   const originOnly = Number.parseInt(originOnlyRaw ?? "0", 10);
-  if (Number.isNaN(localOnly) || Number.isNaN(originOnly)) {
-    return normalizedBaseRef;
-  }
-  if (originOnly > localOnly) {
-    return `origin/${normalizedBaseRef}`;
-  }
-
-  return normalizedBaseRef;
+  return originOnly > localOnly ? origin : local;
 }
 
 function normalizeObjectId(value: string | null | undefined): string | null {
@@ -3506,7 +3509,7 @@ async function tryResolveCheckoutCommitsBaseRef(
   cwd: string,
   baseRef: string | null,
   currentBranch: string,
-): Promise<string | null> {
+): Promise<SelectedBaseRef | null> {
   if (!baseRef) {
     return null;
   }
@@ -3549,9 +3552,9 @@ export async function listCheckoutCommits({
     ? { resolvedBaseRef: selectedComparison.ref }
     : await resolveBaseRefForCwd(cwd, context);
   const normalizedBaseRef = resolvedBaseRef ? branchNameFromRef(resolvedBaseRef) : null;
-  let comparisonBaseRef =
-    selectedComparison?.oid ??
-    (await tryResolveCheckoutCommitsBaseRef(cwd, resolvedBaseRef, currentBranch));
+  let comparisonBaseRef: SelectedBaseRef | null = selectedComparison
+    ? { ref: selectedComparison.oid, name: selectedComparison.ref }
+    : await tryResolveCheckoutCommitsBaseRef(cwd, resolvedBaseRef, currentBranch);
   if (
     !selectedComparison &&
     !comparisonBaseRef &&
@@ -3575,8 +3578,8 @@ export async function listCheckoutCommits({
   let baseRevision = "HEAD";
   if (comparisonBaseRef) {
     const [records, mergeBase] = await Promise.all([
-      getCheckoutCommitRecords({ cwd, revision: `${comparisonBaseRef}..HEAD` }),
-      tryResolveMergeBase(cwd, comparisonBaseRef),
+      getCheckoutCommitRecords({ cwd, revision: `${comparisonBaseRef.ref}..HEAD` }),
+      tryResolveMergeBase(cwd, comparisonBaseRef.ref),
     ]);
     workspaceRecords = records;
     baseRevision = mergeBase ?? "";
@@ -3591,7 +3594,7 @@ export async function listCheckoutCommits({
     : [];
   const records = [...workspaceRecords, ...baseRecords];
   if (records.length === 0) {
-    return { baseRef: selectedComparison?.ref ?? comparisonBaseRef, commits: [] };
+    return { baseRef: comparisonBaseRef?.name ?? null, commits: [] };
   }
 
   const unpushedShas = await getUnpushedCommitShas(cwd);
@@ -3608,7 +3611,7 @@ export async function listCheckoutCommits({
     files: record.files,
   }));
 
-  return { baseRef: selectedComparison?.ref ?? comparisonBaseRef, commits };
+  return { baseRef: comparisonBaseRef?.name ?? null, commits };
 }
 
 const commitRenamesCache = new TTLCache<string, Promise<ReadonlyMap<string, string>>>({
@@ -5241,17 +5244,17 @@ export async function mergeFromBase(
   }
 
   const bestBaseRef = await resolveMostAheadBaseRef(cwd, updateBaseRef(resolution, baseRef));
-  if (bestBaseRef === currentBranch) {
+  if (bestBaseRef.ref === localBranchRef(currentBranch)) {
     return;
   }
 
   try {
-    await runGitCommand(["merge", bestBaseRef], { cwd, timeout: 120_000 });
+    await runGitCommand(["merge", bestBaseRef.ref], { cwd, timeout: 120_000 });
   } catch (error) {
     await detectAndThrowMergeFromBaseConflict({
       cwd,
       error,
-      baseRef: bestBaseRef,
+      baseRef: bestBaseRef.name,
       currentBranch,
     });
     throw error;
@@ -5323,6 +5326,7 @@ export async function pullCurrentBranch(
   cwd: string,
   forgeService?: ForgeService,
   context?: CheckoutContext,
+  options: { rebase?: boolean } = {},
 ): Promise<void> {
   await requireGitRepo(cwd, context);
   const gitDir = await resolveAbsoluteGitDir(cwd, context);
@@ -5341,7 +5345,8 @@ export async function pullCurrentBranch(
   // Git decides whether there is something to pull from. It does not need origin, and it can
   // pull some branches that have no upstream, as in a single-branch clone.
   try {
-    await getRunGitCommand(context)(["pull"], { cwd, timeout: 120_000 });
+    const args = options.rebase ? ["pull", "--rebase"] : ["pull"];
+    await getRunGitCommand(context)(args, { cwd, timeout: 120_000 });
     forgeService?.invalidate({ cwd });
   } catch (error) {
     const operation = await readPullOperation(gitDir).catch(() => null);
@@ -5368,6 +5373,7 @@ export async function pushCurrentBranch(
   cwd: string,
   forgeService?: ForgeService,
   context?: CheckoutContext,
+  options: { forceWithLease?: boolean } = {},
 ): Promise<void> {
   await requireGitRepo(cwd);
   // Not the branch a rebase remembers: its temporary HEAD must not be sent there.
@@ -5378,6 +5384,11 @@ export async function pushCurrentBranch(
   // The status a client acted on can be older than the git configuration, so the destination is
   // resolved again before anything is sent.
   const target = await resolvePushTarget({ cwd, storedBranchName, context });
+  if (options.forceWithLease && target.kind !== "refused") {
+    await forcePushBranch(cwd, storedBranchName, target, context);
+    forgeService?.invalidate({ cwd });
+    return;
+  }
   switch (target.kind) {
     case "refused":
       throw new Error(target.reason);
@@ -5402,6 +5413,66 @@ export async function pushCurrentBranch(
       break;
   }
   forgeService?.invalidate({ cwd });
+}
+
+// Replaces the remote branch, but only with a commit this branch has held. Background fetch
+// moves the remote-tracking ref, so a bare --force-with-lease could drop commits nobody here has
+// looked at.
+async function forcePushBranch(
+  cwd: string,
+  storedBranchName: string,
+  target: PushTarget,
+  context?: CheckoutContext,
+): Promise<void> {
+  const headRef = target.kind === "publish" ? storedBranchName : target.headRef;
+  const tracked = await getRunGitCommand(context)(
+    ["rev-parse", "--verify", "--quiet", `refs/remotes/${target.remoteName}/${headRef}^{commit}`],
+    { cwd, envOverlay: READ_ONLY_GIT_ENV, acceptExitCodes: [0, 1] },
+  );
+  // Empty means the remote branch must not exist yet.
+  const expected = tracked.stdout.trim();
+  if (expected && !(await hasBranchHeldCommit(cwd, storedBranchName, expected, context))) {
+    throw new Error("Push rejected: fetch and integrate remote changes before pushing again.");
+  }
+  const branchRef = `refs/heads/${storedBranchName}`;
+  const upstreamFlag = target.kind === "configured" ? [] : ["-u"];
+  await getRunGitCommand(context)(
+    [
+      "push",
+      `--force-with-lease=refs/heads/${headRef}:${expected}`,
+      ...upstreamFlag,
+      target.remoteName,
+      `${branchRef}:refs/heads/${headRef}`,
+    ],
+    { cwd, timeout: 120_000 },
+  );
+  if (target.kind === "configured") {
+    await refreshCurrentBranchTrackedRefAfterPush(cwd, storedBranchName, target);
+  }
+}
+
+// Whether the commit is, or ever was, part of the branch, going by its reflog.
+async function hasBranchHeldCommit(
+  cwd: string,
+  storedBranchName: string,
+  oid: string,
+  context?: CheckoutContext,
+): Promise<boolean> {
+  const branchRef = `refs/heads/${storedBranchName}`;
+  const { stdout: tips } = await getRunGitCommand(context)(
+    ["reflog", "show", "--format=%H", branchRef, "--"],
+    { cwd, envOverlay: READ_ONLY_GIT_ENV },
+  );
+  const held = [branchRef, ...tips.split("\n").filter(Boolean)];
+  const { stdout: missing } = await getRunGitCommand(context)(
+    ["rev-list", "--ignore-missing", "--max-count=1", "--stdin"],
+    {
+      cwd,
+      envOverlay: READ_ONLY_GIT_ENV,
+      input: [oid, ...held.map((tip) => `^${tip}`), ""].join("\n"),
+    },
+  );
+  return missing.trim() === "";
 }
 
 // A branch with no upstream on a remote is published here.

@@ -139,8 +139,7 @@ test("the selected local owner target uses only its pinned IPC channel without r
     expectedProjectId: "project",
   });
   expect(createChannel.mock.calls[0]?.[0]).not.toHaveProperty("remote");
-  // Live video is verified for a viewer on another computer only; the local one keeps screenshots.
-  expect(createChannel.mock.calls[0]?.[0]).toMatchObject({ liveVideo: false });
+  expect(createChannel.mock.calls[0]?.[0]).toMatchObject({ liveVideo: true });
   current = false;
   await expect(bridge.capture(1, { viewerId: viewerA, width: 750, height: 1334 })).rejects.toThrow(
     "PREVIEW_ACCESS_DENIED",

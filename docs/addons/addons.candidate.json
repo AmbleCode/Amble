@@ -82,8 +82,8 @@
         }
       ],
       "artifact": {
-        "url": "https://github.com/AmbleCode/amble-releases/releases/download/amble-design-v0.1.0/amble-design-0.1.0.zip",
-        "checksums": "https://github.com/AmbleCode/amble-releases/releases/download/amble-design-v0.1.0/SHA256SUMS-amble-design.txt",
+        "url": "https://github.com/AmbleCode/amble-plugins/releases/download/amble-design-v0.1.0/amble-design-0.1.0.zip",
+        "checksums": "https://github.com/AmbleCode/amble-plugins/releases/download/amble-design-v0.1.0/SHA256SUMS-amble-design.txt",
         "sha256": "5ce0804d58ed9d02245bbf4f503e71c17df3a987fe9d437f80b862cf88da61ea",
         "size": 1070850
       }
@@ -106,8 +106,8 @@
         "Pick a connected agent, a kind, a target and a request. The agent studies the target in clean-room mode and builds with your own provider permissions."
       ],
       "artifact": {
-        "url": "https://github.com/AmbleCode/amble-releases/releases/download/craft-anything-v0.1.0/craft-anything-0.1.0.zip",
-        "checksums": "https://github.com/AmbleCode/amble-releases/releases/download/craft-anything-v0.1.0/SHA256SUMS-craft-anything.txt",
+        "url": "https://github.com/AmbleCode/amble-plugins/releases/download/craft-anything-v0.1.0/craft-anything-0.1.0.zip",
+        "checksums": "https://github.com/AmbleCode/amble-plugins/releases/download/craft-anything-v0.1.0/SHA256SUMS-craft-anything.txt",
         "sha256": "b427747f9f37305d928f1c4d858e4ea5423fc18278b92be6129dc9a081f259ed",
         "size": 38051
       }

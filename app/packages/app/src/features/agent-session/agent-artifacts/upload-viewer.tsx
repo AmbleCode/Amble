@@ -11,6 +11,7 @@ import { ZoomableImage } from "@/components/zoomable-viewport/image";
 import { getFileTypeLabel } from "@/attachments/file-types";
 import { useIsLocalDaemon } from "@/hooks/use-is-local-daemon";
 import { useHosts, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
+import { useKeepFile } from "@/features/agent-session/artifacts/keep";
 import { useDownloadStore } from "@/stores/download-store";
 import { useSessionStore } from "@/stores/session-store";
 import {
@@ -579,6 +580,9 @@ function AgentArtifactUploadBody({
       testID="agent-artifact-upload-viewer"
     >
       {showMetadata ? <Text style={styles.meta}>{meta}</Text> : null}
+      {!unavailable && !isWorkspaceArtifact(artifact) ? (
+        <KeepUploadAction serverId={serverId} artifact={artifact} />
+      ) : null}
       <View style={flexiblePreview ? styles.previewArea : undefined}>{previewContent}</View>
       {!unavailable ? (
         <OpenOnHostAction serverId={serverId} artifact={artifact} kind={kind} />
@@ -596,6 +600,33 @@ function AgentArtifactUploadBody({
         </Pressable>
       ) : null}
     </View>
+  );
+}
+
+/** A sent attachment can be kept with a note; a kept copy is already there. */
+function KeepUploadAction({ serverId, artifact }: { serverId: string; artifact: UploadArtifact }) {
+  const { t } = useTranslation();
+  const load = useCallback(async () => ({ uploadPath: artifact.path }), [artifact.path]);
+  const keep = useKeepFile({
+    serverId,
+    identity: artifact.path,
+    fileName: artifact.label,
+    mimeType: artifact.mimeType,
+    load,
+  });
+  if (!keep.supported || /[\\/]uploads[\\/]kept[\\/]/.test(artifact.path)) return null;
+  return (
+    <>
+      <Pressable
+        accessibilityRole="button"
+        onPress={keep.open}
+        style={styles.action}
+        testID="agent-artifact-upload-keep"
+      >
+        <Text style={styles.actionLabel}>{t("Keep a copy")}</Text>
+      </Pressable>
+      {keep.panel}
+    </>
   );
 }
 

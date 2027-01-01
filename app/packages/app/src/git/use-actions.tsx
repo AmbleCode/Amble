@@ -401,6 +401,15 @@ export function useGitActions({
   const pullAndPushStatus = useCheckoutGitActionsStore((s) =>
     s.getStatus({ serverId, cwd, actionId: "pull-and-push" }),
   );
+  const pullRebaseStatus = useCheckoutGitActionsStore((s) =>
+    s.getStatus({ serverId, cwd, actionId: "pull-rebase" }),
+  );
+  const forcePushStatus = useCheckoutGitActionsStore((s) =>
+    s.getStatus({ serverId, cwd, actionId: "force-push" }),
+  );
+  const commitAndPushStatus = useCheckoutGitActionsStore((s) =>
+    s.getStatus({ serverId, cwd, actionId: "commit-and-push" }),
+  );
   const prCreateStatus = useCheckoutGitActionsStore((s) =>
     s.getStatus({ serverId, cwd, actionId: "create-pr" }),
   );
@@ -440,6 +449,12 @@ export function useGitActions({
   const runPull = useCheckoutGitActionsStore((s) => s.pull);
   const runPush = useCheckoutGitActionsStore((s) => s.push);
   const runPullAndPush = useCheckoutGitActionsStore((s) => s.pullAndPush);
+  const runPullRebase = useCheckoutGitActionsStore((s) => s.pullRebase);
+  const runForcePush = useCheckoutGitActionsStore((s) => s.forcePush);
+  const runCommitAndPush = useCheckoutGitActionsStore((s) => s.commitAndPush);
+  const supportsRemoteOps = useSessionStore(
+    (s) => s.sessions[serverId]?.serverInfo?.features?.checkoutRemoteOps === true,
+  );
   const runCreatePr = useCheckoutGitActionsStore((s) => s.createPr);
   const runMergePr = useCheckoutGitActionsStore((s) => s.mergePr);
   const runEnablePrAutoMerge = useCheckoutGitActionsStore((s) => s.enablePrAutoMerge);
@@ -511,6 +526,39 @@ export function useGitActions({
         toastActionError(err, t("workspace.git.actions.toasts.failedPullAndPush"));
       });
   }, [cwd, runPullAndPush, serverId, t, toastActionError, toastActionSuccess]);
+
+  const handlePullRebase = useCallback(() => {
+    void runPullRebase({ serverId, cwd })
+      .then(() => {
+        toastActionSuccess(t("workspace.git.actions.pullRebase.success"));
+        return;
+      })
+      .catch((err) => {
+        toastActionError(err, t("workspace.git.actions.toasts.failedPull"));
+      });
+  }, [cwd, runPullRebase, serverId, t, toastActionError, toastActionSuccess]);
+
+  const handleForcePush = useCallback(() => {
+    void runForcePush({ serverId, cwd })
+      .then(() => {
+        toastActionSuccess(t("workspace.git.actions.forcePush.success"));
+        return;
+      })
+      .catch((err) => {
+        toastActionError(err, t("workspace.git.actions.toasts.failedForcePush"));
+      });
+  }, [cwd, runForcePush, serverId, t, toastActionError, toastActionSuccess]);
+
+  const handleCommitAndPush = useCallback(() => {
+    void runCommitAndPush({ serverId, cwd })
+      .then(() => {
+        toastActionSuccess(t("workspace.git.actions.commitAndPush.success"));
+        return;
+      })
+      .catch((err) => {
+        toastActionError(err, t("workspace.git.actions.toasts.failedCommitAndPush"));
+      });
+  }, [cwd, runCommitAndPush, serverId, t, toastActionError, toastActionSuccess]);
 
   const handleCreatePr = useCallback(() => {
     void persistShipDefault("pr");
@@ -703,6 +751,7 @@ export function useGitActions({
       behindOfOrigin,
       shouldPromoteArchive,
       shipDefault,
+      supportsRemoteOps,
       runtime: {
         commit: {
           disabled: isActionDisabled(actionsDisabled, commitStatus),
@@ -727,6 +776,24 @@ export function useGitActions({
           status: pullAndPushStatus,
           icon: icons.pullAndPush,
           handler: handlePullAndPush,
+        },
+        "pull-rebase": {
+          disabled: isActionDisabled(actionsDisabled, pullRebaseStatus),
+          status: pullRebaseStatus,
+          icon: icons.pull,
+          handler: handlePullRebase,
+        },
+        "force-push": {
+          disabled: isActionDisabled(actionsDisabled, forcePushStatus),
+          status: forcePushStatus,
+          icon: icons.push,
+          handler: handleForcePush,
+        },
+        "commit-and-push": {
+          disabled: isActionDisabled(actionsDisabled, commitAndPushStatus),
+          status: commitAndPushStatus,
+          icon: icons.push,
+          handler: handleCommitAndPush,
         },
         pr: {
           disabled: isActionDisabled(actionsDisabled, prCreateStatus),
@@ -822,6 +889,13 @@ export function useGitActions({
     aheadOfOrigin,
     behindOfOrigin,
     shipDefault,
+    supportsRemoteOps,
+    pullRebaseStatus,
+    forcePushStatus,
+    commitAndPushStatus,
+    handlePullRebase,
+    handleForcePush,
+    handleCommitAndPush,
     baseRefLabel,
     shouldPromoteArchive,
     actionsDisabled,
@@ -956,6 +1030,24 @@ function getTranslatedGitActionLabels(
         label: t("workspace.git.actions.pullAndPush.label"),
         pendingLabel: t("workspace.git.actions.pullAndPush.pending"),
         successLabel: t("workspace.git.actions.pullAndPush.success"),
+      };
+    case "pull-rebase":
+      return {
+        label: t("workspace.git.actions.pullRebase.label"),
+        pendingLabel: t("workspace.git.actions.pullRebase.pending"),
+        successLabel: t("workspace.git.actions.pullRebase.success"),
+      };
+    case "force-push":
+      return {
+        label: t("workspace.git.actions.forcePush.label"),
+        pendingLabel: t("workspace.git.actions.forcePush.pending"),
+        successLabel: t("workspace.git.actions.forcePush.success"),
+      };
+    case "commit-and-push":
+      return {
+        label: t("workspace.git.actions.commitAndPush.label"),
+        pendingLabel: t("workspace.git.actions.commitAndPush.pending"),
+        successLabel: t("workspace.git.actions.commitAndPush.success"),
       };
     case "pr":
       return hasPullRequest

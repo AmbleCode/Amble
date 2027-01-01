@@ -7,7 +7,8 @@ const answer = (body) => ({ ok: true, status: 200, json: async () => body, text:
 function world(version) {
   return async (url) => {
     if (url.includes('/releases/tags/'))
-      return answer({ assets: [...desktopAssets('1.2.3'), 'Amble-Foundation-android-arm64.apk', 'SHA256SUMS-android.txt', 'Amble-Foundation-wear-os.apk', 'SHA256SUMS-wear-os.txt'].map((name) => ({ name })) });
+      return answer({ draft: false, prerelease: false, assets: [...desktopAssets('1.2.3'), 'amble-extensions.json', 'SHA256SUMS-extensions.txt', 'Amble-Foundation-android-arm64.apk', 'SHA256SUMS-android.txt', 'Amble-Foundation-wear-os.apk', 'SHA256SUMS-wear-os.txt'].map((name) => ({ name })) });
+    if (url.endsWith('public-addons.json')) return answer({ schemaVersion: 1, addons: [] });
     if (url.includes('mobile-release.yml/runs')) return answer({ workflow_runs: [{ id: 1, head_sha: 'abc' }] });
     if (url.endsWith('amble-version.json')) return answer({ version });
     if (url.includes('/runs/1/jobs'))
@@ -27,7 +28,7 @@ function world(version) {
 test('a complete release passes every channel', async () => {
   const results = await channelChecks('1.2.3', { fetcher: world('1.2.3') });
   assert.deepEqual(results.filter((r) => !r.ok), []);
-  assert.equal(results.length, 12);
+  assert.equal(results.length, 13);
 });
 
 test('every channel left on an older version is named', async () => {
@@ -40,6 +41,6 @@ test('every channel left on an older version is named', async () => {
 
 test('releases before the Wear OS app are not asked for it', async () => {
   const results = await channelChecks('0.2.8', { fetcher: world('0.2.8') });
-  assert.equal(results.length, 10);
+  assert.equal(results.length, 11);
   assert.ok(results.every((r) => !r.channel.includes('Wear')));
 });

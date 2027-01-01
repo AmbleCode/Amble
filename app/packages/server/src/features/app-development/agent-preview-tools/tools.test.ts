@@ -5,6 +5,7 @@ import {
   createNativeWorkspaceHost,
   type NativeWorkspaceDriver,
 } from "../native-app-preview/index.js";
+import { NativeInputRefused } from "../native-app-preview/interaction.js";
 import type { PaseoToolDefinition, AmbleToolResult } from "../../../server/agent/tools/types.js";
 import {
   connectAgentPreviewLifecycle,
@@ -111,7 +112,9 @@ function setup(
     }),
   });
   const logger = { warn: vi.fn() };
+  const turn = { id: "turn-1" as string | null };
   const service = createAgentPreviewService({
+    turnId: () => turn.id,
     logger,
     previews: host,
     enabled: () => state.enabled,
@@ -196,6 +199,7 @@ function setup(
     state,
     host,
     logger,
+    turn,
     service,
     agent,
     toolsFor,
@@ -280,6 +284,8 @@ test("an agent starts, sees, drives, reads and stops its own preview", async () 
   await f.agent.call("preview_rotate", { preview, orientation: "landscape" });
   await f.agent.call("preview_press_button", { preview, button: "home" });
   await f.agent.call("preview_press_button", { preview, button: "crown", delta: 1 });
+  await f.agent.call("preview_press_button", { preview, button: "unfold" });
+  await f.agent.call("preview_press_button", { preview, button: "fold" });
   expect(f.device.inputs).toEqual([
     { kind: "touch", action: "down", pointerId: 0, x: 10, y: 20 },
     { kind: "touch", action: "up", pointerId: 0, x: 10, y: 20 },
@@ -289,6 +295,8 @@ test("an agent starts, sees, drives, reads and stops its own preview", async () 
     { kind: "orientation", value: "landscape" },
     { kind: "button", value: "home" },
     { kind: "crown", delta: 1 },
+    { kind: "fold", value: "open" },
+    { kind: "fold", value: "folded" },
   ]);
 
   expect(data(await f.agent.call("preview_logs", { preview }))).toMatchObject({
@@ -518,6 +526,15 @@ test("logs why an input failed without telling the agent", async () => {
   );
 });
 
+test("says so when the preview refuses what was typed", async () => {
+  const f = setup();
+  const preview = await f.startMine();
+  f.device.state.inputError = new NativeInputRefused("text-no-field");
+  const result = await f.agent.call("preview_type", { preview, text: "hi" });
+  expect(await errorCode(Promise.resolve(result))).toBe("preview_unsupported");
+  expect(JSON.stringify(result)).toContain("No text field has focus");
+});
+
 test("rejects arguments outside the schema without reaching the device", async () => {
   const f = setup();
   const preview = await f.startMine();
@@ -539,4 +556,44 @@ test("preview_elements lists the screen's elements with tap centers", async () =
     height: 640,
     elements: [{ ref: 0, role: "Button", label: "Go", x: 160, y: 320 }],
   });
+});
+
+test("reports the preview an agent drives, names its device and ends with the turn", async () => {
+  const f = setup();
+  expect(f.service.current("agent-one")).toBeNull();
+  const preview = await f.startMine();
+  await f.agent.call("preview_screenshot", { preview });
+  // The name is learned from an inspection made after the first use.
+  await vi.waitFor(() =>
+    expect(f.service.current("agent-one")).toMatchObject({
+      preview,
+      targetId: "android",
+      label: "Android",
+      platform: "android",
+      frame: { dataBase64: "AQI=", width: 320, height: 640 },
+    }),
+  );
+  expect(f.service.current("agent-two")).toBeNull();
+  f.turn.id = "turn-2";
+  expect(f.service.current("agent-one")).toBeNull();
+});
+
+test("shows a person's preview the agent drives, and drops its own once stopped", async () => {
+  const f = setup();
+  await f.startPersons();
+  await f.agent.call("preview_tap", { preview: "default", x: 1, y: 1 });
+  expect(f.service.current("agent-one")).toMatchObject({ preview: "default", frame: null });
+  const mine = setup();
+  const preview = await mine.startMine();
+  expect(mine.service.current("agent-one")).toMatchObject({ preview });
+  await mine.agent.call("preview_stop", { preview });
+  expect(mine.service.current("agent-one")).toBeNull();
+});
+
+test("a refused call shows nothing", async () => {
+  const f = setup({ principalId: "phone-pairing" });
+  await f.startPersons();
+  f.state.grant = "none";
+  expect((await f.agent.call("preview_screenshot", { preview: "default" })).isError).toBe(true);
+  expect(f.service.current("agent-one")).toBeNull();
 });

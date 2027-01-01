@@ -48,7 +48,7 @@ export function createStartAction(
 }
 
 export function nativeTargetGrant(target: NativePreviewTarget | undefined): "view" | "control" {
-  return target?.platform === "watchos" || target?.platform === "wearos" || target?.viewOnly
-    ? "view"
-    : "control";
+  // A watch takes touch and its crown like any other device; a host that cannot says so
+  // with viewOnly, as hosts before 0.2.10 do for Wear OS.
+  return target?.viewOnly ? "view" : "control";
 }

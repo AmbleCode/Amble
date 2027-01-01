@@ -12,47 +12,47 @@ describe("internal app links", () => {
     const cases: Array<{ target: PaseoInternalLinkTarget; link: string; route: string }> = [
       {
         target: { kind: "agent", serverId: "server/main", agentId: "agent 123" },
-        link: "lyre://h/server%2Fmain/agent/agent%20123",
+        link: "amble://h/server%2Fmain/agent/agent%20123",
         route: "/h/server%2Fmain/agent/agent%20123",
       },
       {
         target: { kind: "workspace", serverId: "srv-1", workspaceId: "ws-42" },
-        link: "lyre://h/srv-1/workspace/ws-42",
+        link: "amble://h/srv-1/workspace/ws-42",
         route: "/h/srv-1/workspace/ws-42",
       },
       {
         target: { kind: "route", route: "/settings" },
-        link: "lyre://settings",
+        link: "amble://settings",
         route: "/settings",
       },
       {
         target: { kind: "route", route: "/settings/general" },
-        link: "lyre://settings/general",
+        link: "amble://settings/general",
         route: "/settings/general",
       },
       {
         target: { kind: "route", route: "/settings/notifications" },
-        link: "lyre://settings/notifications",
+        link: "amble://settings/notifications",
         route: "/settings/notifications",
       },
       {
         target: { kind: "route", route: "/sessions" },
-        link: "lyre://sessions",
+        link: "amble://sessions",
         route: "/sessions",
       },
       {
         target: { kind: "route", route: "/schedules" },
-        link: "lyre://schedules",
+        link: "amble://schedules",
         route: "/schedules",
       },
       {
         target: { kind: "route", route: "/open-project" },
-        link: "lyre://open-project",
+        link: "amble://open-project",
         route: "/open-project",
       },
       {
         target: { kind: "route", route: "/new" },
-        link: "lyre://new",
+        link: "amble://new",
         route: "/new",
       },
     ];
@@ -65,7 +65,7 @@ describe("internal app links", () => {
     }
   });
 
-  it("accepts every scheme the app has used and builds lyre links", () => {
+  it("accepts every scheme the app has used and builds amble links", () => {
     for (const scheme of ["lyre", "amble", "amble-foundation", "lyre-foundation", "paseo"]) {
       expect(parseInternalLink(`${scheme}://h/srv-1/agent/a-1`)).toEqual({
         kind: "agent",
@@ -74,7 +74,7 @@ describe("internal app links", () => {
       });
     }
     expect(buildInternalLink({ kind: "route", route: "/settings/shared-chats" })).toBe(
-      "lyre://settings/shared-chats",
+      "amble://settings/shared-chats",
     );
   });
 
@@ -157,13 +157,13 @@ describe("remote desktop links", () => {
       serverId: "srv-1",
       screenId: "screen:os:2",
     };
-    expect(buildInternalLink(withScreen)).toBe("lyre://h/srv-1/remote-desktop/screen%3Aos%3A2");
+    expect(buildInternalLink(withScreen)).toBe("amble://h/srv-1/remote-desktop/screen%3Aos%3A2");
     expect(parseInternalLink("lyre://h/srv-1/remote-desktop/screen%3Aos%3A2")).toEqual(withScreen);
     expect(buildInternalLinkRoute(withScreen)).toBe(
       "/remote-desktop?serverId=srv-1&screenId=screen%3Aos%3A2",
     );
     const bare: PaseoInternalLinkTarget = { kind: "remote-desktop", serverId: "srv-1" };
-    expect(buildInternalLink(bare)).toBe("lyre://h/srv-1/remote-desktop");
+    expect(buildInternalLink(bare)).toBe("amble://h/srv-1/remote-desktop");
     expect(parseInternalLink("lyre://h/srv-1/remote-desktop")).toEqual(bare);
     expect(buildInternalLinkRoute(bare)).toBe("/remote-desktop?serverId=srv-1");
   });

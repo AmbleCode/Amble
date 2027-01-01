@@ -19,6 +19,7 @@ import {
   validateBotsConversationTarget,
   type BotsConversationTarget,
 } from "../../amble-workflows/target";
+import type { ScheduleRunPushOutcome } from "@getpaseo/protocol/schedule/types";
 import type {
   CreateRoutineRequest,
   ListRoutineRunsParams,
@@ -306,7 +307,10 @@ export async function getRoutine(
   return { routine };
 }
 
-function runOf(run: StoredSchedule["runs"][number]): RoutineRun {
+/** A run as Run history draws it, with what became of its notification where the host kept that. */
+export type BotRoutineRun = RoutineRun & { pushOutcome?: ScheduleRunPushOutcome };
+
+function runOf(run: StoredSchedule["runs"][number]): BotRoutineRun {
   return {
     id: run.id,
     status: run.status,
@@ -314,7 +318,27 @@ function runOf(run: StoredSchedule["runs"][number]): RoutineRun {
     finishedAt: run.endedAt,
     error: run.error ? mask(run.error) : run.error,
     source: "schedule",
+    ...(run.chatNotice ? { chatNotice: run.chatNotice } : {}),
+    pushOutcome: run.pushOutcome,
   };
+}
+
+/** Writes a run's chat notice again. The host never runs the work again for this. */
+export async function resendRoutineNotice(
+  _organizationId: string,
+  routineId: string,
+  runId: string,
+): Promise<void> {
+  const result = await sendToHost(OUTCOME_UNKNOWN, (client) =>
+    client.scheduleResendNotice({ id: routineId, runId }),
+  );
+  if (result.run?.chatNotice !== "sent") {
+    throw new ApiError(
+      result.error ? mask(result.error) : "The notice did not reach the chat.",
+      409,
+      "ROUTINE_NOTICE_NOT_SENT",
+    );
+  }
 }
 
 /** A routine's runs, newest first. */

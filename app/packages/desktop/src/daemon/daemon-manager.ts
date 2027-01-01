@@ -554,8 +554,14 @@ async function startUnsharedDaemon(recovering: boolean): Promise<DesktopDaemonSt
     }
   }
 
-  const { startDaemonInstance, DaemonInstanceError, resolveDaemonInstancePath } =
-    await loadDaemonControl();
+  const {
+    startDaemonInstance,
+    DaemonInstanceError,
+    resolveDaemonInstancePath,
+    migrateDefaultHome,
+  } = await loadDaemonControl();
+  // Before the home is chosen: the daemon is handed it explicitly and cannot move it itself.
+  await migrateDefaultHome({ log: (message) => log.info(message) });
   const home = getAmbleHome();
   const fastlaneToolchainDir = resolvePackagedFastlaneToolchainDir();
   const baguetteDir = resolvePackagedBaguetteDir();
@@ -571,7 +577,9 @@ async function startUnsharedDaemon(recovering: boolean): Promise<DesktopDaemonSt
   try {
     await startDaemonInstance({
       home,
-      timeoutMs: 30_000,
+      // A first launch can take over 30 seconds to publish its lock; without one this wait
+      // ends in an error although the process is alive.
+      timeoutMs: 120_000,
       ...invocation,
       env: {
         ...invocation.env,
@@ -1001,7 +1009,9 @@ export function createDaemonCommandHandlers(options?: {
   const settingsHandlers = createDesktopSettingsCommandHandlers({
     settingsStore: getDesktopSettingsStore(),
   });
-  const profileHandlers = createRealProfileCommandHandlers(settingsHandlers);
+  const profileHandlers = createRealProfileCommandHandlers(settingsHandlers, {
+    localServerId: async () => (await resolveDesktopDaemonStatus()).serverId || null,
+  });
   return {
     ...settingsHandlers,
     ...profileHandlers,

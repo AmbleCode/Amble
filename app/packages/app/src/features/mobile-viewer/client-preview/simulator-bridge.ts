@@ -7,6 +7,7 @@ import {
 } from "@getpaseo/protocol/native-preview";
 import type { NativeSimulatorChannel } from "./simulator-channel";
 import type { NativeSimulatorBridge } from "./contracts";
+import { openRefusal } from "./open-refusal";
 
 /** The route probe and video stream a desktop bridge adds to its channel. */
 function liveControls(
@@ -154,8 +155,8 @@ export async function connectSimulatorBridge(
       },
       close,
     };
-  } catch {
+  } catch (error) {
     close();
-    throw new Error("PREVIEW_ACCESS_DENIED");
+    throw openRefusal(error);
   }
 }

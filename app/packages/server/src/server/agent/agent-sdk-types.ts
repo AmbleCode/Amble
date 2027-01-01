@@ -24,6 +24,7 @@ import type {
   ProviderInstallationInspection,
 } from "@getpaseo/protocol/messages";
 import type { AgentGoalModeChange } from "@getpaseo/protocol/agent-goal";
+import type { ProviderInstanceSettingsSnapshot } from "@getpaseo/protocol/provider-config";
 import type {
   ProviderCatalogRefreshMode,
   ProviderInspection,
@@ -206,6 +207,10 @@ export interface ProviderSnapshotEntry {
   launchWrap?: boolean;
   /** User-picked model IDs, in display order. Pickers show these first and fold the rest. */
   shownModels?: string[];
+  /** Settings schema, non-secret values and secret presence for provider instances. */
+  instanceSettings?: ProviderInstanceSettingsSnapshot;
+  /** A line to paste into a terminal on the host to sign this instance in. Holds no secret. */
+  signInCommand?: string;
 }
 
 export interface AgentCreateConfigParent {
@@ -282,6 +287,8 @@ export type AgentPromptInput = string | AgentPromptContentBlock[];
 export interface AgentImageInputFiles {
   materialize(image: { data: string; mimeType: string }): { path: string };
   assertActive(): void;
+  /** The host cannot make private files; the provider writes its own, as Paseo does. */
+  readonly privateFilesUnavailable?: boolean;
   /** Host-private write/receipt lifecycle; an irreversible write is not acceptance. */
   finalWrite?: {
     write(turnId: string, write: () => void): void;
@@ -391,6 +398,8 @@ export type SteerResult =
 
 export interface SteerActiveTurnOptions extends AgentSteerOptions {
   expectedTurnId: string;
+  /** A provider that answers `unavailable` may say why, for the log. Never message text. */
+  onUnavailable?(reason: string): void;
 }
 
 export interface AgentUsage {
@@ -605,6 +614,8 @@ export type AgentTimelineItem =
       type: "notification";
       level: "info" | "warning" | "error";
       message: string;
+      /** A matter the person can ask not to hear about again. */
+      nudgeId?: string;
     }
   | CompactionTimelineItem
   | PluginTimelineItem
@@ -718,6 +729,15 @@ export type AgentStreamEvent =
       windows: import("@getpaseo/plugin/server/usage").UsageWindow[];
       balances?: import("@getpaseo/plugin/server/usage").UsageBalance[];
       planLabel?: string;
+    }
+  | {
+      /**
+       * The session handled its process's output up to a position. The daemon calls `save` once
+       * everything the session emitted before this is recorded; it never leaves the daemon.
+       */
+      type: "process_output_handled";
+      provider: AgentProvider;
+      save: () => void;
     };
 
 export function getAgentStreamEventTurnId(event: AgentStreamEvent): string | undefined {
@@ -1002,6 +1022,12 @@ export interface AgentLaunchContext {
   paseoTools?: AmbleToolCatalog;
   /** True while Amble voice mode is active for this session launch (never persisted). */
   voiceToolsEnabled?: boolean;
+  /**
+   * Runs the provider process so that it survives a daemon crash, or takes over the one an
+   * earlier daemon left running. Absent where processes cannot survive, and for agents that must
+   * leave nothing behind.
+   */
+  processHost?: import("./agent-process/agent-process-host.js").AgentProcessHost;
 }
 
 export interface AgentCreateSessionOptions {
@@ -1302,6 +1328,26 @@ export type AgentClientAvailability =
   | { status: "unavailable" }
   | { status: "error"; message: string };
 
+/**
+ * A client's availability by the one rule everything shares: its detailed check when it has one,
+ * otherwise its boolean answer, where false means the binary is missing.
+ */
+export async function checkClientAvailability(
+  client: Pick<AgentClient, "checkAvailability" | "isAvailable">,
+  signal?: AbortSignal,
+  options?: FetchCatalogOptions,
+): Promise<AgentClientAvailability> {
+  if (client.checkAvailability) return client.checkAvailability(signal, options);
+  return { status: (await client.isAvailable(signal, options)) ? "available" : "unavailable" };
+}
+
+/** A provider instance that has a directory of its own. */
+export interface NativeSessionStoreInstance {
+  directory: string;
+  /** What the user set in the instance's own `env`. */
+  env: Readonly<Record<string, string>>;
+}
+
 export interface AgentClient {
   /** Explicit provider opt-in; setup process lifetime belongs to the requesting session. */
   createNativeAccountSetup?: (
@@ -1309,8 +1355,11 @@ export interface AgentClient {
   ) => import("../../features/providers/provider-setup/index.js").NativeAccountSetup | undefined;
   /** Trusted adapter admission before any managed native initialization; final session proof is still required. */
   assertNativeMcpIsolation?(isolation: NonNullable<AgentLaunchContext["mcpIsolation"]>): void;
-  /** Internal identity of a native session store shared across provider profiles. */
-  nativeSessionStoreKey?(): string;
+  /**
+   * Internal identity of a native session store shared across provider profiles. Pass `instance`
+   * for one with its own directory: its launch is not resolved yet, so the settings do not show it.
+   */
+  nativeSessionStoreKey?(instance?: NativeSessionStoreInstance): string;
 
   resolveUsageLaunch?(): Promise<
     import("@getpaseo/plugin/server/provider").ProviderLaunch | undefined
@@ -1445,4 +1494,9 @@ export interface AgentClient {
    * shuts down. Must be idempotent.
    */
   shutdown?(): Promise<void>;
+  /**
+   * This client was replaced by one built from newer configuration. Release what it holds once no
+   * session runs on it. Unlike `shutdown`, it never ends a session or anything other clients share.
+   */
+  retire?(): void;
 }

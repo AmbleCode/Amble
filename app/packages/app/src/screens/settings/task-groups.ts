@@ -22,7 +22,6 @@ export const APP_RAIL_ORDER: readonly SettingsSectionSlug[] = [
   "appearance",
   "sidebar",
   "chat",
-  "shared-chats",
   "notifications",
   "shortcuts",
 ];
@@ -39,10 +38,15 @@ export const APP_RAIL_SUPPORT_IDS: readonly SettingsSectionSlug[] = ["about"];
 
 /**
  * App destinations that are routable but intentionally absent from the rail.
- * `marketplace` was removed; its link redirects to the selected computer's Plugins.
+ * `marketplace` was removed; its link redirects to the selected computer's Explore page.
+ * `shared-chats` merged into the Shared page (`/viewer`); its link redirects there.
  * `integrations` is no longer a device row; its link redirects to the computer's Connections.
  */
-export const APP_RAIL_HIDDEN_IDS: readonly SettingsSectionSlug[] = ["marketplace", "integrations"];
+export const APP_RAIL_HIDDEN_IDS: readonly SettingsSectionSlug[] = [
+  "marketplace",
+  "integrations",
+  "shared-chats",
+];
 
 /**
  * Split available items into device preferences, account services and Support.
@@ -76,12 +80,22 @@ export const HOST_TASK_GROUPS: readonly SettingsTaskGroup<HostSectionSlug>[] = [
     labelKey: "settings.hostGroups.apps",
     // AI & agents composes Connections, Agent software, Orchestration, Routing and Usage, so the
     // legacy providers/usage/model-connections/omniroute slugs resolve there instead of a row.
-    ids: ["projects", "workspaces", "containers", "ai", "bots", "tools", "mcp", "terminals"],
+    ids: [
+      "projects",
+      "workspaces",
+      "containers",
+      "ai",
+      "bots",
+      "agent-profiles",
+      "tools",
+      "mcp",
+      "terminals",
+    ],
   },
   {
     id: "add-ons",
     labelKey: "settings.hostGroups.extensions",
-    ids: ["integrations", "plugins", "experiments"],
+    ids: ["integrations", "explore", "experiments"],
   },
 ];
 
@@ -91,16 +105,15 @@ export const HOST_TASK_GROUPS: readonly SettingsTaskGroup<HostSectionSlug>[] = [
  */
 export const HOST_SLUG_HOME: Readonly<Partial<Record<HostSectionSlug, HostSectionSlug>>> = {
   providers: "ai",
-  // The profiles roster is its own page, reached from Agent software.
-  "agent-profiles": "ai",
-  skills: "ai",
+  skills: "explore",
+  plugins: "explore",
   // Amble Tools is part of the Tools & prompts row. MCP has its own row.
   // The MCP Server tab's Paseo slug resolves to the MCP row through the legacy alias.
   "amble-tools": "tools",
   usage: "ai",
   "model-connections": "ai",
   omniroute: "ai",
-  addons: "plugins",
+  addons: "explore",
   "service-connections": "integrations",
   // Simulators moved into the Native preview; its link still opens that panel for a computer.
   simulators: "daemon",

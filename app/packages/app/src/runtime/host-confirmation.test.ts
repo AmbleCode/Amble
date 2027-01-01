@@ -78,4 +78,20 @@ describe("host confirmation before enrollment", () => {
     confirmations.answer(firstId, true);
     expect(confirmations.getPending()?.serverId).toBe("other");
   });
+
+  // A saved local route keeps no key to compare, and enrolling retires the saved computer.
+  it.each([
+    [[], offer.daemonPublicKeyB64, "newHost"],
+    [[saved], offer.daemonPublicKeyB64, "changedConnection"],
+    [[saved], "another-key", "keyChanged"],
+  ] as const)("always asks about a local link: %#", async (hosts, key, kind) => {
+    const confirmations = new HostConfirmations();
+    const result = confirmations.confirmLocalLink(
+      { serverId: "host", daemonPublicKeyB64: key, address: "192.168.1.20:6792" },
+      [...hosts],
+    );
+    expect(confirmations.getPending()).toMatchObject({ kind, local: true });
+    confirmations.answer(confirmations.getPending()!.id, false);
+    expect(await result).toBe(false);
+  });
 });

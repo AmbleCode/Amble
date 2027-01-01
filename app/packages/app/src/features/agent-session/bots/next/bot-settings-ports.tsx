@@ -20,6 +20,7 @@ import type { BotSettingsTools, DotsWorkspaceActions } from "../dot-home";
 import type { Dot, DotChat, DotsData } from "../model";
 import { requestBotsOwnerApprovals, supportsBotsOwnerApprovals } from "../host-capabilities";
 import { useHostLinks } from "../host-sync/links";
+import { useBotStatusPort } from "../settings/use-bot-status-port";
 import { flushBotsPageBeforeLeaving } from "../page-sync";
 import { framePageActions } from "./bot-removal";
 
@@ -45,8 +46,8 @@ export interface FrameBotSettingsInput {
   openChat(chat: DotChat): void;
   /** The chat with `draftId` was archived or deleted: leave it if it is shown. */
   chatGone(dotId: string, draftId: string): void;
-  /** Opens the Bot's Memory or Apps place. */
-  showUpkeep(place: "memory", botId: string): void;
+  /** Opens the Bot's Memory or Activity place. */
+  showUpkeep(place: "memory" | "bot-activity", botId: string): void;
   /** Opens the routines place for this Bot: its schedules, check-ins, responsibilities and pages. */
   showRoutines(botId: string): void;
   /** Opens one companion view beside the Bot chat instead of navigating to the workspace. */
@@ -187,8 +188,23 @@ export function useFrameBotSettings(input: FrameBotSettingsInput): {
     },
     [notify],
   );
+  const openActivity = useCallback(() => showUpkeep("bot-activity", dot.id), [dot.id, showUpkeep]);
+  const settingsHost = useBotStatusPort({
+    dot,
+    chats: data.chats,
+    serverId: profileHost.serverId,
+    openActivity,
+  });
+  const openConnections = useCallback(
+    () => void leaveToRoute(`/settings/bots?bot=${encodeURIComponent(dot.id)}`),
+    [dot.id, leaveToRoute],
+  );
   const tools = useMemo<BotSettingsTools>(
     () => ({
+      settingsHost,
+      // The Memory place holds what the Bot remembers and its Memories & research sheet.
+      memories: () => showUpkeep("memory", dot.id),
+      connections: openConnections,
       renderComputer: ({ close, section }) => (
         <BotComputerSettingsHost
           dot={dot}
@@ -252,6 +268,8 @@ export function useFrameBotSettings(input: FrameBotSettingsInput): {
       leaveToRoute,
       openChat,
       openCompanion,
+      settingsHost,
+      openConnections,
       showRoutines,
       showUpkeep,
       shownDraftId,

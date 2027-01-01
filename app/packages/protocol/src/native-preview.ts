@@ -209,6 +209,8 @@ export const NativePreviewInputSchema = z.discriminatedUnion("kind", [
   // Sent only to hosts that advertise `features.nativePreviewDeviceInput`.
   z.object({ kind: z.literal("button"), value: z.enum(["home", "action"]) }).strict(),
   z.object({ kind: z.literal("crown"), delta: z.number().min(-10).max(10) }).strict(),
+  // A folding Simulator's two screens. Sent only to hosts that advertise `features.nativePreviewFold`.
+  z.object({ kind: z.literal("fold"), value: z.enum(["folded", "open"]) }).strict(),
 ]);
 export type NativePreviewInput = z.infer<typeof NativePreviewInputSchema>;
 const RequestBinding = {
@@ -263,6 +265,12 @@ export const NativePreviewOpenedV5Schema = NativePreviewOpenedSchema.extend({
   version: z.literal(NATIVE_PREVIEW_VIDEO_VERSION),
   /** Whether this target can produce video. False keeps screenshots. */
   video: z.boolean(),
+  /**
+   * Sent only by the same computer's IPC viewer, which carries everything a v4 open does:
+   * larger screenshot records and the idle notice. A network route sends neither.
+   */
+  frameChunkRecordBytes: z.literal(NATIVE_PREVIEW_FRAME_V3_RECORD_BYTES).optional(),
+  idleDeadlineAt: z.number().int().nonnegative().optional(),
 });
 export const NativePreviewIdleStatusRequestSchema = z
   .object({

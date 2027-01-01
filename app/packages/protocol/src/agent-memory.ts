@@ -37,14 +37,36 @@ export const AgentMemoryPendingSchema = z.object({
   target: AgentMemoryTargetSchema,
   operations: z.array(AgentMemoryOperationSchema),
   createdAt: z.number().int().nonnegative(),
+  /** Proposed by the look back over a chat. */
+  review: z.boolean().optional(),
 });
 export type AgentMemoryPending = z.infer<typeof AgentMemoryPendingSchema>;
+
+/** One change to a Bot's notes, as entries gained and lost. */
+export const AgentMemoryHistoryEntrySchema = z.object({
+  id: z.string(),
+  target: AgentMemoryTargetSchema,
+  at: z.number().int().nonnegative(),
+  actor: z.enum(["owner", "bot", "review"]),
+  added: z.array(z.string()),
+  removed: z.array(z.string()),
+  undone: z.boolean(),
+  /** False once a later change has touched the same notes. */
+  canUndo: z.boolean(),
+});
+export type AgentMemoryHistoryEntry = z.infer<typeof AgentMemoryHistoryEntrySchema>;
 
 export const AgentMemoryBotSchema = z.object({
   id: z.string(),
   name: z.string(),
   stores: z.array(AgentMemoryStoreSchema),
   pending: z.array(AgentMemoryPendingSchema),
+  // COMPAT(agentMemoryBotControls): added in 0.2.10. Older hosts omit these, and a client then
+  // shows no switches or history and sends neither `bot_settings` nor `undo`.
+  memoryEnabled: z.boolean().optional(),
+  reviewEnabled: z.boolean().optional(),
+  /** Newest first. */
+  history: z.array(AgentMemoryHistoryEntrySchema).optional(),
 });
 export type AgentMemoryBot = z.infer<typeof AgentMemoryBotSchema>;
 
@@ -70,6 +92,13 @@ export const AgentMemoryChangeSchema = z.discriminatedUnion("kind", [
     pendingId: z.string(),
     approve: z.boolean(),
   }),
+  z.object({
+    kind: z.literal("bot_settings"),
+    botId: z.string(),
+    memoryEnabled: z.boolean().optional(),
+    reviewEnabled: z.boolean().optional(),
+  }),
+  z.object({ kind: z.literal("undo"), botId: z.string(), historyId: z.string() }),
 ]);
 export type AgentMemoryChange = z.infer<typeof AgentMemoryChangeSchema>;
 

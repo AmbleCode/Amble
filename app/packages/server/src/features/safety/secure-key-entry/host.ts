@@ -56,6 +56,11 @@ export function mayEnterKeys(
   };
 }
 
+/** Whether a chat's latest message from a person came from a device limited like this. */
+export function startedByLimitedDevice(manager: object, agentId: string): boolean {
+  return services.get(manager)?.startedByLimitedDevice(agentId) === true;
+}
+
 /** Records who last messaged a chat, so an agent can't raise the card for a limited device. */
 export function noteMessageSender(
   manager: object,

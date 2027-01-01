@@ -42,8 +42,13 @@ export interface Display extends Rect {
 export interface ControllerPorts {
   ownPid: number;
   platform: NodeJS.Platform;
-  settings(): Promise<{ excludedApps: string[]; provider: string | null; model: string | null }>;
-  remember(choice: { provider: string; model: string }): Promise<void>;
+  settings(): Promise<{
+    excludedApps: string[];
+    provider: string | null;
+    model: string | null;
+    thinkingOptionId: string | null;
+  }>;
+  remember(choice: ModelChoice): Promise<void>;
   missingPermissions(): Permission[];
   guard: Guard;
   selection(): Selection | null;
@@ -58,7 +63,17 @@ export interface ControllerPorts {
   changed(state: AskState): void;
 }
 
+export interface ModelChoice {
+  provider: string;
+  model: string;
+  thinkingOptionId: string | null;
+}
+
+/** "attach" hands the picture to the chat draft instead of asking a model. */
+export type AskMode = "ask" | "attach";
+
 export interface AskState {
+  attach: boolean;
   busy: "reading" | "capturing" | "sending" | null;
   /** A short code the window turns into a sentence. */
   notice: string | null;
@@ -85,6 +100,13 @@ export interface AskState {
   targets: ScreenAskTarget[];
   provider: string | null;
   model: string | null;
+  thinkingOptionId: string | null;
+  /** The host is still listing the models. */
+  modelsLoading: boolean;
+  /** Why there is no model to send to. Kept apart from `notice`, which a selection clears. */
+  modelProblem: "no-model" | "host-unavailable" | null;
+  /** The host can take a reasoning effort. */
+  effort: boolean;
   answer: string | null;
   /** Every answered question about this capture, oldest first. */
   turns: ScreenAskTurn[];
@@ -126,7 +148,7 @@ interface Session {
   screen: Screen | null;
   showing: "text" | "picture" | null;
   /** What the person approved with Send. Follow-ups send exactly this again. */
-  sent: Pick<AskInput, "provider" | "model" | "text" | "image"> | null;
+  sent: Pick<AskInput, "provider" | "model" | "thinkingOptionId" | "text" | "image"> | null;
   /** In the chat window: nothing more can be captured, picked or changed. */
   chatting: boolean;
   state: AskState;
@@ -134,6 +156,7 @@ interface Session {
 
 function emptyState(): AskState {
   return {
+    attach: false,
     busy: null,
     notice: null,
     missing: [],
@@ -145,6 +168,10 @@ function emptyState(): AskState {
     targets: [],
     provider: null,
     model: null,
+    thinkingOptionId: null,
+    modelsLoading: false,
+    modelProblem: null,
+    effort: false,
     answer: null,
     turns: [],
     question: null,
@@ -168,7 +195,8 @@ export class ScreenAskController {
   }
 
   /** The shortcut: read any highlighted text, freeze the screen, then show the overlay. */
-  async open(show: (display: Display) => Promise<void>): Promise<void> {
+  async open(show: (display: Display) => Promise<void>, mode: AskMode = "ask"): Promise<void> {
+    const attach = mode === "attach";
     if (this.opening || this.session?.state.busy) return;
     this.opening = true;
     this.close();
@@ -182,14 +210,15 @@ export class ScreenAskController {
       showing: null,
       sent: null,
       chatting: false,
-      state: { ...emptyState(), cursor: display.cursor },
+      state: { ...emptyState(), attach, cursor: display.cursor },
     };
     this.session = session;
     try {
       // Read before any Amble window takes focus away from the text.
       const missing = this.ports.missingPermissions();
       let notice: string | null = missing.length ? "permissions" : null;
-      if (!missing.includes("accessibility")) {
+      // A picture for the draft never reads the highlighted text.
+      if (!attach && !missing.includes("accessibility")) {
         const read = await this.readHighlighted();
         session.selected = read.selected;
         notice ??= read.notice;
@@ -207,7 +236,7 @@ export class ScreenAskController {
         busy: frame ? "capturing" : null,
       });
       await show(display);
-      const targets = this.loadTargets(session);
+      const targets = attach ? undefined : this.loadTargets(session);
       if (frame) await this.freeze(session, frame);
       await targets;
     } finally {
@@ -303,8 +332,9 @@ export class ScreenAskController {
   }
 
   private async loadTargets(session: Session): Promise<void> {
+    this.update(session, { modelsLoading: true, modelProblem: null });
     try {
-      const [{ targets, followUps }, saved] = await Promise.all([
+      const [{ targets, followUps, effort }, saved] = await Promise.all([
         this.ports.host.targets(),
         this.ports.settings(),
       ]);
@@ -314,13 +344,46 @@ export class ScreenAskController {
       this.update(session, {
         targets,
         followUps,
+        effort,
         provider: provider?.provider ?? null,
         model: model?.id ?? null,
-        ...(targets.length ? {} : { notice: "no-model" }),
+        thinkingOptionId:
+          effort && model && model.id === saved.model ? saved.thinkingOptionId : null,
+        modelsLoading: false,
+        modelProblem: targets.length ? null : "no-model",
       });
     } catch {
-      this.update(session, { notice: "host-unavailable" });
+      this.update(session, { modelsLoading: false, modelProblem: "host-unavailable" });
     }
+  }
+
+  /** Asks the host again, after it was away or an account was added. */
+  async reloadModels(): Promise<void> {
+    const session = this.editing();
+    if (session && !session.state.modelsLoading) await this.loadTargets(session);
+  }
+
+  /** A pick from Amble's model picker. Only what the host offers for this can be chosen. */
+  async chooseModel(choice: ModelChoice): Promise<boolean> {
+    const session = this.editing();
+    if (!session) return false;
+    const target = session.state.targets.find((entry) => entry.provider === choice.provider);
+    if (!target?.models.some((entry) => entry.id === choice.model)) return false;
+    const picked = {
+      provider: choice.provider,
+      model: choice.model,
+      thinkingOptionId: session.state.effort ? choice.thinkingOptionId : null,
+    };
+    this.update(session, picked);
+    await this.ports.remember(picked);
+    return true;
+  }
+
+  /** The previewed picture, for the person's chat draft. */
+  takePicture(): ReturnType<Images["encode"]> | null {
+    const session = this.editing();
+    if (!session?.state.attach || session.showing !== "picture" || !session.picture) return null;
+    return this.ports.images.encode(session.picture.bitmap);
   }
 
   useText(): void {
@@ -408,16 +471,11 @@ export class ScreenAskController {
     });
   }
 
-  async send(input: {
-    question: string;
-    text?: string;
-    provider: string;
-    model: string;
-  }): Promise<void> {
+  async send(input: { question: string; text?: string }): Promise<void> {
     const session = this.editing();
     if (!session?.showing) return;
-    const target = session.state.targets.find((entry) => entry.provider === input.provider);
-    if (!target?.models.some((entry) => entry.id === input.model)) return;
+    const { provider, model, thinkingOptionId } = session.state;
+    if (!provider || !model) return;
     if (!input.question.trim()) return;
     let content: { text: string } | { image: ReturnType<Images["encode"]> };
     if (session.showing === "text") {
@@ -429,14 +487,11 @@ export class ScreenAskController {
     } else {
       content = { image: this.ports.images.encode(session.picture!.bitmap) };
     }
-    session.sent = { provider: input.provider, model: input.model, ...content };
-    this.update(session, {
-      turns: [],
-      provider: input.provider,
-      model: input.model,
-    });
+    const effort = thinkingOptionId ? { thinkingOptionId } : {};
+    session.sent = { provider, model, ...effort, ...content };
+    this.update(session, { turns: [] });
     await this.ask(session, input.question, () =>
-      this.ports.remember({ provider: input.provider, model: input.model }),
+      this.ports.remember({ provider, model, thinkingOptionId }),
     );
   }
 

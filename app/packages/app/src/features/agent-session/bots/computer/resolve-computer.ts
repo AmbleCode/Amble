@@ -37,6 +37,16 @@ export function resolveDotComputerServerId(
   return dot.modelBinding?.serverId ?? dot.computerBinding?.serverId ?? null;
 }
 
+/** The computer supplying the voices shown in a Bot's settings. */
+export function botVoiceComputerId(dot: Dot, data: DotsData): string | null {
+  return (
+    dot.profileBinding?.serverId ??
+    dot.modelBinding?.serverId ??
+    dot.computerBinding?.serverId ??
+    resolveDotComputerServerId(dot, data.chats, data.runsOn)
+  );
+}
+
 /**
  * The computer the open Bots surface belongs to: the open Space's host on the Spaces tab,
  * otherwise the open Bot's computer or profile host. Null when nothing names a computer (the

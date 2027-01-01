@@ -1,5 +1,6 @@
 import { createHostDirectoryListTransport } from "@/integrations/supabase";
 import AsyncStorage from "@/storage/legacy-key-storage";
+import { withLegacyKeyFallback } from "@/storage/legacy-key-fallback";
 import * as FileSystem from "expo-file-system/legacy";
 import * as SecureStore from "expo-secure-store";
 import * as Crypto from "expo-crypto";
@@ -90,7 +91,16 @@ function writeStorage(operation: () => Promise<void>) {
   return next;
 }
 const storageKey = () =>
-  `lyre.account.${new URL(accountServiceConfiguration()!.url).hostname}.refresh`;
+  `amble.account.${new URL(accountServiceConfiguration()!.url).hostname}.refresh`;
+/** The refresh token and deletion receipts. Reads a value saved under the former key. */
+const secrets = withLegacyKeyFallback({
+  getItem: (key: string) => SecureStore.getItemAsync(key),
+  setItem: (key: string, value: string) =>
+    SecureStore.setItemAsync(key, value, {
+      keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+    }),
+  removeItem: (key: string) => SecureStore.deleteItemAsync(key),
+});
 async function auth(path: string, body?: unknown, token?: string, signal?: AbortSignal) {
   const config = accountServiceConfiguration();
   if (!config) throw new Error("ACCOUNT_SETUP_REQUIRED");
@@ -180,11 +190,9 @@ async function accept(value: unknown, generation: number, provider?: AccountStat
     if (epoch !== generation) return;
     const remembered = await recallSignInMethod(candidate.user.id, provider);
     if (epoch !== generation) return;
-    await SecureStore.setItemAsync(storageKey(), candidate.refresh_token, {
-      keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
-    });
+    await secrets.setItem(storageKey(), candidate.refresh_token);
     if (epoch !== generation) {
-      await SecureStore.deleteItemAsync(storageKey());
+      await secrets.removeItem(storageKey());
       return;
     }
     const previousUserId = session?.user.id;
@@ -225,8 +233,7 @@ export async function getAccountAccessToken(background = false): Promise<string 
       const generation = epoch;
       try {
         const token =
-          session?.refresh_token ??
-          (!restored ? await SecureStore.getItemAsync(storageKey()) : null);
+          session?.refresh_token ?? (!restored ? await secrets.getItem(storageKey()) : null);
         if (token)
           await accept(
             await auth("token?grant_type=refresh_token", { refresh_token: token }),
@@ -253,7 +260,7 @@ export async function getAccountAccessToken(background = false): Promise<string 
           // Keep the old refresh cleanup inside the same serialized storage lane.
           await writeStorage(async () => {
             if (retiredGeneration !== epoch) return;
-            await SecureStore.deleteItemAsync(storageKey()).catch(() => {
+            await secrets.removeItem(storageKey()).catch(() => {
               return undefined;
             });
           });
@@ -471,8 +478,8 @@ function waitForOAuthCode(expectedState: string, generation: number): OAuthWaite
           settleCancel("ACCOUNT_OAUTH_PROVIDER_FAILED");
         } else if (
           typeof raw === "string" &&
-          (raw.startsWith("lyre://account/callback") ||
-            raw.startsWith("amble://account/callback") ||
+          (raw.startsWith("amble://account/callback") ||
+            raw.startsWith("lyre://account/callback") ||
             raw.startsWith("amble-foundation://account/callback") ||
             raw.startsWith("lyre-foundation://account/callback"))
         )
@@ -743,7 +750,7 @@ const bridge: AccountSignInBridge = {
       refreshFailures = 0;
       const cleanup = await Promise.allSettled([
         clearAccountPairings(token),
-        writeStorage(() => SecureStore.deleteItemAsync(storageKey())),
+        writeStorage(() => secrets.removeItem(storageKey())),
         AsyncStorage.removeItem(signInMethodKey()).catch(() => {
           return undefined;
         }),
@@ -819,7 +826,7 @@ const deletion = createDeletionClient({
   store: {
     async read() {
       if (!accountServiceConfiguration()) throw new Error("ACCOUNT_DELETION_SETUP_REQUIRED");
-      const value = await SecureStore.getItemAsync(`${storageKey()}.deletions`);
+      const value = await secrets.getItem(`${storageKey()}.deletions`);
       if (value && value.length > 4096) throw new Error("ACCOUNT_STORAGE_UNAVAILABLE");
       try {
         return value ? parseDeletionReceipts(JSON.parse(value)) : [];
@@ -830,11 +837,7 @@ const deletion = createDeletionClient({
     async write(receipts) {
       if (!accountServiceConfiguration()) throw new Error("ACCOUNT_DELETION_SETUP_REQUIRED");
       const value = JSON.stringify(parseDeletionReceipts(receipts));
-      await writeStorage(() =>
-        SecureStore.setItemAsync(`${storageKey()}.deletions`, value, {
-          keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
-        }),
-      );
+      await writeStorage(() => secrets.setItem(`${storageKey()}.deletions`, value));
     },
   },
   send: async (input, authorization, receipt) => {

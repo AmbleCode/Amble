@@ -80,7 +80,7 @@ test("its chat is a Bot caller: Bot tools work and owner-only tools refuse", asy
   await expect(bot("remove_bot", { botId: "dot-sora" })).rejects.toThrow(
     "this conversation is a Bot",
   );
-  await expect(bot("show_quote", {})).rejects.not.toThrow("BOT_AGENT_SETUP_DENIED");
+  await expect(bot("offer_check_in", {})).rejects.not.toThrow("BOT_AGENT_SETUP_DENIED");
 });
 
 test("its row is not removed as a leftover while a chat still backs it", async () => {

@@ -11,6 +11,7 @@ import {
   getAmbleBrowserProfileSession,
   getPaseoBrowserProfileSessions,
   listBrowserPartitionDirectories,
+  listRoutedBrowserProfilePartitions,
   listPaseoBrowserProfileGuests,
   pruneOrphanedBrowserProfilePartitions,
   readHostBrowserProxyPartitions,
@@ -259,6 +260,25 @@ describe("clearPaseoBrowserProfile", () => {
 
     expect(events.slice(0, 3).sort()).toEqual(["clearAuthCache", "clearCache", "clearStorageData"]);
     expect(events[3]).toBe("reload");
+  });
+});
+
+describe("named identity partitions", () => {
+  const id = "11111111-1111-4111-8111-111111111111";
+
+  it("finds a profile's routed partitions and leaves them for its own catalog to prune", async () => {
+    const userData = await mkdtemp(path.join(os.tmpdir(), "paseo-partitions-identity-"));
+    try {
+      const routed = getHostBrowserProxyPartition("remote-a", id);
+      await mkdir(path.join(userData, "Partitions", directoryOf(routed)), { recursive: true });
+      const other = getHostBrowserProxyPartition("remote-b", id);
+      const directories = await listBrowserPartitionDirectories(userData);
+      expect(listRoutedBrowserProfilePartitions(directories, [other], id)).toEqual([routed, other]);
+      expect(await pruneOrphanedBrowserProfilePartitions(userData, new Set())).toEqual([]);
+      expect(await listBrowserPartitionDirectories(userData)).toEqual([directoryOf(routed)]);
+    } finally {
+      await rm(userData, { recursive: true, force: true });
+    }
   });
 });
 

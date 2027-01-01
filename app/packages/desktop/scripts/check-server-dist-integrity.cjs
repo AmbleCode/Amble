@@ -3,10 +3,8 @@
 // before-pack.js calls this so every electron-builder invocation fails loudly instead
 // of packaging a daemon whose image decoder cannot run.
 //
-// It verifies the installed sharp decoder. The host image worker
-// refuses any version other than the server's exact pin (DECODER_VERSION_UNAVAILABLE),
-// so a drifted node_modules tree otherwise packages a daemon that fails every image
-// send with IMAGE_ATTACHMENT_CHECKER_FAILED.
+// It verifies the installed sharp is the server's exact pin, so a drifted node_modules tree is
+// not packaged.
 const { existsSync, readFileSync } = require("node:fs");
 const path = require("node:path");
 
@@ -58,8 +56,7 @@ function verifyImageDecoderRuntime(options = {}) {
   if (installed !== pinned) {
     throw new Error(
       `Installed sharp ${installed} at ${sharpManifestPath} does not match the qualified pin ${pinned}. ` +
-        "The host image worker rejects other versions, so every image send would fail with " +
-        "IMAGE_ATTACHMENT_CHECKER_FAILED. Restore the lockfile install (npm ci) in app/ " +
+        "Restore the lockfile install (npm ci) in app/ " +
         "before packaging.",
     );
   }

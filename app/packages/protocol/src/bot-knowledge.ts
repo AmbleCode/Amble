@@ -409,6 +409,9 @@ export const BotReportRequestSchema = z.discriminatedUnion("action", [
     reportId: z.string().min(1).max(40),
     read: z.boolean(),
   }),
+  // COMPAT(botReportDelete): added 2026-12-30, gated on features.botReportDelete.
+  // Remove the gate after 2027-06-30.
+  z.object({ action: z.literal("report_delete"), reportId: z.string().min(1).max(40) }),
   z.object({
     action: z.literal("report_mark_all_read"),
     feedId: z.string().min(1).max(40),

@@ -104,7 +104,7 @@ describe("AgentToolsRow collapsible behavior", () => {
     expect(byTestId("host-page-tool-group-orchestration")).not.toBeNull();
     expect(byTestId("host-page-tool-group-schedules")).not.toBeNull();
     expect(byTestId("host-page-tool-group-changeRequests")).not.toBeNull();
-    for (const group of ["bots", "publishing", "remoteDesktop", "crossHost", "genui", "amble"]) {
+    for (const group of ["bots", "publishing", "remoteDesktop", "crossHost", "amble"]) {
       expect(byTestId(`host-page-tool-group-${group}-switch`)).not.toBeNull();
     }
     expect(document.body.textContent).toContain("Amble tools");

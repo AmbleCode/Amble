@@ -4,8 +4,8 @@ import type { DotsData } from "./model";
 import {
   createBotsRuntimeModel,
   BotsRuntimeControls,
-  BotsRuntimePreflightError,
   type BotsRuntimeHost,
+  createBotsRuntimeRequest,
 } from "./runtime/index";
 import {
   requestBotsOwnerApprovals,
@@ -38,33 +38,7 @@ export function BotsRuntimeSettings({
           },
           save: (value) => AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(value)),
         },
-        request: async (hostId, request) => {
-          if (request.action === "set_paused") {
-            const chats = current.current.chats.filter(
-              (chat) => chat.serverId === hostId && chat.agentId && chat.workspaceId,
-            );
-            const seen = new Set<string>();
-            try {
-              for (const chat of chats) {
-                if (seen.has(chat.agentId!)) continue;
-                seen.add(chat.agentId!);
-                await requestBotsRuntime(hostId, {
-                  action: "enroll_agent",
-                  agentId: chat.agentId!,
-                  dotId: chat.dotId,
-                });
-              }
-            } catch (error) {
-              // The pause/resume command is never sent when re-enrollment aborts.
-              // Report that specific pre-request reason rather than a generic
-              // failure so the person can see why nothing was written.
-              throw new BotsRuntimePreflightError(
-                error instanceof Error ? error.message : "BOT_RUNTIME_UNAVAILABLE",
-              );
-            }
-          }
-          return requestBotsRuntime(hostId, request);
-        },
+        request: createBotsRuntimeRequest(() => current.current, requestBotsRuntime),
       }),
     [],
   );

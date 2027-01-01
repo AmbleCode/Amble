@@ -14,6 +14,7 @@ import { createLazyPanel } from "@/panels/lazy-panel";
 import { PanelLoading } from "@/panels/panel-loading";
 import { definePanel, type PanelDescriptor } from "@/panels/panel-registry";
 import { terminalTabLabel } from "@/panels/tab-labels";
+import { useHostRuntimeConnectionStatus } from "@/runtime/host-runtime";
 import { queryClient } from "@/data/query-client";
 import { buildTerminalsQueryKey } from "@/screens/workspace/terminals/state";
 import { showExplorerSidebar } from "@/workspace-tabs/explorer-sidebar";
@@ -48,6 +49,7 @@ function useTerminalPanelDescriptor(
 ): PanelDescriptor {
   const { t } = useTranslation();
   const client = useSessionStore((state) => state.sessions[context.serverId]?.client ?? null);
+  const connectionStatus = useHostRuntimeConnectionStatus(context.serverId);
   const workspaceDirectory = useWorkspaceDirectory(context.serverId, context.workspaceId);
   const terminalsQuery = useQuery(
     {
@@ -77,7 +79,12 @@ function useTerminalPanelDescriptor(
     label,
     subtitle: t("workspace.tabs.fallback.terminal"),
     tooltip: label,
-    titleState: terminalsQuery.isPending ? "loading" : "ready",
+    // Pending covers the moment before the query can start, so the stand-in name does not flash.
+    // An unreachable computer leaves it pending forever, so that reads as ready.
+    titleState:
+      terminalsQuery.isPending && connectionStatus !== "offline" && connectionStatus !== "error"
+        ? "loading"
+        : "ready",
     icon: Terminal,
     statusBucket: deriveTerminalActivityStatusBucket(terminal?.activity),
   };

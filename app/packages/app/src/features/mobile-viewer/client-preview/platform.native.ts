@@ -1,3 +1,4 @@
+import { fromAmbleWire } from "@getpaseo/protocol/amble-wire-names";
 import {
   CLIENT_PREVIEW_DIAGNOSTIC_SOURCES,
   CLIENT_PREVIEW_DIAGNOSTIC_SOURCE_EMIT,
@@ -798,7 +799,7 @@ export function getClientPreviewBridge(): ClientPreviewBridge | undefined {
         if (typeof data === "string") {
           try {
             if (data.length > 256) throw new Error();
-            const control = JSON.parse(data);
+            const control = fromAmbleWire(JSON.parse(data));
             if (control.type === "lyre.preview.source-changed") {
               fail(owner, "PREVIEW_SOURCE_CHANGED");
               return;

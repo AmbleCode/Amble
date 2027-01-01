@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Image, Text, View } from "react-native";
 import Check from "lucide-react-native/icons/check";
-import ChevronRight from "lucide-react-native/icons/chevron-right";
-import { PressHighlight } from "@/components/ui/press-highlight";
 import { ScrollView } from "@/components/ui/scroll-view";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import {
@@ -10,7 +8,6 @@ import {
   SHEET_HORIZONTAL_PADDING_SCALE,
 } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
-import { settingsStyles } from "@/styles/settings";
 import { openExternalUrl } from "@/utils/open-external-url";
 import { copyToClipboard } from "@/utils/copy-to-clipboard";
 import { useHostFeature } from "@/runtime/host-features";
@@ -107,45 +104,33 @@ function LocalModelChecklist({
   );
 }
 
-/** A settings row; the caller supplies the card so it can share one with its neighbours. */
-export function LocalModelHelp({ serverId, bordered }: { serverId?: string; bordered?: boolean }) {
+/** The one way into local models: their sheet, or the setup guide on a host without a catalog. */
+export function useLocalModels(serverId?: string) {
   const supportsCatalog = useHostFeature(serverId, "localModelCatalog");
   const [modelsOpen, setModelsOpen] = useState(false);
-  const [open, setOpen] = useState(false);
-  const show = useCallback(() => setOpen(true), []);
-  const close = useCallback(() => setOpen(false), []);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const showGuide = useCallback(() => setGuideOpen(true), []);
+  const closeGuide = useCallback(() => setGuideOpen(false), []);
   const closeModels = useCallback(() => setModelsOpen(false), []);
-  const openLocalModels = useCallback(() => {
+  const open = useCallback(() => {
     if (supportsCatalog) setModelsOpen(true);
-    else setOpen(true);
+    else setGuideOpen(true);
   }, [supportsCatalog]);
-  return (
+  const sheets = (
     <>
-      <PressHighlight
-        style={[settingsStyles.row, bordered ? settingsStyles.rowBorder : null]}
-        onPress={openLocalModels}
-        accessibilityRole="button"
-        accessibilityHint="Find, manage, and set up local AI models"
-        testID="local-models-entry"
-      >
-        <View style={settingsStyles.rowContent}>
-          <Text style={settingsStyles.rowTitle}>Local models</Text>
-        </View>
-        <RowChevron />
-      </PressHighlight>
       {modelsOpen && supportsCatalog ? (
         <LocalModelsSheet
           key={`models-${serverId}`}
           serverId={serverId}
           onClose={closeModels}
-          onReadSetup={show}
+          onReadSetup={showGuide}
         />
       ) : null}
-      {open ? (
+      {guideOpen ? (
         <AdaptiveModalSheet
           key={`guide-${serverId}`}
           visible
-          onClose={close}
+          onClose={closeGuide}
           header={header}
           desktopMaxWidth={900}
           scrollable={false}
@@ -154,11 +139,12 @@ export function LocalModelHelp({ serverId, bordered }: { serverId?: string; bord
           contentStyle={styles.sheetBody}
           testID="local-model-guide"
         >
-          <LocalModelGuideContent serverId={serverId} onClose={close} />
+          <LocalModelGuideContent serverId={serverId} onClose={closeGuide} />
         </AdaptiveModalSheet>
       ) : null}
     </>
   );
+  return { open, sheets };
 }
 
 export function LocalModelGuideContent({
@@ -333,11 +319,6 @@ function SuccessCheck({ text }: { text: string }) {
     </View>
   );
 }
-
-const RowChevron = withUnistyles(ChevronRight, (theme) => ({
-  color: theme.colors.foregroundMuted,
-  size: theme.iconSize.sm,
-}));
 
 const SuccessIcon = withUnistyles(Check, (theme) => ({
   color: theme.colors.statusSuccess,

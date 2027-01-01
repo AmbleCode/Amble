@@ -683,6 +683,7 @@ export class DirectorySync {
       if (hasWorkspaceSnapshot) {
         this.workspaces.commitCached(cached);
       }
+      // Unlike Paseo, do not resume cursors whose saved rows are incomplete: see directory-cache-trust.
       if (this.revision === revision) this.cursors = trustedDirectoryCheckpoint(cached) ?? {};
       this.agentCursorFromCache = true;
       this.cacheAccepted = true;

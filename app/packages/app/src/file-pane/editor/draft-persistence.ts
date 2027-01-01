@@ -25,7 +25,7 @@ export const DraftSchema = z.object({
 });
 
 export function fileDraftKey(serverId: string, cwd: string, path: string): string {
-  return "lyre.file-draft.v1:" + JSON.stringify([serverId, cwd, path]);
+  return "amble.file-draft.v1:" + JSON.stringify([serverId, cwd, path]);
 }
 
 export function createFileDraftStorage(backing: StateStorage) {

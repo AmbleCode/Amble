@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { heldQueueResources } from "./held-queue";
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { pluginSettings } from "./plugin-settings";
@@ -298,7 +299,6 @@ export const fr: TranslationResources = {
     attachments: {
       addImage: "Ajouter une image",
       pasteImage: "Coller une image",
-      showPastedText: "Afficher dans la zone de texte",
       addFile: "Importer un fichier",
       addIssueOrPr: "Ajouter un ticket ou une PR",
       addIssueOrPr_mr: "Ajouter un ticket ou une MR",
@@ -1109,6 +1109,21 @@ export const fr: TranslationResources = {
           pending: "Push en cours…",
           success: "Push effectué",
         },
+        pullRebase: {
+          label: "Pull (rebase)",
+          pending: "Pull en cours...",
+          success: "Pull terminé",
+        },
+        forcePush: {
+          label: "Forcer le push",
+          pending: "Push en cours...",
+          success: "Push terminé",
+        },
+        commitAndPush: {
+          label: "Commit et push",
+          pending: "Commit et push en cours...",
+          success: "Commit et push terminés",
+        },
         pullAndPush: {
           label: "Pull et push",
           pending: "Pull et push en cours…",
@@ -1175,6 +1190,7 @@ export const fr: TranslationResources = {
             "Push indisponible pour l’instant : des modifications plus récentes doivent d’abord être récupérées",
           pushNothing: "Push indisponible : il n’y a rien de nouveau à pousser",
           pushUpstreamGone: "Push indisponible : la branche suivie par cette branche n’existe plus",
+          forcePushUnpublished: "Publiez la branche avant de forcer le push.",
           pullAndPushNoRemote:
             "Pull et push indisponibles : cette branche n’est pas encore liée à un dépôt distant",
           pullAndPushDirty:
@@ -1220,6 +1236,8 @@ export const fr: TranslationResources = {
           failedCommit: "Impossible de commiter",
           failedPull: "Échec du pull",
           failedPush: "Échec du push",
+          failedForcePush: "Échec du push forcé",
+          failedCommitAndPush: "Échec du commit et push",
           failedPullAndPush: "Échec du pull et du push",
           failedCreatePr: "Impossible de créer la PR",
           failedMergePr: "Impossible de fusionner la PR",
@@ -2056,6 +2074,10 @@ export const fr: TranslationResources = {
     errorTitle: "Une erreur s’est produite",
     errorDescription:
       "Le serveur local n’a pas pu démarrer. Si le problème persiste, signalez-le sur GitHub en joignant les journaux ci-dessous.",
+    starting: "Démarrage du serveur local…",
+    stillStarting:
+      "Démarrage toujours en cours. Le premier lancement peut prendre quelques minutes.",
+    autoContinue: "Amble continue de vérifier et reprend dès que le serveur est prêt.",
     logs: {
       loading: "Chargement des journaux du daemon…",
       unavailable: "Aucun journal du daemon disponible.",
@@ -2263,16 +2285,46 @@ export const fr: TranslationResources = {
   },
   devices: {
     title: "Appareils",
-    waysToConnect: "Moyens de connexion",
+    waysToConnect: "Ajouter une connexion",
     addDevice: {
       title: "Ajouter un appareil",
-      hint: "Choisissez l'accès complet ou les apps partagées uniquement, puis envoyez une invitation.",
+      hint: "Choisissez ce qu’il peut faire, puis envoyez une invitation.",
     },
     docs: "Docs",
     docsAccessibility: "Ouvrir la documentation sur la connectivité",
     relay: {
       title: "Relais",
       hint: "Aucune configuration, chiffré de bout en bout, scannez un QR code",
+      switchLabel: "Relay activé",
+      offTitle: "Désactiver Relay ?",
+      offMessage: "Les appareils connectés via Relay, dont celui-ci, seront déconnectés.",
+      offAction: "Désactiver",
+      state: {
+        off: "Désactivé",
+        connected: "Connecté",
+        connecting: "Connexion...",
+        reconnecting: "Reconnexion...",
+        error: "Connexion impossible",
+      },
+      webAccessOff: "L'accès web est désactivé sur cet ordinateur",
+      setBy: "Défini par {{source}}",
+      refresh: "Actualiser",
+      disconnectCount: "Appareils connectés via Relay qui seront déconnectés : {{count}}",
+      includesThisDevice: "Cet appareil en fait partie.",
+      moveTitle: "Passer à un autre relais ?",
+      moveMessage: "Les appareils enregistrés peuvent avoir besoin d'un nouveau lien d'invitation.",
+      moveAction: "Changer",
+      server: {
+        title: "Serveur relais",
+        default: "Par défaut",
+        custom: "Personnalisé",
+        defaultHint: "Le relais hébergé par Amble.",
+        address: "Adresse du relais",
+        preview: "L'ordinateur utilisera {{url}}",
+        noTls: "Cette adresse n'utilise pas TLS.",
+        separate: "Autre adresse pour les autres appareils",
+        publicAddress: "Adresse pour les autres appareils",
+      },
     },
     tailscale: {
       hint: "Connexion directe via votre tailnet, saisissez une adresse",
@@ -2432,7 +2484,7 @@ export const fr: TranslationResources = {
     },
     incorrectPassword: {
       title: "Mot de passe incorrect",
-      description: "Le mot de passe enregistré a été refusé par cet hôte.",
+      description: "Le mot de passe est incorrect. Vérifiez-le et réessayez.",
     },
     updateRequired: {
       title: "Mettez à jour Amble pour vous connecter",
@@ -2701,6 +2753,7 @@ export const fr: TranslationResources = {
     pillLabelWorking: "{{count}} en cours",
     pillLabelWaiting: "{{count}} en attente",
     pillLabelFailed: "{{count}} en échec",
+    waitingForYou: "En attente de vous",
     pillLabelNeedsInputOne: "1 attend une réponse",
     pillLabelNeedsInputMany: "{{count}} attendent une réponse",
     pillLabelReadyToReview: "{{count}} à relire",
@@ -2740,6 +2793,7 @@ export const fr: TranslationResources = {
           image: "Image",
           source: "Source",
           video: "Vidéo",
+          audio: "Audio",
         },
       },
       directoryMissing: "Répertoire de l’espace de travail introuvable.",
@@ -2767,6 +2821,7 @@ export const fr: TranslationResources = {
         preservedDescription: "La copie ouverte est conservée.",
         conflictDescription: "Le contenu local a été conservé. Choisissez la version à garder.",
         overwrite: "Écraser",
+        keepBoth: "Garder les deux",
         reload: "Recharger",
         reloadTitle: "Recharger depuis le disque ?",
         reloadMessage: "Vos modifications locales seront perdues.",
@@ -3114,6 +3169,13 @@ export const fr: TranslationResources = {
         empty:
           "Les plugins installés apparaissent ici pour les mettre en sourdine individuellement",
       },
+      hidePreviews: {
+        label: "Masquer les aperçus des notifications",
+        description:
+          "Les alertes du téléphone et du navigateur n’affichent ni message, ni commande, ni chemin",
+      },
+      legacyHidePreviewsHostTitle: "Mettez l’ordinateur à jour pour masquer les aperçus",
+      legacyHidePreviewsHostHint: "Un ordinateur non mis à jour envoie encore les aperçus complets",
       legacyHostTitle: "Mettez à jour l’hôte pour les préférences push",
       legacyHostHint:
         "Mettez à jour les hôtes connectés pour synchroniser les préférences de notifications push de cet appareil",
@@ -3186,6 +3248,7 @@ export const fr: TranslationResources = {
       language: "Langue",
       languagePlaceholder: "Détection automatique",
       setBy: "Défini par {{name}}",
+      setByEnvironment: "Défini par une variable d’environnement sur cet ordinateur",
       unknownProvider: "Mettez à jour l'app pour configurer {{provider}}",
       sites: {
         dictationStt: "Transcription",
@@ -3326,6 +3389,10 @@ export const fr: TranslationResources = {
           steer: "Réorienter",
           queue: "File d’attente",
         },
+      },
+      bangCommands: {
+        label: "Exécuter les commandes !",
+        hint: "Proposer d’exécuter sur l’ordinateur un message commençant par ! au lieu de l’envoyer.",
       },
       sendShortcut: {
         label: "Raccourci d’envoi",
@@ -3598,6 +3665,7 @@ export const fr: TranslationResources = {
         moveTabRight: "Déplacer l’onglet vers la droite",
         moveTabUp: "Déplacer l’onglet vers le haut",
         moveTabDown: "Déplacer l’onglet vers le bas",
+        toggleMaximizePane: "Agrandir/restaurer le panneau",
         closePane: "Fermer le panneau",
         newTerminal: "Nouveau terminal",
         searchFiles: "Rechercher des fichiers",
@@ -3728,6 +3796,12 @@ export const fr: TranslationResources = {
         ssh: "SSH",
         direct: "Direct",
         routed: "Via",
+        localOwner: "Lien local propriétaire",
+        localApp: "Lien local de l’app",
+      },
+      connectionHints: {
+        localOwner: "Réservé à votre compte utilisateur",
+        localApp: "Connexion locale standard d’Amble",
       },
       connections: {
         title: "Connexions",
@@ -3743,7 +3817,7 @@ export const fr: TranslationResources = {
       },
       skills: {
         sectionTitle: "Skills d’orchestration",
-        title: "Skills d’orchestration",
+        title: "Outils et instructions",
         description: "Apprenez à vos agents à utiliser les outils Amble",
         docs: "Skills",
         openDocs: "Ouvrir la documentation des skills",
@@ -3816,6 +3890,10 @@ export const fr: TranslationResources = {
           accessibilityLabel: "Activer les outils",
           updateFailed: "Impossible de mettre à jour les outils.",
         },
+        defaultSystemPrompt: {
+          title: "Prompt système par défaut",
+          hint: "Indique aux agents qu’ils s’exécutent dans Amble et quelles fonctionnalités d’Amble sont activées",
+        },
         systemPrompt: {
           title: "Prompt système",
           hint: "Ajoute un prompt système à tous les agents",
@@ -3830,6 +3908,11 @@ export const fr: TranslationResources = {
       },
       agents: {
         unavailable: "Connectez-vous à cet hôte pour gérer les agents",
+        keepRunning: {
+          title: "Garder les agents actifs pendant les redémarrages",
+          info: "Les agents Claude au travail continuent pendant le redémarrage ou la mise à jour de l’hôte, ou après un plantage. Arrêter l’hôte les termine. Désactivé par défaut.",
+          hint: "Claude uniquement. Un redémarrage ne les arrête pas.",
+        },
         resumeOnStartup: {
           title: "Reprendre les agents après un redémarrage",
           info: "Rouvre les agents qui travaillaient lorsque l’hôte s’est arrêté et envoie le message de reprise. S’applique après un redémarrage normal ou un plantage.",
@@ -3962,17 +4045,17 @@ export const fr: TranslationResources = {
           unableToReconnectTitle: "Impossible de se reconnecter",
           unableToReconnectMessage:
             "{{name}} n’est pas revenu en ligne. Vérifiez qu’il a bien redémarré.",
-          unavailableTitle: "Hôte indisponible",
+          unavailableTitle: "Daemon indisponible",
           unavailableMessage:
-            "Cet hôte n’est pas connecté. Attendez qu’il soit en ligne avant de redémarrer.",
-          offlineTitle: "Hôte hors ligne",
+            "Ce daemon n’est pas connecté. Attendez qu’il soit en ligne avant de redémarrer.",
+          offlineTitle: "Daemon hors ligne",
           offlineMessage:
-            "Cet hôte est hors ligne. Amble se reconnecte automatiquement : attendez qu’il soit de nouveau en ligne avant de redémarrer.",
+            "Ce daemon est hors ligne. Amble se reconnecte automatiquement : attendez qu’il soit de nouveau en ligne avant de redémarrer.",
           requestFailedTitle: "Erreur",
           requestFailedMessage:
-            "Impossible d’envoyer la demande de redémarrage. Amble se reconnecte automatiquement : réessayez quand l’hôte apparaît en ligne.",
+            "Impossible d’envoyer la demande de redémarrage. Amble se reconnecte automatiquement : réessayez quand le daemon apparaît en ligne.",
           closeTerminals: "Redémarrer et fermer les terminaux",
-          closeTerminalsHint: "Redémarre et ferme aussi tous les terminaux ouverts sur cet hôte.",
+          closeTerminalsHint: "Ferme aussi tous les terminaux que le daemon exécute.",
           closeTerminalsConfirmMessage:
             "Le daemon va redémarrer et fermer tous ses terminaux, ce qui arrêtera les programmes qui y tournent. L'app se reconnectera automatiquement.",
           dialogFailedMessage:
@@ -3980,7 +4063,7 @@ export const fr: TranslationResources = {
         },
         update: {
           desktopManagedHint:
-            "Ce daemon est géré par Amble Desktop. Mettez à jour Amble Desktop sur l’hôte.",
+            "Ce daemon est géré par Amble Desktop. Mettez à jour Amble Desktop sur cet ordinateur.",
           title: "Mettre à jour le daemon",
           hint: "Met à jour le daemon vers la dernière version puis le redémarre",
           confirm: "Mettre à jour",
@@ -3995,12 +4078,12 @@ export const fr: TranslationResources = {
           unableToReconnectTitle: "Impossible de se reconnecter",
           unableToReconnectMessage:
             "{{name}} n’est pas revenu en ligne après la mise à jour. Vérifiez que le daemon a bien redémarré.",
-          unavailableTitle: "Hôte indisponible",
+          unavailableTitle: "Daemon indisponible",
           unavailableMessage:
-            "Cet hôte n’est pas connecté. Attendez qu’il soit en ligne avant de lancer la mise à jour.",
-          offlineTitle: "Hôte hors ligne",
+            "Ce daemon n’est pas connecté. Attendez qu’il soit en ligne avant de lancer la mise à jour.",
+          offlineTitle: "Daemon hors ligne",
           offlineMessage:
-            "Cet hôte est hors ligne. Attendez qu’il soit de nouveau en ligne avant de lancer la mise à jour.",
+            "Ce daemon est hors ligne. Attendez qu’il soit de nouveau en ligne avant de lancer la mise à jour.",
           requestFailedTitle: "Échec de la mise à jour",
           requestFailedMessage: "Impossible de mettre à jour le daemon : {{error}}",
           dialogFailedMessage:
@@ -4049,6 +4132,67 @@ export const fr: TranslationResources = {
       loading: "Chargement…",
       addErrorTitle: "Impossible d’ajouter le fournisseur",
       updateErrorTitle: "Impossible de mettre à jour le fournisseur",
+      addKind: {
+        providersTab: "Fournisseurs",
+        registry: "Depuis le registre",
+        registryHint: "Agents de code et agents hébergés",
+        duplicate: "Dupliquer un fournisseur",
+        duplicateHint: "Nom et réglages propres, p. ex. un 2e compte",
+        localModels: "Modèles locaux",
+        customCommand: "Commande personnalisée",
+        customCommandHint: "Tout agent qui parle ACP",
+      },
+      customCommand: {
+        namePlaceholder: "Mon agent",
+        commandHint: "Lance un agent qui parle ACP",
+        problems: {
+          unclosedQuote: "Fermez le guillemet",
+          emptyArgument: "Retirez les guillemets vides",
+          homePath: "Utilisez le chemin complet. ~ n’est pas développé",
+          assignment: "Commencez par le programme, pas NAME=value",
+        },
+      },
+      instance: {
+        copiesTitle: "Copies de fournisseurs",
+        saveField: "Enregistrer {{label}}",
+        clear: "Effacer",
+        clearField: "Effacer {{label}}",
+        secretSaved: "Enregistré",
+        notSet: "Non défini",
+        settings: "Réglages",
+        name: "Nom",
+        description: "Description",
+        optional: "Facultatif",
+        namePlaceholder: "p. ex. Travail",
+        signInTitle: "Se connecter depuis un terminal",
+        command: "commande",
+        copySignInCommand: "Copier la commande de connexion",
+        duplicate: "Dupliquer",
+        duplicateHint: "Une autre copie avec ses réglages et sa connexion",
+        duplicateProvider: "Dupliquer un fournisseur",
+        base: "Fournisseur",
+        separateFolder: "Dossier séparé",
+        separateFolderHint: "Sa propre connexion et ses sessions, si le fournisseur le permet",
+        create: "Créer",
+        advanced: "Avancé",
+        advancedHint: "Lu depuis config.json",
+        on: "Activé",
+        off: "Désactivé",
+        launchCommand: "Commande de lancement",
+        defaultValue: "Par défaut",
+        environment: "Variables d'environnement",
+        none: "Aucune",
+        removeHint: "Le supprime avec son dossier et ses clés enregistrées",
+        removeMessage:
+          "Le fournisseur, son dossier séparé et ses clés enregistrées seront supprimés. Cette action est irréversible.",
+        copyLabel: "Créer une copie",
+        secretRequiredTitle: "{{field}} requis",
+        secretRequiredDescription:
+          "Saisissez {{field}} dans les réglages ci-dessous pour terminer la configuration.",
+        removeHintWithoutFolder: "Le supprime avec ses clés enregistrées",
+        removeMessageWithoutFolder:
+          "Cette action supprime le fournisseur et ses clés enregistrées. Elle est irréversible.",
+      },
       actions: {
         menu: "Actions de {{name}}",
         remove: "Supprimer le fournisseur",
@@ -4264,6 +4408,7 @@ export const fr: TranslationResources = {
     noProviders: "Aucun fournisseur de tunnel disponible.",
     retry: "Réessayer",
   },
+  hostedConnector: hostedConnector.fr,
   mcpServer: mcpServer.fr,
 
   publicLinks: publicLinkResources["fr"],
@@ -4285,7 +4430,7 @@ export const fr: TranslationResources = {
       },
       pairDevice: {
         title: "Associer un appareil",
-        description: "Connectez votre téléphone à ce daemon",
+        description: "Connectez votre téléphone à cet ordinateur",
       },
     },
   },

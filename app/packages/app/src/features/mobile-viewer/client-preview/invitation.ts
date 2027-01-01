@@ -60,7 +60,7 @@ export function clientPreviewInvitationLink(
     kind: "version" in parsed.offer ? "amble-app-viewer-v2" : "amble-app-viewer-v1",
     ...parsed,
   };
-  return `lyre://preview${INVITATION_MARKER}${encodeBase64UrlUtf8(JSON.stringify(payload))}`;
+  return `amble://preview${INVITATION_MARKER}${encodeBase64UrlUtf8(JSON.stringify(payload))}`;
 }
 
 /** Accept both newly generated links and invitations copied by older builds. */

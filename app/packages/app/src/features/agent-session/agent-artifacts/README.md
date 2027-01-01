@@ -71,7 +71,7 @@ in the reply to be discovered; commands and arbitrary terminal output are not fi
 
 A file removed by a person, deleted on disk or missing its host copy is shown as
 "No longer available" in the sheet, viewer and previews. The host tool reports it as removed,
-and published viewers and `show_page` cards use the same calm state instead of an alert. A
+and published viewers use the same calm state instead of an alert. A
 download or preview refused after deletion follows the same path, so no screen fails and a
 later turn works normally.
 

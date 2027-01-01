@@ -18,12 +18,17 @@ import { elevatedInputResources } from "./elevated-input";
 import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
+import { botsPauseResources } from "./bots-pause";
+import { botsLooksResources } from "./bots-looks";
 import { botsProactivityResources } from "./bots-proactivity";
+import { botExtrasResources } from "./bot-extras";
 import { botsMorningBriefResources } from "./bots-morning-brief";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
 import { quotesResources } from "./quotes";
+import { workspaceGroupsResources } from "./workspace-groups";
+import { languageServicesResources } from "./language-services";
 import { promptSuggestionsResources } from "./prompt-suggestions";
 import { restartRecoveryResources } from "./restart-recovery";
 import { turnWorkLogResources } from "./turn-work-log";
@@ -37,18 +42,24 @@ import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
 import { botsEraseComputerResources } from "./bots-erase-computer";
+import { botsBrowserLogResources } from "./bots-browser-log";
+import { botsSignInsResources } from "./bots-sign-ins";
+import { botsMoveChatResources } from "./bots-move-chat";
 import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
+import { whenChooserResources } from "./when-chooser";
 import { botsPresetsResources } from "./bots-presets";
 import { connectionCheckResources } from "./connection-check";
+import { transcriptSearchResources } from "./transcript-search";
 import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
 import { agentDesktopPreviewResources } from "./agent-desktop-preview";
+import { agentAppPreviewResources } from "./agent-app-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
@@ -85,11 +96,16 @@ export const arLocalePorted = {
   attachmentReader: attachmentReaderResources["ar"],
   botsPersonMemory: botsPersonMemoryResources["ar"],
   botsCheckIns: botsCheckInsResources["ar"],
+  botsPause: botsPauseResources["ar"],
+  botsLooks: botsLooksResources["ar"],
   botsProactivity: botsProactivityResources["ar"],
+  botExtras: botExtrasResources["ar"],
   botsMorningBrief: botsMorningBriefResources["ar"],
   botsReviewDelegate: botsReviewDelegateResources["ar"],
   chatExport: chatExportResources["ar"],
   quotes: quotesResources["ar"],
+  workspaceGroups: workspaceGroupsResources["ar"],
+  languageServices: languageServicesResources["ar"],
   promptSuggestions: promptSuggestionsResources["ar"],
   restartRecovery: restartRecoveryResources["ar"],
   turnWorkLog: turnWorkLogResources["ar"],
@@ -102,8 +118,11 @@ export const arLocalePorted = {
   workOnThisComputer: workOnThisComputerResources["ar"],
   botsRoomTranscript: botsRoomTranscriptResources["ar"],
   botsHandoffRecovery: botsHandoffRecoveryResources["ar"],
+  botsMoveChat: botsMoveChatResources["ar"],
   botsMoveData: botsMoveDataResources["ar"],
   botsEraseComputer: botsEraseComputerResources["ar"],
+  botsBrowserLog: botsBrowserLogResources["ar"],
+  botsSignIns: botsSignInsResources["ar"],
   botsLiveVoice: botsLiveVoiceResources["ar"],
   botsTracking: botsTrackingResources["ar"],
   botCheckpoints: botsHermesResources["ar"].checkpoints,
@@ -115,13 +134,16 @@ export const arLocalePorted = {
   publicLinks: publicLinkResources["ar"],
   agUiSettings: agUiSettingsResources["ar"],
   eventTriggers: eventTriggersResources["ar"],
+  whenChooser: whenChooserResources["ar"],
   botsPresets: botsPresetsResources["ar"],
   connectionCheck: connectionCheckResources["ar"],
+  transcriptSearch: transcriptSearchResources["ar"],
   connectors: connectorsResources["ar"],
   botsLearning: botsLearningResources["ar"],
   botsTeach: botsTeachResources["ar"],
   agentBrowserPreview: agentBrowserPreviewResources["ar"],
   agentDesktopPreview: agentDesktopPreviewResources["ar"],
+  agentAppPreview: agentAppPreviewResources["ar"],
   browserAgentAccess: browserAgentAccessResources["ar"],
   browserPressGuard: browserPressGuardResources["ar"],
   browserPage: browserPageResources["ar"],
@@ -1145,9 +1167,6 @@ export const arLocalePorted = {
     endingLabel: "ينتهي Amble Cloud في {{date}}",
     endingHint:
       "يبقى وصولك حتى ذلك الحين. بعده تُحفظ أجهزتك السحابية وبياناتها، لكن إنشاء جهاز أو تشغيله يتطلب Amble Cloud.",
-    botsLabel: "الروبوتات على السحابة",
-    botsHint:
-      "تعمل الروبوتات التي تبدأ من محادثة على هذا الكمبيوتر هنا ما دام يعمل. لا ينفّذ الكمبيوتر المتوقف أي عمل مجدول.",
   },
   executionLocation: {
     runningOn: "يعمل على {{where}}",
@@ -2958,6 +2977,9 @@ export const arLocalePorted = {
     errorTitle: "حدث خطأ ما",
     errorDescription:
       "فشل الخادم المحلي في البدء. إذا استمر حدوث ذلك، فيرجى الإبلاغ عن المشكلة على GitHub وتضمين السجلات أدناه.",
+    starting: "جارٍ تشغيل الخادم المحلي…",
+    stillStarting: "ما زال قيد التشغيل. قد يستغرق التشغيل الأول بضع دقائق.",
+    autoContinue: "يواصل Amble التحقق ويتابع عندما يصبح الخادم جاهزًا.",
     logs: {
       loading: "جارٍ تحميل سجلات البرنامج الخفي...",
       unavailable: "لا توجد سجلات خفية متاحة.",
@@ -3016,7 +3038,7 @@ export const arLocalePorted = {
       },
       pairDevice: {
         title: "إقران الجهاز",
-        description: "قم بتوصيل هاتفك بهذا البرنامج الخفي",
+        description: "قم بتوصيل هاتفك بهذا الكمبيوتر",
       },
     },
   },
@@ -3476,6 +3498,7 @@ export const arLocalePorted = {
     pillLabelMany: "{{count}} وكلاء فرعيين",
     pillLabelWorking: "{{count}} قيد التشغيل",
     pillLabelFailed: "{{count}} فشلت",
+    waitingForYou: "بانتظارك",
     pillLabelNeedsInputOne: "واحد يحتاج إدخالاً",
     pillLabelNeedsInputMany: "{{count}} تحتاج إدخالاً",
     pillLabelReadyToReview: "{{count}} جاهزة للمراجعة",
@@ -3511,6 +3534,7 @@ export const arLocalePorted = {
           archive: "أرشيف",
           source: "المصدر",
           video: "فيديو",
+          audio: "صوت",
         },
       },
       directoryMissing: "لم يتم العثور على دليل Workspace.",
@@ -3538,6 +3562,7 @@ export const arLocalePorted = {
         preservedDescription: "تم الاحتفاظ بالنسخة المفتوحة.",
         conflictDescription: "تم الاحتفاظ بالمحتوى المحلي. اختر الإصدار الذي تريد إبقاءه.",
         overwrite: "استبدال",
+        keepBoth: "الاحتفاظ بكليهما",
         reload: "إعادة تحميل",
         reloadTitle: "إعادة التحميل من القرص؟",
         reloadMessage: "ستفقد تغييراتك المحلية.",
@@ -3826,7 +3851,6 @@ export const arLocalePorted = {
       sentTitle: "تم إرسال إشعار الاختبار",
       sentDescription: "سلّم Amble الإشعار إلى نظام التشغيل.",
       sendFailedTitle: "تعذر إرسال إشعار الاختبار",
-      scopeHint: "اختر ما يقاطعك على هذا الجهاز. تحتفظ أجهزتك الأخرى بإعداداتها الخاصة.",
       info: "تبقى تنبيهات المحادثة صامتة أثناء ظهورها وتركيزها. تظل أذونات إشعارات النظام سارية.",
       permissionsLink: "فتح الأذونات",
       mode: {
@@ -3865,9 +3889,8 @@ export const arLocalePorted = {
         soft: "هادئ",
       },
       activeDeviceFirst: {
-        title: "إشعار الجهاز الذي تستخدمه أولًا",
-        label: "إشعار الجهاز الذي تستخدمه أولًا",
-        hint: "يُشعَر الجهاز المستخدم خلال الدقيقتين الأخيرتين فورًا. تنتظر الأجهزة الأخرى 90 ثانية ولا تصلك إلا عن المحادثات غير المقروءة. تصل طلبات الإذن والأسئلة إلى جميع الأجهزة دفعة واحدة.",
+        title: "تأخير تنبيهات الانتهاء والفشل على الأجهزة الأخرى",
+        hint: "لكل كمبيوتر مفعَّل، يُنبَّه أولًا الجهاز الذي استخدمته خلال الدقيقتين الأخيرتين. تنتظر الأجهزة الأخرى 90 ثانية ولا تُنبَّه إلا إذا بقيت المحادثة غير مقروءة. لا تتأخر طلبات الإذن والأسئلة أبدًا.",
       },
       delivery: {
         title: "حالة التسليم",
@@ -3876,8 +3899,6 @@ export const arLocalePorted = {
       },
       digest: {
         title: "Finish summaries",
-        scopeHint:
-          "Routine finished work is grouped on this device. Your other devices keep their own settings.",
         enabled: {
           label: "Group finished work",
           hint: "Combines finished-agent alerts into one summary. Permission requests, failures and terminal attention always arrive immediately.",
@@ -4121,86 +4142,6 @@ export const arLocalePorted = {
       playTest: "لعب الاختبار",
       playing: "جارٍ اللعب...",
       playbackFailed: "فشل التشغيل:{{message}}",
-      errorHistory: {
-        quickUnresolvedCount: "غير محلولة ({{count}})",
-        quickAllCount: "كل المشكلات ({{count}})",
-        title: "Error history",
-        rowTitle: "Per-device error history",
-        rowHint: "Failures from pairing, builds, previews, permissions and the app itself",
-        emptyHint: "No failures recorded yet. Problems appear here with their time and code.",
-        open: "View",
-        summary: "{{count}} recorded across {{devices}} devices",
-        latest: "Most recent: {{code}} at {{time}}",
-        deviceHint: "{{device}} · {{kind}} · {{count}} entries",
-        entryMeta: "{{severity}} · {{state}} · {{time}}",
-        copied: "Error details copied",
-        copiedAll: "Error history copied",
-        copyFailed: "Could not copy error history",
-        copyAll: "Copy redacted",
-        clearDeviceLabel: "Clear",
-        clearDevice: "Clear error history for {{device}}",
-        clearAll: "Clear error history",
-        filterAll: "All",
-        filterDevice: "Device",
-        filterCode: "Code",
-        filterResolution: "Status",
-        filterDate: "Date",
-        severity: {
-          info: "Info",
-          warning: "Warning",
-          error: "Error",
-          fatal: "Fatal",
-        },
-        resolution: {
-          all: "All",
-          open: "Open",
-          retrying: "Retrying",
-          resolved: "Resolved",
-          dismissed: "Dismissed",
-          superseded: "Superseded",
-        },
-        range: {
-          all: "Any time",
-          "24h": "Last 24 hours",
-          "7d": "Last 7 days",
-          "30d": "Last 30 days",
-        },
-        action: {
-          retry: "Retry",
-          regrant: "Re-grant",
-          restart: "Restart",
-          copy: "Copy",
-          resolve: "Mark resolved",
-          dismiss: "Dismiss",
-          reopen: "Reopen",
-        },
-        followUpRetry: "Retry the action that failed.",
-        followUpRegrant: "Grant access again in Devices & Access.",
-        followUpRestart: "Restart the app or service that failed.",
-        recentTitle: "المشكلات الأخيرة",
-        recentSubtitle: "اعرض مشكلات الاتصال والوصول وحلها.",
-        quickAll: "كل المشكلات",
-        quickUnresolved: "غير محلولة",
-        localSource: "تم التسجيل على هذا الجهاز. لا يجمع Amble سجلات من أجهزة كمبيوتر أخرى.",
-        scopedSource: "تظهر فقط مشكلات تطبيقاتك المشتركة.",
-        whatToDoNext: "ما الخطوة التالية",
-        technicalDetails: "التفاصيل التقنية",
-        techCode: "الرمز",
-        techLocalTime: "الوقت المحلي",
-        techReview: "راجع هذه التفاصيل قبل مشاركتها.",
-        copyDetails: "نسخ التفاصيل المنقّحة",
-        filtersToggle: "عوامل التصفية",
-        showAll: "عرض كل المشكلات ({{count}})",
-        occurrences: "{{count}} من مرات الحدوث المحفوظة",
-        historyTitle: "سجل مرات الحدوث",
-        historyHint: "مرات الحدوث المحفوظة، الأحدث أولاً. قد لا تكون السجلات القديمة محفوظة.",
-        moreOccurrences: "عرض المزيد من مرات الحدوث",
-        techSession: "الجلسة",
-        techTransport: "الاتصال",
-        howRetry: "كيفية إعادة المحاولة",
-        howRegrant: "كيفية إعادة الاتصال",
-        howRestart: "كيفية إعادة التشغيل",
-      },
     },
     about: {
       title: "عن",
@@ -4531,7 +4472,7 @@ export const arLocalePorted = {
       },
       skills: {
         sectionTitle: "مهارات التنسيق",
-        title: "مهارات التنسيق",
+        title: "الأدوات والتعليمات",
         description: "علّم وكلاءك كيفية استخدام أدوات Amble",
         statusFailed: "غير قادر على التحقق من حالة مهارات التنسيق.",
         updateFailed: "غير قادر على تحديث مهارات التنسيق.",
@@ -4640,6 +4581,11 @@ export const arLocalePorted = {
         },
       },
       agents: {
+        keepRunning: {
+          title: "إبقاء الوكلاء قيد التشغيل أثناء إعادة التشغيل",
+          info: "يستمر وكلاء Claude العاملون أثناء إعادة تشغيل المضيف أو تحديثه، أو بعد تعطله. إيقاف المضيف ينهيهم. متوقف افتراضيًا.",
+          hint: "Claude فقط. إعادة التشغيل لا توقفهم.",
+        },
         resumeOnStartup: {
           title: "استئناف الوكلاء بعد إعادة التشغيل",
           info: "إعادة فتح الوكلاء الذين كانوا يعملون عند توقف المضيف وإرسال طلب الاستئناف. ينطبق ذلك بعد إعادة التشغيل العادية والتعطّل.",
@@ -4721,24 +4667,23 @@ export const arLocalePorted = {
           restarting: "جارٍ إعادة التشغيل...",
           unableToReconnectTitle: "غير قادر على إعادة الاتصال",
           unableToReconnectMessage: "لم يعد{{name}}متصلاً بالإنترنت. يرجى التحقق من إعادة تشغيله.",
-          unavailableTitle: "Host غير متوفر",
-          unavailableMessage:
-            "هذا المضيف غير متصل. انتظر حتى يصبح متصلاً بالإنترنت قبل إعادة التشغيل.",
-          offlineTitle: "Host غير متصل",
+          unavailableTitle: "البرنامج الخفي غير متوفر",
+          unavailableMessage: "هذا البرنامج الخفي غير متصل. انتظر حتى يتصل قبل إعادة التشغيل.",
+          offlineTitle: "البرنامج الخفي غير متصل",
           offlineMessage:
-            "هذا المضيف غير متصل.  يقوم Amble بإعادة الاتصال تلقائيًا - انتظر حتى يتم الاتصال بالإنترنت مرة أخرى قبل إعادة التشغيل.",
+            "هذا البرنامج الخفي غير متصل. يعيد Amble الاتصال تلقائيًا؛ انتظر حتى يتصل مرة أخرى قبل إعادة التشغيل.",
           requestFailedTitle: "خطأ",
           requestFailedMessage:
-            "فشل في إرسال طلب إعادة التشغيل.  يقوم Amble بإعادة الاتصال تلقائيًا - حاول مرة أخرى بمجرد ظهور المضيف على أنه متصل بالإنترنت.",
+            "فشل إرسال طلب إعادة التشغيل. يعيد Amble الاتصال تلقائيًا؛ حاول مرة أخرى عندما يظهر البرنامج الخفي متصلًا.",
           closeTerminals: "إعادة التشغيل وإغلاق الطرفيات",
-          closeTerminalsHint: "يعيد التشغيل ويغلق أيضًا كل الطرفيات المفتوحة على هذا المضيف.",
+          closeTerminalsHint: "يغلق أيضًا كل الطرفيات التي يشغّلها البرنامج الخفي.",
           closeTerminalsConfirmMessage:
             "سيُعاد تشغيل الخدمة وتُغلق كل طرفياتها، مما ينهي البرامج التي تعمل فيها. سيعيد التطبيق الاتصال تلقائيًا.",
           dialogFailedMessage: "غير قادر على فتح مربع حوار تأكيد إعادة التشغيل.",
         },
         update: {
           desktopManagedHint:
-            "يدير Amble Desktop هذا البرنامج الخفي. حدّث Amble Desktop على المضيف.",
+            "يدير Amble Desktop هذا البرنامج الخفي. حدّث Amble Desktop على ذلك الكمبيوتر.",
         },
         dangerZone: "منطقة الخطر",
         remove: {

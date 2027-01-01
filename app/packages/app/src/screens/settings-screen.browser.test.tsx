@@ -262,10 +262,11 @@ describe("settings order and grouping", () => {
       "Projects",
       "Containers",
       "AI & Agents",
+      "Agent profiles",
       "Tools & prompts",
       "Terminals",
       "Connections",
-      "Plugins",
+      "Explore",
     ];
     const positions = order.map((label) => labelPosition(labels, label));
     expect(
@@ -300,6 +301,9 @@ describe("settings order and grouping", () => {
     await renderSettings({ kind: "root" }, 390, true);
     await page.screenshot({ path: ".vitest-screenshots/settings-order-compact-dark.png" });
     expect(railLabels()[0]).toBe("This device");
+    // This device's rows are rounded like the other groups on a phone.
+    const island = page.getByTestId("settings-island-this-device").element();
+    expect(Number.parseFloat(getComputedStyle(island).borderTopLeftRadius)).toBeGreaterThan(0);
   });
 
   test("compact root light", async () => {

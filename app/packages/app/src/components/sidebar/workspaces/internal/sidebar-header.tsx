@@ -10,6 +10,7 @@ import CircleX from "lucide-react-native/icons/circle-x";
 import ExternalLink from "lucide-react-native/icons/external-link";
 import FolderMinus from "lucide-react-native/icons/folder-minus";
 import FolderPlus from "lucide-react-native/icons/folder-plus";
+import Folder from "lucide-react-native/icons/folder";
 import MoreVertical from "lucide-react-native/icons/ellipsis-vertical";
 import Settings from "lucide-react-native/icons/settings";
 import Tag from "lucide-react-native/icons/tag";
@@ -30,6 +31,7 @@ import {
   useProjectGroupMenuModel,
   type ProjectGroupMenuModel,
 } from "@/components/sidebar/project-group-menu";
+import { useWorkspaceGroupNameRequest } from "@/stores/workspace-groups-store/name-request";
 import { ProjectLeadingVisual } from "@/components/sidebar/project-leading-visual";
 import {
   SidebarGroupChevron,
@@ -95,6 +97,7 @@ const ThemedHalfCircle = withUnistyles(function HalfCircle(props: { size: number
 const ThemedCircleX = withUnistyles(CircleX);
 const ThemedTag = withUnistyles(Tag);
 const ThemedFolderPlus = withUnistyles(FolderPlus);
+const ThemedFolder = withUnistyles(Folder);
 const ThemedFolderMinus = withUnistyles(FolderMinus);
 
 const foregroundMutedColorMapping = (theme: Theme) => ({
@@ -121,6 +124,7 @@ const waitingGroupIconProps = densityIconProps("sm", (theme) => ({
 
 const trash2LeadingIcon = <ThemedTrash2 size={14} uniProps={foregroundMutedColorMapping} />;
 const labelGroupingLeadingIcon = <ThemedTag size={14} uniProps={foregroundMutedColorMapping} />;
+const newGroupLeadingIcon = <ThemedFolder size={14} uniProps={foregroundMutedColorMapping} />;
 const moveToGroupLeadingIcon = (
   <ThemedFolderPlus size={14} uniProps={foregroundMutedColorMapping} />
 );
@@ -784,6 +788,10 @@ function ProjectMenuItems({
     () => setLabelGrouping(projectViewKey, !labelGrouping),
     [setLabelGrouping, projectViewKey, labelGrouping],
   );
+  const openGroupName = useWorkspaceGroupNameRequest((state) => state.open);
+  const handleNewGroup = useCallback(() => {
+    openGroupName({ mode: "create", projectKey: projectViewKey });
+  }, [openGroupName, projectViewKey]);
   const removeFromGroup = useProjectGroups((state) => state.removeFromGroup);
   const currentGroup = groupMenu.group;
   const handleRemoveFromGroup = useCallback(() => {
@@ -824,6 +832,13 @@ function ProjectMenuItems({
         onSelect={toggleLabelGrouping}
       >
         {t("sidebar.project.actions.groupByLabel")}
+      </ContextMenuItem>
+      <ContextMenuItem
+        testID={`sidebar-project-menu-new-workspace-group-${projectViewKey}`}
+        leading={newGroupLeadingIcon}
+        onSelect={handleNewGroup}
+      >
+        {t("workspaceGroups.newGroup")}
       </ContextMenuItem>
       <ContextMenuSubTrigger
         id={PROJECT_GROUP_MENU_PAGE_ID}

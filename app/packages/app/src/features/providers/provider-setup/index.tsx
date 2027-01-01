@@ -18,7 +18,7 @@ import { ACP_PROVIDER_CATALOG } from "@/data/acp-provider-catalog";
 import { openExternalUrl } from "@/utils/open-external-url";
 import { useTranslation } from "react-i18next";
 
-export { LocalModelHelp } from "./local-model-guide";
+export { useLocalModels } from "./local-model-guide";
 export { guidedModelSelectionReady } from "./guided-model";
 
 const setupSnapPoints = ["75%"];
@@ -50,6 +50,16 @@ export function ConnectAiSheet({
 
 // Only a short `[A-Z0-9_]` failure code is ever shown. Raw RPC/CLI output,
 // paths and account details stay out of the UI; existing tests pin that.
+/** Sign-in starts on open, unless there is something to choose or to read first. */
+function startsSignInItself(
+  state: ProviderSetupState,
+  chooseSignInMethod?: boolean,
+  remoteSignIn?: boolean,
+): boolean {
+  if (chooseSignInMethod && (state.canLoginWithCode || remoteSignIn)) return false;
+  return state.auth === "required" && state.canLogin && state.login === "idle";
+}
+
 function setupFailureCause(error: unknown): string {
   if (error && typeof error === "object" && "code" in error) {
     const code = (error as { code?: unknown }).code;
@@ -59,6 +69,8 @@ function setupFailureCause(error: unknown): string {
 }
 
 interface ProviderSetupSheetProps {
+  chooseSignInMethod?: boolean;
+  remoteSignIn?: boolean;
   serverId: string;
   provider: string;
   /** Known tool identity when a newly saved connection is not in the snapshot yet. */
@@ -102,6 +114,8 @@ function ProviderSetupSession({
   onClose,
   onReady,
   onAuthenticated,
+  chooseSignInMethod,
+  remoteSignIn,
 }: ProviderSetupSheetProps) {
   const client = useHostRuntimeClient(serverId);
   const { refresh, entries } = useProvidersSnapshot(serverId);
@@ -157,7 +171,10 @@ function ProviderSetupSession({
     [onAuthenticated, refresh, provider],
   );
   const check = useCallback(
-    async (action: "check" | "login" = "check") => {
+    async (
+      action: "check" | "login" | "login-browser" | "login-code" | "submit-code" = "check",
+      authorizationCode?: string,
+    ) => {
       if (!client || pending.current) return;
       const currentEpoch = epoch.current;
       const isCurrent = () => active.current && currentEpoch === epoch.current;
@@ -166,14 +183,12 @@ function ProviderSetupSession({
       setModels("idle");
       setError("");
       try {
-        let result = await client.setupProvider(provider, action);
+        let result =
+          action === "submit-code"
+            ? await client.setupProvider(provider, action, authorizationCode)
+            : await client.setupProvider(provider, action);
         if (!isCurrent()) return;
-        if (
-          result.auth === "required" &&
-          result.canLogin &&
-          result.login === "idle" &&
-          !startedLogin.current
-        ) {
+        if (!startedLogin.current && startsSignInItself(result, chooseSignInMethod, remoteSignIn)) {
           startedLogin.current = true;
           result = await client.setupProvider(provider, "login");
           if (!isCurrent()) return;
@@ -203,7 +218,7 @@ function ProviderSetupSession({
         }
       }
     },
-    [client, provider, refreshReadyModels],
+    [chooseSignInMethod, client, provider, refreshReadyModels, remoteSignIn],
   );
   const checkRef = useRef(check);
   checkRef.current = check;
@@ -238,7 +253,7 @@ function ProviderSetupSession({
   );
   const { error: installationError, dismissError: dismissInstallationError } = installation;
   const recheck = useCallback(
-    async (action?: "check" | "login") => {
+    async (action?: "check" | "login" | "login-browser" | "login-code" | "submit-code") => {
       const result = await check(action);
       if (result && installationError) dismissInstallationError(installationError);
     },
@@ -287,7 +302,13 @@ function ProviderSetupSession({
       if (Date.now() >= loginDeadline.current!) {
         setState((current) =>
           current
-            ? { ...current, login: "failed", verificationUrl: undefined, userCode: undefined }
+            ? {
+                ...current,
+                login: "failed",
+                verificationUrl: undefined,
+                userCode: undefined,
+                acceptsAuthorizationCode: undefined,
+              }
             : current,
         );
         setError("Sign-in did not finish in time. Try again. (PROVIDER_SETUP_FAILED)");
@@ -411,6 +432,8 @@ function ProviderSetupSession({
         startup={startup}
         client={!!client}
         check={recheck}
+        remoteSignIn={remoteSignIn}
+        chooseSignInMethod={chooseSignInMethod}
         restartHost={restartHost}
         setRestart={setRestart}
         onClose={finish}

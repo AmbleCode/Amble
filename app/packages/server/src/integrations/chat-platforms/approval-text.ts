@@ -43,10 +43,11 @@ export const APPROVAL_TEXT: Record<Platform, ApprovalText> = {
   "microsoft-teams": AS_WRITTEN,
   matrix: AS_WRITTEN,
   email: AS_WRITTEN,
-  // These three strip or cut text themselves; their transports pass their own rule.
+  // These four strip or cut text themselves; their transports pass their own rule.
   sms: AS_WRITTEN,
   line: AS_WRITTEN,
   irc: AS_WRITTEN,
+  imessage: AS_WRITTEN,
   discord: DISCORD_APPROVAL_TEXT,
   "whatsapp-cloud": CODE_BLOCK,
   mattermost: CODE_BLOCK,
@@ -61,6 +62,9 @@ export const APPROVAL_TEXT: Record<Platform, ApprovalText> = {
   },
   // Sent as markdown, which also runs single line breaks and repeated spaces together.
   dingtalk: { shows: (detail) => !MARKUP.test(detail) && !/[^\n]\n(?!\n)| {2}/.test(detail) },
+  // Also markdown, held to the same rule.
+  wecom: { shows: (detail) => !MARKUP.test(detail) && !/[^\n]\n(?!\n)| {2}/.test(detail) },
+  qq: AS_WRITTEN,
   feishu: PLAIN_ONLY,
   "synology-chat": PLAIN_ONLY,
 };

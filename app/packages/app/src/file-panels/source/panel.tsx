@@ -25,6 +25,7 @@ import { FilePanelLoading } from "../loading";
 import type { FileConflictAlertState } from "./conflict-alert";
 import { FileEditorModel, getFileConflictCallout } from "./editor/model";
 import { FileEditorView } from "./editor/view";
+import { useLanguageSession } from "./language/use-language";
 import { selectSourcePresentation } from "./readonly/presentation";
 import { FileSourceView } from "./readonly/view";
 import { TextFileToolbar, type TextFileView } from "./toolbar";
@@ -62,6 +63,8 @@ export interface TextFilePreviewProps {
 type TextFilePanelProps = BuiltinFilePanelProps & {
   /** The panel's Preview; with one, the toolbar switches between Preview and Source. */
   preview?: ComponentType<TextFilePreviewProps>;
+  /** Extra toolbar controls, shown while the Preview is. */
+  previewActions?: ComponentType<TextFilePreviewProps>;
 };
 
 /**
@@ -115,6 +118,7 @@ function ReadonlyTextFile({
   workspaceId,
   host,
   preview: Preview,
+  previewActions: PreviewActions,
   presentation,
 }: TextFilePanelProps & { presentation: "highlighted" | "plain" }) {
   const text = useFileText(file);
@@ -140,7 +144,11 @@ function ReadonlyTextFile({
         lineCount={text.text.split("\n").length}
         view={Preview ? view : undefined}
         onViewChange={Preview ? setView : undefined}
-      />
+      >
+        {showPreview && PreviewActions ? (
+          <PreviewActions text={text.text} params={params} workspaceId={workspaceId} host={host} />
+        ) : null}
+      </TextFileToolbar>
       {Preview ? (
         <RetainedPreview
           active={showPreview}
@@ -172,6 +180,7 @@ function EditableTextFile({
   workspaceId,
   host,
   preview: Preview,
+  previewActions: PreviewActions,
 }: TextFilePanelProps) {
   const { settings } = useAppSettings();
   const { t } = useTranslation();
@@ -180,6 +189,7 @@ function EditableTextFile({
   const [cursor, setCursor] = useState({ line: 1, column: 1 });
   const [vimMode, setVimMode] = useState<string | null>(settings.vimKeybindings ? "NORMAL" : null);
   const snapshot = useSyncExternalStore(model.subscribe, model.getSnapshot, model.getSnapshot);
+  const language = useLanguageSession(host.id, workspaceId, params.path);
 
   useEffect(() => {
     model.open();
@@ -205,6 +215,7 @@ function EditableTextFile({
     })();
   }, [model, snapshot.modified, t]);
   const handleOverwrite = useCallback(() => void model.overwrite(), [model]);
+  const handleKeepBoth = useCallback(() => void model.keepBoth(), [model]);
   const handleRetry = useCallback(() => void model.reload(), [model]);
   const editorLocation = useMemo(
     () => ({ path: params.path, lineStart: params.lineStart, lineEnd: params.lineEnd }),
@@ -230,6 +241,7 @@ function EditableTextFile({
     conflict = {
       kind: "changed",
       canOverwrite: callout.canOverwrite,
+      onKeepBoth: callout.canKeepBoth ? handleKeepBoth : undefined,
       onReload: handleReload,
       onOverwrite: handleOverwrite,
     };
@@ -246,7 +258,16 @@ function EditableTextFile({
         cursor={showPreview ? undefined : cursor}
         vimMode={showPreview ? null : vimMode}
         conflict={conflict}
-      />
+      >
+        {showPreview && PreviewActions ? (
+          <PreviewActions
+            text={snapshot.content}
+            params={params}
+            workspaceId={workspaceId}
+            host={host}
+          />
+        ) : null}
+      </TextFileToolbar>
       {Preview ? (
         <RetainedPreview
           active={showPreview}
@@ -266,6 +287,8 @@ function EditableTextFile({
           vimEnabled={settings.vimKeybindings}
           onCursorChange={setCursor}
           onVimModeChange={setVimMode}
+          language={language}
+          hostLabel={host.label}
         />
       </RetainedView>
     </View>

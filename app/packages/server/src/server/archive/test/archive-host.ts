@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -368,10 +369,9 @@ export async function archiveHost(
         const agents = Array.from({ length: shape.agentsPerWorkspace }, (_, agent) =>
           newAgent(name, `${name} chat ${agent + 1}`),
         );
-        await Promise.all(agents.map((record) => state.agents.upsert(record)));
-        if (index <= shape.archived) {
-          const archivedAt = now();
-          await Promise.all(agents.map((record) => state.agents.upsert({ ...record, archivedAt })));
+        const archivedAt = index <= shape.archived ? now() : null;
+        await Promise.all(agents.map((record) => state.agents.upsert({ ...record, archivedAt })));
+        if (archivedAt) {
           await state.workspaces.archive(workspaceId(name), archivedAt);
         }
       }

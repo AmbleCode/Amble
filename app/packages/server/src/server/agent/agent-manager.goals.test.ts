@@ -689,8 +689,8 @@ test.each([
       state === "root"
         ? {}
         : {
-            "paseo.parent-agent-id": h.agent.id,
-            ...(state === "open" ? { "paseo.open-agent-tab.client": "true" } : {}),
+            "amble.parent-agent-id": h.agent.id,
+            ...(state === "open" ? { "amble.open-agent-tab.client": "true" } : {}),
             ...(state === "bot"
               ? {
                   [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
@@ -758,7 +758,7 @@ test("host finished-child cleanup retains an agent started by a bot", async () =
   const bot = await h.manager.createAgent({ provider: "claude", cwd: h.agent.cwd }, undefined, {
     workspaceId: h.agent.workspaceId,
     labels: {
-      "paseo.parent-agent-id": h.agent.id,
+      "amble.parent-agent-id": h.agent.id,
       [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
         version: 1,
         dotId: "bot-dot",
@@ -770,7 +770,7 @@ test("host finished-child cleanup retains an agent started by a bot", async () =
   });
   const child = await h.manager.createAgent({ provider: "claude", cwd: h.agent.cwd }, undefined, {
     workspaceId: h.agent.workspaceId,
-    labels: { "paseo.parent-agent-id": bot.id },
+    labels: { "amble.parent-agent-id": bot.id },
   });
   try {
     const run = h.manager.runAgent(child.id, "Bot-delegated task");
@@ -808,7 +808,7 @@ test.each(
     try {
       if (parentMarker !== undefined) {
         await h.manager.updateAgentMetadata(h.agent.id, {
-          labels: { "paseo.parent-agent-id": parentMarker },
+          labels: { "amble.parent-agent-id": parentMarker },
         });
       }
       expect(getParentAgentIdFromLabels(h.manager.getAgent(h.agent.id)?.labels)).toBeNull();
@@ -929,14 +929,14 @@ test.each(["agent", "debug"] as const)(
     await vi.waitFor(() => expect(h.manager.getAgent(h.agent.id)?.lifecycle).toBe("idle"));
     const child = await h.manager.createAgent({ provider: "claude", cwd: h.agent.cwd }, undefined, {
       workspaceId: h.agent.workspaceId,
-      labels: { "paseo.parent-agent-id": h.agent.id },
+      labels: { "amble.parent-agent-id": h.agent.id },
     });
     const grandchild = await h.manager.createAgent(
       { provider: "claude", cwd: h.agent.cwd },
       undefined,
       {
         workspaceId: h.agent.workspaceId,
-        labels: { "paseo.parent-agent-id": child.id },
+        labels: { "amble.parent-agent-id": child.id },
       },
     );
     const run = h.manager.runAgent(grandchild.id, "Delegated work");

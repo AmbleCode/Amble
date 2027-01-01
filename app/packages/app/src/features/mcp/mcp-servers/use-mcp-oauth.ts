@@ -15,7 +15,8 @@ export interface UseMcpOauthResult {
   /** False when the host cannot sign in to remote MCP servers; show no sign-in controls. */
   supported: boolean;
   states: Readonly<Record<string, McpOauthRow>>;
-  signIn(name: string): Promise<void>;
+  /** `allowPrivateAddress` only after the owner accepted that warning. */
+  signIn(name: string, consent?: { allowPrivateAddress: true }): Promise<McpOauthRow | undefined>;
   signOut(name: string): Promise<void>;
 }
 
@@ -52,11 +53,15 @@ export function useMcpOauth(serverId: string, options: { canManage: boolean }): 
   });
 
   const run = useCallback(
-    async (action: "start" | "disconnect", name: string) => {
+    async (
+      action: "start" | "disconnect",
+      name: string,
+      consent?: { allowPrivateAddress: true },
+    ) => {
       if (!client) return;
       let row: McpOauthRow;
       try {
-        const response = await client.manageMcpOauth({ action, name });
+        const response = await client.manageMcpOauth({ action, name, ...consent });
         row = {
           state: response.state,
           ...(response.errorCode ? { errorCode: response.errorCode } : {}),
@@ -70,13 +75,22 @@ export function useMcpOauth(serverId: string, options: { canManage: boolean }): 
       }));
       // The host is the authority; refetch once to settle any difference.
       void queryClient.invalidateQueries({ queryKey });
+      return row;
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- queryKey is derived from serverId
     [client, queryClient, serverId],
   );
 
-  const signIn = useCallback((name: string) => run("start", name), [run]);
-  const signOut = useCallback((name: string) => run("disconnect", name), [run]);
+  const signIn = useCallback(
+    (name: string, consent?: { allowPrivateAddress: true }) => run("start", name, consent),
+    [run],
+  );
+  const signOut = useCallback(
+    async (name: string) => {
+      await run("disconnect", name);
+    },
+    [run],
+  );
 
   return { supported, states: query.data ?? {}, signIn, signOut };
 }

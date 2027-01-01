@@ -180,6 +180,8 @@ export abstract class AmbleClientRpc extends AmbleClientChatExtrasRpc {
     enabled: boolean,
     agentId?: string,
     voice?: BotLiveVoice,
+    carPlay?: boolean,
+    voiceApprovals?: { allow: boolean },
   ): Promise<SetVoiceModePayload> {
     const requestId = this.createRequestId();
     // Only a host that advertises the feature is sent the field; any other speaks its own voice.
@@ -190,6 +192,10 @@ export abstract class AmbleClientRpc extends AmbleClientChatExtrasRpc {
       enabled,
       ...(agentId ? { agentId } : {}),
       ...(sendVoice ? { voice } : {}),
+      ...(carPlay && this.lastServerInfoMessage?.features?.carPlayVoiceControls ? { carPlay } : {}),
+      ...(carPlay && voiceApprovals && this.lastServerInfoMessage?.features?.carPlayVoiceApprovals
+        ? { voiceApprovals }
+        : {}),
       requestId,
     });
     const response = await this.sendRequest({
@@ -373,7 +379,7 @@ export abstract class AmbleClientRpc extends AmbleClientChatExtrasRpc {
       requestId,
       message: { type: "plugin.addon.install.request", requestId, ...input },
       responseType: "plugin.addon.install.response",
-      timeout: 5 * 60 * 1000,
+      timeout: 30 * 60 * 1000,
     });
     return payload.plugin;
   }

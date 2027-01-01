@@ -2,18 +2,18 @@ import { describe, expect, test } from "vitest";
 import { canonicalAmbleLinkScheme } from "./amble-link-scheme.js";
 
 describe("canonicalAmbleLinkScheme", () => {
-  test("maps an amble:// link onto the emitted lyre:// form", () => {
-    expect(canonicalAmbleLinkScheme("amble://owner-lan#pin=abc")).toBe("lyre://owner-lan#pin=abc");
+  test("maps an lyre:// link onto the written amble:// form", () => {
+    expect(canonicalAmbleLinkScheme("lyre://owner-lan#pin=abc")).toBe("amble://owner-lan#pin=abc");
   });
 
   test("is case-insensitive for the scheme and preserves the rest of the link", () => {
-    expect(canonicalAmbleLinkScheme("AMBLE://pair#key=Value")).toBe("lyre://pair#key=Value");
+    expect(canonicalAmbleLinkScheme("LYRE://pair#key=Value")).toBe("amble://pair#key=Value");
   });
 
-  test("leaves lyre://, amble-foundation:// and non-link text untouched", () => {
+  test("leaves amble://, amble-foundation:// and non-link text untouched", () => {
     for (const value of [
-      "lyre://owner-lan#pin=abc",
-      "amble-foundation://account/callback",
+      "amble://owner-lan#pin=abc",
+      "lyre-foundation://account/callback",
       "https://app.amblecode.com/#offer=one",
       '{"kind":"lyre-owner-lan-v1"}',
     ]) {
@@ -21,9 +21,9 @@ describe("canonicalAmbleLinkScheme", () => {
     }
   });
 
-  test("only rewrites the scheme prefix, not a later amble:// substring", () => {
-    expect(canonicalAmbleLinkScheme("lyre://h/note?text=amble%3A%2F%2Fx")).toBe(
-      "lyre://h/note?text=amble%3A%2F%2Fx",
+  test("only rewrites the scheme prefix, not a later lyre:// substring", () => {
+    expect(canonicalAmbleLinkScheme("amble://h/note?text=lyre%3A%2F%2Fx")).toBe(
+      "amble://h/note?text=lyre%3A%2F%2Fx",
     );
   });
 });

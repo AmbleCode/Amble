@@ -1,4 +1,4 @@
-import { normalizeTierId } from "@/features/account-billing/subscriptions";
+import { normalizeTierId } from "@/features/account-billing/subscriptions/plans";
 
 /**
  * Display guidance only: the relay refuses Free hosts at the server, so the first-time setup

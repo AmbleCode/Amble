@@ -156,12 +156,62 @@ export const connectorsResources = {
     botToolsNote:
       "Only Bots can use these, after you turn the connection on for them. Each use waits for your approval.",
     toolsAfterConnect: "Agents can use these once {{name}} is connected.",
-    appToolsConnectFirst: "Connect its app tools to see what {{name}}'s server offers.",
+    toolsSourceLive: "As {{name}}'s server lists them now.",
+    toolsSourceServer: "As {{name}}'s server listed them on {{date}}.",
+    toolsSourceCode: "From {{name}}'s published source code, read {{date}}. The server may differ.",
+    toolsSourceDocs:
+      "From {{name}}'s published documentation, read {{date}}. The server may differ.",
+    toolsNotFound:
+      "We found no published tool list for {{name}}. Its tools show here once you connect.",
+    toolsMoreHidden: "{{count}} more are not shown here.",
+    toolsShowFewer: "Show fewer",
+    toolsNone: "{{name}} gives agents no tools.",
     setUpAppTools: "Set up app tools",
     manageAppTools: "Manage app tools",
     errors_MCP_OAUTH_PORT_BUSY:
       "That return port is already in use. Close what is using it, or choose another port and update the address with the vendor.",
     errors_MCP_OAUTH_PORT_INVALID: "The return port must be a whole number from 1024 to 65535.",
+    availabilityTitle: "Available to this agent",
+    availabilityHint:
+      "When off, this agent stops seeing and using the app's tools. The account stays connected and other agents keep it.",
+    availabilityLoading: "Checking availability for this agent…",
+    availabilityReloadNote:
+      "Calls are blocked immediately. Reload this agent to hide the app's tool list.",
+    availabilityWithheld:
+      "Unavailable for this agent because it does not receive this computer's app servers.",
+    availabilityUnsupported:
+      "Unavailable for this provider. Per-agent switching is not enforced for its own tools.",
+    availabilityUnknownAgent: "Open this app from an agent to change its availability.",
+    availabilityUnreadable:
+      "The per-agent availability file could not be read, so app tools are blocked until it is fixed.",
+    availabilityError: "Could not update availability ({{code}}).",
+    accountHeading: "Account",
+    accountsHeading: "Accounts",
+    accountNumber: "Account {{number}}",
+    accountLabelPrompt: "Account label (optional)",
+    accountLabelPlaceholder: "e.g. Work or Personal",
+    connectedOn: "Connected {{date}}",
+    addAnotherAccount: "Add another account",
+    accountCountBadge: "{{count}} accounts",
+    cancelAddAccount: "Cancel",
+    toolPermissionsHeading: "Tool permissions",
+    toolPermissionsInfo: "About tool permissions",
+    toolPermissionsExplain:
+      "Turning a group off adds a host deny rule for those tool names. Turning it on restores asking before each call; nothing auto-allows.",
+    toolPermissionsUnreadable:
+      "The approval rules file could not be read, so tool toggles are disabled until it is fixed.",
+    toolPermissionsError: "Could not save tool permission rules.",
+    reviewAllTools: "Review all {{count}}",
+    toolsLoadingShort: "Loading tools…",
+    permGroupRead: "Read",
+    permGroupReadHint: "View only",
+    permGroupWrite: "Write",
+    permGroupWriteHint: "Create and edit",
+    permGroupDestructive: "Destructive",
+    permGroupDestructiveHint: "Permanent deletion",
+    permGroupMixed: "{{enabled}} of {{total}} enabled · {{hint}}",
+    toolCountOne: "{{count}} tool",
+    toolCountMany: "{{count}} tools",
   },
   es: {
     title: "Conexiones de apps",
@@ -319,14 +369,64 @@ export const connectorsResources = {
     botToolsNote:
       "Solo los Bots pueden usarlas, después de que actives la conexión para ellos. Cada uso espera tu aprobación.",
     toolsAfterConnect: "Los agentes podrán usarlas cuando {{name}} esté conectado.",
-    appToolsConnectFirst:
-      "Conecta sus herramientas de app para ver lo que ofrece el servidor de {{name}}.",
+    toolsSourceLive: "Como los muestra ahora el servidor de {{name}}.",
+    toolsSourceServer: "Como los mostraba el servidor de {{name}} el {{date}}.",
+    toolsSourceCode:
+      "Del código fuente publicado por {{name}}, leído el {{date}}. El servidor puede ser distinto.",
+    toolsSourceDocs:
+      "De la documentación publicada de {{name}}, leída el {{date}}. El servidor puede diferir.",
+    toolsNotFound:
+      "No encontramos una lista publicada de herramientas de {{name}}. Aparecerán aquí cuando conectes.",
+    toolsMoreHidden: "No se muestran {{count}} más.",
+    toolsShowFewer: "Mostrar menos",
+    toolsNone: "{{name}} no da herramientas a los agentes.",
     setUpAppTools: "Configurar herramientas de app",
     manageAppTools: "Gestionar herramientas de app",
     errors_MCP_OAUTH_PORT_BUSY:
       "Ese puerto de retorno ya está en uso. Cierra lo que lo usa, o elige otro puerto y actualiza la dirección con el proveedor.",
     errors_MCP_OAUTH_PORT_INVALID:
       "El puerto de retorno debe ser un número entero entre 1024 y 65535.",
+    availabilityTitle: "Disponible para este agente",
+    availabilityHint:
+      "Cuando está desactivado, este agente deja de ver y usar las herramientas de la app. La cuenta sigue conectada y otros agentes la conservan.",
+    availabilityLoading: "Comprobando la disponibilidad para este agente…",
+    availabilityReloadNote:
+      "Las llamadas se bloquean de inmediato. Recarga este agente para ocultar la lista de herramientas de la app.",
+    availabilityWithheld:
+      "No disponible para este agente porque no recibe los servidores de apps de este ordenador.",
+    availabilityUnsupported:
+      "No disponible para este proveedor. El cambio por agente no se aplica a sus propias herramientas.",
+    availabilityUnknownAgent: "Abre esta app desde un agente para cambiar su disponibilidad.",
+    availabilityUnreadable:
+      "No se pudo leer el archivo de disponibilidad por agente, así que las herramientas de la app quedan bloqueadas hasta corregirlo.",
+    availabilityError: "No se pudo actualizar la disponibilidad ({{code}}).",
+    accountHeading: "Cuenta",
+    accountsHeading: "Cuentas",
+    accountNumber: "Cuenta {{number}}",
+    accountLabelPrompt: "Etiqueta de la cuenta (opcional)",
+    accountLabelPlaceholder: "p. ej., Trabajo o Personal",
+    connectedOn: "Conectada el {{date}}",
+    addAnotherAccount: "Añadir otra cuenta",
+    accountCountBadge: "{{count}} cuentas",
+    cancelAddAccount: "Cancelar",
+    toolPermissionsHeading: "Permisos de herramientas",
+    toolPermissionsInfo: "Acerca de los permisos de herramientas",
+    toolPermissionsExplain:
+      "Desactivar un grupo añade una regla de denegación del host para esos nombres de herramienta. Activarlo vuelve a pedir confirmación antes de cada llamada; nada se permite automáticamente.",
+    toolPermissionsUnreadable:
+      "No se pudo leer el archivo de reglas de aprobación, así que los controles de herramientas están desactivados hasta corregirlo.",
+    toolPermissionsError: "No se pudieron guardar las reglas de permisos de herramientas.",
+    reviewAllTools: "Revisar las {{count}}",
+    toolsLoadingShort: "Cargando herramientas…",
+    permGroupRead: "Lectura",
+    permGroupReadHint: "Solo ver",
+    permGroupWrite: "Escritura",
+    permGroupWriteHint: "Crear y editar",
+    permGroupDestructive: "Destructivas",
+    permGroupDestructiveHint: "Eliminación permanente",
+    permGroupMixed: "{{enabled}} de {{total}} activadas · {{hint}}",
+    toolCountOne: "{{count}} herramienta",
+    toolCountMany: "{{count}} herramientas",
   },
   fr: {
     title: "Connexions d'apps",
@@ -487,14 +587,64 @@ export const connectorsResources = {
     botToolsNote:
       "Seuls les Bots peuvent les utiliser, une fois la connexion activée pour eux. Chaque utilisation attend votre accord.",
     toolsAfterConnect: "Les agents pourront les utiliser une fois {{name}} connecté.",
-    appToolsConnectFirst:
-      "Connectez ses outils d’application pour voir ce que propose le serveur de {{name}}.",
+    toolsSourceLive: "Tels que le serveur de {{name}} les liste actuellement.",
+    toolsSourceServer: "Tels que le serveur de {{name}} les listait le {{date}}.",
+    toolsSourceCode:
+      "D'après le code source publié par {{name}}, consulté le {{date}}. Le serveur peut différer.",
+    toolsSourceDocs:
+      "D’après la documentation publiée de {{name}}, consultée le {{date}}. Le serveur peut différer.",
+    toolsNotFound:
+      "Aucune liste d’outils publiée trouvée pour {{name}}. Les outils s’afficheront ici après la connexion.",
+    toolsMoreHidden: "{{count}} autres ne sont pas affichés ici.",
+    toolsShowFewer: "Afficher moins",
+    toolsNone: "{{name}} ne fournit aucun outil aux agents.",
     setUpAppTools: "Configurer les outils d’application",
     manageAppTools: "Gérer les outils d’application",
     errors_MCP_OAUTH_PORT_BUSY:
       "Ce port de retour est déjà utilisé. Fermez ce qui l'utilise, ou choisissez un autre port et mettez à jour l'adresse auprès de l'éditeur.",
     errors_MCP_OAUTH_PORT_INVALID:
       "Le port de retour doit être un nombre entier entre 1024 et 65535.",
+    availabilityTitle: "Disponible pour cet agent",
+    availabilityHint:
+      "Une fois désactivé, cet agent ne voit plus et n'utilise plus les outils de l'app. Le compte reste connecté et les autres agents le conservent.",
+    availabilityLoading: "Vérification de la disponibilité pour cet agent…",
+    availabilityReloadNote:
+      "Les appels sont bloqués immédiatement. Rechargez cet agent pour masquer la liste d'outils de l'app.",
+    availabilityWithheld:
+      "Indisponible pour cet agent car il ne reçoit pas les serveurs d'apps de cet ordinateur.",
+    availabilityUnsupported:
+      "Indisponible pour ce fournisseur. La bascule par agent n'est pas appliquée à ses propres outils.",
+    availabilityUnknownAgent: "Ouvrez cette app depuis un agent pour modifier sa disponibilité.",
+    availabilityUnreadable:
+      "Le fichier de disponibilité par agent n'a pas pu être lu ; les outils d'app restent donc bloqués jusqu'à sa correction.",
+    availabilityError: "Impossible de mettre à jour la disponibilité ({{code}}).",
+    accountHeading: "Compte",
+    accountsHeading: "Comptes",
+    accountNumber: "Compte {{number}}",
+    accountLabelPrompt: "Libellé du compte (facultatif)",
+    accountLabelPlaceholder: "ex. Travail ou Personnel",
+    connectedOn: "Connecté le {{date}}",
+    addAnotherAccount: "Ajouter un autre compte",
+    accountCountBadge: "{{count}} comptes",
+    cancelAddAccount: "Annuler",
+    toolPermissionsHeading: "Autorisations des outils",
+    toolPermissionsInfo: "À propos des autorisations des outils",
+    toolPermissionsExplain:
+      "Désactiver un groupe ajoute une règle de refus de l'hôte pour ces noms d'outils. Le réactiver rétablit la demande avant chaque appel ; rien n'est autorisé automatiquement.",
+    toolPermissionsUnreadable:
+      "Le fichier des règles d'approbation n'a pas pu être lu ; les interrupteurs d'outils sont donc désactivés jusqu'à sa correction.",
+    toolPermissionsError: "Impossible d'enregistrer les règles d'autorisation des outils.",
+    reviewAllTools: "Tout passer en revue ({{count}})",
+    toolsLoadingShort: "Chargement des outils…",
+    permGroupRead: "Lecture",
+    permGroupReadHint: "Consultation uniquement",
+    permGroupWrite: "Écriture",
+    permGroupWriteHint: "Création et modification",
+    permGroupDestructive: "Destructives",
+    permGroupDestructiveHint: "Suppression définitive",
+    permGroupMixed: "{{enabled}} sur {{total}} activés · {{hint}}",
+    toolCountOne: "{{count}} outil",
+    toolCountMany: "{{count}} outils",
   },
   "pt-BR": {
     title: "Conexões de apps",
@@ -650,14 +800,64 @@ export const connectorsResources = {
     botToolsNote:
       "Só os Bots podem usá-las, depois que você ativar a conexão para eles. Cada uso aguarda sua aprovação.",
     toolsAfterConnect: "Os agentes poderão usá-las quando {{name}} estiver conectado.",
-    appToolsConnectFirst:
-      "Conecte as ferramentas do app para ver o que o servidor de {{name}} oferece.",
+    toolsSourceLive: "Como o servidor de {{name}} os lista agora.",
+    toolsSourceServer: "Como o servidor de {{name}} os listava em {{date}}.",
+    toolsSourceCode:
+      "Do código-fonte publicado por {{name}}, lido em {{date}}. O servidor pode ser diferente.",
+    toolsSourceDocs:
+      "Da documentação publicada de {{name}}, lida em {{date}}. O servidor pode ser diferente.",
+    toolsNotFound:
+      "Não encontramos uma lista publicada de ferramentas de {{name}}. Elas aparecem aqui depois de conectar.",
+    toolsMoreHidden: "Mais {{count}} não aparecem aqui.",
+    toolsShowFewer: "Mostrar menos",
+    toolsNone: "{{name}} não oferece ferramentas aos agentes.",
     setUpAppTools: "Configurar ferramentas do app",
     manageAppTools: "Gerenciar ferramentas do app",
     errors_MCP_OAUTH_PORT_BUSY:
       "Essa porta de retorno já está em uso. Feche o que a está usando, ou escolha outra porta e atualize o endereço com o fornecedor.",
     errors_MCP_OAUTH_PORT_INVALID:
       "A porta de retorno precisa ser um número inteiro de 1024 a 65535.",
+    availabilityTitle: "Disponível para este agente",
+    availabilityHint:
+      "Quando desativado, este agente deixa de ver e usar as ferramentas do app. A conta continua conectada e outros agentes a mantêm.",
+    availabilityLoading: "Verificando a disponibilidade para este agente…",
+    availabilityReloadNote:
+      "As chamadas são bloqueadas imediatamente. Recarregue este agente para ocultar a lista de ferramentas do app.",
+    availabilityWithheld:
+      "Indisponível para este agente porque ele não recebe os servidores de apps deste computador.",
+    availabilityUnsupported:
+      "Indisponível para este provedor. A alternância por agente não é aplicada às próprias ferramentas dele.",
+    availabilityUnknownAgent: "Abra este app a partir de um agente para alterar a disponibilidade.",
+    availabilityUnreadable:
+      "Não foi possível ler o arquivo de disponibilidade por agente, então as ferramentas do app ficam bloqueadas até ser corrigido.",
+    availabilityError: "Não foi possível atualizar a disponibilidade ({{code}}).",
+    accountHeading: "Conta",
+    accountsHeading: "Contas",
+    accountNumber: "Conta {{number}}",
+    accountLabelPrompt: "Rótulo da conta (opcional)",
+    accountLabelPlaceholder: "ex.: Trabalho ou Pessoal",
+    connectedOn: "Conectada em {{date}}",
+    addAnotherAccount: "Adicionar outra conta",
+    accountCountBadge: "{{count}} contas",
+    cancelAddAccount: "Cancelar",
+    toolPermissionsHeading: "Permissões de ferramentas",
+    toolPermissionsInfo: "Sobre as permissões de ferramentas",
+    toolPermissionsExplain:
+      "Desativar um grupo adiciona uma regra de negação no host para esses nomes de ferramentas. Ativar novamente volta a pedir confirmação antes de cada chamada; nada é permitido automaticamente.",
+    toolPermissionsUnreadable:
+      "Não foi possível ler o arquivo de regras de aprovação, então os controles de ferramentas ficam desativados até ser corrigido.",
+    toolPermissionsError: "Não foi possível salvar as regras de permissão das ferramentas.",
+    reviewAllTools: "Revisar todas ({{count}})",
+    toolsLoadingShort: "Carregando ferramentas…",
+    permGroupRead: "Leitura",
+    permGroupReadHint: "Somente visualização",
+    permGroupWrite: "Escrita",
+    permGroupWriteHint: "Criar e editar",
+    permGroupDestructive: "Destrutivas",
+    permGroupDestructiveHint: "Exclusão permanente",
+    permGroupMixed: "{{enabled}} de {{total}} ativadas · {{hint}}",
+    toolCountOne: "{{count}} ferramenta",
+    toolCountMany: "{{count}} ferramentas",
   },
   ru: {
     title: "Подключения приложений",
@@ -816,13 +1016,63 @@ export const connectorsResources = {
     botToolsNote:
       "Использовать их могут только Боты, когда вы включите для них это подключение. Каждый вызов ждёт вашего одобрения.",
     toolsAfterConnect: "Агенты смогут использовать их после подключения {{name}}.",
-    appToolsConnectFirst:
-      "Подключите инструменты приложения, чтобы увидеть, что предлагает сервер {{name}}.",
+    toolsSourceLive: "Так их сейчас перечисляет сервер {{name}}.",
+    toolsSourceServer: "Так их перечислял сервер {{name}} {{date}}.",
+    toolsSourceCode:
+      "Из опубликованного исходного кода {{name}}, прочитано {{date}}. Сервер может отличаться.",
+    toolsSourceDocs:
+      "Из опубликованной документации {{name}}, прочитано {{date}}. На сервере список может отличаться.",
+    toolsNotFound:
+      "Опубликованный список инструментов {{name}} не найден. Инструменты появятся здесь после подключения.",
+    toolsMoreHidden: "Ещё {{count}} здесь не показаны.",
+    toolsShowFewer: "Свернуть",
+    toolsNone: "{{name}} не даёт агентам инструментов.",
     setUpAppTools: "Настроить инструменты приложения",
     manageAppTools: "Управлять инструментами приложения",
     errors_MCP_OAUTH_PORT_BUSY:
       "Этот порт возврата уже занят. Закройте то, что его использует, или выберите другой порт и обновите адрес у поставщика.",
     errors_MCP_OAUTH_PORT_INVALID: "Порт возврата должен быть целым числом от 1024 до 65535.",
+    availabilityTitle: "Доступно этому агенту",
+    availabilityHint:
+      "Когда выключено, этот агент перестаёт видеть и использовать инструменты приложения. Аккаунт остаётся подключённым для других агентов.",
+    availabilityLoading: "Проверка доступности для этого агента…",
+    availabilityReloadNote:
+      "Вызовы блокируются сразу. Перезагрузите агента, чтобы скрыть список инструментов приложения.",
+    availabilityWithheld:
+      "Недоступно для этого агента, так как он не получает серверы приложений этого компьютера.",
+    availabilityUnsupported:
+      "Недоступно для этого провайдера. Переключение по агентам не применяется к его собственным инструментам.",
+    availabilityUnknownAgent: "Откройте это приложение из агента, чтобы изменить его доступность.",
+    availabilityUnreadable:
+      "Не удалось прочитать файл доступности по агентам, поэтому инструменты приложения заблокированы до исправления.",
+    availabilityError: "Не удалось обновить доступность ({{code}}).",
+    accountHeading: "Аккаунт",
+    accountsHeading: "Аккаунты",
+    accountNumber: "Аккаунт {{number}}",
+    accountLabelPrompt: "Название аккаунта (необязательно)",
+    accountLabelPlaceholder: "например, Работа или Личный",
+    connectedOn: "Подключён {{date}}",
+    addAnotherAccount: "Добавить ещё аккаунт",
+    accountCountBadge: "Аккаунтов: {{count}}",
+    cancelAddAccount: "Отмена",
+    toolPermissionsHeading: "Права инструментов",
+    toolPermissionsInfo: "О правах инструментов",
+    toolPermissionsExplain:
+      "Выключение группы добавляет правило запрета на хосте для этих имён инструментов. Включение возвращает запрос перед каждым вызовом; ничего не разрешается автоматически.",
+    toolPermissionsUnreadable:
+      "Не удалось прочитать файл правил одобрения, поэтому переключатели инструментов отключены до исправления.",
+    toolPermissionsError: "Не удалось сохранить правила прав инструментов.",
+    reviewAllTools: "Просмотреть все ({{count}})",
+    toolsLoadingShort: "Загрузка инструментов…",
+    permGroupRead: "Чтение",
+    permGroupReadHint: "Только просмотр",
+    permGroupWrite: "Запись",
+    permGroupWriteHint: "Создание и изменение",
+    permGroupDestructive: "Опасные",
+    permGroupDestructiveHint: "Безвозвратное удаление",
+    permGroupMixed: "Включено {{enabled}} из {{total}} · {{hint}}",
+    toolCountOne: "{{count}} инструмент",
+    toolCountMany: "Инструментов: {{count}}",
   },
   uk: {
     title: "Підключення застосунків",
@@ -980,13 +1230,63 @@ export const connectorsResources = {
     botToolsNote:
       "Користуватися ними можуть лише Боти, коли ви ввімкнете для них це підключення. Кожне використання чекає на ваше схвалення.",
     toolsAfterConnect: "Агенти зможуть користуватися ними після підключення {{name}}.",
-    appToolsConnectFirst:
-      "Підключіть інструменти застосунку, щоб побачити, що пропонує сервер {{name}}.",
+    toolsSourceLive: "Так їх зараз перелічує сервер {{name}}.",
+    toolsSourceServer: "Так їх перелічував сервер {{name}} {{date}}.",
+    toolsSourceCode:
+      "З опублікованого вихідного коду {{name}}, прочитано {{date}}. Сервер може відрізнятися.",
+    toolsSourceDocs:
+      "З опублікованої документації {{name}}, прочитано {{date}}. На сервері список може відрізнятися.",
+    toolsNotFound:
+      "Опублікованого списку інструментів {{name}} не знайдено. Інструменти з’являться тут після підключення.",
+    toolsMoreHidden: "Ще {{count}} тут не показано.",
+    toolsShowFewer: "Згорнути",
+    toolsNone: "{{name}} не дає агентам інструментів.",
     setUpAppTools: "Налаштувати інструменти застосунку",
     manageAppTools: "Керувати інструментами застосунку",
     errors_MCP_OAUTH_PORT_BUSY:
       "Цей порт повернення вже зайнятий. Закрийте те, що його використовує, або виберіть інший порт і оновіть адресу в постачальника.",
     errors_MCP_OAUTH_PORT_INVALID: "Порт повернення має бути цілим числом від 1024 до 65535.",
+    availabilityTitle: "Доступно цьому агенту",
+    availabilityHint:
+      "Коли вимкнено, цей агент перестає бачити й використовувати інструменти застосунку. Обліковий запис залишається підключеним для інших агентів.",
+    availabilityLoading: "Перевірка доступності для цього агента…",
+    availabilityReloadNote:
+      "Виклики блокуються одразу. Перезавантажте агента, щоб приховати список інструментів застосунку.",
+    availabilityWithheld:
+      "Недоступно для цього агента, бо він не отримує сервери застосунків цього комп'ютера.",
+    availabilityUnsupported:
+      "Недоступно для цього провайдера. Перемикання для окремого агента не застосовується до його власних інструментів.",
+    availabilityUnknownAgent: "Відкрийте цей застосунок з агента, щоб змінити його доступність.",
+    availabilityUnreadable:
+      "Не вдалося прочитати файл доступності за агентами, тому інструменти застосунку заблоковано до виправлення.",
+    availabilityError: "Не вдалося оновити доступність ({{code}}).",
+    accountHeading: "Обліковий запис",
+    accountsHeading: "Облікові записи",
+    accountNumber: "Обліковий запис {{number}}",
+    accountLabelPrompt: "Мітка облікового запису (необов'язково)",
+    accountLabelPlaceholder: "наприклад, Робота або Особистий",
+    connectedOn: "Підключено {{date}}",
+    addAnotherAccount: "Додати ще один обліковий запис",
+    accountCountBadge: "Облікових записів: {{count}}",
+    cancelAddAccount: "Скасувати",
+    toolPermissionsHeading: "Дозволи інструментів",
+    toolPermissionsInfo: "Про дозволи інструментів",
+    toolPermissionsExplain:
+      "Вимкнення групи додає правило заборони на хості для цих назв інструментів. Увімкнення повертає запит перед кожним викликом; нічого не дозволяється автоматично.",
+    toolPermissionsUnreadable:
+      "Не вдалося прочитати файл правил схвалення, тому перемикачі інструментів вимкнено до виправлення.",
+    toolPermissionsError: "Не вдалося зберегти правила дозволів інструментів.",
+    reviewAllTools: "Переглянути всі ({{count}})",
+    toolsLoadingShort: "Завантаження інструментів…",
+    permGroupRead: "Читання",
+    permGroupReadHint: "Лише перегляд",
+    permGroupWrite: "Запис",
+    permGroupWriteHint: "Створення і зміна",
+    permGroupDestructive: "Небезпечні",
+    permGroupDestructiveHint: "Остаточне видалення",
+    permGroupMixed: "Увімкнено {{enabled}} з {{total}} · {{hint}}",
+    toolCountOne: "{{count}} інструмент",
+    toolCountMany: "Інструментів: {{count}}",
   },
   ar: {
     title: "اتصالات التطبيقات",
@@ -1135,12 +1435,59 @@ export const connectorsResources = {
     botToolsHeading: "للـ Bots",
     botToolsNote: "لا يستخدمها إلا الـ Bots بعد تفعيل الاتصال لهم، وكل استخدام ينتظر موافقتك.",
     toolsAfterConnect: "يمكن للوكلاء استخدامها بعد ربط {{name}}.",
-    appToolsConnectFirst: "اربط أدوات التطبيق لترى ما يقدمه خادم {{name}}.",
+    toolsSourceLive: "كما يعرضها خادم {{name}} الآن.",
+    toolsSourceServer: "كما عرضها خادم {{name}} في {{date}}.",
+    toolsSourceCode:
+      "من الشيفرة المصدرية المنشورة لـ{{name}}، بتاريخ قراءة {{date}}. قد يختلف الخادم.",
+    toolsSourceDocs: "من وثائق {{name}} المنشورة، بتاريخ قراءة {{date}}. قد يختلف الخادم.",
+    toolsNotFound: "لم نجد قائمة أدوات منشورة لـ {{name}}. تظهر أدواته هنا بعد الاتصال.",
+    toolsMoreHidden: "هناك {{count}} أخرى غير معروضة هنا.",
+    toolsShowFewer: "عرض أقل",
+    toolsNone: "لا يوفّر {{name}} أدوات للوكلاء.",
     setUpAppTools: "إعداد أدوات التطبيق",
     manageAppTools: "إدارة أدوات التطبيق",
     errors_MCP_OAUTH_PORT_BUSY:
       "منفذ العودة هذا مستخدم بالفعل. أغلق ما يستخدمه، أو اختر منفذًا آخر وحدّث العنوان لدى المورّد.",
     errors_MCP_OAUTH_PORT_INVALID: "يجب أن يكون منفذ العودة عددًا صحيحًا من 1024 إلى 65535.",
+    availabilityTitle: "متاح لهذا الوكيل",
+    availabilityHint:
+      "عند الإيقاف، يتوقف هذا الوكيل عن رؤية واستخدام أدوات التطبيق. يظل الحساب متصلًا ويحتفظ به الوكلاء الآخرون.",
+    availabilityLoading: "جارٍ التحقق من الإتاحة لهذا الوكيل…",
+    availabilityReloadNote:
+      "يتم حظر الاستدعاءات فورًا. أعد تحميل هذا الوكيل لإخفاء قائمة أدوات التطبيق.",
+    availabilityWithheld: "غير متاح لهذا الوكيل لأنه لا يتلقى خوادم التطبيقات على هذا الكمبيوتر.",
+    availabilityUnsupported: "غير متاح لهذا الموفر. لا يُطبَّق التبديل لكل وكيل على أدواته الخاصة.",
+    availabilityUnknownAgent: "افتح هذا التطبيق من أحد الوكلاء لتغيير إتاحته.",
+    availabilityUnreadable:
+      "تعذّرت قراءة ملف الإتاحة لكل وكيل، لذا تم حظر أدوات التطبيق حتى يتم إصلاحه.",
+    availabilityError: "تعذّر تحديث الإتاحة ({{code}}).",
+    accountHeading: "الحساب",
+    accountsHeading: "الحسابات",
+    accountNumber: "الحساب {{number}}",
+    accountLabelPrompt: "تسمية الحساب (اختياري)",
+    accountLabelPlaceholder: "مثال: العمل أو شخصي",
+    connectedOn: "تم الاتصال في {{date}}",
+    addAnotherAccount: "إضافة حساب آخر",
+    accountCountBadge: "{{count}} حسابات",
+    cancelAddAccount: "إلغاء",
+    toolPermissionsHeading: "أذونات الأدوات",
+    toolPermissionsInfo: "حول أذونات الأدوات",
+    toolPermissionsExplain:
+      "يضيف إيقاف مجموعة قاعدة رفض على المضيف لأسماء تلك الأدوات. وتعيد إتاحتها السؤال قبل كل استدعاء؛ لا يتم السماح تلقائيًا بأي شيء.",
+    toolPermissionsUnreadable:
+      "تعذّرت قراءة ملف قواعد الموافقة، لذا تم تعطيل مفاتيح الأدوات حتى يتم إصلاحه.",
+    toolPermissionsError: "تعذّر حفظ قواعد أذونات الأدوات.",
+    reviewAllTools: "مراجعة الكل ({{count}})",
+    toolsLoadingShort: "جارٍ تحميل الأدوات…",
+    permGroupRead: "قراءة",
+    permGroupReadHint: "عرض فقط",
+    permGroupWrite: "كتابة",
+    permGroupWriteHint: "إنشاء وتعديل",
+    permGroupDestructive: "مدمرة",
+    permGroupDestructiveHint: "حذف دائم",
+    permGroupMixed: "تم تفعيل {{enabled}} من {{total}} · {{hint}}",
+    toolCountOne: "أداة واحدة ({{count}})",
+    toolCountMany: "{{count}} أدوات",
   },
   ja: {
     title: "アプリの接続",
@@ -1298,13 +1645,64 @@ export const connectorsResources = {
     botToolsNote:
       "接続を Bot に対してオンにすると、Bot だけが使用できます。使用のたびに承認が必要です。",
     toolsAfterConnect: "{{name}} を接続すると、エージェントがこれらを使用できます。",
-    appToolsConnectFirst:
-      "アプリツールを接続すると、{{name}} のサーバーが提供するものを確認できます。",
+    toolsSourceLive: "{{name}} のサーバーが現在一覧にしているツールです。",
+    toolsSourceServer: "{{date}} に {{name}} のサーバーが一覧にしていたツールです。",
+    toolsSourceCode:
+      "{{name}} が公開しているソースコードより（{{date}} 時点）。サーバーとは異なる場合があります。",
+    toolsSourceDocs:
+      "{{name}} の公開ドキュメントより（{{date}} 取得）。サーバーと異なる場合があります。",
+    toolsNotFound:
+      "{{name}} の公開ツール一覧は見つかりませんでした。接続するとここに表示されます。",
+    toolsMoreHidden: "ほかに {{count}} 件あります（ここには表示されません）。",
+    toolsShowFewer: "一部を表示",
+    toolsNone: "{{name}} はエージェントにツールを提供しません。",
     setUpAppTools: "アプリツールを設定",
     manageAppTools: "アプリツールを管理",
     errors_MCP_OAUTH_PORT_BUSY:
       "その戻りポートはすでに使用中です。使用しているものを閉じるか、別のポートを選んでベンダー側のアドレスを更新してください。",
     errors_MCP_OAUTH_PORT_INVALID: "戻りポートは 1024 から 65535 までの整数にしてください。",
+    availabilityTitle: "このエージェントで利用可能",
+    availabilityHint:
+      "オフにすると、このエージェントはこのアプリのツールを参照も使用もできなくなります。アカウントは接続されたままで、他のエージェントでは引き続き利用できます。",
+    availabilityLoading: "このエージェントでの利用可否を確認中…",
+    availabilityReloadNote:
+      "呼び出しは直ちにブロックされます。アプリのツール一覧を非表示にするには、このエージェントを再読み込みしてください。",
+    availabilityWithheld:
+      "このエージェントはこのコンピューターのアプリサーバーを受け取らないため利用できません。",
+    availabilityUnsupported:
+      "このプロバイダーでは利用できません。エージェントごとの切り替えは独自のツールには適用されません。",
+    availabilityUnknownAgent:
+      "利用可否を変更するには、エージェントからこのアプリを開いてください。",
+    availabilityUnreadable:
+      "エージェント別の利用可否ファイルを読み込めないため、修正されるまでアプリツールはブロックされます。",
+    availabilityError: "利用可否を更新できませんでした ({{code}})。",
+    accountHeading: "アカウント",
+    accountsHeading: "アカウント",
+    accountNumber: "アカウント {{number}}",
+    accountLabelPrompt: "アカウントのラベル（任意）",
+    accountLabelPlaceholder: "例: 仕事、個人",
+    connectedOn: "{{date}} に接続",
+    addAnotherAccount: "別のアカウントを追加",
+    accountCountBadge: "{{count}} 件のアカウント",
+    cancelAddAccount: "キャンセル",
+    toolPermissionsHeading: "ツールの権限",
+    toolPermissionsInfo: "ツールの権限について",
+    toolPermissionsExplain:
+      "グループをオフにすると、そのツール名に対するホストの拒否ルールが追加されます。オンにすると各呼び出し前の確認に戻り、自動許可されることはありません。",
+    toolPermissionsUnreadable:
+      "承認ルールファイルを読み込めないため、修正されるまでツール切り替えは無効です。",
+    toolPermissionsError: "ツール権限ルールを保存できませんでした。",
+    reviewAllTools: "すべて確認 ({{count}})",
+    toolsLoadingShort: "ツールを読み込み中…",
+    permGroupRead: "読み取り",
+    permGroupReadHint: "閲覧のみ",
+    permGroupWrite: "書き込み",
+    permGroupWriteHint: "作成と編集",
+    permGroupDestructive: "削除・破壊的操作",
+    permGroupDestructiveHint: "完全削除",
+    permGroupMixed: "{{total}} 件中 {{enabled}} 件有効 · {{hint}}",
+    toolCountOne: "{{count}} 件のツール",
+    toolCountMany: "{{count}} 件のツール",
   },
   ko: {
     title: "앱 연결",
@@ -1458,12 +1856,60 @@ export const connectorsResources = {
     botToolsNote:
       "Bot에 대해 연결을 켠 뒤에는 Bot만 사용할 수 있습니다. 사용할 때마다 승인이 필요합니다.",
     toolsAfterConnect: "{{name}}을(를) 연결하면 에이전트가 사용할 수 있습니다.",
-    appToolsConnectFirst: "앱 도구를 연결하면 {{name}} 서버가 제공하는 도구를 볼 수 있습니다.",
+    toolsSourceLive: "{{name}} 서버가 지금 제공하는 목록입니다.",
+    toolsSourceServer: "{{date}}에 {{name}} 서버가 제공한 목록입니다.",
+    toolsSourceCode:
+      "{{name}}의 공개 소스 코드에서 {{date}}에 확인했습니다. 서버와 다를 수 있습니다.",
+    toolsSourceDocs: "{{name}}의 공개 문서에서 {{date}}에 확인했습니다. 서버와 다를 수 있습니다.",
+    toolsNotFound: "{{name}}의 공개된 도구 목록을 찾지 못했습니다. 연결하면 여기에 표시됩니다.",
+    toolsMoreHidden: "여기에 표시되지 않은 도구가 {{count}}개 더 있습니다.",
+    toolsShowFewer: "간략히 보기",
+    toolsNone: "{{name}}은(는) 에이전트에게 도구를 제공하지 않습니다.",
     setUpAppTools: "앱 도구 설정",
     manageAppTools: "앱 도구 관리",
     errors_MCP_OAUTH_PORT_BUSY:
       "이 반환 포트는 이미 사용 중입니다. 사용 중인 항목을 닫거나, 다른 포트를 고르고 공급업체의 주소를 업데이트하세요.",
     errors_MCP_OAUTH_PORT_INVALID: "반환 포트는 1024에서 65535 사이의 정수여야 합니다.",
+    availabilityTitle: "이 에이전트에서 사용 가능",
+    availabilityHint:
+      "끄면 이 에이전트는 앱의 도구를 보거나 사용할 수 없습니다. 계정은 계속 연결되어 있으며 다른 에이전트는 그대로 유지됩니다.",
+    availabilityLoading: "이 에이전트의 사용 가능 여부를 확인 중…",
+    availabilityReloadNote:
+      "호출은 즉시 차단됩니다. 앱 도구 목록을 숨기려면 이 에이전트를 다시 로드하세요.",
+    availabilityWithheld: "이 에이전트는 이 컴퓨터의 앱 서버를 받지 않으므로 사용할 수 없습니다.",
+    availabilityUnsupported:
+      "이 공급자에서는 사용할 수 없습니다. 에이전트별 전환은 자체 도구에 적용되지 않습니다.",
+    availabilityUnknownAgent: "사용 가능 여부를 변경하려면 에이전트에서 이 앱을 여세요.",
+    availabilityUnreadable:
+      "에이전트별 사용 가능 여부 파일을 읽을 수 없어 수정될 때까지 앱 도구가 차단됩니다.",
+    availabilityError: "사용 가능 여부를 업데이트하지 못했습니다({{code}}).",
+    accountHeading: "계정",
+    accountsHeading: "계정",
+    accountNumber: "계정 {{number}}",
+    accountLabelPrompt: "계정 라벨(선택 사항)",
+    accountLabelPlaceholder: "예: 업무 또는 개인",
+    connectedOn: "{{date}}에 연결됨",
+    addAnotherAccount: "다른 계정 추가",
+    accountCountBadge: "계정 {{count}}개",
+    cancelAddAccount: "취소",
+    toolPermissionsHeading: "도구 권한",
+    toolPermissionsInfo: "도구 권한 정보",
+    toolPermissionsExplain:
+      "그룹을 끄면 해당 도구 이름에 대한 호스트 거부 규칙이 추가됩니다. 다시 켜면 각 호출 전에 묻는 기본 동작으로 돌아가며 자동 허용되지 않습니다.",
+    toolPermissionsUnreadable:
+      "승인 규칙 파일을 읽을 수 없어 수정될 때까지 도구 토글이 비활성화됩니다.",
+    toolPermissionsError: "도구 권한 규칙을 저장하지 못했습니다.",
+    reviewAllTools: "모두 검토({{count}})",
+    toolsLoadingShort: "도구 불러오는 중…",
+    permGroupRead: "읽기",
+    permGroupReadHint: "보기 전용",
+    permGroupWrite: "쓰기",
+    permGroupWriteHint: "생성 및 편집",
+    permGroupDestructive: "삭제/위험",
+    permGroupDestructiveHint: "영구 삭제",
+    permGroupMixed: "{{total}}개 중 {{enabled}}개 사용 중 · {{hint}}",
+    toolCountOne: "도구 {{count}}개",
+    toolCountMany: "도구 {{count}}개",
   },
   "zh-CN": {
     title: "应用连接",
@@ -1609,11 +2055,54 @@ export const connectorsResources = {
     botToolsHeading: "供 Bot 使用",
     botToolsNote: "为 Bot 开启该连接后，仅 Bot 可以使用。每次使用都需等待你批准。",
     toolsAfterConnect: "连接 {{name}} 后，智能体即可使用这些工具。",
-    appToolsConnectFirst: "连接其应用工具，即可查看 {{name}} 服务器提供的内容。",
+    toolsSourceLive: "{{name}} 服务器当前列出的工具。",
+    toolsSourceServer: "{{name}} 服务器在 {{date}} 列出的工具。",
+    toolsSourceCode: "来自 {{name}} 公开的源代码，读取于 {{date}}。服务器可能有所不同。",
+    toolsSourceDocs: "来自 {{name}} 的公开文档，读取于 {{date}}。服务器上的实际工具可能不同。",
+    toolsNotFound: "未找到 {{name}} 公开的工具列表。连接后会显示在这里。",
+    toolsMoreHidden: "还有 {{count}} 个未在此显示。",
+    toolsShowFewer: "收起",
+    toolsNone: "{{name}} 不向智能体提供工具。",
     setUpAppTools: "设置应用工具",
     manageAppTools: "管理应用工具",
     errors_MCP_OAUTH_PORT_BUSY:
       "该返回端口已被占用。请关闭占用它的程序，或选择其他端口并在服务商处更新地址。",
     errors_MCP_OAUTH_PORT_INVALID: "返回端口必须是 1024 到 65535 之间的整数。",
+    availabilityTitle: "可供此智能体使用",
+    availabilityHint:
+      "关闭后，此智能体将无法看到或使用该应用的工具。账号仍保持连接，其他智能体可继续使用。",
+    availabilityLoading: "正在检查此智能体的可用性…",
+    availabilityReloadNote: "调用会被立即阻止。重新加载此智能体可隐藏该应用的工具列表。",
+    availabilityWithheld: "此智能体无法使用，因为它不会接收此计算机上的应用服务器。",
+    availabilityUnsupported: "此提供商不支持。按智能体切换不适用于其自有工具。",
+    availabilityUnknownAgent: "请从某个智能体打开此应用以更改其可用性。",
+    availabilityUnreadable: "无法读取按智能体可用性文件，修复前已阻止应用工具。",
+    availabilityError: "无法更新可用性（{{code}}）。",
+    accountHeading: "账号",
+    accountsHeading: "账号",
+    accountNumber: "账号 {{number}}",
+    accountLabelPrompt: "账号标签（可选）",
+    accountLabelPlaceholder: "例如：工作或个人",
+    connectedOn: "连接于 {{date}}",
+    addAnotherAccount: "添加其他账号",
+    accountCountBadge: "{{count}} 个账号",
+    cancelAddAccount: "取消",
+    toolPermissionsHeading: "工具权限",
+    toolPermissionsInfo: "关于工具权限",
+    toolPermissionsExplain:
+      "关闭某个分组会为这些工具名称添加主机拒绝规则。重新开启后会恢复每次调用前询问，不会自动允许。",
+    toolPermissionsUnreadable: "无法读取审批规则文件，修复前已禁用工具开关。",
+    toolPermissionsError: "无法保存工具权限规则。",
+    reviewAllTools: "查看全部 {{count}} 项",
+    toolsLoadingShort: "正在加载工具…",
+    permGroupRead: "读取",
+    permGroupReadHint: "仅查看",
+    permGroupWrite: "写入",
+    permGroupWriteHint: "创建和编辑",
+    permGroupDestructive: "破坏性操作",
+    permGroupDestructiveHint: "永久删除",
+    permGroupMixed: "已启用 {{enabled}}/{{total}} · {{hint}}",
+    toolCountOne: "{{count}} 个工具",
+    toolCountMany: "{{count}} 个工具",
   },
 } as const;

@@ -28,6 +28,17 @@ function panelId(file: FilePanelFile, candidates: readonly FilePanelCandidate[] 
 }
 
 describe("built-in file panels", () => {
+  it("opens audio with the player and AVIF, BMP and ICO with the image panel", () => {
+    for (const extension of ["mp3", "wav", "ogg", "m4a", "flac", "aac", "opus"]) {
+      for (const kind of ["binary", "text"] as const) {
+        expect(candidateIds({ path: `take.${extension}`, kind })).toEqual(["builtin:audio"]);
+      }
+    }
+    for (const extension of ["avif", "bmp", "ico", "BMP"]) {
+      expect(panelId({ path: `logo.${extension}`, kind: "image" })).toBe("builtin:image");
+    }
+  });
+
   it("opens each rendered extension with its panel alone, never with Source beside it", () => {
     expect(candidateIds(textFile("README.md"))).toEqual(["builtin:markdown"]);
     expect(candidateIds(textFile("plan.html"))).toEqual(["builtin:html"]);

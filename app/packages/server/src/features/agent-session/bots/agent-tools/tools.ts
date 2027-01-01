@@ -27,6 +27,16 @@ import { PROACTIVITY_GUIDANCE } from "./proactivity-guidance.js";
 import { PROACTIVITY_SETTINGS_GUIDANCE } from "../proactivity/guidance.js";
 import { CHECK_IN_OFFER_TOOL, CheckInOfferInputSchema, offerCheckIn } from "./check-in-offer.js";
 import {
+  INSTRUCTIONS_SUGGESTION_TOOL,
+  InstructionsSuggestionInputSchema,
+  suggestInstructions,
+} from "./instructions-suggestion.js";
+import {
+  SETUP_SUGGESTION_TOOL,
+  SetupSuggestionInputSchema,
+  suggestSetupChange,
+} from "./setup-suggestion.js";
+import {
   CALL_RULES_DESCRIPTION,
   CALL_RULES_TOOL,
   CallRulesInputSchema,
@@ -35,7 +45,6 @@ import {
   RequestCallInputSchema,
   type BotCallRequestService,
 } from "../call-request/index.js";
-import { registerGenerativeResultTools } from "../generative-results/index.js";
 import { registerChordsControlTools, type ChordsControlPort } from "./control.js";
 import type { SpaceCreatorStore } from "./space-creators.js";
 import { registerChordsStructureTools } from "./structure.js";
@@ -350,8 +359,32 @@ export function registerBotsAgentToolsInScope(
       return { content: [], structuredContent: offerCheckIn(raw) };
     },
   );
-  // Cards the Bot draws in its own conversation (ADR-0347). Render-only, like the offer.
-  registerGenerativeResultTools(register, requireBotCaller);
+  register(
+    INSTRUCTIONS_SUGGESTION_TOOL,
+    {
+      title: "Suggest new instructions",
+      description:
+        "Suggest a change to your own standing instructions when the person corrects how you work or asks you to always do something differently. This only shows them a card; nothing changes unless they accept it, and it grants no tool or permission. Send the whole new instructions, keeping what still applies. Suggest at most once per correction, and do not suggest again after they declined.",
+      inputSchema: InstructionsSuggestionInputSchema,
+    },
+    async (raw) => {
+      await requireBotCaller();
+      return { content: [], structuredContent: suggestInstructions(raw) };
+    },
+  );
+  register(
+    SETUP_SUGGESTION_TOOL,
+    {
+      title: "Suggest a setup change",
+      description:
+        "Suggest one change for the person to review: create, change or remove a team of Bots, turn one installed skill on or off for yourself, or choose the model new Bots start with. This only shows them a card; nothing changes unless they accept it, and it grants no tool or permission. Call once for each change. To write or edit a skill's text, use the skill proposal tools instead. Do not suggest again after they declined.",
+      inputSchema: SetupSuggestionInputSchema,
+    },
+    async (raw) => {
+      await requireBotCaller();
+      return { content: [], structuredContent: suggestSetupChange(raw) };
+    },
+  );
   if (port.memorySource) {
     const memorySource = port.memorySource;
     register(

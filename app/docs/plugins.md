@@ -174,7 +174,7 @@ Muse Code for setup, per-agent options, and version limitations.
 Amble Design and Video Editor are official add-ons. They are not part of the installer: the client
 offers them in the first-run menu, and **Settings > Plugins** installs them, reinstalls one an
 earlier version bundled, or removes them. `plugin.addon.install.request` downloads the add-on from
-the `AmbleCode/amble-releases` release named in the request, requires the digest in that release's
+the `AmbleCode/amble-plugins` release named in the request, requires the digest in that release's
 checksum file to match the downloaded archive, and registers the extracted folder. A request for an
 add-on already installed by this installer is an update: it is accepted only when the new version is
 strictly newer, and the person confirms it. An add-on installed any other way is left alone

@@ -26,15 +26,6 @@ const CATALOG_DATA = [
     command: ["amp-acp"],
   },
   {
-    id: "agy",
-    title: "Antigravity (AGY)",
-    description: "Community ACP connector. Google kernel download and sign-in required.",
-    version: "2.4.1",
-    iconId: "agy",
-    installLink: "https://github.com/tiezbro/paseo-agy-acp#quickstart",
-    command: ["npx", "-y", "paseo-agy-acp@2.4.1"],
-  },
-  {
     id: "auggie",
     title: "Auggie CLI",
     description:

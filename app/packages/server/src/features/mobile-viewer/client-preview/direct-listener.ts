@@ -67,6 +67,11 @@ export async function startDirectPreviewListener(
    * composition. It replaces the auto-detected Tailscale-style check, never the LAN check.
    */
   policy?: DirectPreviewNetworkPolicy,
+  /**
+   * The composition's rule for a paired Owner's browser, shared with the control listener.
+   * Physical LAN only: the control listener admits no browser on the overlay either.
+   */
+  pairedBrowser?: (origin: string, protocols: string | undefined) => boolean,
 ) {
   const overlayPolicy = policy ?? {
     validate: selectedPreviewOverlay,
@@ -87,6 +92,10 @@ export async function startDirectPreviewListener(
     maxPayload: 100000,
     perMessageDeflate: false,
   });
+  const paired = mode === "lan" ? pairedBrowser : undefined;
+  const admitsBrowser = (origin: string | undefined, protocols: string | undefined) =>
+    origin !== undefined &&
+    (allowsBrowserLanPresentation(protocols, host) || paired?.(origin, protocols) === true);
   let stopped = false;
   let pendingHandshakes = 0;
   let budget = 256;
@@ -95,9 +104,10 @@ export async function startDirectPreviewListener(
     // React Native Android adds Origin automatically, so the pinned native
     // channel neutralizes it. A browser cannot set headers, which is why this
     // listener used to refuse every browser outright. Browsers are now admitted
-    // only by presenting a live invitation bearer or a timed proof of its
-    // enrolled native app-only grant as a WebSocket subprotocol. A page that
-    // merely knows the host's address cannot produce either. The encrypted
+    // only by presenting a live invitation bearer, a timed proof of its enrolled
+    // native app-only grant, or the paired browser proof the control listener
+    // already accepts, as a WebSocket subprotocol. A page that merely knows the
+    // host's address cannot produce any of them. The encrypted
     // admission below is still required before any app data moves, so this
     // replaces the drive-by probe barrier rather than the authentication.
     const origin = request.headers.origin;
@@ -105,10 +115,8 @@ export async function startDirectPreviewListener(
       origin === "lyre://native" && // COMPAT(lyreWireNames): v0.1.11 clients send `x-lyre-native-transport`; remove after 2027-05-16.
       (request.headers["x-amble-native-transport"] ??
         request.headers["x-lyre-native-transport"]) === "preview-lan-v1";
-    const browserLan =
-      origin !== undefined &&
-      !nativeOrigin &&
-      allowsBrowserLanPresentation(request.headers["sec-websocket-protocol"], host);
+    const protocols = request.headers["sec-websocket-protocol"];
+    const browserLan = !nativeOrigin && admitsBrowser(origin, protocols);
     if (Date.now() >= resetAt) {
       budget = 256;
       resetAt = Date.now() + 10000;

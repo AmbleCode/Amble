@@ -61,6 +61,22 @@ export async function deleteBrowserProfilePartitionDirectories(
   );
 }
 
+// Amble's named profiles have UUID ids and their own catalog, which removes their leftovers.
+const IDENTITY_SLUG = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/** The partitions a profile has for tabs routed through other computers. */
+export function listRoutedBrowserProfilePartitions(
+  directories: readonly string[],
+  knownPartitions: readonly string[],
+  slug: string,
+): string[] {
+  const candidates = [...directories.map((name) => `persist:${name}`), ...knownPartitions];
+  return [...new Set(candidates)].filter((partition) => {
+    const parsed = parseBrowserPartition(partition);
+    return parsed?.route === "host" && parsed.profileSlug === slug;
+  });
+}
+
 export async function pruneOrphanedBrowserProfilePartitions(
   userData: string,
   activeSlugs: ReadonlySet<string>,
@@ -69,7 +85,12 @@ export async function pruneOrphanedBrowserProfilePartitions(
   const orphanedSlugs = new Set<string>();
   for (const name of directories) {
     const slug = readDirectoryProfileSlug(name);
-    if (slug && isNamedBrowserProfileSlug(slug) && !activeSlugs.has(slug)) {
+    if (
+      slug &&
+      isNamedBrowserProfileSlug(slug) &&
+      !IDENTITY_SLUG.test(slug) &&
+      !activeSlugs.has(slug)
+    ) {
       orphanedSlugs.add(slug);
     }
   }

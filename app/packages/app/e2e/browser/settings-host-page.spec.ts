@@ -330,7 +330,7 @@ test("sidebar Add host preserves its caller and stays closed after theme changes
   page,
 }) => {
   await gotoAppShell(page);
-  await expect(page).toHaveURL(/\/new(?:\?|$)/);
+  await expect(page).toHaveURL(/\/(?:new|open-project)(?:\?|$)/);
   const originalUrl = page.url();
   await openSidebarAddHost(page);
   await expect(page).toHaveURL(originalUrl);
@@ -385,7 +385,7 @@ test("Space toggles the focused Use SSL checkbox in the direct host form", async
 
 test("sidebar Add host completes without navigating", async ({ page }) => {
   await gotoAppShell(page);
-  await expect(page).toHaveURL(/\/new(?:\?|$)/);
+  await expect(page).toHaveURL(/\/(?:new|open-project)(?:\?|$)/);
   const originalUrl = page.url();
   await openSidebarAddHost(page);
   await connectToTestHost(page);

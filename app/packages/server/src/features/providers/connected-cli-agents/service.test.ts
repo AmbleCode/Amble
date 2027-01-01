@@ -247,7 +247,7 @@ describe("connected CLI work", () => {
       }),
     );
     expect(entries[0]).toMatchObject({
-      origin: "lyre-terminal",
+      origin: "amble-terminal",
       status: "terminal-open",
       terminalId: "t1",
     });
@@ -301,7 +301,7 @@ describe("connected CLI work", () => {
     );
     expect(entries[0]).toMatchObject({
       provider: "Unity CLI",
-      origin: "lyre-terminal",
+      origin: "amble-terminal",
       projectId: "p1",
       status: "terminal-open",
     });

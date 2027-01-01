@@ -57,6 +57,12 @@ vi.mock("react-native-unistyles", () => ({
     create: (factory: unknown) => (typeof factory === "function" ? factory(theme) : factory),
   },
   useUnistyles: () => ({ theme }),
+  withUnistyles: (component: unknown) => component,
+}));
+
+// Keeping a picture as an artifact has its own tests.
+vi.mock("@/features/agent-session/artifacts/keep-picture", () => ({
+  useKeepPicture: () => ({ action: null, panel: null }),
 }));
 
 vi.mock("@/constants/platform", () => ({

@@ -1,5 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Page, WebSocketRoute } from "@playwright/test";
+import {
+  decodeTerminalStreamFrame,
+  TerminalStreamOpcode,
+} from "@getpaseo/protocol/binary-frames/terminal-wire";
 import { daemonWsRoutePattern, wsRoutePatternForPort } from "./daemon-port";
 import { createWsFrameAssembler, sendWsFrames } from "./ws-frames";
 
@@ -310,6 +314,35 @@ export async function installDaemonWebSocketGate(page: Page, options: { port?: n
   let holdingTimelineAgentId: string | null = null;
   const heldTimelineResponses: Array<() => void> = [];
   const heldTimelineResponseWaiters = new Set<() => void>();
+  let holdingTerminalReplay = false;
+  let heldTerminalReplayEnd = false;
+  const heldTerminalFrames: Array<{ browser: WebSocketRoute; frames: Array<string | Buffer> }> = [];
+  const heldTerminalReplayWaiters = new Set<() => void>();
+  const holdTerminalBinaryFrames = (
+    browser: WebSocketRoute,
+    frames: Array<string | Buffer>,
+    binary: Buffer,
+  ): boolean => {
+    if (!holdingTerminalReplay) return false;
+    const frame = decodeTerminalStreamFrame(binary);
+    if (!frame) return false;
+    const isReplayFrame =
+      frame.opcode === TerminalStreamOpcode.ReplayBegin ||
+      frame.opcode === TerminalStreamOpcode.ReplayData ||
+      frame.opcode === TerminalStreamOpcode.ReplayEnd ||
+      frame.opcode === TerminalStreamOpcode.Restore;
+    if (!isReplayFrame && heldTerminalFrames.length === 0) return false;
+    heldTerminalFrames.push({ browser, frames });
+    if (
+      frame.opcode === TerminalStreamOpcode.ReplayEnd ||
+      frame.opcode === TerminalStreamOpcode.Restore
+    ) {
+      heldTerminalReplayEnd = true;
+      for (const resolve of heldTerminalReplayWaiters) resolve();
+      heldTerminalReplayWaiters.clear();
+    }
+    return true;
+  };
   let heldClientRequestType: string | null = null;
   let heldClientRequest: { server: WebSocketRoute; frames: Array<string | Buffer> } | null = null;
   let resolveHeldClientRequest: (() => void) | null = null;
@@ -525,6 +558,8 @@ export async function installDaemonWebSocketGate(page: Page, options: { port?: n
       }
       if (request?.type === heldClientRequestType) {
         heldClientRequest = { server, frames: assembled.frames };
+        // Only the next one: a retry after a reconnect has to reach the host.
+        heldClientRequestType = null;
         resolveHeldClientRequest?.();
         resolveHeldClientRequest = null;
         return;
@@ -549,6 +584,9 @@ export async function installDaemonWebSocketGate(page: Page, options: { port?: n
       if (!acceptingConnections) return;
       const assembled = assembleServer(raw);
       if (!assembled) return;
+      if (assembled.binary && holdTerminalBinaryFrames(ws, assembled.frames, assembled.binary)) {
+        return;
+      }
       const serverMessage = readSessionMessage(assembled.text);
       const fileMessage = serverMessage as ServerMessage | null;
       observeFileMessage(fileMessage);
@@ -648,6 +686,8 @@ export async function installDaemonWebSocketGate(page: Page, options: { port?: n
     async drop(): Promise<void> {
       blockedConnectionCountAtDrop = blockedConnectionCount;
       acceptingConnections = false;
+      heldTerminalFrames.length = 0;
+      heldTerminalReplayEnd = false;
       const sockets = Array.from(activeSockets);
       activeSockets.clear();
       await Promise.all(
@@ -680,6 +720,26 @@ export async function installDaemonWebSocketGate(page: Page, options: { port?: n
     releaseHeldTimelineResponses(): void {
       holdingTimelineAgentId = null;
       for (const forward of heldTimelineResponses.splice(0)) forward();
+    },
+    holdTerminalReplay(): void {
+      holdingTerminalReplay = true;
+      heldTerminalReplayEnd = false;
+      heldTerminalFrames.length = 0;
+    },
+    async waitForHeldTerminalReplay(): Promise<void> {
+      if (heldTerminalReplayEnd) return;
+      await new Promise<void>((resolve) => heldTerminalReplayWaiters.add(resolve));
+    },
+    releaseHeldTerminalReplay(): void {
+      holdingTerminalReplay = false;
+      heldTerminalReplayEnd = false;
+      for (const entry of heldTerminalFrames.splice(0)) {
+        try {
+          sendWsFrames(entry.browser, entry.frames);
+        } catch {
+          activeSockets.delete(entry.browser);
+        }
+      }
     },
     restoreFresh(): void {
       reconnectWithFreshClient = true;
@@ -940,4 +1000,17 @@ export async function installDaemonWebSocketGate(page: Page, options: { port?: n
       }
     },
   };
+}
+
+export type DaemonWebSocketGate = Awaited<ReturnType<typeof installDaemonWebSocketGate>>;
+
+const sharedDefaultGates = new WeakMap<Page, Promise<DaemonWebSocketGate>>();
+
+/** Returns the shared default-port WebSocket gate for `page`, installing it once on demand. */
+export function getOrInstallDaemonWebSocketGate(page: Page): Promise<DaemonWebSocketGate> {
+  const existing = sharedDefaultGates.get(page);
+  if (existing) return existing;
+  const created = installDaemonWebSocketGate(page);
+  sharedDefaultGates.set(page, created);
+  return created;
 }

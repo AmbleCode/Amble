@@ -69,6 +69,7 @@ import { V2Runtime, type V2Connection, type V2DedicatedLaunch } from "./runtime.
 import type { OpenCodeServiceSelection } from "./service-selection.js";
 import { modelRef, modesFromV2, modelsFromV2 } from "./mapping.js";
 import type { OpenCodeContinuationResolver } from "../accounts.js";
+import { ambleOffAtLaunch } from "../../../../../features/safety/amble-permissions/index.js";
 
 type ContinuationOrigin = Awaited<ReturnType<OpenCodeContinuationResolver>>;
 
@@ -487,6 +488,7 @@ export class OpenCodeV2AgentClient implements AgentClient {
       cwd: config.cwd,
       env: harnessEnvironment,
       wrap: launch?.wrap,
+      unrestricted: ambleOffAtLaunch(launch?.agentId),
     });
     return { launch, environment, harnessEnvironment, mcp };
   }

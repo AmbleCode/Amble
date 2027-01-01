@@ -1,4 +1,5 @@
 import type { ClientPreviewBridge } from "@/features/mobile-viewer/client-preview/contracts";
+import { isLocalPairingLink } from "./local-link";
 import { RELAY_LINK_PATH, relayWebFragment } from "./relay-link";
 import { handleBackgroundPreviewInvitation } from "./screen";
 
@@ -26,7 +27,7 @@ export interface DispatchInvitationUrlInput {
 export type InvitationUrlOutcome = "ignored" | "landing" | "preview" | "offer";
 
 /**
- * Route one incoming URL (native `Linking`, or a desktop-forwarded `lyre://`
+ * Route one incoming URL (native `Linking`, or a desktop-forwarded `amble://`
  * link) to the existing enrollment work. This is the single dispatcher the app
  * uses, so a relay-link click and a pasted link cannot diverge.
  *
@@ -34,7 +35,7 @@ export type InvitationUrlOutcome = "ignored" | "landing" | "preview" | "offer";
  * and desktop, so enrollment must not
  * start before it. Every other `https` invitation link is routed there too,
  * because a link a person can click or scan is a shared link, not a hand-off
- * from the operating system. Only a `lyre://` deep link — the person already
+ * from the operating system. Only a `amble://` deep link — the person already
  * chose this app by opening the link — enrolls immediately.
  */
 export function dispatchInvitationUrl(input: DispatchInvitationUrlInput): InvitationUrlOutcome {
@@ -47,7 +48,8 @@ export function dispatchInvitationUrl(input: DispatchInvitationUrlInput): Invita
     return "landing";
   }
 
-  if (url.includes("#invite=")) {
+  const local = isLocalPairingLink(url);
+  if (!local && url.includes("#invite=")) {
     void handleBackgroundPreviewInvitation({ url, native: input.native, bridge: input.bridge })
       .then((saved) => {
         if (saved && input.isActive()) input.onPreviewSaved();
@@ -59,7 +61,7 @@ export function dispatchInvitationUrl(input: DispatchInvitationUrlInput): Invita
     return "preview";
   }
 
-  if (!url.includes("#offer=")) return "ignored";
+  if (!local && !url.includes("#offer=")) return "ignored";
 
   void input
     .upsertDaemonFromOfferUrl(url)

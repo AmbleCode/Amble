@@ -21,7 +21,7 @@ for a key it had already copied.
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Wire                 | Handshake prologue, subprotocols, headers, message types, `paseo://` and `lyre://` links, relay bindings. The `protocol`, `relay` and `client` packages are not rewritten.                    |
 | Environment          | `AMBLE_*`, `LYRE_*` and `PASEO_*` are all read, including the password and allowed hosts. Agents and worktree scripts still receive all three.                                                |
-| Data home            | `~/.lyre-foundation` is used when it is the only one.                                                                                                                                         |
+| Data home            | 0.2.10 copies `~/.lyre-foundation` to `~/.amble`; see below.                                                                                                                                  |
 | Plugins and projects | `paseo-plugin.json`, `@getpaseo/plugin`, `paseo.json`, `.paseo/`.                                                                                                                             |
 | History and git      | Saved tool names, stash names and refs.                                                                                                                                                       |
 | Command line         | The `amble`, `amble-foundation` and `paseo` commands.                                                                                                                                         |
@@ -30,6 +30,81 @@ for a key it had already copied.
 | Stores and signing   | Application, App Group and signing identifiers.                                                                                                                                               |
 | Licences             | Licence and attribution text.                                                                                                                                                                 |
 | File names           | Source files keep their names, so upstream changes still apply.                                                                                                                               |
+
+## Paseo installed beside Amble
+
+Paseo reads `PASEO_HOME` and `PASEO_LISTEN` too. Where Paseo's data is present
+(`~/.paseo/config.json`), Amble ignores those two unless the `AMBLE_` or `LYRE_` name is also set,
+or `AMBLE_INHERIT_PASEO_ENV=1` says they are meant for Amble (the container image, Nix module,
+development scripts and tests). Use `AMBLE_HOME` and `AMBLE_LISTEN`.
+
+## 0.2.10: the data home moves
+
+Before a daemon starts, and only when no `*_HOME` variable is set, `~/.lyre-foundation` is copied to
+`~/.amble.migrating`, every file is compared, and one rename makes it `~/.amble`. The old folder is
+not changed. Worktrees, chat folders, plugins, add-ons and provider accounts are recorded by
+absolute path, so they stay where they are; `amble-migration.json` in the new home says where.
+
+A home holding Bot folders, uploads, plans, attachments or workspaces is not moved at all: chats,
+Bots and queued messages save the full path of those files. A running earlier daemon, a full disk
+or a mismatch also leaves the old home in use. File access rules cover the old home too.
+
+`scripts/old-names.json` lists the earlier names still in application code. No name may be added,
+and the ones people, devices or scripts can see must be gone 30 days after 0.2.10 is live in both
+phone stores (`storesLiveOn` in that file).
+
+## 0.2.10: projects, links and messages
+
+- Opening a project renames `paseo.json` or `lyre.json` to `amble.json`, and `.paseo/` or `.lyre/`
+  to `.amble/`. Nothing named Amble is replaced, nothing is committed, and a read-only project
+  keeps working under its old names. The home folder, linked worktrees and `.paseo/` folders that
+  hold Hub resources are left alone.
+- Amble writes `amble://` links and still opens `lyre://` ones. The native preview sign-in keeps
+  `lyre://`, which the released native module requires.
+- Session message types have an Amble spelling, used only when both sides announce it. Others
+  keep receiving the earlier one.
+
+## 0.2.10: devices, the desktop app and stored keys
+
+- Pairing, invitation and route kinds and record owners are written in the Amble spelling, which
+  every release from 0.2.0 reads. Phone, preview and desktop channels accept the Amble message
+  spelling and keep sending the earlier one, which is all 0.2.9 reads there.
+- The desktop profile `Lyre Foundation` is copied to `Amble Desktop`, every file compared, then
+  used. The old folder is not changed; if anything fails it stays in use. Caches are not copied.
+- App storage keys are `amble.*`. A value saved under `lyre.*` is read and copied forward, and
+  removing a key removes both. Downloaded caches are rebuilt under their new names.
+- The daemon names any setting made only under an earlier environment variable, never its value.
+
+### Still under an earlier name
+
+| What                                                                            | Why                                                                                                                             |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `worktrees`, `chat-workspaces` inside an upgraded install's old home            | Git records them by full path, and provider CLIs file conversation history by working folder. Moving them would break resuming. |
+| `*-accounts` inside the old home                                                | Provider sign-ins are tied to the folder path. Moving them would sign the person out.                                           |
+| `plugins`, `addons` inside the old home                                         | Installed plugins are recorded by full path.                                                                                    |
+| macOS and Linux keychain entry (`Lyre Studio Safe Storage`)                     | Renaming it makes saved passwords and browser sign-ins unreadable.                                                              |
+| Linux package `lyre-foundation`, command `lyre`, desktop entry and window class | An update finds the installed app by these. Changing them needs an upgrade test on Linux first.                                 |
+| Mac App Store build's profile folder                                            | Saved folder permissions point into it by full path.                                                                            |
+| Consent version strings                                                         | The deployed account service compares them.                                                                                     |
+| Provider ids                                                                    | Sent according to the other side's capability.                                                                                  |
+| App ids (`net.lyrestudio.*`)                                                    | A new id is a new app in the stores.                                                                                            |
+
+## Going back to 0.2.9
+
+The user-facing notes are in `release/notes/0.2.10.md`.
+
+- **Moved home.** 0.2.9 also prefers `~/.amble`, so it uses the moved data. It does not read where
+  the kept folders are: worktrees in the old home are not its own, provider accounts may ask for
+  sign-in again, and plugins installed before the move cannot be updated.
+- **Home not moved.** 0.2.9 uses `~/.lyre-foundation`, the same folder 0.2.10 used.
+- **Desktop profile.** 0.2.9 uses `Lyre Foundation` again. Changes and sign-ins made in 0.2.10 are
+  not carried back.
+- **Project files.** 0.2.9 reads `amble.json` and `.amble/`. Upstream Paseo reads neither.
+
+## The old home stays after the old names go
+
+The `~/.lyre-foundation` fallback in `amble-home.ts` is not part of the 30-day removal. Homes that
+were not moved, and the folders kept inside moved ones, depend on it.
 
 ## Checks
 

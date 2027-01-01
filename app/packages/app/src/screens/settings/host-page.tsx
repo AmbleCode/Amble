@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { AgentLimitRow } from "@/features/queueing/agent-limit/settings-row";
 import { MonthlySpendLimitRow } from "@/features/work-tracking/reply-costs/spend-limit-row";
-import { AgUiProvidersSection } from "@/features/providers/ag-ui-settings";
 import { AutoRestartSection } from "@/features/routing/auto-restart";
 import { ContextHandoffSettings } from "@/features/conversations/context-handoff";
 import ArrowDown from "lucide-react-native/icons/arrow-down";
@@ -28,13 +27,7 @@ import { TerminalProfileIcon } from "@/components/terminal-profile-icon";
 import { AgentProfilesPage, type AgentProfilesBeforeLeaveGuard } from "@/agent-profiles";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { PageLayout } from "@/components/page-layout";
-import {
-  SettingsDetailRow,
-  SettingsBlock,
-  SettingsCard,
-  SettingsRow,
-  SettingsSection,
-} from "@/components/settings";
+import { SettingsBlock, SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
 import { FormTextInput } from "@/components/ui/form-field";
 import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import { Alert as InlineAlert } from "@/components/ui/alert";
@@ -47,13 +40,17 @@ import {
 } from "@/screens/settings/terminal-profile-edit-modal";
 import { LocalDaemonSection } from "@/desktop/components/desktop-updates-section";
 import { ConnectedDevicesView } from "@/devices";
+import { useSettingsPermissions } from "@/screens/settings/settings-access";
+import { allowsSettingsAction } from "@/screens/settings/settings-destinations";
 import { useActiveRefusalHost } from "@/hosts/host-refusal-sheet-state";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useIsLocalDaemon, useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
+import { replaceLocalAddresses } from "@/hosts/local-address";
 import { describeActiveConnection, type HostConnectionDisplay } from "@/hosts/connection-display";
 import { HostWakeSection } from "./host-wake-section";
 import { PublicLinkMigrationNotice } from "@/features/remote-routes/public-links";
 import { useHostFeature } from "@/runtime/host-features";
+import { HostDefaultSystemPromptRow } from "./default-system-prompt-row";
 import {
   getHostRuntimeStore,
   isHostRuntimeConnected,
@@ -83,9 +80,10 @@ import { HostRefusalAlert } from "@/hosts/host-refusal-alert";
 import { ICON_SIZE } from "@/styles/theme";
 import type { Theme } from "@/styles/theme";
 import { HostAgentToolsRow } from "./agent-tools-row";
-import { RestartRecoveryRow } from "./restart-recovery-card";
+import { KeepAgentsRunningRow, RestartRecoveryRow } from "./restart-recovery-card";
 import { IdleRuntimeCleanupRow } from "./idle-runtime-cleanup-card";
 import { restartDaemonFromSettings, updateDaemonFromSettings } from "./daemon-lifecycle";
+import { UpdateWhenIdleRow } from "@/features/host-presence/update-when-idle/setting-row";
 
 const ThemedRestart = withUnistyles(RotateCw);
 const ThemedUpdate = withUnistyles(ArrowUpToLine);
@@ -236,6 +234,7 @@ function HostStatusBadges({ serverId }: { serverId: string }) {
 }
 
 export function HostConnectionError({ serverId }: { serverId: string }) {
+  const { t } = useTranslation();
   const isFocused = useIsFocused();
   useActiveRefusalHost(serverId, isFocused);
   const snapshot = useHostRuntimeSnapshot(serverId);
@@ -262,7 +261,9 @@ export function HostConnectionError({ serverId }: { serverId: string }) {
       <InlineAlert
         size="sm"
         variant="error"
-        title={connectionError}
+        title={replaceLocalAddresses(connectionError, (kind) =>
+          t(`settings.host.connectionKinds.${kind}`),
+        )}
         testID="host-connection-error"
       />
     </View>
@@ -299,6 +300,7 @@ export function HostDevicesPage({
   children?: ReactNode;
 }) {
   const host = useHostProfile(serverId);
+  const permissions = useSettingsPermissions(serverId);
 
   if (!host) {
     return <HostNotFound />;
@@ -307,7 +309,12 @@ export function HostDevicesPage({
   return (
     <View>
       <HostConnectionError serverId={serverId} />
-      <ConnectedDevicesView serverId={serverId}>{children}</ConnectedDevicesView>
+      <ConnectedDevicesView
+        serverId={serverId}
+        canAdminister={allowsSettingsAction(permissions, "hostAdministration")}
+      >
+        {children}
+      </ConnectedDevicesView>
     </View>
   );
 }
@@ -316,6 +323,7 @@ export function HostToolsPage({ serverId }: { serverId: string }) {
   const { t } = useTranslation();
   const host = useHostProfile(serverId);
   const isConnected = useHostRuntimeIsConnected(serverId);
+  const supportsDefaultSystemPrompt = useHostFeature(serverId, "defaultSystemPrompt");
 
   if (!host) {
     return <HostNotFound />;
@@ -327,6 +335,9 @@ export function HostToolsPage({ serverId }: { serverId: string }) {
         <>
           <SettingsSection title={t("settings.host.tools.instructionsTitle")}>
             <SettingsCard>
+              {supportsDefaultSystemPrompt ? (
+                <HostDefaultSystemPromptRow serverId={serverId} />
+              ) : null}
               <AppendSystemPromptRow serverId={serverId} />
             </SettingsCard>
           </SettingsSection>
@@ -379,12 +390,11 @@ export function HostAgentProfilesPage({
 }
 
 /**
- * Agent software tab of AI & agents: provider installation and updates, profiles and AG-UI.
+ * Agent software tab of AI & agents: provider installation and updates.
  * Runtime limits and cleanup live on Performance, and skills have their own AI & agents tab.
  */
 export function HostProvidersPage({ serverId }: { serverId: string }) {
   const host = useHostProfile(serverId);
-  const isConnected = useHostRuntimeIsConnected(serverId);
 
   if (!host) {
     return <HostNotFound />;
@@ -392,11 +402,8 @@ export function HostProvidersPage({ serverId }: { serverId: string }) {
 
   return (
     <View>
-      <AgentSoftwareSection serverId={serverId}>
-        {isConnected ? <AgentProfilesLinkRow serverId={serverId} /> : null}
-      </AgentSoftwareSection>
+      <AgentSoftwareSection serverId={serverId} />
       <ProviderUpdatesSettingsSection serverId={serverId} />
-      <AgUiProvidersSection serverId={serverId} />
     </View>
   );
 }
@@ -487,11 +494,24 @@ export function HostAgentRuntimeSection({ serverId }: { serverId: string }) {
   return (
     <SettingsSection title={t("settings.host.daemon.runtimeTitle")}>
       <SettingsCard>
+        <KeepAgentsRunningRow serverId={serverId} />
         {supportsResume ? <RestartRecoveryRow serverId={serverId} /> : null}
         <AgentLimitRow serverId={serverId} />
         {supportsIdleCleanup ? <IdleRuntimeCleanupRow serverId={serverId} /> : null}
       </SettingsCard>
     </SettingsSection>
+  );
+}
+
+function UpdateWhenIdleCard({ serverId }: { serverId: string }) {
+  const { config } = useDaemonConfig(serverId);
+  if (config?.updateWhenIdle === undefined) return null;
+  return (
+    <SettingsBlock>
+      <SettingsCard>
+        <UpdateWhenIdleRow serverId={serverId} />
+      </SettingsCard>
+    </SettingsBlock>
   );
 }
 
@@ -513,11 +533,9 @@ export function HostDaemonPage({ serverId }: { serverId: string }) {
 
       {isLocalDaemon ? <LocalDaemonSection /> : null}
 
-      {!isLocalDaemon ? (
-        <SettingsBlock>
-          <UpdateDaemonCard key={host.serverId} host={host} />
-        </SettingsBlock>
-      ) : null}
+      {!isLocalDaemon ? <UpdateDaemonCard key={`update-${host.serverId}`} host={host} /> : null}
+
+      <UpdateWhenIdleCard serverId={serverId} />
 
       <SettingsSection title={t("settings.host.daemon.dangerZone")}>
         <RestartDaemonCard host={host} />
@@ -627,6 +645,10 @@ function RestartDaemonCard({ host }: { host: HostProfile }) {
 
   const handleRestart = useCallback(() => startRestart(false), [startRestart]);
   const handleRestartAndCloseTerminals = useCallback(() => startRestart(true), [startRestart]);
+  // Both buttons read the same so they are the same width; the row says which one closes terminals.
+  const restartLabel = isRestarting
+    ? t("settings.host.daemon.restart.restarting")
+    : t("settings.host.daemon.restart.confirm");
 
   return (
     <SettingsCard testID="host-page-restart-card">
@@ -641,20 +663,23 @@ function RestartDaemonCard({ host }: { host: HostProfile }) {
           disabled={isRestarting || !daemonClient || !isConnected}
           testID="host-page-restart-button"
         >
-          {isRestarting
-            ? t("settings.host.daemon.restart.restarting")
-            : t("settings.host.daemon.restart.confirm")}
+          {restartLabel}
         </Button>
       </SettingsRow>
       {terminalsSurviveRestart ? (
-        <SettingsRow hint={t("settings.host.daemon.restart.closeTerminalsHint")}>
+        <SettingsRow
+          label={t("settings.host.daemon.restart.closeTerminals")}
+          hint={t("settings.host.daemon.restart.closeTerminalsHint")}
+        >
           <Button
             variant="outline"
+            leftIcon={restartIcon}
+            accessibilityLabel={t("settings.host.daemon.restart.closeTerminals")}
             onPress={handleRestartAndCloseTerminals}
             disabled={isRestarting || !daemonClient || !isConnected}
             testID="host-page-restart-close-terminals-button"
           >
-            {t("settings.host.daemon.restart.closeTerminals")}
+            {restartLabel}
           </Button>
         </SettingsRow>
       ) : null}
@@ -676,6 +701,7 @@ function RestartDaemonCard({ host }: { host: HostProfile }) {
 type DaemonUpdateState =
   | { status: "idle" }
   | { status: "complete"; workerVersion: string }
+  | { status: "queued" }
   | { status: "updating"; phase: string }
   | { status: "failed"; title: string; message: string };
 
@@ -780,10 +806,16 @@ function UpdateDaemonCard({ host }: { host: HostProfile }) {
             version: daemonClient.getLastServerInfoMessage()?.version ?? null,
           }),
         })
-          .then(({ workerVersion }) => {
+          .then((result) => {
             unsubscribeRef.current = null;
             unsubscribe();
-            if (isMountedRef.current) setUpdateState({ status: "complete", workerVersion });
+            if (isMountedRef.current) {
+              setUpdateState(
+                "queued" in result
+                  ? { status: "queued" }
+                  : { status: "complete", workerVersion: result.workerVersion },
+              );
+            }
             return undefined;
           })
           .catch((error) => {
@@ -821,49 +853,55 @@ function UpdateDaemonCard({ host }: { host: HostProfile }) {
   const buttonLabel = isUpdating ? updateState.phase : t("settings.host.daemon.update.confirm");
 
   return (
-    <SettingsCard testID="host-page-update-card">
-      <SettingsRow
-        label={t("settings.host.daemon.update.title")}
-        hint={
-          desktopManaged && !supportsSelfUpdate
-            ? t("settings.host.daemon.update.desktopManagedHint")
-            : t("settings.host.daemon.update.hint")
-        }
-      >
-        <Button
-          variant="outline"
-          leftIcon={updateIcon}
-          onPress={handleUpdate}
-          disabled={
-            (desktopManaged && !supportsSelfUpdate) || isUpdating || !daemonClient || !isConnected
+    // The block lives here so that no update to offer leaves no empty space above the next card.
+    <SettingsBlock>
+      <SettingsCard testID="host-page-update-card">
+        <SettingsRow
+          label={t("settings.host.daemon.update.title")}
+          hint={
+            desktopManaged && !supportsSelfUpdate
+              ? t("settings.host.daemon.update.desktopManagedHint")
+              : t("settings.host.daemon.update.hint")
           }
-          testID="host-page-update-button"
         >
-          {buttonLabel}
-        </Button>
-      </SettingsRow>
-      {updateState.status === "complete" ? (
-        <InlineAlert
-          size="sm"
-          variant="success"
-          title={t("desktop.daemon.lifecycle.workerUpdated", {
-            version: updateState.workerVersion,
-          })}
-          description={t("desktop.daemon.lifecycle.supervisorRefresh")}
-        />
-      ) : null}
-      {updateState.status === "failed" ? (
-        <View style={styles.cardAlert}>
+          <Button
+            variant="outline"
+            leftIcon={updateIcon}
+            onPress={handleUpdate}
+            disabled={
+              (desktopManaged && !supportsSelfUpdate) || isUpdating || !daemonClient || !isConnected
+            }
+            testID="host-page-update-button"
+          >
+            {buttonLabel}
+          </Button>
+        </SettingsRow>
+        {updateState.status === "complete" ? (
           <InlineAlert
             size="sm"
-            variant="error"
-            title={updateState.title}
-            description={updateState.message}
-            testID="host-page-update-error"
+            variant="success"
+            title={t("desktop.daemon.lifecycle.workerUpdated", {
+              version: updateState.workerVersion,
+            })}
+            description={t("desktop.daemon.lifecycle.supervisorRefresh")}
           />
-        </View>
-      ) : null}
-    </SettingsCard>
+        ) : null}
+        {updateState.status === "queued" ? (
+          <InlineAlert size="sm" variant="info" title={t("updateWhenIdle.waiting")} />
+        ) : null}
+        {updateState.status === "failed" ? (
+          <View style={styles.cardAlert}>
+            <InlineAlert
+              size="sm"
+              variant="error"
+              title={updateState.title}
+              description={updateState.message}
+              testID="host-page-update-error"
+            />
+          </View>
+        ) : null}
+      </SettingsCard>
+    </SettingsBlock>
   );
 }
 
@@ -901,23 +939,6 @@ function EnableTerminalAgentHooksCard({ serverId }: { serverId: string }) {
         />
       </SettingsRow>
     </SettingsCard>
-  );
-}
-
-/** Agent profiles is its own page (a roster with an editor drawer); this row opens it. */
-function AgentProfilesLinkRow({ serverId }: { serverId: string }) {
-  const { t } = useTranslation();
-  const handleOpen = useCallback(
-    () => router.push(buildSettingsHostSectionRoute(serverId, "agent-profiles")),
-    [serverId],
-  );
-
-  return (
-    <SettingsDetailRow
-      label={t("settings.host.agentProfiles.sectionTitle")}
-      onPress={handleOpen}
-      testID="host-page-agent-profiles-row"
-    />
   );
 }
 

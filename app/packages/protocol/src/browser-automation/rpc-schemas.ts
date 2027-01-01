@@ -74,6 +74,9 @@ export const BROWSER_AUTOMATION_COMMAND_NAMES = [
   "live_input",
   // COMPAT(browserPressGuard): added in v0.2.6, daemon-issued only (never an agent tool).
   "probe_press",
+  // COMPAT(botComputerSignIns): added in 0.2.10, daemon-issued only (never an agent tool).
+  "sign_ins",
+  "sign_out",
 ] as const;
 
 export const BrowserAutomationCommandNameSchema = z.enum(BROWSER_AUTOMATION_COMMAND_NAMES);
@@ -311,7 +314,19 @@ export const BrowserAutomationProbePressCommandSchema = z.object({
   args: BrowserAutomationTabTargetSchema.extend({ input: BrowserAutomationPressInputSchema }),
 });
 
+export const BrowserAutomationSignInsCommandSchema = z.object({
+  command: z.literal("sign_ins"),
+  args: BrowserAutomationTabTargetSchema,
+});
+
+export const BrowserAutomationSignOutCommandSchema = z.object({
+  command: z.literal("sign_out"),
+  args: BrowserAutomationTabTargetSchema.extend({ site: z.string().min(1).max(253) }),
+});
+
 export const BrowserAutomationCommandSchema = z.discriminatedUnion("command", [
+  BrowserAutomationSignInsCommandSchema,
+  BrowserAutomationSignOutCommandSchema,
   ListWorkflowTargetsCommandSchema,
   OpenWorkflowCommandSchema,
   RequestFileDownloadCommandSchema,
@@ -531,6 +546,18 @@ export const BrowserAutomationLogsResultSchema = z.object({
   network: z.array(BrowserAutomationNetworkLogEntrySchema),
 });
 
+/** Host names only: no cookie names or values ever leave the browser. */
+export const BrowserAutomationSignInsResultSchema = z.object({
+  command: z.literal("sign_ins"),
+  browserId: BrowserAutomationBrowserIdSchema,
+  sites: z.array(z.string().max(253)).max(500),
+});
+
+export const BrowserAutomationSignOutResultSchema = z.object({
+  command: z.literal("sign_out"),
+  browserId: BrowserAutomationBrowserIdSchema,
+});
+
 export const BrowserAutomationEvaluateResultSchema = z.object({
   command: z.literal("evaluate"),
   browserId: BrowserAutomationBrowserIdSchema,
@@ -604,6 +631,8 @@ export const BrowserAutomationResultSchema = z.discriminatedUnion("command", [
   BrowserAutomationHoverResultSchema,
   BrowserAutomationDragResultSchema,
   BrowserAutomationLogsResultSchema,
+  BrowserAutomationSignInsResultSchema,
+  BrowserAutomationSignOutResultSchema,
   BrowserAutomationEvaluateResultSchema,
   BrowserAutomationScrollResultSchema,
   BrowserAutomationResizeResultSchema,

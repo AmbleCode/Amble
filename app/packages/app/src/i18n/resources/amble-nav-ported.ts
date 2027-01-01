@@ -17,7 +17,7 @@ import {
 
 export const enNavPorted = {
   sidebar: {
-    sections: { activity: "Activity", sharedApps: "Shared Content" },
+    sections: { activity: "Activity", sharedApps: "Shared" },
     tooltips: sidebarTooltipResources["en"],
   },
   settings: {
@@ -152,7 +152,7 @@ export const enNavPorted = {
       },
     },
     workspaceTools: {
-      back: "Back to previews and tools",
+      back: "Back to tools",
       previewErrorsTitle: "Preview errors",
       previewErrorsSubtitle: "Warnings and errors from the running app",
       newTabHint: "Agent, terminal, preview and more",
@@ -175,7 +175,7 @@ export const enNavPorted = {
 
 export const arNavPorted = {
   sidebar: {
-    sections: { activity: "النشاط", sharedApps: "المحتوى المشترك" },
+    sections: { activity: "النشاط", sharedApps: "المشترك" },
     tooltips: sidebarTooltipResources["ar"],
   },
   settings: {
@@ -308,7 +308,7 @@ export const arNavPorted = {
       chooseComputer: "اختيار جهاز كمبيوتر",
     },
     workspaceTools: {
-      back: "العودة إلى المعاينات والأدوات",
+      back: "العودة إلى الأدوات",
       previewErrorsTitle: "أخطاء المعاينة",
       previewErrorsSubtitle: "التحذيرات والأخطاء من التطبيق قيد التشغيل",
       newTabHint: "وكيل وطرفية ومعاينة والمزيد",
@@ -331,7 +331,7 @@ export const arNavPorted = {
 
 export const esNavPorted = {
   sidebar: {
-    sections: { activity: "Actividad", sharedApps: "Contenido compartido" },
+    sections: { activity: "Actividad", sharedApps: "Compartido" },
     tooltips: sidebarTooltipResources["es"],
   },
   settings: {
@@ -466,7 +466,7 @@ export const esNavPorted = {
       chooseComputer: "Elegir un ordenador",
     },
     workspaceTools: {
-      back: "Volver a vistas previas y herramientas",
+      back: "Volver a herramientas",
       previewErrorsTitle: "Errores de la vista previa",
       previewErrorsSubtitle: "Avisos y errores de la aplicación en ejecución",
       newTabHint: "Agente, terminal, vista previa y más",
@@ -489,7 +489,7 @@ export const esNavPorted = {
 
 export const frNavPorted = {
   sidebar: {
-    sections: { activity: "Activité", sharedApps: "Contenu partagé" },
+    sections: { activity: "Activité", sharedApps: "Partagé" },
     tooltips: sidebarTooltipResources["fr"],
   },
   settings: {
@@ -625,7 +625,7 @@ export const frNavPorted = {
       chooseComputer: "Choisir un ordinateur",
     },
     workspaceTools: {
-      back: "Retour aux aperçus et aux outils",
+      back: "Retour aux outils",
       previewErrorsTitle: "Erreurs d’aperçu",
       previewErrorsSubtitle: "Avertissements et erreurs de l’application en cours",
       newTabHint: "Agent, terminal, aperçu et plus",
@@ -648,7 +648,7 @@ export const frNavPorted = {
 
 export const jaNavPorted = {
   sidebar: {
-    sections: { activity: "アクティビティ", sharedApps: "共有コンテンツ" },
+    sections: { activity: "アクティビティ", sharedApps: "共有" },
     tooltips: sidebarTooltipResources["ja"],
   },
   settings: {
@@ -783,7 +783,7 @@ export const jaNavPorted = {
       chooseComputer: "コンピューターを選択",
     },
     workspaceTools: {
-      back: "プレビューとツールに戻る",
+      back: "ツールに戻る",
       previewErrorsTitle: "プレビューのエラー",
       previewErrorsSubtitle: "実行中のアプリの警告とエラー",
       newTabHint: "エージェント、ターミナル、プレビューなど",
@@ -806,7 +806,7 @@ export const jaNavPorted = {
 
 export const koNavPorted = {
   sidebar: {
-    sections: { activity: "활동", sharedApps: "공유 콘텐츠" },
+    sections: { activity: "활동", sharedApps: "공유" },
     tooltips: sidebarTooltipResources["ko"],
   },
   settings: {
@@ -939,7 +939,7 @@ export const koNavPorted = {
       chooseComputer: "컴퓨터 선택",
     },
     workspaceTools: {
-      back: "미리보기 및 도구로 돌아가기",
+      back: "도구로 돌아가기",
       previewErrorsTitle: "미리보기 오류",
       previewErrorsSubtitle: "실행 중인 앱의 경고 및 오류",
       newTabHint: "에이전트, 터미널, 미리보기 등",
@@ -962,7 +962,7 @@ export const koNavPorted = {
 
 export const ptBRNavPorted = {
   sidebar: {
-    sections: { activity: "Atividade", sharedApps: "Conteúdo compartilhado" },
+    sections: { activity: "Atividade", sharedApps: "Compartilhado" },
     tooltips: sidebarTooltipResources["pt-BR"],
   },
   settings: {
@@ -1097,7 +1097,7 @@ export const ptBRNavPorted = {
       chooseComputer: "Escolher um computador",
     },
     workspaceTools: {
-      back: "Voltar para pré-visualizações e ferramentas",
+      back: "Voltar para ferramentas",
       previewErrorsTitle: "Erros da pré-visualização",
       previewErrorsSubtitle: "Avisos e erros do aplicativo em execução",
       newTabHint: "Agente, terminal, pré-visualização e mais",
@@ -1120,7 +1120,7 @@ export const ptBRNavPorted = {
 
 export const ruNavPorted = {
   sidebar: {
-    sections: { activity: "Активность", sharedApps: "Общий контент" },
+    sections: { activity: "Активность", sharedApps: "Общее" },
     tooltips: sidebarTooltipResources["ru"],
   },
   settings: {
@@ -1254,7 +1254,7 @@ export const ruNavPorted = {
       chooseComputer: "Выбрать компьютер",
     },
     workspaceTools: {
-      back: "Назад к предпросмотру и инструментам",
+      back: "Назад к инструментам",
       previewErrorsTitle: "Ошибки предпросмотра",
       previewErrorsSubtitle: "Предупреждения и ошибки запущенного приложения",
       newTabHint: "Агент, терминал, предпросмотр и другое",
@@ -1277,7 +1277,7 @@ export const ruNavPorted = {
 
 export const zhCNNavPorted = {
   sidebar: {
-    sections: { activity: "活动", sharedApps: "共享内容" },
+    sections: { activity: "活动", sharedApps: "共享" },
     tooltips: sidebarTooltipResources["zh-CN"],
   },
   settings: {
@@ -1409,7 +1409,7 @@ export const zhCNNavPorted = {
       chooseComputer: "选择电脑",
     },
     workspaceTools: {
-      back: "返回预览和工具",
+      back: "返回工具",
       previewErrorsTitle: "预览错误",
       previewErrorsSubtitle: "正在运行的应用的警告和错误",
       newTabHint: "代理、终端、预览等",

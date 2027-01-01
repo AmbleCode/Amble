@@ -12,6 +12,17 @@ import { resolveHostDistribution } from "../../features/host-presence/host-distr
 import { nativeContinuationOptions } from "../../features/providers/provider-keys/index.js";
 import type { CodexContinuationResolver } from "./providers/codex/index.js";
 import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
+import type { ProviderInstanceHooks } from "@getpaseo/plugin/server/provider";
+import {
+  applyInstanceRuntime,
+  createInProcessInstancePort,
+  createInstanceRuntimeClient,
+  type CreateProviderInstancePortInput,
+  type ProviderInstanceOverride,
+  type ProviderInstancePort,
+  type ProviderInstanceRuntime,
+  type ProviderInstanceStorage,
+} from "./provider-instances/index.js";
 import { z } from "zod";
 
 import type {
@@ -112,7 +123,7 @@ export interface ProviderDefinition extends AgentProviderDefinition {
   /** Allows ownership checks even when the profile has no active client. */
   nativeSessionStoreKey?: AgentClient["nativeSessionStoreKey"];
   /** Effective inputs after overrides and inheritance; plugin registrations are owned separately. */
-  configuration: Omit<ResolvedProvider, "createBaseClient" | "contract"> | null;
+  configuration: Omit<ResolvedProvider, "createBaseClient" | "contract" | "instancePort"> | null;
   iconSvg?: string;
   enabled: boolean;
   /**
@@ -128,6 +139,14 @@ export interface ProviderDefinition extends AgentProviderDefinition {
     config: AgentSessionConfig,
     options: ProviderOptions | undefined,
   ) => AgentSessionConfig;
+  /** Resolves how this instance launches and owns its secrets and files. */
+  instancePort?: ProviderInstancePort;
+  /**
+   * The settings a launch of this provider uses: what the user configured plus what the instance
+   * adds. Rejects when the instance cannot resolve (a missing secret), so no caller falls back to
+   * the ambient environment. Clients and usage discovery launch from the same answer.
+   */
+  launchRuntimeSettings: () => Promise<ProviderRuntimeSettings | undefined>;
   createClient: (logger: Logger) => AgentClient;
   resolveCreateConfig: (input: ResolveAgentCreateConfigInput) => ResolveAgentCreateConfigResult;
   isCreateConfigUnattended: (input: AgentCreateConfigUnattendedInput) => boolean;
@@ -158,6 +177,8 @@ export interface RegisteredProviderDefinition extends AgentProviderDefinition {
   requiresConfiguration?: boolean;
   iconSvg?: string;
   supportsLaunchWrap: boolean;
+  /** Present when instances of this provider are configurable (it declares instance hooks). */
+  createInstancePort?: (input: CreateProviderInstancePortInput) => ProviderInstancePort;
   createClient: (logger: Logger, runtimeSettings?: ProviderRuntimeSettings) => AgentClient;
   /** Build on a built-in adapter; the plugin supplies its environment and catalogue. */
   derive?: HostProviderDerivation;
@@ -177,6 +198,10 @@ export interface MovedProviderPlaceholder {
 
 export interface BuildProviderRegistryOptions {
   pluginProviders?: Record<string, RegisteredProviderDefinition>;
+  /** Instance hooks of built-in providers, by provider id. */
+  builtinInstanceHooks?: Record<string, ProviderInstanceHooks>;
+  /** Where instance directories and secrets live. Without it, instances are not configurable. */
+  instanceStorage?: ProviderInstanceStorage;
   /** Providers whose host implementation moved to a plugin; see plugins/migrated-features.ts. */
   movedProviders?: readonly MovedProviderPlaceholder[];
   openCodeAccountRoot?: string;
@@ -250,7 +275,10 @@ interface ResolvedProvider {
   supportsHarnessExperiments?: boolean;
   providerParams?: unknown;
   providerOptions?: ProviderOptions;
-  createBaseClient: (logger: Logger) => AgentClient;
+  instance?: ProviderInstanceOverride;
+  instancePort?: ProviderInstancePort;
+  /** `settings` are the effective launch settings: configured ones plus what the instance added. */
+  createBaseClient: (logger: Logger, settings?: ProviderRuntimeSettings) => AgentClient;
   contract: ProviderContract;
 }
 
@@ -595,6 +623,7 @@ function mergeModelAdditions(
 function bindClientDirectMethods(inner: AgentClient) {
   return {
     shutdown: inner.shutdown?.bind(inner),
+    retire: inner.retire?.bind(inner),
     resolveCreateConfig: inner.resolveCreateConfig?.bind(inner),
     resolveConfiguredModel: inner.resolveConfiguredModel?.bind(inner),
     isCreateConfigUnattended: inner.isCreateConfigUnattended?.bind(inner),
@@ -817,7 +846,7 @@ function createRegistryEntry(
   provider: AgentProvider,
   resolved: ResolvedProvider,
 ): ProviderDefinition {
-  const modelClient = resolved.createBaseClient(logger);
+  const modelClient = resolved.createBaseClient(logger, resolved.runtimeSettings);
   const profileModels = resolveConfiguredModels(provider, modelClient, resolved.profileModels);
   const directParams = resolved.providerParams as Record<string, unknown> | undefined;
   const nativeModelsOnly = requiresNativeModelDiscovery(provider, directParams);
@@ -930,10 +959,18 @@ function createRegistryEntry(
     return { discovered: true, catalog };
   };
 
-  const { createBaseClient: _createBaseClient, contract: _contract, ...configuration } = resolved;
+  const {
+    createBaseClient: _createBaseClient,
+    contract: _contract,
+    instancePort,
+    ...configuration
+  } = resolved;
   return {
     ...resolved.definition,
-    nativeSessionStoreKey: modelClient.nativeSessionStoreKey?.bind(modelClient),
+    ...(instancePort ? { instancePort } : {}),
+    launchRuntimeSettings: async () =>
+      launchSettings(resolved, await instancePort?.resolveRuntime()),
+    nativeSessionStoreKey: sessionStoreKey(modelClient, instancePort),
     catalogRefresh:
       resolved.definition.catalogRefresh ?? modelClient.catalogRefresh ?? "background",
     configuration,
@@ -1017,7 +1054,18 @@ function createResolvedProviderClient(
   provider: AgentProvider,
   resolved: ResolvedProvider,
 ): AgentClient {
-  const inner = resolved.createBaseClient(logger);
+  const inner = resolved.instancePort
+    ? createInstanceRuntimeClient({
+        port: resolved.instancePort,
+        createClient: (runtime) =>
+          resolved.createBaseClient(logger, launchSettings(resolved, runtime)),
+      })
+    : resolved.createBaseClient(logger, resolved.runtimeSettings);
+  // Account setup launches with the settings at hand, without the instance's own directory or
+  // secrets: offered on a configured instance it would sign in the default account instead.
+  if (resolved.instance?.instanceDir || resolved.instance?.instanceSettings) {
+    inner.createNativeAccountSetup = undefined;
+  }
   const profileModels = resolveConfiguredModels(provider, inner, resolved.profileModels);
   const additionalModels = resolveConfiguredModels(provider, inner, resolved.additionalModels);
   const hasModelOverrides = profileModels.length > 0 || additionalModels.length > 0;
@@ -1066,6 +1114,68 @@ function adapterProviderParams(params: unknown): unknown {
   return adapterParams;
 }
 
+/** An instance with its own directory names its store from that directory, not the default one. */
+function sessionStoreKey(
+  client: AgentClient,
+  port: ProviderInstancePort | undefined,
+): AgentClient["nativeSessionStoreKey"] {
+  const providerKey = client.nativeSessionStoreKey?.bind(client);
+  if (!providerKey || !port?.directory) return providerKey;
+  const { directory, env } = port;
+  return () => providerKey({ directory, env });
+}
+
+/** What a launch uses: the configured settings, plus the instance's contribution once resolved. */
+function launchSettings(
+  resolved: ResolvedProvider,
+  runtime: ProviderInstanceRuntime | undefined,
+): ProviderRuntimeSettings | undefined {
+  return runtime
+    ? applyInstanceRuntime(resolved.runtimeSettings, runtime)
+    : resolved.runtimeSettings;
+}
+
+type InstancePortFactory = NonNullable<RegisteredProviderDefinition["createInstancePort"]>;
+
+/** How a provider builds instance ports: built-in hooks, or the hooks its plugin registered. */
+function instancePortFactory(
+  providerId: string,
+  options: Pick<BuildProviderRegistryOptions, "builtinInstanceHooks" | "pluginProviders">,
+): InstancePortFactory | undefined {
+  const hooks = options.builtinInstanceHooks?.[providerId];
+  if (hooks) return (input) => createInProcessInstancePort({ ...input, hooks });
+  return options.pluginProviders?.[providerId]?.createInstancePort;
+}
+
+/**
+ * The port for one configured instance. A provider that declares instance hooks always has one;
+ * any other gets one only when the user configured an instance, so its files and secrets can be
+ * cleaned up when the instance is deleted.
+ */
+function resolveInstance(input: {
+  id: string;
+  baseProvider: string;
+  createPort: InstancePortFactory | undefined;
+  override: ProviderOverride | undefined;
+  storage: ProviderInstanceStorage | undefined;
+  /** The base is not registered, so it may hold secrets for this instance. */
+  baseMissing?: boolean;
+}): { instance: ProviderInstanceOverride; instancePort: ProviderInstancePort } | undefined {
+  const { id, baseProvider, createPort, override, storage } = input;
+  const configured = override?.instanceDir === true || override?.instanceSettings !== undefined;
+  if (!storage || (!createPort && !configured && !input.baseMissing)) return undefined;
+  const instance: ProviderInstanceOverride = {
+    ...(override?.instanceDir ? { instanceDir: true } : {}),
+    ...(override?.instanceSettings ? { instanceSettings: override.instanceSettings } : {}),
+    ...(override?.env ? { env: override.env } : {}),
+  };
+  const portInput = { id, baseProvider, override: instance, storage };
+  return {
+    instance,
+    instancePort: createPort ? createPort(portInput) : createInProcessInstancePort(portInput),
+  };
+}
+
 function buildResolvedBuiltinProviders(
   providerOverrides: Record<string, ProviderOverride>,
   runtimeSettings: AgentProviderRuntimeSettingsMap | undefined,
@@ -1084,6 +1194,9 @@ function buildResolvedBuiltinProviders(
     | "resolveCopilotContinuation"
     | "resolveOpenCodeContinuation"
     | "linkOpenCodeSnapshot"
+    | "builtinInstanceHooks"
+    | "pluginProviders"
+    | "instanceStorage"
   >,
   isDev: boolean,
 ): Map<string, ResolvedProvider> {
@@ -1116,8 +1229,15 @@ function buildResolvedBuiltinProviders(
       derivedFromProviderId: null,
       providerParams: override?.params,
       providerOptions: configuredProviderOptions(override),
-      createBaseClient: (logger) =>
-        factory(logger, mergedRuntimeSettings, {
+      ...resolveInstance({
+        id: definition.id,
+        baseProvider: definition.id,
+        createPort: instancePortFactory(definition.id, options),
+        override,
+        storage: options.instanceStorage,
+      }),
+      createBaseClient: (logger, settings) =>
+        factory(logger, settings, {
           workspaceGitService: options.workspaceGitService,
           managedProcesses: options.managedProcesses,
           ompRuntime: options.ompRuntime,
@@ -1163,6 +1283,9 @@ function addDerivedProviders(
     | "resolveCopilotContinuation"
     | "resolveOpenCodeContinuation"
     | "linkOpenCodeSnapshot"
+    | "builtinInstanceHooks"
+    | "pluginProviders"
+    | "instanceStorage"
   >,
 ): void {
   for (const [providerId, override] of Object.entries(providerOverrides)) {
@@ -1282,9 +1405,22 @@ function addDerivedProviders(
     const baseProviderId = override.extends;
     const baseProvider = resolvedProviders.get(baseProviderId);
     if (!baseProvider) {
-      throw new Error(
-        `Custom provider '${providerId}' extends unknown provider '${baseProviderId}'`,
+      // A named copy's base can be a plugin that is not loaded yet, or is offline.
+      if (!override.label) {
+        throw new Error(
+          `Custom provider '${providerId}' extends unknown provider '${baseProviderId}'`,
+        );
+      }
+      resolvedProviders.set(
+        providerId,
+        createMissingBasePlaceholder({
+          providerId,
+          baseProviderId,
+          override,
+          storage: options.instanceStorage,
+        }),
       );
+      continue;
     }
 
     const mergedRuntimeSettings = mergeRuntimeSettings(
@@ -1292,7 +1428,8 @@ function addDerivedProviders(
       toRuntimeSettings(override),
     );
     const baseDefinition = baseProvider.definition;
-    const baseFactory = getProviderClientFactory(baseProviderId);
+    const pluginBase = options.pluginProviders?.[baseProviderId];
+    const baseFactory = pluginBase ? undefined : getProviderClientFactory(baseProviderId);
     const providerParams = override.params ?? baseProvider.providerParams;
 
     resolvedProviders.set(providerId, {
@@ -1305,8 +1442,16 @@ function addDerivedProviders(
       derivedFromProviderId: baseProviderId,
       providerParams,
       providerOptions: configuredProviderOptions(override) ?? baseProvider.providerOptions,
-      createBaseClient: (logger) =>
-        baseFactory(logger, mergedRuntimeSettings, {
+      ...resolveInstance({
+        id: providerId,
+        baseProvider: baseProviderId,
+        createPort: instancePortFactory(baseProviderId, options),
+        override,
+        storage: options.instanceStorage,
+      }),
+      createBaseClient: (logger, settings) => {
+        if (!baseFactory) return pluginBase!.createClient(logger, settings);
+        return baseFactory(logger, settings, {
           managedProcesses: options.managedProcesses,
           ompRuntime: options.ompRuntime,
           openCodeBridge: options.openCodeBridge,
@@ -1328,7 +1473,8 @@ function addDerivedProviders(
           resolveCopilotContinuation: options.resolveCopilotContinuation,
           resolveOpenCodeContinuation: options.resolveOpenCodeContinuation,
           linkOpenCodeSnapshot: options.linkOpenCodeSnapshot,
-        }),
+        });
+      },
       contract: baseProvider.contract,
     });
   }
@@ -1366,6 +1512,7 @@ function applyStoreProviderPolicy(
     provider.contract = UNSUPPORTED_PROVIDER_CONTRACT;
     provider.providerOptions = undefined;
     provider.definition = { ...provider.definition, modes: [], defaultModeId: "build" };
+    provider.instancePort = undefined;
     provider.createBaseClient = () =>
       new StoreInProcessAgentClient({
         provider: id,
@@ -1422,11 +1569,14 @@ export function buildProviderRegistry(
       derivedFromProviderId: null,
       providerParams: override?.params,
       providerOptions: configuredProviderOptions(override),
-      createBaseClient: (clientLogger) =>
-        definition.createClient(
-          clientLogger,
-          mergeRuntimeSettings(options?.runtimeSettings?.[provider], toRuntimeSettings(override)),
-        ),
+      ...resolveInstance({
+        id: provider,
+        baseProvider: provider,
+        createPort: instancePortFactory(provider, options),
+        override,
+        storage: options.instanceStorage,
+      }),
+      createBaseClient: (clientLogger, settings) => definition.createClient(clientLogger, settings),
       contract: {
         optionsSchema: z.record(z.string(), z.json()),
         supportsLaunchWrap: definition.supportsLaunchWrap,
@@ -1612,6 +1762,58 @@ const MOVED_PROVIDER_CAPABILITIES = {
  * The entry a moved provider keeps while its owner plugin is absent: visible to settings so the
  * person sees what to install, never offered by a model picker, and unable to start a session.
  */
+/**
+ * A provider whose base is not registered stays listed with the reason, and keeps a port so
+ * deleting it still removes its saved files and secrets.
+ */
+function createMissingBasePlaceholder(input: {
+  providerId: string;
+  baseProviderId: string;
+  override: ProviderOverride;
+  storage: ProviderInstanceStorage | undefined;
+}): ResolvedProvider {
+  const { providerId, baseProviderId, override, storage } = input;
+  const message = `Custom provider '${providerId}' extends unknown provider '${baseProviderId}'`;
+  const unavailable = async (): Promise<never> => {
+    throw new Error(message);
+  };
+  return {
+    definition: {
+      id: providerId,
+      label: override.label ?? providerId,
+      description: override.description ?? message,
+      defaultModeId: null,
+      modes: [],
+    },
+    runtimeSettings: toRuntimeSettings(override),
+    profileModels: override.models ?? [],
+    additionalModels: override.additionalModels ?? [],
+    profileModelsAreAdditive: false,
+    enabled: override.enabled !== false,
+    derivedFromProviderId: null,
+    providerOptions: configuredProviderOptions(override),
+    ...resolveInstance({
+      id: providerId,
+      baseProvider: baseProviderId,
+      createPort: undefined,
+      override,
+      storage,
+      baseMissing: true,
+    }),
+    createBaseClient: () => ({
+      provider: providerId,
+      capabilities: { ...MOVED_PROVIDER_CAPABILITIES },
+      createSession: unavailable,
+      resumeSession: unavailable,
+      fetchCatalog: unavailable,
+      isAvailable: async () => false,
+      checkAvailability: async () => ({ status: "error", message }),
+      getDiagnostic: async () => ({ diagnostic: message }),
+    }),
+    contract: UNSUPPORTED_PROVIDER_CONTRACT,
+  };
+}
+
 function createMovedProviderPlaceholder(moved: MovedProviderPlaceholder): ResolvedProvider {
   const message = `${moved.label} is now a plugin. Install it to use ${moved.label}.`;
   const unavailable = async (): Promise<never> => {

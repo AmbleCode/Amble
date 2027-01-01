@@ -95,6 +95,8 @@ export type SourceInferenceResult = RemoteModelOutput;
 export interface SourceInferenceRequest {
   provider: string;
   model: string;
+  /** Reasoning effort: one of the model's own thinking options. */
+  thinkingOptionId?: string;
   input: RemoteModelInput;
   /** Pictures for the last user message; only adapters that prove picture input accept them. */
   images?: readonly { mimeType: string; data: string }[];
@@ -448,14 +450,15 @@ async function resolveAdmission(
   } finally {
     request.signal?.removeEventListener("abort", cancelCatalog);
   }
-  if (
-    !catalog.some(
-      (entry) =>
-        entry.provider === request.provider &&
-        entry.id === request.model &&
-        entry.isSelectable !== false,
-    )
-  )
+  const entry = catalog.find(
+    (candidate) =>
+      candidate.provider === request.provider &&
+      candidate.id === request.model &&
+      candidate.isSelectable !== false,
+  );
+  if (!entry) fail("SOURCE_DENIED", "catalog");
+  const effort = request.thinkingOptionId;
+  if (effort && !entry.thinkingOptions?.some((option) => option.id === effort))
     fail("SOURCE_DENIED", "catalog");
   let config: ReturnType<SourceWorkerDependencies["getInferenceConfig"]>;
   try {
@@ -635,6 +638,7 @@ async function executeSourceSession(
       {
         provider: request.provider,
         model: request.model,
+        ...(request.thinkingOptionId ? { thinkingOptionId: request.thinkingOptionId } : {}),
         cwd: scratch,
         internal: true,
         // The adapter enforces isolation from this flag, so a source session can
@@ -799,6 +803,7 @@ export async function completeSourceInference(
       return await completeOpenAiRemoteInference({
         apiKey: admission.apiKey!,
         model: request.model,
+        ...(request.thinkingOptionId ? { effort: request.thinkingOptionId } : {}),
         request: admission.input,
         ...(request.images ? { images: request.images } : {}),
         signal: request.signal,

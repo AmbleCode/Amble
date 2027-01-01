@@ -24,16 +24,20 @@ import { sideChatResources } from "@/i18n/resources/side-chat";
 import { projectRemovalSchedulesResources } from "@/i18n/resources/project-removal-schedules";
 import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
+import { exploreResources } from "@/i18n/resources/explore";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
 import { contextHandoffSettingResources } from "@/i18n/resources/context-handoff-setting";
-import { generativeUiCardsResources } from "@/i18n/resources/generative-ui-cards";
+import { chatRecapCompactResources } from "@/i18n/resources/chat-recap-compact";
+import { previewSimulatorControlResources } from "@/i18n/resources/preview-simulator-control";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
 import { browserPushResources } from "@/i18n/resources/browser-push";
 import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
+import { chatPillsResources } from "@/i18n/resources/chat-pills";
 import { settingsTabsResources } from "@/i18n/resources/settings-tabs";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
+import { updateWhenIdleResources } from "@/i18n/resources/update-when-idle";
 import { connectorOutcomeResources } from "@/i18n/resources/connector-outcome";
 import { queueReceiptResources } from "@/i18n/resources/queue-receipt";
 import { simulatorsResources } from "@/i18n/resources/simulators";
@@ -53,6 +57,7 @@ import { phoneActionsResources } from "@/i18n/resources/phone-actions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
 import { desktopBackgroundResources } from "@/i18n/resources/desktop-background";
+import { discordPresenceResources } from "@/i18n/resources/discord-presence";
 import { appBackgroundResources } from "@/i18n/resources/app-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { remoteAudioQualityResources } from "@/i18n/resources/remote-audio-quality";
@@ -73,13 +78,16 @@ export const arDelta = {
   botsHeadings: botsHeadingsResources.ar,
   replySpeed: replySpeedResources.ar,
   contextHandoffSetting: contextHandoffSettingResources.ar,
-  generativeUiCards: generativeUiCardsResources.ar,
+  chatRecapCompact: chatRecapCompactResources.ar,
+  previewSimulatorControl: previewSimulatorControlResources.ar,
   failedReply: failedReplyResources.ar,
   builtInTools: builtInToolsResources.ar,
   botCostHistory: botCostHistoryResources["ar"],
+  chatPills: chatPillsResources["ar"],
   settingsTabs: settingsTabsResources.ar,
   browserPush: browserPushResources["ar"],
   agentLimit: agentLimitResources.ar,
+  updateWhenIdle: updateWhenIdleResources.ar,
   connectorOutcome: connectorOutcomeResources.ar,
   queueReceipt: queueReceiptResources.ar,
   simulators: simulatorsResources.ar,
@@ -105,6 +113,7 @@ export const arDelta = {
   remoteDesktopSession: remoteDesktopSessionResources.ar,
   remoteDesktopViewer: remoteDesktopViewerResources.ar,
   appBackground: appBackgroundResources.ar,
+  discordPresence: discordPresenceResources.ar,
   recoveredDatabase: recoveredDatabaseResources.ar,
   shareIn: shareInResources["ar"],
   sharedChat: sharedChatResources["ar"],
@@ -147,6 +156,7 @@ export const arDelta = {
     },
   },
   settings: {
+    explore: exploreResources.ar,
     sections: {
       watch: "Apple Watch",
     },
@@ -164,6 +174,7 @@ export const arDelta = {
           japanese: "اليابانية",
           portuguese: "البرتغالية",
           chinese: "الصينية",
+          german: "الألمانية",
         },
         addonHint:
           "يبدو طبيعيًا مع إضافة النطق. بدونها، يقرأ Amble النص اللاتيني بنطق إنجليزي ولا يستطيع قراءة الكتابة الهندية.",
@@ -179,14 +190,13 @@ export const arDelta = {
       skills: {
         uninstallMessage: "يزيل جميع مهارات تنسيق Amble من ~/.agents ، ~/.claude ، ~/.codex.",
         library: {
-          title: "مكتبة المهارات",
+          title: "المهارات الاختيارية",
           intro: "مهارات جاهزة لوكلائك. لا تعمل أي مهارة حتى تضيفها.",
           builtIn: "مدمجة",
           optional: "اختيارية",
           add: "إضافة",
           view: "عرض",
           hide: "إخفاء",
-          needsHermes: "تتطلب تثبيت Hermes Agent.",
           confirmTitle: "إضافة {{name}}؟",
           confirmMessage:
             "سيتمكن وكلاؤك على {{computer}} من استخدام هذه المهارة. لا يُحمَّل سوى اسمها ووصفها حتى تُستخدم.",

@@ -102,14 +102,38 @@ export function setCarPlayPlaysSounds(enabled: boolean): void {
   void module?.setCarPlayPlaysSounds(enabled).catch(() => {});
 }
 
+/** A tap in the car's Inbox: talk to an agent, or answer what it asks. */
+function inboxActionOf(payload: Record<string, unknown>): CarPlayAction | null {
+  const id = (field: unknown) =>
+    typeof field === "string" && field.length > 0 && field.length <= 200 ? field : null;
+  const jobId = id(payload.jobId);
+  if (!jobId) return null;
+  if (payload.type === "talk") return { type: "talk", jobId };
+  const requestId = id(payload.requestId);
+  const choiceId = id(payload.choiceId);
+  return requestId && choiceId ? { type: "answer", jobId, requestId, choiceId } : null;
+}
+
+function voiceChoiceActionOf(payload: Record<string, unknown>): CarPlayAction | null {
+  const id = (field: unknown) =>
+    typeof field === "string" && field.length > 0 && field.length <= 200 ? field : null;
+  const botId = id(payload.botId);
+  const voiceId = id(payload.voiceId);
+  return botId && voiceId ? { type: "selectVoice", botId, voiceId } : null;
+}
+
 function actionOf(payload: Record<string, unknown>): CarPlayAction | null {
   const id = (field: unknown) =>
     typeof field === "string" && field.length > 0 && field.length <= 200 ? field : null;
   switch (payload.type) {
     case "listen":
       return { type: "listen" };
-    case "newCall":
-      return { type: "newCall" };
+    case "newCall": {
+      // A tap on a Bot names it; New voice call leaves the choice to the phone.
+      if (payload.botId === undefined) return { type: "newCall" };
+      const botId = id(payload.botId);
+      return botId ? { type: "newCall", botId } : null;
+    }
     case "toggleMicrophone":
       return { type: "toggleMicrophone" };
     case "stopReply":
@@ -120,10 +144,19 @@ function actionOf(payload: Record<string, unknown>): CarPlayAction | null {
       const chatId = id(payload.chatId);
       return chatId ? { type: "openChat", chatId } : null;
     }
+    case "shortcut": {
+      const shortcutId = id(payload.shortcutId);
+      return shortcutId ? { type: "shortcut", shortcutId } : null;
+    }
+    case "talk":
+    case "answer":
+      return inboxActionOf(payload);
     case "selectBot": {
       const botId = id(payload.botId);
       return botId ? { type: "selectBot", botId } : null;
     }
+    case "selectVoice":
+      return voiceChoiceActionOf(payload);
     case "selectHost": {
       const hostId = id(payload.hostId);
       return hostId ? { type: "selectHost", hostId } : null;

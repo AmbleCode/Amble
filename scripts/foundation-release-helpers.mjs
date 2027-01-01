@@ -11,7 +11,7 @@ import { windowsInstallerName } from './foundation-desktop-updates.mjs';
 // (`release:desktop`) was removed with the legacy app in legacy-retirement
 // Phase 7. These exports remain because foundation packaging consumes them.
 
-export const releaseRepository = 'AmbleCode/amble-releases';
+export const releaseRepository = 'AmbleCode/Amble';
 const root = fileURLToPath(new URL('../', import.meta.url));
 
 export function parseReleaseArguments(args, currentVersion) {

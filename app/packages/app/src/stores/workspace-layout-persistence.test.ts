@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { indexedDB, IDBKeyRange } from "fake-indexeddb";
 import { expect, it } from "vitest";
 import type { StateStorage } from "zustand/middleware";
@@ -391,4 +392,39 @@ it("hydrates legacy plugin tabs without params or identityKey and round-trips pa
       },
     ]),
   );
+});
+
+it("loads a layout that saved the removed Git history tab, without it", async () => {
+  const historyTab = { tabId: "git_history", target: { kind: "git_history" }, createdAt: 1 };
+  const filesTab = { tabId: "files", target: { kind: "files" }, createdAt: 2 };
+  const pane = (id: string, tabs: (typeof historyTab | typeof filesTab)[]) => ({
+    kind: "pane",
+    pane: { id, tabIds: tabs.map((tab) => tab.tabId), focusedTabId: "git_history", tabs },
+  });
+  const persisted = {
+    version: 3,
+    state: {
+      layoutByWorkspace: {
+        "server:mixed": {
+          root: pane("main", [historyTab, filesTab]),
+          focusedPaneId: "main",
+        },
+        "server:only": { root: pane("main", [historyTab]), focusedPaneId: "main" },
+      },
+    },
+  };
+  const store = createWorkspaceLayoutStore(undefined, {
+    getItem: () => JSON.stringify(persisted),
+    setItem: () => {},
+    removeItem: () => {},
+  });
+  await store.persist.rehydrate();
+  const kinds = (key: string) =>
+    collectAllTabs(store.getState().layoutByWorkspace[key].root).map((tab) => tab.target.kind);
+  // The store adds its own default tabs; the saved Files tab survives and nothing stands in.
+  expect(kinds("server:mixed")).toContain("files");
+  expect(kinds("server:mixed")).not.toContain("git_history");
+  expect(kinds("server:mixed")).not.toContain("draft");
+  expect(kinds("server:only")).not.toContain("git_history");
+  expect(kinds("server:only")).not.toContain("draft");
 });

@@ -290,8 +290,8 @@ test(
           lastUserMessageAt: null,
           title: isNeedle ? "Relay Lead" : `Worker ${index}`,
           labels: isNeedle
-            ? { role: "lead", "paseo.open-agent-tab.ui": "true" }
-            : { "paseo.open-agent-tab.ui": "true" },
+            ? { role: "lead", "amble.open-agent-tab.ui": "true" }
+            : { "amble.open-agent-tab.ui": "true" },
           lastStatus: isNeedle ? "idle" : "idle",
           ...(isNeedle
             ? {

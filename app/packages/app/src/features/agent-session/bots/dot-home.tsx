@@ -35,7 +35,7 @@ import { addDot, setDefaultSpace, setBotSpaceAccess } from "./actions";
 import { PendingSpaceGrantActions, useSpaceGrants, type SpaceGrantPorts } from "./owner-approvals";
 import { BotRunScheduleSetting, rememberBotRunSchedule } from "./run-schedule";
 import { BotHandoffRuleSetting } from "./handoff-rules/setting";
-import { resolveDotComputerServerId } from "./computer/resolve-computer";
+import { botVoiceComputerId, resolveDotComputerServerId } from "./computer/resolve-computer";
 import { DotMascot } from "./mascot";
 import { CreateBotSheet, type CreateBotValues } from "./create-bot";
 import { BotLookPicker } from "./bot-look-picker";
@@ -53,12 +53,14 @@ import { BotComputerList } from "./computer-list";
 import { botsComputerSettingsKeys } from "./computer/computer-pane-keys";
 import { BotConnectionSection } from "./settings/connection-section";
 import { useBotSettingsCapabilities, type BotSettingsHostPort } from "./settings/bot-settings-host";
+import { useBotSettingsHost } from "./bot-pause/use-bot-pause";
 import { BotManageSection } from "./settings/manage-section";
 import { duplicateBot, duplicateName } from "./settings/model";
 import { useBotsRosterPreferences } from "./settings/roster-preferences";
 import { BotStatusSection } from "./settings/status-section";
 import { BotCostSection } from "./cost-history/section";
 import { BotTokensSection } from "./cost-history/tokens-view";
+import { BotRecentLooksSection } from "./recent-looks/section";
 import { PaneRows, PaneSurfaceProvider } from "./settings/pane-rows";
 import { voiceSummary } from "./settings/summaries";
 import {
@@ -107,6 +109,8 @@ export type SpecialistSettingsGroup =
   | "conversations";
 
 export interface BotSettingsTools {
+  /** Opens the Bot's apps and tools, which are kept in Settings > Bots. */
+  connections?(): void;
   memories?(): void;
   research?(): void;
   schedules?(): void;
@@ -342,12 +346,7 @@ export function DotSettings({
   // Computer voices (Kokoro, OpenAI) read aloud through the bot's computer, so they work on any device.
   // Older Bots (Chats coordinators) have no model or profile binding; fall back to the computer
   // they run on, as the rest of these settings do.
-  const hostVoices = useHostKokoroVoices(
-    dot.profileBinding?.serverId ??
-      dot.modelBinding?.serverId ??
-      dot.computerBinding?.serverId ??
-      resolveDotComputerServerId(dot, data.chats, data.runsOn),
-  );
+  const hostVoices = useHostKokoroVoices(botVoiceComputerId(dot, data));
   const speechAvailable = deviceSpeechAvailable || hostVoices.length > 0;
   const deviceVoices = useMemo(
     () => [...hostVoices, ...(deviceSpeechAvailable ? deviceOnlyVoices : [])],
@@ -525,6 +524,7 @@ export function DotSettings({
   const botServerId = modelHost ?? dot.computerBinding?.serverId ?? computerServerId ?? null;
   const costServerId = computerServerId ?? botServerId;
   const capabilities = useBotSettingsCapabilities(botServerId);
+  const settingsHost = useBotSettingsHost(dot.id, data.chats, botServerId, tools?.settingsHost);
   const rosterPreferences = useBotsRosterPreferences();
   const ring = useIncomingCallPrefsStore(
     (state) => incomingCallSettingFor(state.settings, dot) === "ring",
@@ -803,6 +803,15 @@ export function DotSettings({
       ) : null}
     </SettingsSection>
   );
+  const connectionsRow = tools?.connections ? (
+    <SettingsCard>
+      <SettingsDetailRow
+        label={t("Connections and tools")}
+        onPress={tools.connections}
+        testID="bot-settings-connections-open"
+      />
+    </SettingsCard>
+  ) : null;
   const permissionsSection = (
     <>
       {rulesSection}
@@ -835,7 +844,7 @@ export function DotSettings({
       dot={dot}
       preferences={rosterPreferences}
       capabilities={capabilities}
-      port={tools?.settingsHost}
+      port={settingsHost}
       onDuplicate={duplicate}
       duplicateResult={duplicateResult}
     />
@@ -847,14 +856,16 @@ export function DotSettings({
       <View key={dot.id} ref={contentRef} collapsable={false} style={styles.section}>
         {identitySection}
         {places ? chatsSection : null}
-        <BotStatusSection capabilities={capabilities} port={tools?.settingsHost} />
+        <BotStatusSection capabilities={capabilities} port={settingsHost} />
         {actions.renderSharingControls?.(dot, visible)}
         {permissionsSection}
+        {connectionsRow}
         <SettingsSection title={t("Where it runs")} testID="bot-settings-runs">
           <PaneRows>{computerRow}</PaneRows>
         </SettingsSection>
         <BotCostSection botId={dot.id} serverId={costServerId} />
         <BotTokensSection botId={dot.id} serverId={costServerId} />
+        <BotRecentLooksSection botId={dot.id} serverId={costServerId} chats={data.chats} />
         <BotConnectionSection dot={dot} serverId={botServerId} />
         <SettingsSection title={t("What it works on")} testID="bot-settings-context">
           <PaneRows>
@@ -915,7 +926,7 @@ export function DotSettings({
                   <PetSettings choice={dot.mascot} botId={dot.id} />
                   {voiceRow}
                   {callRulesSection}
-                  <BotStatusSection capabilities={capabilities} port={tools?.settingsHost} />
+                  <BotStatusSection capabilities={capabilities} port={settingsHost} />
                   {managementSection}
                   {trail}
                 </>
@@ -924,6 +935,7 @@ export function DotSettings({
                 <>
                   {computerRow}
                   {permissionsSection}
+                  {connectionsRow}
                   <BotConnectionSection dot={dot} serverId={botServerId} />
                   {places?.knowledge.length || tools?.memories || tools?.research ? (
                     <SettingsSection title={t("Memory and research")}>
@@ -952,6 +964,11 @@ export function DotSettings({
                   {routineSection}
                   <BotCostSection botId={dot.id} serverId={costServerId} />
                   <BotTokensSection botId={dot.id} serverId={costServerId} />
+                  <BotRecentLooksSection
+                    botId={dot.id}
+                    serverId={costServerId}
+                    chats={data.chats}
+                  />
                 </>
               ),
             }}

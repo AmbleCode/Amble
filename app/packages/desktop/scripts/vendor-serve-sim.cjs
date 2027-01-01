@@ -1,6 +1,7 @@
 /**
- * Builds the pinned serve-sim native addon for live Apple Simulator video and touch
- * (Apache-2.0, https://github.com/EvanBacon/serve-sim) as dist/serve-sim-arm64. It is compiled
+ * Builds the pinned serve-sim native addon for live Apple Simulator video and touch, and the
+ * helper that runs inside an iPhone Duo Simulator to fold it (Apache-2.0,
+ * https://github.com/EvanBacon/serve-sim) into dist/serve-sim-arm64. Both are compiled
  * from the pinned source archive on an Apple silicon Mac with Xcode and Node, so other targets
  * ship without it. The preview falls back to simctl and XCTest where it is absent.
  */
@@ -15,6 +16,8 @@ const URL = `https://github.com/EvanBacon/serve-sim/archive/${REVISION}.tar.gz`;
 const SHA256 = "87f0865478f5acedc6db4860bee7d511d4c8bffa08546ecde434355c2eace6c1";
 const NODE_SWIFT = "1.5.1";
 const ADDON = "serve-sim-native.node";
+// The guest program that folds and turns an iPhone Duo Simulator.
+const DUO_HELPER = "serve-sim-duo-hid";
 // serve-sim builds with `swift build --build-system swiftbuild`, which needs Swift 6.2 (Xcode 26).
 const MIN_XCODE_MAJOR = 26;
 
@@ -81,16 +84,27 @@ async function vendorServeSim(arch, desktop = path.resolve(__dirname, "..")) {
       path.join(pkg, "node_modules", "node-swift"),
       { recursive: true },
     );
+    const env = { ...serveSimBuildEnv(process.env), SERVE_SIM_ARCH: "arm64" };
     execFileSync("bash", [path.join(pkg, "Sources", "SimNative", "build.sh")], {
       cwd: pkg,
       stdio: "inherit",
-      env: { ...serveSimBuildEnv(process.env), SERVE_SIM_ARCH: "arm64" },
+      env,
     });
+    const duoOut = path.join(pkg, "dist", "simduo");
+    execFileSync("bash", [path.join(pkg, "Sources", "SimDuoHID", "build.sh"), duoOut], {
+      cwd: pkg,
+      stdio: "inherit",
+      env,
+    });
+    const duoHelper = path.join(duoOut, DUO_HELPER);
+    if (!fs.existsSync(duoHelper)) throw new Error("serve-sim did not produce its Duo helper.");
     const built = path.join(pkg, "dist", "native", ADDON);
     if (!fs.existsSync(built)) throw new Error("serve-sim did not produce its addon.");
     fs.rmSync(target, { recursive: true, force: true });
     fs.mkdirSync(target, { recursive: true });
     fs.copyFileSync(built, path.join(target, ADDON));
+    fs.copyFileSync(duoHelper, path.join(target, DUO_HELPER));
+    fs.chmodSync(path.join(target, DUO_HELPER), 0o755);
     fs.copyFileSync(
       path.join(desktop, "assets", "serve-sim-LICENSE.txt"),
       path.join(target, "LICENSE"),

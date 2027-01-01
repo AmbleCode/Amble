@@ -53,7 +53,11 @@ export function NativeBuildTimelineView({
         </Button>
       )}
       {expanded ? (
-        <ScrollView style={embedded ? styles.fill : styles.steps} nestedScrollEnabled>
+        <ScrollView
+          style={embedded ? styles.fill : styles.steps}
+          contentContainerStyle={styles.attempts}
+          nestedScrollEnabled
+        >
           <TimelineAttempt attempt={snapshot.current} label="Current attempt" />
           <TimelineAttempt attempt={snapshot.previous} label="Previous attempt" />
           {snapshot.truncated ? (
@@ -87,6 +91,7 @@ function TimelineAttempt({
 const styles = StyleSheet.create((theme) => ({
   container: { gap: theme.spacing[2], flexShrink: 1 },
   steps: { maxHeight: theme.spacing[8] * 7, flexShrink: 1 },
+  attempts: { gap: theme.spacing[4] },
   fill: { flex: 1 },
   note: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   message: { color: theme.colors.foreground, fontSize: theme.fontSize.sm },

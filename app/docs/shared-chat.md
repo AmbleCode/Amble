@@ -129,8 +129,10 @@ When it ends:
   works from "Paste pairing link", so a person who was sent a link can always join.
 
 - **SC-G0 There is no separate Shared chat page.** Joining and the list of joined chats are in
-  Settings > Shared chats; each joined chat is a row in the sidebar's Shared group. The old
-  `/shared-chat` address with no chat redirects to Settings > Shared chats, and a pasted
+  Shared with you on the Shared page (`/viewer`, also the sidebar's Shared entry). Owners can
+  open their original chat and stop a live share under Shared by you. The chat’s Share panel
+  still creates and copies the invitation and manages its lifetime. The old `/settings/shared-chats` address and the
+  `/shared-chat` address with no chat redirect to that page, and a pasted
   shared-chat link opens the join dialog there with the link filled in. `/shared-chat?chat=<id>`
   still shows that one chat.
 - **SC-G1 A joined chat is listed under Shared.** It has a row in the sidebar's Shared group and

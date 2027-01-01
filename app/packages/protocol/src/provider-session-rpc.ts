@@ -7,7 +7,11 @@ import { ProviderSetupStateSchema } from "./provider-setup.js";
 export const ProviderSetupRequestMessageSchema = z.object({
   type: z.literal("provider_setup_request"),
   provider: AgentProviderSchema,
-  action: z.enum(["check", "login", "cancel"]),
+  action: z.enum(["check", "login", "login-browser", "login-code", "submit-code", "cancel"]),
+  authorizationCode: z
+    .string()
+    .regex(/^[A-Za-z0-9._~%+#=-]{1,2048}$/)
+    .optional(),
   requestId: z.string(),
 });
 export const ProviderSetupResponseMessageSchema = z.object({

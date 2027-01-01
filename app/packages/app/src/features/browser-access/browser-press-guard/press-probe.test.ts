@@ -65,3 +65,36 @@ describe("the page probe", () => {
     expect(readPressProbeAnswer(undefined).outcome).toBe("unknown");
   });
 });
+
+describe("secret fields", () => {
+  const typed = (html: string) => {
+    document.body.innerHTML = html;
+    return look("input", { kind: "type", ref: "@e1" }).press?.secret;
+  };
+
+  it("knows a password or code field from an ordinary one", () => {
+    expect(typed('<input type="password">')).toBe("password");
+    expect(typed('<input type="text" autocomplete="current-password">')).toBe("password");
+    expect(typed('<input autocomplete="one-time-code">')).toBe("code");
+    expect(typed('<input name="verification_code">')).toBe("code");
+    expect(typed('<input name="otp">')).toBe("code");
+    expect(typed('<input name="email">')).toBeUndefined();
+    expect(typed('<input name="footprint">')).toBeUndefined();
+    expect(typed('<input autocomplete="cc-number">')).toBe("card");
+    expect(typed('<input name="cvc">')).toBe("card");
+  });
+
+  it("says which secret fields a page holds for a script to reach", () => {
+    document.body.innerHTML = '<input name="q">';
+    expect(look(null, { kind: "page" }).press?.secrets).toEqual([]);
+    document.body.innerHTML =
+      '<input type="password"><input name="otp"><input autocomplete="cc-number"><div></div>';
+    const shadow = document.querySelector("div")!.attachShadow({ mode: "open" });
+    shadow.innerHTML = '<input type="password">';
+    expect(look(null, { kind: "page" }).press?.secrets?.sort()).toEqual([
+      "card",
+      "code",
+      "password",
+    ]);
+  });
+});

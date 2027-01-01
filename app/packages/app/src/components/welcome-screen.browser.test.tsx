@@ -121,7 +121,7 @@ it.each([1100, 390])(
   },
 );
 
-it("offers no Your shared chats entry: saved shared chats live in Settings > This device", async () => {
+it("offers no Your shared chats entry: saved shared chats live on the Shared page", async () => {
   await page.viewport(390, 900);
   await act(async () =>
     root.render(

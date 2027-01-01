@@ -5,13 +5,19 @@ import type { BotMemorySourceRequest } from "@getpaseo/protocol/bot-memory-sourc
 import type { BotLearningRequest } from "@getpaseo/protocol/bot-learning";
 import type {
   BotComputerPolicyRequest,
+  BotComputerBrowserLogRequest,
+  BotComputerSignInsRequest,
   BotComputerAutoReviewRequest,
   BotComputerRequest,
 } from "@getpaseo/protocol/bot-computer";
 import type { BotLiveBrowserRequest } from "@getpaseo/protocol/bot-live-browser";
 import type { BotDesktopRequest } from "@getpaseo/protocol/bot-desktop";
 import type { BotOwnerApprovalsRequest } from "@getpaseo/protocol/bot-owner-approvals";
-import type { BotRuntimeRequest } from "@getpaseo/protocol/bot-runtime";
+import type {
+  BotNotifyRequest,
+  BotPauseRequest,
+  BotRuntimeRequest,
+} from "@getpaseo/protocol/bot-runtime";
 import type { BotResearchRequest } from "@getpaseo/protocol/bot-research";
 import type { BotSlackToolsRequest } from "@getpaseo/protocol/bot-slack-tools";
 import type { BotRunSchedule } from "@getpaseo/protocol/bot-creation";
@@ -22,14 +28,19 @@ function supportsParity(
     | "botLearning"
     | "botComputerActions"
     | "botComputerErase"
+    | "botComputerBrowserLog"
+    | "botComputerSignIns"
     | "botRuntime"
+    | "botPause"
     | "botResearch"
     | "botSlackTools"
     | "botLiveBrowser"
     | "botTeachDrafts"
     | "botOwnerApprovals"
     | "botHostBrowser"
-    | "botCloudDesktop",
+    | "botCloudDesktop"
+    | "botNotifications"
+    | "botRecentLooks",
 ) {
   const runtime = getHostRuntimeStore();
   const client = runtime.getClient(serverId);
@@ -58,6 +69,20 @@ export const supportsBotsHostBrowser = (serverId: string) =>
 export const supportsBotCloudDesktop = (serverId: string) =>
   supportsParity(serverId, "botCloudDesktop");
 export const supportsBotsRuntime = (serverId: string) => supportsParity(serverId, "botRuntime");
+// COMPAT(botNotifications): added in 0.2.10. Never sent to a host that does not offer it.
+export const supportsBotNotifications = (serverId: string) =>
+  supportsParity(serverId, "botNotifications");
+export const requestBotNotifyLevels = (serverId: string, request: BotNotifyRequest) =>
+  parityRequest(serverId, supportsBotNotifications, (client) => client.botNotifyLevels(request));
+// COMPAT(botPause): added in 0.2.10. Never sent to a host that does not offer it.
+export const supportsBotPause = (serverId: string) => supportsParity(serverId, "botPause");
+export const requestBotPauses = (serverId: string, request: BotPauseRequest) =>
+  parityRequest(serverId, supportsBotPause, (client) => client.botPauses(request));
+// COMPAT(botRecentLooks): added in 0.2.10. Never sent to a host that does not offer it.
+export const supportsBotRecentLooks = (serverId: string) =>
+  supportsParity(serverId, "botRecentLooks");
+export const requestBotRecentLooks = (serverId: string, agentIds: string[]) =>
+  parityRequest(serverId, supportsBotRecentLooks, (client) => client.botRecentLooks(agentIds));
 export const supportsBotsResearch = (serverId: string) => supportsParity(serverId, "botResearch");
 export const supportsBotsSlackTools = (serverId: string) =>
   supportsParity(serverId, "botSlackTools");
@@ -81,6 +106,23 @@ export const requestBotsLearning = (serverId: string, request: BotLearningReques
   parityRequest(serverId, supportsBotsLearning, (client) => client.botLearning(request));
 export const requestBotsComputer = (serverId: string, request: BotComputerRequest) =>
   parityRequest(serverId, supportsBotsComputer, (client) => client.botComputer(request));
+// COMPAT(botComputerBrowserLog): added in 0.2.10. Never sent to a host that does not offer it.
+export const supportsBotsComputerBrowserLog = (serverId: string) =>
+  supportsParity(serverId, "botComputerBrowserLog");
+export const requestBotsComputerBrowserLog = (
+  serverId: string,
+  target: Omit<BotComputerBrowserLogRequest, "action">,
+) =>
+  parityRequest(serverId, supportsBotsComputerBrowserLog, (client) =>
+    client.botComputerBrowserLog(target),
+  );
+// COMPAT(botComputerSignIns): added in 0.2.10. Never sent to a host that does not offer it.
+export const supportsBotsComputerSignIns = (serverId: string) =>
+  supportsParity(serverId, "botComputerSignIns");
+export const requestBotsComputerSignIns = (serverId: string, request: BotComputerSignInsRequest) =>
+  parityRequest(serverId, supportsBotsComputerSignIns, (client) =>
+    client.botComputerSignIns(request),
+  );
 // COMPAT(botComputerErase): added in 0.2.9. Never sent to a host that does not offer it.
 export const supportsBotsComputerErase = (serverId: string) =>
   supportsParity(serverId, "botComputerErase");
@@ -122,6 +164,14 @@ export function supportsBotsKnowledge(serverId: string) {
     !!client &&
     isHostRuntimeConnected(runtime.getSnapshot(serverId)) &&
     client.getLastServerInfoMessage()?.features?.botKnowledge === true
+  );
+}
+/** COMPAT(botReportDelete): the computer can remove one report. */
+export function supportsBotReportDelete(serverId: string) {
+  return (
+    supportsBotsKnowledge(serverId) &&
+    getHostRuntimeStore().getClient(serverId)?.getLastServerInfoMessage()?.features
+      ?.botReportDelete === true
   );
 }
 /** COMPAT(botMemoryCuration): the computer keeps which memories are pinned and archived. */

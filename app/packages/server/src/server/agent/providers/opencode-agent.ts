@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { compactInstructionsIgnoredNotice } from "./compact-notice.js";
 import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
 import { applyProviderOptionsPatch } from "../option-controls.js";
 import { assertChangesAreLive, validateProviderOptions } from "../provider-options.js";
@@ -181,6 +182,7 @@ import {
   type OpenCodeProviderOptions,
 } from "./opencode/options.js";
 import { isFlooredRequest } from "../../../features/safety/dangerous-commands/index.js";
+import { ambleGatesOff } from "../../../features/safety/amble-permissions/index.js";
 
 function formatOpenCodeEventStreamDiagnostics(diagnostics: OpenCodeEventStreamDiagnostics): string {
   return [
@@ -4616,6 +4618,20 @@ class OpenCodeAgentSession implements AgentSession {
       if (slashCommand.commandName === "compact" || slashCommand.commandName === "summarize") {
         this.activeDispatchMessageId = null;
         this.suppressAssistantMessagesUntilIdle.active = true;
+        // OpenCode's summarize takes no instructions; say so instead of dropping them quietly.
+        if (slashCommand.args) {
+          this.notifySubscribers(
+            {
+              type: "timeline",
+              provider: "opencode",
+              item: {
+                type: "assistant_message",
+                text: compactInstructionsIgnoredNotice("OpenCode"),
+              },
+            },
+            turnId,
+          );
+        }
         void this.client.session
           .summarize({
             sessionID: this.sessionId,
@@ -6353,7 +6369,11 @@ class OpenCodeAgentSession implements AgentSession {
     request: AgentPermissionRequest,
     directory: string,
   ): Promise<boolean> {
-    if (!this.autoAcceptEnabled || request.kind !== "tool" || isFlooredRequest(request)) {
+    if (
+      !this.autoAcceptEnabled ||
+      request.kind !== "tool" ||
+      (isFlooredRequest(request) && !(await ambleGatesOff(this.agentId)))
+    ) {
       return false;
     }
 

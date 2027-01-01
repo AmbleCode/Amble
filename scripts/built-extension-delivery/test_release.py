@@ -76,7 +76,7 @@ class ReleaseTests(unittest.TestCase):
                          (self.prepared / "packages" / self.archive["archive"]).read_bytes())
         manifest = json.loads((output / "amble-extensions.json").read_text())["extensions"][0]
         self.assertEqual(manifest["sha256"], self.archive["sha256"])
-        self.assertEqual(manifest["url"], "https://github.com/AmbleCode/amble-releases/releases/download/v0.1.8/test-extension-1.0.0.zip")
+        self.assertEqual(manifest["url"], "https://github.com/AmbleCode/amble-plugins/releases/download/v0.1.8/test-extension-1.0.0.zip")
         self.assertIn(self.archive["sha256"], (output / "SHA256SUMS-extensions.txt").read_text())
         self.assertIn("Settings > Plugins", (output / "INSTALL-extensions.txt").read_text())
 
@@ -343,7 +343,7 @@ class PublishedElsewhereTests(unittest.TestCase):
         self.write("scripts/built-extension-delivery/inventory.json", {"products": [self.product]})
 
     def fetch(self, url):
-        self.assertEqual(url, "https://github.com/AmbleCode/amble-releases/releases/download/own-v2.0.0/own-2.0.0.zip")
+        self.assertEqual(url, "https://github.com/AmbleCode/amble-plugins/releases/download/own-v2.0.0/own-2.0.0.zip")
         return self.content
 
     def prepare(self):

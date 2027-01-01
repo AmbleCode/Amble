@@ -305,3 +305,44 @@ describe("shared room", () => {
     ).rejects.toMatchObject({ message: "BOT_ROOM_NOT_FOUND" });
   });
 });
+
+describe("shared room Needs you and Stop", () => {
+  const read = { action: "read", projectId: "p" } as const;
+
+  it("reports who waits on the Owner and which run can be stopped", async () => {
+    const { value } = ports();
+    value.needsYou = (agentId) => agentId === "agent-research";
+    value.activeRun = (agentId) => (agentId === "agent-research" ? "run-1" : null);
+    const result = await createRoomShared(value).execute(owner, read);
+    expect(result.statuses).toContainEqual(
+      expect.objectContaining({ botId: "research", needsYou: true, runToken: "run-1" }),
+    );
+    expect(result.statuses.find((entry) => entry.botId === "writer")).toEqual({
+      botId: "writer",
+      status: "idle",
+    });
+  });
+
+  it("stops only the run the Owner saw, of a Bot in the room", async () => {
+    const { value } = ports();
+    const stopped: string[] = [];
+    value.activeRun = (agentId) => (agentId === "agent-research" ? "run-2" : null);
+    value.stopRun = async (agentId) => void stopped.push(agentId);
+    const room = createRoomShared(value);
+    const stop = (botId: string, runToken: string) =>
+      room.execute(owner, { action: "stop", projectId: "p", botId, runToken });
+
+    await stop("research", "run-1");
+    expect(stopped).toEqual([]);
+    await stop("research", "run-2");
+    expect(stopped).toEqual(["agent-research"]);
+    await expect(stop("outsider", "run-2")).rejects.toThrow("BOT_ROOM_NOT_FOUND");
+    await expect(
+      room.execute(
+        { ownerAllowed: () => false },
+        { action: "stop", projectId: "p", botId: "research", runToken: "run-2" },
+      ),
+    ).rejects.toThrow("BOT_ROOM_DENIED");
+    expect(stopped).toEqual(["agent-research"]);
+  });
+});

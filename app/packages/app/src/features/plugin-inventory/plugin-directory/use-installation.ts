@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import type { PluginListItem } from "@getpaseo/protocol/messages";
 import { isNative } from "@/constants/platform";
 import { confirmDialog } from "@/utils/confirm-dialog";
+import { installCompanionApp } from "../extensions/companion-app";
 import type { PluginDirectoryEntry } from "./model";
 import {
   directoryInstallationUnavailable,
@@ -82,6 +83,7 @@ export function useDirectoryInstallation(options: DirectoryInstallationOptions) 
       });
     },
     onSuccess: async (installed, operation) => {
+      if (installed) void installCompanionApp(installed.id);
       if (installed && isCurrent(operation.owner)) await options.onInstalled(installed);
     },
     onError: (error, operation) => {

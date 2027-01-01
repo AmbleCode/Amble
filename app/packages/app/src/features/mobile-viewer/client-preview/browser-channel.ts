@@ -1,3 +1,5 @@
+import { renamedWebStorage } from "@/storage/legacy-key-fallback";
+import { fromAmbleWire } from "@getpaseo/protocol/amble-wire-names";
 import {
   createHostedPreviewTransport,
   type HostedPreviewPorts,
@@ -33,7 +35,7 @@ import type { NativeSimulatorChannel } from "./simulator-channel";
  * client can do is open the one source the host granted.
  */
 
-export const BROWSER_STREAM_STORAGE_KEY = "lyre.browser.stream-connections.v1";
+export const BROWSER_STREAM_STORAGE_KEY = "amble.browser.stream-connections.v1";
 const MAX_SAVED = 256;
 
 /** A closed frame channel can race the switch notice; ask once using the old lease. */
@@ -214,9 +216,10 @@ export interface AppStreamPorts {
 }
 
 export function createAppStreamClient(
-  storage: Pick<Storage, "getItem" | "setItem" | "removeItem">,
+  backing: Pick<Storage, "getItem" | "setItem" | "removeItem">,
   ports: AppStreamPorts,
 ): AppStreamClient {
+  const storage = renamedWebStorage(backing);
   const read = (): SavedStreamConnection[] =>
     z
       .array(SavedConnectionSchema)
@@ -544,7 +547,7 @@ export function createAppStreamClient(
               if (typeof data !== "string" || data.length > 300000) return;
               let parsed: unknown;
               try {
-                parsed = JSON.parse(data);
+                parsed = fromAmbleWire(JSON.parse(data));
               } catch {
                 return;
               }

@@ -1,3 +1,4 @@
+import { invitationPermissions } from "@getpaseo/protocol/invitation-permissions";
 import {
   PairingSnapshot,
   closeTestSnapshots,
@@ -128,7 +129,7 @@ test("a live session for the bound owner account enrolls an owner and returns th
     const response = JSON.parse(peer.send.mock.calls[1]![0]);
     expect(response).toMatchObject({
       label: "Reviewer phone",
-      permissions: [...OWNER_PERMISSIONS],
+      permissions: invitationPermissions(OWNER_PERMISSIONS),
       relayOffer,
     });
     expect(admission.access.authenticate(response.credential).principalId).toBe(
@@ -481,7 +482,8 @@ test("a paired owner with the host account manages this host, while another acco
     approving.emit(
       "message",
       JSON.stringify({
-        type: "lyre.owner.manage",
+        // A later release writes the Amble spelling; this host reads both.
+        type: "amble.owner.manage",
         action: "approve",
         credential: manual.credential,
         accessToken: TOKEN,
@@ -493,9 +495,9 @@ test("a paired owner with the host account manages this host, while another acco
     expect(JSON.parse(approving.send.mock.calls[0]![0])).toMatchObject({
       action: "approve",
       invitation: {
-        kind: "lyre-owner-v1",
+        kind: "amble-owner-v1",
         offer,
-        permissions: OWNER_PERMISSIONS.filter((permission) => permission !== "desktop.control"),
+        permissions: invitationPermissions(OWNER_PERMISSIONS),
       },
     });
     approving.emit("close");

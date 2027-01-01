@@ -21,6 +21,9 @@ export const CLIENT_CAPS = {
   botHandoffNote: "bot_handoff_note_v1",
   // COMPAT(botCallRules): older clients reject a bot carrying `callRules`; hosts project it away.
   botCallRules: "bot_call_rules_v1",
+  // COMPAT(botExtrasSync): older clients strict-parse `features`, so the flag is sent only to a
+  // client that keeps playbooks and the other Bot extras on the computer. Added in 0.2.10.
+  botExtrasSync: "bot_extras_sync_v1",
   // COMPAT(permissionsManage): hosts leave `permissions.manage` out of permission lists for
   // clients that do not advertise this. Added in v0.2.7; retain while older peers are supported.
   permissionsManage: "permissions_manage_v1",
@@ -146,6 +149,9 @@ export const CLIENT_CAPS = {
   pluginTerminalAppearance: "plugin_terminal_appearance_v1",
   // Explicit bridge opt-in; same-version clients without it receive no Chords plugins.
   pluginChords: "plugin_chords_v1",
+  // COMPAT(pluginHostSidebar): added in 0.2.10; older clients must not receive plugins that
+  // expect their settings screen in the computer's sidebar. Retain until the client floor is >= 0.2.10.
+  pluginHostSidebar: "plugin_host_sidebar_v1",
   // COMPAT(timelineProviderSwitches): added in v0.18.0, remove after 2027-05-25 once client floor >= v0.18.0.
   // The daemon omits provider_switch timeline items for older clients whose strict union rejects them.
   timelineProviderSwitches: "timeline_provider_switches",
@@ -189,6 +195,9 @@ export const CLIENT_CAPS = {
   // Hosts send the `amble-*` ids only to clients that advertise this; everyone else (including
   // peers that cannot be identified) gets the v0.1.11 spelling. Remove after 2027-05-16.
   ambleProviderIds: "amble_provider_ids_v1",
+  // COMPAT(ambleWireNames): added in 0.2.10. The client reads Amble message types. A later host
+  // refuses clients without it, which released apps show as "Update Amble to connect".
+  ambleWireNames: "amble_wire_names_v1",
   // COMPAT(agentActiveTurnBehaviors): added in v0.17.2, remove after 2027-05-22 once client floor >= v0.17.2.
   // An agent sender's steer means wait-for-turn-end from clients without it, because older
   // CLIs and connected hosts send an explicit steer for every default agent send.
@@ -197,6 +206,9 @@ export const CLIENT_CAPS = {
   // clients strict-parse the platform enum, so the host omits these connections unless the client
   // advertises this. Retain through 2027-11-25 and while older peers are supported.
   channelAgentWebhookChannels: "channel_agent_webhook_channels_v1",
+  // COMPAT(channelAgentImessage): added in 0.2.10. Older clients strict-parse the platform enum, so
+  // the host omits iMessage connections unless the client advertises this. Retain through 2027-12-30.
+  channelAgentImessage: "channel_agent_imessage_v1",
   // COMPAT(chatBotTarget, ADR-0350): older clients strict-parse chat connections, so the host
   // leaves a connection that names a Bot out of their list. Retain through 2027-11-28.
   chatBotTarget: "chat_bot_target_v1",

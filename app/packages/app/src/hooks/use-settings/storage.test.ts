@@ -726,13 +726,19 @@ describe("loadSettingsFromStorage", () => {
         background: {
           keepRunningWhenClosed: true,
           quickAskShortcut: null,
+          quickAskModel: null,
           keepAwakeWhileAgents: false,
         },
         screenAsk: {
           enabled: false,
           shortcut: "CommandOrControl+Shift+Space",
           excludedApps: [],
+          provider: null,
+          model: null,
+          thinkingOptionId: null,
         },
+        discordPresence: { enabled: false, shareAgentCount: false },
+        discordPresenceAvailable: false,
         interfaceZoom: 110,
       },
     });
@@ -1401,6 +1407,15 @@ describe("composer pills position", () => {
     });
     expect((await loadAppSettingsFromStorage(deps)).composerPillsPosition).toBe("bottom");
   });
+
+  it("keeps the pill types a person turned off and drops names it does not know", async () => {
+    const deps = makeDeps({
+      storage: createInMemoryKeyValueStorage({
+        [APP_SETTINGS_KEY]: JSON.stringify({ composerHiddenPills: ["artifacts", "gone"] }),
+      }),
+    });
+    expect((await loadAppSettingsFromStorage(deps)).composerHiddenPills).toEqual(["artifacts"]);
+  });
 });
 
 describe("notification preferences storage", () => {
@@ -1415,6 +1430,7 @@ describe("notification preferences storage", () => {
     const queryClient = new QueryClient();
     const notifications = {
       enabled: true,
+      hidePreviews: false,
       events: {
         agentPermission: true,
         agentError: false,
@@ -1456,6 +1472,7 @@ describe("notification preferences storage", () => {
     expect(settings.vimKeybindings).toBe(true);
     expect(settings.notifications).toEqual({
       enabled: true,
+      hidePreviews: false,
       events: {
         ...DEFAULT_NOTIFICATION_PREFERENCES.events,
         agentFinished: true,
@@ -1509,5 +1526,41 @@ describe("Remote Desktop viewer switches", () => {
     expect(loaded.remoteDesktopAppRow).toBeNull();
     expect(loaded.remoteDesktopOneSurfaceKeyboard).toBe(false);
     expect(loaded.remoteDesktopPointerAcceleration).toBe(false);
+  });
+});
+
+describe("the sidebar icon order", () => {
+  const stored = (value: object) =>
+    makeDeps({
+      storage: createInMemoryKeyValueStorage({ [APP_SETTINGS_KEY]: JSON.stringify(value) }),
+    });
+
+  it("moves Computers to the front of a saved order once, then keeps the person's order", async () => {
+    const deps = stored({ sidebarIconOrder: ["sidebar-a", "computers", "sidebar-b"] });
+    expect((await loadAppSettingsFromStorage(deps)).sidebarIconOrder).toEqual([
+      "computers",
+      "sidebar-a",
+      "sidebar-b",
+    ]);
+
+    const moved = ["sidebar-a", "sidebar-b", "computers"];
+    await saveAppSettings({
+      queryClient: new QueryClient(),
+      deps,
+      updates: { sidebarIconOrder: moved },
+    });
+    expect((await loadAppSettingsFromStorage(deps)).sidebarIconOrder).toEqual(moved);
+  });
+
+  it("keeps a later order when the first one did not name Computers", async () => {
+    const deps = stored({ sidebarIconOrder: [] });
+    await loadAppSettingsFromStorage(deps);
+    const moved = ["sidebar-a", "computers"];
+    await saveAppSettings({
+      queryClient: new QueryClient(),
+      deps,
+      updates: { sidebarIconOrder: moved },
+    });
+    expect((await loadAppSettingsFromStorage(deps)).sidebarIconOrder).toEqual(moved);
   });
 });

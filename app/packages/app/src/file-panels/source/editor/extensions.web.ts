@@ -14,7 +14,7 @@ import {
   lineNumbers,
 } from "@codemirror/view";
 import type { HighlightStyle } from "@getpaseo/highlight/themes";
-import type { HighlightEngine } from "@/utils/highlight-cache";
+import { createCodeMirrorHighlightStyle } from "./highlight-style";
 
 export interface EditorVisualTheme {
   colorScheme: "light" | "dark";
@@ -47,11 +47,7 @@ export function editorBaseExtensions(onSave: () => void) {
   ];
 }
 
-export function editorTheme(theme: EditorVisualTheme, highlightEngine: HighlightEngine | null) {
-  let highlightStyle = defaultHighlightStyle;
-  if (highlightEngine) {
-    highlightStyle = highlightEngine.createCodeMirrorHighlightStyle(theme.syntax);
-  }
+export function editorTheme(theme: EditorVisualTheme) {
   return [
     EditorView.theme(
       {
@@ -90,9 +86,22 @@ export function editorTheme(theme: EditorVisualTheme, highlightEngine: Highlight
           backgroundColor: theme.selection,
         },
         "&.cm-focused": { outline: "none" },
+        // Completion, hover and problem pop-ups wear the app's colors, not CodeMirror's.
+        ".cm-tooltip": {
+          backgroundColor: theme.background,
+          color: theme.foreground,
+          border: `1px solid ${theme.border}`,
+          borderRadius: "8px",
+          overflow: "hidden",
+        },
+        ".cm-tooltip.cm-tooltip-autocomplete > ul > li": { padding: "4px 8px" },
+        ".cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]": {
+          backgroundColor: theme.selection,
+          color: theme.foreground,
+        },
       },
       { dark: theme.colorScheme === "dark" },
     ),
-    syntaxHighlighting(highlightStyle),
+    syntaxHighlighting(createCodeMirrorHighlightStyle(theme.syntax)),
   ];
 }

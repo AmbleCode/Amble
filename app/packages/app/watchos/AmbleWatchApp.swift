@@ -399,7 +399,11 @@ private struct AgentView: View {
       if draft.text.utf16.count > 2000 { Text("Keep your note under 2,000 characters.").font(.footnote) }
       if let agent { sendControls(agent, draft, snapshot) }
       if !client.canAct { Text("Open Amble on your iPhone to send. Your draft stays here.").font(.footnote) }
-      if let feedback = client.feedback[conversation] { Text(feedback).font(.footnote).accessibilityAddTraits(.updatesFrequently) }
+      // The waiting lines above already say this.
+      if let feedback = client.feedback[conversation],
+         agent?.pendingSend == nil || feedback != "Waiting for the chat to be free." {
+        Text(feedback).font(.footnote).accessibilityAddTraits(.updatesFrequently)
+      }
       else if draft.attempted && !draft.sent && !client.sending.contains(conversation) && agent?.pendingSend == nil {
         Text(watchRecovery("WATCH_DELIVERY_UNKNOWN")).font(.footnote)
       }

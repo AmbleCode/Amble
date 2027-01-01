@@ -24,6 +24,10 @@ export interface ConnectorsManageInput {
   reuseClient?: boolean;
   /** Sent only for an app whose summary carries `deviceSignIn`. */
   deviceSignIn?: boolean;
+  /** Sent only when targeting one saved account or adding another account. */
+  accountId?: string;
+  accountLabel?: string;
+  addAccount?: boolean;
 }
 
 export interface ConnectorsManageResult {
@@ -47,6 +51,10 @@ export interface ConnectorsPortState {
   computerName: string;
   /** The host takes a fixed sign-in return port and can reuse the client it kept. */
   oauthOptions: boolean;
+  /** The host enforces per-agent connector availability switches. */
+  agentAvailability: boolean;
+  /** The host supports adding and removing multiple accounts per connector. */
+  multiAccount: boolean;
 }
 
 /**
@@ -60,6 +68,8 @@ export function useConnectorsPort(serverId: string): ConnectorsPortState {
   const supported = useHostFeature(serverId, "connectors");
   // COMPAT(connectorOauthOptions): remove the gate after 2027-12-05.
   const oauthOptions = useHostFeature(serverId, "connectorOauthOptions");
+  const agentAvailability = useHostFeature(serverId, "connectorAgentAvailability");
+  const multiAccount = useHostFeature(serverId, "connectorMultiAccount");
   const canManage = useSessionStore(
     (state) =>
       state.sessions[serverId]?.serverInfo?.permissions?.includes("daemon.manage") === true,
@@ -80,5 +90,14 @@ export function useConnectorsPort(serverId: string): ConnectorsPortState {
       manage: (input) => client.manageConnector(input),
     };
   }, [client, supported]);
-  return { port, supported, connected, canManage, computerName, oauthOptions };
+  return {
+    port,
+    supported,
+    connected,
+    canManage,
+    computerName,
+    oauthOptions,
+    agentAvailability,
+    multiAccount,
+  };
 }

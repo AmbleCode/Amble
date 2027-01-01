@@ -50,17 +50,25 @@ export const DESKTOP_DISPLAY_NAME = "Amble";
  */
 export const DESKTOP_STORAGE_APP_NAME = "Lyre Studio";
 
+export const DESKTOP_PROFILE_NAME = "Amble Desktop";
+export const PREVIOUS_DESKTOP_PROFILE_NAME = "Lyre Foundation";
+
 export function resolveDesktopProductIdentity(input: DesktopProductIdentityInput) {
   const appNameOverride = input.appNameOverride?.trim();
   const appName = appNameOverride || DESKTOP_STORAGE_APP_NAME;
   const displayName = appNameOverride || DESKTOP_DISPLAY_NAME;
   const forcedPath = input.userDataOverride?.trim();
-  if (forcedPath) return { appName, displayName, userDataPath: forcedPath };
-  // Retain the installed profile alias so branding does not orphan settings or credentials.
-  const storageName = appNameOverride || "Lyre Foundation";
-  const profileName = input.worktreeName ? `${storageName}-${input.worktreeName}` : storageName;
+  if (forcedPath)
+    return { appName, displayName, userDataPath: forcedPath, previousUserDataPath: null };
+  const suffix = input.worktreeName ? `-${input.worktreeName}` : "";
+  // Not "Amble": that folder already holds Electron's logs.
+  const profileName = `${appNameOverride || DESKTOP_PROFILE_NAME}${suffix}`;
   const appDataPath =
     typeof input.appDataPath === "function" ? input.appDataPath() : input.appDataPath;
   const userDataPath = path.join(appDataPath, profileName);
-  return { appName, displayName, userDataPath };
+  // COMPAT(ambleProfileName): profile-rename.ts moves this folder to `userDataPath`.
+  const previousUserDataPath = appNameOverride
+    ? null
+    : path.join(appDataPath, `${PREVIOUS_DESKTOP_PROFILE_NAME}${suffix}`);
+  return { appName, displayName, userDataPath, previousUserDataPath };
 }

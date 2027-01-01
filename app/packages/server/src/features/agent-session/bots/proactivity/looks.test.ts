@@ -20,7 +20,7 @@ function setup(over: Partial<ProactivitySettings> = {}, at = new Date(2026, 11, 
   const state = {
     now: at,
     busy: new Set<string>(),
-    quiet: false,
+    quiet: null as { start: string; end: string } | null,
     paused: false,
     bots: ["a", "b", "c", "d", "e"],
   };
@@ -34,7 +34,7 @@ function setup(over: Partial<ProactivitySettings> = {}, at = new Date(2026, 11, 
     canAdmitTurn: async (id) => !state.busy.has(id),
     audit: { startRun: async () => "run-1", failRun: async () => undefined },
     sendTurn: async (input) => void sent.push(input),
-    inQuietHours: () => state.quiet,
+    quietHours: () => state.quiet,
     now: () => state.now,
     diagnostic: () => undefined,
   };
@@ -49,6 +49,15 @@ describe("proactive looks", () => {
     expect(currentSlot(new Date(2026, 11, 23, 19))).toBe("evening");
   });
 
+  test("a daily limit ends the day's looks across all Bots", async () => {
+    const { looks, sent, state } = setup({ dailyLookLimit: 2 });
+    expect(await looks.tick()).toBe(2);
+    expect(await looks.tick()).toBe(0);
+    state.now = new Date(2026, 11, 24, 9, 0);
+    expect(await looks.tick()).toBe(2);
+    expect(sent).toHaveLength(4);
+  });
+
   test("wakes a few Bots per pass and each Bot once per slot", async () => {
     const { looks, sent } = setup();
     expect(await looks.tick()).toBe(3);
@@ -58,12 +67,21 @@ describe("proactive looks", () => {
     expect(sent[0]!.prompt).toBe(lookPrompt("morning"));
   });
 
+  test("holds looks during quiet hours and resumes after them", async () => {
+    const { looks, sent, state } = setup({ lookEvery: "15m" }, new Date(2026, 11, 23, 23, 0));
+    state.quiet = { start: "22:00", end: "07:00" };
+    expect(await looks.tick()).toBe(0);
+    expect(sent).toEqual([]);
+    state.now = new Date(2026, 11, 24, 7, 0);
+    expect(await looks.tick()).toBe(3);
+  });
+
   test("does nothing when off, outside the chosen slots, quiet, paused or busy", async () => {
     expect(await setup({ enabled: false }).looks.tick()).toBe(0);
     expect(await setup({ lookTimes: ["evening"] }).looks.tick()).toBe(0);
     expect(await setup({}, new Date(2026, 11, 23, 3)).looks.tick()).toBe(0);
     const quiet = setup();
-    quiet.state.quiet = true;
+    quiet.state.quiet = { start: "08:00", end: "10:00" };
     expect(await quiet.looks.tick()).toBe(0);
     const paused = setup();
     paused.state.paused = true;
@@ -113,5 +131,64 @@ describe("proactive looks", () => {
   test("an empty look ends without a reply", () => {
     expect(lookPrompt("morning")).toContain("end your turn without writing anything");
     expect(lookPrompt("morning")).not.toContain("Nothing new");
+  });
+});
+
+describe("skipping quiet looks", () => {
+  function quietSetup(over: Partial<ProactivitySettings> = {}) {
+    const base = setup({ lookEvery: "15m", ...over });
+    base.state.bots = ["a"];
+    const seen = { activityAt: new Date(2026, 11, 23, 8, 0).getTime(), outside: false };
+    base.ports.lastActivityAt = () => seen.activityAt;
+    base.ports.hasOutsideSources = async () => seen.outside;
+    const at = async (hour: number, minute = 0) => {
+      base.state.now = new Date(2026, 11, 23, hour, minute);
+      return base.looks.tick();
+    };
+    return { ...base, seen, at };
+  }
+
+  test("looks first, then only after something happens or three hours", async () => {
+    const h = quietSetup();
+    expect(await h.at(9)).toBe(1);
+    expect(await h.at(9, 30)).toBe(0);
+    h.seen.activityAt = new Date(2026, 11, 23, 9, 40).getTime();
+    expect(await h.at(9, 50)).toBe(1);
+    expect(await h.at(12, 40)).toBe(0);
+    expect(await h.at(12, 50)).toBe(1);
+  });
+
+  test("never skips a Bot with apps or a browser, or when switched off", async () => {
+    const apps = quietSetup();
+    apps.seen.outside = true;
+    await apps.at(9);
+    expect(await apps.at(9, 30)).toBe(1);
+    const unknown = quietSetup();
+    unknown.ports.hasOutsideSources = async () => {
+      throw new Error("unreadable");
+    };
+    await unknown.at(9);
+    expect(await unknown.at(9, 30)).toBe(1);
+    const off = quietSetup({ skipQuietLooks: false });
+    await off.at(9);
+    expect(await off.at(9, 30)).toBe(1);
+  });
+
+  test("a changed setting or a new day looks again", async () => {
+    const settings: Partial<ProactivitySettings> = { lookEvery: "15m" };
+    const h = quietSetup(settings);
+    h.ports.readSettings = async () => ({ ...DEFAULT_PROACTIVITY_SETTINGS, ...settings });
+    await h.at(9);
+    settings.style = "short";
+    expect(await h.at(9, 30)).toBe(1);
+    h.state.now = new Date(2026, 11, 24, 0, 5);
+    expect(await h.looks.tick()).toBe(1);
+  });
+
+  test("tells the look what was muted", async () => {
+    const h = quietSetup();
+    h.ports.mutedTopics = async () => ["Old invoice"];
+    await h.at(9);
+    expect(h.sent[0]!.prompt).toBe(lookPrompt("scheduled", ["Old invoice"]));
   });
 });

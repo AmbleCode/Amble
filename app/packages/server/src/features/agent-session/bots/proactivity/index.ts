@@ -1,4 +1,6 @@
+export { createLookActivity } from "./activity.js";
 export { PROACTIVITY_SETTINGS_GUIDANCE, PROACTIVITY_TOOL } from "./guidance.js";
+export { createLookLog } from "./look-log.js";
 export {
   DEFAULT_PROACTIVITY_SETTINGS,
   LOOK_EVERY,

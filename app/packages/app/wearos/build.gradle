@@ -35,6 +35,7 @@ android {
 
   buildFeatures {
     compose true
+    buildConfig false
   }
 
   compileOptions {
@@ -48,9 +49,18 @@ android {
 
 dependencies {
   implementation "androidx.activity:activity-compose:1.9.3"
+  // Play services brings a Fragment too old for the permission request.
+  implementation "androidx.fragment:fragment:1.8.5"
   implementation "androidx.wear.compose:compose-material:1.4.1"
   implementation "androidx.wear.compose:compose-foundation:1.4.1"
   implementation "androidx.wear:wear-input:1.1.0"
+  // Always-on display, tiles and watch face complications.
+  implementation "androidx.wear:wear:1.3.0"
+  implementation "androidx.wear.tiles:tiles:1.4.1"
+  implementation "androidx.wear.protolayout:protolayout:1.2.1"
+  implementation "androidx.wear.watchface:watchface-complications-data-source-ktx:1.2.1"
+  implementation "androidx.concurrent:concurrent-futures:1.2.0"
+  implementation "androidx.compose.material:material-icons-extended:1.7.6"
   implementation "com.google.android.gms:play-services-wearable:19.0.0"
   implementation "org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1"
 

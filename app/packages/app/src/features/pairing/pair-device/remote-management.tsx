@@ -28,6 +28,7 @@ import {
 import { usePanelVisible } from "@/components/settings/panel-visibility";
 import type { DeviceToggle } from "@getpaseo/protocol/remote-access";
 import { useSessionStore } from "@/stores/session-store";
+import { RelayLinkPlanNotice } from "@/features/account-billing/onboarding-plan-gate/relay-link-notice";
 
 const noTargets: UserTarget[] = [];
 
@@ -437,7 +438,7 @@ function RemotePairDeviceAccessForHost({
         testID="pair-device-add-sheet"
       >
         <View style={styles.container}>
-          <Text style={styles.heading}>{t("deviceList.add.stepOwner")}</Text>
+          <Text style={styles.heading}>{t("deviceList.add.stepAccess")}</Text>
           {invitationPermissionsSupported ? (
             <PairingPermissions
               available={availablePermissions}
@@ -446,6 +447,7 @@ function RemotePairDeviceAccessForHost({
               onChange={changePermissions}
             />
           ) : null}
+          <RelayLinkPlanNotice serverId={serverId} />
           <OwnerDeviceInvitationForm
             label={label}
             onLabel={setLabel}

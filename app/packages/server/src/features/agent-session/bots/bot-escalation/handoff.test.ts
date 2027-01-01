@@ -175,6 +175,28 @@ function ports(over: Partial<BotHandoffPorts> = {}): BotHandoffPorts {
 
 const request = { targetAgentId: "bot-b", task: "Summarize", expectedAnswerShape: "3 bullets" };
 
+describe("hand-off limits set aside", () => {
+  it("ignores depth, run, exchange and reply-to-asker limits, but not turned off", async () => {
+    const chain = { admit: vi.fn() };
+    const context = vi.fn(async () => ({
+      depth: 9,
+      handoffsInRun: 99,
+      runId: "run-1",
+      originConversationId: "conv-a",
+      askedByAgentId: "bot-b",
+    }));
+    const p = ports({ context, chain, unlimited: async () => true });
+    await expect(new BotHandoffService(p).handoff("bot-a", request)).resolves.toMatchObject({
+      outcome: "handed_off",
+    });
+    expect(chain.admit).not.toHaveBeenCalled();
+    const off = ports({ unlimited: async () => true, policy: () => policy({ maxDepth: 0 }) });
+    await expect(new BotHandoffService(off).handoff("bot-a", request)).rejects.toMatchObject({
+      code: "BOT_HANDOFF_DISABLED",
+    });
+  });
+});
+
 describe("BotHandoffService", () => {
   it("delivers with a host-stamped envelope; reply lands in the addressed bot's conversation", async () => {
     const p = ports();

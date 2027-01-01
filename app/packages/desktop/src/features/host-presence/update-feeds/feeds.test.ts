@@ -81,7 +81,6 @@ describe("ordered Amble update feeds", () => {
   it("checks AmbleCode/Amble first and takes its newer release", async () => {
     const { ordered, calls, errorEvents } = setup({
       "AmbleCode/Amble": { version: "0.2.5" },
-      "AmbleCode/amble-releases": { version: "0.2.5" },
     });
     const result = await ordered.check();
     expect(result?.isUpdateAvailable).toBe(true);
@@ -90,43 +89,23 @@ describe("ordered Amble update feeds", () => {
     expect(errorEvents).toEqual([]);
   });
 
-  it("falls back to amble-releases when the primary is private or missing (404)", async () => {
-    const { ordered, calls, errorEvents } = setup({
-      "AmbleCode/Amble": { status: 404 },
-      "AmbleCode/amble-releases": { version: "0.2.5" },
-    });
-    const result = await ordered.check();
-    expect(result?.updateInfo.version).toBe("0.2.5");
-    expect(calls).toEqual(["AmbleCode/Amble", "AmbleCode/amble-releases"]);
-    expect(errorEvents).toEqual([]);
-  });
-
-  it("falls back when the primary release is older than the installed version, never downgrading", async () => {
+  it("rejects a release older than the installed version", async () => {
     const { ordered, calls } = setup({
       "AmbleCode/Amble": { version: "0.2.3" },
-      "AmbleCode/amble-releases": { version: "0.2.3" },
     });
     const result = await ordered.check();
     expect(result?.isUpdateAvailable).toBe(false);
-    expect(calls).toEqual(["AmbleCode/Amble", "AmbleCode/amble-releases"]);
+    expect(calls).toEqual(["AmbleCode/Amble"]);
   });
 
-  it("takes a newer fallback release when the primary has nothing newer", async () => {
-    const { ordered } = setup({
-      "AmbleCode/Amble": { version: "0.2.4" },
-      "AmbleCode/amble-releases": { version: "0.2.6" },
-    });
-    expect((await ordered.check())?.updateInfo.version).toBe("0.2.6");
-  });
-
-  it("reports one failure when both feeds are unreachable", async () => {
+  it("reports one failure when the feed is unreachable", async () => {
     const { ordered, calls, errorEvents } = setup({});
     await expect(ordered.check()).rejects.toThrow("ENOTFOUND");
-    expect(calls).toEqual(["AmbleCode/Amble", "AmbleCode/amble-releases"]);
+    expect(calls).toEqual(["AmbleCode/Amble"]);
     expect(errorEvents).toHaveLength(1);
   });
 
-  it("reports no update, not an error, when the primary answered and the fallback is down", async () => {
+  it("reports no update, not an error, when the feed has no newer release", async () => {
     const { ordered, errorEvents } = setup({ "AmbleCode/Amble": { version: "0.2.4" } });
     expect((await ordered.check())?.isUpdateAvailable).toBe(false);
     expect(errorEvents).toEqual([]);
@@ -134,12 +113,11 @@ describe("ordered Amble update feeds", () => {
 
   it("shares one check between concurrent callers so feeds are not swapped mid-check", async () => {
     const { ordered, calls } = setup({
-      "AmbleCode/Amble": { status: 404 },
-      "AmbleCode/amble-releases": { version: "0.2.5" },
+      "AmbleCode/Amble": { version: "0.2.5" },
     });
     const [a, b] = await Promise.all([ordered.check(), ordered.check()]);
     expect(a).toBe(b);
-    expect(calls).toEqual(["AmbleCode/Amble", "AmbleCode/amble-releases"]);
+    expect(calls).toEqual(["AmbleCode/Amble"]);
   });
 
   it("refuses to start with a feed from any other owner or repository", () => {
@@ -155,7 +133,7 @@ describe("ordered Amble update feeds", () => {
     expect(make([...AMBLE_UPDATE_FEEDS])).not.toThrow();
   });
 
-  it("rejects a release whose files point into another repository, then falls back", async () => {
+  it("rejects a release whose files point into another repository", async () => {
     const { ordered, calls } = setup({
       "AmbleCode/Amble": {
         version: "0.2.5",
@@ -163,19 +141,15 @@ describe("ordered Amble update feeds", () => {
           { url: "../../../../Evil/amble/releases/download/v9/Amble-Setup.exe", sha512: "x" },
         ],
       },
-      "AmbleCode/amble-releases": { version: "0.2.4" },
     });
     expect((await ordered.check())?.isUpdateAvailable).toBe(false);
-    expect(calls).toEqual(["AmbleCode/Amble", "AmbleCode/amble-releases"]);
+    expect(calls).toEqual(["AmbleCode/Amble"]);
   });
 });
 
 describe("feed allowlist and release checks", () => {
-  it("lists exactly the two AmbleCode feeds, Amble first", () => {
-    expect(AMBLE_UPDATE_FEEDS.map((f) => `${f.owner}/${f.repo}`)).toEqual([
-      "AmbleCode/Amble",
-      "AmbleCode/amble-releases",
-    ]);
+  it("lists only the Amble release feed", () => {
+    expect(AMBLE_UPDATE_FEEDS.map((f) => `${f.owner}/${f.repo}`)).toEqual(["AmbleCode/Amble"]);
     expect(AMBLE_UPDATE_FEEDS.every(isAllowedUpdateFeed)).toBe(true);
     expect(isAllowedUpdateFeed({ ...AMBLE_UPDATE_FEEDS[0], owner: "amblecode" })).toBe(false);
     expect(isAllowedUpdateFeed(null)).toBe(false);

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { applyIconOrder, mergeIconOrder, moveIcon, splitSidebarIconRow } from "./icon-order";
+import {
+  applyIconOrder,
+  mergeIconOrder,
+  moveIcon,
+  splitSidebarIconRow,
+  iconFirst,
+} from "./icon-order";
 
 describe("applyIconOrder", () => {
   it("keeps the default order until the person reorders", () => {
@@ -59,5 +65,16 @@ describe("splitSidebarIconRow", () => {
 
   it("draws no icon before the row is measured", () => {
     expect(splitSidebarIconRow({ ...row, width: 0 }).inline).toBe(0);
+  });
+});
+
+describe("iconFirst", () => {
+  it("moves a saved icon to the front and keeps the rest in order", () => {
+    expect(iconFirst(["a", "computers", "b"], "computers")).toEqual(["computers", "a", "b"]);
+  });
+
+  it("leaves an order that does not name it", () => {
+    expect(iconFirst(["a", "b"], "computers")).toEqual(["a", "b"]);
+    expect(iconFirst([], "computers")).toEqual([]);
   });
 });

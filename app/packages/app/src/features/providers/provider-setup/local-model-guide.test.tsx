@@ -2,7 +2,7 @@
 import React from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { LocalModelHelp } from "./local-model-guide";
+import { useLocalModels } from "./local-model-guide";
 import { localModelGuideSteps } from "./local-model-guide-data";
 
 const effects = vi.hoisted(() => ({
@@ -138,10 +138,23 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+/** Stands in for the Add provider dialog, which opens local models through the hook. */
+function LocalModelsOpener({ serverId }: { serverId?: string }) {
+  const localModels = useLocalModels(serverId);
+  return (
+    <>
+      <button type="button" onClick={localModels.open}>
+        Local models
+      </button>
+      {localModels.sheets}
+    </>
+  );
+}
+
 const click = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
 
 test("progress follows navigation while success checks remain instructions", () => {
-  render(<LocalModelHelp />);
+  render(<LocalModelsOpener />);
   click("Local models");
   expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("1");
   expect(screen.queryByTestId("local-model-success")).toBeNull();
@@ -157,7 +170,7 @@ test("progress follows navigation while success checks remain instructions", () 
 });
 
 test("guide is optional, opens links only on request, and recovers when the browser fails", async () => {
-  render(<LocalModelHelp />);
+  render(<LocalModelsOpener />);
   expect(screen.queryByRole("dialog")).toBeNull();
   click("Local models");
   expect(screen.getByRole("button", { name: "Ollama" }).getAttribute("aria-pressed")).toBe("true");
@@ -176,7 +189,7 @@ test("guide is optional, opens links only on request, and recovers when the brow
 test.each(["Ollama", "LM Studio", "llama.cpp"])(
   "%s guide preserves runner choice, copies a loopback example, and never claims readiness",
   async (runner) => {
-    render(<LocalModelHelp />);
+    render(<LocalModelsOpener />);
     click("Local models");
     click(runner);
     click("Next");
@@ -210,7 +223,7 @@ test.each(["Ollama", "LM Studio", "llama.cpp"])(
 );
 
 test("clipboard failure keeps the example available for manual selection", async () => {
-  render(<LocalModelHelp />);
+  render(<LocalModelsOpener />);
   click("Local models");
   click("Next");
   click("Next");
@@ -229,7 +242,7 @@ test("shows the checklist but never provisions Ollama, even from an older host r
     status: "blocked",
     prerequisites: installChecklist,
   });
-  render(<LocalModelHelp serverId="s1" />);
+  render(<LocalModelsOpener serverId="s1" />);
   click("Local models");
   await waitFor(() => expect(screen.getByText("On this computer")).toBeTruthy());
   expect(effects.client.inspectLocalModel).toHaveBeenCalledWith({ runner: "ollama" });
@@ -246,7 +259,7 @@ test("shows the checklist but never provisions Ollama, even from an older host r
 
 test("only unfinished checklist rows offer to show how", async () => {
   effects.feature = true;
-  render(<LocalModelHelp serverId="s1" />);
+  render(<LocalModelsOpener serverId="s1" />);
   click("Local models");
   await waitFor(() => expect(screen.getByText("On this computer")).toBeTruthy());
   const offers = (id: string) =>
@@ -259,7 +272,7 @@ test("only unfinished checklist rows offer to show how", async () => {
 
 test("stays static for a host without the capability", async () => {
   effects.feature = false;
-  render(<LocalModelHelp serverId="s1" />);
+  render(<LocalModelsOpener serverId="s1" />);
   click("Local models");
   expect(screen.queryByText("On this computer")).toBeNull();
   expect(effects.client.inspectLocalModel).not.toHaveBeenCalled();
@@ -286,7 +299,7 @@ test("all setup paths use official HTTPS links and retain explicit model selecti
 
 test("llama.cpp guide does not send unsupported setup RPCs and keeps real connection screenshots", async () => {
   effects.feature = true;
-  render(<LocalModelHelp serverId="s1" />);
+  render(<LocalModelsOpener serverId="s1" />);
   click("Local models");
   await waitFor(() => expect(effects.client.inspectLocalModel).toHaveBeenCalledTimes(1));
   click("llama.cpp");

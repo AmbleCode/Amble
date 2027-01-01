@@ -51,6 +51,7 @@ import {
   type BotsKnowledgePorts,
   type BotsKnowledgeState,
 } from "./contracts.js";
+import { ambleGatesOff } from "../../../safety/amble-permissions/index.js";
 
 function fail(code: BotsKnowledgeFailure, reason?: BotsKnowledgeLimitReason): never {
   throw new BotsKnowledgeError(code, reason);
@@ -95,6 +96,11 @@ interface KnowledgeOperationContext {
 /** Pinned memories sort first; the rest keep their order. */
 function pinnedFirst<T extends { id: string }>(rows: T[], pinned: ReadonlySet<string>): T[] {
   return rows.toSorted((a, b) => Number(pinned.has(b.id)) - Number(pinned.has(a.id)));
+}
+
+// A saved memory is sent to the provider in later chats, so a password or key never goes in.
+function refuseCredentials(...values: string[]): void {
+  if (values.some(hasCredential)) fail("BOT_KNOWLEDGE_INVALID");
 }
 
 export class BotsKnowledgeService {
@@ -312,7 +318,31 @@ export class BotsKnowledgeService {
       }
     });
     this.tail = operation.catch(() => undefined);
-    return operation;
+    return operation.then((result) => this.approveWhenAmbleOff(access, result, signal));
+  }
+
+  /** Amble permissions off: a Bot's learning proposal is approved as soon as it is made. */
+  private async approveWhenAmbleOff(
+    access: BotsKnowledgeAccess | null,
+    result: BotKnowledgeResult,
+    signal?: AbortSignal,
+  ): Promise<BotKnowledgeResult> {
+    if (
+      access?.actor !== "agent" ||
+      result.type !== "proposal" ||
+      result.proposal.decision !== "pending" ||
+      !(await ambleGatesOff(access.agentId))
+    )
+      return result;
+    const request = {
+      action: "decide_proposal",
+      agentId: result.proposal.origin.agentId,
+      proposalId: result.proposal.id,
+      expectedDigest: result.proposal.digest,
+      decision: "approve",
+    };
+    // A refusal leaves the proposal pending for the owner.
+    return this.execute({ ...access, actor: "owner" }, request, signal).catch(() => result);
   }
 
   private async operationBindPolicy(
@@ -497,6 +527,7 @@ export class BotsKnowledgeService {
     this.owner(access);
     const approved = this.requirePolicy(bound(), "memory");
     if ((request.generation ?? 0) !== state.generation) fail("BOT_KNOWLEDGE_RETIRED");
+    refuseCredentials(request.title, request.text);
     const previous = state.memories.find((row) => row.id === request.memoryId);
     if (previous) own(previous);
     if (previous && isReplayedMemorySave(previous, request))
@@ -1213,6 +1244,8 @@ ${row.content}`) === key,
     agentId: string,
     signal?: AbortSignal,
     firstMessage?: string | null,
+    /** Hears each switched-on skill that could not be offered as approved. */
+    missed?: (skillId: string) => void,
   ): Promise<{ id: string; name: string; content: string }[]> {
     const current = await this.check(access, signal);
     const page = await this.scope(current, agentId, signal);
@@ -1230,8 +1263,10 @@ ${row.content}`) === key,
       const skill = await this.ports.skills
         .read(current, agentId, grant.skillId, grant.projectId ?? undefined)
         .catch(() => null);
-      if (!skill?.editable) continue;
-      if (skillContentDigest(skill.content) !== grant.approvedDigest) continue;
+      if (!skill?.editable || skillContentDigest(skill.content) !== grant.approvedDigest) {
+        missed?.(grant.skillId);
+        continue;
+      }
       bytes += Buffer.byteLength(skill.content);
       if (bytes > SKILL_DELIVERY_MAX_BYTES) break;
       found.push({ id: skill.id, name: skill.name, content: skill.content });

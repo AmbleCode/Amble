@@ -32,6 +32,8 @@ export const TERMINAL_WORKER_BUNDLE_NAME = "terminal-worker.mjs";
 // Written last into a finished copy; a directory without it is an interrupted copy.
 const RUNTIME_MARKER = "paseo-terminal-worker-runtime.json";
 const TEMP_PREFIX = ".tmp-";
+// libghostty-vt's binaries, beside the bundle. An upgrade that changes them must not reuse a copy.
+const GHOSTTY_WASM_DIRECTORY = "wasm";
 // Copies this process is still writing, which pruning must leave alone.
 // The names each running copy writes to: its temporary directory and the one it is renamed to.
 const copiesInProgress = new Set<string>();
@@ -91,14 +93,12 @@ export async function resolveTerminalWorkerEntry(input: {
       runtime: null,
     };
   }
-  const bundleDirectory = fileURLToPath(new URL("../terminal-worker/", import.meta.url));
+  const { bundleDirectory, nodePtyDirectory } = installedSources();
   if (!existsSync(path.join(bundleDirectory, TERMINAL_WORKER_BUNDLE_NAME))) {
     throw new TerminalWorkerRuntimeError(
       `The terminal worker bundle is missing from ${bundleDirectory}; rebuild @getpaseo/server (npm run build).`,
     );
   }
-  const require = createRequire(import.meta.url);
-  const nodePtyDirectory = path.dirname(require.resolve("node-pty/package.json"));
   return prepareTerminalWorkerRuntime({
     paseoHome: input.paseoHome,
     paseoVersion: input.paseoVersion,
@@ -115,17 +115,47 @@ export async function resolveTerminalWorkerEntry(input: {
   });
 }
 
-function runtimeName(input: {
-  paseoVersion: string;
+/** Where a built installation keeps what a copy is made from. */
+export interface TerminalWorkerSources {
   bundleDirectory: string;
   nodePtyDirectory: string;
-}): string {
+}
+
+function installedSources(): TerminalWorkerSources {
+  const require = createRequire(import.meta.url);
+  return {
+    bundleDirectory: installedBundleDirectory(import.meta.url),
+    nodePtyDirectory: path.dirname(require.resolve("node-pty/package.json")),
+  };
+}
+
+/**
+ * The build also compiles this module to dist/src, which the supervisor imports. The bundle is only
+ * under dist/server, so that copy has to look there or it would delete the copy the daemon keeps.
+ */
+export function installedBundleDirectory(moduleUrl: string): string {
+  const [beside, inServer] = ["../terminal-worker/", "../../server/terminal-worker/"].map((to) =>
+    fileURLToPath(new URL(to, moduleUrl)),
+  );
+  return existsSync(path.join(beside, TERMINAL_WORKER_BUNDLE_NAME)) ? beside : inServer;
+}
+
+function contentHash(input: TerminalWorkerSources): string {
   const hash = createHash("sha256");
   hash.update(readFileSync(path.join(input.bundleDirectory, TERMINAL_WORKER_BUNDLE_NAME)));
+  const wasmDirectory = path.join(input.bundleDirectory, GHOSTTY_WASM_DIRECTORY);
+  for (const file of readdirSync(wasmDirectory).sort()) {
+    hash.update(file);
+    hash.update(readFileSync(path.join(wasmDirectory, file)));
+  }
   hash.update(readFileSync(path.join(input.nodePtyDirectory, "package.json")));
   hash.update(`${process.platform}-${process.arch}`);
+  return hash.digest("hex").slice(0, 12);
+}
+
+function runtimeName(input: TerminalWorkerSources & { paseoVersion: string }): string {
   const version = input.paseoVersion.replace(/[^A-Za-z0-9._-]/g, "_");
-  return `${version}-${hash.digest("hex").slice(0, 12)}`;
+  return `${version}-${contentHash(input)}`;
 }
 
 // Plain fs calls on purpose: inside the desktop app the sources live in app.asar, which
@@ -227,6 +257,10 @@ export async function prepareTerminalWorkerRuntime(input: {
       path.join(input.bundleDirectory, "shell-integration"),
       path.join(temporary, "shell-integration"),
     );
+    copyTree(
+      path.join(input.bundleDirectory, GHOSTTY_WASM_DIRECTORY),
+      path.join(temporary, GHOSTTY_WASM_DIRECTORY),
+    );
     copyNodePty(input.nodePtyDirectory, path.join(temporary, "node_modules", "node-pty"));
     for (const [source, fileName] of files) {
       // Asynchronous: the executable is large enough to stall the daemon.
@@ -311,17 +345,46 @@ export interface PruneTerminalWorkerRuntimesResult {
   failed: Array<{ directory: string; error: string }>;
 }
 
+export interface PruneTerminalWorkerRuntimesOptions {
+  /** The running version, when known. Without it, every copy with this build's contents stays. */
+  paseoVersion?: string;
+  /** Defaults to this installation's files. */
+  sources?: TerminalWorkerSources;
+}
+
+/** Recognizes this installation's own copy by name, or null when there is none to keep. */
+function ownCopyMatcher({
+  paseoVersion,
+  sources,
+}: PruneTerminalWorkerRuntimesOptions): ((name: string) => boolean) | null {
+  if (!sources && import.meta.url.endsWith(".ts")) return null;
+  try {
+    const installation = sources ?? installedSources();
+    if (paseoVersion !== undefined) {
+      const own = runtimeName({ ...installation, paseoVersion });
+      return (name) => name === own;
+    }
+    const suffix = `-${contentHash(installation)}`;
+    return (name) => name.endsWith(suffix);
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Deletes every copy no worker record names. With an unreadable record it deletes nothing: that
+ * Deletes every copy no worker record names, except the one made from this installation. A quit
+ * or a reboot leaves no record naming it, and writing its executable again makes antivirus scan
+ * a new file while the launch holds up the daemon. With an unreadable record it deletes nothing: that
  * record could name a copy a live worker runs from.
  */
 export async function pruneTerminalWorkerRuntimes(
   paseoHome: string,
+  options: PruneTerminalWorkerRuntimesOptions = {},
 ): Promise<PruneTerminalWorkerRuntimesResult> {
   const copied = new Set(copiesInProgress);
   copiedDuringPrune.add(copied);
   try {
-    return await pruneUnusedRuntimes(paseoHome, copied);
+    return await pruneUnusedRuntimes(paseoHome, copied, ownCopyMatcher(options));
   } finally {
     copiedDuringPrune.delete(copied);
   }
@@ -330,6 +393,7 @@ export async function pruneTerminalWorkerRuntimes(
 async function pruneUnusedRuntimes(
   paseoHome: string,
   copied: ReadonlySet<string>,
+  isOwnCopy: ((name: string) => boolean) | null,
 ): Promise<PruneTerminalWorkerRuntimesResult> {
   const result: PruneTerminalWorkerRuntimesResult = { removed: [], failed: [] };
   const root = terminalWorkerDirectory(paseoHome);
@@ -348,6 +412,7 @@ async function pruneUnusedRuntimes(
   }
   for (const name of names) {
     if (inUse.has(name) || copied.has(name)) continue;
+    if (!name.startsWith(TEMP_PREFIX) && isOwnCopy?.(name)) continue;
     const directory = path.join(root, name);
     // A temporary copy can be renamed into place after it was listed, so look for it again.
     const required = name.startsWith(TEMP_PREFIX)

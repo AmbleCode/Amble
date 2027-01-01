@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { getProviderSubagentDescriptor } from "@/subagents/provider-index";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -20,8 +21,10 @@ import { providerSubagentTabLabel } from "@/panels/tab-labels";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import type { SheetTab } from "@/stores/workspace-layout-store";
+import { useSubagentOpener } from "@/subagents/opener";
 import { ParentAgentCallout } from "@/subagents/parent";
 import { type SubagentRow, useSubagentsForParent } from "@/subagents/select";
+import { useSettings } from "@/hooks/use-settings";
 import { useSubagentSheetTab } from "@/subagents/sheet-tab";
 import { SubagentsTrack } from "@/subagents/track";
 import {
@@ -49,6 +52,7 @@ import { useOpenOutsideWorkspaceFolder } from "@/workspace/open-in-file-manager/
 const EMPTY_PERMISSIONS = new Map<string, PendingPermission>();
 const EMPTY_STREAM_ITEMS: StreamItem[] = [];
 const NOOP_SUBAGENT = () => undefined;
+const EMPTY_CHILD_ROWS: SubagentRow[] = [];
 
 function resolveChildTrackClearance(childCount: number, isCompact: boolean, barHeight: number) {
   if (childCount === 0) return { tail: 0, controls: 0 };
@@ -116,7 +120,8 @@ function useProviderSubagentDescriptor(
   context: { serverId: string },
 ): PanelDescriptor {
   const descriptor = useProviderSubagentStore((state) =>
-    state.descriptors.get(
+    getProviderSubagentDescriptor(
+      state.descriptors,
       providerSubagentKey(context.serverId, target.parentAgentId, target.subagentId),
     ),
   );
@@ -132,7 +137,8 @@ function useProviderSubagentDescriptor(
     subtitle:
       subagentType && subagentType !== label ? `${subagentType} · ${providerLabel}` : providerLabel,
     tooltip: label,
-    titleState: descriptor ? "ready" : "loading",
+    // Nothing is being fetched here, so a missing record reads as plain "Subagent".
+    titleState: "ready",
     icon: useProviderIcon(provider, context.serverId),
     statusBucket: descriptor
       ? deriveSubagentStatusBucket(providerSubagentLifecycleStatus(descriptor.status))
@@ -220,7 +226,7 @@ function ProviderSubagentPanel() {
   const streamId = `provider:${encodeURIComponent(target.parentAgentId)}:${encodeURIComponent(target.subagentId)}`;
   const { descriptor, timeline } = useProviderSubagentStore(
     useShallow((state) => ({
-      descriptor: state.descriptors.get(key) ?? null,
+      descriptor: getProviderSubagentDescriptor(state.descriptors, key) ?? null,
       timeline: state.timelines.get(key) ?? null,
     })),
   );
@@ -242,12 +248,21 @@ function ProviderSubagentPanel() {
     providerParentSubagentId: target.subagentId,
   });
   const [trackBarHeight, setTrackBarHeight] = useState(0);
+  const subagentPillsHidden = useSettings((settings) =>
+    settings.composerHiddenPills.includes("subagents"),
+  );
+  const shownChildRows = subagentPillsHidden ? EMPTY_CHILD_ROWS : childRows;
   const childTrackClearance = resolveChildTrackClearance(
-    childRows.length,
+    shownChildRows.length,
     isCompact,
     trackBarHeight,
   );
-  const sheetTabFor = useSubagentSheetTab(workspace.key, tabId);
+  const localSheetTabFor = useSubagentSheetTab(workspace.key, tabId);
+  const opener = useSubagentOpener();
+  const sheetTabFor = useCallback(
+    (row: SubagentRow) => (opener ? null : localSheetTabFor(row)),
+    [localSheetTabFor, opener],
+  );
   const openOutsideDirectory = useOpenOutsideWorkspaceFolder(workspace.serverId);
   const openWorkspaceDirectory = useCallback(
     (directoryPath: string) => {
@@ -333,7 +348,7 @@ function ProviderSubagentPanel() {
           workspaceId={workspaceId}
           parentAgentId={target.parentAgentId}
           parentSubagentId={target.subagentId}
-          rows={childRows}
+          rows={shownChildRows}
           onOpenProviderSubagent={openProviderChild}
           sheetTabFor={sheetTabFor}
           onHeightChange={setTrackBarHeight}

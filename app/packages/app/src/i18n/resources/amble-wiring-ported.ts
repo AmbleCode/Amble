@@ -28,7 +28,6 @@ export const enWiringPorted = {
     header: {
       actions: {
         shareApp: "Share app",
-        previews: "Previews",
       },
     },
   },
@@ -151,6 +150,9 @@ export const enWiringPorted = {
           oauthPending: "Finish signing in in the browser on {{computer}}…",
           oauthNeedsSignIn: "Sign-in expired. Choose Sign in again.",
           oauthFailed: "Sign-in did not finish ({{code}}).",
+          oauthPrivateTitle: "Use a private address?",
+          oauthPrivateBody:
+            "{{address}} is on your own computer or network, or does not use https. Continue only if you run this server or trust it. Over http, others on the network can read your sign-in.",
           oauthConfirmTitle: "Sign in to {{name}}?",
           oauthConfirmBody:
             "Amble will open the browser on the host computer to sign in to {{host}}. Check the address in the browser before you sign in.",
@@ -295,6 +297,8 @@ export const enWiringPorted = {
       containers: "Containers",
     },
     host: {
+      containersPlugin: "Get the Containers plugin",
+      containersPluginHint: "Containers is now a plugin. Your containers stay as they are.",
       containersUnavailable:
         "This computer's Amble version has no temporary containers service. Update Amble on that computer to use containers.",
     },
@@ -327,7 +331,6 @@ export const arWiringPorted = {
     header: {
       actions: {
         shareApp: "مشاركة التطبيق",
-        previews: "المعاينات",
       },
     },
   },
@@ -450,6 +453,9 @@ export const arWiringPorted = {
           oauthPending: "أكمل تسجيل الدخول في المتصفح على {{computer}}…",
           oauthNeedsSignIn: "انتهت صلاحية تسجيل الدخول. اختر تسجيل الدخول مجددًا.",
           oauthFailed: "لم يكتمل تسجيل الدخول ({{code}}).",
+          oauthPrivateTitle: "استخدام عنوان خاص؟",
+          oauthPrivateBody:
+            "{{address}} موجود على حاسوبك أو شبكتك، أو لا يستخدم https. تابع فقط إذا كنت تشغّل هذا الخادم أو تثق به. عبر http يمكن للآخرين على الشبكة قراءة بيانات تسجيل دخولك.",
           oauthConfirmTitle: "تسجيل الدخول إلى {{name}}؟",
           oauthConfirmBody:
             "سيفتح Amble المتصفح على جهاز المضيف لتسجيل الدخول إلى {{host}}. تحقق من العنوان في المتصفح قبل تسجيل الدخول.",
@@ -594,6 +600,8 @@ export const arWiringPorted = {
       containers: "الحاويات",
     },
     host: {
+      containersPlugin: "احصل على إضافة الحاويات",
+      containersPluginHint: "أصبحت الحاويات إضافة. تبقى حاوياتك كما هي.",
       containersUnavailable:
         "إصدار Amble على هذا الكمبيوتر لا يتضمن خدمة الحاويات المؤقتة. حدّث Amble على ذلك الكمبيوتر لاستخدام الحاويات.",
     },
@@ -626,7 +634,6 @@ export const esWiringPorted = {
     header: {
       actions: {
         shareApp: "Compartir app",
-        previews: "Vistas previas",
       },
     },
   },
@@ -751,6 +758,9 @@ export const esWiringPorted = {
           oauthPending: "Termina de iniciar sesión en el navegador de {{computer}}…",
           oauthNeedsSignIn: "La sesión caducó. Elige Iniciar sesión de nuevo.",
           oauthFailed: "No se completó el inicio de sesión ({{code}}).",
+          oauthPrivateTitle: "¿Usar una dirección privada?",
+          oauthPrivateBody:
+            "{{address}} está en tu equipo o tu red, o no usa https. Continúa solo si gestionas este servidor o confías en él. Con http, otras personas de la red pueden leer tu inicio de sesión.",
           oauthConfirmTitle: "¿Iniciar sesión en {{name}}?",
           oauthConfirmBody:
             "Amble abrirá el navegador en el equipo host para iniciar sesión en {{host}}. Comprueba la dirección en el navegador antes de iniciar sesión.",
@@ -895,6 +905,8 @@ export const esWiringPorted = {
       containers: "Contenedores",
     },
     host: {
+      containersPlugin: "Obtener el plugin Contenedores",
+      containersPluginHint: "Contenedores ahora es un plugin. Tus contenedores no cambian.",
       containersUnavailable:
         "La versión de Amble de este equipo no incluye el servicio de contenedores temporales. Actualiza Amble en ese equipo para usar contenedores.",
     },
@@ -927,7 +939,6 @@ export const frWiringPorted = {
     header: {
       actions: {
         shareApp: "Partager l’application",
-        previews: "Aperçus",
       },
     },
   },
@@ -1052,6 +1063,9 @@ export const frWiringPorted = {
           oauthPending: "Terminez la connexion dans le navigateur sur {{computer}}…",
           oauthNeedsSignIn: "La connexion a expiré. Choisissez Se reconnecter.",
           oauthFailed: "La connexion n’a pas abouti ({{code}}).",
+          oauthPrivateTitle: "Utiliser une adresse privée ?",
+          oauthPrivateBody:
+            "{{address}} est sur votre ordinateur ou votre réseau, ou n’utilise pas https. Continuez seulement si vous gérez ce serveur ou lui faites confiance. En http, d’autres personnes du réseau peuvent lire votre connexion.",
           oauthConfirmTitle: "Se connecter à {{name}} ?",
           oauthConfirmBody:
             "Amble ouvrira le navigateur sur l’ordinateur hôte pour se connecter à {{host}}. Vérifiez l’adresse dans le navigateur avant de vous connecter.",
@@ -1197,6 +1211,9 @@ export const frWiringPorted = {
       containers: "Conteneurs",
     },
     host: {
+      containersPlugin: "Obtenir le plugin Conteneurs",
+      containersPluginHint:
+        "Les conteneurs sont désormais un plugin. Vos conteneurs ne changent pas.",
       containersUnavailable:
         "La version d'Amble de cet ordinateur n'inclut pas le service de conteneurs temporaires. Mettez Amble à jour sur cet ordinateur pour utiliser les conteneurs.",
     },
@@ -1229,7 +1246,6 @@ export const jaWiringPorted = {
     header: {
       actions: {
         shareApp: "アプリを共有",
-        previews: "プレビュー",
       },
     },
   },
@@ -1355,6 +1371,9 @@ export const jaWiringPorted = {
           oauthPending: "{{computer}} のブラウザーでサインインを完了してください…",
           oauthNeedsSignIn: "サインインの期限が切れました。もう一度サインインしてください。",
           oauthFailed: "サインインが完了しませんでした ({{code}})。",
+          oauthPrivateTitle: "プライベートアドレスを使用しますか？",
+          oauthPrivateBody:
+            "{{address}} はお使いのコンピューターまたはネットワーク内にあるか、https を使用していません。自分で運用しているか信頼できるサーバーの場合のみ続行してください。http では、ネットワーク上の他の人がサインイン情報を読み取れます。",
           oauthConfirmTitle: "{{name}} にサインインしますか？",
           oauthConfirmBody:
             "Amble はホストコンピューターのブラウザーで {{host}} へのサインインを開きます。サインインする前にブラウザーのアドレスを確認してください。",
@@ -1499,6 +1518,8 @@ export const jaWiringPorted = {
       containers: "コンテナ",
     },
     host: {
+      containersPlugin: "コンテナ プラグインを入手",
+      containersPluginHint: "コンテナはプラグインになりました。既存のコンテナはそのままです。",
       containersUnavailable:
         "このコンピュータの Amble には一時コンテナ サービスがありません。コンテナを使うには、そのコンピュータの Amble を更新してください。",
     },
@@ -1529,7 +1550,7 @@ export const koWiringPorted = {
   },
   workspace: {
     header: {
-      actions: { shareApp: "앱 공유", previews: "미리보기" },
+      actions: { shareApp: "앱 공유" },
     },
   },
   settings: {
@@ -1651,6 +1672,9 @@ export const koWiringPorted = {
           oauthPending: "{{computer}}의 브라우저에서 로그인을 완료하세요…",
           oauthNeedsSignIn: "로그인이 만료되었습니다. 다시 로그인을 선택하세요.",
           oauthFailed: "로그인을 완료하지 못했습니다 ({{code}}).",
+          oauthPrivateTitle: "비공개 주소를 사용할까요?",
+          oauthPrivateBody:
+            "{{address}}은(는) 내 컴퓨터나 네트워크에 있거나 https를 사용하지 않습니다. 직접 운영하거나 신뢰하는 서버인 경우에만 계속하세요. http에서는 네트워크의 다른 사람이 로그인 정보를 읽을 수 있습니다.",
           oauthConfirmTitle: "{{name}}에 로그인할까요?",
           oauthConfirmBody:
             "Amble가 호스트 컴퓨터의 브라우저에서 {{host}} 로그인을 엽니다. 로그인하기 전에 브라우저 주소를 확인하세요.",
@@ -1795,6 +1819,8 @@ export const koWiringPorted = {
       containers: "컨테이너",
     },
     host: {
+      containersPlugin: "컨테이너 플러그인 받기",
+      containersPluginHint: "컨테이너는 이제 플러그인입니다. 기존 컨테이너는 그대로 유지됩니다.",
       containersUnavailable:
         "이 컴퓨터의 Amble 버전에는 임시 컨테이너 서비스가 없습니다. 컨테이너를 사용하려면 해당 컴퓨터의 Amble을 업데이트하세요.",
     },
@@ -1827,7 +1853,6 @@ export const ptBRWiringPorted = {
     header: {
       actions: {
         shareApp: "Compartilhar app",
-        previews: "Prévias",
       },
     },
   },
@@ -1952,6 +1977,9 @@ export const ptBRWiringPorted = {
           oauthPending: "Conclua o login no navegador em {{computer}}…",
           oauthNeedsSignIn: "O login expirou. Escolha Entrar novamente.",
           oauthFailed: "O login não foi concluído ({{code}}).",
+          oauthPrivateTitle: "Usar um endereço privado?",
+          oauthPrivateBody:
+            "{{address}} está no seu computador ou na sua rede, ou não usa https. Continue apenas se você administra este servidor ou confia nele. Por http, outras pessoas na rede podem ler seu login.",
           oauthConfirmTitle: "Entrar em {{name}}?",
           oauthConfirmBody:
             "O Amble abrirá o navegador no computador host para entrar em {{host}}. Confira o endereço no navegador antes de entrar.",
@@ -2096,6 +2124,8 @@ export const ptBRWiringPorted = {
       containers: "Contêineres",
     },
     host: {
+      containersPlugin: "Obter o plugin Contêineres",
+      containersPluginHint: "Contêineres agora é um plugin. Seus contêineres continuam como estão.",
       containersUnavailable:
         "A versão do Amble deste computador não tem o serviço de contêineres temporários. Atualize o Amble nesse computador para usar contêineres.",
     },
@@ -2128,7 +2158,6 @@ export const ruWiringPorted = {
     header: {
       actions: {
         shareApp: "Поделиться приложением",
-        previews: "Предпросмотр",
       },
     },
   },
@@ -2255,6 +2284,9 @@ export const ruWiringPorted = {
           oauthPending: "Завершите вход в браузере на {{computer}}…",
           oauthNeedsSignIn: "Срок входа истёк. Выберите «Войти снова».",
           oauthFailed: "Вход не завершён ({{code}}).",
+          oauthPrivateTitle: "Использовать частный адрес?",
+          oauthPrivateBody:
+            "{{address}} находится на вашем компьютере или в вашей сети либо не использует https. Продолжайте, только если это ваш сервер или вы ему доверяете. По http другие участники сети могут прочитать данные входа.",
           oauthConfirmTitle: "Войти в {{name}}?",
           oauthConfirmBody:
             "Amble откроет браузер на хост-компьютере для входа в {{host}}. Проверьте адрес в браузере перед входом.",
@@ -2400,6 +2432,8 @@ export const ruWiringPorted = {
       containers: "Контейнеры",
     },
     host: {
+      containersPlugin: "Установить плагин «Контейнеры»",
+      containersPluginHint: "Контейнеры теперь плагин. Ваши контейнеры не изменятся.",
       containersUnavailable:
         "В версии Amble на этом компьютере нет службы временных контейнеров. Обновите Amble на этом компьютере, чтобы использовать контейнеры.",
     },
@@ -2429,7 +2463,7 @@ export const zhCNWiringPorted = {
     },
   },
   workspace: {
-    header: { actions: { shareApp: "分享应用", previews: "预览" } },
+    header: { actions: { shareApp: "分享应用" } },
   },
   settings: {
     hostGroups: { devices: "计算机", apps: "工作", extensions: "扩展" },
@@ -2550,6 +2584,9 @@ export const zhCNWiringPorted = {
           oauthPending: "请在 {{computer}} 的浏览器中完成登录…",
           oauthNeedsSignIn: "登录已过期。请选择重新登录。",
           oauthFailed: "登录未完成（{{code}}）。",
+          oauthPrivateTitle: "使用私有地址？",
+          oauthPrivateBody:
+            "{{address}} 位于你自己的电脑或网络上，或未使用 https。仅当此服务器由你运行或受你信任时再继续。通过 http，网络中的其他人可以读取你的登录信息。",
           oauthConfirmTitle: "登录 {{name}}？",
           oauthConfirmBody:
             "Amble 将在主机电脑的浏览器中打开 {{host}} 登录。登录前请检查浏览器地址。",
@@ -2692,6 +2729,8 @@ export const zhCNWiringPorted = {
       containers: "容器",
     },
     host: {
+      containersPlugin: "获取容器插件",
+      containersPluginHint: "容器现在是插件。你的容器保持不变。",
       containersUnavailable:
         "此电脑上的 Amble 版本没有临时容器服务。请更新该电脑上的 Amble 以使用容器。",
     },

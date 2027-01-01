@@ -6,6 +6,7 @@ import { useProviderIcon } from "@/components/provider-icons";
 import { readSideChatSourceAgentId } from "@/features/conversations/side-chat/model";
 import type { PanelDescriptor } from "@/panels/panel-registry";
 import { resolveAgentLabel } from "@/panels/tab-labels";
+import { useTabAgentRecord } from "@/agent-presentation/use-tab-agent-record";
 import { useSessionStore, selectAgentTurnPresentation, type Agent } from "@/stores/session-store";
 import { countedBackgroundWork } from "@getpaseo/protocol/agent-state-bucket";
 import { deriveSidebarStateBucket } from "@/utils/sidebar-agent-state";
@@ -26,6 +27,7 @@ function formatProviderLabel(provider: Agent["provider"]): string {
 function projectAgentDescriptorFields(agent: Agent | null, isTurnActive: boolean) {
   if (!agent) {
     return {
+      isMissing: true,
       provider: "codex" as Agent["provider"],
       title: null,
       status: null,
@@ -39,6 +41,7 @@ function projectAgentDescriptorFields(agent: Agent | null, isTurnActive: boolean
     };
   }
   return {
+    isMissing: false,
     provider: agent.provider ?? "codex",
     title: agent.title ?? null,
     status: agent.status ?? null,
@@ -69,7 +72,8 @@ export function useAgentDescriptor(
     }),
   );
   const icon = useProviderIcon(descriptorState.provider, context.serverId);
-  return buildAgentDescriptor({ ...descriptorState, icon });
+  const isFetching = useTabAgentRecord(context.serverId, target.agentId, descriptorState.isMissing);
+  return buildAgentDescriptor({ ...descriptorState, isFetching, icon });
 }
 
 /**
@@ -94,11 +98,21 @@ export function buildAgentDescriptor(input: {
   isTurnActive: boolean;
   icon: PanelDescriptor["icon"];
   isSideChat?: boolean;
+  /** No record of this agent on the client. */
+  isMissing?: boolean;
+  /** The missing record is being asked for right now. */
+  isFetching?: boolean;
 }): PanelDescriptor {
   const provider = input.provider;
   const resolvedLabel = resolveAgentLabel(input.title);
   const sideChatLabel = input.isSideChat ? i18n.t("sideChat.tabTitle") : null;
-  const label = resolvedLabel ?? sideChatLabel ?? "";
+  const givenLabel = resolvedLabel ?? sideChatLabel;
+  // An untitled or unreachable agent gets a plain name; only a request in flight reads as loading.
+  const plainLabel = input.isMissing
+    ? i18n.t("workspace.tabs.fallback.agent")
+    : `${formatProviderLabel(provider)} agent`;
+  const isLoading = !givenLabel && Boolean(input.isFetching);
+  const label = givenLabel ?? (isLoading ? "" : plainLabel);
   const statusBucket = input.status
     ? deriveSidebarStateBucket({
         status: input.isTurnActive ? "running" : input.status,
@@ -116,8 +130,9 @@ export function buildAgentDescriptor(input: {
       statusBucket === "waiting"
         ? describeWaiting(input.backgroundWork)
         : (sideChatLabel ?? `${formatProviderLabel(provider)} agent`),
-    tooltip: resolvedLabel ?? sideChatLabel ?? `${formatProviderLabel(provider)} agent`,
-    titleState: resolvedLabel || sideChatLabel ? "ready" : "loading",
+    tooltip: givenLabel ?? plainLabel,
+    untitled: !givenLabel,
+    titleState: isLoading ? "loading" : "ready",
     icon: input.icon,
     statusBucket,
   };

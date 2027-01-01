@@ -6,6 +6,7 @@ import path from "node:path";
 import type { DaemonTarget } from "../../utils/daemon-target.js";
 import { describe, expect, test, vi } from "vitest";
 import { OWNER_PERMISSIONS } from "@getpaseo/server/owner-permissions";
+import { invitationPermissions } from "@getpaseo/protocol/invitation-permissions";
 
 import {
   runPairCommand,
@@ -33,7 +34,8 @@ const enabledOffer: PairingOffer = {
         enrollment: {
           kind: "amble-owner-v1",
           code: "one-time",
-          permissions: [...OWNER_PERMISSIONS],
+          // A real host trims the code to what every released app knows.
+          permissions: invitationPermissions(OWNER_PERMISSIONS),
         },
       }),
     ).toString("base64url"),
@@ -287,5 +289,25 @@ describe("owner approval scope", () => {
     );
     expect(output.exitCode).toBeUndefined();
     expect(output.stdout.join("")).toContain(enabledOffer.url ?? "");
+  });
+});
+
+describe("runPairCommand on a computer the relay refuses", () => {
+  test.each([
+    [true, 1],
+    [false, 0],
+  ])("warns only when refused (%s)", async (refused, warnings) => {
+    const output = createRecordedOutput();
+    await runPairCommand(
+      { daemonTarget, fullHost: true, deviceName: "Phone" },
+      {
+        resolveOffer: async () => enabledOffer,
+        relayRefused: async () => refused,
+        isInteractive: () => false,
+        output,
+      },
+    );
+    expect(output.stderr.filter((line) => line.includes("need Premium"))).toHaveLength(warnings);
+    expect(output.stdout.join("")).toContain("#offer=");
   });
 });

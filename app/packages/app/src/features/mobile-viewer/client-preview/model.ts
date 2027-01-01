@@ -1,6 +1,5 @@
 import type { ClientPreviewBridge } from "./contracts";
 import type { PreviewStreamScope } from "@getpaseo/protocol/client-preview";
-import { recordDeviceError } from "@/features/diagnostics/error-history/record";
 import { clientPreviewInvitationLink, parseClientPreviewInvitation } from "./invitation";
 import { isTeamInvitationLink, parseTeamInvitation } from "./team-invitation";
 
@@ -47,6 +46,8 @@ export type Viewer = Awaited<ReturnType<ClientPreviewBridge["open"]>> & { browse
 export interface ClientPreviewSnapshot {
   host: HostState | null;
   connections: Connection[];
+  connectionsLoaded: boolean;
+  connectionsFailed: boolean;
   busy: boolean;
   error: string | null;
   invitation: string | null;
@@ -69,6 +70,8 @@ export function createClientPreviewModel(
   let snapshot: ClientPreviewSnapshot = {
     host: null,
     connections: [],
+    connectionsLoaded: false,
+    connectionsFailed: false,
     busy: false,
     error: null,
     invitation: null,
@@ -85,22 +88,12 @@ export function createClientPreviewModel(
     snapshot = { ...snapshot, ...patch };
     listeners.forEach((listener) => listener());
   }
-  function recordViewerFailure(connectionId: string | null, code: string): void {
-    if (!connectionId) return;
-    recordDeviceError({
-      code: failureCode(new Error(code)),
-      deviceKind: "viewer",
-      deviceId: `viewer:${connectionId}`,
-      connectionId,
-    });
-  }
-  async function run(operation: () => Promise<void>, onError?: (error: unknown) => void) {
+  async function run(operation: () => Promise<void>) {
     if (snapshot.busy || closed) return;
     publish({ busy: true, error: null });
     try {
       await operation();
     } catch (error) {
-      onError?.(error);
       publish({
         error: failureMessage(error),
       });
@@ -114,6 +107,8 @@ export function createClientPreviewModel(
       bridge.connections(),
     ]);
     publish({
+      connectionsLoaded: true,
+      connectionsFailed: connections.status === "rejected",
       host: host.status === "fulfilled" ? host.value : null,
       connections: connections.status === "fulfilled" ? connections.value : [],
       error:
@@ -152,9 +147,6 @@ export function createClientPreviewModel(
         await stopViewer();
         return;
       }
-      if (state.state === "disconnected") {
-        recordViewerFailure(connectionId, state.code ?? "PREVIEW_DISCONNECTED");
-      }
       publish({ viewerState: state });
       if (state.state === "ready" || state.state === "loading") {
         timer = setTimeout(() => {
@@ -163,7 +155,6 @@ export function createClientPreviewModel(
       }
     } catch {
       if (current === generation) {
-        recordViewerFailure(connectionId, "PREVIEW_DISCONNECTED");
         publish({ viewerState: { state: "disconnected" } });
       }
     }
@@ -209,61 +200,48 @@ export function createClientPreviewModel(
       });
     },
     open(connectionId: string) {
-      let openingGeneration: number | null = null;
       const admittedConnectionId = snapshot.connections.some(
         (connection) => connection.connectionId === connectionId,
       )
         ? connectionId
         : null;
-      return run(
-        async () => {
-          await stopViewer();
-          const current = generation;
-          openingGeneration = current;
-          const browserId = browsers.create();
+      return run(async () => {
+        await stopViewer();
+        const current = generation;
+        const browserId = browsers.create();
+        try {
+          const input = {
+            connectionId,
+            browserId,
+            ...(options.expanded === undefined ? {} : { expanded: options.expanded }),
+          };
+          let opened;
           try {
-            const input = {
-              connectionId,
-              browserId,
-              ...(options.expanded === undefined ? {} : { expanded: options.expanded }),
-            };
-            let opened;
-            try {
-              opened = await bridge.open(input);
-            } catch (error) {
-              if (
-                closed ||
-                generation !== current ||
-                failureCode(error) !== "PREVIEW_SOURCE_CHANGED"
-              )
-                throw error;
-              // One retry for a host-confirmed switch during admission; denials never retry.
-              opened = await bridge.open(input);
-            }
-            if (closed || generation !== current) {
-              await bridge.close({ viewerId: opened.viewerId });
-              browsers.remove(browserId);
-              return;
-            }
-            const viewer = { ...opened, browserId };
-            browsers.ready(viewer);
-            publish({
-              viewer,
-              viewerState: { state: "loading" },
-              activeConnectionId: admittedConnectionId,
-            });
-            void poll(viewer, current, admittedConnectionId);
+            opened = await bridge.open(input);
           } catch (error) {
+            if (closed || generation !== current || failureCode(error) !== "PREVIEW_SOURCE_CHANGED")
+              throw error;
+            // One retry for a host-confirmed switch during admission; denials never retry.
+            opened = await bridge.open(input);
+          }
+          if (closed || generation !== current) {
+            await bridge.close({ viewerId: opened.viewerId });
             browsers.remove(browserId);
-            throw error;
+            return;
           }
-        },
-        (error) => {
-          if (!closed && openingGeneration === generation) {
-            recordViewerFailure(admittedConnectionId, failureCode(error));
-          }
-        },
-      );
+          const viewer = { ...opened, browserId };
+          browsers.ready(viewer);
+          publish({
+            viewer,
+            viewerState: { state: "loading" },
+            activeConnectionId: admittedConnectionId,
+          });
+          void poll(viewer, current, admittedConnectionId);
+        } catch (error) {
+          browsers.remove(browserId);
+          throw error;
+        }
+      });
     },
     stopViewer: () => run(stopViewer),
     close() {

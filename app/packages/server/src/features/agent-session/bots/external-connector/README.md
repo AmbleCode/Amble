@@ -75,12 +75,34 @@ injected webhook sender; vendor UI clicks and live callbacks must be verified on
 Grok Build CLI is a separate local provider and is covered by the Grok ACP fix in this release, not
 by this connector.
 
+**Host header.** The daemon refuses unknown `Host` values (DNS-rebinding protection). While the
+connector is on, its routes, and only those, also accept the hostname of the saved public origin, so
+a tunnel or proxy does not need a `daemon.hostnames` entry or a `Host` rewrite. The proxy forwards
+`/api/external-bots/*`, `/.well-known/oauth-protected-resource/api/external-bots/connector` and
+`/.well-known/oauth-authorization-server/api/external-bots`. ChatGPT signs in with OAuth and the
+Bot's consent key; it does not accept the static token.
+
+**Where the tunnel points.** The dialog shows a local address while the connector is on. A host with
+a TCP address shows that one. A desktop-managed host listens only on a pipe or Unix socket, so it
+opens `http://127.0.0.1:6775` (another free port if taken) serving the routes above and nothing else,
+and closes it when the connector is turned off. Loopback `Host` values are accepted there, for tunnels
+that rewrite `Host`.
+
+**Built-in tunnels (owner-approved for Amble 0.2.10).** The dialog offers Tailscale, Cloudflare or
+the owner's own address. Source (ADR-0419): the MCP Server tunnel, `server/mcp-server/` and its
+tunnel providers, from getpaseo/paseo (Apache-2.0). Nothing opens until the owner picks one and
+turns the Connector on; that needs `daemon.manage` and `tunnel.manage`. The provider gets its own
+loopback listener with the routes above only, never the daemon port, and every call signs in as
+before. While a tunnel is picked its address replaces the saved one. Tailscale needs to be installed
+and signed in with Funnel allowed; Cloudflare needs `cloudflared`, and its free address changes on
+restart, so vendor apps must be pointed at the new one.
+
 **Owner steps.** In Settings > Providers > Add provider, choose Hosted agent. Existing connector
 records and earlier assignments appear automatically. New chat offers active hosted providers
 and recent hosted chats.
 
-1. Enter the public HTTPS origin of your own proxy or tunnel and enable the connector. Limit
-   ingress to the connector and its OAuth routes under `/api/external-bots`.
+1. Pick a built-in tunnel, or enter the public HTTPS origin of your own proxy or tunnel, and
+   enable the connector. Limit your own ingress to the connector and its OAuth routes.
 2. Add the hosted provider. The settings sheet displays its connector URL and one-time
    credentials. Add the URL as a custom MCP connector in the vendor app and configure the static
    bearer token or complete OAuth with the consent key.

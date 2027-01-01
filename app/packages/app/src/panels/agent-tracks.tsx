@@ -2,8 +2,7 @@
 import type { AgentAddress } from "@getpaseo/protocol/addresses";
 import { isAgentBusy, isAgentTurnRunning } from "@getpaseo/protocol/agent-state-bucket";
 import { memo, useCallback, useMemo, useRef, type ReactElement } from "react";
-import { View } from "react-native";
-import { StyleSheet } from "react-native-unistyles";
+import type { View } from "react-native";
 import { BackgroundWorkTrack, createHostBackgroundWorkModel } from "@/background-work";
 import { WorkspaceDiffStatPill } from "@/composer/diff-stat-pill";
 import { AgentTaskList } from "@/composer/task-list";
@@ -11,11 +10,12 @@ import {
   AgentArtifactsPill,
   useAgentArtifactsAvailable,
 } from "@/features/agent-session/agent-artifacts";
-import { AgentBrowserPreview } from "@/features/agent-session/agent-browser-preview";
+import { AgentSurfacePreviews } from "@/features/agent-session/agent-app-preview";
 import { AgentDesktopPreview } from "@/features/agent-session/agent-desktop-preview";
 import { AutoRestartNotice } from "@/features/routing/auto-restart";
 import { ComputerControlPill } from "@/features/safety/computer-use";
 import { useQueuePill } from "@/features/queueing/host-queue/pill";
+import type { HideableComposerPill } from "@/composer/pill-visibility";
 import { ComposerTrackBar } from "@/composer/tracks";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { usePaneContext } from "@/panels/pane-context";
@@ -31,11 +31,14 @@ import {
   useCloseSubagent,
   useSubagentRowsWithCrossHost,
   useSubagentSheetTab,
+  subagentsNeedAnswer,
   useSubagentsForParent,
 } from "@/subagents";
+import { useSubagentOpener } from "@/subagents/opener";
 import { ParentAgentPill } from "@/subagents/parent";
 import type { SubagentRow } from "@/subagents";
 import { SubagentsTrack } from "@/subagents/track";
+import { SubagentWaitingPill } from "@/subagents/waiting-pill";
 import { isInOtherWorkspace } from "@/subagents/workspace-meta";
 import type { TodoEntry } from "@/types/stream";
 import { navigateToAgent } from "@/utils/navigate-to-agent";
@@ -98,22 +101,11 @@ export const AgentTracks = memo(function AgentTracks({
     () => createHostBackgroundWorkModel(serverId, agentId),
     [serverId, agentId],
   );
-  // Background tasks and the queue sit at the row's right edge, outside the scrolling rail.
   const hasBackgroundWork = (backgroundWorkSummary?.count ?? 0) > 0;
-  const pinnedPills = useMemo(
-    () =>
-      queuePill || hasBackgroundWork ? (
-        <View style={styles.pinned}>
-          <BackgroundWorkTrack
-            model={backgroundModel}
-            summary={backgroundWorkSummary}
-            bucket={backgroundWorkBucket}
-          />
-          {queuePill}
-        </View>
-      ) : null,
-    [backgroundModel, backgroundWorkBucket, backgroundWorkSummary, hasBackgroundWork, queuePill],
-  );
+  const hiddenPills = useSettings((settings) => settings.composerHiddenPills);
+  const shows = (pill: HideableComposerPill) => !hiddenPills.includes(pill);
+  // A type that is off still comes back while one of its chats waits for the person's answer.
+  const subagentNeedsAnswer = subagentsNeedAnswer(subagentRows);
   const isCompact = useIsCompactFormFactor();
   const openInSidePane = useSettings((settings) => settings.openInSidePane);
   const canDetachSubagents = useSessionStore(
@@ -123,6 +115,8 @@ export const AgentTracks = memo(function AgentTracks({
   const closeSubagent = useCloseSubagent({ serverId, workspaceId });
   const archiveProviderSubagent = useArchiveProviderSubagent(serverId);
   const detachSubagent = useDetachSubagent();
+  // Bots shows subagents over its own chat; elsewhere they open in the workspace.
+  const opener = useSubagentOpener();
   const openSubagentTarget = useCallback(
     (target: WorkspaceTabTarget) => {
       openPreferredWorkspaceTarget({
@@ -137,6 +131,13 @@ export const AgentTracks = memo(function AgentTracks({
   );
   const handleOpenSubagent = useCallback(
     ({ serverId: targetServerId, agentId: subagentId }: AgentAddress) => {
+      const shown = opener?.({
+        kind: "agent",
+        serverId: targetServerId,
+        agentId: subagentId,
+        listed: true,
+      });
+      if (shown) return;
       const session = useSessionStore.getState().sessions[targetServerId];
       const agent = session?.agents.get(subagentId) ?? session?.agentDetails.get(subagentId);
       // A subagent in another workspace lives in that workspace's tabs.
@@ -153,24 +154,27 @@ export const AgentTracks = memo(function AgentTracks({
       }
       openSubagentTarget({ kind: "agent", agentId: subagentId });
     },
-    [openSubagentTarget, serverId, workspaceId],
+    [opener, openSubagentTarget, serverId, workspaceId],
   );
   const handleOpenProviderSubagent = useCallback(
     (ownerAgentId: string, subagentId: string) => {
+      if (opener?.({ kind: "provider", serverId, parentAgentId: ownerAgentId, subagentId })) return;
       openSubagentTarget({
         kind: "provider_subagent",
         parentAgentId: ownerAgentId,
         subagentId,
       });
     },
-    [openSubagentTarget],
+    [opener, openSubagentTarget, serverId],
   );
   const localSheetTabFor = useSubagentSheetTab(workspace.key, tabId);
   // A child on another computer opens in that computer's workspace, never as a sheet here.
   const sheetTabFor = useCallback(
     (row: SubagentRow) =>
-      row.kind === "paseo" && row.address.serverId !== serverId ? null : localSheetTabFor(row),
-    [localSheetTabFor, serverId],
+      opener || (row.kind === "paseo" && row.address.serverId !== serverId)
+        ? null
+        : localSheetTabFor(row),
+    [localSheetTabFor, opener, serverId],
   );
   const trackViewportRef = useRef<View | null>(null);
   const handleOpenChanges = useCallback(() => {
@@ -185,18 +189,15 @@ export const AgentTracks = memo(function AgentTracks({
     <ComposerTrackBar
       above={
         <>
-          <AgentBrowserPreview serverId={serverId} agentId={agentId} />
+          <AgentSurfacePreviews serverId={serverId} agentId={agentId} />
           <AgentDesktopPreview serverId={serverId} agentId={agentId} />
         </>
       }
-      queue={pinnedPills}
+      queue={queuePill}
       trackViewportRef={trackViewportRef}
       placement={placement}
       onHeightChange={onHeightChange}
     >
-      <ComputerControlPill serverId={serverId} agentId={agentId} />
-      {hasBackgroundWork ? <AutoRestartNotice model={backgroundModel} serverId={serverId} /> : null}
-      <AgentHeartbeatsTrack serverId={serverId} agentId={agentId} />
       {parentAgentId ? (
         <ParentAgentPill
           serverId={serverId}
@@ -204,40 +205,59 @@ export const AgentTracks = memo(function AgentTracks({
           parentServerId={parentServerId}
         />
       ) : null}
-      <AgentTaskList tasks={tasks} />
-      <SubagentsTrack
-        serverId={serverId}
-        workspaceId={workspaceId}
-        rows={subagentRows}
-        onOpenSubagent={handleOpenSubagent}
-        onOpenProviderSubagent={handleOpenProviderSubagent}
-        sheetTabFor={sheetTabFor}
-        onArchiveSubagent={archiveSubagent}
-        onCloseSubagent={closeSubagent.close}
-        isSubagentOpen={closeSubagent.isOpen}
-        onArchiveProviderSubagent={archiveProviderSubagent}
-        onArchiveFinished={archiveFinishedSubagents.archiveFinished}
-        archiveFinishedStatus={archiveFinishedSubagents.status}
-        onDetachSubagent={canDetachSubagents ? detachSubagent : undefined}
-      />
-      <PluginComposerPillItems
-        serverId={serverId}
-        workspaceId={workspaceId}
-        agentId={agentId}
-        fallbackAnchorRef={trackViewportRef}
-      />
-      <PluginComposerPills
-        serverId={serverId}
-        workspaceId={workspaceId}
-        agentId={agentId}
-        compact={isCompact}
-      />
-      <WorkspaceDiffStatPill
-        serverId={serverId}
-        workspaceId={workspaceId}
-        onPress={handleOpenChanges}
-      />
-      {hasAgentArtifacts ? (
+      <SubagentWaitingPill rows={subagentRows} onOpenSubagent={handleOpenSubagent} />
+      <ComputerControlPill serverId={serverId} agentId={agentId} />
+      {hasBackgroundWork ? <AutoRestartNotice model={backgroundModel} serverId={serverId} /> : null}
+      {shows("heartbeats") ? <AgentHeartbeatsTrack serverId={serverId} agentId={agentId} /> : null}
+      {shows("tasks") ? <AgentTaskList tasks={tasks} /> : null}
+      {shows("subagents") || subagentNeedsAnswer ? (
+        <SubagentsTrack
+          serverId={serverId}
+          workspaceId={workspaceId}
+          rows={subagentRows}
+          onOpenSubagent={handleOpenSubagent}
+          onOpenProviderSubagent={handleOpenProviderSubagent}
+          sheetTabFor={sheetTabFor}
+          onArchiveSubagent={archiveSubagent}
+          onCloseSubagent={closeSubagent.close}
+          isSubagentOpen={closeSubagent.isOpen}
+          onArchiveProviderSubagent={archiveProviderSubagent}
+          onArchiveFinished={archiveFinishedSubagents.archiveFinished}
+          archiveFinishedStatus={archiveFinishedSubagents.status}
+          onDetachSubagent={canDetachSubagents ? detachSubagent : undefined}
+        />
+      ) : null}
+      {shows("backgroundTasks") && hasBackgroundWork ? (
+        <BackgroundWorkTrack
+          model={backgroundModel}
+          summary={backgroundWorkSummary}
+          bucket={backgroundWorkBucket}
+        />
+      ) : null}
+      {shows("plugins") ? (
+        <>
+          <PluginComposerPillItems
+            serverId={serverId}
+            workspaceId={workspaceId}
+            agentId={agentId}
+            fallbackAnchorRef={trackViewportRef}
+          />
+          <PluginComposerPills
+            serverId={serverId}
+            workspaceId={workspaceId}
+            agentId={agentId}
+            compact={isCompact}
+          />
+        </>
+      ) : null}
+      {shows("changes") ? (
+        <WorkspaceDiffStatPill
+          serverId={serverId}
+          workspaceId={workspaceId}
+          onPress={handleOpenChanges}
+        />
+      ) : null}
+      {shows("artifacts") && hasAgentArtifacts ? (
         <AgentArtifactsPill
           serverId={serverId}
           agentId={agentId}
@@ -247,7 +267,3 @@ export const AgentTracks = memo(function AgentTracks({
     </ComposerTrackBar>
   );
 });
-
-const styles = StyleSheet.create((theme) => ({
-  pinned: { flexDirection: "row", alignItems: "center", gap: theme.spacing[1] },
-}));

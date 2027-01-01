@@ -26,7 +26,12 @@ const REMOTE_SERVER: McpServerSummary = {
 const fixture = vi.hoisted(() => ({
   canManage: true,
   oauthSupported: false,
-  signIn: vi.fn(async () => undefined),
+  signIn: vi.fn(
+    async (
+      _name: string,
+      _options?: { allowPrivateAddress: true },
+    ): Promise<{ state: string; errorCode?: string } | undefined> => undefined,
+  ),
   registry: {
     servers: [] as McpServerSummary[],
     isLoading: false,
@@ -283,5 +288,22 @@ describe("Tools page composition", () => {
     confirm.mockResolvedValueOnce(true);
     fireEvent.click(screen.getByTestId("oauth-sign-in"));
     await vi.waitFor(() => expect(fixture.signIn).toHaveBeenCalledWith("docs"));
+  });
+  it("warns once more before signing in to a private address", async () => {
+    fixture.oauthSupported = true;
+    const confirm = vi.mocked(confirmDialog);
+    confirm.mockReset();
+    confirm.mockResolvedValue(true);
+    fixture.signIn.mockReset();
+    fixture.signIn.mockResolvedValueOnce({
+      state: "failed",
+      errorCode: "MCP_OAUTH_PRIVATE_ADDRESS",
+    });
+    render(<McpToolsSection serverId="host" />);
+    fireEvent.click(screen.getByTestId("oauth-sign-in"));
+    await vi.waitFor(() =>
+      expect(fixture.signIn).toHaveBeenLastCalledWith("docs", { allowPrivateAddress: true }),
+    );
+    expect(confirm).toHaveBeenCalledTimes(2);
   });
 });

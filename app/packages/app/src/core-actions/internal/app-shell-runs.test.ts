@@ -59,6 +59,7 @@ function createShell(state: ShellState = {}) {
     openProjectPicker: () => did.push(["open-project-picker"]),
     toggleAgentList: () => did.push(["toggle-agent-list"]),
     cycleTheme: () => did.push(["cycle-theme"]),
+    openLatestBotChat: () => did.push(["latest-bot-chat"]),
     dispatch: (actionId) => core.actions.dispatch(actionId),
   };
   const core = createCoreRegistries(createAppShellRuns(shell));
@@ -269,6 +270,7 @@ describe("callbacks and pickers", () => {
     ["paseo/sidebar.toggle.left", "toggle-agent-list"],
     ["paseo/sidebar.toggle.both", "toggle-agent-list"],
     ["paseo/theme.cycle", "cycle-theme"],
+    ["amble/bots.latest-chat", "latest-bot-chat"],
     ["paseo/project.open", "open-project-picker"],
   ] as const)("%s → %s", (actionId, effect) => {
     const { actions, did } = createShell();

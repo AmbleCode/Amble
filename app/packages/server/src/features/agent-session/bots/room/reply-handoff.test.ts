@@ -332,7 +332,15 @@ describe("@Name hand-off from a reply", () => {
       ) as unknown as Parameters<typeof createReplyHandoff>[0],
     );
     await guarded.onReply({ agentId: "bot-a", runId: "r9", text: "@Bea, go." });
-    const allowed = new Set(["agents", "announce", "handoff", "readDocument", "log", "now"]);
+    const allowed = new Set([
+      "agents",
+      "announce",
+      "handoff",
+      "readDocument",
+      "log",
+      "now",
+      "unlimited",
+    ]);
     expect([...touched].filter((key) => !allowed.has(key))).toEqual([]);
     expect(touched.has("handoff")).toBe(true);
     // The completion notice goes to the existing finish subscription, which never lets the asker

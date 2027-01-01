@@ -39,7 +39,7 @@ export interface CrossHostAgentToolsPort {
   connectedCliAgents?: Pick<ConnectedCliAgentService, "list">;
   resolveCaller: () => CrossHostAgentToolCaller | null | undefined;
   /** Enforces the calling agent's own tier before a request reaches the other computer. */
-  assertMayCreate: (input: { provider: string; modeId?: string }) => void;
+  assertMayCreate: (input: { provider: string; modeId?: string }) => void | Promise<void>;
   /** The Owner's agent protections; may add the settings the request must be sent with. */
   checkRequest?: AgentProtectionGate["checkCrossHostRequest"];
 }
@@ -136,7 +136,7 @@ export function registerCrossHostAgentToolsInScope(
         throw new Error("CROSS_HOST_CALLER_WORKSPACE_REQUIRED");
       // The receiving computer applies the settings as an owner-side request from this
       // computer, so the calling agent's own tier is enforced here, before forwarding.
-      port.assertMayCreate({
+      await port.assertMayCreate({
         provider: input.provider ?? caller.provider,
         modeId: input.settings?.modeId,
       });

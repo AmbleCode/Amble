@@ -1,23 +1,19 @@
 import { subscribeAddDeviceRequest, useAddSheetClosed } from "./add-device-request";
 import { Switch } from "@/components/ui/switch";
 import { useSessionStore } from "@/stores/session-store";
-import Check from "lucide-react-native/icons/check";
-import MonitorSmartphone from "lucide-react-native/icons/monitor-smartphone";
-import SquareTerminal from "lucide-react-native/icons/square-terminal";
+import { RelayLinkPlanNotice } from "@/features/account-billing/onboarding-plan-gate/relay-link-notice";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Text, View, type PressableStateCallbackType } from "react-native";
-import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
+import { Text, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import { StyleSheet } from "react-native-unistyles";
 import { OwnerInvitationQr } from "@/features/remote-routes/remote-access/owner-invitation-qr";
 import { ownerInvitationLink } from "@/features/remote-routes/remote-access/owner-invitation";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { FormTextInput } from "@/components/ui/form-field";
-import type { Theme } from "@/styles/theme";
 import { getDesktopHost } from "@/desktop/host";
 import {
   clientPreviewInvitationLink,
@@ -27,10 +23,10 @@ import { formatTeamInviteExpiry } from "@/features/mobile-viewer/client-preview/
 import { shareableInvitationLink } from "@/features/pairing/invitation-link/relay-link";
 import { useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
 import { ProjectAccessChoice } from "./project-choice";
-import { ConnectionSettingsPanel } from "./connection-settings";
 import { usePairDeviceAccessAvailable } from "./availability";
 import { AccessManagement, type RunAccessAction } from "./access-management";
 import { OwnerDeviceInvitationForm } from "./access-overview";
+import { OwnerConnectChoices } from "./local-connect";
 import { PairingPermissions } from "./pairing-permissions";
 import { FULL_ACCESS_PERMISSIONS, canChangeDevicePermissions } from "@/devices/scope-summary";
 import { PairingLinkQr } from "./invitation-qr";
@@ -41,10 +37,11 @@ import {
   type TeamInviteResult,
   type TeamStreamSourceState,
 } from "./use-team-access";
+import { useTurnOnRelay } from "./use-turn-on-relay";
 import type { PairedEntry, UserTarget } from "./batch-access";
 import { DeviceTogglePicker, useDeviceToggleSupport } from "./device-toggles";
 import { useDevicePermissionSupport } from "./access-editor";
-import type { DeviceToggle } from "@getpaseo/protocol/remote-access";
+import { DEVICE_TOGGLES, type DeviceToggle } from "@getpaseo/protocol/remote-access";
 import type { DaemonPermission } from "@getpaseo/protocol/daemon-permissions";
 import { RefreshDevicesAndApps, updateSavedPairings } from "@/features/pairing/client-identity/ui";
 import { RemotePairDeviceAccessSection } from "./remote-management";
@@ -54,7 +51,7 @@ import { usePanelVisible } from "@/components/settings/panel-visibility";
 const sectionStyle = { gap: 12 };
 const hostStyle = { gap: 12 };
 
-type AddMode = "owner" | "limited" | "viewer" | null;
+type AddMode = "owner" | "limited" | "viewer";
 type ViewerMode = "single" | "team";
 
 export function PairDeviceAccessSection({
@@ -128,6 +125,13 @@ function pairingFailure(error: unknown, remote: boolean, t: TFunction): string {
     console.warn("[pair-device] WEB_ACCESS_UNAVAILABLE");
     return t("deviceList.error.webOff");
   }
+  // The host refuses the change when it was started with Relay forced off.
+  if (error instanceof Error && error.message.includes("daemon launch override")) {
+    return t("pairing.device.relayLockedByLaunch", {
+      defaultValue:
+        "This computer was started with relay forced on or off (AMBLE_RELAY_ENABLED or a relay flag). Remove it, restart the host, then try again. Local-network pairing still works.",
+    });
+  }
   if (!remote) {
     console.warn("[pair-device] PAIR_DEVICE_FAILED: built-in host");
     return t("deviceList.error.builtInUnreachable");
@@ -192,7 +196,7 @@ export function LocalPairDeviceAccessSection({
   const [status, setStatus] = useState("");
   const [addOpen, setAddOpen] = useState(openAddOnMount);
   useAddSheetClosed(addOpen, onAddClosed);
-  const [addMode, setAddMode] = useState<AddMode>(null);
+  const [addMode, setAddMode] = useState<AddMode>("owner");
   const [devLabel, setDevLabel] = useState("");
   const [ownerLabel, setOwnerLabel] = useState("");
   const [issued, setIssued] = useState("");
@@ -201,6 +205,8 @@ export function LocalPairDeviceAccessSection({
   >([]);
   const [paired, setPaired] = useState<PairedEntry[]>([]);
   const [loadState, setLoadState] = useState<"loading" | "loaded" | "failed">("loading");
+  // Kept apart from `status` so that any later successful load takes it away.
+  const [loadFailed, setLoadFailed] = useState(false);
   const [viewerMode, setViewerMode] = useState<ViewerMode>("single");
   const [limitedToggles, setLimitedToggles] = useState<DeviceToggle[]>([]);
   const deviceToggles = useDeviceToggleSupport(serverId, remoteOwner ?? null);
@@ -264,7 +270,9 @@ export function LocalPairDeviceAccessSection({
     [services, t],
   );
 
+  const turnOnRelay = useTurnOnRelay(serverId);
   const teamAccess = useTeamAccess({
+    turnOnRelay,
     clientPreview,
     targets,
     selectedTargets,
@@ -342,6 +350,7 @@ export function LocalPairDeviceAccessSection({
     ];
     setPaired(entries);
     setLoadState("loaded");
+    setLoadFailed(false);
     setOwnerPermissions(ownerState.permissions ?? []);
     setTargets(previewState.targets);
     setBuildDownloadsSupported(previewState.buildDownloadsSupported === true);
@@ -392,6 +401,7 @@ export function LocalPairDeviceAccessSection({
     }
     if (addMode !== "limited" && !effectivePermissions.length) return;
     void run(async (publish) => {
+      await turnOnRelay();
       const offer = await remoteOwner.approve(
         addMode === "limited"
           ? { label, toggles: limitedToggles }
@@ -415,6 +425,7 @@ export function LocalPairDeviceAccessSection({
     addMode,
     limitedToggles,
     canChangePermissions,
+    turnOnRelay,
     t,
   ]);
 
@@ -441,6 +452,7 @@ export function LocalPairDeviceAccessSection({
       const userInvitations: string[] = [];
       const links: { title: string; shareLink: string }[] = [];
       publish(() => setViewerInvitations([]));
+      await turnOnRelay();
       for (const target of targets.filter((item) =>
         selectedTargets.includes(`${item.workspaceId}:${item.scriptName}`),
       )) {
@@ -465,7 +477,7 @@ export function LocalPairDeviceAccessSection({
       });
       await refresh();
     });
-  }, [run, clientPreview, devLabel, selectedTargets, targets, refresh, paired, t]);
+  }, [run, clientPreview, devLabel, selectedTargets, targets, refresh, paired, turnOnRelay, t]);
 
   const createTeamLink = useCallback(() => teamAccess.approveTeam(refresh), [teamAccess, refresh]);
 
@@ -481,6 +493,7 @@ export function LocalPairDeviceAccessSection({
   const inviteReplacement = useCallback(
     async (entry: PairedEntry, target?: UserTarget) => {
       if (!remoteOwner || !clientPreview) throw new Error("PAIR_DEVICE_FAILED");
+      await turnOnRelay();
       if (target)
         return shareableInvitationLink(
           clientPreviewInvitationLink(
@@ -502,7 +515,7 @@ export function LocalPairDeviceAccessSection({
         ),
       );
     },
-    [remoteOwner, clientPreview, ownerPermissions],
+    [remoteOwner, clientPreview, ownerPermissions, turnOnRelay],
   );
 
   useEffect(() => {
@@ -514,14 +527,12 @@ export function LocalPairDeviceAccessSection({
     void refresh().catch(() => {
       if (generation.current !== current) return;
       setLoadState((previous) => (previous === "loaded" ? previous : "failed"));
-      setStatus(
-        t(services ? "deviceList.error.loadFailedRemote" : "deviceList.error.loadFailedLocal"),
-      );
+      setLoadFailed(true);
     });
     return () => {
       generation.current = current + 1;
     };
-  }, [refresh, serverId, services, visible, t]);
+  }, [refresh, serverId, services, visible]);
 
   useEffect(() => {
     if (!addOpen) return;
@@ -575,36 +586,71 @@ export function LocalPairDeviceAccessSection({
   const showAdd = useCallback(() => setAddOpen(true), []);
   useEffect(() => subscribeAddDeviceRequest(serverId, showAdd), [serverId, showAdd]);
   const hideAdd = useCallback(() => setAddOpen(false), []);
+  const localPaired = useCallback(async () => {
+    setAddOpen(false);
+    await refresh();
+    onPairingComplete?.();
+  }, [refresh, onPairingComplete]);
   // Adding a device must not itself mint a pairing code. The six-digit code is
   // issued only by the Nearby/local panel; this remote flow creates an
   // invitation link/QR on an explicit action.
-  const selectOwner = useCallback(() => {
-    setAddMode("owner");
+  const chooseApps = useCallback(() => {
+    setAddMode("viewer");
     setIssued("");
     setStatus("");
   }, []);
-  const selectLimited = useCallback(() => {
-    setAddMode("limited");
-    setIssued("");
-    setStatus("");
-  }, []);
+  // Starts from what is ticked without adding to it; the ticked permissions stay as they are.
+  const changeSingleSwitches = useCallback(
+    (on: boolean) => {
+      if (on) setLimitedToggles(togglesWithin(effectivePermissions));
+      setAddMode(on ? "limited" : "owner");
+      setIssued("");
+      setStatus("");
+    },
+    [effectivePermissions],
+  );
   // A new choice needs a new invitation, so the one on screen goes.
   const changeLimitedToggles = useCallback((next: DeviceToggle[]) => {
     setLimitedToggles(next);
     setIssued("");
     setStatus("");
   }, []);
-  const selectViewer = useCallback(() => {
-    setAddMode("viewer");
-    setIssued("");
-    setStatus("");
-  }, []);
   // A permission change needs a new invitation, so the one on screen goes.
   const changeOwnerPermissions = useCallback((next: string[]) => {
+    setAddMode("owner");
     setSelectedPermissions(next);
     setIssued("");
     setStatus("");
   }, []);
+  const appsChoice = useMemo(
+    () => ({ active: addMode === "viewer", onChoose: chooseApps }),
+    [addMode, chooseApps],
+  );
+  const singleChoice = useMemo(
+    () =>
+      deviceToggles.supported
+        ? {
+            on: addMode === "limited",
+            onChange: changeSingleSwitches,
+            children: (
+              <DeviceTogglePicker
+                selected={limitedToggles}
+                disabled={busy || limitedInviteForm.disabled}
+                onChange={changeLimitedToggles}
+              />
+            ),
+          }
+        : undefined,
+    [
+      deviceToggles.supported,
+      addMode,
+      changeSingleSwitches,
+      limitedToggles,
+      busy,
+      limitedInviteForm.disabled,
+      changeLimitedToggles,
+    ],
+  );
   const copyViewerLink = useCallback(
     (link: string) => {
       void run(async (publish) => {
@@ -634,6 +680,7 @@ export function LocalPairDeviceAccessSection({
       </View>
     );
 
+  const shownStatus = statusOrLoadError(t, status, loadFailed, !!services);
   const canApproveUser = !busy && !!devLabel.trim() && selectedTargets.length > 0;
   const {
     teamName,
@@ -667,60 +714,45 @@ export function LocalPairDeviceAccessSection({
       >
         <View style={hostStyle}>
           <Text style={styles.heading}>{t("deviceList.add.stepAccess")}</Text>
-          <AccessChoiceCard
-            testID="pair-device-type-owner"
-            accessibilityLabel={t("deviceList.sheet.fullAccess")}
-            title={t("deviceList.sheet.fullAccess")}
-            description={t("deviceList.add.ownerDescription")}
-            can={t("deviceList.add.ownerCan")}
-            cannot={t("deviceList.add.ownerCannot")}
-            iconKind="owner"
-            selected={addMode === "owner"}
+          <PairingPermissions
+            available={availablePermissions}
+            selected={effectivePermissions}
             disabled={busy}
-            onSelect={selectOwner}
-          />
-          <LimitedChoice
-            visible={deviceToggles.supported}
-            selected={addMode === "limited"}
-            busy={busy}
-            onSelect={selectLimited}
-          />
-          <AccessChoiceCard
-            testID="pair-device-type-viewer"
-            accessibilityLabel={t("deviceList.add.viewerLabel")}
-            title={t("deviceList.sheet.viewer")}
-            description={t("deviceList.add.viewerDescription")}
-            can={t("deviceList.add.viewerCan")}
-            cannot={t("deviceList.add.viewerCannot")}
-            iconKind="viewer"
-            selected={addMode === "viewer"}
-            disabled={busy}
-            onSelect={selectViewer}
+            onChange={changeOwnerPermissions}
+            apps={appsChoice}
+            single={singleChoice}
           />
 
-          {addMode === "owner" ? (
-            <>
-              <PairingPermissions
-                available={availablePermissions}
-                selected={effectivePermissions}
-                disabled={busy}
-                onChange={changeOwnerPermissions}
-              />
-              <OwnerDeviceInvitationForm
-                label={ownerLabel}
-                onLabel={setOwnerLabel}
-                busy={busy}
-                issued={!!issued}
-                onApprove={approveOwner}
-                {...ownerInviteForm}
-              />
-            </>
-          ) : null}
+          <LimitedPlanNotice addMode={addMode} serverId={serverId} />
+
+          <OwnerConnectChoices
+            open={addOpen}
+            addMode={addMode}
+            serverId={serverId}
+            remoteManaged={!!services}
+            fullAccess={allPermissionsChosen}
+            onPaired={localPaired}
+          >
+            <RelayLinkPlanNotice serverId={serverId} />
+            <OwnerDeviceInvitationForm
+              label={ownerLabel}
+              onLabel={setOwnerLabel}
+              busy={busy}
+              issued={!!issued}
+              onApprove={approveOwner}
+              {...ownerInviteForm}
+            />
+            <DeviceInvitationResult
+              issued={issued}
+              addMode={addMode}
+              busy={busy}
+              onCopy={copyOwnerLink}
+            />
+          </OwnerConnectChoices>
 
           <LimitedStep
             visible={addMode === "limited"}
             selected={limitedToggles}
-            onSelected={changeLimitedToggles}
             label={ownerLabel}
             onLabel={setOwnerLabel}
             busy={busy}
@@ -757,7 +789,7 @@ export function LocalPairDeviceAccessSection({
             />
           ) : null}
 
-          <DeviceInvitationResult
+          <LimitedInvitationResult
             issued={issued}
             addMode={addMode}
             busy={busy}
@@ -784,11 +816,11 @@ export function LocalPairDeviceAccessSection({
           (addMode === "viewer" && (viewerInvitations.length > 0 || !!teamResult)) ? (
             <SelfHostedRemoteLink lead={t("deviceList.add.selfHostedLead")} />
           ) : null}
-          <PairingStatus message={status} />
+          <PairingStatus message={shownStatus} />
         </View>
       </AdaptiveModalSheet>
 
-      <PairingStatus message={status} hidden={addOpen} testID="pair-device-status" />
+      <PairingStatus message={shownStatus} hidden={addOpen} testID="pair-device-status" />
 
       <AccessManagement
         loadState={loadState}
@@ -812,11 +844,24 @@ export function LocalPairDeviceAccessSection({
         deleteTeam={deleteTeam}
         createTeamLink={linkExistingTeam}
       />
-      <View style={styles.connectionSettings}>
-        <ConnectionSettingsPanel />
-      </View>
     </View>
   );
+}
+
+function statusOrLoadError(t: TFunction, status: string, failed: boolean, remote: boolean) {
+  if (status || !failed) return status;
+  return t(remote ? "deviceList.error.loadFailedRemote" : "deviceList.error.loadFailedLocal");
+}
+
+/** Full Access shows its link and notice inside the Remote group; limited devices show them here. */
+function LimitedPlanNotice({ addMode, serverId }: { addMode: AddMode; serverId: string }) {
+  if (addMode !== "limited") return null;
+  return <RelayLinkPlanNotice serverId={serverId} />;
+}
+
+function LimitedInvitationResult(props: Parameters<typeof DeviceInvitationResult>[0]) {
+  if (props.addMode !== "limited") return null;
+  return <DeviceInvitationResult {...props} />;
 }
 
 /** Full Access and limited devices pair with the same kind of link. */
@@ -824,39 +869,19 @@ function showsOwnerLink(addMode: AddMode, issued: string) {
   return !!issued && (addMode === "owner" || addMode === "limited");
 }
 
-function LimitedChoice({
-  visible,
-  selected,
-  busy,
-  onSelect,
-}: {
-  visible: boolean;
-  selected: boolean;
-  busy: boolean;
-  onSelect: () => void;
-}) {
-  const { t } = useTranslation();
-  if (!visible) return null;
-  return (
-    <AccessChoiceCard
-      testID="pair-device-type-limited"
-      accessibilityLabel={t("deviceList.add.limitedTitle")}
-      title={t("deviceList.add.limitedTitle")}
-      description={t("deviceList.add.limitedDescription")}
-      can={t("deviceList.add.limitedCan")}
-      cannot={t("deviceList.add.limitedCannot")}
-      iconKind="owner"
-      selected={selected}
-      disabled={busy}
-      onSelect={onSelect}
-    />
-  );
+/** The single switches that give no more than the ticked permissions do. */
+function togglesWithin(permissions: readonly string[]): DeviceToggle[] {
+  const toggles: DeviceToggle[] = [];
+  if (permissions.includes("workspace.read")) toggles.push("chats.read", "files.read");
+  if (permissions.includes("workspace.write")) {
+    toggles.push("chats.send", "files.write", "terminal");
+  }
+  return DEVICE_TOGGLES.filter((toggle) => toggles.includes(toggle));
 }
 
 function LimitedStep({
   visible,
   selected,
-  onSelected,
   label,
   onLabel,
   busy,
@@ -867,7 +892,6 @@ function LimitedStep({
 }: {
   visible: boolean;
   selected: DeviceToggle[];
-  onSelected: (next: DeviceToggle[]) => void;
   label: string;
   onLabel: (value: string) => void;
   busy: boolean;
@@ -878,19 +902,16 @@ function LimitedStep({
 }) {
   if (!visible) return null;
   return (
-    <>
-      <DeviceTogglePicker selected={selected} disabled={busy || disabled} onChange={onSelected} />
-      <OwnerDeviceInvitationForm
-        limited
-        label={label}
-        onLabel={onLabel}
-        busy={busy || disabled || !selected.length}
-        issued={issued}
-        onApprove={onApprove}
-        disabled={disabled || !selected.length}
-        description={description}
-      />
-    </>
+    <OwnerDeviceInvitationForm
+      limited
+      label={label}
+      onLabel={onLabel}
+      busy={busy || disabled || !selected.length}
+      issued={issued}
+      onApprove={onApprove}
+      disabled={disabled || !selected.length}
+      description={description}
+    />
   );
 }
 
@@ -934,53 +955,6 @@ function DeviceInvitationResult({
 
 const styles = StyleSheet.create((theme) => ({
   row: { flexDirection: "row", alignItems: "center", gap: theme.spacing[3] },
-  choice: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.spacing[3],
-    paddingVertical: theme.spacing[3],
-    paddingHorizontal: theme.spacing[4],
-    minHeight: 64,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: theme.borderRadius.lg,
-    backgroundColor: "transparent",
-  },
-  choiceSelected: {
-    borderColor: theme.colors.accent,
-    backgroundColor: theme.colors.surface2,
-  },
-  choiceHover: {
-    backgroundColor: theme.colors.surface2,
-  },
-  choicePressed: {
-    backgroundColor: theme.colors.surface3,
-  },
-  choiceDisabled: {
-    opacity: theme.opacity[50],
-  },
-  choiceIcon: { width: theme.iconSize.lg, alignItems: "center", flexShrink: 0 },
-  choiceLabel: { flex: 1, minWidth: 0 },
-  choiceTitle: { color: theme.colors.foreground, fontSize: theme.fontSize.base },
-  choiceHint: {
-    color: theme.colors.foregroundMuted,
-    fontSize: theme.fontSize.sm,
-    marginTop: theme.spacing[0.5],
-  },
-  choiceCheck: {
-    width: 20,
-    height: 20,
-    borderRadius: theme.borderRadius.base,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    alignItems: "center",
-    justifyContent: "center",
-    flexShrink: 0,
-  },
-  choiceCheckSelected: {
-    backgroundColor: theme.colors.accent,
-    borderColor: theme.colors.accent,
-  },
   // Matches the Share app stream block so both pickers read as one pattern.
   streamBlock: { gap: theme.spacing[2] },
   streamRow: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[2] },
@@ -992,13 +966,6 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: theme.borderRadius.xl,
   },
   qrWrap: { alignItems: "center" },
-  connectionSettings: {
-    marginTop: theme.spacing[4],
-    paddingTop: theme.spacing[4],
-    borderTopWidth: 1,
-    borderColor: theme.colors.border,
-    gap: theme.spacing[3],
-  },
   text: { color: theme.colors.foreground },
   heading: {
     color: theme.colors.foreground,
@@ -1061,86 +1028,6 @@ function PairingStatus({
   );
 }
 
-const ThemedSquareTerminal = withUnistyles(SquareTerminal);
-const ThemedMonitorSmartphone = withUnistyles(MonitorSmartphone);
-const ThemedChoiceCheck = withUnistyles(Check);
-
-const selectedIconMapping = (theme: Theme) => ({
-  color: theme.colors.foreground,
-  size: theme.iconSize.lg,
-});
-const mutedIconMapping = (theme: Theme) => ({
-  color: theme.colors.foregroundMuted,
-  size: theme.iconSize.lg,
-});
-const checkIconMapping = (theme: Theme) => ({ color: theme.colors.accentForeground });
-
-function AccessChoiceCard({
-  testID,
-  accessibilityLabel,
-  title,
-  description,
-  can,
-  cannot,
-  iconKind,
-  selected,
-  disabled,
-  onSelect,
-}: {
-  testID: string;
-  accessibilityLabel: string;
-  title: string;
-  description: string;
-  can: string;
-  cannot: string;
-  iconKind: "owner" | "viewer";
-  selected: boolean;
-  disabled: boolean;
-  onSelect: () => void;
-}) {
-  const { t } = useTranslation();
-  const accessibilityState = useMemo(() => ({ selected, disabled }), [selected, disabled]);
-  const cardStyle = useCallback(
-    ({ hovered, pressed }: PressableStateCallbackType & { hovered?: boolean }) => [
-      styles.choice,
-      selected && styles.choiceSelected,
-      Boolean(hovered) && !selected && styles.choiceHover,
-      pressed && !selected && styles.choicePressed,
-      disabled && styles.choiceDisabled,
-    ],
-    [selected, disabled],
-  );
-  return (
-    <Pressable
-      testID={testID}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      accessibilityState={accessibilityState}
-      aria-selected={selected}
-      disabled={disabled}
-      onPress={onSelect}
-      style={cardStyle}
-    >
-      <View style={styles.choiceIcon}>
-        {iconKind === "owner" ? (
-          <ThemedSquareTerminal uniProps={selected ? selectedIconMapping : mutedIconMapping} />
-        ) : (
-          <ThemedMonitorSmartphone uniProps={selected ? selectedIconMapping : mutedIconMapping} />
-        )}
-      </View>
-      <View style={styles.choiceLabel}>
-        <Text style={styles.choiceTitle}>{title}</Text>
-        <Text style={styles.choiceHint}>{description}</Text>
-        <Text style={styles.choiceHint}>{t("deviceList.add.can", { what: can })}</Text>
-        <Text style={styles.choiceHint}>{t("deviceList.add.cannot", { what: cannot })}</Text>
-      </View>
-      <View style={[styles.choiceCheck, selected && styles.choiceCheckSelected]}>
-        {selected ? <ThemedChoiceCheck size={12} uniProps={checkIconMapping} /> : null}
-      </View>
-    </Pressable>
-  );
-}
-
 function ViewerInviteBody({
   serverId,
   viewerMode,
@@ -1198,7 +1085,6 @@ function ViewerInviteBody({
   const { t } = useTranslation();
   return (
     <View style={hostStyle}>
-      <Text style={styles.text}>{t("deviceList.add.viewerIntro")}</Text>
       <SegmentedControl
         testID="pair-device-viewer-mode"
         size="sm"

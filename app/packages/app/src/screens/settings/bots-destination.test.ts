@@ -36,5 +36,9 @@ describe("Settings > Bots", () => {
 
   it("can be found by what it controls", () => {
     expect(HOST_SECTION_ROW_KEYS.bots).toContain("botsSettings.botConnections");
+    expect(HOST_SECTION_ROW_KEYS.bots).toContain("botsComputerPane.settings.takeoverTitle");
+    expect(HOST_SECTION_ROW_KEYS.permissions).not.toContain(
+      "botsComputerPane.settings.takeoverTitle",
+    );
   });
 });

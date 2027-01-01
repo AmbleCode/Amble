@@ -1,14 +1,16 @@
+import { isLocalPairingLink } from "./local-link";
 import { parseRelayInvitationLink, relayWebFragment } from "./relay-link";
 
 const MAX_SCAN_LENGTH = 8192;
-const DEEP_LINK = /^lyre(?:-foundation)?:\/\/(pair|preview)#/i;
+const DEEP_LINK = /^(?:amble|lyre)(?:-foundation)?:\/\/(pair|preview)#/i;
 
 /**
  * What the in-app QR scanner should do with one decoded payload.
  *
  * - `owner`: the existing owner-pairing path (`#offer=`, `#connect=`, `relay://`).
  *   Kept byte-for-byte as the scanner accepted it before invitations were added.
- * - `preview`: a `lyre://preview#invite=`/`#teaminvite=` link. It opens the
+ *   The local QR (`amble://owner-lan#invite=`) is an owner link too.
+ * - `preview`: a `amble://preview#invite=`/`#teaminvite=` link. It opens the
  *   existing `/preview` accept screen, as the native deep-link entry does.
  * - `landing`: a shared `https` invitation link. It opens its review/accept route
  *   and never enrolls on sight.
@@ -28,6 +30,7 @@ export function classifyScan(data: unknown): ScanRoute {
   if (!raw) return { kind: "ignore" };
   if (raw.length > MAX_SCAN_LENGTH) return { kind: "unrecognized" };
 
+  if (isLocalPairingLink(raw)) return { kind: "owner", url: raw };
   if (raw.includes("#offer=") || raw.includes("#connect=") || raw.startsWith("relay://"))
     return { kind: "owner", url: raw };
 

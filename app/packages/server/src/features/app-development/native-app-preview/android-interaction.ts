@@ -3,11 +3,13 @@ import type {
   NativeInteractionFrame,
   NativeInteractionSession,
 } from "./interaction.js";
-import { NativeInteractionDenied } from "./interaction.js";
+import { NativeInputRefused, NativeInteractionDenied } from "./interaction.js";
 import { androidTextCommands } from "./android-text.js";
 import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@getpaseo/protocol/native-preview";
 import { parseAndroidHierarchy, type NativeScreenSnapshot } from "./screen-elements.js";
 
+/** One press of a viewer's crown button (a quarter turn) is one rotary step. */
+const ROTARY_STEPS = 4;
 const MAX_PNG_BYTES = NATIVE_PREVIEW_MAX_FRAME_BYTES;
 const PNG_SIGNATURE = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
 
@@ -42,11 +44,23 @@ export interface AndroidInteractionCaptureRequest {
   width: number;
   height: number;
 }
+/** Input sent on an open connection to the emulator instead of one adb command each. */
+export interface AndroidLiveInput {
+  /** Whether touch can be sent now. Asking starts the connection when there is none. */
+  ready(): boolean;
+  touch(action: "down" | "move" | "up", x: number, y: number, signal?: AbortSignal): Promise<void>;
+  /** Puts text `input text` cannot type on the clipboard and pastes it. */
+  paste(text: string, signal: AbortSignal): Promise<void>;
+  /** Lifts a finger this input left down. */
+  release(): void;
+}
 export interface AndroidInteractionAdapterOptions {
   target: AndroidInteractionTarget;
   operations: AndroidInteractionOperations;
   session: NativeInteractionSession;
   timeoutMs?: number;
+  /** Absent or unavailable, input goes through adb alone. */
+  live?: AndroidLiveInput;
 }
 export class AndroidInteractionError extends Error {
   constructor(
@@ -111,6 +125,10 @@ export function createAndroidInteractionAdapter(options: AndroidInteractionAdapt
   const runOperation = options.operations.run.bind(options.operations);
   const runBinaryOperation = options.operations.runBinary.bind(options.operations);
   const session = options.session;
+  const live = options.live;
+  /** Whether the gesture in progress went to the live connection; it stays there until it ends. */
+  let liveGesture = false;
+  if (live) session.signal.addEventListener("abort", () => live.release(), { once: true });
   if (
     !Number.isSafeInteger(timeoutMs) ||
     timeoutMs < 1 ||
@@ -163,19 +181,76 @@ export function createAndroidInteractionAdapter(options: AndroidInteractionAdapt
     session.assertAuthorized("input");
     if (result.exitCode !== 0) throw new AndroidInteractionError("ANDROID_INTERACTION_FAILED");
   }
+  /** One live send under the same ownership and grant checks as an adb command. */
+  async function liveSend(send: (signal: AbortSignal) => Promise<void>): Promise<void> {
+    if (busy) throw new AndroidInteractionError("ANDROID_INTERACTION_BUSY");
+    busy = true;
+    try {
+      const signal = session.signal;
+      await checkTarget(signal);
+      session.assertAuthorized("input");
+      try {
+        await send(signal);
+      } catch {
+        throw new AndroidInteractionError(
+          signal.aborted ? "ANDROID_INTERACTION_CANCELLED" : "ANDROID_INTERACTION_FAILED",
+        );
+      }
+      if (signal.aborted) throw new AndroidInteractionError("ANDROID_INTERACTION_CANCELLED");
+      await checkTarget(signal);
+      session.assertAuthorized("input");
+    } finally {
+      busy = false;
+    }
+  }
+  async function touch(action: "down" | "move" | "up", x: number, y: number): Promise<void> {
+    if (action === "down") liveGesture = live?.ready() === true;
+    if (live && liveGesture) {
+      if (action === "up") liveGesture = false;
+      try {
+        await liveSend((signal) => live.touch(action, x, y, signal));
+        return;
+      } catch (error) {
+        // Only a failed send falls back; a lost grant or emulator stays refused.
+        if (
+          !(error instanceof AndroidInteractionError) ||
+          error.code !== "ANDROID_INTERACTION_FAILED"
+        )
+          throw error;
+        liveGesture = false;
+      }
+    }
+    await command(["shell", "input", "motionevent", action.toUpperCase(), String(x), String(y)]);
+  }
+  async function typeText(text: string): Promise<void> {
+    let commands: string[][];
+    try {
+      commands = androidTextCommands(text);
+    } catch (refusal) {
+      if (
+        !live ||
+        !(refusal instanceof NativeInputRefused) ||
+        refusal.reason !== "text-unsupported"
+      )
+        throw refusal;
+      try {
+        await liveSend((signal) => live.paste(text.replace(/\r\n?/gu, "\n"), signal));
+      } catch (error) {
+        // No paste means the original refusal stands; the preview stays connected.
+        if (error instanceof AndroidInteractionError && error.code === "ANDROID_INTERACTION_FAILED")
+          throw refusal;
+        throw error;
+      }
+      return;
+    }
+    await command(...commands);
+  }
   async function sendInput(raw: unknown): Promise<void> {
     const input = session.sendInput(raw);
     switch (input.kind) {
       case "touch":
         if (input.pointerId !== 0) throw new AndroidInteractionError("ANDROID_INTERACTION_INVALID");
-        await command([
-          "shell",
-          "input",
-          "motionevent",
-          input.action.toUpperCase(),
-          String(input.x),
-          String(input.y),
-        ]);
+        await touch(input.action, input.x, input.y);
         return;
       case "swipe":
         await command([
@@ -190,7 +265,7 @@ export function createAndroidInteractionAdapter(options: AndroidInteractionAdapt
         ]);
         return;
       case "text":
-        await command(...androidTextCommands(input.text));
+        await typeText(input.text);
         return;
       case "orientation":
         await command([
@@ -200,6 +275,23 @@ export function createAndroidInteractionAdapter(options: AndroidInteractionAdapt
           "user-rotation",
           "lock",
           input.value === "portrait" ? "0" : "1",
+        ]);
+        return;
+      case "button":
+        // Android has no counterpart of Apple's Action button.
+        if (input.value !== "home")
+          throw new AndroidInteractionError("ANDROID_INTERACTION_INVALID");
+        await command(["shell", "input", "keyevent", "KEYCODE_HOME"]);
+        return;
+      case "crown":
+        await command([
+          "shell",
+          "input",
+          "rotaryencoder",
+          "scroll",
+          "--axis",
+          // Android counts the other way: a positive value scrolls back toward the top.
+          `SCROLL,${-input.delta * ROTARY_STEPS}`,
         ]);
         return;
       default:

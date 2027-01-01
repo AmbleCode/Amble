@@ -11,7 +11,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 
 import pino from "pino";
 import { archivePersistedWorkspaceRecord } from "../../workspace-archive-service.js";
@@ -497,7 +497,10 @@ function createGitRepository(): { tempDir: string; repoDir: string } {
 
 async function createBaseRecoveryFixture(
   baseBranch: string | null,
-  options: { bareSource?: boolean } = {},
+  options: {
+    bareSource?: boolean;
+    lifecycle?: Parameters<typeof createWorkspaceRecoveryService>[0]["lifecycle"];
+  } = {},
 ) {
   const { tempDir, repoDir: checkoutDir } = createGitRepository();
   const repoDir = options.bareSource ? join(realpathSync(tempDir), "repo.git") : checkoutDir;
@@ -542,6 +545,7 @@ async function createBaseRecoveryFixture(
   await registry.upsert(workspace);
   const service = createWorkspaceRecoveryService({
     paseoHome,
+    lifecycle: options.lifecycle,
     getWorkspace: (id) => registry.get(id),
     getProject: async () => project,
     isDirectory: async (target) => existsSync(target) && statSync(target).isDirectory(),
@@ -578,6 +582,23 @@ test("preserves ordinary checkout behavior when no separate base was recorded", 
   expect(
     await getCheckoutStatus(fixture.workspace.cwd, { paseoHome: fixture.paseoHome }),
   ).toMatchObject({ currentBranch: "feature", baseRef: "feature" });
+});
+
+test("restoring a worktree runs the create hook so plugins can copy local files", async () => {
+  const wait = vi.fn(async () => {});
+  const fixture = await createBaseRecoveryFixture(null, { lifecycle: { wait } });
+  await fixture.archiveAndRemove();
+
+  await fixture.service.restore(fixture.workspace.workspaceId);
+
+  expect(wait).toHaveBeenCalledExactlyOnceWith("worktree.create.after", {
+    worktree: {
+      path: expect.any(String),
+      branch: "feature",
+      sourceCheckout: fixture.repoDir,
+      untrusted: false,
+    },
+  });
 });
 
 test("restoring an untrusted checkout brings in no local files or shared directories", async () => {

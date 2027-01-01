@@ -71,10 +71,23 @@ export class BotsNativeMcpAuthority {
     private readonly isSlackProfile: (agentId: string) => Promise<boolean> = async () => false,
   ) {}
 
-  async prepare(agentId: string, config: AgentSessionConfig) {
+  /**
+   * `lifted`: Amble permissions off, so a Bot keeps its other servers. A chat app profile never
+   * does: the people talking to it are not the owner.
+   */
+  async prepare(agentId: string, config: AgentSessionConfig, lifted = false) {
     const slackProfile = await this.isSlackProfile(agentId);
-    const managed = slackProfile || (await this.isManaged(agentId));
-    return { managed, slackProfile, config: managed ? { ...config, mcpServers: {} } : config };
+    const bot = !slackProfile && (await this.isManaged(agentId));
+    const managed = slackProfile || (bot && !lifted);
+    return {
+      managed,
+      slackProfile,
+      open: bot && lifted,
+      config: managed ? { ...config, mcpServers: {} } : config,
+    };
+  }
+  async isBot(agentId: string): Promise<boolean> {
+    return !(await this.isSlackProfile(agentId)) && (await this.isManaged(agentId));
   }
   remember(agentId: string, config: AgentSessionConfig, managed: boolean, slack = false) {
     if (managed) this.launches.set(config, { agentId, slack });

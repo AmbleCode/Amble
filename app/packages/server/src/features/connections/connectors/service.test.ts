@@ -432,3 +432,56 @@ describe("apps left off the list for the time being (owner decision 2026-11-29)"
     expect(await ids(f)).not.toContain("slack");
   });
 });
+
+describe("multiple accounts per connector", () => {
+  test("adds a labelled second account without replacing the default account, and removes either independently", async () => {
+    const f = await fixture();
+    const first = await f.service.connect({
+      connectorId: "github",
+      key: "ghp_work_token",
+      accountLabel: "Work",
+    });
+    expect(first.ok).toBe(true);
+    expect(first.account.accounts).toHaveLength(1);
+    expect(first.account.accounts?.[0]).toMatchObject({
+      accountId: "default",
+      isDefault: true,
+      label: "Work",
+      serverName: "amble-connector-github",
+    });
+
+    const second = await f.service.connect({
+      connectorId: "github",
+      key: "ghp_personal_token",
+      accountLabel: "Personal",
+      addAccount: true,
+    });
+    expect(second.ok).toBe(true);
+    expect(second.account.accounts).toHaveLength(2);
+    const extra = second.account.accounts!.find((item) => !item.isDefault)!;
+    expect(extra.label).toBe("Personal");
+    expect(extra.serverName).toBe(managedServerName("github", extra.accountId));
+    expect(f.registry[managedServerName("github")]).toMatchObject({
+      headers: { Authorization: "Bearer ghp_work_token" },
+    });
+    expect(f.registry[extra.serverName!]).toMatchObject({
+      headers: { Authorization: "Bearer ghp_personal_token" },
+    });
+
+    // Removing the default account keeps the extra account intact and usable.
+    const afterRemoveDefault = await f.service.delete("github", "default");
+    expect(afterRemoveDefault.ok).toBe(true);
+    expect(f.registry[managedServerName("github")]).toBeUndefined();
+    expect(f.registry[extra.serverName!]).toMatchObject({
+      headers: { Authorization: "Bearer ghp_personal_token" },
+    });
+    expect(afterRemoveDefault.account.accounts).toHaveLength(1);
+    expect(afterRemoveDefault.account.accounts?.[0]?.accountId).toBe(extra.accountId);
+
+    // Removing the last remaining account clears the connector record entirely.
+    const afterRemoveLast = await f.service.delete("github", extra.accountId);
+    expect(afterRemoveLast.ok).toBe(true);
+    expect(f.registry[extra.serverName!]).toBeUndefined();
+    expect(await f.store.get("github")).toBeNull();
+  });
+});

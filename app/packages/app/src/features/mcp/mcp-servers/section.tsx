@@ -58,7 +58,18 @@ function ScopedMcpToolsSection({ serverId }: { serverId: string }) {
         cancelLabel: t("settings.aiAgents.tools.actions.cancel"),
       });
       if (!confirmed) return;
-      await mcpOauth.signIn(server.name);
+      const row = await mcpOauth.signIn(server.name);
+      if (row?.errorCode !== "MCP_OAUTH_PRIVATE_ADDRESS") return;
+      const allowed = await confirmDialog({
+        title: t("settings.aiAgents.tools.row.oauthPrivateTitle"),
+        message: t("settings.aiAgents.tools.row.oauthPrivateBody", {
+          address: server.url ?? server.host ?? server.name,
+        }),
+        confirmLabel: t("settings.aiAgents.tools.row.oauthSignIn"),
+        cancelLabel: t("settings.aiAgents.tools.actions.cancel"),
+        destructive: true,
+      });
+      if (allowed) await mcpOauth.signIn(server.name, { allowPrivateAddress: true });
     },
     [mcpOauth, t],
   );

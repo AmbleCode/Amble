@@ -87,12 +87,19 @@ struct LauncherView: View {
 
 struct LauncherWidget: Widget {
   var body: some WidgetConfiguration {
-    StaticConfiguration(kind: "AmbleLauncher", provider: LauncherProvider()) { _ in
+    let configuration = StaticConfiguration(kind: "AmbleLauncher", provider: LauncherProvider()) {
+      _ in
       LauncherView()
     }
     .configurationDisplayName("Amble")
     .description(WidgetStrings.description)
     .supportedFamilies([.systemSmall, .systemMedium])
+    // It only opens screens on the iPhone, so CarPlay's widget gallery should not offer it first.
+    if #available(iOS 26.0, *) {
+      return configuration.disfavoredLocations([.carPlay], for: [.systemSmall])
+    } else {
+      return configuration
+    }
   }
 }
 
@@ -100,6 +107,7 @@ struct LauncherWidget: Widget {
 struct AmbleWidgets: WidgetBundle {
   var body: some Widget {
     LauncherWidget()
+    NeedsYouWidget()
     PlanLimitsWidget()
     ReplyLiveActivity()
   }

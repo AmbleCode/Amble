@@ -6,7 +6,14 @@ import { usePendingArchiveAgentKeys } from "@/hooks/use-archive-agent";
 import equal from "fast-deep-equal";
 import { useStoreWithEqualityFn } from "zustand/traditional";
 import { useSessionStore, type Agent } from "@/stores/session-store";
+import { parentPrefix, type ProviderDescriptors } from "./provider-index";
 import { refreshProviderSubagents, useProviderSubagentStore } from "./provider-store";
+import {
+  compareSubagentRows,
+  findSubagentWaiting,
+  indexChildAgents,
+  type SubagentWaiting,
+} from "./waiting";
 import type { ProviderSubagentDescriptorPayload } from "@getpaseo/protocol/messages";
 
 export interface AmbleSubagentRow {
@@ -25,6 +32,11 @@ export interface AmbleSubagentRow {
   waitingOn?: Agent["waitingOn"];
   turn: Agent["turn"];
   requiresAttention: Agent["requiresAttention"];
+  /** Permission requests and questions the child is holding for the person. */
+  pendingPermissionCount?: number;
+  attentionReason?: Agent["attentionReason"];
+  /** Set while this subagent, or one below it, holds a card for the owner. */
+  waiting?: SubagentWaiting | null;
   createdAt: Agent["createdAt"];
 }
 
@@ -48,7 +60,12 @@ export interface ProviderSubagentRow {
 export type SubagentRow = AmbleSubagentRow | ProviderSubagentRow;
 
 type SessionStoreSnapshot = ReturnType<typeof useSessionStore.getState>;
-type ProviderSubagentStoreSnapshot = ReturnType<typeof useProviderSubagentStore.getState>;
+type ProviderSubagentStoreSnapshot = Pick<
+  ReturnType<typeof useProviderSubagentStore.getState>,
+  "pendingArchivedIds" | "hiddenFromTrack"
+> & {
+  descriptors: Pick<ProviderDescriptors, "get">;
+};
 
 interface SelectSubagentsParams {
   serverId: string;
@@ -60,8 +77,13 @@ interface SelectSubagentsParams {
 const EMPTY_SUBAGENT_ROWS: SubagentRow[] = [];
 const EMPTY_PROVIDER_SUBAGENT_ROWS: ProviderSubagentRow[] = [];
 
-export function toSubagentRow(agent: Agent): SubagentRow {
+export function toSubagentRow(
+  agent: Agent,
+  childrenByParent?: ReadonlyMap<string, readonly Agent[]>,
+): SubagentRow {
+  const waiting = findSubagentWaiting(agent, childrenByParent);
   return {
+    ...(waiting ? { waiting } : {}),
     kind: "paseo",
     address: { serverId: agent.serverId, agentId: agent.id },
     id: agent.id,
@@ -75,6 +97,8 @@ export function toSubagentRow(agent: Agent): SubagentRow {
     waitingOn: agent.waitingOn,
     turn: agent.turn,
     requiresAttention: agent.requiresAttention,
+    pendingPermissionCount: agent.pendingPermissions.length,
+    attentionReason: agent.attentionReason,
     createdAt: agent.createdAt,
   };
 }
@@ -86,17 +110,20 @@ export function selectSubagentsForParent(
 ): SubagentRow[] {
   const rows: SubagentRow[] = [];
   for (const [serverId, session] of Object.entries(state.sessions)) {
+    const childrenByParent = indexChildAgents(session.agents);
     for (const agent of session.agents.values()) {
       const parent = getParentAddressFromLabels(agent.labels, serverId);
       if (
         agent.archivedAt ||
-        agent.background ||
         pendingArchiveIds.has(`${serverId}:${agent.id}`) ||
         parent?.serverId !== params.serverId ||
         parent.agentId !== params.parentAgentId
       )
         continue;
-      rows.push(toSubagentRow(agent));
+      const row = toSubagentRow(agent, childrenByParent);
+      // A background agent stays out of the list until it needs the owner.
+      if (agent.background && !(row.kind === "paseo" && row.waiting)) continue;
+      rows.push(row);
     }
   }
 
@@ -104,7 +131,7 @@ export function selectSubagentsForParent(
     return EMPTY_SUBAGENT_ROWS;
   }
 
-  rows.sort((left, right) => left.createdAt.getTime() - right.createdAt.getTime());
+  rows.sort(compareSubagentRows);
   return rows;
 }
 
@@ -151,10 +178,10 @@ export function selectProviderSubagentsForParent(
   if (!supported) return EMPTY_PROVIDER_SUBAGENT_ROWS;
   if (params.providerParentSubagentId && !nestingSupported) return EMPTY_PROVIDER_SUBAGENT_ROWS;
   const rows: ProviderSubagentRow[] = [];
-  const prefix = `${params.serverId}\0${params.parentAgentId}\0`;
-  for (const [key, subagent] of state.descriptors) {
+  const bucket = state.descriptors.get(parentPrefix(params.serverId, params.parentAgentId));
+  if (!bucket) return EMPTY_PROVIDER_SUBAGENT_ROWS;
+  for (const [key, subagent] of bucket) {
     if (
-      !key.startsWith(prefix) ||
       subagent.archivedAt != null ||
       state.pendingArchivedIds.has(key) ||
       state.hiddenFromTrack.has(key)
@@ -217,7 +244,7 @@ export function useSubagentsForParent(params: SelectSubagentsParams): SubagentRo
     if (params.providerParentSubagentId) return providerRows;
     if (providerRows.length === 0) return ambleRows;
     const rows = [...ambleRows, ...providerRows];
-    rows.sort((left, right) => left.createdAt.getTime() - right.createdAt.getTime());
+    rows.sort(compareSubagentRows);
     return rows;
   }, [params.providerParentSubagentId, ambleRows, providerRows]);
 }

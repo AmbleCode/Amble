@@ -146,6 +146,53 @@ function fixture(overrides: Partial<BotsKnowledgePorts> = {}) {
 }
 
 describe("Bot host research and reviewed learning", () => {
+  it.each(["title", "text"] as const)(
+    "B1: save_memory refuses synthetic credentials in %s before persistence",
+    async (field) => {
+      const invalidateAgent = vi.fn();
+      const f = fixture({ invalidateAgent });
+      await f.bind();
+      const save = {
+        action: "save_memory",
+        agentId: "agent",
+        memoryId: "safe-note",
+        expectedRevision: 0,
+        title: "Safe title",
+        text: "Safe text",
+        enabled: true,
+      };
+      for (const credential of [
+        "password=synthetic-only",
+        "sk-test-only-0123456789abcdef",
+        "Bearer synthetic-token-0123456789",
+      ]) {
+        const before = structuredClone(f.stores.get("owner"));
+        f.persistence.save.mockClear();
+        invalidateAgent.mockClear();
+        await expect(f.run({ ...save, [field]: credential })).rejects.toThrow(
+          "BOT_KNOWLEDGE_INVALID",
+        );
+        expect(f.persistence.save).not.toHaveBeenCalled();
+        expect(invalidateAgent).not.toHaveBeenCalled();
+        expect(f.stores.get("owner")).toEqual(before);
+      }
+      await f.run(save);
+      f.persistence.save.mockClear();
+      await expect(
+        f.run({
+          ...save,
+          expectedRevision: 1,
+          [field]: "password=synthetic-only",
+        }),
+      ).rejects.toThrow("BOT_KNOWLEDGE_INVALID");
+      expect(f.persistence.save).not.toHaveBeenCalled();
+      expect((await f.snapshot()).memories[0]).toMatchObject({
+        title: "Safe title",
+        text: "Safe text",
+        revision: 1,
+      });
+    },
+  );
   it("retires every same-Dot agent before memory creation/edit/toggle/delete writes while excluding other Dots and exact retries", async () => {
     const invalidateAgent = vi.fn();
     const f = fixture({ invalidateAgent });

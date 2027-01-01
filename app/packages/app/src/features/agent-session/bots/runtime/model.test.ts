@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import type { BotRuntimeRequest, BotRuntimeResult } from "@getpaseo/protocol/bot-runtime";
-import { createBotsRuntimeModel, BotsRuntimePreflightError, type BotsRuntimeHost } from "./model";
+import { createBotsRuntimeModel, type BotsRuntimeHost } from "./model";
 
 const running = (): BotRuntimeResult => ({
   paused: false,
@@ -132,29 +132,9 @@ test("a rejected resume keeps the last confirmed state and reports its code", as
   expect(entry).toMatchObject({
     status: "failed",
     error: "BOT_RUNTIME_DENIED",
-    failure: "request",
   });
   // A definite rejection drops the optimistic intent instead of retrying forever.
   expect((f.disk() as { pending: unknown[] }).pending).toEqual([]);
-});
-
-test("a linked-conversation preflight failure is reported before the pause is sent", async () => {
-  const f = fixture();
-  const ordinary = f.request.getMockImplementation()!;
-  f.request.mockImplementation(async (id, request) => {
-    if (request.action === "set_paused")
-      throw new BotsRuntimePreflightError("BOT_RUNTIME_CONFLICT");
-    return ordinary(id, request);
-  });
-  await f.model.refresh();
-  const error = await f.model.setPaused(true).catch((value: unknown) => value);
-  expect(error).toBeInstanceOf(BotsRuntimePreflightError);
-  expect((error as BotsRuntimePreflightError).code).toBe("BOT_RUNTIME_CONFLICT");
-  expect(f.model.getSnapshot().hosts[0]).toMatchObject({
-    status: "failed",
-    failure: "enroll",
-    error: "BOT_RUNTIME_CONFLICT",
-  });
 });
 
 test("an in-flight change ignores a duplicate click", async () => {

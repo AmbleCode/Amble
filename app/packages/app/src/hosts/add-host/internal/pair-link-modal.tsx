@@ -8,6 +8,7 @@ import Link from "lucide-react-native/icons/link";
 import type { HostProfile } from "@/types/host-connection";
 import { useHosts, useHostMutations, type PasswordRequiredPairing } from "@/runtime/host-runtime";
 import { uriHostLabel } from "./direct-connection";
+import { pairingErrorMessage } from "@/utils/pairing-error";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { getIsElectron, isWeb } from "@/constants/platform";
 import {
@@ -20,6 +21,7 @@ import { getConnectionHelloRejection } from "@/utils/test-daemon-connection";
 import { PairingTargetTracker } from "@/components/pair-link-credentials";
 import { Button } from "@/components/ui/button";
 import { usePairLinkIntake } from "@/features/mobile-viewer/client-preview";
+import { isOwnerPairingLink } from "@/features/mobile-viewer/client-preview/pair-link-intake";
 import { useSharedChatIntake } from "@/features/conversations/workspace-share/links/index";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import type { EditingTextInputHandle } from "@/components/ui/text-input";
@@ -50,7 +52,7 @@ export interface PairLinkModalProps {
   initialUrl?: string;
   onClose: () => void;
   onCancel?: () => void;
-  /** Shows the join dialog for a pasted shared-chat link; without it the link opens Settings > Shared chats. */
+  /** Shows the join dialog for a pasted shared-chat link; without it the link opens the Shared page. */
   onSharedChatLink?: (link: string) => void;
   onSaved?: (result: {
     profile: HostProfile;
@@ -155,7 +157,7 @@ function PairLinkModalContent({
         return;
       }
       if (amble.intercept(raw)) return;
-      if (!raw.includes("#offer=") && !raw.startsWith("relay://") && !raw.includes("#connect=")) {
+      if (!isOwnerPairingLink(raw)) {
         setErrorMessage(t("pairing.link.errors.missingOffer"));
         return;
       }
@@ -184,8 +186,7 @@ function PairLinkModalContent({
           setNeedsPassword(isPasswordRefusal(rejection));
           return;
         }
-        const message =
-          error instanceof Error ? error.message : t("pairing.link.errors.unableToPair");
+        const message = pairingErrorMessage(error, t("pairing.link.errors.unableToPair"));
         setErrorMessage(message);
         if (!isMobile) {
           Alert.alert(t("pairing.link.alert.failedTitle"), message);

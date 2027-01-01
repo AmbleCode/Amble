@@ -7,6 +7,8 @@ import type { RoutineRunSource } from "./routineRunSource";
  * One run of a routine. What the Bot said is in the routine's conversation and is not kept here.
  */
 export interface RoutineRun {
+  /** Amble: whether the finished run's notice reached the chat; absent when the host can't say. */
+  chatNotice?: "sent" | "missed";
   /** The run's id. */
   id: string;
   /** running until it ends; waiting while it waits on the person, for an approval or an answer. */

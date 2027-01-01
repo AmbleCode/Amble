@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import {
@@ -69,17 +70,18 @@ function AccountPairingAction({
   continuation?: AccountPairingContinuation;
   onPress(): void;
 }) {
-  if (!canPair || (!selectedCount && !continuation)) return null;
+  const { t } = useTranslation();
+  if (!canPair || (!pairing && !selectedCount && !continuation)) return null;
   let label = continuation?.continueLabel;
-  if (pairing) label = "Pairing…";
+  if (pairing) label = t("phoneAudit.connect.pairingComputers");
   else if (selectedCount) {
     const pairLabel = selectedCount === 1 ? "Pair" : `Pair ${selectedCount}`;
     label = continuation?.pairLabel ?? pairLabel;
   }
   return (
     <Button
-      variant={selectedCount ? "default" : "outline"}
-      disabled={pairing}
+      variant={pairing || selectedCount ? "default" : "outline"}
+      loading={pairing}
       onPress={onPress}
       testID="account-host-pair"
     >

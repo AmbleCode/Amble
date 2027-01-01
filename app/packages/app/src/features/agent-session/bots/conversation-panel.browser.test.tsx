@@ -126,11 +126,15 @@ vi.mock("@/screens/new-workspace-screen", () => {
   }
   return { NewWorkspaceScreen: NewWorkspaceScreenMock };
 });
+vi.mock("@/panels/provider-subagent-panel", () => ({
+  providerSubagentPanelRegistration: { component: () => null, useDescriptor: () => null },
+}));
 vi.mock("@/panels/agent-panel", async () => {
   const { usePaneContext, usePaneFocus } = await import("@/panels/pane-context");
   const { useRetainedPanelActive } = await import("@/components/retained-panel");
   const { useComposerEditingSession } = await import("@/composer/editing-session");
   return {
+    agentPanelRegistration: { component: () => null, useDescriptor: () => null },
     AgentConversationPanel: () => {
       const pane = usePaneContext();
       const focus = usePaneFocus();

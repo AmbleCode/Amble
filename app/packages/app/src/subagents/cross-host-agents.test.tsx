@@ -62,7 +62,7 @@ function seed(input: { remoteOnline: boolean; withReceipt: boolean }) {
           [
             "chat",
             agent("local", "chat", {
-              labels: input.withReceipt ? { "lyre.cross-host.child.1": link } : {},
+              labels: input.withReceipt ? { "amble.cross-host.child.1": link } : {},
             }),
           ],
         ]),

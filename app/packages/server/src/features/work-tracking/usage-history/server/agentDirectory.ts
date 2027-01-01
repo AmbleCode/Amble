@@ -52,7 +52,7 @@ function agentInfo({ agent, project }: AgentListEntry): AgentInfo {
     title: agent.title,
     provider: agent.provider,
     cwd: agent.cwd,
-    parentId: agent.labels["paseo.parent-agent-id"] ?? null,
+    parentId: agent.labels["amble.parent-agent-id"] ?? null,
     archived: agent.archivedAt != null,
     projectRoot: project.checkout.mainRepoRoot ?? project.checkout.worktreeRoot ?? agent.cwd,
     workspace: project.workspaceName ?? null,

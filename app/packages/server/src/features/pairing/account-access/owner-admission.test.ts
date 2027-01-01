@@ -5,6 +5,7 @@ import {
   signClientIdentity,
 } from "@getpaseo/relay/e2ee";
 import { afterEach, expect, test, vi } from "vitest";
+import { invitationPermissions } from "@getpaseo/protocol/invitation-permissions";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
 import { createConfiguredAccountOwnerAdmission } from "../../../server/account-owner-admission.js";
 import { closeTestSnapshots, enrollTest, PairingSnapshot } from "../client-identity/testing.js";
@@ -194,7 +195,8 @@ test("lyre.owner.account enrolls the bound owner through the host decision", asy
     const enrollment = JSON.parse(peer.send.mock.calls[1]![0]);
     expect(enrollment).toMatchObject({
       label: "Reviewer phone",
-      permissions: [...OWNER_PERMISSIONS],
+      // The reply names only what every released app knows.
+      permissions: invitationPermissions(OWNER_PERMISSIONS),
     });
     expect(admission.access.authenticate(enrollment.credential).principalId).toBe(
       enrollment.principalId,

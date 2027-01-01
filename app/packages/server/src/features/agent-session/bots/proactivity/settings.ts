@@ -29,6 +29,14 @@ export const ProactivitySettingsSchema = z.object({
   lookEvery: z.enum(LOOK_EVERY).nullable(),
   /** Kinds of action they have said a Bot may take without asking first. */
   allowedWithoutAsking: Items,
+  /** Don't wake a Bot for a repeating look when nothing has happened. */
+  skipQuietLooks: z.boolean(),
+  /**
+   * Most background looks a day across all Bots; null, the default, is no limit. Only looks are
+   * counted: the person's messages and the work they set up never are. The daily ceiling follows
+   * AtlasOmnia/ruby-for-hermes `core/ruby/caps.py`, MIT; see legal/third-party-notices.txt.
+   */
+  dailyLookLimit: z.number().int().min(1).max(500).nullable(),
 });
 
 export type ProactivitySettings = z.infer<typeof ProactivitySettingsSchema>;
@@ -44,6 +52,8 @@ export const DEFAULT_PROACTIVITY_SETTINGS: ProactivitySettings = {
   lookTimes: ["morning"],
   lookEvery: null,
   allowedWithoutAsking: [],
+  skipQuietLooks: true,
+  dailyLookLimit: null,
 };
 
 /**

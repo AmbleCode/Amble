@@ -78,6 +78,7 @@ vi.mock("@/runtime/host-runtime", async () => ({
   useHostRuntimeConnectionStatuses: () => new Map(),
   useHostRuntimeConnectionWarnings: () => new Set(),
   getHostRuntimeStore: () => ({
+    acquireDirectoryDemand: () => () => {},
     refreshConnection: vi.fn(),
     getSnapshot: () => ({ connectionStatus: "online" }),
   }),

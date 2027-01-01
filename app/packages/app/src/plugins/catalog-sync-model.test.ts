@@ -801,7 +801,7 @@ it("asks about a plugin another computer marks as Amble's own", async () => {
   expect(h.executed).toEqual([]);
 });
 
-it("runs a shipped add-on from another computer without asking, and still asks about the rest", async () => {
+it("neither asks about nor runs Generative UI, which an older computer still offers", async () => {
   const h = approvalHarness();
   h.client.catalog = [
     { ...probeEntry("genui"), ambleOwned: true },
@@ -809,17 +809,8 @@ it("runs a shipped add-on from another computer without asking, and still asks a
   ];
   h.sync({ ambleOwnedTrusted: false });
 
-  await expect.poll(() => h.executed).toEqual(["host/genui"]);
   await expect.poll(() => h.approvals.getQueueState().current?.pluginId).toBe("community");
   expect(h.approvals.getQueueState().totalInBatch).toBe(1);
-});
-
-it("asks about a plugin that only takes a shipped add-on's id", async () => {
-  const h = approvalHarness();
-  h.client.catalog = [probeEntry("genui")];
-  h.sync({ ambleOwnedTrusted: false });
-
-  await expect.poll(() => h.approvals.getQueueState().current?.pluginId).toBe("genui");
   expect(h.executed).toEqual([]);
 });
 

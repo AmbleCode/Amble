@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const ownerFixture = vi.hoisted(() => ({
   pairings: [] as Array<{ serverId: string }>,
   accountAdmissions: [] as string[],
+  enrollFailure: null as string | null,
 }));
 vi.mock("@/features/remote-routes/remote-access/client", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -15,13 +16,13 @@ vi.mock("@/features/remote-routes/remote-access/client", async (importOriginal) 
       ownerFixture.accountAdmissions.push(offer.serverId);
       return { serverId: offer.serverId, label: "owner", offer };
     },
-    enroll: async (invitation: { offer: { serverId: string } }) => ({
-      serverId: invitation.offer.serverId,
-      label: "owner",
-      offer: invitation.offer,
-    }),
+    enroll: async (invitation: { offer: { serverId: string } }) => {
+      if (ownerFixture.enrollFailure) throw new Error(ownerFixture.enrollFailure);
+      return { serverId: invitation.offer.serverId, label: "owner", offer: invitation.offer };
+    },
   }),
 }));
+import { ownerLanInvitationLink } from "@/features/remote-routes/remote-access/owner-invitation";
 import { DEFAULT_DAEMON_PORT } from "@getpaseo/protocol/daemon-endpoints";
 import type { AppStateStatus } from "react-native";
 import {
@@ -5418,6 +5419,30 @@ describe("HostRuntimeStore", () => {
     store.syncHosts([]);
   });
 
+  it("keeps a working computer when a later code for it is refused", async () => {
+    const storage = createMemoryHostRuntimeStorage();
+    const store = createPairingStore({ storage });
+    answerHostConfirmations(store, true);
+    const link = encodeOfferUrl(makeOffer());
+    await store.upsertConnectionFromOfferUrl(link, "Studio Mac");
+
+    ownerFixture.enrollFailure = "OWNER_INVITATION_DENIED";
+    try {
+      await expect(store.upsertConnectionFromOfferUrl(link)).rejects.toThrow(
+        "OWNER_INVITATION_DENIED",
+      );
+    } finally {
+      ownerFixture.enrollFailure = null;
+    }
+
+    expect(store.getHosts().map((host) => host.label)).toEqual(["Studio Mac"]);
+    expect(await readRegistry(storage)).toMatchObject([
+      { serverId: "srv_offer", label: "Studio Mac" },
+    ]);
+
+    store.syncHosts([]);
+  });
+
   it("stores relay TLS from a pairing offer", async () => {
     const store = createPairingStore();
     answerHostConfirmations(store, true);
@@ -7444,5 +7469,43 @@ describe("account pairing for a computer saved without one", () => {
       "OWNER_ACCOUNT_REPAIR_UNAVAILABLE",
     );
     expect(ownerFixture.accountAdmissions).toEqual([]);
+  });
+});
+
+describe("the local QR", () => {
+  const link = ownerLanInvitationLink({
+    kind: "amble-owner-lan-enrollment-v1",
+    offer: {
+      kind: "amble-owner-lan-v1",
+      serverId: "srv_local",
+      daemonPublicKeyB64: `${"A".repeat(43)}=`,
+      endpoint: { address: "192.168.1.20", port: 6792 },
+    },
+    code: "123456",
+    permissions: ["daemon.manage"],
+  });
+
+  it("asks first, showing the address, then saves a same-network route", async () => {
+    const store = createPairingStore();
+    const asked = answerHostConfirmations(store, true);
+    const result = await store.importConnectionLink(link, "hostRoot");
+    expect(result).toEqual({ status: "connected", serverId: "srv_local" });
+    expect(asked).toEqual([
+      expect.objectContaining({
+        kind: "newHost",
+        local: true,
+        relayEndpoint: "192.168.1.20:6792",
+      }),
+    ]);
+    expect(store.getHosts()[0]?.connections).toEqual([
+      expect.objectContaining({ type: "directTcp", ownerLan: true }),
+    ]);
+  });
+
+  it("saves nothing when the question is declined", async () => {
+    const store = createPairingStore();
+    answerHostConfirmations(store, false);
+    expect(await store.importConnectionLink(link, "hostRoot")).toEqual({ status: "cancelled" });
+    expect(store.getHosts()).toEqual([]);
   });
 });

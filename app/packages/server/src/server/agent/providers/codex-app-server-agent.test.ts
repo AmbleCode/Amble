@@ -2711,6 +2711,29 @@ describe("Codex app-server provider", () => {
     await expect(client.resolveDefaultModeId({ config: createConfig({}) })).resolves.toBe(mode);
   });
 
+  test("reads the wrapped Codex version without the environment the instance unsets", async () => {
+    vi.stubEnv("AMBIENT_CODEX_VERSION", "codex-cli 0.114.0");
+    try {
+      const client = new CodexAppServerAgentClient(createTestLogger(), {
+        command: {
+          mode: "replace",
+          argv: [
+            process.execPath,
+            "-e",
+            "if (process.argv[1] === '--version') console.log(process.env.AMBIENT_CODEX_VERSION ?? 'codex-cli 0.128.0')",
+            "--",
+          ],
+        },
+        unsetEnv: ["AMBIENT_CODEX_VERSION"],
+      });
+      await expect(client.resolveDefaultModeId({ config: createConfig({}) })).resolves.toBe(
+        "auto-review",
+      );
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   test("getAvailableModes includes auto-review when the Codex version supports it", async () => {
     const session = createSession({}, { autoReviewEnabled: true });
 
@@ -9808,10 +9831,25 @@ describe("Codex app-server provider", () => {
       kind: "command",
     });
 
+    const events: AgentStreamEvent[] = [];
+    // Codex cannot take instructions, so the chat says they were left out.
+    await session
+      .tryHandleOutOfBand?.("/compact keep the API notes")
+      ?.run({ emit: (event) => events.push(event) });
+    expect(events).toEqual([
+      expect.objectContaining({
+        item: {
+          type: "assistant_message",
+          text: expect.stringContaining("compacted without them"),
+        },
+      }),
+    ]);
+    events.length = 0;
+    requests.length = 0;
+
     const handler = session.tryHandleOutOfBand?.("/compact");
     expect(handler).not.toBeNull();
 
-    const events: AgentStreamEvent[] = [];
     session.subscribe((event) => events.push(event));
     await handler?.run({ emit: (event) => events.push(event) });
     await asInternals(session).handleNotification("item/started", {

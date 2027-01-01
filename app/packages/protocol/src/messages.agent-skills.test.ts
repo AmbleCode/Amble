@@ -101,6 +101,43 @@ describe("agent skills protocol", () => {
     ).toBe(true);
   });
 
+  it.each([undefined, false, true])(
+    "accepts library responses with the retired Hermes hint omitted or set to %s",
+    (needsHermes) => {
+      const item = {
+        id: "library:arxiv",
+        name: "arxiv",
+        description: "Search research papers",
+        source: "lyre",
+        scope: "computer",
+        providers: ["Supported agents"],
+        installed: false,
+        editable: false,
+        removable: false,
+        revision: "a".repeat(64),
+        library: {
+          group: "built-in",
+          category: "Research",
+          hasScripts: true,
+          ...(needsHermes === undefined ? {} : { needsHermes }),
+        },
+      };
+      const list = {
+        type: "agent.skills.catalog.list.response",
+        payload: { requestId: "library-list", items: [item] },
+      };
+      expect(SessionOutboundMessageSchema.parse(list)).toEqual(list);
+      const detail = {
+        type: "agent.skills.catalog.read.response",
+        payload: {
+          requestId: "library-read",
+          detail: { ...item, content: "# Research", files: [] },
+        },
+      };
+      expect(SessionOutboundMessageSchema.parse(detail)).toEqual(detail);
+    },
+  );
+
   it("opts into project skills while old catalog requests stay computer-wide", () => {
     const revision = "b".repeat(64);
     const oldRequest = SessionInboundMessageSchema.parse({

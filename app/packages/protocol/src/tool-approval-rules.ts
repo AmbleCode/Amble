@@ -101,6 +101,7 @@ export const ToolApprovalRulesResponseSchema = z.object({
 export type ToolApprovalVerb = z.infer<typeof ToolApprovalVerbSchema>;
 export type ToolApprovalRuleEntry = z.infer<typeof ToolApprovalRuleEntrySchema>;
 export type ExpiredApproval = z.infer<typeof ExpiredApprovalSchema>;
+export type ToolApprovalFileState = z.infer<typeof ToolApprovalFileStateSchema>;
 export type ToolApprovalRulesSnapshot = z.infer<typeof ToolApprovalRulesSnapshotSchema>;
 export type ToolApprovalTestResult = z.infer<typeof ToolApprovalTestResultSchema>;
 export type ToolApprovalSaveStatus = z.infer<typeof ToolApprovalSaveStatusSchema>;

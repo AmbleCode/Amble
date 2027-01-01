@@ -5,6 +5,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import type { AccountBridge } from "@/desktop/host";
 import type { HostDirectoryStatus } from "@getpaseo/protocol/host-directory";
 import type { HostProfile } from "@/types/host-connection";
+import { i18n } from "@/i18n/i18next";
 import { AccountDiscoverySection, hostIdentityKey } from "./discovery";
 import { PanelVisibilityProvider } from "@/components/settings/panel-visibility";
 const f = vi.hoisted(() => ({ hosts: [] as Array<Pick<HostProfile, "serverId" | "connections">> }));
@@ -224,6 +225,7 @@ test("combined continuation without selected computers does not enroll", async (
 });
 
 test("combined pairing holds startup on failure, prevents duplicates, and continues after retry", async () => {
+  await i18n.changeLanguage("en");
   let resolve!: () => void;
   const onPair = vi
     .fn<() => Promise<void>>()
@@ -249,12 +251,15 @@ test("combined pairing holds startup on failure, prevents duplicates, and contin
   )!;
   await act(async () => button.click());
   expect(ui.container.textContent).toContain("OWNER_ACCOUNT_DENIED");
+  expect(button.textContent).toBe("Pair and continue");
+  expect(button.disabled).toBe(false);
   expect(onContinue).not.toHaveBeenCalled();
   await act(async () => {
     button.click();
     button.click();
   });
   expect(onPair).toHaveBeenCalledTimes(2);
+  expect(button.textContent).toBe("Pairing");
   expect(button.disabled).toBe(true);
   await act(async () => resolve());
   expect(onContinue).toHaveBeenCalledOnce();

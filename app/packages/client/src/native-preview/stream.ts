@@ -1,3 +1,4 @@
+import { fromAmbleWire } from "@getpaseo/protocol/amble-wire-names";
 import {
   createNativePreviewStreamReader,
   isNativePreviewStreamRecord,
@@ -93,7 +94,7 @@ export function createNativeStreamDemux(transport: NativeSimulatorTransport) {
     if (typeof data === "string" && data.includes('"lyre.native.stream.state"')) {
       let state;
       try {
-        state = NativePreviewStreamStateSchema.safeParse(JSON.parse(data));
+        state = NativePreviewStreamStateSchema.safeParse(fromAmbleWire(JSON.parse(data)));
       } catch {
         state = undefined;
       }

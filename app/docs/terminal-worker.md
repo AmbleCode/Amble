@@ -72,7 +72,7 @@ A worker outlives the installation that started it. An npm or desktop update rep
 
 - `npm run build` bundles the worker with esbuild (`packages/server/scripts/build-terminal-worker.mjs`) into `dist/server/terminal-worker/` with its `shell-integration/` beside it. Only node-pty stays external. A package loaded through a module-local `createRequire` is invisible to esbuild and would be missing at run time; `terminal-worker-runtime.test.ts` fails if the bundle loads anything but built-ins and node-pty.
 - Before launching, the daemon copies the bundle, the shell integration and node-pty (this platform's native build only) into `$PASEO_HOME/terminal-worker/<paseoVersion>-<hash>/` and launches from there. The hash covers the bundle and node-pty, so a local rebuild of the same version gets its own copy.
-- A copy is deleted once no record names it: after a draining worker exits, after a kill cleanup, and at daemon start. The daemon and the reaper delete copies, never the worker itself, so a worker exiting cannot remove a copy a new worker is about to launch from.
+- A copy is deleted once no record names it: after a draining worker exits, after a kill cleanup, and at daemon start. The copy made from the running installation is kept: a quit or reboot leaves no record, and writing its executable again makes antivirus scan a new file during startup. The daemon and the reaper delete copies, never the worker itself, so a worker exiting cannot remove a copy a new worker is about to launch from.
 - Dev (`.ts` source) launches from source and copies nothing.
 
 Each create carries the controlling daemon's environment and Amble CLI path (`baseEnv`, `paseoCliPath`), so a terminal opened after an upgrade gets the new installation's `PASEO_CLI` while older terminals keep theirs.
@@ -81,7 +81,7 @@ Each create carries the controlling daemon's environment and Amble CLI path (`ba
 
 Desktop app updates and version-mismatch restarts stop the daemon with "keep terminals" on macOS, Linux and Windows, through `daemon stop --keep-terminals` (the shutdown RPC; SIGTERM always means "stop and close"). A daemon that predates the feature cannot keep terminals: the CLI refuses before sending anything, and desktop logs that and stops it with its terminals closed.
 
-In the desktop app the worker runs as `Amble.exe` with `ELECTRON_RUN_AS_NODE`. On Windows a running executable locks the install folder the NSIS update replaces, so the worker runs from a copy of the executable beside its bundle and node-pty in the home's runtime directory, with the ICU data and V8 snapshot files it cannot start without (about 230 MB per copy); the copy is pruned with the rest of the runtime once no worker record names it. macOS and Linux can replace the installed app under a running worker. Restarts, crashes and npm self-updates keep terminals on every platform.
+In the desktop app the worker runs as `Amble.exe` with `ELECTRON_RUN_AS_NODE`. On Windows a running executable locks the install folder the NSIS update replaces, so the worker runs from a copy of the executable beside its bundle and node-pty in the home's runtime directory, with the ICU data and V8 snapshot files it cannot start without (about 230 MB per copy); an older build's copy is pruned with the rest of its runtime once no worker record names it. macOS and Linux can replace the installed app under a running worker. Restarts, crashes and npm self-updates keep terminals on every platform.
 
 ## Turning survival off
 

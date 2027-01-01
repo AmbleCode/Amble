@@ -22,8 +22,14 @@ import { useRetainedPanelActive } from "@/components/retained-panel";
 import { SPACING } from "@/styles/theme";
 import { WindowChromeRootRegion, WindowChromeSafeArea } from "@/utils/desktop-window";
 import { ZoomableImage } from "@/components/zoomable-viewport/image";
+import {
+  galleryStep,
+  LightboxGalleryControls,
+  type LightboxGallery,
+} from "@/components/lightbox-gallery";
 import type { ViewportSize } from "@/components/zoomable-viewport/geometry";
 import { useGlobalOverlayLayer } from "@/lib/overlay-root";
+import { useKeepPicture } from "@/features/agent-session/artifacts/keep-picture";
 import { WindowSafeArea } from "@/window-layout";
 
 export type ImageLightboxSource =
@@ -37,8 +43,12 @@ interface AttachmentLightboxProps {
   onOpenInTab?: () => void;
   /** Keeps one presentation alive while the owner acquires or retries an image. */
   placeholder?: ReactNode;
+  /** Set when `source` is one of several pictures to move between. */
+  gallery?: LightboxGallery;
 }
 
+const CLOSE_KEYS = ["Escape"] as const;
+const GALLERY_KEYS = ["Escape", "ArrowLeft", "ArrowRight"] as const;
 const LIGHTBOX_FIT = { padding: SPACING[4], maxWidth: 960, maxHeight: 640 };
 
 function FailedImageNotice({
@@ -152,6 +162,7 @@ export function AttachmentLightbox({
   onClose,
   onOpenInTab,
   placeholder,
+  gallery,
 }: AttachmentLightboxProps) {
   const { t } = useTranslation();
   const { metadata, image, url, contentSize } = useLightboxImage(source);
@@ -174,22 +185,30 @@ export function AttachmentLightbox({
 
   const handleOverlayKeyDown = useCallback(
     (event: KeyboardInputEvent) => {
-      if (event.key !== "Escape") return false;
+      if (event.key === "Escape") onClose();
+      else if (gallery && event.key === "ArrowLeft") galleryStep(gallery, -1);
+      else if (gallery && event.key === "ArrowRight") galleryStep(gallery, 1);
+      else return false;
       event.preventDefault();
       event.stopPropagation();
-      onClose();
       return true;
     },
-    [onClose],
+    [gallery, onClose],
   );
+  const swipe = useCallback((step: 1 | -1) => galleryStep(gallery, step), [gallery]);
   const overlayHandle = useOverlayRegistration({
-    keys: ["Escape"],
+    keys: gallery ? GALLERY_KEYS : CLOSE_KEYS,
     active: open,
     layer: modalLayer,
     onKeyDown: handleOverlayKeyDown,
   });
 
-  const actions = useLightboxActions({ url, onClose, onOpenInTab });
+  const viewerActions = useLightboxActions({ url, onClose, onOpenInTab });
+  const keep = useKeepPicture({ attachment: metadata, url });
+  const actions = useMemo(
+    () => (keep.action ? [...viewerActions, keep.action] : viewerActions),
+    [keep.action, viewerActions],
+  );
 
   const handleImageError = useCallback(() => setErrored(true), []);
 
@@ -231,12 +250,17 @@ export function AttachmentLightbox({
                     fit={LIGHTBOX_FIT}
                     onError={handleImageError}
                     onPressOutsideContent={onClose}
+                    onSwipe={gallery ? swipe : undefined}
+                    // Each picture starts unzoomed.
+                    key={gallery?.index ?? 0}
                     style={styles.imageViewport}
                     testID="attachment-lightbox"
                     uri={url}
                   />
                 ) : null}
+                {gallery ? <LightboxGalleryControls gallery={gallery} /> : null}
               </LightboxImageArea>
+              {keep.panel ? <View style={styles.keepPanel}>{keep.panel}</View> : null}
             </View>
           </WindowChromeRootRegion>
         </WindowSafeArea>
@@ -271,6 +295,13 @@ function LightboxImageArea({ children }: { children: ReactNode }) {
 }
 
 const styles = StyleSheet.create((theme) => ({
+  keepPanel: {
+    position: "absolute",
+    top: theme.spacing[12],
+    alignSelf: "center",
+    width: "90%",
+    maxWidth: 420,
+  },
   root: {
     flex: 1,
     minHeight: 0,

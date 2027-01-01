@@ -18,6 +18,14 @@ describe("invitation deep link parsing", () => {
     expect(parseInvitationDeepLink(ambleFoundation)).toBe(ambleFoundation);
   });
 
+  it("accepts the local network invitation, so a clicked local link is not dropped", () => {
+    for (const link of ["lyre://owner-lan#invite=abc", "amble://owner-lan#invite=abc"]) {
+      expect(parseInvitationDeepLink(link)).toBe(link);
+    }
+    expect(parseInvitationDeepLink("lyre-foundation://owner-lan#invite=abc")).toBeNull();
+    expect(parseInvitationDeepLink("lyre://pair#teaminvite=abc")).toBeNull();
+  });
+
   it("rejects non-invitation, mismatched and malformed links", () => {
     expect(parseInvitationDeepLink("lyre://account/callback?code=abc")).toBeNull();
     expect(parseInvitationDeepLink("lyre://owner-lan#pin=abc")).toBeNull();
@@ -43,4 +51,15 @@ describe("invitation deep link parsing", () => {
   it("returns null when no argument is an invitation", () => {
     expect(parseInvitationDeepLinkFromArgv(["app.exe", "--flag", "/tmp/project"])).toBeNull();
   });
+});
+
+it("reads a link the way Windows hands it over", () => {
+  expect(parseInvitationDeepLink("lyre://pair/#offer=abc")).toBe("lyre://pair#offer=abc");
+  expect(parseInvitationDeepLinkFromArgv(["Amble.exe", "amble://preview/#invite=abc"])).toBe(
+    "amble://preview#invite=abc",
+  );
+  expect(parseInvitationDeepLink("lyre://owner-lan/#invite=abc")).toBe(
+    "lyre://owner-lan#invite=abc",
+  );
+  expect(parseInvitationDeepLink("lyre://other/#offer=abc")).toBeNull();
 });

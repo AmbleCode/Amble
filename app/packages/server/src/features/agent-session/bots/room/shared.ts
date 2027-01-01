@@ -42,6 +42,12 @@ export interface RoomSharedPorts extends Omit<RoomTranscriptPorts, "readDocument
   readDocument(): Promise<Pick<BotDocument, "bots" | "projects" | "chats">>;
   /** The Bot's own conversation has a turn running or waiting on the person. */
   isWorking(agentId: string): boolean;
+  /** The conversation waits on the person. */
+  needsYou?(agentId: string): boolean;
+  /** Names the conversation's active run, or null when it has none. */
+  activeRun?(agentId: string): string | null;
+  /** The person's Stop, as in the Bot's own chat. */
+  stopRun?(agentId: string): Promise<void>;
   /** Deliver one Owner room message to one Bot's own conversation. */
   sendToAgent(input: { agentId: string; prompt: string; messageId: string }): Promise<void>;
 }
@@ -131,6 +137,8 @@ function memberStates(input: {
   unreadable: Map<string, boolean>;
   rowsByAgent: Map<string, TranscriptRow[]>;
   isWorking(agentId: string): boolean;
+  needsYou?(agentId: string): boolean;
+  activeRun?(agentId: string): string | null;
   recentlySent: ReadonlySet<string>;
   recentlyFailed: ReadonlySet<string>;
 }): { readableMembers: RoomTranscriptMember[]; statuses: RoomMemberStatusState[] } {
@@ -147,8 +155,15 @@ function memberStates(input: {
     if (!primaryAgentId) {
       return { botId: member.botId, status: "unavailable" as RoomMemberStatus };
     }
+    // A Bot can be busy in any of its conversations, not only the one the room writes to.
+    const own = member.agentIds.filter((agentId) => canRead(member, agentId));
+    const waiting = own.find((agentId) => input.needsYou?.(agentId));
+    const running = [waiting, ...own].find((agentId) => agentId && input.activeRun?.(agentId));
+    const runToken = running ? input.activeRun?.(running) : null;
     return {
       botId: member.botId,
+      ...(waiting ? { needsYou: true } : {}),
+      ...(runToken ? { runToken } : {}),
       status: statusFromRows({
         rows: input.rowsByAgent.get(primaryAgentId) ?? [],
         primaryAgentId,
@@ -327,6 +342,8 @@ export function createRoomShared(ports: RoomSharedPorts) {
       unreadable,
       rowsByAgent,
       isWorking: (agentId) => ports.isWorking(agentId),
+      needsYou: ports.needsYou,
+      activeRun: ports.activeRun,
       recentlySent,
       recentlyFailed,
     });
@@ -391,6 +408,30 @@ export function createRoomShared(ports: RoomSharedPorts) {
     return snapshot(access, { projectId: room.projectId, recentlySent, recentlyFailed });
   }
 
+  async function stop(
+    access: { ownerAllowed(): boolean },
+    input: { projectId: string; botId: string; runToken: string },
+  ): Promise<BotRoomResult> {
+    let room: Room | null;
+    try {
+      room = resolveRoom(await ports.readDocument(), await ports.agents(), input.projectId);
+    } catch {
+      throw new RoomError("UNAVAILABLE");
+    }
+    const member = room?.members.find((candidate) => candidate.botId === input.botId);
+    if (!room || !member) throw new RoomError("NOT_FOUND");
+    for (const agentId of member.agentIds) {
+      if (!(await ports.authorizeAgent(agentId).catch(() => false))) continue;
+      if (!access.ownerAllowed()) throw new RoomError("DENIED");
+      if (ports.activeRun?.(agentId) !== input.runToken) continue;
+      await ports.stopRun?.(agentId).catch(() => {
+        throw new RoomError("UNAVAILABLE");
+      });
+      break;
+    }
+    return snapshot(access, { projectId: room.projectId });
+  }
+
   return {
     async execute(
       access: { ownerAllowed(): boolean },
@@ -401,6 +442,7 @@ export function createRoomShared(ports: RoomSharedPorts) {
       if (!parsed.success) throw new RoomError("INVALID");
       const request = parsed.data;
       if (request.action === "send") return send(access, request.projectId, request.text);
+      if (request.action === "stop") return stop(access, request);
       return snapshot(access, {
         projectId: request.projectId,
         ...(request.limit !== undefined ? { limit: request.limit } : {}),

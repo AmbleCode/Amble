@@ -226,6 +226,43 @@ describe("OpenCode native OAuth proof", () => {
     await f.setup.cancel();
     expect(f.release).toHaveBeenCalledTimes(2);
   });
+  test("code sign-in shows the headless method's one-time code and opens no browser", async () => {
+    const f = oauthFixture();
+    f.methods.mockResolvedValue({
+      data: {
+        openai: [
+          { type: "oauth", label: "ChatGPT Pro/Plus (browser)" },
+          { type: "oauth", label: "ChatGPT Pro/Plus (headless)" },
+        ],
+      },
+    });
+    f.authorize.mockResolvedValue({
+      data: {
+        method: "auto",
+        url: "https://auth.openai.com/codex/device",
+        instructions: "Enter code: ABCD-12345",
+      },
+    });
+    let finish!: (value: unknown) => void;
+    f.callback.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    expect(await f.setup.check()).toMatchObject({ auth: "required", canLoginWithCode: true });
+    const login = f.setup.login("code");
+    await vi.waitFor(() => expect(f.callback).toHaveBeenCalled());
+    expect(await f.setup.check()).toMatchObject({
+      verificationUrl: "https://auth.openai.com/codex/device",
+      userCode: "ABCD-12345",
+    });
+    expect(f.authorize).toHaveBeenCalledWith(
+      expect.objectContaining({ method: 1 }),
+      expect.any(Object),
+    );
+    expect(f.openUrl).not.toHaveBeenCalled();
+    finish({ data: true, response: { status: 200 } });
+    const done = await login;
+    expect(done.auth).toBe("authenticated");
+    expect(done.userCode).toBeUndefined();
+    await f.setup.cancel();
+  });
   test("base service discovery starts no server and omits accountService", async () => {
     const connect = vi.fn();
     const setup = new OpenCodeNativeOAuthSetup({ connect, cwd: "fixture-project" });

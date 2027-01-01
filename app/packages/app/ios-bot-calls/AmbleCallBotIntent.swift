@@ -94,7 +94,12 @@ struct AmbleBotCallShortcuts: AppShortcutsProvider {
   static var appShortcuts: [AppShortcut] {
     AppShortcut(
       intent: AmbleCallBotIntent(),
-      phrases: ["Call a Bot in \(.applicationName)", "Call my \(.applicationName) Bot"],
+      phrases: [
+        "Call a Bot in \(.applicationName)",
+        "Call my \(.applicationName) Bot",
+        "Ask \(.applicationName)",
+        "Ask \(.applicationName) a question",
+      ],
       shortTitle: "Call a Bot",
       systemImageName: "phone"
     )

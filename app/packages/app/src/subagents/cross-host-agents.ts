@@ -4,6 +4,7 @@ import { useSessionStore } from "@/stores/session-store";
 import { createdCrossHostAgents } from "./cross-host-children";
 import { crossHostDirectoryAgents, crossHostDirectoryState } from "./cross-host-model";
 import { toSubagentRow, type SubagentRow } from "./select";
+import { compareSubagentRows, indexChildAgents } from "./waiting";
 
 /** Row identity across computers: provider rows are scoped to the chat's own computer. */
 export function subagentRowKey(row: SubagentRow, serverId: string): string {
@@ -75,8 +76,9 @@ export function useSubagentRowsWithCrossHost(
       if (hostId === serverId || !isOnline(hostId)) continue;
       const session = sessions[hostId];
       const state = crossHostDirectoryState(hostId, session, runtime.getSnapshot(hostId));
+      const childrenByParent = indexChildAgents(session?.agents ?? new Map());
       for (const agent of crossHostDirectoryAgents(state, session, childIds)) {
-        const row = toSubagentRow(agent);
+        const row = toSubagentRow(agent, childrenByParent);
         const key = subagentRowKey(row, serverId);
         if (seen.has(key)) continue;
         seen.add(key);
@@ -86,7 +88,7 @@ export function useSubagentRowsWithCrossHost(
     if (merged.length === rows.length && merged.every((row, index) => row === rows[index])) {
       return rows;
     }
-    return merged.sort((left, right) => left.createdAt.getTime() - right.createdAt.getTime());
+    return merged.sort(compareSubagentRows);
     // `version` invalidates on connection changes the snapshot reads depend on.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rows, sessions, serverId, tail, head, parentLabels, version]);

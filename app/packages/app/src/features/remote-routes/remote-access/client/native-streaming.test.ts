@@ -99,7 +99,7 @@ it("the native transport admits a streamed pinned host before scan completion", 
   expect(failed).not.toHaveBeenCalled();
   expect(fixture.open).toHaveBeenLastCalledWith(
     {
-      kind: "lyre-owner-lan-v1",
+      kind: "amble-owner-lan-v1",
       ...identity,
       endpoint: { address: host.address, port: host.port },
     },

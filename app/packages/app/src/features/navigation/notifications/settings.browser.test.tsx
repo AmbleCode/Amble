@@ -25,20 +25,16 @@ const TRANSLATIONS: Record<string, string> = {
     "All prompts alert you, plus terminals needing attention and apps that fail to start. Choose which events below.",
   "settings.notifications.mode.off.description":
     "Turns off activity alerts on this device. Updates, errors and permission requests stay visible in Amble.",
-  "settings.notifications.scopeHint":
-    "Choose what interrupts you on this device. Your other devices keep their own settings.",
   "settings.notifications.digest.title": "Finish summaries",
-  "settings.notifications.digest.scopeHint":
-    "Routine finished work is grouped on this device. Your other devices keep their own settings.",
   "settings.notifications.digest.enabled.label": "Group finished work",
   "settings.notifications.digest.enabled.hint":
     "Combines finished-agent alerts into one summary. Permission requests, failures and terminal attention always arrive immediately.",
   "settings.notifications.digest.interval.label": "Send summary every",
   "settings.notifications.digest.interval.option": "Every {{minutes}} minutes",
-  "settings.notifications.activeDeviceFirst.title": "Notify the device you're using first",
-  "settings.notifications.activeDeviceFirst.label": "Notify the device you're using first",
+  "settings.notifications.activeDeviceFirst.title":
+    "Delay finished and failed alerts on other devices",
   "settings.notifications.activeDeviceFirst.hint":
-    "The device used in the last two minutes is notified at once. Others wait 90 seconds and only hear about unread chats. Permission requests and questions go to all devices at once.",
+    "For each computer turned on, the device you used in the last 2 minutes is alerted first. Others wait 90 seconds and are alerted only if the chat is still unread. Permission requests and questions are never delayed.",
   "settings.notifications.sound.title": "Sound & test",
   "settings.notifications.permissionsLink": "Open Permissions",
   "settings.notifications.tone.section": "Sound",
@@ -315,15 +311,8 @@ test.each([390, 1024])("merged Notifications section renders one header at %ipx"
       .element(page.getByRole("radio", { name: "All activity", exact: true }))
       .toBeVisible();
     await expect.element(page.getByRole("radio", { name: "Off", exact: true })).toBeVisible();
-    // The device scope is visible copy (not tooltip-only), and the old redundant row is gone.
-    await expect
-      .element(
-        page.getByText(
-          "Choose what interrupts you on this device. Your other devices keep their own settings.",
-          { exact: true },
-        ),
-      )
-      .toBeVisible();
+    // Information-only text and the old redundant row are gone.
+    expect(page.getByText(/Your other devices keep their own settings/).elements()).toHaveLength(0);
     expect(page.getByText("Included notifications", { exact: true }).elements()).toHaveLength(0);
     // Desktop-only groups stay out of the merged section off desktop.
     expect(page.getByText("Notification permission", { exact: true }).elements()).toHaveLength(0);
@@ -443,22 +432,21 @@ test("notify-about radio rows rove with arrow/Home/End and keep one tab stop", a
   }
 });
 
-test("the active-device-first row updates the host setting", async () => {
+test("the active-device-first section names each computer and updates its setting", async () => {
   await page.viewport(390, 844);
   const { container, root } = await mount();
   try {
-    // The section heading repeats this sentence, so read it from the host's row.
+    const title = "Delay finished and failed alerts on other devices";
+    const section = page.getByTestId("notification-active-device-first");
+    await expect.element(section.getByText(title, { exact: true })).toBeVisible();
+    // The explanation belongs to the section, once; the row is only the computer's name.
+    expect(
+      section.getByText(TRANSLATIONS["settings.notifications.activeDeviceFirst.hint"]).elements(),
+    ).toHaveLength(1);
     await expect
-      .element(
-        page
-          .getByTestId("notification-active-device-first-host")
-          .getByText("Notify the device you're using first", { exact: true }),
-      )
-      .toBeVisible();
-    const toggle = page.getByRole("switch", {
-      name: "Notify the device you're using first",
-      exact: true,
-    });
+      .element(page.getByTestId("notification-active-device-first-host"))
+      .toHaveTextContent(/^Home Mac$/);
+    const toggle = page.getByRole("switch", { name: `${title}: Home Mac`, exact: true });
     await expect.element(toggle).toHaveAttribute("aria-checked", "false");
     await toggle.click();
     await vi.waitFor(() =>
@@ -582,7 +570,8 @@ test("delivery status groups disconnected and older hosts in one region", async 
       )
       .toBeVisible();
     // The supported host is not listed, and the whole region stays within the viewport.
-    expect(page.getByText("Home Mac", { exact: true }).elements()).toHaveLength(0);
+    const delivery = page.getByTestId("notification-delivery");
+    expect(delivery.getByText("Home Mac", { exact: true }).elements()).toHaveLength(0);
     expect(container.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth);
   } finally {
     await unmount(container, root);

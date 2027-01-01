@@ -6,6 +6,39 @@
 // COMPAT(ambleEnvNames): remove the LYRE_ and PASEO_ fallbacks after 2027-03-20 once supported
 // installs no longer set the old names.
 
+// oxlint-disable-next-line paseo/no-sync-io -- one lookup at process entry, before any async work
+import { existsSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+/**
+ * Settings that decide which data and port a daemon takes. Paseo reads the same PASEO_ names,
+ * so where Paseo is installed they are taken to be Paseo's.
+ */
+const PASEO_OWNED_SETTINGS = ["HOME", "LISTEN"] as const;
+
+/**
+ * Set to "1" where PASEO_HOME and PASEO_LISTEN are meant for Amble even though Paseo's data is
+ * present: Amble's container image, service module, development scripts and tests.
+ */
+export const INHERIT_PASEO_ENV = "AMBLE_INHERIT_PASEO_ENV";
+
+/** Paseo's daemon writes this file the first time it starts. */
+export function isPaseoInstalled(userHome: string = os.homedir()): boolean {
+  // oxlint-disable-next-line paseo/no-sync-io -- one lookup at process entry, before any async work
+  return existsSync(path.join(userHome, ".paseo", "config.json"));
+}
+
+function dropPaseoOwnedSettings(env: NodeJS.ProcessEnv, paseoInstalled: () => boolean): void {
+  if (env[INHERIT_PASEO_ENV] === "1") return;
+  for (const name of PASEO_OWNED_SETTINGS) {
+    if (env[`PASEO_${name}`] === undefined) continue;
+    // Launchers pass AMBLE_<NAME> beside PASEO_<NAME>; the alias step keeps the pair consistent.
+    if (env[`AMBLE_${name}`] !== undefined || env[`LYRE_${name}`] !== undefined) continue;
+    if (paseoInstalled()) delete env[`PASEO_${name}`];
+  }
+}
+
 /**
  * Daemon settings an operator may set under an Amble or Amble name. Only these are mapped;
  * other LYRE_ and AMBLE_ variables belong to Amble-only features and are read by name.
@@ -49,6 +82,27 @@ export const PRODUCT_ENV_SETTINGS = [
   "HUB_API_KEY",
 ] as const;
 
+/** The settings a person sets by hand. The rest are passed between Amble's own processes. */
+const OPERATOR_SETTINGS = PRODUCT_ENV_SETTINGS.filter((name) =>
+  /^(HOME|LISTEN|HOST|HOSTNAMES|PASSWORD|WEB_UI_ENABLED|RELAY_|TRUSTED_PROXIES|CORS_ORIGINS|ALLOWED_HOSTS|LOG|LOCAL_MODELS_DIR|HUB_)/.test(
+    name,
+  ),
+);
+
+/**
+ * One line for each setting that is still set only under an earlier name. Names variables and
+ * never their values, which can be passwords or keys.
+ */
+export function earlierEnvNameWarnings(env: Readonly<NodeJS.ProcessEnv>): string[] {
+  return OPERATOR_SETTINGS.flatMap((name) => {
+    if (env[`AMBLE_${name}`] !== undefined) return [];
+    const earlier = [`LYRE_${name}`, `PASEO_${name}`].find((key) => env[key] !== undefined);
+    return earlier
+      ? [`${earlier} is an earlier name and will stop working. Set AMBLE_${name} instead.`]
+      : [];
+  });
+}
+
 /**
  * Resolve a daemon setting from the environment.
  *
@@ -87,8 +141,15 @@ export function assignAmbleEnv(
  * then copy every `AMBLE_<NAME>` onto `LYRE_<NAME>` for the settings Amble-only code reads.
  * Precedence is AMBLE_ over LYRE_ over PASEO_, and a name that is not set is never created.
  * Call once at a process entry point, before any configuration is read.
+ *
+ * Where Paseo is installed, a PASEO_HOME or PASEO_LISTEN with no Amble counterpart is removed
+ * first, so Paseo's settings never move Amble's data or port.
  */
-export function applyProductEnvAliases(env: NodeJS.ProcessEnv = process.env): void {
+export function applyProductEnvAliases(
+  env: NodeJS.ProcessEnv = process.env,
+  paseoInstalled: () => boolean = isPaseoInstalled,
+): void {
+  dropPaseoOwnedSettings(env, paseoInstalled);
   for (const name of PRODUCT_ENV_SETTINGS) {
     const value = env[`AMBLE_${name}`] ?? env[`LYRE_${name}`];
     if (value !== undefined) {

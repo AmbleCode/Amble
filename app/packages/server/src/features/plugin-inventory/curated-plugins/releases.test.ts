@@ -13,10 +13,10 @@ function jsonResponse(body: unknown, status = 200): Response {
 
 describe("resolveCuratedRelease", () => {
   it("prefers the latest stable Amble release when it ships the curated package", async () => {
-    const base = "https://github.com/AmbleCode/amble-releases/releases/download/v0.2.5/";
+    const base = "https://github.com/AmbleCode/amble-plugins/releases/download/v0.2.5/";
     const fetcher = vi.fn(async (url: string | URL | Request) => {
       expect(String(url)).toBe(
-        "https://api.github.com/repos/AmbleCode/amble-releases/releases/latest",
+        "https://api.github.com/repos/AmbleCode/amble-plugins/releases/latest",
       );
       return jsonResponse({
         tag_name: "v0.2.5",
@@ -61,7 +61,7 @@ describe("resolveCuratedRelease", () => {
 
   it("falls back to the pinned release tag when latest is a standalone release", async () => {
     const fallbackBase =
-      "https://github.com/AmbleCode/amble-releases/releases/download/video-editor-v0.1.0/";
+      "https://github.com/AmbleCode/amble-plugins/releases/download/video-editor-v0.1.0/";
     const fetcher = vi.fn(async (url: string | URL | Request) => {
       const target = String(url);
       if (target.endsWith("/releases/latest")) {
@@ -73,7 +73,7 @@ describe("resolveCuratedRelease", () => {
         });
       }
       expect(target).toBe(
-        "https://api.github.com/repos/AmbleCode/amble-releases/releases/tags/video-editor-v0.1.0",
+        "https://api.github.com/repos/AmbleCode/amble-plugins/releases/tags/video-editor-v0.1.0",
       );
       return jsonResponse({
         tag_name: "video-editor-v0.1.0",

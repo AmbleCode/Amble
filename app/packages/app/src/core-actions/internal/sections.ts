@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { whenMatchesPlatform, type DisplayPlatform, type EffectiveKeybinding } from "@/keyboard";
 import type { ShortcutKey } from "@/utils/format-shortcut";
 import { chordStringToShortcutKeys } from "@/keyboard/shortcut-string";
@@ -40,6 +41,7 @@ const SHORTCUT_SECTIONS: readonly ShortcutSectionDefinition[] = [
       },
       { actionId: "paseo/settings.toggle", labelKey: "settings.shortcuts.help.toggleSettings" },
       { actionId: "paseo/theme.cycle", labelKey: "settings.shortcuts.help.cycleTheme" },
+      { actionId: "amble/bots.latest-chat", labelKey: "botExtras.latestChat" },
     ],
   },
   {
@@ -145,6 +147,10 @@ const SHORTCUT_SECTIONS: readonly ShortcutSectionDefinition[] = [
       {
         actionId: "paseo/workspace.pane.move-tab.down",
         labelKey: "settings.shortcuts.help.moveTabDown",
+      },
+      {
+        actionId: "paseo/workspace.pane.maximize.toggle",
+        labelKey: "settings.shortcuts.help.toggleMaximizePane",
       },
       { actionId: "paseo/workspace.pane.close", labelKey: "settings.shortcuts.help.closePane" },
     ],

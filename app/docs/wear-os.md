@@ -17,16 +17,31 @@ it, because the watch link needs Google Play services.
 
 ## What it does
 
-- Lists what waits on you and every shared chat with its status, so you can see which are working.
-- Allow once (confirmed first) or Deny, under the same limits as the Apple Watch.
-- Reply with the watch's voice or keyboard input, reviewed before Send, including your quick asks.
-  A note can wait for a busy chat and be cancelled.
-- Asks the phone for a new snapshot when it comes to the front and every 30 seconds while open.
-  **Check connection** does the same on demand and says what is wrong if it cannot.
+The same as the Apple Watch app:
 
-Not yet on Wear OS, although the Apple Watch has them: the Bots home with pictures, routines,
-calls, voice notes transcribed by your computer, spoken replies, complications and tiles, haptics,
-background refresh, the problem log, and starting a closed phone app.
+- Bots home with each Bot's face or pet picture and state, then the other agents.
+- A Bot's latest reply, Talk, typed notes, quick asks, and its routines with **Run now**.
+- The requests inbox. Allow once is confirmed first and stays off until the whole command has been
+  scrolled into view; a cut command can only be denied.
+- Voice notes recorded on the watch and transcribed by your computer, reviewed before Send. A note
+  can wait for a busy chat and be cancelled.
+- Live calls in both directions, the running transcript, and the summary. A request that arrives
+  during a call can be answered from the call.
+- Talk mode (replies read aloud by the watch's voice), haptics and the always-on display.
+- Tiles and watch face complications for Amble and for Talk to Amble.
+- **Run in background**: refresh about every 15 minutes, keep the tile and face current, take
+  incoming calls and hand the problem log to the phone while the app is closed.
+- Call log, and a metadata-only problem log that you share from Amble on the phone.
+
+Different from the Apple Watch, because Wear OS or the Android phone app differ:
+
+- A phone app that Android has closed is not started by the watch. Open Amble on the phone once.
+- A closed watch app cannot sound or vibrate for a call.
+- There is no voice-assistant phrase for "Talk to Amble" and no double-tap gesture. Use the tile or
+  the complication.
+- A tile or complication shows a Bot's name (when **Bot on watch face** is on), not its picture.
+
+The watch asks for the microphone the first time you talk or call.
 
 ## Pairing and authority
 
@@ -35,7 +50,8 @@ name and signing key. The watch holds no sign-in, key or host address. It sends 
 nearby phone. The phone rechecks access, consent and the exact request before acting, and nothing
 is sent again automatically. Amble must be running on the phone; it need not be in front.
 
-The snapshot is a Data Layer item: what waits on you and your shared chats, with their status.
+The snapshot is a Data Layer item: what waits on you, your Bots and your shared chats, with their status
+and short replies. Recorded audio is sent to the phone as messages and is not stored on either side.
 Google Play services can also sync such items between your own devices through Google's servers
 when Bluetooth is not available. Google says that path is
 [end-to-end encrypted](https://developer.android.com/training/wearables/data/overview).

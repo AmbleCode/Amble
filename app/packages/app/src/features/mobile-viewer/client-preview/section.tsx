@@ -5,8 +5,7 @@ import type { ClientPreviewBridge } from "./contracts";
 import { getClientPreviewBridge } from "./platform";
 import { ViewerIdleNotice } from "./viewer-idle-notice";
 import { AppViewerMenu } from "./app-viewer-menu";
-import { AppLibrary } from "./app-library";
-import { APP_LIBRARY_CONTENT_MAX_WIDTH } from "./app-library-layout";
+import { AppLibrary, type SharedPageSlot } from "./app-library";
 import { useViewerAppIcons } from "./app-icons";
 import type { BrowserAppNavigation } from "@/desktop/browser/pane";
 import { recordAppLibraryOpen } from "./app-library-pins";
@@ -14,7 +13,6 @@ import { RetainedPanel } from "@/components/retained-panel";
 import { BrowserPane } from "@/desktop/browser/pane";
 import { useBrowserStore } from "@/desktop/browser/store";
 import { getDesktopHost } from "@/desktop/host";
-import { ViewerErrorHistorySection } from "@/features/diagnostics/error-history";
 import { PreviewAuthenticationSurface } from "@/features/mobile-viewer/preview-authentication";
 import { createClientPreviewModel, type ClientPreviewSnapshot } from "./model";
 import { OpeningOverlay } from "./opening-overlay";
@@ -31,6 +29,7 @@ interface ReceivedAppsProps {
   onManage?: () => void;
   onBackToProjects?: () => void;
   onAddComputer?: () => void;
+  shared?: SharedPageSlot;
 }
 
 export function ReceivedAppsScreen(props: ReceivedAppsProps) {
@@ -51,6 +50,7 @@ function ConnectedClientPreview({
   onManage,
   onBackToProjects,
   onAddComputer,
+  shared,
 }: ReceivedAppsProps & {
   bridge: ClientPreviewBridge;
 }) {
@@ -203,20 +203,19 @@ function ConnectedClientPreview({
           <AppLibrary
             connections={iconConnections}
             busy={state.busy}
+            connectionsLoading={!state.connectionsLoaded}
+            connectionsFailed={state.connectionsFailed}
             error={state.error}
             onOpen={open}
             onRefresh={refresh}
             onManage={onManage}
             onBackToProjects={onBackToProjects}
             onAddComputer={onAddComputer}
+            shared={shared}
             onForget={forgotten.forget}
             forgettingId={forgotten.pendingId}
             forgetError={forgotten.error}
             unavailableMessage={unavailableMessage}
-          />
-          <ViewerErrorHistorySection
-            connections={connections}
-            maxWidth={APP_LIBRARY_CONTENT_MAX_WIDTH}
           />
         </ScrollView>
       </RetainedPanel>
@@ -284,6 +283,7 @@ function SharedViewer({
     [state.error, state.viewerState?.code, state.viewerState?.state],
   );
   const activeConnectionId = state.activeConnectionId;
+  const viewerStatus = state.viewerState?.state;
   const reconnect = useCallback(() => {
     if (activeConnectionId) void model.open(activeConnectionId);
   }, [model, activeConnectionId]);
@@ -330,9 +330,7 @@ function SharedViewer({
       <View testID="private-client-viewer" style={styles.viewer}>
         <ViewerIdleNotice model={model} state={state} bridge={bridge} />
         <PreviewAuthenticationSurface port={authentication} title={label} />
-        {recovery &&
-        state.viewerState &&
-        !["loading", "ready"].includes(state.viewerState.state) ? (
+        {recovery && viewerStatus && !["loading", "ready"].includes(viewerStatus) ? (
           <ViewerRecoveryNotice
             state={recovery}
             errorText={state.error}
@@ -341,9 +339,7 @@ function SharedViewer({
             onBackToApps={closeViewer}
           />
         ) : null}
-        {state.viewerState?.state === "ready" || state.viewerState?.state === "loading"
-          ? content
-          : null}
+        {viewerStatus === "ready" || viewerStatus === "loading" ? content : null}
       </View>
     </IdlePreview>
   );

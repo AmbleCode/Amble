@@ -71,30 +71,17 @@ const AMBLE = {
   private: false,
   releaseType: "release",
 };
-const RELEASES = { ...AMBLE, repo: "amble-releases" };
 
 describe("withAmbleUpdateFeeds (the auto-updater call site)", () => {
-  it("sets AmbleCode/Amble, then AmbleCode/amble-releases, exactly", async () => {
-    const { raw, updater, onError } = wrap({
-      "AmbleCode/Amble": { status: 404 },
-      "AmbleCode/amble-releases": release("0.2.6"),
-    });
-    const result = await updater.checkForUpdates();
-    expect(raw.feedCalls).toEqual([AMBLE, RELEASES]);
-    expect(result?.updateInfo.version).toBe("0.2.6");
-    expect(onError).not.toHaveBeenCalled();
-  });
-
   it("stops at the primary when it has a newer release", async () => {
     const { raw, updater } = wrap({
       "AmbleCode/Amble": release("0.2.5"),
-      "AmbleCode/amble-releases": release("0.2.6"),
     });
     expect((await updater.checkForUpdates())?.updateInfo.version).toBe("0.2.5");
     expect(raw.feedCalls).toEqual([AMBLE]);
   });
 
-  it("reports one error to listeners when both feeds are down, and removeListener still works", async () => {
+  it("reports one error to listeners when the feed is down, and removeListener still works", async () => {
     const { updater, onError } = wrap({});
     await expect(updater.checkForUpdates()).rejects.toThrow("ENOTFOUND");
     expect(onError).toHaveBeenCalledTimes(1);
@@ -124,7 +111,7 @@ describe("the feed guard cannot be bypassed", () => {
   });
 
   it("refuses checkForUpdatesAndNotify, which would skip the feed order", async () => {
-    const { raw, updater } = wrap({ "AmbleCode/amble-releases": release("0.2.9") });
+    const { raw, updater } = wrap({ "AmbleCode/Amble": release("0.2.9") });
     const notify = (updater as unknown as { checkForUpdatesAndNotify(): Promise<unknown> })
       .checkForUpdatesAndNotify;
     await expect(notify()).rejects.toThrow(/ADR-0407/);
@@ -152,7 +139,6 @@ describe("the feed guard cannot be bypassed", () => {
   it("keeps the guard in front when isUpdateSupported is assigned through the updater", async () => {
     const { updater } = wrap({
       "AmbleCode/Amble": escaping,
-      "AmbleCode/amble-releases": release("0.2.4"),
     });
     const inner = vi.fn(() => true);
     (updater as unknown as { isUpdateSupported: Support }).isUpdateSupported = inner;
@@ -163,18 +149,16 @@ describe("the feed guard cannot be bypassed", () => {
   it("still calls an assigned check for trusted releases, and honours its refusal", async () => {
     const { updater } = wrap({
       "AmbleCode/Amble": release("0.2.5"),
-      "AmbleCode/amble-releases": release("0.2.5"),
     });
     const inner = vi.fn(() => false);
     (updater as unknown as { isUpdateSupported: Support }).isUpdateSupported = inner;
     expect((await updater.checkForUpdates())?.isUpdateAvailable).toBe(false);
-    expect(inner).toHaveBeenCalledTimes(2);
+    expect(inner).toHaveBeenCalledTimes(1);
   });
 
   it("re-applies the guard when the unwrapped updater is assigned directly", async () => {
     const { raw, updater } = wrap({
       "AmbleCode/Amble": escaping,
-      "AmbleCode/amble-releases": escaping,
     });
     await updater.checkForUpdates();
     raw.isUpdateSupported = () => true;
@@ -184,7 +168,6 @@ describe("the feed guard cannot be bypassed", () => {
   it("never offers a downgrade or reinstall even if an assigned check says yes", async () => {
     const { updater } = wrap({
       "AmbleCode/Amble": release("0.2.3"),
-      "AmbleCode/amble-releases": release("0.2.4"),
     });
     (updater as unknown as { isUpdateSupported: Support }).isUpdateSupported = () => true;
     expect((await updater.checkForUpdates())?.isUpdateAvailable).toBe(false);

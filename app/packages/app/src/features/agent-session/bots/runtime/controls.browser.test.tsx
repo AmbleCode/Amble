@@ -148,7 +148,7 @@ test("a rejected resume is announced and keeps the confirmed paused state", asyn
   expect(container.textContent).toContain("Revision 4");
   const resume = page.getByRole("button", { name: "Resume Bots", exact: true });
   await resume.click();
-  await expect.element(page.getByRole("alert")).toHaveTextContent("BOT_RUNTIME_DENIED");
+  await expect.element(page.getByRole("alert")).toHaveTextContent("botsSettings.activityDenied");
   // The control reports failure and still shows what actually persisted.
   expect(container.textContent).toContain("Paused · change failed · retry available");
   expect(container.textContent).toContain("Revision 4");

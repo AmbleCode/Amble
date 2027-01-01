@@ -1,3 +1,4 @@
+import { invitationPermissions } from "@getpaseo/protocol/invitation-permissions";
 import { describe, expect, it } from "vitest";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
 import { createRemoteOwnerOfferRoute } from "./index.js";
@@ -26,7 +27,7 @@ describe("public remote-owner offer route", () => {
         relayEndpoint: "relay.paseo.sh:443",
         relayUseTls: true,
       },
-      permissions: OWNER_PERMISSIONS,
+      permissions: invitationPermissions(OWNER_PERMISSIONS),
     });
     expect(JSON.stringify(body)).not.toMatch(/code|credential/i);
   });

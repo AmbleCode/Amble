@@ -25,7 +25,7 @@ export function useQueuePill(serverId: string, agentId: string): ReactElement | 
 function QueuePill({ scope }: { scope: string }): ReactElement {
   const { t } = useTranslation();
   const { closed, count } = useQueueDisclosure(scope);
-  // On phones the pill is only the count, so it stops crowding the background-work pill.
+  // On phones the pill is only the count, so it stops crowding the pill row.
   const isCompact = useIsCompactFormFactor();
   const handlePress = useCallback(() => toggleQueueClosed(scope), [scope]);
   const pillStyle = useCallback(

@@ -273,3 +273,52 @@ test("shows the room's send limit as a short message", async () => {
     expect(container.textContent).toContain("The room is sending too fast. Wait a moment."),
   );
 });
+
+test("a reopened room shows its last page while the host is still reading", async () => {
+  reset();
+  const panel = <BotsSharedRoomPanel serverId="host" project={project} active />;
+  const first = await mount(1440, panel);
+  await vi.waitFor(() => expect(first.textContent).toContain("Research answer."));
+  await mounted.pop()!();
+  // Same connection, and this read never answers.
+  (host.client as { botRoom: unknown }).botRoom = () => new Promise<BotRoomResult>(() => {});
+  const again = await mount(1440, panel);
+  expect(again.textContent).toContain("Research answer.");
+  expect(again.textContent).not.toContain("Reading the room");
+});
+
+test.each(WIDTHS)("shows who needs you and stops that Bot's run at %ipx", async (width) => {
+  reset();
+  host.pages = [
+    result(
+      [],
+      [
+        { botId: "coordinator-p", status: "idle" },
+        { botId: "a", status: "working", needsYou: true, runToken: "run-a" },
+        { botId: "b", status: "answered" },
+      ],
+    ),
+  ];
+  const container = await mount(
+    width,
+    <BotsSharedRoomPanel serverId="host" project={project} active />,
+  );
+  const stop = () => container.querySelector('[data-testid="bot-shared-stop-a"]');
+  await vi.waitFor(() => expect(stop()).not.toBeNull());
+  expect(container.querySelector('[data-testid="bot-shared-status-a"]')?.textContent).toContain(
+    "Needs you",
+  );
+  expect(container.querySelector('[data-testid="bot-shared-stop-b"]')).toBeNull();
+  expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth);
+  host.pages = [result([], [{ botId: "a", status: "failed" }])];
+  await act(async () => {
+    (stop() as HTMLElement).click();
+  });
+  await vi.waitFor(() => expect(stop()).toBeNull());
+  expect(host.calls).toContainEqual({
+    action: "stop",
+    projectId: "p",
+    botId: "a",
+    runToken: "run-a",
+  });
+});

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { DesktopAppUpdateStatus } from "@/desktop/updates/use-desktop-app-updater";
 import type { DesktopAppUpdateDownloadProgress } from "@/desktop/updates/desktop-updates";
 import { i18n } from "@/i18n/i18next";
@@ -6,9 +7,10 @@ export type UpdateCalloutBody =
   | { kind: "available"; versionLabel: string | null; readyToInstall?: boolean }
   | { kind: "downloading"; versionLabel: string | null; percent: number }
   | { kind: "installing" }
+  | { kind: "waiting" }
   | { kind: "error"; message: string };
 
-export type UpdateCalloutActionRole = "changelog" | "install" | "retry";
+export type UpdateCalloutActionRole = "changelog" | "install" | "retry" | "cancel" | "installNow";
 
 export interface UpdateCalloutActionDescriptor {
   role: UpdateCalloutActionRole;
@@ -36,6 +38,7 @@ export interface ResolveUpdateCalloutInput {
   availableUpdate: { latestVersion?: string | null; readyToInstall?: boolean } | null;
   downloadProgress?: DesktopAppUpdateDownloadProgress | null;
   errorMessage: string | null;
+  isWaitingForAgents?: boolean;
 }
 
 function formatVersionLabel(latestVersion: string | null | undefined): string | null {
@@ -102,6 +105,23 @@ export function resolveUpdateCalloutDescriptor(
   if (!input.isDesktopApp) return null;
   if (input.status !== "available" && input.status !== "installing" && input.status !== "error") {
     return null;
+  }
+
+  if (input.status === "available" && input.isWaitingForAgents) {
+    return {
+      id: "desktop-update",
+      dismissalKey: `desktop-update:waiting:${input.availableUpdate?.latestVersion ?? "unknown"}`,
+      priority: 200,
+      title: i18n.t("updateWhenIdle.waitingTitle"),
+      body: { kind: "waiting" },
+      showGiftIcon: true,
+      variant: "default",
+      actions: [
+        { role: "cancel", label: i18n.t("common.actions.cancel") },
+        { role: "installNow", label: i18n.t("updateWhenIdle.updateNow"), variant: "primary" },
+      ],
+      testID: "update-callout",
+    };
   }
 
   const isError = input.status === "error";

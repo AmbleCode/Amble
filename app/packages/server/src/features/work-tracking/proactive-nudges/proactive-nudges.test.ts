@@ -268,3 +268,59 @@ describe("held nudges", () => {
     expect(await upgraded.nudges.list()).toHaveLength(1);
   });
 });
+
+describe("Don't bring this up again", () => {
+  test("holds the title and the evidence key for two weeks, then lifts", async () => {
+    const start = new Date(2026, 11, 1, 12, 0);
+    const h = setup(null, start);
+    const first = await h.nudges.consider(input(start));
+    const matterId = first.status === "delivered" ? first.matterId : "";
+    expect(await h.nudges.dismiss("someone-else", matterId)).toBe(false);
+    expect(await h.nudges.dismiss("agent-1", matterId)).toBe(true);
+
+    const later = new Date(2026, 11, 10, 12, 0);
+    h.setNow(later);
+    const changed = { evidenceSummary: "Now overdue.", urgent: true };
+    expect((await h.nudges.consider(input(later, changed))).status).toBe("dismissed");
+    const reworded = { title: "Please approve the bill" };
+    expect((await h.nudges.consider(input(later, reworded))).status).toBe("dismissed");
+    expect(await h.nudges.mutedTitles("agent-1")).toEqual(["Invoice needs approval"]);
+    expect(h.notifications).toHaveLength(1);
+
+    const after = new Date(2026, 11, 16, 12, 0);
+    h.setNow(after);
+    expect((await h.nudges.consider(input(after))).status).toBe("delivered");
+    expect(await h.nudges.mutedTitles("agent-1")).toEqual([]);
+  });
+
+  test("drops a held nudge, and survives a restart", async () => {
+    const night = new Date(2026, 11, 18, 23, 0);
+    const h = setup({ start: "22:00", end: "08:00" }, night);
+    const held = await h.nudges.consider(input(night));
+    await h.nudges.dismiss("agent-1", held.status === "held" ? held.matterId : "");
+    h.setNow(new Date(2026, 11, 19, 9, 0));
+    await h.nudges.sendDue();
+    expect(h.notifications).toHaveLength(0);
+    const again = new ProactiveNudges({
+      home: h.home,
+      appendNotification: async () => undefined,
+      now: () => new Date(2026, 11, 19, 9, 0),
+    });
+    expect(await again.mutedTitles("agent-1")).toEqual(["Invoice needs approval"]);
+  });
+
+  test("records what a look said as a matter that can be muted", async () => {
+    const h = setup();
+    const rows: string[] = [];
+    const nudges = new ProactiveNudges({
+      home: h.home,
+      appendNotification: async () => undefined,
+      appendLookRow: async (_agentId, id) => void rows.push(id),
+      now: () => new Date(2026, 11, 18, 12, 0),
+    });
+    await nudges.noteLook("agent-1", "Your flight moved.\nDetails follow.", "look:1:a");
+    expect(rows).toHaveLength(1);
+    expect(await nudges.dismiss("agent-1", rows[0]!)).toBe(true);
+    expect(await nudges.mutedTitles("agent-1")).toEqual(["Your flight moved."]);
+  });
+});

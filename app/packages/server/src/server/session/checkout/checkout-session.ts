@@ -1037,7 +1037,11 @@ export class CheckoutSession {
       await this.ensureCheckoutGitRepository(cwd);
       const context = await this.checkoutContextForCwd(cwd);
       await this.withGitMutation(cwd, () =>
-        context ? pullCurrentBranch(cwd, undefined, context) : pullCurrentBranch(cwd),
+        msg.rebase
+          ? pullCurrentBranch(cwd, undefined, context, { rebase: true })
+          : context
+            ? pullCurrentBranch(cwd, undefined, context)
+            : pullCurrentBranch(cwd),
       );
       await this.gitMutation.notifyGitMutation(cwd, "pull", { invalidateForge: true });
       await this.scheduleDiffRefresh(cwd);
@@ -1071,11 +1075,11 @@ export class CheckoutSession {
 
     try {
       await this.ensureCheckoutGitRepository(cwd);
+      const context = { paseoHome: this.paseoHome, worktreesRoot: this.worktreesRoot };
       await this.withGitMutation(cwd, () =>
-        pushCurrentBranch(cwd, undefined, {
-          paseoHome: this.paseoHome,
-          worktreesRoot: this.worktreesRoot,
-        }),
+        msg.forceWithLease
+          ? pushCurrentBranch(cwd, undefined, context, { forceWithLease: true })
+          : pushCurrentBranch(cwd, undefined, context),
       );
       await this.gitMutation.notifyGitMutation(cwd, "push", { invalidateForge: true });
       this.host.emit({

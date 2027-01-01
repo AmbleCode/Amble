@@ -34,7 +34,7 @@ export function createdCrossHostAgents(
 ): Map<string, Set<string>> {
   const children = new Map<string, Set<string>>();
   for (const [key, value] of Object.entries(labels)) {
-    if (!key.startsWith("lyre.cross-host.child.")) continue;
+    if (!key.startsWith("amble.cross-host.child.")) continue;
     const link = record(json(value));
     if (
       typeof link?.serverId !== "string" ||

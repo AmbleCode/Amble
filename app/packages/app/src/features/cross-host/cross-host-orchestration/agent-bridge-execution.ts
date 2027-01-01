@@ -9,7 +9,7 @@ import { MAX_FILE_UPLOAD_BYTES } from "@getpaseo/protocol/file-upload";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { getDesktopHost } from "@/desktop/host";
 import { normalizeWorkspacePath } from "@/utils/workspace-identity";
-import { stripSecretsFromText } from "../../diagnostics/error-history";
+import { stripSecretsFromText } from "../../safety/strip-secrets";
 import { inspectPendingRequests } from "./agent-pending-requests";
 import {
   CrossHostPermissionResponseError,

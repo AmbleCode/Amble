@@ -12,14 +12,15 @@ import {
 import log from "electron-log/main";
 import { getDesktopSettingsStore } from "../../settings/desktop-settings-electron.js";
 import { desktopHostDistribution } from "../host-presence/mac-app-store/index.js";
-import { ActionSchema, type Action } from "./actions.js";
+import { ActionSchema, PickerActionSchema, type Action } from "./actions.js";
 import { loadScreenCapture, type ScreenCapture } from "./capture.js";
 import { createChatWindow } from "./chat-window.js";
-import { setScreenAskControl } from "./commands.js";
+import { setScreenAskControl, type ScreenPicture } from "./commands.js";
 import { ScreenAskController, type AskState, type Display, type Permission } from "./controller.js";
 import { localAskHost } from "./daemon.js";
 import { createMacGuard, createWindowsGuard, type Guard } from "./guard.js";
 import { electronImages } from "./images.js";
+import { createModelPickerWindow, type PickerHost } from "./model-picker-window.js";
 import { createOverlayWindow } from "./overlay.js";
 import {
   loadNativeSelectionReader,
@@ -69,10 +70,11 @@ function cursorDisplay(): Display {
   return { ...bounds, cursor: { x: point.x - bounds.x, y: point.y - bounds.y } };
 }
 
-export function registerScreenAsk(): () => void {
+export function registerScreenAsk(picker: PickerHost): () => void {
   if (!isScreenAskSupported()) return () => undefined;
   let askWindow: BrowserWindow | null = null;
   let registered: string | null = null;
+  let pickerWindow: BrowserWindow | null = null;
   let reader: NativeSelectionReader | null = null;
   let capture: ScreenCapture | null = null;
   const settings = async () => (await getDesktopSettingsStore().get()).screenAsk;
@@ -111,19 +113,88 @@ export function registerScreenAsk(): () => void {
     },
     images: electronImages,
     host: localAskHost,
-    changed: (state: AskState) => alive()?.webContents.send("lyre:screen-ask:state", state),
+    changed: (state: AskState) => {
+      alive()?.webContents.send("lyre:screen-ask:state", state);
+      openPicker()?.webContents.send("lyre:screen-ask:picker:state", pickerState());
+    },
   });
 
+  function openPicker(): BrowserWindow | null {
+    return pickerWindow && !pickerWindow.isDestroyed() ? pickerWindow : null;
+  }
+
+  function closePicker(): void {
+    const open = openPicker();
+    pickerWindow = null;
+    open?.destroy();
+  }
+
+  /** What the picker window is told: the choices and nothing that was captured. */
+  function pickerState() {
+    const { targets, provider, model, thinkingOptionId, effort } = controller.state();
+    return { targets, provider, model, thinkingOptionId, effort };
+  }
+
+  async function pickModel(anchor: { x: number; y: number; width: number; height: number }) {
+    const overlay = alive();
+    const { targets, modelsLoading } = controller.state();
+    if (!overlay || modelsLoading) return;
+    if (!targets.length) return controller.reloadModels();
+    closePicker();
+    const { window, show } = createModelPickerWindow(picker, overlay, anchor);
+    pickerWindow = window;
+    window.on("closed", () => {
+      if (pickerWindow !== window) return;
+      pickerWindow = null;
+      alive()?.focus();
+    });
+    try {
+      await show();
+    } catch {
+      log.warn("[screen-ask] could not open the model picker");
+      closePicker();
+    }
+  }
+
   async function showOverlay(display: Display): Promise<void> {
+    closePicker();
     alive()?.destroy();
     const { window, show } = createOverlayWindow(display);
     askWindow = window;
     window.on("closed", () => {
       if (askWindow !== window) return;
       askWindow = null;
+      closePicker();
       controller.close();
+      settle(null);
     });
     await show();
+  }
+
+  // Set while the chat draft waits for a picture.
+  let awaiting: ((picture: ScreenPicture | null) => void) | null = null;
+  const settle = (picture: ScreenPicture | null) => {
+    const resolve = awaiting;
+    awaiting = null;
+    resolve?.(picture);
+  };
+
+  /** The composer's Screenshot button. Nothing leaves the overlay without the person's click. */
+  async function snapshot(): Promise<ScreenPicture | null> {
+    // An open ask keeps its session, and one picture is taken at a time.
+    if (awaiting || alive() || controller.state().busy) return null;
+    const asker = BrowserWindow.getFocusedWindow();
+    const picture = new Promise<ScreenPicture | null>((resolve) => {
+      awaiting = resolve;
+    });
+    void controller.open(showOverlay, "attach").catch(() => {
+      log.warn("[screen-ask] could not open");
+      alive()?.destroy();
+      settle(null);
+    });
+    const taken = await picture;
+    if (asker && !asker.isDestroyed()) asker.focus();
+    return taken;
   }
 
   const trigger = () => {
@@ -140,7 +211,9 @@ export function registerScreenAsk(): () => void {
       return;
     }
     // Gone before the screen is read, so it is not in the picture.
+    closePicker();
     askWindow = null;
+    settle(null);
     open?.destroy();
     void controller.open(showOverlay).catch(() => log.warn("[screen-ask] could not open"));
   };
@@ -170,6 +243,7 @@ export function registerScreenAsk(): () => void {
       overlay.webContents.send("lyre:screen-ask:state", controller.state());
       return;
     }
+    closePicker();
     overlay.destroy();
     controller.keepChat();
   }
@@ -202,6 +276,15 @@ export function registerScreenAsk(): () => void {
         return controller.blackOut(action.rect);
       case "remove":
         return controller.remove();
+      case "pick-model":
+        return pickModel(action.anchor);
+      case "attach": {
+        const picture = controller.takePicture();
+        if (!picture) return;
+        settle(picture);
+        alive()?.close();
+        return;
+      }
       case "send": {
         const sent = controller.send(action);
         if (controller.state().busy === "sending") await openChat();
@@ -224,6 +307,27 @@ export function registerScreenAsk(): () => void {
     }
   };
 
+  const trustedPicker = (event: IpcMainInvokeEvent) => {
+    const window = openPicker();
+    if (!window || event.sender !== window.webContents) throw new Error("SCREEN_ASK_IPC_DENIED");
+    if (event.senderFrame !== window.webContents.mainFrame)
+      throw new Error("SCREEN_ASK_IPC_DENIED");
+    return window;
+  };
+  ipcMain.handle("lyre:screen-ask:picker:ready", (event) => {
+    trustedPicker(event);
+    return pickerState();
+  });
+  ipcMain.handle("lyre:screen-ask:picker:act", async (event, value: unknown) => {
+    const window = trustedPicker(event);
+    const action = PickerActionSchema.safeParse(value);
+    if (!action.success) return;
+    if (action.data.type === "done") return closePicker();
+    const { type: _type, ...choice } = action.data;
+    // A pick the host does not offer leaves the window open on the old choice.
+    if (!(await controller.chooseModel(choice))) window.webContents.reload();
+  });
+
   ipcMain.handle("lyre:screen-ask:ready", (event) => {
     trusted(event);
     return controller.state();
@@ -236,7 +340,8 @@ export function registerScreenAsk(): () => void {
 
   setScreenAskControl({
     apply,
-    status: () => ({ supported: true, registered: registered !== null }),
+    status: () => ({ supported: true, registered: registered !== null, snapshot: true }),
+    snapshot,
   });
   void settings()
     .then(apply)
@@ -247,7 +352,11 @@ export function registerScreenAsk(): () => void {
     if (registered) globalShortcut.unregister(registered);
     registered = null;
     controller.close();
+    closePicker();
     alive()?.destroy();
+    ipcMain.removeHandler("lyre:screen-ask:picker:ready");
+    ipcMain.removeHandler("lyre:screen-ask:picker:act");
+    settle(null);
     ipcMain.removeHandler("lyre:screen-ask:ready");
     ipcMain.removeHandler("lyre:screen-ask:act");
   };

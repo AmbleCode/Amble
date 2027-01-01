@@ -1671,3 +1671,40 @@ describe("git-actions-policy", () => {
     ]);
   });
 });
+
+describe("remote operations", () => {
+  const runtime = { disabled: false, status: "idle" as const, handler: () => {} };
+
+  function withRemoteOps(overrides: Parameters<typeof createInput>[0] = {}) {
+    const input = createInput(overrides);
+    return buildGitActions({
+      ...input,
+      supportsRemoteOps: true,
+      runtime: {
+        ...input.runtime,
+        "pull-rebase": runtime,
+        "force-push": runtime,
+        "commit-and-push": runtime,
+      },
+    });
+  }
+
+  it("lists each variant after the action it is a variant of", () => {
+    const ids = withRemoteOps({ hasUncommittedChanges: true }).secondary.map((action) => action.id);
+
+    expect(ids.slice(0, 6)).toEqual([
+      "commit-and-push",
+      "pull",
+      "pull-rebase",
+      "push",
+      "force-push",
+      "pull-and-push",
+    ]);
+  });
+
+  it("offers Commit & Push only when there is something to commit", () => {
+    const ids = withRemoteOps().secondary.map((action) => action.id);
+
+    expect(ids).not.toContain("commit-and-push");
+  });
+});

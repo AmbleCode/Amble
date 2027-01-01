@@ -122,6 +122,8 @@ export interface TerminalWorkerReapResult {
 
 export interface ReapTerminalWorkersOptions {
   paseoHome: string;
+  /** The running version, when the caller knows it: decides which copy is this installation's. */
+  paseoVersion?: string;
   /** Time the worker gets to close its terminals before SIGKILL. 0 skips the shutdown request. */
   gracefulMs?: number;
   confirmMs?: number;
@@ -190,7 +192,9 @@ export async function reapTerminalWorkers(
   }
 
   // Copies of worker files no remaining record names belong to no worker now.
-  const pruned = await pruneTerminalWorkerRuntimes(options.paseoHome);
+  const pruned = await pruneTerminalWorkerRuntimes(options.paseoHome, {
+    paseoVersion: options.paseoVersion,
+  });
   for (const failure of pruned.failed) {
     log("Cannot remove a terminal worker copy; the next cleanup retries", failure);
   }

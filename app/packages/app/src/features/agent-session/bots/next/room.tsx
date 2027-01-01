@@ -6,13 +6,17 @@ import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
+import { useIsCompactFormFactor } from "@/constants/layout";
+import { ConnectedBotChatList } from "../bot-dock/pane-sections";
+import { taskListChat } from "../bot-dock/data";
 import { dotsRepository as repository } from "../device-store";
 import type { SpecialistSettingsGroup } from "../dot-home";
-import { coordinatedProject } from "../project-board/model";
+import { coordinatedProject, projectCoordinatorId } from "../project-board/model";
 import { useBotsStrings } from "../kit/strings";
 import { botsColor } from "../kit/tokens";
-import { type BotsProject, type DotChat, type DotsData } from "../model";
+import { type BotsProject, type Dot, type DotChat, type DotsData } from "../model";
 import { BotsProjectRoom, ProjectSettingsToggle, ProjectSidebar } from "../project-room";
+import { useFrameBotSettings, type FrameBotSettingsInput } from "./bot-settings-ports";
 import type { FrameWidth } from "./frame-model";
 import { useProjectActions } from "./projects-place";
 import { SpacesPlace } from "./spaces-place";
@@ -102,10 +106,48 @@ export interface RoomPaneProps {
   showRoutines(botId: string): void;
   openRoom(projectId: string): void;
   openChat(chat: DotChat): void;
+  /** The chat of the Coordinator's that is shown beside the pane, if any. */
+  shownDraftId: string | null;
+  /** A chat listed here was archived or deleted: leave it if it is shown. */
+  chatGone(dotId: string, draftId: string): void;
+  showUpkeep: FrameBotSettingsInput["showUpkeep"];
   notify(message: string): void;
   /** Something the frame shows above the settings bar, such as Back to chat on a narrow window. */
   top?: ReactNode;
   close(): void;
+}
+
+type CoordinatorChatsProps = Omit<FrameBotSettingsInput, "active" | "compact">;
+
+/** The Coordinator's chats, listed as a Bot's own settings list them. */
+function CoordinatorChats(input: CoordinatorChatsProps) {
+  const compact = useIsCompactFormFactor();
+  const { actions } = useFrameBotSettings({ ...input, active: true, compact });
+  const { data, dot, hosts, shownDraftId } = input;
+  const chat = taskListChat(data.chats, dot.id, shownDraftId);
+  const { openChat, deleteChat, archiveChat } = actions;
+  if (!chat || !openChat) return null;
+  const hostLabel = (serverId: string | null) =>
+    hosts.find((host) => host.serverId === serverId)?.label ?? "Saved computer";
+  return (
+    <ConnectedBotChatList
+      dot={dot}
+      data={data}
+      chat={chat}
+      hostLabel={hostLabel}
+      actions={{ openChat, deleteChat, archiveChat }}
+      active
+      compact={compact}
+    />
+  );
+}
+
+/** The Coordinator, once it has a chat on a computer: before that there is nothing to list. */
+function listedCoordinator(data: DotsData, projectId: string): Dot | null {
+  const dot = data.dots.find((row) => row.id === projectCoordinatorId(projectId));
+  if (!dot) return null;
+  const chat = taskListChat(data.chats, dot.id, null);
+  return chat?.serverId && chat.agentId ? dot : null;
 }
 
 /** The project's pane. The project's Space opens over the room, and closing returns. */
@@ -118,6 +160,9 @@ export function RoomPane({
   showRoutines,
   openRoom,
   openChat,
+  shownDraftId,
+  chatGone,
+  showUpkeep,
   notify,
   top,
   close,
@@ -155,10 +200,35 @@ export function RoomPane({
     [actions, openRoom, showBot, showBotPanel, showSpace],
   );
   const header = useMemo(() => ({ title: t("Spaces") }), [t]);
+  const coordinator = listedCoordinator(data, project.id);
+  const chats = useMemo(
+    () =>
+      coordinator ? (
+        <CoordinatorChats
+          data={data}
+          dot={coordinator}
+          hosts={hosts}
+          shownDraftId={shownDraftId}
+          notify={notify}
+          openChat={openChat}
+          chatGone={chatGone}
+          showRoutines={showRoutines}
+          showUpkeep={showUpkeep}
+        />
+      ) : null,
+    [chatGone, coordinator, data, hosts, notify, openChat, showRoutines, showUpkeep, shownDraftId],
+  );
   return (
     <View style={styles.pane} testID="bots-next-room-pane">
       {top}
-      <ProjectSidebar key={project.id} data={data} project={project} board={board} close={close} />
+      <ProjectSidebar
+        key={project.id}
+        data={data}
+        project={project}
+        board={board}
+        close={close}
+        chats={chats}
+      />
       {spaceOpen ? (
         <AdaptiveModalSheet
           visible

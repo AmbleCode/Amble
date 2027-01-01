@@ -26,6 +26,7 @@ export const WEB_UI_PUBLIC_FILES = [
   "fonts/source-sans-3.woff2",
   "fonts/source-sans-3-italic.woff2",
   "apple-touch-icon.png",
+  "amble-logo.png",
   "amble-media-worker.js",
   "amble-push-worker.js",
   "archive-preview/decoder.js",

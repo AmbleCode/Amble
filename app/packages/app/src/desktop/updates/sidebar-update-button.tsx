@@ -45,6 +45,7 @@ export function SidebarUpdateButton({ showLabel = true }: { showLabel?: boolean 
     isInstalling,
     checkForUpdates,
     installUpdate,
+    isWaitingForAgents,
   } = useDesktopAppUpdater();
   const downloadPercent = downloadProgress ? Math.floor(downloadProgress.percent) : null;
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -53,8 +54,8 @@ export function SidebarUpdateButton({ showLabel = true }: { showLabel?: boolean 
 
   const handleInstall = useCallback(() => {
     setSheetOpen(false);
-    void confirmSidebarUpdateInstall(installUpdate);
-  }, [installUpdate]);
+    void confirmSidebarUpdateInstall(() => installUpdate({ now: isWaitingForAgents }));
+  }, [installUpdate, isWaitingForAgents]);
 
   const handleRetry = useCallback(() => {
     void checkForUpdates();
@@ -100,6 +101,7 @@ export function SidebarUpdateButton({ showLabel = true }: { showLabel?: boolean 
   }, [downloadPercent, isDownloading, isInstalling, status, t]);
 
   const sheetDescription = useMemo(() => {
+    if (isWaitingForAgents) return t("updateWhenIdle.waiting");
     if (isDownloading && downloadPercent !== null) {
       return t("desktop.updates.status.downloadingWithPercent", { percent: downloadPercent });
     }
@@ -120,7 +122,16 @@ export function SidebarUpdateButton({ showLabel = true }: { showLabel?: boolean 
       return t("desktop.updates.callout.versionReady", { version: versionLabel });
     }
     return t("desktop.updates.callout.newVersionReady");
-  }, [downloadPercent, errorMessage, isDownloading, isInstalling, status, t, versionLabel]);
+  }, [
+    downloadPercent,
+    errorMessage,
+    isDownloading,
+    isInstalling,
+    isWaitingForAgents,
+    status,
+    t,
+    versionLabel,
+  ]);
 
   const canInstall = availableUpdate !== null && !isInstalling;
   const indicatorIcon = useMemo(
@@ -204,9 +215,7 @@ export function SidebarUpdateButton({ showLabel = true }: { showLabel?: boolean 
                   testID="sidebar-update-install"
                   style={styles.primaryAction}
                 >
-                  {isInstalling
-                    ? t("desktop.updates.callout.installingAction")
-                    : t("desktop.updates.callout.installAndRestart")}
+                  {t(sheetInstallLabelKey(isInstalling, isWaitingForAgents))}
                 </Button>
               )}
             </View>
@@ -218,6 +227,12 @@ export function SidebarUpdateButton({ showLabel = true }: { showLabel?: boolean 
       </AdaptiveModalSheet>
     </>
   );
+}
+
+function sheetInstallLabelKey(isInstalling: boolean, isWaitingForAgents: boolean) {
+  if (isInstalling) return "desktop.updates.callout.installingAction";
+  if (isWaitingForAgents) return "updateWhenIdle.updateNow";
+  return "desktop.updates.callout.installAndRestart";
 }
 
 const UPDATE_SHEET_SNAP_POINTS = ["50%", "85%"];

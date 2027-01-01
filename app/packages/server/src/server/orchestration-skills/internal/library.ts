@@ -26,7 +26,6 @@ interface LibraryEntry {
   group: "built-in" | "optional";
   category: string;
   hasScripts: boolean;
-  needsHermes?: boolean;
 }
 
 export function isLibrarySkillId(id: string): boolean {
@@ -81,7 +80,6 @@ async function toItem(
         group: entry.group,
         category: entry.category,
         hasScripts: entry.hasScripts,
-        ...(entry.needsHermes ? { needsHermes: true } : {}),
       },
     },
   };

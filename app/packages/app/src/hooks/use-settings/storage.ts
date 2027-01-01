@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { isSyntaxThemeId, type SyntaxThemeId } from "@getpaseo/highlight/themes";
+import { iconFirst } from "@/sidebar-nav/icon-order";
 import type { ActiveTurnBehavior } from "@getpaseo/protocol/messages";
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
@@ -50,6 +51,7 @@ import {
   createTerminalAppearanceSettingsSchema,
   type TerminalAppearanceSettings,
 } from "@/features/workspaces/terminal-appearance";
+import { isHideableComposerPill, type HideableComposerPill } from "@/composer/pill-visibility";
 
 export { APP_SETTINGS_KEY } from "./keys";
 export const APP_SETTINGS_QUERY_KEY = ["app-settings"];
@@ -115,6 +117,8 @@ export interface AppSettings {
   composerIndicatorMode: ComposerIndicatorMode;
   /** Device-local choice of whether the pill rail renders above the composer or on top of the chat list. */
   composerPillsPosition: ComposerPillsPosition;
+  /** Device-local list of pill types kept out of the chat's pill row. Empty shows every type. */
+  composerHiddenPills: HideableComposerPill[];
   theme: ThemePreference;
   /** Which contributed theme `theme: "plugin"` selects. */
   pluginThemeId: string | null;
@@ -122,6 +126,8 @@ export interface AppSettings {
   pluginThemeSnapshot: PluginThemeSnapshot | null;
   language: AppLanguage;
   sendBehavior: SendBehavior;
+  /** A message starting "!" offers to run on the computer. Off: it is an ordinary message. */
+  bangCommands: boolean;
   serviceUrlBehavior: ServiceUrlBehavior;
   terminalScrollbackLines: number;
   /** Device-local sparse overrides; missing values follow the theme and mono font. */
@@ -146,6 +152,10 @@ export interface AppSettings {
   sidebarFooterItems: SidebarNavPreference[];
   /** The icons of the sidebar's bottom row in the person's order; empty means the default order. */
   sidebarIconOrder: string[];
+  /** 1 once Computers has been moved to the front of a saved order; later moves are kept. */
+  sidebarIconOrderRevision: number;
+  /** Icons the person keeps behind More; the others take the bottom row while there is room. */
+  sidebarIconsInMore: string[];
   /** How usage reads and which windows the sidebar summary shows. */
   usage: UsagePreferences;
   showThinking: boolean;
@@ -163,7 +173,6 @@ export interface AppSettings {
   /** Device-local: a microphone over Remote Desktop that sends what is said to an agent. */
   remoteDesktopAgentVoice: boolean;
   sidebarReplyCosts: boolean;
-  gitHistory: boolean;
   /** Device-local opt-in for cost history in a Bot's details. Off by default. */
   botCostHistory: boolean;
   chatDisplay: ChatDisplay;
@@ -228,6 +237,7 @@ export const DEFAULT_CLIENT_SETTINGS: AppSettings = {
   pluginThemeSnapshot: null,
   language: "system",
   sendBehavior: "steer",
+  bangCommands: false,
   serviceUrlBehavior: "ask",
   terminalScrollbackLines: DEFAULT_TERMINAL_SCROLLBACK_LINES,
   terminalAppearance: {},
@@ -241,6 +251,7 @@ export const DEFAULT_CLIENT_SETTINGS: AppSettings = {
   experienceMode: "developer",
   composerIndicatorMode: "context-and-usage",
   composerPillsPosition: "bottom",
+  composerHiddenPills: [],
   workspaceTitleSource: "title",
   sidebarWorkspaceTrailing: "timestamp",
   sidebarRowItems: DEFAULT_SIDEBAR_ROW_ITEMS,
@@ -249,6 +260,8 @@ export const DEFAULT_CLIENT_SETTINGS: AppSettings = {
   sidebarNavItems: [],
   sidebarFooterItems: [],
   sidebarIconOrder: [],
+  sidebarIconOrderRevision: 1,
+  sidebarIconsInMore: [],
   usage: DEFAULT_USAGE_PREFERENCES,
   showThinking: true,
   autoExpandReasoning: false,
@@ -259,7 +272,6 @@ export const DEFAULT_CLIENT_SETTINGS: AppSettings = {
   sidebarComputerStats: true,
   remoteDesktopAgentVoice: false,
   sidebarReplyCosts: true,
-  gitHistory: true,
   botCostHistory: false,
   chatDisplay: "collapseTurns",
   chatOutlineEnabled: true,
@@ -330,6 +342,24 @@ const DEFAULT_STORED_APP_SETTINGS = {
   needsWrite: false,
 } satisfies StoredAppSettingsFallback;
 
+/** True when stored settings are in an older shape that should be saved again. */
+function needsSettingsRewrite(stored: {
+  contentMaxWidth?: unknown;
+  uiBaseFontSize?: number;
+  uiFontSize?: number;
+  contentFontSize?: number;
+  sidebarIconOrderRevision?: number;
+  sidebarIconOrder: readonly string[];
+}): boolean {
+  return (
+    stored.contentMaxWidth !== undefined ||
+    (stored.uiBaseFontSize === undefined && stored.uiFontSize !== undefined) ||
+    stored.contentFontSize === undefined ||
+    (stored.sidebarIconOrderRevision === undefined &&
+      stored.sidebarIconOrder.indexOf("computers") > 0)
+  );
+}
+
 const StoredAppSettingsSchema = z
   .looseObject({
     // Amber was removed on 2026-12-10: a saved or synced choice of it opens as Dark.
@@ -342,6 +372,7 @@ const StoredAppSettingsSchema = z
       .enum(["system", "ar", "en", "es", "fr", "ja", "ko", "pt-BR", "ru", "uk", "zh-CN"])
       .catch("system"),
     sendBehavior: z.enum(["interrupt", "steer", "queue"]).catch("steer"),
+    bangCommands: z.boolean().catch(false),
     serviceUrlBehavior: z.enum(["ask", "in-app", "external"]).catch("ask"),
     terminalScrollbackLines: clampedNumber(
       MIN_TERMINAL_SCROLLBACK_LINES,
@@ -379,6 +410,11 @@ const StoredAppSettingsSchema = z
       .enum(["context-and-usage", "context", "usage"])
       .catch("context-and-usage"),
     composerPillsPosition: z.enum(["bottom", "top"]).catch("bottom"),
+    // A type this build does not know is dropped on its own, keeping the rest of the choice.
+    composerHiddenPills: z
+      .array(z.string())
+      .transform((pills) => pills.filter(isHideableComposerPill))
+      .catch([]),
     workspaceTitleSource: z.enum(["title", "branch"]).catch("title"),
     sidebarWorkspaceTrailing: z.enum(["diff", "timestamp", "none"]).catch("timestamp"),
     sidebarRowItems: SidebarRowItemsSchema,
@@ -390,6 +426,8 @@ const StoredAppSettingsSchema = z
     sidebarNavItems: z.array(z.object({ key: z.string(), visible: z.boolean() })).catch([]),
     sidebarFooterItems: z.array(z.object({ key: z.string(), visible: z.boolean() })).catch([]),
     sidebarIconOrder: z.array(z.string()).catch([]),
+    sidebarIconOrderRevision: z.number().optional().catch(undefined),
+    sidebarIconsInMore: z.array(z.string()).catch([]),
     usage: UsagePreferencesSchema,
     showThinking: z.boolean().catch(true),
     autoExpandReasoning: z.boolean().catch(false),
@@ -400,7 +438,6 @@ const StoredAppSettingsSchema = z
     sidebarComputerStats: z.boolean().catch(true),
     remoteDesktopAgentVoice: z.boolean().catch(false),
     sidebarReplyCosts: z.boolean().catch(true),
-    gitHistory: z.boolean().catch(true),
     botCostHistory: z.boolean().catch(false),
     chatDisplay: z.enum(["full", "collapseToolCalls", "collapseTurns"]).optional().catch("full"),
     // COMPAT(toolCallDetailLevel): replaced by chatDisplay in v0.13, remove after 2027-04-24.
@@ -463,10 +500,11 @@ const StoredAppSettingsSchema = z
   })
   .transform(({ contentMaxWidth, ...stored }) => {
     const { legacyPullRequestsInSidePane, ...openInSidePane } = stored.openInSidePane;
-    const needsWrite =
-      contentMaxWidth !== undefined ||
-      (stored.uiBaseFontSize === undefined && stored.uiFontSize !== undefined) ||
-      stored.contentFontSize === undefined;
+    const needsWrite = needsSettingsRewrite({ contentMaxWidth, ...stored });
+    const sidebarIconOrder =
+      stored.sidebarIconOrderRevision === undefined
+        ? iconFirst(stored.sidebarIconOrder, "computers")
+        : stored.sidebarIconOrder;
     const uiBaseFontSize =
       stored.uiBaseFontSize ??
       (stored.uiFontSize === undefined
@@ -483,6 +521,8 @@ const StoredAppSettingsSchema = z
     const chatDisplay = stored.chatDisplay ?? (groupsToolCalls ? "collapseToolCalls" : "full");
     return {
       ...stored,
+      sidebarIconOrder,
+      sidebarIconOrderRevision: 1,
       contentWidth: stored.contentWidth ?? contentMaxWidth ?? "default",
       openInSidePane,
       pullRequestOpenLocation:

@@ -3,7 +3,7 @@ import { Readable } from "node:stream";
 import type { VoiceSpeakHandler } from "../../voice-types.js";
 import { EventEmitter } from "node:events";
 import pino from "pino";
-import { describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { VoiceSession, type VoiceSessionHost } from "./voice-session.js";
 import type { ManagedAgent } from "../../agent/agent-manager.js";
@@ -237,6 +237,38 @@ describe("VoiceSession streaming transcription", () => {
     );
 
     await voiceSession.cleanup();
+  });
+
+  test.each([
+    ["Amble, stop speaking.", "stopSpeaking"],
+    ["Hang up!", "hangUp"],
+    ["Stop speaking about the deployment", null],
+  ])("treats only a complete CarPlay command as a call control (%s)", async (text, callCommand) => {
+    const { voiceSession, detector, sttSession, host } = createVoiceSession();
+    const interrupt = vi.spyOn(host, "interruptAgentIfRunning");
+    try {
+      await voiceSession.handleSetVoiceMode(true, VOICE_AGENT_ID, undefined, undefined, true);
+      detector.emit("speech_started");
+      await settle();
+      expect(interrupt).not.toHaveBeenCalled();
+
+      detector.emit("speech_stopped");
+      await settle();
+      sttSession.emitCommitted({ segmentId: "segment-1", previousSegmentId: null });
+      sttSession.emitTranscript({ segmentId: "segment-1", transcript: text, isFinal: true });
+      await vi.waitFor(() => {
+        expect(host.emitted).toContainEqual(
+          expect.objectContaining({
+            type: "transcription_result",
+            payload: expect.objectContaining(callCommand ? { text: "", callCommand } : { text }),
+          }),
+        );
+        expect(host.spokenInput).toEqual(callCommand ? [] : [{ agentId: VOICE_AGENT_ID, text }]);
+      });
+      expect(interrupt).toHaveBeenCalledTimes(callCommand ? 0 : 1);
+    } finally {
+      await voiceSession.cleanup();
+    }
   });
 
   test("delivers the streaming final transcript to the agent exactly once", async () => {
@@ -585,5 +617,132 @@ describe("VoiceSession streaming transcription", () => {
     await voiceSession.handleSetVoiceMode(false, VOICE_AGENT_ID, "req-off");
 
     expect(reloads[1]?.toolPolicy).toEqual(ownPolicy);
+  });
+});
+
+describe("VoiceSession car approvals", () => {
+  function carCall() {
+    let now = Date.now();
+    vi.spyOn(Date, "now").mockImplementation(() => now);
+    const respond = vi.fn(async () => {});
+    const session = createVoiceSession({
+      async synthesizeSpeech() {
+        return { stream: Readable.from([Buffer.from("audio")]), format: "pcm;rate=24000" };
+      },
+    });
+    session.host.approvals = {
+      pending: () => [
+        { id: "r1", provider: "claude", name: "Bash", kind: "tool", input: { command: "ls" } },
+      ],
+      subscribe: () => () => {},
+      respond,
+    };
+    let confirmed = 0;
+    /** Confirms the whole line being read, as a phone that took `ms` to play it. */
+    const confirm = async (ms: number) => {
+      await waitForAudioOutput(session.host);
+      now += ms;
+      for (;;) {
+        const played = session.host.emitted.filter(isAudioOutput);
+        if (confirmed === played.length) return;
+        const next = played[confirmed++] as Extract<
+          SessionOutboundMessage,
+          { type: "audio_output" }
+        >;
+        session.voiceSession.handleAudioPlayed(next.payload.id);
+        await new Promise((resolve) => setTimeout(resolve, 5));
+      }
+    };
+    const say = async (transcript: string) => {
+      now += 1000;
+      const results = () =>
+        session.host.emitted.filter((msg) => msg.type === "transcription_result").length;
+      const before = results();
+      session.detector.emit("speech_started");
+      await settle();
+      session.detector.emit("speech_stopped");
+      await settle();
+      session.sttSession.emitCommitted({ segmentId: `s${now}`, previousSegmentId: null });
+      session.sttSession.emitTranscript({ segmentId: `s${now}`, transcript, isFinal: true });
+      await vi.waitFor(() => expect(results()).toBe(before + 1));
+      await settle();
+    };
+    return { ...session, respond, confirm, say };
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  test("reads the request and allows it on the phrase, without prompting the agent", async () => {
+    const call = carCall();
+    try {
+      await call.voiceSession.handleSetVoiceMode(true, VOICE_AGENT_ID, undefined, undefined, true, {
+        allow: true,
+      });
+      await call.confirm(20_000);
+      await call.say("Amble, allow once.");
+      expect(call.respond).toHaveBeenCalledExactlyOnceWith(VOICE_AGENT_ID, "r1", {
+        behavior: "allow",
+      });
+      expect(call.host.spokenInput).toEqual([]);
+    } finally {
+      await call.voiceSession.cleanup();
+    }
+  });
+
+  test("does not allow after a phone that confirmed without playing", async () => {
+    const call = carCall();
+    try {
+      await call.voiceSession.handleSetVoiceMode(true, VOICE_AGENT_ID, undefined, undefined, true, {
+        allow: true,
+      });
+      await call.confirm(0);
+      await call.say("Amble allow once");
+      expect(call.respond).not.toHaveBeenCalled();
+      expect(call.host.spokenInput).toEqual([]);
+    } finally {
+      await call.voiceSession.cleanup();
+    }
+  });
+
+  test("keeps reading, and keeps the phone playing, when it hears speech meanwhile", async () => {
+    const call = carCall();
+    try {
+      await call.voiceSession.handleSetVoiceMode(true, VOICE_AGENT_ID, undefined, undefined, true, {
+        allow: true,
+      });
+      await waitForAudioOutput(call.host);
+      call.detector.emit("speech_started");
+      await settle();
+      expect(call.host.emitted).not.toContainEqual(
+        expect.objectContaining({ type: "voice_input_state" }),
+      );
+    } finally {
+      await call.voiceSession.cleanup();
+    }
+  });
+
+  test.each([
+    ["a call outside the car", false, { allow: true }],
+    ["a phone that did not ask", true, undefined],
+  ])("reads nothing for %s", async (_name, carPlay, voiceApprovals) => {
+    const call = carCall();
+    try {
+      await call.voiceSession.handleSetVoiceMode(
+        true,
+        VOICE_AGENT_ID,
+        undefined,
+        undefined,
+        carPlay,
+        voiceApprovals,
+      );
+      await call.say("Amble allow once");
+      expect(call.respond).not.toHaveBeenCalled();
+      expect(call.host.emitted.filter(isAudioOutput)).toEqual([]);
+      expect(call.host.spokenInput).toHaveLength(1);
+    } finally {
+      await call.voiceSession.cleanup();
+    }
   });
 });

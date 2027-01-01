@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { BUILTIN_PROVIDER_IDS } from "@getpaseo/protocol/provider-manifest";
+import pino from "pino";
 import { describe, expect, test } from "vitest";
 
 import { createTestLogger } from "../../test-utils/test-logger.js";
@@ -106,8 +107,21 @@ function createHarness(options: { enabled: AgentProvider[]; disabled?: AgentProv
       { enabled: false },
     ]),
   );
+  const warnings: string[] = [];
   const manager = new ProviderSnapshotManager({
-    logger: createTestLogger(),
+    logger: pino(
+      { level: "warn" },
+      {
+        write: (line) => {
+          const record = JSON.parse(line);
+          if (
+            record.provider === "codex" &&
+            record.msg === "Background provider refresh failed; keeping the last catalogue"
+          )
+            warnings.push(line);
+        },
+      },
+    ),
     providerOverrides,
     extraClients,
     backgroundRefresh: { intervalMs: INTERVAL_MS, timers },
@@ -117,6 +131,7 @@ function createHarness(options: { enabled: AgentProvider[]; disabled?: AgentProv
   return {
     manager,
     timers,
+    warnings,
     probes,
     changes,
     provider: (provider: AgentProvider) => providers.get(provider)!,
@@ -290,6 +305,27 @@ describe("ProviderSnapshotManager background refresh", () => {
         "codex-1",
         "codex-2",
       ]);
+    } finally {
+      harness.manager.destroy();
+    }
+  });
+
+  test("only warns about unavailable providers when retaining a ready catalogue", async () => {
+    const harness = createHarness({ enabled: ["codex"] });
+    try {
+      harness.provider("codex").available = false;
+      await harness.manager.listProviders({ providers: ["codex"], wait: true });
+      await harness.timers.advanceMinutes(90);
+      expect(harness.globalEntry("codex").status).toBe("unavailable");
+      expect(harness.warnings).toHaveLength(0);
+
+      harness.provider("codex").available = true;
+      await harness.timers.advanceMinutes(30);
+      expect(harness.globalEntry("codex").status).toBe("ready");
+
+      harness.provider("codex").available = false;
+      await harness.timers.advanceMinutes(30);
+      expect(harness.warnings).toHaveLength(1);
     } finally {
       harness.manager.destroy();
     }

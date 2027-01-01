@@ -1,4 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+export { resolveHomeFolder } from "./home-folder.js";
+export { migrateDefaultHome } from "./home-rename-migration.js";
 import { chatDrainBudgetMs } from "../features/conversations/chat-drain/index.js";
 import { spawn } from "node:child_process";
 import { readFile } from "node:fs/promises";
@@ -212,6 +214,8 @@ export async function stopDaemonInstance(
   // The supervisor already closed the terminals unless it was killed; this confirms it, and
   // after --force (no graceful shutdown happened) does it at once.
   await closeLeftoverTerminals(home, { keepTerminals: options.keepTerminals, forced });
+  const { terminateAgentProcesses } = await import("./agent/agent-process/leftover-processes.js");
+  await terminateAgentProcesses(home);
   return { action: "stopped", pid: instance.pid, forced, usedLifecycleRpc };
 }
 

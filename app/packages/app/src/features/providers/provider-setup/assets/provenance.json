@@ -39,15 +39,6 @@
       "sha256": "5d57ed7b7e104479f81642ecaf776579205abdfc55fe8796ffbb6a581f357923"
     },
     {
-      "file": "amble-settings.png",
-      "source": "raw/17-amble-current-guide.mp4",
-      "seconds": 9,
-      "crop": null,
-      "width": 1600,
-      "height": 1066,
-      "sha256": "ea4d78e3d8a9e4f6d358560d05a475c9d2658dba45f256327bdc34bddccef9aa"
-    },
-    {
       "file": "amble-discover.png",
       "source": "raw/18-amble-current-add.mp4",
       "seconds": 12,

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentProvider, AgentStreamEvent, AgentTimelineItem } from "./agent-sdk-types.js";
 import { mergeToolCallItems } from "./timeline-projection.js";
 
@@ -28,6 +29,8 @@ export interface AgentStreamCoalescerOptions {
   timers: AgentStreamCoalescerTimers;
   now?: () => number;
   onFlush: (payload: AgentStreamCoalescerFlush) => void;
+  /** Called after `onFlush` received everything the agent had buffered. */
+  onFlushed?: (agentId: string) => void;
 }
 
 interface PendingTextEntry {
@@ -89,6 +92,7 @@ function isSameTextStream(previous: PendingTextEntry, next: PendingTextEntry): b
 export class AgentStreamCoalescer {
   private readonly buffers = new Map<string, PendingAgentStreamBuffer>();
   private readonly onFlush: (payload: AgentStreamCoalescerFlush) => void;
+  private readonly onFlushed: ((agentId: string) => void) | undefined;
   private readonly timers: AgentStreamCoalescerTimers;
   private readonly windowMs: number;
   private readonly now: () => number;
@@ -98,6 +102,7 @@ export class AgentStreamCoalescer {
     this.timers = options.timers;
     this.now = options.now ?? Date.now;
     this.onFlush = options.onFlush;
+    this.onFlushed = options.onFlushed;
   }
 
   handle(agentId: string, event: AgentStreamEvent): boolean {
@@ -132,6 +137,10 @@ export class AgentStreamCoalescer {
     }
 
     return true;
+  }
+
+  hasBuffered(agentId: string): boolean {
+    return (this.buffers.get(agentId)?.entries.length ?? 0) > 0;
   }
 
   flushFor(agentId: string): void {
@@ -264,6 +273,7 @@ export class AgentStreamCoalescer {
     } finally {
       buffer.flushing = false;
     }
+    this.onFlushed?.(agentId);
   }
 
   private collapseEntries(entries: PendingAgentStreamEntry[]): PendingAgentStreamEntry[] {

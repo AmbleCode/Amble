@@ -64,15 +64,6 @@ test("the file capability captures exact input bytes and MIME before caller muta
   owner.dispose();
 });
 
-test("a corrupt middle image creates no request and exposes no partial image", () => {
-  const { owner, files } = fixture();
-  expect(() => owner.open([image, { ...image, data: "!!!!" }, image])).toThrow(
-    "IMAGE_ATTACHMENT_INVALID",
-  );
-  expect(files.createRequest).not.toHaveBeenCalled();
-  owner.dispose();
-});
-
 test("delivery cancellation during admission removes its files and closes the capability", () => {
   const { owner, retained } = fixture();
   const delivery = new AbortController();

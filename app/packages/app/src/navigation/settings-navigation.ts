@@ -118,7 +118,7 @@ function resolveSettingsParentRoute(view: Exclude<SettingsView, { kind: "root" }
       return buildSettingsSectionRoute("hosts");
     case "plugin":
     case "pluginListing":
-      return buildSettingsHostSectionRoute(view.serverId, "plugins");
+      return buildSettingsHostSectionRoute(view.serverId, "explore");
     case "project":
       return buildProjectsSettingsRoute(view.serverId);
     case "provider":

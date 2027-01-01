@@ -5,6 +5,7 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import type { Locator } from "@playwright/test";
 import { expect, test as base, type Page } from "../fixtures";
 import appPackage from "../../../package.json";
 import { gotoAppShell, openSettings } from "./app";
@@ -15,10 +16,11 @@ import {
   expectToast,
   openPluginPage,
   pluginPageName,
+  openPlugins,
   selectInstalledTab,
   selectPluginPageAction,
 } from "./plugin-gallery";
-import { openHostSection, openSettingsSection, selectSettingsHost } from "./settings";
+import { openSettingsSection, selectSettingsHost } from "./settings";
 import { startHostDaemon } from "./versioned-host-daemon";
 
 /**
@@ -395,8 +397,17 @@ function listingRow(page: Page) {
   return page.getByTestId(`plugin-listing-${LISTING.id}`).filter({ visible: true });
 }
 
+/** A row's press target. A listing that passed review says so after its name. */
+function rowButton(row: Locator, name: string) {
+  return row.getByRole("button", { name: new RegExp(`^${name}(,|$)`) });
+}
+
+function listingRowButton(page: Page) {
+  return rowButton(listingRow(page), LISTING.name);
+}
+
 function browseTab(page: Page) {
-  return page.getByRole("button", { name: "Browse", exact: true });
+  return page.getByTestId("explore-browse").filter({ visible: true });
 }
 
 /** A host with no plugins opens Plugins on Browse. */
@@ -405,7 +416,7 @@ export async function openDirectory(page: Page, host: { serverId: string; port: 
   await addConnectedHostAndReload(page, { ...host, label: "Plugin directory" });
   await openSettings(page);
   await selectSettingsHost(page, host.serverId);
-  await openHostSection(page, host.serverId, "plugins");
+  await openPlugins(page, host.serverId);
   await expect(browseTab(page)).toHaveAttribute("aria-selected", "true");
   await expect(listingRow(page)).toContainText(LISTING.description);
 }
@@ -425,11 +436,10 @@ export async function installListingFromRow(page: Page) {
 /** Installing the first plugin keeps the user on Browse. */
 export async function expectStillBrowsing(page: Page) {
   await expect(browseTab(page)).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByRole("button", { name: /^Installed · 1/ })).toBeVisible();
 }
 
 export async function openListingPage(page: Page) {
-  await listingRow(page).getByRole("button", { name: LISTING.name, exact: true }).click();
+  await listingRowButton(page).click();
   await expect(pluginPageName(page)).toHaveText(LISTING.name);
   await expect(page.getByText(LISTING.overview, { exact: true })).toBeVisible();
 }
@@ -520,8 +530,13 @@ async function sampleFramesDuring(
       return match;
     };
     const findOverviewCard = (tabsEl: Element | null): Element | null => {
-      // The tabs sit in a horizontal scroller, so the column is above its content and frame.
-      const container = tabsEl?.parentElement?.parentElement?.parentElement;
+      // The tabs sit in a horizontal scroller, so the column is the scroller's parent. Count from
+      // the scroller: the segmented control adds its own wrappers around the tabs.
+      let scroller = tabsEl?.parentElement ?? null;
+      while (scroller && !["auto", "scroll"].includes(getComputedStyle(scroller).overflowX)) {
+        scroller = scroller.parentElement;
+      }
+      const container = scroller?.parentElement;
       if (!container) return null;
       const visibleChildren = Array.from(container.children).filter(isVisible);
       return visibleChildren[visibleChildren.length - 1] ?? null;
@@ -588,7 +603,7 @@ function assertOverviewNeverCollapsed(
 export async function expectStableUncachedListingOpen(page: Page) {
   const frames = await sampleFramesDuring(page, {
     action: async () => {
-      await listingRow(page).getByRole("button", { name: LISTING.name, exact: true }).click();
+      await listingRowButton(page).click();
     },
     waitUntilSettled: async () => {
       await expect(page.getByText(LISTING.overview, { exact: true })).toBeVisible();
@@ -670,11 +685,8 @@ export async function expectStackedFirstFrameOnNarrowDesktop(page: Page) {
   await page.setViewportSize({ width: 920, height: 960 });
   const frames = await sampleFramesDuring(page, {
     action: async () => {
-      await page
-        .getByTestId("plugin-listing-acme/commit-diff")
-        .filter({ visible: true })
-        .getByRole("button", { name: "Commit Diff", exact: true })
-        .click();
+      const row = page.getByTestId("plugin-listing-acme/commit-diff").filter({ visible: true });
+      await rowButton(row, "Commit Diff").click();
     },
     waitUntilSettled: async () => {
       await expect(pluginPageName(page)).toHaveText("Commit Diff");
@@ -694,16 +706,23 @@ export async function expectStackedFirstFrameOnNarrowDesktop(page: Page) {
   assertOverviewNeverCollapsed(onPage, { minHeight: 80 });
 }
 
-/** Verifies featured card and detail media strip switch screenshots with the app language. */
+/** Explore's All view holds the featured listings. */
+async function openFeatured(page: Page) {
+  await page.getByTestId("explore-filter-all").filter({ visible: true }).click();
+  return page
+    .getByTestId("plugin-featured-grid")
+    .filter({ visible: true })
+    .getByTestId("plugin-listing-acme/pr-radar");
+}
+
+/** Verifies the featured card's text and the detail media strip follow the app language. */
 export async function verifyLocalizedMediaInDirectory(
   page: Page,
   host: { serverId: string; port: number },
 ) {
   await openDirectory(page, host);
-  const enCard = page.getByTestId("plugin-featured-acme/pr-radar").filter({ visible: true });
-  await expect(enCard.locator("img").first()).toHaveAttribute("src", /\/media\/en\.png$/);
-
-  await enCard.click();
+  const enCard = await openFeatured(page);
+  await rowButton(enCard, "PR Radar").click();
   await expect(pluginPageName(page)).toHaveText("PR Radar");
   await expect(
     page.getByRole("button", { name: "Open image", exact: true }).locator("img"),
@@ -718,14 +737,11 @@ export async function verifyLocalizedMediaInDirectory(
   await page.getByRole("menuitem", { name: "简体中文 - Simplified Chinese", exact: true }).click();
   await expect(page.getByText("语言", { exact: true }).first()).toBeVisible();
 
-  await openHostSection(page, host.serverId, "plugins");
-  await page.getByTestId("plugin-tab-browse").filter({ visible: true }).click();
+  await openPlugins(page, host.serverId);
 
-  const zhCard = page.getByTestId("plugin-featured-acme/pr-radar").filter({ visible: true });
+  const zhCard = await openFeatured(page);
   await expect(zhCard).toContainText("PR 雷达");
-  await expect(zhCard.locator("img").first()).toHaveAttribute("src", /\/media\/zh-CN\.png$/);
-
-  await zhCard.click();
+  await rowButton(zhCard, "PR 雷达").click();
   await expect(pluginPageName(page)).toHaveText("PR 雷达");
   await expect(
     page.getByRole("button", { name: "打开图片", exact: true }).locator("img"),

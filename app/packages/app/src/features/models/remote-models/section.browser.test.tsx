@@ -200,6 +200,7 @@ vi.mock("@/hooks/use-daemon-config", async (importOriginal) => ({
 
 vi.mock("@/runtime/host-features", () => ({
   hostSupportsFeature: () => true,
+  selectHostFeature: () => true,
   useHostFeature: (_id: string, feature: string) => {
     if (feature === "modelLending") return fixture.state.lendingSupport;
     if (feature === "remoteModelTerminalTools") return fixture.state.terminalToolsSupport;

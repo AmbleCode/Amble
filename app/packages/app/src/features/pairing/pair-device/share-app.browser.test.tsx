@@ -870,6 +870,7 @@ test.each([1440, 360])(
               key={`${mode}-loading`}
               visible
               onClose={noop}
+              onRetry={noop}
               state={loadingState}
               label=""
               onLabel={noop}
@@ -896,6 +897,7 @@ test.each([1440, 360])(
               key={`${mode}-loading`}
               visible
               onClose={noop}
+              onRetry={noop}
               state={readyState}
               label=""
               onLabel={noop}
@@ -971,6 +973,7 @@ test.each([1440, 360])(
               key={`${mode}-enlarged`}
               visible
               onClose={noop}
+              onRetry={noop}
               state={readyState}
               label=""
               onLabel={noop}

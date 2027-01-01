@@ -18,6 +18,7 @@ function compose(agent: ReturnType<typeof vi.fn>, setLabels = vi.fn(async () => 
     },
     hostTier: () => "free",
     setLabels,
+    ownersChat: async () => true,
   });
 }
 

@@ -5,9 +5,12 @@ import { listenToDesktopEvent } from "@/desktop/electron/events";
 import { getDesktopHost } from "@/desktop/host";
 import { getClientPreviewBridge } from "@/features/mobile-viewer/client-preview";
 import { useStableEvent } from "@/hooks/use-stable-event";
+import { i18n } from "@/i18n/i18next";
 import { isHostLinkCancelled } from "@/runtime/host-confirmation";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { buildOpenProjectRoute } from "@/utils/host-routes";
+import { pairingErrorMessage } from "@/utils/pairing-error";
+import { showMessage } from "@/utils/show-message";
 import { dispatchInvitationUrl } from "./dispatch";
 import { relayLandingHref } from "./relay-link";
 
@@ -44,7 +47,12 @@ export function DesktopInvitationLinkListener() {
         } catch (error) {
           // Declining the computer confirmation is an answer, not a failure.
           if (isHostLinkCancelled(error)) return null;
-          throw error;
+          // Opening a link must say why nothing happened.
+          showMessage(
+            i18n.t("pairing.link.alert.failedTitle"),
+            pairingErrorMessage(error, i18n.t("pairing.link.errors.unableToPair")),
+          );
+          return null;
         }
       },
       isActive,

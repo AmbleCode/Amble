@@ -11,8 +11,11 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, parse } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { listManagedWorktrees } from "../server/worktree-retention/list-managed.js";
+import { findWorktreeRemovalBlocker } from "../server/worktree-retention/removal-blockers.js";
+import { runWorktreeCleanup } from "../server/worktree-retention/run-cleanup.js";
 import { deleteAmbleWorktree } from "./worktree.js";
 
 const unlinkFailure = vi.hoisted(() => ({ suffix: null as string | null }));
@@ -141,6 +144,114 @@ describe.skipIf(process.platform !== "win32")("worktree removal with junctions",
       expectTargetsKept();
     },
   );
+
+  // Node reports these as plain directories, so they were missed and Git emptied the target.
+  it.each([
+    { name: "forced", options: {} },
+    { name: "guarded", options: { preserveUncommittedChanges: true } },
+    { name: "clean-only", options: { force: false } },
+  ])("keeps the target of a volume-name junction ($name)", async ({ options }) => {
+    // Ignored, as node_modules is, so the guarded removals reach Git too.
+    writeFileSync(join(repo, ".git", "info", "exclude"), "shared\nnode_modules/\n");
+    git("worktree", "add", "--detach", worktree);
+    const drive = parse(root).root;
+    const volume = execFileSync("mountvol", [drive, "/L"], { encoding: "utf8" }).trim();
+    mkdirSync(join(worktree, "node_modules", "@scope"), { recursive: true });
+    for (const [link, name] of [
+      [linkPath("shared"), "shared"],
+      [join(worktree, "node_modules", "@scope", "pkg"), "other"],
+    ]) {
+      const target = volume + join(repo, name).slice(drive.length);
+      execFileSync("cmd", ["/c", "mklink", "/J", link!, target], { stdio: "pipe" });
+    }
+
+    await remove(options).catch(() => undefined);
+
+    expectTargetsKept();
+  });
+
+  // A pnpm-style tree: dependency folders at several depths, holding junctions that lead outside.
+  function addMonorepoWorktree() {
+    writeFileSync(join(repo, ".git", "info", "exclude"), "shared\nother\nnode_modules\n");
+    git("update-ref", "refs/remotes/origin/main", "HEAD");
+    git("worktree", "add", "--detach", worktree);
+    const modules = [
+      join(worktree, "node_modules", ".pnpm"),
+      join(worktree, "app", "node_modules"),
+      join(worktree, "app", "packages", "x", "node_modules", "@scope"),
+    ];
+    for (const directory of modules) {
+      mkdirSync(directory, { recursive: true });
+      writeFileSync(join(directory, "index.js"), "installed");
+      symlinkSync(join(repo, "shared"), join(directory, "linked"), "junction");
+    }
+    // A dependency folder that is itself a junction.
+    mkdirSync(join(worktree, "app", "packages", "y"));
+    symlinkSync(
+      join(repo, "other"),
+      join(worktree, "app", "packages", "y", "node_modules"),
+      "junction",
+    );
+  }
+
+  const removeManually = () => remove({ preserveUncommittedChanges: true });
+
+  // Wired as the daemon wires it. Keeps one worktree, so the older monorepo one is over the limit and the newer one stays.
+  const cleanUp = () =>
+    runWorktreeCleanup({
+      getSettings: () => ({ autoCleanup: true, keepCount: 1 }),
+      listManagedWorktrees: async () => {
+        const entries = await listManagedWorktrees({
+          listWorkspaces: async () => [{ workspaceId: "main", cwd: repo }],
+          listWorktreesForRepo: async () => [
+            { path: worktree },
+            { path: join(root, "worktrees", "newer") },
+          ],
+          listAgents: () => [],
+          listTerminalCwds: () => [],
+          getLastUsedAt: async (path) => (path === worktree ? 1 : 2),
+        });
+        return entries.map((entry) => ({
+          path: entry.path,
+          lastUsedAt: entry.lastUsedAt ? Date.parse(entry.lastUsedAt) : null,
+          ownedByLiveChat: entry.ownedByLiveChat,
+          isCwdOfRunningAgentOrTerminal: !entry.removable && !entry.ownedByLiveChat,
+        }));
+      },
+      findBlocker: (path) => findWorktreeRemovalBlocker(path),
+      isAmbleOwned: async () => true,
+      removeWorktree: async () => {
+        await removeManually();
+        return { removed: true };
+      },
+    });
+
+  it.each([
+    ["Remove", async () => removeManually()],
+    ["forced Archive", async () => remove()],
+    ["automatic cleanup", async () => void (await cleanUp())],
+  ])("deletes nested node_modules and keeps junction targets on %s", async (_name, run) => {
+    addMonorepoWorktree();
+    expect(await findWorktreeRemovalBlocker(worktree)).toBeNull();
+
+    await run();
+
+    expect(existsSync(worktree)).toBe(false);
+    expectTargetsKept();
+  });
+
+  it("keeps a worktree with another ignored file beside nested node_modules", async () => {
+    addMonorepoWorktree();
+    writeFileSync(join(repo, ".git", "info", "exclude"), "shared\nother\nnode_modules\n.env\n");
+    writeFileSync(join(worktree, "app", "packages", "x", ".env"), "local");
+
+    const result = await cleanUp();
+
+    expect(result.removed).toEqual([]);
+    expect(result.skipped).toContainEqual({ path: worktree, reason: "in-use" });
+    expect(isLink(join(worktree, "app", "node_modules", "linked"))).toBe(true);
+    expectTargetsKept();
+  });
 
   it("does not remove the worktree when a link cannot be removed", async () => {
     addWorktree();
