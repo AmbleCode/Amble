@@ -4,6 +4,7 @@ import { i18n } from "@/i18n/i18next";
 import { botSettingsSentenceResources } from "@/i18n/resources/bot-settings-sentences";
 import { en as ambleEn } from "@/i18n/resources/en";
 import { es as ambleEs } from "@/i18n/resources/es";
+import { sharedInventoryEnglish } from "@/i18n/resources/shared-inventory";
 import { en } from "./locales/en";
 import { es, esDelta } from "./locales/es";
 import { mergeResources } from "./merge";
@@ -223,6 +224,8 @@ const UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY = [
 
 // Amble namespaces added after the snapshot was taken. They are removed before hashing too.
 const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
+  // The Shared page inventory was added after the snapshot, with English fallback.
+  "sharedInventory",
   // The voice settings line that stands in for a variable with the old product name.
   "settings.voice.setByEnvironment",
   // The number of available plugin updates on Explore's Installed tab.
@@ -733,6 +736,18 @@ describe("Amble i18n overlay", () => {
   ])("heads the %s New workspace screen with its full name", async (locale, heading) => {
     await i18n.loadLanguages(locale);
     expect(i18n.getResource(locale, "translation", "newWorkspace.title")).toBe(heading);
+  });
+
+  it("serves Shared inventory copy in English and falls back for other locales", async () => {
+    await i18n.loadLanguages(["en", "es"]);
+    expect(i18n.getResource("en", "translation", "sharedInventory")).toEqual(
+      sharedInventoryEnglish,
+    );
+
+    const translate = i18n.getFixedT("es");
+    expect(translate("sharedInventory.received")).toBe(sharedInventoryEnglish.received);
+    expect(translate("sharedInventory.teamMembers", { count: 1 })).toBe("1 team member");
+    expect(translate("sharedInventory.teamMembers", { count: 2 })).toBe("2 team members");
   });
 
   it("keeps base keys and lets Amble win on conflicts", () => {

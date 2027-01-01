@@ -205,6 +205,8 @@ function ConnectedClientPreview({
           <AppLibrary
             connections={iconConnections}
             busy={state.busy}
+            connectionsLoading={!state.connectionsLoaded}
+            connectionsFailed={state.connectionsFailed}
             error={state.error}
             onOpen={open}
             onRefresh={refresh}
@@ -287,6 +289,7 @@ function SharedViewer({
     [state.error, state.viewerState?.code, state.viewerState?.state],
   );
   const activeConnectionId = state.activeConnectionId;
+  const viewerStatus = state.viewerState?.state;
   const reconnect = useCallback(() => {
     if (activeConnectionId) void model.open(activeConnectionId);
   }, [model, activeConnectionId]);
@@ -333,9 +336,7 @@ function SharedViewer({
       <View testID="private-client-viewer" style={styles.viewer}>
         <ViewerIdleNotice model={model} state={state} bridge={bridge} />
         <PreviewAuthenticationSurface port={authentication} title={label} />
-        {recovery &&
-        state.viewerState &&
-        !["loading", "ready"].includes(state.viewerState.state) ? (
+        {recovery && viewerStatus && !["loading", "ready"].includes(viewerStatus) ? (
           <ViewerRecoveryNotice
             state={recovery}
             errorText={state.error}
@@ -344,9 +345,7 @@ function SharedViewer({
             onBackToApps={closeViewer}
           />
         ) : null}
-        {state.viewerState?.state === "ready" || state.viewerState?.state === "loading"
-          ? content
-          : null}
+        {viewerStatus === "ready" || viewerStatus === "loading" ? content : null}
       </View>
     </IdlePreview>
   );
