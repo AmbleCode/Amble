@@ -4,7 +4,7 @@
 !define LYRE_UPGRADE_PREFLIGHT "${__FILEDIR__}\upgrade-preflight.ps1"
 !define LYRE_RETARGET_SHORTCUTS "${__FILEDIR__}\retarget-shortcuts.ps1"
 !define LYRE_MIGRATE_FIREWALL "${__FILEDIR__}\migrate-firewall.ps1"
-!define LYRE_APPLY_FIREWALL "${__FILEDIR__}\apply-firewall.ps1"
+!define LYRE_CHECK_FIREWALL "${__FILEDIR__}\check-firewall.ps1"
 !include "${__FILEDIR__}\development-tools.nsh"
 
 ; ADR-0092 and the 2026-11-06 Amble rename: the executable moved from "Lyre Foundation.exe"
@@ -30,41 +30,40 @@ Var /GLOBAL LyreDesktopLinkExisted
 ; installs retain setup-required; all-users setup delegates display creation
 ; to this interactive Windows account and starts the service automatically.
 ; Staging the unchanged package creates no global monitor or root device.
-; ISS-006: one scoped inbound allow rule ("Amble", Program=<installed exe>, Private+Domain).
-; All-users installs are already elevated and run the script directly, so Windows never asks
-; about the app. A per-user install is not elevated and adds no rule: the installer does not
-; raise its own UAC prompt, which named PowerShell and the old Lyre executables and never said
-; why. Windows shows its own "allow public and private networks to access this app?" prompt at
-; the first non-loopback listen, and the person answers it there. Only the uninstall removes a
-; rule from a per-user install: an interactive, non-update run asks for UAC once, and only when
-; a rule exists (a read needs no elevation). Silent and auto-update runs never prompt. A
-; declined UAC prompt or any failure never blocks the install or uninstall.
-; ACTION is Add or Remove; the caller has already extracted the script to $PLUGINSDIR.
-!macro lyreApplyFirewall ACTION
+; ISS-006: one inbound allow rule for the installed executable, private and domain networks only.
+; Its name carries the path, so each install location has its own. The installer only ever adds
+; it, with netsh: no rule is changed or removed, and nothing elevated runs from a script file.
+; All-users installs are already elevated. An interactive per-user install says why, then asks for
+; UAC once, and only when no rule for private networks allows or blocks the program. Silent and
+; auto-update runs never prompt. Without the rule Amble listens as before and Windows may ask.
+!define LYRE_FIREWALL_RULE "Amble private network ($INSTDIR\${APP_EXECUTABLE_FILENAME})"
+!define LYRE_FIREWALL_ADD 'advfirewall firewall add rule name="${LYRE_FIREWALL_RULE}" dir=in action=allow program="$INSTDIR\${APP_EXECUTABLE_FILENAME}" profile=private,domain'
+!macro lyreAddFirewallRule
   Push $R0
   Push $R1
-  Push $R2
-  StrCpy $R2 '-Action ${ACTION} -Exe "$INSTDIR\${APP_EXECUTABLE_FILENAME}","$INSTDIR\${LYRE_PREVIOUS_EXECUTABLE}","$INSTDIR\${LYRE_LEGACY_EXECUTABLE}"'
   ${If} $installMode == "all"
-    nsExec::ExecToStack '"$PowerShellPath" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\lyre-apply-firewall.ps1" $R2'
+    ; A rule that is already there stays as a person or admin left it, disabled included.
+    nsExec::Exec '"$SYSDIR\netsh.exe" advfirewall firewall show rule name="${LYRE_FIREWALL_RULE}"'
     Pop $R0
-    Pop $R1
-    DetailPrint "Amble firewall rule ${ACTION} ($R0): $R1"
-  !if "${ACTION}" == "Remove"
+    ${If} $R0 != 0
+      nsExec::Exec '"$SYSDIR\netsh.exe" ${LYRE_FIREWALL_ADD}'
+      Pop $R0
+      DetailPrint "Amble firewall rule add: $R0"
+    ${EndIf}
   ${ElseIfNot} ${Silent}
   ${AndIfNot} ${isUpdated}
-    nsExec::ExecToStack '"$PowerShellPath" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\lyre-apply-firewall.ps1" -Action Check -Exe "$INSTDIR\${APP_EXECUTABLE_FILENAME}","$INSTDIR\${LYRE_PREVIOUS_EXECUTABLE}","$INSTDIR\${LYRE_LEGACY_EXECUTABLE}"'
+    File /oname=$PLUGINSDIR\lyre-check-firewall.ps1 "${LYRE_CHECK_FIREWALL}"
+    nsExec::ExecToStack '"$PowerShellPath" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\lyre-check-firewall.ps1" -Exe "$INSTDIR\${APP_EXECUTABLE_FILENAME}"'
     Pop $R0
     Pop $R1
-    StrCpy $R1 $R1 9
-    ; Remove needs elevation only when a rule exists.
-    ${If} $R1 != "present=0"
-      ExecShellWait "runas" "$PowerShellPath" '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "$PLUGINSDIR\lyre-apply-firewall.ps1" $R2' SW_HIDE
-      DetailPrint "Amble firewall rule ${ACTION}: elevated request sent"
+    StrCpy $R1 $R1 8
+    ${If} $R1 == "needed=1"
+      MessageBox MB_YESNO|MB_ICONQUESTION "Let your phone and other devices on your private network connect to Amble?$\r$\n$\r$\nWindows asks for permission once. Public networks are not included." IDNO lyreFirewallDone
+      ExecShellWait "runas" "$SYSDIR\netsh.exe" '${LYRE_FIREWALL_ADD}' SW_HIDE
+      DetailPrint "Amble firewall rule add: elevated request sent"
+      lyreFirewallDone:
     ${EndIf}
-  !endif
   ${EndIf}
-  Pop $R2
   Pop $R1
   Pop $R0
 !macroend
@@ -91,8 +90,7 @@ Var /GLOBAL LyreDesktopLinkExisted
   !insertmacro lyreRegisterLink "lyre"
   !insertmacro lyreRegisterLink "lyre-foundation"
   Call LyreInstallDevelopmentTools
-  File /oname=$PLUGINSDIR\lyre-apply-firewall.ps1 "${LYRE_APPLY_FIREWALL}"
-  !insertmacro lyreApplyFirewall Add
+  !insertmacro lyreAddFirewallRule
   ; Shortcuts and pins that survived the upgrade still name the old executable. Retarget
   ; them in place (only ones that already exist), re-apply the AppUserModelID, and carry
   ; an existing firewall allow rule over to the new program path. Failures never block
@@ -178,8 +176,8 @@ Var /GLOBAL LyreDesktopLinkExisted
 !macro customUnInstall
   ; A true uninstall (not an upgrade) leaves nothing that starts or allows the removed app:
   ; the Run value Electron wrote (under this and earlier product names), Task Manager's
-  ; approval record and, for an elevated all-users uninstall, the firewall rules keyed to the
-  ; executable. Per-user rules need an administrator to remove and stay.
+  ; approval record and the firewall rules: every rule for the executable in an all-users
+  ; uninstall, the installer's own in a per-user one (one UAC prompt).
   ${IfNot} ${isUpdated}
     !insertmacro lyreRemoveLink "amble"
     !insertmacro lyreRemoveLink "amble-foundation"
@@ -193,9 +191,6 @@ Var /GLOBAL LyreDesktopLinkExisted
     DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" "electron.app.Lyre"
     DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" "electron.app.Lyre Studio"
     DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" "electron.app.Lyre Foundation"
-    InitPluginsDir
-    File /oname=$PLUGINSDIR\lyre-apply-firewall.ps1 "${LYRE_APPLY_FIREWALL}"
-    !insertmacro lyreApplyFirewall Remove
     ${If} $installMode == "all"
       nsExec::Exec 'netsh advfirewall firewall delete rule name=all program="$INSTDIR\${APP_EXECUTABLE_FILENAME}"'
       Pop $R0
@@ -203,6 +198,13 @@ Var /GLOBAL LyreDesktopLinkExisted
       Pop $R0
       nsExec::Exec 'netsh advfirewall firewall delete rule name=all program="$INSTDIR\${LYRE_LEGACY_EXECUTABLE}"'
       Pop $R0
+    ${ElseIfNot} ${Silent}
+      ; Only the rule this installer added; asks for UAC once, and declining leaves it.
+      nsExec::Exec '"$SYSDIR\netsh.exe" advfirewall firewall show rule name="${LYRE_FIREWALL_RULE}"'
+      Pop $R0
+      ${If} $R0 == 0
+        ExecShellWait "runas" "$SYSDIR\netsh.exe" 'advfirewall firewall delete rule name="${LYRE_FIREWALL_RULE}"' SW_HIDE
+      ${EndIf}
     ${EndIf}
   ${EndIf}
   ; Upgrades preserve the service's configured Windows user. New deployment
