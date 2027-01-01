@@ -227,17 +227,19 @@ import { mergeResources } from "./merge";
 // Merged since then without a re-pin: the browserPressGuard strings (two hints reworded) and
 // deviceList.connect.ways and waysOff. Connector tunnels: Cloudflare is greyed out, so
 // hostedConnector.cloudflareNeeds gave way to cloudflareOff, and localOnly was added.
+// Re-pinned after the pairing message fixes, compared key by key: only the two
+// phoneAudit.invite.notInstalled strings changed, in every locale.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "695197efcecaee8d798bf779ca557ea59e956e0aacbf08161f8ba0fe65d86fde",
-  en: "da3bc570bb4bd4ea1d851a328ce6381f6ca56a8059af3fe08c3882184d614454",
-  es: "0419234801bc396c06720ea65186197af2714c38bceee0952f83fd1297bcbfa8",
-  fr: "1072024006e648a57851cf1d5e390008cf42b48029b587ab18b5f68f83fb6d5b",
-  ja: "be7e0bafea25783039786668ae8830d92bfe977977804225656a88d114daba18",
-  ko: "b19c248dd9e2faa1db41a026f1fa13ea307dfabb2d29b2db8d7ad423f4c0896f",
-  "pt-BR": "b2b1757b496a6549505533026d514c0d8600759128f5b830d1de19d711a19268",
-  ru: "7fa30a57704d5836bdd89c8ed0e7f5532d27ff032aa39584eef7792334c71675",
-  "zh-CN": "0554790691a0cd7c8c9625863d5d6f475b669a7719bd475416930190fe044d36",
-  uk: "64ce736b9693421ab90dca2f4b5ddcc9d7792bb580f81079b996b53b36584670",
+  ar: "047bec7218e6761b387cdf86cc689e6df84b95466411432b62af3158323b56b0",
+  en: "5da2abc9486661edc6b067341840f653d8c776e1fae02ceb1170505be4ec9abb",
+  es: "1bdc67d513222843ebc9cd5b52ddc82cc2470cc9d25d10d2d04311af33c7ab40",
+  fr: "e81777b4f5c99cab8b04d19b7ff4aaec5ca18f2e456f9dfc0f8c6d0f2f5f9ef8",
+  ja: "a272c2106f33b114f09f8ae1fda97b65762936ff08a8e8666c96b946454cdd78",
+  ko: "2fa4b6263d7b805992260680ec399e3a8a6422cc60eb145234dc66a6237c7733",
+  "pt-BR": "22ef2779d90e9badd1bfe91081ed38a31fe163f79a18ae9cba18a8df519ec3c5",
+  ru: "43f64c8bbeba1a3b7c72ccfa89196e463d849caecd3eb0692ab9198e47ea2225",
+  "zh-CN": "5ae6a1a7fc47a193aa2b3a893a444ce04a6fa6137eb3fe7633a3eabb9d14ddc7",
+  uk: "c7d4565c22d6b0930f59c312fa4e11b3175bfb7a1544eef93b85ebcc474e1ff3",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
