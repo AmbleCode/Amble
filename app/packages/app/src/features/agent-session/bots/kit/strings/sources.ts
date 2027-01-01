@@ -511,8 +511,6 @@ export const SOURCES = [
   "{{count}} working, nothing needs you",
   "Nothing needs you right now",
   "Could not change {{name}}'s schedule. Nothing changed.",
-  "Your bots will appear here.",
-  "Create a bot to start.",
   "Draft: {{text}}",
   "Start a conversation",
   "Open bot: {{name}}. {{status}}",

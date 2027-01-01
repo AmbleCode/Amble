@@ -577,8 +577,6 @@ export const ar: Readonly<Record<Source, string>> = {
   "Nothing needs you right now": "لا شيء بحاجة إليك الآن",
   "Could not change {{name}}'s schedule. Nothing changed.":
     "تعذّر تغيير جدول {{name}}. لم يتغيّر شيء.",
-  "Your bots will appear here.": "ستظهر Bots هنا.",
-  "Create a bot to start.": "أنشئ Bot للبدء.",
   "Draft: {{text}}": "مسودة: {{text}}",
   "Start a conversation": "ابدأ محادثة",
   "Open bot: {{name}}. {{status}}": "فتح Bot: {{name}}. {{status}}",

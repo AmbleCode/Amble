@@ -564,8 +564,6 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "Nothing needs you right now": "目前没有需要你处理的事项",
   "Could not change {{name}}'s schedule. Nothing changed.":
     "无法更改 {{name}} 的计划。未做任何更改。",
-  "Your bots will appear here.": "你的 Bot 会显示在这里。",
-  "Create a bot to start.": "创建一个 Bot 即可开始。",
   "Draft: {{text}}": "草稿：{{text}}",
   "Start a conversation": "开始对话",
   "Open bot: {{name}}. {{status}}": "打开 Bot：{{name}}。{{status}}",

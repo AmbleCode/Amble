@@ -586,8 +586,6 @@ export const ko: Readonly<Record<Source, string>> = {
   "Nothing needs you right now": "지금 필요한 입력이 없습니다",
   "Could not change {{name}}'s schedule. Nothing changed.":
     "{{name}}의 일정을 변경하지 못했습니다. 변경된 것은 없습니다.",
-  "Your bots will appear here.": "Bot이 여기에 표시됩니다.",
-  "Create a bot to start.": "Bot을 만들어 시작하세요.",
   "Draft: {{text}}": "초안: {{text}}",
   "Start a conversation": "대화 시작",
   "Open bot: {{name}}. {{status}}": "Bot 열기: {{name}}. {{status}}",

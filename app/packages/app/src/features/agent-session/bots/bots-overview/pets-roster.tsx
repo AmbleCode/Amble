@@ -409,7 +409,14 @@ export function PetsRoster({
     merge,
   };
   return (
-    <View style={[rosterStyles.tray, merge?.dragId && gridStyles.raised]} testID="bot-roster">
+    <View
+      style={[
+        rosterStyles.tray,
+        compact && !titled && rosterStyles.underHeader,
+        merge?.dragId && gridStyles.raised,
+      ]}
+      testID="bot-roster"
+    >
       {titled ? (
         <View style={hubStyles.sectionHeader}>
           <Text accessibilityRole="header" style={hubStyles.sectionTitle}>

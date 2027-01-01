@@ -18,7 +18,6 @@ import { buildHub } from "./hub-model";
 import { hubStyles } from "./hub-styles";
 import { PetsRoster } from "./pets-roster";
 import { latestChatsByDot } from "./roster-model";
-import { rosterStyles } from "./roster-styles";
 import { useGroupPicker } from "./use-group-picker";
 import { TeamChats } from "./team-chats";
 import { teamChats } from "./team-chats-model";
@@ -250,29 +249,30 @@ export function BotsOverview({
     },
     [data.dots, setSchedulePaused, t],
   );
-  const roster = bots.length ? (
-    <PetsRoster
-      data={rosterData}
-      hub={hub}
-      facts={facts}
-      selectedDotId={selectedDotId}
-      unreadBotIds={unreadBotIds}
-      selectDot={selectDot}
-      editDot={editDot}
-      assignProject={assignProject}
-      toggleSchedule={toggleSchedule}
-      headingActions={headingActions}
-      titled={urgent}
-      startGroupWith={group.startWith}
-      mergeBots={mergeBots}
-    />
-  ) : (
-    <View style={rosterStyles.empty} testID="bot-roster-empty">
-      <View style={rosterStyles.emptyPet} accessibilityElementsHidden />
-      <Text style={[styles.text, rosterStyles.centered]}>{t("Your bots will appear here.")}</Text>
-      <Text style={[styles.muted, rosterStyles.centered]}>{t("Create a bot to start.")}</Text>
-    </View>
-  );
+  // With no Bots yet there is no roster, and the box that starts one heads the page.
+  const start = <HomeStart groups={botGroups} onNewBot={newDot} />;
+  const placed: { above?: ReactNode; roster?: ReactNode; below?: ReactNode } = bots.length
+    ? {
+        roster: (
+          <PetsRoster
+            data={rosterData}
+            hub={hub}
+            facts={facts}
+            selectedDotId={selectedDotId}
+            unreadBotIds={unreadBotIds}
+            selectDot={selectDot}
+            editDot={editDot}
+            assignProject={assignProject}
+            toggleSchedule={toggleSchedule}
+            headingActions={headingActions}
+            titled={urgent}
+            startGroupWith={group.startWith}
+            mergeBots={mergeBots}
+          />
+        ),
+        below: start,
+      }
+    : { above: start };
   const needsYou = (
     <NeedsYou
       needs={hub.needs}
@@ -297,7 +297,8 @@ export function BotsOverview({
       />
       {urgent ? needsYou : null}
       {handoffs}
-      {unlessBeside(listBeside, bots.length > 0, roster)}
+      {placed.above}
+      {unlessBeside(listBeside, bots.length > 0, placed.roster)}
       {unlessBeside(
         listBeside,
         true,
@@ -313,7 +314,7 @@ export function BotsOverview({
           />
         ),
       )}
-      <HomeStart groups={botGroups} onNewBot={newDot} />
+      {placed.below}
       {urgent ? null : needsYou}
       {group.sheet}
       <ReportsInbox key={hostId} hostId={hostId} />
