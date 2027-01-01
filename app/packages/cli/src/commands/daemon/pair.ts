@@ -12,7 +12,10 @@ import { connectToDaemon } from "../../utils/client.js";
 import type { DaemonTarget } from "../../utils/daemon-target.js";
 import { addJsonAndDaemonHostOptions, withGlobalOptions } from "../../utils/command-options.js";
 import { formatPairingInstructions } from "../../output/pairing.js";
-import { serializeRelayConnectionUri } from "@getpaseo/protocol/daemon-endpoints";
+import {
+  relayRequiresPaidPlan,
+  serializeRelayConnectionUri,
+} from "@getpaseo/protocol/daemon-endpoints";
 
 interface PairOptions {
   daemonTarget: DaemonTarget;
@@ -31,6 +34,7 @@ export interface PairCommandDependencies {
   confirmRelay: typeof confirmRelayPairing;
   printDirectGuidance: typeof printDirectConnectionGuidance;
   isInteractive: () => boolean;
+  relayRefused: typeof relayRequiresPaidPlan;
   output: PairCommandOutput;
 }
 
@@ -187,6 +191,7 @@ export async function runPairCommand(
     confirmRelay: confirmRelayPairing,
     printDirectGuidance: printDirectConnectionGuidance,
     isInteractive: () => Boolean(process.stdin.isTTY && process.stdout.isTTY),
+    relayRefused: relayRequiresPaidPlan,
     output: createProcessOutput(),
     ...dependencyOverrides,
   };
@@ -226,7 +231,21 @@ export async function runPairCommand(
     dependencies.output.success("Relay enabled");
   }
 
+  await warnIfRelayRefuses(pairing, dependencies);
   outputPairingResult(pairing, options, dependencies.output);
+}
+
+/** The link is still printed: upgrading makes the same link work. */
+async function warnIfRelayRefuses(
+  pairing: PairingOffer,
+  { relayRefused, output }: Pick<PairCommandDependencies, "relayRefused" | "output">,
+): Promise<void> {
+  const offer =
+    pairing.relayEnabled && pairing.url ? parseConnectionOfferFromUrl(pairing.url) : null;
+  if (!offer || !(await relayRefused(offer))) return;
+  output.writeStderr(
+    `${chalk.yellow("Relay links need Premium on this computer, so this link will not connect. On the same Wi-Fi, use Nearby.")}\n`,
+  );
 }
 
 function outputPairingResult(

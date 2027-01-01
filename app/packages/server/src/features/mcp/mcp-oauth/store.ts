@@ -4,6 +4,8 @@ import { writePrivateFileAtomicSync } from "../../../server/private-files.js";
 /** What the host keeps per registry server name. Never leaves the host or enters a prompt. */
 export interface McpOauthRecord {
   serverUrl: string;
+  /** Set when the owner approved signing in to a private or http server address. */
+  ownerOrigin?: string;
   tokenEndpoint: string;
   clientId: string;
   clientSecret?: string;

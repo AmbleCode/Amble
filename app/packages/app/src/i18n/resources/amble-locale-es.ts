@@ -2317,7 +2317,7 @@ export const esLocalePorted = {
         description: "Configurar Claude Code, Codex y más",
       },
       pairDevice: {
-        description: "Conecta tu teléfono a este demonio",
+        description: "Conecta tu teléfono a este equipo",
       },
     },
   },

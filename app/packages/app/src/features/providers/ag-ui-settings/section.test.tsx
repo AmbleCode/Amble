@@ -4,7 +4,12 @@
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AgUiProvidersSection } from "./section";
+import { RemoteAgents, useRemoteAgentsClient } from "./section";
+
+function Tab({ serverId }: { serverId: string }) {
+  const remote = useRemoteAgentsClient(serverId);
+  return remote ? <RemoteAgents client={remote} /> : null;
+}
 
 const state = vi.hoisted(() => ({
   features: undefined as Record<string, boolean> | undefined,
@@ -27,14 +32,6 @@ vi.mock("@/stores/session-store", () => ({
     }),
 }));
 vi.mock("@/runtime/host-runtime", () => ({ useHostRuntimeClient: () => state.client }));
-vi.mock("@/components/settings/headings/settings-section", () => ({
-  SettingsSection: ({ title, children }: { title: string; children: React.ReactNode }) => (
-    <section data-testid="section">
-      <h2>{title}</h2>
-      {children}
-    </section>
-  ),
-}));
 vi.mock("./panel", () => ({ AgUiProvidersPanel: () => <div data-testid="panel" /> }));
 
 let root: Root | undefined;
@@ -51,7 +48,7 @@ async function render(serverId = "server-1") {
   document.body.append(container);
   root = createRoot(container);
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-  await act(async () => root!.render(<AgUiProvidersSection serverId={serverId} />));
+  await act(async () => root!.render(<Tab serverId={serverId} />));
   return container;
 }
 
@@ -62,7 +59,7 @@ const client = () => ({
   },
 });
 
-describe("remote agents section visibility (COMPAT agUiProviders)", () => {
+describe("remote agents tab visibility (COMPAT agUiProviders)", () => {
   it("shows only on a capable host, for an Owner, with a client", async () => {
     state.features = { agUiProviders: true };
     state.permissions = ["daemon.manage"];
@@ -75,7 +72,7 @@ describe("remote agents section visibility (COMPAT agUiProviders)", () => {
     state.permissions = ["daemon.manage"];
     state.client = client();
     state.calls.length = 0;
-    expect((await render()).querySelector('[data-testid="section"]')).toBeNull();
+    expect((await render()).querySelector('[data-testid="panel"]')).toBeNull();
     expect(state.calls).toEqual([]);
   });
 
@@ -84,7 +81,7 @@ describe("remote agents section visibility (COMPAT agUiProviders)", () => {
     state.client = client();
     for (const features of [{ agUiProviders: false }, undefined]) {
       state.features = features;
-      expect((await render()).querySelector('[data-testid="section"]')).toBeNull();
+      expect((await render()).querySelector('[data-testid="panel"]')).toBeNull();
       await act(async () => root?.unmount());
       container?.remove();
     }
@@ -94,13 +91,13 @@ describe("remote agents section visibility (COMPAT agUiProviders)", () => {
     state.features = { agUiProviders: true };
     state.permissions = ["agent.read"];
     state.client = client();
-    expect((await render()).querySelector('[data-testid="section"]')).toBeNull();
+    expect((await render()).querySelector('[data-testid="panel"]')).toBeNull();
   });
 
   it("shows nothing before the host connection exists", async () => {
     state.features = { agUiProviders: true };
     state.permissions = ["daemon.manage"];
     state.client = undefined;
-    expect((await render()).querySelector('[data-testid="section"]')).toBeNull();
+    expect((await render()).querySelector('[data-testid="panel"]')).toBeNull();
   });
 });

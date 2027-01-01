@@ -18,7 +18,7 @@ import { ACP_PROVIDER_CATALOG } from "@/data/acp-provider-catalog";
 import { openExternalUrl } from "@/utils/open-external-url";
 import { useTranslation } from "react-i18next";
 
-export { LocalModelHelp } from "./local-model-guide";
+export { LocalModelHelp, useLocalModels } from "./local-model-guide";
 export { guidedModelSelectionReady } from "./guided-model";
 
 const setupSnapPoints = ["75%"];

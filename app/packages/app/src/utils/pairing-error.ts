@@ -1,3 +1,4 @@
+import { i18n } from "@/i18n/i18next";
 import { describeConnectionFailure } from "@/utils/connection-failure";
 
 const DIFFERENT_VERSION =
@@ -17,6 +18,7 @@ export function pairingErrorMessage(error: unknown, fallback: string): string {
   if (!/^[A-Z][A-Z0-9_]{2,63}$/.test(text)) return text || fallback;
   if (text === "PREVIEW_TRANSPORT_DISCONNECTED" || text === "PREVIEW_DISCONNECTED")
     return UNREACHABLE;
+  if (text === "RELAY_PLAN_REQUIRED") return i18n.t("deviceList.connect.relayNeedsPremium");
   return describeConnectionFailure(text)?.message ?? fallback;
 }
 
