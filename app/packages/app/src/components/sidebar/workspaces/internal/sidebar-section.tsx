@@ -48,6 +48,7 @@ import { useSidebarModelStores } from "./model-provider";
 import { SidebarDragSequence } from "./sidebar-drag-sequence";
 import { SidebarHeader } from "./sidebar-header";
 import { SidebarWorkspaceRow } from "./sidebar-workspace-row";
+import { WorkspaceGroupsBlock } from "./workspace-groups-block";
 import type {
   Block,
   CreateTarget,
@@ -442,6 +443,8 @@ function blockKey(block: Block, index: number): string {
       return `empty:${block.view}`;
     case "create":
       return `create:${block.target.ghostTestID}`;
+    case "workspaceGroups":
+      return `workspaceGroups:${block.projectKey}`;
   }
 }
 
@@ -453,6 +456,9 @@ function SectionBlockView({
   callbacks: SidebarSectionCallbacks;
 }) {
   switch (block.kind) {
+    case "workspaceGroups":
+      return <WorkspaceGroupsBlock block={block} callbacks={callbacks} />;
+
     case "sections":
       if (block.order !== null) {
         return <ProjectListBlock items={block.items} testID={block.testID} callbacks={callbacks} />;

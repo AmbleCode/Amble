@@ -61,6 +61,7 @@ import {
 } from "@/stores/project-groups-store";
 import { useSidebarCollapsedSectionsStore } from "@/stores/sidebar-collapsed-sections-store";
 import { useSidebarOrderStore } from "@/stores/sidebar-order-store";
+import { useWorkspaceGroups } from "@/stores/workspace-groups-store";
 import {
   hasActiveSidebarLabelFilter,
   type SidebarLabelFilter,
@@ -471,6 +472,7 @@ function useSidebarFilteredData(options: {
   const groups = useProjectGroups((state) => state.groups);
   const groupsReady = useProjectGroupsReady();
   const projectGroups = groupsReady ? groups : EMPTY_PROJECT_GROUPS;
+  const workspaceGroups = useWorkspaceGroups((state) => state.projects);
   const collapsedProjectGroupIds = useSidebarCollapsedSectionsStore(
     (state) => state.collapsedProjectGroupIds,
   );
@@ -625,6 +627,7 @@ function useSidebarFilteredData(options: {
     workspaceSort,
     projectLabelGrouping,
     projectGroups,
+    workspaceGroups,
     collapsedProjectGroupIds,
     hasActiveHostFilter,
     hasActiveProjectFilter,
@@ -862,6 +865,7 @@ function SidebarVisualProducerCore({
           workspaceSortSupported: data.list.workspaceSortSupported,
           projectLabelGrouping: data.projectLabelGrouping,
           projectGroups: data.projectGroups,
+          workspaceGroups: data.workspaceGroups,
           collapsedProjectGroupIds: data.collapsedProjectGroupIds,
           pinnedCollapsed: data.pinnedCollapsed,
           workspacesCollapsed: data.workspacesCollapsed,
@@ -891,6 +895,7 @@ function SidebarVisualProducerCore({
       data.collapsedProjectGroupIds,
       data.collapsedProjectKeys,
       data.projectGroups,
+      data.workspaceGroups,
       data.projectLabelGrouping,
       data.collapsedWorkspaceGroupKeys,
       data.filteredProjects,
@@ -990,6 +995,7 @@ function SidebarShortcutProducer({ stores }: { stores: SidebarModelStores }): nu
           workspaceSortSupported: data.list.workspaceSortSupported,
           projectLabelGrouping: data.projectLabelGrouping,
           projectGroups: data.projectGroups,
+          workspaceGroups: data.workspaceGroups,
           collapsedProjectGroupIds: data.collapsedProjectGroupIds,
           pinnedCollapsed: data.pinnedCollapsed,
           workspacesCollapsed: data.workspacesCollapsed,
@@ -1003,6 +1009,7 @@ function SidebarShortcutProducer({ stores }: { stores: SidebarModelStores }): nu
       data.collapsedProjectGroupIds,
       data.collapsedProjectKeys,
       data.projectGroups,
+      data.workspaceGroups,
       data.projectLabelGrouping,
       data.collapsedWorkspaceGroupKeys,
       data.filteredProjects,
