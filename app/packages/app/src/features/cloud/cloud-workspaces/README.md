@@ -149,8 +149,8 @@ desktop evidence or physical phone verification. Captured component fixtures
 must be inspected and registered in the root UI scrapbook with that evidence
 type and scope.
 
-Chords/Dots bots can run on a paired Cloud computer like any host; the card's "Bots on Cloud" row
-states the running-only limit and makes no browsing claim. See
+Chords/Dots bots can run on a paired Cloud computer like any host. Bots started from a
+chat on this computer run here while it is running; the card makes no browsing claim. See
 [`docs/implementation/dots-bots-cloud-vm-20261102.md`](../../../../../../docs/implementation/dots-bots-cloud-vm-20261102.md).
 
 The UI reports the operator-managed idle timeout as unavailable because the

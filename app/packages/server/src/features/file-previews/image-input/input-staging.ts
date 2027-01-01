@@ -3,7 +3,6 @@ import type {
   AgentPromptInput,
 } from "../../../server/agent/agent-sdk-types.js";
 import { ImageInputError } from "./errors.js";
-import { preflightImages } from "./preflight.js";
 import { DarwinImageStagingFiles } from "./darwin-staging-files.js";
 import {
   unsupportedImageStagingFiles,
@@ -82,7 +81,6 @@ export class InputImageStaging implements ImageInputStagingOwner {
     this.retryCleanup();
     const images =
       typeof prompt === "string" ? [] : prompt.filter((block) => block.type === "image");
-    preflightImages(images);
     const lease = new InputLease(images, options, () => this.files.createRequest(), {
       removed: () => {
         this.leases.delete(lease);

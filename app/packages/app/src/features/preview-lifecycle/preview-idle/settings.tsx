@@ -83,10 +83,6 @@ function ComputerPreviewIdleSettings({
     <SettingsSection title={t("settings.general.preview.title")}>
       <SettingsCard testID="settings-preview-idle">
         <SettingsRow label={computerName} hint={hint} error={error} />
-        <SettingsRow
-          label={t("settings.general.preview.compatibility")}
-          hint={t("settings.general.preview.olderViewers")}
-        />
         <SettingsSelect
           testID="settings-preview-idle-local"
           label={t("settings.general.preview.local")}

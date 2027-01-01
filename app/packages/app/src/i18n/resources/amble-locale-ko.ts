@@ -1172,9 +1172,6 @@ export const koLocalePorted = {
     endingLabel: "Amble Cloud가 {{date}}에 종료됩니다",
     endingHint:
       "그때까지 이용할 수 있습니다. 이후에도 클라우드 컴퓨터와 데이터는 보존되지만 만들거나 시작하려면 Amble Cloud가 필요합니다.",
-    botsLabel: "클라우드의 봇",
-    botsHint:
-      "이 컴퓨터의 채팅에서 시작한 봇은 컴퓨터가 실행 중인 동안 여기서 실행됩니다. 중지된 컴퓨터에서는 예약된 작업이 실행되지 않습니다.",
   },
   executionLocation: {
     runningOn: "실행 위치: {{where}}",
@@ -3854,7 +3851,6 @@ export const koLocalePorted = {
       sentTitle: "테스트 알림을 보냈습니다",
       sentDescription: "Amble가 알림을 운영 체제에 전달했습니다.",
       sendFailedTitle: "테스트 알림을 보낼 수 없음",
-      scopeHint: "이 기기에서 무엇을 알릴지 선택하세요. 다른 기기는 각자의 설정을 유지합니다.",
       info: "대화가 표시되고 포커스된 동안에는 해당 대화의 알림이 조용히 유지됩니다. 시스템 알림 권한은 계속 적용됩니다.",
       permissionsLink: "권한 열기",
       mode: {
@@ -3903,8 +3899,6 @@ export const koLocalePorted = {
       },
       digest: {
         title: "Finish summaries",
-        scopeHint:
-          "Routine finished work is grouped on this device. Your other devices keep their own settings.",
         enabled: {
           label: "Group finished work",
           hint: "Combines finished-agent alerts into one summary. Permission requests, failures and terminal attention always arrive immediately.",

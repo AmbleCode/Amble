@@ -20,7 +20,8 @@ const ALLOWED_AUTHORITY: Record<string, readonly string[]> = {
 };
 
 function normalizeInvitationLink(input: string): string | null {
-  const value = input.trim();
+  // Windows hands a link over with a slash after the authority (`pair/#offer=`).
+  const value = input.trim().replace(/^([a-z-]+:\/\/[a-z-]+)\/#/, "$1#");
   if (!value || value.length > MAX_LINK_LENGTH) return null;
   const match = INVITATION_DEEP_LINK.exec(value);
   if (!match) return null;

@@ -1183,9 +1183,6 @@ export const ruLocalePorted = {
     endingLabel: "Amble Cloud заканчивается {{date}}",
     endingHint:
       "Доступ сохраняется до этой даты. Затем облачные компьютеры и данные сохраняются, но для создания или запуска нужен Amble Cloud.",
-    botsLabel: "Боты в облаке",
-    botsHint:
-      "Боты, запущенные из чата на этом компьютере, работают здесь, пока он запущен. Остановленный компьютер не выполняет запланированные задачи.",
   },
   executionLocation: {
     runningOn: "Выполняется на: {{where}}",
@@ -3911,8 +3908,6 @@ export const ruLocalePorted = {
       sentTitle: "Тестовое уведомление отправлено",
       sentDescription: "Amble передал уведомление операционной системе.",
       sendFailedTitle: "Не удалось отправить тестовое уведомление",
-      scopeHint:
-        "Выберите, что отвлекает вас на этом устройстве. Другие устройства сохраняют свои настройки.",
       info: "Оповещения разговора остаются тихими, пока он видим и в фокусе. Разрешения системных уведомлений по-прежнему действуют.",
       permissionsLink: "Открыть разрешения",
       mode: {
@@ -3962,8 +3957,6 @@ export const ruLocalePorted = {
       },
       digest: {
         title: "Finish summaries",
-        scopeHint:
-          "Routine finished work is grouped on this device. Your other devices keep their own settings.",
         enabled: {
           label: "Group finished work",
           hint: "Combines finished-agent alerts into one summary. Permission requests, failures and terminal attention always arrive immediately.",

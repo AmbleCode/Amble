@@ -6,12 +6,14 @@
 // is launched on that copy so OS-keychain-encrypted cookies still decrypt.
 import { chmodSync, promises as fs, type Dirent } from "node:fs";
 import path from "node:path";
+import { hasAppBoundCookies } from "./sqlite-backup.js";
 
 export type SnapshotErrorCode =
   | "REAL_PROFILE_DIR_MISSING"
   | "REAL_PROFILE_PIN_MISSING"
   | "REAL_PROFILE_LOCKED"
   | "REAL_PROFILE_AUTH_UNAVAILABLE"
+  | "REAL_PROFILE_COOKIES_UNREADABLE"
   | "REAL_PROFILE_COPY_FAILED";
 
 export type SnapshotResult =
@@ -244,6 +246,24 @@ async function dropSingletons(dir: string) {
   }
 }
 
+/** A copy whose cookies the browser cannot read is useless and still holds logins: delete it. */
+async function rejectUnreadable(
+  copyDir: string,
+  browserLabel: string,
+  platform: NodeJS.Platform,
+): Promise<SnapshotResult | null> {
+  if (platform !== "win32") return null;
+  const unreadable = ["Network/Cookies", "Cookies"].some((rel) =>
+    hasAppBoundCookies(path.join(copyDir, "Default", ...rel.split("/"))),
+  );
+  if (!unreadable) return null;
+  await fs.rm(copyDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  return fail(
+    "REAL_PROFILE_COOKIES_UNREADABLE",
+    `${browserLabel} on Windows encrypts cookies so that a copied profile cannot read them, so your sign-ins cannot be used. Turn "Use my real browser profile" off to browse normally.`,
+  );
+}
+
 /** Owner-only permissions on POSIX; Windows relies on the per-user profile ACL. */
 async function secure(dir: string, platform: NodeJS.Platform) {
   if (platform === "win32") return;
@@ -280,6 +300,8 @@ export async function snapshotRealProfile(options: SnapshotOptions): Promise<Sna
 
   if (await profileIsLocked(sourceDir, profile, platform)) {
     if (sameSource) {
+      const unreadable = await rejectUnreadable(copyDir, browserLabel, platform);
+      if (unreadable) return unreadable;
       await dropSingletons(copyDir);
       return { ok: true, dir: copyDir, reusedPrevious: true };
     }
@@ -292,6 +314,11 @@ export async function snapshotRealProfile(options: SnapshotOptions): Promise<Sna
   try {
     if (populated && !sameSource) await fs.rm(marker, { force: true });
     await fs.mkdir(copyDir, { recursive: true });
+    // Closed to other users before any login data lands in it.
+    if (platform !== "win32") {
+      await fs.chmod(path.dirname(copyDir), 0o700);
+      await fs.chmod(copyDir, 0o700);
+    }
     await syncLocalState(sourceDir, copyDir, profile);
     if (!populated) {
       await fs.rm(path.join(copyDir, "Default"), { recursive: true, force: true });
@@ -304,6 +331,8 @@ export async function snapshotRealProfile(options: SnapshotOptions): Promise<Sna
         `Sign-in cookies could not be copied from ${browserLabel}. Fully quit it and try again, or turn the setting off.`,
       );
     }
+    const unreadable = await rejectUnreadable(copyDir, browserLabel, platform);
+    if (unreadable) return unreadable;
     await dropSingletons(copyDir);
     await fs.writeFile(marker, profile, "utf8");
     await secure(copyDir, platform);
@@ -318,5 +347,5 @@ export async function snapshotRealProfile(options: SnapshotOptions): Promise<Sna
 
 /** Deletes every snapshot (cookies and logins copies). Idempotent; used when the setting is turned off. */
 export async function cleanupRealProfileSnapshots(root: string): Promise<void> {
-  await fs.rm(root, { recursive: true, force: true });
+  await fs.rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 }

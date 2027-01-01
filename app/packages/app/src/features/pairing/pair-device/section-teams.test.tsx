@@ -234,7 +234,7 @@ async function openTeamForm(previewState: unknown = { devices: [], targets }) {
   const view = render(<PairDeviceAccessSection serverId="host" />);
   await waitFor(() => expect(fixture.preview.hostState).toHaveBeenCalledOnce());
   act(() => requestAddDevice());
-  fireEvent.click(view.getByRole("button", { name: "Viewer — shared apps only" }));
+  fireEvent.click(view.getByTestId("permission-preset-viewer"));
   expect(view.queryByLabelText("Team name")).toBeNull();
   fireEvent.click(view.getByTestId("pair-device-viewer-team"));
   return view;

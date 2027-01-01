@@ -155,4 +155,32 @@ describe("snapshotRealProfile", () => {
     expect(isIgnored("GPUCache")).toBe(true);
     expect(isIgnored("Preferences")).toBe(false);
   });
+
+  it("refuses and deletes a Windows copy whose cookies are app-bound, and keeps older ones", async () => {
+    const { source, copy } = makeSource();
+    const live = path.join(source, "Profile 2", "Network", "Cookies");
+    const setValue = (hex: string) => {
+      const db = new DatabaseSync(live);
+      db.exec(`DROP TABLE cookies; CREATE TABLE cookies (host TEXT, encrypted_value BLOB);
+        INSERT INTO cookies VALUES ('a.test', x'${hex}')`);
+      db.close();
+    };
+    const run = (platform: NodeJS.Platform) =>
+      snapshotRealProfile({
+        browserLabel: "Google Chrome",
+        sourceDir: source,
+        copyDir: copy,
+        platform,
+        backup: nodeSqliteBackup,
+      });
+    setValue("763130aa"); // "v10"
+    expect(await run("win32")).toMatchObject({ ok: true });
+    setValue("763230aa"); // "v20"
+    expect(await run("win32")).toMatchObject({
+      ok: false,
+      code: "REAL_PROFILE_COOKIES_UNREADABLE",
+    });
+    expect(existsSync(copy)).toBe(false);
+    expect(await run("darwin")).toMatchObject({ ok: true });
+  });
 });

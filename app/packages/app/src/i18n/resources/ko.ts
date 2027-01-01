@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { heldQueueResources } from "./held-queue";
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { pluginSettings } from "./plugin-settings";
@@ -2247,7 +2248,7 @@ export const ko: TranslationResources = {
     waysToConnect: "연결 방법",
     addDevice: {
       title: "기기 추가",
-      hint: "전체 액세스 또는 공유 앱만 선택한 다음 초대를 보내세요.",
+      hint: "할 수 있는 일을 고른 다음 초대를 보내세요.",
     },
     docs: "문서",
     docsAccessibility: "연결 문서 열기",
@@ -4312,6 +4313,7 @@ export const ko: TranslationResources = {
     noProviders: "사용 가능한 터널 공급자가 없습니다.",
     retry: "다시 시도",
   },
+  hostedConnector: hostedConnector.ko,
   mcpServer: mcpServer.ko,
 
   publicLinks: publicLinkResources["ko"],
