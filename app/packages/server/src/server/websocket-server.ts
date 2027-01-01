@@ -381,6 +381,7 @@ import {
   resolveAttestedViewingRoute,
 } from "../features/remote-routes/remote-access-time/index.js";
 import { operatorPolicyServerInfo } from "../features/operator-policy/index.js";
+import { getErrorMessage } from "@getpaseo/protocol/error-utils";
 
 export interface ExternalSocketMetadata {
   transport: "relay" | "hub";

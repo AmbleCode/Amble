@@ -11922,7 +11922,7 @@ export class CodexAppServerAgentClient implements AgentClient {
       // when the archived listing adds any.
       const activeHandles = new Set(
         filterCodexThreadsByCwd(
-          responses[0]?.status === "fulfilled" ? responses[0].value : [],
+          responses[0]?.status === "fulfilled" ? [...responses[0].value.values()] : [],
           options?.cwd,
         ).map((thread) => (typeof thread.id === "string" ? thread.id : "")),
       );

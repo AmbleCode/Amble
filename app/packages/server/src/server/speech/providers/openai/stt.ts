@@ -150,6 +150,7 @@ export class OpenAISTT implements SpeechToTextProvider {
     let lifetime = new AbortController();
     let queued: Promise<void> = Promise.resolve();
     let pendingBytes = 0;
+    let bufferedBytes = 0;
 
     const convertPCMToWavBuffer = (pcmBuffer: Buffer): Buffer => {
       const headerSize = 44;
