@@ -4533,6 +4533,11 @@ async function assembleAmbleDaemon({
     decide: (caller, command) => browserAccess.decide(caller, command),
     listServices: (workspaceId) => privatePreviewScripts.list(workspaceId),
     logger,
+    turnId: (agentId) => {
+      const agent = agentManager.getAgent(agentId);
+      if (agent?.lifecycle !== "running") return null;
+      return agent.activeForegroundTurnId ?? "autonomous";
+    },
   });
   const disconnectAgentPreview = connectAgentPreviewLifecycle(agentPreview, {
     agents: agentManager,
@@ -5530,6 +5535,11 @@ async function assembleAmbleDaemon({
                 restartRecovery: restartRecoveryNotice,
                 webAccess,
                 computerUse,
+                agentPreviewActivity: {
+                  native: agentPreview,
+                  browser: botsLiveBrowser.activity,
+                  listServices: (workspaceId) => privatePreviewScripts.list(workspaceId),
+                },
                 messageReactions,
                 hostMemory,
                 chatArtifacts: chatArtifacts.service,

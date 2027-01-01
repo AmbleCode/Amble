@@ -1,24 +1,19 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Image, Text, View } from "react-native";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import Monitor from "lucide-react-native/icons/monitor";
-import X from "lucide-react-native/icons/x";
-import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { Button } from "@/components/ui/button";
-import { ToolbarButton } from "@/components/ui/pane-content-toolbar";
-import { PressHighlight } from "@/components/ui/press-highlight";
-import { useIsCompactFormFactor } from "@/constants/layout";
+import { withUnistyles } from "react-native-unistyles";
 import type { Theme } from "@/styles/theme";
+import { AgentControlCard } from "../agent-control-card";
 import {
   useAgentDesktopView,
   useAgentRunning,
   type AgentDesktopView,
 } from "./use-agent-desktop-view";
 
-const ThemedX = withUnistyles(X);
 const ThemedMonitor = withUnistyles(Monitor);
 const mutedIcon = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
+const placeholder = <ThemedMonitor size={20} uniProps={mutedIcon} />;
 
 interface AgentDesktopPreviewProps {
   serverId: string;
@@ -53,7 +48,6 @@ function PreviewCard({
 }: AgentDesktopPreviewProps & { view: AgentDesktopView; onHide(): void }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const compact = useIsCompactFormFactor();
   const { app, screenId, frame, paused } = view;
   const open = useCallback(
     () =>
@@ -68,88 +62,18 @@ function PreviewCard({
       }),
     [agentId, router, screenId, serverId],
   );
-  const source = useMemo(
-    () => (frame ? { uri: `data:${frame.mimeType};base64,${frame.dataBase64}` } : null),
-    [frame],
-  );
-  const pictureStyle = useMemo(
-    () => [styles.thumbnail, compact && styles.thumbnailCompact],
-    [compact],
-  );
-
   return (
-    <View style={styles.rail}>
-      <View style={styles.card} testID="agent-desktop-preview">
-        <PressHighlight
-          highlightStyle={styles.picturePressed}
-          accessibilityRole="button"
-          accessibilityLabel={t("agentDesktopPreview.open")}
-          onPress={open}
-          style={pictureStyle}
-        >
-          {source ? (
-            <Image source={source} resizeMode="contain" style={styles.image} />
-          ) : (
-            <ThemedMonitor size={20} uniProps={mutedIcon} />
-          )}
-        </PressHighlight>
-        <View style={styles.words}>
-          <Text style={styles.title} numberOfLines={2}>
-            {t("agentDesktopPreview.title", { app })}
-          </Text>
-          {source ? null : (
-            <Text style={styles.note} accessibilityLiveRegion="polite">
-              {t(
-                paused === "locked"
-                  ? "agentDesktopPreview.locked"
-                  : "agentDesktopPreview.noPicture",
-              )}
-            </Text>
-          )}
-        </View>
-        <Button variant="outline" size="sm" onPress={open}>
-          {t("agentDesktopPreview.watch")}
-        </Button>
-        <ToolbarButton label={t("agentDesktopPreview.hide")} onPress={onHide} compact={compact}>
-          <ThemedX size={16} uniProps={mutedIcon} />
-        </ToolbarButton>
-      </View>
-    </View>
+    <AgentControlCard
+      testID="agent-desktop-preview"
+      title={t("agentDesktopPreview.title", { app })}
+      note={t(paused === "locked" ? "agentDesktopPreview.locked" : "agentDesktopPreview.noPicture")}
+      frame={frame}
+      placeholder={placeholder}
+      onOpen={open}
+      openLabel={t("agentDesktopPreview.watch")}
+      pictureLabel={t("agentDesktopPreview.open")}
+      hideLabel={t("agentDesktopPreview.hide")}
+      onHide={onHide}
+    />
   );
 }
-
-const styles = StyleSheet.create((theme) => ({
-  rail: {
-    width: "100%",
-    maxWidth: theme.contentMaxWidth,
-    marginHorizontal: "auto",
-    paddingHorizontal: theme.spacing[4],
-    paddingBottom: theme.spacing[2],
-    flexShrink: 1,
-  },
-  card: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.spacing[2],
-    padding: theme.spacing[2],
-    borderWidth: theme.borderWidth[1],
-    borderColor: theme.colors.border,
-    borderRadius: theme.borderRadius.lg,
-    backgroundColor: theme.colors.surface1,
-  },
-  thumbnail: {
-    width: 128,
-    height: 80,
-    alignItems: "center",
-    justifyContent: "center",
-    overflow: "hidden",
-    borderRadius: theme.borderRadius.md,
-    backgroundColor: theme.colors.surface2,
-  },
-  thumbnailCompact: { width: 96, height: 60 },
-  picturePressed: { backgroundColor: theme.colors.surface3 },
-  image: { width: "100%", height: "100%" },
-  words: { flex: 1, minWidth: 0, gap: theme.spacing[1] },
-  title: { color: theme.colors.foreground, fontSize: theme.fontSize.sm },
-  note: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
-}));

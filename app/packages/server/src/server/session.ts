@@ -787,6 +787,7 @@ import {
   isCleanRewindRefusal,
   type RewindApplyProgress,
 } from "../features/agent-session/safe-rewind/index.js";
+import { AgentPreviewActivitySession } from "../features/app-development/agent-preview-tools/index.js";
 import {
   ComputerControlSession,
   type DesktopPreviewSource,
@@ -1268,6 +1269,8 @@ export interface SessionOptions {
   hostMemory?: import("../features/agent-tools/host-memory/index.js").HostMemory;
   /** The per-chat artifact record, for `agent.artifacts.*`. */
   chatArtifacts?: import("../features/agent-session/chat-artifacts/index.js").ChatArtifactsService;
+  /** The preview an agent is driving, for `agent.preview_activity.*`. */
+  agentPreviewActivity?: import("../features/app-development/agent-preview-tools/index.js").AgentPreviewActivitySources;
   /** Host-owned desktop control, for `computer.control.*`. */
   computerUse?: import("../features/safety/computer-use/index.js").ComputerUseService;
   // COMPAT(amble-routing): added in v0.1.10, remove after 2027-05-01.
@@ -2313,6 +2316,7 @@ export class Session {
   private readonly backgroundProcessSession: BackgroundProcessSession;
   private readonly computerUse: SessionOptions["computerUse"];
   private readonly computerControlSession: ComputerControlSession;
+  private readonly agentPreviewActivitySession: AgentPreviewActivitySession;
   private readonly messageReactionsSession: MessageReactionsSession;
   private readonly formDraftsSession: FormDraftsSession;
   private readonly watchCallsSession: WatchCallsSession;
@@ -2692,6 +2696,11 @@ export class Session {
       workspaceRegistry,
       projectRegistry,
       canWrite: () => !this.isCleanedUp && this.authorization.allowsPermission("workspace.write"),
+      emitForSource: (message, source) => this.emitForSource(message, source),
+    });
+    this.agentPreviewActivitySession = new AgentPreviewActivitySession({
+      sources: options.agentPreviewActivity,
+      allowed: () => !this.isCleanedUp && this.authorization.allowsPermission("daemon.manage"),
       emitForSource: (message, source) => this.emitForSource(message, source),
     });
     this.computerUse = options.computerUse;
@@ -5964,6 +5973,7 @@ export class Session {
       this.hostMemorySession.dispatch(msg, source) ??
       this.chatArtifactsSession.dispatch(msg, source) ??
       this.computerControlSession.dispatch(msg, source) ??
+      this.agentPreviewActivitySession.dispatch(msg, source) ??
       this.dispatchAgentTimelineMessage(msg, source)
     );
   }

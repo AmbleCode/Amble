@@ -112,7 +112,9 @@ function setup(
     }),
   });
   const logger = { warn: vi.fn() };
+  const turn = { id: "turn-1" as string | null };
   const service = createAgentPreviewService({
+    turnId: () => turn.id,
     logger,
     previews: host,
     enabled: () => state.enabled,
@@ -197,6 +199,7 @@ function setup(
     state,
     host,
     logger,
+    turn,
     service,
     agent,
     toolsFor,
@@ -553,4 +556,44 @@ test("preview_elements lists the screen's elements with tap centers", async () =
     height: 640,
     elements: [{ ref: 0, role: "Button", label: "Go", x: 160, y: 320 }],
   });
+});
+
+test("reports the preview an agent drives, names its device and ends with the turn", async () => {
+  const f = setup();
+  expect(f.service.current("agent-one")).toBeNull();
+  const preview = await f.startMine();
+  await f.agent.call("preview_screenshot", { preview });
+  // The name is learned from an inspection made after the first use.
+  await vi.waitFor(() =>
+    expect(f.service.current("agent-one")).toMatchObject({
+      preview,
+      targetId: "android",
+      label: "Android",
+      platform: "android",
+      frame: { dataBase64: "AQI=", width: 320, height: 640 },
+    }),
+  );
+  expect(f.service.current("agent-two")).toBeNull();
+  f.turn.id = "turn-2";
+  expect(f.service.current("agent-one")).toBeNull();
+});
+
+test("shows a person's preview the agent drives, and drops its own once stopped", async () => {
+  const f = setup();
+  await f.startPersons();
+  await f.agent.call("preview_tap", { preview: "default", x: 1, y: 1 });
+  expect(f.service.current("agent-one")).toMatchObject({ preview: "default", frame: null });
+  const mine = setup();
+  const preview = await mine.startMine();
+  expect(mine.service.current("agent-one")).toMatchObject({ preview });
+  await mine.agent.call("preview_stop", { preview });
+  expect(mine.service.current("agent-one")).toBeNull();
+});
+
+test("a refused call shows nothing", async () => {
+  const f = setup({ principalId: "phone-pairing" });
+  await f.startPersons();
+  f.state.grant = "none";
+  expect((await f.agent.call("preview_screenshot", { preview: "default" })).isError).toBe(true);
+  expect(f.service.current("agent-one")).toBeNull();
 });
