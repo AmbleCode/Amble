@@ -411,6 +411,13 @@ describe("the Bot panel in the new layout", () => {
     }
   });
 
+  it("offers Memories & research with memory and learning off", async () => {
+    const props = await mount({ data: device({ chats: [sentChat()] }) });
+    await openPage("Abilities");
+    await page.getByTestId("bot-settings-memories-open").click();
+    expect(props.showUpkeep).toHaveBeenLastCalledWith("memory", "writer");
+  });
+
   it("ends with the import preview, on the Bot's computer", async () => {
     await mount({
       data: device({
