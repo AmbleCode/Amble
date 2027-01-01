@@ -28,6 +28,10 @@ vi.mock("react-i18next", () => ({
   }),
 }));
 vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn() }));
+// Team access has its own tests; this dialog only links to it.
+vi.mock("@/features/account-billing/organizations/share-entry", () => ({
+  useTeamShare: () => null,
+}));
 vi.mock("expo-router", () => ({ router: { push: vi.fn() } }));
 vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => fixture.viewOnly }));
 vi.mock("@/contexts/toast-context", () => {

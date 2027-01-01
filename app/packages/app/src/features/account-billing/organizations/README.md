@@ -26,6 +26,15 @@ Wire shapes and codes: `protocol/src/account-organizations.ts`. The service deci
 the screen only hides what would be refused.
 
 The section renders nothing until the service answers once, so it stays hidden where the service
-does not offer teams. Invitations are codes the inviter copies; the service keeps only a hash and
-sends no email. A timed-out change has an unknown result: nothing retries on its own, and creating a
-team or an invitation again reuses the same ids.
+does not offer teams. A timed-out change has an unknown result: nothing retries on its own, and
+creating a team or an invitation again reuses the same ids.
+
+**Invitations.** One single-use link (`/join#member=…`): the team code and, when made from a shared
+computer, where to find it (`invite.tsx`, `invite-store.ts`). It lasts 7 days with an email, 24
+hours without; the service keeps only a hash of the code and sends no email. Opening it only shows a
+review. Accepting joins the team and nothing else: the computer's owner then taps **Give access**,
+with what they meant to offer filled in. A code from an older app is still accepted.
+
+**Words.** **Viewer** reads chats, **Collaborator** also sends. The same sharing card is on each
+computer's Devices page (`computer-team.tsx`), and a chat's Share opens it with that project ticked
+(`share-entry.ts`). Plugin access is not offered until a computer can enforce it (ADR-0476).

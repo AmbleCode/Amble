@@ -14,6 +14,7 @@ import { HostPreviewIdleSettings } from "@/features/preview-lifecycle/preview-id
 import { PreviewSimulatorControlSettings } from "@/features/app-development/app-preview/simulator-control-setting";
 import { McpToolsSection } from "@/features/mcp/mcp-servers";
 import { McpServerSettings } from "@/mcp-server";
+import { ComputerTeamSection } from "@/features/account-billing/organizations";
 import { PairedDevicesPage, RemoteAppAccessSection } from "@/features/pairing/pair-device";
 import {
   ServiceConnectionsPage,
@@ -64,6 +65,7 @@ export function HostPairDeviceAdminPage({ serverId }: { serverId: string }) {
         <SettingsAccess permissions={permissions} action="hostAdministration">
           <ComputerAccessSection serverId={serverId} />
           <PairedDevicesPage serverId={serverId} />
+          <ComputerTeamSection serverId={serverId} />
           {isLocalDaemon ? null : <RemoteAppAccessSection serverId={serverId} />}
         </SettingsAccess>
       ) : null}

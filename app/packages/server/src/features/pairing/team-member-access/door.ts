@@ -30,7 +30,7 @@ export interface TeamDoorPorts {
   chats(): Promise<TeamChatCandidate[]>;
   openChat(
     chatId: string,
-    choice: { mode: "view" | "send"; name: string; alive: () => boolean },
+    choice: { mode: "view" | "send"; name: string; alive: () => boolean; limitKey: string },
   ): Promise<{ shareId: string; invitation: string }>;
   closeChat(shareId: string): Promise<void>;
 }
@@ -39,6 +39,8 @@ const FRAME_BYTES = 2048;
 const HELLO_MS = 15_000;
 /** Admitted teammates and not-yet-admitted peers are counted apart. */
 const MAX_ADMITTED = 32;
+/** One person's devices and windows. A further one displaces their oldest. */
+const MAX_PER_ACCOUNT = 3;
 const MAX_UNADMITTED = 16;
 const MAX_OPENS_PER_MINUTE = 20;
 const MAX_QUEUED = 8;
@@ -51,6 +53,18 @@ export function createTeamMemberDoor(input: { admission: TeamAdmission; ports: T
   let admittedCount = 0;
   /** Oldest first. A newcomer displaces the oldest, so idle peers cannot hold the door shut. */
   const unadmitted = new Set<() => void>();
+  /** Per account, oldest connection first; and the chats opened in the last minute. */
+  const connections = new Map<string, Set<() => void>>();
+  const opened = new Map<string, number[]>();
+
+  /** Counted per person, so reconnecting does not start again from zero. */
+  function mayOpen(accountId: string): boolean {
+    const minuteAgo = Date.now() - 60_000;
+    const recent = (opened.get(accountId) ?? []).filter((at) => at > minuteAgo);
+    const allowed = recent.length < MAX_OPENS_PER_MINUTE;
+    opened.set(accountId, allowed ? [...recent, Date.now()] : recent);
+    return allowed;
+  }
 
   function attach(socket: TeamDoorSocket, initial: unknown): void {
     if (unadmitted.size >= MAX_UNADMITTED) unadmitted.values().next().value?.();
@@ -58,7 +72,6 @@ export function createTeamMemberDoor(input: { admission: TeamAdmission; ports: T
     const shares = new Map<string, string>();
     let session: TeamMemberSession | undefined;
     let challenge: TeamProofContext | undefined;
-    let opens: number[] = [];
     let greeted = false;
     let queued = 0;
     let queue: Promise<void> = Promise.resolve();
@@ -77,7 +90,12 @@ export function createTeamMemberDoor(input: { admission: TeamAdmission; ports: T
     function release() {
       if (lifetime.signal.aborted) return;
       lifetime.abort();
-      if (session) admittedCount -= 1;
+      if (session) {
+        admittedCount -= 1;
+        const mine = connections.get(session.accountId);
+        mine?.delete(displace);
+        if (mine?.size === 0) connections.delete(session.accountId);
+      }
       unadmitted.delete(evict);
       if (challenge) admission.discard(challenge);
       clearTimeout(timer);
@@ -92,6 +110,7 @@ export function createTeamMemberDoor(input: { admission: TeamAdmission; ports: T
       socket.close(CLOSE_CODE, code);
     }
     const evict = () => finish("TEAM_ACCESS_BUSY");
+    const displace = () => finish("TEAM_ACCESS_BUSY");
     unadmitted.add(evict);
 
     /** One challenge per connection; asking again replaces it. */
@@ -133,6 +152,8 @@ export function createTeamMemberDoor(input: { admission: TeamAdmission; ports: T
       }
       const admitted = await admission.admit(frame.context, frame.proof, lifetime.signal);
       if (lifetime.signal.aborted) return admitted.close();
+      const mine = connections.get(admitted.accountId) ?? new Set<() => void>();
+      if (mine.size >= MAX_PER_ACCOUNT) mine.values().next().value?.();
       if (admittedCount >= MAX_ADMITTED) {
         admitted.close();
         return finish("TEAM_ACCESS_BUSY");
@@ -140,6 +161,8 @@ export function createTeamMemberDoor(input: { admission: TeamAdmission; ports: T
       admittedCount += 1;
       unadmitted.delete(evict);
       session = admitted;
+      mine.add(displace);
+      connections.set(admitted.accountId, mine);
       clearTimeout(timer);
       admitted.signal.addEventListener("abort", () => finish("TEAM_ACCESS_ENDED"), { once: true });
       send({ type: "amble.team-member.ready", chats: await visible(admitted) });
@@ -147,9 +170,7 @@ export function createTeamMemberDoor(input: { admission: TeamAdmission; ports: T
 
     async function open(member: TeamMemberSession, chatId: string) {
       const refuse = () => send({ type: "amble.team-member.refused", chatId, code: DENIED });
-      const minuteAgo = Date.now() - 60_000;
-      opens = opens.filter((at) => at > minuteAgo);
-      if (opens.push(Date.now()) > MAX_OPENS_PER_MINUTE) return finish("TEAM_ACCESS_BUSY");
+      if (!mayOpen(member.accountId)) return finish("TEAM_ACCESS_BUSY");
       const chat = (await ports.chats()).find((candidate) => candidate.chatId === chatId);
       if (!chat) return refuse();
       const operation = { kind: "chat", chatId, projectId: chat.projectId } as const;
@@ -166,6 +187,7 @@ export function createTeamMemberDoor(input: { admission: TeamAdmission; ports: T
           mode: level === "send" ? "send" : "view",
           name,
           alive: () => member.grant() !== null,
+          limitKey: member.accountId,
         });
         // Access may have ended while the share was being made.
         if (lifetime.signal.aborted || !member.grant()) return void ports.closeChat(share.shareId);
