@@ -6,7 +6,7 @@
  *
  * Follows Paseo's dictation store (getpaseo/paseo, Apache-2.0).
  */
-import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo } from "react";
 import { create } from "zustand";
 import type { UseDictationResult } from "@/hooks/use-dictation.shared";
 import { i18n } from "@/i18n/i18next";
@@ -139,7 +139,13 @@ export function useComposerDictation(
   composer: DictationComposer,
 ): UseDictationResult {
   const key = serverId && chatKey ? dictationKey({ serverId, chatKey }) : null;
-  const composerRef = useRef(composer);
+  // One per chat: when this composer moves to another chat, the chat it left keeps its own
+  // callbacks, so its transcript is never written into the next chat's draft.
+  // Filled by the layout effect below, before anything reads it.
+  const composerRef = useMemo(
+    () => ({ key, current: undefined as unknown as DictationComposer }),
+    [key],
+  );
   useLayoutEffect(() => {
     composerRef.current = composer;
   });
@@ -160,7 +166,7 @@ export function useComposerDictation(
       );
       publishAttached(id);
     };
-  }, [serverId, chatKey]);
+  }, [serverId, chatKey, composerRef]);
 
   useEffect(() => {
     if (key) publishAttached(key);
@@ -181,7 +187,7 @@ export function useComposerDictation(
     } finally {
       starting.delete(key);
     }
-  }, [key, startSession]);
+  }, [key, startSession, composerRef]);
 
   return { ...result, startDictation };
 }

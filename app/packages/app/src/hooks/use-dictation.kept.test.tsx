@@ -272,6 +272,38 @@ describe("kept dictation recordings", () => {
     expect((await onDevice())[0].segments).toEqual(["AAAA", "BBBB"]);
   });
 
+  it("keeps the audio still buffered when the recording is kept", async () => {
+    await mount();
+    await record("AAAA");
+    // Like the browser's microphone, which hands over its last buffer while stopping.
+    fixture.stop.mockImplementationOnce(async () => {
+      await Promise.resolve();
+      fixture.pcm("BBBB");
+    });
+    const sent = client.chunks.length;
+    await act(async () => api.keepDictation());
+    await settle();
+    expect(api.status).toEqual({ kind: "failed", kept: true });
+    expect((await onDevice())[0].segments).toEqual(["AAAA", "BBBB"]);
+    expect(client.chunks).toHaveLength(sent);
+    await act(async () => api.retryFailedDictation());
+    await settle();
+    expect(client.chunks.slice(sent)).toEqual(["AAAA", "BBBB"]);
+  });
+
+  it("keeps a recording whose only audio arrives as the microphone closes", async () => {
+    await mount();
+    await record();
+    fixture.stop.mockImplementationOnce(async () => {
+      await Promise.resolve();
+      fixture.pcm("AAAA");
+    });
+    await act(async () => api.keepDictation());
+    await settle();
+    expect(api.status).toEqual({ kind: "failed", kept: true });
+    expect((await onDevice())[0].segments).toEqual(["AAAA"]);
+  });
+
   it("never offers or sends a recording to another computer or chat", async () => {
     await mount();
     await record("AAAA");

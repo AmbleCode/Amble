@@ -150,6 +150,11 @@ export class DictationStreamSender {
     this.resolveDrainWaiters();
   }
 
+  /** Adds audio to the recording without sending it, for a microphone that is closing. */
+  retainSegment(base64Pcm: string): void {
+    this.segments.push(base64Pcm);
+  }
+
   enqueueSegment(base64Pcm: string): void {
     this.segments.push(base64Pcm);
 

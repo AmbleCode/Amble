@@ -17,8 +17,11 @@ export interface CarPlayRoutine {
 
 export type CarPlayRoutinesPort = Pick<
   ReturnType<typeof createWatchRoutines>,
-  "list" | "detail" | "run"
+  "list" | "review" | "run"
 >;
+
+/** "sent": no answer yet. "ran": an unconfirmed run had already run, so it was not repeated. */
+export type CarPlayRunResult = WatchRunResult | "sent" | "ran";
 
 type ListedRoutine = Awaited<ReturnType<CarPlayRoutinesPort["list"]>>[number];
 
@@ -68,8 +71,12 @@ export async function readCarPlayRoutines(
 }
 
 /** What the car says after Run now; spoken by nobody, shown in a short alert. */
-export function carPlayRunMessage(result: WatchRunResult): string {
+export function carPlayRunMessage(result: CarPlayRunResult): string {
   switch (result) {
+    case "sent":
+      return "Run requested";
+    case "ran":
+      return "It already ran";
     case "started":
       return "Routine started";
     case "running":
@@ -85,22 +92,30 @@ export function carPlayRunMessage(result: WatchRunResult): string {
 export const CARPLAY_RUN_ANSWER_MS = 4_000;
 
 /**
- * Run now. A run left unconfirmed by an earlier tap reads the runs first, as opening the routine
- * does on the watch; if it did start, `run` then says it is already running.
+ * Run now. A run left unconfirmed by an earlier tap is looked up first and never repeated if it
+ * ran. With no answer in time this says only that the run was requested; `onLate` is told if the
+ * answer then turns out to be anything but started.
  */
 export async function runCarPlayRoutine(
   port: CarPlayRoutinesPort,
   botId: string,
   routineId: string,
-): Promise<WatchRunResult> {
+  onLate: (result: WatchRunResult) => void,
+): Promise<CarPlayRunResult> {
+  const seen = await port.review(botId, routineId).catch(() => "unchecked" as const);
+  if (seen === "unchecked") return "unconfirmed";
+  if (seen !== "clear") return seen;
+  // A throw comes from reading the routine, before anything was sent.
+  const answer = port.run(botId, routineId).catch(() => "unavailable" as const);
   let waiting: ReturnType<typeof setTimeout> | undefined;
   const result = await Promise.race([
-    port.run(botId, routineId),
-    new Promise<WatchRunResult>((resolve) => {
-      waiting = setTimeout(resolve, CARPLAY_RUN_ANSWER_MS, "started");
+    answer,
+    new Promise<"sent">((resolve) => {
+      waiting = setTimeout(resolve, CARPLAY_RUN_ANSWER_MS, "sent");
     }),
   ]).finally(() => clearTimeout(waiting));
-  if (result !== "unconfirmed") return result;
-  await port.detail(botId, routineId).catch(() => null);
+  if (result === "sent") {
+    void answer.then((late) => (late === "started" ? undefined : onLate(late)));
+  }
   return result;
 }
