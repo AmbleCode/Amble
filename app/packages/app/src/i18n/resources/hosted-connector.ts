@@ -19,7 +19,8 @@ const en = {
   internet:
     "This puts the Connector on the internet. Anyone with the address can see your enabled Bots' names on its sign-in page. Using a Bot still needs its token or consent key.",
   tailscaleNeeds: "Needs Tailscale installed and signed in, with Funnel allowed.",
-  cloudflareNeeds: "Needs cloudflared installed. The free address changes on restart.",
+  cloudflareOff: "Cloudflare is not available yet.",
+  localOnly: "Turn this on from the computer that runs Amble. A connected device cannot publish its ports.",
   notReady: "Not ready: {{reason}}",
   connecting: "Connecting…",
   tunnelFailed: "Tunnel failed: {{reason}}",
@@ -43,7 +44,8 @@ const ar: typeof en = {
   internet:
     "يؤدي هذا إلى إتاحة الموصل على الإنترنت. يمكن لأي شخص يعرف العنوان رؤية أسماء Bots المفعّلة في صفحة تسجيل الدخول. ويظل استخدام Bot يتطلب رمزه أو مفتاح موافقته.",
   tailscaleNeeds: "يتطلب تثبيت Tailscale وتسجيل الدخول والسماح بـ Funnel.",
-  cloudflareNeeds: "يتطلب تثبيت cloudflared. يتغير العنوان المجاني عند إعادة التشغيل.",
+  cloudflareOff: "Cloudflare غير متاح بعد.",
+  localOnly: "شغّل هذا من الكمبيوتر الذي يعمل عليه Amble. لا يمكن لجهاز متصل نشر منافذ ذلك الكمبيوتر.",
   notReady: "غير جاهز: {{reason}}",
   connecting: "جارٍ الاتصال…",
   tunnelFailed: "فشل النفق: {{reason}}",
@@ -69,7 +71,8 @@ const es: typeof en = {
   internet:
     "Esto publica el conector en internet. Cualquiera que tenga la dirección puede ver los nombres de tus Bots activados en su página de inicio de sesión. Para usar un Bot sigue haciendo falta su token o su clave de consentimiento.",
   tailscaleNeeds: "Requiere Tailscale instalado, con sesión iniciada y Funnel permitido.",
-  cloudflareNeeds: "Requiere cloudflared instalado. La dirección gratuita cambia al reiniciar.",
+  cloudflareOff: "Cloudflare aún no está disponible.",
+  localOnly: "Actívalo desde el equipo que ejecuta Amble. Un dispositivo conectado no puede publicar los puertos de ese equipo.",
   notReady: "No está listo: {{reason}}",
   connecting: "Conectando…",
   tunnelFailed: "Falló el túnel: {{reason}}",
@@ -95,7 +98,8 @@ const fr: typeof en = {
   internet:
     "Le connecteur devient accessible sur internet. Toute personne ayant l’adresse peut voir les noms de vos Bots activés sur sa page de connexion. Utiliser un Bot demande toujours son jeton ou sa clé de consentement.",
   tailscaleNeeds: "Nécessite Tailscale installé et connecté, avec Funnel autorisé.",
-  cloudflareNeeds: "Nécessite cloudflared installé. L’adresse gratuite change au redémarrage.",
+  cloudflareOff: "Cloudflare n’est pas encore disponible.",
+  localOnly: "Activez-le depuis l’ordinateur qui exécute Amble. Un appareil connecté ne peut pas publier les ports de cet ordinateur.",
   notReady: "Pas prêt : {{reason}}",
   connecting: "Connexion…",
   tunnelFailed: "Échec du tunnel : {{reason}}",
@@ -121,7 +125,8 @@ const ja: typeof en = {
   internet:
     "コネクタがインターネットに公開されます。アドレスを知っている人は誰でも、サインインページで有効な Bot の名前を見られます。Bot の利用には引き続きそのトークンか同意キーが必要です。",
   tailscaleNeeds: "Tailscale のインストールとサインイン、Funnel の許可が必要です。",
-  cloudflareNeeds: "cloudflared のインストールが必要です。無料アドレスは再起動のたびに変わります。",
+  cloudflareOff: "Cloudflare はまだ利用できません。",
+  localOnly: "Amble を実行しているコンピューターでオンにしてください。接続した端末からはそのポートを公開できません。",
   notReady: "準備できていません: {{reason}}",
   connecting: "接続中…",
   tunnelFailed: "トンネルに失敗しました: {{reason}}",
@@ -146,7 +151,8 @@ const ko: typeof en = {
   internet:
     "커넥터가 인터넷에 공개됩니다. 주소를 아는 사람은 누구나 로그인 페이지에서 활성화된 Bot의 이름을 볼 수 있습니다. Bot을 사용하려면 여전히 해당 토큰이나 동의 키가 필요합니다.",
   tailscaleNeeds: "Tailscale을 설치하고 로그인한 뒤 Funnel을 허용해야 합니다.",
-  cloudflareNeeds: "cloudflared를 설치해야 합니다. 무료 주소는 다시 시작하면 바뀝니다.",
+  cloudflareOff: "Cloudflare는 아직 사용할 수 없습니다.",
+  localOnly: "Amble을 실행하는 컴퓨터에서 켜세요. 연결된 기기에서는 해당 컴퓨터의 포트를 공개할 수 없습니다.",
   notReady: "준비되지 않음: {{reason}}",
   connecting: "연결 중…",
   tunnelFailed: "터널 실패: {{reason}}",
@@ -172,7 +178,8 @@ const ptBR: typeof en = {
   internet:
     "Isso coloca o conector na internet. Qualquer pessoa com o endereço pode ver os nomes dos seus Bots ativados na página de login. Usar um Bot ainda exige o token ou a chave de consentimento dele.",
   tailscaleNeeds: "Requer o Tailscale instalado, conectado e com o Funnel permitido.",
-  cloudflareNeeds: "Requer o cloudflared instalado. O endereço gratuito muda ao reiniciar.",
+  cloudflareOff: "O Cloudflare ainda não está disponível.",
+  localOnly: "Ative no computador que executa o Amble. Um dispositivo conectado não pode publicar as portas dele.",
   notReady: "Não está pronto: {{reason}}",
   connecting: "Conectando…",
   tunnelFailed: "Falha no túnel: {{reason}}",
@@ -197,7 +204,8 @@ const ru: typeof en = {
   internet:
     "Коннектор станет доступен из интернета. Любой, у кого есть адрес, увидит на странице входа имена включённых Bots. Чтобы пользоваться Bot, по-прежнему нужен его токен или ключ согласия.",
   tailscaleNeeds: "Нужен установленный Tailscale с выполненным входом и разрешённым Funnel.",
-  cloudflareNeeds: "Нужен установленный cloudflared. Бесплатный адрес меняется после перезапуска.",
+  cloudflareOff: "Cloudflare пока недоступен.",
+  localOnly: "Включите это на компьютере, где работает Amble. Подключённое устройство не может открывать его порты.",
   notReady: "Не готово: {{reason}}",
   connecting: "Подключение…",
   tunnelFailed: "Ошибка туннеля: {{reason}}",
@@ -222,8 +230,8 @@ const uk: typeof en = {
   internet:
     "Конектор стане доступним з інтернету. Кожен, хто має адресу, побачить на сторінці входу назви ввімкнених Bots. Щоб користуватися Bot, і далі потрібен його токен або ключ згоди.",
   tailscaleNeeds: "Потрібен встановлений Tailscale із виконаним входом і дозволеним Funnel.",
-  cloudflareNeeds:
-    "Потрібен встановлений cloudflared. Безкоштовна адреса змінюється після перезапуску.",
+  cloudflareOff: "Cloudflare поки недоступний.",
+  localOnly: "Увімкніть це на комп’ютері, де працює Amble. Підключений пристрій не може відкривати його порти.",
   notReady: "Не готово: {{reason}}",
   connecting: "Підключення…",
   tunnelFailed: "Помилка тунелю: {{reason}}",
@@ -247,7 +255,8 @@ const zhCN: typeof en = {
   internet:
     "这会将连接器公开到互联网。任何知道地址的人都能在登录页面看到已启用 Bot 的名称。使用 Bot 仍需要其令牌或同意密钥。",
   tailscaleNeeds: "需要安装并登录 Tailscale，并允许 Funnel。",
-  cloudflareNeeds: "需要安装 cloudflared。免费地址会在重启后改变。",
+  cloudflareOff: "Cloudflare 暂不可用。",
+  localOnly: "请在运行 Amble 的电脑上开启。已连接的设备无法公开该电脑的端口。",
   notReady: "未就绪：{{reason}}",
   connecting: "正在连接…",
   tunnelFailed: "隧道失败：{{reason}}",

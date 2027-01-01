@@ -8,6 +8,7 @@ import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js
 import { TunnelManager } from "../../../../server/tunnels/manager.js";
 import { createConnectorListenerApp } from "./local-listener.js";
 import { ExternalConnectorService } from "./service.js";
+import { createExternalConnectorStore } from "./store.js";
 import { createConnectorTunnel } from "./tunnel.js";
 
 const logger = pino({ level: "silent" });
@@ -15,13 +16,13 @@ const CONNECTOR = "/api/external-bots/connector";
 const TUNNEL_HOST = "amble-fake.invalid";
 const OWN = "https://own.invalid";
 
-function fakeProvider() {
+function fakeProvider(id = "tailscale-funnel") {
   const opened: Array<{ target: TunnelTarget; report(event: TunnelEvent): void; closed: boolean }> =
     [];
   return {
     opened,
     provider: {
-      id: "cloudflared",
+      id,
       pluginId: "fake",
       label: "Fake",
       status: async () => ({ status: "available" as const }),
@@ -77,10 +78,10 @@ describe("Connector built-in tunnel", () => {
     const service = await createService(directory, tunnels);
     try {
       expect(fake.opened).toHaveLength(0);
-      await service.configure({ enabled: false, tunnelProviderId: "cloudflared" });
+      await service.configure({ enabled: false, tunnelProviderId: "tailscale-funnel" });
       expect(fake.opened).toHaveLength(0);
 
-      await service.configure({ enabled: true, tunnelProviderId: "cloudflared" });
+      await service.configure({ enabled: true, tunnelProviderId: "tailscale-funnel" });
       expect(fake.opened).toHaveLength(1);
       expect((await service.status()).connectorUrl).toBeNull();
       const [tunnel] = fake.opened;
@@ -112,7 +113,7 @@ describe("Connector built-in tunnel", () => {
     const fake = fakeProvider();
     const first = await createService(directory, tunnels);
     // Provider plugins register after the Connector starts.
-    await first.configure({ enabled: true, tunnelProviderId: "cloudflared" });
+    await first.configure({ enabled: true, tunnelProviderId: "tailscale-funnel" });
     expect((await first.status()).tunnel?.state).toBe("error");
     await first.dispose();
 
@@ -126,6 +127,40 @@ describe("Connector built-in tunnel", () => {
       const status = await second.status();
       expect(status.tunnelProviderId).toBeNull();
       expect(status.connectorUrl).toBe(`${OWN}${CONNECTOR}`);
+    } finally {
+      await second.dispose();
+      await removeTempDir(directory);
+    }
+  });
+
+  test("never opens Cloudflare, including a choice saved before it was disabled", async () => {
+    const directory = await createTempDir("connector-tunnel-");
+    const tunnels = new TunnelManager();
+    const fake = fakeProvider("cloudflared");
+    tunnels.registerProvider(fake.provider);
+    const first = await createService(directory, tunnels);
+    await expect(
+      first.configure({ enabled: true, tunnelProviderId: "cloudflared" }),
+    ).rejects.toThrow("This tunnel is not available");
+    await expect(
+      first.configure({ enabled: false, tunnelProviderId: "cloudflared" }),
+    ).rejects.toThrow("This tunnel is not available");
+    await first.configure({ enabled: true, publicBaseUrl: OWN });
+    await first.dispose();
+    const store = createExternalConnectorStore(directory);
+    const saved = await store.load();
+    saved.settings.tunnelProviderId = "cloudflared";
+    await store.save(saved);
+
+    const second = await createService(directory, tunnels);
+    try {
+      expect((await second.status()).connectorUrl).toBeNull();
+      await expect(second.configure({ enabled: true })).rejects.toThrow(
+        "This tunnel is not available",
+      );
+      await second.configure({ enabled: false });
+      expect((await second.status()).enabled).toBe(false);
+      expect(fake.opened).toHaveLength(0);
     } finally {
       await second.dispose();
       await removeTempDir(directory);
