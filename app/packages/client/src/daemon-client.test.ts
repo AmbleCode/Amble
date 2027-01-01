@@ -1369,6 +1369,7 @@ test("advertises client capabilities in hello", async () => {
       song_source_rules_v1: true,
       song_teach_drafts_v1: true,
       song_teach_recorder_v1: true,
+      bot_reset_v1: true,
       bot_source_rules_v1: true,
       bot_host_browser_v1: true,
       bot_teach_recorder_v1: true,
