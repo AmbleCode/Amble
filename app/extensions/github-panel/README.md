@@ -2,7 +2,7 @@
 
 An optional Amble add-on that shows the GitHub panel and Git tools in the workspace
 Explorer. Installing and enabling it turns on the Explorer's GitHub tab: a worktree's
-edited files, branches, history, compare, blame, conflict versions and the existing
+edited files, branches, history with a branch graph, commit checkout, compare, blame, conflict versions and the existing
 Git tools maintenance action.
 
 The plugin is an activation marker only. The panel implementation ships in the Amble

@@ -2348,7 +2348,7 @@ export function createWorktree(
   );
 }
 
-/** Give a new worktree the source checkout's config, listed local files and shared directories. */
+/** Give a new worktree the source checkout's config and shared directories. */
 async function bringInLocalFiles({
   cwd,
   worktreePath,

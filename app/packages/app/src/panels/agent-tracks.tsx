@@ -10,7 +10,7 @@ import {
   AgentArtifactsPill,
   useAgentArtifactsAvailable,
 } from "@/features/agent-session/agent-artifacts";
-import { AgentBrowserPreview } from "@/features/agent-session/agent-browser-preview";
+import { AgentSurfacePreviews } from "@/features/agent-session/agent-app-preview";
 import { AgentDesktopPreview } from "@/features/agent-session/agent-desktop-preview";
 import { AutoRestartNotice } from "@/features/routing/auto-restart";
 import { ComputerControlPill } from "@/features/safety/computer-use";
@@ -189,7 +189,7 @@ export const AgentTracks = memo(function AgentTracks({
     <ComposerTrackBar
       above={
         <>
-          <AgentBrowserPreview serverId={serverId} agentId={agentId} />
+          <AgentSurfacePreviews serverId={serverId} agentId={agentId} />
           <AgentDesktopPreview serverId={serverId} agentId={agentId} />
         </>
       }

@@ -459,6 +459,8 @@ interface WebSocketServerConfig {
   webAccess?: WebAccessService;
   /** Host-owned desktop-control permission, advertised read-only in server_info.features. */
   computerUse?: ComputerUseService;
+  /** The preview an agent is driving, for `agent.preview_activity.*`. */
+  agentPreviewActivity?: import("../features/app-development/agent-preview-tools/index.js").AgentPreviewActivitySources;
   /** ADR-0361: chat reactions, for `agent.reactions.*`. */
   messageReactions?: import("../features/agent-session/message-reactions/index.js").MessageReactionsService;
   hostMemory?: import("../features/agent-tools/host-memory/index.js").HostMemory;
@@ -1124,6 +1126,7 @@ export class VoiceAssistantWebSocketServer {
   private readonly gitReplayRuntime: WebSocketServerConfig["gitReplayRuntime"];
   private readonly webAccess: WebAccessService | undefined;
   private readonly computerUse: ComputerUseService | undefined;
+  private readonly agentPreviewActivity: WebSocketServerConfig["agentPreviewActivity"];
   private readonly messageReactions: WebSocketServerConfig["messageReactions"];
   private readonly hostMemory: WebSocketServerConfig["hostMemory"];
   private readonly chatArtifacts: WebSocketServerConfig["chatArtifacts"];
@@ -1333,6 +1336,7 @@ export class VoiceAssistantWebSocketServer {
     this.gitReplayRuntime = wsConfig.gitReplayRuntime;
     this.webAccess = wsConfig.webAccess;
     this.computerUse = wsConfig.computerUse;
+    this.agentPreviewActivity = wsConfig.agentPreviewActivity;
     this.messageReactions = wsConfig.messageReactions;
     this.hostMemory = wsConfig.hostMemory;
     this.chatArtifacts = wsConfig.chatArtifacts;
@@ -3447,6 +3451,7 @@ export class VoiceAssistantWebSocketServer {
       browserToolsBroker: this.browserToolsBroker,
       workOnThisComputerBroker: this.workOnThisComputerBroker,
       computerUse: this.computerUse,
+      agentPreviewActivity: this.agentPreviewActivity,
       messageReactions: this.messageReactions,
       hostMemory: this.hostMemory,
       chatArtifacts: this.chatArtifacts,
@@ -4253,6 +4258,8 @@ export class VoiceAssistantWebSocketServer {
         ...this.readHostState("computerUse", this.computerUse),
         // COMPAT(computerControlStop, ADR-0401): added in Amble 0.2.3.
         ...(this.computerUse ? { computerControlStop: true } : {}),
+        // COMPAT(agentPreviewActivity): added in Amble 0.2.10.
+        ...(this.agentPreviewActivity ? { agentPreviewActivity: true } : {}),
         // COMPAT(computerDesktopPreview): added in Amble 0.2.6.
         ...(this.computerUse && this.streamEngineRegistry ? { computerDesktopPreview: true } : {}),
         // COMPAT(chatShell): added in Amble 0.2.7.

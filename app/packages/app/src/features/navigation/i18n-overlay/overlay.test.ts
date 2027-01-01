@@ -218,17 +218,20 @@ import { mergeResources } from "./merge";
 // Added: the gallery community badge, and in uk the private address confirmation that was missing.
 // Both re-pins above meet here. The only other difference from the release fixes' tree is the seven
 // connector tunnel strings in hostedConnector.
+// Re-pinned 2027-01-01 for all ten locales: the built-in Git history tab was removed, so its title,
+// its off notice and the "Tabs" settings heading are gone. The branch graph strings added to the
+// GitHub panel are excluded below. Only the built-in tools strings changed.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "4de7463194d88e694689577a3e3cff5d6fa30b1e594e07c553a21ba4a6beae82",
-  en: "17f8cf2742cb24e76439ed71543c5fb9d29f16d63f63a39a2aa61cc91909c17b",
-  es: "58472b8b6be1bca3b03c963f1aac18fe4d65e0385c86b0be859344671eeb0c50",
-  fr: "67ec06d5dbb73627e520c04e6da2e747ee15f8cfb858781093ad10c99e28401e",
-  ja: "4f1998f08408216f6a094de63da5fd4b5a53c7355f3398b6d1870c8a6041f096",
-  ko: "f16362014716276349e4bfd7a2f897762a6c852a8f87486da3f349a60d854f60",
-  "pt-BR": "f12c253caea151567de8ff42f2e3fd0be2f129db13057d3a0e7218d36431dfa6",
-  ru: "4cbaeca3c2d9b9cdde98e3932bb362e803d6cf8da3f4af80424200617098c9a1",
-  "zh-CN": "15655ed411d90c5dfa437c879a496bded78ac12418b4ccf4f77aeb0f95bccfe3",
-  uk: "fc0aff13f023384dacff3348396653c963c869c0c2947746360c8cfe6fafe619",
+  ar: "14e6f65089966951a187d62f9bab09c26ee129ea34d036eacaa7616b03c576c6",
+  en: "a463a6f580f9129b5716129390fed8305db603a90523ef7dabd504947eec60b0",
+  es: "2f8515f7f79470d5312258f6db305020ca2de6d12e32e58823ce087d9e61c5ce",
+  fr: "7cd9d662cc0e6bdf8310df198f1b92eb61c48b6c92b47b27888dcfcaaf3cf74b",
+  ja: "0b52857e47a575b724af8e5481c262d85bd7887a02d0bb5022363f9e363045a6",
+  ko: "dd66fc3dc9328fbf3758ae8ddda1dbb3a5c25dda83d2fdaeb28a88862fcef353",
+  "pt-BR": "37d2d84da01b66882584c36cfaded85b804ead05a373198849694a370f1c5eae",
+  ru: "5f546d078f0d0017159a57eaaf96dee7d6c3772b6b739f538a3ec09775140ba9",
+  "zh-CN": "ea0d95f1075ee283d6b7feac4b53249ff4b51b94d94fb75f5ebf526942e065c5",
+  uk: "322aef53a5e5c850e70664421e7d3ce14628b1c2fa1aec278ed7eea08ff247ce",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -253,6 +256,7 @@ const UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY = [
 
 // Amble namespaces added after the snapshot was taken. They are removed before hashing too.
 const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
+  "settings.general.bangCommands",
   // The Shared page inventory was added after the snapshot, with English fallback.
   "sharedInventory",
   // The voice settings line that stands in for a variable with the old product name.
@@ -263,6 +267,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "settingsTabs",
   // Given a translation when settings search started finding the spending limit.
   "builtInTools.replyCosts.limitTitle",
+  // The GitHub panel's branch graph and commit checkout.
+  "builtInTools.branchGraph",
   // Settings pages added after the snapshot: MCP Server, its tunnels, and Simulators.
   "mcpServer",
   "simulators",
@@ -566,7 +572,6 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "botsPersonMemory.importUse",
   "botsPersonMemory.noMatch",
   "botsPersonMemory.search",
-  "composer.attachments.showPastedText",
   "elevatedInput.appliesNow",
   "elevatedInput.approveCode",
   "elevatedInput.approveTitle",
