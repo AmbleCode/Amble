@@ -259,6 +259,7 @@ export class StoreSubmissionSession {
   private readonly canUseCliAccounts: () => boolean;
   private readonly canExport: () => boolean;
   private readonly phoneAppHome?: string;
+  private readonly daemonHome?: string;
   private readonly ownerScripts?: OwnerPublishScripts;
   private readonly projectCodeConsent?: ProjectCodeConsent;
 
@@ -267,6 +268,7 @@ export class StoreSubmissionSession {
     this.projectCodeConsent = options.projectCodeConsent;
     this.host = options.host;
     this.phoneAppHome = options.phoneAppHome;
+    this.daemonHome = options.daemonHome;
     this.logger = options.logger;
     this.canExport = () => options.allowed?.() !== false;
     const environment = options.environment ?? createEnvironment();
@@ -387,7 +389,7 @@ export class StoreSubmissionSession {
               binding.directory ??
               defaultNativeExportDirectory(
                 this.environment.homeDir ?? homedir(),
-                options.daemonHome,
+                this.daemonHome,
               ),
             homeDir: this.environment.homeDir ?? homedir(),
             check: async (executable, args, context) => {
