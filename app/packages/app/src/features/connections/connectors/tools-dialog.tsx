@@ -7,13 +7,48 @@ import type { ServiceConnectionAgentTool } from "@getpaseo/protocol/messages";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { connectorText } from "./model";
-import { ConnectorTools, ToolRow } from "./tools-section";
+import { AppToolNames, ToolNameList } from "./tool-preview";
+import { ConnectorTools } from "./tools-section";
 
 const GROUPS = [
   { source: "account", heading: "accountToolsHeading", note: "accountToolsNote" },
   { source: "link", heading: "linkToolsHeading", note: null },
   { source: "bot", heading: "botToolsHeading", note: "botToolsNote" },
 ] as const;
+
+/** What the host lists for an app's account connection, by how agents reach it. */
+export function AccountToolGroups({
+  name,
+  tools,
+  installed,
+}: {
+  name: string;
+  tools: readonly ServiceConnectionAgentTool[];
+  installed: boolean;
+}) {
+  const { t } = useTranslation();
+  if (tools.length === 0) return null;
+  return (
+    <>
+      {!installed ? (
+        <Text style={styles.muted}>{connectorText(t, "toolsAfterConnect", { name })}</Text>
+      ) : null}
+      {GROUPS.map((group) => {
+        const grouped = tools.filter((tool) => tool.source === group.source);
+        if (grouped.length === 0) return null;
+        return (
+          <View key={group.source} style={styles.group}>
+            <Text style={styles.heading} accessibilityRole="header">
+              {connectorText(t, group.heading)}
+            </Text>
+            {group.note ? <Text style={styles.muted}>{connectorText(t, group.note)}</Text> : null}
+            <ToolNameList tools={grouped} />
+          </View>
+        );
+      })}
+    </>
+  );
+}
 
 /**
  * Everything one connection gives agents: what the host lists for its account connection, and
@@ -53,37 +88,13 @@ export function ConnectionToolsSheet({
       testID={`connection-tools-sheet-${id}`}
     >
       <View style={styles.body}>
-        {accountTools.length > 0 && !accountInstalled ? (
-          <Text style={styles.muted}>{connectorText(t, "toolsAfterConnect", { name })}</Text>
-        ) : null}
-        {GROUPS.map((group) => {
-          const tools = accountTools.filter((tool) => tool.source === group.source);
-          if (tools.length === 0) return null;
-          return (
-            <View key={group.source} style={styles.group}>
-              <Text style={styles.heading} accessibilityRole="header">
-                {connectorText(t, group.heading)}
-              </Text>
-              {group.note ? <Text style={styles.muted}>{connectorText(t, group.note)}</Text> : null}
-              {tools.map((tool) => (
-                <ToolRow key={tool.name} tool={tool} />
-              ))}
-            </View>
-          );
-        })}
+        <AccountToolGroups name={name} tools={accountTools} installed={accountInstalled} />
         {agentApp ? (
           <View style={styles.group}>
             {appConnected ? (
               <ConnectorTools serverId={serverId} row={agentApp} computerName={computerName} />
             ) : (
-              <>
-                <Text style={styles.heading} accessibilityRole="header">
-                  {connectorText(t, "appToolsHeading", { name })}
-                </Text>
-                <Text style={styles.muted}>
-                  {connectorText(t, "appToolsConnectFirst", { name })}
-                </Text>
-              </>
+              <AppToolNames connectorId={agentApp.definition.id} name={name} />
             )}
             {onOpenAgentApp ? (
               <View style={styles.action}>

@@ -156,7 +156,15 @@ export const connectorsResources = {
     botToolsNote:
       "Only Bots can use these, after you turn the connection on for them. Each use waits for your approval.",
     toolsAfterConnect: "Agents can use these once {{name}} is connected.",
-    appToolsConnectFirst: "Connect its app tools to see what {{name}}'s server offers.",
+    toolsSourceLive: "As {{name}}'s server lists them now.",
+    toolsSourceServer: "As {{name}}'s server listed them on {{date}}.",
+    toolsSourceDocs:
+      "From {{name}}'s published documentation, read {{date}}. The server may differ.",
+    toolsNotFound:
+      "We found no published tool list for {{name}}. Its tools show here once you connect.",
+    toolsMoreInDocs: "{{count}} more are in {{name}}'s documentation.",
+    toolsShowFewer: "Show fewer",
+    toolsNone: "{{name}} gives agents no tools.",
     setUpAppTools: "Set up app tools",
     manageAppTools: "Manage app tools",
     errors_MCP_OAUTH_PORT_BUSY:
@@ -360,8 +368,15 @@ export const connectorsResources = {
     botToolsNote:
       "Solo los Bots pueden usarlas, después de que actives la conexión para ellos. Cada uso espera tu aprobación.",
     toolsAfterConnect: "Los agentes podrán usarlas cuando {{name}} esté conectado.",
-    appToolsConnectFirst:
-      "Conecta sus herramientas de app para ver lo que ofrece el servidor de {{name}}.",
+    toolsSourceLive: "Como los muestra ahora el servidor de {{name}}.",
+    toolsSourceServer: "Como los mostraba el servidor de {{name}} el {{date}}.",
+    toolsSourceDocs:
+      "De la documentación publicada de {{name}}, leída el {{date}}. El servidor puede diferir.",
+    toolsNotFound:
+      "No encontramos una lista publicada de herramientas de {{name}}. Aparecerán aquí cuando conectes.",
+    toolsMoreInDocs: "Hay {{count}} más en la documentación de {{name}}.",
+    toolsShowFewer: "Mostrar menos",
+    toolsNone: "{{name}} no da herramientas a los agentes.",
     setUpAppTools: "Configurar herramientas de app",
     manageAppTools: "Gestionar herramientas de app",
     errors_MCP_OAUTH_PORT_BUSY:
@@ -569,8 +584,15 @@ export const connectorsResources = {
     botToolsNote:
       "Seuls les Bots peuvent les utiliser, une fois la connexion activée pour eux. Chaque utilisation attend votre accord.",
     toolsAfterConnect: "Les agents pourront les utiliser une fois {{name}} connecté.",
-    appToolsConnectFirst:
-      "Connectez ses outils d’application pour voir ce que propose le serveur de {{name}}.",
+    toolsSourceLive: "Tels que le serveur de {{name}} les liste actuellement.",
+    toolsSourceServer: "Tels que le serveur de {{name}} les listait le {{date}}.",
+    toolsSourceDocs:
+      "D’après la documentation publiée de {{name}}, consultée le {{date}}. Le serveur peut différer.",
+    toolsNotFound:
+      "Aucune liste d’outils publiée trouvée pour {{name}}. Les outils s’afficheront ici après la connexion.",
+    toolsMoreInDocs: "{{count}} autres figurent dans la documentation de {{name}}.",
+    toolsShowFewer: "Afficher moins",
+    toolsNone: "{{name}} ne fournit aucun outil aux agents.",
     setUpAppTools: "Configurer les outils d’application",
     manageAppTools: "Gérer les outils d’application",
     errors_MCP_OAUTH_PORT_BUSY:
@@ -773,8 +795,15 @@ export const connectorsResources = {
     botToolsNote:
       "Só os Bots podem usá-las, depois que você ativar a conexão para eles. Cada uso aguarda sua aprovação.",
     toolsAfterConnect: "Os agentes poderão usá-las quando {{name}} estiver conectado.",
-    appToolsConnectFirst:
-      "Conecte as ferramentas do app para ver o que o servidor de {{name}} oferece.",
+    toolsSourceLive: "Como o servidor de {{name}} os lista agora.",
+    toolsSourceServer: "Como o servidor de {{name}} os listava em {{date}}.",
+    toolsSourceDocs:
+      "Da documentação publicada de {{name}}, lida em {{date}}. O servidor pode ser diferente.",
+    toolsNotFound:
+      "Não encontramos uma lista publicada de ferramentas de {{name}}. Elas aparecem aqui depois de conectar.",
+    toolsMoreInDocs: "Há mais {{count}} na documentação de {{name}}.",
+    toolsShowFewer: "Mostrar menos",
+    toolsNone: "{{name}} não oferece ferramentas aos agentes.",
     setUpAppTools: "Configurar ferramentas do app",
     manageAppTools: "Gerenciar ferramentas do app",
     errors_MCP_OAUTH_PORT_BUSY:
@@ -980,8 +1009,15 @@ export const connectorsResources = {
     botToolsNote:
       "Использовать их могут только Боты, когда вы включите для них это подключение. Каждый вызов ждёт вашего одобрения.",
     toolsAfterConnect: "Агенты смогут использовать их после подключения {{name}}.",
-    appToolsConnectFirst:
-      "Подключите инструменты приложения, чтобы увидеть, что предлагает сервер {{name}}.",
+    toolsSourceLive: "Так их сейчас перечисляет сервер {{name}}.",
+    toolsSourceServer: "Так их перечислял сервер {{name}} {{date}}.",
+    toolsSourceDocs:
+      "Из опубликованной документации {{name}}, прочитано {{date}}. На сервере список может отличаться.",
+    toolsNotFound:
+      "Опубликованный список инструментов {{name}} не найден. Инструменты появятся здесь после подключения.",
+    toolsMoreInDocs: "Ещё {{count}} — в документации {{name}}.",
+    toolsShowFewer: "Свернуть",
+    toolsNone: "{{name}} не даёт агентам инструментов.",
     setUpAppTools: "Настроить инструменты приложения",
     manageAppTools: "Управлять инструментами приложения",
     errors_MCP_OAUTH_PORT_BUSY:
@@ -1185,8 +1221,15 @@ export const connectorsResources = {
     botToolsNote:
       "Користуватися ними можуть лише Боти, коли ви ввімкнете для них це підключення. Кожне використання чекає на ваше схвалення.",
     toolsAfterConnect: "Агенти зможуть користуватися ними після підключення {{name}}.",
-    appToolsConnectFirst:
-      "Підключіть інструменти застосунку, щоб побачити, що пропонує сервер {{name}}.",
+    toolsSourceLive: "Так їх зараз перелічує сервер {{name}}.",
+    toolsSourceServer: "Так їх перелічував сервер {{name}} {{date}}.",
+    toolsSourceDocs:
+      "З опублікованої документації {{name}}, прочитано {{date}}. На сервері список може відрізнятися.",
+    toolsNotFound:
+      "Опублікованого списку інструментів {{name}} не знайдено. Інструменти з’являться тут після підключення.",
+    toolsMoreInDocs: "Ще {{count}} — у документації {{name}}.",
+    toolsShowFewer: "Згорнути",
+    toolsNone: "{{name}} не дає агентам інструментів.",
     setUpAppTools: "Налаштувати інструменти застосунку",
     manageAppTools: "Керувати інструментами застосунку",
     errors_MCP_OAUTH_PORT_BUSY:
@@ -1381,7 +1424,13 @@ export const connectorsResources = {
     botToolsHeading: "للـ Bots",
     botToolsNote: "لا يستخدمها إلا الـ Bots بعد تفعيل الاتصال لهم، وكل استخدام ينتظر موافقتك.",
     toolsAfterConnect: "يمكن للوكلاء استخدامها بعد ربط {{name}}.",
-    appToolsConnectFirst: "اربط أدوات التطبيق لترى ما يقدمه خادم {{name}}.",
+    toolsSourceLive: "كما يعرضها خادم {{name}} الآن.",
+    toolsSourceServer: "كما عرضها خادم {{name}} في {{date}}.",
+    toolsSourceDocs: "من وثائق {{name}} المنشورة، بتاريخ قراءة {{date}}. قد يختلف الخادم.",
+    toolsNotFound: "لم نجد قائمة أدوات منشورة لـ {{name}}. تظهر أدواته هنا بعد الاتصال.",
+    toolsMoreInDocs: "هناك {{count}} أخرى في وثائق {{name}}.",
+    toolsShowFewer: "عرض أقل",
+    toolsNone: "لا يوفّر {{name}} أدوات للوكلاء.",
     setUpAppTools: "إعداد أدوات التطبيق",
     manageAppTools: "إدارة أدوات التطبيق",
     errors_MCP_OAUTH_PORT_BUSY:
@@ -1583,8 +1632,15 @@ export const connectorsResources = {
     botToolsNote:
       "接続を Bot に対してオンにすると、Bot だけが使用できます。使用のたびに承認が必要です。",
     toolsAfterConnect: "{{name}} を接続すると、エージェントがこれらを使用できます。",
-    appToolsConnectFirst:
-      "アプリツールを接続すると、{{name}} のサーバーが提供するものを確認できます。",
+    toolsSourceLive: "{{name}} のサーバーが現在一覧にしているツールです。",
+    toolsSourceServer: "{{date}} に {{name}} のサーバーが一覧にしていたツールです。",
+    toolsSourceDocs:
+      "{{name}} の公開ドキュメントより（{{date}} 取得）。サーバーと異なる場合があります。",
+    toolsNotFound:
+      "{{name}} の公開ツール一覧は見つかりませんでした。接続するとここに表示されます。",
+    toolsMoreInDocs: "ほかの {{count}} 件は {{name}} のドキュメントにあります。",
+    toolsShowFewer: "一部を表示",
+    toolsNone: "{{name}} はエージェントにツールを提供しません。",
     setUpAppTools: "アプリツールを設定",
     manageAppTools: "アプリツールを管理",
     errors_MCP_OAUTH_PORT_BUSY:
@@ -1785,7 +1841,13 @@ export const connectorsResources = {
     botToolsNote:
       "Bot에 대해 연결을 켠 뒤에는 Bot만 사용할 수 있습니다. 사용할 때마다 승인이 필요합니다.",
     toolsAfterConnect: "{{name}}을(를) 연결하면 에이전트가 사용할 수 있습니다.",
-    appToolsConnectFirst: "앱 도구를 연결하면 {{name}} 서버가 제공하는 도구를 볼 수 있습니다.",
+    toolsSourceLive: "{{name}} 서버가 지금 제공하는 목록입니다.",
+    toolsSourceServer: "{{date}}에 {{name}} 서버가 제공한 목록입니다.",
+    toolsSourceDocs: "{{name}}의 공개 문서에서 {{date}}에 확인했습니다. 서버와 다를 수 있습니다.",
+    toolsNotFound: "{{name}}의 공개된 도구 목록을 찾지 못했습니다. 연결하면 여기에 표시됩니다.",
+    toolsMoreInDocs: "{{count}}개가 {{name}} 문서에 더 있습니다.",
+    toolsShowFewer: "간략히 보기",
+    toolsNone: "{{name}}은(는) 에이전트에게 도구를 제공하지 않습니다.",
     setUpAppTools: "앱 도구 설정",
     manageAppTools: "앱 도구 관리",
     errors_MCP_OAUTH_PORT_BUSY:
@@ -1976,7 +2038,13 @@ export const connectorsResources = {
     botToolsHeading: "供 Bot 使用",
     botToolsNote: "为 Bot 开启该连接后，仅 Bot 可以使用。每次使用都需等待你批准。",
     toolsAfterConnect: "连接 {{name}} 后，智能体即可使用这些工具。",
-    appToolsConnectFirst: "连接其应用工具，即可查看 {{name}} 服务器提供的内容。",
+    toolsSourceLive: "{{name}} 服务器当前列出的工具。",
+    toolsSourceServer: "{{name}} 服务器在 {{date}} 列出的工具。",
+    toolsSourceDocs: "来自 {{name}} 的公开文档，读取于 {{date}}。服务器上的实际工具可能不同。",
+    toolsNotFound: "未找到 {{name}} 公开的工具列表。连接后会显示在这里。",
+    toolsMoreInDocs: "另有 {{count}} 个工具见 {{name}} 的文档。",
+    toolsShowFewer: "收起",
+    toolsNone: "{{name}} 不向智能体提供工具。",
     setUpAppTools: "设置应用工具",
     manageAppTools: "管理应用工具",
     errors_MCP_OAUTH_PORT_BUSY:
