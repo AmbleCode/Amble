@@ -119,7 +119,12 @@ function useRetireStale(
   const left = !!state?.orgId && !teamIds.includes(state.orgId);
   const gone =
     state && team && state.orgId === team.id
-      ? state.people.find((person) => !team.members.some((m) => m.userId === person.accountId))
+      ? state.people.find(
+          (person) =>
+            !team.members.some(
+              (m) => m.userId === person.accountId && m.memberRef === person.memberRef,
+            ),
+        )
       : undefined;
   const goneId = gone?.accountId;
   // Each is asked once: a computer that does not accept it must not be asked in a loop.
@@ -142,7 +147,7 @@ function SupportedHost(props: HostProps & { send: Send }) {
   const shared = !!team && state?.orgId === team.id;
   const toggle = useCallback(
     async (next: boolean) => {
-      if (next) return team && run({ kind: "link", orgId: team.id });
+      if (next) return team && run({ kind: "link", orgId: team.id, ownerId: userId });
       const confirmed = await confirmDialog({
         title: `Stop sharing ${name}?`,
         message: "Everyone is disconnected and their access on this computer is removed.",
@@ -151,7 +156,7 @@ function SupportedHost(props: HostProps & { send: Send }) {
       });
       if (confirmed) await run({ kind: "unlink" });
     },
-    [name, run, team],
+    [name, run, team, userId],
   );
   const copy = useCallback(async () => {
     if (!state?.computerLink) return;
@@ -187,6 +192,7 @@ function SupportedHost(props: HostProps & { send: Send }) {
               key={member.userId}
               serverId={serverId}
               accountId={member.userId}
+              memberRef={member.memberRef}
               name={member.name}
               email={member.email ?? null}
               inviteId={member.inviteId ?? null}
@@ -255,6 +261,7 @@ function HostInviteCard({
 function Person({
   serverId,
   accountId,
+  memberRef,
   name,
   email,
   inviteId,
@@ -265,6 +272,7 @@ function Person({
 }: {
   serverId: string;
   accountId: string;
+  memberRef: string | undefined;
   name: string;
   email: string | null;
   inviteId: string | null;
@@ -306,10 +314,11 @@ function Person({
         kind: "set",
         accountId,
         label: name,
+        memberRef,
         revision: access?.revision ?? null,
         chats: { ...next, chatIds: access?.chats.chatIds ?? [] },
       }),
-    [access, accountId, name, run],
+    [access, accountId, memberRef, name, run],
   );
   const choose = useCallback(
     async (next: TeamChatLevel) => {

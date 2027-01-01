@@ -45,13 +45,20 @@ export type TeamProofContext = z.infer<typeof TeamProofContextSchema>;
 
 export const TeamMemberAccessCommandSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("get") }),
-  z.object({ kind: z.literal("link"), orgId: uuid }),
+  z.object({
+    kind: z.literal("link"),
+    orgId: uuid,
+    /** The owner's own account. The computer stops admitting anyone once it leaves the team. */
+    ownerId: uuid.optional(),
+  }),
   z.object({ kind: z.literal("unlink") }),
   z.object({
     kind: z.literal("set"),
     accountId: uuid,
     label: z.string().trim().min(1).max(160),
     chats: TeamMemberChatsSchema,
+    /** Which membership the owner saw. A person who leaves and rejoins gets a new one. */
+    memberRef: uuid.optional(),
     /** The revision the owner was looking at; null for a new person. */
     revision: z.number().int().positive().nullable(),
   }),
@@ -64,6 +71,7 @@ export const TeamMemberAccessStateSchema = z.object({
   people: z.array(
     z.object({
       accountId: uuid,
+      memberRef: uuid.optional(),
       label: z.string(),
       revision: z.number().int().positive(),
       chats: TeamMemberChatsSchema,

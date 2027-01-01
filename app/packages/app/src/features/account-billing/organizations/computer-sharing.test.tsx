@@ -90,12 +90,13 @@ vi.mock("@/components/settings", () => {
 
 const me = "11111111-1111-4111-8111-111111111111";
 const sam = "22222222-2222-4222-8222-222222222222";
+const ref = "55555555-5555-4555-8555-555555555555";
 const team = {
   id: "33333333-3333-4333-8333-333333333333",
   name: "Crew",
   members: [
     { userId: me, name: "Me", role: "owner" },
-    { userId: sam, name: "Sam", role: "member" },
+    { userId: sam, memberRef: ref, name: "Sam", role: "member" },
   ],
 } as unknown as Organization;
 
@@ -166,6 +167,7 @@ test("gives a new person nothing until Give access, after an honest warning", as
     kind: "set",
     accountId: sam,
     label: "Sam",
+    memberRef: ref,
     revision: null,
     chats: { level: "send", projectIds: ["p1"], chatIds: [] },
   });
@@ -188,6 +190,7 @@ test("grants one project and removes access", async () => {
     people: [
       {
         accountId: sam,
+        memberRef: ref,
         label: "Sam",
         revision: 2,
         chats: { level: "read", projectIds: [], chatIds: [] },
@@ -210,6 +213,23 @@ test("grants one project and removes access", async () => {
 test("stops sharing with a team this account is no longer in, even with no team left", async () => {
   await render([], null);
   expect(host.send).toHaveBeenCalledWith({ kind: "unlink" });
+});
+
+test("removes access given before a person left and rejoined", async () => {
+  host.send.mockResolvedValueOnce({
+    ...shared,
+    people: [
+      {
+        accountId: sam,
+        memberRef: "66666666-6666-4666-8666-666666666666",
+        label: "Sam",
+        revision: 1,
+        chats: { level: "read", projectIds: [], chatIds: [] },
+      },
+    ],
+  });
+  await render();
+  expect(host.send).toHaveBeenCalledWith({ kind: "revoke", accountId: sam });
 });
 
 test("removes the access of someone who is no longer in the team", async () => {

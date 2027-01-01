@@ -10,7 +10,7 @@ import {
 } from "@getpaseo/protocol/team-member";
 import type { GuestPorts } from "@/features/conversations/workspace-share";
 
-/** Well inside the computer's two-minute lease. */
+/** Well inside the computer's five-minute lease. */
 export const TEAM_RENEW_MS = 40_000;
 const TIMEOUT_MS = 30_000;
 

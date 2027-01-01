@@ -78,6 +78,8 @@ export const OrganizationSchema = OrganizationSummarySchema.extend({
     .array(
       z.object({
         userId: id,
+        /** This membership. Leaving and rejoining makes a new one. */
+        memberRef: id.optional(),
         name: personName,
         role: OrganizationRoleSchema,
         /** Shown to owners and admins only, so two people with one name can be told apart. */
