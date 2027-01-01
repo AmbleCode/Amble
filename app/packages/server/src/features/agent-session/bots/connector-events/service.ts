@@ -143,6 +143,8 @@ const SOURCE_NAMES: Record<string, string> = {
   rocketchat: "Rocket.Chat",
   feishu: "Feishu",
   dingtalk: "DingTalk",
+  wecom: "WeCom",
+  qq: "QQ",
   irc: "IRC",
   line: "LINE",
   zulip: "Zulip",

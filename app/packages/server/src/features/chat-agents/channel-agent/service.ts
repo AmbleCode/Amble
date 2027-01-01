@@ -174,6 +174,8 @@ const PROMPT_PLATFORMS: ReadonlySet<string> = new Set([
   "rocketchat",
   "feishu",
   "dingtalk",
+  "wecom",
+  "qq",
   "irc",
   "nextcloud-talk",
   "synology-chat",
@@ -203,6 +205,8 @@ const botIdentity = (connection: ChannelAgentConnectionConfig) => {
     return `rocketchat:${new URL(credential.serverUrl).host}:${credential.userId}`;
   if (credential.platform === "feishu") return `feishu:${credential.region}:${credential.appId}`;
   if (credential.platform === "dingtalk") return `dingtalk:${credential.clientId}`;
+  if (credential.platform === "wecom") return `wecom:${credential.botId}`;
+  if (credential.platform === "qq") return `qq:${credential.appId}`;
   if (credential.platform === "irc")
     return `irc:${credential.server.toLowerCase()}:${credential.nickname.toLowerCase()}`;
   if (credential.platform === "nextcloud-talk")

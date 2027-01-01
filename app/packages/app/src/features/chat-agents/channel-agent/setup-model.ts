@@ -205,6 +205,10 @@ export interface ChannelDraft {
   feishuMode: string;
   dingClientId: string;
   dingClientSecret: string;
+  wecomBotId: string;
+  wecomSecret: string;
+  qqAppId: string;
+  qqAppSecret: string;
   ircServer: string;
   ircPort: string;
   ircNick: string;
@@ -332,6 +336,14 @@ function chatCredentialsFor(draft: ChannelDraft): ChannelCredentials | undefined
       appSecret: draft.appSecret,
       verifyToken: draft.verifyToken,
     };
+  if (draft.platform === "wecom")
+    return {
+      platform: draft.platform,
+      botId: draft.wecomBotId.trim(),
+      secret: draft.wecomSecret,
+    };
+  if (draft.platform === "qq")
+    return { platform: draft.platform, appId: draft.qqAppId.trim(), appSecret: draft.qqAppSecret };
   return undefined;
 }
 function mailAndWebCredentialsFor(draft: ChannelDraft): ChannelCredentials | undefined {
@@ -525,6 +537,10 @@ export function openChannelSetupForm(deps: ChannelSetupDependencies, online: boo
     feishuMode: "webhook",
     dingClientId: "",
     dingClientSecret: "",
+    wecomBotId: "",
+    wecomSecret: "",
+    qqAppId: "",
+    qqAppSecret: "",
     ircServer: "",
     ircPort: "6697",
     ircNick: "",

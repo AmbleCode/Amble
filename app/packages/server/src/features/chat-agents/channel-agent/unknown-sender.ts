@@ -49,6 +49,8 @@ const PLATFORM_LABEL: Partial<Record<ChannelAgentPlatform, string>> = {
   rocketchat: "Rocket.Chat",
   feishu: "Feishu / Lark",
   dingtalk: "DingTalk",
+  wecom: "WeCom",
+  qq: "QQ",
   irc: "IRC",
 };
 

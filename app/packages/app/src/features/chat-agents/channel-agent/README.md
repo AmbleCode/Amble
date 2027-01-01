@@ -76,3 +76,13 @@ review panel when direct messages allow pairing codes (ADR-0202). Hosts that adv
 `channelAgentTelegramTopics` add a forum topics panel to Telegram connections: the owner
 creates or renames topics in an approved group or an approved person's private chat
 (ADR-0205). Older hosts never see these fields or RPCs.
+
+## WeCom and QQ
+
+Both are official bot interfaces the computer connects out to, so neither needs a callback. WeCom
+takes a smart bot's Bot ID and long-connection secret; QQ takes a QQ Open Platform AppID and
+AppSecret. QQ identifies people and groups by per-bot openids: pairing adds a person, while a group
+needs its openid, which Amble does not show. QQ allows 4 replies within 60 minutes of a direct
+message (5 within 5 minutes in a group) and has no restart notice. Source and owner approval
+(2026-12-30, for 0.2.10): paseo-im 0.1.8, see `legal/third-party-notices.txt`. Personal WeChat and
+personal WhatsApp are not approved. Neither transport has been run against a live account.
