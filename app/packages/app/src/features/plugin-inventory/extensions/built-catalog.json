@@ -201,9 +201,9 @@
     "id": "video-editor",
     "category": "addon",
     "name": "Video editor",
-    "version": "0.2.3",
+    "version": "0.2.4",
     "directory": "extensions/video-editor",
-    "releaseTag": "video-editor-v0.2.3",
+    "releaseTag": "video-editor-v0.2.4",
     "license": "Apache-2.0",
     "summary": "Edit imported footage in the workspace panel, with Amble agents operating the same project.",
     "overview": [
