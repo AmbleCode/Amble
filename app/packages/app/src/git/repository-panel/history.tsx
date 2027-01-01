@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { ScrollView, Text, View, type LayoutChangeEvent } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useQueryClient } from "@tanstack/react-query";
@@ -13,6 +13,7 @@ import { CommitDiffBody } from "@/git/commit-diff";
 import { checkoutCommitsQueryKey } from "@/git/query-keys";
 import { filterRepositoryHistory, type RepositoryState } from "./state";
 import { RepositoryHistoryRow } from "./history-row";
+import { useBranchGraphSupported, useHistoryScopeOptions } from "./history-scopes";
 import { GitCommitActions, type GitOperationKind } from "@/git/native-tools";
 import { RepositoryListHeader, RepositoryMessage, repositoryStyles as styles } from "./list-kit";
 
@@ -30,7 +31,11 @@ function CommitSummary({
   nativeSupported,
   nativeEnabled,
   onOpenOperation,
+  serverId,
+  cwd,
 }: {
+  serverId: string;
+  cwd: string;
   commit: ClassifiedCheckoutCommit;
   onOpenCommit: (sha: string) => void;
   showFiles: boolean;
@@ -59,6 +64,8 @@ function CommitSummary({
           commitRef={commit.sha}
           enabled={Boolean(nativeEnabled)}
           open={onOpenOperation}
+          serverId={serverId}
+          cwd={cwd}
         />
       ) : null}
       {showFiles ? (
@@ -136,13 +143,7 @@ export function LegacyRepositoryHistory({
       onStateChange({ ...state, selectedCommitSha: state.selectedCommitSha === sha ? null : sha }),
     [onStateChange, state],
   );
-  const scopes = useMemo(
-    () => [
-      { value: "recent" as const, label: t("workspaceChrome.panels.repository.recent") },
-      { value: "ahead" as const, label: t("workspaceChrome.panels.repository.ahead") },
-    ],
-    [t],
-  );
+  const scopes = useHistoryScopeOptions(useBranchGraphSupported(serverId));
   const selected = commits.find((commit) => commit.sha === state.selectedCommitSha);
   const wide = width >= 760;
   const baseIndex = commits.findIndex((commit) => commit.isOnBase);
@@ -187,6 +188,8 @@ export function LegacyRepositoryHistory({
                   />
                   {!wide && selected?.sha === commit.sha ? (
                     <CommitSummary
+                      serverId={serverId}
+                      cwd={cwd}
                       commit={commit}
                       onOpenCommit={onOpenCommit}
                       showFiles
@@ -216,6 +219,8 @@ export function LegacyRepositoryHistory({
             {selected ? (
               <>
                 <CommitSummary
+                  serverId={serverId}
+                  cwd={cwd}
                   commit={selected}
                   onOpenCommit={onOpenCommit}
                   showFiles={false}

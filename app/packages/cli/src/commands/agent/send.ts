@@ -2,7 +2,7 @@
 import { randomUUID } from "node:crypto";
 import { readAmbleEnv } from "@getpaseo/server/daemon-control";
 import { type Command, Option } from "commander";
-import type { AgentActiveTurnBehavior } from "@getpaseo/protocol/messages";
+import type { AgentActiveTurnBehavior, AgentMessageDisposition } from "@getpaseo/protocol/messages";
 import { collectMultiple } from "../../utils/command-options.js";
 import { connectToDaemon } from "../../utils/client.js";
 import type { AgentMessageReceipt } from "@getpaseo/client/internal/daemon-client";
@@ -26,6 +26,8 @@ import { extname, resolve } from "node:path";
 export interface AgentSendResult {
   agentId: string;
   status: "queued" | "sent" | "completed" | "timeout" | "permission" | "error";
+  /** How the host delivered the message when it did not stay queued. */
+  disposition?: AgentMessageDisposition;
   /** What the host applied to an agent's message with a running turn. */
   activeTurnBehavior?: AgentActiveTurnBehavior;
   message: string;
@@ -198,13 +200,16 @@ export function buildNoWaitResult(agentId: string, receipt: AgentMessageReceipt)
   return {
     agentId,
     status: receipt.deliveryStatus ?? "sent",
+    ...(receipt.disposition ? { disposition: receipt.disposition } : {}),
     ...(receipt.activeTurnBehavior ? { activeTurnBehavior: receipt.activeTurnBehavior } : {}),
     message: sendReceiptMessage(receipt),
   };
 }
 
 function sendReceiptMessage(receipt: AgentMessageReceipt): string {
-  if (receipt.deliveryStatus !== "queued") return "Message sent, not waiting for completion";
+  if (receipt.deliveryStatus !== "queued") {
+    return receipt.guidance ?? "Message sent, not waiting for completion";
+  }
   // COMPAT(agentActiveTurnBehaviors): added in v0.17.2, remove after 2027-05-22 once daemon
   // floor >= v0.17.2. Older hosts return no guidance.
   return receipt.guidance ?? "Message queued for delivery after the current turn ends";

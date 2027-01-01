@@ -13,7 +13,7 @@ import { Shortcut } from "@/components/ui/shortcut";
 import { Switch } from "@/components/ui/switch";
 import { useShortcutKeys } from "@/keyboard";
 import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
-import { ComputerStatsSetting, ReplyCostsSetting, TabsSection } from "./built-in-tools-section";
+import { ComputerStatsSetting, ReplyCostsSetting } from "./built-in-tools-section";
 import {
   builtinSidebarNavIcon,
   builtinSidebarNavLabelKey,
@@ -167,7 +167,6 @@ export function SidebarNavSection(): ReactElement {
       {sidebarPlaces(arrangement).map((place) => (
         <SidebarPlaceCard key={place.id} place={place} onMove={move} onSetVisible={setVisible} />
       ))}
-      <TabsSection />
     </>
   );
 }

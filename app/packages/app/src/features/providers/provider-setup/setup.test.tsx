@@ -64,7 +64,9 @@ vi.mock("./use-installation", () => ({
   },
 }));
 // The optional guide has its own focused tests; this suite exercises provider setup RPCs.
-vi.mock("./local-model-guide", () => ({ LocalModelHelp: () => null }));
+vi.mock("./local-model-guide", () => ({
+  useLocalModels: () => ({ open: () => {}, sheets: null }),
+}));
 vi.mock("./installation-help", () => ({
   InstallationHelp: ({ onPress }: { onPress: () => void }) => (
     <button type="button" aria-label="Installation instructions" onClick={onPress}>

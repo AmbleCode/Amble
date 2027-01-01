@@ -65,7 +65,9 @@ vi.mock("@/runtime/host-features", async (original) => ({
 }));
 vi.mock("expo-router", () => ({ useRouter: () => ({ push() {} }) }));
 vi.mock("@/utils/open-external-url", () => ({ openExternalUrl: vi.fn(async () => {}) }));
-vi.mock("./local-model-guide", () => ({ LocalModelHelp: () => null }));
+vi.mock("./local-model-guide", () => ({
+  useLocalModels: () => ({ open: () => {}, sheets: null }),
+}));
 vi.mock("./use-installation", () => ({
   useProviderInstallation: (_host: string, provider: string, installed: () => Promise<void>) => {
     setup.installed = installed;

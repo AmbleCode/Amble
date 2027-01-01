@@ -21,7 +21,6 @@ import {
   type AttachmentEntryActions,
 } from "@/components/compact-attachments/entries";
 import { composerWorkspaceAttachment } from "@/composer/attachments/workspace";
-import { pastedTextFor } from "@/composer/long-paste";
 import { getWorkspaceFileAttachmentKey } from "@/attachments/workspace-file";
 import { getAttachmentKey } from "@/composer/attachments/workspace-cleanup";
 import { getPluginResourcePillContent } from "@/plugins/attachments/pill";
@@ -191,14 +190,12 @@ function describeComposerAttachment(input: DescribeComposerAttachmentInput): Att
   }
   if (attachment.kind === "file") {
     const content = getFilePillContent(attachment.attachment.fileName, t);
-    const pasted = pastedTextFor(attachment.attachment.id) !== undefined;
     return contentEntry({
       key: `file:${attachment.attachment.id}`,
       content,
       kind: fileKind(content.title, content.subtitle),
-      // A long paste can be put back into the text box; other files have nothing to open.
-      open: pasted ? call : null,
-      openLabel: pasted ? t("composer.attachments.showPastedText") : content.title,
+      open: null,
+      openLabel: content.title,
       onRemove: remove,
       removeLabel: labels.removeFile,
       testID: "composer-file-attachment-pill",
