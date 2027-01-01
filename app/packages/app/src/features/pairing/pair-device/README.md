@@ -368,6 +368,15 @@ it stopped on unrelated foundation style findings, with none in this follow-up.
 
 ## Local network settings
 
+On the Devices page these controls sit in the **Access** card under **Ways to connect**, a row
+that follows Paseo's (`devices/ways-to-connect.tsx`, Apache-2.0). Closed, it names the ways that
+are on: `Relay · Local · Tailscale` (or `VPN`), or `Off`. Open, **Local** holds nearby host
+access, app viewing, networks, ports and Save; **Remote** holds the Relay switch, the VPN controls
+and the self-hosted link. Opening the row writes nothing, and unsaved choices survive closing it.
+The row lives in `devices/ways-to-connect-row.tsx`; `host-network.tsx` decides whether this
+connection can reach the computer's network settings. The "Your own VPN" sheet still shows the
+same controls as `ConnectionSettingsPanel`.
+
 The network hooks refresh when their panel/app becomes visible and every 15 seconds
 while visible, scheduling the next read after the previous one finishes. Remote
 reconnection uses the selected-host page's existing visibility gate. Hidden panels
@@ -382,7 +391,7 @@ address**, which reveals the existing selector without choosing or saving a repl
 Save validation and explicit Restart retain their existing owners. Scope, retention
 and evidence: [network status implementation](../../../../../../docs/implementation/network-settings-status-20261013.md).
 
-`ConnectionSettingsPanel` always shows `OwnerLanAccessCard` above the disclosure: a
+The controls always show `OwnerLanAccessCard` above the disclosure: a
 **Nearby host access** switch, its current interface, and an honest state line
 (`Not advertising — <reason>`). Owner LAN discovery is on by default and the daemon picks
 an eligible non-loopback address, preferring a physical LAN adapter over a virtual one.

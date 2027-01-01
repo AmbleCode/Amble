@@ -47,6 +47,8 @@ import {
 } from "@/screens/settings/terminal-profile-edit-modal";
 import { LocalDaemonSection } from "@/desktop/components/desktop-updates-section";
 import { ConnectedDevicesView } from "@/devices";
+import { useSettingsPermissions } from "@/screens/settings/settings-access";
+import { allowsSettingsAction } from "@/screens/settings/settings-destinations";
 import { useActiveRefusalHost } from "@/hosts/host-refusal-sheet-state";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useIsLocalDaemon, useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
@@ -301,6 +303,7 @@ export function HostDevicesPage({
   children?: ReactNode;
 }) {
   const host = useHostProfile(serverId);
+  const permissions = useSettingsPermissions(serverId);
 
   if (!host) {
     return <HostNotFound />;
@@ -309,7 +312,12 @@ export function HostDevicesPage({
   return (
     <View>
       <HostConnectionError serverId={serverId} />
-      <ConnectedDevicesView serverId={serverId}>{children}</ConnectedDevicesView>
+      <ConnectedDevicesView
+        serverId={serverId}
+        canAdminister={allowsSettingsAction(permissions, "hostAdministration")}
+      >
+        {children}
+      </ConnectedDevicesView>
     </View>
   );
 }

@@ -128,6 +128,7 @@ for (const width of [1280, 390]) {
     await expect(page.getByRole("button", { name: "Refresh devices", exact: true })).toBeVisible();
     await expect(page.getByTestId("pair-device-paired-list")).toContainText("This device");
     await expect(page.getByTestId("devices-connected-clients-card")).toHaveCount(0);
+    await page.getByTestId("devices-ways-to-connect-toggle").click();
     await expect(page.getByTestId("connection-settings-panel")).toBeVisible();
     await expect(
       page.getByRole("switch", { name: "Enable nearby full host access" }),
@@ -179,6 +180,7 @@ for (const width of [1280, 390]) {
     await page.getByRole("button", { name: "Save LAN settings", exact: true }).click();
     await expect(page.getByText("Network settings saved.", { exact: true })).toBeVisible();
     await page.reload();
+    await page.getByTestId("devices-ways-to-connect-toggle").click();
     await expect(nearby).toHaveAttribute("aria-checked", "true");
     await nearby.click();
     await page.getByRole("button", { name: "Save LAN settings", exact: true }).click();

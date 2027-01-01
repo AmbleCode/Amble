@@ -3,6 +3,7 @@ export const deviceConnectResources = {
   en: {
     local: "Local",
     remote: "Remote",
+    waysOff: "Off",
     address: "Address",
     showLocalQr: "Show local QR",
     fullAccess: "Same network. Gives full access.",
@@ -37,6 +38,7 @@ export const deviceConnectResources = {
   ar: {
     local: "محلي",
     remote: "عن بُعد",
+    waysOff: "متوقف",
     address: "العنوان",
     showLocalQr: "عرض رمز QR المحلي",
     fullAccess: "الشبكة نفسها. يمنح وصولاً كاملاً.",
@@ -70,6 +72,7 @@ export const deviceConnectResources = {
   es: {
     local: "Local",
     remote: "Remoto",
+    waysOff: "Desactivado",
     address: "Dirección",
     showLocalQr: "Mostrar QR local",
     fullAccess: "Misma red. Da acceso total.",
@@ -107,6 +110,7 @@ export const deviceConnectResources = {
   fr: {
     local: "Local",
     remote: "À distance",
+    waysOff: "Désactivé",
     address: "Adresse",
     showLocalQr: "Afficher le QR local",
     fullAccess: "Même réseau. Donne un accès complet.",
@@ -144,6 +148,7 @@ export const deviceConnectResources = {
   ja: {
     local: "ローカル",
     remote: "リモート",
+    waysOff: "オフ",
     address: "アドレス",
     showLocalQr: "ローカルQRを表示",
     fullAccess: "同じネットワーク。フルアクセスを許可します。",
@@ -180,6 +185,7 @@ export const deviceConnectResources = {
   ko: {
     local: "로컬",
     remote: "원격",
+    waysOff: "꺼짐",
     address: "주소",
     showLocalQr: "로컬 QR 보기",
     fullAccess: "같은 네트워크. 전체 액세스를 허용합니다.",
@@ -213,6 +219,7 @@ export const deviceConnectResources = {
   "pt-BR": {
     local: "Local",
     remote: "Remoto",
+    waysOff: "Desativado",
     address: "Endereço",
     showLocalQr: "Mostrar QR local",
     fullAccess: "Mesma rede. Dá acesso total.",
@@ -248,6 +255,7 @@ export const deviceConnectResources = {
   ru: {
     local: "Локально",
     remote: "Удалённо",
+    waysOff: "Выкл.",
     address: "Адрес",
     showLocalQr: "Показать локальный QR",
     fullAccess: "Та же сеть. Даёт полный доступ.",
@@ -283,6 +291,7 @@ export const deviceConnectResources = {
   uk: {
     local: "Локально",
     remote: "Віддалено",
+    waysOff: "Вимк.",
     address: "Адреса",
     showLocalQr: "Показати локальний QR",
     fullAccess: "Та сама мережа. Дає повний доступ.",
@@ -318,6 +327,7 @@ export const deviceConnectResources = {
   "zh-CN": {
     local: "本地",
     remote: "远程",
+    waysOff: "关闭",
     address: "地址",
     showLocalQr: "显示本地二维码",
     fullAccess: "同一网络。授予完全访问权限。",

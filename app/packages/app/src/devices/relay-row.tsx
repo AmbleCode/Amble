@@ -19,6 +19,25 @@ import { applyRelayChange } from "./relay-change";
 import { RelayServerSheet } from "./relay-server-sheet";
 import { describeRelayRow } from "./relay-state";
 
+/** The Relay state the host reports, shared by the row and the "Ways to connect" summary. */
+export function useLiveRelayStatus(serverId: string, client: DaemonClient | null) {
+  const online = useHostRuntimeSnapshot(serverId)?.connectionStatus === "online";
+  const queryKey = useMemo(() => ["relay-status", serverId], [serverId]);
+  const query = useFetchQuery({
+    queryKey,
+    queryFn: async () => {
+      if (!client) return null;
+      const status = await client.getDaemonStatus({ includeProviders: false });
+      return status.relay ?? null;
+    },
+    enabled: online && client !== null,
+    refetchInterval: (current) => (current.state.data?.state === "connecting" ? 500 : 2_000),
+    staleTimeMs: 0,
+    dataShape: "value",
+  });
+  return { query, queryKey };
+}
+
 /** A host with live relay controls. A row in a `SettingsCard`. */
 export function RelayRow({ serverId }: { serverId: string }) {
   const client = useHostRuntimeClient(serverId);
@@ -30,18 +49,7 @@ function RelayControls({ serverId, client }: { serverId: string; client: DaemonC
   const queryClient = useQueryClient();
   const online = useHostRuntimeSnapshot(serverId)?.connectionStatus === "online";
   const needsPaidPlan = useRelayNeedsPaidPlan(serverId);
-  const queryKey = useMemo(() => ["relay-status", serverId], [serverId]);
-  const query = useFetchQuery({
-    queryKey,
-    queryFn: async () => {
-      const status = await client.getDaemonStatus({ includeProviders: false });
-      return status.relay ?? null;
-    },
-    enabled: online,
-    refetchInterval: (current) => (current.state.data?.state === "connecting" ? 500 : 2_000),
-    staleTimeMs: 0,
-    dataShape: "value",
-  });
+  const { query, queryKey } = useLiveRelayStatus(serverId, client);
   const refresh = useCallback(
     () => queryClient.invalidateQueries({ queryKey }),
     [queryClient, queryKey],

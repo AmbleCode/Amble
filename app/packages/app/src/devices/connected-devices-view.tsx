@@ -36,7 +36,10 @@ import {
 } from "./device-display";
 import { DaemonPasswordSheet } from "./daemon-password-sheet";
 import { permissionItems } from "./permission-names";
-import { RelaySwitchRow, useRelaySwitchSupported } from "./relay-switch-row";
+import { useRelaySwitchSupported } from "./relay-switch-row";
+import { WaysToConnectRow } from "./ways-to-connect-row";
+import { useHostNetworkScope, type HostNetworkScope } from "@/features/pairing/pair-device";
+import { settingsStyles } from "@/styles/settings";
 import { formatConnectedDuration, summarizePermissions } from "./scope-summary";
 
 const UPDATES_DOCS_URL = "https://www.amblecode.com/docs/updates.html";
@@ -479,14 +482,36 @@ function ClientsOnlyList({
   );
 }
 
+function describePassword(t: TFunction, managedByEnv: boolean, configured: boolean) {
+  if (managedByEnv) {
+    return {
+      summary: t("devices.access.passwordEnvSummary"),
+      hint: t("devices.access.passwordEnvHint"),
+    };
+  }
+  if (configured) {
+    return {
+      summary: t("devices.access.passwordSetSummary"),
+      hint: t("devices.access.passwordSetHint"),
+    };
+  }
+  return {
+    summary: t("devices.access.passwordNotSetSummary"),
+    hint: t("devices.access.passwordNotSetHint"),
+  };
+}
+
 function DevicesAccessSection({
   serverId,
   isOnline,
   serverInfo,
+  network,
 }: {
   serverId: string;
   isOnline: boolean;
   serverInfo: DaemonServerInfo | null;
+  /** Null unless this person can reach the computer's network settings from here. */
+  network: HostNetworkScope | null;
 }) {
   const { t } = useTranslation();
   const [passwordSheetMode, setPasswordSheetMode] = useState<"set" | "change" | null>(null);
@@ -506,35 +531,33 @@ function DevicesAccessSection({
     (serverInfo.permissions.includes("daemon.manage") &&
       serverInfo.permissions.includes("access.manage"));
 
-  if (!isOnline || !supportsPasswordManagement || !canManagePassword) {
+  const showPassword = isOnline && supportsPasswordManagement && canManagePassword;
+  const relaySwitch = useRelaySwitchSupported(serverId) && isOnline;
+  if (!showPassword && !relaySwitch && !network) {
     return null;
   }
 
-  let passwordSummary: string;
-  let passwordHint: string;
-  if (passwordManagedByEnv) {
-    passwordSummary = t("devices.access.passwordEnvSummary");
-    passwordHint = t("devices.access.passwordEnvHint");
-  } else if (passwordConfigured) {
-    passwordSummary = t("devices.access.passwordSetSummary");
-    passwordHint = t("devices.access.passwordSetHint");
-  } else {
-    passwordSummary = t("devices.access.passwordNotSetSummary");
-    passwordHint = t("devices.access.passwordNotSetHint");
-  }
+  const password = describePassword(t, passwordManagedByEnv, passwordConfigured);
 
   return (
     <>
       <SettingsSection title={t("devices.access.title")}>
         <SettingsCard testID="devices-access-card">
-          <SettingsDetailRow
-            label={t("devices.access.passwordLabel")}
-            summary={passwordSummary}
-            hint={passwordHint}
-            disabled={passwordManagedByEnv}
-            onPress={handleOpenPasswordSheet}
-            testID="devices-password-row"
-          />
+          {showPassword ? (
+            <SettingsDetailRow
+              label={t("devices.access.passwordLabel")}
+              summary={password.summary}
+              hint={password.hint}
+              disabled={passwordManagedByEnv}
+              onPress={handleOpenPasswordSheet}
+              testID="devices-password-row"
+            />
+          ) : null}
+          {relaySwitch || network ? (
+            <View style={showPassword ? settingsStyles.rowBorder : undefined}>
+              <WaysToConnectRow serverId={serverId} network={network} relaySwitch={relaySwitch} />
+            </View>
+          ) : null}
         </SettingsCard>
       </SettingsSection>
       <DaemonPasswordSheet
@@ -547,26 +570,22 @@ function DevicesAccessSection({
   );
 }
 
-/** The Relay switch. Choosing a relay link turns it on; this is where to turn it off. */
-function DevicesRelaySection({ serverId, isOnline }: { serverId: string; isOnline: boolean }) {
-  const { t } = useTranslation();
-  const supported = useRelaySwitchSupported(serverId);
-  if (!isOnline || !supported) return null;
-  return (
-    <SettingsSection title={t("devices.relay.title")}>
-      <SettingsCard testID="devices-relay-card">
-        <RelaySwitchRow serverId={serverId} />
-      </SettingsCard>
-    </SettingsSection>
-  );
+/** Only someone who administers the computer looks for its network settings. */
+function AdministeredAccessSection(
+  props: Omit<Parameters<typeof DevicesAccessSection>[0], "network">,
+) {
+  const network = useHostNetworkScope(props.serverId);
+  return <DevicesAccessSection {...props} network={network} />;
 }
 
 /** `children` is the pairing section, which draws the list once it can manage paired devices. */
 export function ConnectedDevicesView({
   serverId,
+  canAdminister = false,
   children,
 }: {
   serverId: string;
+  canAdminister?: boolean;
   children?: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -647,8 +666,20 @@ export function ConnectedDevicesView({
   return (
     <DeviceListContext.Provider value={page}>
       <View>
-        <DevicesAccessSection serverId={serverId} isOnline={isOnline} serverInfo={serverInfo} />
-        <DevicesRelaySection serverId={serverId} isOnline={isOnline} />
+        {canAdminister ? (
+          <AdministeredAccessSection
+            serverId={serverId}
+            isOnline={isOnline}
+            serverInfo={serverInfo}
+          />
+        ) : (
+          <DevicesAccessSection
+            serverId={serverId}
+            isOnline={isOnline}
+            serverInfo={serverInfo}
+            network={null}
+          />
+        )}
         {claims ? null : (
           <>
             <ClientsOnlyList
