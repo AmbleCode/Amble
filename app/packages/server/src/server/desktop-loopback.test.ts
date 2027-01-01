@@ -1,10 +1,11 @@
 import { request as httpRequest, createServer, type Server } from "node:http";
 import pino from "pino";
 import { afterEach, describe, expect, test } from "vitest";
+import { WebSocket } from "ws";
 import { createPaseoDaemon } from "./bootstrap.js";
 import { BuiltinPluginLoader } from "./plugins/builtin/index.js";
 import { BundledAddonLoader } from "./plugins/builtin/addons.js";
-import { startDesktopLoopback, wantsDesktopLoopback } from "./desktop-loopback.js";
+import { desktopLoopbackPort, startDesktopLoopback } from "./desktop-loopback.js";
 import { desktopDaemonListen } from "./desktop-daemon-listen.js";
 import { hashDaemonPassword } from "./auth.js";
 import { createTestPaseoDaemon } from "./test-utils/paseo-daemon.js";
@@ -32,6 +33,24 @@ function get(port: number, path: string, headers: Record<string, string> = {}) {
 
 const upgrade = { connection: "Upgrade", upgrade: "websocket" };
 
+/** What a client that offers no password gets for its greeting. */
+function greet(port: number) {
+  return new Promise<"admitted" | "refused">((resolve, reject) => {
+    const socket = new WebSocket(`ws://127.0.0.1:${port}/ws`);
+    socket.on("open", () =>
+      socket.send(
+        JSON.stringify({ type: "hello", clientId: "probe", clientType: "cli", protocolVersion: 1 }),
+      ),
+    );
+    socket.on("message", () => {
+      resolve("admitted");
+      socket.close();
+    });
+    socket.on("close", () => resolve("refused"));
+    socket.on("error", reject);
+  });
+}
+
 async function target(): Promise<Server> {
   const server = createServer((_request, response) => response.end("ok"));
   server.on("upgrade", (_request, socket) =>
@@ -41,38 +60,23 @@ async function target(): Promise<Server> {
 }
 
 describe("the loopback port beside a desktop host's pipe", () => {
-  test("answers only the health check until a password is set", async () => {
-    let password = false;
-    const loopback = await startDesktopLoopback({
-      target: await target(),
-      hasPassword: () => password,
-      isPreviewHost: (host) => host === "web--repo.example.com",
-      port: 0,
-      logger,
-    });
+  test("hands every request and upgrade to the daemon's server", async () => {
+    const loopback = await startDesktopLoopback({ target: await target(), port: 0, logger });
     if (!loopback) throw new Error("no port");
     cleanups.push(() => loopback.close());
 
-    expect(await get(loopback.port, "/api/health")).toBe(200);
-    expect(await get(loopback.port, "/api/status")).toBe(403);
-    expect(await get(loopback.port, "/ws", upgrade)).toBe(403);
-    expect(await get(loopback.port, "/api/health", upgrade)).toBe(403);
-    password = true;
     expect(await get(loopback.port, "/api/status")).toBe(200);
     expect(await get(loopback.port, "/ws", upgrade)).toBe(101);
-    // Previews are served before authentication, so never through this port.
-    expect(await get(loopback.port, "/", { host: "web--repo.example.com" })).toBe(403);
-    expect(await get(loopback.port, "/", { host: "web--repo.localhost:6777" })).toBe(403);
-    expect(await get(loopback.port, "/ws", { ...upgrade, host: "web--repo.localhost" })).toBe(403);
+    expect(await get(loopback.port, "/", { host: "web--repo.localhost:6777" })).toBe(200);
   });
 
   test("only a desktop-managed host on a pipe or socket adds it, unless turned off", () => {
     const desktop = { desktopManaged: true, listenType: "pipe" as const, setting: undefined };
-    expect(wantsDesktopLoopback(desktop)).toBe(true);
-    expect(wantsDesktopLoopback({ ...desktop, listenType: "socket" })).toBe(true);
-    expect(wantsDesktopLoopback({ ...desktop, listenType: "tcp" })).toBe(false);
-    expect(wantsDesktopLoopback({ ...desktop, desktopManaged: false })).toBe(false);
-    expect(wantsDesktopLoopback({ ...desktop, setting: "0" })).toBe(false);
+    expect(desktopLoopbackPort(desktop)).toBe(6777);
+    expect(desktopLoopbackPort({ ...desktop, listenType: "socket" })).toBe(6777);
+    expect(desktopLoopbackPort({ ...desktop, listenType: "tcp" })).toBeNull();
+    expect(desktopLoopbackPort({ ...desktop, desktopManaged: false })).toBeNull();
+    expect(desktopLoopbackPort({ ...desktop, setting: "0" })).toBeNull();
   });
 
   test("a taken port is reported and left alone", async () => {
@@ -85,8 +89,6 @@ describe("the loopback port beside a desktop host's pipe", () => {
     expect(
       await startDesktopLoopback({
         target: await target(),
-        hasPassword: () => true,
-        isPreviewHost: () => false,
         port: address.port,
         logger,
       }),
@@ -127,20 +129,32 @@ describe("the loopback port beside a desktop host's pipe", () => {
       cleanups.push(() => daemon.stop());
       await daemon.start();
 
-      expect(await get(port, "/api/health")).toBe(200);
-      // Owner routes stay on the private endpoint, and a foreign Host is still refused.
       const authorization: Record<string, string> = password
         ? { authorization: `Bearer ${password}` }
         : {};
+      const websocket = {
+        ...upgrade,
+        "sec-websocket-version": "13",
+        "sec-websocket-key": "dGhlIHNhbXBsZSBub25jZQ==",
+      };
+      // Owner routes stay on the private endpoint.
       expect(await get(port, "/api/remote-access/status", authorization)).toBe(403);
-      expect(await get(port, "/api/status", { ...authorization, host: "evil.example" })).toBe(403);
+      // DNS rebinding and foreign pages are refused, with or without the password.
+      const foreignHost = { ...authorization, host: "evil.example" };
+      expect(await get(port, "/api/status", foreignHost)).toBe(403);
+      expect(await get(port, "/ws", { ...websocket, ...foreignHost })).toBe(403);
+      const foreignOrigin = { ...authorization, origin: "https://evil.example" };
+      expect(await get(port, "/ws", { ...websocket, ...foreignOrigin })).toBe(403);
+      const ownOrigin = { ...authorization, origin: `http://localhost:${port}` };
+      expect(await get(port, "/ws", { ...websocket, ...ownOrigin })).toBe(101);
+
+      expect(await get(port, "/api/status", authorization)).toBe(200);
       if (password) {
         expect(await get(port, "/api/status")).toBe(401);
         expect(await get(port, "/api/status", { authorization: "Bearer wrong" })).toBe(401);
-        expect(await get(port, "/api/status", authorization)).toBe(200);
+        expect(await greet(port)).toBe("refused");
       } else {
-        expect(await get(port, "/api/status")).toBe(403);
-        expect(await get(port, "/ws", upgrade)).toBe(403);
+        expect(await greet(port)).toBe("admitted");
       }
     },
     60_000,

@@ -659,11 +659,11 @@ import { terminateWithTreeKill } from "../utils/tree-kill.js";
 import { withTimeout } from "../utils/promise-timeout.js";
 import { isHostnameAllowed, type HostnamesConfig } from "./hostnames.js";
 import {
+  desktopLoopbackOrigins,
+  desktopLoopbackPort,
   startDesktopLoopback,
-  wantsDesktopLoopback,
   type DesktopLoopback,
 } from "./desktop-loopback.js";
-import { DEFAULT_DAEMON_PORT } from "./daemon-config-layout.js";
 import {
   createRequireBearerMiddleware,
   extractHttpBearerToken,
@@ -1906,6 +1906,14 @@ async function assembleAmbleDaemon({
     mcpServerRoutes(req, res, next);
   });
 
+  // A desktop host's pipe or socket cannot be forwarded or opened in a browser.
+  const loopbackPort = desktopLoopbackPort({
+    desktopManaged: config.desktopManaged,
+    listenType: listenTarget.type,
+    setting: readAmbleEnv(process.env, "DESKTOP_LOOPBACK"),
+    port: config.desktopLoopbackPort,
+  });
+
   // CORS - credentialed access only for the exact origins this host trusts.
   const fixedAllowedOrigins = [
     // Packaged desktop renderers use the custom paseo:// protocol scheme.
@@ -1918,6 +1926,7 @@ async function assembleAmbleDaemon({
           `http://127.0.0.1:${listenTarget.port}`,
         ]
       : []),
+    ...desktopLoopbackOrigins(loopbackPort),
   ];
   const allowedOrigins = new Set([...config.corsAllowedOrigins, ...fixedAllowedOrigins]);
   daemonConfigStore.onFieldChange("cors.allowedOrigins", (value) => {
@@ -5441,22 +5450,6 @@ async function assembleAmbleDaemon({
     return mcpBaseUrl;
   }
 
-  const startLoopbackBesidePipe = async (): Promise<DesktopLoopback | null> => {
-    const wanted = wantsDesktopLoopback({
-      desktopManaged: config.desktopManaged,
-      listenType: listenTarget.type,
-      setting: readAmbleEnv(process.env, "DESKTOP_LOOPBACK"),
-    });
-    if (!wanted) return null;
-    return startDesktopLoopback({
-      target: httpServer,
-      hasPassword: () => Boolean(passwordStore.getPasswordHash()),
-      isPreviewHost: (host) => serviceProxy.ownsUpgradeHost(host),
-      port: config.desktopLoopbackPort ?? DEFAULT_DAEMON_PORT,
-      logger,
-    });
-  };
-
   const start = async () => {
     let mainStarted = false;
     try {
@@ -6120,8 +6113,11 @@ async function assembleAmbleDaemon({
         });
       }
 
-      // A desktop host's pipe or socket cannot be forwarded or opened in a browser.
-      desktopLoopback = await startLoopbackBesidePipe();
+      desktopLoopback = await startDesktopLoopback({
+        target: httpServer,
+        port: loopbackPort,
+        logger,
+      });
 
       // Start speech service after listening so synchronous Sherpa native
       // model loading doesn't block the server from accepting connections.
