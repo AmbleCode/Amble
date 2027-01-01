@@ -151,7 +151,7 @@ await firstUse("MCP client", async () => {
     clientName: "lazy-dependencies",
   });
   try {
-    const result = await connection.callTool("paseo_roundtrip_text", { text: "hi" });
+    const result = await connection.callTool("amble_roundtrip_text", { text: "hi" });
     return result.content;
   } finally {
     await connection.close();
