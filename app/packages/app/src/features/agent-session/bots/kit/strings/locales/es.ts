@@ -592,8 +592,6 @@ export const es: Readonly<Record<Source, string>> = {
   "Nothing needs you right now": "Nada necesita tu intervención ahora",
   "Could not change {{name}}'s schedule. Nothing changed.":
     "No se pudo cambiar la programación de {{name}}. No se cambió nada.",
-  "Your bots will appear here.": "Tus Bots aparecerán aquí.",
-  "Create a bot to start.": "Crea un Bot para empezar.",
   "Draft: {{text}}": "Borrador: {{text}}",
   "Start a conversation": "Inicia una conversación",
   "Open bot: {{name}}. {{status}}": "Abrir Bot: {{name}}. {{status}}",

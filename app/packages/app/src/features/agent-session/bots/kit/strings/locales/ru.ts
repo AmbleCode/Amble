@@ -595,8 +595,6 @@ export const ru: Readonly<Record<Source, string>> = {
   "Nothing needs you right now": "Сейчас вас никто не ждёт",
   "Could not change {{name}}'s schedule. Nothing changed.":
     "Не удалось изменить расписание {{name}}. Ничего не изменено.",
-  "Your bots will appear here.": "Здесь появятся ваши боты.",
-  "Create a bot to start.": "Создайте бота, чтобы начать.",
   "Draft: {{text}}": "Черновик: {{text}}",
   "Start a conversation": "Начать разговор",
   "Open bot: {{name}}. {{status}}": "Открыть бота: {{name}}. {{status}}",

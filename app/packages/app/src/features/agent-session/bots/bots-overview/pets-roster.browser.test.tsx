@@ -211,11 +211,10 @@ const text = (container: HTMLElement) => container.textContent ?? "";
 const spoken = (container: HTMLElement, id: string) =>
   container.querySelector(`[data-testid="bot-${id}"] [role="button"]`)?.getAttribute("aria-label");
 
-test.each(WIDTHS)("empty roster keeps the create hint and New bot at %ipx", async (width) => {
+test.each(WIDTHS)("empty roster shows no placeholder and keeps New bot at %ipx", async (width) => {
   const { container } = await mount(width, makeData(0));
-  await expect.element(page.getByTestId("bot-roster-empty")).toBeVisible();
-  expect(text(container)).toContain("Your bots will appear here.");
-  expect(text(container)).toContain("Create a bot to start.");
+  expect(container.querySelector('[data-testid="bot-roster"]')).toBeNull();
+  expect(text(container)).not.toContain("Your bots will appear here.");
   await expect.element(page.getByRole("button", { name: "New bot" })).toBeEnabled();
   expect(container.querySelector('[data-testid="bot-hub-needs"]')).toBeNull();
   expect(container.querySelector('[data-testid="bot-hub-clear"]')).toBeNull();

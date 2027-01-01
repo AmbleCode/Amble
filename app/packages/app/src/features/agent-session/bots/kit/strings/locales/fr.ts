@@ -601,8 +601,6 @@ export const fr: Readonly<Record<Source, string>> = {
   "Nothing needs you right now": "Rien n’a besoin de vous pour le moment",
   "Could not change {{name}}'s schedule. Nothing changed.":
     "Impossible de modifier la planification de {{name}}. Rien n'a changé.",
-  "Your bots will appear here.": "Vos Bots apparaîtront ici.",
-  "Create a bot to start.": "Créez un Bot pour commencer.",
   "Draft: {{text}}": "Brouillon : {{text}}",
   "Start a conversation": "Démarrer une conversation",
   "Open bot: {{name}}. {{status}}": "Ouvrir le Bot : {{name}}. {{status}}",

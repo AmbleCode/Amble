@@ -513,3 +513,29 @@ test.each([320, 375, 390])(
 function card0Text() {
   return page.getByTestId("bot-needs-n0").element().textContent;
 }
+
+test("with no Bots the message box heads the page and there is no placeholder", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  await page.viewport(390, 844);
+  setFacts();
+  const container = document.createElement("div");
+  container.style.cssText = "height:100vh;display:flex;flex-direction:column";
+  document.body.append(container);
+  const root = createRegistriesRoot(container);
+  const none = { ...data, dots: [], projects: [], chats: [] };
+  try {
+    await act(async () =>
+      root.render(
+        <BotMentionProvider router={{ bots: [], route: vi.fn() }}>
+          <BotsOverview data={none} selectDot={noop} editDot={noop} newDot={noop} />
+        </BotMentionProvider>,
+      ),
+    );
+    await expect.element(page.getByTestId("bot-home-start")).toBeVisible();
+    expect(container.querySelector('[data-testid="bot-roster"]')).toBeNull();
+    expect(container.textContent).not.toContain("Your bots will appear here.");
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+  }
+});
