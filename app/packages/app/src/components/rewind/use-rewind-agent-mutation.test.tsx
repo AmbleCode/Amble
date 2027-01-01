@@ -178,7 +178,7 @@ test("keeps the restored pictures from clean-up until they are back in the draft
       messageId: "message",
       client,
       images: undefined,
-      inlineImages: [{ mimeType: "image/png", data: "aGk=" }],
+      inlineImages: [{ id: "inline", mimeType: "image/png", data: "aGk=" }],
       attachments: undefined,
     });
     return null;
