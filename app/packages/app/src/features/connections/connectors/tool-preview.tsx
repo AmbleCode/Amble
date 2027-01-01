@@ -107,9 +107,7 @@ export function AppToolNames({
       </Text>
       {tools.length > 0 ? <ToolNameList tools={tools} /> : null}
       {more > 0 ? (
-        <Text style={styles.muted}>
-          {connectorText(t, "toolsMoreInDocs", { name, count: more })}
-        </Text>
+        <Text style={styles.muted}>{connectorText(t, "toolsMoreHidden", { count: more })}</Text>
       ) : null}
     </View>
   );
