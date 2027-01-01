@@ -103,11 +103,6 @@ negotiated feature support, connection and route visibility. No app starts or
 invitation is created during detection. Other-workspace and late responses
 cannot supply the current project's app state.
 
-`WorkspacePreviewPicker` is a controlled sheet with no trigger of its own. The
-workspace keeps this owner mounted and opens it from the Previews row of the
-header's workspace menu, on wide and compact headers alike, when the workspace
-has scripts. Its existing source, local build model, choices, validation and
-launch owners remain intact. Hidden workspaces hide the sheet.
 See the [header record](../../../../../../docs/implementation/contextual-header-20261016.md).
 
 ## Device-size catalog and custom templates (2026-10-11)
@@ -462,9 +457,17 @@ existing web preview and Agent/Studio surfaces remain unchanged. Browser checks 
 panel's platform filtering, rebuild/reopen and stale lifecycle behavior; installed-client
 paired acceptance is tracked separately.
 
-## Saved preview sets
+## The Previews screen (removed in 0.2.10)
 
-The desktop workspace header keeps a split Open app button beside the preview-set picker.
+The Previews sheet, its saved preview sets and its Built apps tab were removed at the owner's
+request (2026-12-31). The viewer's device-size picker covers switching sizes. Apps start from the
+header command button and the Scripts menu; Built apps stay in the Explorer's Publish tab, Share app
+and the host; Remote Desktop and saved remote apps stay on the Remote Desktop screen. Preview sets
+saved on a device are no longer read.
+
+## Header commands
+
+The desktop workspace header keeps a split Open app button.
 Its main action runs the selected workspace command; the arrow lists every command.
 Choosing a name changes the main action without starting it. Service rows retain their
 stop, restart, output and terminal controls. Selection is local to this mounted workspace;
@@ -492,7 +495,7 @@ frontend terminal. See [retention and verification](../../../../../../docs/imple
 When a host script snapshot reports that the selected service stopped during launch, the
 mobile error names that script, its exit code when known, and the diagnostic code. The
 chooser keeps the message selectable and retains its per-script agent repair entry point;
-service output remains in Previews and tools. Recognized error codes may identify an occupied
+service output remains in Tools. Recognized error codes may identify an occupied
 port, while the port number comes only from the structured host script snapshot. Arbitrary
 output and host errors are not displayed. Connection, access and missing
 service failures use distinct guidance without being described as script exits. Changing
@@ -523,41 +526,12 @@ separate provenance audit reports 45 unreconciled files in the shared worktree, 
 the already-modified workspace screen; this is not release-source acceptance. Evidence:
 root `output/header-command-20260914-r0dwmT`. Installed clients were not rebuilt or replaced.
 
-The workspace header's Previews menu row opens the Run and switch previews picker; the
-Studio preview rail does not carry its own, so one place owns selection.
-Mobile includes the picker in Previews and tools. Each named entry chooses either a browser
-app service with a responsive/fixed screen size, or an existing desktop app command.
-Desktop & Mobile is the initial set;
-Edit set and New set save project display preferences on this device, scoped by host and
-project. No command, credential, URL or local development pairing is stored in a set.
-The editor uses the same size for its fields, selectors and actions: `sm` on desktop,
-`md` on compact layouts. The Script/Both/Native layout switch uses the toolbar's `xs`
-tier on desktop and retains `md` touch targets in compact layouts.
-
-Sheet subtitles are caller-owned React nodes: use themed `Text`, not a bare string,
-so native text rules and theme colors both apply. The picker header has a focused
-browser regression for its visible secondary text and typography.
-
-`targets/index.tsx` owns the picker and editor. Its bounded browser launch action delegates to
-`startProjectPreview`, reuses each service, waits for health, and opens the set without
-stopping other services. Cancel, workspace changes and unmount suppress later starts and
-selection. Existing service controls retain restart, stop, command output and terminals.
-`open-preview.ts` uses the workspace layout and browser stores to retain a distinct tab
-per entry, including two sizes of the same app. Named tabs retain URL/history when
-switching. Private viewers restore the saved dimensions after their lease is acquired.
-
-Desktop targets delegate to the existing `startWorkspaceScript` command lifecycle after
-rechecking type and running status. They never enter the browser opener. Local Electron
-clients can launch them in the app's own window; phones and remote clients skip these
-targets when running a set. The host still enforces normal command authorization.
-
 AmbleCode's root `desktop` command launches the real Electron host with `--preview`; `mobile`
 is the browser client used by Mobile. The launcher attaches to the executing host's
 home (or the saved development selection when launched directly), requires existing
 configuration, retains a separate Chromium profile and uses a separate Metro port. It
 does not overwrite the normal launch selection. Browser guests keep their existing
-restricted bridge. Unedited saved generated defaults upgrade to this pair; customized
-sets remain unchanged and can select their view type in Edit set.
+restricted bridge.
 
 AmbleCode's isolated startup menu uses `backend-test` with `mobile-test` for the
 shared web/phone renderer and `desktop-test` for the Electron presentation overlay
@@ -619,7 +593,7 @@ Workspace changes cancel pending attachment/focus and remove an uncommitted imag
 Native screenshot requests use the existing authorized workspace event boundary;
 they are never diagnostic telemetry.
 
-The mobile Previews and tools sheet exposes Screenshot, Crop screenshot and
+The mobile Tools sheet exposes Screenshot, Crop screenshot and
 Preview errors. On Android, Screenshot and Crop ask the admitted viewer for a live
 capture through the platform bridge (`capturePreviewViewport`, which posts the
 broker's `CAPTURE` command) and `canCapturePreviewViewport` hides both rows where no
@@ -740,8 +714,7 @@ mode onto each service's `WorkspaceScriptPayload` (`backendMode`), omitting it f
 projects. When the host advertises `previewPerClientInstances`, every open path routes a
 `per-client` app to the authenticated private viewer instead of the shared service:
 `launchWorkspacePreview` (header, new-workspace Build), the phone
-`MobileDevelopmentIndicator`, the scripts menu (`onOpenPerClientPreview`), preview sets
-(`targets/run.ts` + `targets/open.ts`), and the deferred Studio pane
+`MobileDevelopmentIndicator`, the scripts menu (`onOpenPerClientPreview`) and the deferred Studio pane
 (`desktop/browser/panel.tsx` opens the remote session after explicit Start preview). The host
 starts or reuses that client's own instance and stops it when the last viewer for it goes
 away. `startProjectPreview` still refuses a `per-client` service with
@@ -760,17 +733,8 @@ scripts list.
 
 ## Project apps and Remote Desktop
 
-Project scripts and preview sets remain in the workspace Scripts and
-Run and switch previews controls. Those controls keep the existing command
-runner, shared/per-client preview opener, native command behavior, Studio tabs
-and full-screen presentation lifecycle.
-
-As of 2026-10-02, Remote Desktop opens computer screens and saved streamable apps
-directly (ADR-0047). It no longer mounts `local-targeted/`, whose older chooser
-source and model tests are retained without an active product entry. The
-ADR-0040 shortcut that automatically presented an open project preview when
-entering Remote Desktop is retired. Existing preview tabs, saved sets and
-running scripts are not changed by the entry correction.
+Project scripts remain in the workspace Scripts controls. Remote Desktop opens computer screens
+and saved streamable apps directly (ADR-0047).
 
 ## Studio presentation
 
@@ -794,7 +758,7 @@ portal below the right panel; expansion restores its center bounds. Expanded pre
 the available area when Responsive is selected; fixed device sizes scale to fit while
 retaining their logical viewport.
 Compact presentation follows the viewport, not the platform. At phone widths the shared
-modal sheets (quick app launcher, Previews and tools, preview sets) present as bottom
+modal sheets (quick app launcher, Tools) present as bottom
 sheets in a preview webview and in a plain browser, matching the phone build; changing
 the device size across the 720-pixel compact breakpoint switches the presentation on the
 fly. The Electron host renderer is the exception: its `webOverlay` sheets keep the
@@ -898,7 +862,7 @@ releases its resources, while switching layout preserves apps and drafts.
 
 The start screen's Script picker lists service scripts, running status and the
 device-local default. Picking, Make default and Clear never start a script. The
-validated default-script store uses the same host/project key as preview sets;
+validated default-script store is keyed by host and project;
 its storage name is amble-preview-default-script-v1. A removed default is explained
 and falls back to ordinary service selection. Starting a script when no default
 is saved saves its name for the project on this device. An explicitly named tab
@@ -929,33 +893,6 @@ for existing ownership and installed acceptance limits, and the
 for that earlier feature's retention map and outstanding focused acceptance.
 The [October 5 chooser record](../../../../../../docs/releases/history/2026-10-05-preview-chooser.md)
 supersedes its automatic-start behavior and records current verification.
-
-## Built apps in Previews
-
-The picker composes Development and Built apps through `targets/sources.tsx`.
-Built apps reuses the local-publish public panel and a retained model; its build,
-history, recovery and destructive guards remain with that owner. Publishing
-capability and permission gate management. Owners and approved developers can
-test a ready selected build from Share app's Preview selected app action.
-`viewing/index.ts` exposes the UI-free exact opener without importing the picker.
-See the [selection record](../../../../../../docs/implementation/viewer-app-choice-20261003.md).
-
-Built apps is the first, recommended category and the initial category when
-supported and permitted. Development remains reachable beside it. Switching or
-dismissing the picker preserves both owners' state and never runs a build.
-
-## Guided review controls (v0.1.6 source)
-
-Both Full and Simplified retain the same chooser through the Previews row in
-the workspace header menu, without the Try app or selected-source/status toolbar
-labels.
-Screenshot, help, stop and expansion
-retain their existing owners. Tests and Start commands share Development tools in
-Guided; the toolbar owns the test action's pending request guard outside the
-disclosure, retaining it when closed and across experience-mode changes.
-Developer sees the controls directly. Native previews retain their separate toolbar
-and lifecycle. Fresh browser/runtime verification is pending the resource window;
-see the [Guided record](../../../../../../docs/implementation/guided-beginner-experience-v017-20261004.md).
 
 ## Retained preview countdown — 2026-10-07
 

@@ -287,6 +287,8 @@ export type AgentPromptInput = string | AgentPromptContentBlock[];
 export interface AgentImageInputFiles {
   materialize(image: { data: string; mimeType: string }): { path: string };
   assertActive(): void;
+  /** The host cannot make private files; the provider writes its own, as Paseo does. */
+  readonly privateFilesUnavailable?: boolean;
   /** Host-private write/receipt lifecycle; an irreversible write is not acceptance. */
   finalWrite?: {
     write(turnId: string, write: () => void): void;

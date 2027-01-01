@@ -42,6 +42,7 @@ import {
   ConnectorHero,
   ConnectorToolPermissionsCard,
 } from "./sheet-parts";
+import { AppToolNames } from "./tool-preview";
 import { ConnectorDeviceCode, ConnectorRepositoryAccess } from "./device-sign-in";
 import { ConnectorSetup } from "./setup-steps";
 import {
@@ -137,6 +138,7 @@ function useConnectorSheetPermissions({
   );
   return {
     toolsLoading: toolsState.state.kind === "loading",
+    tools: loadedTools,
     totalTools: loadedTools?.length ?? 0,
     groups,
     rulesSupported: toolPerms.supported,
@@ -764,6 +766,7 @@ export function ConnectorSheet({
         ) : null}
         {!view.hasConnectedLayout ? <ConnectorPermissions definition={definition} /> : null}
         <ConnectorDetails definition={definition} onOpenAccount={onOpenAccount} />
+        <AppToolNames connectorId={definition.id} name={definition.name} liveTools={perms.tools} />
       </View>
     </AdaptiveModalSheet>
   );

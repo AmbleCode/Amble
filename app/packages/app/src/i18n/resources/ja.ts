@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { heldQueueResources } from "./held-queue";
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { pluginSettings } from "./plugin-settings";
@@ -2245,7 +2246,7 @@ export const ja: TranslationResources = {
     waysToConnect: "接続方法",
     addDevice: {
       title: "デバイスを追加",
-      hint: "フルアクセスか共有アプリのみを選び、招待を送ります。",
+      hint: "できることを選んでから、招待を送ります。",
     },
     docs: "ドキュメント",
     docsAccessibility: "接続のドキュメントを開く",
@@ -3693,6 +3694,12 @@ export const ja: TranslationResources = {
         ssh: "SSH",
         direct: "ダイレクト",
         routed: "経由",
+        localOwner: "ローカル所有者リンク",
+        localApp: "ローカルアプリリンク",
+      },
+      connectionHints: {
+        localOwner: "あなたのユーザーアカウント専用",
+        localApp: "Amble の標準ローカル接続",
       },
       connections: {
         title: "接続",
@@ -4265,6 +4272,7 @@ export const ja: TranslationResources = {
     noProviders: "利用可能なトンネルプロバイダーがありません。",
     retry: "再試行",
   },
+  hostedConnector: hostedConnector.ja,
   mcpServer: mcpServer.ja,
 
   publicLinks: publicLinkResources["ja"],

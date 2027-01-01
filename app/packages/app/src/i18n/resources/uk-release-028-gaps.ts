@@ -345,6 +345,12 @@ export const ukRelease028Gaps = {
         localSocket: "Локальний сокет",
         localPipe: "Локальний канал",
         localhost: "Localhost",
+        localOwner: "Локальний зв’язок власника",
+        localApp: "Локальний зв’язок застосунку",
+      },
+      connectionHints: {
+        localOwner: "Лише для вашого облікового запису",
+        localApp: "Звичайне локальне підключення Amble",
       },
       workspaces: {
         archiveAfterMerge: {

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import net from "node:net";
 
 export type HostnamesConfig = true | string[] | undefined;
@@ -71,6 +72,12 @@ export function isHostnameAllowed(
     if (matchesHostnamePattern(hostname, pattern)) return true;
   }
   return false;
+}
+
+/** Exact match of a raw Host header against one hostname: no patterns and no defaults. */
+export function isSameHostname(hostHeader: string | undefined, hostname: string): boolean {
+  const requested = hostHeader ? parseHostnameFromHostHeader(hostHeader) : null;
+  return requested !== null && requested === normalizeHostname(hostname);
 }
 
 export function mergeHostnames(values: Array<HostnamesConfig>): HostnamesConfig {

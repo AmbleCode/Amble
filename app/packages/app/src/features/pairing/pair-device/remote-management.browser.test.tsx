@@ -241,9 +241,7 @@ test.each([320, 390, 1100])("legacy device list fits %ipx in both themes", async
           ([input]) => input.action === "approve",
         ).length;
         await act(async () => requestAddDevice());
-        await expect
-          .element(page.getByRole("textbox", { name: "Full Access device name" }))
-          .toBeVisible();
+        await expect.element(page.getByRole("textbox", { name: "Device name" })).toBeVisible();
         await expect
           .element(page.getByRole("button", { name: "Create pairing link" }))
           .toBeDisabled();
@@ -254,9 +252,7 @@ test.each([320, 390, 1100])("legacy device list fits %ipx in both themes", async
         expect(manage.mock.calls.filter(([input]) => input.action === "approve")).toHaveLength(
           approvalsBeforeOpening,
         );
-        await act(async () =>
-          page.getByRole("textbox", { name: "Full Access device name" }).fill("My phone"),
-        );
+        await act(async () => page.getByRole("textbox", { name: "Device name" }).fill("My phone"));
         await expect
           .element(page.getByRole("button", { name: "Create pairing link" }))
           .toBeEnabled();

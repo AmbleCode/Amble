@@ -4,8 +4,6 @@ import {
   createWorkspaceBrowser,
   useBrowserStore,
   createFixedBrowserViewport,
-  previewSizeKey,
-  rememberedPreviewSize,
 } from "@/desktop/browser/store";
 import {
   collectAllTabs,
@@ -14,9 +12,8 @@ import {
 } from "@/stores/workspace-layout-store";
 import { isStudioTab } from "./presentation";
 import { getPreviewSessionFailure, waitForPreviewDocument } from "./readiness";
-import { parseWorkspaceTabPersistenceKey, type WorkspaceTab } from "@/workspace-tabs/model";
+import { type WorkspaceTab } from "@/workspace-tabs/model";
 import type { JsonValue } from "@getpaseo/protocol/agent-types";
-import type { PreviewTarget } from "./targets/model";
 import {
   readRemoteAppTarget,
   type RemoteAppTarget,
@@ -36,7 +33,6 @@ export interface OpenStudioPreviewInput {
   };
   /** Remote-desktop host app opened as a WebRTC viewer in this tab. */
   remoteApp?: RemoteAppTarget;
-  previewTarget?: PreviewTarget;
   /**
    * Phones hold one viewer, and keep it after the person leaves it. Set for an explicit run so
    * another app's retained viewer is closed instead of refusing this one.
@@ -59,20 +55,12 @@ export interface OpenStudioPreviewInput {
   awaitingStart?: boolean;
 }
 
-function matchesPendingPreview(state: Record<string, JsonValue>, input: OpenStudioPreviewInput) {
-  return (
-    input.awaitingStart &&
-    state.awaitingStart === true &&
-    state.previewTargetId === input.previewTarget?.id
-  );
-}
-
 function matchesPreview(tab: WorkspaceTab, input: OpenStudioPreviewInput) {
   if (!isStudioTab(tab)) return false;
   const state = tab.state;
   if (typeof state !== "object" || state === null || Array.isArray(state)) return false;
   if (state.serviceScriptName !== input.serviceScriptName) return false;
-  if (matchesPendingPreview(state, input)) return true;
+  if (input.awaitingStart && state.awaitingStart === true) return true;
   if (input.remoteApp) {
     const existing = readRemoteAppTarget((state as Record<string, unknown>).remoteApp);
     return (
@@ -82,9 +70,7 @@ function matchesPreview(tab: WorkspaceTab, input: OpenStudioPreviewInput) {
     );
   }
   return (
-    (input.previewTarget
-      ? state.previewTargetId === input.previewTarget.id
-      : !state.previewTargetId) &&
+    !state.previewTargetId &&
     (input.remoteTarget
       ? typeof state.remoteStudio === "object" &&
         state.remoteStudio !== null &&
@@ -132,19 +118,9 @@ function createStudioTab(input: OpenStudioPreviewInput, sourcePaneId: string) {
     initialUrl:
       input.awaitingStart || input.remoteTarget || input.remoteApp ? "about:blank" : input.url,
   });
-  useBrowserStore
-    .getState()
-    .setBrowserViewport(
-      browserId,
-      input.previewTarget?.viewport ?? createFixedBrowserViewport(390, 844),
-    );
+  useBrowserStore.getState().setBrowserViewport(browserId, createFixedBrowserViewport(390, 844));
   const state: Record<string, JsonValue> = { ambleView: "studio" };
   if (input.serviceScriptName !== undefined) state.serviceScriptName = input.serviceScriptName;
-  if (input.previewTarget) {
-    state.previewTargetId = input.previewTarget.id;
-    state.previewTargetName = input.previewTarget.name;
-    state.previewViewport = input.previewTarget.viewport as JsonValue;
-  }
   if (input.awaitingStart) state.awaitingStart = true;
   else if (input.remoteApp) state.remoteApp = input.remoteApp as unknown as JsonValue;
   else if (input.remoteTarget) state.remoteStudio = input.remoteTarget as JsonValue;
@@ -170,9 +146,7 @@ export function openStudioPreview(input: OpenStudioPreviewInput): void | Promise
     return openRemotePreview(remote, {
       expanded: true,
       ...(initialPath || input.serviceScriptName ? { initialPath: initialPath ?? "/" } : {}),
-      ...(input.replaceExisting || input.previewTarget || input.serviceScriptName
-        ? { replaceExisting: true }
-        : {}),
+      ...(input.replaceExisting || input.serviceScriptName ? { replaceExisting: true } : {}),
     });
   }
   const store = useWorkspaceLayoutStore.getState();
@@ -183,7 +157,6 @@ export function openStudioPreview(input: OpenStudioPreviewInput): void | Promise
   const sourcePaneId = layout?.focusedPaneId ?? DEFAULT_PANE_ID;
   const studioTabId = existing?.tabId ?? createStudioTab(input, sourcePaneId);
   if (!studioTabId) return;
-  applyPreviewTarget(input.workspaceKey, studioTabId, input.previewTarget);
   const opened = store
     .getWorkspaceTabs(input.workspaceKey)
     .find((tab) => tab.tabId === studioTabId);
@@ -213,37 +186,6 @@ export function openDeferredPreview(input: {
     awaitingStart: true,
     ...(input.onSelected ? { onSelected: input.onSelected } : {}),
   });
-}
-
-/** The size the person last chose for this view here, otherwise the view's own size. */
-function chosenViewViewport(workspaceKey: string, target: PreviewTarget) {
-  const workspace = parseWorkspaceTabPersistenceKey(workspaceKey);
-  if (!workspace) return target.viewport;
-  const saved = rememberedPreviewSize(useBrowserStore.getState().previewSizesByKey, {
-    key: previewSizeKey(workspace.serverId, workspace.workspaceId, target.id),
-    viewViewport: target.viewport,
-  });
-  return saved?.viewport ?? target.viewport;
-}
-
-function applyPreviewTarget(workspaceKey: string, studioTabId: string, target?: PreviewTarget) {
-  const store = useWorkspaceLayoutStore.getState();
-  if (target) {
-    const tab = useWorkspaceLayoutStore
-      .getState()
-      .getWorkspaceTabs(workspaceKey)
-      .find((entry) => entry.tabId === studioTabId);
-    if (tab?.target.kind === "browser")
-      useBrowserStore
-        .getState()
-        .setBrowserViewport(tab.target.browserId, chosenViewViewport(workspaceKey, target));
-    if (tab?.state && typeof tab.state === "object" && !Array.isArray(tab.state))
-      store.setTabState(workspaceKey, studioTabId, {
-        ...tab.state,
-        previewTargetName: target.name,
-        previewViewport: target.viewport,
-      });
-  }
 }
 
 function waitForStudioSelection(input: OpenStudioPreviewInput, studioTabId: string) {

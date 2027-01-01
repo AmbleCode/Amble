@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { heldQueueResources } from "./held-queue";
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { pluginSettings } from "./plugin-settings";
@@ -2274,7 +2275,7 @@ export const ru: TranslationResources = {
     waysToConnect: "Способы подключения",
     addDevice: {
       title: "Добавить устройство",
-      hint: "Выберите полный доступ или только общие приложения и отправьте приглашение.",
+      hint: "Выберите, что ему можно, и отправьте приглашение.",
     },
     docs: "Документация",
     docsAccessibility: "Открыть документацию по подключению",
@@ -3774,6 +3775,12 @@ export const ru: TranslationResources = {
         ssh: "SSH",
         direct: "Прямой",
         routed: "Через",
+        localOwner: "Локальная связь владельца",
+        localApp: "Локальная связь приложения",
+      },
+      connectionHints: {
+        localOwner: "Только для вашей учётной записи",
+        localApp: "Обычное локальное подключение Amble",
       },
       connections: {
         title: "Подключения",
@@ -4365,6 +4372,7 @@ export const ru: TranslationResources = {
     noProviders: "Нет доступных провайдеров туннелей.",
     retry: "Повторить",
   },
+  hostedConnector: hostedConnector.ru,
   mcpServer: mcpServer.ru,
 
   publicLinks: publicLinkResources["ru"],

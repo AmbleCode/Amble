@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { heldQueueResources } from "./held-queue";
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { pluginSettings } from "./plugin-settings";
@@ -2254,7 +2255,7 @@ export const ptBR: TranslationResources = {
     waysToConnect: "Formas de conexão",
     addDevice: {
       title: "Adicionar um dispositivo",
-      hint: "Escolha Acesso total ou apenas apps compartilhados e envie um convite.",
+      hint: "Escolha o que ele pode fazer e envie um convite.",
     },
     docs: "Docs",
     docsAccessibility: "Abrir documentação de conectividade",
@@ -3709,6 +3710,12 @@ export const ptBR: TranslationResources = {
         ssh: "SSH",
         direct: "Direto",
         routed: "Via",
+        localOwner: "Link local do proprietário",
+        localApp: "Link local do app",
+      },
+      connectionHints: {
+        localOwner: "Privado da sua conta de usuário",
+        localApp: "Conexão local padrão do Amble",
       },
       connections: {
         title: "Conexões",
@@ -4283,6 +4290,7 @@ export const ptBR: TranslationResources = {
     noProviders: "Nenhum provedor de túnel disponível.",
     retry: "Tentar novamente",
   },
+  hostedConnector: hostedConnector["pt-BR"],
   mcpServer: mcpServer["pt-BR"],
 
   publicLinks: publicLinkResources["pt-BR"],

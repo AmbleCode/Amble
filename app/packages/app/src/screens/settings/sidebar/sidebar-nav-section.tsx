@@ -13,7 +13,7 @@ import { Shortcut } from "@/components/ui/shortcut";
 import { Switch } from "@/components/ui/switch";
 import { useShortcutKeys } from "@/keyboard";
 import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
-import { BuiltInToolsSection } from "./built-in-tools-section";
+import { ComputerStatsSetting, ReplyCostsSetting, TabsSection } from "./built-in-tools-section";
 import {
   builtinSidebarNavIcon,
   builtinSidebarNavLabelKey,
@@ -138,6 +138,9 @@ function SidebarPlaceCard({
       testID={`sidebar-nav-section-${place.id}`}
     >
       <SettingsCard>
+        {/* The footer draws these two above its other rows. */}
+        {place.id === "footer" ? <ComputerStatsSetting /> : null}
+        {place.id === "footer" ? <ReplyCostsSetting /> : null}
         {place.entries.map((entry) => (
           <SidebarNavRow
             key={entry.item.key}
@@ -164,7 +167,7 @@ export function SidebarNavSection(): ReactElement {
       {sidebarPlaces(arrangement).map((place) => (
         <SidebarPlaceCard key={place.id} place={place} onMove={move} onSetVisible={setVisible} />
       ))}
-      <BuiltInToolsSection />
+      <TabsSection />
     </>
   );
 }

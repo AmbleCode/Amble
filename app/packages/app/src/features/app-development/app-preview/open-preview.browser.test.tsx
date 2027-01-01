@@ -1,12 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { Platform } from "react-native";
 import { openRemotePreview } from "@/features/mobile-viewer/client-preview";
-import {
-  createFixedBrowserViewport,
-  createWorkspaceBrowser,
-  previewSizeKey,
-  useBrowserStore,
-} from "@/desktop/browser/store";
+import { createWorkspaceBrowser, useBrowserStore } from "@/desktop/browser/store";
 import {
   collectAllPanes,
   collectAllTabs,
@@ -132,12 +127,7 @@ test("preview startup terminals share its tab row and keep the site selected", a
     workspaceKey,
     url: "http://localhost:4173",
     isCompact: false,
-    previewTarget: {
-      id: "default:mobile",
-      name: "Mobile",
-      scriptName: "preview",
-      viewport: { mode: "fixed" as const, width: 390, height: 844 },
-    },
+    serviceScriptName: "preview",
   };
   try {
     // A terminal previously opened in the main pane must be reused and moved.
@@ -154,13 +144,9 @@ test("preview startup terminals share its tab row and keep the site selected", a
     ).toHaveLength(1);
     await openStudioPreview({
       ...firstPreview,
+      url: "http://localhost:4174",
+      serviceScriptName: "landing",
       focus: false,
-      previewTarget: {
-        ...firstPreview.previewTarget,
-        id: "default:desktop",
-        name: "Desktop",
-        viewport: { mode: "fixed", width: 1366, height: 768 },
-      },
     });
     await openStudioPreview(firstPreview);
     const current = () => useWorkspaceLayoutStore.getState();
@@ -175,7 +161,7 @@ test("preview startup terminals share its tab row and keep the site selected", a
       retainedDraft: "Keep this draft",
     });
     const mobile = previews.find(
-      (tab) => (tab.state as { previewTargetId?: string })?.previewTargetId === "default:mobile",
+      (tab) => (tab.state as { serviceScriptName?: string })?.serviceScriptName === "preview",
     )!;
     const sourcePane = findPaneContainingTab(layout().root, mobile.tabId)!;
     expect(findPaneContainingTab(layout().root, manualId)?.id).toBe(sourcePane.id);
@@ -440,70 +426,6 @@ test("linked pages retain their exact path and service scope without reusing ano
   }
 });
 
-test("two saved sizes retain separate browser sessions and switching reuses the right view", async () => {
-  const store = useWorkspaceLayoutStore.getState();
-  const workspaceKey = `preview-set-test:${crypto.randomUUID()}`;
-  const base = { workspaceKey, url: "http://localhost:4173", isCompact: true };
-  const desktop = {
-    id: "default:desktop",
-    name: "Desktop",
-    scriptName: "preview",
-    viewport: { mode: "fixed" as const, width: 1366, height: 768 },
-  };
-  const mobile = {
-    id: "default:mobile",
-    name: "Mobile",
-    scriptName: "preview",
-    viewport: { mode: "fixed" as const, width: 390, height: 844 },
-  };
-  const tabs = () =>
-    collectAllTabs(useWorkspaceLayoutStore.getState().layoutByWorkspace[workspaceKey].root).filter(
-      (tab) => tab.target.kind === "browser",
-    );
-  try {
-    await openStudioPreview({ ...base, previewTarget: desktop });
-    const first = tabs()[0];
-    if (first.target.kind !== "browser") throw new Error("Expected browser");
-    useBrowserStore.getState().updateBrowser(first.target.browserId, {
-      url: "http://localhost:4173/form",
-      canGoBack: true,
-    });
-    await openStudioPreview({ ...base, previewTarget: mobile, focus: false });
-    expect(tabs()).toHaveLength(2);
-    const layout = useWorkspaceLayoutStore.getState().layoutByWorkspace[workspaceKey];
-    expect(findPaneById(layout.root, layout.focusedPaneId)?.focusedTabId).toBe(first.tabId);
-    const second = tabs().find((tab) => tab.tabId !== first.tabId)!;
-    if (second.target.kind !== "browser") throw new Error("Expected browser");
-    expect(useBrowserStore.getState().browsersById[second.target.browserId].viewport).toEqual(
-      mobile.viewport,
-    );
-    await openStudioPreview({ ...base, previewTarget: mobile });
-    await openStudioPreview({ ...base, previewTarget: desktop });
-    expect(tabs()).toHaveLength(2);
-    expect(useBrowserStore.getState().browsersById[first.target.browserId]).toMatchObject({
-      url: "http://localhost:4173/form",
-      canGoBack: true,
-      viewport: desktop.viewport,
-    });
-    // The same named target in a second workspace must not steal this viewer.
-    await openStudioPreview({
-      ...base,
-      workspaceKey: `${workspaceKey}:other`,
-      previewTarget: desktop,
-    });
-    const other = store.getWorkspaceTabs(`${workspaceKey}:other`)[0];
-    expect(other.target).not.toEqual(first.target);
-  } finally {
-    for (const key of [workspaceKey, `${workspaceKey}:other`]) {
-      for (const tab of store.getWorkspaceTabs(key)) {
-        if (tab.target.kind === "browser")
-          useBrowserStore.getState().removeBrowser(tab.target.browserId);
-        store.closeTab(key, tab.tabId);
-      }
-    }
-  }
-});
-
 test("closing a host's previews removes only that host's studio tabs across workspaces", async () => {
   const workspaceA = `preview-teardown-one:${crypto.randomUUID()}`;
   const workspaceB = `preview-teardown-two:${crypto.randomUUID()}`;
@@ -672,47 +594,5 @@ test("desktop Studio opens as a normal tab and keeps the existing agent draft", 
         useBrowserStore.getState().removeBrowser(tab.target.browserId);
       store.closeTab(workspaceKey, tab.tabId);
     }
-  }
-});
-
-test("reopening a saved view keeps the size chosen for it in that workspace", async () => {
-  const workspaceId = crypto.randomUUID();
-  const workspaceKey = `view-size:${workspaceId}`;
-  const mobile = createFixedBrowserViewport(390, 844);
-  const target = {
-    id: "mobile",
-    name: "Mobile",
-    scriptName: "mobile",
-    viewport: { mode: "fixed" as const, width: 390, height: 844 },
-  };
-  const input = {
-    workspaceKey,
-    url: "http://localhost:5173",
-    isCompact: false,
-    previewTarget: target,
-  };
-  const store = useWorkspaceLayoutStore.getState();
-  const viewport = () => {
-    const tab = store
-      .getWorkspaceTabs(workspaceKey)
-      .find((entry) => entry.target.kind === "browser");
-    return tab?.target.kind === "browser"
-      ? useBrowserStore.getState().browsersById[tab.target.browserId]?.viewport
-      : undefined;
-  };
-  await openStudioPreview(input);
-  expect(viewport()).toEqual(mobile);
-  useBrowserStore
-    .getState()
-    .rememberPreviewSize(
-      { key: previewSizeKey("view-size", workspaceId, "mobile"), viewViewport: target.viewport },
-      { viewport: { mode: "responsive" } },
-    );
-  await openStudioPreview(input);
-  expect(viewport()).toEqual({ mode: "responsive" });
-  for (const tab of store.getWorkspaceTabs(workspaceKey)) {
-    if (tab.target.kind === "browser")
-      useBrowserStore.getState().removeBrowser(tab.target.browserId);
-    store.closeTab(workspaceKey, tab.tabId);
   }
 });

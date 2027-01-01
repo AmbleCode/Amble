@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { pluginSettings } from "./plugin-settings";
 import { heldQueueResources } from "./held-queue";
@@ -2216,7 +2217,7 @@ export const zhCN: TranslationResources = {
     waysToConnect: "连接方式",
     addDevice: {
       title: "添加设备",
-      hint: "选择完全访问或仅共享应用，然后发送邀请。",
+      hint: "选择它能做什么，然后发送邀请。",
     },
     docs: "文档",
     docsAccessibility: "打开连接文档",
@@ -3672,6 +3673,12 @@ export const zhCN: TranslationResources = {
         ssh: "SSH",
         direct: "直连",
         routed: "经由",
+        localOwner: "本地所有者链接",
+        localApp: "本地应用链接",
+      },
+      connectionHints: {
+        localOwner: "仅限你的用户账户",
+        localApp: "Amble 的标准本地连接",
       },
       connections: {
         title: "连接",
@@ -4241,6 +4248,7 @@ export const zhCN: TranslationResources = {
     noProviders: "没有可用的隧道提供程序。",
     retry: "重试",
   },
+  hostedConnector: hostedConnector["zh-CN"],
   mcpServer: mcpServer["zh-CN"],
 
   publicLinks: publicLinkResources["zh-CN"],

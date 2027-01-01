@@ -28,7 +28,6 @@ import {
   useAppDiagnosis,
   useAttachScreenshot,
   usePreviewCaptureStore,
-  PreviewTargetsPanel,
   PreviewErrorCodes,
   cancelPreviewScreenshot,
   requestPreviewScreenshot,
@@ -93,8 +92,8 @@ export function MobileWorkspaceTools({
             ),
           }
         : {
-            title: "Previews and tools",
-            subtitle: <Text style={styles.note}>Run apps and switch preview sets</Text>,
+            title: "Tools",
+            subtitle: <Text style={styles.note}>Run apps and use workspace tools</Text>,
           },
     [page, backToTools, t],
   );
@@ -187,10 +186,6 @@ export function MobileWorkspaceTools({
     },
     [close, onScriptTerminalStarted],
   );
-  const previewServiceStarted = useCallback(
-    (id: string) => onScriptTerminalStarted(id, true),
-    [onScriptTerminalStarted],
-  );
   const scriptActions = useWorkspaceScriptActions({
     client,
     serverId,
@@ -223,13 +218,6 @@ export function MobileWorkspaceTools({
         ) : (
           <>
             <WorkspaceProjectTools serverId={serverId} workspaceId={workspaceId} active={visible} />
-            <PreviewTargetsPanel
-              serverId={serverId}
-              workspaceId={workspaceId}
-              active={visible}
-              onSelected={close}
-              onServiceStarted={previewServiceStarted}
-            />
             <SettingsSection title="Preview" flush>
               <View style={settingsStyles.card}>
                 {workspace ? (

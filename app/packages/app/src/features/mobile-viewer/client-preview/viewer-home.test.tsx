@@ -74,13 +74,6 @@ vi.mock("@/components/ui/button", () => ({
     </button>
   ),
 }));
-vi.mock("@/features/diagnostics/error-history", () => ({
-  ViewerErrorHistorySection: ({ connections }: { connections?: { connectionId: string }[] }) => (
-    <div data-testid="viewer-error-history">
-      {connections?.map((connection) => connection.connectionId).join(",") ?? ""}
-    </div>
-  ),
-}));
 beforeEach(() => {
   vi.stubGlobal("React", React);
   phone.platform = "web";
@@ -390,14 +383,6 @@ it("guides an empty user library to invitation entry", async () => {
   expect(bridge.approve).not.toHaveBeenCalled();
 });
 
-it("passes only the admitted app connections into the authorized error history", async () => {
-  const bridge = fixture(2);
-  const view = render(<ViewerHome bridge={bridge} onManage={noop} />);
-  await waitFor(() =>
-    expect(view.getByTestId("viewer-error-history").textContent).toBe("app-0,app-1"),
-  );
-});
-
 it("offers an interruption recovery that reopens the exact saved connection", async () => {
   const bridge = fixture();
   bridge.state.mockResolvedValue({
@@ -430,10 +415,10 @@ it("does not offer reconnect for a confirmed revocation and returns to the apps"
   await waitFor(() => expect(bridge.close).toHaveBeenCalled());
 });
 
-it("composes only the app library and bounded history, never developer or agent chrome", async () => {
+it("composes only the app library, never developer or agent chrome", async () => {
   const bridge = fixture();
   const view = render(<ViewerHome bridge={bridge} onManage={noop} />);
-  await view.findByTestId("viewer-error-history");
+  await view.findByTestId("viewer-home");
   expect(view.getByTestId("viewer-home")).toBeTruthy();
   for (const testID of [
     "mobile-product-navigation",

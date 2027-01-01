@@ -4,7 +4,10 @@ export const deviceConnectResources = {
     local: "Local",
     remote: "Remote",
     address: "Address",
+    windowsNetwork: "Pairing not working? Set this network to Private in Windows.",
+    openNetworkSettings: "Open network settings",
     showLocalQr: "Show local QR",
+    localNeedsFull: "The local QR gives full access. Choose Full access to use it.",
     fullAccess: "Same network. Gives full access.",
     olderApps: "Older phone apps can't read this QR. Use Nearby.",
     relayNeedsPremium:
@@ -40,7 +43,10 @@ export const deviceConnectResources = {
     local: "محلي",
     remote: "عن بُعد",
     address: "العنوان",
+    windowsNetwork: "لا يعمل الاقتران؟ اضبط هذه الشبكة على «خاصة» في Windows.",
+    openNetworkSettings: "فتح إعدادات الشبكة",
     showLocalQr: "عرض رمز QR المحلي",
+    localNeedsFull: "رمز QR المحلي يمنح وصولاً كاملاً. اختر «وصول كامل» لاستخدامه.",
     fullAccess: "الشبكة نفسها. يمنح وصولاً كاملاً.",
     olderApps: "تطبيقات الهاتف الأقدم لا تقرأ رمز QR هذا. استخدم «القريبة».",
     relayNeedsPremium:
@@ -75,7 +81,10 @@ export const deviceConnectResources = {
     local: "Local",
     remote: "Remoto",
     address: "Dirección",
+    windowsNetwork: "¿No se empareja? Configura esta red como Privada en Windows.",
+    openNetworkSettings: "Abrir configuración de red",
     showLocalQr: "Mostrar QR local",
+    localNeedsFull: "El QR local da acceso total. Elige acceso total para usarlo.",
     fullAccess: "Misma red. Da acceso total.",
     olderApps: "Las apps antiguas del teléfono no leen este QR. Usa Cercanos.",
     relayNeedsPremium:
@@ -114,7 +123,12 @@ export const deviceConnectResources = {
     local: "Local",
     remote: "À distance",
     address: "Adresse",
+    windowsNetwork:
+      "L’association ne fonctionne pas ? Définissez ce réseau comme privé dans Windows.",
+    openNetworkSettings: "Ouvrir les paramètres réseau",
     showLocalQr: "Afficher le QR local",
+    localNeedsFull:
+      "Le QR local donne un accès complet. Choisissez l’accès complet pour l’utiliser.",
     fullAccess: "Même réseau. Donne un accès complet.",
     olderApps: "Les anciennes applis mobiles ne lisent pas ce QR. Utilisez À proximité.",
     relayNeedsPremium:
@@ -153,7 +167,11 @@ export const deviceConnectResources = {
     local: "ローカル",
     remote: "リモート",
     address: "アドレス",
+    windowsNetwork:
+      "ペアリングできませんか？Windows でこのネットワークを「プライベート」に設定してください。",
+    openNetworkSettings: "ネットワーク設定を開く",
     showLocalQr: "ローカルQRを表示",
+    localNeedsFull: "ローカルQRはフルアクセスになります。使うにはフルアクセスを選んでください。",
     fullAccess: "同じネットワーク。フルアクセスを許可します。",
     olderApps: "古いスマホアプリはこのQRを読み取れません。「近くのデバイス」を使ってください。",
     relayNeedsPremium:
@@ -191,7 +209,10 @@ export const deviceConnectResources = {
     local: "로컬",
     remote: "원격",
     address: "주소",
+    windowsNetwork: "페어링이 안 되나요? Windows에서 이 네트워크를 개인 네트워크로 설정하세요.",
+    openNetworkSettings: "네트워크 설정 열기",
     showLocalQr: "로컬 QR 보기",
+    localNeedsFull: "로컬 QR은 전체 접근 권한을 줍니다. 사용하려면 전체 접근을 선택하세요.",
     fullAccess: "같은 네트워크. 전체 액세스를 허용합니다.",
     olderApps: "이전 버전 휴대폰 앱은 이 QR을 읽지 못합니다. 주변 검색을 사용하세요.",
     relayNeedsPremium:
@@ -226,7 +247,10 @@ export const deviceConnectResources = {
     local: "Local",
     remote: "Remoto",
     address: "Endereço",
+    windowsNetwork: "O pareamento não funciona? Defina esta rede como Privada no Windows.",
+    openNetworkSettings: "Abrir configurações de rede",
     showLocalQr: "Mostrar QR local",
+    localNeedsFull: "O QR local dá acesso total. Escolha acesso total para usá-lo.",
     fullAccess: "Mesma rede. Dá acesso total.",
     olderApps: "Apps antigos no celular não leem este QR. Use Por perto.",
     relayNeedsPremium:
@@ -263,7 +287,11 @@ export const deviceConnectResources = {
     local: "Локально",
     remote: "Удалённо",
     address: "Адрес",
+    windowsNetwork: "Не удаётся подключить? Сделайте эту сеть частной в Windows.",
+    openNetworkSettings: "Открыть параметры сети",
     showLocalQr: "Показать локальный QR",
+    localNeedsFull:
+      "Локальный QR даёт полный доступ. Чтобы использовать его, выберите полный доступ.",
     fullAccess: "Та же сеть. Даёт полный доступ.",
     olderApps: "Старые приложения на телефоне не читают этот QR. Используйте «Рядом».",
     relayNeedsPremium:
@@ -300,7 +328,10 @@ export const deviceConnectResources = {
     local: "Локально",
     remote: "Віддалено",
     address: "Адреса",
+    windowsNetwork: "Не вдається підключити? Зробіть цю мережу приватною у Windows.",
+    openNetworkSettings: "Відкрити параметри мережі",
     showLocalQr: "Показати локальний QR",
+    localNeedsFull: "Локальний QR дає повний доступ. Щоб скористатися ним, виберіть повний доступ.",
     fullAccess: "Та сама мережа. Дає повний доступ.",
     olderApps: "Старі застосунки на телефоні не читають цей QR. Скористайтеся «Поруч».",
     relayNeedsPremium:
@@ -337,7 +368,10 @@ export const deviceConnectResources = {
     local: "本地",
     remote: "远程",
     address: "地址",
+    windowsNetwork: "无法配对？请在 Windows 中将此网络设为“专用”。",
+    openNetworkSettings: "打开网络设置",
     showLocalQr: "显示本地二维码",
+    localNeedsFull: "本地二维码会授予完全访问权限。要使用它，请选择完全访问。",
     fullAccess: "同一网络。授予完全访问权限。",
     olderApps: "旧版手机应用无法读取此二维码，请使用“附近”。",
     relayNeedsPremium: "此电脑需要 Premium 才能使用中继链接。在同一 Wi-Fi 下，请使用“附近”。",

@@ -3,6 +3,7 @@ import { test, expect } from "../support/fixtures";
 import { openAgentRoute } from "../support/helpers/mock-agent";
 import {
   readReactRenders,
+  readReactRenderReasons,
   recordReactRenders,
   resetReactRenders,
 } from "../support/helpers/react-renders";
@@ -35,7 +36,7 @@ test.describe("Updates to agents in other workspaces", () => {
     const openAgentId = await createMockAgent(open, "Open agent");
     const otherAgentId = await createMockAgent(other, "Other agent");
 
-    await recordReactRenders(page);
+    await recordReactRenders(page, "WorkspaceScreenContent");
     await openAgentRoute(page, { workspaceId: open.workspaceId, agentId: openAgentId });
     await expect(
       page.getByTestId(`workspace-tab-agent_${openAgentId}`).filter({ visible: true }).first(),
@@ -58,6 +59,7 @@ test.describe("Updates to agents in other workspaces", () => {
       .toBeGreaterThan(0);
 
     const renders = await readReactRenders(page);
-    expect(renders.WorkspaceScreenContent ?? 0).toBe(0);
+    const reasons = await readReactRenderReasons(page);
+    expect(renders.WorkspaceScreenContent ?? 0, reasons.join("\n")).toBe(0);
   });
 });

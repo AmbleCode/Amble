@@ -12,13 +12,11 @@ const MODULES = [
   "input-staging.js",
   "staging-files.js",
   "validation.js",
-  "worker-process.js",
-  "worker.js",
   "preflight.js",
   "errors.js",
   "redact-input-hints.js",
 ];
-const HELPERS = ["ImageInputHost.exe", "ImageInputFiles.exe"];
+const HELPERS = ["ImageInputFiles.exe"];
 const hash = (bytes) => crypto.createHash("sha256").update(bytes).digest("hex");
 const fail = () => {
   throw new Error("PACKAGED_IMAGE_ARTIFACTS_INVALID");

@@ -28,7 +28,6 @@ export const enWiringPorted = {
     header: {
       actions: {
         shareApp: "Share app",
-        previews: "Previews",
       },
     },
   },
@@ -329,7 +328,6 @@ export const arWiringPorted = {
     header: {
       actions: {
         shareApp: "مشاركة التطبيق",
-        previews: "المعاينات",
       },
     },
   },
@@ -630,7 +628,6 @@ export const esWiringPorted = {
     header: {
       actions: {
         shareApp: "Compartir app",
-        previews: "Vistas previas",
       },
     },
   },
@@ -933,7 +930,6 @@ export const frWiringPorted = {
     header: {
       actions: {
         shareApp: "Partager l’application",
-        previews: "Aperçus",
       },
     },
   },
@@ -1238,7 +1234,6 @@ export const jaWiringPorted = {
     header: {
       actions: {
         shareApp: "アプリを共有",
-        previews: "プレビュー",
       },
     },
   },
@@ -1540,7 +1535,7 @@ export const koWiringPorted = {
   },
   workspace: {
     header: {
-      actions: { shareApp: "앱 공유", previews: "미리보기" },
+      actions: { shareApp: "앱 공유" },
     },
   },
   settings: {
@@ -1840,7 +1835,6 @@ export const ptBRWiringPorted = {
     header: {
       actions: {
         shareApp: "Compartilhar app",
-        previews: "Prévias",
       },
     },
   },
@@ -2143,7 +2137,6 @@ export const ruWiringPorted = {
     header: {
       actions: {
         shareApp: "Поделиться приложением",
-        previews: "Предпросмотр",
       },
     },
   },
@@ -2446,7 +2439,7 @@ export const zhCNWiringPorted = {
     },
   },
   workspace: {
-    header: { actions: { shareApp: "分享应用", previews: "预览" } },
+    header: { actions: { shareApp: "分享应用" } },
   },
   settings: {
     hostGroups: { devices: "计算机", apps: "工作", extensions: "扩展" },

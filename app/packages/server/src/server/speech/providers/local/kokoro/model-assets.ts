@@ -6,6 +6,7 @@ import {
   readKokoroArchiveMembers,
   extractKokoroMember,
   removeKokoroTransport,
+  downloadKokoroFiles,
 } from "./model-transport.js";
 import { isKokoroModelId, kokoroModelProfile, type KokoroModelId } from "./model-inputs.js";
 
@@ -27,11 +28,23 @@ const KOKORO_SOURCE_FILES: Record<KokoroModelId, string> = {
   "kokoro-multi-lang-v1_0": "./assets/model-source.v1_0.json",
   "kokoro-int8-en-v0_19": "./assets/model-source.int8-en-v0_19.json",
   "kokoro-int8-multi-lang-v1_0": "./assets/model-source.int8-v1_0.json",
+  "kokoro-int8-multi-lang-v1_1": "./assets/model-source.int8-v1_1-zh.json",
+};
+
+// The release archives of these models are overwritten in place when exported again, so their files
+// are fetched one by one from a commit of the sherpa-onnx maintainer's repository, which cannot
+// change. The pinned hashes in the source files are what is checked either way.
+const HUGGING_FACE = "https://huggingface.co/csukuangfj";
+export const KOKORO_PINNED_FILE_BASES: Partial<Record<KokoroModelId, string>> = {
+  "kokoro-multi-lang-v1_0": `${HUGGING_FACE}/kokoro-multi-lang-v1_0/resolve/8da34122463e59320677a45b8b86ff182ba07c82`,
+  "kokoro-int8-multi-lang-v1_0": `${HUGGING_FACE}/kokoro-int8-multi-lang-v1_0/resolve/57adb37fc0e8d4bd430cfc1b8f8c2294945b9af2`,
+  "kokoro-int8-multi-lang-v1_1": `${HUGGING_FACE}/kokoro-int8-multi-lang-v1_1/resolve/43751e81af0e17d31305a1c723e295f43175b6ef`,
 };
 
 /** The only members extracted from a release archive, in sorted order. */
 function memberNames(modelId: KokoroModelId): string[] {
-  return ["LICENSE", kokoroModelProfile(modelId).modelFile, "tokens.txt", "voices.bin"];
+  const lexicon = modelId === "kokoro-int8-multi-lang-v1_1" ? ["lexicon-zh.txt"] : [];
+  return ["LICENSE", ...lexicon, kokoroModelProfile(modelId).modelFile, "tokens.txt", "voices.bin"];
 }
 
 export async function readKokoroSource(
@@ -218,7 +231,14 @@ export async function ensureCleanKokoroModel(options: {
   const staging = path.join(legacy, `.amble-runtime-${randomUUID()}`);
   await mkdir(staging, { recursive: true });
   try {
-    if (!(await migrateLegacy(legacy, staging, source))) {
+    const migrated = await migrateLegacy(legacy, staging, source);
+    // An injected source names its own archive.
+    const filesBaseUrl = options.source
+      ? undefined
+      : KOKORO_PINNED_FILE_BASES[source.modelId as KokoroModelId];
+    if (!migrated && filesBaseUrl) {
+      await downloadKokoroFiles({ filesBaseUrl, source, staging, signal: options.signal });
+    } else if (!migrated) {
       const archive = await readKokoroArchiveMembers({ source, staging, signal: options.signal });
       for (const file of source.files)
         await extractKokoroMember({

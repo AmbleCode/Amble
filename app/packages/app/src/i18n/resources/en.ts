@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { pluginGallery } from "./plugin-gallery";
 import { publicLinkResources } from "./public-links";
@@ -2247,7 +2248,7 @@ export const en = {
     waysToConnect: "Ways to connect",
     addDevice: {
       title: "Add a device",
-      hint: "Choose Full Access or shared apps only, then send an invitation.",
+      hint: "Choose what it can do, then send an invitation.",
     },
     docs: "Docs",
     docsAccessibility: "Open connectivity documentation",
@@ -3821,6 +3822,12 @@ export const en = {
         ssh: "SSH",
         direct: "Direct",
         routed: "Via",
+        localOwner: "Local owner link",
+        localApp: "Local app link",
+      },
+      connectionHints: {
+        localOwner: "Private to your user account",
+        localApp: "Amble's standard local connection",
       },
       connections: {
         title: "Connections",
@@ -4404,6 +4411,7 @@ export const en = {
     noProviders: "No tunnel providers available.",
     retry: "Retry",
   },
+  hostedConnector: hostedConnector.en,
   mcpServer: mcpServer.en,
 
   publicLinks: publicLinkResources.en,

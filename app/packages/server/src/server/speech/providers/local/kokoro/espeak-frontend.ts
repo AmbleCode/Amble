@@ -20,7 +20,10 @@ export interface EspeakAddonFiles {
 
 export interface EspeakRunInput {
   files: EspeakAddonFiles;
-  voice: EspeakVoice;
+  /** An eSpeak NG voice name. */
+  voice: string;
+  /** `--ipa=3` marks the joined letters Kokoro's mapping needs; Piper takes plain `--ipa`. */
+  ipa?: "--ipa" | "--ipa=3";
   /** One clause of text with no sentence punctuation. A trailing newline is required by eSpeak. */
   text: string;
   signal?: AbortSignal;
@@ -63,11 +66,11 @@ const E2M: readonly (readonly [string, string])[] = [
 ];
 
 /** The default runner: start the add-on's program once for one clause. */
-export const runEspeak: EspeakRunner = ({ files, voice, text, signal }) =>
+export const runEspeak: EspeakRunner = ({ files, voice, text, signal, ipa = "--ipa=3" }) =>
   new Promise((resolve, reject) => {
     const child = spawn(
       files.executable,
-      ["--path=" + files.dataDir, "-q", "--ipa=3", "-v", voice, "--stdin"],
+      ["--path=" + files.dataDir, "-q", ipa, "-v", voice, "--stdin"],
       { shell: false, windowsHide: true, stdio: ["pipe", "pipe", "ignore"], signal },
     );
     const chunks: Buffer[] = [];

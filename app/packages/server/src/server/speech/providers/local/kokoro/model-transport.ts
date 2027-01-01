@@ -108,6 +108,28 @@ export async function readKokoroArchiveMembers(options: {
   return archive;
 }
 
+/** Fetches each member on its own from an immutable revision, checking size and hash. */
+export async function downloadKokoroFiles(options: {
+  filesBaseUrl: string;
+  source: KokoroSource;
+  staging: string;
+  signal?: AbortSignal;
+}): Promise<void> {
+  for (const file of options.source.files) {
+    options.signal?.throwIfAborted();
+    const response = await fetch(`${options.filesBaseUrl}/${file.name}`, {
+      signal: options.signal,
+    });
+    if (!response.ok || !response.body) throw new Error("KOKORO_DOWNLOAD_FAILED");
+    await pipeline(
+      responseBytes(response.body),
+      limitedHashStream(file.bytes!, file.sha256!),
+      createWriteStream(path.join(options.staging, file.name), { flags: "wx" }),
+      { signal: options.signal },
+    );
+  }
+}
+
 export async function extractKokoroMember(options: {
   archive: string;
   staging: string;
