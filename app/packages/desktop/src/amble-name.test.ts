@@ -89,7 +89,7 @@ const held: Record<string, readonly string[]> = {
   "app/packages/desktop/src/features/marketplace/install-prepare.ts": [
     "\n# Lyre local development runtime, data and credentials\n.lyre/\n.env\n.env.local\n**/.env\n**/.env.local\n",
   ],
-  "app/packages/desktop/src/main.ts": ["Lyre Foundation.desktop", "Lyre Foundation"],
+  "app/packages/desktop/src/main.ts": ["Lyre Foundation"],
   "app/packages/desktop/src/product-identity.ts": ["Lyre Studio", "Lyre Foundation"],
   "app/packages/vscode/src/studio-capabilities/paired-session/index.ts": [
     "X-Lyre-Native-Transport",

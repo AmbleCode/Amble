@@ -55,4 +55,27 @@ describe("resolvePaseoHome", () => {
     mkdirSync(path.join(parent, ".amble"));
     expect(resolvePaseoHome({})).toBe(path.join(parent, ".amble"));
   });
+
+  test("stays on the pre-rename home when something else created the new folder", () => {
+    const parent = fakeUserHome();
+    const previous = path.join(parent, ".lyre-foundation");
+    const current = path.join(parent, ".amble");
+    mkdirSync(previous);
+    writeFileSync(path.join(previous, "server-id"), "srv_earlier");
+    mkdirSync(path.join(current, "native-exports"), { recursive: true });
+    writeFileSync(path.join(current, "config.json"), '{"theme":"dark"}');
+    expect(resolvePaseoHome({})).toBe(previous);
+  });
+
+  test.each([
+    ["server-id", "srv_new"],
+    ["amble-migration.json", "{}"],
+    ["config.json", '{"version":1,"daemon":{}}'],
+  ])("uses the new home once it holds %s", (name, content) => {
+    const parent = fakeUserHome();
+    for (const folder of [".lyre-foundation", ".amble"]) mkdirSync(path.join(parent, folder));
+    writeFileSync(path.join(parent, ".lyre-foundation", "server-id"), "srv_earlier");
+    writeFileSync(path.join(parent, ".amble", name), content);
+    expect(resolvePaseoHome({})).toBe(path.join(parent, ".amble"));
+  });
 });

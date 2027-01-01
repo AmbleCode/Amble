@@ -130,6 +130,17 @@ describe("migrateDefaultHome", () => {
     expect(await snapshot(current)).toEqual({ "config.json": '{"mine":true}' });
   });
 
+  test("says which home is in use when the new folder holds no daemon data", async () => {
+    await writePreviousHome();
+    await put(current, "native-exports/app.ipa", "build");
+
+    expect(await run()).toEqual({ outcome: "both-present" });
+
+    expect(messages).toEqual([
+      `Amble home: using ${previous}. ${current} also exists and was left untouched.`,
+    ]);
+  });
+
   test.each(["AMBLE_HOME", "LYRE_HOME", "PASEO_HOME"])("respects %s", async (name) => {
     await writePreviousHome();
     expect(await run({ env: { [name]: previous } })).toEqual({ outcome: "not-needed" });

@@ -62,9 +62,9 @@ test("renaming the product to Amble leaves install identity unchanged on every p
   assert.equal(windows.installDirectory, "Amble");
   assert.equal(windows.uninstaller, "Uninstall Amble.exe");
   // macOS is the Amble.app bundle (it was Lyre Foundation.app through 0.2.6, same appId); Linux
-  // keeps the lyre executable until an Amble build is verified there.
+  // moved to amble-desktop in 0.2.10.
   assert.equal(identity(config.productName, "mac").productFilename, "Amble");
-  assert.equal(identity(config.productName, "linux").productFilename, "lyre");
+  assert.equal(identity(config.productName, "linux").productFilename, "amble-desktop");
 });
 
 test("the registry key, AUMID and updater cache survive the executable rename", () => {
@@ -141,8 +141,8 @@ test("nothing pins the NSIS or Linux identity to the product name", () => {
   assert.equal(config.nsis.oneClick, false);
   assert.equal(config.executableName, undefined);
   // Linux packages keep one package ID, so apt/rpm upgrade the old install in place.
-  assert.equal(config.deb.packageName, "lyre-foundation");
-  assert.equal(config.rpm.packageName, "lyre-foundation");
+  assert.equal(config.deb.packageName, "amble-desktop");
+  assert.equal(config.rpm.packageName, "amble-desktop");
   // Artifact names, the stable AppImage name and the protocol schemes are fixed text.
   assert.match(config.win.artifactName, /^Amble-Setup-/);
   assert.match(config.mac.artifactName, /^Amble-/);

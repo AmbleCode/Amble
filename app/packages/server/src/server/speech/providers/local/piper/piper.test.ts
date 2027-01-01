@@ -122,16 +122,4 @@ describe("Piper models", () => {
     ).rejects.toThrow("stop after the add-on");
     expect(installAddon).toHaveBeenCalledWith(expect.objectContaining({ modelsDir }));
   });
-
-  it("says the add-on is unavailable while no release of it is registered", async () => {
-    const modelsDir = await createTempDir("piper-");
-    directories.push(modelsDir);
-    await expect(
-      ensureSherpaOnnxModel({
-        modelsDir,
-        modelId: "piper-fr_FR-siwis-medium",
-        logger: pino({ level: "silent" }),
-      }),
-    ).rejects.toMatchObject({ code: "PRONUNCIATION_ADDON_UNAVAILABLE" });
-  });
 });

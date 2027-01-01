@@ -22,6 +22,7 @@ import {
   refreshCopySignIn,
   type SubscriptionCopy,
 } from "../provider-copies/index.js";
+import { keepCopyFolders } from "../provider-copies/removal.js";
 import { readClaudeCodeLogin, type ExternalEnv } from "./external-credentials.js";
 import {
   defaultLoginLabelPattern,
@@ -456,6 +457,13 @@ export class CredentialPoolRuntime implements PoolConnectionBridge {
     if (!entry) return undefined;
     if (entry.connectionId) return entry.connectionId;
     return `${entry.authType === "oauth" ? POOL_ACCOUNT_PREFIX : POOL_KEY_PREFIX}${entry.id}`;
+  }
+
+  /** Move the folder of the copy behind an entry aside, so removing the entry keeps it. */
+  async keepCopyFolder(provider: string, entryId: string): Promise<void> {
+    const copyId = this.pool.get(provider, entryId)?.connectionId;
+    if (!copyId) return;
+    await keepCopyFolders(this.options.paseoHome, this.options.store.get().providers, [copyId]);
   }
 
   /**

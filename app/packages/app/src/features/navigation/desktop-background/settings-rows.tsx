@@ -59,7 +59,12 @@ function KeepRunningRow() {
   return (
     <SettingsRow
       label={t("desktopBackground.keepRunning.label")}
-      hint={t("desktopBackground.keepRunning.hint")}
+      hint={t(
+        // Quitting stops agents only when this app runs the service and is not set to leave it.
+        settings.daemon.manageBuiltInDaemon && !settings.daemon.keepRunningAfterQuit
+          ? "desktopBackground.keepRunning.hintAgentsStop"
+          : "desktopBackground.keepRunning.hintAgentsStay",
+      )}
       testID="keep-running-setting"
     >
       <Switch

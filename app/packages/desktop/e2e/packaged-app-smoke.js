@@ -12,12 +12,12 @@ const assert = require("node:assert/strict");
 
 // Per-platform install identity (electron-builder.yml): Windows Amble.exe, Linux lyre, and the macOS
 // bundle is Amble.app with an Amble executable. The Linux desktop id stays the legacy package id.
-const EXECUTABLE_NAMES = { win32: "Amble", linux: "lyre", darwin: "Amble" };
+const EXECUTABLE_NAMES = { win32: "Amble", linux: "amble-desktop", darwin: "Amble" };
 const EXECUTABLE_NAME = EXECUTABLE_NAMES[process.platform] ?? "Lyre Foundation";
 const MAC_EXECUTABLE_NAME = EXECUTABLE_NAMES.darwin;
 // electron-builder names the macOS helpers from productName, not from the executable.
 const MAC_HELPER_NAME = "Amble";
-const LINUX_DESKTOP_ID = "Lyre Foundation";
+const LINUX_DESKTOP_ID = "amble-desktop";
 // A busy host can need longer; PASEO_DESKTOP_SMOKE_TIMEOUT_MS raises the wait, never lowers the default.
 const SMOKE_TIMEOUT_MS = Math.max(60_000, Number(process.env.PASEO_DESKTOP_SMOKE_TIMEOUT_MS) || 0);
 const DAEMON_STATUS_CALL_TIMEOUT_MS = 10_000;
