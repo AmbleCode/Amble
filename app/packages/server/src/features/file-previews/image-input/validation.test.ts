@@ -37,15 +37,14 @@ test("image validation preserves text-only prompts without requiring a decoder",
   expect(worker.validate).not.toHaveBeenCalled();
 });
 
-test("image validation rejects the whole mixed prompt before decoding malformed members", async () => {
-  const worker = { validate: vi.fn() };
-  const owner = new HostImageValidator(worker);
-  const original = prompt();
-  if (Array.isArray(original))
-    original.push({ type: "image", data: "!!!!", mimeType: "image/png" });
-  await expect(owner.validate(original)).rejects.toThrow("IMAGE_ATTACHMENT_INVALID");
-  expect(worker.validate).not.toHaveBeenCalled();
-  expect(original).toHaveLength(3);
+test.each([
+  ["truncated", png.slice(0, 40), "image/png"],
+  ["animated or trailing-byte", Buffer.from("not a still PNG").toString("base64"), "image/png"],
+  ["unlisted type", "AAAA", "image/svg+xml"],
+])("the host passes %s pictures to the provider as Paseo does", async (_name, data, mimeType) => {
+  const owner = new HostImageValidator();
+  const sent: AgentPromptInput = [{ type: "image", data, mimeType }];
+  await expect(owner.validate(sent)).resolves.toEqual(sent);
 });
 
 test("image validation snapshots every block before awaiting and reuses only its frozen byte receipt", async () => {
