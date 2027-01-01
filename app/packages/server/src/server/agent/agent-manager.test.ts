@@ -8160,6 +8160,51 @@ test("a label patch that cannot be stored stays out of the live agent", async ()
   removeTempDirSync(workdir);
 });
 
+test("a label patch keeps the attention label written just before it", async () => {
+  const workdir = createTempDirSync("agent-manager-patch-attention-", { cleanup: "manual" });
+  let hold: Promise<void> | undefined;
+  let held: (() => void) | undefined;
+  const storage = new AgentStorage(join(workdir, "agents"), logger, {
+    writeRecord: async (filePath, record) => {
+      held?.();
+      await hold;
+      await writeJsonFileAtomic(filePath, record);
+    },
+  });
+  const manager = new AgentManager({
+    clients: { codex: new TestAgentClient() },
+    registry: storage,
+    logger,
+  });
+  const { id } = await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
+    workspaceId: undefined,
+  });
+  await storage.flush();
+
+  let release = () => {};
+  hold = new Promise<void>((resolve) => (release = resolve));
+  const writing = new Promise<void>((resolve) => (held = resolve));
+  const attention = manager.raiseBotResponsibilityAttention(id, {
+    responsibilityId: "responsibility",
+    updateId: "update",
+    assertAdmissionCurrent: async () => {},
+    assertCurrent: () => {},
+  });
+  await writing;
+  const labels = manager.setLabels(id, { surface: "mobile" });
+  release();
+  await Promise.all([attention, labels]);
+
+  const expected = expect.arrayContaining([
+    "surface",
+    expect.stringContaining("lyre.bots.attention."),
+  ]);
+  expect(Object.keys(manager.getAgent(id)!.labels)).toEqual(expected);
+  expect(Object.keys((await storage.get(id))!.labels)).toEqual(expected);
+  await manager.flushForShutdown();
+  removeTempDirSync(workdir);
+});
+
 test("setLabels merges and persists labels", async () => {
   const workdir = createTempDirSync("agent-manager-set-labels-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
@@ -13521,9 +13566,15 @@ test("archiveAgent cannot overtake a received child open-tab update", async () =
 
     override async applySnapshot(
       agent: ManagedAgent,
-      options?: { title?: string | null; internal?: boolean },
+      options?: Parameters<AgentStorage["applySnapshot"]>[1],
     ): Promise<void> {
-      if (agent.id === this.childId && agent.labels[MOBILE_OPEN_AGENT_TAB_LABEL] === "true") {
+      const fields = options?.pendingFields?.();
+      if (
+        agent.id === this.childId &&
+        fields &&
+        "labels" in fields &&
+        fields.labels[MOBILE_OPEN_AGENT_TAB_LABEL] === "true"
+      ) {
         markerWriteStarted.resolve();
         await releaseMarkerWrite.promise;
       }
@@ -13556,6 +13607,7 @@ test("archiveAgent cannot overtake a received child open-tab update", async () =
     labels: { [MOBILE_OPEN_AGENT_TAB_LABEL]: "true" },
   });
   await markerWriteStarted.promise;
+  expect(manager.getAgent(child.id)!.labels[MOBILE_OPEN_AGENT_TAB_LABEL]).toBeUndefined();
   const archiveParent = manager.archiveAgent(parent.id);
   releaseMarkerWrite.resolve();
   await Promise.all([markOpen, archiveParent]);

@@ -233,8 +233,11 @@ export interface AgentSnapshotOptions {
   internal?: boolean;
   /** A provider switch appends its retired handle so the chat can reopen on either provider. */
   previousSessions?: StoredPersistenceHandle[];
-  /** A patch the live agent takes only if it is stored. */
-  pendingFields?: Pick<ManagedAgent, "metadata"> | Pick<ManagedAgent, "labels">;
+  /**
+   * A patch the live agent takes only if it is stored. Built inside the write queue, so it starts
+   * from what earlier writes published.
+   */
+  pendingFields?: () => Pick<ManagedAgent, "metadata"> | Pick<ManagedAgent, "labels">;
   /** Host-only staged attention projection. Never mutate live state before commit. */
   guardedAttention?: {
     labelKey: string;
@@ -702,7 +705,8 @@ export class AgentStorage {
       : undefined;
     guarded?.assertCurrent();
     await this.load();
-    const fields = options?.pendingFields;
+    const patch = options?.pendingFields;
+    let fields: Pick<ManagedAgent, "metadata"> | Pick<ManagedAgent, "labels"> | undefined;
     let updatedAt: Date;
     let published = false;
     const hasTitleOverride =
@@ -711,20 +715,21 @@ export class AgentStorage {
       options !== undefined && Object.prototype.hasOwnProperty.call(options, "internal");
     const hasPreviousSessionsOverride =
       options !== undefined && Object.prototype.hasOwnProperty.call(options, "previousSessions");
-    const projected = overlay
-      ? {
-          ...agent,
-          labels: { ...agent.labels, [overlay.labelKey]: overlay.labelValue },
-          attention: overlay.attention,
-        }
-      : agent;
     await this.queueRecordMutation(
       agent.id,
       (existing) => {
-        let snapshot = projected;
-        if (fields) {
+        // Copied here, not before queueing, so an earlier write's published labels are kept.
+        let snapshot = overlay
+          ? {
+              ...agent,
+              labels: { ...agent.labels, [overlay.labelKey]: overlay.labelValue },
+              attention: overlay.attention,
+            }
+          : agent;
+        if (patch) {
+          fields = patch();
           updatedAt = nextAgentUpdatedAt(agent.updatedAt.getTime());
-          snapshot = { ...projected, ...fields, updatedAt };
+          snapshot = { ...snapshot, ...fields, updatedAt };
         }
         return mergeStoredAgentSnapshot(snapshot, existing, {
           hasTitleOverride,
@@ -735,14 +740,19 @@ export class AgentStorage {
       },
       guarded,
       // The live agent changes inside the write queue, and only once the record is stored.
-      fields
+      patch
         ? () => {
-            Object.assign(agent, fields, { updatedAt });
+            // Events can move the agent on while the write is in flight; never go back.
+            const at =
+              updatedAt > agent.updatedAt
+                ? updatedAt
+                : nextAgentUpdatedAt(agent.updatedAt.getTime());
+            Object.assign(agent, fields, { updatedAt: at });
             published = true;
           }
         : undefined,
     );
-    if (fields && !published) {
+    if (patch && !published) {
       throw new Error(`Agent ${agent.id} is being deleted`);
     }
   }
