@@ -107,10 +107,8 @@ const en = {
     teamExpired:
       "This team invitation has expired. Ask the host for a fresh invitation and open it again.",
     opening: "Opening Amble…",
-    notInstalledMobile:
-      "If Amble didn’t open, install the Amble app or continue in your browser.",
-    notInstalledDesktop:
-      "If Amble didn’t open, download it below or continue in your browser.",
+    notInstalledMobile: "If Amble didn’t open, install the Amble app or continue in your browser.",
+    notInstalledDesktop: "If Amble didn’t open, download it below or continue in your browser.",
     connectFailed:
       "This invitation could not be accepted. It may have expired, already been used, or been revoked. Ask the host for a fresh link.",
     openAmble: "Open Amble",
@@ -315,10 +313,8 @@ const es = {
     teamExpired:
       "Esta invitación de equipo ha caducado. Pide al anfitrión una nueva invitación y ábrela de nuevo.",
     opening: "Abriendo Amble…",
-    notInstalledMobile:
-      "Si Amble no se abrió, instala la app de Amble o continúa en tu navegador.",
-    notInstalledDesktop:
-      "Si Amble no se abrió, descárgalo abajo o continúa en tu navegador.",
+    notInstalledMobile: "Si Amble no se abrió, instala la app de Amble o continúa en tu navegador.",
+    notInstalledDesktop: "Si Amble no se abrió, descárgalo abajo o continúa en tu navegador.",
     connectFailed:
       "No se pudo aceptar esta invitación. Puede haber caducado, ya haberse usado o haberse revocado. Pide al anfitrión un enlace nuevo.",
     openAmble: "Abrir Amble",
@@ -929,10 +925,8 @@ const ko = {
       "초대 링크가 없거나 올바르지 않습니다. 호스트에게 새 링크를 요청한 후 다시 여세요.",
     teamExpired: "이 팀 초대가 만료되었습니다. 호스트에게 새 초대를 요청한 후 다시 여세요.",
     opening: "Amble를 여는 중…",
-    notInstalledMobile:
-      "Amble가 열리지 않았다면 Amble 앱을 설치하거나 브라우저에서 계속하세요.",
-    notInstalledDesktop:
-      "Amble가 열리지 않았다면 아래에서 다운로드하거나 브라우저에서 계속하세요.",
+    notInstalledMobile: "Amble가 열리지 않았다면 Amble 앱을 설치하거나 브라우저에서 계속하세요.",
+    notInstalledDesktop: "Amble가 열리지 않았다면 아래에서 다운로드하거나 브라우저에서 계속하세요.",
     connectFailed:
       "이 초대를 수락할 수 없습니다. 만료되었거나 이미 사용되었거나 취소되었을 수 있습니다. 호스트에게 새 링크를 요청하세요.",
     openAmble: "Amble 열기",
@@ -1130,10 +1124,8 @@ const ptBR = {
       "O link de convite está ausente ou é inválido. Peça um novo link ao host e abra-o novamente.",
     teamExpired: "Este convite de equipe expirou. Peça um novo convite ao host e abra-o novamente.",
     opening: "Abrindo o Amble…",
-    notInstalledMobile:
-      "Se o Amble não abriu, instale o app do Amble ou continue no navegador.",
-    notInstalledDesktop:
-      "Se o Amble não abriu, baixe-o abaixo ou continue no navegador.",
+    notInstalledMobile: "Se o Amble não abriu, instale o app do Amble ou continue no navegador.",
+    notInstalledDesktop: "Se o Amble não abriu, baixe-o abaixo ou continue no navegador.",
     connectFailed:
       "Não foi possível aceitar este convite. Ele pode ter expirado, já ter sido usado ou ter sido revogado. Peça um novo link ao host.",
     openAmble: "Abrir o Amble",
@@ -1339,8 +1331,7 @@ const ru = {
     opening: "Открываем Amble…",
     notInstalledMobile:
       "Если Amble не открылся, установите приложение Amble или продолжите в браузере.",
-    notInstalledDesktop:
-      "Если Amble не открылся, скачайте его ниже или продолжите в браузере.",
+    notInstalledDesktop: "Если Amble не открылся, скачайте его ниже или продолжите в браузере.",
     connectFailed:
       "Не удалось принять приглашение. Возможно, срок его действия истёк, оно уже использовано или отозвано. Попросите у хоста новую ссылку.",
     openAmble: "Открыть Amble",
@@ -1546,8 +1537,7 @@ const uk = {
     opening: "Відкриваємо Amble…",
     notInstalledMobile:
       "Якщо Amble не відкрився, встановіть застосунок Amble або продовжте в браузері.",
-    notInstalledDesktop:
-      "Якщо Amble не відкрився, завантажте його нижче або продовжте в браузері.",
+    notInstalledDesktop: "Якщо Amble не відкрився, завантажте його нижче або продовжте в браузері.",
     connectFailed:
       "Не вдалося прийняти запрошення. Можливо, його термін дії минув, воно вже використане або відкликане. Попросіть у хоста нове посилання.",
     openAmble: "Відкрити Amble",
@@ -1928,8 +1918,7 @@ const ar = {
     linkInvalid: "رابط الدعوة مفقود أو غير صالح. اطلب رابطًا جديدًا من المضيف وافتحه مجددًا.",
     teamExpired: "انتهت صلاحية دعوة الفريق هذه. اطلب دعوة جديدة من المضيف وافتحها مجددًا.",
     opening: "جارٍ فتح Amble…",
-    notInstalledMobile:
-      "إذا لم يُفتح Amble، فثبّت تطبيق Amble أو تابع في المتصفح.",
+    notInstalledMobile: "إذا لم يُفتح Amble، فثبّت تطبيق Amble أو تابع في المتصفح.",
     notInstalledDesktop: "إذا لم يُفتح Amble، فنزّله أدناه أو تابع في المتصفح.",
     connectFailed:
       "تعذّر قبول هذه الدعوة. ربما انتهت صلاحيتها أو استُخدمت من قبل أو أُلغيت. اطلب رابطًا جديدًا من المضيف.",
