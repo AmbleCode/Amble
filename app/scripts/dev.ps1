@@ -1,4 +1,8 @@
+# Modified by Amble Contributors. See app/MODIFICATIONS.md.
 $ErrorActionPreference = "Stop"
+
+# This launcher configures Amble through PASEO_HOME and PASEO_LISTEN.
+$env:AMBLE_INHERIT_PASEO_ENV = "1"
 
 # Ensure node_modules/.bin is in PATH
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path

@@ -3796,11 +3796,14 @@ Paths are relative to `app/`. Keep this list current with
 - `plugins/worktree-include/server/copy.test.ts`
 - `plugins/worktree-include/server/copy.ts`
 - `release-tools/app-store/fastlane/Appfile`
+- `scripts/benchmark-terminal-latency.ts`
 - `scripts/build-apk.mjs`
 - `scripts/build-daemon-web-ui.mjs`
 - `scripts/builtin-plugins-dist.test.mjs`
 - `scripts/changelog-utils.test.mjs`
 - `scripts/dev-daemon.sh`
+- `scripts/dev-home.sh`
+- `scripts/dev.ps1`
 - `scripts/emit-release-env.mjs`
 - `scripts/measure-relay-latency.ts`
 - `scripts/oxlint/paseo-plugin.mjs`
