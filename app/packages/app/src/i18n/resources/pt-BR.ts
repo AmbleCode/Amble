@@ -3724,7 +3724,7 @@ export const ptBR: TranslationResources = {
       skills: {
         ...en.settings.host.skills,
         sectionTitle: "Skills de orquestração",
-        title: "Skills de orquestração",
+        title: "Ferramentas e instruções",
         description: "Ensine seus agentes a usar as ferramentas do Amble",
         updateAvailable: "Atualização disponível",
         updateTitle: "Atualizar Amble skills?",

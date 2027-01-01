@@ -3738,7 +3738,7 @@ export const ar: TranslationResources = {
       skills: {
         ...en.settings.host.skills,
         sectionTitle: "مهارات التنسيق",
-        title: "مهارات التنسيق",
+        title: "الأدوات والتعليمات",
         description: "علّم وكلاءك كيفية استخدام أدوات Amble",
         updateAvailable: "التحديث متاح",
         updateTitle: "تحديث مهارات Amble ؟",

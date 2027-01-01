@@ -3758,7 +3758,7 @@ export const ko: TranslationResources = {
         unavailable: "오케스트레이션 스킬을 관리하려면 이 호스트에 연결하세요",
         unsupported: "오케스트레이션 스킬을 관리하려면 이 호스트를 업데이트하세요",
         sectionTitle: "오케스트레이션 스킬",
-        title: "오케스트레이션 스킬",
+        title: "도구 및 프롬프트",
         description: "에이전트에게 Amble 도구 사용법을 알려 줍니다",
         updateAvailable: "업데이트 사용 가능",
         updateTitle: "Amble 스킬을 업데이트할까요?",

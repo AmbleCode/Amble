@@ -3691,7 +3691,7 @@ export const zhCN: TranslationResources = {
         unavailable: "连接到此主机以管理编排技能",
         unsupported: "更新此主机以管理编排技能",
         sectionTitle: "技能",
-        title: "Amble 技能",
+        title: "工具与提示词",
         description: "安装内置的帮助、插件和编排技能",
         updateAvailable: "有更新可用",
         updateTitle: "更新 Amble 技能？",
