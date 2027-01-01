@@ -4270,7 +4270,7 @@ export const zhCN: TranslationResources = {
       },
       pairDevice: {
         title: "配对设备",
-        description: "将手机连接到此 daemon",
+        description: "将手机连接到此电脑",
       },
     },
   },

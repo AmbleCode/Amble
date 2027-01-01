@@ -714,3 +714,21 @@ test("shows the Library title and project controls without a redundant Projects 
   expect(view.getByTestId("library-filters")).toBeTruthy();
   expect(view.getByTestId("library-projects")).toBeTruthy();
 });
+
+test("start tiles replace the empty state and setup shortcuts, keeping the chat composer", () => {
+  const view = render(
+    <LibraryContent
+      {...makeProps({
+        projects: [],
+        totalProjectCount: 0,
+        startTiles: <div data-testid="start-tiles" />,
+        chatComposer: <textarea data-testid="library-chat-composer" />,
+      })}
+    />,
+  );
+  expect(view.getByTestId("start-tiles")).toBeTruthy();
+  expect(view.queryByTestId("library-empty-projects")).toBeNull();
+  expect(view.queryByTestId("library-setup")).toBeNull();
+  expect(view.getByTestId("library-chat-composer")).toBeTruthy();
+  expect(view.getByTestId("shared-with-you")).toBeTruthy();
+});

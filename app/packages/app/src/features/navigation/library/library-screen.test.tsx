@@ -25,6 +25,7 @@ const fixture = vi.hoisted(() => ({
   chooseHost: vi.fn(),
   open: vi.fn(),
   create: vi.fn(),
+  noProjects: false,
   guided: false,
   compact: false,
   mobileHosts: [] as string[],
@@ -104,6 +105,10 @@ vi.mock("@/stores/navigation-active-workspace-store", () => ({
 vi.mock("@/stores/panel-store", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/stores/panel-store")>()),
   usePanelStore: () => vi.fn(),
+}));
+vi.mock("@/features/navigation/start-screen", () => ({
+  StartTiles: () => null,
+  useHasNoProjects: () => fixture.noProjects,
 }));
 vi.mock("./library-content", () => ({
   LibraryContent: (props: LibraryContentProps) => {
@@ -280,4 +285,13 @@ test("computer selection scopes data, connection counts, details and creation wh
   expect(fixture.hostFilters).toEqual([]);
   expect(fixture.props!.totalProjectCount).toBe(1);
   expect(fixture.props!.connectedHostCount).toBe(2);
+});
+
+test("hands the start tiles to the Library only while there are no projects", () => {
+  const view = render(<LibraryScreen />);
+  expect(fixture.props!.startTiles).toBeUndefined();
+  fixture.noProjects = true;
+  view.rerender(<LibraryScreen />);
+  expect(fixture.props!.startTiles).toBeTruthy();
+  fixture.noProjects = false;
 });

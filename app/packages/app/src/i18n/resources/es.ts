@@ -4331,7 +4331,7 @@ export const es: TranslationResources = {
       },
       pairDevice: {
         title: "Emparejar dispositivo",
-        description: "Conecta tu teléfono a este demonio",
+        description: "Conecta tu teléfono a este equipo",
       },
     },
   },

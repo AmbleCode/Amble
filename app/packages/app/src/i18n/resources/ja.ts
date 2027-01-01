@@ -4294,7 +4294,7 @@ export const ja: TranslationResources = {
       },
       pairDevice: {
         title: "デバイスをペアリング",
-        description: "このデーモンにスマートフォンを接続",
+        description: "このコンピューターにスマートフォンを接続",
       },
     },
   },
