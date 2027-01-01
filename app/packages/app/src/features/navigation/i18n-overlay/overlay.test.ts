@@ -203,17 +203,20 @@ import { mergeResources } from "./merge";
 // Both changes meet here. Also since the text-removal pins, compared the same way: the device access
 // and hosted connector merges added 15 strings (deviceAccess, hostedConnector) and reworded the two
 // preset hints, in all ten locales. Nothing of theirs was removed.
+// Re-pinned 2027-01-01 for all ten locales: the built-in Git history tab was removed, so its title,
+// its off notice and the "Tabs" settings heading are gone. The branch graph strings added to the
+// GitHub panel are excluded below. Only the built-in tools strings changed.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "49dfc8866e37c58d3e1a47395891e5f8f1d79f9a6059feb3c04e8f6f296efa84",
-  en: "949ac44421dd4b25ffb1087d55794f52f36a0b2d3973a6548310c8e16a544ea7",
-  es: "123bfcc1826ed63496c090c96c282f275f373179ca690d54c6db1f65c7a79c17",
-  fr: "86fb03b64266fc0c7308bb3245165013e78730df8097da0b134219060539e017",
-  ja: "b31ba0a81cd31bfd23f52af5816bdbe0eb41dac8a4607252e5b18a8feea8bad2",
-  ko: "185d8480414278328f329ff6c384f28efaef41b9ec4f67d787600b4177e5b83f",
-  "pt-BR": "7b61f47060f29b1a43c385b3699720056fb9bc7e855245d3f01366243d2609d7",
-  ru: "5061be9c6744d40d23fb0679643c9bb021221116d144d75e1011386a2efb08ac",
-  "zh-CN": "0e33ffd06e48931a3d33ead03a6a9912edfd47e15a4d101019e399cef2ab62b6",
-  uk: "f960c36f2c788fb6ef10cbb4ee06c9eac8b61883279676310552e7d7b450f32f",
+  ar: "8c1831687aafc1cb0931e00f0adbe17bb3ca9b11f6a2b1e25b177c72a9295d2a",
+  en: "92b7f2dd25d4ae2635ebfab308dcf40a86bb33065e2b283a0757ba5c73b88adb",
+  es: "ab47db8c454c254153abe975c364db7afb9152d802463e5727ee63bd3b8483ca",
+  fr: "49bad79785543cec4c62babf5aadbbc08f5fad9bf020ee49af7b49463095aef2",
+  ja: "94b61aa3f348b178ae968ba59e6d09b33413b927bd0891b4b167f36caba8f136",
+  ko: "4c5599bd021519cae4fc900fb0748874191322ec21238074b5d84d1f5e8f2795",
+  "pt-BR": "b0607bf2b1d8bf23d39c0e4fba033d1c4b352403625cdbdb1749644e51a279bb",
+  ru: "5692447f1bd55381d0a7374ca1a7190345ffff54426a868f21b3e204e25a0712",
+  "zh-CN": "474ccc4f43d6aa2db5e0a12674b0f9b0d11e5ffac45eb6328f2c642648317cd2",
+  uk: "b2acbcaa2295c2c3f0d37bff94192513d687ad82f2181ef150122eb06b6c94ad",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
