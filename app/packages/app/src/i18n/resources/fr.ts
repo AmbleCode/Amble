@@ -4035,17 +4035,17 @@ export const fr: TranslationResources = {
           unableToReconnectTitle: "Impossible de se reconnecter",
           unableToReconnectMessage:
             "{{name}} n’est pas revenu en ligne. Vérifiez qu’il a bien redémarré.",
-          unavailableTitle: "Hôte indisponible",
+          unavailableTitle: "Daemon indisponible",
           unavailableMessage:
-            "Cet hôte n’est pas connecté. Attendez qu’il soit en ligne avant de redémarrer.",
-          offlineTitle: "Hôte hors ligne",
+            "Ce daemon n’est pas connecté. Attendez qu’il soit en ligne avant de redémarrer.",
+          offlineTitle: "Daemon hors ligne",
           offlineMessage:
-            "Cet hôte est hors ligne. Amble se reconnecte automatiquement : attendez qu’il soit de nouveau en ligne avant de redémarrer.",
+            "Ce daemon est hors ligne. Amble se reconnecte automatiquement : attendez qu’il soit de nouveau en ligne avant de redémarrer.",
           requestFailedTitle: "Erreur",
           requestFailedMessage:
-            "Impossible d’envoyer la demande de redémarrage. Amble se reconnecte automatiquement : réessayez quand l’hôte apparaît en ligne.",
+            "Impossible d’envoyer la demande de redémarrage. Amble se reconnecte automatiquement : réessayez quand le daemon apparaît en ligne.",
           closeTerminals: "Redémarrer et fermer les terminaux",
-          closeTerminalsHint: "Redémarre et ferme aussi tous les terminaux ouverts sur cet hôte.",
+          closeTerminalsHint: "Ferme aussi tous les terminaux que le daemon exécute.",
           closeTerminalsConfirmMessage:
             "Le daemon va redémarrer et fermer tous ses terminaux, ce qui arrêtera les programmes qui y tournent. L'app se reconnectera automatiquement.",
           dialogFailedMessage:
@@ -4053,7 +4053,7 @@ export const fr: TranslationResources = {
         },
         update: {
           desktopManagedHint:
-            "Ce daemon est géré par Amble Desktop. Mettez à jour Amble Desktop sur l’hôte.",
+            "Ce daemon est géré par Amble Desktop. Mettez à jour Amble Desktop sur cet ordinateur.",
           title: "Mettre à jour le daemon",
           hint: "Met à jour le daemon vers la dernière version puis le redémarre",
           confirm: "Mettre à jour",
@@ -4068,12 +4068,12 @@ export const fr: TranslationResources = {
           unableToReconnectTitle: "Impossible de se reconnecter",
           unableToReconnectMessage:
             "{{name}} n’est pas revenu en ligne après la mise à jour. Vérifiez que le daemon a bien redémarré.",
-          unavailableTitle: "Hôte indisponible",
+          unavailableTitle: "Daemon indisponible",
           unavailableMessage:
-            "Cet hôte n’est pas connecté. Attendez qu’il soit en ligne avant de lancer la mise à jour.",
-          offlineTitle: "Hôte hors ligne",
+            "Ce daemon n’est pas connecté. Attendez qu’il soit en ligne avant de lancer la mise à jour.",
+          offlineTitle: "Daemon hors ligne",
           offlineMessage:
-            "Cet hôte est hors ligne. Attendez qu’il soit de nouveau en ligne avant de lancer la mise à jour.",
+            "Ce daemon est hors ligne. Attendez qu’il soit de nouveau en ligne avant de lancer la mise à jour.",
           requestFailedTitle: "Échec de la mise à jour",
           requestFailedMessage: "Impossible de mettre à jour le daemon : {{error}}",
           dialogFailedMessage:
