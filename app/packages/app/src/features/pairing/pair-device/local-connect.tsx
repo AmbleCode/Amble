@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { getDesktopHost } from "@/desktop/host";
 import { useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
 import { OwnPhonePairing } from "./own-phone";
+import { WindowsNetworkNotice } from "./windows-network-notice";
 
 interface OwnerConnectProps {
   serverId: string;
@@ -55,6 +56,7 @@ function Choices({ serverId, remoteManaged, onPaired, children }: OwnerConnectPr
         {canShowQr && showQr ? <OwnPhonePairing serverId={serverId} onPaired={onPaired} /> : null}
         <Text style={styles.hint}>{t("deviceList.connect.nearbyHint")}</Text>
         <Text style={styles.hint}>{t("deviceList.connect.directHint")}</Text>
+        {canShowQr ? <WindowsNetworkNotice /> : null}
       </View>
       <View style={styles.group} testID="pair-device-remote">
         <Text style={styles.heading}>{t("deviceList.connect.remote")}</Text>
