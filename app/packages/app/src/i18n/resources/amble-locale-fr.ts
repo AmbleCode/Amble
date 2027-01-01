@@ -3866,7 +3866,7 @@ export const frLocalePorted = {
       },
       skills: {
         sectionTitle: "Skills d’orchestration",
-        title: "Skills d’orchestration",
+        title: "Outils et instructions",
         description: "Apprenez à vos agents à utiliser les outils Amble",
         statusFailed: "Impossible de vérifier l’état des skills d’orchestration.",
         updateFailed: "Impossible de mettre à jour les skills d’orchestration.",

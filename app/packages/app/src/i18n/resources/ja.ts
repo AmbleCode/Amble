@@ -3709,7 +3709,7 @@ export const ja: TranslationResources = {
       skills: {
         ...en.settings.host.skills,
         sectionTitle: "オーケストレーションスキル",
-        title: "オーケストレーションスキル",
+        title: "ツールとプロンプト",
         description: "エージェントに Amble ツールの使い方を教えます",
         updateAvailable: "更新が利用可能",
         updateTitle: "Ambleスキルを更新しますか？",

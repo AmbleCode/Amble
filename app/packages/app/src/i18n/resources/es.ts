@@ -3742,7 +3742,7 @@ export const es: TranslationResources = {
       skills: {
         ...en.settings.host.skills,
         sectionTitle: "Habilidades de orquestación",
-        title: "Habilidades de orquestación",
+        title: "Herramientas e instrucciones",
         description: "Enseña a tus agentes a usar las herramientas de Amble",
         updateAvailable: "Actualización disponible",
         updateTitle: "¿Actualizar las habilidades deAmble?",

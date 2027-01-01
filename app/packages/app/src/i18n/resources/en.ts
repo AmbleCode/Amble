@@ -3836,7 +3836,7 @@ export const en = {
       },
       skills: {
         sectionTitle: "Skills",
-        title: "Amble skills",
+        title: "Tools & prompts",
         description: "Install bundled help, plugin, and orchestration skills",
         docs: "Skills",
         openDocs: "Open skills documentation",

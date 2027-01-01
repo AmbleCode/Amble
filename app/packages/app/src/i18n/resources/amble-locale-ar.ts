@@ -4556,7 +4556,7 @@ export const arLocalePorted = {
       },
       skills: {
         sectionTitle: "مهارات التنسيق",
-        title: "مهارات التنسيق",
+        title: "الأدوات والتعليمات",
         description: "علّم وكلاءك كيفية استخدام أدوات Amble",
         statusFailed: "غير قادر على التحقق من حالة مهارات التنسيق.",
         updateFailed: "غير قادر على تحديث مهارات التنسيق.",

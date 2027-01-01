@@ -4581,7 +4581,7 @@ export const koLocalePorted = {
       },
       skills: {
         sectionTitle: "오케스트레이션 스킬",
-        title: "오케스트레이션 스킬",
+        title: "도구 및 프롬프트",
         description: "에이전트에게 Amble 도구 사용법을 알려 줍니다",
         statusFailed: "오케스트레이션 스킬 상태를 확인할 수 없습니다.",
         updateFailed: "오케스트레이션 스킬을 업데이트할 수 없습니다.",
