@@ -140,6 +140,7 @@ const SOURCE_NAMES: Record<string, string> = {
   google_chat: "Google Chat",
   "nextcloud-talk": "Nextcloud Talk",
   "synology-chat": "Synology Chat",
+  imessage: "iMessage",
   rocketchat: "Rocket.Chat",
   feishu: "Feishu",
   dingtalk: "DingTalk",

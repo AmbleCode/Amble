@@ -57,6 +57,7 @@ import { createGoogleChatTransport } from "./google-chat.js";
 import { createWhatsAppCloudTransport } from "./whatsapp-cloud.js";
 import { createNextcloudTalkTransport } from "./nextcloud-talk.js";
 import { createSynologyChatTransport } from "./synology-chat.js";
+import { createBlueBubblesTransport } from "./bluebubbles.js";
 
 interface FactoryDependencies {
   teams?: typeof createTeamsAdapter;
@@ -108,6 +109,7 @@ export function createChatPlatformTransportFactory(
       irc: createIrcTransport,
       "nextcloud-talk": createNextcloudTalkTransport,
       "synology-chat": createSynologyChatTransport,
+      imessage: createBlueBubblesTransport,
     }[config.platform as string];
     if (extra) return extra(options, { fetch: deps.fetch, ...deps.extra });
     const lifetime = new AbortController();

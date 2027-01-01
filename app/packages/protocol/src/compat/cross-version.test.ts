@@ -119,6 +119,9 @@ describe("current -> previous release", () => {
   // Differences from 0.2.3 that exist in the schema but are kept off the wire for that peer.
   // Every entry names its gate; adding one without a gate is a compatibility defect.
   const GATED_INBOUND = {
+    // COMPAT(channelAgentImessage): the app offers iMessage only to a host that advertises it.
+    "channel.agent.connections.configure.request":
+      "COMPAT(channelAgentImessage): app chat-agents/channel-agent/settings-section.tsx requires the feature",
     // COMPAT(botComputerErase): the erase action is sent only to a host advertising it.
     "bot.computer.request":
       "COMPAT(botComputerErase): client rpc-settings-bot-tools.ts botComputerErase checks features.botComputerErase",
@@ -227,6 +230,11 @@ describe("current -> previous release", () => {
       "COMPAT(toolPolicyEvaluation): no Amble client sends it; server hub/execution-controller.ts reports toolPolicyApplied",
   };
   const GATED_OUTBOUND = {
+    // COMPAT(channelAgentImessage): older clients never receive an iMessage connection.
+    "channel.agent.connections.configure.response":
+      "COMPAT(channelAgentImessage): server session.ts supportsImessage omits iMessage connections without the capability",
+    "channel.agent.connections.list.response":
+      "COMPAT(channelAgentImessage): server session.ts supportsImessage omits iMessage connections without the capability",
     // COMPAT(botComputerErase): the erase result answers only the erase action.
     "bot.computer.response":
       "COMPAT(botComputerErase): the bot_computer_erased result answers only the erase action, which 0.2.8 clients never send",
