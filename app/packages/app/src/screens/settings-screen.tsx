@@ -406,14 +406,23 @@ function SidebarGroup({ label, children }: { label?: string; children: ReactNode
           {label}
         </Text>
       ) : null}
-      <View
-        style={[
-          sidebarStyles.island,
-          isCompact ? sidebarStyles.islandCompact : sidebarStyles.islandWide,
-        ]}
-      >
-        {children}
-      </View>
+      <SidebarIsland>{children}</SidebarIsland>
+    </View>
+  );
+}
+
+/** The rows of one group: a rounded island on compact layouts, a plain list on wide ones. */
+function SidebarIsland({ children, testID }: { children: ReactNode; testID?: string }) {
+  const isCompact = useIsCompactFormFactor();
+  return (
+    <View
+      testID={testID}
+      style={[
+        sidebarStyles.island,
+        isCompact ? sidebarStyles.islandCompact : sidebarStyles.islandWide,
+      ]}
+    >
+      {children}
     </View>
   );
 }
@@ -798,7 +807,9 @@ function SettingsSidebar({
           testID="settings-scope-this-device"
         />
         {deviceOpen ? (
-          <View style={sidebarStyles.island}>{renderAppButtons(railItems.main)}</View>
+          <SidebarIsland testID="settings-island-this-device">
+            {renderAppButtons(railItems.main)}
+          </SidebarIsland>
         ) : null}
       </View>
       <SidebarSeparator />
@@ -812,7 +823,7 @@ function SettingsSidebar({
           />
           {computerOpen ? (
             <>
-              <View style={sidebarStyles.island}>
+              <SidebarIsland>
                 <HostPicker
                   activeServerId={activeHostServerId}
                   sortedHosts={sortedHosts}
@@ -821,7 +832,7 @@ function SettingsSidebar({
                   enableBuiltInDaemonOption={enableBuiltInDaemonOption}
                   layout={layout}
                 />
-              </View>
+              </SidebarIsland>
               {hostGroups.map((group) => (
                 <View
                   key={group.id}
@@ -841,7 +852,7 @@ function SettingsSidebar({
                   ) ? (
                     <Text style={groupLabelStyle}>{t(group.labelKey)}</Text>
                   ) : null}
-                  <View style={sidebarStyles.island}>
+                  <SidebarIsland>
                     {group.items.map((item) => (
                       <SidebarHostSectionButton
                         key={item.id}
@@ -862,7 +873,7 @@ function SettingsSidebar({
                           />
                         ))
                       : null}
-                  </View>
+                  </SidebarIsland>
                 </View>
               ))}
             </>
