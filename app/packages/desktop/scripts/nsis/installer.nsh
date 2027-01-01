@@ -277,7 +277,7 @@ Var /GLOBAL LyreDesktopLinkExisted
       SetErrorLevel 2
       Quit
     ${EndIf}
-    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Close Amble and its background host before uninstalling, then choose Retry. Cancel leaves Amble installed." IDRETRY lyreUninstallCheckAgain
+    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Quit Amble (also from its tray icon) and stop its background host before uninstalling, then choose Retry. Cancel leaves Amble installed." IDRETRY lyreUninstallCheckAgain
     SetErrorLevel 2
     Quit
   !else
@@ -366,7 +366,7 @@ Var /GLOBAL LyreDesktopLinkExisted
     ${EndIf}
     DetailPrint "Amble upgrade preflight: $R1"
     ${If} $R1 == "WINDOW_CLOSE_TIMEOUT"
-      StrCpy $R2 "Amble's windows did not close. Finish any open prompt or unsaved edit in Amble."
+      StrCpy $R2 "Amble's windows did not close. Finish any open prompt or unsaved edit in Amble, or quit Amble from its tray icon."
     ${ElseIf} $R1 == "HOST_STOP_FAILED"
       StrCpy $R2 "Amble's background host did not stop cleanly. Check its status in Amble."
     ${ElseIf} $R1 == "HOST_STOP_TIMEOUT"
