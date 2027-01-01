@@ -1486,6 +1486,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/buttons/view.tsx`
 - `packages/app/src/plugins/catalog-sync-model.test.ts`
 - `packages/app/src/plugins/catalog-sync-model.ts`
+- `packages/app/src/plugins/client-bundles/index.web.ts`
 - `packages/app/src/plugins/client-bundles/store.test.ts`
 - `packages/app/src/plugins/client-runtime.ts`
 - `packages/app/src/plugins/client-state/connected-hosts.ts`
@@ -1659,6 +1660,10 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/runtime/replica-cache/index.test.ts`
 - `packages/app/src/runtime/replica-cache/index.ts`
 - `packages/app/src/runtime/replica-cache/legacy-cleanup.ts`
+- `packages/app/src/runtime/replica-cache/legacy-cleanup.web.test.ts`
+- `packages/app/src/runtime/replica-cache/legacy-cleanup.web.ts`
+- `packages/app/src/runtime/replica-cache/row-store.native.ts`
+- `packages/app/src/runtime/replica-cache/row-store.web.ts`
 - `packages/app/src/runtime/websocket-factory.ts`
 - `packages/app/src/schedules/aggregated-schedules.test.ts`
 - `packages/app/src/schedules/aggregated-schedules.ts`

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // The blob cache, and the row store under its earlier name. Both are downloaded copies, and chat
 // content must not stay behind after signing out or removing a computer.
 const LEGACY_DATABASE_NAMES = ["paseo-replica-cache", "paseo-replica-row-store"];

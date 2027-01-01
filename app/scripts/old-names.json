@@ -1793,6 +1793,7 @@
     "paseo-reopen-archived.git",
     "paseo-replica-cache",
     "paseo-replica-row-store",
+    "paseo-replica-row-store.db",
     "paseo-replica-wal",
     "paseo-retro-windows-theme",
     "paseo-retro-windows-theme-0.1.1.tgz",
