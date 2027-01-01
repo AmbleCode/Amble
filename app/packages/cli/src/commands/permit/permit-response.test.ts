@@ -184,12 +184,7 @@ for (const action of actions) {
 
     it("answers nothing without a request ID or --all", async () => {
       const client = new PermissionClient();
-      const command = action.create(async () => client)(
-        agentId,
-        undefined,
-        options,
-        new Command(),
-      );
+      const command = action.create(async () => client)(agentId, undefined, options, new Command());
       await expect(command).rejects.toMatchObject({ code: "MISSING_ARGUMENT" });
       expect(client.responses.size).toBe(0);
     });

@@ -75,6 +75,15 @@ export class CreateAgentPreferencesService {
     return this.bounded(operation);
   }
 
+  /** A full browser store should not block starting a chat. The next update writes again. */
+  private async writeUnlessFull(preferences: FormPreferences): Promise<void> {
+    try {
+      await this.storage.write(preferences);
+    } catch (error) {
+      if (!(error instanceof Error && error.name === "QuotaExceededError")) throw error;
+    }
+  }
+
   private async flushUpdates(): Promise<void> {
     if (this.writing) return;
     this.writing = true;
@@ -89,14 +98,7 @@ export class CreateAgentPreferencesService {
               typeof update === "function" ? update(next) : { ...next, ...update },
             );
           }
-          try {
-            await this.storage.write(next);
-          } catch (error) {
-            // A full browser store should not block starting a chat. Retry with the next update.
-            if (!(error instanceof Error && error.name === "QuotaExceededError")) {
-              throw error;
-            }
-          }
+          await this.writeUnlessFull(next);
           this.preferences = next;
           this.isLoaded = true;
           for (const item of batch) item.resolve(next);

@@ -90,7 +90,7 @@ export function findRenderedMatches(row: HTMLElement, query: string): Range[] {
     .join("\\s+");
   const ranges: Range[] = [];
   for (const runs of renderedTextGroups(row)) {
-    const points = runs.map((run) => ({ ...run, start: 0, end: 0 }));
+    const points = runs.map(({ node, text }) => ({ node, text, start: 0, end: 0 }));
     let text = "";
     for (const point of points) {
       point.start = text.length;
