@@ -205,7 +205,7 @@ interface StagedHome {
   keptInPlace: Record<string, string>;
 }
 
-async function stageHome(
+export async function stageHome(
   source: string,
   staging: string,
   onFileStaged: HomeRenameOptions["onFileStaged"],
@@ -276,7 +276,11 @@ async function copyLink(from: string, to: string): Promise<void> {
   await symlink(destination, to, type);
 }
 
-async function verifyStagedFiles(source: string, staging: string, files: string[]): Promise<void> {
+export async function verifyStagedFiles(
+  source: string,
+  staging: string,
+  files: string[],
+): Promise<void> {
   for (const file of files) {
     if (!(await sameContent(path.join(source, file), path.join(staging, file)))) {
       throw Object.assign(new Error("Staged copy differs from its source"), {
