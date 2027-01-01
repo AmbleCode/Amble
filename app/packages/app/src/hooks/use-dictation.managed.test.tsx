@@ -23,6 +23,11 @@ const fixture = vi.hoisted(
     callbacks: { onPcmSegment: () => {} },
   }),
 );
+const wake = vi.hoisted(() => ({ held: new Set<string>() }));
+vi.mock("expo-keep-awake", () => ({
+  activateKeepAwakeAsync: async (tag: string) => void wake.held.add(tag),
+  deactivateKeepAwake: async (tag: string) => void wake.held.delete(tag),
+}));
 vi.mock("@/stores/session-store", () => ({
   useSessionStore: Object.assign(() => null, {
     getState: () => fixture.state,
@@ -179,6 +184,13 @@ describe("dictation managed access", () => {
     expect(fixture.audio.start).toHaveBeenCalledTimes(2);
     act(() => fixture.callbacks.onPcmSegment("new host speech"));
     expect(fixture.sender.enqueueSegment).toHaveBeenCalledWith("new host speech");
+  });
+  it("keeps the screen awake only while recording", async () => {
+    wake.held.clear();
+    await act(async () => api.startDictation());
+    expect(wake.held.size).toBe(1);
+    await act(async () => api.cancelDictation());
+    expect(wake.held.size).toBe(0);
   });
   it("does not request microphone permission on a legacy or exhausted host", async () => {
     await change({});

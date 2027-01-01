@@ -8205,6 +8205,40 @@ test("a label patch keeps the attention label written just before it", async () 
   removeTempDirSync(workdir);
 });
 
+test("a stored label patch does not move updatedAt back past a later event", async () => {
+  const workdir = createTempDirSync("agent-manager-patch-updated-at-", { cleanup: "manual" });
+  let onWrite: (() => void) | undefined;
+  const storage = new AgentStorage(join(workdir, "agents"), logger, {
+    writeRecord: async (filePath, record) => {
+      onWrite?.();
+      await writeJsonFileAtomic(filePath, record);
+    },
+  });
+  const manager = new AgentManager({
+    clients: { codex: new TestAgentClient() },
+    registry: storage,
+    logger,
+  });
+  const { id } = await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
+    workspaceId: undefined,
+  });
+  await storage.flush();
+
+  const later = new Date(Date.now() + 60_000);
+  // `getAgent` returns a copy; the event lands on the live agent.
+  const live = (manager as unknown as { agents: Map<string, { updatedAt: Date }> }).agents.get(id)!;
+  onWrite = () => {
+    // Stands in for a stream event that arrives while the record is being written.
+    live.updatedAt = later;
+  };
+  await manager.setLabels(id, { surface: "mobile" });
+  onWrite = undefined;
+
+  expect(manager.getAgent(id)!.updatedAt.getTime()).toBeGreaterThan(later.getTime());
+  await manager.flushForShutdown();
+  removeTempDirSync(workdir);
+});
+
 test("setLabels merges and persists labels", async () => {
   const workdir = createTempDirSync("agent-manager-set-labels-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
