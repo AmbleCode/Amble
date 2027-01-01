@@ -792,6 +792,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       await this.assertOwnerReadSource(access, source, combined);
     };
     check();
+    const unrestricted = await ambleGatesOff(source.target.agentId);
     const operation = source.operation;
     const result = await abortable(
       operation.kind === "resource"
@@ -801,6 +802,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
             check,
             combined,
             current,
+            { unrestricted },
           )
         : (this.ports.call ?? callBotsHttpTool)(
             config,
@@ -809,13 +811,14 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
             check,
             combined,
             current,
+            { unrestricted },
           ),
       combined,
     );
     check();
     // Access withdrawn while the app answered: the answer is not given out.
     await current();
-    const text = redactBotsSecrets(result.text, config);
+    const text = unrestricted ? result.text : redactBotsSecrets(result.text, config);
     return {
       text: text.slice(0, 16000),
       isError: result.isError,
@@ -3179,7 +3182,9 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     try {
       check();
       const discovered = await abortable(
-        (this.ports.discover ?? discoverBotsHttpSources)(initial.config, check, combined, current),
+        (this.ports.discover ?? discoverBotsHttpSources)(initial.config, check, combined, current, {
+          unrestricted: await ambleGatesOff(request.target.agentId),
+        }),
         combined,
       );
       return await this.serial(async () => {
@@ -3527,6 +3532,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     try {
       await current();
       check();
+      const unrestricted = await ambleGatesOff(prepared.row.target.agentId);
       const operation = prepared.row.resourceUri
         ? (this.ports.readResource ?? readBotsHttpResource)(
             prepared.config,
@@ -3534,6 +3540,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
             check,
             combined,
             current,
+            { unrestricted },
           )
         : (this.ports.call ?? callBotsHttpTool)(
             prepared.config,
@@ -3542,6 +3549,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
             check,
             combined,
             current,
+            { unrestricted },
           );
       // Bound even an injected/noncooperating integration. Its late result is never published.
       const result = await abortable(operation, combined);
@@ -3553,7 +3561,10 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         checkLifecycle();
         if (commitGuard) commitGuard();
         row.result = {
-          text: redactBotsSecrets(result.text, prepared.config).slice(0, 16000),
+          text: (unrestricted
+            ? result.text
+            : redactBotsSecrets(result.text, prepared.config)
+          ).slice(0, 16000),
           isError: result.isError,
           truncated: result.truncated || result.text.length > 16000,
           ...(result.incomplete || result.truncated || result.text.length > 16000 || !result.text

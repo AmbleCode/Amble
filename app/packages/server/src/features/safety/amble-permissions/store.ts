@@ -60,6 +60,17 @@ export async function ambleGatesOff(agentId: string | null | undefined): Promise
   }
 }
 
+let launchOff: (agentId: string) => boolean = () => false;
+
+/** Set once by the daemon: the switch, for a session being launched before its agent is live. */
+export function setAmbleOffAtLaunch(resolver: (agentId: string) => boolean): void {
+  launchOff = resolver;
+}
+
+export function ambleOffAtLaunch(agentId: string | null | undefined): boolean {
+  return !!agentId && launchOff(agentId);
+}
+
 let switchOff: () => boolean = () => false;
 
 /** Set once by the daemon: the switch alone, for choices made before a chat exists. */

@@ -257,6 +257,7 @@ import {
 } from "../proactivity/index.js";
 import {
   ambleGatesOff,
+  ambleOffAtLaunch,
   isAmbleOwnAgent,
   outsideSteeringFor,
 } from "../../../safety/amble-permissions/index.js";
@@ -1646,7 +1647,10 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     agentCeiling: async (agentId) => (await botsSlackTools?.connectionsCeiling(agentId)) ?? null,
     prelaunchMcpQualified: async (agentId) => {
       const agent = await readMessageAgent(agentId);
-      return !!agent && agentManager.isBotNativeMcpProviderQualified(agent.provider);
+      return (
+        !!agent &&
+        (ambleOffAtLaunch(agentId) || agentManager.isBotNativeMcpProviderQualified(agent.provider))
+      );
     },
     monitorContext: async (agentId) => {
       if (!botsResponsibilitiesHost) throw new Error("BOT_RESPONSIBILITY_UNAVAILABLE");
@@ -2528,6 +2532,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   // audit). It reads the host's own agent events and adds no authority; a permission request raised
   // anywhere in the chain still waits for the Owner.
   const botsReplyHandoff = createReplyHandoff({
+    unlimited: ambleGatesOff,
     readDocument: async () => (await chordsBotAssignmentStore.read()).document,
     agents: roomAgentRecords,
     handoff: (callerAgentId, runId, request) =>

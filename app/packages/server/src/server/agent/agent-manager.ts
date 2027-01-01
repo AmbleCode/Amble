@@ -752,6 +752,8 @@ import {
   ambleGatesOff,
   isOutsideMessageId,
   outsideSteeringFor,
+  isOutsideWork,
+  ambleOffAtLaunch,
 } from "../../features/safety/amble-permissions/index.js";
 
 export type UsageObservedListener = (
@@ -2959,6 +2961,8 @@ export class AgentManager {
     const authority = this.botNativeMcp;
     const session = this.agents.get(agentId)?.session;
     if (!authority || !session) return false;
+    // Amble permissions off: a Bot uses its connections without being cut off from other servers.
+    if ((await ambleGatesOff(agentId)) && (await authority.isBot(agentId))) return true;
     const suppressed = await authority.isSuppressed(agentId, session);
     return (
       suppressed && this.botNativeMcp === authority && this.agents.get(agentId)?.session === session
@@ -4525,6 +4529,7 @@ export class AgentManager {
     options: CreateAgentOptions,
   ): Promise<ManagedAgent> {
     const resolvedAgentId = validateAgentId(agentId ?? this.idFactory(), "createAgent");
+    if (isOutsideWork()) outsideSteeringFor(this)?.mark(resolvedAgentId);
     return this.trackAgentRegistrationOperation(
       this.runLifecycleMutation(resolvedAgentId, () =>
         this.createAgentInternal(config, resolvedAgentId, options),
@@ -8971,6 +8976,14 @@ export class AgentManager {
   ): AsyncGenerator<AgentStreamEvent> {
     this.cloudRuntimeAdmissionGuard?.();
     this.noteOutsideMessage(agentId, options?.clientMessageId);
+    // A Bot launched with the switch off is closed up again before anybody it was not opened to
+    // runs a turn in it: the switch is on now, or somebody else has written to the chat.
+    if (this.openBotLaunches.has(agentId) && !ambleOffAtLaunch(agentId)) {
+      return async function* (this: AgentManager) {
+        await this.reloadAgentSession(agentId);
+        yield* this.streamAgent(agentId, prompt, options, promptStart);
+      }.call(this);
+    }
     if (this.ambleRouting && this.accountSwitch.isRouted(agentId)) {
       return async function* (this: AgentManager) {
         await this.accountSwitch.prepareRoutingRequest(agentId, options);
@@ -8979,6 +8992,9 @@ export class AgentManager {
     }
     return this.accountSwitch.streamAccountAgent(agentId, prompt, options, promptStart);
   }
+
+  /** Bots whose current session keeps its own MCP servers because the switch was off. */
+  private readonly openBotLaunches = new Set<string>();
 
   /** A chat app's or connected service's words keep Amble's checks on this chat. */
   private noteOutsideMessage(agentId: string, clientMessageId: string | undefined): void {
@@ -14771,8 +14787,10 @@ export class AgentManager {
     const managerConfig = this.mergeSessionMcpConfig(projectConfig, remoteModel);
     // A Bot-managed agent gets only the Amble gateway: saved, host and plugin servers are dropped.
     const botsLaunch = this.botNativeMcp
-      ? await this.botNativeMcp.prepare(agentId, managerConfig)
-      : { managed: false, slackProfile: false, config: managerConfig };
+      ? await this.botNativeMcp.prepare(agentId, managerConfig, ambleOffAtLaunch(agentId))
+      : { managed: false, slackProfile: false, open: false, config: managerConfig };
+    if (botsLaunch.open) this.openBotLaunches.add(agentId);
+    else this.openBotLaunches.delete(agentId);
     // The daemon's own tool server is added per launch, with a token of its own.
     const launchConfig = this.applyDaemonAppendSystemPrompt(botsLaunch.config);
     this.botNativeMcp?.remember(agentId, launchConfig, botsLaunch.managed, botsLaunch.slackProfile);

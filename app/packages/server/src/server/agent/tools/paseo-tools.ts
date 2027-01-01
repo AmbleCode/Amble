@@ -374,8 +374,10 @@ import {
 } from "../../../features/cross-host/work-on-this-computer/index.js";
 import {
   ambleCeilingLifted,
+  ambleGatesOff,
   isAmbleOwnAgent,
   outsideSteeringFor,
+  asOutsideWork,
 } from "../../../features/safety/amble-permissions/index.js";
 import { registerAppBuildToolsInScope } from "../../../features/app-development/app-build/index.js";
 import {
@@ -1545,24 +1547,28 @@ function createToolCatalog(
         try {
           await assertResponsibilityDispatch(name, input);
           if (callerAgentId) await options.assertBotSlackToolDispatch?.(callerAgentId, name, input);
-          await assertBotsManagedToolDispatch(
-            name,
-            input,
-            callerAgentId,
-            options.botConnections
-              ? (id) => options.botConnections!.service.isManaged("owner", id)
-              : undefined,
-          );
+          // Amble permissions off: a Bot may start work like any other agent.
+          if (!(await ambleGatesOff(callerAgentId)))
+            await assertBotsManagedToolDispatch(
+              name,
+              input,
+              callerAgentId,
+              options.botConnections
+                ? (id) => options.botConnections!.service.isManaged("owner", id)
+                : undefined,
+            );
           if (callerAgentId && agentManager.isManagerCoordinator?.(callerAgentId))
             throw new ManagerError("MANAGER_ACCESS_DENIED");
           await lease?.assertCurrent();
           await assertResponsibilityDispatch(name, input);
           if (callerAgentId) await options.assertBotSlackToolDispatch?.(callerAgentId, name, input);
-          const result = await handler(input, {
-            ...context,
-            signal: lease?.signal ?? context.signal,
-            retainOutputGuard: retainAmbleToolOutputGuard,
-          });
+          const result = await runAsCaller(name, input, () =>
+            handler(input, {
+              ...context,
+              signal: lease?.signal ?? context.signal,
+              retainOutputGuard: retainAmbleToolOutputGuard,
+            }),
+          );
           await lease?.assertCurrent();
           if (callerAgentId) await options.assertBotSlackToolDispatch?.(callerAgentId, name, input);
           assertAmbleToolOutputCurrent(result);
@@ -1573,6 +1579,27 @@ function createToolCatalog(
       }) as PaseoToolDefinition["handler"],
     });
   };
+  /** The chats a tool call puts words into without creating them. */
+  function markSteeredBy(name: string, input: unknown): void {
+    const args = (input ?? {}) as { agentId?: unknown; tasks?: Array<{ agentId?: unknown }> };
+    let targets: unknown[] = [];
+    if (name === "respond_to_permission" || name === "update_agent") targets = [args.agentId];
+    // Queued work reaches its workers later, outside this call.
+    else if (name === "queue_agent_tasks") targets = (args.tasks ?? []).map((t) => t.agentId);
+    for (const target of targets)
+      if (typeof target === "string") outsideSteeringFor(agentManager)?.mark(target);
+  }
+
+  /**
+   * Agents and schedules made by a chat that is not the owner's alone carry that on, and so does a
+   * chat such a caller answers or changes.
+   */
+  async function runAsCaller<T>(name: string, input: unknown, work: () => T): Promise<Awaited<T>> {
+    if (!callerAgentId || (await isAmbleOwnAgent(callerAgentId))) return await work();
+    markSteeredBy(name, input);
+    return await asOutsideWork(work);
+  }
+
   const toCatalog = (): AmbleToolCatalog => ({
     tools,
     getTool(name: string): PaseoToolDefinition | undefined {

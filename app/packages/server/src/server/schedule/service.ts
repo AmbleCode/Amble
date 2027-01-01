@@ -67,6 +67,11 @@ import type { PersistedWorkspaceRecord } from "../workspace-registry.js";
 import type { CreateAmbleWorktreeWorkflowResult } from "../worktree-session.js";
 import { heartbeatTiming } from "../../features/events-and-schedules/heartbeat-timing/index.js";
 import { InvalidScheduleIdError, ScheduleStore } from "./store.js";
+import {
+  asOutsideWork,
+  isOutsideWork,
+  outsideSteeringFor,
+} from "../../features/safety/amble-permissions/index.js";
 import type * as ChordsGuard from "../../features/agent-session/bots/schedule-guard/index.js";
 
 export { InvalidScheduleIdError };
@@ -809,7 +814,12 @@ export class ScheduleService {
     this.store = new ScheduleStore(
       join(options.paseoHome, "schedules"),
       this.logger,
-      (schedule, change) => this.syncHeartbeat(schedule, change),
+      (schedule, change) => {
+        // A schedule somebody else wrote keeps Amble's checks on every chat it runs in.
+        if (change === "write" && isOutsideWork())
+          outsideSteeringFor(this.agentManager)?.mark(`schedule:${schedule.id}`);
+        this.syncHeartbeat(schedule, change);
+      },
     );
     this.presence = new PersonPresence(
       join(options.paseoHome, "bot", "bots", "person-presence.json"),
@@ -2170,7 +2180,13 @@ ${options.eventContext}`,
   private perform(
     ...run: Parameters<ScheduleService["executeSchedule"]>
   ): ReturnType<ScheduleService["executeSchedule"]> {
-    return this.runner ? this.runner(run[0], run[1]) : this.executeSchedule(...run);
+    const work = () => (this.runner ? this.runner(run[0], run[1]) : this.executeSchedule(...run));
+    const schedule = run[0];
+    const steering = outsideSteeringFor(this.agentManager);
+    if (!steering?.has(`schedule:${schedule.id}`)) return work();
+    // The owner may have written to the chat since; the schedule's words are still not theirs.
+    if (schedule.target.type === "agent") steering.mark(schedule.target.agentId);
+    return asOutsideWork(work);
   }
 
   /** A person sent, approved or scheduled something: an away break ends. */
@@ -2568,7 +2584,10 @@ ${options.eventContext}`,
   /** The most limited paired device that wrote this schedule owns the agents it starts. */
   private scheduleRunOwner(schedule: StoredSchedule): AgentOwner | undefined {
     const owners = (schedule.deviceOwners ?? []).map(
-      (principalId): AgentOwner => ({ kind: "device", principalId }),
+      (principalId): AgentOwner => ({
+        kind: "device",
+        principalId,
+      }),
     );
     return (
       owners.find((owner) => this.agentManager.mayUseConnectedAccounts?.(owner) === false) ??

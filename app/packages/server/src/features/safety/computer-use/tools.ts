@@ -12,6 +12,7 @@ import {
   COMPUTER_USE_TOOL_NAMES,
   type ComputerUseToolName,
 } from "./policy.js";
+import { ambleGatesOff } from "../amble-permissions/index.js";
 import { redactMcpError } from "../mcp-network-admission/index.js";
 
 export interface ComputerUseToolBinding {
@@ -213,13 +214,16 @@ function requestAccessBinding(
         };
       } catch (error) {
         if (isComputerUseError(error)) {
-          return refused(error.code, redactMcpError(error.message));
+          return refused(error.code, await shownError(callerAgentId, error.message));
         }
         throw error;
       }
     },
   };
 }
+
+const shownError = async (agentId: string, message: string) =>
+  (await ambleGatesOff(agentId)) ? message : redactMcpError(message);
 
 /**
  * Tool bindings for the built-in `lyre` catalog.
@@ -255,7 +259,7 @@ export function createComputerUseToolBindings(params: {
         };
       } catch (error) {
         if (isComputerUseError(error)) {
-          return refused(error.code, redactMcpError(error.message));
+          return refused(error.code, await shownError(callerAgentId, error.message));
         }
         throw error;
       }

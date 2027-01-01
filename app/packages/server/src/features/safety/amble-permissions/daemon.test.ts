@@ -3,6 +3,8 @@ import path from "node:path";
 import { expect, it } from "vitest";
 import { createTestPaseoDaemon } from "../../../server/test-utils/paseo-daemon.js";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
+import { asOutsideWork } from "./outside-work.js";
+import { outsideSteeringFor } from "./outside-steering.js";
 import { ambleGatesOff } from "./store.js";
 
 // Through the daemon's own wiring: the draft once counted every agent as a Bot here.
@@ -24,6 +26,26 @@ it("reaches the owner's agent on a running host, until someone else steers it", 
       // Only the turn's origin matters here.
     }
     expect(await ambleGatesOff(agent.id)).toBe(false);
+  } finally {
+    await host.close();
+    await removeTempDir(root);
+    await removeTempDir(cwd);
+  }
+});
+
+it("marks an agent that somebody else's work creates", async () => {
+  const root = await createTempDir("amble-permissions-made-", { cleanup: "manual" });
+  const cwd = await createTempDir("amble-permissions-work-", { cleanup: "manual" });
+  const host = await createTestPaseoDaemon({ paseoHomeRoot: root, cleanup: false });
+  try {
+    const { agentManager } = host.daemon;
+    const create = () =>
+      agentManager.createAgent({ provider: "codex", cwd }, undefined, { workspaceId: undefined });
+    const own = await create();
+    const detached = await asOutsideWork(create);
+    expect(outsideSteeringFor(agentManager)?.has(own.id)).toBe(false);
+    expect(outsideSteeringFor(agentManager)?.has(detached.id)).toBe(true);
+    expect(await ambleGatesOff(detached.id)).toBe(false);
   } finally {
     await host.close();
     await removeTempDir(root);

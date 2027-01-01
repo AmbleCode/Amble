@@ -11,14 +11,26 @@ Off sets aside, per gate:
 - the repeated-call prompt after a restart and the Publish change card;
 - per-tool deny and ask rules, pre-approved-only chats, per-agent connector switches, the sandbox,
   the monthly spend limit and the task time limit;
-- the computer-use app list and per-Bot desktop switch;
+- the computer-use app list and per-Bot desktop switch, and the card for each action on Amble
+  itself (letting agents control Amble stays its own switch, and nothing reaches Amble while
+  somebody else's card is up);
 - the agent-protection switches Paseo has no counterpart for, and helper and schedule mode ceilings;
 - Bot connection and computer cards and rules, schedule floors, hand-off rules, Bot change
-  approvals, raw browser tools for Bots, and skill and learning proposal approval.
+  approvals, raw browser tools for Bots, and skill and learning proposal approval;
+- a Bot's isolation to its own connections, and the refusal to let it start other agents;
+- the address guards: built-in browser floor (cloud metadata and the daemon's own ports), headless
+  browser egress guard, MCP network admission and the filtered environment of stdio MCP servers;
+- secret masking in what the owner's agents read back: Bot connection results, Bot browser logs and
+  computer-use errors;
+- hand-off depth, per-run, per-exchange, repeat, reply-to-asker and room @Name limits.
 
 Not set aside, because it limits what someone else can do: shared chats, limited devices, team
 members, and any chat such a sender, a chat app or a connected service has written into
-(`outside-steering.ts`, kept on disk until the owner writes to that chat while it is idle).
+(`outside-steering.ts`, kept on disk until the owner writes to that chat while it is idle). The mark
+follows what such a chat or device creates, schedules, queues or hands over (`outside-work.ts`).
+A chat app Bot profile keeps its isolation.
 
-Cards that are how a feature gets its input (stored keys, saved logins, checkout details, secure
-key entry) still appear.
+Also unchanged: masking in logs, diagnostics, audit rows, exports, shared chats, chat apps, push
+notifications and cloud uploads; stored keys, which agents use without seeing; cards that are how a
+feature gets its input (stored keys, saved logins, checkout details, secure key entry); paid-plan
+gating; and operator policy.

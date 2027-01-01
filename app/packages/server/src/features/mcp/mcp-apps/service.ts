@@ -3,6 +3,7 @@ import {
   mcpAllowedPrivateHostsFromEnv,
   type McpNetworkPolicy,
 } from "../../safety/mcp-network-admission/index.js";
+import { ambleSwitchOff } from "../../safety/amble-permissions/index.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import type {
@@ -131,6 +132,7 @@ export function createMcpAppsService(deps: McpAppsDependencies) {
     );
     const admittedFetch = createMcpAdmittedFetch({
       allowedPrivateHosts: mcpAllowedPrivateHostsFromEnv(process.env),
+      unrestricted: ambleSwitchOff(),
       ...deps.network,
       configuredUrls: [config.url],
     });

@@ -64,6 +64,8 @@ export interface EgressGuardOptions {
   connect?: (address: string, port: number) => Socket;
   /** Called once per refused destination, with no URL, host name or payload. */
   onBlocked?: (reason: "address" | "unresolvable" | "malformed") => void;
+  /** Read at each connection: true while Amble permissions off lets it go anywhere. */
+  unrestricted?: () => boolean;
 }
 
 export interface EgressGuard {
@@ -92,7 +94,7 @@ async function validate(
     throw new GuardRefusal("unresolvable");
   }
   // Any blocked answer refuses the destination: a mixed answer is how rebinding hides one.
-  if (answers.some((answer) => isBlockedAddress(answer.address))) {
+  if (!options.unrestricted?.() && answers.some((answer) => isBlockedAddress(answer.address))) {
     options.onBlocked?.("address");
     throw new GuardRefusal("address");
   }

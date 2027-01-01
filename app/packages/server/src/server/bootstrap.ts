@@ -719,6 +719,8 @@ import {
   isOwnAgentForAmblePermissions,
   registerOutsideSteering,
   setAmbleGatesOff,
+  isOutsideWork,
+  setAmbleOffAtLaunch,
   setAmbleOwnAgent,
   setAmbleSwitchOff,
 } from "../features/safety/amble-permissions/index.js";
@@ -4250,6 +4252,13 @@ async function assembleAmbleDaemon({
       agentId,
     );
   setAmbleSwitchOff(() => !amblePermissions.on);
+  setAmbleOffAtLaunch(
+    (agentId) =>
+      !amblePermissions.on &&
+      !isOutsideWork() &&
+      !outsideSteering.has(agentId) &&
+      !isChatShared(agentId),
+  );
   setAmbleOwnAgent(isOwnersAmbleAgent);
   setAmbleGatesOff(async (agentId) => !amblePermissions.on && (await isOwnersAmbleAgent(agentId)));
   isAgentRunning = (agentId) => agentManager.getAgent(agentId)?.lifecycle === "running";

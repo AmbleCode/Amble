@@ -754,6 +754,7 @@ import {
   ambleGatesOff,
   isAmbleOwnAgent,
   outsideSteeringFor,
+  asOutsideWork,
 } from "../features/safety/amble-permissions/index.js";
 
 function resolveWorkspaceSetupRuntime(
@@ -5123,7 +5124,11 @@ export class Session {
     return this.delivery.request(
       source,
       msg,
-      () => this.handleAdmittedRequest(msg, source),
+      // What a limited device starts or schedules is marked as its own, not the owner's.
+      () =>
+        this.isLimitedSender()
+          ? asOutsideWork(() => this.handleAdmittedRequest(msg, source))
+          : this.handleAdmittedRequest(msg, source),
       timings,
     );
   }
@@ -12319,11 +12324,10 @@ export class Session {
     answeredBy,
   }: Extract<SessionInboundMessage, { type: "agent_permission_response" }>): Promise<void> {
     try {
-      // Approving, or answering a question, steers the chat like a message does. Denying is free.
-      if (response.behavior !== "deny") {
-        await this.assertDeviceMaySpeakInto(agentId);
-        this.noteLimitedSteering(agentId);
-      }
+      // Approving, or answering a question, steers the chat like a message does. Denying is free,
+      // but words sent with a denial reach the model too.
+      if (response.behavior !== "deny") await this.assertDeviceMaySpeakInto(agentId);
+      if (response.behavior !== "deny" || response.message) this.noteLimitedSteering(agentId);
       // Site sign-in prompts carry credentials in the response; they never reach the provider
       // path, logs or the echo below.
       const sitePrompt = await this.agentManager.respondSitePrompt(agentId, requestId, response, {
@@ -12407,6 +12411,7 @@ export class Session {
     )
       throw new Error(`Session is not authorized for ${message.type}`);
     if (response.behavior !== "deny") await this.assertDeviceMaySpeakInto(agentId);
+    if (response.behavior !== "deny" || response.message) this.noteLimitedSteering(agentId);
     await respondToAgentPermission({
       agentManager: this.agentManager,
       agentId,
@@ -17946,11 +17951,16 @@ export class Session {
   }
 
   /** A blocker for a new turn once this calendar month's reported API cost reaches the cap. */
+  private isLimitedSender(): boolean {
+    return (
+      this.authorization.deviceToggles() !== null ||
+      !this.authorization.allowsInbound({ type: "terminal_input" })
+    );
+  }
+
   /** A limited device can steer a chat with a message or an answer; the switch then skips it. */
   private noteLimitedSteering(agentId: string): boolean {
-    const limited =
-      this.authorization.deviceToggles() !== null ||
-      !this.authorization.allowsInbound({ type: "terminal_input" });
+    const limited = this.isLimitedSender();
     if (limited) outsideSteeringFor(this.agentManager)?.mark(agentId);
     return limited;
   }

@@ -27,6 +27,7 @@ import {
   type HandoffSuggestion,
 } from "./contracts.js";
 import { buildTaskModePrompt } from "@getpaseo/client/internal/task-mode";
+import { isAmbleOwnAgent, outsideSteeringFor } from "../../safety/amble-permissions/index.js";
 
 export { HANDOFF_STATE, HANDOFF_NEXT, HANDOFF_PREVIOUS };
 
@@ -710,6 +711,9 @@ export class ContextHandoffService {
     delete labels[HANDOFF_NEXT];
     for (const key of Object.keys(labels))
       if (key.startsWith("paseo.open-agent-tab.")) delete labels[key];
+    // What somebody else said travels in the summary, and so does the mark.
+    if (!(await isAmbleOwnAgent(agent.id)))
+      outsideSteeringFor(this.dependencies.manager)?.mark(successorId);
     const successor = await this.dependencies.manager.createAgent(
       {
         ...agent.config,

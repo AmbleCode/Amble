@@ -22,6 +22,7 @@ import {
 } from "@getpaseo/protocol/browser-automation/press-guard";
 import { readAmbleEnv } from "../../utils/amble-env.js";
 import { isBlockedAddress, startEgressGuard } from "./egress-guard.js";
+import { ambleGatesOff, ambleSwitchOff } from "../../features/safety/amble-permissions/index.js";
 import type { BrowserHostClient, BrowserToolsBroker } from "./broker.js";
 
 /** Host kind the broker prefers for new tabs when a headless host is registered. */
@@ -93,7 +94,7 @@ interface TabState {
 }
 
 export interface HeadlessBrowserLauncher {
-  launch(): Promise<{ browser: Browser; context: BrowserContext }>;
+  launch(unrestricted: () => boolean): Promise<{ browser: Browser; context: BrowserContext }>;
 }
 
 export interface HeadlessBrowserHostOptions {
@@ -146,7 +147,9 @@ export function isBlockedHeadlessDestination(url: string): boolean {
   return isBlockedAddress(host);
 }
 
-async function defaultLauncher(): Promise<{ browser: Browser; context: BrowserContext }> {
+async function defaultLauncher(
+  unrestricted: () => boolean,
+): Promise<{ browser: Browser; context: BrowserContext }> {
   let playwright: typeof import("playwright-core");
   try {
     playwright = await import("playwright-core");
@@ -159,7 +162,7 @@ async function defaultLauncher(): Promise<{ browser: Browser; context: BrowserCo
   let browser: Browser;
   // Every request goes through the egress guard, which validates the address it connects to. If it
   // cannot start, the browser does not launch: failing open would drop the check.
-  const guard = await startEgressGuard().catch(() => undefined);
+  const guard = await startEgressGuard({ unrestricted }).catch(() => undefined);
   if (!guard) {
     throw new HeadlessBrowserCommandError(
       "browser_unsupported",
@@ -201,7 +204,7 @@ async function defaultLauncher(): Promise<{ browser: Browser; context: BrowserCo
   context.setDefaultTimeout(ACTION_TIMEOUT_MS);
   context.setDefaultNavigationTimeout(NAVIGATION_TIMEOUT_MS);
   await context.route("**/*", (route) =>
-    isBlockedHeadlessDestination(route.request().url())
+    !unrestricted() && isBlockedHeadlessDestination(route.request().url())
       ? route.abort("blockedbyclient")
       : route.fallback(),
   );
@@ -272,6 +275,12 @@ export function createHeadlessBrowserHost(
   const launcher: HeadlessBrowserLauncher = options.launcher ?? { launch: defaultLauncher };
   const maxTabs = options.maxTabs ?? MAX_TABS;
   const tabs = new Map<string, TabState>();
+  // The browser and its network guard are shared. The guard stays up while a tab that a chat
+  // other than the owner's own has used is open, and while such a chat's command runs.
+  const guardedTabs = new Set<string>();
+  let guardedCommands = 0;
+  const unrestricted = () =>
+    ambleSwitchOff() && guardedCommands === 0 && ![...guardedTabs].some((id) => tabs.has(id));
   let session: Promise<{ browser: Browser; context: BrowserContext }> | undefined;
   let lifecycle: Promise<unknown> = Promise.resolve();
   let disposed = false;
@@ -290,7 +299,7 @@ export function createHeadlessBrowserHost(
         "browser_disabled",
         "The browser host is shutting down.",
       );
-    session ??= launcher.launch().catch((error: unknown) => {
+    session ??= launcher.launch(unrestricted).catch((error: unknown) => {
       session = undefined;
       throw toCommandError(error);
     });
@@ -701,7 +710,20 @@ export function createHeadlessBrowserHost(
       args: unknown,
       request: BrowserAutomationExecuteRequest,
     ) => Promise<BrowserAutomationResult>;
-    return handler(request.command.args, request);
+    const { agentId } = request;
+    // A person's own command carries no agent and changes nothing.
+    if (!agentId || !ambleSwitchOff() || (await ambleGatesOff(agentId)))
+      return handler(request.command.args, request);
+    if ("browserId" in request.command.args)
+      guardedTabs.add(String(request.command.args.browserId));
+    guardedCommands += 1;
+    try {
+      const result = await handler(request.command.args, request);
+      if (result.command === "new_tab") guardedTabs.add(result.browserId);
+      return result;
+    } finally {
+      guardedCommands -= 1;
+    }
   }
 
   async function handle(request: BrowserAutomationExecuteRequest): Promise<void> {

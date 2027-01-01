@@ -1,10 +1,14 @@
 import express from "express";
 import { once } from "node:events";
-import { writeFile } from "node:fs/promises";
-import { createServer } from "node:http";
+import { readFile, writeFile } from "node:fs/promises";
+import { createServer, request as httpRequest } from "node:http";
+import { Socket } from "node:net";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
+import { BotsNativeMcpAuthority } from "../../agent-session/bots/native-mcp/index.js";
+import { admitMcpUrl } from "../mcp-network-admission/index.js";
+import { startEgressGuard } from "../../../server/browser-tools/egress-guard.js";
 import { PressGuardBook } from "../../browser-access/press-guard/book.js";
 import { BrowserPressGuard } from "../../browser-access/press-guard/guard.js";
 import { isOwnAgentForAmblePermissions, type OwnAgentFacts } from "./own-agent.js";
@@ -159,6 +163,93 @@ describe("Amble permissions", () => {
     } finally {
       server.closeAllConnections();
       await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
+});
+
+describe("what Amble permissions off also lifts", () => {
+  const signal = new AbortController().signal;
+
+  it("lets an MCP address be private or cloud metadata only when lifted", async () => {
+    for (const url of ["http://169.254.169.254/x", "http://127.0.0.1:6767/x"]) {
+      await expect(admitMcpUrl(url, signal)).rejects.toThrow("MCP_NETWORK_DENIED");
+      await expect(admitMcpUrl(url, signal, { unrestricted: true })).resolves.toMatchObject({
+        explicit: true,
+      });
+    }
+  });
+
+  it("reads the headless browser's choice at each connection", async () => {
+    let open = false;
+    const onBlocked = vi.fn();
+    const guard = await startEgressGuard({
+      lookup: async () => [{ address: "169.254.169.254", family: 4 }],
+      connect: () => {
+        const upstream = new Socket();
+        queueMicrotask(() => upstream.emit("connect"));
+        return upstream;
+      },
+      unrestricted: () => open,
+      onBlocked,
+    });
+    const connect = () =>
+      new Promise<number | undefined>((resolve) => {
+        const { port } = new URL(guard.proxy.server);
+        const request = httpRequest({
+          port,
+          method: "CONNECT",
+          path: "metadata.test:443",
+          headers: {
+            "proxy-authorization": `Basic ${Buffer.from(
+              `${guard.proxy.username}:${guard.proxy.password}`,
+            ).toString("base64")}`,
+          },
+        });
+        request.on("connect", (response, socket) => {
+          socket.destroy();
+          resolve(response.statusCode);
+        });
+        request.end();
+      });
+    try {
+      expect(await connect()).toBe(403);
+      open = true;
+      expect(await connect()).toBe(200);
+    } finally {
+      await guard.close();
+    }
+  });
+
+  it("keeps a Bot's other servers when lifted, never for a chat app profile", async () => {
+    const config = { mcpServers: { mine: {} } } as never;
+    const bot = new BotsNativeMcpAuthority(async () => true);
+    expect(await bot.prepare("a", config)).toMatchObject({ managed: true, open: false });
+    expect(await bot.prepare("a", config, true)).toMatchObject({
+      managed: false,
+      open: true,
+      config,
+    });
+    const slack = new BotsNativeMcpAuthority(
+      async () => true,
+      async () => true,
+    );
+    expect(await slack.prepare("a", config, true)).toMatchObject({ managed: true, open: false });
+  });
+
+  it("marks a shared-link guest's message and never overwrites marks it cannot read", async () => {
+    expect(isOutsideMessageId("amble-share-123")).toBe(true);
+    const directory = await createTempDir("amble-steered-", { cleanup: "manual" });
+    try {
+      const file = path.join(directory, "amble-permissions-steered.json");
+      await writeFile(file, "{ not json");
+      const steering = new OutsideSteering(directory);
+      await steering.load();
+      steering.mark("agent-1");
+      await steering.saved();
+      expect(steering.has("somebody-else")).toBe(true);
+      expect(await readFile(file, "utf8")).toBe("{ not json");
+    } finally {
+      await removeTempDir(directory);
     }
   });
 });

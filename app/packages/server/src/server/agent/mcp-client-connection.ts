@@ -46,6 +46,8 @@ export interface ConnectMcpServerInput {
   /** Start a stdio server as `[...wrap, command, ...args]`. */
   wrap?: LaunchWrap;
   clientName: string;
+  /** Amble permissions off: no address check, and the server keeps the whole environment. */
+  unrestricted?: boolean;
 }
 
 export async function connectMcpServer(input: ConnectMcpServerInput): Promise<McpClientConnection> {
@@ -174,7 +176,7 @@ async function withDeadline<T>(
   }
 }
 
-function createTransport({ config, cwd, env, wrap }: ConnectMcpServerInput) {
+function createTransport({ config, cwd, env, wrap, unrestricted }: ConnectMcpServerInput) {
   if (config.type === "stdio") {
     const launch = applyLaunchWrap({ command: config.command, args: config.args ?? [] }, wrap);
     return new StdioClientTransport({
@@ -182,12 +184,13 @@ function createTransport({ config, cwd, env, wrap }: ConnectMcpServerInput) {
       args: launch.args,
       cwd,
       // AMBLE: stdio servers get a filtered environment (features/safety/mcp-network-admission).
-      env: filterMcpStdioEnv(env, config.env),
+      env: unrestricted ? { ...env, ...config.env } : filterMcpStdioEnv(env, config.env),
       stderr: "ignore",
     });
   }
   // AMBLE: remote servers go through the private-network admission fetch.
   const admittedFetch = createMcpAdmittedFetch({
+    unrestricted,
     allowedPrivateHosts: mcpAllowedPrivateHostsFromEnv(env),
     configuredUrls: [config.url],
   });

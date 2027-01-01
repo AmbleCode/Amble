@@ -6,6 +6,8 @@ export {
   ambleSwitchOff,
   isAmbleOwnAgent,
   setAmbleGatesOff,
+  ambleOffAtLaunch,
+  setAmbleOffAtLaunch,
   setAmbleOwnAgent,
   setAmbleSwitchOff,
   unlessAmbleOff,
@@ -16,5 +18,6 @@ export {
   outsideSteeringFor,
   registerOutsideSteering,
 } from "./outside-steering.js";
+export { asOutsideWork, isOutsideWork } from "./outside-work.js";
 export { createAmblePermissionsRoutes } from "./routes.js";
 export { isOwnAgentForAmblePermissions, type OwnAgentFacts } from "./own-agent.js";

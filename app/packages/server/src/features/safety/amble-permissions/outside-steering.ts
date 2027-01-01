@@ -1,5 +1,6 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { WORKSPACE_SHARE_MESSAGE_ID_PREFIX } from "@getpaseo/protocol/workspace-share";
 import { z } from "zod";
 
 const RecordSchema = z.object({ chats: z.array(z.string()) });
@@ -56,6 +57,8 @@ export class OutsideSteering {
 
   // The mark holds in memory at once; writes follow one at a time.
   private save(): void {
+    // A file that could not be read is left as it is: a partial list would unmark the rest.
+    if (this.unreadable) return;
     this.writing = this.writing.then(async () => {
       try {
         await mkdir(this.directory, { recursive: true });
@@ -70,8 +73,13 @@ export class OutsideSteering {
   }
 }
 
-/** Turns the host starts from words that are not the owner's: chat apps and connected services. */
-const OUTSIDE_MESSAGE_PREFIXES = ["channel-", "slack-", "connector-event-"];
+/** Turns the host starts from words that are not the owner's: chat apps, connected services and shared-link guests. */
+const OUTSIDE_MESSAGE_PREFIXES = [
+  "channel-",
+  "slack-",
+  "connector-event-",
+  WORKSPACE_SHARE_MESSAGE_ID_PREFIX,
+];
 
 export function isOutsideMessageId(clientMessageId: string | undefined): boolean {
   return OUTSIDE_MESSAGE_PREFIXES.some((prefix) => clientMessageId?.startsWith(prefix) === true);
