@@ -1366,6 +1366,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/keyboard/focus-scope.ts`
 - `packages/app/src/keyboard/index.ts`
 - `packages/app/src/keyboard/internal/focus-surfaces.ts`
+- `packages/app/src/keyboard/internal/key-event.ts`
 - `packages/app/src/keyboard/internal/overlay-contract.ts`
 - `packages/app/src/keyboard/internal/overlay-dispatch.ts`
 - `packages/app/src/keyboard/internal/overlay-registration.ts`
@@ -1388,6 +1389,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/keyboard/shortcut-override-store.ts`
 - `packages/app/src/keyboard/shortcut-string.test.ts`
 - `packages/app/src/keyboard/shortcut-string.ts`
+- `packages/app/src/keyboard/use-shortcuts.browser.test.tsx`
 - `packages/app/src/keyboard/use-shortcuts.ts`
 - `packages/app/src/lib/overlay-root.browser.test.tsx`
 - `packages/app/src/lib/overlay-root.ts`
