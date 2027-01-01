@@ -221,17 +221,19 @@ import { mergeResources } from "./merge";
 // Re-pinned 2027-01-01 for all ten locales: the built-in Git history tab was removed, so its title,
 // its off notice and the "Tabs" settings heading are gone. The branch graph strings added to the
 // GitHub panel are excluded below. Only the built-in tools strings changed.
+// Merged with the current release: the only difference from its tree is again the seven connector
+// tunnel strings in hostedConnector.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "14e6f65089966951a187d62f9bab09c26ee129ea34d036eacaa7616b03c576c6",
-  en: "a463a6f580f9129b5716129390fed8305db603a90523ef7dabd504947eec60b0",
-  es: "2f8515f7f79470d5312258f6db305020ca2de6d12e32e58823ce087d9e61c5ce",
-  fr: "7cd9d662cc0e6bdf8310df198f1b92eb61c48b6c92b47b27888dcfcaaf3cf74b",
-  ja: "0b52857e47a575b724af8e5481c262d85bd7887a02d0bb5022363f9e363045a6",
-  ko: "dd66fc3dc9328fbf3758ae8ddda1dbb3a5c25dda83d2fdaeb28a88862fcef353",
-  "pt-BR": "37d2d84da01b66882584c36cfaded85b804ead05a373198849694a370f1c5eae",
-  ru: "5f546d078f0d0017159a57eaaf96dee7d6c3772b6b739f538a3ec09775140ba9",
-  "zh-CN": "ea0d95f1075ee283d6b7feac4b53249ff4b51b94d94fb75f5ebf526942e065c5",
-  uk: "322aef53a5e5c850e70664421e7d3ce14628b1c2fa1aec278ed7eea08ff247ce",
+  ar: "84a8d7e9ca2a5fecb992d1ccdd50bf9edf5a88bbd3acb3f816a59887e2596e87",
+  en: "7e5718b8639f30860e4c6c8e28f4c6bbea2a4a4ce68b6eb647b6f282e843bc5e",
+  es: "467061066ce1d6b2c24dec9fe0c5b8fa9b6d0f16d8d3d9e720e57603d225279e",
+  fr: "99db7e36d0e40460b2ae648f8f73bd6b9bca720305ca15f40f4c1844a750672f",
+  ja: "02ecb9ceb9666f0df34998689b20fbaf7c60332881113c7ba72e072b2c07ef6f",
+  ko: "301cbcc3f2d8a8e2e05bba18af0f62c64dc279f841b9ccd26a3176bec7050953",
+  "pt-BR": "c5e6cc8856bcddade3a9fa48e30cd1388772873f283f5475527493c3ffaa95ff",
+  ru: "28b07c8b014a86ae867f17eeca2934ed95ed7709ed7f6328199d9df6816f8953",
+  "zh-CN": "3944f6b1f52e4ae0e4815a8cbbe46556f5b59e0724a7cf37b50d1b5896d3b5a0",
+  uk: "5a6b2112b4c444ee4e9ad143dc7d6f88a991c6ca1d28322455f0932f1bb33a71",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
