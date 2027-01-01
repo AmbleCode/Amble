@@ -1182,9 +1182,6 @@ export const esLocalePorted = {
     endingLabel: "Amble Cloud termina el {{date}}",
     endingHint:
       "Mantienes el acceso hasta entonces. Después se conservan tus equipos en la nube y sus datos, pero crear o iniciar uno requiere Amble Cloud.",
-    botsLabel: "Bots en la nube",
-    botsHint:
-      "Los bots iniciados desde un chat en este equipo se ejecutan aquí mientras esté en marcha. Un equipo detenido no ejecuta tareas programadas.",
   },
   executionLocation: {
     runningOn: "Se ejecuta en {{where}}",
@@ -2736,8 +2733,6 @@ export const esLocalePorted = {
       sentTitle: "Notificación de prueba enviada",
       sentDescription: "Amble entregó la notificación al sistema operativo.",
       sendFailedTitle: "No se pudo enviar la notificación de prueba",
-      scopeHint:
-        "Elige qué te interrumpe en este dispositivo. Tus otros dispositivos conservan sus propios ajustes.",
       info: "Los avisos de una conversación permanecen silenciosos mientras está visible y en primer plano. Los permisos de notificaciones del sistema siguen aplicándose.",
       permissionsLink: "Abrir permisos",
       mode: {
@@ -2787,8 +2782,6 @@ export const esLocalePorted = {
       },
       digest: {
         title: "Finish summaries",
-        scopeHint:
-          "El trabajo rutinario finalizado se agrupa en este dispositivo. Tus otros dispositivos conservan sus propios ajustes.",
         enabled: {
           label: "Group finished work",
           hint: "Combina las alertas de agentes finalizados en un solo resumen. Las solicitudes de permisos, los fallos y la atención de terminales llegan siempre de inmediato.",

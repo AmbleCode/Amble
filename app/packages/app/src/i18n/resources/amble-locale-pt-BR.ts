@@ -1182,9 +1182,6 @@ export const ptBRLocalePorted = {
     endingLabel: "O Amble Cloud termina em {{date}}",
     endingHint:
       "Você mantém o acesso até lá. Depois, seus computadores na nuvem e dados são mantidos, mas criar ou iniciar um exige o Amble Cloud.",
-    botsLabel: "Bots na nuvem",
-    botsHint:
-      "Bots iniciados a partir de um chat neste computador são executados aqui enquanto ele estiver ligado. Um computador parado não executa tarefas agendadas.",
   },
   executionLocation: {
     runningOn: "Executando em {{where}}",
@@ -2751,8 +2748,6 @@ export const ptBRLocalePorted = {
       sentTitle: "Notificação de teste enviada",
       sentDescription: "O Amble entregou a notificação ao sistema operacional.",
       sendFailedTitle: "Não foi possível enviar a notificação de teste",
-      scopeHint:
-        "Escolha o que interrompe você neste dispositivo. Seus outros dispositivos mantêm as próprias configurações.",
       info: "Os alertas de uma conversa ficam silenciosos enquanto ela está visível e em foco. As permissões de notificação do sistema continuam valendo.",
       permissionsLink: "Abrir permissões",
       mode: {
@@ -2802,8 +2797,6 @@ export const ptBRLocalePorted = {
       },
       digest: {
         title: "Finish summaries",
-        scopeHint:
-          "Routine finished work is grouped on this device. Your other devices keep their own settings.",
         enabled: {
           label: "Group finished work",
           hint: "Combines finished-agent alerts into one summary. Permission requests, failures and terminal attention always arrive immediately.",

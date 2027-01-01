@@ -1177,9 +1177,6 @@ export const jaLocalePorted = {
     endingLabel: "Amble Cloudは{{date}}に終了します",
     endingHint:
       "それまでは利用できます。その後もクラウドコンピューターとデータは保持されますが、作成や起動にはAmble Cloudが必要です。",
-    botsLabel: "クラウド上のボット",
-    botsHint:
-      "このコンピューターのチャットから開始したボットは、稼働中のあいだここで実行されます。停止中のコンピューターではスケジュールされた作業は実行されません。",
   },
   executionLocation: {
     runningOn: "実行場所: {{where}}",
@@ -3879,8 +3876,6 @@ export const jaLocalePorted = {
       sentTitle: "テスト通知を送信しました",
       sentDescription: "Amble が通知をオペレーティングシステムに渡しました。",
       sendFailedTitle: "テスト通知を送信できません",
-      scopeHint:
-        "このデバイスで何を通知するかを選択します。他のデバイスはそれぞれの設定を保持します。",
       info: "会話が表示されフォーカスされている間は、その会話の通知は静かなままです。システムの通知権限は引き続き適用されます。",
       permissionsLink: "権限を開く",
       mode: {
@@ -3929,8 +3924,6 @@ export const jaLocalePorted = {
       },
       digest: {
         title: "Finish summaries",
-        scopeHint:
-          "Routine finished work is grouped on this device. Your other devices keep their own settings.",
         enabled: {
           label: "Group finished work",
           hint: "Combines finished-agent alerts into one summary. Permission requests, failures and terminal attention always arrive immediately.",

@@ -193,17 +193,20 @@ import { mergeResources } from "./merge";
 // says "daemon" or "computer" in the restart, update and update-when-idle text) and the skills card
 // title, now "Tools & prompts" (75b4bb9fd8), changed. The three added bar strings are listed below.
 // No other served string changed beyond the error codes above.
+// Re-pinned 2026-12-31 for all ten locales after the information-only settings text was removed
+// (owner request): the Preview viewer compatibility row, the Bots on Cloud note and the two
+// notification explanations. Only those six strings were deleted; nothing was added or changed.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "71a21f93dedf84d021c66fa09e4dc1d771ce458710d8ed749f397d6fe1c4562e",
-  en: "5a8e7e77ad04a6da2c897cfa79758c7d10133573ae6a1fd215f38b71000fc210",
-  es: "10941d1a6e3373fa979fd47a219d72fcbc727aa4f1f1dbdb65603116d1560385",
-  fr: "5197f88752ccf5cec53d768424e4ab04e31a3a9c8c2b37700d8afe372521b93b",
-  ja: "05367c942457c1f408144990743f8f494664d0ce4ece13c977f3df77e139bb09",
-  ko: "36413c452ada94291b85abd3222c3869a113490e8af68216692fe783e03ff61e",
-  "pt-BR": "b2fff759a6427651fca70fa070805347bb48c9c7e1d5e16c389d0dd4fea4007e",
-  ru: "31247cd2a3796471b336a2f4a22aec5d61f55bed7526d90af305844d4a0fb935",
-  "zh-CN": "9c26b789dc657fe959ce7d5dffa50b7948d6565e9411b6aaa0ed4a1491625ebc",
-  uk: "633199c28e389ef49cdaf198253cd7ac522ca80f1cb3bbfa4fba3f4aeb7efa31",
+  ar: "1c0d63921c310e03bed56070bf8f78d9e3d790a4f0b6e0595540cea7840fc10e",
+  en: "611d5fd4805e969251aaa384c277126b250a849fb4e0c9769225e81a5f318ce9",
+  es: "b56b8274514f48e50967aafb34f53cd4dbcea26734aff233eb7987ee6d3b5c30",
+  fr: "84c454ae8f1f46a68e0cd717fff55d528a50d01bbe2ebb92e1300bcc206ce445",
+  ja: "a986583872de9441494e32a36345228f09220509a445e198dcbec1cc8ff8f7c1",
+  ko: "c04e9178c59d988b8858f940a7857a10a853f68610679c2339d9a15d1601e294",
+  "pt-BR": "d04b2a3d906271420d262868a9eff5e2ad75d1c5fac6a82a95eab50b6c4c7a93",
+  ru: "bf020d201cd7f6263ade926f0bffbb19becac2a1291a53f71571969d3414345a",
+  "zh-CN": "b16b85a264198b0130d6af7eb723956d1a5df36b6745e81c82b8221e67eb6ccc",
+  uk: "c1c02bc588c415d8354d18fae538614a53fd13d30a6e614fc74592ae578be53c",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
