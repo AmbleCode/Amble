@@ -40,6 +40,7 @@ export const HostRuntimeStoreProvider = ({ children }: { children?: unknown }) =
 export const buildRoutedProbeClientConfig = async () => null;
 export const getHostRuntimeConnectionStatusSince = () => null;
 export const useHostRuntimeSnapshot = () => null;
+export const useHostRuntimeActiveConnection = () => null;
 export const useHostRuntimeClient = () => null;
 export const useHostRuntimeIsConnected = () => false;
 export const useHostRuntimeConnectionStatus = () => "offline";

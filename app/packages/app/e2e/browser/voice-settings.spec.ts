@@ -21,7 +21,8 @@ const SAVED_API_KEY = "sk-e2e-saved-key";
 const BASE_URL = "http://127.0.0.1:9/v1";
 // A row the environment pins names the variable that pins it.
 const ENV_HINT = /^Set by /;
-const PROVIDER_HINT = "Set by PASEO_VOICE_STT_PROVIDER";
+// The provider is pinned by a variable that carries the old product name, which is not shown.
+const PROVIDER_HINT = "Set by an environment variable on this computer";
 const API_KEY_HINT = "Set by OPENAI_API_KEY";
 
 // Speaking keeps the "openai" engine only with a server other than OpenAI's.
