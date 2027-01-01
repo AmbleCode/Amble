@@ -4101,7 +4101,7 @@ export const ptBR: TranslationResources = {
         none: "Nenhuma",
         removeHint: "Exclui junto com a pasta e as chaves salvas",
         removeMessage:
-          "Isso exclui o provedor, a pasta separada e as chaves salvas. Não é possível desfazer.",
+          "Isso exclui o provedor, a pasta com o login e as conversas e as chaves salvas. Não é possível desfazer.",
         copyLabel: "Criar uma cópia",
         secretRequiredTitle: "{{field}} obrigatório",
         secretRequiredDescription: "Informe {{field}} nas configurações abaixo para concluir.",

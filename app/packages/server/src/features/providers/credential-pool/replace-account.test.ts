@@ -1,5 +1,5 @@
 // Added by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ProviderPoolRequestSchema } from "@getpaseo/protocol/credential-pool";
@@ -15,7 +15,7 @@ beforeEach(() => {
 afterEach(() => removeTempDirSync(dir));
 
 /** Three saved Claude logins the pool holds itself, then a new copy that may be signed in. */
-function setup(options: { inUse?: boolean } = {}) {
+function setup(options: { inUse?: boolean; named?: boolean } = {}) {
   const providers: Record<string, Record<string, unknown>> = {};
   const runtime = new CredentialPoolRuntime({
     home: path.join(dir, "pool"),
@@ -47,14 +47,16 @@ function setup(options: { inUse?: boolean } = {}) {
   const service = new CredentialPoolService({
     runtime,
     isAccountInUse: async () => options.inUse === true,
+    ...(options.named ? { isAccountReferenced: async () => true } : {}),
   });
-  const call = (input: Record<string, unknown>) =>
+  const call = (input: Record<string, unknown>, client?: { clientShowsDeletion: boolean }) =>
     service.handle(
       ProviderPoolRequestSchema.parse({
         type: "provider.pool.request",
         requestId: "r",
         ...input,
       }),
+      client,
     );
   const replace = () =>
     call({ operation: "replace", provider: "anthropic", id: saved[1], connectionId: "fresh" });
@@ -97,6 +99,42 @@ describe("replacing a saved login with a provider copy", () => {
 
     expect(response.payload.diagnostic).toContain("stays below");
     expect(f.order()).toEqual(["First", "fresh", "Second", "Third"]);
+  });
+
+  it("keeps a login a schedule or a Bot still names", async () => {
+    const f = setup({ named: true });
+    f.signIn();
+
+    await f.replace();
+
+    expect(f.order()).toEqual(["First", "fresh", "Second", "Third"]);
+  });
+
+  it("keeps a removed copy's folder for a client that does not say it is deleted", async () => {
+    const f = setup();
+    f.signIn();
+    await f.replace();
+    const entry = f.runtime.pool.list("anthropic").find((item) => item.connectionId === "fresh")!;
+
+    await f.call({ operation: "remove", provider: "anthropic", id: entry.id });
+
+    expect(f.providers.fresh).toBeUndefined();
+    const folders = readdirSync(path.join(dir, "providers"));
+    expect(folders).toEqual([expect.stringMatching(/^fresh\.removed-\d+$/)]);
+  });
+
+  it("leaves the folder to be deleted for a client that says so", async () => {
+    const f = setup();
+    f.signIn();
+    await f.replace();
+    const entry = f.runtime.pool.list("anthropic").find((item) => item.connectionId === "fresh")!;
+
+    await f.call(
+      { operation: "remove", provider: "anthropic", id: entry.id },
+      { clientShowsDeletion: true },
+    );
+
+    expect(readdirSync(path.join(dir, "providers"))).toEqual(["fresh"]);
   });
 
   it("says which rows are copies whose sign-in folder goes with them", async () => {

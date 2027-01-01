@@ -225,6 +225,7 @@ export const DEFAULT_CLIENT_CAPABILITIES = {
     | typeof CLIENT_CAPS.projectlessWorkspaces
     | typeof CLIENT_CAPS.workspaceArchiveWarnings
     | typeof CLIENT_CAPS.providerSubagentArchive
+    | typeof CLIENT_CAPS.providerCopyRemoval
   >,
   true
 >;

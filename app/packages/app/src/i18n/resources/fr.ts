@@ -4191,7 +4191,7 @@ export const fr: TranslationResources = {
         none: "Aucune",
         removeHint: "Le supprime avec son dossier et ses clés enregistrées",
         removeMessage:
-          "Le fournisseur, son dossier séparé et ses clés enregistrées seront supprimés. Cette action est irréversible.",
+          "Le fournisseur, son dossier avec sa connexion et ses conversations, et ses clés enregistrées seront supprimés. Cette action est irréversible.",
         copyLabel: "Créer une copie",
         secretRequiredTitle: "{{field}} requis",
         secretRequiredDescription:

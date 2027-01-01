@@ -4132,7 +4132,8 @@ export const ko: TranslationResources = {
         environment: "환경 변수",
         none: "없음",
         removeHint: "폴더와 저장된 키까지 삭제합니다",
-        removeMessage: "제공자와 별도 폴더, 저장된 키가 삭제됩니다. 되돌릴 수 없습니다.",
+        removeMessage:
+          "제공자, 로그인 정보와 대화가 담긴 폴더, 저장된 키가 삭제됩니다. 되돌릴 수 없습니다.",
         copyLabel: "복사본 만들기",
         secretRequiredTitle: "{{field}} 필요",
         secretRequiredDescription: "아래 설정에서 {{field}} 항목을 입력해 설정을 마치세요.",

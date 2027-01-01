@@ -207,6 +207,8 @@ interface Watch {
   latestSnapshot: AgentSnapshotPayload | null;
   latestMessage: string | null;
   latestTurnId: string | undefined;
+  /** A finished command whose subscriber is still to be told, once the target settles. */
+  pendingCommandId?: string;
   /** Count of in-flight notification deliveries for this watch. */
   activeDeliveries: number;
   /** True while a local target's settlement event is in flight to this watch for handoff to subscriber. */
@@ -863,8 +865,9 @@ export function createAgentSubscriptions(deps: AgentSubscriptionsDependencies): 
         if (input.snapshot) watch.remoteSnapshot = input.snapshot;
       }
 
+      const commandId = watch.pendingCommandId;
       const token = resolveSettledToken(input.turnId, input.snapshot);
-      if (await shouldSuppressSettledIdle({ ...input, token })) {
+      if (!commandId && (await shouldSuppressSettledIdle({ ...input, token }))) {
         return;
       }
 
@@ -872,7 +875,8 @@ export function createAgentSubscriptions(deps: AgentSubscriptionsDependencies): 
         input.snapshot?.title ?? watch.latestSnapshot?.title,
         input.localInfo,
       );
-      const lastMessage = input.lastMessage ?? watch.latestMessage;
+      // A command has no reply of its own, so the previous one is not repeated.
+      const lastMessage = commandId ? null : (input.lastMessage ?? watch.latestMessage);
       const deliveryToken = token ?? `settled:${Date.now()}`;
       await deliverNotification({
         watch,
@@ -882,11 +886,14 @@ export function createAgentSubscriptions(deps: AgentSubscriptionsDependencies): 
         title,
         reason: "finished",
         lastAssistantMessage: lastMessage,
-        messageId: `${watch.record.id}:idle:${deliveryToken}`,
+        messageId: commandId
+          ? `${watch.record.id}:command:${commandId}`
+          : `${watch.record.id}:idle:${deliveryToken}`,
         signal,
       });
       signal.throwIfAborted();
-      await persistLastNotified(watch, deliveryToken);
+      if (!commandId) await persistLastNotified(watch, deliveryToken);
+      watch.pendingCommandId = undefined;
       // Another bot asked for one result, not a standing subscription.
       if (watch.record.peer) {
         await removeSubscriptionAndStop(watch);
@@ -959,6 +966,7 @@ export function createAgentSubscriptions(deps: AgentSubscriptionsDependencies): 
     }
 
     function handleActivityEvent(): void {
+      watch.pendingCommandId = undefined;
       watch.awaitingInitialRun = false;
       watch.latestTurnId = undefined;
       watch.latestMessage = null;
@@ -1099,6 +1107,7 @@ export function createAgentSubscriptions(deps: AgentSubscriptionsDependencies): 
     async function handleOutcomeEvent(
       event: Extract<SubscriptionObservationEvent, { kind: "outcome" }>,
     ): Promise<void> {
+      watch.pendingCommandId = undefined;
       if (event.final) watch.latestSnapshot = event.final;
       if (event.lastMessage !== null) watch.latestMessage = event.lastMessage;
       if (event.turnId) watch.latestTurnId = event.turnId;
@@ -1154,7 +1163,18 @@ export function createAgentSubscriptions(deps: AgentSubscriptionsDependencies): 
         return true;
       }
 
-      if (event.kind === "activity") {
+      if (event.kind === "out_of_band_completed") {
+        // A one-result subscription waits for an answer, which a command is not.
+        if (watch.record.peer) return false;
+        watch.pendingCommandId = event.commandId;
+        watch.latestTurnId = undefined;
+        watch.latestMessage = null;
+        await handleSettledIdle({
+          snapshot: event.snapshot,
+          lastMessage: null,
+          turnId: undefined,
+        });
+      } else if (event.kind === "activity") {
         handleActivityEvent();
       } else if (event.kind === "state_change") {
         await handleStateChangeEvent(event);

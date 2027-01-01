@@ -4085,7 +4085,8 @@ export const ja: TranslationResources = {
         environment: "環境変数",
         none: "なし",
         removeHint: "フォルダーと保存済みキーも削除します",
-        removeMessage: "プロバイダー、専用フォルダー、保存済みキーを削除します。元に戻せません。",
+        removeMessage:
+          "プロバイダー、サインインと会話を含む専用フォルダー、保存済みキーを削除します。元に戻せません。",
         copyLabel: "コピーを作成",
         secretRequiredTitle: "{{field}}が必要です",
         secretRequiredDescription: "下の設定で{{field}}を入力すると、セットアップが完了します。",
