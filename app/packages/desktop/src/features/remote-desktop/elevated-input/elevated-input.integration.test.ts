@@ -964,6 +964,14 @@ describe("elevated input: enrollment end to end", () => {
     return w;
   }
 
+  test("confirming while the computer is locked asks the service again at once", async () => {
+    const { service, viewer } = await unknown();
+    viewer.controller.setLocked(true);
+    await until(() => viewer.controller.status().phase === "enrolling", "enrolling");
+    expect(await viewer.controller.confirmEnrollment()).toBe(true);
+    await until(() => service.connections === 2, "a second attempt");
+  });
+
   test("unknown device, pending, code shown, confirmed, admin grants, next attempt delivers the click", async () => {
     const { service, viewer, grants, devicePublic } = await unknown();
     viewer.controller.setProtected(true);

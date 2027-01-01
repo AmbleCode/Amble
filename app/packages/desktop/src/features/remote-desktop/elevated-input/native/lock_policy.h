@@ -19,6 +19,12 @@ constexpr bool mayReachLockScreen(Level level, uint8_t caps, bool computerSwitch
          lock == SessionLock::Locked && inputDesktopIsWinlogon;
 }
 
+// Windows shows its lock curtain on the ordinary desktop, where no picture is taken. For a
+// device that may see the lock screen, one key press brings up the sign-in desktop.
+inline bool mayDismissLockCurtain(Level level, uint8_t caps, SessionLock lock, bool inputDesktopIsDefault) {
+  return (effectiveCaps(level, caps) & kCapLockScreen) != 0 && lock == SessionLock::Locked && inputDesktopIsDefault;
+}
+
 // Whether the service passes one input event to its worker. An event made on a picture of
 // the lock screen names that picture's lock instance, which changes at every session change,
 // so typing queued for one lock screen never reaches another desktop. A release is always

@@ -817,7 +817,7 @@ export function createElevatedInputController(
       enrolling = null;
       retryAt = 0;
       set({ phase: "idle" });
-      if (protectedNow) void start();
+      if (protectedNow || lockedNow) void start();
       return true;
     },
     cancelEnrollment() {

@@ -821,6 +821,7 @@ struct Injector {
   std::wstring desktopName;
   std::wstring systemDirectory;
   bool heldOnLockScreen = false;
+  ULONGLONG curtainDismissed = 0;
 
   Injector() {
     wchar_t dir[MAX_PATH] = {};
@@ -1046,9 +1047,24 @@ struct Injector {
     return false;
   }
 
+  // The service has already checked the computer's switch and the grant for this request.
+  void dismissCurtain(Level level, uint8_t caps) {
+    const ULONGLONG now = GetTickCount64();
+    if (now - curtainDismissed < 2000 ||
+        !mayDismissLockCurtain(level, caps, ownLockState(), _wcsicmp(desktopName.c_str(), L"Default") == 0))
+      return;
+    curtainDismissed = now;
+    INPUT press[2] = {keyInput(VK_SPACE, false, true), keyInput(VK_SPACE, false, false)};
+    SendInput(2, press, sizeof(INPUT));
+  }
+
   // One picture of the lock screen, or nothing. Never a picture of anything else.
   bool screen(Level level, uint8_t caps, Bytes& jpeg, uint16_t& width, uint16_t& height) {
-    if (!attachInputDesktop() || !onLockScreen(level, caps)) return false;
+    if (!attachInputDesktop()) return false;
+    if (!onLockScreen(level, caps)) {
+      dismissCurtain(level, caps);
+      return false;  // the next request finds the sign-in screen
+    }
     if (!captureScreenJpeg(jpeg, width, height)) return false;
     // Unlocked or switched away while capturing: the picture is discarded, not sent.
     if (!attachInputDesktop() || !onLockScreen(level, caps)) { jpeg.clear(); return false; }

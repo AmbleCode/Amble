@@ -692,6 +692,11 @@ static void testSecureAttention() {
 static void testLockScreen() {
   const Level L1 = Level::SecurityPrompts;
   // Every fact is needed.
+  CHECK(mayDismissLockCurtain(L1, kCapLockScreen, SessionLock::Locked, true));
+  CHECK(!mayDismissLockCurtain(L1, kCapLockScreen, SessionLock::Unlocked, true));   // never in a session in use
+  CHECK(!mayDismissLockCurtain(L1, kCapLockScreen, SessionLock::Unknown, true));
+  CHECK(!mayDismissLockCurtain(L1, kCapSecureAttention, SessionLock::Locked, true));  // no capability
+  CHECK(!mayDismissLockCurtain(L1, kCapLockScreen, SessionLock::Locked, false));      // not on the sign-in desktop
   CHECK(mayReachLockScreen(L1, kCapLockScreen, true, SessionLock::Locked, true));
   CHECK(!mayReachLockScreen(L1, kCapLockScreen, false, SessionLock::Locked, true));   // switch off
   CHECK(!mayReachLockScreen(L1, kCapSecureAttention, true, SessionLock::Locked, true));  // no capability
