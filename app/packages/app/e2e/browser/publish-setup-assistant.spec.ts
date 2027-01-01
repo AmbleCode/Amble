@@ -9,7 +9,12 @@ import { seedWorkspace } from "../support/helpers/seed-client";
 const SHOTS = "../../../output/publish-setup-assistant";
 const APP_JSON = `${JSON.stringify({ expo: { name: "Demo" } }, null, 2)}\n`;
 
-test.use({ viewport: { width: 1280, height: 860 }, e2eInjectPaseoTools: true });
+// The approval card is one of Amble's own checks, which a fresh install has off.
+test.use({
+  viewport: { width: 1280, height: 860 },
+  e2eInjectPaseoTools: true,
+  e2eAmblePermissions: true,
+});
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {

@@ -57,6 +57,7 @@ const daemonTest = metroTest.extend<
     e2eDaemonEnvironment: Record<string, string>;
     e2eForkProviders: string[];
     e2eInjectPaseoTools: boolean;
+    e2eAmblePermissions: boolean;
     e2eGenuineEnrollment: boolean;
     e2eAgentMcpRoot: string | undefined;
     e2eUsageClockFile: string | undefined;
@@ -66,6 +67,7 @@ const daemonTest = metroTest.extend<
 >({
   e2eForkProviders: [[], { scope: "worker", option: true }],
   e2eInjectPaseoTools: [false, { scope: "worker", option: true }],
+  e2eAmblePermissions: [false, { scope: "worker", option: true }],
   e2eGenuineEnrollment: [false, { scope: "worker", option: true }],
   e2eDaemonConfig: [undefined, { scope: "worker", option: true }],
   e2eDaemonEnvironment: [{}, { scope: "worker", option: true }],
@@ -78,6 +80,7 @@ const daemonTest = metroTest.extend<
         e2eDaemonEnvironment,
         e2eForkProviders,
         e2eInjectPaseoTools,
+        e2eAmblePermissions,
         e2eGenuineEnrollment,
         e2eAgentMcpRoot,
         e2eUsageClockFile,
@@ -90,6 +93,7 @@ const daemonTest = metroTest.extend<
         environment: e2eDaemonEnvironment,
         forkProviders: e2eForkProviders,
         injectPaseoTools: e2eInjectPaseoTools,
+        amblePermissions: e2eAmblePermissions,
         genuineEnrollment: e2eGenuineEnrollment,
         agentMcpRoot: e2eAgentMcpRoot,
         usageClockFile: e2eUsageClockFile,
