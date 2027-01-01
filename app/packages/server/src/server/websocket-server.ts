@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { withBothLabelNamesDeep } from "@getpaseo/protocol/amble-labels";
 import { fromAmbleWire } from "@getpaseo/protocol/amble-wire-names";
 import type { BotNotifyLevel } from "@getpaseo/protocol/bot-runtime";
 import { botNotificationMuted } from "../features/agent-session/bots/runtime/bot-notify.js";
@@ -5629,7 +5630,9 @@ export class VoiceAssistantWebSocketServer {
       }
 
       // COMPAT(botsWireNames): a 0.2.3 peer spells Bots messages with their former names.
-      const parsed = fromAmbleWire(botsWireToCurrent(JSON.parse(buffer.toString())));
+      const parsed = withBothLabelNamesDeep(
+        fromAmbleWire(botsWireToCurrent(JSON.parse(buffer.toString()))),
+      );
       if (
         rejectPreparseFrame({
           parsed,

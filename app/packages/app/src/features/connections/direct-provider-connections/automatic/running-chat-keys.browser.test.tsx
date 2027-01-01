@@ -167,7 +167,7 @@ function seed(client: ReturnType<typeof createClient>, features: Record<string, 
       [
         CHAT,
         chat({
-          "lyre.keys.autoFailover": "true",
+          "amble.keys.autoFailover": "true",
           [AUTOMATIC_KEY_ORDER_LABEL]: JSON.stringify(["codex-one", "codex-two"]),
           [AUTOMATIC_KEY_SELECTION_LABEL]: JSON.stringify({ codex: ["codex-one", "codex-two"] }),
         }),

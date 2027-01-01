@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { withBothLabelNamesDeep } from "@getpaseo/protocol/amble-labels";
 import { toAmbleWire } from "@getpaseo/protocol/amble-wire-names";
 import { NATIVE_REVIEW_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
 import {
@@ -18731,6 +18732,8 @@ export class Session {
       ? this.supportsForSource(CLIENT_CAPS.ambleWireNames, source)
       : this.supports(CLIENT_CAPS.ambleWireNames);
     if (hasAmbleNames) message = toAmbleWire(message);
+    // COMPAT(ambleLabels): released apps and plugins read the earlier label keys.
+    message = withBothLabelNamesDeep(message);
     // A git tools result is confirmed at the actual final send, after any time it spent queued
     // or retained: a result produced under an authority/registry epoch that has since changed is
     // replaced by the refresh-required error instead of being delivered.

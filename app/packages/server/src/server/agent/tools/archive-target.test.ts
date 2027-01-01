@@ -5,8 +5,8 @@ import { createAmbleToolCatalog, type AmbleToolHostDependencies } from "./paseo-
 function fixture(callerAgentId: string | undefined = "child") {
   const entries: Array<[string, Record<string, string>]> = [
     ["root", {}],
-    ["child", { "paseo.parent-agent-id": "root" }],
-    ["grandchild", { "paseo.parent-agent-id": "child" }],
+    ["child", { "amble.parent-agent-id": "root" }],
+    ["grandchild", { "amble.parent-agent-id": "child" }],
     ["peer", {}],
   ];
   const records = new Map(
@@ -122,7 +122,7 @@ test("ancestry changed during a stored read cannot admit a new parent target", a
   const f = fixture("grandchild");
   f.storedOnly.add("child");
   f.getStoredAgent.mockImplementation(async (id) => {
-    f.records.get("grandchild")!.labels = { "paseo.parent-agent-id": "peer" };
+    f.records.get("grandchild")!.labels = { "amble.parent-agent-id": "peer" };
     return f.records.get(id) ?? null;
   });
   await expect(f.catalog.executeTool("archive_agent", { agentId: "peer" })).rejects.toThrow(
@@ -137,7 +137,7 @@ test.each(["missing", "cycle"] as const)(
   async (kind) => {
     const f = fixture();
     f.records.get("child")!.labels = {
-      "paseo.parent-agent-id": kind === "cycle" ? "child" : "missing",
+      "amble.parent-agent-id": kind === "cycle" ? "child" : "missing",
     };
     await expect(f.catalog.executeTool("archive_agent", { agentId: "peer" })).rejects.toThrow(
       "AGENT_MULTITASK_DISPATCH_INVALID",

@@ -388,7 +388,7 @@ describe("denials", () => {
 
   test("a chat connection's own conversation can never be named as the Bot", async () => {
     const h = harness();
-    h.state.agent = agent({ labels: { "lyre.channel.connection": "conn-2" } });
+    h.state.agent = agent({ labels: { "amble.channel.connection": "conn-2" } });
     expect(await h.execution.authorize(connection(), message())).toBe(false);
   });
 

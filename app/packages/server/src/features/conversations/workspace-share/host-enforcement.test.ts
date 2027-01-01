@@ -200,7 +200,7 @@ async function askToRun(manager: AgentManager) {
 
 const closeTab = (manager: AgentManager, changeId = "1") =>
   manager.updateAgentMetadata(AGENT, {
-    labels: { "lyre.chat.visibility": JSON.stringify({ visible: false, changeId }) },
+    labels: { "amble.chat.visibility": JSON.stringify({ visible: false, changeId }) },
   });
 
 const joinedState = async (service: Awaited<ReturnType<typeof boot>>["service"]) =>
@@ -345,7 +345,7 @@ describe("a shared chat on the host", () => {
   it("stays shared when a tab is reopened or only other labels change", async () => {
     const { manager, service, port } = await shared();
     await manager.updateAgentMetadata(AGENT, {
-      labels: { "lyre.chat.visibility": '{"visible":true,"changeId":"2"}' },
+      labels: { "amble.chat.visibility": '{"visible":true,"changeId":"2"}' },
     });
     await manager.updateAgentMetadata(AGENT, { title: "Renamed" });
     await service.sweep();

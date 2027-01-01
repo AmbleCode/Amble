@@ -37,7 +37,7 @@ function agent(id: string, parentAgentId: string | null, extra: Partial<Agent> =
     archivedAt: null,
     workspaceId: "workspace-1",
     parentAgentId,
-    labels: parentAgentId ? { "paseo.parent-agent-id": parentAgentId } : {},
+    labels: parentAgentId ? { "amble.parent-agent-id": parentAgentId } : {},
     ...extra,
   } as Agent;
 }

@@ -647,12 +647,12 @@ test("assessment reports a strict-mode gap and a running reply, and lets a self-
 test("a move keeps the chat's Automatic switching opt-in untouched", async () => {
   const f = await fixture();
   await f.manager.updateAgentMetadata(f.agent.id, {
-    labels: { "lyre.keys.autoFailover": "true" },
+    labels: { "amble.keys.autoFailover": "true" },
   });
   await f.manager.continueOnProvider(f.agent.id, { provider: "p2", model: "m2" });
   expect(f.live()?.labels).toMatchObject({
     topic: "release",
-    "lyre.keys.autoFailover": "true",
+    "amble.keys.autoFailover": "true",
   });
 });
 
@@ -669,8 +669,8 @@ test("a chat on a provider can move onto Amble Routing and becomes a routed chat
   expect(f.live()?.provider).toBe("p0");
   expect(f.routing?.coordinator.chats.has(f.agent.id)).toBe(true);
   expect(f.live()?.labels).toMatchObject({
-    "lyre.routing.enabled": "true",
-    "lyre.keys.autoFailover": "false",
+    "amble.routing.enabled": "true",
+    "amble.keys.autoFailover": "false",
   });
   expect((await f.notices()).at(-1)).toBe("Continued on Amble Routing, starting with “Codex one”.");
   expect(f.live()?.labels.topic).toBe("release");

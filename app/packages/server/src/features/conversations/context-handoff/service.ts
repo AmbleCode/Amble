@@ -215,7 +215,7 @@ export class ContextHandoffService {
       .some(
         (candidate) =>
           candidate.id !== agent.id &&
-          candidate.labels["paseo.parent-agent-id"] === agent.id &&
+          candidate.labels["amble.parent-agent-id"] === agent.id &&
           candidate.lifecycle === "running",
       );
     if (runningChild) return false;
@@ -283,7 +283,7 @@ export class ContextHandoffService {
     )
       throw new Error("CONTEXT_HANDOFF_CANCELED");
     if (
-      agent.labels["paseo.parent-agent-id"] ||
+      agent.labels["amble.parent-agent-id"] ||
       (attempt.creationSelection && attempt.creationSelection !== this.selection(agent))
     )
       throw new Error("CONTEXT_HANDOFF_CANCELED");
@@ -518,7 +518,7 @@ export class ContextHandoffService {
       handoffFields(agent).crossHostLocalWorker ||
       agent.owner?.kind === "daemon" ||
       !agent.workspaceId ||
-      agent.labels["paseo.parent-agent-id"] ||
+      agent.labels["amble.parent-agent-id"] ||
       (agent.labels[HANDOFF_STATE] && agent.labels[HANDOFF_STATE] !== "continued_here") ||
       agent.labels[HANDOFF_NEXT]
     );
@@ -710,7 +710,7 @@ export class ContextHandoffService {
     delete labels[HANDOFF_STATE];
     delete labels[HANDOFF_NEXT];
     for (const key of Object.keys(labels))
-      if (key.startsWith("paseo.open-agent-tab.")) delete labels[key];
+      if (key.startsWith("amble.open-agent-tab.")) delete labels[key];
     // What somebody else said travels in the summary, and so does the mark.
     if (!(await isAmbleOwnAgent(agent.id)))
       outsideSteeringFor(this.dependencies.manager)?.mark(successorId);

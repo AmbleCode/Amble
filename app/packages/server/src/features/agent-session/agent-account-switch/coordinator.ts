@@ -692,7 +692,7 @@ export class AccountSwitchCoordinator {
         `${AGENT_KEY_DIAGNOSTIC_CODES.AUTOMATIC_UNAVAILABLE}: Automatic switching requires saved keys or separate native accounts for the same model service.`,
       );
     }
-    const patch = { "lyre.keys.autoFailover": enabled ? "true" : "false" };
+    const patch = { "amble.keys.autoFailover": enabled ? "true" : "false" };
     if (switching)
       await this.host.runLifecycleMutation(agentId, () => this.host.writeLabels(agentId, patch));
     else await this.host.setLabels(agentId, patch);
@@ -1877,7 +1877,7 @@ export class AccountSwitchCoordinator {
   }
 
   accountSwitchingEnabled(agentId: string, labels: Readonly<Record<string, string>>): boolean {
-    return labels["lyre.keys.autoFailover"] === "true" || this.isRouted(agentId);
+    return labels["amble.keys.autoFailover"] === "true" || this.isRouted(agentId);
   }
 
   accountContinuationAdmission(

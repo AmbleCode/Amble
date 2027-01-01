@@ -246,7 +246,7 @@ it("preserves the host-qualified parent of a remotely delegated agent", () => {
     ...agent,
     serverId: "host-2",
     parentAgentId: null,
-    labels: { "paseo.parent-server-id": "host-1", "paseo.parent-agent-id": "parent" },
+    labels: { "amble.parent-server-id": "host-1", "amble.parent-agent-id": "parent" },
   };
   expect(createPluginAgentSnapshot(child, workspace.id).parentAgent).toMatchObject({
     hostId: "host-1",

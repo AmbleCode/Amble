@@ -1906,8 +1906,8 @@ test(
     expect(
       (await bApi.paseo.agents.ref(String(remote.agentId)).refresh())?.agent.labels,
     ).toMatchObject({
-      "paseo.parent-agent-id": parent.id,
-      "paseo.parent-server-id": directory.self.serverId,
+      "amble.parent-agent-id": parent.id,
+      "amble.parent-server-id": directory.self.serverId,
     });
     await expect
       .poll(() => parentPrompts.join("\n"), { timeout: 10000 })
@@ -2160,7 +2160,7 @@ test(
     const child = await bWorkspace.agents.create({
       config: { provider: "claude/claude-test", modeId: "full-access" },
       title: "Batch child",
-      labels: { "paseo.parent-agent-id": parent.id, "paseo.parent-server-id": aId },
+      labels: { "amble.parent-agent-id": parent.id, "amble.parent-server-id": aId },
     });
     const caller = async (host: TestAmbleDaemon, agentId: string) => {
       const mcp = new Client({ name: "batching-agent", version: "1" });

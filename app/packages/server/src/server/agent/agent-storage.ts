@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { withBothLabelNames } from "@getpaseo/protocol/amble-labels";
 import {
   legacyLyreWireProviderId,
   normalizeLyreWireProviderId,
@@ -207,6 +208,7 @@ function foldLegacyRecordFields(record: RawStoredAgentRecord): StoredAgentRecord
 export function recordForDisk(record: StoredAgentRecord): StoredAgentRecord {
   return {
     ...record,
+    labels: withBothLabelNames(record.labels),
     provider: legacyLyreWireProviderId(record.provider),
     ...(record.persistence
       ? {
@@ -230,7 +232,9 @@ export function recordForDisk(record: StoredAgentRecord): StoredAgentRecord {
 const STORED_AGENT_SCHEMA = RAW_STORED_AGENT_SCHEMA.transform(foldLegacyRecordFields);
 
 export function parseStoredAgentRecord(value: unknown): StoredAgentRecord {
-  return STORED_AGENT_SCHEMA.parse(value);
+  const record = STORED_AGENT_SCHEMA.parse(value);
+  // An earlier host, run after a downgrade, changes only the earlier spelling.
+  return { ...record, labels: withBothLabelNames(record.labels, "earlier") };
 }
 
 export interface AgentSnapshotOptions {

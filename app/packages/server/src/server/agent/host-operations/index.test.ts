@@ -647,7 +647,7 @@ test("capable remote host routes listWorkspaces, inspectWorkspace, and listAgent
     title: "Relay Lead",
     labels: {
       role: "lead",
-      "paseo.open-agent-tab.client-1": "true",
+      "amble.open-agent-tab.client-1": "true",
     },
     archivedAt: null,
     requiresAttention: true,
@@ -884,7 +884,7 @@ test("older remote daemon fallback pages past 200 items and applies local filter
     pendingPermissions: [],
     persistence: null,
     title: i === 215 ? "Needle Agent" : `Agent ${i}`,
-    labels: i === 215 ? { "paseo.open-agent-tab.c1": "true", env: "prod" } : {},
+    labels: i === 215 ? { "amble.open-agent-tab.c1": "true", env: "prod" } : {},
     archivedAt: null,
     requiresAttention: false,
     attentionReason: null,

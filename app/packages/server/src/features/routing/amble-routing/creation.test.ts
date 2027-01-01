@@ -45,13 +45,13 @@ describe("routed creation starting mode", () => {
 
 test("a Bot backup list survives label stripping; other routing labels do not", () => {
   const labels = stripRoutingLabels({
-    "lyre.routing.enabled": "true",
-    "lyre.routing.entry": "e1",
+    "amble.routing.enabled": "true",
+    "amble.routing.entry": "e1",
     [LYRE_ROUTING_BACKUPS_LABEL]: '["e1","e2"]',
-    "lyre.limits.policy": "wait",
+    "amble.limits.policy": "wait",
   });
   expect(labels).toEqual({
     [LYRE_ROUTING_BACKUPS_LABEL]: '["e1","e2"]',
-    "lyre.limits.policy": "wait",
+    "amble.limits.policy": "wait",
   });
 });

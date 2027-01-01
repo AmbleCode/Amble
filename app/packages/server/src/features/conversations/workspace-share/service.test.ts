@@ -472,7 +472,7 @@ describe("ending", () => {
     ["an empty label", "null", false],
   ])("reads %s from any device", async (_name, label, ends) => {
     const joined = await f.join();
-    f.labels({ "lyre.chat.visibility": label });
+    f.labels({ "amble.chat.visibility": label });
     await pause();
     expect(joined.port.codes).toEqual(ends ? [ENDED] : []);
     if (!ends) return;
@@ -482,8 +482,8 @@ describe("ending", () => {
 
   it("ignores another chat's closed tab and unrelated labels", async () => {
     const joined = await f.join();
-    f.labels({ "lyre.chat.visibility": '{"visible":false,"changeId":"1"}' }, "other");
-    f.labels({ "paseo.open-agent-tab.client": "false" });
+    f.labels({ "amble.chat.visibility": '{"visible":false,"changeId":"1"}' }, "other");
+    f.labels({ "amble.open-agent-tab.client": "false" });
     await pause();
     expect(joined.port.codes).toEqual([]);
   });

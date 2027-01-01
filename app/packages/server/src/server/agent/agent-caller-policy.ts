@@ -1,3 +1,4 @@
+import { earlierLabelKey } from "@getpaseo/protocol/amble-labels";
 import type { AgentAddress } from "@getpaseo/protocol/addresses";
 import { getParentAddressFromLabels } from "@getpaseo/protocol/agent-labels";
 import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
@@ -99,7 +100,10 @@ export interface AgentCallerPolicy {
 }
 
 export function isReservedAgentLabel(label: string): boolean {
-  return label.trim().toLowerCase().startsWith(RESERVED_AGENT_LABEL_PREFIX);
+  const key = label.trim();
+  return [key, earlierLabelKey(key)].some((spelling) =>
+    spelling.toLowerCase().startsWith(RESERVED_AGENT_LABEL_PREFIX),
+  );
 }
 
 export async function resolveAgentLineage(input: {

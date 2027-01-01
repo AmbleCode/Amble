@@ -2392,7 +2392,7 @@ describe("create_agent MCP tool", () => {
     expect(spies.agentManager.createAgent).toHaveBeenCalledWith(
       expect.objectContaining({ provider: "codex" }),
       undefined,
-      expect.objectContaining({ labels: { "lyre.keys.autoFailover": "true" } }),
+      expect.objectContaining({ labels: { "amble.keys.autoFailover": "true" } }),
     );
   });
 
@@ -2403,9 +2403,9 @@ describe("create_agent MCP tool", () => {
       provider: "codex",
       cwd: REPO_CWD,
       labels: {
-        "lyre.limits.policy": "wait",
-        "lyre.keys.autoFailover": "true",
-        "lyre.routing.backups": JSON.stringify(["entry-1", "entry-2"]),
+        "amble.limits.policy": "wait",
+        "amble.keys.autoFailover": "true",
+        "amble.routing.backups": JSON.stringify(["entry-1", "entry-2"]),
       },
       config: { title: "Parent agent" },
     } as ManagedAgent);
@@ -2436,9 +2436,9 @@ describe("create_agent MCP tool", () => {
       undefined,
       expect.objectContaining({
         labels: expect.objectContaining({
-          "lyre.limits.policy": "wait",
-          "lyre.keys.autoFailover": "true",
-          "lyre.routing.backups": JSON.stringify(["entry-1", "entry-2"]),
+          "amble.limits.policy": "wait",
+          "amble.keys.autoFailover": "true",
+          "amble.routing.backups": JSON.stringify(["entry-1", "entry-2"]),
         }),
       }),
     );
@@ -2451,8 +2451,8 @@ describe("create_agent MCP tool", () => {
       provider: "codex",
       cwd: REPO_CWD,
       labels: {
-        "lyre.limits.policy": "wait",
-        "lyre.keys.autoFailover": "true",
+        "amble.limits.policy": "wait",
+        "amble.keys.autoFailover": "true",
       },
       config: { title: "Parent agent" },
     } as ManagedAgent);
@@ -2477,15 +2477,15 @@ describe("create_agent MCP tool", () => {
       title: "Child",
       initialPrompt: "Do work",
       provider: "codex/gpt-5.4",
-      labels: { "lyre.limits.policy": "ask", "lyre.keys.autoFailover": "false" },
+      labels: { "amble.limits.policy": "ask", "amble.keys.autoFailover": "false" },
     });
     expect(spies.agentManager.createAgent).toHaveBeenCalledWith(
       expect.objectContaining({ provider: "codex" }),
       undefined,
       expect.objectContaining({
         labels: expect.objectContaining({
-          "lyre.limits.policy": "ask",
-          "lyre.keys.autoFailover": "false",
+          "amble.limits.policy": "ask",
+          "amble.keys.autoFailover": "false",
         }),
       }),
     );
@@ -4001,7 +4001,7 @@ describe("create_agent MCP tool", () => {
             config: {},
             cwd: existingCwd,
             lifecycle: "running",
-            labels: agentId === "child-agent" ? { "paseo.parent-agent-id": "parent-agent" } : {},
+            labels: agentId === "child-agent" ? { "amble.parent-agent-id": "parent-agent" } : {},
           }) as unknown as ManagedAgent,
       );
       const server = await createAgentMcpServer({
@@ -9480,7 +9480,7 @@ describe("agent snapshot MCP serialization", () => {
         runtimeInfo: { provider: "codex", sessionId: "session-123", model: "gpt-5.4" },
         labels: {
           role: "researcher",
-          "paseo.open-agent-tab.client-1": "true",
+          "amble.open-agent-tab.client-1": "true",
         },
       }),
     ]);
@@ -9942,7 +9942,7 @@ describe("agent snapshot MCP serialization", () => {
         lastActivityAt: now,
         archivedAt: now,
         labels: {
-          "paseo.open-agent-tab.client-1": "true",
+          "amble.open-agent-tab.client-1": "true",
         },
         features: [
           {

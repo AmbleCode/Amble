@@ -9,15 +9,15 @@ import { normalizeLyreWireProviderId } from "./lyre-wire-names.js";
 /** Provider id a chat selects to run through the saved routing list. */
 export const LYRE_ROUTING_PROVIDER_ID = "amble-routing";
 /** Host-persisted chat label. Exactly "true" enables routing for that chat. */
-export const LYRE_ROUTING_ENABLED_LABEL = "lyre.routing.enabled";
+export const LYRE_ROUTING_ENABLED_LABEL = "amble.routing.enabled";
 /**
  * An ordered subset of the host Routing list a Bot fails over through. The value is a JSON array
  * of host entry ids; it can only narrow the host list, never add a connection.
  */
-export const LYRE_ROUTING_BACKUPS_LABEL = "lyre.routing.backups";
+export const LYRE_ROUTING_BACKUPS_LABEL = "amble.routing.backups";
 export const LYRE_ROUTING_MAX_ENTRIES = 50;
 
-/** Entry ids from a Bot's `lyre.routing.backups` label. Invalid or duplicate ids are dropped. */
+/** Entry ids from a Bot's `amble.routing.backups` label. Invalid or duplicate ids are dropped. */
 export function parseRoutingBackupIds(value: string | undefined): string[] {
   if (!value?.trim()) return [];
   let parsed: unknown;

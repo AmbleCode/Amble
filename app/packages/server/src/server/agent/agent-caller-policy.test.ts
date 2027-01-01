@@ -897,8 +897,8 @@ describe("agent MCP caller authorization policy", () => {
     for (const key of [
       PARENT_AGENT_ID_LABEL,
       PARENT_SERVER_ID_LABEL,
-      "paseo.open-agent-tab.client-1",
-      "paseo.schedule-id",
+      "amble.open-agent-tab.client-1",
+      "amble.schedule-id",
       "PASEO.parent-agent-id",
     ]) {
       await expect(

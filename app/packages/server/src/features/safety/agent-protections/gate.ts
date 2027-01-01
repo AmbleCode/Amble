@@ -1,3 +1,4 @@
+import { earlierLabelKey } from "@getpaseo/protocol/amble-labels";
 import type { AgentAddress } from "@getpaseo/protocol/addresses";
 import { PARENT_AGENT_ID_LABEL, PARENT_SERVER_ID_LABEL } from "@getpaseo/protocol/agent-labels";
 import {
@@ -56,9 +57,9 @@ const AGENT_TIGHTENING_VALUES = new Map([
 /** Labels that say who started whom. The lineage switches rely on them. */
 function isLineageLabel(key: string): boolean {
   return (
-    key === PARENT_AGENT_ID_LABEL ||
-    key === PARENT_SERVER_ID_LABEL ||
-    key.startsWith(CROSS_HOST_CHILD_LABEL_PREFIX)
+    key === earlierLabelKey(PARENT_AGENT_ID_LABEL) ||
+    key === earlierLabelKey(PARENT_SERVER_ID_LABEL) ||
+    key.startsWith(earlierLabelKey(CROSS_HOST_CHILD_LABEL_PREFIX))
   );
 }
 
@@ -98,7 +99,8 @@ export function createAgentProtectionGate(input: AgentProtectionGateInput) {
     const lineage = on("manageOwnAgentsOnly") || on("approveOwnAgentsOnly");
     const internal = on("protectInternalLabels");
     const refused = Object.keys(labels).filter((raw) => {
-      const key = raw.trim().toLowerCase();
+      // Judge every label by its earlier spelling, which the lists here use.
+      const key = earlierLabelKey(raw.trim()).toLowerCase();
       return (
         (internal && isInternalLabel(key, labels[raw] ?? "")) || (lineage && isLineageLabel(key))
       );
@@ -243,7 +245,7 @@ export function createAgentProtectionGate(input: AgentProtectionGateInput) {
     if (serverId === localServerId) return policy.isDescendant({ agentId, lookupLabels });
     const holds = (labels: Labels | undefined) =>
       Object.entries(labels ?? {}).some(([key, value]) => {
-        if (!key.startsWith(CROSS_HOST_CHILD_LABEL_PREFIX)) return false;
+        if (!key.startsWith(earlierLabelKey(CROSS_HOST_CHILD_LABEL_PREFIX))) return false;
         const child = parseChildLink(value);
         return child?.serverId === serverId && child.agentId === agentId;
       });
