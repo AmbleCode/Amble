@@ -5,6 +5,7 @@ import type { NativeAccountSetup, NativeAccountSetupStatus } from "./native-acco
 interface Job {
   setup: NativeAccountSetup;
   running: boolean;
+  method?: "browser" | "code";
   failed: boolean;
   authenticated?: NativeAccountSetupStatus;
   challenge?: Pick<NativeAccountSetupStatus, "verificationUrl" | "userCode">;
@@ -30,7 +31,7 @@ export class NativeAccountController {
 
   async check(input: {
     provider: string;
-    action: "check" | "login";
+    action: "check" | "login" | "login-browser" | "login-code";
     state: ProviderSetupState;
     create: () => NativeAccountSetup | undefined;
     requireCurrent: () => void;
@@ -50,17 +51,30 @@ export class NativeAccountController {
     if (!parsed.success) throw new Error("PROVIDER_SETUP_FAILED");
     const safe = parsed.data;
     const canLogin = nativeCanLogin(safe);
-    if (input.action === "login" && safe.auth === "required" && canLogin && !job.running)
-      this.start(provider, job, input);
+    if (input.action === "login-code" && !safe.canLoginWithCode)
+      throw new Error("PROVIDER_SETUP_FAILED");
+    if (input.action !== "check" && safe.auth === "required" && canLogin && !job.running)
+      this.start(
+        provider,
+        job,
+        input.action === "login-code"
+          ? "code"
+          : input.action === "login-browser"
+            ? "browser"
+            : undefined,
+        input,
+      );
     return nativeJobState(job, safe, canLogin);
   }
 
   private start(
     provider: string,
     job: Job,
+    method: "browser" | "code" | undefined,
     input: { requireCurrent: () => void; onAuthenticated: () => void },
   ): void {
     job.running = true;
+    job.method = method;
     job.failed = false;
     const current = () => this.jobs.get(provider) === job;
     job.timer = setTimeout(() => {
@@ -72,7 +86,7 @@ export class NativeAccountController {
     }, 180_000);
     job.timer.unref();
     void job.setup
-      .login()
+      .login(method)
       .then((result) => {
         if (!current() || !job.running) return;
         input.requireCurrent();
@@ -111,8 +125,7 @@ function nativeInstructions(
 ): string {
   if (auth === "authenticated")
     return "Account connected. Next, Amble will refresh this provider's models.";
-  if (login === "running")
-    return "Finish signing in in the browser. Amble will check again automatically.";
+  if (login === "running") return "Finish in the browser. Amble checks automatically.";
   if (auth === "unknown")
     return "The installed CLI cannot verify this account. Complete sign-in on the host computer; the account stays inactive until native verification is supported.";
   return "Sign in with the provider CLI on the host computer, then check again.";
@@ -135,6 +148,11 @@ function nativeJobState(job: Job, safe: ProviderSetupState, canLogin: boolean): 
     canLogin,
     verificationUrl: challenge?.verificationUrl,
     userCode: challenge?.userCode,
-    instructions: nativeInstructions(auth, login),
+    instructions:
+      login === "running" && job.method === "code"
+        ? challenge?.userCode
+          ? "Enter this code on the sign-in page."
+          : "Getting a sign-in code."
+        : nativeInstructions(auth, login),
   };
 }

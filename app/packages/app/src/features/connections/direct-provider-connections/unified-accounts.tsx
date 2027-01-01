@@ -16,6 +16,7 @@ import {
   type CredentialPoolSection,
 } from "@/features/providers/credential-pool";
 import { ProviderSetupSheet } from "@/features/providers/provider-setup";
+import { useRemoteSignIn } from "@/features/providers/provider-setup/use-remote-sign-in";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useProvidersSnapshot } from "@/hooks/use-providers-snapshot";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
@@ -81,6 +82,7 @@ export function useUnifiedAccounts({
   addKey(): void;
 }) {
   const client = useHostRuntimeClient(serverId);
+  const remoteSignIn = useRemoteSignIn(serverId);
   const { refresh, entries: providerEntries } = useProvidersSnapshot(serverId);
   const { patchConfig } = useDaemonConfig(serverId);
   const [sheet, setSheet] = useState<Sheet | null>(null);
@@ -262,6 +264,8 @@ export function useUnifiedAccounts({
         provider={sheet.account.id}
         installationProvider={sheet.account.provider as NativeAccountProvider}
         onClose={close}
+        chooseSignInMethod
+        remoteSignIn={remoteSignIn}
         onAuthenticated={verify}
       />
     );
