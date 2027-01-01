@@ -1832,7 +1832,6 @@ f5cfc4a48a7678c74abe0ed00b005b47313dcd3e2f9da2fdbec7d9dfd0108625  app/packages/a
 1907a7e0aa998bfca5f729bfa2703527b38628e711b227c89269f7ae2b71c555  app/packages/cli/src/commands/agent/display-model.ts
 82d54a543706ae5e99ca49d321661423b94660369002f501f292aaa627a0d4ff  app/packages/cli/src/commands/agent/import.test.ts
 c6d904fc8e6c75a445044f743f3d4106a230e5863ab4bb7480d12ce1a53bf4aa  app/packages/cli/src/commands/agent/logs.test.ts
-7ebc1ca17cd52b9fd5542095f0a4ca06d23a215e9774066c4955b345b9c47919  app/packages/cli/src/commands/agent/send.test.ts
 5b1f511d8ee8439860951362fe270ab83e37fbe11681ca1731a3c30c6d721dd8  app/packages/cli/src/commands/agent/update.test.ts
 b053c80a2e0d956ff399bbdee91887cd4b7afb77a2d50d5feb61362c8d249ff5  app/packages/cli/src/commands/daemon/runtime-toolchain.ts
 af6cd38cb213dc0b96dd3259a1f9764da67b4b72a768a88d8849619c92d09761  app/packages/cli/src/commands/daemon/stop.test.ts
