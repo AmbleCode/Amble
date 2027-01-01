@@ -135,6 +135,42 @@ export function decodeTeamComputerLink(value: string): TeamComputerLink {
 }
 
 // ---------------------------------------------------------------------------
+// Invite link
+// ---------------------------------------------------------------------------
+
+/** The fragment key of an invite link: `#member=<this>`. It never reaches a web server. */
+export const TEAM_INVITE_FRAGMENT_KEY = "member";
+
+/**
+ * One link for one person: the single-use team code, and where to find the computer it was made
+ * from. The code lets the account service decide who may join; the computer part grants nothing.
+ */
+export const TeamInviteLinkSchema = z.strictObject({
+  code: uuid,
+  computer: TeamComputerLinkSchema.optional(),
+});
+export type TeamInviteLink = z.infer<typeof TeamInviteLinkSchema>;
+
+/** The value after `member=`: base64url of UTF-8 JSON, safe inside a URL fragment. */
+export function encodeTeamInvite(invite: TeamInviteLink): string {
+  const bytes = new TextEncoder().encode(JSON.stringify(TeamInviteLinkSchema.parse(invite)));
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+}
+
+export function decodeTeamInvite(value: string): TeamInviteLink {
+  try {
+    if (value.length > 8000 || !/^[A-Za-z0-9_-]+$/.test(value)) throw new Error();
+    const binary = atob(value.replaceAll("-", "+").replaceAll("_", "/"));
+    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    return TeamInviteLinkSchema.parse(JSON.parse(new TextDecoder().decode(bytes)));
+  } catch {
+    throw new Error("TEAM_INVITE_LINK_INVALID");
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Door frames
 // ---------------------------------------------------------------------------
 

@@ -1,7 +1,7 @@
 import { parseRelayInvitationLink, relayWebFragment } from "./relay-link";
 
 const MAX_SCAN_LENGTH = 8192;
-const DEEP_LINK = /^lyre(?:-foundation)?:\/\/(pair|preview)#/i;
+const DEEP_LINK = /^lyre(?:-foundation)?:\/\/(pair|preview|team)#/i;
 
 /**
  * What the in-app QR scanner should do with one decoded payload.
@@ -45,6 +45,8 @@ export function classifyScan(data: unknown): ScanRoute {
   const fragment = raw.slice(raw.indexOf("#") + 1);
   if (fragment.startsWith("invite=") || fragment.startsWith("teaminvite="))
     return { kind: "preview", fragment };
+  // A team invite is only ever reviewed first, on the invitation page.
+  if (fragment.startsWith("member=")) return { kind: "landing", fragment };
   return { kind: "unrecognized" };
 }
 

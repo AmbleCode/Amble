@@ -1,6 +1,7 @@
 import type { Href } from "expo-router";
 import { parseOwnerInvitation } from "@getpaseo/protocol/connection-offer";
 import { isTeamInviteExpired } from "@getpaseo/protocol/team-access";
+import { decodeTeamInvite } from "@getpaseo/protocol/team-member";
 import { parseClientPreviewInvitation } from "@/features/mobile-viewer/client-preview/invitation";
 import { parseTeamInvitation } from "@/features/mobile-viewer/client-preview/team-invitation";
 
@@ -48,13 +49,13 @@ export const RELAY_DESKTOP_DOWNLOAD_URL =
   "https://github.com/AmbleCode/amble-releases/releases/latest/download/Amble-Setup.exe";
 export const RELAY_RELEASES_URL = "https://github.com/AmbleCode/amble-releases/releases";
 
-const FRAGMENT_KEYS = ["offer", "invite", "teaminvite"] as const;
+const FRAGMENT_KEYS = ["offer", "invite", "teaminvite", "member"] as const;
 type RelayFragmentKey = (typeof FRAGMENT_KEYS)[number];
 
 const MAX_LINK_LENGTH = 8192;
 const HTTPS_SCHEME = /^https:\/\//i;
 
-export type RelayInvitationKind = "owner" | "viewer" | "team";
+export type RelayInvitationKind = "owner" | "viewer" | "team" | "member";
 
 export interface RelayInvitationLink {
   kind: RelayInvitationKind;
@@ -76,13 +77,15 @@ function fragmentKeyOf(fragment: string): RelayFragmentKey | null {
   return null;
 }
 
-function authorityFor(key: RelayFragmentKey): "pair" | "preview" {
+function authorityFor(key: RelayFragmentKey): "pair" | "preview" | "team" {
+  if (key === "member") return "team";
   return key === "invite" || key === "teaminvite" ? "preview" : "pair";
 }
 
 function kindFor(key: RelayFragmentKey): RelayInvitationKind {
   if (key === "offer") return "owner";
   if (key === "teaminvite") return "team";
+  if (key === "member") return "member";
   return "viewer";
 }
 
@@ -103,6 +106,11 @@ function buildInvitation(key: RelayFragmentKey, fragment: string): RelayInvitati
 function validateFragment(key: RelayFragmentKey, input: string, now: number): "valid" | "expired" {
   if (key === "offer") {
     parseOwnerInvitation(input);
+    return "valid";
+  }
+  if (key === "member") {
+    // Only the account service knows whether the code is still good.
+    decodeTeamInvite(input.slice(input.indexOf("member=") + "member=".length));
     return "valid";
   }
   if (key === "invite") {
@@ -133,7 +141,7 @@ export function parseRelayInvitationLink(input: string, now: number = Date.now()
   const key = fragmentKeyOf(fragment);
   if (!key) return { status: "invalid" };
 
-  const scheme = /^((?:lyre|amble)(?:-foundation)?):\/\/(pair|preview)#/.exec(value);
+  const scheme = /^((?:lyre|amble)(?:-foundation)?):\/\/(pair|preview|team)#/.exec(value);
   if (scheme && scheme[2] !== authorityFor(key)) return { status: "invalid" };
 
   try {

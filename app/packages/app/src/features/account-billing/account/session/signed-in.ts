@@ -59,3 +59,19 @@ export function useAccountServiceState(enabled = true): AccountSignedInState | "
   if (!bridge || query.isError) return "signed-out";
   return query.data ?? "unknown";
 }
+
+/** This device's signed-in account, or null while signed out, unread or unconfigured. */
+export function useAccountUserId(): string | null {
+  const signedIn = useAccountSignedIn();
+  const generation = getAccountSessionGeneration();
+  const query = useFetchQuery({
+    queryKey: ["account-user-id", generation],
+    dataShape: "value",
+    staleTimeMs: 0,
+    gcTime: 0,
+    retry: false,
+    enabled: signedIn,
+    queryFn: async () => (await requestAccountStatus())?.userId ?? null,
+  });
+  return signedIn ? (query.data ?? null) : null;
+}

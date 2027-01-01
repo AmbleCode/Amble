@@ -92,6 +92,7 @@ const en = {
     developerHeading: "Developer invitation",
     appHeading: "App invitation",
     teamHeading: "Team invitation",
+    memberHeading: "Invitation to join a team",
     linkHeading: "Invitation link",
     ownerBody:
       "Accept to connect Amble to this host. Continue in the browser to use Amble right away, or open Amble for full local access.",
@@ -99,6 +100,8 @@ const en = {
       "Continue in the browser to accept developer access to the projects the owner selected.",
     viewerBody:
       "Accept to open the shared app. Open Amble or the Amble mobile app to save it. The browser can open it only when the host is serving this app on this computer.",
+    memberBody:
+      "Sign in, then confirm that you want to join. Joining gives you no access until the owner gives it.",
     teamBody:
       "Accept to join this team's shared apps. Open Amble or the Amble mobile app to save them. The browser can open them only when the host is serving these apps on this computer.",
     linkInvalid:
@@ -298,6 +301,7 @@ const es = {
     developerHeading: "Invitación de desarrollador",
     appHeading: "Invitación a la app",
     teamHeading: "Invitación de equipo",
+    memberHeading: "Invitación para unirte a un equipo",
     linkHeading: "Enlace de invitación",
     ownerBody:
       "Acepta para conectar Amble a este anfitrión. Continúa en el navegador para usar Amble de inmediato o abre Amble para el acceso local completo.",
@@ -305,6 +309,8 @@ const es = {
       "Continúa en el navegador para aceptar el acceso de desarrollador a los proyectos que eligió el propietario.",
     viewerBody:
       "Acepta para abrir la app compartida. Abre Amble o la app móvil de Amble para guardarla. El navegador solo puede abrirla cuando el anfitrión sirve esta app en esta computadora.",
+    memberBody:
+      "Inicia sesión y confirma que quieres unirte. Unirte no te da acceso hasta que el propietario te lo dé.",
     teamBody:
       "Acepta para unirte a las apps compartidas de este equipo. Abre Amble o la app móvil de Amble para guardarlas. El navegador solo puede abrirlas cuando el anfitrión sirve estas apps en esta computadora.",
     linkInvalid:
@@ -505,6 +511,7 @@ const fr = {
     developerHeading: "Invitation de développeur",
     appHeading: "Invitation à l’app",
     teamHeading: "Invitation d’équipe",
+    memberHeading: "Invitation à rejoindre une équipe",
     linkHeading: "Lien d’invitation",
     ownerBody:
       "Acceptez pour connecter Amble à cet hôte. Continuez dans le navigateur pour utiliser Amble tout de suite, ou ouvrez Amble pour un accès local complet.",
@@ -512,6 +519,8 @@ const fr = {
       "Continuez dans le navigateur pour accepter l’accès développeur aux projets choisis par le propriétaire.",
     viewerBody:
       "Acceptez pour ouvrir l’app partagée. Ouvrez Amble ou l’app mobile Amble pour l’enregistrer. Le navigateur ne peut l’ouvrir que si l’hôte diffuse cette app sur cet ordinateur.",
+    memberBody:
+      "Connectez-vous, puis confirmez que vous voulez la rejoindre. Aucun accès avant que le propriétaire ne l’accorde.",
     teamBody:
       "Acceptez pour rejoindre les apps partagées de cette équipe. Ouvrez Amble ou l’app mobile Amble pour les enregistrer. Le navigateur ne peut les ouvrir que si l’hôte diffuse ces apps sur cet ordinateur.",
     linkInvalid:
@@ -709,6 +718,7 @@ const ja = {
     developerHeading: "開発者の招待",
     appHeading: "アプリの招待",
     teamHeading: "チームの招待",
+    memberHeading: "チームへの招待",
     linkHeading: "招待リンク",
     ownerBody:
       "承諾すると Amble がこのホストに接続されます。すぐに使うにはブラウザーで続けるか、Amble を開いて完全なローカルアクセスを利用してください。",
@@ -716,6 +726,8 @@ const ja = {
       "ブラウザーで続けて、オーナーが選んだプロジェクトへの開発者アクセスを承諾してください。",
     viewerBody:
       "承諾すると共有アプリを開けます。保存するには Amble または Amble モバイルアプリを開いてください。ブラウザーで開けるのは、ホストがこのコンピューターでこのアプリを提供している場合のみです。",
+    memberBody:
+      "サインインしてから参加を確認してください。所有者が許可するまで、何にもアクセスできません。",
     teamBody:
       "承諾するとこのチームの共有アプリに参加できます。保存するには Amble または Amble モバイルアプリを開いてください。ブラウザーで開けるのは、ホストがこのコンピューターでこれらのアプリを提供している場合のみです。",
     linkInvalid:
@@ -907,6 +919,7 @@ const ko = {
     developerHeading: "개발자 초대",
     appHeading: "앱 초대",
     teamHeading: "팀 초대",
+    memberHeading: "팀 참여 초대",
     linkHeading: "초대 링크",
     ownerBody:
       "수락하면 Amble가 이 호스트에 연결됩니다. 브라우저에서 계속해 바로 사용하거나 Amble를 열어 전체 로컬 액세스를 사용하세요.",
@@ -914,6 +927,8 @@ const ko = {
       "브라우저에서 계속해 소유자가 선택한 프로젝트에 대한 개발자 액세스를 수락하세요.",
     viewerBody:
       "수락하면 공유된 앱을 열 수 있습니다. 저장하려면 Amble 또는 Amble 모바일 앱을 여세요. 호스트가 이 컴퓨터에서 이 앱을 제공하는 경우에만 브라우저에서 열 수 있습니다.",
+    memberBody:
+      "로그인한 뒤 참여를 확인하세요. 소유자가 허용하기 전에는 아무것도 접근할 수 없습니다.",
     teamBody:
       "수락하면 이 팀의 공유 앱에 참여합니다. 저장하려면 Amble 또는 Amble 모바일 앱을 여세요. 호스트가 이 컴퓨터에서 이 앱을 제공하는 경우에만 브라우저에서 열 수 있습니다.",
     linkInvalid:
@@ -1108,6 +1123,7 @@ const ptBR = {
     developerHeading: "Convite de desenvolvedor",
     appHeading: "Convite de app",
     teamHeading: "Convite de equipe",
+    memberHeading: "Convite para entrar em uma equipe",
     linkHeading: "Link de convite",
     ownerBody:
       "Aceite para conectar o Amble a este host. Continue no navegador para usar o Amble agora mesmo ou abra o Amble para acesso local completo.",
@@ -1115,6 +1131,8 @@ const ptBR = {
       "Continue no navegador para aceitar o acesso de desenvolvedor aos projetos selecionados pelo proprietário.",
     viewerBody:
       "Aceite para abrir o app compartilhado. Abra o Amble ou o app móvel do Amble para salvá-lo. O navegador só consegue abri-lo quando o host está servindo este app neste computador.",
+    memberBody:
+      "Entre na conta e confirme que quer participar. Você não tem acesso até o proprietário liberar.",
     teamBody:
       "Aceite para entrar nos apps compartilhados desta equipe. Abra o Amble ou o app móvel do Amble para salvá-los. O navegador só consegue abri-los quando o host está servindo estes apps neste computador.",
     linkInvalid:
@@ -1313,6 +1331,7 @@ const ru = {
     developerHeading: "Приглашение разработчика",
     appHeading: "Приглашение в приложение",
     teamHeading: "Приглашение в команду",
+    memberHeading: "Приглашение вступить в команду",
     linkHeading: "Ссылка-приглашение",
     ownerBody:
       "Примите приглашение, чтобы подключить Amble к этому хосту. Продолжите в браузере, чтобы сразу начать работу, или откройте Amble для полного локального доступа.",
@@ -1320,6 +1339,7 @@ const ru = {
       "Продолжите в браузере, чтобы принять доступ разработчика к проектам, выбранным владельцем.",
     viewerBody:
       "Примите приглашение, чтобы открыть общее приложение. Чтобы сохранить его, откройте Amble или мобильное приложение Amble. В браузере оно откроется, только если хост запускает это приложение на этом компьютере.",
+    memberBody: "Войдите и подтвердите вступление. Доступа не будет, пока владелец его не даст.",
     teamBody:
       "Примите приглашение, чтобы присоединиться к общим приложениям этой команды. Чтобы сохранить их, откройте Amble или мобильное приложение Amble. В браузере они откроются, только если хост запускает эти приложения на этом компьютере.",
     linkInvalid:
@@ -1518,6 +1538,7 @@ const uk = {
     developerHeading: "Запрошення розробника",
     appHeading: "Запрошення до застосунку",
     teamHeading: "Запрошення до команди",
+    memberHeading: "Запрошення приєднатися до команди",
     linkHeading: "Посилання-запрошення",
     ownerBody:
       "Прийміть запрошення, щоб підключити Amble до цього хоста. Продовжте в браузері, щоб одразу почати, або відкрийте Amble для повного локального доступу.",
@@ -1525,6 +1546,7 @@ const uk = {
       "Продовжте в браузері, щоб прийняти доступ розробника до проєктів, вибраних власником.",
     viewerBody:
       "Прийміть запрошення, щоб відкрити спільний застосунок. Щоб зберегти його, відкрийте Amble або мобільний застосунок Amble. У браузері він відкриється лише тоді, коли хост запускає цей застосунок на цьому комп’ютері.",
+    memberBody: "Увійдіть і підтвердьте приєднання. Доступу не буде, доки власник його не надасть.",
     teamBody:
       "Прийміть запрошення, щоб приєднатися до спільних застосунків цієї команди. Щоб зберегти їх, відкрийте Amble або мобільний застосунок Amble. У браузері вони відкриються лише тоді, коли хост запускає ці застосунки на цьому комп’ютері.",
     linkInvalid:
@@ -1715,12 +1737,14 @@ const zhCN = {
     developerHeading: "开发者邀请",
     appHeading: "应用邀请",
     teamHeading: "团队邀请",
+    memberHeading: "加入团队的邀请",
     linkHeading: "邀请链接",
     ownerBody:
       "接受后即可将 Amble 连接到此主机。可在浏览器中继续以立即使用，或打开 Amble 获得完整的本地访问。",
     developerBody: "请在浏览器中继续，以接受对所有者所选项目的开发者访问权限。",
     viewerBody:
       "接受后即可打开共享应用。请打开 Amble 或 Amble 手机应用来保存它。只有当主机在这台电脑上提供此应用时，浏览器才能打开。",
+    memberBody: "请先登录，然后确认加入。在所有者授权之前，你没有任何访问权限。",
     teamBody:
       "接受后即可加入此团队的共享应用。请打开 Amble 或 Amble 手机应用来保存。只有当主机在这台电脑上提供这些应用时，浏览器才能打开。",
     linkInvalid: "RELAY_LINK_INVALID · 邀请链接缺失或无效。请向主机索取新链接并重新打开。",
@@ -1902,12 +1926,14 @@ const ar = {
     developerHeading: "دعوة مطوّر",
     appHeading: "دعوة إلى التطبيق",
     teamHeading: "دعوة فريق",
+    memberHeading: "دعوة للانضمام إلى فريق",
     linkHeading: "رابط الدعوة",
     ownerBody:
       "اقبل الدعوة لربط Amble بهذا المضيف. تابع في المتصفح لاستخدام Amble فورًا، أو افتح Amble للحصول على وصول محلي كامل.",
     developerBody: "تابع في المتصفح لقبول وصول المطوّر إلى المشاريع التي اختارها المالك.",
     viewerBody:
       "اقبل الدعوة لفتح التطبيق المشترك. افتح Amble أو تطبيق Amble للجوال لحفظه. لا يمكن للمتصفح فتحه إلا عندما يقدّم المضيف هذا التطبيق على هذا الكمبيوتر.",
+    memberBody: "سجّل الدخول ثم أكّد رغبتك في الانضمام. لا تحصل على أي وصول حتى يمنحه المالك.",
     teamBody:
       "اقبل الدعوة للانضمام إلى التطبيقات المشتركة لهذا الفريق. افتح Amble أو تطبيق Amble للجوال لحفظها. لا يمكن للمتصفح فتحها إلا عندما يقدّم المضيف هذه التطبيقات على هذا الكمبيوتر.",
     linkInvalid:

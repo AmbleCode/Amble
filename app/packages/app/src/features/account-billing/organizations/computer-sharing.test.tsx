@@ -4,7 +4,8 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import type { Organization } from "@getpaseo/protocol/account-organizations";
 import type { TeamMemberAccessState } from "@getpaseo/protocol/team-member";
-import { ComputerSharing, SEND_WARNING } from "./computer-sharing";
+import { SEND_WARNING } from "./access";
+import { ComputerSharing } from "./computer-sharing";
 
 const host = vi.hoisted(() => ({
   supported: true,
@@ -45,10 +46,11 @@ vi.mock("@/components/settings", () => {
     SettingsAction: ({
       actionLabel,
       onPress,
+      disabled,
       ...row
-    }: Row & { actionLabel: string; onPress(): void }) => (
+    }: Row & { actionLabel: string; onPress(): void; disabled?: boolean }) => (
       <Row {...row}>
-        <button type="button" onClick={onPress}>
+        <button type="button" disabled={disabled} onClick={onPress}>
           {actionLabel}
         </button>
       </Row>
@@ -142,26 +144,42 @@ test("shows nothing for a computer that cannot share, or is not yours", async ()
 
 test("offers only the other people, with nothing on", async () => {
   await render();
-  expect(container.textContent).toContain("Sam[off]");
+  expect(container.textContent).toContain("SamWaiting for access");
+  expect(host.send).toHaveBeenCalledTimes(1);
   expect(container.querySelector('[data-label="Me"]')).toBeNull();
-  expect(container.textContent).not.toContain("chats in App");
+  expect(container.textContent).toContain("Sam: chats in Appoff");
 });
 
-test("warns honestly before allowing sending, and sends nothing when declined", async () => {
+test("gives a new person nothing until Give access, after an honest warning", async () => {
   await render();
+  await press("Collaborator: read and send");
+  const project = container.querySelector('[data-label="Sam: chats in App"] button');
+  await act(async () => (project as HTMLButtonElement).click());
+  // Choosing is only a draft.
+  expect(host.send).toHaveBeenCalledTimes(1);
   host.confirm = false;
-  await press("Read and send");
+  await press("Give access");
   expect(host.send).toHaveBeenCalledTimes(1);
   host.confirm = true;
-  await press("Read and send");
+  await press("Give access");
   expect(host.send).toHaveBeenLastCalledWith({
     kind: "set",
     accountId: sam,
     label: "Sam",
     revision: null,
-    chats: { level: "send", projectIds: [], chatIds: [] },
+    chats: { level: "send", projectIds: ["p1"], chatIds: [] },
   });
   expect(SEND_WARNING).toContain("not a sandbox");
+});
+
+test("cannot give access to no project", async () => {
+  await render();
+  const give = [...container.querySelectorAll("button")].find(
+    (b) => b.textContent === "Give access",
+  );
+  expect(give).toBeDefined();
+  await act(async () => give!.click());
+  expect(host.send).toHaveBeenCalledTimes(1);
 });
 
 test("grants one project and removes access", async () => {

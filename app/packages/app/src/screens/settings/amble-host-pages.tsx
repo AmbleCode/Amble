@@ -9,6 +9,7 @@ import { ChatPerformanceSettings } from "@/features/conversations/context-handof
 import { HostPreviewIdleSettings } from "@/features/preview-lifecycle/preview-idle";
 import { McpToolsSection } from "@/features/mcp/mcp-servers";
 import { McpServerSettings } from "@/mcp-server";
+import { ComputerTeamSection } from "@/features/account-billing/organizations";
 import { PairedDevicesPage, RemoteAppAccessSection } from "@/features/pairing/pair-device";
 import {
   ServiceConnectionsPage,
@@ -59,6 +60,7 @@ export function HostPairDeviceAdminPage({ serverId }: { serverId: string }) {
       {host ? (
         <SettingsAccess permissions={permissions} action="hostAdministration">
           <PairedDevicesPage serverId={serverId} />
+          <ComputerTeamSection serverId={serverId} />
           {isLocalDaemon ? null : <RemoteAppAccessSection serverId={serverId} />}
         </SettingsAccess>
       ) : null}

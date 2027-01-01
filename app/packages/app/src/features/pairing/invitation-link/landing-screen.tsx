@@ -17,12 +17,14 @@ const KIND_HEADING_KEY: Record<RelayInvitationLink["kind"], string> = {
   owner: "phoneAudit.invite.hostHeading",
   viewer: "phoneAudit.invite.appHeading",
   team: "phoneAudit.invite.teamHeading",
+  member: "phoneAudit.invite.memberHeading",
 };
 
 const KIND_DESCRIPTION_KEY: Record<RelayInvitationLink["kind"], string> = {
   owner: "phoneAudit.invite.ownerBody",
   viewer: "phoneAudit.invite.viewerBody",
   team: "phoneAudit.invite.teamBody",
+  member: "phoneAudit.invite.memberBody",
 };
 
 /**
