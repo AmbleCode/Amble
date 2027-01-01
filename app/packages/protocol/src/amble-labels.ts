@@ -3,14 +3,14 @@
 // plugins and a downgraded host still find it. Delete this file then.
 
 /** Labels, without their earlier `paseo.` or `lyre.` prefix. A new label is never added here. */
-const FROM_PASEO = [
+const UPSTREAM_LABELS = [
   "parent-agent-id",
   "parent-server-id",
   "schedule-id",
   "schedule-run",
   "worktree",
 ];
-const FROM_LYRE = [
+const OWN_LABELS = [
   "app-build.v1",
   "bots.always-on",
   "channel.connection",
@@ -51,17 +51,20 @@ const FROM_LYRE = [
   "upkeep.model",
 ];
 /** Families whose last part varies. */
-const PASEO_FAMILIES = ["open-agent-tab."];
-const LYRE_FAMILIES = ["cross-host.child."];
+const UPSTREAM_LABEL_FAMILIES = ["open-agent-tab."];
+const OWN_LABEL_FAMILIES = ["cross-host.child."];
 
 const EARLIER = new Map<string, string>([
-  ...FROM_PASEO.map((name) => [`amble.${name}`, `paseo.${name}`] as const),
-  ...FROM_LYRE.map((name) => [`amble.${name}`, `lyre.${name}`] as const),
+  ...UPSTREAM_LABELS.map((name) => [`amble.${name}`, `paseo.${name}`] as const),
+  ...OWN_LABELS.map((name) => [`amble.${name}`, `lyre.${name}`] as const),
 ]);
 const CURRENT = new Map([...EARLIER].map(([current, earlier]) => [earlier, current]));
 const FAMILIES = [
-  ...PASEO_FAMILIES.map((name) => ({ current: `amble.${name}`, earlier: `paseo.${name}` })),
-  ...LYRE_FAMILIES.map((name) => ({ current: `amble.${name}`, earlier: `lyre.${name}` })),
+  ...UPSTREAM_LABEL_FAMILIES.map((name) => ({
+    current: `amble.${name}`,
+    earlier: `paseo.${name}`,
+  })),
+  ...OWN_LABEL_FAMILIES.map((name) => ({ current: `amble.${name}`, earlier: `lyre.${name}` })),
 ];
 
 /** The Amble spelling of a label key. Other keys are returned as they are. */
