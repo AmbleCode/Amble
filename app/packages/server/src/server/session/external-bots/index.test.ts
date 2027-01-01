@@ -193,7 +193,9 @@ test("a saved tunnel cannot be turned back on without the network permission", a
 
 test("only the computer itself can turn a built-in tunnel on, and any device can turn it off", async () => {
   const { dispatch, emitted, service } = await handler({ local: false });
-  const send = async (request: Extract<SessionInboundMessage, { type: "external-bots.request" }>["request"]) => {
+  const send = async (
+    request: Extract<SessionInboundMessage, { type: "external-bots.request" }>["request"],
+  ) => {
     await dispatch({ type: "external-bots.request", requestId: "remote", request });
     return emitted.at(-1);
   };

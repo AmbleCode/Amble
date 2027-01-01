@@ -20,7 +20,8 @@ const en = {
     "This puts the Connector on the internet. Anyone with the address can see your enabled Bots' names on its sign-in page. Using a Bot still needs its token or consent key.",
   tailscaleNeeds: "Needs Tailscale installed and signed in, with Funnel allowed.",
   cloudflareOff: "Cloudflare is not available yet.",
-  localOnly: "Turn this on from the computer that runs Amble. A connected device cannot publish its ports.",
+  localOnly:
+    "Turn this on from the computer that runs Amble. A connected device cannot publish its ports.",
   notReady: "Not ready: {{reason}}",
   connecting: "Connecting…",
   tunnelFailed: "Tunnel failed: {{reason}}",
@@ -45,7 +46,8 @@ const ar: typeof en = {
     "يؤدي هذا إلى إتاحة الموصل على الإنترنت. يمكن لأي شخص يعرف العنوان رؤية أسماء Bots المفعّلة في صفحة تسجيل الدخول. ويظل استخدام Bot يتطلب رمزه أو مفتاح موافقته.",
   tailscaleNeeds: "يتطلب تثبيت Tailscale وتسجيل الدخول والسماح بـ Funnel.",
   cloudflareOff: "Cloudflare غير متاح بعد.",
-  localOnly: "شغّل هذا من الكمبيوتر الذي يعمل عليه Amble. لا يمكن لجهاز متصل نشر منافذ ذلك الكمبيوتر.",
+  localOnly:
+    "شغّل هذا من الكمبيوتر الذي يعمل عليه Amble. لا يمكن لجهاز متصل نشر منافذ ذلك الكمبيوتر.",
   notReady: "غير جاهز: {{reason}}",
   connecting: "جارٍ الاتصال…",
   tunnelFailed: "فشل النفق: {{reason}}",
@@ -72,7 +74,8 @@ const es: typeof en = {
     "Esto publica el conector en internet. Cualquiera que tenga la dirección puede ver los nombres de tus Bots activados en su página de inicio de sesión. Para usar un Bot sigue haciendo falta su token o su clave de consentimiento.",
   tailscaleNeeds: "Requiere Tailscale instalado, con sesión iniciada y Funnel permitido.",
   cloudflareOff: "Cloudflare aún no está disponible.",
-  localOnly: "Actívalo desde el equipo que ejecuta Amble. Un dispositivo conectado no puede publicar los puertos de ese equipo.",
+  localOnly:
+    "Actívalo desde el equipo que ejecuta Amble. Un dispositivo conectado no puede publicar los puertos de ese equipo.",
   notReady: "No está listo: {{reason}}",
   connecting: "Conectando…",
   tunnelFailed: "Falló el túnel: {{reason}}",
@@ -99,7 +102,8 @@ const fr: typeof en = {
     "Le connecteur devient accessible sur internet. Toute personne ayant l’adresse peut voir les noms de vos Bots activés sur sa page de connexion. Utiliser un Bot demande toujours son jeton ou sa clé de consentement.",
   tailscaleNeeds: "Nécessite Tailscale installé et connecté, avec Funnel autorisé.",
   cloudflareOff: "Cloudflare n’est pas encore disponible.",
-  localOnly: "Activez-le depuis l’ordinateur qui exécute Amble. Un appareil connecté ne peut pas publier les ports de cet ordinateur.",
+  localOnly:
+    "Activez-le depuis l’ordinateur qui exécute Amble. Un appareil connecté ne peut pas publier les ports de cet ordinateur.",
   notReady: "Pas prêt : {{reason}}",
   connecting: "Connexion…",
   tunnelFailed: "Échec du tunnel : {{reason}}",
@@ -126,7 +130,8 @@ const ja: typeof en = {
     "コネクタがインターネットに公開されます。アドレスを知っている人は誰でも、サインインページで有効な Bot の名前を見られます。Bot の利用には引き続きそのトークンか同意キーが必要です。",
   tailscaleNeeds: "Tailscale のインストールとサインイン、Funnel の許可が必要です。",
   cloudflareOff: "Cloudflare はまだ利用できません。",
-  localOnly: "Amble を実行しているコンピューターでオンにしてください。接続した端末からはそのポートを公開できません。",
+  localOnly:
+    "Amble を実行しているコンピューターでオンにしてください。接続した端末からはそのポートを公開できません。",
   notReady: "準備できていません: {{reason}}",
   connecting: "接続中…",
   tunnelFailed: "トンネルに失敗しました: {{reason}}",
@@ -152,7 +157,8 @@ const ko: typeof en = {
     "커넥터가 인터넷에 공개됩니다. 주소를 아는 사람은 누구나 로그인 페이지에서 활성화된 Bot의 이름을 볼 수 있습니다. Bot을 사용하려면 여전히 해당 토큰이나 동의 키가 필요합니다.",
   tailscaleNeeds: "Tailscale을 설치하고 로그인한 뒤 Funnel을 허용해야 합니다.",
   cloudflareOff: "Cloudflare는 아직 사용할 수 없습니다.",
-  localOnly: "Amble을 실행하는 컴퓨터에서 켜세요. 연결된 기기에서는 해당 컴퓨터의 포트를 공개할 수 없습니다.",
+  localOnly:
+    "Amble을 실행하는 컴퓨터에서 켜세요. 연결된 기기에서는 해당 컴퓨터의 포트를 공개할 수 없습니다.",
   notReady: "준비되지 않음: {{reason}}",
   connecting: "연결 중…",
   tunnelFailed: "터널 실패: {{reason}}",
@@ -179,7 +185,8 @@ const ptBR: typeof en = {
     "Isso coloca o conector na internet. Qualquer pessoa com o endereço pode ver os nomes dos seus Bots ativados na página de login. Usar um Bot ainda exige o token ou a chave de consentimento dele.",
   tailscaleNeeds: "Requer o Tailscale instalado, conectado e com o Funnel permitido.",
   cloudflareOff: "O Cloudflare ainda não está disponível.",
-  localOnly: "Ative no computador que executa o Amble. Um dispositivo conectado não pode publicar as portas dele.",
+  localOnly:
+    "Ative no computador que executa o Amble. Um dispositivo conectado não pode publicar as portas dele.",
   notReady: "Não está pronto: {{reason}}",
   connecting: "Conectando…",
   tunnelFailed: "Falha no túnel: {{reason}}",
@@ -205,7 +212,8 @@ const ru: typeof en = {
     "Коннектор станет доступен из интернета. Любой, у кого есть адрес, увидит на странице входа имена включённых Bots. Чтобы пользоваться Bot, по-прежнему нужен его токен или ключ согласия.",
   tailscaleNeeds: "Нужен установленный Tailscale с выполненным входом и разрешённым Funnel.",
   cloudflareOff: "Cloudflare пока недоступен.",
-  localOnly: "Включите это на компьютере, где работает Amble. Подключённое устройство не может открывать его порты.",
+  localOnly:
+    "Включите это на компьютере, где работает Amble. Подключённое устройство не может открывать его порты.",
   notReady: "Не готово: {{reason}}",
   connecting: "Подключение…",
   tunnelFailed: "Ошибка туннеля: {{reason}}",
@@ -231,7 +239,8 @@ const uk: typeof en = {
     "Конектор стане доступним з інтернету. Кожен, хто має адресу, побачить на сторінці входу назви ввімкнених Bots. Щоб користуватися Bot, і далі потрібен його токен або ключ згоди.",
   tailscaleNeeds: "Потрібен встановлений Tailscale із виконаним входом і дозволеним Funnel.",
   cloudflareOff: "Cloudflare поки недоступний.",
-  localOnly: "Увімкніть це на комп’ютері, де працює Amble. Підключений пристрій не може відкривати його порти.",
+  localOnly:
+    "Увімкніть це на комп’ютері, де працює Amble. Підключений пристрій не може відкривати його порти.",
   notReady: "Не готово: {{reason}}",
   connecting: "Підключення…",
   tunnelFailed: "Помилка тунелю: {{reason}}",

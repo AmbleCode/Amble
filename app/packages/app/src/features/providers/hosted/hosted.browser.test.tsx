@@ -426,9 +426,7 @@ test("a connected device sees why it cannot turn a tunnel on", async () => {
     await page.getByRole("button", { name: "Open" }).click();
     await page.getByText("Tailscale", { exact: true }).click();
     await expect.element(page.getByText(/from the computer that runs Amble/)).toBeVisible();
-    await expect
-      .element(page.getByRole("button", { name: "Turn on connector" }))
-      .toBeDisabled();
+    await expect.element(page.getByRole("button", { name: "Turn on connector" })).toBeDisabled();
     await capture("tunnel-local-only");
   } finally {
     act(() => root.unmount());
