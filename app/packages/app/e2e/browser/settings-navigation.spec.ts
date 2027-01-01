@@ -216,7 +216,12 @@ test.describe("Settings sidebar scroll position", () => {
     });
 
     await test.step("keeps the sidebar position after rapid consecutive selections", async () => {
-      const scrollTop = await scrollSettingsSidebarToEnd(page);
+      // At the end of the list the AI & Agents row is clipped, and a click would scroll it into
+      // view. Scroll up first so the clicks leave the list alone.
+      const end = await scrollSettingsSidebarToEnd(page);
+      await scrollSettingsSidebarUp(page, 60);
+      const scrollTop = end - 60;
+      await expectSettingsSidebarScrollOffset(page, scrollTop);
 
       await selectSettingsHostSectionsRapidly(page);
       await expectSettingsSidebarScrollOffset(page, scrollTop);
@@ -225,7 +230,10 @@ test.describe("Settings sidebar scroll position", () => {
     });
 
     await test.step("keeps the sidebar position when switching between app and host sections", async () => {
-      const hostScrollTop = await scrollSettingsSidebarToEnd(page);
+      const hostEnd = await scrollSettingsSidebarToEnd(page);
+      await scrollSettingsSidebarUp(page, 60);
+      const hostScrollTop = hostEnd - 60;
+      await expectSettingsSidebarScrollOffset(page, hostScrollTop);
       await expect(page.getByTestId("settings-host-section-ai")).toBeInViewport();
 
       for (const section of ["ai", "terminals", "ai", "terminals", "ai"] as const) {
