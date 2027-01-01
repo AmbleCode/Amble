@@ -15,11 +15,9 @@ import { useSessionStore } from "@/stores/session-store";
 import { settingsStyles } from "@/styles/settings";
 import { confirmDialog } from "@/utils/confirm-dialog";
 
-type Group = "built-in" | "optional";
-
 /**
- * Skills that ship with the computer but stay off until added. Built-in skills are offered first;
- * optional ones are the heavier or more specialised ones. Only an added skill reaches an agent.
+ * Optional skills that ship with the computer and stay off until added.
+ * Only an added skill reaches an agent.
  */
 export function SkillLibrarySection({
   serverId,
@@ -50,7 +48,6 @@ export function SkillLibrarySection({
     staleTimeMs: 0,
   });
   const [search, setSearch] = useState("");
-  const [group, setGroup] = useState<Group>("built-in");
   const [openId, setOpenId] = useState<string | null>(null);
   const [instructions, setInstructions] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -61,17 +58,21 @@ export function SkillLibrarySection({
     const grouped = new Map<string, AgentSkillCatalogItem[]>();
     for (const item of query.data ?? []) {
       if (!item.library) continue;
-      // A search looks through both groups, so nobody has to guess which one holds a skill.
       if (term) {
         const haystack = `${item.name} ${item.description} ${item.library.category}`;
         if (!haystack.toLowerCase().includes(term)) continue;
-      } else if (item.library.group !== group) continue;
+      }
       const rows = grouped.get(item.library.category) ?? [];
       rows.push(item);
       grouped.set(item.library.category, rows);
     }
-    return [...grouped].sort(([a], [b]) => a.localeCompare(b));
-  }, [group, query.data, search]);
+    return [...grouped]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(
+        ([category, rows]) =>
+          [category, [...rows].sort((a, b) => a.name.localeCompare(b.name))] as const,
+      );
+  }, [query.data, search]);
 
   const view = useCallback(
     async (item: AgentSkillCatalogItem) => {
@@ -147,11 +148,7 @@ export function SkillLibrarySection({
     [client, refetch, t, toast],
   );
 
-  const showBuiltIn = useCallback(() => setGroup("built-in"), []);
-  const showOptional = useCallback(() => setGroup("optional"), []);
-
   if (!connected || !supported || !canManage) return null;
-  const searching = search.trim().length > 0;
   return (
     <SettingsSection title={t("settings.host.skills.library.title")}>
       <View style={styles.body} testID="skill-library">
@@ -163,26 +160,6 @@ export function SkillLibrarySection({
           clearAccessibilityLabel={t("settings.host.skills.catalog.clearSearch")}
           testID="skill-library-search"
         />
-        {searching ? null : (
-          <View style={styles.tabs}>
-            <Button
-              size="sm"
-              variant={group === "built-in" ? "secondary" : "ghost"}
-              onPress={showBuiltIn}
-              testID="skill-library-built-in"
-            >
-              {t("settings.host.skills.library.builtIn")}
-            </Button>
-            <Button
-              size="sm"
-              variant={group === "optional" ? "secondary" : "ghost"}
-              onPress={showOptional}
-              testID="skill-library-optional"
-            >
-              {t("settings.host.skills.library.optional")}
-            </Button>
-          </View>
-        )}
         {query.isLoading ? (
           <Text style={styles.muted}>{t("settings.host.skills.catalog.loading")}</Text>
         ) : null}
@@ -289,7 +266,6 @@ function LibraryRow({
 
 const styles = StyleSheet.create((theme) => ({
   body: { gap: theme.spacing[3] },
-  tabs: { flexDirection: "row", gap: theme.spacing[2] },
   list: { maxHeight: 480, flexGrow: 0 },
   listContent: { gap: theme.spacing[4], paddingBottom: theme.spacing[2] },
   category: { gap: theme.spacing[2] },

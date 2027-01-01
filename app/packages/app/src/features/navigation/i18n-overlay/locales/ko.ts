@@ -178,7 +178,7 @@ export const koDelta = {
         uninstallMessage:
           "~/.agents, ~/.claude, ~/.codex에서 모든 Amble 오케스트레이션 스킬을 제거합니다.",
         library: {
-          title: "스킬 라이브러리",
+          title: "선택 스킬",
           intro: "에이전트용으로 준비된 스킬입니다. 추가하기 전에는 꺼져 있습니다.",
           builtIn: "기본 제공",
           optional: "선택",
