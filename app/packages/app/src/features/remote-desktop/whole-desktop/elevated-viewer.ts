@@ -18,6 +18,8 @@ export interface DesktopViewerElevated {
   take(event: StreamInputEvent, madeOn?: number): boolean;
   /** Learns the granted capabilities for a pinned computer; never enrolls. */
   probe(): Promise<void>;
+  /** The person asked for lock screen access from this device. */
+  requestAccess(): void;
   /** Ctrl+Alt+Del; false unless the host reported the capability for this device. */
   secureAttention(): boolean;
   status(): ElevatedInputStatus;
@@ -77,6 +79,7 @@ export function createDesktopViewerElevated(options: {
     setLocked: (value) => controller.setLocked(value),
     take: (event, madeOn) => controller.send(event, madeOn),
     probe: () => controller.probe(),
+    requestAccess: () => controller.requestAccess(),
     secureAttention: () => controller.secureAttention(),
     status: () => controller.status(),
     onChange: (listener) => controller.onChange(listener),
