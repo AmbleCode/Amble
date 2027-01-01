@@ -5066,6 +5066,11 @@ commit c364ba46), MIT License, Copyright (c) 2026 Matchy. Parts of the scanner, 
 aggregation are in turn ported from T3 Code (https://github.com/pingdotgg/t3code), MIT License,
 Copyright (c) 2026 T3 Tools Inc.
 
+CHAT RECAPS, built into Amble
+The recap prompt and its limits are adapted from the Recap plugin in paseo-plugins
+(https://github.com/kingsleydon/paseo-plugins, commit 203baff), MIT License, Copyright (c) 2026
+Kingsley. The licence text is legal/licenses/paseo-plugins-recap-MIT.txt.
+
 GIT HISTORY, built into Amble
 Adapted from paseo-git-tree (https://github.com/ZFhuang/paseo-git-tree, commit 8c99642),
 MIT License, Copyright (c) 2025 Zifeng Huang.

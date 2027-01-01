@@ -21,7 +21,10 @@ describe("prepareOpenCodePrompt", () => {
     };
 
     expect(await prepareOpenCodePrompt("/compact", load)).toEqual({ kind: "compact" });
-    expect(await prepareOpenCodePrompt("  /summarize now ", load)).toEqual({ kind: "compact" });
+    expect(await prepareOpenCodePrompt("  /summarize now ", load)).toEqual({
+      kind: "compact",
+      instructions: "now",
+    });
     expect(loads).toBe(0);
   });
 

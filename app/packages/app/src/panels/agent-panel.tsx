@@ -26,6 +26,7 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet as RNStyleSheet, Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { ContextHandoffNotice } from "@/features/conversations/context-handoff";
+import { ChatRecapLine } from "@/features/conversations/chat-recap/recap-line";
 import {
   readSideChatAnchorText,
   SideChatAnchorBanner,
@@ -2035,6 +2036,7 @@ function AgentComposer({
   );
   return (
     <View style={animatedStaticStyles.inputAreaWrapper} onLayout={onInputAreaLayout}>
+      <ChatRecapLine serverId={serverId} agentId={agentId} />
       <Composer
         agentId={agentId}
         serverId={serverId}

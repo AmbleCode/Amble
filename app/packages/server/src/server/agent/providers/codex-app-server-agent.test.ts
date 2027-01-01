@@ -9808,10 +9808,25 @@ describe("Codex app-server provider", () => {
       kind: "command",
     });
 
+    const events: AgentStreamEvent[] = [];
+    // Codex cannot take instructions, so the chat says they were left out.
+    await session
+      .tryHandleOutOfBand?.("/compact keep the API notes")
+      ?.run({ emit: (event) => events.push(event) });
+    expect(events).toEqual([
+      expect.objectContaining({
+        item: {
+          type: "assistant_message",
+          text: expect.stringContaining("compacted without them"),
+        },
+      }),
+    ]);
+    events.length = 0;
+    requests.length = 0;
+
     const handler = session.tryHandleOutOfBand?.("/compact");
     expect(handler).not.toBeNull();
 
-    const events: AgentStreamEvent[] = [];
     session.subscribe((event) => events.push(event));
     await handler?.run({ emit: (event) => events.push(event) });
     await asInternals(session).handleNotification("item/started", {

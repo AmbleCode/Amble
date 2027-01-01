@@ -83,6 +83,9 @@ const HOST_PREFERENCE_DEFAULTS = {
   // Owner decision (2026-12-16): built in and on unless turned off.
   codeWarnings: true,
   notifyActiveClientFirst: false,
+  // Owner decision (2026-12-30): chat recaps are off unless turned on.
+  chatRecaps: false,
+  autoCompactAtPercent: 0,
   // Absent or null means no monthly API spending cap (Nod-derived spend control).
   monthlyApiLimitUsd: null,
   maxRunningAgents: 0,
@@ -507,6 +510,8 @@ const RELOADABLE_PATHS = [
   "daemon.autoRestart",
   "daemon.codeWarnings",
   "daemon.notifyActiveClientFirst",
+  "daemon.chatRecaps",
+  "daemon.autoCompactAtPercent",
   "daemon.monthlyApiLimitUsd",
   "daemon.maxRunningAgents",
   "daemon.worktreeDirectory",
@@ -571,6 +576,8 @@ const PERSISTED_TO_MUTABLE_PATH = new Map<string, string>([
   ["daemon.autoRestart", "autoRestart"],
   ["daemon.codeWarnings", "codeWarnings"],
   ["daemon.notifyActiveClientFirst", "notifyActiveClientFirst"],
+  ["daemon.chatRecaps", "chatRecaps"],
+  ["daemon.autoCompactAtPercent", "autoCompactAtPercent"],
   ["daemon.monthlyApiLimitUsd", "monthlyApiLimitUsd"],
   ["daemon.maxRunningAgents", "maxRunningAgents"],
   ["daemon.worktreeDirectory", "worktreeDirectory"],

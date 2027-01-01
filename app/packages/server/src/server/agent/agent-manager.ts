@@ -1,7 +1,8 @@
 import { setImmediate } from "node:timers/promises";
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { InitialPromptHold } from "../../features/queueing/agent-limit/index.js";
-import type { AgentAttachment, PromptTaskMode } from "@getpaseo/protocol/messages";
+import type { AgentAttachment, AgentRecap, PromptTaskMode } from "@getpaseo/protocol/messages";
+import { autoCompactEnv } from "./auto-compact-env.js";
 import {
   CONNECTED_ACCOUNTS_CHAT_DENIED,
   mayReachChat,
@@ -1061,6 +1062,8 @@ export interface AgentManagerOptions {
   /** Resolve project-resource trust by opaque workspace ID. Missing/error is untrusted. */
   resolveWorkspaceProjectResourceApproval?: (workspaceId: string, cwd: string) => Promise<boolean>;
   appendSystemPrompt?: string;
+  /** The host's "compact at N%" setting, 0 when off. Read at each provider launch. */
+  autoCompactAtPercent?: () => number;
   agentStreamCoalesceWindowMs?: number;
   rescueTimeouts?: AgentManagerRescueTimeouts;
   beforeSteerUnavailableFallback?: (input: {
@@ -1258,6 +1261,8 @@ interface ManagedAgentBase {
   /** Provider-owned session metrics, replaced whole on every provider update. */
   sessionMetrics?: AgentMetric[];
   lastError?: string;
+  /** Display-only note about the last finished turn; never part of the provider's context. */
+  recap?: AgentRecap;
   lastSettledTurnId?: string | null;
   /**
    * Set when a timeline write the run did not wait for failed, so the history is missing items.
@@ -2018,6 +2023,7 @@ export class AgentManager {
     provider: AgentProvider,
   ) => ProviderPaseoToolsPolicy | undefined;
   private appendSystemPrompt: string;
+  private readonly autoCompactAtPercent: () => number;
   private onAgentAttention?: AgentAttentionCallback;
   private onAgentArchived?: AgentArchivedCallback;
   private onAgentRemoved?: AgentRemovedCallback;
@@ -2124,6 +2130,7 @@ export class AgentManager {
     this.resolvePaseoToolPolicy = options.resolvePaseoToolPolicy ?? (() => undefined);
     this.resolveWorkspaceProjectResourceApproval = options.resolveWorkspaceProjectResourceApproval;
     this.appendSystemPrompt = options.appendSystemPrompt ?? "";
+    this.autoCompactAtPercent = options.autoCompactAtPercent ?? (() => 0);
     this.logger = options.logger.child({ module: "agent", component: "agent-manager" });
     this.authorizeManagedGoal = options.authorizeManagedGoal;
     this.agentAssists = createAgentAssists(this, {
@@ -3084,6 +3091,13 @@ export class AgentManager {
 
   setAppendSystemPrompt(prompt: string | null | undefined): void {
     this.appendSystemPrompt = prompt ?? "";
+  }
+
+  setRecap(agentId: string, recap: AgentRecap | undefined): void {
+    const agent = this.agents.get(agentId);
+    if (!agent || (!agent.recap && !recap)) return;
+    agent.recap = recap;
+    this.emitState(agent, { persist: false });
   }
 
   public getMetricsSnapshot(): AgentMetricsSnapshot {
@@ -14764,6 +14778,7 @@ export class AgentManager {
       mcpServers,
       mcpServerOwners,
       env: {
+        ...autoCompactEnv(this.autoCompactAtPercent()),
         ...env,
         ...agentIdentityEnv({ agentId, cwd, opening }),
       },

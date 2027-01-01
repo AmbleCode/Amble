@@ -131,6 +131,8 @@ const NON_AUTHORITY_DAEMON_KEYS = [
   "cleanUpAgentScratchFiles",
   "codeWarnings",
   "notifyActiveClientFirst",
+  "chatRecaps",
+  "autoCompactAtPercent",
   // What a chat does when a usage limit is hit; an older host may safely ignore it.
   "whenUsageRunsOut",
   "appendSystemPrompt",
