@@ -497,7 +497,7 @@
     },
     {
       "directory": "app/extensions/git-history",
-      "reason": "Retired 2026-12-21: the Git history tab is built into Amble (Settings > Appearance > Sidebar and tabs, commit fc3cecc42). Source retained; no longer catalogued or packaged."
+      "reason": "Retired 2026-12-21. Its branch graph and commit checkout are in the GitHub panel's History (0.2.10). Source retained; no longer catalogued or packaged."
     }
   ],
   "externalOwners": [

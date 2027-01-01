@@ -321,22 +321,16 @@ test("a fresh install shows the short sidebar", async ({ page }) => {
   await expectPhoneSidebarRows(page, FRESH_INSTALL_ROWS);
 });
 
-test("Footer settings hold what the footer draws, and Git history sits under Tabs", async ({
-  page,
-}) => {
+test("Footer settings hold what the footer draws", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await gotoAppShell(page);
   await openSidebarNavSettings(page);
   const footer = page.getByTestId("sidebar-nav-section-footer");
   await expect(footer.getByTestId("settings-sidebar-computer-stats")).toBeVisible();
   await expect(footer.getByTestId("settings-sidebar-reply-costs")).toBeVisible();
-  await expect(footer.getByTestId("settings-git-history")).toHaveCount(0);
-  const tabs = page.getByTestId("settings-sidebar-built-in-tools");
-  await expect(tabs.getByTestId("settings-git-history")).toBeVisible();
 
   // A phone has no footer, so it offers neither of the rows only the footer draws.
   await page.setViewportSize(PHONE);
-  await expect(page.getByTestId("settings-git-history")).toBeVisible();
   await expect(page.getByTestId("settings-sidebar-computer-stats")).toHaveCount(0);
   await expect(page.getByTestId("settings-sidebar-reply-costs")).toHaveCount(0);
 });

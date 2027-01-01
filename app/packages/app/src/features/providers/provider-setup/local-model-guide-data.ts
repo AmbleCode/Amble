@@ -204,9 +204,7 @@ export function localModelGuideSteps(runner: LocalModelRunner): readonly LocalMo
       instructions: [
         {
           title: "Open Local models",
-          text: "Open Settings → AI & Agents → Providers and choose Local models. Older layouts show Providers directly in Settings. An empty collection starts discovery; otherwise choose Add Local Model.",
-          screenshot: "amble-settings",
-          caption: "Earlier recorded layout: the current Providers tab is inside AI & Agents.",
+          text: "Open Settings → AI & Agents → Providers, choose Add provider, then Local models. An empty collection starts discovery; otherwise choose Add Local Model.",
         },
         llama
           ? {

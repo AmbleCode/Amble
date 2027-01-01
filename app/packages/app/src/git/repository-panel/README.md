@@ -276,3 +276,18 @@ Current checks/captures and the output-only integration record are in
 full-app Workspace unavailable attempt remain historical evidence; they do not
 qualify the current source or installed app. No packaging or installed acceptance
 is part of this next-build source release.
+
+## Branch graph
+
+History offers a Graph view beside Recent and Ahead when the computer advertises
+`sidebarStatsAndGitHistory`. It draws the newest 500 commits of all local and remote branches
+through the existing read-only `checkout.history` request. Selecting a commit offers Open commit
+and the same Commit actions as the other views.
+
+Commit actions includes **Check out commit…**. It always asks first, then leaves the folder on a
+detached HEAD; Git refuses when uncommitted changes would be overwritten. Cherry-pick, revert and
+reset keep their review sheet. Remote branch deletion still needs an explicit unprotected decision,
+and the panel offers no force push.
+
+The lane drawing is adapted from ZFhuang/paseo-git-tree (MIT); see the server module's
+`THIRD_PARTY_NOTICES.md`.

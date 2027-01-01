@@ -64,11 +64,7 @@ import {
 } from "@/features/safety/third-party-ai-consent";
 import { isMacAppStoreDesktop } from "@/features/host-presence/host-distribution";
 import { DirectProviderConnections } from "@/features/connections/direct-provider-connections";
-import {
-  LocalModelHelp,
-  ProviderSetupSheet,
-  useLocalModels,
-} from "@/features/providers/provider-setup";
+import { ProviderSetupSheet, useLocalModels } from "@/features/providers/provider-setup";
 import { RemoteAgents, useRemoteAgentsClient } from "@/features/providers/ag-ui-settings";
 import { keepsMissingAgentRow } from "@/features/providers/credential-pool/missing-agent";
 import { groupLocalModelProviders } from "@/features/models/local-models/provider-groups";
@@ -1175,10 +1171,6 @@ function HostAgentSoftwareSection({ serverId, sheetFrame }: AgentSoftwareSection
         ) : null}
       </SettingsSection>
       {hosted.sheet}
-
-      <View style={settingsStyles.card} testID="host-page-provider-links">
-        <LocalModelHelp serverId={serverId} />
-      </View>
 
       {localModels.sheets}
 

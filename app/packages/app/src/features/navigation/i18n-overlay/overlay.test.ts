@@ -207,17 +207,25 @@ import { mergeResources } from "./merge";
 // the 70 settings.diagnostics.errorHistory strings (Recent issues was removed). Added:
 // hostedConnector.tunnelTarget, the local app and local owner connection names and hints, and the
 // German voice language. builtInTools.section now says "Tabs", since footer rows are listed apart.
+// Re-pinned 2027-01-01 for all ten locales: the devices "Ways to connect" heading now reads "Add a
+// connection". The same re-pin picks up strings merged by #1128, #1140 and #1147 after the previous one.
+// Re-pinned 2027-01-01 after the Community tab was folded away, compared key by key with the previous
+// pins' tree. Removed: settings.explore.directory and the gallery community tab and empty strings.
+// Added: the gallery community badge, and in uk the private address confirmation that was missing.
+// Re-pinned 2027-01-01 for all ten locales: the built-in Git history tab was removed, so its title,
+// its off notice and the "Tabs" settings heading are gone. The branch graph strings added to the
+// GitHub panel are excluded below. Only the built-in tools strings changed.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "427443df444b8d192397940e1d0e50002e992c6ea6cd972ec07733831070156f",
-  en: "9af6e9dd9d35b9bdd1c7c6a8aa25e3ebd028054cd5607c542701b20812a12175",
-  es: "706ecc1369be2c8341d453cd9618a3113e923c151327729f985f6115b11ba6a1",
-  fr: "093664436ecce4fa6415dba0a2110bfae4592ad972bad1495cb2f53b7201f59e",
-  ja: "a626dfb085e77fc6d1b9c8de66a29235afe6fa5ca7984dff9341f4f8a08aa740",
-  ko: "e42dd4a51a7395c65d0ba6ae9ff28eccddae8e6529238ce45e30ce60b1bd73c7",
-  "pt-BR": "b712eea4b771f333310192b0d754ba6cccdd68ef4ecf0d7aa690e407c857cab5",
-  ru: "7bec3c23ec3da8a04a6e0be80916e9fc0560e87f1451372b8531dff2ee9d7c01",
-  "zh-CN": "3e36598d7f0fa4c2f8335ba3f0f0b47343f430ee25b54e891958af81abf149a5",
-  uk: "bf27bbef973f4f2b04b8e5b5ac6eed4e1280795d88a866c92b665e089a84af13",
+  ar: "14e6f65089966951a187d62f9bab09c26ee129ea34d036eacaa7616b03c576c6",
+  en: "a463a6f580f9129b5716129390fed8305db603a90523ef7dabd504947eec60b0",
+  es: "2f8515f7f79470d5312258f6db305020ca2de6d12e32e58823ce087d9e61c5ce",
+  fr: "7cd9d662cc0e6bdf8310df198f1b92eb61c48b6c92b47b27888dcfcaaf3cf74b",
+  ja: "0b52857e47a575b724af8e5481c262d85bd7887a02d0bb5022363f9e363045a6",
+  ko: "dd66fc3dc9328fbf3758ae8ddda1dbb3a5c25dda83d2fdaeb28a88862fcef353",
+  "pt-BR": "37d2d84da01b66882584c36cfaded85b804ead05a373198849694a370f1c5eae",
+  ru: "5f546d078f0d0017159a57eaaf96dee7d6c3772b6b739f538a3ec09775140ba9",
+  "zh-CN": "ea0d95f1075ee283d6b7feac4b53249ff4b51b94d94fb75f5ebf526942e065c5",
+  uk: "322aef53a5e5c850e70664421e7d3ce14628b1c2fa1aec278ed7eea08ff247ce",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -242,6 +250,7 @@ const UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY = [
 
 // Amble namespaces added after the snapshot was taken. They are removed before hashing too.
 const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
+  "settings.general.bangCommands",
   // The Shared page inventory was added after the snapshot, with English fallback.
   "sharedInventory",
   // The voice settings line that stands in for a variable with the old product name.
@@ -252,6 +261,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "settingsTabs",
   // Given a translation when settings search started finding the spending limit.
   "builtInTools.replyCosts.limitTitle",
+  // The GitHub panel's branch graph and commit checkout.
+  "builtInTools.branchGraph",
   // Settings pages added after the snapshot: MCP Server, its tunnels, and Simulators.
   "mcpServer",
   "simulators",
@@ -555,7 +566,6 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "botsPersonMemory.importUse",
   "botsPersonMemory.noMatch",
   "botsPersonMemory.search",
-  "composer.attachments.showPastedText",
   "elevatedInput.appliesNow",
   "elevatedInput.approveCode",
   "elevatedInput.approveTitle",

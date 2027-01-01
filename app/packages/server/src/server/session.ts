@@ -94,7 +94,9 @@ import {
   defaultAgentReplyBehavior,
   honoredAgentReplyBehavior,
   type AgentMessageBehavior,
+  projectAgentMessageReceipt,
   type AgentMessageDelivery,
+  type AgentMessageReceipt,
 } from "./agent/agent-messages/index.js";
 import pLimit from "p-limit";
 import { findCheckoutMatchingWorkspace } from "./session/workspace-checkout/index.js";
@@ -790,6 +792,7 @@ import {
   isCleanRewindRefusal,
   type RewindApplyProgress,
 } from "../features/agent-session/safe-rewind/index.js";
+import { AgentPreviewActivitySession } from "../features/app-development/agent-preview-tools/index.js";
 import {
   ComputerControlSession,
   type DesktopPreviewSource,
@@ -1271,6 +1274,8 @@ export interface SessionOptions {
   hostMemory?: import("../features/agent-tools/host-memory/index.js").HostMemory;
   /** The per-chat artifact record, for `agent.artifacts.*`. */
   chatArtifacts?: import("../features/agent-session/chat-artifacts/index.js").ChatArtifactsService;
+  /** The preview an agent is driving, for `agent.preview_activity.*`. */
+  agentPreviewActivity?: import("../features/app-development/agent-preview-tools/index.js").AgentPreviewActivitySources;
   /** Host-owned desktop control, for `computer.control.*`. */
   computerUse?: import("../features/safety/computer-use/index.js").ComputerUseService;
   // COMPAT(amble-routing): added in v0.1.10, remove after 2027-05-01.
@@ -2316,6 +2321,7 @@ export class Session {
   private readonly backgroundProcessSession: BackgroundProcessSession;
   private readonly computerUse: SessionOptions["computerUse"];
   private readonly computerControlSession: ComputerControlSession;
+  private readonly agentPreviewActivitySession: AgentPreviewActivitySession;
   private readonly messageReactionsSession: MessageReactionsSession;
   private readonly formDraftsSession: FormDraftsSession;
   private readonly watchCallsSession: WatchCallsSession;
@@ -2697,6 +2703,11 @@ export class Session {
       canWrite: () => !this.isCleanedUp && this.authorization.allowsPermission("workspace.write"),
       emitForSource: (message, source) => this.emitForSource(message, source),
     });
+    this.agentPreviewActivitySession = new AgentPreviewActivitySession({
+      sources: options.agentPreviewActivity,
+      allowed: () => !this.isCleanedUp && this.authorization.allowsPermission("daemon.manage"),
+      emitForSource: (message, source) => this.emitForSource(message, source),
+    });
     this.computerUse = options.computerUse;
     this.computerControlSession = new ComputerControlSession({
       service: options.computerUse,
@@ -2912,6 +2923,7 @@ export class Session {
     this.workspaceRecovery = createWorkspaceRecoveryService({
       paseoHome: this.paseoHome,
       worktreesRoot: this.worktreesRoot,
+      lifecycle: this.pluginRuntime,
       worktreeManagers: this.pluginRuntime,
       getWorkspace: (workspaceId) => this.workspaceRegistry.get(workspaceId),
       getProject: (projectId) => this.projectRegistry.get(projectId),
@@ -5967,6 +5979,7 @@ export class Session {
       this.hostMemorySession.dispatch(msg, source) ??
       this.chatArtifactsSession.dispatch(msg, source) ??
       this.computerControlSession.dispatch(msg, source) ??
+      this.agentPreviewActivitySession.dispatch(msg, source) ??
       this.dispatchAgentTimelineMessage(msg, source)
     );
   }
@@ -8263,23 +8276,21 @@ export class Session {
         // Read the reviewed registry detail first; older hosts and cached bundles fall through to
         // the curated compatibility path below.
         if (/^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(source)) {
-          try {
-            const listing = await pluginRuntime.getRegistryPlugin(source);
-            const request = releaseDownloadFor(source, listing.artifact);
-            if (request) {
-              const plugin = await installAddonDownload({
-                request,
-                plugins: pluginRuntime,
-                home: this.paseoHome,
-              });
-              this.emit({
-                type: "plugin.source.install.response",
-                payload: { requestId: msg.requestId, plugin },
-              });
-              return;
-            }
-          } catch {
-            // A missing or unreachable registry record leaves the compatible path in control.
+          // Only a failed lookup falls back. An install that fails is reported, never retried
+          // along another path.
+          const listing = await pluginRuntime.getRegistryPlugin(source).catch(() => null);
+          const request = listing ? releaseDownloadFor(source, listing.artifact) : null;
+          if (request) {
+            const plugin = await installAddonDownload({
+              request,
+              plugins: pluginRuntime,
+              home: this.paseoHome,
+            });
+            this.emit({
+              type: "plugin.source.install.response",
+              payload: { requestId: msg.requestId, plugin },
+            });
+            return;
           }
         }
         // An Amble-released package installs from its verified release download, like add-ons did.
@@ -15312,7 +15323,6 @@ export class Session {
       branchName: source.branchName,
       checkoutSource: source.checkoutSource,
       githubPrNumber: source.githubPrNumber,
-      allowLowDisk: source.allowLowDisk,
       firstAgentContext: request.firstAgentContext,
       firstAgentSelection: request.agent?.config,
       title: request.title,
@@ -17778,6 +17788,9 @@ export class Session {
           await this.agentQueue.flush({ agentId });
           return "queued";
         }
+        if (switched.disposition === "dispatched") {
+          return;
+        }
         const stored = await this.agentStorage.get(agentId);
         if (stored && !stored.title && !stored.lastUserMessageAt) {
           const { provisionalTitle } = resolveCreateAgentTitles({ initialPrompt: msg.text });
@@ -18071,9 +18084,7 @@ export class Session {
       };
       const fingerprint = msg.messageId ? fingerprintRequest(request) : undefined;
       let sideAnswer: string | undefined;
-      let queuedReceipt:
-        | { messageId: string; activeTurnBehavior: AgentMessageBehavior; guidance: string }
-        | undefined;
+      let messageReceipt: AgentMessageReceipt | undefined;
       const enqueue = async () => {
         const queuedId = msg.messageId ?? uuidv4();
         if (!msg.sourceAgentId) {
@@ -18130,7 +18141,7 @@ export class Session {
           clearPendingPermissions: false,
           ...(msg.sourceAgentId ? {} : { insertBeforeId: msg.queuedMessage?.insertBeforeId }),
         });
-        queuedReceipt = receipt;
+        messageReceipt = receipt;
         void receipt.dispatched.catch((error) => {
           if (error instanceof Error && error.name === "AbortError") return;
           this.handleAgentRunError(agentId, error, "Failed to dispatch queued agent message");
@@ -18217,13 +18228,17 @@ export class Session {
           sideAnswer = result.answer;
         }
         if (result.disposition === "queued") {
-          queuedReceipt = result.receipt;
+          messageReceipt = result.receipt;
           void result.receipt.dispatched.catch((error) => {
             if (error instanceof Error && error.name === "AbortError") return;
             this.handleAgentRunError(agentId, error, "Failed to dispatch queued agent message");
           });
           await this.agentQueue.flush({ agentId });
           return "queued";
+        }
+        if (result.disposition === "dispatched") {
+          messageReceipt = result.receipt;
+          return;
         }
         if (result.disposition === "turn_started") {
           try {
@@ -18272,14 +18287,7 @@ export class Session {
           agentId,
           accepted: true,
           ...(sideAnswer !== undefined ? { sideAnswer } : {}),
-          ...(queuedReceipt
-            ? {
-                deliveryStatus: "queued" as const,
-                messageId: queuedReceipt.messageId,
-                activeTurnBehavior: queuedReceipt.activeTurnBehavior,
-                guidance: queuedReceipt.guidance,
-              }
-            : {}),
+          ...(messageReceipt ? projectAgentMessageReceipt(messageReceipt) : {}),
           error: null,
         },
       });

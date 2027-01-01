@@ -126,6 +126,8 @@ export interface AppSettings {
   pluginThemeSnapshot: PluginThemeSnapshot | null;
   language: AppLanguage;
   sendBehavior: SendBehavior;
+  /** A message starting "!" offers to run on the computer. Off: it is an ordinary message. */
+  bangCommands: boolean;
   serviceUrlBehavior: ServiceUrlBehavior;
   terminalScrollbackLines: number;
   /** Device-local sparse overrides; missing values follow the theme and mono font. */
@@ -171,7 +173,6 @@ export interface AppSettings {
   /** Device-local: a microphone over Remote Desktop that sends what is said to an agent. */
   remoteDesktopAgentVoice: boolean;
   sidebarReplyCosts: boolean;
-  gitHistory: boolean;
   /** Device-local opt-in for cost history in a Bot's details. Off by default. */
   botCostHistory: boolean;
   chatDisplay: ChatDisplay;
@@ -236,6 +237,7 @@ export const DEFAULT_CLIENT_SETTINGS: AppSettings = {
   pluginThemeSnapshot: null,
   language: "system",
   sendBehavior: "steer",
+  bangCommands: false,
   serviceUrlBehavior: "ask",
   terminalScrollbackLines: DEFAULT_TERMINAL_SCROLLBACK_LINES,
   terminalAppearance: {},
@@ -270,7 +272,6 @@ export const DEFAULT_CLIENT_SETTINGS: AppSettings = {
   sidebarComputerStats: true,
   remoteDesktopAgentVoice: false,
   sidebarReplyCosts: true,
-  gitHistory: true,
   botCostHistory: false,
   chatDisplay: "collapseTurns",
   chatOutlineEnabled: true,
@@ -371,6 +372,7 @@ const StoredAppSettingsSchema = z
       .enum(["system", "ar", "en", "es", "fr", "ja", "ko", "pt-BR", "ru", "uk", "zh-CN"])
       .catch("system"),
     sendBehavior: z.enum(["interrupt", "steer", "queue"]).catch("steer"),
+    bangCommands: z.boolean().catch(false),
     serviceUrlBehavior: z.enum(["ask", "in-app", "external"]).catch("ask"),
     terminalScrollbackLines: clampedNumber(
       MIN_TERMINAL_SCROLLBACK_LINES,
@@ -436,7 +438,6 @@ const StoredAppSettingsSchema = z
     sidebarComputerStats: z.boolean().catch(true),
     remoteDesktopAgentVoice: z.boolean().catch(false),
     sidebarReplyCosts: z.boolean().catch(true),
-    gitHistory: z.boolean().catch(true),
     botCostHistory: z.boolean().catch(false),
     chatDisplay: z.enum(["full", "collapseToolCalls", "collapseTurns"]).optional().catch("full"),
     // COMPAT(toolCallDetailLevel): replaced by chatDisplay in v0.13, remove after 2027-04-24.

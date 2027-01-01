@@ -298,7 +298,6 @@ export const ptBR: TranslationResources = {
     attachments: {
       addImage: "Adicionar imagem",
       pasteImage: "Colar imagem",
-      showPastedText: "Mostrar na caixa de texto",
       addFile: "Enviar arquivo",
       addIssueOrPr: "Adicionar issue ou PR",
       addIssueOrPr_mr: "Adicionar issue ou MR",
@@ -2252,7 +2251,7 @@ export const ptBR: TranslationResources = {
   },
   devices: {
     title: "Dispositivos",
-    waysToConnect: "Formas de conexão",
+    waysToConnect: "Adicionar uma conexão",
     addDevice: {
       title: "Adicionar um dispositivo",
       hint: "Escolha o que ele pode fazer e envie um convite.",
@@ -3308,6 +3307,10 @@ export const ptBR: TranslationResources = {
           steer: "Orientar",
           queue: "Fila",
         },
+      },
+      bangCommands: {
+        label: "Executar comandos !",
+        hint: "Perguntar se deve executar no computador uma mensagem que começa com ! em vez de enviá-la.",
       },
       sendShortcut: {
         label: "Atalho de envio",
