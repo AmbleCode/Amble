@@ -4161,6 +4161,26 @@ export const en = {
       loading: "Loading...",
       addErrorTitle: "Unable to add provider",
       updateErrorTitle: "Unable to update provider",
+      addKind: {
+        providersTab: "Providers",
+        registry: "From the registry",
+        registryHint: "Coding agents and hosted agents",
+        duplicate: "Duplicate a provider",
+        duplicateHint: "Own name and settings, e.g. a second account",
+        localModels: "Local models",
+        customCommand: "Custom command",
+        customCommandHint: "Any agent that speaks ACP",
+      },
+      customCommand: {
+        namePlaceholder: "My agent",
+        commandHint: "Starts an agent that speaks ACP",
+        problems: {
+          unclosedQuote: "Close the quote",
+          emptyArgument: "Remove the empty quotes",
+          homePath: "Use the full path. ~ is not expanded",
+          assignment: "Start with the program, not NAME=value",
+        },
+      },
       instance: {
         copiesTitle: "Provider copies",
         saveField: "Save {{label}}",
@@ -4433,7 +4453,7 @@ export const en = {
       },
       pairDevice: {
         title: "Pair device",
-        description: "Connect your phone to this daemon",
+        description: "Connect your phone to this computer",
       },
     },
   },

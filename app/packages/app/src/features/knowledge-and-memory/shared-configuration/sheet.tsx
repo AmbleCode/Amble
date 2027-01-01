@@ -129,20 +129,17 @@ export function SharedConfigurationSheet({
       header={HEADER}
       snapPoints={SNAP_POINTS}
       desktopMaxWidth={720}
-      desktopHeight="85%"
       footer={footer}
       testID="shared-configuration-sheet"
     >
       <View style={styles.body}>
         <Text style={styles.text}>
-          Review portable profiles for the selected computer. Provider accounts, feature settings
-          and plugins are excluded. Saving does not install software or start agents.
+          Accounts, feature settings and plugins are not included. Saving installs and starts
+          nothing.
         </Text>
         <Text style={styles.heading}>Export</Text>
         <Text style={styles.text}>
-          The JSON keeps a base snapshot. Edit its profiles array, retain base, then share it or
-          check it into your repository. Review profile text for sensitive information before
-          exporting.
+          Check for sensitive text before exporting. When editing the file, keep its base.
         </Text>
         <Button
           size={size}
@@ -158,8 +155,7 @@ export function SharedConfigurationSheet({
         <Text style={styles.heading}>Import and compare</Text>
         {!transport ? (
           <Text style={styles.text} testID="shared-unsupported">
-            Reviewed imports require an owner connection and a newer host with atomic profile
-            updates. Existing profile editing remains available.
+            Importing needs an owner connection and a newer host. You can still edit profiles.
           </Text>
         ) : null}
         <AdaptiveTextInput
@@ -192,8 +188,7 @@ export function SharedConfigurationSheet({
           <>
             <Text style={styles.heading}>{state.review.unresolved} unresolved conflicts</Text>
             <Text style={styles.text}>
-              Compare base, local edits and incoming edits. Choose each conflict explicitly. The
-              preview below includes deletions and final order. If the host changes, review again.
+              Choose a side for each conflict. If the computer changes, review again.
             </Text>
             <Text style={styles.text}>
               Profiles to remove: {deleted.length ? deleted.join(", ") : "None"}
@@ -231,7 +226,7 @@ export function SharedConfigurationSheet({
 }
 
 const styles = StyleSheet.create((theme) => ({
-  body: { padding: theme.spacing[4], gap: theme.spacing[3] },
+  body: { gap: theme.spacing[3] },
   text: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.base },
   heading: { color: theme.colors.foreground, fontSize: theme.fontSize.base, fontWeight: "600" },
   input: {

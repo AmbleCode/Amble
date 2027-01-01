@@ -4023,6 +4023,26 @@ export const ja: TranslationResources = {
       loading: "読み込み中...",
       addErrorTitle: "プロバイダーを追加できません",
       updateErrorTitle: "プロバイダーを更新できません",
+      addKind: {
+        providersTab: "プロバイダー",
+        registry: "レジストリから",
+        registryHint: "コーディングエージェントとホスト型エージェント",
+        duplicate: "プロバイダーを複製",
+        duplicateHint: "別の名前と設定（2つ目のアカウントなど）",
+        localModels: "ローカルモデル",
+        customCommand: "カスタムコマンド",
+        customCommandHint: "ACPに対応するエージェント",
+      },
+      customCommand: {
+        namePlaceholder: "マイエージェント",
+        commandHint: "ACPに対応するエージェントを起動します",
+        problems: {
+          unclosedQuote: "引用符を閉じてください",
+          emptyArgument: "空の引用符を削除してください",
+          homePath: "フルパスを使ってください。~は展開されません",
+          assignment: "NAME=value ではなくプログラムから始めてください",
+        },
+      },
       instance: {
         copiesTitle: "プロバイダーのコピー",
         saveField: "{{label}}を保存",
@@ -4294,7 +4314,7 @@ export const ja: TranslationResources = {
       },
       pairDevice: {
         title: "デバイスをペアリング",
-        description: "このデーモンにスマートフォンを接続",
+        description: "このコンピューターにスマートフォンを接続",
       },
     },
   },

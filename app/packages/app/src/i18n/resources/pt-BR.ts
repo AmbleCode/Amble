@@ -4039,6 +4039,26 @@ export const ptBR: TranslationResources = {
       loading: "Carregando...",
       addErrorTitle: "Não foi possível adicionar provedor",
       updateErrorTitle: "Não foi possível atualizar provedor",
+      addKind: {
+        providersTab: "Provedores",
+        registry: "Do registro",
+        registryHint: "Agentes de código e hospedados",
+        duplicate: "Duplicar um provedor",
+        duplicateHint: "Nome e ajustes próprios, ex.: outra conta",
+        localModels: "Modelos locais",
+        customCommand: "Comando personalizado",
+        customCommandHint: "Qualquer agente que fale ACP",
+      },
+      customCommand: {
+        namePlaceholder: "Meu agente",
+        commandHint: "Inicia um agente que fala ACP",
+        problems: {
+          unclosedQuote: "Feche as aspas",
+          emptyArgument: "Remova as aspas vazias",
+          homePath: "Use o caminho completo. ~ não é expandido",
+          assignment: "Comece pelo programa, não NAME=value",
+        },
+      },
       instance: {
         copiesTitle: "Cópias de provedores",
         saveField: "Salvar {{label}}",
@@ -4312,7 +4332,7 @@ export const ptBR: TranslationResources = {
       },
       pairDevice: {
         title: "Parear dispositivo",
-        description: "Conecte seu celular a este daemon",
+        description: "Conecte seu celular a este computador",
       },
     },
   },

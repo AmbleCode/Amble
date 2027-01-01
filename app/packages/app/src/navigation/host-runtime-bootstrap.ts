@@ -11,6 +11,7 @@ import {
   buildHostRootRoute,
   buildHostWorkspaceRoute,
   buildNewWorkspaceRoute,
+  buildOpenProjectRoute,
 } from "@/utils/host-routes";
 
 export interface HostRuntimeBootstrapStore {
@@ -114,7 +115,12 @@ export interface ResolveIndexStartupRouteInput extends ResolveStartupRouteBaseIn
   isWaitingForHost: boolean;
   /** Setup may still open over the empty home; see `useIsSetupDecisionPending`. */
   isWaitingForSetup: boolean;
+  /** What the computers list, for a launch with no workspace to restore. */
+  startProjects?: StartProjects;
 }
+
+/** "none": every computer answered with no projects. "pending": that can still happen. */
+export type StartProjects = "pending" | "none" | "other";
 
 export interface ResolveHostStartupRouteInput extends ResolveStartupRouteBaseInput {
   route: HostStartupRouteTarget;
@@ -201,13 +207,17 @@ function resolveReadyIndexStartupRoute(input: ResolveIndexStartupRouteInput): St
     return { kind: "splash" };
   }
 
-  if (input.anyOnlineHostServerId) {
-    return { kind: "redirect", href: buildHostRootRoute(input.anyOnlineHostServerId) };
-  }
-
-  const savedHostServerId = input.hosts[0]?.serverId ?? null;
-  if (savedHostServerId) {
-    return { kind: "redirect", href: buildHostRootRoute(savedHostServerId) };
+  const homeServerId = input.anyOnlineHostServerId ?? input.hosts[0]?.serverId ?? null;
+  if (homeServerId) {
+    // With no projects the app opens on Projects and its start tiles. The splash stays up until
+    // that is known, so nothing moves under a person who has started to use the app.
+    if (input.startProjects === "pending") {
+      return { kind: "splash" };
+    }
+    if (input.startProjects === "none") {
+      return { kind: "redirect", href: buildOpenProjectRoute() };
+    }
+    return { kind: "redirect", href: buildHostRootRoute(homeServerId) };
   }
 
   if (input.isWaitingForHost) {

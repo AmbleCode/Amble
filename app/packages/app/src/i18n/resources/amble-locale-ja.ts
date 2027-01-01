@@ -3090,7 +3090,7 @@ export const jaLocalePorted = {
       },
       pairDevice: {
         title: "デバイスをペアリング",
-        description: "このデーモンにスマートフォンを接続",
+        description: "このコンピューターにスマートフォンを接続",
       },
     },
   },

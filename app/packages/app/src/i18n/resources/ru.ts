@@ -4117,6 +4117,26 @@ export const ru: TranslationResources = {
       loading: "Загрузка...",
       addErrorTitle: "Не удалось добавить провайдера",
       updateErrorTitle: "Не удалось обновить провайдера",
+      addKind: {
+        providersTab: "Провайдеры",
+        registry: "Из реестра",
+        registryHint: "Агенты для кода и облачные агенты",
+        duplicate: "Копия провайдера",
+        duplicateHint: "Своё имя и настройки, например второй аккаунт",
+        localModels: "Локальные модели",
+        customCommand: "Своя команда",
+        customCommandHint: "Любой агент с поддержкой ACP",
+      },
+      customCommand: {
+        namePlaceholder: "Мой агент",
+        commandHint: "Запускает агента с поддержкой ACP",
+        problems: {
+          unclosedQuote: "Закройте кавычку",
+          emptyArgument: "Удалите пустые кавычки",
+          homePath: "Укажите полный путь. ~ не раскрывается",
+          assignment: "Начните с программы, а не с NAME=value",
+        },
+      },
       instance: {
         copiesTitle: "Копии провайдеров",
         saveField: "Сохранить {{label}}",
@@ -4394,7 +4414,7 @@ export const ru: TranslationResources = {
       },
       pairDevice: {
         title: "Подключить устройство",
-        description: "Подключите свой телефон к этому демону",
+        description: "Подключите свой телефон к этому компьютеру",
       },
     },
   },
