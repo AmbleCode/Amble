@@ -53,15 +53,18 @@ export function createExternalBotsSessionHandler(options: {
               error = "EXTERNAL_BOTS_DENIED";
               break;
             }
-            result = await service.configure({
-              enabled: request.enabled,
-              ...(request.publicBaseUrl !== undefined
-                ? { publicBaseUrl: request.publicBaseUrl }
-                : {}),
-              ...(request.tunnelProviderId !== undefined
-                ? { tunnelProviderId: request.tunnelProviderId }
-                : {}),
-            });
+            result = await service.configure(
+              {
+                enabled: request.enabled,
+                ...(request.publicBaseUrl !== undefined
+                  ? { publicBaseUrl: request.publicBaseUrl }
+                  : {}),
+                ...(request.tunnelProviderId !== undefined
+                  ? { tunnelProviderId: request.tunnelProviderId }
+                  : {}),
+              },
+              { canManageTunnels: options.canManageTunnels() },
+            );
             break;
           case "list_bots":
             result = await service.listBots();

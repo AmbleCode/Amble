@@ -17,7 +17,7 @@ const en = {
     "In ChatGPT, choose OAuth and enter this consent key. ChatGPT does not accept a token.",
   own: "My own",
   internet:
-    "This puts the Connector on the internet. Only Connector routes are reachable, and they require sign-in.",
+    "This puts the Connector on the internet. Anyone with the address can see your enabled Bots' names on its sign-in page. Using a Bot still needs its token or consent key.",
   tailscaleNeeds: "Needs Tailscale installed and signed in, with Funnel allowed.",
   cloudflareNeeds: "Needs cloudflared installed. The free address changes on restart.",
   notReady: "Not ready: {{reason}}",
@@ -41,7 +41,7 @@ const ar: typeof en = {
   oauthOnly: "في ChatGPT، اختر OAuth وأدخل مفتاح الموافقة هذا. لا يقبل ChatGPT رمزًا.",
   own: "خاص بي",
   internet:
-    "يؤدي هذا إلى إتاحة الموصل على الإنترنت. لا يمكن الوصول إلا إلى مسارات الموصل، وهي تتطلب تسجيل الدخول.",
+    "يؤدي هذا إلى إتاحة الموصل على الإنترنت. يمكن لأي شخص يعرف العنوان رؤية أسماء Bots المفعّلة في صفحة تسجيل الدخول. ويظل استخدام Bot يتطلب رمزه أو مفتاح موافقته.",
   tailscaleNeeds: "يتطلب تثبيت Tailscale وتسجيل الدخول والسماح بـ Funnel.",
   cloudflareNeeds: "يتطلب تثبيت cloudflared. يتغير العنوان المجاني عند إعادة التشغيل.",
   notReady: "غير جاهز: {{reason}}",
@@ -67,7 +67,7 @@ const es: typeof en = {
     "En ChatGPT, elige OAuth e introduce esta clave de consentimiento. ChatGPT no acepta un token.",
   own: "Propia",
   internet:
-    "Esto publica el conector en internet. Solo se puede acceder a sus rutas y requieren iniciar sesión.",
+    "Esto publica el conector en internet. Cualquiera que tenga la dirección puede ver los nombres de tus Bots activados en su página de inicio de sesión. Para usar un Bot sigue haciendo falta su token o su clave de consentimiento.",
   tailscaleNeeds: "Requiere Tailscale instalado, con sesión iniciada y Funnel permitido.",
   cloudflareNeeds: "Requiere cloudflared instalado. La dirección gratuita cambia al reiniciar.",
   notReady: "No está listo: {{reason}}",
@@ -93,7 +93,7 @@ const fr: typeof en = {
     "Dans ChatGPT, choisissez OAuth et saisissez cette clé de consentement. ChatGPT n’accepte pas de jeton.",
   own: "La mienne",
   internet:
-    "Le connecteur devient accessible sur internet. Seules ses routes sont accessibles, avec connexion obligatoire.",
+    "Le connecteur devient accessible sur internet. Toute personne ayant l’adresse peut voir les noms de vos Bots activés sur sa page de connexion. Utiliser un Bot demande toujours son jeton ou sa clé de consentement.",
   tailscaleNeeds: "Nécessite Tailscale installé et connecté, avec Funnel autorisé.",
   cloudflareNeeds: "Nécessite cloudflared installé. L’adresse gratuite change au redémarrage.",
   notReady: "Pas prêt : {{reason}}",
@@ -119,7 +119,7 @@ const ja: typeof en = {
     "ChatGPT では OAuth を選び、この同意キーを入力してください。ChatGPT はトークンを受け付けません。",
   own: "独自",
   internet:
-    "コネクタがインターネットに公開されます。アクセスできるのはコネクタのルートのみで、サインインが必要です。",
+    "コネクタがインターネットに公開されます。アドレスを知っている人は誰でも、サインインページで有効な Bot の名前を見られます。Bot の利用には引き続きそのトークンか同意キーが必要です。",
   tailscaleNeeds: "Tailscale のインストールとサインイン、Funnel の許可が必要です。",
   cloudflareNeeds: "cloudflared のインストールが必要です。無料アドレスは再起動のたびに変わります。",
   notReady: "準備できていません: {{reason}}",
@@ -143,7 +143,8 @@ const ko: typeof en = {
   oauthOnly:
     "ChatGPT에서 OAuth를 선택하고 이 동의 키를 입력하세요. ChatGPT는 토큰을 받지 않습니다.",
   own: "내 주소",
-  internet: "커넥터가 인터넷에 공개됩니다. 커넥터 경로만 접근할 수 있으며 로그인이 필요합니다.",
+  internet:
+    "커넥터가 인터넷에 공개됩니다. 주소를 아는 사람은 누구나 로그인 페이지에서 활성화된 Bot의 이름을 볼 수 있습니다. Bot을 사용하려면 여전히 해당 토큰이나 동의 키가 필요합니다.",
   tailscaleNeeds: "Tailscale을 설치하고 로그인한 뒤 Funnel을 허용해야 합니다.",
   cloudflareNeeds: "cloudflared를 설치해야 합니다. 무료 주소는 다시 시작하면 바뀝니다.",
   notReady: "준비되지 않음: {{reason}}",
@@ -169,7 +170,7 @@ const ptBR: typeof en = {
     "No ChatGPT, escolha OAuth e digite esta chave de consentimento. O ChatGPT não aceita token.",
   own: "Próprio",
   internet:
-    "Isso coloca o conector na internet. Só as rotas do conector ficam acessíveis e exigem login.",
+    "Isso coloca o conector na internet. Qualquer pessoa com o endereço pode ver os nomes dos seus Bots ativados na página de login. Usar um Bot ainda exige o token ou a chave de consentimento dele.",
   tailscaleNeeds: "Requer o Tailscale instalado, conectado e com o Funnel permitido.",
   cloudflareNeeds: "Requer o cloudflared instalado. O endereço gratuito muda ao reiniciar.",
   notReady: "Não está pronto: {{reason}}",
@@ -194,7 +195,7 @@ const ru: typeof en = {
   oauthOnly: "В ChatGPT выберите OAuth и введите этот ключ согласия. ChatGPT не принимает токен.",
   own: "Свой",
   internet:
-    "Коннектор станет доступен из интернета. Открыты только его маршруты, и они требуют входа.",
+    "Коннектор станет доступен из интернета. Любой, у кого есть адрес, увидит на странице входа имена включённых Bots. Чтобы пользоваться Bot, по-прежнему нужен его токен или ключ согласия.",
   tailscaleNeeds: "Нужен установленный Tailscale с выполненным входом и разрешённым Funnel.",
   cloudflareNeeds: "Нужен установленный cloudflared. Бесплатный адрес меняется после перезапуска.",
   notReady: "Не готово: {{reason}}",
@@ -219,7 +220,7 @@ const uk: typeof en = {
   oauthOnly: "У ChatGPT виберіть OAuth і введіть цей ключ згоди. ChatGPT не приймає токен.",
   own: "Власна",
   internet:
-    "Конектор стане доступним з інтернету. Відкриті лише його маршрути, і вони вимагають входу.",
+    "Конектор стане доступним з інтернету. Кожен, хто має адресу, побачить на сторінці входу назви ввімкнених Bots. Щоб користуватися Bot, і далі потрібен його токен або ключ згоди.",
   tailscaleNeeds: "Потрібен встановлений Tailscale із виконаним входом і дозволеним Funnel.",
   cloudflareNeeds:
     "Потрібен встановлений cloudflared. Безкоштовна адреса змінюється після перезапуску.",
@@ -243,7 +244,8 @@ const zhCN: typeof en = {
   hide: "隐藏凭据",
   oauthOnly: "在 ChatGPT 中选择 OAuth 并输入此同意密钥。ChatGPT 不接受令牌。",
   own: "自有地址",
-  internet: "这会将连接器公开到互联网。只能访问连接器路由，且需要登录。",
+  internet:
+    "这会将连接器公开到互联网。任何知道地址的人都能在登录页面看到已启用 Bot 的名称。使用 Bot 仍需要其令牌或同意密钥。",
   tailscaleNeeds: "需要安装并登录 Tailscale，并允许 Funnel。",
   cloudflareNeeds: "需要安装 cloudflared。免费地址会在重启后改变。",
   notReady: "未就绪：{{reason}}",

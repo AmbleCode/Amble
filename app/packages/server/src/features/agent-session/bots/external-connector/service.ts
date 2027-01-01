@@ -549,11 +549,14 @@ export class ExternalConnectorService {
     return work(this.current());
   }
 
-  async configure(input: {
-    enabled: boolean;
-    publicBaseUrl?: string | null;
-    tunnelProviderId?: string | null;
-  }) {
+  async configure(
+    input: {
+      enabled: boolean;
+      publicBaseUrl?: string | null;
+      tunnelProviderId?: string | null;
+    },
+    caller: { canManageTunnels: boolean } = { canManageTunnels: true },
+  ) {
     const publicBaseUrl =
       input.publicBaseUrl === undefined
         ? undefined
@@ -576,6 +579,10 @@ export class ExternalConnectorService {
       else if (tunnelChange !== undefined) next.tunnelProviderId = tunnelChange;
       if (next.enabled && !next.publicBaseUrl && !next.tunnelProviderId) {
         throw new ExternalConnectorError("EXTERNAL_BOTS_INVALID", "Public HTTPS address required");
+      }
+      // A saved tunnel goes on the internet again when the Connector is turned back on.
+      if (next.enabled && next.tunnelProviderId && !caller.canManageTunnels) {
+        throw new ExternalConnectorError("EXTERNAL_BOTS_DENIED", "Network permission required");
       }
       state.settings = next;
       return { ...next };
