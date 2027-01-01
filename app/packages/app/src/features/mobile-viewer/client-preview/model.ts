@@ -47,6 +47,8 @@ export type Viewer = Awaited<ReturnType<ClientPreviewBridge["open"]>> & { browse
 export interface ClientPreviewSnapshot {
   host: HostState | null;
   connections: Connection[];
+  connectionsLoaded: boolean;
+  connectionsFailed: boolean;
   busy: boolean;
   error: string | null;
   invitation: string | null;
@@ -69,6 +71,8 @@ export function createClientPreviewModel(
   let snapshot: ClientPreviewSnapshot = {
     host: null,
     connections: [],
+    connectionsLoaded: false,
+    connectionsFailed: false,
     busy: false,
     error: null,
     invitation: null,
@@ -114,6 +118,8 @@ export function createClientPreviewModel(
       bridge.connections(),
     ]);
     publish({
+      connectionsLoaded: true,
+      connectionsFailed: connections.status === "rejected",
       host: host.status === "fulfilled" ? host.value : null,
       connections: connections.status === "fulfilled" ? connections.value : [],
       error:

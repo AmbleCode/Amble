@@ -3248,6 +3248,7 @@ export const fr: TranslationResources = {
       language: "Langue",
       languagePlaceholder: "Détection automatique",
       setBy: "Défini par {{name}}",
+      setByEnvironment: "Défini par une variable d’environnement sur cet ordinateur",
       unknownProvider: "Mettez à jour l'app pour configurer {{provider}}",
       sites: {
         dictationStt: "Transcription",
@@ -3806,7 +3807,7 @@ export const fr: TranslationResources = {
       },
       skills: {
         sectionTitle: "Skills d’orchestration",
-        title: "Skills d’orchestration",
+        title: "Outils et instructions",
         description: "Apprenez à vos agents à utiliser les outils Amble",
         docs: "Skills",
         openDocs: "Ouvrir la documentation des skills",

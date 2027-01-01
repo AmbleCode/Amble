@@ -140,7 +140,7 @@ test("a new user is walked through setup once", async ({ page }, testInfo) => {
       await expectSetupStep(page, "Let agents use Amble");
       await expect(ambleToolsSwitch(setupModal(page))).toBeChecked();
       await expect(
-        setupModal(page).getByRole("switch", { name: "Amble skills", exact: true }),
+        setupModal(page).getByRole("switch", { name: "Tools & prompts", exact: true }),
       ).not.toBeChecked();
       await page.screenshot({ path: testInfo.outputPath("4-orchestration.png") });
     });
@@ -483,7 +483,7 @@ test("with no skills picked, skills read as off and Continue moves on", async ({
     await chooseCustomSkills(page, []);
     await saveSkillSelection(page);
     const skillsSwitch = setupModal(page).getByRole("switch", {
-      name: "Amble skills",
+      name: "Tools & prompts",
       exact: true,
     });
     await expect(skillsSwitch).not.toBeChecked();
@@ -527,7 +527,7 @@ test("in the compact layout, Orchestration applies its switches before setup fin
     await step("Let agents use Amble");
     await expect(ambleToolsSwitch(page)).toBeChecked();
     // Skills are not installed, so leaving them off has nothing to apply.
-    const skillsSwitch = page.getByRole("switch", { name: "Amble skills", exact: true });
+    const skillsSwitch = page.getByRole("switch", { name: "Tools & prompts", exact: true });
     await expect(skillsSwitch).not.toBeChecked();
     gate.holdNextClientRequest("set_daemon_config_request");
     await primary("Continue").click();

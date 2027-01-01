@@ -8,6 +8,7 @@ import { PERMISSION_ROWS } from "@/devices/permission-model";
 import { FULL_ACCESS_PERMISSIONS } from "@/devices/scope-summary";
 import { ownerInvitationLink } from "@/features/remote-routes/remote-access/owner-invitation";
 import { PairDeviceAccessSection } from "./section";
+import { useSessionStore } from "@/stores/session-store";
 vi.mock("@/projects/icons", () => ({ useProjectIcons: () => new Map() }));
 
 const fixture = vi.hoisted(() => ({
@@ -645,4 +646,59 @@ it("shows only the relay link and the self-hosted option, with no second same-ne
   expect(view.queryByRole("button", { name: "Pair on this network" })).toBeNull();
   expect(view.queryByText(/Phone on the same network/)).toBeNull();
   expect(samePhone.render).not.toHaveBeenCalled();
+});
+
+it.each([
+  ["free", true],
+  ["pro", false],
+])("says a full-access link needs a paid plan when this computer is %s", (hostTier, shown) => {
+  useSessionStore.getState().initializeSession("host", null);
+  useSessionStore
+    .getState()
+    .updateSessionServerInfo("host", { serverId: "host", hostTier } as never);
+  try {
+    const view = render(<PairDeviceAccessSection serverId="host" />);
+    act(() => requestAddDevice());
+    expect(view.queryByText(/This link needs Premium/)).toBeNull();
+    fireEvent.click(view.getByTestId("pair-device-type-owner"));
+    expect(view.queryByText(/This link needs Premium/) !== null).toBe(shown);
+  } finally {
+    useSessionStore.getState().clearSession("host");
+  }
+});
+
+it("shows Full Access as Local and Remote, and makes no local code until asked", async () => {
+  Object.assign(fixture.owner, { prepareNearby: vi.fn() });
+  fixture.localServerId = "host";
+  const view = render(<PairDeviceAccessSection serverId="host" />);
+  act(() => requestAddDevice("host"));
+  fireEvent.click(await view.findByTestId("pair-device-type-owner"));
+
+  const local = within(view.getByTestId("pair-device-local"));
+  expect(view.getByTestId("pair-device-remote")).toBeTruthy();
+  expect(local.getByText(i18n.t("deviceList.connect.olderApps"))).toBeTruthy();
+  expect(view.queryByTestId("same-network-pairing")).toBeNull();
+
+  fireEvent.click(local.getByText(i18n.t("deviceList.connect.showLocalQr")));
+  expect(local.getByTestId("same-network-pairing")).toBeTruthy();
+  expect(fixture.owner.approve).not.toHaveBeenCalled();
+  Reflect.deleteProperty(fixture.owner, "prepareNearby");
+});
+
+it("drops the load error once a later load succeeds", async () => {
+  fixture.owner.hostState.mockRejectedValueOnce(new Error("OWNER_CONNECTION_UNAVAILABLE"));
+  const view = render(<PairDeviceAccessSection serverId="host" />);
+  expect(await view.findByText(/built-in host isn't reachable/)).toBeTruthy();
+
+  // The host's features arrive after the first try, which loads the list again.
+  act(() => {
+    useSessionStore.setState((state) => ({
+      sessions: {
+        ...state.sessions,
+        host: { serverInfo: { features: { localPublish: true } } } as never,
+      },
+    }));
+  });
+
+  await waitFor(() => expect(view.queryByText(/built-in host isn't reachable/)).toBeNull());
 });

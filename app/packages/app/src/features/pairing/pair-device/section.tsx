@@ -1,6 +1,7 @@
 import { subscribeAddDeviceRequest, useAddSheetClosed } from "./add-device-request";
 import { Switch } from "@/components/ui/switch";
 import { useSessionStore } from "@/stores/session-store";
+import { RelayLinkPlanNotice } from "@/features/account-billing/onboarding-plan-gate/relay-link-notice";
 import Check from "lucide-react-native/icons/check";
 import MonitorSmartphone from "lucide-react-native/icons/monitor-smartphone";
 import SquareTerminal from "lucide-react-native/icons/square-terminal";
@@ -31,6 +32,7 @@ import { ConnectionSettingsPanel } from "./connection-settings";
 import { usePairDeviceAccessAvailable } from "./availability";
 import { AccessManagement, type RunAccessAction } from "./access-management";
 import { OwnerDeviceInvitationForm } from "./access-overview";
+import { OwnerConnectChoices } from "./local-connect";
 import { PairingPermissions } from "./pairing-permissions";
 import { FULL_ACCESS_PERMISSIONS, canChangeDevicePermissions } from "@/devices/scope-summary";
 import { PairingLinkQr } from "./invitation-qr";
@@ -41,6 +43,7 @@ import {
   type TeamInviteResult,
   type TeamStreamSourceState,
 } from "./use-team-access";
+import { useTurnOnRelay } from "./use-turn-on-relay";
 import type { PairedEntry, UserTarget } from "./batch-access";
 import { DeviceTogglePicker, useDeviceToggleSupport } from "./device-toggles";
 import { useDevicePermissionSupport } from "./access-editor";
@@ -128,6 +131,13 @@ function pairingFailure(error: unknown, remote: boolean, t: TFunction): string {
     console.warn("[pair-device] WEB_ACCESS_UNAVAILABLE");
     return t("deviceList.error.webOff");
   }
+  // The host refuses the change when it was started with Relay forced off.
+  if (error instanceof Error && error.message.includes("daemon launch override")) {
+    return t("pairing.device.relayLockedByLaunch", {
+      defaultValue:
+        "This computer was started with relay forced on or off (AMBLE_RELAY_ENABLED or a relay flag). Remove it, restart the host, then try again. Local-network pairing still works.",
+    });
+  }
   if (!remote) {
     console.warn("[pair-device] PAIR_DEVICE_FAILED: built-in host");
     return t("deviceList.error.builtInUnreachable");
@@ -201,6 +211,8 @@ export function LocalPairDeviceAccessSection({
   >([]);
   const [paired, setPaired] = useState<PairedEntry[]>([]);
   const [loadState, setLoadState] = useState<"loading" | "loaded" | "failed">("loading");
+  // Kept apart from `status` so that any later successful load takes it away.
+  const [loadFailed, setLoadFailed] = useState(false);
   const [viewerMode, setViewerMode] = useState<ViewerMode>("single");
   const [limitedToggles, setLimitedToggles] = useState<DeviceToggle[]>([]);
   const deviceToggles = useDeviceToggleSupport(serverId, remoteOwner ?? null);
@@ -264,7 +276,9 @@ export function LocalPairDeviceAccessSection({
     [services, t],
   );
 
+  const turnOnRelay = useTurnOnRelay(serverId);
   const teamAccess = useTeamAccess({
+    turnOnRelay,
     clientPreview,
     targets,
     selectedTargets,
@@ -342,6 +356,7 @@ export function LocalPairDeviceAccessSection({
     ];
     setPaired(entries);
     setLoadState("loaded");
+    setLoadFailed(false);
     setOwnerPermissions(ownerState.permissions ?? []);
     setTargets(previewState.targets);
     setBuildDownloadsSupported(previewState.buildDownloadsSupported === true);
@@ -392,6 +407,7 @@ export function LocalPairDeviceAccessSection({
     }
     if (addMode !== "limited" && !effectivePermissions.length) return;
     void run(async (publish) => {
+      await turnOnRelay();
       const offer = await remoteOwner.approve(
         addMode === "limited"
           ? { label, toggles: limitedToggles }
@@ -415,6 +431,7 @@ export function LocalPairDeviceAccessSection({
     addMode,
     limitedToggles,
     canChangePermissions,
+    turnOnRelay,
     t,
   ]);
 
@@ -441,6 +458,7 @@ export function LocalPairDeviceAccessSection({
       const userInvitations: string[] = [];
       const links: { title: string; shareLink: string }[] = [];
       publish(() => setViewerInvitations([]));
+      await turnOnRelay();
       for (const target of targets.filter((item) =>
         selectedTargets.includes(`${item.workspaceId}:${item.scriptName}`),
       )) {
@@ -465,7 +483,7 @@ export function LocalPairDeviceAccessSection({
       });
       await refresh();
     });
-  }, [run, clientPreview, devLabel, selectedTargets, targets, refresh, paired, t]);
+  }, [run, clientPreview, devLabel, selectedTargets, targets, refresh, paired, turnOnRelay, t]);
 
   const createTeamLink = useCallback(() => teamAccess.approveTeam(refresh), [teamAccess, refresh]);
 
@@ -481,6 +499,7 @@ export function LocalPairDeviceAccessSection({
   const inviteReplacement = useCallback(
     async (entry: PairedEntry, target?: UserTarget) => {
       if (!remoteOwner || !clientPreview) throw new Error("PAIR_DEVICE_FAILED");
+      await turnOnRelay();
       if (target)
         return shareableInvitationLink(
           clientPreviewInvitationLink(
@@ -502,7 +521,7 @@ export function LocalPairDeviceAccessSection({
         ),
       );
     },
-    [remoteOwner, clientPreview, ownerPermissions],
+    [remoteOwner, clientPreview, ownerPermissions, turnOnRelay],
   );
 
   useEffect(() => {
@@ -514,14 +533,12 @@ export function LocalPairDeviceAccessSection({
     void refresh().catch(() => {
       if (generation.current !== current) return;
       setLoadState((previous) => (previous === "loaded" ? previous : "failed"));
-      setStatus(
-        t(services ? "deviceList.error.loadFailedRemote" : "deviceList.error.loadFailedLocal"),
-      );
+      setLoadFailed(true);
     });
     return () => {
       generation.current = current + 1;
     };
-  }, [refresh, serverId, services, visible, t]);
+  }, [refresh, serverId, services, visible]);
 
   useEffect(() => {
     if (!addOpen) return;
@@ -575,6 +592,11 @@ export function LocalPairDeviceAccessSection({
   const showAdd = useCallback(() => setAddOpen(true), []);
   useEffect(() => subscribeAddDeviceRequest(serverId, showAdd), [serverId, showAdd]);
   const hideAdd = useCallback(() => setAddOpen(false), []);
+  const localPaired = useCallback(async () => {
+    setAddOpen(false);
+    await refresh();
+    onPairingComplete?.();
+  }, [refresh, onPairingComplete]);
   // Adding a device must not itself mint a pairing code. The six-digit code is
   // issued only by the Nearby/local panel; this remote flow creates an
   // invitation link/QR on an explicit action.
@@ -634,6 +656,7 @@ export function LocalPairDeviceAccessSection({
       </View>
     );
 
+  const shownStatus = statusOrLoadError(t, status, loadFailed, !!services);
   const canApproveUser = !busy && !!devLabel.trim() && selectedTargets.length > 0;
   const {
     teamName,
@@ -698,24 +721,37 @@ export function LocalPairDeviceAccessSection({
             onSelect={selectViewer}
           />
 
-          {addMode === "owner" ? (
-            <>
-              <PairingPermissions
-                available={availablePermissions}
-                selected={effectivePermissions}
-                disabled={busy}
-                onChange={changeOwnerPermissions}
-              />
-              <OwnerDeviceInvitationForm
-                label={ownerLabel}
-                onLabel={setOwnerLabel}
-                busy={busy}
-                issued={!!issued}
-                onApprove={approveOwner}
-                {...ownerInviteForm}
-              />
-            </>
-          ) : null}
+          <LimitedPlanNotice addMode={addMode} serverId={serverId} />
+
+          <OwnerConnectChoices
+            open={addOpen}
+            addMode={addMode}
+            serverId={serverId}
+            remoteManaged={!!services}
+            onPaired={localPaired}
+          >
+            <RelayLinkPlanNotice serverId={serverId} />
+            <PairingPermissions
+              available={availablePermissions}
+              selected={effectivePermissions}
+              disabled={busy}
+              onChange={changeOwnerPermissions}
+            />
+            <OwnerDeviceInvitationForm
+              label={ownerLabel}
+              onLabel={setOwnerLabel}
+              busy={busy}
+              issued={!!issued}
+              onApprove={approveOwner}
+              {...ownerInviteForm}
+            />
+            <DeviceInvitationResult
+              issued={issued}
+              addMode={addMode}
+              busy={busy}
+              onCopy={copyOwnerLink}
+            />
+          </OwnerConnectChoices>
 
           <LimitedStep
             visible={addMode === "limited"}
@@ -757,7 +793,7 @@ export function LocalPairDeviceAccessSection({
             />
           ) : null}
 
-          <DeviceInvitationResult
+          <LimitedInvitationResult
             issued={issued}
             addMode={addMode}
             busy={busy}
@@ -784,11 +820,11 @@ export function LocalPairDeviceAccessSection({
           (addMode === "viewer" && (viewerInvitations.length > 0 || !!teamResult)) ? (
             <SelfHostedRemoteLink lead={t("deviceList.add.selfHostedLead")} />
           ) : null}
-          <PairingStatus message={status} />
+          <PairingStatus message={shownStatus} />
         </View>
       </AdaptiveModalSheet>
 
-      <PairingStatus message={status} hidden={addOpen} testID="pair-device-status" />
+      <PairingStatus message={shownStatus} hidden={addOpen} testID="pair-device-status" />
 
       <AccessManagement
         loadState={loadState}
@@ -817,6 +853,22 @@ export function LocalPairDeviceAccessSection({
       </View>
     </View>
   );
+}
+
+function statusOrLoadError(t: TFunction, status: string, failed: boolean, remote: boolean) {
+  if (status || !failed) return status;
+  return t(remote ? "deviceList.error.loadFailedRemote" : "deviceList.error.loadFailedLocal");
+}
+
+/** Full Access shows its link and notice inside the Remote group; limited devices show them here. */
+function LimitedPlanNotice({ addMode, serverId }: { addMode: AddMode; serverId: string }) {
+  if (addMode !== "limited") return null;
+  return <RelayLinkPlanNotice serverId={serverId} />;
+}
+
+function LimitedInvitationResult(props: Parameters<typeof DeviceInvitationResult>[0]) {
+  if (props.addMode !== "limited") return null;
+  return <DeviceInvitationResult {...props} />;
 }
 
 /** Full Access and limited devices pair with the same kind of link. */

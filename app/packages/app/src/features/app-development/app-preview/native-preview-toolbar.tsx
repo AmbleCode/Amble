@@ -379,10 +379,10 @@ function NativeDeviceButtons({
     { show: canFold, label: t("Unfold screen"), icon: UnfoldHorizontal, onPress: unfold },
     { show: device.home, label: "Press Home", icon: House, onPress: home },
     { show: device.action, label: "Press the Action button", icon: Zap, onPress: action },
-    { show: device.watch, label: "Turn the Digital Crown up", icon: ChevronUp, onPress: crownUp },
+    { show: device.watch, label: "Turn the crown up", icon: ChevronUp, onPress: crownUp },
     {
       show: device.watch,
-      label: "Turn the Digital Crown down",
+      label: "Turn the crown down",
       icon: ChevronDown,
       onPress: crownDown,
     },

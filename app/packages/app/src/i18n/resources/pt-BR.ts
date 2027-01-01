@@ -3169,6 +3169,7 @@ export const ptBR: TranslationResources = {
       language: "Idioma",
       languagePlaceholder: "Detecção automática",
       setBy: "Definido por {{name}}",
+      setByEnvironment: "Definido por uma variável de ambiente neste computador",
       unknownProvider: "Atualize o app para configurar {{provider}}",
       sites: {
         dictationStt: "Fala para texto",
@@ -3724,7 +3725,7 @@ export const ptBR: TranslationResources = {
       skills: {
         ...en.settings.host.skills,
         sectionTitle: "Skills de orquestração",
-        title: "Skills de orquestração",
+        title: "Ferramentas e instruções",
         description: "Ensine seus agentes a usar as ferramentas do Amble",
         updateAvailable: "Atualização disponível",
         updateTitle: "Atualizar Amble skills?",

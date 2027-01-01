@@ -3159,6 +3159,7 @@ export const ja: TranslationResources = {
       language: "言語",
       languagePlaceholder: "自動検出",
       setBy: "{{name}} で設定",
+      setByEnvironment: "このコンピューターの環境変数で設定",
       unknownProvider: "{{provider}} を設定するにはアプリを更新してください",
       sites: {
         dictationStt: "音声入力",
@@ -3708,7 +3709,7 @@ export const ja: TranslationResources = {
       skills: {
         ...en.settings.host.skills,
         sectionTitle: "オーケストレーションスキル",
-        title: "オーケストレーションスキル",
+        title: "ツールとプロンプト",
         description: "エージェントに Amble ツールの使い方を教えます",
         updateAvailable: "更新が利用可能",
         updateTitle: "Ambleスキルを更新しますか？",

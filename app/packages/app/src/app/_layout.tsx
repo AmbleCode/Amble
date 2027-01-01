@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { isOwnerPairingLink } from "@/features/mobile-viewer/client-preview/pair-link-intake";
 import { AppLockGate } from "@/features/safety/app-lock";
 import { ChatMediaViewerHost } from "@/features/file-previews/chat-media-viewer";
 import { LiveReplyTracker } from "@/features/mobile-viewer/live-reply";
@@ -56,9 +57,10 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { Alert, AppState, View } from "react-native";
+import { AppState, View } from "react-native";
 import { i18n } from "@/i18n/i18next";
 import { pairingErrorMessage } from "@/utils/pairing-error";
+import { showMessage } from "@/utils/show-message";
 import { GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
@@ -899,8 +901,7 @@ function OfferLinkListener() {
     let cancelled = false;
     const handleUrl = async (url: string | null) => {
       if (!url) return;
-      if (!url.includes("#offer=") && !url.includes("#connect=") && !url.startsWith("relay://"))
-        return;
+      if (!isOwnerPairingLink(url)) return;
       // A browser offer is a choice: the invitation landing owns the explicit
       // accept action. Root and unknown paths still reach the same chooser.
       if (isWeb && url.includes("#offer=")) {
@@ -920,7 +921,7 @@ function OfferLinkListener() {
         if (isHostLinkCancelled(error)) return;
         console.warn("[OfferLinkListener] Pairing link failed", error);
         // Opening a link or scanning with the camera must say why nothing happened.
-        Alert.alert(
+        showMessage(
           i18n.t("pairing.link.alert.failedTitle"),
           pairingErrorMessage(error, i18n.t("pairing.link.errors.unableToPair")),
         );

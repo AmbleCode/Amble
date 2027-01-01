@@ -19,16 +19,7 @@
     "permissions.manage",
     "desktop.control"
   ],
-  "enrollmentKinds": [
-    "lyre-owner-v1",
-    "amble-owner-v1"
-  ],
-  "enrollmentKeys": [
-    "kind",
-    "code",
-    "permissions"
-  ],
-  "codeOmits": [
-    "desktop.control"
-  ]
+  "enrollmentKinds": ["lyre-owner-v1", "amble-owner-v1"],
+  "enrollmentKeys": ["kind", "code", "permissions"],
+  "codeOmits": ["desktop.control"]
 }

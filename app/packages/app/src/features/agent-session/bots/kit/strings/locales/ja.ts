@@ -592,8 +592,6 @@ export const ja: Readonly<Record<Source, string>> = {
   "Nothing needs you right now": "今、対応が必要なものはありません",
   "Could not change {{name}}'s schedule. Nothing changed.":
     "{{name}} の予定を変更できませんでした。何も変更されていません。",
-  "Your bots will appear here.": "Bot はここに表示されます。",
-  "Create a bot to start.": "Bot を作成して始めましょう。",
   "Draft: {{text}}": "下書き：{{text}}",
   "Start a conversation": "会話を始める",
   "Open bot: {{name}}. {{status}}": "Bot を開く：{{name}}。{{status}}",

@@ -5526,8 +5526,9 @@ describe("ScheduleService", () => {
       failed: 1,
       unavailable: 0,
     });
-    expect(recordRunReceipt.mock.calls[2]![0]).toEqual(startReceipt);
-    expect(recordRunReceipt.mock.calls[3]![0]).toEqual(finalReceipt);
+    // Calls 2 and 3 are the two resent notices above.
+    expect(recordRunReceipt.mock.calls[4]![0]).toEqual(startReceipt);
+    expect(recordRunReceipt.mock.calls[5]![0]).toEqual(finalReceipt);
     expect((await service.inspect(schedule.id)).runs).toEqual(committed.runs);
     expect(dispatch).toHaveBeenCalledTimes(1);
   });

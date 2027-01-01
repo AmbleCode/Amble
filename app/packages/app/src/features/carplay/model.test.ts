@@ -111,6 +111,35 @@ describe("CarPlay snapshot rows", () => {
     expect(snapshot.recentChats[0]?.detail).toBe("Keeper");
   });
 
+  it("says what each Bot is doing, from any of its chats and its computer", () => {
+    const job = (id: string, needsYou: boolean) => ({
+      id,
+      title: id,
+      detail: "",
+      needsYou,
+      requestId: null,
+      message: null,
+      choices: [],
+    });
+    const states = (overrides: Partial<CarPlayBuildInput>) =>
+      buildCarPlaySnapshot(input(overrides)).bots.map((bot) => bot.state);
+    expect(states({})).toEqual([null, null]);
+    expect(states({ jobs: [job("host-a:agent-1", false), job("host-a:agent-2", true)] })).toEqual([
+      "Working",
+      "Needs you",
+    ]);
+    const offline = buildCarPlaySnapshot(
+      input({
+        hosts: [{ id: "host-a", name: "Studio Mac", online: false }],
+        jobs: [job("host-a:agent-1", true)],
+      }),
+    );
+    expect(offline.bots[0]).toMatchObject({
+      state: "Computer offline",
+      detail: "Computer offline · Studio Mac",
+    });
+  });
+
   it("caps the combined chat list at eleven rows with New voice call above them", () => {
     const chats = Array.from({ length: 20 }, (_, index) => ({
       id: `chat-${index}`,
@@ -143,11 +172,9 @@ describe("CarPlay snapshot rows", () => {
 
   it("names signed out, no computer, offline and loading states in Amble's wording", () => {
     expect(buildCarPlaySnapshot(input({ hosts: [], signedIn: false })).placeholder).toBe(
-      "Sign in to Amble on your iPhone",
+      "Not signed in to Amble",
     );
-    expect(buildCarPlaySnapshot(input({ hosts: [] })).placeholder).toBe(
-      "Add a computer in Amble on your iPhone",
-    );
+    expect(buildCarPlaySnapshot(input({ hosts: [] })).placeholder).toBe("No computer paired");
     expect(
       buildCarPlaySnapshot(input({ hosts: [{ id: "host-a", name: "Mac", online: false }] }))
         .placeholder,
@@ -159,7 +186,7 @@ describe("CarPlay snapshot rows", () => {
       "Loading chats…",
     );
     expect(buildCarPlaySnapshot(input({ accessBlocked: true })).placeholder).toBe(
-      "Access is limited on your iPhone",
+      "Access is limited",
     );
   });
 });
@@ -169,15 +196,15 @@ describe("CarPlay empty Bot list", () => {
     buildCarPlaySnapshot(input({ bots: [], chats: [], ...overrides })).botsPlaceholder;
 
   it("says why there are no Bots instead of leaving the list blank", () => {
-    expect(empty()).toBe("Chat with a Bot on your iPhone first");
+    expect(empty()).toBe("No Bot chats yet");
     expect(empty({ chatsLoading: true })).toBe("Loading Bots…");
     expect(empty({ hosts: [{ id: "host-a", name: "Mac", online: false }] })).toBe(
       "Can't reach your computer",
     );
     expect(empty({ hostsLoaded: false })).toBe("Loading computers…");
-    expect(empty({ hosts: [], signedIn: false })).toBe("Sign in to Amble on your iPhone");
-    expect(empty({ accessBlocked: true })).toBe("Access is limited on your iPhone");
-    expect(empty({ admitted: false })).toBe("Open Amble on your iPhone");
+    expect(empty({ hosts: [], signedIn: false })).toBe("Not signed in to Amble");
+    expect(empty({ accessBlocked: true })).toBe("Access is limited");
+    expect(empty({ admitted: false })).toBe("Amble isn't ready yet");
   });
 
   it("has no message once a Bot is listed, even with no chat rows", () => {
@@ -261,6 +288,7 @@ describe("CarPlay voice states", () => {
       const titles = setupIssueTitleVariants(issue);
       expect(titles.length).toBeGreaterThanOrEqual(1);
       for (const title of titles) expect(title.length).toBeLessThanOrEqual(60);
+      expect(titles.join(" ")).not.toMatch(/\b(iphone|phone)\b/i);
     }
     const snapshot = buildCarPlaySnapshot(
       input({

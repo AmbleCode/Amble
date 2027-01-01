@@ -16,6 +16,7 @@ const visible = (page: import("@playwright/test").Page, id: string) =>
 
 /** Wide layouts keep the navigation on the Quick Access Bar, top to bottom. */
 const BAR_ROWS = [
+  "sidebar-hosts-trigger",
   "quick-access-home",
   "quick-access-library",
   "sidebar-schedules",
@@ -54,7 +55,10 @@ test("quiet navigation, sidebar toggle and responsive drawer", async ({
   await expect(visible(page, "sidebar-search")).toBeVisible();
   await expect(page.getByTestId("amble-sidebar-identity")).toHaveCount(0);
   // The default rows plus the two this spec turns on, evenly spaced on the bar.
-  const rows = page.getByTestId("quick-access-upper").locator("[data-testid]");
+  const rows = page
+    .getByTestId("quick-access-upper")
+    // The computers row's connection dot sits inside it and is not a row.
+    .locator('[data-testid]:not([data-testid="sidebar-host-connection-status"])');
   const barRows = () =>
     rows.evaluateAll((found) =>
       found

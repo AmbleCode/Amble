@@ -1,6 +1,7 @@
 import React from "react";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
+import { ActionRegistryProvider, createActionRegistry, createActionScopeStore } from "@/actions";
 import { i18n } from "@/i18n/i18next";
 import { legalDocuments } from "./documents";
 import { LegalSection } from "./index";
@@ -56,7 +57,13 @@ async function readByScrolling(): Promise<string> {
 }
 
 test("every full-size notice is readable without laying it out as one block", async () => {
-  const view = render(<LegalSection />);
+  const scopes = createActionScopeStore();
+  const actions = createActionRegistry({ scopes });
+  const view = render(
+    <ActionRegistryProvider actions={actions} scopes={scopes}>
+      <LegalSection />
+    </ActionRegistryProvider>,
+  );
   fireEvent.click(view.getByTestId("open-third-party-licenses"));
 
   for (const entry of legalDocuments) {

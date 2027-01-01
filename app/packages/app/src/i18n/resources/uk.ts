@@ -4951,6 +4951,7 @@ const ukBase = {
       language: "Мова",
       languagePlaceholder: "Автовизначення",
       setBy: "Задано через {{name}}",
+      setByEnvironment: "Задано змінною середовища на цьому комп’ютері",
       unknownProvider: "Оновіть застосунок, щоб налаштувати {{provider}}",
       sites: {
         dictationStt: "Перетворення мовлення на текст",
@@ -6043,7 +6044,7 @@ const ukBase = {
       },
       skills: {
         sectionTitle: "Навички оркестрації",
-        title: "Навички оркестрації",
+        title: "Інструменти та промпти",
         description: "Навчіть агентів оркеструвати роботу через CLI",
         docs: "Навички",
         openDocs: "Відкрити документацію про навички",

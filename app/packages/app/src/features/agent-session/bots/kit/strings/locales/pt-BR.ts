@@ -592,8 +592,6 @@ export const ptBR: Readonly<Record<Source, string>> = {
   "Nothing needs you right now": "Nada precisa de você agora",
   "Could not change {{name}}'s schedule. Nothing changed.":
     "Não foi possível alterar o agendamento de {{name}}. Nada mudou.",
-  "Your bots will appear here.": "Seus Bots aparecerão aqui.",
-  "Create a bot to start.": "Crie um Bot para começar.",
   "Draft: {{text}}": "Rascunho: {{text}}",
   "Start a conversation": "Iniciar uma conversa",
   "Open bot: {{name}}. {{status}}": "Abrir Bot: {{name}}. {{status}}",

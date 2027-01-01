@@ -4,8 +4,8 @@ import { createLookLog, lookFromTimeline } from "./look-log.js";
 import type { AgentTimelineItem } from "../../../../server/agent/agent-sdk-types.js";
 
 let directory: string;
-beforeEach(() => {
-  directory = createTempDir("look-log-");
+beforeEach(async () => {
+  directory = await createTempDir("look-log-");
 });
 afterEach(() => removeTempDir(directory));
 

@@ -7,7 +7,7 @@ import type {
   TranscriptSearchPayload,
   TranscriptSearchRequest,
 } from "@getpaseo/protocol/transcript-search";
-import { withoutUnknownPermissions } from "@getpaseo/protocol/daemon-permissions";
+import { withoutUnknownPermissions } from "@getpaseo/protocol/daemon-permission-names";
 import {
   withLegacyDesktopControl,
   withoutDesktopControl,

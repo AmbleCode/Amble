@@ -12,6 +12,8 @@ import RotateCw from "lucide-react-native/icons/rotate-cw";
 import ShieldCheck from "lucide-react-native/icons/shield-check";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
+import { useRelayNeedsPaidPlan } from "@/features/account-billing/onboarding-plan-gate";
+import { RelayLinkPlanNotice } from "@/features/account-billing/onboarding-plan-gate/relay-link-notice";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ExternalLink } from "@/components/ui/external-link";
@@ -70,6 +72,8 @@ export interface PairDeviceSectionProps {
   serverId: string;
   onClose: () => void;
   onOpenPassword?: () => void;
+  /** The person chose the relay link, so turn Relay on. Never set for merely opening a screen. */
+  turnOnRelay?: boolean;
 }
 
 export function PairDeviceSection(props: PairDeviceSectionProps) {
@@ -78,7 +82,12 @@ export function PairDeviceSection(props: PairDeviceSectionProps) {
   return <PairDeviceSectionEnabled {...props} />;
 }
 
-function PairDeviceSectionEnabled({ serverId, onClose, onOpenPassword }: PairDeviceSectionProps) {
+function PairDeviceSectionEnabled({
+  serverId,
+  onClose,
+  onOpenPassword,
+  turnOnRelay,
+}: PairDeviceSectionProps) {
   const { t } = useTranslation();
   const client = useHostRuntimeClient(serverId);
   const runtimeSnapshot = useHostRuntimeSnapshot(serverId);
@@ -138,6 +147,18 @@ function PairDeviceSectionEnabled({ serverId, onClose, onOpenPassword }: PairDev
     },
   });
 
+  const needsPaidPlan = useRelayNeedsPaidPlan(serverId);
+  const relayOff = pairingQuery.data?.relayEnabled === false;
+  const turnedOn = useRef(false);
+  const { mutate: turnOn } = enableRelay;
+  useEffect(() => {
+    // Once per visit: a failure leaves the Enable button to try again.
+    if (!turnOnRelay || !relayOff || !canConfigureRelay || needsPaidPlan || turnedOn.current)
+      return;
+    turnedOn.current = true;
+    turnOn();
+  }, [turnOnRelay, relayOff, canConfigureRelay, needsPaidPlan, turnOn]);
+
   const qrQuery = useFetchQuery({
     queryKey: ["daemon-pairing-offer-qr", pairingQuery.data?.url],
     queryFn: () =>
@@ -171,6 +192,7 @@ function PairDeviceSectionEnabled({ serverId, onClose, onOpenPassword }: PairDev
 
   return (
     <View testID="pair-device-content">
+      <RelayLinkPlanNotice serverId={serverId} />
       <PairDeviceBody
         isPending={supportsPairingRpc && pairingQuery.isPending}
         isDisconnected={isDisconnected}

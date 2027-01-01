@@ -12,6 +12,8 @@ export interface PairDeviceModalProps {
   visible: boolean;
   onClose: () => void;
   testID?: string;
+  /** Set when the person chose Relay to get here. */
+  turnOnRelay?: boolean;
 }
 
 const hiddenStyle = { display: "none" as const };
@@ -24,7 +26,13 @@ const RELAY_SNAP_POINTS: string[] = ["80%", "92%"];
  * Only the host computer can add devices. A browser or phone gets the host's relay pairing code
  * instead, as Settings > Devices offers it, so the press never does nothing.
  */
-export function PairDeviceModal({ serverId, visible, onClose, testID }: PairDeviceModalProps) {
+export function PairDeviceModal({
+  serverId,
+  visible,
+  onClose,
+  testID,
+  turnOnRelay,
+}: PairDeviceModalProps) {
   const { t } = useTranslation();
   const canAddDevice = useCanAddDevice(serverId);
   const [step, setStep] = useState<"relay" | "password">("relay");
@@ -72,6 +80,7 @@ export function PairDeviceModal({ serverId, visible, onClose, testID }: PairDevi
             serverId={serverId}
             onClose={onClose}
             onOpenPassword={handleOpenPassword}
+            turnOnRelay={turnOnRelay}
           />
         )}
       </AdaptiveModalSheet>

@@ -901,7 +901,7 @@ export async function expectRetiredSidebarSectionsAbsent(page: Page): Promise<vo
     "ai",
     "tools",
     "integrations",
-    "plugins",
+    "explore",
   ]) {
     await expect(sidebar.getByTestId(`settings-host-section-${section}`)).toBeVisible();
   }

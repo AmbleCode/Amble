@@ -439,19 +439,19 @@ export class ManagedPluginSources {
     this.writeRecords();
   }
   async discard(candidate: ManagedPluginCandidate): Promise<void> {
-    await rm(candidate.versionRoot, { recursive: true, force: true });
+    await removeCheckout(candidate.versionRoot);
   }
   async removeVersion(pluginId: string, configuredPath: string): Promise<void> {
     const location = this.locate(pluginId, configuredPath);
     await assertRealContainment(this.root, path.dirname(location.versionRoot));
-    await rm(location.versionRoot, { recursive: true, force: true });
+    await removeCheckout(location.versionRoot);
   }
   async remove(pluginId: string): Promise<void> {
     if (!this.records[pluginId]) return;
     const pluginRoot = path.join(this.root, PluginIdSchema.parse(pluginId));
     if (existsSync(pluginRoot)) {
       await assertRealContainment(this.root, pluginRoot);
-      await rm(pluginRoot, { recursive: true, force: true });
+      await removeCheckout(pluginRoot);
     }
     delete this.records[pluginId];
     this.writeRecords();
@@ -538,6 +538,11 @@ function normalizePluginPath(pluginPath: string | undefined): string {
     throw new Error("Plugin path must stay inside the repository");
   }
   return normalized;
+}
+
+/** Windows keeps a folder busy for a moment after the process working in it has exited. */
+function removeCheckout(directory: string): Promise<void> {
+  return rm(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 }
 
 function assertPluginPath(checkoutRoot: string, directory: string): void {

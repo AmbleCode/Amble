@@ -17,14 +17,7 @@
     "deploy.manage",
     "deploy.admin"
   ],
-  "enrollmentKinds": [
-    "lyre-owner-v1",
-    "amble-owner-v1"
-  ],
-  "enrollmentKeys": [
-    "kind",
-    "code",
-    "permissions"
-  ],
+  "enrollmentKinds": ["lyre-owner-v1", "amble-owner-v1"],
+  "enrollmentKeys": ["kind", "code", "permissions"],
   "codeOmits": []
 }

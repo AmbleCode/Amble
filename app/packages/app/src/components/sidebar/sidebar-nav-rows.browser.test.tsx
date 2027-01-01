@@ -151,7 +151,10 @@ vi.mock("@/usage/sidebar-item", () => ({
   UsageSidebarRoot: ({ children }: { children: React.ReactNode }) => children,
 }));
 vi.mock("./sidebar-footer-overflow-menu", () => ({ HostsPage: () => null }));
-vi.mock("./sidebar-help-menu", () => ({ SidebarHelpMenuItems: () => null }));
+vi.mock("./sidebar-help-menu", () => ({
+  SidebarHelpMenu: () => null,
+  SidebarHelpMenuItems: () => null,
+}));
 
 const container = document.createElement("div");
 container.style.cssText = "background:#141618; width:280px;";

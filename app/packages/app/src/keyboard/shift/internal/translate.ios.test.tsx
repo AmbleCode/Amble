@@ -75,6 +75,10 @@ vi.mock("react-native", async () => {
 
   return {
     View,
+    StyleSheet: {
+      flatten: (style: unknown) =>
+        Object.assign({}, ...[style].flat(Number.POSITIVE_INFINITY).filter(Boolean)),
+    },
     useAnimatedValue: (initialValue: number) => {
       const ref = ReactModule.useRef<FakeValue | null>(null);
       if (ref.current === null) ref.current = new FakeValue(initialValue);

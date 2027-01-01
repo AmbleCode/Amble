@@ -3149,6 +3149,7 @@ export const zhCN: TranslationResources = {
       language: "语言",
       languagePlaceholder: "自动检测",
       setBy: "由 {{name}} 设置",
+      setByEnvironment: "由这台电脑上的环境变量设置",
       unknownProvider: "更新应用以配置 {{provider}}",
       sites: {
         dictationStt: "语音转文字",
@@ -3691,7 +3692,7 @@ export const zhCN: TranslationResources = {
         unavailable: "连接到此主机以管理编排技能",
         unsupported: "更新此主机以管理编排技能",
         sectionTitle: "技能",
-        title: "Amble 技能",
+        title: "工具与提示词",
         description: "安装内置的帮助、插件和编排技能",
         updateAvailable: "有更新可用",
         updateTitle: "更新 Amble 技能？",

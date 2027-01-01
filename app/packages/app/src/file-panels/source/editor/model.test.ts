@@ -133,6 +133,7 @@ describe("FileEditorModel", () => {
     expect(getFileConflictCallout(model.getSnapshot())).toEqual({
       kind: "changed",
       canOverwrite: true,
+      canKeepBoth: false,
     });
 
     await model.overwrite();

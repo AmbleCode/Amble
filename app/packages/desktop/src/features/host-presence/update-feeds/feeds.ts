@@ -20,9 +20,7 @@ function githubFeed(repo: string): UpdateFeed {
 }
 
 /** Amble 0.2.10 and later use the application repository (ADR-0407). */
-export const AMBLE_UPDATE_FEEDS: readonly UpdateFeed[] = Object.freeze([
-  githubFeed("Amble"),
-]);
+export const AMBLE_UPDATE_FEEDS: readonly UpdateFeed[] = Object.freeze([githubFeed("Amble")]);
 
 const FEED_KEYS = ["owner", "private", "provider", "releaseType", "repo"];
 
@@ -113,9 +111,7 @@ export function createOrderedUpdateFeeds<R extends FeedCheckResult>(deps: {
 }): OrderedUpdateFeeds<R> {
   const feeds = deps.feeds ?? AMBLE_UPDATE_FEEDS;
   if (feeds.length === 0 || !feeds.every(isAllowedUpdateFeed)) {
-    throw new Error(
-      "Amble updates accept only the AmbleCode/Amble feed.",
-    );
+    throw new Error("Amble updates accept only the AmbleCode/Amble feed.");
   }
   const guards = new WeakSet<SupportCheck>();
   let fallingThrough = false;

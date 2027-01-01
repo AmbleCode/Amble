@@ -7,6 +7,7 @@ import { readDaemonInstance, type DaemonInstance } from "@getpaseo/server/daemon
 import { OWNER_PERMISSIONS } from "@getpaseo/server/owner-permissions";
 import type { DaemonPermission } from "@getpaseo/protocol/messages";
 import { parseConnectionOfferFromUrl } from "@getpaseo/protocol/connection-offer";
+import { invitationPermissions } from "@getpaseo/protocol/invitation-permissions";
 import { connectToDaemon } from "../../utils/client.js";
 import type { DaemonTarget } from "../../utils/daemon-target.js";
 import { addJsonAndDaemonHostOptions, withGlobalOptions } from "../../utils/command-options.js";
@@ -237,7 +238,10 @@ function outputPairingResult(
     const offer = parseConnectionOfferFromUrl(pairing.url);
     if (
       !offer?.enrollment ||
-      OWNER_PERMISSIONS.some((permission) => !offer.enrollment?.permissions.includes(permission))
+      // A code names only what every released app knows.
+      invitationPermissions(OWNER_PERMISSIONS).some(
+        (permission) => !offer.enrollment?.permissions.includes(permission),
+      )
     ) {
       throw new Error(
         "OWNER_HOST_UPDATE_REQUIRED: Update the host and create a reviewed owner invitation again.",

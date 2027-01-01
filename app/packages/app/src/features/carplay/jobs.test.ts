@@ -67,7 +67,7 @@ describe("answering an agent from the car", () => {
     expect(carPlayAnswer(tool("npm test"), "old", "allow")).toBeNull();
   });
 
-  it("lists any agent that needs the person before those working", () => {
+  it("lists who needs the person, then working, then idle agents on online computers", () => {
     const agent = (id: string, status: string, pending: unknown[], at: number) => ({
       id,
       status,
@@ -82,16 +82,34 @@ describe("answering an agent from the car", () => {
         agents: new Map(
           [
             agent("working", "running", [], 9),
-            agent("idle", "idle", [], 8),
+            agent("idle", "idle", [], 10),
+            agent("closed", "closed", [], 11),
             agent("asking", "running", tool("npm test"), 1),
           ].map((row) => [row.id, row]),
         ),
       },
     } as never as CarPlayJobSessions;
-    const jobs = carPlayJobs(sessions, { host: () => "Mac", bot: () => undefined });
+    const names = { host: () => "Mac", bot: () => undefined };
+    const jobs = carPlayJobs(sessions, names, new Set(["h"]));
     expect(jobs.map((job) => [job.agentId, job.detail])).toEqual([
       ["asking", "Needs you · Mac"],
       ["working", "Working · Mac"],
+      ["idle", "Idle · Mac"],
     ]);
+    expect(carPlayJobs(sessions, names, new Set()).map((job) => job.agentId)).toEqual([
+      "asking",
+      "working",
+    ]);
+    const many = {
+      h: {
+        pendingPermissions: new Map(),
+        agents: new Map(
+          Array.from({ length: 20 }, (_, index) => agent(`idle-${index}`, "idle", [], index)).map(
+            (row) => [row.id, row],
+          ),
+        ),
+      },
+    } as never as CarPlayJobSessions;
+    expect(carPlayJobs(many, names, new Set(["h"]))).toHaveLength(12);
   });
 });

@@ -44,7 +44,7 @@ test("retains Android variant selection", () => {
   ).toEqual({ kind: "start", targetId: "target", variant: "demoDebug" });
 });
 
-test("negotiates Wear separately and starts the chosen debug variant with view authority", () => {
+test("negotiates Wear separately and starts the chosen debug variant with control authority", () => {
   const wear = { ...target, platform: "wearos" as const, schemes: [], variants: ["demoDebug"] };
   expect(nativeInspectionAction(false, false, true)).toEqual({
     kind: "inspect",
@@ -61,7 +61,9 @@ test("negotiates Wear separately and starts the chosen debug variant with view a
     variant: "demoDebug",
     includeWearos: true,
   });
-  expect(nativeTargetGrant(wear)).toBe("view");
+  expect(nativeTargetGrant(wear)).toBe("control");
+  // An older host still says its Wear targets are view-only.
+  expect(nativeTargetGrant({ ...wear, viewOnly: true })).toBe("view");
 });
 
 test("shows the device first and the project and computer second", () => {

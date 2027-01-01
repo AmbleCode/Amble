@@ -174,7 +174,11 @@ function ActiveCarPlayBridge() {
   const savedShortcuts = useCarPlayShortcuts((state) => state.shortcuts);
   const shortcuts = useMemo(() => usableShortcuts(savedShortcuts), [savedShortcuts]);
   const [connecting, setConnecting] = useState(false);
-  const inbox = useCarInbox({ hostNames, chats });
+  const onlineHostIds = useMemo(
+    () => new Set(hostIds.filter((id) => statuses.get(id) === "online")),
+    [hostIds, statuses],
+  );
+  const inbox = useCarInbox({ hostNames, chats, onlineHostIds });
   // Counts car starts, so End or a later tap drops a start still waiting for its computer.
   const startAttempt = useRef(0);
   const pinnedChatIds = useCarPinnedChatIds(savedChats);

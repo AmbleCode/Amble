@@ -167,6 +167,11 @@ test.describe("a terminal whose host disconnects", () => {
     await harness.openTerminal(page, { terminalId: kept.id });
     await harness.openTerminal(page, { terminalId: killed.id });
     await expectTerminalBufferLine(page, "READY");
+    // Each open reloads the app, so show both tabs once for the kept one to have a view to keep.
+    await terminalTab(page, kept.id).click();
+    await expectTerminalBufferLine(page, "READY");
+    await terminalTab(page, killed.id).click();
+    await expectTerminalBufferLine(page, "READY");
     const notices = await watchTerminalNotices(page);
 
     await disconnectTerminalHost(gate);

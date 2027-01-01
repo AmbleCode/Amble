@@ -56,6 +56,7 @@ vi.mock("@/features/mobile-viewer/client-preview", () => ({
   ViewerDesktopSection: () => <div>Granted desktops</div>,
 }));
 vi.mock("@/desktop/host", () => ({
+  isElectronRuntime: () => false,
   getInstalledDesktopAppVersion: () => null,
   getDesktopHost: () =>
     state.desktop

@@ -4594,7 +4594,7 @@ export const jaLocalePorted = {
       },
       skills: {
         sectionTitle: "オーケストレーションスキル",
-        title: "オーケストレーションスキル",
+        title: "ツールとプロンプト",
         description: "エージェントに Amble ツールの使い方を教えます",
         statusFailed: "オーケストレーションスキルのステータスを確認できません。",
         updateFailed: "オーケストレーションスキルを更新できません。",

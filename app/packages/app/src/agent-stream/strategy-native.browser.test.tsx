@@ -17,8 +17,26 @@ import { createNativeStreamStrategy } from "./strategy-native";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
+// The real frame scheduler, with a note of each time it widens the draw distance.
+const expansions = vi.hoisted(() => ({
+  rows: [] as number[],
+  countRows: (): number => 0,
+}));
+vi.mock("./initial-draw-distance", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./initial-draw-distance")>();
+  return {
+    createInitialDrawDistanceExpansion: (
+      ...[frames, expand]: Parameters<typeof actual.createInitialDrawDistanceExpansion>
+    ) =>
+      actual.createInitialDrawDistanceExpansion(frames, () => {
+        expansions.rows.push(expansions.countRows());
+        expand();
+      }),
+  };
+});
+
 const ROW_HEIGHT = 200;
-const ROW_COUNT = 25;
+const ROW_COUNT = 200;
 const VIEWPORT_WIDTH = 390;
 const VIEWPORT_HEIGHT = 400;
 const FILL = { flex: 1 };
@@ -65,6 +83,8 @@ beforeEach(async () => {
   host.style.cssText = `display:flex;flex-direction:column;width:${VIEWPORT_WIDTH}px;height:${VIEWPORT_HEIGHT}px`;
   document.body.appendChild(host);
   root = createRoot(host);
+  expansions.rows = [];
+  expansions.countRows = countRenderedRows;
 });
 
 afterEach(() => {
@@ -126,14 +146,14 @@ async function waitForCommitsToStop() {
 }
 
 describe("NativeStreamViewport", () => {
-  it("mounts with a viewport-first drawDistance, expands after onReady, and reports visibility once", async () => {
+  it("shows a partial window first, widens it once after placing, and reports visibility once", async () => {
     const strategy = createNativeStreamStrategy();
     const rows = makeRows(ROW_COUNT);
     const viewportRef = createRef<StreamViewportHandle | null>();
     const visibilityEvents: boolean[] = [];
     const nearBottomEvents: boolean[] = [];
     let rowsAtFirstVisibility: number | null = null;
-    let nearBottomCountAtFirstVisibility: number | null = null;
+    let nearBottomAtFirstVisibility: boolean[] = [];
 
     await act(async () => {
       root.render(
@@ -162,7 +182,7 @@ describe("NativeStreamViewport", () => {
                 visibilityEvents.push(visible);
                 if (visible && rowsAtFirstVisibility === null) {
                   rowsAtFirstVisibility = countRenderedRows();
-                  nearBottomCountAtFirstVisibility = nearBottomEvents.length;
+                  nearBottomAtFirstVisibility = [...nearBottomEvents];
                 }
               },
               onNearBottomChange: (value) => nearBottomEvents.push(value),
@@ -181,15 +201,20 @@ describe("NativeStreamViewport", () => {
       );
     });
 
-    // Wait for initial visibility transition, then confirm drawDistance expands past it.
+    // The first paint mounts a window of the history, not all of it.
     await expect.poll(() => rowsAtFirstVisibility).not.toBeNull();
     expect(rowsAtFirstVisibility).toBeGreaterThan(0);
-    expect(rowsAtFirstVisibility).toBeLessThan(10);
-    // Near-bottom events must stay quiet before onReady fires.
-    expect(nearBottomCountAtFirstVisibility).toBe(0);
+    expect(rowsAtFirstVisibility).toBeLessThan(ROW_COUNT / 2);
+    // Placing the list at its end must not report that the reader left it.
+    expect(nearBottomAtFirstVisibility).not.toContain(false);
 
-    await expect.poll(countRenderedRows).toBeGreaterThan((rowsAtFirstVisibility ?? 0) + 4);
-    // Check the full event sequence after expansion finishes so late duplicates fail.
+    // Then, a frame later, the full draw distance, once.
+    await expect.poll(() => expansions.rows.length).toBe(1);
+    // Check the full event sequence after expansion so late duplicates fail.
+    await act(async () => {
+      for (let frame = 0; frame < 10; frame += 1) await nextFrame();
+    });
+    expect(expansions.rows).toHaveLength(1);
     expect(visibilityEvents).toEqual([false, true]);
   });
 

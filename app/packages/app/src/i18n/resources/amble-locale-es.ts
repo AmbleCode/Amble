@@ -3235,7 +3235,7 @@ export const esLocalePorted = {
       },
       skills: {
         sectionTitle: "Habilidades de orquestación",
-        title: "Habilidades de orquestación",
+        title: "Herramientas e instrucciones",
         description: "Enseña a tus agentes a usar las herramientas de Amble",
         statusFailed: "No se puede comprobar el estado de las habilidades de orquestación.",
         updateFailed: "No se pueden actualizar las habilidades de orquestación.",

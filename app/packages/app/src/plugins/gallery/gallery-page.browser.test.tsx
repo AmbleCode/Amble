@@ -68,7 +68,8 @@ const fixture = vi.hoisted(() => {
     description,
     library: { category: "Productivity", group },
   }));
-  return { plugins, skills, confirm: vi.fn(async () => false) };
+  const updates: { id: string }[] = [];
+  return { plugins, skills, updates, confirm: vi.fn(async () => false) };
 });
 vi.mock("./queries", () => ({
   useLivePluginList: () => ({ data: [], isLoading: false, isError: false, refetch: vi.fn() }),
@@ -83,6 +84,7 @@ vi.mock("./queries", () => ({
     },
   }),
   usePrefetchPluginListing: () => vi.fn(),
+  usePluginUpdates: () => ({ data: fixture.updates }),
 }));
 vi.mock("./actions", () => ({ usePluginActions: () => ({}) }));
 vi.mock("./operations", () => ({ usePluginOperation: () => undefined }));
@@ -114,6 +116,7 @@ vi.mock("@/data/query", () => ({
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: fixture.confirm }));
 vi.mock("@/plugins/gallery", async () => ({
   ...(await import("./gallery-page")),
+  usePluginUpdates: (await import("./queries")).usePluginUpdates,
   PluginGalleryMenu: ({ addLabel }: { addLabel: string }) => (
     <Button variant="outline">{addLabel}</Button>
   ),
@@ -140,6 +143,7 @@ function renderInSettings(children: React.ReactNode) {
 beforeEach(async () => {
   await i18n.changeLanguage("en");
   fixture.confirm.mockClear();
+  fixture.updates.length = 0;
   container = document.createElement("div");
   container.style.padding = "16px";
   container.style.fontFamily = "system-ui, sans-serif";
@@ -235,3 +239,14 @@ test.each([
     await expect.element(page.getByTestId("fixture-skill-catalog")).toHaveTextContent("Worktree");
   },
 );
+
+test("names the number of plugin updates on the Installed tab", async () => {
+  await act(async () => renderInSettings(<ExplorePage serverId="host" />));
+  await expect.element(page.getByTestId("explore-installed")).toHaveTextContent(/^Installed$/);
+
+  fixture.updates.push({ id: "worktree-include" }, { id: "side-chat" });
+  await act(async () => renderInSettings(<ExplorePage serverId="host" />));
+  await expect
+    .element(page.getByTestId("explore-installed"))
+    .toHaveTextContent("Installed · Updates: 2");
+});

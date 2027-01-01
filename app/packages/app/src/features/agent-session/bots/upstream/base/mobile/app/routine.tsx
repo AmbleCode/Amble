@@ -12,7 +12,7 @@ import {
 } from "../src/api/generated/routines/routines";
 import { authClient } from "../src/auth";
 import { RunNotification } from "@/features/agent-session/bots/kit/components/run-notification";
-import type { BotRoutineRun } from "@/features/agent-session/bots/seams/api/routines";
+import type { BotRoutineRun } from "@/features/agent-session/bots/seams/queries";
 import {
   BotOrb,
   LoadMore,

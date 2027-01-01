@@ -3186,6 +3186,7 @@ export const es: TranslationResources = {
       language: "Idioma",
       languagePlaceholder: "Detección automática",
       setBy: "Definido por {{name}}",
+      setByEnvironment: "Definido por una variable de entorno en este equipo",
       unknownProvider: "Actualiza la app para configurar {{provider}}",
       sites: {
         dictationStt: "Voz a texto",
@@ -3741,7 +3742,7 @@ export const es: TranslationResources = {
       skills: {
         ...en.settings.host.skills,
         sectionTitle: "Habilidades de orquestación",
-        title: "Habilidades de orquestación",
+        title: "Herramientas e instrucciones",
         description: "Enseña a tus agentes a usar las herramientas de Amble",
         updateAvailable: "Actualización disponible",
         updateTitle: "¿Actualizar las habilidades deAmble?",

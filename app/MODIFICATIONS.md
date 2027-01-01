@@ -139,6 +139,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/command-center-workspace-management.spec.ts`
 - `packages/app/e2e/browser/command-center-workspaces.spec.ts`
 - `packages/app/e2e/browser/commit-diff-panel.spec.ts`
+- `packages/app/e2e/browser/compact-git-actions-menu.spec.ts`
 - `packages/app/e2e/browser/compact-workspace-header.spec.ts`
 - `packages/app/e2e/browser/compact-workspace-sheet.spec.ts`
 - `packages/app/e2e/browser/composer-attachments.spec.ts`
@@ -204,6 +205,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/plugin-buttons.spec.ts`
 - `packages/app/e2e/browser/plugin-composer-items.spec.ts`
 - `packages/app/e2e/browser/plugin-composer-pill-items.spec.ts`
+- `packages/app/e2e/browser/plugin-directory.spec.ts`
 - `packages/app/e2e/browser/plugin-file-panel-examples.spec.ts`
 - `packages/app/e2e/browser/plugin-file-panel-picker.spec.ts`
 - `packages/app/e2e/browser/plugin-file-panel-settings.spec.ts`
@@ -1696,6 +1698,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/screens/settings/ai-agents-page.tsx`
 - `packages/app/src/screens/settings/appearance/appearance-preview.tsx`
 - `packages/app/src/screens/settings/appearance/appearance-section.tsx`
+- `packages/app/src/screens/settings/appearance/preview-rows.test.ts`
 - `packages/app/src/screens/settings/appearance/preview-snippet.ts`
 - `packages/app/src/screens/settings/chat/chat-section.tsx`
 - `packages/app/src/screens/settings/client-hosts-page.tsx`
@@ -2029,6 +2032,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/workspace-recovery/use-workspace-recovery.ts`
 - `packages/app/src/workspace-rename/internal/inline-title-field.tsx`
 - `packages/app/src/workspace-rename/internal/rename-surface.ts`
+- `packages/app/src/workspace-status/index.ts`
 - `packages/app/src/workspace-switcher/internal/candidates.test.ts`
 - `packages/app/src/workspace-switcher/internal/candidates.ts`
 - `packages/app/src/workspace-switcher/internal/hud-key-action.test.ts`

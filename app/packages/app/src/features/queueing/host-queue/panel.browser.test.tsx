@@ -29,7 +29,10 @@ vi.mock("@/agent-queue", () => {
     }),
   };
 });
-vi.mock("@/runtime/host-runtime", () => ({ useHostRuntimeClient: () => null }));
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
+  useHostRuntimeClient: () => null,
+}));
 vi.mock("@/hosts/use-host-badges", () => ({
   useHostBadges: () => new Map(mocks.badge ? [[mocks.badge.serverId, mocks.badge]] : []),
 }));

@@ -1125,6 +1125,7 @@ export async function startWorkerTerminalManager(
   if (toReap.length > 0) {
     await reapTerminalWorkers({
       paseoHome: options.paseoHome,
+      paseoVersion: options.paseoVersion,
       gracefulMs: 0,
       recordPaths: toReap,
       inspector,
@@ -1149,6 +1150,7 @@ export async function startWorkerTerminalManager(
     }
     await reapTerminalWorkers({
       paseoHome: options.paseoHome,
+      paseoVersion: options.paseoVersion,
       recordPaths: obsolete.map((entry) => entry.path),
       inspector,
       log,
@@ -1158,11 +1160,18 @@ export async function startWorkerTerminalManager(
   }
 
   const closeAll = async () => {
-    const result = await reapTerminalWorkers({ paseoHome: options.paseoHome, inspector, log });
+    const result = await reapTerminalWorkers({
+      paseoHome: options.paseoHome,
+      paseoVersion: options.paseoVersion,
+      inspector,
+      log,
+    });
     logger.info(result, "Terminals closed");
   };
   const prune = async () => {
-    const result = await pruneTerminalWorkerRuntimes(options.paseoHome);
+    const result = await pruneTerminalWorkerRuntimes(options.paseoHome, {
+      paseoVersion: options.paseoVersion,
+    });
     if (result.removed.length > 0)
       log("Removed terminal worker copies", { removed: result.removed });
     for (const failure of result.failed) {
@@ -1217,6 +1226,7 @@ export async function startWorkerTerminalManager(
           ) {
             await reapTerminalWorkers({
               paseoHome: options.paseoHome,
+              paseoVersion: options.paseoVersion,
               recordPaths: [terminalWorkerRecordPath(options.paseoHome, record.pid)],
               inspector,
               log,

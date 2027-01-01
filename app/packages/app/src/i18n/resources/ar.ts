@@ -3192,6 +3192,7 @@ export const ar: TranslationResources = {
       language: "اللغة",
       languagePlaceholder: "اكتشاف تلقائي",
       setBy: "محدد بواسطة {{name}}",
+      setByEnvironment: "محدد بواسطة متغير بيئة على هذا الكمبيوتر",
       unknownProvider: "حدّث التطبيق لإعداد {{provider}}",
       sites: {
         dictationStt: "تحويل الكلام إلى نص",
@@ -3738,7 +3739,7 @@ export const ar: TranslationResources = {
       skills: {
         ...en.settings.host.skills,
         sectionTitle: "مهارات التنسيق",
-        title: "مهارات التنسيق",
+        title: "الأدوات والتعليمات",
         description: "علّم وكلاءك كيفية استخدام أدوات Amble",
         updateAvailable: "التحديث متاح",
         updateTitle: "تحديث مهارات Amble ؟",

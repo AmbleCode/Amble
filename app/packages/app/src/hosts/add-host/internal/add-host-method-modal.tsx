@@ -54,6 +54,7 @@ const styles = StyleSheet.create((theme) => ({
   optionBody: {
     flex: 1,
   },
+  group: { gap: theme.spacing[3] },
   sectionTitle: {
     color: theme.colors.foreground,
     fontSize: theme.fontSize.base,
@@ -140,6 +141,118 @@ export function AddHostMethodModal({
     onPasteLink();
   }, [onPasteLink]);
 
+  const nearbyRow = onNearby ? (
+    <PressHighlight
+      style={styles.option}
+      onPress={onNearby}
+      accessibilityRole="button"
+      accessibilityLabel={nearbyTitle}
+      testID="add-host-method-nearby"
+    >
+      <ThemedSearch size={18} uniProps={foregroundIconMapping} />
+      <View style={styles.optionBody}>
+        <Text style={styles.optionText}>{nearbyTitle}</Text>
+        <Text style={styles.optionSubtext}>
+          {browserOnly
+            ? "Find computers signed in to your account."
+            : "Find computers on your local network."}
+        </Text>
+      </View>
+    </PressHighlight>
+  ) : null;
+  const computersRow =
+    onYourComputers && !browserOnly ? (
+      <PressHighlight
+        style={styles.option}
+        onPress={onYourComputers}
+        accessibilityRole="button"
+        accessibilityLabel="Your computers"
+        testID="add-host-method-your-computers"
+      >
+        <ThemedMonitor size={18} uniProps={foregroundIconMapping} />
+        <View style={styles.optionBody}>
+          <Text style={styles.optionText}>Your computers</Text>
+          <Text style={styles.optionSubtext}>Find computers signed in to your account.</Text>
+        </View>
+      </PressHighlight>
+    ) : null;
+  const directRow = (
+    <PressHighlight
+      style={styles.option}
+      onPress={handleDirect}
+      accessibilityRole="button"
+      accessibilityLabel={t("pairing.connectionMethods.direct.title")}
+      testID="add-host-method-direct"
+    >
+      <ThemedLink2 size={18} uniProps={foregroundIconMapping} />
+      <View style={styles.optionBody}>
+        <Text style={styles.optionText}>{t("pairing.connectionMethods.direct.title")}</Text>
+        <Text style={styles.optionSubtext}>{t("deviceList.connect.directRowHint")}</Text>
+      </View>
+    </PressHighlight>
+  );
+  const sshRow = isElectronRuntime() ? (
+    <PressHighlight
+      style={styles.option}
+      onPress={handleRemoteSsh}
+      accessibilityRole="button"
+      accessibilityLabel={t("pairing.connectionMethods.remoteSsh.title")}
+      testID="add-host-method-remote-ssh"
+    >
+      <ThemedTerminal size={18} uniProps={foregroundIconMapping} />
+      <View style={styles.optionBody}>
+        <Text style={styles.optionText}>{t("pairing.connectionMethods.remoteSsh.title")}</Text>
+        <Text style={styles.optionSubtext}>
+          {t("pairing.connectionMethods.remoteSsh.description")}
+        </Text>
+      </View>
+    </PressHighlight>
+  ) : null;
+  const scanRow = canScanQr() ? (
+    <PressHighlight
+      style={styles.option}
+      onPress={handleScan}
+      accessibilityRole="button"
+      accessibilityLabel={t("pairing.connectionMethods.scanQr.title")}
+    >
+      <ThemedQrCode size={18} uniProps={foregroundIconMapping} />
+      <View style={styles.optionBody}>
+        <Text style={styles.optionText}>{t("pairing.connectionMethods.scanQr.title")}</Text>
+        <Text style={styles.optionSubtext}>{t("deviceList.connect.scanRowHint")}</Text>
+      </View>
+    </PressHighlight>
+  ) : null;
+  const pasteRow = (
+    <PressHighlight
+      style={styles.option}
+      onPress={handlePaste}
+      accessibilityRole="button"
+      accessibilityLabel={t("pairing.connectionMethods.pasteLink.title")}
+      testID="add-host-method-pair-link"
+    >
+      <ThemedClipboardPaste size={18} uniProps={foregroundIconMapping} />
+      <View style={styles.optionBody}>
+        <Text style={styles.optionText}>{t("pairing.connectionMethods.pasteLink.title")}</Text>
+        <Text style={styles.optionSubtext}>{t("deviceList.connect.pasteRowHint")}</Text>
+      </View>
+    </PressHighlight>
+  );
+  const vpnRow = (
+    <PressHighlight
+      style={styles.option}
+      onPress={handleDirect}
+      accessibilityRole="button"
+      accessibilityLabel={t("deviceList.connect.vpnTitle")}
+      testID="add-host-method-vpn"
+    >
+      <ThemedLink2 size={18} uniProps={foregroundIconMapping} />
+      <View style={styles.optionBody}>
+        <Text style={styles.optionText}>{t("deviceList.connect.vpnTitle")}</Text>
+        <Text style={styles.optionSubtext}>{t("deviceList.connect.vpnRowHint")}</Text>
+      </View>
+    </PressHighlight>
+  );
+
   return (
     <AdaptiveModalSheet
       header={header}
@@ -147,108 +260,19 @@ export function AddHostMethodModal({
       onClose={onClose}
       testID="add-host-method-modal"
     >
-      {onNearby ? (
-        <PressHighlight
-          style={styles.option}
-          onPress={onNearby}
-          accessibilityRole="button"
-          accessibilityLabel={nearbyTitle}
-          testID="add-host-method-nearby"
-        >
-          <ThemedSearch size={18} uniProps={foregroundIconMapping} />
-          <View style={styles.optionBody}>
-            <Text style={styles.optionText}>{nearbyTitle}</Text>
-            <Text style={styles.optionSubtext}>
-              {browserOnly
-                ? "Find computers signed in to your account."
-                : "Find computers on your local network."}
-            </Text>
-          </View>
-        </PressHighlight>
-      ) : null}
-
-      {onYourComputers && !browserOnly ? (
-        <PressHighlight
-          style={styles.option}
-          onPress={onYourComputers}
-          accessibilityRole="button"
-          accessibilityLabel="Your computers"
-          testID="add-host-method-your-computers"
-        >
-          <ThemedMonitor size={18} uniProps={foregroundIconMapping} />
-          <View style={styles.optionBody}>
-            <Text style={styles.optionText}>Your computers</Text>
-            <Text style={styles.optionSubtext}>Find computers signed in to your account.</Text>
-          </View>
-        </PressHighlight>
-      ) : null}
-
-      <PressHighlight
-        style={styles.option}
-        onPress={handleDirect}
-        accessibilityRole="button"
-        accessibilityLabel={t("pairing.connectionMethods.direct.title")}
-        testID="add-host-method-direct"
-      >
-        <ThemedLink2 size={18} uniProps={foregroundIconMapping} />
-        <View style={styles.optionBody}>
-          <Text style={styles.optionText}>{t("pairing.connectionMethods.direct.title")}</Text>
-          <Text style={styles.optionSubtext}>
-            {t("pairing.connectionMethods.direct.description")}
-          </Text>
-        </View>
-      </PressHighlight>
-
-      {isElectronRuntime() ? (
-        <PressHighlight
-          style={styles.option}
-          onPress={handleRemoteSsh}
-          accessibilityRole="button"
-          accessibilityLabel={t("pairing.connectionMethods.remoteSsh.title")}
-          testID="add-host-method-remote-ssh"
-        >
-          <ThemedTerminal size={18} uniProps={foregroundIconMapping} />
-          <View style={styles.optionBody}>
-            <Text style={styles.optionText}>{t("pairing.connectionMethods.remoteSsh.title")}</Text>
-            <Text style={styles.optionSubtext}>
-              {t("pairing.connectionMethods.remoteSsh.description")}
-            </Text>
-          </View>
-        </PressHighlight>
-      ) : null}
-
-      {canScanQr() ? (
-        <PressHighlight
-          style={styles.option}
-          onPress={handleScan}
-          accessibilityRole="button"
-          accessibilityLabel={t("pairing.connectionMethods.scanQr.title")}
-        >
-          <ThemedQrCode size={18} uniProps={foregroundIconMapping} />
-          <View style={styles.optionBody}>
-            <Text style={styles.optionText}>{t("pairing.connectionMethods.scanQr.title")}</Text>
-            <Text style={styles.optionSubtext}>
-              {t("pairing.connectionMethods.scanQr.description")}
-            </Text>
-          </View>
-        </PressHighlight>
-      ) : null}
-
-      <PressHighlight
-        style={styles.option}
-        onPress={handlePaste}
-        accessibilityRole="button"
-        accessibilityLabel={t("pairing.connectionMethods.pasteLink.title")}
-        testID="add-host-method-pair-link"
-      >
-        <ThemedClipboardPaste size={18} uniProps={foregroundIconMapping} />
-        <View style={styles.optionBody}>
-          <Text style={styles.optionText}>{t("pairing.connectionMethods.pasteLink.title")}</Text>
-          <Text style={styles.optionSubtext}>
-            {t("pairing.connectionMethods.pasteLink.description")}
-          </Text>
-        </View>
-      </PressHighlight>
+      <View style={styles.group} testID="add-host-local">
+        <Text style={styles.sectionTitle}>{t("deviceList.connect.local")}</Text>
+        {scanRow}
+        {browserOnly ? null : nearbyRow}
+        {directRow}
+      </View>
+      <View style={styles.group} testID="add-host-remote">
+        <Text style={styles.sectionTitle}>{t("deviceList.connect.remote")}</Text>
+        {pasteRow}
+        {browserOnly ? nearbyRow : computersRow}
+        {vpnRow}
+        {sshRow}
+      </View>
 
       {onJoinSharedChat ? <JoinSharedChatOption onPress={onJoinSharedChat} /> : null}
 

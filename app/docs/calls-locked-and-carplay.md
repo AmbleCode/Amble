@@ -56,9 +56,10 @@ production `app.config.js` also declares the CarPlay entitlement directly for it
     microphone not allowed, no Bots, call refused, audio interrupted, or a failed turn) and never shows raw
     failure details;
   - a tab bar home, the car's first screen unless a call is already on, that takes turns with the
-    voice screen as the root template: Bots (a grid of up to eight; a tap calls that Bot), Chats (New voice call, Pinned, Recent, and
+    voice screen as the root template: Bots (a grid of up to eight; a tap calls that Bot, and its title adds Needs you, Working or Computer offline), Chats (New voice call, Pinned, Recent, within the rows the car shows, and
     placeholders for access limited, loading, signed out, no computer, offline or loading chats),
-    Inbox (every agent that needs you or is working, with a badge; see below) and Voice (computers with
+    Inbox (every agent that needs you or is working, then idle agents on online computers, with a
+    badge while one needs you; see below) and Voice (computers with
     Online/Offline status and Bots, each with a selected checkmark). On Voice, select a Bot and
     open Speaking voice to choose from its computer's voices or use Computer default. More voices
     opens the next page of choices. The setting is shared with the phone and applies on the next call.
@@ -74,10 +75,10 @@ production `app.config.js` also declares the CarPlay entitlement directly for it
     A tap goes to the phone through the same access, consent, host-connection, voice-readiness,
     microphone and busy checks as the call button (`features/carplay/model.ts`). Picking a chat opens it on the phone and starts the
     ordinary voice call on that chat; New voice call calls the selected Bot. In the Inbox a
-    working agent is called; one that waits shows what it asks, with Talk to it and Cancel. The
+    working or idle agent is called; one that waits shows what it asks, with Talk to it and Cancel. The
     answers offered follow the watch's rules: one pending request, Allow once or Deny, never a
     lasting allow, and Allow only when the whole command fits on screen. A single single-choice
-    question offers its options. Everything else is answered on the iPhone. End stops the call
+    question offers its options. The car offers no answer for anything else. Nothing the car shows or says tells the driver to use the phone. End stops the call
     and CallKit call when one is active; an audio interruption shows Error and returns to the
     live voice state when audio comes back with `shouldResume`; one that ends without it stops the
     call and the car keeps saying Audio interrupted, with Listen to start again. The phone's Siri “Call a Bot”

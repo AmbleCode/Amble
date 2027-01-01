@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import React from "react";
-import { cleanup, fireEvent, render } from "@testing-library/react";
+import { cleanup, fireEvent, render, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { AddHostMethodModal } from "./add-host-method-modal";
 
@@ -119,4 +119,35 @@ it("offers joining a shared chat where the host flow supplies it, in place of th
   expect(view.queryByTestId("add-host-access-code")).toBeNull();
   fireEvent.click(view.getByLabelText("sharedChat.joinOption"));
   expect(onJoinSharedChat).toHaveBeenCalledOnce();
+});
+
+it("splits every way to connect into Local and Remote, and each row does its own thing", () => {
+  platform.native = true;
+  platform.electron = false;
+  const handlers = {
+    onScanQr: vi.fn(),
+    onNearby: vi.fn(),
+    onDirectConnection: vi.fn(),
+    onPasteLink: vi.fn(),
+    onYourComputers: vi.fn(),
+  };
+  const view = render(<AddHostMethodModal {...props} {...handlers} />);
+  platform.native = false;
+  platform.electron = true;
+  const press = (group: string, label: string) =>
+    fireEvent.click(within(view.getByTestId(group)).getByLabelText(label));
+
+  press("add-host-local", "pairing.connectionMethods.scanQr.title");
+  press("add-host-local", "Nearby Search");
+  press("add-host-local", "pairing.connectionMethods.direct.title");
+  press("add-host-remote", "pairing.connectionMethods.pasteLink.title");
+  press("add-host-remote", "Your computers");
+  press("add-host-remote", "deviceList.connect.vpnTitle");
+
+  expect(handlers.onScanQr).toHaveBeenCalledOnce();
+  expect(handlers.onNearby).toHaveBeenCalledOnce();
+  expect(handlers.onPasteLink).toHaveBeenCalledOnce();
+  expect(handlers.onYourComputers).toHaveBeenCalledOnce();
+  // The direct address and the VPN address are the same form.
+  expect(handlers.onDirectConnection).toHaveBeenCalledTimes(2);
 });

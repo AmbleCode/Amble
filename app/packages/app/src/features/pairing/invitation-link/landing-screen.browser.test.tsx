@@ -86,9 +86,7 @@ test("relay link landing renders the browser and desktop choices in a real brows
     await act(async () =>
       page.getByRole("button", { name: "All downloads and release notes" }).click(),
     );
-    expect(onOpenDownload).toHaveBeenLastCalledWith(
-      "https://github.com/AmbleCode/Amble/releases",
-    );
+    expect(onOpenDownload).toHaveBeenLastCalledWith("https://github.com/AmbleCode/Amble/releases");
     expect(onOpenDownload).toHaveBeenCalledTimes(2);
     expect(onOpenDownload.mock.calls.every(([url]) => !url.includes(fragment))).toBe(true);
     // The payload never renders as page text.
@@ -134,7 +132,9 @@ test("relay link landing shows an honest error for a missing invitation", async 
         />,
       ),
     );
-    await expect.element(page.getByRole("alert")).toHaveTextContent("RELAY_LINK_INVALID");
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("This invitation link is missing or invalid");
   } finally {
     await act(async () => root.unmount());
     container.remove();

@@ -48,9 +48,7 @@ it("hides the donation action outside desktop and opens releases and Discord", (
   const buttons = renderLinks();
   expect(buttons.map((button) => button.textContent)).toEqual(["Releases", "Discord"]);
   act(() => buttons[0].click());
-  expect(openExternalUrl).toHaveBeenLastCalledWith(
-    "https://github.com/AmbleCode/Amble/releases",
-  );
+  expect(openExternalUrl).toHaveBeenLastCalledWith("https://github.com/AmbleCode/Amble/releases");
   act(() => buttons[1].click());
   expect(openExternalUrl).toHaveBeenLastCalledWith("https://discord.gg/2DvqFBDa2V");
 });

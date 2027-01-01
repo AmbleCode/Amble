@@ -52,7 +52,8 @@ async function expectNoPointerFocusRing(page: Page, testId: string): Promise<voi
   // Toggle twice so the layout ends where it started.
   await button.click();
   await button.click();
-  await expect(button).toBeFocused();
+  // An open Explorer dock carries its own toggle, so the header's is a new button on closing.
+  if (testId !== "workspace-explorer-toggle") await expect(button).toBeFocused();
   expect(await matchesFocusVisible(button)).toBe(false);
   await expect(button).toHaveCSS("outline-style", "none");
 }

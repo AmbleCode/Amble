@@ -3248,7 +3248,7 @@ export const ptBRLocalePorted = {
       },
       skills: {
         sectionTitle: "Skills de orquestração",
-        title: "Skills de orquestração",
+        title: "Ferramentas e instruções",
         statusFailed: "Não foi possível verificar o status das skills de orquestração.",
         updateFailed: "Não foi possível atualizar as skills de orquestração.",
         uninstallFailed: "Não foi possível desinstalar as skills de orquestração.",

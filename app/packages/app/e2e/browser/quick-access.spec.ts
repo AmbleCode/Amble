@@ -214,10 +214,10 @@ test("hiding rows takes them off the bar; the account menu keeps its destination
   );
   const seeded = await openSeededWorkspace(page, "Fix the login redirect");
   const bar = page.getByTestId("quick-access-bar");
-  for (const testID of ["quick-access-home", ...BAR_LOWER_CONTROLS]) {
+  for (const testID of ["sidebar-hosts-trigger", "quick-access-home", ...BAR_LOWER_CONTROLS]) {
     await expect(bar.getByTestId(testID)).toBeVisible();
   }
-  for (const testID of [...BAR_UPPER_CONTROLS.slice(1), "sidebar-search", "sidebar-artifacts"]) {
+  for (const testID of [...BAR_UPPER_CONTROLS.slice(2), "sidebar-search", "sidebar-artifacts"]) {
     await expect(bar.getByTestId(testID)).toHaveCount(0);
   }
   // The project sidebar's own New chat button and Projects heading are not rows; they stay.

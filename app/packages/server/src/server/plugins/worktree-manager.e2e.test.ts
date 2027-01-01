@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { chmod, mkdir, readFile, realpath, stat, writeFile , cp } from "node:fs/promises";
+import { chmod, mkdir, readFile, realpath, stat, writeFile, cp } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";

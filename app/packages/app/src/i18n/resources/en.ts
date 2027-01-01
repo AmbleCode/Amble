@@ -3290,6 +3290,7 @@ export const en = {
       language: "Language",
       languagePlaceholder: "Auto-detect",
       setBy: "Set by {{name}}",
+      setByEnvironment: "Set by an environment variable on this computer",
       unknownProvider: "Update the app to configure {{provider}}",
       sites: {
         dictationStt: "Speech-to-text",
@@ -3835,7 +3836,7 @@ export const en = {
       },
       skills: {
         sectionTitle: "Skills",
-        title: "Amble skills",
+        title: "Tools & prompts",
         description: "Install bundled help, plugin, and orchestration skills",
         docs: "Skills",
         openDocs: "Open skills documentation",

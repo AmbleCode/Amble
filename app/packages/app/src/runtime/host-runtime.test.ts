@@ -22,6 +22,7 @@ vi.mock("@/features/remote-routes/remote-access/client", async (importOriginal) 
     }),
   }),
 }));
+import { ownerLanInvitationLink } from "@/features/remote-routes/remote-access/owner-invitation";
 import { DEFAULT_DAEMON_PORT } from "@getpaseo/protocol/daemon-endpoints";
 import type { AppStateStatus } from "react-native";
 import {
@@ -7444,5 +7445,43 @@ describe("account pairing for a computer saved without one", () => {
       "OWNER_ACCOUNT_REPAIR_UNAVAILABLE",
     );
     expect(ownerFixture.accountAdmissions).toEqual([]);
+  });
+});
+
+describe("the local QR", () => {
+  const link = ownerLanInvitationLink({
+    kind: "amble-owner-lan-enrollment-v1",
+    offer: {
+      kind: "amble-owner-lan-v1",
+      serverId: "srv_local",
+      daemonPublicKeyB64: `${"A".repeat(43)}=`,
+      endpoint: { address: "192.168.1.20", port: 6792 },
+    },
+    code: "123456",
+    permissions: ["daemon.manage"],
+  });
+
+  it("asks first, showing the address, then saves a same-network route", async () => {
+    const store = createPairingStore();
+    const asked = answerHostConfirmations(store, true);
+    const result = await store.importConnectionLink(link, "hostRoot");
+    expect(result).toEqual({ status: "connected", serverId: "srv_local" });
+    expect(asked).toEqual([
+      expect.objectContaining({
+        kind: "newHost",
+        local: true,
+        relayEndpoint: "192.168.1.20:6792",
+      }),
+    ]);
+    expect(store.getHosts()[0]?.connections).toEqual([
+      expect.objectContaining({ type: "directTcp", ownerLan: true }),
+    ]);
+  });
+
+  it("saves nothing when the question is declined", async () => {
+    const store = createPairingStore();
+    answerHostConfirmations(store, false);
+    expect(await store.importConnectionLink(link, "hostRoot")).toEqual({ status: "cancelled" });
+    expect(store.getHosts()).toEqual([]);
   });
 });

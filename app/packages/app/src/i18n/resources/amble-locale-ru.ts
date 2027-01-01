@@ -4654,7 +4654,7 @@ export const ruLocalePorted = {
       },
       skills: {
         sectionTitle: "Навыки оркестрации",
-        title: "Навыки оркестрации",
+        title: "Инструменты и промпты",
         description: "Научите агентов пользоваться инструментами Amble",
         docs: "Навыки",
         openDocs: "Открыть документацию по навыкам",

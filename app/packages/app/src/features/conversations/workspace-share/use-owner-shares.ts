@@ -14,33 +14,37 @@ export function sharesChanged(serverId: string): void {
 }
 
 /** The Owner's shares on one computer, refreshed while a view needs them. */
-export function useOwnerShares(serverId: string) {
+export function useOwnerShares(serverId: string, enabled = true) {
   const supported = useHostFeature(serverId, "workspaceShare");
   const client = useSessionStore((state) => state.sessions[serverId]?.client ?? null);
   const [shares, setShares] = useState<WorkspaceShareSummary[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const [error, setError] = useState<string | null>(null);
   const generation = useRef(0);
 
   const refresh = useCallback(async () => {
-    if (!client || !supported) return;
-    const mine = generation.current;
+    if (!enabled || !client || !supported) return;
+    const mine = ++generation.current;
     try {
       const next = await client.listWorkspaceShares();
-      rememberShares(serverId, next);
       if (generation.current !== mine) return;
+      rememberShares(serverId, next);
+      setLoaded(true);
       setShares(next);
       setError(null);
     } catch (failure) {
       if (generation.current === mine) setError(shareErrorCode(failure));
     }
     if (generation.current === mine) setNow(Date.now());
-  }, [client, serverId, supported]);
+  }, [client, enabled, serverId, supported]);
 
   useEffect(() => {
     generation.current += 1;
     setShares([]);
     setError(null);
+    setLoaded(false);
+    if (!enabled || !client || !supported) return;
     void refresh();
     const listener = () => void refresh();
     const set = listeners.get(serverId) ?? new Set();
@@ -51,7 +55,7 @@ export function useOwnerShares(serverId: string) {
       clearInterval(timer);
       set.delete(listener);
     };
-  }, [refresh, serverId]);
+  }, [client, enabled, refresh, serverId, supported]);
 
-  return { supported, client, shares, now, error, refresh };
+  return { supported, client, shares, loaded, now, error, refresh };
 }
