@@ -2445,7 +2445,7 @@ export const ar: TranslationResources = {
     },
     incorrectPassword: {
       title: "كلمة مرور غير صحيحة",
-      description: "رفض هذا المضيف كلمة المرور المحفوظة.",
+      description: "كلمة المرور غير صحيحة. تحقق منها وحاول مرة أخرى.",
     },
     updateRequired: {
       title: "حدّث Amble للاتصال",

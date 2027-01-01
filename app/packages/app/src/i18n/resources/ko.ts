@@ -2446,7 +2446,7 @@ export const ko: TranslationResources = {
     },
     incorrectPassword: {
       title: "비밀번호가 올바르지 않습니다",
-      description: "저장된 비밀번호가 이 호스트에서 거부되었습니다.",
+      description: "비밀번호가 올바르지 않습니다. 확인한 후 다시 시도하세요.",
     },
     updateRequired: {
       title: "연결하려면 Amble를 업데이트하세요",
