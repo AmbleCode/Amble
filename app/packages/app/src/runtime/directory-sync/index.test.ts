@@ -1735,6 +1735,160 @@ function createSqliteCache() {
   };
 }
 
+it.each([
+  { version: 5, rows: "empty", savedWorkspaces: [], savedProjects: [] },
+  { version: 5, rows: "partial", savedWorkspaces: [0], savedProjects: [1] },
+  { version: 5, rows: "complete", savedWorkspaces: [0, 1], savedProjects: [0, 1] },
+  { version: 4, rows: "empty", savedWorkspaces: [], savedProjects: [] },
+  { version: 4, rows: "partial", savedWorkspaces: [0], savedProjects: [1] },
+])(
+  "loads and resumes a version-$version checkpoint with $rows directory rows",
+  async ({ version, rows, savedWorkspaces, savedProjects }) => {
+    const serverId = `directory-v${version}-${rows}`;
+    serverIds.add(serverId);
+    const { cache, database, storage, reopen } = createSqliteCache();
+    const cursor = { generation: "g", afterSeq: 2 };
+    const projects = ["project-1", "project-2"].map(
+      (projectId): ProjectListResult["projects"][number] => ({
+        projectId,
+        projectDisplayName: projectId,
+        projectRootPath: `/repo/${projectId}`,
+        projectKind: "git",
+      }),
+    );
+    const workspaces = projects.map((project, index) => ({
+      ...createWorkspaceEntry(`workspace-${index + 1}`),
+      ...project,
+      workspaceDirectory: project.projectRootPath,
+    }));
+    const cachedWorkspaces = savedWorkspaces.map((index) => workspaces[index]);
+    const cachedProjects = savedProjects.map((index) => projects[index]);
+    cache.setHosts([serverId]);
+    cache.replaceDirectoryBaseline(serverId, {
+      agents: new Map(),
+      workspaces: new Map(
+        cachedWorkspaces.map((row) => [row.id, normalizeWorkspaceDescriptor(row)]),
+      ),
+      projects: new Map(
+        cachedProjects.map((row) => [row.projectId, normalizeProjectDescriptor(row)]),
+      ),
+    });
+    await cache.flush();
+    await storage.apply({
+      deletes: [],
+      upserts: [
+        {
+          serverId,
+          kind: "checkpoint",
+          id: "singleton",
+          payload: JSON.stringify({ version, cursors: { projects: cursor, workspaces: cursor } }),
+        },
+      ],
+    });
+
+    const hostSync = (request: Partial<typeof cursor> | undefined) => ({
+      generation: cursor.generation,
+      headSeq: cursor.afterSeq,
+      mode:
+        request?.generation === cursor.generation && request.afterSeq === cursor.afterSeq
+          ? ("changes" as const)
+          : ("snapshot" as const),
+      removals: [],
+    });
+    class UnchangedHost extends FakeDirectoryClient {
+      override async listProjects(options?: {
+        sync?: Partial<typeof cursor>;
+      }): Promise<ProjectListResult> {
+        this.lastProjectOptions = options;
+        const sync = hostSync(options?.sync);
+        return { requestId: "projects", projects: sync.mode === "changes" ? [] : projects, sync };
+      }
+
+      override async fetchWorkspaces(
+        options?: Parameters<DaemonClient["fetchWorkspaces"]>[0],
+      ): Promise<WorkspaceFetchResult> {
+        this.lastWorkspaceOptions = options;
+        const sync = hostSync(options?.sync);
+        return {
+          requestId: "workspaces",
+          entries: sync.mode === "changes" ? [] : workspaces,
+          emptyProjects: [],
+          pageInfo: { hasMore: false, nextCursor: null, prevCursor: null },
+          sync,
+        };
+      }
+    }
+
+    const assertVisible = (
+      expectedWorkspaces: typeof workspaces,
+      expectedProjects: typeof projects,
+    ) => {
+      const session = useSessionStore.getState().sessions[serverId];
+      expect([...session.workspaces.keys()].sort()).toEqual(
+        expectedWorkspaces.map((row) => row.id),
+      );
+      expect([...session.projects.keys()].sort()).toEqual(
+        expectedProjects.map((row) => row.projectId),
+      );
+    };
+
+    const run = async (
+      expectedCursor: object,
+      before: { workspaces: typeof workspaces; projects: typeof projects },
+      after: { workspaces: typeof workspaces; projects: typeof projects },
+    ) => {
+      const reader = reopen();
+      reader.setHosts([serverId]);
+      const host = new UnchangedHost();
+      const client = host as unknown as DaemonClient;
+      const store = useSessionStore.getState();
+      store.initializeSession(serverId, client, 1);
+      store.updateSessionServerInfo(serverId, {
+        serverId,
+        hostname: null,
+        version: "test",
+        features: { workspaceMultiplicity: true, directorySync: true, projectList: true },
+      });
+      const directory = new DirectorySync(
+        serverId,
+        { markAgentLoading: () => {}, markAgentReady: () => {}, markAgentError: () => {} },
+        reader,
+      );
+      directory.connectionChanged({
+        client,
+        status: "online",
+        source: { clientGeneration: 1, connectionEpoch: 1 },
+      });
+      try {
+        await directory.restoreCachedDirectory();
+        assertVisible(before.workspaces, before.projects);
+        await directory.refreshAll();
+        expect(host.lastProjectOptions).toEqual({ sync: expectedCursor });
+        expect(host.lastWorkspaceOptions).toHaveProperty("sync", expectedCursor);
+        assertVisible(after.workspaces, after.projects);
+      } finally {
+        directory.dispose();
+        await reader.flush();
+        store.clearSession(serverId);
+      }
+    };
+
+    try {
+      const saved = { workspaces: cachedWorkspaces, projects: cachedProjects };
+      const expected = version === 4 ? { workspaces, projects } : saved;
+      await run(version === 4 ? {} : cursor, saved, expected);
+      const [checkpoint] = await storage.read(serverId, ["checkpoint"]);
+      expect(JSON.parse(checkpoint.payload)).toMatchObject({
+        version: 5,
+        cursors: { projects: cursor, workspaces: cursor },
+      });
+      await run(cursor, expected, expected);
+    } finally {
+      database.close();
+    }
+  },
+);
+
 it("fills every cached workspace beneath live updates received during the SQLite read", async () => {
   const serverId = "sqlite-directory-race";
   serverIds.add(serverId);

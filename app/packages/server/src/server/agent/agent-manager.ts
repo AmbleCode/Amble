@@ -3874,6 +3874,14 @@ export class AgentManager {
     return rows.map((row) => row.item);
   }
 
+  /**
+   * A live entry stays in the map while idle runtime cleanup closes it, but using it would
+   * race the close. Callers must take the loader's close barrier instead of the live entry.
+   */
+  private hasUsableResidentRuntime(agentId: string): boolean {
+    return this.agents.has(agentId) && !this.collectingRuntimes.has(agentId);
+  }
+
   /** Quiesced snapshot of the canonical timeline; fails when a write may still be pending. */
   async readCommittedTimeline(
     id: string,
@@ -8163,11 +8171,14 @@ export class AgentManager {
 
   private async findOutOfBandRecipient(agentId: string): Promise<ActiveManagedAgent | null> {
     const live = this.agents.get(agentId);
-    const collecting = this.collectingRuntimes.has(agentId);
-    if (live?.session && !collecting && !this.historySessions.has(live.session)) {
+    if (
+      live?.session &&
+      this.hasUsableResidentRuntime(agentId) &&
+      !this.historySessions.has(live.session)
+    ) {
       return live;
     }
-    if (collecting || !live) {
+    if (!this.hasUsableResidentRuntime(agentId)) {
       await this.waitForAgentClose(agentId);
       const storage = this.requireRegistry();
       // Normal dispatch owns unarchiving. Decline without loading archived history.
@@ -8896,7 +8907,7 @@ export class AgentManager {
         "CONTEXT_HANDOFF_FAILED: This chat is refreshing its context. Try sending again in a moment.",
       );
     this.noteAgentActivity(agentId);
-    if (this.collectingRuntimes.has(agentId) || (!this.agents.has(agentId) && this.registry))
+    if (!this.hasUsableResidentRuntime(agentId) && this.registry)
       return this.streamAfterRuntimeCollection(
         agentId,
         prompt,
@@ -10724,6 +10735,21 @@ export class AgentManager {
     },
   ): Promise<void> {
     if (mode !== "conversation" && !protectedRestore) throw new Error("REWIND_REVIEW_REQUIRED");
+    // A prompt after runtime collection resumes the stored record on demand; rewind must too,
+    // and a runtime collected mid-close must not serve the rewind. History reads keep taking
+    // the stored path below without resuming the provider.
+    const registry = this.registry;
+    if (!this.hasUsableResidentRuntime(agentId) && registry) {
+      const record = await registry.get(agentId);
+      if (!record) throw new Error(`Unknown agent '${agentId}'`);
+      if (record.archivedAt) throw new Error(`Agent is archived: ${agentId}`);
+      await ensureAgentLoaded(agentId, {
+        agentManager: this,
+        agentStorage: registry,
+        purpose: "interactive",
+        logger: this.logger,
+      });
+    }
     let agent = this.requireSessionAgent(agentId);
     if (this.historySessions.has(agent.session)) {
       agent = await this.ensureInteractiveSession(agentId);
@@ -12164,9 +12190,12 @@ export class AgentManager {
     }
     const pendingRun = this.runs.getPendingRun(agentId);
     if (pendingRun?.start.status === "pending") {
-      // A question raised mid-rewind blocks the provider until answered, and the rewind ends only
-      // after that, so it must reach the client now instead of waiting for a turn that never starts.
-      if (pendingRun.holdsRewind && event.type === "permission_requested") {
+      // Rewinds never start a turn. Permission requests can block the rewind, and
+      // subagent updates belong to children of turns that already started.
+      if (
+        pendingRun.holdsRewind &&
+        (event.type === "permission_requested" || event.type === "provider_subagent")
+      ) {
         this.enqueueSessionQueueItem(agentId, { kind: "event", event, delivery });
         return;
       }

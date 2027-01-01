@@ -3,11 +3,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 import { GestureDetector, type GestureType } from "react-native-gesture-handler";
 import { StyleSheet } from "react-native-unistyles";
+import { resolveResizeHandleCursor } from "@/components/resize-handle-drag";
 import {
   resolveSidebarResizeHandleGeometry,
   type SidebarResizeEdge,
 } from "@/components/sidebar-resize-handle-layout";
-import { isWeb } from "@/constants/platform";
 import { usePointerCapabilities } from "@/hooks/pointer-capabilities";
 
 interface SidebarResizeHandleProps {
@@ -19,11 +19,7 @@ interface SidebarResizeHandleProps {
 
 const HIGHLIGHT_DELAY_MS = 100;
 
-const webResizeCursorStyle = isWeb
-  ? ({
-      cursor: "col-resize",
-    } as object)
-  : null;
+const resizeCursorStyle = { cursor: resolveResizeHandleCursor("horizontal") } as object;
 
 function edgeOffsetStyle(edge: SidebarResizeEdge, edgeOffset: number) {
   return edge === "left" ? { left: edgeOffset } : { right: edgeOffset };
@@ -46,7 +42,7 @@ function PointerResizeHandle({ edge, gesture, testID }: SidebarResizeHandleProps
     styles.hitArea,
     { width: geometry.width },
     edgeOffsetStyle(edge, geometry.edgeOffset),
-    webResizeCursorStyle,
+    resizeCursorStyle,
   ];
 
   const cancelHighlightTimer = useCallback(() => {

@@ -24,15 +24,9 @@ import type {
   ReplicaRowStore,
 } from "./row-store";
 
-const SERVER_ID = "cached-host";
+import { createDeferred as deferred } from "@/test-utils/deferred";
 
-function deferred(): { promise: Promise<void>; resolve(): void } {
-  let resolve!: () => void;
-  const promise = new Promise<void>((resolvePromise) => {
-    resolve = resolvePromise;
-  });
-  return { promise, resolve };
-}
+const SERVER_ID = "cached-host";
 
 class MemoryStorage implements ReplicaRowStore {
   readonly rows = new Map<string, ReplicaRow>();
@@ -522,6 +516,10 @@ describe("ReplicaCache", () => {
       "before the app received workspaces with no project",
       (checkpoint: DirectoryCheckpoint): unknown => ({ version: 3, cursors: checkpoint }),
     ],
+    [
+      "before the version-5 directory refresh",
+      (checkpoint: DirectoryCheckpoint): unknown => ({ version: 4, cursors: checkpoint }),
+    ],
   ])(
     "rejects checkpoints written %s without discarding cached rows or timelines",
     async (_era, legacyPayload) => {
@@ -559,6 +557,43 @@ describe("ReplicaCache", () => {
       );
     },
   );
+
+  it("restores a workspace and its cursor when a saved script includes tunnel status", async () => {
+    const storage = new MemoryStorage();
+    const cache = createCache(storage);
+    const workspace = normalizeWorkspaceDescriptor({
+      ...workspacePayload(),
+      scripts: [
+        {
+          scriptName: "dev",
+          type: "service",
+          hostname: "localhost",
+          port: 3000,
+          proxyUrl: null,
+          tunnel: null,
+          lifecycle: "running",
+          health: null,
+          exitCode: null,
+          terminalId: null,
+        },
+      ],
+    });
+    const checkpoint = { workspaces: { generation: "g", afterSeq: 7 } };
+    cache.commitDirectoryMutations(
+      SERVER_ID,
+      [{ kind: "workspace", type: "upsert", id: workspace.id, value: workspace }],
+      checkpoint,
+    );
+    await cache.flush();
+
+    const reopened = createCache(storage);
+    const restored = await reopened.readDirectory(SERVER_ID);
+    expect(restored.workspaces.get(workspace.id)?.scripts).toEqual(workspace.scripts);
+    expect(restored.checkpoint).toEqual(checkpoint);
+    expect((await reopened.readWorkspace(SERVER_ID, workspace.id))?.workspace.scripts).toEqual(
+      workspace.scripts,
+    );
+  });
 
   it("does nothing until an owner explicitly commits data", async () => {
     const storage = new MemoryStorage();
@@ -1421,6 +1456,12 @@ describe("ReplicaCache", () => {
   describe.each(["timeline", "directory"] as const)(
     "while another agent streams %s updates",
     (kind) => {
+      // A streaming agent has an open turn. An idle one is saved at once.
+      const streaming = (id: string): Agent => ({
+        ...agent(id),
+        status: "running",
+        turn: { phase: "open", turnId: "turn-1", startedAt: null, cancellationRequestId: null },
+      });
       async function streamingCache() {
         const storage = new MemoryStorage();
         const cache = createCache(storage);
@@ -1441,7 +1482,7 @@ describe("ReplicaCache", () => {
           } else {
             cache.commitDirectoryMutations(
               SERVER_ID,
-              [{ type: "upsert", kind: "agent", id: "agent-2", value: agent("agent-2") }],
+              [{ type: "upsert", kind: "agent", id: "agent-2", value: streaming("agent-2") }],
               { agents: { generation: "g", afterSeq: 12 + chunks } },
             );
           }
@@ -1468,7 +1509,7 @@ describe("ReplicaCache", () => {
         const { cache, expectReads } = await streamingCache();
 
         expect((await cache.readWorkspace(SERVER_ID, "workspace-1"))?.workspace.name).toBe("main");
-        expectReads(2, 1);
+        expectReads(2, 0);
         await cache.flush();
       });
 

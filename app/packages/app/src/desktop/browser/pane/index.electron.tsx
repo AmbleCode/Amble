@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { retainAttachmentForGarbageCollection } from "@/attachments/gc-retention";
 import { buildBrowserPageAttachment, READ_SELECTION_SCRIPT } from "@/attachments/browser-page";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import {
@@ -18,9 +19,10 @@ import type { BrowserAppNavigation, RenderBrowserAppControls } from "./app-contr
 import { renderSplitDisplayFrame } from "./split-display-frame";
 import { findBrowserDevicePreset } from "@getpaseo/protocol/browser-automation/device-presets";
 import { useDeviceEmulation } from "./use-device-emulation";
+import { resolvePaneSessionProfile } from "./session-profile";
 import { useDisplayFeature } from "./use-display-feature";
 import { usePreviewSizeMemory } from "./use-preview-size-memory";
-import type { PreviewSizeScope } from "@/desktop/browser/store";
+import type { BrowserRecord, PreviewSizeScope } from "@/desktop/browser/store";
 export type { BrowserAppNavigation, RenderBrowserAppControls } from "./app-controls";
 import {
   PREVIEW_TOOLBAR_CONTROL_HEIGHT,
@@ -790,6 +792,21 @@ function deviceSizeIdForViewport(viewport: BrowserViewport): DeviceSizeId | null
   );
 }
 
+/** The partition saved for this tab on this computer; undefined leaves it to the tab's route. */
+async function resolveSavedPartition(
+  browser: Pick<BrowserRecord, "profileId" | "profilePartition"> | null | undefined,
+  routedThroughHost: boolean,
+): Promise<string | undefined> {
+  if (browser?.profilePartition) return browser.profilePartition;
+  const profileId = browser?.profileId;
+  if (!profileId || profileId === "default") return undefined;
+  const profiles = getDesktopHost()?.browser?.profiles;
+  if (!profiles) throw new Error("BROWSER_PROFILE_UNAVAILABLE");
+  // A removed profile fails here on every route.
+  const identity = await resolveBrowserIdentity(profiles, profileId);
+  return routedThroughHost ? undefined : identity.partition;
+}
+
 function acquirePartitionedWebview(input: {
   browserId: string;
   serverId: string;
@@ -861,12 +878,11 @@ interface BrowserPaneChromeProps {
   handleBack: () => void;
   handleForward: () => void;
   handleRefresh: () => void;
-  setDraftUrl: (value: string) => void;
   handleUrlBarFocus: () => void;
-  handleNavigateDraftUrl: () => void;
+  handleSubmitUrlBar: () => void;
   urlInputRef: RefObject<EditingTextInputHandle | null>;
   urlInputStyle: ComponentProps<typeof TextInput>["style"];
-  draftUrl: string;
+  urlBarText: string;
   handleOpenDevTools: () => void;
   handleToggleElementSelector: () => void;
   handleToggleScreenshot: () => void;
@@ -1039,12 +1055,11 @@ export function BrowserPaneChrome({
   handleBack,
   handleForward,
   handleRefresh,
-  setDraftUrl,
   handleUrlBarFocus,
-  handleNavigateDraftUrl,
+  handleSubmitUrlBar,
   urlInputRef,
   urlInputStyle,
-  draftUrl,
+  urlBarText,
   handleOpenDevTools,
   handleToggleElementSelector,
   handleToggleScreenshot,
@@ -1119,14 +1134,14 @@ export function BrowserPaneChrome({
                 accessibilityLabel={t("workspace.browser.controls.browserUrl")}
                 autoCapitalize="none"
                 autoCorrect={false}
-                onChangeText={setDraftUrl}
                 onFocus={handleUrlBarFocus}
-                onSubmitEditing={handleNavigateDraftUrl}
+                onSubmitEditing={handleSubmitUrlBar}
                 placeholder={t("workspace.browser.controls.enterUrl")}
                 placeholderTextColor={theme.colors.foregroundMuted}
                 ref={urlInputRef}
                 style={urlInputStyle}
-                initialValue={draftUrl}
+                initialValue={urlBarText}
+                resetKey={urlBarText}
                 readOnly={Boolean(privatePartition)}
               />
             </View>
@@ -1406,18 +1421,18 @@ export function BrowserPane({
   const setBrowserViewport = useBrowserStore((state) => state.setBrowserViewport);
   const setBrowserDevice = useBrowserStore((state) => state.setBrowserDevice);
   const setBrowserRoutingMode = useBrowserStore((state) => state.setBrowserRoutingMode);
-  // Amble: private previews, named profiles and the app-only viewer keep their own session on
-  // this computer, so they are never routed through the workspace computer.
-  const keepsLocalSession = Boolean(
-    browser?.profilePartition ||
-    (browser?.profileId && browser.profileId !== "default") ||
-    renderAppControls,
+  // Amble: private previews and the app-only viewer are never routed through the workspace computer.
+  const { keepsLocalSession, profileSlug } = resolvePaneSessionProfile(
+    browser,
+    Boolean(renderAppControls),
   );
   const proxyState = useHostBrowserProxy({
     serverId,
     routingMode: keepsLocalSession ? "local" : browser?.routingMode,
-    profileSlug: browser?.profileSlug ?? "default",
+    profileSlug,
   });
+  // Each route has its own partition for a named profile; only this computer's is the saved one.
+  const routedThroughHost = proxyState.effectiveRoutingMode === "host";
   const activePartition = proxyState.kind === "ready" ? proxyState.partition : null;
   // Fullscreen changes the available space, not the selected device layout.
   const browserViewport = appViewport(renderAppControls, browser);
@@ -1440,7 +1455,6 @@ export function BrowserPane({
   const [guestRevision, setGuestRevision] = useState(0);
   const [guestReadyRevision, setGuestReadyRevision] = useState(0);
   const [profilesOpen, setProfilesOpen] = useState(false);
-  const preserveAddressDraftRef = useRef(false);
   const webviewHostRef = useRef<HTMLDivElement | null>(null);
   const webviewClipRef = useRef<HTMLElement | null>(null);
   const urlInputRef = useRef<EditingTextInputHandle | null>(null);
@@ -1522,9 +1536,9 @@ export function BrowserPane({
   // Screenshot is captured at selection time (overlay already torn down, no
   // scroll drift) and reused when the annotation card is submitted.
   const pendingScreenshotRef = useRef<AttachmentMetadata | undefined>(undefined);
-  const [draftUrl, setDraftUrl] = useState(
-    browser?.url === "about:blank" ? "" : (browser?.url ?? ""),
-  );
+  const releaseScreenshotRef = useRef<(() => void) | undefined>(undefined);
+  // The URL bar owns what is typed in it. The tab's URL replaces that text only when it changes.
+  const urlBarText = browser?.url === "about:blank" ? "" : (browser?.url ?? "");
   const workspaceAttachmentScopeKey = useMemo(
     () => buildBrowserAttachmentScopeKey({ cwd, serverId, workspaceId }),
     [cwd, serverId, workspaceId],
@@ -1566,12 +1580,6 @@ export function BrowserPane({
   );
   const browserErrorLabelsRef = useRef(browserErrorLabels);
   browserErrorLabelsRef.current = browserErrorLabels;
-
-  useEffect(() => {
-    const nextUrl = browser?.url === "about:blank" ? "" : (browser?.url ?? "");
-    urlInputRef.current?.replaceText(nextUrl);
-    setDraftUrl((current) => (current === nextUrl ? current : nextUrl));
-  }, [browser?.url]);
 
   const updateBrowserRef = useRef(updateBrowser);
   updateBrowserRef.current = updateBrowser;
@@ -1637,13 +1645,7 @@ export function BrowserPane({
     let cancelled = false;
     let cleanupGuest = () => {};
     const initializeGuest = async () => {
-      let resolvedPartition = browserRef.current?.profilePartition;
-      const savedProfileId = browserRef.current?.profileId;
-      if (!resolvedPartition && savedProfileId && savedProfileId !== "default") {
-        const profiles = getDesktopHost()?.browser?.profiles;
-        if (!profiles) throw new Error("BROWSER_PROFILE_UNAVAILABLE");
-        resolvedPartition = (await resolveBrowserIdentity(profiles, savedProfileId)).partition;
-      }
+      const resolvedPartition = await resolveSavedPartition(browserRef.current, routedThroughHost);
       if (cancelled) return;
       host.replaceChildren();
 
@@ -1708,7 +1710,6 @@ export function BrowserPane({
       const handleStopLoading = () => {
         updateBrowser(browserId, { isLoading: false });
         syncNavigationState();
-        preserveAddressDraftRef.current = false;
       };
       const handleNavigate = (event: Event) => {
         if (
@@ -1728,11 +1729,6 @@ export function BrowserPane({
           ...(normalized !== previousUrl ? { faviconUrl: null } : {}),
           lastError: null,
         });
-        if (!preserveAddressDraftRef.current)
-          setDraftUrl((current) => {
-            if (normalized === "about:blank") return "";
-            return current === normalized ? current : normalized;
-          });
         // A retained element belongs to the document being left; keep visual
         // controls from targeting a stale selector on the next page.
         setVisualControlsElement(null);
@@ -1753,8 +1749,6 @@ export function BrowserPane({
           ...(normalized !== browserRef.current?.url ? { faviconUrl: null } : {}),
           lastError: null,
         });
-        if (!preserveAddressDraftRef.current)
-          setDraftUrl((current) => (current === normalized ? current : normalized));
         setVisualControlsElement(null);
       };
       const handleTitleUpdated = (event: Event) => {
@@ -1985,7 +1979,6 @@ export function BrowserPane({
       if (!webview?.isConnected || !webview.dataset.registeredPartition) {
         // Queue navigation submitted before did-attach finishes registering the guest.
         queuedNavigationUrlRef.current = normalizedUrl;
-        setDraftUrl((current) => (current === normalizedUrl ? current : normalizedUrl));
         updateBrowserRef.current(browserIdRef.current, {
           url: normalizedUrl,
           isLoading: true,
@@ -2001,7 +1994,6 @@ export function BrowserPane({
         ...(normalizedUrl !== previousUrl ? { faviconUrl: null } : {}),
         lastError: null,
       });
-      setDraftUrl((current) => (current === normalizedUrl ? current : normalizedUrl));
       if (webview?.loadURL) {
         void webview.loadURL(normalizedUrl).catch((error: unknown) => {
           const message = getLoadUrlRejectionMessage(error, browserErrorLabels.failedToLoad);
@@ -2164,9 +2156,9 @@ export function BrowserPane({
     };
   }, [focusUrlBar, isInteractive]);
 
-  const handleNavigateDraftUrl = useCallback(() => {
-    navigate(draftUrl);
-  }, [draftUrl, navigate]);
+  const handleSubmitUrlBar = useCallback(() => {
+    navigate(urlInputRef.current?.getText() ?? "");
+  }, [navigate]);
 
   const addElementAttachment = useCallback(
     (
@@ -2330,9 +2322,13 @@ export function BrowserPane({
         return;
       }
       pendingScreenshotRef.current = undefined;
+      releaseScreenshotRef.current?.();
       setPendingSelection(selection);
       void captureElementScreenshot(selection).then((screenshot) => {
         pendingScreenshotRef.current = screenshot;
+        // Nothing refers to the picture until the annotation is submitted.
+        releaseScreenshotRef.current =
+          screenshot && retainAttachmentForGarbageCollection(screenshot.id);
         return undefined;
       });
     },
@@ -2349,12 +2345,14 @@ export function BrowserPane({
         return;
       }
       addElementAttachment(selection, annotation, screenshot);
+      releaseScreenshotRef.current?.();
     },
     [addElementAttachment, pendingSelection],
   );
 
   const cancelAnnotation = useCallback(() => {
     pendingScreenshotRef.current = undefined;
+    releaseScreenshotRef.current?.();
     setPendingSelection(null);
   }, []);
 
@@ -2789,6 +2787,11 @@ export function BrowserPane({
         Boolean(useBrowserStore.getState().browsersById[browserId]) &&
         useBrowserStore.getState().browsersById[browserId]?.profileId === browser?.profileId,
       replaceGuest: async (profile: BrowserIdentity, isCurrent) => {
+        // Through the workspace computer the tab reopens in that computer's session for the profile.
+        if (proxyState.effectiveRoutingMode === "host") {
+          updateBrowser(browserId, { profileId: profile.id, lastError: null });
+          return;
+        }
         await replaceResidentBrowserProfile({
           browserId,
           serverId,
@@ -2797,7 +2800,6 @@ export function BrowserPane({
           profile,
           isCurrent,
           onPublish: (candidate) => {
-            preserveAddressDraftRef.current = (candidate as ElectronWebview).isLoading?.() ?? true;
             setSelectorMode(null);
             setVisualControlsElement(null);
             webviewRef.current = candidate as ElectronWebview;
@@ -2806,7 +2808,7 @@ export function BrowserPane({
         });
       },
     }),
-    [browserId, serverId, workspaceId, browser],
+    [browserId, serverId, workspaceId, browser, proxyState.effectiveRoutingMode, updateBrowser],
   );
   const proxyStatus = useMemo(
     () =>
@@ -2873,12 +2875,11 @@ export function BrowserPane({
       handleBack={handleBack}
       handleForward={handleForward}
       handleRefresh={handleRefresh}
-      setDraftUrl={setDraftUrl}
       handleUrlBarFocus={handleUrlBarFocus}
-      handleNavigateDraftUrl={handleNavigateDraftUrl}
+      handleSubmitUrlBar={handleSubmitUrlBar}
       urlInputRef={urlInputRef}
       urlInputStyle={urlInputStyle}
-      draftUrl={draftUrl}
+      urlBarText={urlBarText}
       handleOpenDevTools={handleOpenDevTools}
       handleToggleElementSelector={handleToggleElementSelector}
       handleToggleScreenshot={handleToggleScreenshot}

@@ -166,6 +166,7 @@ import {
 } from "@/runtime/host-runtime";
 import {
   deleteAttachments,
+  holdSavedAttachments,
   persistAttachmentFromBlob,
   persistAttachmentFromDataUrl,
   persistAttachmentFromFileUri,
@@ -2266,28 +2267,32 @@ function ComposerContentImpl({
   );
 
   const handlePickImage = useCallback(async () => {
-    const newImages = await pickAndPersistImages({
-      pickImages,
-      persister: composerImageAttachmentPersister,
+    await holdSavedAttachments(async () => {
+      const newImages = await pickAndPersistImages({
+        pickImages,
+        persister: composerImageAttachmentPersister,
+      });
+      if (newImages.length === 0) return;
+      addImages(newImages);
     });
-    if (newImages.length === 0) return;
-    addImages(newImages);
   }, [addImages, pickImages]);
 
   const handlePasteImage = useCallback(async () => {
     try {
-      const newImages = await pickAndPersistImages({
-        pickImages: async () => {
-          const image = await readClipboardImage(Clipboard);
-          return image ? [image] : null;
-        },
-        persister: composerImageAttachmentPersister,
+      await holdSavedAttachments(async () => {
+        const newImages = await pickAndPersistImages({
+          pickImages: async () => {
+            const image = await readClipboardImage(Clipboard);
+            return image ? [image] : null;
+          },
+          persister: composerImageAttachmentPersister,
+        });
+        if (newImages.length === 0) {
+          toastErrorRef.current(t("composer.errors.noClipboardImage"));
+          return;
+        }
+        addImages(newImages);
       });
-      if (newImages.length === 0) {
-        toastErrorRef.current(t("composer.errors.noClipboardImage"));
-        return;
-      }
-      addImages(newImages);
     } catch (error) {
       console.error("[Composer] Failed to paste clipboard image:", error);
       toastErrorRef.current(t("composer.errors.pasteImageFailed"));
@@ -2297,33 +2302,32 @@ function ComposerContentImpl({
   const handleNativePasteImages = useCallback(
     (files: readonly NativePastedFile[]) => {
       setPendingNativeImagePastes((pending) => pending + 1);
-      void pickAndPersistImages({
-        pickImages: async () => {
-          const pasted = normalizeNativePastedImages(files);
-          const result = [];
-          for (const item of pasted) {
-            if (
-              item.source.kind === "file_uri" &&
-              (item.mimeType === "image/heic" || item.mimeType === "image/heif")
-            ) {
-              const converted = await normalizePickedImageAssets([
-                { uri: item.source.uri, mimeType: item.mimeType, fileName: item.fileName },
-              ]);
-              result.push(...converted);
-            } else {
-              result.push(item);
+      void holdSavedAttachments(async () => {
+        const newImages = await pickAndPersistImages({
+          pickImages: async () => {
+            const pasted = normalizeNativePastedImages(files);
+            const result = [];
+            for (const item of pasted) {
+              if (
+                item.source.kind === "file_uri" &&
+                (item.mimeType === "image/heic" || item.mimeType === "image/heif")
+              ) {
+                const converted = await normalizePickedImageAssets([
+                  { uri: item.source.uri, mimeType: item.mimeType, fileName: item.fileName },
+                ]);
+                result.push(...converted);
+              } else {
+                result.push(item);
+              }
             }
-          }
-          return result;
-        },
-        persister: composerImageAttachmentPersister,
+            return result;
+          },
+          persister: composerImageAttachmentPersister,
+        });
+        if (newImages.length > 0) {
+          addImages(newImages);
+        }
       })
-        .then((newImages) => {
-          if (newImages.length > 0) {
-            addImages(newImages);
-          }
-          return undefined;
-        })
         .catch((error) => {
           console.error("[Composer] Failed to persist pasted image:", error);
           toastErrorRef.current(t("composer.errors.pasteImageFailed"));
@@ -2397,11 +2401,13 @@ function ComposerContentImpl({
         if (!media) return;
         setCapturePending(kind);
         try {
-          const images = await pickAndPersistImages({
-            pickImages: async () => media.images,
-            persister: composerImageAttachmentPersister,
+          await holdSavedAttachments(async () => {
+            const images = await pickAndPersistImages({
+              pickImages: async () => media.images,
+              persister: composerImageAttachmentPersister,
+            });
+            if (images.length > 0) addImages(images);
           });
-          if (images.length > 0) addImages(images);
           await uploadSelectedFiles(media.files);
         } finally {
           await media.dispose?.();

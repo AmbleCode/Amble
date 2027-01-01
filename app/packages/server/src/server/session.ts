@@ -4424,7 +4424,9 @@ export class Session {
       if (this.isCleanedUp) {
         return;
       }
-      await this.workspaceObservation.reconcileNow();
+      // Not awaited: the registry write resolves only after every session's listener, and clients
+      // already have the update. An observation pass can take as long as its slowest read.
+      this.workspaceObservation.scheduleReconcile({ immediate: true });
     } catch (error) {
       this.sessionLogger.warn(
         { err: error, workspaceId: mutation.workspaceId, mutationKind: mutation.kind },
@@ -10347,8 +10349,6 @@ export class Session {
           error: null,
         },
       });
-
-      await this.emitWorkspaceUpdatesForWorkspaceIds([workspaceId]);
     } catch (error) {
       this.sessionLogger.error(
         { err: error, workspaceId, requestId },
@@ -11779,12 +11779,30 @@ export class Session {
       );
     }
   }
+  /**
+   * Resumes an idle-collected agent under this connection's provider access. The manager would
+   * otherwise resume it without that check, and the file authorizer needs its live directory.
+   * Missing and archived agents are left for the rewind to refuse.
+   */
+  private async loadCollectedAgentForRewind(agentId: string): Promise<void> {
+    if (this.agentManager.getAgent(agentId)) return;
+    const record = await this.agentStorage.get(agentId);
+    if (!record || record.archivedAt) return;
+    await ensureUnarchivedAgentLoaded(agentId, {
+      agentManager: this.agentManager,
+      agentStorage: this.agentStorage,
+      initializationAdmission: this.remoteProviderInitializationAdmission(),
+      logger: this.sessionLogger,
+    });
+  }
+
   private async handleAgentRewindRequest(
     msg: Extract<SessionInboundMessage, { type: "agent.rewind.request" }>,
     source?: object,
   ): Promise<void> {
     const progress: RewindApplyProgress = { written: 0, unknown: false };
     try {
+      await this.loadCollectedAgentForRewind(msg.agentId);
       this.assertAgentProviderAllowed(msg.agentId);
       this.rewindInitiators.set(msg.agentId, source);
       const authorize = this.rewindFileAuthorizer(msg.agentId);

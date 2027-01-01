@@ -34,6 +34,8 @@ describe("orphan browser profile partition cleanup", () => {
       await seed(dir, "paseo-browser");
       await seed(dir, "amble-browser-profile-not-a-uuid");
       await seed(dir, "other-feature");
+      await seed(dir, `paseo-browser-host-${"a".repeat(16)}-profile-${KEPT}`);
+      await seed(dir, `paseo-browser-host-${"a".repeat(16)}-profile-${ORPHAN}`);
       await writeFile(
         join(dir, `amble-browser-profile-${"4".repeat(8)}-4444-4444-8444-444444444444`),
         "file",
@@ -41,7 +43,7 @@ describe("orphan browser profile partition cleanup", () => {
 
       const removed = await removeOrphanBrowserProfilePartitions(dir, new Set(["default", KEPT]));
 
-      expect(removed).toBe(2);
+      expect(removed).toBe(3);
       expect((await readdir(dir)).sort()).toEqual(
         [
           `amble-browser-profile-${KEPT}`,
@@ -49,6 +51,7 @@ describe("orphan browser profile partition cleanup", () => {
           "amble-browser-profile-not-a-uuid",
           "other-feature",
           "paseo-browser",
+          `paseo-browser-host-${"a".repeat(16)}-profile-${KEPT}`,
         ].sort(),
       );
       expect(await readdir(join(dir, `amble-browser-profile-${KEPT}`, "Network"))).toEqual([

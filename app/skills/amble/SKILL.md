@@ -137,7 +137,7 @@ amble-foundation script stop <name> [--cwd <path> | --workspace <workspace-id>]
 
 ## Agents
 
-**`create_agent`** — required: `title`, `initialPrompt`. Top-level creation and creation on another host also require an explicit `provider/model` (for example `codex/gpt-5.4`). Agent-scoped creation on your own host may omit `provider` to use configured helpers or inherit the caller's known provider/model when none are enabled. A provider-only request selects that provider's least busy saved helper when configured; do not guess an unknown model. Optional: `workspaceId`, `detached`, `subscribe`, `settings`, `labels`. Returns `{ agentId, workspaceId, … }`.
+**`create_agent`** — required: `title`, `initialPrompt`. Top-level creation and creation on another host also require an explicit `<provider>/<model>` from the available providers and models. Agent-scoped creation on your own host may omit `provider` to use configured helpers or inherit the caller's known provider/model when none are enabled. A provider-only request selects that provider's least busy saved helper when configured; do not guess an unknown model. Optional: `workspaceId`, `detached`, `subscribe`, `settings`, `labels`. Returns `{ agentId, workspaceId, … }`.
 
 Initial runtime settings live under `settings`: `modeId`, `thinkingOptionId`, and provider-specific `features`. Agent profiles are the preferred source for these values. For Codex fast mode, pass `settings: { features: { "fast_mode": true } }` when creating the agent.
 
@@ -240,8 +240,9 @@ The CLI and tools use the same ownership semantics even where their syntax diffe
 amble-foundation workspace create --isolation worktree --mode branch-off --new-branch fix-x --base origin/main
 amble-foundation workspace create --isolation worktree --mode checkout-branch --branch existing-work
 amble-foundation workspace create --isolation worktree --mode checkout-pr --pr-number 42
-amble-foundation run --provider codex/gpt-5.4 --mode full-access --workspace <workspace-id> "<prompt>"
-amble-foundation run --provider codex/gpt-5.4 --mode full-access --new-workspace worktree --worktree-mode branch-off --new-branch fix-x --base origin/main "<prompt>"
+amble-foundation run --provider <provider>/<model> --workspace <workspace-id> "<prompt>"
+amble-foundation run --provider <provider>/<model> --new-workspace worktree --worktree-mode branch-off --new-branch fix-x --base origin/main "<prompt>"
+amble-foundation run --provider <provider> --workspace <workspace-id> "<prompt>"
 amble-foundation send <agent-id> "<follow-up>"
 amble-foundation ls
 amble-foundation schedule create --cron "*/15 * * * *" "ping main build"

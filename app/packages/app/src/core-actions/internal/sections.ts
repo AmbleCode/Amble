@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { whenMatchesPlatform, type DisplayPlatform, type EffectiveKeybinding } from "@/keyboard";
 import type { ShortcutKey } from "@/utils/format-shortcut";
 import { chordStringToShortcutKeys } from "@/keyboard/shortcut-string";
@@ -145,6 +146,10 @@ const SHORTCUT_SECTIONS: readonly ShortcutSectionDefinition[] = [
       {
         actionId: "paseo/workspace.pane.move-tab.down",
         labelKey: "settings.shortcuts.help.moveTabDown",
+      },
+      {
+        actionId: "paseo/workspace.pane.maximize.toggle",
+        labelKey: "settings.shortcuts.help.toggleMaximizePane",
       },
       { actionId: "paseo/workspace.pane.close", labelKey: "settings.shortcuts.help.closePane" },
     ],
