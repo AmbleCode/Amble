@@ -22,6 +22,8 @@ export const LOOK_EVERY_MS: Record<LookEvery, number> = {
 const TICK_MS = 10 * 60_000;
 /** Bots woken per tick, so a host with many Bots spreads a slot over its window. */
 const PER_TICK = 3;
+/** The ledger entry counting the looks started today, as `<day>=<count>`. */
+const COUNT_KEY = "#today";
 const MAX_LEDGER = 2000;
 export const LOOK_AUDIT_ACTION = "proactive.look";
 export const LOOK_PREFIX = "[PROACTIVE LOOK]";
@@ -104,11 +106,18 @@ function isDue(mark: string | undefined, plan: LookPlan, now: Date): boolean {
   return !Number.isFinite(last) || now.getTime() - last >= LOOK_EVERY_MS[plan.every];
 }
 
+/** How many looks have started on `day`. */
+function startedOn(marks: Record<string, string>, day: string): number {
+  const [at, count] = marks[COUNT_KEY]?.split("=") ?? [];
+  return at === day ? Number(count) || 0 : 0;
+}
+
 /**
  * Starts a look on each Bot at most once per day and slot, inside that slot's window, when the
  * person has left looks on. A look is one ordinary turn on the Bot's own conversation, audited and
  * admitted like any other prompt; it needs the person's settings to name the slot and never wakes a
- * Bot that is busy, unauthorized or while the Bots runtime is paused. Quiet hours skip the pass.
+ * Bot that is busy, unauthorized or while the Bots runtime is paused. Quiet hours skip the pass, and
+ * the person's daily limit, when they set one, ends the day's looks across all Bots.
  */
 export function createProactiveLooks(
   ports: ProactiveLooksPorts,
@@ -168,17 +177,24 @@ export function createProactiveLooks(
     try {
       const now = ports.now();
       if (ports.inQuietHours?.()) return 0;
-      const plan = planFor(await ports.readSettings(), now);
+      const settings = await ports.readSettings();
+      const plan = planFor(settings, now);
       if (!plan) return 0;
       await ports.assertRuntimeRunning();
       const marks = await load();
+      const day = dayKey(now);
+      const limit = settings.dailyLookLimit ?? Number.POSITIVE_INFINITY;
       for (const botId of await ports.listBotIds()) {
-        if (disposed || woken >= PER_TICK) break;
+        if (disposed || woken >= PER_TICK || startedOn(marks, day) >= limit) break;
         if (!isDue(marks[botId], plan, now)) continue;
         if (!(await ports.authorize(botId)) || !(await ports.canAdmitTurn(botId))) continue;
         marks[botId] = plan.stamp;
         await save();
-        if (await look(botId, plan)) woken += 1;
+        if (await look(botId, plan)) {
+          woken += 1;
+          marks[COUNT_KEY] = `${day}=${startedOn(marks, day) + 1}`;
+          await save();
+        }
       }
     } catch (error) {
       ports.diagnostic("BOT_PROACTIVE_LOOK_SKIPPED", { error: String(error) });

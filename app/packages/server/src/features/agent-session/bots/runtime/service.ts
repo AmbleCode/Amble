@@ -299,16 +299,18 @@ export class BotsRuntimeService {
     if (!store) throw new BotsRuntimeError("BOT_RUNTIME_UNAVAILABLE");
     const request = parsed.data;
     let paused: string[];
+    let until: Record<string, number>;
     try {
       paused =
         request.action === "set_bot_paused"
-          ? await store.set(request.dotId, request.paused)
+          ? await store.set(request.dotId, request.paused, request.until)
           : await store.list();
+      until = await store.ends();
     } catch {
       throw new BotsRuntimeError("BOT_RUNTIME_UNAVAILABLE");
     }
     await this.authorize(access, signal);
-    return { type: "bot_pauses", paused };
+    return { type: "bot_pauses", paused, until };
   }
 
   /**

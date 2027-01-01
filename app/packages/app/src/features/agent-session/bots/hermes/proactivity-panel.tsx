@@ -12,6 +12,7 @@ import { runFrequencyLabel } from "../bot-dock/run-frequency";
 import type { BotsHermesClient } from "./client";
 import { LOOK_CHOICES, lookChoiceOf, lookSettingsOf, type LookChoice } from "./look-choice";
 
+const DAILY_LIMITS = [1, 3, 5, 10, 20, 50];
 const toLines = (items: readonly string[]) => items.join("\n");
 // Comma, semicolon and their full-width and Arabic forms.
 const SEPARATORS = /[,;，；、،؛]/;
@@ -103,6 +104,20 @@ export function BotProactivityPanel({ client }: { client: BotsHermesClient }) {
     () => LOOK_CHOICES.map((value) => ({ id: value, value, label: choiceLabel(value) })),
     [choiceLabel],
   );
+  const limitLabel = useCallback(
+    (limit: number | null | undefined) => (limit ? String(limit) : t("botsProactivity.noLimit")),
+    [t],
+  );
+  // "0" stands for no limit; a saved number outside the list still shows as itself.
+  const limitOptions = useMemo<SelectFieldOption<string>[]>(
+    () =>
+      [null, ...DAILY_LIMITS].map((limit) => ({
+        id: String(limit ?? 0),
+        value: String(limit ?? 0),
+        label: limitLabel(limit),
+      })),
+    [limitLabel],
+  );
   const lookChoice = settings ? lookChoiceOf(settings) : null;
   // A mix of times that only a Bot could have saved has no row; show its parts instead.
   const lookDisplay = useMemo(() => {
@@ -139,6 +154,25 @@ export function BotProactivityPanel({ client }: { client: BotsHermesClient }) {
           triggerTestID="bot-proactivity-look-button"
         />
       </PanelRow>
+      {/* A computer that keeps no limit sends none, and gets no row. */}
+      {settings && settings.dailyLookLimit !== undefined ? (
+        <PanelRow>
+          <SelectField
+            label={t("botsProactivity.dailyLimit")}
+            hint={t("botsProactivity.dailyLimitHint")}
+            size="sm"
+            value={String(settings.dailyLookLimit ?? 0)}
+            selectedDisplay={{ label: limitLabel(settings.dailyLookLimit) }}
+            options={limitOptions}
+            onChange={(value) => void save({ dailyLookLimit: Number(value) || null })}
+            placeholder={t("botsProactivity.noLimit")}
+            emptyText={t("botsProactivity.noLimit")}
+            disabled={busy || !settings.enabled}
+            testID="bot-proactivity-limit"
+            triggerTestID="bot-proactivity-limit-button"
+          />
+        </PanelRow>
+      ) : null}
       <PanelRow>
         <Field label={t("botsProactivity.wants")}>
           <FormTextInput

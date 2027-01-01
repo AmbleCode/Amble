@@ -37,11 +37,22 @@ export type BotRuntimeResult = z.infer<typeof BotRuntimeResultSchema>;
 export const BotPausesSchema = z.object({
   type: z.literal("bot_pauses"),
   paused: z.array(Id).max(2048),
+  /**
+   * When each timed pause ends, in epoch milliseconds. A host that sends this takes `until` on
+   * `set_bot_paused`; without it a pause has no end time.
+   */
+  until: z.record(z.string(), z.number().int().positive()).optional(),
 });
 export type BotPauses = z.infer<typeof BotPausesSchema>;
 export const BotPauseRequestSchema = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("pause_list") }),
-  z.strictObject({ action: z.literal("set_bot_paused"), dotId: Id, paused: z.boolean() }),
+  z.strictObject({
+    action: z.literal("set_bot_paused"),
+    dotId: Id,
+    paused: z.boolean(),
+    /** Sent only to a host whose replies carry `until`. */
+    until: z.number().int().safe().positive().optional(),
+  }),
 ]);
 export type BotPauseRequest = z.infer<typeof BotPauseRequestSchema>;
 export const isBotPauseRequest = (request: { action: string }): request is BotPauseRequest =>
