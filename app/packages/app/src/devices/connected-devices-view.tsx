@@ -36,6 +36,7 @@ import {
 } from "./device-display";
 import { DaemonPasswordSheet } from "./daemon-password-sheet";
 import { permissionItems } from "./permission-names";
+import { RelaySwitchRow, useRelaySwitchSupported } from "./relay-switch-row";
 import { formatConnectedDuration, summarizePermissions } from "./scope-summary";
 
 const UPDATES_DOCS_URL = "https://www.amblecode.com/docs/updates.html";
@@ -546,6 +547,20 @@ function DevicesAccessSection({
   );
 }
 
+/** The Relay switch. Choosing a relay link turns it on; this is where to turn it off. */
+function DevicesRelaySection({ serverId, isOnline }: { serverId: string; isOnline: boolean }) {
+  const { t } = useTranslation();
+  const supported = useRelaySwitchSupported(serverId);
+  if (!isOnline || !supported) return null;
+  return (
+    <SettingsSection title={t("devices.relay.title")}>
+      <SettingsCard testID="devices-relay-card">
+        <RelaySwitchRow serverId={serverId} />
+      </SettingsCard>
+    </SettingsSection>
+  );
+}
+
 /** `children` is the pairing section, which draws the list once it can manage paired devices. */
 export function ConnectedDevicesView({
   serverId,
@@ -633,6 +648,7 @@ export function ConnectedDevicesView({
     <DeviceListContext.Provider value={page}>
       <View>
         <DevicesAccessSection serverId={serverId} isOnline={isOnline} serverInfo={serverInfo} />
+        <DevicesRelaySection serverId={serverId} isOnline={isOnline} />
         {claims ? null : (
           <>
             <ClientsOnlyList

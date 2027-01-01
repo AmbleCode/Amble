@@ -12,6 +12,16 @@ import { useSessionStore } from "@/stores/session-store";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import { RelayRow } from "./relay-row";
 
+/** Whether this computer can turn Relay on or off from here. */
+export function useRelaySwitchSupported(serverId: string): boolean {
+  // COMPAT(relayControls): added in v0.2.10, remove gate after 2027-06-30.
+  // COMPAT(relayConfig): added in v0.2.6, remove gate after 2027-01-31.
+  return useSessionStore((state) => {
+    const features = state.sessions[serverId]?.serverInfo?.features;
+    return features?.relayControls === true || features?.relayConfig === true;
+  });
+}
+
 /** Turns a computer's Relay connection on or off. A row in a `SettingsCard`. */
 export function RelaySwitchRow({ serverId }: { serverId: string }) {
   // COMPAT(relayControls): added in v0.2.10, remove gate after 2027-06-30.
