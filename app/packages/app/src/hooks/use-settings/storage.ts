@@ -152,6 +152,8 @@ export interface AppSettings {
   sidebarIconOrder: string[];
   /** 1 once Computers has been moved to the front of a saved order; later moves are kept. */
   sidebarIconOrderRevision: number;
+  /** Icons the person keeps behind More; the others take the bottom row while there is room. */
+  sidebarIconsInMore: string[];
   /** How usage reads and which windows the sidebar summary shows. */
   usage: UsagePreferences;
   showThinking: boolean;
@@ -257,6 +259,7 @@ export const DEFAULT_CLIENT_SETTINGS: AppSettings = {
   sidebarFooterItems: [],
   sidebarIconOrder: [],
   sidebarIconOrderRevision: 1,
+  sidebarIconsInMore: [],
   usage: DEFAULT_USAGE_PREFERENCES,
   showThinking: true,
   autoExpandReasoning: false,
@@ -422,6 +425,7 @@ const StoredAppSettingsSchema = z
     sidebarFooterItems: z.array(z.object({ key: z.string(), visible: z.boolean() })).catch([]),
     sidebarIconOrder: z.array(z.string()).catch([]),
     sidebarIconOrderRevision: z.number().optional().catch(undefined),
+    sidebarIconsInMore: z.array(z.string()).catch([]),
     usage: UsagePreferencesSchema,
     showThinking: z.boolean().catch(true),
     autoExpandReasoning: z.boolean().catch(false),

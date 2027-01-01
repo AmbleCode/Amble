@@ -3,7 +3,10 @@ import { useAppSettings } from "@/hooks/use-settings";
 import { applyIconOrder, mergeIconOrder, moveIcon } from "@/sidebar-nav/icon-order";
 import type { SidebarIconEntry } from "./entry";
 
-/** The row's icons in the person's saved order, the way to move one, and the reorder sheet. */
+/**
+ * The row's icons in the person's saved order, which of them they keep behind More, the ways to
+ * change both, and the sheet for it.
+ */
 export function useOrderedEntries(entries: readonly SidebarIconEntry[]) {
   const { settings, updateSettings } = useAppSettings();
   const saved = settings.sidebarIconOrder;
@@ -27,8 +30,19 @@ export function useOrderedEntries(entries: readonly SidebarIconEntry[]) {
     },
     [ordered, updateSettings],
   );
+  const savedInMore = settings.sidebarIconsInMore;
+  const inMore = useMemo(() => new Set(savedInMore), [savedInMore]);
+  const showOnBar = useCallback(
+    (key: string, shown: boolean) => {
+      void updateSettings((current) => {
+        const rest = current.sidebarIconsInMore.filter((entry) => entry !== key);
+        return { sidebarIconsInMore: shown ? rest : [...rest, key] };
+      });
+    },
+    [updateSettings],
+  );
   const [reordering, setReordering] = useState(false);
   const startReordering = useCallback(() => setReordering(true), []);
   const stopReordering = useCallback(() => setReordering(false), []);
-  return { ordered, move, reordering, startReordering, stopReordering };
+  return { ordered, move, inMore, showOnBar, reordering, startReordering, stopReordering };
 }

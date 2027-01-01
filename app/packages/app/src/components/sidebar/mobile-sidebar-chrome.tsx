@@ -224,7 +224,8 @@ export function MobileSidebarDock({
     onBeforeNavigate: closeSidebar,
     hosts: entryActions,
   });
-  const { ordered, move, reordering, startReordering, stopReordering } = useOrderedEntries(entries);
+  const { ordered, move, inMore, showOnBar, reordering, startReordering, stopReordering } =
+    useOrderedEntries(entries);
   const [width, setWidth] = useState(0);
   const measure = useCallback(
     (event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width),
@@ -232,18 +233,19 @@ export function MobileSidebarDock({
   );
   // Items that cannot be one icon are rows of the More sheet.
   const icons = ordered.filter((entry) => !entry.row);
+  const pinned = icons.filter((entry) => !inMore.has(entry.key));
   const [moreOpen, setMoreOpen] = useState(false);
   const [displayOpen, setDisplayOpen] = useState(false);
   const split = splitSidebarIconRow({
     width,
     slot: DOCK_SLOT,
-    icons: icons.length,
+    icons: pinned.length,
     fixed: 1,
     help: false,
     // The sheet also holds what has no icon, so the caret always shows.
     alwaysOverflow: true,
   });
-  const inline = icons.slice(0, split.inline);
+  const inline = pinned.slice(0, split.inline);
   const shownInline = new Set(inline.map((entry) => entry.key));
   const overflow = ordered.filter((entry) => !shownInline.has(entry.key));
   const showNew = items.some((item) => item.key === "new-workspace" && item.visible);
@@ -402,7 +404,7 @@ export function MobileSidebarDock({
             ) : null,
           )}
           <MenuItem testID="sidebar-reorder" leading={controls.reorder} onSelect={startReordering}>
-            {t("quickAccess.reorderIcons")}
+            {t("quickAccess.customizeBar")}
           </MenuItem>
         </MenuSurface>
       </MenuRoot>
@@ -414,7 +416,9 @@ export function MobileSidebarDock({
       <ReorderIconsSheet
         visible={reordering}
         items={icons}
+        inMore={inMore}
         onMove={move}
+        onShowOnBar={showOnBar}
         onClose={stopReordering}
       />
     </View>

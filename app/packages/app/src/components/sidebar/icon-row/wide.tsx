@@ -61,7 +61,8 @@ export function SidebarIconRow({
     onBeforeNavigate,
     hosts,
   });
-  const { ordered, move, reordering, startReordering, stopReordering } = useOrderedEntries(entries);
+  const { ordered, move, inMore, showOnBar, reordering, startReordering, stopReordering } =
+    useOrderedEntries(entries);
   const { signedIn } = useAccountIdentity();
   const pathname = usePathname();
   const activeWorkspace = useActiveWorkspaceSelection();
@@ -80,15 +81,17 @@ export function SidebarIconRow({
   // Items that cannot be one icon keep their rows, above the line of icons.
   const rows = ordered.flatMap((entry) => entry.row ?? []);
   const icons = ordered.filter((entry) => !entry.row);
+  const pinned = icons.filter((entry) => !inMore.has(entry.key));
 
   const split = splitSidebarIconRow({
     width,
     slot: footerControlSize,
-    icons: icons.length,
+    icons: pinned.length,
     fixed: besideBar ? 0 : 1,
     help: !besideBar && !signedIn,
+    alwaysOverflow: pinned.length < icons.length,
   });
-  const inline = icons.slice(0, split.inline);
+  const inline = pinned.slice(0, split.inline);
   const byKey = new Map(inline.map((entry) => [entry.key, entry]));
   const settingsLabel = t("sidebar.actions.settings");
 
@@ -120,7 +123,7 @@ export function SidebarIconRow({
         {split.helpInline ? <SidebarHelpMenu /> : null}
         {split.overflow && width > 0 ? (
           <OverflowMenu
-            entries={icons.slice(split.inline)}
+            entries={icons.filter((entry) => !byKey.has(entry.key))}
             help={!besideBar && !signedIn && !split.helpInline}
             onReorder={startReordering}
           />
@@ -143,7 +146,9 @@ export function SidebarIconRow({
       <ReorderIconsSheet
         visible={reordering}
         items={icons}
+        inMore={inMore}
         onMove={move}
+        onShowOnBar={showOnBar}
         onClose={stopReordering}
       />
     </View>
@@ -195,7 +200,7 @@ function OverflowMenu({
         ) : null}
         <DropdownMenuSeparator />
         <DropdownMenuItem testID="sidebar-reorder" leading={reorderLeading} onSelect={onReorder}>
-          {t("quickAccess.reorderIcons")}
+          {t("quickAccess.customizeBar")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
