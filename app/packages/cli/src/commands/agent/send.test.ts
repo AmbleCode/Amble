@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { buildNoWaitResult } from "./send.js";
 
@@ -16,6 +17,24 @@ describe("buildNoWaitResult", () => {
       status: "queued",
       activeTurnBehavior: "steer",
       message: "The agent is idle, so your message starts a turn now.",
+    });
+  });
+
+  it("reports dispatched disposition and post-attempt guidance when not queued", () => {
+    expect(
+      buildNoWaitResult(agentId, {
+        disposition: "steered",
+        activeTurnBehavior: "steer",
+        guidance:
+          "Steered the running turn. The agent reads your message at its next step and keeps working.",
+      }),
+    ).toEqual({
+      agentId,
+      status: "sent",
+      disposition: "steered",
+      activeTurnBehavior: "steer",
+      message:
+        "Steered the running turn. The agent reads your message at its next step and keeps working.",
     });
   });
 

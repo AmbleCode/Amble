@@ -1,12 +1,5 @@
 // Portions Copyright (c) 2026 Lovecast Inc. MIT License. See README.md.
 
-/** Repo-root convention file naming gitignored paths to copy into each new worktree. */
-export const WORKTREE_INCLUDE_FILE = ".worktreeinclude";
-
-/** Bound the work one include file can request; larger files are reported and ignored. */
-export const MAX_WORKTREE_INCLUDE_FILE_BYTES = 256 * 1024;
-export const MAX_WORKTREE_INCLUDE_ENTRIES = 1000;
-
 /** Bound the reviewed shared-directory list and one copied tree. */
 export const MAX_WORKTREE_SHARED_DIRECTORIES = 100;
 export const MAX_WORKTREE_COPY_ENTRIES = 50_000;
@@ -46,9 +39,6 @@ export interface WorktreeBootstrapEntryResult {
 }
 
 export type WorktreeBootstrapWarningCode =
-  | "include_file_invalid"
-  | "include_file_too_large"
-  | "include_entry_limit"
   | "invalid_shared_directories"
   | "shared_directory_limit"
   | "invalid_shared_directory"
@@ -63,10 +53,6 @@ export interface WorktreeBootstrapWarning {
 }
 
 export interface WorktreeBootstrapReport {
-  includeFile: {
-    present: boolean;
-    declaredEntries: number;
-  };
   entries: WorktreeBootstrapEntryResult[];
   warnings: WorktreeBootstrapWarning[];
   counts: {
@@ -84,7 +70,6 @@ export interface WorktreeBootstrapConfig {
 
 export function createEmptyWorktreeBootstrapReport(): WorktreeBootstrapReport {
   return {
-    includeFile: { present: false, declaredEntries: 0 },
     entries: [],
     warnings: [],
     counts: { copied: 0, linked: 0, skipped: 0, failed: 0 },

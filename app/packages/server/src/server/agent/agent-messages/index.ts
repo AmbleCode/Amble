@@ -15,9 +15,12 @@ export {
   createAgentMessageDelivery,
   QUEUED_MODE_ACTOR_UNVERIFIED,
   QueuedModeActorUnverifiedError,
+  projectAgentMessageReceipt,
   RECIPIENT_CLOSURE_REASONS,
   type AgentMessageDelivery,
+  type AgentMessageReceipt,
   type AgentMessageRemovalReason,
+  type ProjectedAgentMessageReceipt,
   type RecipientClosureReason,
   type RecipientStartupStatus,
 } from "./delivery.js";

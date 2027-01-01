@@ -1827,10 +1827,9 @@ test("worktree includes reach the first agent without copying tracked or unignor
       cwd: nested.workspace!.workspaceDirectory,
       workspaceId: nested.workspace!.id,
     });
-    // The native worktree bootstrap runs first and copies `.env` from the primary checkout; the
-    // plugin then fills the other `.worktreeinclude` matches from the source worktree.
+    // The plugin copies the `.worktreeinclude` matches from the source worktree.
     expect(JSON.parse(await readFile(observed, "utf8"))).toEqual([
-      "SECRET=source",
+      "SECRET=worktree",
       "worktree config",
       "git version",
     ]);

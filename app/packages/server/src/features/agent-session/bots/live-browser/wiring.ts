@@ -147,6 +147,7 @@ export function createBotsLiveBrowserWiring(deps: BotsLiveBrowserWiringDeps) {
     clearAttention: deps.clearAttention,
   });
   const api = {
+    activity,
     control,
     session,
     host,

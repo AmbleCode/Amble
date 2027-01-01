@@ -22,17 +22,19 @@ const mutedIcon = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
 interface AgentBrowserPreviewProps {
   serverId: string;
   agentId: string;
+  /** A tab another card already shows, such as a web preview's. */
+  exceptBrowserId?: string | null;
 }
 
 /**
  * The live picture of the browser an agent is driving, above its composer (ADR-0362). Stop stays the
  * composer's own. Hiding it lasts until the run ends.
  */
-export function AgentBrowserPreview({ serverId, agentId }: AgentBrowserPreviewProps) {
-  return <ConnectedPreview key={`${serverId}:${agentId}`} serverId={serverId} agentId={agentId} />;
+export function AgentBrowserPreview(props: AgentBrowserPreviewProps) {
+  return <ConnectedPreview key={`${props.serverId}:${props.agentId}`} {...props} />;
 }
 
-function ConnectedPreview({ serverId, agentId }: AgentBrowserPreviewProps) {
+function ConnectedPreview({ serverId, agentId, exceptBrowserId }: AgentBrowserPreviewProps) {
   const running = useAgentRunning(serverId, agentId);
   const view = useAgentBrowserView(serverId, agentId);
   const [hidden, setHidden] = useState(false);
@@ -40,7 +42,7 @@ function ConnectedPreview({ serverId, agentId }: AgentBrowserPreviewProps) {
   useEffect(() => {
     if (!running) setHidden(false);
   }, [running]);
-  if (!view || hidden) return null;
+  if (!view || hidden || view.browserId === exceptBrowserId) return null;
   return <PreviewCard view={view} onHide={hide} />;
 }
 

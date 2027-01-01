@@ -237,11 +237,12 @@ async function captureLocalModels(page: Page, form: Form): Promise<void> {
   } else {
     await page.getByTestId("ai-agents-tab-agentSoftware").click();
   }
-  const entry = visible(page, "local-models-entry");
-  await expect(entry).toBeVisible({ timeout: 90_000 });
+  const addProvider = visible(page, "browse-agent-catalog");
+  await expect(addProvider).toBeVisible({ timeout: 90_000 });
   if (form === "desktop") await shoot(page, "local-models-settings-desktop");
 
-  await entry.click();
+  await addProvider.click();
+  await visible(page, "add-provider-kind-local").click();
   await expect(visible(page, "local-models-sheet")).toBeVisible({ timeout: 30_000 });
   // Discovery, the saved list, or the honest empty state — whichever the
   // connected host actually answers with.

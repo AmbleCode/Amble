@@ -59,6 +59,7 @@ import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
 import { agentDesktopPreviewResources } from "./agent-desktop-preview";
+import { agentAppPreviewResources } from "./agent-app-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
@@ -142,6 +143,7 @@ export const jaLocalePorted = {
   botsTeach: botsTeachResources["ja"],
   agentBrowserPreview: agentBrowserPreviewResources["ja"],
   agentDesktopPreview: agentDesktopPreviewResources["ja"],
+  agentAppPreview: agentAppPreviewResources["ja"],
   browserAgentAccess: browserAgentAccessResources["ja"],
   browserPressGuard: browserPressGuardResources["ja"],
   browserPage: browserPageResources["ja"],

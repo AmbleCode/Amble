@@ -2,7 +2,6 @@ import ollamaInstall from "./assets/ollama-install.png";
 import ollamaReply from "./assets/ollama-reply.png";
 import llamaRelease from "./assets/llama-release.png";
 import llamaChat from "./assets/llama-chat.png";
-import ambleSettings from "./assets/amble-settings.png";
 import ambleDiscover from "./assets/amble-discover.png";
 import ambleUse from "./assets/amble-use.png";
 import ambleManual from "./assets/amble-manual.png";
@@ -30,11 +29,6 @@ export const localModelScreenshots = {
     source: source(llamaChat),
     aspectRatio: 1600 / 900,
     alt: "llama.cpp browser chat returns three ideas for organizing a reading list.",
-  },
-  "amble-settings": {
-    source: source(ambleSettings),
-    aspectRatio: 1600 / 1066,
-    alt: "Full Amble window: Providers settings with the Local models button below the provider list.",
   },
   "amble-discover": {
     source: source(ambleDiscover),

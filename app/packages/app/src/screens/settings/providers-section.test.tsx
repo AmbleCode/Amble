@@ -118,7 +118,6 @@ vi.mock("@/features/models/remote-models", () => ({
 }));
 
 vi.mock("@/features/providers/provider-setup", () => ({
-  LocalModelHelp: () => <button type="button">Set up a local model</button>,
   useLocalModels: () => ({ open: () => {}, sheets: null }),
   ProviderSetupSheet: ({ provider }: { provider: string }) => (
     <div data-testid="setup-provider">{provider}</div>
@@ -936,7 +935,7 @@ describe("ProvidersSection", () => {
     },
   );
 
-  it("shows Local models with Providers and keeps Connections focused on model accounts", () => {
+  it("keeps Connections focused on model accounts", () => {
     act(() =>
       root?.render(
         <ToastApiProvider api={toastApi}>
@@ -944,9 +943,7 @@ describe("ProvidersSection", () => {
         </ToastApiProvider>,
       ),
     );
-    expect(container?.textContent).toContain("Set up a local model");
     act(() => root?.render(<ProviderConnectionsSection serverId="server-1" />));
-    expect(container?.textContent).not.toContain("Set up a local model");
     expect(container?.querySelector('[data-testid="direct-provider-connections"]')).not.toBeNull();
     expect(container?.querySelector('[data-testid="remote-models"]')).toBeNull();
     // The Routing gateway accounts left with the removed provider; managed-AI screening consent is retired.
@@ -955,12 +952,6 @@ describe("ProvidersSection", () => {
     expect(container?.querySelector('[data-testid="gateway-accounts-disclosure"]')).toBeNull();
     expect(container?.textContent).not.toContain("Manage gateway sign-ins, keys, endpoints");
     expect(container?.querySelector('[data-testid="routing-model-providers"]')).toBeNull();
-  });
-
-  it("keeps Local models in its own card under the agent list", () => {
-    render();
-    const card = container!.querySelector('[data-testid="host-page-provider-links"]')!;
-    expect(card.textContent).toContain("Set up a local model");
   });
 
   it("pauses direct provider connections when its parent Connections tab is hidden", () => {

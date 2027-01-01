@@ -298,7 +298,6 @@ export const ja: TranslationResources = {
     attachments: {
       addImage: "画像を追加",
       pasteImage: "画像を貼り付け",
-      showPastedText: "テキスト欄に表示",
       addFile: "ファイルをアップロード",
       addIssueOrPr: "イシューまたはPRを追加",
       addIssueOrPr_mr: "イシューまたはMRを追加",
@@ -2243,7 +2242,7 @@ export const ja: TranslationResources = {
   },
   devices: {
     title: "デバイス",
-    waysToConnect: "接続方法",
+    waysToConnect: "接続を追加",
     addDevice: {
       title: "デバイスを追加",
       hint: "できることを選んでから、招待を送ります。",
@@ -3294,6 +3293,10 @@ export const ja: TranslationResources = {
           steer: "指示",
           queue: "キュー",
         },
+      },
+      bangCommands: {
+        label: "! コマンドを実行",
+        hint: "! で始まるメッセージを送信せず、コンピューターで実行するか確認します。",
       },
       sendShortcut: {
         label: "送信ショートカット",
