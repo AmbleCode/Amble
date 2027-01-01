@@ -26,8 +26,26 @@ export function findMessageMatches(
   return findMessageRows(root, messageId).flatMap((row) => findRenderedMatches(row, query));
 }
 
-function renderedTextGroups(row: HTMLElement): Text[][] {
-  const groups: Text[][] = [];
+interface DrawnRun {
+  node: Node;
+  text: string;
+}
+
+/** The searched string a node draws, if it draws any. A line break inside a block is whitespace. */
+function drawnText(node: Node): string | null {
+  if (node instanceof Text) return node.data;
+  return node instanceof HTMLBRElement ? "\n" : null;
+}
+
+/** Whether a plugin row shows what a node draws. */
+function isDrawn(node: Node): boolean {
+  // A line break breaks the line as long as it has a box, even an invisible one.
+  if (node instanceof HTMLBRElement) return node.checkVisibility();
+  return !!node.parentElement?.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+}
+
+function renderedTextGroups(row: HTMLElement): DrawnRun[][] {
+  const groups: DrawnRun[][] = [];
   // A plugin renderer owns the DOM of the message it replaced and sets no markers, so the
   // whole row is searched and each div (a React Native View or Text) bounds a match.
   const pluginRow = row.dataset.pluginRow === "true";
@@ -36,30 +54,27 @@ function renderedTextGroups(row: HTMLElement): Text[][] {
     ? [row]
     : row.querySelectorAll<HTMLElement>('[data-message-text="true"]');
   for (const content of contents) {
-    let group: { block: Element; texts: Text[] } | undefined;
+    let group: { block: Element; runs: DrawnRun[] } | undefined;
     const walker = document.createTreeWalker(
       content,
       NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT,
     );
     let node: Node | null;
     while ((node = walker.nextNode())) {
-      if (node instanceof Element) {
-        // Even an empty nested block separates the text before and after it.
-        if (node.matches(blocks)) group = undefined;
+      // Even an empty nested block separates the text before and after it.
+      if (node instanceof Element && node.matches(blocks)) {
+        group = undefined;
         continue;
       }
-      if (!(node instanceof Text) || node.parentElement?.closest(IGNORED)) continue;
-      if (
-        pluginRow &&
-        !node.parentElement?.checkVisibility({ opacityProperty: true, visibilityProperty: true })
-      )
-        continue;
+      const text = drawnText(node);
+      if (text === null || node.parentElement?.closest(IGNORED)) continue;
+      if (pluginRow && !isDrawn(node)) continue;
       const block = node.parentElement?.closest(blocks) ?? content;
       if (group?.block !== block) {
-        group = { block, texts: [] };
-        groups.push(group.texts);
+        group = { block, runs: [] };
+        groups.push(group.runs);
       }
-      group.texts.push(node);
+      group.runs.push({ node, text });
     }
   }
   return groups;
@@ -74,12 +89,12 @@ export function findRenderedMatches(row: HTMLElement, query: string): Range[] {
     .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
     .join("\\s+");
   const ranges: Range[] = [];
-  for (const texts of renderedTextGroups(row)) {
-    const points = texts.map((node) => ({ node, start: 0, end: 0 }));
+  for (const runs of renderedTextGroups(row)) {
+    const points = runs.map((run) => ({ ...run, start: 0, end: 0 }));
     let text = "";
     for (const point of points) {
       point.start = text.length;
-      text += point.node.data;
+      text += point.text;
       point.end = text.length;
     }
     for (const match of text.matchAll(new RegExp(pattern, "giu"))) {
