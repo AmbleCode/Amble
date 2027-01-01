@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdir, readFile, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
@@ -112,7 +112,7 @@ describe("what renaming must never do", () => {
       expect(await renameEarlierProjectNames(root, { logger, userHome })).toEqual([]);
     }
     expect(has(".paseo/config.json")).toBe(true);
-    await rm(linked, { force: true, recursive: true });
+    await removeTempDir(linked);
   });
 
   test("keeps files deep inside a folder ignored, and files written later", async () => {
