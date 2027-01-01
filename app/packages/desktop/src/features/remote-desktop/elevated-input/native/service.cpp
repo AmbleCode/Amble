@@ -25,6 +25,9 @@
 #include "grants.h"
 #include "input_event.h"
 #include "lock_policy.h"
+#include "pipe_rights.h"
+#include "relay.h"
+#include "reveal_policy.h"
 #include "sas_policy.h"
 #include "screen_capture.h"
 #include "screen_chunks.h"
@@ -42,8 +45,6 @@ using namespace amble::elevated;
 
 namespace {
 
-constexpr wchar_t kServiceName[] = L"AmbleElevatedInput";
-constexpr wchar_t kPipeName[] = L"\\\\.\\pipe\\amble-elevated-input";
 constexpr DWORD kHandshakeMs = 5000;           // whole handshake, from connect to READY
 constexpr DWORD kIdleMs = 15 * 60 * 1000;      // a connected device that sends nothing
 constexpr DWORD kWriteMs = 5000;
@@ -106,7 +107,7 @@ bool installedUnderProgramFiles() {
 // ---- protected storage --------------------------------------------------------------------
 
 struct Storage {
-  std::wstring dir, key, grants, pending, lockSwitch;
+  std::wstring dir, key, grants, pending, lockSwitch, revealPrevious;
 };
 
 bool pathIsReparse(const std::wstring& path) {
@@ -161,6 +162,7 @@ bool prepareStorage(Storage& s) {
   s.grants = s.dir + L"\\grants.txt";
   s.pending = s.dir + L"\\pending.txt";
   s.lockSwitch = s.dir + L"\\lock-screen.txt";
+  s.revealPrevious = s.dir + L"\\reveal-previous.txt";
   return secureDirectory(parent, false) && secureDirectory(s.dir, true);
 }
 
@@ -234,13 +236,73 @@ bool loadOrCreateIdentity(const Storage& s, KeyPair& out, bool allowCreate) {
   return true;
 }
 
+// ---- the password reveal button -----------------------------------------------------------
+
+constexpr wchar_t kCredUiPolicy[] = L"SOFTWARE\\Policies\\Microsoft\\Windows\\CredUI";
+constexpr wchar_t kRevealValue[] = L"DisablePasswordReveal";
+
+bool readRevealPolicy(bool& present, DWORD& value) {
+  value = 0;
+  DWORD size = sizeof(value);
+  const LSTATUS status = RegGetValueW(HKEY_LOCAL_MACHINE, kCredUiPolicy, kRevealValue,
+                                      RRF_RT_REG_DWORD, nullptr, &value, &size);
+  present = status == ERROR_SUCCESS;
+  return present || status == ERROR_FILE_NOT_FOUND;
+}
+
+bool revealDisabled() {
+  bool present = false;
+  DWORD value = 0;
+  return readRevealPolicy(present, value) && present && value == 1;
+}
+
+bool writeRevealPolicy(bool present, DWORD value) {
+  HKEY key = nullptr;
+  if (RegCreateKeyExW(HKEY_LOCAL_MACHINE, kCredUiPolicy, 0, nullptr, 0, KEY_SET_VALUE | KEY_WOW64_64KEY,
+                      nullptr, &key, nullptr) != ERROR_SUCCESS) return false;
+  const LSTATUS status =
+      present ? RegSetValueExW(key, kRevealValue, 0, REG_DWORD, reinterpret_cast<const BYTE*>(&value),
+                               sizeof(value))
+              : RegDeleteValueW(key, kRevealValue);
+  RegCloseKey(key);
+  return status == ERROR_SUCCESS || (!present && status == ERROR_FILE_NOT_FOUND);
+}
+
+// The previous value is saved once: turning access on twice must not save our own.
+bool turnRevealOff(const Storage& s) {
+  std::string text;
+  bool exists = false;
+  if (!readBounded(s.revealPrevious, 16, text, exists)) return false;
+  if (!exists) {
+    bool present = false;
+    DWORD value = 0;
+    if (!readRevealPolicy(present, value) ||
+        !writeProtected(s.revealPrevious, formatPreviousReveal(present, value), false)) return false;
+  }
+  return writeRevealPolicy(true, 1);
+}
+
+bool restoreReveal(const Storage& s) {
+  std::string text;
+  bool exists = false;
+  if (!readBounded(s.revealPrevious, 16, text, exists)) return false;
+  if (!exists) return true;  // never changed by us
+  bool present = false;
+  unsigned value = 0;
+  // Changed by someone else since: their choice stays.
+  if (parsePreviousReveal(text, present, value) && revealDisabled() && !writeRevealPolicy(present, value))
+    return false;
+  return DeleteFileW(s.revealPrevious.c_str()) != 0;
+}
+
 // The computer's lock screen switch: off unless an administrator wrote "on". Read at every
 // use, so turning it off takes effect at once.
 bool lockSwitchOn(const Storage& s) {
   std::string text;
   bool exists = false;
+  // Without the reveal button turned off there is no lock screen access at all.
   return readBounded(s.lockSwitch, 16, text, exists) && exists && ownerIsTrusted(s.lockSwitch) &&
-         parseLockSwitch(text);
+         parseLockSwitch(text) && revealDisabled();
 }
 
 // ---- grants and pending requests --------------------------------------------------------
@@ -552,6 +614,8 @@ struct Context {
   GrantStore* grants = nullptr;
 };
 
+bool changeGrants(const Storage& s, const std::function<bool(GrantList&)>& change);
+
 void serveConnection(HANDLE pipeHandle, Context* context) {
   Handle pipe(pipeHandle);
   struct Count { Count() { ++g_connections; } ~Count() { --g_connections; } } count;
@@ -598,6 +662,12 @@ void serveConnection(HANDLE pipeHandle, Context* context) {
     }
     Bytes body(length);
     if (!readExact(io, body.data(), body.size(), session.ready() ? GetTickCount64() + kIdleMs : handshakeEnd)) break;
+    // A pairing was removed in Amble. Removing a grant is lowering, which needs no approval.
+    if (!session.ready() && body[0] == kForget && body.size() == 1 + kPoint) {
+      const Bytes key(body.begin() + 1, body.end());
+      changeGrants(context->storage, [&key](GrantList& list) { return removeGrant(list, key); });
+      break;
+    }
     const Bytes payload(body.begin() + 1, body.end());
     Session::Result result = session.onFrame(body[0], payload);
     // The saved level is enforced by the worker; the service only places it in this session.
@@ -645,7 +715,8 @@ void serveConnection(HANDLE pipeHandle, Context* context) {
           Level level = Level::Standard;
           uint8_t caps = 0;
           return session.currentGrant(level, caps) && (caps & kCapLockScreen) &&
-                 instance == g_lockInstance.load() && sessionLockState(clientSession) == SessionLock::Locked;
+                 lockSwitchOn(context->storage) && instance == g_lockInstance.load() &&
+                 sessionLockState(clientSession) == SessionLock::Locked;
         };
         if ((result.caps & kCapLockScreen) && sessionLockState(clientSession) == SessionLock::Locked) {
           const ULONGLONG now = GetTickCount64();
@@ -686,14 +757,12 @@ void serveConnection(HANDLE pipeHandle, Context* context) {
 }
 
 SECURITY_ATTRIBUTES* pipeSecurity(SECURITY_ATTRIBUTES& sa, LocalMem& holder) {
-  // SYSTEM and Administrators full; network logons denied; the interactive user may read and
-  // write (FILE_GENERIC_READ | FILE_GENERIC_WRITE). Anything else gets no access.
-  // The relay opens the pipe with GENERIC_WRITE, which includes the right to create another
-  // instance, so it cannot be narrowed; an impostor instance fails the device's check of the
-  // service key and can only deny service.
+  // SYSTEM and Administrators full; network logons denied; the interactive user gets
+  // kPipeClientRights, which does not include creating another instance. Else nothing.
   PSECURITY_DESCRIPTOR sd = nullptr;
-  if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(L"D:(D;;GA;;;NU)(A;;GA;;;SY)(A;;GA;;;BA)(A;;GRGW;;;IU)",
-                                                            SDDL_REVISION_1, &sd, nullptr)) return nullptr;
+  wchar_t sddl[128] = {};
+  swprintf_s(sddl, L"D:(D;;GA;;;NU)(A;;GA;;;SY)(A;;GA;;;BA)(A;;0x%x;;;IU)", static_cast<unsigned>(kPipeClientRights));
+  if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(sddl, SDDL_REVISION_1, &sd, nullptr)) return nullptr;
   holder.p = sd;
   sa = {sizeof(sa), sd, FALSE};
   return &sa;
@@ -1194,6 +1263,22 @@ bool changeGrants(const Storage& s, const std::function<bool(GrantList&)>& chang
          writeProtected(s.grants, formatGrants(list), true);
 }
 
+bool setLockScreen(const Storage& s, bool on) {
+  if (on && !turnRevealOff(s)) {
+    std::wcerr << L"Could not turn off the password reveal button. Lock screen access stays off.\n";
+    return false;
+  }
+  if (!writeProtected(s.lockSwitch, on ? "on\n" : "off\n", true)) {
+    std::wcerr << L"Could not save the switch.\n";
+    return false;
+  }
+  if (!on && !restoreReveal(s)) {
+    std::wcerr << L"Lock screen access is off, but the password reveal setting could not be restored.\n";
+    return false;
+  }
+  return true;
+}
+
 int commandLine(int argc, wchar_t** argv) {
   const std::wstring verb = argv[1];
   if (!isElevated()) {
@@ -1207,11 +1292,7 @@ int commandLine(int argc, wchar_t** argv) {
   if (prepared && verb == L"--lock-screen" && argc == 3) {
     const std::wstring value = argv[2];
     if (value != L"on" && value != L"off") { std::wcerr << L"usage: --lock-screen on|off\n"; return 2; }
-    if (!writeProtected(storage.lockSwitch, value == L"on" ? "on\n" : "off\n", true)) {
-      std::wcerr << L"Could not save the switch.\n";
-      return 1;
-    }
-    return 0;
+    return setLockScreen(storage, value == L"on") ? 0 : 1;
   }
   if (!prepared || !loadOrCreateIdentity(storage, identity, true)) {
     std::wcerr << L"The Amble elevated input store is not trustworthy or could not be opened.\n";
@@ -1274,7 +1355,7 @@ int commandLine(int argc, wchar_t** argv) {
     });
   }
   if (verb != L"--enroll") {
-    std::wcerr << L"usage: amble-elevated-input.exe --enroll [--level security-prompts] [--secure-attention] [--lock-screen] | --list | --lower N LEVEL | --remove N | --drop-secure-attention N | --drop-lock-screen N | --lock-screen on|off\n";
+    std::wcerr << L"usage: amble-elevated-input.exe --enroll [--level security-prompts] [--secure-attention] [--lock-screen] | --list | --lower N LEVEL | --remove N | --drop-secure-attention N | --drop-lock-screen N | --lock-screen on|off | --setup | --remove-all\n";
     return 2;
   }
 
@@ -1350,10 +1431,155 @@ int commandLine(int argc, wchar_t** argv) {
   return 0;
 }
 
+// ---- setup and removal (elevated) ---------------------------------------------------------
+
+std::wstring installFolder() {
+  const std::wstring root = knownFolder(FOLDERID_ProgramFiles);
+  return root.empty() ? L"" : root + L"\\AmbleCode\\ElevatedInput";
+}
+std::wstring installedExe() { return installFolder() + L"\\amble-elevated-input.exe"; }
+
+struct ScHandle {
+  SC_HANDLE h = nullptr;
+  explicit ScHandle(SC_HANDLE v) : h(v) {}
+  ~ScHandle() { if (h) CloseServiceHandle(h); }
+  ScHandle(const ScHandle&) = delete;
+  ScHandle& operator=(const ScHandle&) = delete;
+};
+
+bool waitForServiceState(SC_HANDLE service, DWORD wanted) {
+  for (int i = 0; i < 200; ++i) {
+    SERVICE_STATUS status = {};
+    if (!QueryServiceStatus(service, &status)) return false;
+    if (status.dwCurrentState == wanted) return true;
+    Sleep(100);
+  }
+  return false;
+}
+
+// Stops the service when it exists, and with `remove` deletes it. A missing service is done.
+bool stopService(bool remove) {
+  ScHandle manager(OpenSCManagerW(nullptr, nullptr, SC_MANAGER_CONNECT));
+  if (!manager.h) return false;
+  ScHandle service(OpenServiceW(manager.h, kServiceName, SERVICE_STOP | SERVICE_QUERY_STATUS | DELETE));
+  if (!service.h) return GetLastError() == ERROR_SERVICE_DOES_NOT_EXIST;
+  SERVICE_STATUS status = {};
+  if (!ControlService(service.h, SERVICE_CONTROL_STOP, &status) && GetLastError() != ERROR_SERVICE_NOT_ACTIVE)
+    return false;
+  if (!waitForServiceState(service.h, SERVICE_STOPPED)) return false;
+  return !remove || DeleteService(service.h) || GetLastError() == ERROR_SERVICE_MARKED_FOR_DELETE;
+}
+
+bool serviceExists() {
+  ScHandle manager(OpenSCManagerW(nullptr, nullptr, SC_MANAGER_CONNECT));
+  if (!manager.h) return false;
+  ScHandle service(OpenServiceW(manager.h, kServiceName, SERVICE_QUERY_STATUS));
+  return service.h != nullptr;
+}
+
+// Copies this program to its own folder and registers and starts it. Run from Amble's
+// all-users folder only, which only administrators can write.
+bool installService() {
+  if (!installedUnderProgramFiles()) {
+    std::wcerr << L"Install Amble for all users first, then try again.\n";
+    return false;
+  }
+  const std::wstring folder = installFolder();
+  if (folder.empty() || !stopService(false)) return false;
+  const std::wstring parent = folder.substr(0, folder.find_last_of(L'\\'));
+  for (const std::wstring& dir : {parent, folder}) {
+    if (!CreateDirectoryW(dir.c_str(), nullptr) && GetLastError() != ERROR_ALREADY_EXISTS) return false;
+    if (pathIsReparse(dir)) return false;
+  }
+  const std::wstring target = installedExe();
+  if (_wcsicmp(selfPath().c_str(), target.c_str()) != 0 &&
+      !CopyFileW(selfPath().c_str(), target.c_str(), FALSE)) return false;
+  ScHandle manager(OpenSCManagerW(nullptr, nullptr, SC_MANAGER_CONNECT | SC_MANAGER_CREATE_SERVICE));
+  if (!manager.h) return false;
+  const std::wstring command = L"\"" + target + L"\"";
+  const DWORD access = SERVICE_CHANGE_CONFIG | SERVICE_START | SERVICE_QUERY_STATUS;
+  SC_HANDLE raw = CreateServiceW(manager.h, kServiceName, L"Amble lock screen access", access,
+                                 SERVICE_WIN32_OWN_PROCESS, SERVICE_AUTO_START, SERVICE_ERROR_NORMAL,
+                                 command.c_str(), nullptr, nullptr, nullptr, nullptr, nullptr);
+  if (!raw && GetLastError() == ERROR_SERVICE_EXISTS) {
+    raw = OpenServiceW(manager.h, kServiceName, access);
+    if (raw && !ChangeServiceConfigW(raw, SERVICE_WIN32_OWN_PROCESS, SERVICE_AUTO_START, SERVICE_ERROR_NORMAL,
+                                     command.c_str(), nullptr, nullptr, nullptr, L"LocalSystem", L"", nullptr)) {
+      CloseServiceHandle(raw);
+      return false;
+    }
+  }
+  ScHandle service(raw);
+  if (!service.h) return false;
+  if (!StartServiceW(service.h, 0, nullptr) && GetLastError() != ERROR_SERVICE_ALREADY_RUNNING) return false;
+  return waitForServiceState(service.h, SERVICE_RUNNING);
+}
+
+void pause(const wchar_t* text) {
+  std::wcout << text << std::flush;
+  std::string ignored;
+  std::getline(std::cin, ignored);
+}
+
+// The administrator approval Amble opens from Settings. Every change is said before it is made.
+int setup() {
+  std::wcout << L"Amble lock screen access\n\n"
+                L"This lets a device you approve see this computer's lock screen and type into it.\n"
+                L"It will:\n"
+                L"  - install the Amble service, which runs with system rights\n"
+                L"  - turn off the password reveal button in Windows for everyone on this computer,\n"
+                L"    so a typed password cannot be shown. Removing this feature puts it back.\n\n";
+  pause(L"Press Enter to continue, or close this window to change nothing. ");
+  if (!std::cin) return 1;
+  Storage storage;
+  if (!installService() || !prepareStorage(storage) || !setLockScreen(storage, true)) {
+    std::wcerr << L"Setup did not finish.\n";
+    pause(L"Press Enter to close. ");
+    return 1;
+  }
+  pause(L"\nOn the other device, open this computer's screen and choose \"Set up lock screen access\".\n"
+        L"Then press Enter here. ");
+  wchar_t self[] = L"amble-elevated-input", enroll[] = L"--enroll", lock[] = L"--lock-screen";
+  wchar_t* args[] = {self, enroll, lock};
+  const int result = commandLine(3, args);
+  pause(L"Press Enter to close. ");
+  return result;
+}
+
+// Removes everything setup made, and puts the password reveal setting back.
+int removeAll() {
+  Storage storage;
+  if (!stopService(true) || !prepareStorage(storage) || !setLockScreen(storage, false)) {
+    std::wcerr << L"Lock screen access could not be removed completely.\n";
+    return 1;
+  }
+  for (const std::wstring& file : {storage.key, storage.grants, storage.pending, storage.lockSwitch,
+                                   storage.revealPrevious, storage.dir + L"\\grants.lock"})
+    DeleteFileW(file.c_str());
+  RemoveDirectoryW(storage.dir.c_str());
+  DeleteFileW(installedExe().c_str());
+  RemoveDirectoryW(installFolder().c_str());
+  return 0;
+}
+
+// An Amble update replaces the installed copy. Where setup never ran, nothing happens.
+int upgrade() { return !serviceExists() || installService() ? 0 : 1; }
+
 }  // namespace
 
 int wmain(int argc, wchar_t** argv) {
   if (argc == 3 && std::wstring(argv[1]) == L"--worker") return runWorker(argv[2]);
+  if (argc == 2 && std::wstring(argv[1]) == L"--relay") return runRelay();
+  if (argc == 2) {
+    const std::wstring verb = argv[1];
+    if ((verb == L"--setup" || verb == L"--remove-all" || verb == L"--upgrade") && !isElevated()) {
+      std::wcerr << L"Run this from an elevated (administrator) command prompt.\n";
+      return 1;
+    }
+    if (verb == L"--setup") return setup();
+    if (verb == L"--remove-all") return removeAll();
+    if (verb == L"--upgrade") return upgrade();
+  }
   if (argc >= 2) return commandLine(argc, argv);
   SERVICE_TABLE_ENTRYW table[] = {{const_cast<LPWSTR>(kServiceName), serviceMain}, {nullptr, nullptr}};
   if (!StartServiceCtrlDispatcherW(table)) {

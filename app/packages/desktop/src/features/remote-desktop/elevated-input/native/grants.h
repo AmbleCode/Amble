@@ -134,6 +134,16 @@ inline bool applyApproval(GrantList& list, const Bytes& deviceKey, Level level, 
   return true;
 }
 
+// Removes one device's grant. False when it held none.
+inline bool removeGrant(GrantList& list, const Bytes& deviceKey) {
+  for (size_t i = 0; i < list.entries.size(); ++i) {
+    if (list.entries[i].deviceKey != deviceKey) continue;
+    list.entries.erase(list.entries.begin() + static_cast<ptrdiff_t>(i));
+    return true;
+  }
+  return false;
+}
+
 // Devices that have asked, newest information first. Only the service writes this file.
 struct PendingDevice {
   Bytes deviceKey;

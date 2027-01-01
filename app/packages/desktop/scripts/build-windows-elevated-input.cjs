@@ -9,6 +9,7 @@ const SERVICE_SOURCES = [
   "session.cpp",
   "input_event.cpp",
   "screen_capture.cpp",
+  "relay.cpp",
 ];
 const TEST_SOURCES = ["test.cpp", "crypto.cpp", "session.cpp", "input_event.cpp"];
 const DEFAULT_VCVARS =

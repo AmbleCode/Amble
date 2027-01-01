@@ -7,6 +7,7 @@
 #include "grants.h"
 #include "input_event.h"
 #include "lock_policy.h"
+#include "reveal_policy.h"
 #include "sas_policy.h"
 #include "screen_chunks.h"
 #include "session.h"
@@ -798,6 +799,25 @@ static int emitInterop() {
 }
 
 int main(int argc, char** argv) {
+  {
+    GrantList list;
+    const Bytes a(kPoint, 4), b(kPoint, 5);
+    CHECK(applyApproval(list, a, Level::SecurityPrompts, kCapLockScreen));
+    CHECK(!removeGrant(list, b) && list.entries.size() == 1);
+    CHECK(removeGrant(list, a) && list.entries.empty());
+    for (const bool present : {false, true}) {
+      for (const unsigned value : {0u, 1u}) {
+        bool savedPresent = false;
+        unsigned saved = 9;
+        CHECK(parsePreviousReveal(formatPreviousReveal(present, value), savedPresent, saved));
+        CHECK(savedPresent == present && saved == (present ? value : 0u));
+      }
+    }
+    bool present = false;
+    unsigned value = 0;
+    CHECK(!parsePreviousReveal("", present, value) && !parsePreviousReveal("2\n", present, value));
+  }
+
   if (argc == 2 && std::strcmp(argv[1], "--interop") == 0) return emitInterop();
   testPrimitives();
   testHandshake();
