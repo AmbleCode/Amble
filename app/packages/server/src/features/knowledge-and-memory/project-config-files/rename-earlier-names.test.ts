@@ -166,3 +166,68 @@ describe("what renaming must never do", () => {
     expect(untracked).toContain(".amble/notes.md");
   });
 });
+
+describe("the running daemon's home and other homes", () => {
+  const linkFolder = async (target: string, link: string) => {
+    await mkdir(path.dirname(path.join(root, link)), { recursive: true });
+    await symlink(
+      path.join(root, target),
+      path.join(root, link),
+      process.platform === "win32" ? "junction" : "dir",
+    );
+  };
+  const runWith = (daemonHome: string) =>
+    renameEarlierProjectNames(root, {
+      logger,
+      userHome: path.dirname(root),
+      daemonHome: path.join(root, daemonHome),
+    });
+
+  test("never moves the running home, however deep and whatever it holds", async () => {
+    await put(".paseo/a/b/c/d/e/home/chats.db");
+
+    expect(await runWith(".paseo/a/b/c/d/e/home")).toEqual([]);
+    expect(has(".paseo/a/b/c/d/e/home/chats.db")).toBe(true);
+    expect(has(".amble")).toBe(false);
+  });
+
+  test("never moves a folder the running home is reached through", async () => {
+    await put("elsewhere/chats.db");
+    await linkFolder("elsewhere", ".paseo/home");
+
+    expect(await runWith(".paseo/home")).toEqual([]);
+    expect(has(".amble")).toBe(false);
+  });
+
+  test("never moves a folder a linked running home points into", async () => {
+    await put(".paseo/real/chats.db");
+    await linkFolder(".paseo/real", "shortcut");
+
+    expect(await runWith("shortcut")).toEqual([]);
+    expect(has(".paseo/real/chats.db")).toBe(true);
+    expect(has(".amble")).toBe(false);
+  });
+
+  test("still renames when the running home is somewhere else", async () => {
+    await put(".paseo/notes.md");
+
+    expect(await runWith(".paseo-other")).toEqual([{ from: ".paseo", to: ".amble" }]);
+  });
+
+  test("leaves a folder that links to another data home", async () => {
+    await put("elsewhere/server-id");
+    await linkFolder("elsewhere", ".paseo/home");
+
+    expect(await run()).toEqual([]);
+    expect(has(".amble")).toBe(false);
+  });
+
+  test("takes config.json for a home only when it is a daemon's", async () => {
+    await put(".paseo/tool/config.json", '{"version":2,"theme":"dark"}');
+    expect(await run()).toEqual([{ from: ".paseo", to: ".amble" }]);
+
+    await put(".lyre/home/config.json", '{"version":1,"daemon":{}}');
+    expect(await run()).toEqual([]);
+    expect(has(".lyre/home/config.json")).toBe(true);
+  });
+});

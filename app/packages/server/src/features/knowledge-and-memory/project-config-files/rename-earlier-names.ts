@@ -19,6 +19,7 @@ import {
 import os from "node:os";
 import path from "node:path";
 
+import { DAEMON_HOME_MARKERS, isDaemonConfigText } from "../../../server/amble-home.js";
 import { runGitCommand } from "../../../utils/run-git-command.js";
 
 const FILE_RENAMES = [
@@ -33,16 +34,6 @@ const FOLDER_RENAMES = [
 const HUB_RESOURCES = ["hub.yml", "hub.toml", "triggers", "workflows"];
 // A folder holding any of these is, or was, a computer's data home, whatever it is called: a
 // custom AMBLE_HOME, or another Amble or Paseo install's, can sit inside an opened folder.
-const DATA_HOME_FILES = new Set([
-  "daemon-keypair.json",
-  "server-id",
-  "local-credential",
-  "hub-relationship.json",
-  "lyre.pid",
-  "amble.pid",
-  "paseo.pid",
-  "amble-migration.json",
-]);
 // A home can also sit a few folders down, as in `<project>/.paseo/dev/home`.
 const DATA_HOME_DEPTH = 3;
 
@@ -58,7 +49,7 @@ interface Logger {
 
 export async function renameEarlierProjectNames(
   directory: string,
-  options: { logger: Logger; userHome?: string },
+  options: { logger: Logger; userHome?: string; daemonHome?: string },
 ): Promise<ProjectRename[]> {
   const root = path.resolve(directory);
   const renamed: ProjectRename[] = [];
@@ -76,7 +67,7 @@ export async function renameEarlierProjectNames(
       if (await renameFile(path.join(root, from), path.join(root, to))) renamed.push({ from, to });
     }
     for (const [from, to] of FOLDER_RENAMES) {
-      renamed.push(...(await renameFolder(root, from, to)));
+      renamed.push(...(await renameFolder(root, from, to, options.daemonHome)));
     }
   } catch (error) {
     // Read-only or otherwise unwritable projects keep working under the earlier names.
@@ -93,12 +84,27 @@ export async function renameEarlierProjectNames(
 
 /** The same folder however it is spelled: through links, or in another case. */
 async function sameFolder(left: string, right: string): Promise<boolean> {
-  const identify = async (folder: string) => {
-    const real = await realpath(folder).catch(() => path.resolve(folder));
-    // Windows and macOS file systems ignore case by default.
-    return process.platform === "linux" ? real : real.toLowerCase();
-  };
+  const identify = async (folder: string) =>
+    comparable(await realpath(folder).catch(() => path.resolve(folder)));
   return (await identify(left)) === (await identify(right));
+}
+
+/** Windows and macOS file systems ignore case by default. */
+function comparable(file: string): string {
+  return process.platform === "linux" ? file : file.toLowerCase();
+}
+
+/**
+ * Whether `home` is `folder` or inside it, as written or through links. This covers the running
+ * daemon's home at any depth, whatever it holds.
+ */
+async function contains(folder: string, home: string): Promise<boolean> {
+  const forms = async (file: string) =>
+    [path.resolve(file), await realpath(file).catch(() => path.resolve(file))].map(comparable);
+  const homes = await forms(home);
+  return (await forms(folder)).some((outer) =>
+    homes.some((inner) => inner === outer || inner.startsWith(outer + path.sep)),
+  );
 }
 
 async function kind(file: string): Promise<"file" | "folder" | "link" | null> {
@@ -123,11 +129,19 @@ async function renameFile(from: string, to: string): Promise<boolean> {
   return true;
 }
 
-async function renameFolder(root: string, from: string, to: string): Promise<ProjectRename[]> {
+async function renameFolder(
+  root: string,
+  from: string,
+  to: string,
+  daemonHome: string | undefined,
+): Promise<ProjectRename[]> {
   const source = path.join(root, from);
   const target = path.join(root, to);
   if ((await kind(source)) !== "folder") return [];
-  if ((await holdsDataHome(source)) || (await holdsDataHome(target))) return [];
+  for (const folder of [source, target]) {
+    if (daemonHome && (await contains(folder, daemonHome))) return [];
+    if (await holdsDataHome(folder)) return [];
+  }
   if (from === ".paseo") {
     for (const name of HUB_RESOURCES) {
       if (await kind(path.join(source, name))) return [];
@@ -157,13 +171,25 @@ async function renameFolder(root: string, from: string, to: string): Promise<Pro
 async function holdsDataHome(folder: string, depth = DATA_HOME_DEPTH): Promise<boolean> {
   if ((await kind(folder)) !== "folder") return false;
   const entries = await readdir(folder, { withFileTypes: true });
-  if (entries.some((entry) => DATA_HOME_FILES.has(entry.name))) return true;
-  if (depth === 0) return false;
+  if (await marksDataHome(folder, entries)) return true;
   for (const entry of entries) {
-    if (entry.isDirectory() && (await holdsDataHome(path.join(folder, entry.name), depth - 1)))
+    const child = path.join(folder, entry.name);
+    // A linked home is looked at where it points, but never walked into.
+    if (entry.isSymbolicLink()) {
+      const linked = await readdir(child, { withFileTypes: true }).catch(() => []);
+      if (await marksDataHome(child, linked)) return true;
+    } else if (depth > 0 && entry.isDirectory() && (await holdsDataHome(child, depth - 1))) {
       return true;
+    }
   }
   return false;
+}
+
+async function marksDataHome(folder: string, entries: { name: string }[]): Promise<boolean> {
+  if (entries.some((entry) => DAEMON_HOME_MARKERS.has(entry.name))) return true;
+  if (!entries.some((entry) => entry.name === "config.json")) return false;
+  const text = await readFile(path.join(folder, "config.json"), "utf8").catch(() => "");
+  return isDaemonConfigText(text);
 }
 
 /** Which of these paths git ignores. */
