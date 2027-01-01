@@ -67,6 +67,10 @@ export class EngineCommandSinkAdapter implements EngineCommandSink {
     return this.engine.getSession(localSessionId)?.grant === "control";
   }
 
+  forgetDevice(deviceId: string): void {
+    this.engine.forgetDevice(deviceId);
+  }
+
   stop(sessionId: string): void {
     const localSessionId = this.localSessionIds.get(sessionId);
     if (localSessionId === undefined) return;

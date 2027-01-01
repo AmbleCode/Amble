@@ -53,9 +53,17 @@ int runRelay() {
   const HANDLE input = GetStdHandle(STD_INPUT_HANDLE);
   const HANDLE output = GetStdHandle(STD_OUTPUT_HANDLE);
   // Identification only: the server can learn who called but cannot act as them.
-  const HANDLE pipe = CreateFileW(kPipeName, kPipeClientRights, 0, nullptr, OPEN_EXISTING,
-                                  FILE_FLAG_OVERLAPPED | SECURITY_SQOS_PRESENT | SECURITY_IDENTIFICATION,
-                                  nullptr);
+  const auto open = []() {
+    return CreateFileW(kPipeName, kPipeClientRights, 0, nullptr, OPEN_EXISTING,
+                       FILE_FLAG_OVERLAPPED | SECURITY_SQOS_PRESENT | SECURITY_IDENTIFICATION, nullptr);
+  };
+  HANDLE pipe = open();
+  // The service listens with one instance at a time; another caller may just have taken it.
+  const ULONGLONG deadline = GetTickCount64() + 1500;
+  while (pipe == INVALID_HANDLE_VALUE && GetLastError() == ERROR_PIPE_BUSY && GetTickCount64() < deadline) {
+    WaitNamedPipeW(kPipeName, 100);
+    pipe = open();
+  }
   if (pipe == INVALID_HANDLE_VALUE || !serverIsService(pipe)) return 1;
   const uint8_t connected = 1;  // the first byte out; everything after it is the service's
   if (!writeOut(output, &connected, 1)) return 1;

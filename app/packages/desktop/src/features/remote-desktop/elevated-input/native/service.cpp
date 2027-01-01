@@ -665,7 +665,12 @@ void serveConnection(HANDLE pipeHandle, Context* context) {
     // A pairing was removed in Amble. Removing a grant is lowering, which needs no approval.
     if (!session.ready() && body[0] == kForget && body.size() == 1 + kPoint) {
       const Bytes key(body.begin() + 1, body.end());
-      changeGrants(context->storage, [&key](GrantList& list) { return removeGrant(list, key); });
+      // Echoed only once saved, so the sender knows whether to ask again.
+      if (changeGrants(context->storage, [&key](GrantList& list) {
+            removeGrant(list, key);
+            return true;
+          }))
+        writeAll(io, encodeFrame(kForget, key));
       break;
     }
     const Bytes payload(body.begin() + 1, body.end());
@@ -768,25 +773,26 @@ SECURITY_ATTRIBUTES* pipeSecurity(SECURITY_ATTRIBUTES& sa, LocalMem& holder) {
   return &sa;
 }
 
-void pipeServer(Context* context) {
-  bool first = true;
-  while (!g_stopping) {
-    SECURITY_ATTRIBUTES sa;
-    LocalMem holder;
-    SECURITY_ATTRIBUTES* security = pipeSecurity(sa, holder);
-    if (!security) { debug(L"pipe security failed"); return; }
-    Handle pipe(CreateNamedPipeW(kPipeName,
+Handle createPipeInstance(bool first) {
+  SECURITY_ATTRIBUTES sa;
+  LocalMem holder;
+  SECURITY_ATTRIBUTES* security = pipeSecurity(sa, holder);
+  if (!security) return Handle();
+  return Handle(CreateNamedPipeW(kPipeName,
                                  PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED | (first ? FILE_FLAG_FIRST_PIPE_INSTANCE : 0),
                                  PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT | PIPE_REJECT_REMOTE_CLIENTS,
                                  static_cast<DWORD>(kMaxConnections + 1), 8192, 8192, 0, security));
+}
+
+// `pipe` is the first instance, made before the service says it is running.
+void pipeServer(Context* context, Handle pipe) {
+  while (!g_stopping) {
+    if (!pipe.h) pipe = createPipeInstance(false);
     if (!pipe.h) {
-      // A squatted first instance means the pipe cannot be trusted: stop rather than serve.
       debug(L"cannot create pipe instance");
-      if (first) return;
       Sleep(250);
       continue;
     }
-    first = false;
     Handle event(CreateEventW(nullptr, TRUE, FALSE, nullptr));
     OVERLAPPED ov = {};
     ov.hEvent = event.h;
@@ -1203,8 +1209,15 @@ void WINAPI serviceMain(DWORD, LPWSTR*) {
   }
   store = new GrantStore(context.storage);
   context.grants = store;
+  // A squatted first instance means the pipe cannot be trusted: fail instead of serving.
+  Handle first = createPipeInstance(true);
+  if (!first.h) {
+    debug(L"startup refused: the pipe name is taken");
+    setState(SERVICE_STOPPED, ERROR_PIPE_BUSY);
+    return;
+  }
   setState(SERVICE_RUNNING);
-  pipeServer(&context);
+  pipeServer(&context, std::move(first));
   g_stopping = true;
   SetEvent(g_stopEvent);
   for (int i = 0; i < 100 && g_connections.load() > 0; ++i) Sleep(50);
@@ -1463,10 +1476,18 @@ bool stopService(bool remove) {
   if (!manager.h) return false;
   ScHandle service(OpenServiceW(manager.h, kServiceName, SERVICE_STOP | SERVICE_QUERY_STATUS | DELETE));
   if (!service.h) return GetLastError() == ERROR_SERVICE_DOES_NOT_EXIST;
+  // Held from before the stop: the service reports stopped before its process has exited.
+  SERVICE_STATUS_PROCESS running = {};
+  DWORD needed = 0;
+  Handle process;
+  if (QueryServiceStatusEx(service.h, SC_STATUS_PROCESS_INFO, reinterpret_cast<BYTE*>(&running),
+                           sizeof(running), &needed) && running.dwProcessId)
+    process = Handle(OpenProcess(SYNCHRONIZE, FALSE, running.dwProcessId));
   SERVICE_STATUS status = {};
   if (!ControlService(service.h, SERVICE_CONTROL_STOP, &status) && GetLastError() != ERROR_SERVICE_NOT_ACTIVE)
     return false;
   if (!waitForServiceState(service.h, SERVICE_STOPPED)) return false;
+  if (process.h && WaitForSingleObject(process.h, 10000) != WAIT_OBJECT_0) return false;
   return !remove || DeleteService(service.h) || GetLastError() == ERROR_SERVICE_MARKED_FOR_DELETE;
 }
 
@@ -1475,6 +1496,30 @@ bool serviceExists() {
   if (!manager.h) return false;
   ScHandle service(OpenServiceW(manager.h, kServiceName, SERVICE_QUERY_STATUS));
   return service.h != nullptr;
+}
+
+// A running program can be renamed but not overwritten, and Amble's relay may be running it.
+bool setAside(const std::wstring& path) {
+  if (GetFileAttributesW(path.c_str()) == INVALID_FILE_ATTRIBUTES) return true;
+  const std::wstring old = path + L"." + std::to_wstring(GetTickCount64()) + L".old";
+  if (!MoveFileExW(path.c_str(), old.c_str(), 0)) return false;
+  if (!DeleteFileW(old.c_str())) MoveFileExW(old.c_str(), nullptr, MOVEFILE_DELAY_UNTIL_REBOOT);
+  return true;
+}
+
+bool replaceProgram(const std::wstring& target) {
+  const std::wstring fresh = target + L".new";
+  if (!CopyFileW(selfPath().c_str(), fresh.c_str(), FALSE)) return false;
+  if (setAside(target) && MoveFileExW(fresh.c_str(), target.c_str(), MOVEFILE_REPLACE_EXISTING)) return true;
+  DeleteFileW(fresh.c_str());
+  return false;
+}
+
+void startService() {
+  ScHandle manager(OpenSCManagerW(nullptr, nullptr, SC_MANAGER_CONNECT));
+  if (!manager.h) return;
+  ScHandle service(OpenServiceW(manager.h, kServiceName, SERVICE_START));
+  if (service.h) StartServiceW(service.h, 0, nullptr);
 }
 
 // Copies this program to its own folder and registers and starts it. Run from Amble's
@@ -1492,8 +1537,10 @@ bool installService() {
     if (pathIsReparse(dir)) return false;
   }
   const std::wstring target = installedExe();
-  if (_wcsicmp(selfPath().c_str(), target.c_str()) != 0 &&
-      !CopyFileW(selfPath().c_str(), target.c_str(), FALSE)) return false;
+  if (_wcsicmp(selfPath().c_str(), target.c_str()) != 0 && !replaceProgram(target)) {
+    startService();  // the previous copy keeps working
+    return false;
+  }
   ScHandle manager(OpenSCManagerW(nullptr, nullptr, SC_MANAGER_CONNECT | SC_MANAGER_CREATE_SERVICE));
   if (!manager.h) return false;
   const std::wstring command = L"\"" + target + L"\"";
@@ -1557,7 +1604,7 @@ int removeAll() {
                                    storage.revealPrevious, storage.dir + L"\\grants.lock"})
     DeleteFileW(file.c_str());
   RemoveDirectoryW(storage.dir.c_str());
-  DeleteFileW(installedExe().c_str());
+  setAside(installedExe());
   RemoveDirectoryW(installFolder().c_str());
   return 0;
 }

@@ -118,6 +118,15 @@ export const StreamEngineStopMessageSchema = z.object({
 });
 export type StreamEngineStopMessage = z.infer<typeof StreamEngineStopMessageSchema>;
 
+/** Daemon -> engine: this paired device was removed; drop what the computer granted it. */
+export const StreamEngineForgetDeviceMessageSchema = z.object({
+  type: z.literal("stream.engine.forget_device"),
+  payload: z.object({
+    deviceId: z.string().min(1).max(200),
+  }),
+});
+export type StreamEngineForgetDeviceMessage = z.infer<typeof StreamEngineForgetDeviceMessageSchema>;
+
 /** Daemon -> engine: inject one input event into a control session. */
 export const StreamEngineInputRequestSchema = z.object({
   type: z.literal("stream.engine.input.request"),
@@ -378,6 +387,7 @@ export const StreamEngineDaemonMessageSchema = z.union([
   StreamEngineRegisterResponseSchema,
   StreamEngineOpenRequestSchema,
   StreamEngineStopMessageSchema,
+  StreamEngineForgetDeviceMessageSchema,
   StreamEngineInputRequestSchema,
   StreamEngineInputLeaseSchema,
   StreamEngineResizeRequestSchema,

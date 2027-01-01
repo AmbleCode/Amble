@@ -550,10 +550,10 @@ describe("RemoteStreamEngine", () => {
     );
     engine.revokeDevice("device-a");
     expect(engine.getSession(opened.session.sessionId)).toBeNull();
-    expect(sent.at(-1)).toMatchObject({
-      type: "stream.engine.stop",
-      payload: { sessionId: opened.session.sessionId },
-    });
+    expect(sent.slice(-2)).toMatchObject([
+      { type: "stream.engine.stop", payload: { sessionId: opened.session.sessionId } },
+      { type: "stream.engine.forget_device", payload: { deviceId: "device-a" } },
+    ]);
     expect(
       engine.openSession({
         deviceId: "device-a",

@@ -54,6 +54,7 @@ import type {
   StreamEngineOpenResponse,
   StreamEngineSignalMessage,
   StreamEngineStopMessage,
+  StreamEngineForgetDeviceMessage,
   StreamEngineVirtualCreateRequest,
   StreamEngineVirtualCreateResponse,
   StreamEngineVirtualRemoveRequest,
@@ -93,6 +94,7 @@ export interface StreamEngineTransport {
       | StreamEngineLaunchRequest
       | StreamEngineOpenRequest
       | StreamEngineStopMessage
+      | StreamEngineForgetDeviceMessage
       | StreamEngineInputRequest
       | StreamEngineInputLease
       | StreamEngineResizeRequest
@@ -836,6 +838,12 @@ export class RemoteStreamEngine implements StreamEngineHost {
     for (const session of Array.from(this.sessions.values())) {
       if (session.deviceId === deviceId) this.stopSession(session.sessionId);
     }
+    this.forgetDevice(deviceId);
+  }
+
+  /** Tells the desktop app, with or without an open session. */
+  forgetDevice(deviceId: string): void {
+    this.transport.send({ type: "stream.engine.forget_device", payload: { deviceId } });
   }
 
   getSession(sessionId: string): StreamSessionDescriptor | null {
@@ -940,6 +948,8 @@ export class RemoteStreamEngine implements StreamEngineHost {
  */
 export class StreamEngineRegistry implements StreamEngineHost {
   private engine: RemoteStreamEngine | null = null;
+  /** Devices removed while no desktop app was registered; told to the next one. */
+  private readonly toForget = new Set<string>();
   /**
    * Viewer sinks keyed by stream session id. A viewer session binds itself
    * when it opens a stream; engine signals for that session route here and
@@ -976,6 +986,8 @@ export class StreamEngineRegistry implements StreamEngineHost {
     const hadEngine = this.engine !== null;
     if (this.engine && this.engine !== engine) this.engine.dispose();
     this.engine = engine;
+    for (const deviceId of this.toForget) engine.forgetDevice(deviceId);
+    this.toForget.clear();
     if (!hadEngine) this.notifyChange();
   }
 
@@ -1124,7 +1136,8 @@ export class StreamEngineRegistry implements StreamEngineHost {
   }
 
   revokeDevice(deviceId: string): void {
-    this.engine?.revokeDevice(deviceId);
+    if (this.engine) this.engine.revokeDevice(deviceId);
+    else this.toForget.add(deviceId);
   }
 
   getSession(sessionId: string): StreamSessionDescriptor | null {

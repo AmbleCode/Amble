@@ -35,9 +35,8 @@ export function elevatedLevelOptions(current: DesktopPermissionLevel): ElevatedL
   }));
 }
 
-/** The 12-character enrollment code, grouped as `XXXX-XXXX-XXXX`. */
-export const ELEVATED_CODE_PATTERN =
-  /^[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/;
+/** The 24-character enrollment code, in six groups of four. */
+export const ELEVATED_CODE_PATTERN = /^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){5}$/;
 
 /**
  * What a request changes on screen. A raise only shows the approval step with

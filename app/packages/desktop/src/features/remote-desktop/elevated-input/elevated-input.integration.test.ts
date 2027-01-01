@@ -974,7 +974,7 @@ describe("elevated input: enrollment end to end", () => {
     expect(service.closedByService).toEqual(["enroll-pending"]);
     const code = viewer.controller.status().code;
     expect(code).toBe(await enrollmentCodeFor(devicePublic, service.identity.publicKey));
-    expect(code).toMatch(/^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){2}$/);
+    expect(code).toMatch(/^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){5}$/);
     // Held input went back to ordinary input; nothing is pinned yet.
     expect(viewer.ordinary).toEqual([click(true)]);
     expect(await viewer.pins.get("computer")).toBeNull();

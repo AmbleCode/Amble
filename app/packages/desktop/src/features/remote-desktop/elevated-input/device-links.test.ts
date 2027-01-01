@@ -18,16 +18,18 @@ const KEY = Uint8Array.from({ length: 65 }, (_, index) => (index === 0 ? 4 : ind
 
 /** A service that is there or not, and records what it was asked to drop. */
 function fakeService() {
-  const service = { up: true, dropped: [] as string[] };
+  const service = { up: true, saves: true, dropped: [] as string[] };
   const connect = () => {
     const socket = new Duplex({
       read() {},
       write(chunk: Buffer, _encoding, done) {
         const frame = decodeElevatedPipeFrame(chunk);
-        if (frame.type === "forget")
+        if (frame.type === "forget" && service.saves) {
           service.dropped.push(Buffer.from(frame.deviceKey).toString("hex"));
+          socket.push(chunk);
+        }
         done();
-        process.nextTick(() => socket.destroy());
+        setImmediate(() => socket.destroy());
       },
     });
     process.nextTick(() => (service.up ? socket.emit("connect") : socket.destroy()));
@@ -46,8 +48,13 @@ describe("elevated device links", () => {
     await links.forget("phone");
     expect(service.dropped).toEqual([]);
 
-    // A later start of the app finishes it.
+    // Connected is not enough: the service has to say it saved the removal.
     service.up = true;
+    service.saves = false;
+    await links.flush();
+
+    // A later start of the app finishes it.
+    service.saves = true;
     await createElevatedDeviceLinks({ file, connect }).flush();
     expect(service.dropped).toEqual([Buffer.from(KEY).toString("hex")]);
     await links.flush();

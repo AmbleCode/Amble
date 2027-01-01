@@ -512,10 +512,14 @@ export class DesktopStreamEngine implements StreamEngineHost {
 
   revokeDevice(deviceId: string): void {
     this.revokedDevices.add(deviceId);
-    this.options.elevated?.forget?.(deviceId);
     for (const session of Array.from(this.sessions.values())) {
       if (session.deviceId === deviceId) this.stopSession(session.sessionId);
     }
+  }
+
+  /** The pairing was removed on this computer: drop its lock screen grant. */
+  forgetDevice(deviceId: string): void {
+    this.options.elevated?.forget?.(deviceId);
   }
 
   revokeSession(sessionId: string): void {

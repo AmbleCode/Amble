@@ -18,19 +18,32 @@ describe("elevated input model", () => {
 
   test("a raise shows its code and a lower or failure shows nothing", () => {
     expect(
-      pendingFromResult("d", "security-prompts", { status: "approve", code: "ABCD-1234-WXYZ" }),
-    ).toEqual({ deviceId: "d", level: "security-prompts", code: "ABCD-1234-WXYZ" });
+      pendingFromResult("d", "security-prompts", {
+        status: "approve",
+        code: "ABCD-1234-WXYZ-5678-9ABC-DEFG",
+      }),
+    ).toEqual({ deviceId: "d", level: "security-prompts", code: "ABCD-1234-WXYZ-5678-9ABC-DEFG" });
     expect(pendingFromResult("d", "standard", { status: "done" })).toBeNull();
     expect(pendingFromResult("d", "standard", { status: "failed" })).toBeNull();
   });
 
   test("a code that is not a real enrollment code is never shown", () => {
-    for (const code of ["", "abcd-1234-wxyz", "ABCD-1234", "ABCD-1234-WXYZ-0000", "ILOU-1111-1111"])
+    for (const code of [
+      "",
+      "abcd-1234-wxyz",
+      "ABCD-1234",
+      "ABCD-1234-WXYZ-5678-9ABC-DEFG-0000",
+      "ILOU-1111-1111",
+    ])
       expect(pendingFromResult("d", "security-prompts", { status: "approve", code })).toBeNull();
   });
 
   test("pending stays until the service reports the requested level", () => {
-    const pending = { deviceId: "d", level: "security-prompts" as const, code: "ABCD-1234-WXYZ" };
+    const pending = {
+      deviceId: "d",
+      level: "security-prompts" as const,
+      code: "ABCD-1234-WXYZ-5678-9ABC-DEFG",
+    };
     const device = (level: ElevatedInputDevice["level"]): ElevatedInputDevice => ({
       id: "d",
       name: "Phone",

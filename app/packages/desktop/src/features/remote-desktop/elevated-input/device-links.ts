@@ -1,6 +1,9 @@
 import { readFile, rename, writeFile } from "node:fs/promises";
 import type { Duplex } from "node:stream";
-import { encodeElevatedPipeFrame } from "@getpaseo/protocol/desktop-elevated-pipe";
+import {
+  ElevatedPipeDecoder,
+  encodeElevatedPipeFrame,
+} from "@getpaseo/protocol/desktop-elevated-pipe";
 import { connectElevatedPipe } from "./pipe-connect.js";
 
 /**
@@ -40,20 +43,26 @@ export function createElevatedDeviceLinks(options: {
     await rename(`${options.file}.tmp`, options.file);
   };
 
-  /** True once the service took the request and hung up. */
+  /** True once the service says it saved the removal. */
   const drop = async (key: string): Promise<boolean> => {
-    let connected = false;
+    let saved = false;
+    const decoder = new ElevatedPipeDecoder();
     const socket = connect();
     const timer = setTimeout(() => socket.destroy(), timeoutMs);
     socket.on("error", () => {});
     socket.once("connect", () => {
-      connected = true;
       socket.write(encodeElevatedPipeFrame({ type: "forget", deviceKey: Buffer.from(key, "hex") }));
     });
-    socket.resume();
+    socket.on("data", (chunk: Buffer) => {
+      try {
+        saved ||= decoder.push(chunk).some((frame) => frame.type === "forget");
+      } catch {
+        socket.destroy();
+      }
+    });
     await new Promise((resolve) => socket.once("close", resolve));
     clearTimeout(timer);
-    return connected;
+    return saved;
   };
 
   // One change at a time: the file is read and written whole.

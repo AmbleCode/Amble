@@ -187,7 +187,10 @@ export async function openElevatedInput(
   }
 }
 
-/** The code both screens show: the first 60 bits of SHA-256 over the two identity keys. */
+/**
+ * The code both screens show: the first 120 bits of SHA-256 over the two identity keys. The
+ * relay is untrusted and may swap the service key, so the code must be too long to collide.
+ */
 export async function enrollmentCodeFor(
   deviceKey: Uint8Array,
   serviceKey: Uint8Array,

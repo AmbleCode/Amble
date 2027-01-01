@@ -1,7 +1,7 @@
 /**
  * Windows prompts: the per-device level selector for the optional elevated input
  * service. Shown only when that service is present on the computer. `{{code}}`
- * is the 12-character enrollment code, shown as it is and never translated.
+ * is the enrollment code, shown as it is and never translated.
  */
 export const elevatedInputResources = {
   en: {
