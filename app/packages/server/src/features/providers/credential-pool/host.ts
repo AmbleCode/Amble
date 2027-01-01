@@ -1,6 +1,7 @@
 import type { Logger } from "pino";
 import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
 import { securityKeychain } from "./claude-keychain.js";
+import { accountIsNamed } from "./references.js";
 import { CredentialPoolRuntime } from "./runtime.js";
 import { CredentialPoolService } from "./service.js";
 
@@ -15,6 +16,7 @@ export function createCredentialPool(input: {
     patchSync(patch: MutableDaemonConfigPatch): MutableDaemonConfig;
   };
   logger: Pick<Logger, "warn" | "debug">;
+  agentStoragePath?: string;
   /** Read at request time: both are built after the pool. */
   agents?: () => {
     storage: { listAll(): Promise<ReadonlyArray<{ provider: string }>> };
@@ -39,5 +41,14 @@ export function createCredentialPool(input: {
     const uses = (agent: { provider: string }) => agent.provider === connectionId;
     return agents.manager.listAgents().some(uses) || (await agents.storage.listAll()).some(uses);
   };
-  return { runtime, service: new CredentialPoolService({ runtime, isAccountInUse }) };
+  const isAccountReferenced = async (connectionId: string): Promise<boolean> =>
+    (await isAccountInUse(connectionId)) ||
+    (await accountIsNamed({
+      paseoHome: input.paseoHome,
+      agentStoragePath: input.agentStoragePath,
+      config: input.configStore.get(),
+      id: connectionId,
+    }));
+  const service = new CredentialPoolService({ runtime, isAccountInUse, isAccountReferenced });
+  return { runtime, service };
 }

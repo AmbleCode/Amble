@@ -225,6 +225,10 @@ export const CLIENT_CAPS = {
   // Clients without it keep the previous behavior: built-in checks are skipped and non-forced disposal refuses
   // to destroy dirty state (reporting directoryLeftBehind).
   workspaceArchiveWarnings: "workspace_archive_warnings",
+  // COMPAT(providerCopyRemoval): added in 0.2.10. A client advertising this tells the person that
+  // removing a provider copy deletes its folder, conversations included. Without it the host keeps
+  // the folder. Retain through 2027-12-31.
+  providerCopyRemoval: "provider_copy_removal_v1",
 } as const;
 
 export type ClientCapability = (typeof CLIENT_CAPS)[keyof typeof CLIENT_CAPS];
