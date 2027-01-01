@@ -8470,6 +8470,8 @@ export const WorkspaceGitHubRuntimePayloadSchema = z
         state: z.string(),
         baseRefName: z.string(),
         headRefName: z.string(),
+        headSha: z.string().optional(),
+        projectPath: z.string().optional(),
         isMerged: z.boolean(),
         isDraft: z.boolean().optional(),
         mergeable: z.enum(["MERGEABLE", "CONFLICTING", "UNKNOWN"]).catch("UNKNOWN").optional(),
@@ -8481,6 +8483,8 @@ export const WorkspaceGitHubRuntimePayloadSchema = z
               url: z.string().nullable(),
               workflow: z.string().optional(),
               duration: z.string().optional(),
+              checkRunId: z.number().optional(),
+              workflowRunId: z.number().optional(),
               // Open so future forge-neutral refinements remain parse-compatible.
               traits: z.array(z.string()).optional(),
             }),
@@ -8491,6 +8495,7 @@ export const WorkspaceGitHubRuntimePayloadSchema = z
         repoOwner: z.string().optional(),
         repoName: z.string().optional(),
         github: z.unknown().optional(),
+        forgeSpecific: z.unknown().optional(),
       })
       .nullable()
       .optional(),

@@ -558,9 +558,7 @@ test.each([
   ]);
   expect(host.dialogs[1]!.message).toContain("into a private file in Amble's account folder");
   // Turning it off, or signing out, takes the account folder and what Claude Code kept in it.
-  expect(host.dialogs[1]!.message).toContain(
-    "removes the account, the copy and the chat history stored with that account",
-  );
+  expect(host.dialogs[1]!.message).toContain("removes the account and the copy; its chats stay");
   await expect
     .element(page.getByText(/or on a Mac copied from the Keychain once you allow it/))
     .toBeVisible();

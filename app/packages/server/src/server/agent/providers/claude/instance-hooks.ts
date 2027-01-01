@@ -6,6 +6,7 @@ import { hashAccountKey } from "@getpaseo/plugin/server/usage";
 
 import { linkStaticEntries, resolveInstanceHome } from "../../provider-instances/index.js";
 import { claudeConfigDir } from "./project-dir.js";
+import { takeKeptCopyFolder } from "../../../../features/providers/provider-copies/removal.js";
 
 const SettingsSchema = z.object({
   authMode: z.enum(["subscription", "api_key", "oauth_token"]).default("subscription"),
@@ -170,6 +171,8 @@ export function createClaudeInstanceHooks(
     async cleanupInstance({ instanceDir }) {
       // On macOS the login lives in the Keychain, outside the directory Amble removes.
       if (platform !== "darwin" || !instanceDir) return;
+      // A folder kept for an older app keeps the login that goes with it.
+      if (takeKeptCopyFolder(instanceDir)) return;
       try {
         await runSecurity(["delete-generic-password", "-s", keychainService(instanceDir)]);
       } catch (error) {

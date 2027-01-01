@@ -95,6 +95,7 @@ import { MutableDaemonConfigSchema, type AgentProfile } from "@getpaseo/protocol
 import type { DaemonConfigStore } from "../daemon-config-store.js";
 import type { BrowserToolsBroker, BrowserToolsExecuteInput } from "../browser-tools/broker.js";
 import type { BrowserToolsResponsePayload } from "../browser-tools/errors.js";
+import { setAmbleOwnAgent } from "../../features/safety/amble-permissions/index.js";
 
 const REPO_CWD = resolvePath("/tmp/repo");
 const TARGET_CWD = resolvePath("/tmp/target");
@@ -147,6 +148,7 @@ interface RegisteredMcpToolWithHandler extends RegisteredMcpTool {
 
 const subscriptionServices: AgentSubscriptions[] = [];
 afterEach(async () => {
+  setAmbleOwnAgent(null);
   for (const service of subscriptionServices.splice(0)) await service.close();
 });
 const serverSubscriptionStores = new WeakMap<object, AgentSubscriptionStore>();
@@ -2392,7 +2394,9 @@ describe("create_agent MCP tool", () => {
     expect(spies.agentManager.createAgent).toHaveBeenCalledWith(
       expect.objectContaining({ provider: "codex" }),
       undefined,
-      expect.objectContaining({ labels: { "amble.keys.autoFailover": "true" } }),
+      expect.objectContaining({
+        labels: { "amble.keys.autoFailover": "true", "lyre.keys.autoFailover": "true" },
+      }),
     );
   });
 
@@ -4084,6 +4088,8 @@ describe("create_agent MCP tool", () => {
         fetchAgent: async () => ({ agent: { id: "remote-agent", status: "running" } }),
         sendMessage: async () => ({ deliveryStatus: "queued", guidance: "Queued." }),
       } as unknown as DaemonClient;
+      // Only the owner's own chat may reach another computer.
+      setAmbleOwnAgent(async () => true);
       const server = await createAgentMcpServer({
         agentManager,
         agentStorage,

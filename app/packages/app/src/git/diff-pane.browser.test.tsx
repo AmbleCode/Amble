@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import React, { act, useState } from "react";
 import { PortalProvider } from "@gorhom/portal";
 import { createRegistriesRoot } from "@/core-actions/testing";

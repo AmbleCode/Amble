@@ -8,17 +8,23 @@ const { installLinuxLauncher, routeLinuxFusesToBinary } = require("./index.js");
 function fixture(t) {
   const appOutDir = fs.mkdtempSync(path.join(os.tmpdir(), "amble-linux-fuses-"));
   t.after(() => fs.rmSync(appOutDir, { recursive: true, force: true }));
-  fs.writeFileSync(path.join(appOutDir, "lyre"), "synthetic Electron bytes");
+  fs.writeFileSync(path.join(appOutDir, "amble-desktop"), "synthetic Electron bytes");
   installLinuxLauncher(appOutDir);
   return appOutDir;
 }
+
+test("the earlier launcher and binary paths still lead to the new ones", (t) => {
+  const appOutDir = fixture(t);
+  assert.equal(fs.readlinkSync(path.join(appOutDir, "lyre")), "amble-desktop");
+  assert.equal(fs.readlinkSync(path.join(appOutDir, "lyre.bin")), "amble-desktop.bin");
+});
 
 test("Linux builder handler targets preserved binary with exact fuse config and launcher identity", async (t) => {
   const appOutDir = fixture(t);
   const seen = [];
   class LinuxPackager {
     get executableName() {
-      return "lyre";
+      return "amble-desktop";
     }
     async addElectronFuses(context, fuses) {
       assert.ok(this instanceof LinuxPackager);
@@ -34,23 +40,23 @@ test("Linux builder handler targets preserved binary with exact fuse config and 
   routeLinuxFusesToBinary(packager);
   assert.equal(packager.addElectronFuses, handler);
   assert.equal(await packager.addElectronFuses(context, config), 1);
-  assert.deepEqual(seen, [{ name: "lyre.bin", context, fuses: config }]);
+  assert.deepEqual(seen, [{ name: "amble-desktop.bin", context, fuses: config }]);
   assert.equal(seen[0].fuses, config);
   assert.equal(seen[0].context, context);
-  assert.equal(packager.executableName, "lyre");
+  assert.equal(packager.executableName, "amble-desktop");
   assert.equal(
-    fs.readFileSync(path.join(appOutDir, "lyre.bin"), "utf8"),
+    fs.readFileSync(path.join(appOutDir, "amble-desktop.bin"), "utf8"),
     "synthetic Electron bytes",
   );
   assert.deepEqual(
-    fs.readFileSync(path.join(appOutDir, "lyre")),
+    fs.readFileSync(path.join(appOutDir, "amble-desktop")),
     fs.readFileSync(path.join(__dirname, "launcher.sh")),
   );
 });
 
 test("non-Linux fuse handling preserves original receiver and failures", async (t) => {
   const packager = {
-    executableName: "lyre",
+    executableName: "amble-desktop",
     async addElectronFuses(context, config) {
       assert.equal(this, packager);
       assert.equal(context.electronPlatformName, "win32");
@@ -75,14 +81,14 @@ test("Linux routing denies changed packager shape and nonordinary binary", async
   );
   const appOutDir = fixture(t);
   const packager = {
-    executableName: "lyre",
+    executableName: "amble-desktop",
     addElectronFuses() {
       assert.fail("must not call original");
     },
   };
   routeLinuxFusesToBinary(packager);
-  fs.unlinkSync(path.join(appOutDir, "lyre.bin"));
-  fs.mkdirSync(path.join(appOutDir, "lyre.bin"));
+  fs.unlinkSync(path.join(appOutDir, "amble-desktop.bin"));
+  fs.mkdirSync(path.join(appOutDir, "amble-desktop.bin"));
   await assert.rejects(
     packager.addElectronFuses({ appOutDir, electronPlatformName: "linux" }, {}),
     /LINUX_ELECTRON_FUSE_BINARY_INVALID/,
@@ -91,7 +97,7 @@ test("Linux routing denies changed packager shape and nonordinary binary", async
 
 test("Linux routing propagates a failed fuse operation", async (t) => {
   const packager = {
-    executableName: "lyre",
+    executableName: "amble-desktop",
     addElectronFuses() {
       throw new Error("fuse configuration rejected");
     },

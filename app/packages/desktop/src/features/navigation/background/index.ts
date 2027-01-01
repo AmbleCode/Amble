@@ -12,7 +12,7 @@ import {
 } from "electron";
 import type { DesktopSettings, DesktopSettingsStore } from "../../../settings/desktop-settings.js";
 import { isQuickAskShortcut } from "./accelerator.js";
-import { shouldHideOnClose } from "./close-to-background.js";
+import { closeAction } from "./close-to-background.js";
 import { createGlobalHotkey, type ShortcutStatus } from "./hotkey.js";
 import { createQuickAskWindow } from "./quick-ask-window.js";
 import { trayMenuTemplate } from "./tray.js";
@@ -40,6 +40,10 @@ export interface DesktopBackground {
   start(): Promise<void>;
   /** Makes closing the last main window hide it while Amble is set to keep running. */
   attachMainWindow(window: BrowserWindow): void;
+  /** On a Mac, whether closing the last window should quit instead of staying in the Dock. */
+  quitsWhenAllClosed(): boolean;
+  /** Shows the window kept in the tray. False when a main window is already showing or none is. */
+  showHiddenWindow(): boolean;
   /** The Quick Ask window must not keep a closed app running. */
   mainWindowClosed(): void;
 }
@@ -231,13 +235,20 @@ export function createDesktopBackground(input: Dependencies): DesktopBackground 
     },
     attachMainWindow(window) {
       window.on("close", (event) => {
-        const hide = shouldHideOnClose({
+        const action = closeAction({
           keepRunning: keepRunning && tray !== null,
           quitting: input.isQuitting(),
           otherMainWindows: input.mainWindows().some((other) => other !== window),
+          // Only Windows: a Mac window is also invisible while its app is hidden.
+          alreadyHidden:
+            process.platform === "win32" && !window.isVisible() && !window.isMinimized(),
         });
-        if (!hide) return;
+        if (action === "close") return;
         event.preventDefault();
+        if (action === "quit") {
+          app.quit();
+          return;
+        }
         // A full-screen Mac window leaves its own space before it can hide.
         if (process.platform === "darwin" && window.isFullScreen()) {
           window.once("leave-full-screen", () => window.hide());
@@ -246,6 +257,13 @@ export function createDesktopBackground(input: Dependencies): DesktopBackground 
         }
         window.hide();
       });
+    },
+    quitsWhenAllClosed: () => !keepRunning && !input.isQuitting(),
+    showHiddenWindow() {
+      const windows = input.mainWindows();
+      if (windows.length === 0 || windows.some((window) => window.isVisible())) return false;
+      open();
+      return true;
     },
     mainWindowClosed() {
       if (input.mainWindows().length === 0) quickAsk.destroy();

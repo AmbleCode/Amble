@@ -338,8 +338,8 @@ test("a built-in tunnel starts only when turned on, and says what it does", asyn
     await page.getByText("Tailscale", { exact: true }).click();
     await expect.element(page.getByText(/puts the Connector on the internet/)).toBeVisible();
     await expect.element(page.getByText("Not ready: Tailscale is not connected.")).toBeVisible();
-    await page.getByText("Cloudflare", { exact: true }).click();
-    await expect.element(page.getByText(/address changes on restart/)).toBeVisible();
+    await expect.element(page.getByText("Cloudflare is not available yet.")).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Cloudflare" })).toBeDisabled();
     expect(fixture.requestExternalBots).not.toHaveBeenCalledWith(
       expect.objectContaining({ action: "configure" }),
     );
@@ -348,10 +348,86 @@ test("a built-in tunnel starts only when turned on, and says what it does", asyn
       expect(fixture.requestExternalBots).toHaveBeenCalledWith({
         action: "configure",
         enabled: true,
-        tunnelProviderId: "cloudflared",
+        tunnelProviderId: "tailscale-funnel",
       }),
     );
     await capture("tunnel-choice");
+  } finally {
+    act(() => root.unmount());
+    node.remove();
+    queries.clear();
+  }
+});
+
+test("a connected device sees why it cannot turn a tunnel on", async () => {
+  vi.stubGlobal("React", React);
+  fixture.requestExternalBots.mockReset();
+  fixture.requestExternalBots.mockImplementation(async (request: ExternalBotsRequest) => {
+    if (request.action !== "status") return { result: {} };
+    return {
+      result: {
+        ...status,
+        enabled: false,
+        publicBaseUrl: null,
+        connectorUrl: null,
+        tunnelChoices: true,
+        tunnelProviderId: null,
+        tunnel: null,
+        tunnelLocalOnly: true,
+      } satisfies HostedStatus,
+    };
+  });
+  fixture.listTunnelProviders.mockResolvedValue({
+    providers: [
+      {
+        id: "tailscale-funnel",
+        pluginId: "tailscale-funnel",
+        label: "Tailscale Funnel",
+        availability: { status: "unavailable", reason: "Tailscale is not connected." },
+      },
+    ],
+  });
+  function OpenFixture() {
+    const hosted = useHostedProviderSettings("host");
+    return (
+      <>
+        <button type="button" onClick={() => hosted.openProvider(botId)}>
+          Open
+        </button>
+        {hosted.sheet}
+      </>
+    );
+  }
+  const node = document.createElement("div");
+  document.body.replaceChildren(node);
+  const scopes = createActionScopeStore();
+  const actions = createActionRegistry({ scopes });
+  const root = createRoot(node);
+  const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  try {
+    act(() =>
+      root.render(
+        <QueryClientProvider client={queries}>
+          <SafeAreaProvider
+            initialMetrics={{
+              insets: { top: 0, right: 0, bottom: 0, left: 0 },
+              frame: { x: 0, y: 0, width: 1200, height: 840 },
+            }}
+          >
+            <ActionRegistryProvider actions={actions} scopes={scopes}>
+              <BottomSheetModalProvider>
+                <OpenFixture />
+              </BottomSheetModalProvider>
+            </ActionRegistryProvider>
+          </SafeAreaProvider>
+        </QueryClientProvider>,
+      ),
+    );
+    await page.getByRole("button", { name: "Open" }).click();
+    await page.getByText("Tailscale", { exact: true }).click();
+    await expect.element(page.getByText(/from the computer that runs Amble/)).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Turn on connector" })).toBeDisabled();
+    await capture("tunnel-local-only");
   } finally {
     act(() => root.unmount());
     node.remove();

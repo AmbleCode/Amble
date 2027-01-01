@@ -9,7 +9,7 @@ import {
  * services hold its history live in `RoutingChatStore` (host storage); no decision reads a label,
  * because any client with write access can set a label.
  */
-export const AMBLE_ROUTING_LABEL_PREFIX = "lyre.routing.";
+export const AMBLE_ROUTING_LABEL_PREFIX = "amble.routing.";
 /** Entry the chat is on now. */
 export const AMBLE_ROUTING_ENTRY_LABEL = "amble.routing.entry";
 /** Doc-specified label naming the list; this host has one list, so its value is "default". */
@@ -35,12 +35,21 @@ export interface ChatRoutingState {
   pausedEntryIds?: ReadonlySet<string>;
 }
 
-/** Drop every `lyre.routing.*` label, except the Bot's own backup list (ids that only narrow it). */
+/** The earlier spelling, which callers and stored chats can still carry. */
+const EARLIER_ROUTING_LABEL_PREFIX = "lyre.routing.";
+const EARLIER_ROUTING_BACKUPS_LABEL = "lyre.routing.backups";
+
+/** Drop every routing label, except the Bot's own backup list (ids that only narrow it). */
 export function stripRoutingLabels<T extends Record<string, string> | undefined>(labels: T): T {
   if (!labels) return labels;
   return Object.fromEntries(
     Object.entries(labels).filter(
-      ([key]) => !key.startsWith(AMBLE_ROUTING_LABEL_PREFIX) || key === LYRE_ROUTING_BACKUPS_LABEL,
+      ([key]) =>
+        key === LYRE_ROUTING_BACKUPS_LABEL ||
+        key === EARLIER_ROUTING_BACKUPS_LABEL ||
+        !(
+          key.startsWith(AMBLE_ROUTING_LABEL_PREFIX) || key.startsWith(EARLIER_ROUTING_LABEL_PREFIX)
+        ),
     ),
   ) as T;
 }

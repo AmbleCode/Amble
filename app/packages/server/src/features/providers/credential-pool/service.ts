@@ -42,6 +42,17 @@ export interface CredentialPoolServiceOptions {
   now?: () => number;
   /** Whether a saved agent still uses this connection. */
   isAccountInUse?: (connectionId: string) => Promise<boolean>;
+  /**
+   * Whether anything saved names this account: conversations, schedules, Bots, profiles or
+   * settings. Sign in again keeps the old login while it does.
+   */
+  isAccountReferenced?: (connectionId: string) => Promise<boolean>;
+}
+
+/** What the asking client can do. */
+export interface PoolClient {
+  /** It tells the person that removing a copy deletes its folder. */
+  clientShowsDeletion: boolean;
 }
 
 export class CredentialPoolService {
@@ -56,11 +67,11 @@ export class CredentialPoolService {
     return this.options.runtime;
   }
 
-  async handle(msg: ProviderPoolRequest): Promise<ProviderPoolResponse> {
+  async handle(msg: ProviderPoolRequest, client?: PoolClient): Promise<ProviderPoolResponse> {
     this.options.runtime.pool.reload();
     let extra: Extra = {};
     try {
-      extra = await this.execute(msg);
+      extra = await this.execute(msg, client);
     } catch (error) {
       extra = {
         diagnostic:
@@ -145,7 +156,7 @@ export class CredentialPoolService {
     };
   }
 
-  private async execute(msg: ProviderPoolRequest): Promise<Extra> {
+  private async execute(msg: ProviderPoolRequest, client?: PoolClient): Promise<Extra> {
     const { runtime } = this.options;
     const { pool } = runtime;
     switch (msg.operation) {
@@ -178,7 +189,7 @@ export class CredentialPoolService {
       case "login-finish":
         return this.loginFinish(msg);
       case "remove":
-        return this.remove(msg.provider, msg.id);
+        return this.remove(msg.provider, msg.id, client);
       case "replace":
         return this.replace(msg.provider, msg.id, msg.connectionId);
       case "move": {
@@ -229,7 +240,11 @@ export class CredentialPoolService {
     return {};
   }
 
-  private async remove(provider: string, id: string): Promise<Extra> {
+  private async remove(
+    provider: string,
+    id: string,
+    client: PoolClient | undefined,
+  ): Promise<Extra> {
     const { runtime } = this.options;
     const connectionId = runtime.connectionIdFor(provider, id);
     // Saved keys have never had this guard; signed-in accounts always have.
@@ -239,6 +254,8 @@ export class CredentialPoolService {
       (await this.options.isAccountInUse?.(connectionId))
     )
       return { diagnostic: "Switch conversations using this account before removing it." };
+    // A client that does not say it deletes the folder leaves it on disk.
+    if (client?.clientShowsDeletion !== true) await runtime.keepCopyFolder(provider, id);
     if (!runtime.removeAccount(provider, id))
       return { diagnostic: "This account is no longer in the pool." };
     return {};
@@ -247,7 +264,8 @@ export class CredentialPoolService {
   private async replace(provider: string, id: string, copyId: string): Promise<Extra> {
     const { runtime } = this.options;
     const connectionId = runtime.connectionIdFor(provider, id);
-    const inUse = !!connectionId && ((await this.options.isAccountInUse?.(connectionId)) ?? false);
+    const referenced = this.options.isAccountReferenced ?? this.options.isAccountInUse;
+    const inUse = !!connectionId && ((await referenced?.(connectionId)) ?? false);
     await runtime.refreshCopies();
     const outcome = runtime.replaceAccount(provider, id, copyId, inUse);
     if (outcome === "not-signed-in")
@@ -257,7 +275,7 @@ export class CredentialPoolService {
     if (inUse && runtime.pool.get(provider, id))
       return {
         diagnostic:
-          "The new sign-in took its place. A conversation still uses the old one, so it stays below until you remove it.",
+          "The new sign-in took its place. Something saved still uses the old one, so it stays below until you remove it.",
       };
     return {};
   }

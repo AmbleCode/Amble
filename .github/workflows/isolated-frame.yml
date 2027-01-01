@@ -10,6 +10,9 @@ on:
       - "app/packages/desktop/src/features/safety/**"
       - "app/packages/desktop/src/main.ts"
       - "app/packages/desktop/src/preload.ts"
+      - "app/packages/desktop/electron-builder.yml"
+      - "app/packages/desktop/scripts/linux-sandbox/**"
+      - "app/scripts/linux-package-upgrade.sh"
       - "app/packages/desktop/e2e/isolated-frame-smoke.js"
       - "app/packages/app/src/html-frame/**"
   workflow_dispatch:
@@ -58,7 +61,7 @@ jobs:
           node-version-file: .nvmrc
       - name: Install Linux build prerequisites
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y xvfb xauth build-essential pkg-config libpipewire-0.3-dev libspa-0.2-dev libei-dev
+        run: sudo apt-get update && sudo apt-get install -y rpm xvfb xauth build-essential pkg-config libpipewire-0.3-dev libspa-0.2-dev libei-dev
       - name: Put Windows tar ahead of Git's
         if: runner.os == 'Windows'
         run: |
@@ -110,7 +113,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$RUNNER_OS" in
-            Linux) executable="release/linux-unpacked/lyre"; run="xvfb-run -a" ;;
+            Linux) executable="release/linux-unpacked/amble-desktop"; run="xvfb-run -a" ;;
             Windows) executable="release/win-unpacked/Amble.exe"; run="" ;;
             macOS)
               bundle="$(find release -maxdepth 2 -name '*.app' | head -1)"
@@ -119,6 +122,21 @@ jobs:
               ;;
           esac
           $run node e2e/isolated-frame-smoke.js "$executable" "$RUNNER_TEMP/frame"
+      - name: Upgrade the published Linux packages
+        if: runner.os == 'Linux'
+        working-directory: app/packages/desktop
+        timeout-minutes: 30
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          npx --no-install electron-builder --config electron-builder.yml --prepackaged release/linux-unpacked --linux deb rpm --x64 --publish never
+          old="$RUNNER_TEMP/old"
+          gh release download v0.2.9 --repo AmbleCode/amble-releases --dir "$old" --pattern '*-amd64.deb' --pattern '*-x86_64.rpm'
+          sudo env "HOME=$RUNNER_TEMP/deb-home" bash "$GITHUB_WORKSPACE/app/scripts/linux-package-upgrade.sh" deb "$(ls "$old"/*.deb)" "$(ls "$PWD"/release/Amble-*-amd64.deb)"
+          new="$(basename release/Amble-*-x86_64.rpm)"
+          docker run --rm -v "$old:/old:ro" -v "$GITHUB_WORKSPACE/app:/app:ro" fedora:41 \
+            bash -c "bash /app/scripts/linux-package-upgrade.sh rpm /old/*.rpm /app/packages/desktop/release/$new"
       - name: Keep the results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

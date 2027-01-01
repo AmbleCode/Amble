@@ -272,6 +272,7 @@ describe("cloud-only Session workload admission", () => {
     Object.assign(session, {
       cloudRuntimeAdmission: gate,
       delivery: { request: delivery },
+      authorization: { deviceToggles: () => null, allowsInbound: () => true },
       handleRequest: handler,
       emitForSource: emit,
     });

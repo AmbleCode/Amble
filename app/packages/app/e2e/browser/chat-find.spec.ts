@@ -39,7 +39,7 @@ const STREAMED_RESPONSE = [
 ].join("\n\n");
 
 const RESPONSE =
-  'İ😀hello **world**; hello *world*.\n\n[hello &amp; world](https://example.com/hidden-destination)\n\n```ts\nconst a = "a.b";\n```\n\n- first cell\n- second cell';
+  'İ😀hello **world**; hello *world*.\n\n[hello &amp; world](https://example.com/hidden-destination)\n\n```ts\nconst a = "a.b";\n```\n\n- first cell\n- second cell\n\nwrapped\nline';
 
 // One message taller than the viewport, exercising navigation between distant
 // matches inside the same rendered row.

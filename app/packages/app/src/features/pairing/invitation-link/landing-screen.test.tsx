@@ -125,7 +125,9 @@ it("recommends the download when the app is not detected, keeping the browser op
   await act(async () => {
     vi.advanceTimersByTime(2000);
   });
-  expect(view.getByText(/doesn’t seem to be installed/)).toBeTruthy();
+  // A still-open "Open in Amble?" prompt looks the same as no app, so never claim it is missing.
+  expect(view.getByText(/If Amble didn’t open/)).toBeTruthy();
+  expect(view.queryByText(/installed on this/)).toBeNull();
   expect(view.getByRole("button", { name: "Continue in browser" })).toBeTruthy();
   fireEvent.click(view.getByRole("button", { name: "Get Amble" }));
   fireEvent.click(view.getByRole("button", { name: "Download Amble" }));

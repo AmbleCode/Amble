@@ -795,6 +795,8 @@ function createDefaultDeps(): HostRuntimeControllerDeps {
     [CLIENT_CAPS.workspaceArchiveWarnings]: true,
     // The app filters archivedAt in provider-store selectors and hydrates archived tabs from timeline.get.
     [CLIENT_CAPS.providerSubagentArchive]: true,
+    // Removing a provider copy says that its folder and conversations are deleted.
+    [CLIENT_CAPS.providerCopyRemoval]: true,
   };
 
   return {

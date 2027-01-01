@@ -116,6 +116,7 @@ test.each([
         // Structural base: the send handler reads these Session members. Developer
         // resource checks (assertAgentMessageResources, assertDeveloperActive) are not carried.
         noteBrowserRequester: vi.fn(),
+        noteMessageSteering: vi.fn(async () => {}),
         // Nothing here is learned from, so no message is marked as the owner's.
         ownerMessage: () => ({}),
         admitLockedHostPrompt: vi.fn(),

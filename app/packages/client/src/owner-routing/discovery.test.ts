@@ -159,7 +159,7 @@ test("relay pairing tries discovered addresses with its saved identity, never di
   );
   expect(open).toHaveBeenCalledExactlyOnceWith(
     {
-      kind: "lyre-owner-lan-v1",
+      kind: "amble-owner-lan-v1",
       serverId: offer.serverId,
       daemonPublicKeyB64: offer.daemonPublicKeyB64,
       endpoint: { address: nearby.address, port: nearby.port },

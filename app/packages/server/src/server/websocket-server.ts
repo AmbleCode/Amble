@@ -3357,14 +3357,11 @@ export class VoiceAssistantWebSocketServer {
         if (!connection || !connection.sockets.has(source as WebSocketLike)) {
           return;
         }
-        await this.sendMessageToClientAndWait(
-          source as WebSocketLike,
-          wrapSessionMessage(
-            session.supportsForSource(CLIENT_CAPS.ambleProviderIds, source)
-              ? msg
-              : legacyLyreWireProviderIds(msg),
-          ),
-        );
+        const sent = session.supportsForSource(CLIENT_CAPS.ambleProviderIds, source)
+          ? msg
+          : legacyLyreWireProviderIds(msg);
+        if (sent !== msg) session.delivery.carryProof(msg, sent);
+        await this.sendMessageToClientAndWait(source as WebSocketLike, wrapSessionMessage(sent));
       },
       onBinaryMessage: (frame) => {
         if (!connection) {

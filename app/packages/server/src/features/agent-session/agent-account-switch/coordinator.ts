@@ -1405,7 +1405,9 @@ export class AccountSwitchCoordinator {
     // Not awaited: this can run inside the chat's lifecycle lane. Cancelling takes effect now.
     void this.host.autoRestart?.cancel(agentId);
     const labels = this.host.agents.get(agentId)?.labels ?? {};
-    const stale = Object.keys(labels).filter((key) => key.startsWith("lyre.routing."));
+    const stale = Object.keys(labels).filter(
+      (key) => key.startsWith("amble.routing.") || key.startsWith("lyre.routing."),
+    );
     if (stale.length === 0) return;
     await run(() =>
       this.host.writeLabels(agentId, Object.fromEntries(stale.map((key) => [key, null]))),

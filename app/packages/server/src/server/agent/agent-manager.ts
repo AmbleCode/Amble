@@ -296,6 +296,7 @@ import { stripVoiceModeToolPolicy } from "../voice-config.js";
 import { startAgentRun } from "./agent-prompt.js";
 import {
   appendUniquePreviousSession,
+  nextAgentUpdatedAt,
   type SerializableAgentConfig,
   type StoredAgentRecord,
   type AgentStorage,
@@ -765,6 +766,8 @@ export type UsageObservedListener = (
 ) => void;
 
 export type AgentManagerEvent =
+  /** A command that never starts a turn has finished all its work while the chat is idle. */
+  | { type: "out_of_band_completed"; agentId: string; commandId: string }
   | { type: "agent_state"; agent: ManagedAgent }
   | {
       type: "agent_removed";
@@ -3241,12 +3244,8 @@ export class AgentManager {
   }
 
   private touchUpdatedAt(agent: ManagedAgent): Date {
-    const nowMs = Date.now();
-    const previousMs = agent.updatedAt.getTime();
-    const nextMs = nowMs > previousMs ? nowMs : previousMs + 1;
-    const next = new Date(nextMs);
-    agent.updatedAt = next;
-    return next;
+    agent.updatedAt = nextAgentUpdatedAt(agent.updatedAt.getTime());
+    return agent.updatedAt;
   }
 
   private nextStoredUpdatedAt(record: StoredAgentRecord): string {
@@ -3991,6 +3990,14 @@ export class AgentManager {
     return rows.map((row) => row.item);
   }
 
+  /**
+   * A live entry stays in the map while idle runtime cleanup closes it, but using it would
+   * race the close. Callers must take the loader's close barrier instead of the live entry.
+   */
+  private hasUsableResidentRuntime(agentId: string): boolean {
+    return this.agents.has(agentId) && !this.collectingRuntimes.has(agentId);
+  }
+
   /** Quiesced snapshot of the canonical timeline; fails when a write may still be pending. */
   async readCommittedTimeline(
     id: string,
@@ -4606,6 +4613,8 @@ export class AgentManager {
     this.assertAcceptingAgentRegistrations();
     options = this.accountSwitch.withHostRoutingLabels(options);
     config = this.withConvertedOptions(config);
+    // A caller may still name a label the earlier way. Launch decisions read the Amble spelling.
+    if (options.labels) options = { ...options, labels: withBothLabelNames(options.labels) };
     if (this.pluginLifecycle && !config.internal) {
       const sent = exposeFeatureValuesToHook(config);
       const request = await this.pluginLifecycle.before("agent.create.before", {
@@ -7564,10 +7573,9 @@ export class AgentManager {
     return this.runLifecycleMutation(agentId, async () => {
       const liveAgent = this.agents.get(agentId);
       if (liveAgent) {
-        liveAgent.metadata = applyRecordPatch<JsonValue>(liveAgent.metadata, patch);
-        this.touchUpdatedAt(liveAgent);
-        await this.persistSnapshot(liveAgent);
-        this.emitState(liveAgent, { persist: false });
+        await this.applyStoredPatch(liveAgent, () => ({
+          metadata: applyRecordPatch<JsonValue>(liveAgent.metadata, patch),
+        }));
         return liveAgent.metadata;
       }
       const record = await this.writeStoredMetadata(agentId, { metadata: patch });
@@ -7579,10 +7587,9 @@ export class AgentManager {
   private async writeLabels(agentId: string, patch: AgentLabelPatch): Promise<WriteLabelsResult> {
     const liveAgent = this.agents.get(agentId);
     if (liveAgent) {
-      liveAgent.labels = applyRecordPatch(liveAgent.labels, withBothLabelNames(patch));
-      this.touchUpdatedAt(liveAgent);
-      await this.persistSnapshot(liveAgent);
-      this.emitState(liveAgent, { persist: false });
+      await this.applyStoredPatch(liveAgent, () => ({
+        labels: applyRecordPatch(liveAgent.labels, withBothLabelNames(patch)),
+      }));
       const record = this.registry ? await this.registry.get(agentId) : null;
       return { record, live: true };
     }
@@ -7956,7 +7963,9 @@ export class AgentManager {
       nextRecord = {
         ...record,
         ...(updates?.workspaceId ? { workspaceId: updates.workspaceId } : {}),
-        ...(updates?.labels ? { labels: applyRecordPatch(record.labels, updates.labels) } : {}),
+        ...(updates?.labels
+          ? { labels: applyRecordPatch(record.labels, withBothLabelNames(updates.labels)) }
+          : {}),
         archivedAt: null,
         updatedAt: new Date().toISOString(),
       };
@@ -8305,17 +8314,26 @@ export class AgentManager {
           item: { type: "assistant_message", text: `[Error] ${text}` },
         });
       }
+      if (agentMessage?.source && handler.settlesOnReturn) {
+        await this.timeline.settled(scope);
+        if (agent.lifecycle === "idle" && !agent.activeForegroundTurnId) {
+          this.dispatch({ type: "out_of_band_completed", agentId, commandId: randomUUID() });
+        }
+      }
     });
     return true;
   }
 
   private async findOutOfBandRecipient(agentId: string): Promise<ActiveManagedAgent | null> {
     const live = this.agents.get(agentId);
-    const collecting = this.collectingRuntimes.has(agentId);
-    if (live?.session && !collecting && !this.historySessions.has(live.session)) {
+    if (
+      live?.session &&
+      this.hasUsableResidentRuntime(agentId) &&
+      !this.historySessions.has(live.session)
+    ) {
       return live;
     }
-    if (collecting || !live) {
+    if (!this.hasUsableResidentRuntime(agentId)) {
       await this.waitForAgentClose(agentId);
       const storage = this.requireRegistry();
       // Normal dispatch owns unarchiving. Decline without loading archived history.
@@ -9066,7 +9084,7 @@ export class AgentManager {
         "CONTEXT_HANDOFF_FAILED: This chat is refreshing its context. Try sending again in a moment.",
       );
     this.noteAgentActivity(agentId);
-    if (this.collectingRuntimes.has(agentId) || (!this.agents.has(agentId) && this.registry))
+    if (!this.hasUsableResidentRuntime(agentId) && this.registry)
       return this.streamAfterRuntimeCollection(
         agentId,
         prompt,
@@ -10913,6 +10931,21 @@ export class AgentManager {
     },
   ): Promise<void> {
     if (mode !== "conversation" && !protectedRestore) throw new Error("REWIND_REVIEW_REQUIRED");
+    // A prompt after runtime collection resumes the stored record on demand; rewind must too,
+    // and a runtime collected mid-close must not serve the rewind. History reads keep taking
+    // the stored path below without resuming the provider.
+    const registry = this.registry;
+    if (!this.hasUsableResidentRuntime(agentId) && registry) {
+      const record = await registry.get(agentId);
+      if (!record) throw new Error(`Unknown agent '${agentId}'`);
+      if (record.archivedAt) throw new Error(`Agent is archived: ${agentId}`);
+      await ensureAgentLoaded(agentId, {
+        agentManager: this,
+        agentStorage: registry,
+        purpose: "interactive",
+        logger: this.logger,
+      });
+    }
     let agent = this.requireSessionAgent(agentId);
     if (this.historySessions.has(agent.session)) {
       agent = await this.ensureInteractiveSession(agentId);
@@ -12626,6 +12659,7 @@ export class AgentManager {
       title?: string | null;
       internal?: boolean;
       previousSessions?: AgentPersistenceHandle[];
+      pendingFields?: () => Pick<ManagedAgent, "metadata"> | Pick<ManagedAgent, "labels">;
     },
   ): Promise<void> {
     if (!this.registry) {
@@ -12636,6 +12670,20 @@ export class AgentManager {
       return;
     }
     await this.registry.applySnapshot(agent, options);
+  }
+
+  /** A metadata or label patch that cannot be stored leaves the live agent as it was. */
+  private async applyStoredPatch(
+    agent: ManagedAgent,
+    fields: () => Pick<ManagedAgent, "metadata"> | Pick<ManagedAgent, "labels">,
+  ): Promise<void> {
+    if (!this.registry || agent.internal) {
+      Object.assign(agent, fields());
+      this.touchUpdatedAt(agent);
+    } else {
+      await this.persistSnapshot(agent, { pendingFields: fields });
+    }
+    this.emitState(agent, { persist: false });
   }
 
   private requireRegistry(): AgentStorage {
@@ -14579,7 +14627,9 @@ export class AgentManager {
     for (const subscriber of this.subscribers) {
       if (
         subscriber.agentId &&
-        (event.type === "agent_stream" || event.type === "agent_removed") &&
+        (event.type === "agent_stream" ||
+          event.type === "agent_removed" ||
+          event.type === "out_of_band_completed") &&
         subscriber.agentId !== event.agentId
       ) {
         continue;
@@ -14623,7 +14673,8 @@ export class AgentManager {
   private eventBelongsToInternalAgent(event: AgentManagerEvent): boolean {
     if (event.type === "agent_state") return event.agent.internal === true;
     if (event.type === "agent_removed") return event.internal;
-    if (event.type === "agent_stream") return this.agents.get(event.agentId)?.internal === true;
+    if (event.type === "agent_stream" || event.type === "out_of_band_completed")
+      return this.agents.get(event.agentId)?.internal === true;
     if (event.type === "background_work" || event.type === "waiting_on")
       return this.agents.get(event.agentId)?.internal === true;
     if (event.type !== "provider_subagent") return false;

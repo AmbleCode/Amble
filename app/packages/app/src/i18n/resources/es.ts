@@ -4111,7 +4111,7 @@ export const es: TranslationResources = {
         none: "Ninguna",
         removeHint: "Lo elimina junto con su carpeta y sus claves guardadas",
         removeMessage:
-          "Se eliminarán el proveedor, su carpeta separada y sus claves guardadas. No se puede deshacer.",
+          "Se eliminarán el proveedor, su carpeta con el inicio de sesión y las conversaciones, y sus claves guardadas. No se puede deshacer.",
         copyLabel: "Crear una copia",
         secretRequiredTitle: "Falta {{field}}",
         secretRequiredDescription:

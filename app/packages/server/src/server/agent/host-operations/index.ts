@@ -101,6 +101,8 @@ export interface HostObservation {
       snapshot: AgentSnapshotPayload | null,
       event?: AgentStreamEvent,
       lastMessage?: string | null,
+      /** Set when a command with no turn finished. Only this computer reports it. */
+      completedCommandId?: string,
     ) => void,
     signal: AbortSignal,
     onError: (error: unknown) => void,

@@ -63,6 +63,7 @@ function fixture() {
     sessionLogger: { trace: vi.fn() },
     handleAgentRunError: vi.fn(),
     noteBrowserRequester: vi.fn(),
+    noteMessageSteering: vi.fn(async () => {}),
     ownerMessage: () => ({}),
     emit: (message: SessionOutboundMessage) => replies.push(message),
   };

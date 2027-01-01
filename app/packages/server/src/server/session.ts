@@ -566,6 +566,7 @@ import {
   patchDaemonConfigFromSettings,
   publicDaemonConfig,
 } from "../features/providers/provider-keys/index.js";
+import { removeProvidersSafely } from "../features/providers/provider-copies/removal.js";
 import { CredentialPoolSessionPort } from "../features/providers/credential-pool/index.js";
 import { LocalModelSession } from "./local-model/session.js";
 import { AiGatewaySession } from "./ai-gateway/session.js";
@@ -2667,6 +2668,7 @@ export class Session {
       service: options.credentialPool,
       emit: (message) => this.emit(message),
       allowed: () => !this.isCleanedUp && this.authorization.allowsPermission("daemon.manage"),
+      clientShowsDeletion: () => this.supports(CLIENT_CAPS.providerCopyRemoval),
     });
     this.sharedQueueSession = new SharedQueueSession({
       queue: options.sharedQueue,
@@ -2868,6 +2870,7 @@ export class Session {
       active: () => !this.isCleanedUp,
       captureManagement: () => this.captureChannelManagement(),
       canManageTunnels: () => this.allowsPermission("tunnel.manage"),
+      isLocalConnection: () => !this.isRemote,
     });
     this.workspaceShareSession = createWorkspaceShareSessionHandler({
       service: options.workspaceShare,
@@ -3019,6 +3022,7 @@ export class Session {
       allowed: () => this.allowsAppAction("publish"),
       environment: publishEnvironment,
       phoneAppHome: join(paseoHome, "phone-apps"),
+      daemonHome: paseoHome,
       ownerScripts: createOwnerPublishScripts({
         home: paseoHome,
         projects: () => this.projectRegistry.list(),
@@ -4824,6 +4828,8 @@ export class Session {
           );
           return;
         }
+
+        if (event.type === "out_of_band_completed") return;
 
         const serializedEvent = serializeAgentStreamEvent(event.event);
         if (!serializedEvent) {
@@ -8876,20 +8882,7 @@ export class Session {
         return (
           Object.hasOwn(msg.config, "sharedAgentProfilesImport")
             ? this.applySharedProfilesImport(msg.config)
-            : patchDaemonConfigFromSettings(
-                {
-                  get: () => this.daemonConfigStore.get(),
-                  patch: (patch) =>
-                    this.daemonConfigStore.patch(
-                      (current) => {
-                        assertNoExternalRequiredPluginMutation(current.plugins, patch.plugins);
-                        return patch;
-                      },
-                      () => this.canSetWorkerPermissionLevel(),
-                    ),
-                },
-                msg.config,
-              )
+            : this.patchDaemonConfig(msg.config)
         ).then((config) => {
           return this.emit({
             type: "set_daemon_config_response",
@@ -8906,6 +8899,37 @@ export class Session {
       default:
         return this.dispatchDaemonMessage(msg, source);
     }
+  }
+
+  private patchDaemonConfig(requested: MutableDaemonConfigPatch) {
+    const apply = () =>
+      patchDaemonConfigFromSettings(
+        {
+          get: () => this.daemonConfigStore.get(),
+          patch: (patch) =>
+            this.daemonConfigStore.patch(
+              (current) => {
+                assertNoExternalRequiredPluginMutation(current.plugins, patch.plugins);
+                return patch;
+              },
+              () => this.canSetWorkerPermissionLevel(),
+            ),
+        },
+        requested,
+      );
+    if (!requested.removeProviders?.length) return Promise.resolve(apply());
+    return removeProvidersSafely(
+      {
+        paseoHome: this.paseoHome,
+        providers: this.daemonConfigStore.get().providers,
+        removing: requested.removeProviders,
+        clientShowsDeletion: this.supports(CLIENT_CAPS.providerCopyRemoval),
+        isInUse: async (id) =>
+          this.agentManager.listAgents().some((agent) => agent.provider === id) ||
+          (await this.agentStorage.listAll()).some((agent) => agent.provider === id),
+      },
+      apply,
+    );
   }
 
   private dispatchDaemonMessage(
@@ -11166,7 +11190,10 @@ export class Session {
       this.validatePublicAgentWorkspaceIntent(msg);
       this.botsCreation.assertChat(msg);
       // Saved projects are not added again, so a new chat is when Amble next opens them.
-      await renameEarlierProjectNames(requestedCwd, { logger: this.sessionLogger });
+      await renameEarlierProjectNames(requestedCwd, {
+        logger: this.sessionLogger,
+        daemonHome: this.paseoHome,
+      });
       const trimmedPrompt = initialPrompt?.trim();
       // Reject attachments before provisioning a workspace or worktree.
       const resolvedPrompt =
@@ -11887,12 +11914,30 @@ export class Session {
       );
     }
   }
+  /**
+   * Resumes an idle-collected agent under this connection's provider access. The manager would
+   * otherwise resume it without that check, and the file authorizer needs its live directory.
+   * Missing and archived agents are left for the rewind to refuse.
+   */
+  private async loadCollectedAgentForRewind(agentId: string): Promise<void> {
+    if (this.agentManager.getAgent(agentId)) return;
+    const record = await this.agentStorage.get(agentId);
+    if (!record || record.archivedAt) return;
+    await ensureUnarchivedAgentLoaded(agentId, {
+      agentManager: this.agentManager,
+      agentStorage: this.agentStorage,
+      initializationAdmission: this.remoteProviderInitializationAdmission(),
+      logger: this.sessionLogger,
+    });
+  }
+
   private async handleAgentRewindRequest(
     msg: Extract<SessionInboundMessage, { type: "agent.rewind.request" }>,
     source?: object,
   ): Promise<void> {
     const progress: RewindApplyProgress = { written: 0, unknown: false };
     try {
+      await this.loadCollectedAgentForRewind(msg.agentId);
       this.assertAgentProviderAllowed(msg.agentId);
       this.rewindInitiators.set(msg.agentId, source);
       const authorize = this.rewindFileAuthorizer(msg.agentId);
@@ -15387,7 +15432,10 @@ export class Session {
         if (!directoryExists) {
           return null;
         }
-        await renameEarlierProjectNames(cwd, { logger: this.sessionLogger });
+        await renameEarlierProjectNames(cwd, {
+          logger: this.sessionLogger,
+          daemonHome: this.paseoHome,
+        });
         const projectsBefore = new Map<string, PersistedProjectRecord>();
         for (const project of await this.projectRegistry.list()) {
           projectsBefore.set(project.projectId, project);
@@ -15499,7 +15547,10 @@ export class Session {
     }
 
     try {
-      await renameEarlierProjectNames(cwd, { logger: this.sessionLogger });
+      await renameEarlierProjectNames(cwd, {
+        logger: this.sessionLogger,
+        daemonHome: this.paseoHome,
+      });
       const projectsBefore = new Map<string, PersistedProjectRecord>();
       for (const project of await this.projectRegistry.list()) {
         projectsBefore.set(project.projectId, project);
@@ -18714,7 +18765,8 @@ export class Session {
   ): SessionOutboundMessage {
     const projected = this.projectMessageForClient(message, source);
     const adapted = this.adaptMessageForClient(projected, source);
-    if (adapted !== projected) this.delivery.carryProof(projected, adapted);
+    // The permission to deliver belongs to the message as given. Rewriting names copies it.
+    if (adapted !== message) this.delivery.carryProof(message, adapted);
     return adapted;
   }
 

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -128,6 +129,79 @@ describe("useKeyboardShortcuts", () => {
     expect(publishedPolicies.at(-1)?.prefixes.map((prefix) => prefix.code)).toEqual(["F12", "F10"]);
 
     unregisterUnrelated();
+    keybindings.dispose();
+  });
+
+  it("intercepts both main Enter and NumpadEnter in the DOM for an Enter binding", () => {
+    const scopes = createActionScopeStore();
+    const actions = createActionRegistry({ scopes });
+    const CONFIRM_ACTION = "paseo/message-input.dictation-confirm";
+    actions.registerAction({ id: CONFIRM_ACTION, title: "Confirm dictation" });
+    const keybindings = createKeybindingRegistry({ actions, scopes });
+    keybindings.registerBinding({
+      id: "message-input-dictation-confirm-enter",
+      actionId: CONFIRM_ACTION,
+      combo: "Enter",
+      when: {
+        commandCenter: false,
+        focusScope: ["message-input", "other"],
+        scope: "paseo.dictation",
+      },
+    });
+    const scopeActivation = scopes.activate("paseo.dictation");
+
+    let confirmRuns = 0;
+    function DictationHost() {
+      useActionHandler(CONFIRM_ACTION, () => {
+        confirmRuns += 1;
+      });
+      useKeyboardShortcuts({
+        enabled: true,
+        isMobile: false,
+        badgeModifierKey: null,
+        claimKeyDown: () => false,
+        keyUp: () => {},
+        blur: () => {},
+        handled: () => {},
+      });
+      return <button type="button">Cancel dictation</button>;
+    }
+
+    const view = render(
+      <ActionRegistryProvider actions={actions} scopes={scopes}>
+        <KeybindingRegistryProvider keybindings={keybindings}>
+          <DictationHost />
+        </KeybindingRegistryProvider>
+      </ActionRegistryProvider>,
+    );
+    const button = view.getByRole("button", { name: "Cancel dictation" });
+    button.focus();
+
+    const numpadEvent = new KeyboardEvent("keydown", {
+      key: "Enter",
+      code: "NumpadEnter",
+      bubbles: true,
+      cancelable: true,
+    });
+    act(() => {
+      button.dispatchEvent(numpadEvent);
+    });
+    expect(numpadEvent.defaultPrevented).toBe(true);
+    expect(confirmRuns).toBe(1);
+
+    const mainEvent = new KeyboardEvent("keydown", {
+      key: "Enter",
+      code: "Enter",
+      bubbles: true,
+      cancelable: true,
+    });
+    act(() => {
+      button.dispatchEvent(mainEvent);
+    });
+    expect(mainEvent.defaultPrevented).toBe(true);
+    expect(confirmRuns).toBe(2);
+
+    scopeActivation.release();
     keybindings.dispose();
   });
 });

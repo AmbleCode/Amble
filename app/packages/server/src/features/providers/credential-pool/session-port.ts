@@ -12,6 +12,8 @@ export interface CredentialPoolSessionPortDeps {
   emit: (message: SessionOutboundMessage) => void;
   /** Live computer-management authority of this session. */
   allowed: () => boolean;
+  /** Whether this client tells the person that removing a copy deletes its folder. */
+  clientShowsDeletion?: () => boolean;
 }
 
 export class CredentialPoolSessionPort {
@@ -74,7 +76,9 @@ export class CredentialPoolSessionPort {
       });
       return;
     }
-    const response = await this.deps.service.handle(msg);
+    const response = await this.deps.service.handle(msg, {
+      clientShowsDeletion: this.deps.clientShowsDeletion?.() === true,
+    });
     // Authority is checked again after the work, since it can take a network round trip.
     if (!this.available()) return;
     this.deps.emit(response);
