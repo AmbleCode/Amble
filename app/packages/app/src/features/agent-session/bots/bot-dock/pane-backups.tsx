@@ -24,7 +24,7 @@ export function ConnectedBotBackups({
 }) {
   const { t } = useTranslation();
   const sources = useBotPanelSources({ serverId, agentId, active });
-  const { backups, toggleBackup, moveBackup } = usePanelSections({ ...panel, sources, compact });
+  const { backups, toggleBackup, moveBackup } = usePanelSections({ ...panel, sources });
   const [now] = useState(Date.now);
   // A computer without Routing has no list to show or save.
   if (!sources.agent || backups.mode === "unavailable") return null;
