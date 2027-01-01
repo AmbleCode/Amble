@@ -51,6 +51,8 @@ export function botsSessionFeatureFlags(session: {
     botKnowledge: session.allowsBotCapability("knowledge"),
     // COMPAT(botEventConditions): added in 0.2.8; "Only if" and Test on connector event rules.
     botEventConditions: session.allowsBotCapability("knowledge"),
+    // COMPAT(botReportDelete): the Reports inbox can remove one report.
+    botReportDelete: session.allowsBotCapability("reports"),
     // COMPAT(botMemoryCuration): the host keeps which memories are pinned and archived.
     botMemoryCuration: session.allowsBotCapability("knowledge"),
     botRuntime: session.allowsBotCapability("runtime"),
