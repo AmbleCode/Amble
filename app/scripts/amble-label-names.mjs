@@ -8,7 +8,8 @@ import { fileURLToPath } from "node:url";
 const SOURCE = fileURLToPath(new URL("../packages/protocol/src/amble-labels.ts", import.meta.url));
 const QUOTE = "([\"'`])";
 /** Files whose job is to name the earlier spellings. */
-export const NAMES_BOTH = /(amble-labels|amble-wire|lyre-wire|bots-compat|wire-compat|agent-protections\/gate\.ts|reserved-agent-labels|\/fixtures\/|\/generated\/)/;
+export const NAMES_BOTH =
+  /(amble-labels|amble-wire|lyre-wire|bots-compat|wire-compat|agent-protections\/gate\.ts|reserved-agent-labels|\/fixtures\/|\/generated\/)/;
 
 function list(source, name) {
   const body = new RegExp(`const ${name} = \\[([^\\]]*)\\]`).exec(source)?.[1];
@@ -23,8 +24,8 @@ export function withAmbleLabelNames(text) {
   const source = readFileSync(SOURCE, "utf8");
   let result = text;
   for (const [prefix, names, families] of [
-    ["paseo", list(source, "FROM_PASEO"), list(source, "PASEO_FAMILIES")],
-    ["lyre", list(source, "FROM_LYRE"), list(source, "LYRE_FAMILIES")],
+    ["paseo", list(source, "UPSTREAM_LABELS"), list(source, "UPSTREAM_LABEL_FAMILIES")],
+    ["lyre", list(source, "OWN_LABELS"), list(source, "OWN_LABEL_FAMILIES")],
   ]) {
     for (const name of names) {
       const quoted = new RegExp(`${QUOTE}${prefix}\\.${escape(name)}\\1`, "g");
