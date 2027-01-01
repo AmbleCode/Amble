@@ -6,6 +6,7 @@ import {
   encodeElevatedPipeFrame,
   type ElevatedPipeFrame,
 } from "@getpaseo/protocol/desktop-elevated-pipe";
+import { connectElevatedPipe } from "./pipe-connect.js";
 
 /**
  * Relays one viewing device's frames to the elevated input service and back.
@@ -42,7 +43,9 @@ export interface ElevatedInputRelayOptions {
   /** True only for a live control session on the native owner connection. */
   isControlSession(sessionId: string): boolean;
   path?: string;
-  /** Test seam; production connects to the named pipe. */
+  /** The key a viewing device said hello with, for revocation. */
+  onDeviceKey?: (sessionId: string, key: Uint8Array) => void;
+  /** Test seam; production connects through the installed service program. */
   connect?: (path: string) => Duplex;
   maxSessions?: number;
   connectTimeoutMs?: number;
@@ -84,7 +87,10 @@ function deferred<T>() {
 
 export function createElevatedInputRelay(options: ElevatedInputRelayOptions) {
   const path = options.path ?? ELEVATED_PIPE_PATH;
-  const connect = options.connect ?? ((target: string) => netConnect(target));
+  // A given path is a test's own pipe.
+  const connect =
+    options.connect ??
+    (options.path ? (target: string) => netConnect(target) : () => connectElevatedPipe());
   const maxSessions = options.maxSessions ?? 4;
   const connectTimeoutMs = options.connectTimeoutMs ?? 2000;
   const handshakeTimeoutMs = options.handshakeTimeoutMs ?? 10_000;
@@ -253,7 +259,10 @@ export function createElevatedInputRelay(options: ElevatedInputRelayOptions) {
           end(session, "malformed");
           return false;
         }
-        if (frame.type === "hello-device") session.phase = "hello-sent";
+        if (frame.type === "hello-device") {
+          session.phase = "hello-sent";
+          options.onDeviceKey?.(session.sessionId, frame.deviceKey);
+        }
         // The service must have sent its hello before the proof is acceptable.
         if (frame.type === "device-proof") {
           if (session.serviceSeen !== "hello") {

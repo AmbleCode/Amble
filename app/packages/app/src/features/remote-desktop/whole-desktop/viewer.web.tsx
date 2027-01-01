@@ -2072,6 +2072,7 @@ function DesktopViewerForHost({
     lockModeRef.current = lockMode;
     elevatedRef.current?.setLocked(lockMode);
   }, [lockMode, live, lockScreen.serviceReported]);
+  const requestLockAccess = useCallback(() => elevatedRef.current?.requestAccess(), []);
   const sendLockScreen = useCallback((event: StreamInputEvent, madeOn: number | undefined) => {
     elevatedRef.current?.take(event, madeOn);
   }, []);
@@ -2821,6 +2822,16 @@ function DesktopViewerForHost({
                     )}
                   </>
                 )}
+                {live &&
+                control &&
+                !lockMode &&
+                hostPlatform === "windows" &&
+                getDesktopHost()?.elevatedViewer &&
+                !elevatedStatus?.capabilities?.includes("lock-screen") ? (
+                  <DropdownMenuItem onSelect={requestLockAccess}>
+                    {tElevated("elevatedInput.requestAccess")}
+                  </DropdownMenuItem>
+                ) : null}
               </>
             }
           />

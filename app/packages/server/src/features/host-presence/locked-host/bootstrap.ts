@@ -1,23 +1,32 @@
-import { access } from "node:fs/promises";
-import { win32 } from "node:path";
+import { execFile } from "node:child_process";
 import type { DaemonConfigStore } from "../../../server/daemon-config-store.js";
 import { BoundedLockObservation } from "./observation.js";
 import { LockedHostService } from "./service.js";
 
+const SERVICE_POLL_MS = 10_000;
+
+const queryService = () =>
+  new Promise<string>((resolve) => {
+    execFile(
+      "sc.exe",
+      ["query", "AmbleElevatedInput"],
+      { windowsHide: true, timeout: 5000 },
+      (error, stdout) => resolve(error ? "" : stdout),
+    );
+  });
+
 /**
- * Windows shows and controls its lock screen only through the separately installed elevated
- * service, so the switch exists only where that program is. No build installs it yet.
+ * Windows shows and controls its lock screen only through the elevated service, so the
+ * switch exists only while that service runs. This decides what is offered; the viewing
+ * device's handshake with the service is what grants anything.
  */
-export async function windowsLockScreenServiceInstalled(
+export async function windowsLockScreenServiceRunning(
   platform: NodeJS.Platform = process.platform,
-  programFiles: string | undefined = process.env.ProgramFiles,
-  exists: (path: string) => Promise<unknown> = access,
+  query: () => Promise<string> = queryService,
 ): Promise<boolean> {
-  if (platform !== "win32" || !programFiles) return false;
-  const exe = win32.join(programFiles, "Amble", "ElevatedInput", "amble-elevated-input.exe");
+  if (platform !== "win32") return false;
   try {
-    await exists(exe);
-    return true;
+    return /:\s*4\s+RUNNING/.test(await query());
   } catch {
     return false;
   }
@@ -31,12 +40,20 @@ export async function windowsLockScreenServiceInstalled(
 export async function createBootstrapLockedHost(
   daemonConfigStore: DaemonConfigStore,
 ): Promise<LockedHostService> {
-  const windowsService = await windowsLockScreenServiceInstalled();
+  const windows = process.platform === "win32";
+  let running = await windowsLockScreenServiceRunning();
+  if (windows) {
+    // Setup and removal happen while the daemon runs.
+    setInterval(() => {
+      void windowsLockScreenServiceRunning().then((now) => (running = now));
+    }, SERVICE_POLL_MS).unref();
+  }
   return new LockedHostService({
     readEnabled: () => daemonConfigStore.getLockedHost(),
-    ...(process.platform === "darwin" || windowsService
+    ...(process.platform === "darwin" || windows
       ? { readDesktopEnabled: () => daemonConfigStore.getLockedDesktop() }
       : {}),
+    ...(windows ? { desktopSupported: () => running } : {}),
     observation: new BoundedLockObservation(() => Date.now(), 5 * 60_000),
   });
 }

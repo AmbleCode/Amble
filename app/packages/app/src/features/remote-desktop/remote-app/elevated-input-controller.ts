@@ -163,6 +163,11 @@ export interface ElevatedInputController {
    */
   probe(): Promise<void>;
   /**
+   * The person asked for access from this device: opens a session so the computer records
+   * the request it approves, or shows the enrollment code.
+   */
+  requestAccess(): void;
+  /**
    * Sends Ctrl+Alt+Del as its own sealed event. False unless the service reported the
    * secure-attention capability for this device; at most once per two seconds. If no session
    * is open it starts one and sends when ready. The service decides whether it happens.
@@ -733,6 +738,18 @@ export function createElevatedInputController(
       // No pin means enrollment, which only a protected window may start.
       if (pinned === null || state.phase !== "idle" || !mayStart()) return;
       void start();
+    },
+    requestAccess() {
+      if (state.phase === "opening" || state.phase === "handshaking") return;
+      if (state.phase === "enrolling") return;
+      // A fresh hello, so the request the computer lists is a current one.
+      if (state.phase !== "idle") {
+        teardown(state.phase === "ready");
+        set({ phase: "idle" });
+      }
+      // A service key that did not match the pin stays failed.
+      if (retryAt !== Infinity) retryAt = 0;
+      if (mayStart()) void start();
     },
     secureAttention() {
       if (!knownCapabilities.includes("secure-attention")) return false;

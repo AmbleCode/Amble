@@ -24,6 +24,14 @@ export const elevatedInputResources = {
     enrollConfirm: "They match",
     enrollCancel: "Cancel",
     enrollWaiting: "Waiting for approval on the computer",
+    requestAccess: "Set up lock screen access",
+    setupLabel: "Lock screen access on this computer",
+    setupHint:
+      "Opens an administrator window that explains each change, including turning off the Windows password reveal button, and asks first.",
+    setupAdd: "Set up or add a device",
+    setupRemove: "Remove",
+    setupNeedsAllUsers: "Install Amble for all users to use this.",
+    setupDeclined: "Administrator approval was not given.",
   },
   ar: {
     title: "مطالبات Windows",
@@ -45,6 +53,14 @@ export const elevatedInputResources = {
     enrollConfirm: "متطابقان",
     enrollCancel: "إلغاء",
     enrollWaiting: "في انتظار الموافقة على الكمبيوتر",
+    requestAccess: "إعداد الوصول إلى شاشة القفل",
+    setupLabel: "الوصول إلى شاشة القفل على هذا الكمبيوتر",
+    setupHint:
+      "يفتح نافذة مسؤول تشرح كل تغيير، بما في ذلك إيقاف زر إظهار كلمة المرور في Windows، وتطلب الموافقة أولاً.",
+    setupAdd: "إعداد أو إضافة جهاز",
+    setupRemove: "إزالة",
+    setupNeedsAllUsers: "ثبّت Amble لجميع المستخدمين لاستخدام هذا.",
+    setupDeclined: "لم تُمنح موافقة المسؤول.",
   },
   es: {
     title: "Avisos de Windows",
@@ -66,6 +82,14 @@ export const elevatedInputResources = {
     enrollConfirm: "Coinciden",
     enrollCancel: "Cancelar",
     enrollWaiting: "Esperando la aprobación en el equipo",
+    requestAccess: "Configurar acceso a la pantalla de bloqueo",
+    setupLabel: "Acceso a la pantalla de bloqueo de este equipo",
+    setupHint:
+      "Abre una ventana de administrador que explica cada cambio, incluido desactivar el botón de Windows para mostrar la contraseña, y pregunta antes.",
+    setupAdd: "Configurar o añadir dispositivo",
+    setupRemove: "Quitar",
+    setupNeedsAllUsers: "Instala Amble para todos los usuarios para usar esto.",
+    setupDeclined: "No se dio la aprobación de administrador.",
   },
   fr: {
     title: "Invites Windows",
@@ -87,6 +111,14 @@ export const elevatedInputResources = {
     enrollConfirm: "Ils correspondent",
     enrollCancel: "Annuler",
     enrollWaiting: "En attente d'approbation sur l'ordinateur",
+    requestAccess: "Configurer l’accès à l’écran de verrouillage",
+    setupLabel: "Accès à l’écran de verrouillage de cet ordinateur",
+    setupHint:
+      "Ouvre une fenêtre administrateur qui explique chaque changement, dont la désactivation du bouton Windows d’affichage du mot de passe, et demande d’abord.",
+    setupAdd: "Configurer ou ajouter un appareil",
+    setupRemove: "Retirer",
+    setupNeedsAllUsers: "Installez Amble pour tous les utilisateurs pour utiliser ceci.",
+    setupDeclined: "L’approbation administrateur n’a pas été donnée.",
   },
   ja: {
     title: "Windows のプロンプト",
@@ -108,6 +140,15 @@ export const elevatedInputResources = {
     enrollConfirm: "一致しています",
     enrollCancel: "キャンセル",
     enrollWaiting: "コンピューターでの承認を待っています",
+    requestAccess: "ロック画面へのアクセスを設定",
+    setupLabel: "このコンピューターのロック画面へのアクセス",
+    setupHint:
+      "管理者ウィンドウを開きます。Windows のパスワード表示ボタンを無効にすることを含め、各変更を説明してから確認します。",
+    setupAdd: "設定またはデバイスを追加",
+    setupRemove: "削除",
+    setupNeedsAllUsers:
+      "この機能を使うには、Amble をすべてのユーザー向けにインストールしてください。",
+    setupDeclined: "管理者の承認が得られませんでした。",
   },
   ko: {
     title: "Windows 프롬프트",
@@ -129,6 +170,14 @@ export const elevatedInputResources = {
     enrollConfirm: "일치합니다",
     enrollCancel: "취소",
     enrollWaiting: "컴퓨터에서 승인을 기다리는 중",
+    requestAccess: "잠금 화면 접근 설정",
+    setupLabel: "이 컴퓨터의 잠금 화면 접근",
+    setupHint:
+      "관리자 창을 열어 Windows 암호 표시 버튼 끄기를 포함한 각 변경 사항을 설명하고 먼저 확인합니다.",
+    setupAdd: "설정 또는 기기 추가",
+    setupRemove: "제거",
+    setupNeedsAllUsers: "이 기능을 사용하려면 모든 사용자용으로 Amble을 설치하세요.",
+    setupDeclined: "관리자 승인을 받지 못했습니다.",
   },
   "pt-BR": {
     title: "Avisos do Windows",
@@ -150,6 +199,14 @@ export const elevatedInputResources = {
     enrollConfirm: "Coincidem",
     enrollCancel: "Cancelar",
     enrollWaiting: "Aguardando aprovação no computador",
+    requestAccess: "Configurar acesso à tela de bloqueio",
+    setupLabel: "Acesso à tela de bloqueio deste computador",
+    setupHint:
+      "Abre uma janela de administrador que explica cada mudança, inclusive desativar o botão do Windows que mostra a senha, e pergunta antes.",
+    setupAdd: "Configurar ou adicionar dispositivo",
+    setupRemove: "Remover",
+    setupNeedsAllUsers: "Instale o Amble para todos os usuários para usar isto.",
+    setupDeclined: "A aprovação de administrador não foi dada.",
   },
   ru: {
     title: "Запросы Windows",
@@ -171,6 +228,14 @@ export const elevatedInputResources = {
     enrollConfirm: "Совпадает",
     enrollCancel: "Отмена",
     enrollWaiting: "Ожидание одобрения на компьютере",
+    requestAccess: "Настроить доступ к экрану блокировки",
+    setupLabel: "Доступ к экрану блокировки этого компьютера",
+    setupHint:
+      "Открывает окно администратора, где объясняется каждое изменение, включая отключение кнопки показа пароля Windows, и сначала запрашивается согласие.",
+    setupAdd: "Настроить или добавить устройство",
+    setupRemove: "Удалить",
+    setupNeedsAllUsers: "Чтобы использовать это, установите Amble для всех пользователей.",
+    setupDeclined: "Разрешение администратора не получено.",
   },
   uk: {
     title: "Запити Windows",
@@ -192,6 +257,14 @@ export const elevatedInputResources = {
     enrollConfirm: "Збігається",
     enrollCancel: "Скасувати",
     enrollWaiting: "Очікування схвалення на комп'ютері",
+    requestAccess: "Налаштувати доступ до екрана блокування",
+    setupLabel: "Доступ до екрана блокування цього комп’ютера",
+    setupHint:
+      "Відкриває вікно адміністратора, яке пояснює кожну зміну, зокрема вимкнення кнопки показу пароля Windows, і спершу запитує.",
+    setupAdd: "Налаштувати або додати пристрій",
+    setupRemove: "Вилучити",
+    setupNeedsAllUsers: "Щоб користуватися цим, установіть Amble для всіх користувачів.",
+    setupDeclined: "Дозвіл адміністратора не надано.",
   },
   "zh-CN": {
     title: "Windows 提示",
@@ -213,5 +286,12 @@ export const elevatedInputResources = {
     enrollConfirm: "一致",
     enrollCancel: "取消",
     enrollWaiting: "正在等待在电脑上批准",
+    requestAccess: "设置锁定屏幕访问",
+    setupLabel: "此电脑的锁定屏幕访问",
+    setupHint: "打开管理员窗口，说明每一项更改（包括关闭 Windows 的显示密码按钮）并先征求同意。",
+    setupAdd: "设置或添加设备",
+    setupRemove: "移除",
+    setupNeedsAllUsers: "要使用此功能，请为所有用户安装 Amble。",
+    setupDeclined: "未获得管理员批准。",
   },
 } as const;

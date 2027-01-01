@@ -22,7 +22,12 @@ function safePath(value) {
 }
 
 function compileScript(arch, sources, exe, working, extra) {
-  const vcvars = safePath(process.env.AMBLE_ELEVATED_INPUT_VCVARS || DEFAULT_VCVARS);
+  // The release workflow names the x64 script it selected; vcvarsall sits beside it.
+  const selected = process.env.LYRE_VDD_VCVARS;
+  const vcvars = safePath(
+    process.env.AMBLE_ELEVATED_INPUT_VCVARS ||
+      (selected ? path.join(path.dirname(selected), "vcvarsall.bat") : DEFAULT_VCVARS),
+  );
   if (!fs.existsSync(vcvars)) throw new Error("ELEVATED_INPUT_VCVARS_MISSING");
   const files = sources.map((name) => `"${safePath(path.join(NATIVE, name))}"`).join(" ");
   return [

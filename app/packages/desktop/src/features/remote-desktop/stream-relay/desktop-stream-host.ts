@@ -1,5 +1,6 @@
 import os from "node:os";
-import { clipboard, ClipboardItem, desktopCapturer, systemPreferences } from "electron";
+import path from "node:path";
+import { app, clipboard, ClipboardItem, desktopCapturer, systemPreferences } from "electron";
 import {
   createElectronSyncClipboard,
   type ElectronClipboardLike,
@@ -31,6 +32,7 @@ import {
   createElevatedHostForEngine,
   type ElevatedHostLink,
 } from "../elevated-input/channel-bridge.js";
+import { createElevatedDeviceLinks } from "../elevated-input/device-links.js";
 import {
   closeGamepad,
   createGamepadHostForEngine,
@@ -206,6 +208,16 @@ function lockScreenGate(
     registry.listDesktopScreens().some((screen) => screen.id === sourceId);
 }
 
+/** Where removed pairings are matched to lock screen grants; absent outside a real app. */
+function elevatedDeviceLinks() {
+  try {
+    const file = path.join(app.getPath("userData"), "elevated-device-links.json");
+    return createElevatedDeviceLinks({ file });
+  } catch {
+    return undefined;
+  }
+}
+
 export function createDesktopStreamHost(options: DesktopStreamHostOptions): DesktopStreamHost {
   const platform = options.platform ?? process.platform;
   const nativeInputAllowed = options.nativeInputAllowed !== false;
@@ -261,6 +273,8 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
     nativeInputAllowed && platform === "win32"
       ? createElevatedHostForEngine({
           authorized: (sessionId) => engine.elevatedAuthorized(sessionId),
+          deviceOf: (sessionId) => engine.sessionOwner(sessionId),
+          links: elevatedDeviceLinks(),
         })
       : undefined;
   // Gamepads: silent unless the ViGEmBus driver and a ViGEmClient.dll answer a viewer's probe.

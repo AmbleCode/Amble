@@ -177,7 +177,7 @@ describe("elevated pipe codec", () => {
 
   test("rejects empty, unknown and wrong-size frames", () => {
     expect(code(() => new ElevatedPipeDecoder().push(new Uint8Array(5)))).toBe("empty");
-    for (const type of [0, 8, 255])
+    for (const type of [0, 9, 255])
       expect(code(() => new ElevatedPipeDecoder().push(Uint8Array.of(1, 0, 0, 0, type)))).toBe(
         "unknown-type",
       );

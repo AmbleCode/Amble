@@ -512,6 +512,7 @@ export class DesktopStreamEngine implements StreamEngineHost {
 
   revokeDevice(deviceId: string): void {
     this.revokedDevices.add(deviceId);
+    this.options.elevated?.forget?.(deviceId);
     for (const session of Array.from(this.sessions.values())) {
       if (session.deviceId === deviceId) this.stopSession(session.sessionId);
     }

@@ -349,6 +349,11 @@ win:
         - Chromium-LICENSE.txt
         - SuperFastHash-LICENSE.txt
         - vdd-build.json
+    # Installed as a service only by an administrator's setup from Settings.
+    - from: dist/native-elevated-input-${arch}
+      to: native-elevated-input
+      filter:
+        - amble-elevated-input.exe
     - from: bin/paseo.cmd
       to: bin/paseo.cmd
     - from: bin/amble.cmd

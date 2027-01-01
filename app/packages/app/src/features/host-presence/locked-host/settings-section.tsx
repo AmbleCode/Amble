@@ -9,6 +9,7 @@ import { getDesktopHost } from "@/desktop/host";
 import { getElectronHost } from "@/desktop/electron/host";
 import { useIsLocalDaemon } from "@/hooks/use-is-local-daemon";
 import { useSessionStore } from "@/stores/session-store";
+import { LockScreenSetupRows } from "./lock-screen-setup-rows";
 
 export const LOCKED_HOST_FAILURE_CODE = "PREVIEW_HOST_UNAVAILABLE" as const;
 export interface LockedHostState {
@@ -26,6 +27,8 @@ const desktopHintKey = () =>
   getDesktopHost()?.platform === "win32"
     ? "settings.hostSections.lockedHost.desktopHintWindows"
     : "settings.hostSections.lockedHost.desktopHint";
+
+const SETUP_ROWS = <LockScreenSetupRows />;
 
 /** The local owner reads HTTP state; paired hosts use only their advertised projection. */
 export function LockedHostSettingsSection({
@@ -118,6 +121,7 @@ function LocalSettings({
       onChange={change}
       onDesktopChange={changeDesktop}
       onRetry={retry}
+      setupRows={SETUP_ROWS}
     />
   );
 }
@@ -130,6 +134,7 @@ function Setting({
   onChange,
   onDesktopChange,
   onRetry,
+  setupRows,
 }: {
   renderRows?: RenderRows;
   state: LockedHostState | null;
@@ -138,6 +143,8 @@ function Setting({
   onChange?: (enabled: boolean) => void;
   onDesktopChange?: (enabled: boolean) => void;
   onRetry?: () => void;
+  /** Only on the computer itself. */
+  setupRows?: ReactNode;
 }) {
   const { t } = useTranslation();
   let status = t("settings.hostSections.lockedHost.loading");
@@ -197,6 +204,7 @@ function Setting({
           />
         </View>
       ) : null}
+      {setupRows}
       {failed && onRetry ? (
         <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
           <Text selectable style={settingsStyles.diagnosticCode} testID="locked-host-failure-code">
