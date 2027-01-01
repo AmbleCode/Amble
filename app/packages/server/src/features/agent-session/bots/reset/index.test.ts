@@ -1,17 +1,17 @@
-import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import type { BotDocument } from "@getpaseo/protocol/bots";
 import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
 import { HostMemory } from "../../../agent-tools/host-memory/store.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 import { BotsService, type BotsState } from "../bot-sync/service.js";
 import { createBotReset } from "./index.js";
 
 const roots: string[] = [];
 afterEach(async () => {
-  for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) await removeTempDir(root);
 });
 
 const bot = (id: string) => ({ id, name: id, instructions: "keep me", spaceId: null });
@@ -36,7 +36,7 @@ const label = (dotId: string) => ({
 });
 
 async function setup(options: { failArchive?: boolean; unlinked?: boolean; cross?: boolean } = {}) {
-  const root = await mkdtemp(path.join(tmpdir(), "bot-reset-"));
+  const root = await createTempDir("bot-reset-", { cleanup: "manual" });
   roots.push(root);
   const memory = new HostMemory(path.join(root, "memory"));
   await memory.forBot("a").ownerWrite("memory", { action: "add", content: "likes tea" });
