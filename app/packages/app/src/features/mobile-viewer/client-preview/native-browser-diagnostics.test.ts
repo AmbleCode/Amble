@@ -84,7 +84,7 @@ test("the FIRST ordinary bridge selection observes default native stages without
     },
   };
   values.set(
-    "lyre.browser.tester-connections.v1",
+    "amble.browser.tester-connections.v1",
     JSON.stringify([
       {
         connectionId: "device",

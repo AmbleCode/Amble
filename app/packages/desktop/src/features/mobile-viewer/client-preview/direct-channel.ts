@@ -1,3 +1,4 @@
+import { fromAmbleWire } from "@getpaseo/protocol/amble-wire-names";
 import {
   PreviewDirectFrames,
   PREVIEW_DIRECT_CHALLENGE,
@@ -45,7 +46,7 @@ export async function openDirectPreviewChannel(
     try {
       if (!frames) {
         if (typeof data !== "string" || data.length > 200) throw new Error();
-        const value = JSON.parse(data);
+        const value = fromAmbleWire(JSON.parse(data));
         if (
           !value ||
           typeof value !== "object" ||

@@ -82,6 +82,27 @@ export const PRODUCT_ENV_SETTINGS = [
   "HUB_API_KEY",
 ] as const;
 
+/** The settings a person sets by hand. The rest are passed between Amble's own processes. */
+const OPERATOR_SETTINGS = PRODUCT_ENV_SETTINGS.filter((name) =>
+  /^(HOME|LISTEN|HOST|HOSTNAMES|PASSWORD|WEB_UI_ENABLED|RELAY_|TRUSTED_PROXIES|CORS_ORIGINS|ALLOWED_HOSTS|LOG|LOCAL_MODELS_DIR|HUB_)/.test(
+    name,
+  ),
+);
+
+/**
+ * One line for each setting that is still set only under an earlier name. Names variables and
+ * never their values, which can be passwords or keys.
+ */
+export function earlierEnvNameWarnings(env: Readonly<NodeJS.ProcessEnv>): string[] {
+  return OPERATOR_SETTINGS.flatMap((name) => {
+    if (env[`AMBLE_${name}`] !== undefined) return [];
+    const earlier = [`LYRE_${name}`, `PASEO_${name}`].find((key) => env[key] !== undefined);
+    return earlier
+      ? [`${earlier} is an earlier name and will stop working. Set AMBLE_${name} instead.`]
+      : [];
+  });
+}
+
 /**
  * Resolve a daemon setting from the environment.
  *

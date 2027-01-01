@@ -94,6 +94,14 @@ const AT_KEY_PREFIXES: ReadonlyMap<string, "paseo" | "lyre"> = new Map([
   ["shared-app-icons", "lyre"],
 ]);
 
+/**
+ * COMPAT(dottedStorageKeys): added in 0.2.10. These `lyre.<name>` keys are now `amble.<name>`,
+ * with the same rules: copied on first read, the former key left for an earlier release, and a
+ * removal clears both, so a signed-out session cannot come back.
+ */
+const DOTTED_KEYS =
+  /^amble\.(account\..+\.(refresh(\.method)?|deletions)|account\.oauth|browser\.(stream|tester)-connections\.v1|client\.signing-identity\.v1|cli-update-notice\.dismissed\.v1|pending-question-drafts\.v1|product-help\.walkthrough-offered\.v1|file-draft\.v1:.*)$/;
+
 /** The `@paseo:` or `@lyre:` spelling of a current `@amble:` key, or null when it never had one. */
 function formerAtKey(key: string): string | null {
   if (!key.startsWith("@amble:")) return null;
@@ -111,6 +119,7 @@ function formerAtKey(key: string): string | null {
  */
 export function previousStorageKeys(key: string): string[] {
   const keys: string[] = [];
+  if (DOTTED_KEYS.test(key)) keys.push(`lyre.${key.slice("amble.".length)}`);
   if (key.startsWith("amble-")) {
     const rest = key.slice("amble-".length);
     const colon = rest.indexOf(":");
@@ -127,6 +136,34 @@ export function previousStorageKeys(key: string): string[] {
   const formerAt = formerAtKey(key);
   if (formerAt !== null) keys.push(formerAt);
   return keys;
+}
+
+/** Reads and removals for browser storage, which is synchronous. The rules are those above. */
+export function renamedWebStorage(
+  storage: Pick<Storage, "getItem" | "setItem" | "removeItem">,
+): Pick<Storage, "getItem" | "setItem" | "removeItem"> {
+  return {
+    getItem(key) {
+      const current = storage.getItem(key);
+      if (current !== null) return current;
+      for (const previous of previousStorageKeys(key)) {
+        const value = storage.getItem(previous);
+        if (value === null) continue;
+        try {
+          storage.setItem(key, value);
+        } catch {
+          // The value is still returned; the copy is retried on the next read.
+        }
+        return value;
+      }
+      return null;
+    },
+    setItem: (key, value) => storage.setItem(key, value),
+    removeItem(key) {
+      for (const previous of previousStorageKeys(key)) storage.removeItem(previous);
+      storage.removeItem(key);
+    },
+  };
 }
 
 export interface LegacyKeyStorageBase {

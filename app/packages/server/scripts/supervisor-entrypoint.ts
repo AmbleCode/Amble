@@ -1,6 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { fileURLToPath } from "url";
-import { applyProductEnvAliases, readAmbleEnv } from "../src/utils/amble-env.js";
+import {
+  earlierEnvNameWarnings,
+  applyProductEnvAliases,
+  readAmbleEnv,
+} from "../src/utils/amble-env.js";
 import { appendFileSync, existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import {
@@ -118,6 +122,7 @@ async function main(): Promise<void> {
       ? resolvePackagedNodeEntrypointRunnerPath(fileURLToPath(import.meta.url))
       : null;
 
+  for (const warning of earlierEnvNameWarnings(process.env)) process.stderr.write(`${warning}\n`);
   // A launcher that chose a home passes it in the environment, which makes this a no-op.
   await migrateDefaultHome({ env: workerEnv });
   const paseoHome = resolvePaseoHome(workerEnv);

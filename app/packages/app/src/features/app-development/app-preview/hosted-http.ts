@@ -1,3 +1,4 @@
+import { fromAmbleWire } from "@getpaseo/protocol/amble-wire-names";
 import {
   PREVIEW_CREDIT_WINDOW,
   PREVIEW_FRAME_BYTES,
@@ -245,7 +246,7 @@ export async function streamHostedHttp(
       try {
         if (data === JSON.stringify({ type: "lyre.preview.revoked" }))
           throw new Error("PREVIEW_ACCESS_REVOKED");
-        const credit = PreviewCreditSchema.parse(JSON.parse(data));
+        const credit = PreviewCreditSchema.parse(fromAmbleWire(JSON.parse(data)));
         if (credit.bytes > sentUncredited) throw new Error("PREVIEW_CREDIT_DENIED");
         sentUncredited -= credit.bytes;
         wakeCredit?.();

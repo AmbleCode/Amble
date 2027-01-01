@@ -1,3 +1,4 @@
+import { fromAmbleWire } from "@getpaseo/protocol/amble-wire-names";
 import { createNativeVideoControl, type NativeSimulatorVideoControl } from "./video.js";
 import { createNativeStreamDemux, type NativeSimulatorStreamControl } from "./stream.js";
 export type {
@@ -785,7 +786,7 @@ async function request(
         }
         if (typeof data !== "string" || new TextEncoder().encode(data).byteLength > 16 * 1024)
           throw new Error();
-        const parsed = JSON.parse(data);
+        const parsed = fromAmbleWire(JSON.parse(data));
         if (NativeVideoResponseSchema.safeParse(parsed).success) return;
         if (kind === "frame-pair" && metadata !== undefined) throw new Error();
         if (kind === "frame-pair") {

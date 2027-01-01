@@ -1,3 +1,4 @@
+import { renamedWebStorage } from "@/storage/legacy-key-fallback";
 import { PreviewAppIconResponseSchema } from "@getpaseo/protocol/preview-app-icon";
 import { z } from "zod";
 import { PreviewIdleSettingsSchema } from "@getpaseo/protocol/preview-idle";
@@ -21,7 +22,7 @@ import {
 } from "@/features/remote-routes/remote-access/client";
 
 // Compatibility: enrolled app users retain the original storage key and open-tester wire operation.
-const storageKey = "lyre.browser.tester-connections.v1";
+const storageKey = "amble.browser.tester-connections.v1";
 const connectionSchema = z.object({
   connectionId: z.string().min(1).max(200),
   label: z.string().max(80),
@@ -32,12 +33,13 @@ const connectionSchema = z.object({
 });
 
 export function createBrowserUserBridge(
-  storage: Pick<Storage, "getItem" | "setItem" | "removeItem">,
+  backing: Pick<Storage, "getItem" | "setItem" | "removeItem">,
   rawRequest: (body: unknown) => Promise<unknown>,
   identity: typeof installationIdentity = installationIdentity,
   observe?: NativePreviewDiagnosticObserver,
   browser: Window | undefined = typeof window === "undefined" ? undefined : window,
 ): ClientPreviewBridge {
+  const storage = renamedWebStorage(backing);
   const authentication = new Map<string, ReturnType<typeof createIframePreviewAuthentication>>();
   const savedViewers = new Map<string, { connectionId: string; credential: string }>();
   const connectionRevisions = new Map<string, number>();

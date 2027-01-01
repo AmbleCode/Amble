@@ -1,3 +1,4 @@
+import { fromAmbleWire } from "@getpaseo/protocol/amble-wire-names";
 import { isOwnerLanOffer } from "@getpaseo/protocol/lyre-wire-names";
 import {
   AuthenticatedOwnerLanOfferSchema,
@@ -334,7 +335,7 @@ function serverInfoFromSessionMessage(raw: unknown) {
   if (typeof raw !== "string") return undefined;
   let frame: unknown;
   try {
-    frame = JSON.parse(raw);
+    frame = fromAmbleWire(JSON.parse(raw));
   } catch {
     return undefined;
   }

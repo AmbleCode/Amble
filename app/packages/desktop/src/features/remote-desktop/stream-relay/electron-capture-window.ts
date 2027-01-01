@@ -1,3 +1,4 @@
+import { fromAmbleWire } from "@getpaseo/protocol/amble-wire-names";
 import { app, BrowserWindow, desktopCapturer, ipcMain, screen } from "electron";
 import log from "electron-log/main";
 import { randomUUID } from "node:crypto";
@@ -91,7 +92,7 @@ const MAX_DIRECT_INPUT_PER_SECOND = 1_000;
 export function directInputEvent(value: unknown): StreamInputEvent | null {
   if (typeof value !== "string" || value.length > DIRECT_INPUT_MAX_MESSAGE_LENGTH) return null;
   try {
-    const parsed = StreamInputEventSchema.safeParse(JSON.parse(value));
+    const parsed = StreamInputEventSchema.safeParse(fromAmbleWire(JSON.parse(value)));
     return parsed.success ? parsed.data : null;
   } catch {
     return null;
