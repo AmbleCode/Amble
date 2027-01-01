@@ -3159,6 +3159,7 @@ export const ja: TranslationResources = {
       language: "言語",
       languagePlaceholder: "自動検出",
       setBy: "{{name}} で設定",
+      setByEnvironment: "このコンピューターの環境変数で設定",
       unknownProvider: "{{provider}} を設定するにはアプリを更新してください",
       sites: {
         dictationStt: "音声入力",

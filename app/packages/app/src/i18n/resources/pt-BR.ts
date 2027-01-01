@@ -3169,6 +3169,7 @@ export const ptBR: TranslationResources = {
       language: "Idioma",
       languagePlaceholder: "Detecção automática",
       setBy: "Definido por {{name}}",
+      setByEnvironment: "Definido por uma variável de ambiente neste computador",
       unknownProvider: "Atualize o app para configurar {{provider}}",
       sites: {
         dictationStt: "Fala para texto",

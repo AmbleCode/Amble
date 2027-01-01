@@ -3192,6 +3192,7 @@ export const ar: TranslationResources = {
       language: "اللغة",
       languagePlaceholder: "اكتشاف تلقائي",
       setBy: "محدد بواسطة {{name}}",
+      setByEnvironment: "محدد بواسطة متغير بيئة على هذا الكمبيوتر",
       unknownProvider: "حدّث التطبيق لإعداد {{provider}}",
       sites: {
         dictationStt: "تحويل الكلام إلى نص",

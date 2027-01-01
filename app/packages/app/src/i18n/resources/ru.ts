@@ -3230,6 +3230,7 @@ export const ru: TranslationResources = {
       language: "Язык",
       languagePlaceholder: "Автоопределение",
       setBy: "Задано через {{name}}",
+      setByEnvironment: "Задано переменной среды на этом компьютере",
       unknownProvider: "Обновите приложение, чтобы настроить {{provider}}",
       sites: {
         dictationStt: "Распознавание речи",
