@@ -4127,7 +4127,7 @@ export const zhCNLocalePorted = {
           unableToReconnectMessage: "{{name}} 没有重新上线。请确认它已重启。",
           requestFailedTitle: "错误",
           closeTerminals: "重启并关闭终端",
-          closeTerminalsHint: "重启的同时关闭此主机上的所有终端。",
+          closeTerminalsHint: "同时关闭守护进程正在运行的所有终端。",
           closeTerminalsConfirmMessage:
             "这将重启守护进程并关闭其所有终端，终端中运行的程序会被结束。应用会自动重新连接。",
           dialogFailedMessage: "无法打开重启确认对话框。",

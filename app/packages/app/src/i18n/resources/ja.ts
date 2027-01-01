@@ -3932,24 +3932,24 @@ export const ja: TranslationResources = {
           unableToReconnectTitle: "再接続できません",
           unableToReconnectMessage:
             "{{name}}がオンラインに戻りませんでした。再起動されたことを確認してください。",
-          unavailableTitle: "ホストが利用できません",
+          unavailableTitle: "デーモンが利用できません",
           unavailableMessage:
-            "このホストは接続されていません。再起動する前にオンラインになるまでお待ちください。",
-          offlineTitle: "ホストオフライン",
+            "このデーモンは接続されていません。オンラインになるまで待ってから再起動してください。",
+          offlineTitle: "デーモンはオフラインです",
           offlineMessage:
-            "このホストはオフラインです。Ambleが自動再接続します。再起動は、ホストがオンラインに戻ってから行ってください。",
+            "このデーモンはオフラインです。Ambleは自動的に再接続します。オンラインに戻ってから再起動してください。",
           requestFailedTitle: "エラー",
           requestFailedMessage:
-            "再起動リクエストの送信に失敗しました。Ambleは自動的に再接続します。ホストがオンラインになったら再試行してください。",
+            "再起動リクエストを送信できませんでした。Ambleは自動的に再接続します。デーモンがオンラインになったら再試行してください。",
           closeTerminals: "再起動してターミナルを閉じる",
-          closeTerminalsHint: "再起動し、このホストのすべてのターミナルも閉じます。",
+          closeTerminalsHint: "デーモンが実行しているすべてのターミナルも閉じます。",
           closeTerminalsConfirmMessage:
             "デーモンを再起動し、すべてのターミナルを閉じます。ターミナルで実行中のプログラムは終了します。アプリは自動的に再接続します。",
           dialogFailedMessage: "再起動確認ダイアログを開けませんでした。",
         },
         update: {
           desktopManagedHint:
-            "このデーモンはAmble Desktopによって管理されています。ホスト上のAmble Desktopを更新してください。",
+            "このデーモンはAmble Desktopが管理しています。そのコンピューターでAmble Desktopを更新してください。",
           title: "デーモンを更新",
           hint: "デーモンを最新バージョンに更新して再起動します",
           confirm: "更新",
@@ -3964,12 +3964,11 @@ export const ja: TranslationResources = {
           unableToReconnectTitle: "再接続できません",
           unableToReconnectMessage:
             "{{name}}が更新後にオンラインに戻りませんでした。デーモンが再起動されたことを確認してください。",
-          unavailableTitle: "ホストが利用できません",
+          unavailableTitle: "デーモンが利用できません",
           unavailableMessage:
-            "このホストは接続されていません。更新する前にオンラインになるまでお待ちください。",
-          offlineTitle: "ホストオフライン",
-          offlineMessage:
-            "このホストはオフラインです。オンラインに戻るまで待ってから更新してください。",
+            "このデーモンは接続されていません。オンラインになるまで待ってから更新してください。",
+          offlineTitle: "デーモンはオフラインです",
+          offlineMessage: "このデーモンはオフラインです。オンラインに戻ってから更新してください。",
           requestFailedTitle: "更新に失敗しました",
           requestFailedMessage: "デーモンの更新に失敗しました: {{error}}",
           dialogFailedMessage: "更新確認ダイアログを開けませんでした。",
