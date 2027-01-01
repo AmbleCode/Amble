@@ -3446,6 +3446,7 @@ const ukBase = {
     pillLabelFailed: "Помилок: {{count}}",
     pillLabelCompactRunning: "{{count}} у роботі",
     pillLabelCompactDone: "{{count}} готово",
+    waitingForYou: "Чекає на вас",
     pillLabelNeedsInputOne: "1 чекає на ввід",
     pillLabelNeedsInputMany: "Чекають на ввід: {{count}}",
     pillLabelReadyToReview: "До перегляду: {{count}}",

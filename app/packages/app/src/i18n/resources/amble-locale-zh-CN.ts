@@ -3013,6 +3013,7 @@ export const zhCNLocalePorted = {
     },
     pillLabelWorking: "{{count}} 个运行中",
     pillLabelFailed: "{{count}} 个失败",
+    waitingForYou: "等待你处理",
     pillLabelNeedsInputOne: "1 个需要输入",
     pillLabelNeedsInputMany: "{{count}} 个需要输入",
     pillLabelReadyToReview: "{{count}} 个待查看",

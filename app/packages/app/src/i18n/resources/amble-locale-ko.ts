@@ -3516,6 +3516,7 @@ export const koLocalePorted = {
     pillLabelMany: "하위 에이전트 {{count}}개",
     pillLabelWorking: "{{count}}개 실행 중",
     pillLabelFailed: "{{count}}개 실패",
+    waitingForYou: "응답을 기다리는 중",
     pillLabelNeedsInputOne: "1개 입력 필요",
     pillLabelNeedsInputMany: "{{count}}개 입력 필요",
     pillLabelReadyToReview: "{{count}}개 검토 대기",

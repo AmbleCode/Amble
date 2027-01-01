@@ -2686,6 +2686,7 @@ export const es: TranslationResources = {
     pillLabelWorking: "{{count}} en ejecución",
     pillLabelWaiting: "{{count}} en espera",
     pillLabelFailed: "{{count}} con error",
+    waitingForYou: "Esperándote",
     pillLabelNeedsInputOne: "1 necesita datos",
     pillLabelNeedsInputMany: "{{count}} necesitan datos",
     pillLabelReadyToReview: "{{count}} para revisar",

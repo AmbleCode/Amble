@@ -2668,6 +2668,7 @@ export const ptBR: TranslationResources = {
     pillLabelWorking: "{{count}} em execução",
     pillLabelWaiting: "{{count}} aguardando",
     pillLabelFailed: "{{count}} com falha",
+    waitingForYou: "Esperando por você",
     pillLabelNeedsInputOne: "1 precisa de resposta",
     pillLabelNeedsInputMany: "{{count}} precisam de resposta",
     pillLabelReadyToReview: "{{count}} para revisar",
