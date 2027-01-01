@@ -644,7 +644,7 @@ function packagingFixture(t) {
   );
   writeFileSync(
     join(base, 'packages/desktop/electron-builder.yml'),
-    'appId: net.lyrestudio.lyre.desktop\n  executableName: Amble\n  executableName: Amble\n  executableName: lyre\npublish: null\nafterPack: ./scripts/after-pack.js\n',
+    'appId: net.lyrestudio.lyre.desktop\n  executableName: Amble\n  executableName: Amble\n  executableName: amble-desktop\npublish: null\nafterPack: ./scripts/after-pack.js\n',
   );
   mkdirSync(join(f.stage, 'scripts'), { recursive: true });
   for (const file of [
