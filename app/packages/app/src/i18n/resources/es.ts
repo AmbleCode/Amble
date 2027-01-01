@@ -2042,6 +2042,9 @@ export const es: TranslationResources = {
     errorTitle: "algo salió mal",
     errorDescription:
       "El servidor local no pudo iniciarse. Si esto continúa sucediendo, informe el problema enGitHube incluya los registros a continuación.",
+    starting: "Iniciando el servidor local…",
+    stillStarting: "Sigue iniciándose. El primer arranque puede tardar unos minutos.",
+    autoContinue: "Amble sigue comprobando y continúa cuando el servidor esté listo.",
     logs: {
       loading: "Cargando registros de demonio...",
       unavailable: "No hay registros de demonios disponibles.",

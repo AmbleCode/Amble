@@ -15,6 +15,7 @@ import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { getDesktopDaemonLogs, type DesktopDaemonLogs } from "@/desktop/daemon/desktop-daemon";
 import type { DaemonStartResult } from "@/runtime/daemon-start-service";
+import type { StartupBlocker } from "@/navigation/host-runtime-bootstrap";
 import {
   getStartupRepairPresentation,
   runStartupRepair,
@@ -29,7 +30,29 @@ interface StartupSplashScreenProps {
   bootstrapState?: {
     splashError: string | null;
     retry: () => void | Promise<DaemonStartResult | null>;
+    startupBlocker?: StartupBlocker;
   };
+}
+
+// A normal launch shows only the logo; a slow one says what it is waiting for.
+const STARTING_TEXT_AFTER_MS = 8_000;
+const STILL_STARTING_TEXT_AFTER_MS = 30_000;
+
+function useStartupProgressKey(active: boolean): "starting" | "stillStarting" | null {
+  const [key, setKey] = useState<"starting" | "stillStarting" | null>(null);
+  useEffect(() => {
+    if (!active) {
+      setKey(null);
+      return;
+    }
+    const first = setTimeout(() => setKey("starting"), STARTING_TEXT_AFTER_MS);
+    const second = setTimeout(() => setKey("stillStarting"), STILL_STARTING_TEXT_AFTER_MS);
+    return () => {
+      clearTimeout(first);
+      clearTimeout(second);
+    };
+  }, [active]);
+  return key;
 }
 
 type StartupRepairState =
@@ -50,6 +73,12 @@ const styles = StyleSheet.create((theme) => ({
     backgroundColor: theme.colors.surface0,
     paddingHorizontal: theme.spacing[8],
     paddingVertical: theme.spacing[8],
+  },
+  progressText: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.base,
+    marginTop: theme.spacing[6],
+    textAlign: "center",
   },
   errorScreen: {
     position: "relative",
@@ -209,6 +238,9 @@ export function StartupSplashScreen({ bootstrapState }: StartupSplashScreenProps
 
   const isError = bootstrapState !== undefined && bootstrapState.splashError !== null;
   useNativeSplashHold(!isError);
+  const progressKey = useStartupProgressKey(
+    !isError && bootstrapState?.startupBlocker?.kind === "managed-daemon-starting",
+  );
 
   useEffect(() => {
     if (!isError) {
@@ -331,6 +363,11 @@ export function StartupSplashScreen({ bootstrapState }: StartupSplashScreenProps
     return (
       <TitlebarDragSurface testID="startup-splash" style={styles.container}>
         <AmbleStartupMark size={getIsElectron() ? 192 : 144} />
+        {progressKey ? (
+          <Text accessibilityLiveRegion="polite" style={styles.progressText}>
+            {t(`startup.${progressKey}`)}
+          </Text>
+        ) : null}
       </TitlebarDragSurface>
     );
   }
@@ -353,6 +390,8 @@ export function StartupSplashScreen({ bootstrapState }: StartupSplashScreenProps
           <Text dataSet={CODE_SURFACE_DATASET} style={styles.errorMessage}>
             {bootstrapState.splashError}
           </Text>
+
+          <Text style={styles.logsMeta}>{t("startup.autoContinue")}</Text>
 
           {isRepairing ? (
             <View
