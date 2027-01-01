@@ -3607,6 +3607,7 @@ export const ruLocalePorted = {
           archive: "Архив",
           source: "Исходный текст",
           video: "Видео",
+          audio: "Аудио",
         },
       },
       directoryMissing: "Каталог рабочего пространства не найден.",

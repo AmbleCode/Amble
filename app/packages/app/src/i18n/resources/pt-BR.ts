@@ -2707,6 +2707,7 @@ export const ptBR: TranslationResources = {
           image: "Imagem",
           source: "Fonte",
           video: "Vídeo",
+          audio: "Áudio",
         },
       },
       directoryMissing: "Diretório do workspace não encontrado.",

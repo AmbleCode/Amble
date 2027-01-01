@@ -3065,6 +3065,7 @@ export const frLocalePorted = {
           ebook: "Livre numérique",
           archive: "Archive",
           video: "Vidéo",
+          audio: "Audio",
         },
       },
       directoryMissing: "Répertoire de l’espace de travail introuvable.",
