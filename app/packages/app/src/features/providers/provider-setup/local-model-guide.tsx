@@ -107,23 +107,57 @@ function LocalModelChecklist({
   );
 }
 
-/** A settings row; the caller supplies the card so it can share one with its neighbours. */
-export function LocalModelHelp({ serverId, bordered }: { serverId?: string; bordered?: boolean }) {
+/** The one way into local models: their sheet, or the setup guide on a host without a catalog. */
+export function useLocalModels(serverId?: string) {
   const supportsCatalog = useHostFeature(serverId, "localModelCatalog");
   const [modelsOpen, setModelsOpen] = useState(false);
-  const [open, setOpen] = useState(false);
-  const show = useCallback(() => setOpen(true), []);
-  const close = useCallback(() => setOpen(false), []);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const showGuide = useCallback(() => setGuideOpen(true), []);
+  const closeGuide = useCallback(() => setGuideOpen(false), []);
   const closeModels = useCallback(() => setModelsOpen(false), []);
-  const openLocalModels = useCallback(() => {
+  const open = useCallback(() => {
     if (supportsCatalog) setModelsOpen(true);
-    else setOpen(true);
+    else setGuideOpen(true);
   }, [supportsCatalog]);
+  const sheets = (
+    <>
+      {modelsOpen && supportsCatalog ? (
+        <LocalModelsSheet
+          key={`models-${serverId}`}
+          serverId={serverId}
+          onClose={closeModels}
+          onReadSetup={showGuide}
+        />
+      ) : null}
+      {guideOpen ? (
+        <AdaptiveModalSheet
+          key={`guide-${serverId}`}
+          visible
+          onClose={closeGuide}
+          header={header}
+          desktopMaxWidth={900}
+          scrollable={false}
+          desktopHeight="auto"
+          snapPoints={snapPoints}
+          contentStyle={styles.sheetBody}
+          testID="local-model-guide"
+        >
+          <LocalModelGuideContent serverId={serverId} onClose={closeGuide} />
+        </AdaptiveModalSheet>
+      ) : null}
+    </>
+  );
+  return { open, sheets };
+}
+
+/** A settings row; the caller supplies the card so it can share one with its neighbours. */
+export function LocalModelHelp({ serverId, bordered }: { serverId?: string; bordered?: boolean }) {
+  const localModels = useLocalModels(serverId);
   return (
     <>
       <PressHighlight
         style={[settingsStyles.row, bordered ? settingsStyles.rowBorder : null]}
-        onPress={openLocalModels}
+        onPress={localModels.open}
         accessibilityRole="button"
         accessibilityHint="Find, manage, and set up local AI models"
         testID="local-models-entry"
@@ -133,30 +167,7 @@ export function LocalModelHelp({ serverId, bordered }: { serverId?: string; bord
         </View>
         <RowChevron />
       </PressHighlight>
-      {modelsOpen && supportsCatalog ? (
-        <LocalModelsSheet
-          key={`models-${serverId}`}
-          serverId={serverId}
-          onClose={closeModels}
-          onReadSetup={show}
-        />
-      ) : null}
-      {open ? (
-        <AdaptiveModalSheet
-          key={`guide-${serverId}`}
-          visible
-          onClose={close}
-          header={header}
-          desktopMaxWidth={900}
-          scrollable={false}
-          desktopHeight="auto"
-          snapPoints={snapPoints}
-          contentStyle={styles.sheetBody}
-          testID="local-model-guide"
-        >
-          <LocalModelGuideContent serverId={serverId} onClose={close} />
-        </AdaptiveModalSheet>
-      ) : null}
+      {localModels.sheets}
     </>
   );
 }

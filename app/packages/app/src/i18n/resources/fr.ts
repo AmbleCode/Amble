@@ -4122,6 +4122,26 @@ export const fr: TranslationResources = {
       loading: "Chargement…",
       addErrorTitle: "Impossible d’ajouter le fournisseur",
       updateErrorTitle: "Impossible de mettre à jour le fournisseur",
+      addKind: {
+        providersTab: "Fournisseurs",
+        registry: "Depuis le registre",
+        registryHint: "Agents de code et agents hébergés",
+        duplicate: "Dupliquer un fournisseur",
+        duplicateHint: "Nom et réglages propres, p. ex. un 2e compte",
+        localModels: "Modèles locaux",
+        customCommand: "Commande personnalisée",
+        customCommandHint: "Tout agent qui parle ACP",
+      },
+      customCommand: {
+        namePlaceholder: "Mon agent",
+        commandHint: "Lance un agent qui parle ACP",
+        problems: {
+          unclosedQuote: "Fermez le guillemet",
+          emptyArgument: "Retirez les guillemets vides",
+          homePath: "Utilisez le chemin complet. ~ n’est pas développé",
+          assignment: "Commencez par le programme, pas NAME=value",
+        },
+      },
       instance: {
         copiesTitle: "Copies de fournisseurs",
         saveField: "Enregistrer {{label}}",

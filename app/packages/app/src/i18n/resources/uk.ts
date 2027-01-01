@@ -6714,6 +6714,26 @@ const ukBase = {
       loading: "Завантаження...",
       addErrorTitle: "Не вдалося додати провайдера",
       updateErrorTitle: "Не вдалося оновити провайдера",
+      addKind: {
+        providersTab: "Провайдери",
+        registry: "З реєстру",
+        registryHint: "Агенти для коду та хмарні агенти",
+        duplicate: "Копія провайдера",
+        duplicateHint: "Власна назва й налаштування, напр. другий акаунт",
+        localModels: "Локальні моделі",
+        customCommand: "Власна команда",
+        customCommandHint: "Будь-який агент із підтримкою ACP",
+      },
+      customCommand: {
+        namePlaceholder: "Мій агент",
+        commandHint: "Запускає агента з підтримкою ACP",
+        problems: {
+          unclosedQuote: "Закрийте лапки",
+          emptyArgument: "Приберіть порожні лапки",
+          homePath: "Вкажіть повний шлях. ~ не розгортається",
+          assignment: "Почніть із програми, а не з NAME=value",
+        },
+      },
       instance: {
         copiesTitle: "Копії провайдерів",
         saveField: "Зберегти {{label}}",

@@ -4049,6 +4049,26 @@ export const es: TranslationResources = {
       loading: "Cargando...",
       addErrorTitle: "Unable to add provider",
       updateErrorTitle: "No se puede actualizar el proveedor",
+      addKind: {
+        providersTab: "Proveedores",
+        registry: "Del registro",
+        registryHint: "Agentes de programación y alojados",
+        duplicate: "Duplicar un proveedor",
+        duplicateHint: "Nombre y ajustes propios, p. ej. otra cuenta",
+        localModels: "Modelos locales",
+        customCommand: "Comando propio",
+        customCommandHint: "Cualquier agente que hable ACP",
+      },
+      customCommand: {
+        namePlaceholder: "Mi agente",
+        commandHint: "Inicia un agente que habla ACP",
+        problems: {
+          unclosedQuote: "Cierra las comillas",
+          emptyArgument: "Quita las comillas vacías",
+          homePath: "Usa la ruta completa. ~ no se expande",
+          assignment: "Empieza por el programa, no NAME=value",
+        },
+      },
       instance: {
         copiesTitle: "Copias de proveedores",
         saveField: "Guardar {{label}}",

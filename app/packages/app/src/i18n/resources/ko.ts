@@ -4064,6 +4064,26 @@ export const ko: TranslationResources = {
       loading: "불러오는 중...",
       addErrorTitle: "프로바이더를 추가할 수 없습니다",
       updateErrorTitle: "프로바이더를 업데이트할 수 없습니다",
+      addKind: {
+        providersTab: "제공업체",
+        registry: "레지스트리에서",
+        registryHint: "코딩 에이전트와 호스팅 에이전트",
+        duplicate: "제공업체 복제",
+        duplicateHint: "별도 이름과 설정(예: 두 번째 계정)",
+        localModels: "로컬 모델",
+        customCommand: "사용자 지정 명령",
+        customCommandHint: "ACP를 지원하는 모든 에이전트",
+      },
+      customCommand: {
+        namePlaceholder: "내 에이전트",
+        commandHint: "ACP를 지원하는 에이전트를 시작합니다",
+        problems: {
+          unclosedQuote: "따옴표를 닫으세요",
+          emptyArgument: "빈 따옴표를 지우세요",
+          homePath: "전체 경로를 사용하세요. ~는 확장되지 않습니다",
+          assignment: "NAME=value가 아닌 프로그램으로 시작하세요",
+        },
+      },
       instance: {
         copiesTitle: "제공자 복사본",
         saveField: "{{label}} 저장",

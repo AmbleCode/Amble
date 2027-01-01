@@ -775,6 +775,7 @@ export async function serveJson(page: Page, url: string, body: unknown): Promise
 /** Amble lists a computer's agent software on its page and adds more from a catalog sheet. */
 export async function openAddProvider(page: Page): Promise<void> {
   await page.getByTestId("browse-agent-catalog").click();
+  await page.getByTestId("add-provider-kind-registry").click();
   await expect(page.getByRole("textbox", { name: "Search providers" })).toBeVisible();
 }
 

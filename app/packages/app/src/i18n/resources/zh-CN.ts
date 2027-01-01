@@ -3994,6 +3994,26 @@ export const zhCN: TranslationResources = {
       loading: "正在加载...",
       addErrorTitle: "无法添加提供商",
       updateErrorTitle: "无法更新提供商",
+      addKind: {
+        providersTab: "提供商",
+        registry: "从注册表添加",
+        registryHint: "编程代理和托管代理",
+        duplicate: "复制提供商",
+        duplicateHint: "独立的名称和设置，例如第二个账号",
+        localModels: "本地模型",
+        customCommand: "自定义命令",
+        customCommandHint: "任何支持 ACP 的代理",
+      },
+      customCommand: {
+        namePlaceholder: "我的代理",
+        commandHint: "启动支持 ACP 的代理",
+        problems: {
+          unclosedQuote: "请补全引号",
+          emptyArgument: "请删除空引号",
+          homePath: "请使用完整路径，~ 不会展开",
+          assignment: "请以程序开头，而不是 NAME=value",
+        },
+      },
       instance: {
         copiesTitle: "提供商副本",
         saveField: "保存{{label}}",
