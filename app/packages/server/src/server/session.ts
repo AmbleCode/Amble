@@ -1652,6 +1652,7 @@ export class Session {
   private registryMutationQueue: Promise<void> = Promise.resolve();
   private projectUpdateQueue: Promise<void> = Promise.resolve();
   private isCleanedUp = false;
+  private managedWorktreeListing: ReturnType<typeof listManagedWorktreesForSettings> | null = null;
   private worktreeRetentionTrigger: ReturnType<typeof createWorktreeRetentionTrigger> | null = null;
   private gitToolsGeneration = 0;
 
@@ -12486,7 +12487,13 @@ export class Session {
     return handleListManagedWorktreesRequestMessage(
       {
         emit: (message) => this.emit(message),
-        listManagedWorktrees: () => this.listManagedWorktreesForRetention({ measureSizes: true }),
+        // Repeated Refresh presses share one scan instead of stacking them.
+        listManagedWorktrees: () =>
+          (this.managedWorktreeListing ??= this.listManagedWorktreesForRetention({
+            measureSizes: true,
+          }).finally(() => {
+            this.managedWorktreeListing = null;
+          })),
       },
       msg,
     );
@@ -12509,8 +12516,11 @@ export class Session {
     };
     if (!msg.onlyIfRemovable) return handleWorktreeArchiveRequest(dependencies, msg);
     // Settings removal (ADR-0448): the same safety check as cleanup, never forced.
+    // A check that fails must still answer: the client waits for this response without a timeout.
     const blocker = msg.worktreePath
-      ? await this.findManagedWorktreeBlocker(msg.worktreePath)
+      ? await this.findManagedWorktreeBlocker(msg.worktreePath).catch(
+          () => "Git could not check the worktree.",
+        )
       : "No worktree was named.";
     if (blocker) {
       this.emit({
@@ -12542,14 +12552,21 @@ export class Session {
   /** Why a worktree must stay, read fresh right before a removal; null when it may go. */
   private async findManagedWorktreeBlocker(path: string): Promise<string | null> {
     const matches = createRealpathAwarePathMatcher(path);
-    const entries = await this.listManagedWorktreesForRetention({ measureSizes: false });
+    const entries = await this.listManagedWorktreesForRetention({
+      measureSizes: false,
+      onlyPath: path,
+    });
     const entry = entries.find((candidate) => matches(candidate.path));
     if (!entry) return "This is not a worktree Amble manages.";
     return entry.removable ? null : (entry.notRemovableReason ?? "The worktree was left in place.");
   }
 
-  private async listManagedWorktreesForRetention(options: { measureSizes: boolean }) {
+  private async listManagedWorktreesForRetention(options: {
+    measureSizes: boolean;
+    onlyPath?: string;
+  }) {
     return listManagedWorktreesForSettings({
+      onlyPath: options.onlyPath,
       listWorkspaces: async () =>
         (await this.workspaceRegistry.listActive())
           .filter((workspace) => !workspace.archivedAt)

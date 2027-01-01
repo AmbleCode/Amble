@@ -11,7 +11,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, parse } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { deleteAmbleWorktree } from "./worktree.js";
 
@@ -141,6 +141,31 @@ describe.skipIf(process.platform !== "win32")("worktree removal with junctions",
       expectTargetsKept();
     },
   );
+
+  // Node reports these as plain directories, so they were missed and Git emptied the target.
+  it.each([
+    { name: "forced", options: {} },
+    { name: "guarded", options: { preserveUncommittedChanges: true } },
+    { name: "clean-only", options: { force: false } },
+  ])("keeps the target of a volume-name junction ($name)", async ({ options }) => {
+    // Ignored, as node_modules is, so the guarded removals reach Git too.
+    writeFileSync(join(repo, ".git", "info", "exclude"), "shared\nnode_modules/\n");
+    git("worktree", "add", "--detach", worktree);
+    const drive = parse(root).root;
+    const volume = execFileSync("mountvol", [drive, "/L"], { encoding: "utf8" }).trim();
+    mkdirSync(join(worktree, "node_modules", "@scope"), { recursive: true });
+    for (const [link, name] of [
+      [linkPath("shared"), "shared"],
+      [join(worktree, "node_modules", "@scope", "pkg"), "other"],
+    ]) {
+      const target = volume + join(repo, name).slice(drive.length);
+      execFileSync("cmd", ["/c", "mklink", "/J", link!, target], { stdio: "pipe" });
+    }
+
+    await remove(options).catch(() => undefined);
+
+    expectTargetsKept();
+  });
 
   it("does not remove the worktree when a link cannot be removed", async () => {
     addWorktree();
