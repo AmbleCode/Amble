@@ -3,14 +3,26 @@
 // of a checkout before Git, or anything else, is asked to change its files.
 
 import { AsyncLocalStorage } from "node:async_hooks";
-import type { Dirent } from "node:fs";
-import { lstat, mkdir, readdir, readlink, stat, symlink, unlink } from "node:fs/promises";
-import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import type { Dirent, Stats } from "node:fs";
+import {
+  lstat,
+  mkdir,
+  readdir,
+  readlink,
+  realpath,
+  rmdir,
+  stat,
+  symlink,
+  unlink,
+} from "node:fs/promises";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import type { RunGitCommand } from "./run-git-command.js";
 
 interface WorktreeLink {
   path: string;
   target: string;
+  /** A junction written as a volume name, which Node reports as a directory. */
+  volumeJunction?: true;
 }
 
 /** A link is in the way and cannot be dealt with safely, so nothing may change the checkout. */
@@ -18,6 +30,23 @@ export class WorktreeLinkError extends Error {}
 
 function isMissing(error: unknown): boolean {
   return (error as NodeJS.ErrnoException)?.code === "ENOENT";
+}
+
+/**
+ * Where a reparse point that Node reports as a plain directory leads, or null when it stays put
+ * (a cloud folder). A junction to `\\?\Volume{...}` or a volume mounted on a folder is such a
+ * directory, and Git for Windows deletes what is behind it.
+ */
+async function redirectTarget(path: string, stats: Stats): Promise<string | null> {
+  const parent = dirname(path);
+  const [real, realParent, parentStats] = await Promise.all([
+    realpath(path),
+    realpath(parent),
+    lstat(parent),
+  ]);
+  const staysPut = real.toLowerCase() === join(realParent, basename(path)).toLowerCase();
+  // A volume with no drive letter resolves to its mount folder; only the device differs.
+  return staysPut && stats.dev === parentStats.dev ? null : real;
 }
 
 /** Every directory or dangling link below `root`, found without following any of them. */
@@ -42,7 +71,10 @@ async function findDirectoryLinks(root: string): Promise<WorktreeLink[]> {
       // Windows also lists other reparse points, such as cloud folders, as links.
       const stats = await lstat(path);
       if (!stats.isSymbolicLink()) {
-        if (stats.isDirectory()) pending.push(path);
+        if (!stats.isDirectory()) continue;
+        const target = await redirectTarget(path, stats);
+        if (target === null) pending.push(path);
+        else links.push({ path, target, volumeJunction: true });
         continue;
       }
       const targetStats = await stat(path).catch(() => null);
@@ -154,7 +186,8 @@ function withCheckoutLock<T>(root: string, run: () => Promise<T>): Promise<T> {
 
 async function removeLink(link: WorktreeLink): Promise<boolean> {
   try {
-    await unlink(link.path);
+    // `unlink` refuses these; `rmdir` removes the junction and leaves its target alone.
+    await (link.volumeJunction ? rmdir(link.path) : unlink(link.path));
     return true;
   } catch (error) {
     if (isMissing(error)) return false;
