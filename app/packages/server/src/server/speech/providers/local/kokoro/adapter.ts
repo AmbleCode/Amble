@@ -58,14 +58,14 @@ export class KokoroTTS implements TextToSpeechProvider {
     this.config = config;
     this.createResources = createResources;
     this.profile = kokoroModelProfile(config.preset);
-    this.speakerId = config.speakerId ?? this.profile.defaultSpeakerId;
+    this.speakerId = this.offeredSpeaker(config.speakerId ?? this.profile.defaultSpeakerId);
     this.speed = config.speed ?? 1;
     validateKokoroSettings(this.speakerId, this.speed, this.profile);
   }
 
   async synthesizeSpeech(text: string, voice?: KokoroVoiceOptions): Promise<SpeechStreamResult> {
     if (!text.trim()) throw new Error("Cannot synthesize empty text");
-    const speakerId = voice?.speakerId ?? this.speakerId;
+    const speakerId = this.offeredSpeaker(voice?.speakerId ?? this.speakerId);
     const speed = voice?.speed ?? this.speed;
     if (voice) validateKokoroSettings(speakerId, speed, this.profile);
     const request = this.queue.then(() => this.generate(text.trim(), speakerId, speed));
@@ -74,6 +74,12 @@ export class KokoroTTS implements TextToSpeechProvider {
       () => undefined,
     );
     return request;
+  }
+
+  // A speaker number saved for another model can name a voice this one does not offer.
+  private offeredSpeaker(speakerId: number): number {
+    const first = this.profile.firstSpeakerId ?? 0;
+    return speakerId >= 0 && speakerId < first ? this.profile.defaultSpeakerId : speakerId;
   }
 
   private async getResources(): Promise<KokoroResources> {

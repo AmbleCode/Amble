@@ -179,6 +179,7 @@ export const ptBRDelta = {
           japanese: "Japonês",
           portuguese: "Português",
           chinese: "Chinês",
+          german: "Alemão",
         },
         addonHint:
           "Soa natural com o complemento de pronúncia. Sem ele, o Amble lê texto em alfabeto latino com pronúncia inglesa e não consegue ler a escrita híndi.",

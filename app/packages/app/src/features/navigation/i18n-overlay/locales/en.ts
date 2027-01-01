@@ -712,6 +712,7 @@ export const enDelta = {
           japanese: "Japanese",
           portuguese: "Portuguese",
           chinese: "Chinese",
+          german: "German",
         },
         addonHint:
           "Sounds native with the pronunciation add-on. Without it, Amble reads Latin-script text with English pronunciation and cannot read Hindi script.",

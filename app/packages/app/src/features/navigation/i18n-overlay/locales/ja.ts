@@ -173,6 +173,7 @@ export const jaDelta = {
           japanese: "日本語",
           portuguese: "ポルトガル語",
           chinese: "中国語",
+          german: "ドイツ語",
         },
         addonHint:
           "発音アドオンを使うとネイティブのように聞こえます。ない場合、Amble はラテン文字のテキストを英語の発音で読み上げ、ヒンディー文字は読めません。",

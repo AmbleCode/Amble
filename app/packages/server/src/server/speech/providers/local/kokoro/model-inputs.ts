@@ -11,7 +11,8 @@ export type KokoroModelId =
   | "kokoro-en-v0_19"
   | "kokoro-multi-lang-v1_0"
   | "kokoro-int8-en-v0_19"
-  | "kokoro-int8-multi-lang-v1_0";
+  | "kokoro-int8-multi-lang-v1_0"
+  | "kokoro-int8-multi-lang-v1_1";
 
 export interface KokoroModelProfile {
   id: KokoroModelId;
@@ -21,6 +22,8 @@ export interface KokoroModelProfile {
   modelFile: string;
   /** Voice used when the saved speaker id is absent; v1.0's af_heart is its flagship female voice. */
   defaultSpeakerId: number;
+  /** Speakers below this id are in the voice table but are not offered. */
+  firstSpeakerId?: number;
 }
 
 export const KOKORO_STYLE_DIM = 256;
@@ -37,6 +40,16 @@ const KOKORO_MODEL_PROFILES: Record<KokoroModelId, KokoroModelProfile> = {
     id: "kokoro-int8-multi-lang-v1_0",
     modelFile: "model.int8.onnx",
     ...V1_0,
+  },
+  // v1.1-zh: speakers 0-2 are English voices trained on synthetic recordings of unclear origin, so
+  // only the Chinese speakers (3-102) are used.
+  "kokoro-int8-multi-lang-v1_1": {
+    id: "kokoro-int8-multi-lang-v1_1",
+    modelFile: "model.int8.onnx",
+    speakers: 103,
+    styleRows: 510,
+    defaultSpeakerId: 3,
+    firstSpeakerId: 3,
   },
 };
 
