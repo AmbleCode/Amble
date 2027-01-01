@@ -2248,7 +2248,7 @@ export const ar: TranslationResources = {
   },
   devices: {
     title: "الأجهزة",
-    waysToConnect: "طرق الاتصال",
+    waysToConnect: "إضافة اتصال",
     addDevice: {
       title: "إضافة جهاز",
       hint: "اختر ما يمكنه فعله، ثم أرسل دعوة.",

@@ -2272,7 +2272,7 @@ export const ru: TranslationResources = {
   },
   devices: {
     title: "Устройства",
-    waysToConnect: "Способы подключения",
+    waysToConnect: "Добавить подключение",
     addDevice: {
       title: "Добавить устройство",
       hint: "Выберите, что ему можно, и отправьте приглашение.",

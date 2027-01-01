@@ -2245,7 +2245,7 @@ export const ko: TranslationResources = {
   },
   devices: {
     title: "기기",
-    waysToConnect: "연결 방법",
+    waysToConnect: "연결 추가",
     addDevice: {
       title: "기기 추가",
       hint: "할 수 있는 일을 고른 다음 초대를 보내세요.",
