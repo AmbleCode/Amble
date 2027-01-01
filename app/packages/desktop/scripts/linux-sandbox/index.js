@@ -1,8 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 const fs = require("node:fs");
 const path = require("node:path");
-// linux.executableName in electron-builder.yml (ADR-0092); the package id stays lyre-foundation.
-const LINUX_EXECUTABLE = "lyre";
+// linux.executableName in electron-builder.yml (ADR-0092).
+const LINUX_EXECUTABLE = "amble-desktop";
+// COMPAT(ambleLinuxName): autostart entries and scripts made by earlier releases name these paths.
+const PREVIOUS_EXECUTABLE = "lyre";
 const routedPackagers = new WeakSet();
 
 // electron-builder applies fuses after afterPack. Route its unchanged fuse handler
@@ -38,4 +40,7 @@ exports.installLinuxLauncher = function installLinuxLauncher(appOutDir) {
   }
   fs.copyFileSync(path.join(__dirname, "launcher.sh"), launcher);
   fs.chmodSync(launcher, 0o755);
+  const previous = path.join(appOutDir, PREVIOUS_EXECUTABLE);
+  fs.rmSync(previous, { force: true });
+  fs.symlinkSync(LINUX_EXECUTABLE, previous);
 };

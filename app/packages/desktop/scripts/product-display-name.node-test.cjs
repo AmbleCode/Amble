@@ -20,12 +20,12 @@ test("the shipped configuration packages every platform as Amble with its own ex
   // Amble.app; Linux keeps its executable until an Amble build is verified there.
   assert.deepEqual(EXECUTABLE_IDENTITY, {
     win32: "Amble",
-    linux: "lyre",
+    linux: "amble-desktop",
     darwin: "Amble",
   });
   assert.equal(config.executableName, undefined);
   assert.equal(config.win.executableName, "Amble");
-  assert.equal(config.linux.executableName, "lyre");
+  assert.equal(config.linux.executableName, "amble-desktop");
   assert.equal(config.mac.executableName, "Amble");
   assert.equal(metadata.description, "Amble desktop app");
 });
