@@ -34,7 +34,7 @@ export interface PrepareWorktreeBootstrapOptions {
 }
 
 const BOOTSTRAP_FAILED_MESSAGE =
-  "Worktree preparation could not read the project's Git state; " + "no directories were shared.";
+  "Worktree preparation could not read the project's Git state; no directories were shared.";
 
 /**
  * Apply declarative worktree preparation to an existing worktree.
