@@ -20,7 +20,10 @@ import {
 import os from "node:os";
 import path from "node:path";
 
-import { DEFAULT_HOME_DIRECTORY, PREVIOUS_HOME_DIRECTORY } from "./amble-home.js";
+import {
+  DEFAULT_HOME_DIRECTORY,
+  PREVIOUS_HOME_DIRECTORY,
+} from "./amble-home.js";
 import { HOME_MIGRATION_RECORD, isKeptInPlace } from "./home-folder.js";
 import { acquirePidLock, PidLockError, releasePidLock } from "./pid-lock.js";
 import { ensurePrivateDirectory } from "./private-files.js";
@@ -40,7 +43,12 @@ export type HomeRenameResult =
   | { outcome: "deferred-running" }
   /** Nothing was switched; the previous home is still in use and the next start retries. */
   | { outcome: "failed"; reason: string }
-  | { outcome: "migrated"; files: number; bytes: number; keptInPlace: string[] };
+  | {
+      outcome: "migrated";
+      files: number;
+      bytes: number;
+      keptInPlace: string[];
+    };
 
 export interface HomeRenameOptions {
   env?: NodeJS.ProcessEnv;
@@ -68,10 +76,11 @@ const RECORDED_BY_PATH = [
 ];
 
 export async function migrateDefaultHome(
-  options: HomeRenameOptions = {},
+  options: HomeRenameOptions = {}
 ): Promise<HomeRenameResult> {
   const env = options.env ?? process.env;
-  const log = options.log ?? ((message: string) => process.stderr.write(`${message}\n`));
+  const log =
+    options.log ?? ((message: string) => process.stderr.write(`${message}\n`));
   if ((env.AMBLE_HOME ?? env.LYRE_HOME ?? env.PASEO_HOME) !== undefined) {
     return { outcome: "not-needed" };
   }
@@ -82,7 +91,9 @@ export async function migrateDefaultHome(
   if (!sourceStats) return { outcome: "not-needed" };
   if (await exists(target)) {
     if (!(await exists(path.join(target, HOME_MIGRATION_RECORD)))) {
-      log(`Amble home: using ${target}. ${source} also exists and was left untouched.`);
+      log(
+        `Amble home: using ${target}. ${source} also exists and was left untouched.`
+      );
       return { outcome: "both-present" };
     }
     return { outcome: "not-needed" };
@@ -93,7 +104,9 @@ export async function migrateDefaultHome(
   const recorded = await foldersRecordedByPath(source);
   if (recorded.length) {
     log(
-      `Amble home: staying in ${source}. Saved records point into ${recorded.join(", ")} by full path.`,
+      `Amble home: staying in ${source}. Saved records point into ${recorded.join(
+        ", "
+      )} by full path.`
     );
     return { outcome: "kept", folders: recorded };
   }
@@ -102,7 +115,9 @@ export async function migrateDefaultHome(
     await acquirePidLock(source, null, { ownerPid: process.pid });
   } catch (error) {
     if (error instanceof PidLockError && error.existingLock) {
-      log("Amble home: an earlier daemon is still running, so its data stays where it is for now.");
+      log(
+        "Amble home: an earlier daemon is still running, so its data stays where it is for now."
+      );
       return { outcome: "deferred-running" };
     }
     return failed(log, error);
@@ -128,16 +143,18 @@ export async function migrateDefaultHome(
           keptInPlace: staged.keptInPlace,
         },
         null,
-        2,
+        2
       )}\n`,
-      { mode: 0o600 },
+      { mode: 0o600 }
     );
     // The switch. Until this rename every reader still resolves the previous home.
     await rename(staging, target);
     const keptInPlace = Object.keys(staged.keptInPlace).sort();
     log(
       `Amble home: copied ${staged.files.length} files (${staged.bytes} bytes) to ${target}. ` +
-        `${source} was not changed. Left in place: ${keptInPlace.join(", ") || "nothing"}.`,
+        `${source} was not changed. Left in place: ${
+          keptInPlace.join(", ") || "nothing"
+        }.`
     );
     return {
       outcome: "migrated",
@@ -190,11 +207,14 @@ async function exists(file: string): Promise<boolean> {
   return (await lstat(file).catch(() => null)) !== null;
 }
 
-function failed(log: (message: string) => void, error: unknown): HomeRenameResult {
+function failed(
+  log: (message: string) => void,
+  error: unknown
+): HomeRenameResult {
   // Only the error code: messages can quote file contents.
   const reason = (error as NodeJS.ErrnoException)?.code ?? "UNKNOWN";
   log(
-    `Amble home: could not move to the new folder (${reason}). Nothing was changed; retrying next start.`,
+    `Amble home: could not move to the new folder (${reason}). Nothing was changed; retrying next start.`
   );
   return { outcome: "failed", reason };
 }
@@ -209,6 +229,11 @@ export async function stageHome(
   source: string,
   staging: string,
   onFileStaged: HomeRenameOptions["onFileStaged"],
+  /**
+   * Set when `source` is one folder from inside a home, not a home. Everything in it is copied,
+   * and `relocate` says where each link's destination is after the move.
+   */
+  folder?: { relocate: (destination: string) => string }
 ): Promise<StagedHome> {
   const result: StagedHome = { files: [], bytes: 0, keptInPlace: {} };
   const visit = async (relative: string): Promise<void> => {
@@ -218,11 +243,16 @@ export async function stageHome(
     const wanted = new Set<string>();
     for (const entry of entries) {
       const child = path.join(relative, entry.name);
-      if (!relative && entry.isDirectory() && isKeptInPlace(entry.name)) {
+      if (
+        !folder &&
+        !relative &&
+        entry.isDirectory() &&
+        isKeptInPlace(entry.name)
+      ) {
         result.keptInPlace[entry.name] = path.join(source, entry.name);
         continue;
       }
-      if (NOT_COPIED.test(child)) continue;
+      if (!folder && NOT_COPIED.test(child)) continue;
       if (entry.isDirectory()) {
         wanted.add(entry.name);
         await removeUnlessDirectory(path.join(staging, child));
@@ -231,17 +261,25 @@ export async function stageHome(
         await visit(child);
       } else if (entry.isSymbolicLink()) {
         wanted.add(entry.name);
-        await copyLink(path.join(source, child), path.join(staging, child));
+        await copyLink(
+          path.join(source, child),
+          path.join(staging, child),
+          folder?.relocate
+        );
       } else if (entry.isFile()) {
         wanted.add(entry.name);
-        result.bytes += await stageFile(path.join(source, child), path.join(staging, child));
+        result.bytes += await stageFile(
+          path.join(source, child),
+          path.join(staging, child)
+        );
         result.files.push(child);
         await onFileStaged?.(child);
       }
     }
     // Drop anything an interrupted earlier attempt staged that the source no longer has.
     for (const name of await readdir(to)) {
-      if (!wanted.has(name)) await rm(path.join(to, name), { recursive: true, force: true });
+      if (!wanted.has(name))
+        await rm(path.join(to, name), { recursive: true, force: true });
     }
   };
   await visit("");
@@ -252,7 +290,12 @@ export async function stageHome(
 async function stageFile(from: string, to: string): Promise<number> {
   const { size } = await lstat(from);
   const existing = await lstat(to).catch(() => null);
-  if (existing?.isFile() && existing.size === size && (await sameContent(from, to))) return size;
+  if (
+    existing?.isFile() &&
+    existing.size === size &&
+    (await sameContent(from, to))
+  )
+    return size;
   if (existing) await rm(to, { recursive: true, force: true });
   await copyFile(from, to);
   await copyMode(from, to);
@@ -265,24 +308,37 @@ async function copyMode(from: string, to: string): Promise<void> {
   await chmod(to, (await lstat(from)).mode & 0o777);
 }
 
-async function copyLink(from: string, to: string): Promise<void> {
+async function copyLink(
+  from: string,
+  to: string,
+  relocate: (destination: string) => string = (destination) => destination
+): Promise<void> {
   const destination = await readlink(from);
   await rm(to, { recursive: true, force: true });
+  const resolved = path.resolve(path.dirname(from), destination);
   const type =
     process.platform === "win32" &&
-    (await lstat(path.resolve(path.dirname(from), destination)).catch(() => null))?.isDirectory()
+    (await lstat(resolved).catch(() => null))?.isDirectory()
       ? "junction"
       : "file";
-  await symlink(destination, to, type);
+  // A junction is always absolute, and Node would resolve a relative one against the staging
+  // folder, so resolve it against where it is now.
+  await symlink(
+    relocate(type === "junction" ? resolved : destination),
+    to,
+    type
+  );
 }
 
 export async function verifyStagedFiles(
   source: string,
   staging: string,
-  files: string[],
+  files: string[]
 ): Promise<void> {
   for (const file of files) {
-    if (!(await sameContent(path.join(source, file), path.join(staging, file)))) {
+    if (
+      !(await sameContent(path.join(source, file), path.join(staging, file)))
+    ) {
       throw Object.assign(new Error("Staged copy differs from its source"), {
         code: "VERIFY_MISMATCH",
       });
@@ -296,6 +352,7 @@ async function sameContent(left: string, right: string): Promise<boolean> {
 
 async function digest(file: string): Promise<string> {
   const hash = createHash("sha256");
-  for await (const chunk of createReadStream(file)) hash.update(chunk as Buffer);
+  for await (const chunk of createReadStream(file))
+    hash.update(chunk as Buffer);
   return hash.digest("hex");
 }

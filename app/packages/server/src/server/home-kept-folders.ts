@@ -2,11 +2,22 @@
 //
 // COMPAT(previousHome): the previous folder is read and never modified or deleted. The switch is
 // the migration record: until it changes, every reader still uses the previous folder.
-import { lstat, mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import {
+  lstat,
+  mkdir,
+  readFile,
+  rename,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import path from "node:path";
 
 import { HOME_MIGRATION_RECORD } from "./home-folder.js";
-import { stageHome, verifyStagedFiles, type HomeRenameOptions } from "./home-rename-migration.js";
+import {
+  stageHome,
+  verifyStagedFiles,
+  type HomeRenameOptions,
+} from "./home-rename-migration.js";
 import { acquirePidLock, PidLockError, releasePidLock } from "./pid-lock.js";
 
 /**
@@ -33,32 +44,46 @@ interface ConfigFile {
 
 export async function moveKeptFolders(
   home: string,
-  options: Pick<HomeRenameOptions, "log" | "onFileStaged"> = {},
+  options: Pick<HomeRenameOptions, "log" | "onFileStaged"> = {}
 ): Promise<KeptFolderResult> {
-  const log = options.log ?? ((message: string) => process.stderr.write(`${message}\n`));
+  const log =
+    options.log ?? ((message: string) => process.stderr.write(`${message}\n`));
   const recordPath = path.join(home, HOME_MIGRATION_RECORD);
   try {
     const record = await readJson<MigrationRecord>(recordPath);
     const names = MOVABLE.filter((name) => record?.keptInPlace?.[name]);
     if (!record || !names.length) return { outcome: "not-needed" };
-    try {
-      await acquirePidLock(home, null, { ownerPid: process.pid });
-    } catch (error) {
-      if (error instanceof PidLockError && error.existingLock) {
-        return { outcome: "deferred-running" };
-      }
-      throw error;
-    }
-    try {
-      return await moveAll(home, record, names, options.onFileStaged, log);
-    } finally {
-      await releasePidLock(home, { ownerPid: process.pid });
-    }
+    return await whileUnused(home, () =>
+      whileUnused(path.dirname(record.keptInPlace![names[0]!]!), () =>
+        moveAll(home, record, names, options.onFileStaged, log)
+      )
+    );
   } catch (error) {
     // Only the error code: messages can quote file contents.
     const reason = (error as NodeJS.ErrnoException)?.code ?? "UNKNOWN";
-    log(`Amble home: could not move the remaining folders (${reason}); retrying next start.`);
+    log(
+      `Amble home: could not move the remaining folders (${reason}); retrying next start.`
+    );
     return { outcome: "failed", reason };
+  }
+}
+
+/** Holds the daemon lock of `home`, so that no daemon can write there while `move` runs. */
+async function whileUnused(
+  home: string,
+  move: () => Promise<KeptFolderResult>
+): Promise<KeptFolderResult> {
+  try {
+    await acquirePidLock(home, null, { ownerPid: process.pid });
+  } catch (error) {
+    if (error instanceof PidLockError && error.existingLock)
+      return { outcome: "deferred-running" };
+    throw error;
+  }
+  try {
+    return await move();
+  } finally {
+    await releasePidLock(home, { ownerPid: process.pid });
   }
 }
 
@@ -67,64 +92,132 @@ async function moveAll(
   record: MigrationRecord,
   names: readonly string[],
   onFileStaged: HomeRenameOptions["onFileStaged"],
-  log: (message: string) => void,
+  log: (message: string) => void
 ): Promise<KeptFolderResult> {
-  const moved: { name: string; from: string; to: string }[] = [];
-  for (const name of names) {
-    const from = record.keptInPlace![name]!;
-    const to = path.join(home, name);
-    if (await copyFolder(from, to, onFileStaged)) moved.push({ name, from, to });
-    else log(`Amble home: ${to} already holds other files, so ${from} stays in use.`);
+  const configPath = path.join(home, "config.json");
+  const config = await readJson<ConfigFile>(configPath);
+  const folders = names.map((name) => ({
+    name,
+    from: record.keptInPlace![name]!,
+    to: path.join(home, name),
+  }));
+  const ours = [];
+  for (const folder of folders) {
+    if (await isOurCopy(folder.to)) ours.push(folder);
+  }
+  // The record still names the previous folder, so a copy of ours is from an attempt that did
+  // not finish and may be out of date. Point any saved path back, then copy again.
+  if (config && repoint(config, ours, "back"))
+    await writeJson(configPath, config);
+  for (const { to } of ours) await discard(to);
+
+  const moved = [];
+  for (const folder of folders) {
+    if (await copyFolder(folder.from, folder.to, onFileStaged))
+      moved.push(folder);
+    else
+      log(
+        `Amble home: ${folder.to} is not a copy made here, so ${folder.from} stays in use.`
+      );
   }
   if (!moved.length) return { outcome: "not-needed" };
 
+  await switchOver(home, record, config, moved);
+  const movedNames = moved.map(({ name }) => name);
+  log(
+    `Amble home: moved ${movedNames.join(
+      ", "
+    )} into ${home}. The previous copies were not changed.`
+  );
+  return { outcome: "moved", folders: movedNames };
+}
+
+interface Folder {
+  name: string;
+  from: string;
+  to: string;
+}
+
+/** Saves the new plugin paths and the record together, or leaves both naming the old folders. */
+async function switchOver(
+  home: string,
+  record: MigrationRecord,
+  config: ConfigFile | null,
+  moved: readonly Folder[]
+): Promise<void> {
   const configPath = path.join(home, "config.json");
-  const config = await readJson<ConfigFile>(configPath);
+  const changed = config !== null && repoint(config, moved, "forward");
+  for (const { name } of moved) delete record.keptInPlace![name];
+  // Both files are written out before either is replaced, so a full disk changes nothing.
+  const saveRecord = await prepareJson(
+    path.join(home, HOME_MIGRATION_RECORD),
+    record
+  );
+  if (changed) await writeJson(configPath, config);
+  try {
+    await saveRecord();
+  } catch (error) {
+    if (changed) {
+      repoint(config, moved, "back");
+      await writeJson(configPath, config).catch(() => {});
+    }
+    throw error;
+  }
+}
+
+/** Rewrites saved plugin paths between the previous folders and the new ones. */
+function repoint(
+  config: ConfigFile,
+  folders: readonly Folder[],
+  direction: "forward" | "back"
+): boolean {
   let changed = false;
-  for (const plugin of Object.values(config?.plugins ?? {})) {
+  for (const plugin of Object.values(config.plugins ?? {})) {
     if (typeof plugin.path !== "string") continue;
-    for (const { from, to } of moved) {
-      const next = relocated(plugin.path, from, to);
+    for (const { from, to } of folders) {
+      const next: string =
+        direction === "forward"
+          ? relocated(plugin.path, from, to)
+          : relocated(plugin.path, to, from);
       if (next === plugin.path) continue;
       plugin.path = next;
       changed = true;
       break;
     }
   }
-  // Saved paths first. A stop between these two writes is finished by the next start, which
-  // runs before anything reads either.
-  if (config && changed) await writeJson(configPath, config);
-  for (const { name } of moved) delete record.keptInPlace![name];
-  await writeJson(path.join(home, HOME_MIGRATION_RECORD), record);
-  const folders = moved.map(({ name }) => name);
-  log(
-    `Amble home: moved ${folders.join(", ")} into ${home}. The previous copies were not changed.`,
+  return changed;
+}
+
+async function isOurCopy(folder: string): Promise<boolean> {
+  return (
+    (await lstat(path.join(folder, COPIED_MARKER)).catch(() => null)) !== null
   );
-  return { outcome: "moved", folders };
+}
+
+/** Removes a copy made here. Renamed away first, so that a stop cannot leave it half there. */
+async function discard(folder: string): Promise<void> {
+  const staging = `${folder}.moving`;
+  await rm(staging, { recursive: true, force: true });
+  await rename(folder, staging);
+  await rm(staging, { recursive: true, force: true });
 }
 
 /** False when the destination holds something this did not put there. */
 async function copyFolder(
   from: string,
   to: string,
-  onFileStaged: HomeRenameOptions["onFileStaged"],
+  onFileStaged: HomeRenameOptions["onFileStaged"]
 ): Promise<boolean> {
   if (!(await lstat(from).catch(() => null))?.isDirectory()) return false;
-  const existing = await lstat(to).catch(() => null);
-  if (existing) {
-    // The rename below is atomic, so a marked folder is a finished copy. It is still compared.
-    if (!(await lstat(path.join(to, COPIED_MARKER)).catch(() => null))) return false;
-    await verifyStagedFiles(from, to, await filesBelow(from));
-    return true;
-  }
+  if (await lstat(to).catch(() => null)) return false;
   const staging = `${to}.moving`;
   await rm(staging, { recursive: true, force: true });
   await mkdir(staging, { mode: 0o700 });
   try {
     // Links that point inside the folder follow it to the new place.
-    const staged = await stageHome(from, staging, onFileStaged, (link) =>
-      relocated(link, from, to),
-    );
+    const staged = await stageHome(from, staging, onFileStaged, {
+      relocate: (destination) => relocated(destination, from, to),
+    });
     await verifyStagedFiles(from, staging, staged.files);
     await writeFile(path.join(staging, COPIED_MARKER), "");
     await rename(staging, to);
@@ -133,13 +226,6 @@ async function copyFolder(
     throw error;
   }
   return true;
-}
-
-async function filesBelow(folder: string): Promise<string[]> {
-  const entries = await readdir(folder, { recursive: true, withFileTypes: true });
-  return entries
-    .filter((entry) => entry.isFile())
-    .map((entry) => path.relative(folder, path.join(entry.parentPath, entry.name)));
 }
 
 /** `target` under `to` when it is `from` or inside it; otherwise unchanged. */
@@ -161,7 +247,19 @@ async function readJson<T>(file: string): Promise<T | null> {
 }
 
 async function writeJson(file: string, value: unknown): Promise<void> {
+  await (
+    await prepareJson(file, value)
+  )();
+}
+
+/** Writes `value` beside `file` and returns the step that puts it in place. */
+async function prepareJson(
+  file: string,
+  value: unknown
+): Promise<() => Promise<void>> {
   const temporary = `${file}.${process.pid}.tmp`;
-  await writeFile(temporary, `${JSON.stringify(value, null, 2)}\n`, { mode: 0o600 });
-  await rename(temporary, file);
+  await writeFile(temporary, `${JSON.stringify(value, null, 2)}\n`, {
+    mode: 0o600,
+  });
+  return () => rename(temporary, file);
 }

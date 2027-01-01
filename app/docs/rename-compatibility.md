@@ -55,7 +55,8 @@ phone stores (`storesLiveOn` in that file).
 
 After the move, and for homes moved earlier without them, `plugins` and `addons` are copied into
 the new home, compared, their paths in `config.json` repointed and their entry dropped from the
-record. The old copies are not changed. Any failure leaves the old ones in use.
+record. The old copies are not changed, and any failure leaves them in use. A copy left by an
+attempt that did not finish is made again. Links inside these folders are pointed at the new place.
 
 ## 0.2.10: projects, links and messages
 
