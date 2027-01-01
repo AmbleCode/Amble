@@ -466,6 +466,13 @@ export class ExternalConnectorService {
     return `${state.settings.publicBaseUrl}${EXTERNAL_CONNECTOR_ROUTE}`;
   }
 
+  /** The saved public origin's hostname, only while the connector is on. */
+  publicHostname(): string | null {
+    const settings = this.disposed ? undefined : this.state?.settings;
+    if (!settings?.enabled || !settings.publicBaseUrl) return null;
+    return new URL(settings.publicBaseUrl).hostname;
+  }
+
   async status() {
     return await this.readState((state) => ({
       hostedChats: true as const,

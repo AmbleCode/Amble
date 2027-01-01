@@ -1165,9 +1165,6 @@ export const arLocalePorted = {
     endingLabel: "ينتهي Amble Cloud في {{date}}",
     endingHint:
       "يبقى وصولك حتى ذلك الحين. بعده تُحفظ أجهزتك السحابية وبياناتها، لكن إنشاء جهاز أو تشغيله يتطلب Amble Cloud.",
-    botsLabel: "الروبوتات على السحابة",
-    botsHint:
-      "تعمل الروبوتات التي تبدأ من محادثة على هذا الكمبيوتر هنا ما دام يعمل. لا ينفّذ الكمبيوتر المتوقف أي عمل مجدول.",
   },
   executionLocation: {
     runningOn: "يعمل على {{where}}",
@@ -3852,7 +3849,6 @@ export const arLocalePorted = {
       sentTitle: "تم إرسال إشعار الاختبار",
       sentDescription: "سلّم Amble الإشعار إلى نظام التشغيل.",
       sendFailedTitle: "تعذر إرسال إشعار الاختبار",
-      scopeHint: "اختر ما يقاطعك على هذا الجهاز. تحتفظ أجهزتك الأخرى بإعداداتها الخاصة.",
       info: "تبقى تنبيهات المحادثة صامتة أثناء ظهورها وتركيزها. تظل أذونات إشعارات النظام سارية.",
       permissionsLink: "فتح الأذونات",
       mode: {
@@ -3901,8 +3897,6 @@ export const arLocalePorted = {
       },
       digest: {
         title: "Finish summaries",
-        scopeHint:
-          "Routine finished work is grouped on this device. Your other devices keep their own settings.",
         enabled: {
           label: "Group finished work",
           hint: "Combines finished-agent alerts into one summary. Permission requests, failures and terminal attention always arrive immediately.",

@@ -37,6 +37,8 @@ import {
   useContinueWithLabel,
   connectorStatus,
   connectorText,
+  AccountToolGroups,
+  AppToolNames,
   useAgentApps,
   type AgentApps,
 } from "@/features/connections/connectors";
@@ -876,6 +878,8 @@ interface ConnectionSheetProps {
 interface CardHelp {
   guideUrl: string | null;
   onShowTools?: () => void;
+  /** The app's tool names, listed on its sheet. */
+  tools?: ReactNode;
 }
 
 function SheetIdentity({
@@ -1188,6 +1192,7 @@ function ConnectionSheet({
         {!installed && connection.authKind === "token" && !canEditToken ? (
           <Text style={styles.sheetNote}>{t("settings.integrations.connection.updateHost")}</Text>
         ) : null}
+        {help.tools}
       </View>
     </AdaptiveModalSheet>
   );
@@ -1570,7 +1575,9 @@ function SelectedSheet({
   onShowAccount,
   renderAccountSheet,
   onShowTools,
+  agentTools,
 }: {
+  agentTools: ServiceConnectionAgentTools;
   onShowTools?: () => void;
   entry: ConnectionEntry;
   surface: "agent" | "account";
@@ -1599,11 +1606,43 @@ function SelectedSheet({
   return renderAccountSheet?.({
     connection,
     onClose,
-    help: { guideUrl: guideUrlFor(entry, "account"), onShowTools },
+    help: {
+      guideUrl: guideUrlFor(entry, "account"),
+      onShowTools,
+      tools: <SheetToolNames entry={entry} agentTools={agentTools} />,
+    },
   });
 }
 
 function noop() {}
+
+/** Every tool an app gives agents, listed on its account sheet whether or not it is connected. */
+function SheetToolNames({
+  entry,
+  agentTools,
+}: {
+  entry: ConnectionEntry;
+  agentTools: ServiceConnectionAgentTools;
+}) {
+  const { t } = useTranslation();
+  const { connection, agentApp } = entry;
+  const accountTools = agentTools[entry.id] ?? [];
+  return (
+    <View style={styles.sheetTools}>
+      <AccountToolGroups
+        name={entry.name}
+        tools={accountTools}
+        installed={Boolean(connection && isInstalledConnection(connection))}
+      />
+      {agentApp ? <AppToolNames connectorId={agentApp.definition.id} name={entry.name} /> : null}
+      {!agentApp && accountTools.length === 0 ? (
+        <Text style={styles.sheetVendor}>
+          {connectorText(t, "toolsNone", { name: entry.name })}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
 
 /** The tool list opened from a card's "i" button, over the list or over that app's sheet. */
 function useToolList({
@@ -1868,6 +1907,7 @@ function AppDirectory({
           onShowAccount={showAccount}
           renderAccountSheet={renderAccountSheet}
           onShowTools={showSelectedTools}
+          agentTools={agentTools}
         />
       ) : null}
 
@@ -2209,6 +2249,7 @@ const styles = StyleSheet.create((theme) => ({
     fontFamily: theme.fontFamily.ui,
     fontSize: theme.fontSize.base,
   },
+  sheetTools: { gap: theme.spacing[6] },
   sheetDescription: {
     color: theme.colors.foreground,
     fontFamily: theme.fontFamily.ui,

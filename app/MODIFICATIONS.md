@@ -3245,6 +3245,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/host-machine-kind.test.ts`
 - `packages/server/src/server/host-machine-kind.ts`
 - `packages/server/src/server/host-name.ts`
+- `packages/server/src/server/hostnames.ts`
 - `packages/server/src/server/hub/daemon-executions.test.ts`
 - `packages/server/src/server/hub/daemon-executions.ts`
 - `packages/server/src/server/hub/execution-controller.test.ts`

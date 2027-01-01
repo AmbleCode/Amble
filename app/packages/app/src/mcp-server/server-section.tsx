@@ -111,7 +111,9 @@ export function UrlsSection({
     <SettingsSection title={t("mcpServer.urls.section")}>
       <SettingsCard testID="mcp-server-urls">
         {hostUrls.length === 0 ? (
-          <SettingsRow hint={t("mcpServer.urls.none")} />
+          <SettingsRow
+            hint={t(status.enabled ? "mcpServer.urls.noLocal" : "mcpServer.urls.none")}
+          />
         ) : (
           hostUrls.map((url) => <HostUrlRow key={url} status={status} url={url} />)
         )}

@@ -32,3 +32,23 @@ export const nodeSqliteBackup: SqliteBackup = async (source, destination, deadli
     }
   }
 };
+
+/**
+ * True when the copied cookie database holds app-bound ("v20") cookies. Current Chrome and Edge on
+ * Windows only load that key for their own default profile folder, so a copy cannot read them.
+ */
+export function hasAppBoundCookies(file: string): boolean {
+  let db: DatabaseSync | undefined;
+  try {
+    db = new DatabaseSync(file, { readOnly: true });
+    return Boolean(
+      db
+        .prepare("SELECT 1 FROM cookies WHERE substr(encrypted_value, 1, 3) = x'763230' LIMIT 1")
+        .get(),
+    );
+  } catch {
+    return false;
+  } finally {
+    db?.close();
+  }
+}

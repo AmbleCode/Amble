@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { heldQueueResources } from "./held-queue";
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { pluginSettings } from "./plugin-settings";
@@ -2250,7 +2251,7 @@ export const ar: TranslationResources = {
     waysToConnect: "طرق الاتصال",
     addDevice: {
       title: "إضافة جهاز",
-      hint: "اختر وصولاً كاملاً أو التطبيقات المشتركة فقط، ثم أرسل دعوة.",
+      hint: "اختر ما يمكنه فعله، ثم أرسل دعوة.",
     },
     docs: "الوثائق",
     docsAccessibility: "افتح وثائق الاتصال",
@@ -4288,6 +4289,7 @@ export const ar: TranslationResources = {
     noProviders: "لا يوجد مزوّدو أنفاق متاحون.",
     retry: "إعادة المحاولة",
   },
+  hostedConnector: hostedConnector.ar,
   mcpServer: mcpServer.ar,
 
   publicLinks: publicLinkResources["ar"],

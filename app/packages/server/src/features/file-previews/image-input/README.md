@@ -1,56 +1,22 @@
-# Host image validation
+# Prompt image input
 
-`index.ts` owns prompt image validation before provider startup and dispatch. The
-manager checks its single start and two steer paths; create checks before creating
-a provider session. Synchronous out-of-band handling declines image prompts.
-Text-only prompts do not require the decoder.
+`index.ts` owns what happens to a prompt's pictures between the client and the provider: it freezes
+the bytes, rechecks authority before dispatch, and gives providers that need files a private,
+turn-scoped copy. The manager covers its single start and two steer paths; create covers a new
+session. Synchronous out-of-band handling declines image prompts.
 
-The host validates canonical base64, PNG/JPEG/GIF/WebP identity, complete container structure,
-PNG chunk CRCs and dimensions. PNG must be a still image; GIF and WebP may be animated, as in
-the base app, and the decoder checks their first frame. Limits retain the accepted client
-and qualification safeguards: 6 MiB per image, 12 MiB aggregate encoded image bytes,
-16 Mi pixels per image and the existing 32 MiB request ceiling. These are technical
-resource bounds, not transfer-plan or remembered-consent policy. There is no new
-image-count quota.
+## No host image check
 
-Full decoding uses directly pinned Sharp 0.35.5. The current Windows x64
-Node/Electron path passed the October 3 qualification below. Earlier Mac arm64
-qualification used Sharp 0.34.5; it does not qualify the changed dependency, and
-current Mac native acceptance remains pending.
-Raw sharp accepts some PNG CRC corruption, so the independent CRC guard must remain.
-The child decodes sequentially to bounded RGBA and returns one fixed success only
-after every image passes. No pixels, partial results, native error bodies or image
-scratch files leave the worker. The Job constrains committed memory to 512 MiB and
-active processes to one, before its suspended child runs. A ten-second deadline,
-checked teardown and kill-on-close cover hangs, cancellation and parent loss. This
-is resource containment, not a filesystem or network sandbox.
+The host does not decode or reject pictures. Resizing and size limits are Paseo's
+`preprocessImages` (`server/agent/preprocess-image.ts`): 100 pictures a prompt, 2000 px, a 4.5 MB
+encoded budget, 50 megapixels and 64 MB at the source. The provider judges the bytes.
 
-The host admits concurrent validations, each with its own bounded worker. Missing
-helper or worker files return `IMAGE_ATTACHMENT_CHECKER_MISSING`; unsupported
-platforms return `IMAGE_ATTACHMENT_VALIDATION_UNSUPPORTED`; launch, decoder,
-protocol, deadline or teardown failures return `IMAGE_ATTACHMENT_CHECKER_FAILED`.
-An unconfirmed teardown prevents new worker launches only until that exact
-supervisor's exit is observed. Each concurrent teardown is tracked separately.
-Process exit is checked independently of stdio close; late pipe closure cannot
-permanently disable image validation. The parent watchdog closes its owned pipes
-when failing the request, and late completion never turns a rejected prompt into
-success or automatically retries it.
-The legacy `IMAGE_ATTACHMENT_VALIDATION_UNAVAILABLE` code remains recognized for
-older hosts. Malformed images return
-`IMAGE_ATTACHMENT_INVALID`; canceled validation returns
-`IMAGE_ATTACHMENT_VALIDATION_CANCELED`. Each failure blocks the whole image prompt
-with a safe instruction to keep the draft. No automatic retry or text-only fallback.
-Windows ARM64, Linux and Intel Mac image runners remain unavailable until qualified.
+Until 0.2.9 a supervised Sharp decoder child (512 MiB, ten seconds) and a structural check ran
+before every image prompt. They were removed in 0.2.10 because a slow host missed the deadline and
+blocked sending. With them went the early rejection of truncated or corrupt pictures: those now
+reach the provider, which answers with its own error.
 
-The Mac native supervisor installs a fatal 512 MiB physical-footprint limit and
-first verifies enforcement with a codec-free bounded probe. A C SETEXEC bootstrap
-preserves the kernel deadline/process limits while reapplying fatal memory
-attributes. The post-exec guard starts before frame parsing, verifies inherited
-limits and independently terminates on parent death. Missing kernel support fails
-closed. `build-native.mjs` emits universal helpers and the N-API guard; decoder
-runtime admission is still arm64-only. Packaging must unpack and sign these files.
-Run `LYRE_TEST_IMAGE_NATIVE=1` with `darwin-worker.native.test.ts` for actual
-Node/Electron limits and held-native-decode lifecycle checks; one worker at a time.
+`preflight.ts` remains only as the shared queue's bound on the pictures it stores.
 
 Authorization and source/run identity are checked again after asynchronous validation.
 Session/request/revocation signals and stop/close/shutdown terminate pending image
@@ -59,36 +25,8 @@ frozen. A private weak receipt lets create's immediate send reuse those exact by
 it grants no authority or consent and persists no input or retry state. A steer whose
 original turn ends during decoding cannot dispatch after the queued terminal event.
 
-`build-native.mjs` builds the fixed Framework 4.x supervisor into server `dist` on
-Windows x64. The normal server build emits `worker.js` and its modules. The native
-executable must be unpacked by Electron packaging; the worker can use the existing
-Electron run-as-Node runtime. Win32 uses the physical supervisor directory as cwd.
-An assembled package still needs worker/resource and launch validation.
-
-The accepted [11A evidence](../../../../../../../plans/v1-release-completion/handovers/qualification-11a.md)
-remains unchanged. [11B attempt 2](../../../../../../../artifacts/image-decoder-11b/attempt-2/results.json)
-qualifies a held native libvips instruction checkpoint on Windows x64 Node 24.19.0 and
-Electron 44.2.0 in daemon run-as-Node mode. Attempt 1 preserves inconclusive sampling
-and its source. GUI Electron application context, other platforms/architectures and
-assembled release artifacts are separate gates.
-
-The [October 3 release record](../../../../../../docs/releases/history/2026-10-03-v016-integration-takeover.md)
-records Windows Sharp 0.35.5 with bundled libvips 8.18.7: the two-helper build,
-nine existing native cases, 70 supplemental Node/Electron cases and six normal,
-idle-cancellation and held-libvips cancellation cases passed. The exact receipt is
-`output/agent-orchestration-20261003/release-finish/declarations/sharp-qualification/native-attempt-01/completion.json`
-at the repository root. Its retained supplemental worker and helpers are hash-bound.
-The nine-case suite removed its ephemeral worker before capture; that emitted
-hash is not claimed. Fixture pixel/EXIF checks establish generator capability;
-production's whole-request validation and denial remain its tested contract.
-These results do not qualify other platforms or the assembled release package.
-
-Focused unit tests cover preflight, all-or-nothing receipts and manager/create
-authorization/lifecycle. From `app/packages/server`, explicitly schedule
-native tests with `LYRE_TEST_IMAGE_NATIVE=1` and run the locked Vitest CLI against
-`src/features/file-previews/image-input/worker-process.native.test.ts --maxWorkers=1 --bail=1`.
-They use generated synthetic fixtures, one Job child at a time, and remove their
-owned temporary code/marker directory. Ordinary unit runs skip native probes.
+`build-native.mjs` builds the fixed `ImageInputFiles` helper into server `dist` on Windows x64 and
+Mac. Electron packaging must unpack (and on Mac sign) it.
 
 `InputImageStaging` owns temporary provider input files under the explicitly injected
 daemon home. `createHostImageInputStaging` is that injection: daemon startup creates it

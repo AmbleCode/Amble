@@ -199,8 +199,8 @@ codes](error-codes.md).
 | `E2EE_HANDSHAKE_TIMEOUT` | [E2EE](#e2ee) | — |
 | `E2EE_PROTOCOL_ERROR` | [E2EE](#e2ee) | — |
 | `E2EE_UPDATE_REQUIRED` | [E2EE](#e2ee) | — |
-| `IMAGE_ATTACHMENT_CHECKER_FAILED` | [IMAGE](#image) | Checker access, launch, decoder, protocol, deadline or teardown failed. |
-| `IMAGE_ATTACHMENT_CHECKER_MISSING` | [IMAGE](#image) | Required checker helper or worker file is missing; repair or update the host installation. |
+| `IMAGE_ATTACHMENT_CHECKER_FAILED` | [IMAGE](#image) | Sent by 0.2.9 and earlier hosts: the image checker did not finish. |
+| `IMAGE_ATTACHMENT_CHECKER_MISSING` | [IMAGE](#image) | Sent by 0.2.9 and earlier hosts: the image checker files were missing. |
 | `IMAGE_ATTACHMENT_CLEANUP_FAILED` | [IMAGE](#image) | — |
 | `IMAGE_ATTACHMENT_DESTINATION_UNAVAILABLE` | [IMAGE](#image) | — |
 | `IMAGE_ATTACHMENT_INVALID` | [IMAGE](#image) | — |
@@ -211,7 +211,7 @@ codes](error-codes.md).
 | `IMAGE_ATTACHMENT_STAGING_UNAVAILABLE` | [IMAGE](#image) | — |
 | `IMAGE_ATTACHMENT_VALIDATION_CANCELED` | [IMAGE](#image) | — |
 | `IMAGE_ATTACHMENT_VALIDATION_UNAVAILABLE` | [IMAGE](#image) | Legacy host validation unavailable. |
-| `IMAGE_ATTACHMENT_VALIDATION_UNSUPPORTED` | [IMAGE](#image) | Host platform does not support image validation. |
+| `IMAGE_ATTACHMENT_VALIDATION_UNSUPPORTED` | [IMAGE](#image) | Sent by older hosts on platforms without an image checker. |
 | `LOCAL_APP_ACTION_DENIED` | [LOCAL](#local) | — |
 | `LOCAL_APP_BACKUP_INVALID` | [LOCAL](#local) | — |
 | `LOCAL_APP_CAPABILITY_UNAVAILABLE` | [LOCAL](#local) | — |
