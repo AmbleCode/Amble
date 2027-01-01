@@ -299,7 +299,6 @@ export const fr: TranslationResources = {
     attachments: {
       addImage: "Ajouter une image",
       pasteImage: "Coller une image",
-      showPastedText: "Afficher dans la zone de texte",
       addFile: "Importer un fichier",
       addIssueOrPr: "Ajouter un ticket ou une PR",
       addIssueOrPr_mr: "Ajouter un ticket ou une MR",
@@ -3390,6 +3389,10 @@ export const fr: TranslationResources = {
           steer: "Réorienter",
           queue: "File d’attente",
         },
+      },
+      bangCommands: {
+        label: "Exécuter les commandes !",
+        hint: "Proposer d’exécuter sur l’ordinateur un message commençant par ! au lieu de l’envoyer.",
       },
       sendShortcut: {
         label: "Raccourci d’envoi",

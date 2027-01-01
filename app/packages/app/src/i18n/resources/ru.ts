@@ -300,7 +300,6 @@ export const ru: TranslationResources = {
     attachments: {
       addImage: "Добавить изображение",
       pasteImage: "Вставить изображение",
-      showPastedText: "Показать в поле ввода",
       addFile: "Загрузить файл",
       addIssueOrPr: "Добавить проблему или PR",
       addIssueOrPr_mr: "Добавить проблему или MR",
@@ -3371,6 +3370,10 @@ export const ru: TranslationResources = {
           steer: "Направить",
           queue: "Поставить в очередь",
         },
+      },
+      bangCommands: {
+        label: "Запуск команд !",
+        hint: "Предлагать выполнить на компьютере сообщение, начинающееся с !, вместо отправки.",
       },
       sendShortcut: {
         label: "Сочетание клавиш для отправки",

@@ -5133,7 +5133,8 @@ export const CreatePaseoWorktreeRequestSchema = z.object({
   // checkoutSource shipped in v0.2.0-beta.1. Remove after 2027-01-17 once the
   // supported client floor is >= v0.2.0.
   githubPrNumber: z.number().int().positive().optional(),
-  // COMPAT(allowLowDisk): added 2026-12-18; retry after a low-disk refusal.
+  // COMPAT(allowLowDisk): added 2026-12-18; retry after a low-disk refusal. Hosts from 0.2.10 no
+  // longer refuse and ignore it.
   allowLowDisk: z.boolean().optional(),
   requestId: z.string(),
 });
@@ -5289,7 +5290,7 @@ export const WorkspaceCreateRequestSchema = z.object({
       // the supported client floor is >= v0.2.0.
       githubPrNumber: z.number().int().positive().optional(),
       worktreeSlug: z.string().optional(),
-      // COMPAT(allowLowDisk): added 2026-12-18; older hosts ignore the retry and refuse low disk.
+      // COMPAT(allowLowDisk): added 2026-12-18; only 0.2.8-0.2.9 hosts refuse low disk and read it.
       allowLowDisk: z.boolean().optional(),
     }),
   ]),
