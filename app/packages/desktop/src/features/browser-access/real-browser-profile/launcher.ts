@@ -7,11 +7,14 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import { CdpConnection } from "./cdp-connection.js";
 
 export interface LaunchedBrowser {
   /** HTTP endpoint of the browser's DevTools server (loopback only). */
   httpUrl: string;
   port: number;
+  /** True once the browser process is gone, so the next use starts a new one. */
+  exited?(): boolean;
   stop(): Promise<void>;
 }
 
@@ -104,10 +107,30 @@ export async function launchRealProfileBrowser(options: LaunchOptions): Promise<
     const text = await fs.readFile(activePort, "utf8").catch(() => null);
     const port = text ? Number.parseInt(text.split(/\r?\n/)[0] ?? "", 10) : Number.NaN;
     if (Number.isInteger(port) && port > 0 && port < 65536) {
-      return { httpUrl: `http://127.0.0.1:${port}`, port, stop };
+      return { httpUrl: `http://127.0.0.1:${port}`, port, exited: () => exited, stop };
     }
     await new Promise((resolve) => setTimeout(resolve, 150));
   }
   await stop();
   throw new RealProfileLaunchError("The browser did not start with a debugging port.");
+}
+
+/**
+ * Closes a browser that outlived a crashed Amble and still holds this copy. Without this the copy
+ * cannot be deleted on Windows and a new launch hands off to the old process.
+ */
+export async function closeLeftoverBrowser(userDataDir: string): Promise<void> {
+  const activePort = path.join(userDataDir, "DevToolsActivePort");
+  const text = await fs.readFile(activePort, "utf8").catch(() => null);
+  if (!text) return;
+  const [port, endpoint] = text.split(/\r?\n/);
+  try {
+    const connection = await CdpConnection.connect(`ws://127.0.0.1:${port}${endpoint}`, 2_000);
+    await connection.send("Browser.close", {}, 2_000).catch(() => {});
+    connection.close();
+    await new Promise<void>((resolve) => setTimeout(resolve, 1_000));
+  } catch {
+    // Nothing is listening: the browser is already gone.
+  }
+  await fs.rm(activePort, { force: true }).catch(() => {});
 }

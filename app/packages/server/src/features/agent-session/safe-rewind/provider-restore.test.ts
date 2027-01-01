@@ -34,6 +34,15 @@ describe("files a provider would rewind", () => {
     }
   });
 
+  it("passes on which file could not be checked, and says when a provider has no preview", () => {
+    expect(
+      rewindPreviewRefusal(new Error("REWIND_FILE_UNVERIFIABLE: Amble cannot check a.py: why.")),
+    ).toBe("REWIND_PREVIEW_UNAVAILABLE: Amble cannot check a.py: why. Nothing was restored.");
+    expect(rewindPreviewRefusal(new Error("REWIND_NO_PREVIEW"))).toBe(
+      "REWIND_PREVIEW_UNAVAILABLE: Amble cannot preview file changes for this provider. Nothing was restored.",
+    );
+  });
+
   it("says why a review was refused without the provider's own text", () => {
     expect(rewindPreviewRefusal(new Error("REWIND_UNTRACKED_CHANGES"))).toBe(
       "REWIND_PREVIEW_UNAVAILABLE: This project has new files that Git does not track yet. Nothing was restored.",

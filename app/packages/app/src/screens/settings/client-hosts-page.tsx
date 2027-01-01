@@ -222,6 +222,10 @@ function ClientHostRouteRow({
   const { t } = useTranslation();
   const { kind, endpoint } = describeHostConnection(connection, { isLocalHost, hosts }).detail;
   const title = t(`settings.host.connectionKinds.${kind}`);
+  const hint =
+    kind === "localOwner" || kind === "localApp"
+      ? t(`settings.host.connectionHints.${kind}`)
+      : endpoint;
 
   const latencyText = (() => {
     if (latencyLoading) return "...";
@@ -243,7 +247,7 @@ function ClientHostRouteRow({
   );
 
   return (
-    <SettingsRow label={title} labelAccessory={activeBadge} hint={endpoint}>
+    <SettingsRow label={title} labelAccessory={activeBadge} hint={hint}>
       <View style={styles.routeTrailing}>
         <Text style={latencyError ? styles.latencyError : styles.latencyText}>{latencyText}</Text>
         <Button variant="ghost" textStyle={styles.destructiveText} onPress={handlePressRemove}>
@@ -286,7 +290,7 @@ function ClientHostRoutesSection({
       const kindLabel = t(`settings.host.connectionKinds.${kind}`);
       setPendingRemoveConnection({
         connectionId: connection.id,
-        title: `${kindLabel} (${endpoint})`,
+        title: endpoint ? `${kindLabel} (${endpoint})` : kindLabel,
       });
     },
     [hosts, isLocalHost, t],

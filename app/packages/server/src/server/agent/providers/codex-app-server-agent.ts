@@ -3870,7 +3870,7 @@ type CodexAppServerUserInput =
 
 export async function codexAppServerTurnInputFromPrompt(
   prompt: CodexPromptInput,
-  _logger: Logger,
+  logger: Logger,
   imageInputFiles?: AgentImageInputFiles,
 ): Promise<CodexAppServerUserInput[]> {
   if (typeof prompt === "string") {
@@ -3892,11 +3892,14 @@ export async function codexAppServerTurnInputFromPrompt(
     }
     if (block.type === "image") {
       if (!imageInputFiles) throw new ImageInputError("IMAGE_ATTACHMENT_STAGING_UNAVAILABLE");
-      const filePath = imageInputFiles.materialize({
-        data: block.data,
-        mimeType: block.mimeType,
-      }).path;
-      output.push({ type: "localImage", path: filePath });
+      const image = { data: block.data, mimeType: block.mimeType };
+      if (imageInputFiles.privateFilesUnavailable) {
+        imageInputFiles.assertActive();
+        output.push(await codexImageFromAttachmentFile(image, logger));
+        imageInputFiles.assertActive();
+      } else {
+        output.push({ type: "localImage", path: imageInputFiles.materialize(image).path });
+      }
       previousTextBlock = false;
       continue;
     }
@@ -3905,6 +3908,21 @@ export async function codexAppServerTurnInputFromPrompt(
     previousTextBlock = true;
   }
   return output;
+}
+
+// Paseo's path: a 0600 file in the daemon's 0700 attachments folder, and a note if it cannot be
+// written, so the message still sends.
+async function codexImageFromAttachmentFile(
+  image: { data: string; mimeType: string },
+  logger: Logger,
+): Promise<CodexAppServerUserInput> {
+  try {
+    return { type: "localImage", path: (await materializeProviderImage(image)).path };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    logger.warn({ message }, "Failed to write Codex image attachment");
+    return toCodexTextInput(`User attached image (failed to write temp file): ${message}`);
+  }
 }
 
 function toCodexTextInput(text: string): Extract<CodexAppServerUserInput, { type: "text" }> {

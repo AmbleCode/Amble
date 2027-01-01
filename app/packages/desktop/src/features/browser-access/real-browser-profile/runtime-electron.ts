@@ -63,15 +63,18 @@ export function getRealProfileRuntime(): RealProfileRuntime {
     backup: nodeSqliteBackup,
     launch: ({ executable, userDataDir }) => launchRealProfileBrowser({ executable, userDataDir }),
   });
+  void runtime.sweep().catch(() => {});
   return runtime;
 }
 
 /**
  * Commands for the local app window. Opening a tab is refused unless the person has turned the
- * setting on, and turning it off through the settings command revokes the copies.
+ * setting on and the asking host is this computer's own, and turning it off through the settings
+ * command revokes the copies.
  */
 export function createRealProfileCommandHandlers(
   base: Record<string, DesktopCommandHandler>,
+  options: { localServerId(): Promise<string | null> },
 ): Record<string, DesktopCommandHandler> {
   const patchSettings = base.patch_desktop_settings;
   return {
@@ -105,6 +108,15 @@ export function createRealProfileCommandHandlers(
           ok: false,
           code: "REAL_PROFILE_URL_INVALID",
           message: "Only http(s) pages can be opened.",
+        };
+      }
+      // Agents on another computer must never browse with this person's logins.
+      const local = await options.localServerId().catch(() => null);
+      if (serverId !== local) {
+        return {
+          ok: false,
+          code: "REAL_PROFILE_OTHER_COMPUTER",
+          message: "Your real browser profile is only used by agents on this computer.",
         };
       }
       return getRealProfileRuntime().openTab({ serverId, workspaceId, url: parsed.href });

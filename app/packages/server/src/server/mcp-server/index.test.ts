@@ -534,6 +534,62 @@ describe("PaseoMcpServer", () => {
     expect(mcpServer.getAccess().credentials).toEqual([]);
   });
 
+  test("serves a loopback URL of its own when the daemon has no TCP address", async () => {
+    await mcpServer.stop();
+    let piped: McpServerDaemonAddress | null = null;
+    const blocker = createServer();
+    await new Promise<void>((resolve) => blocker.listen(0, "127.0.0.1", resolve));
+    const taken = (blocker.address() as { port: number }).port;
+    mcpServer = new PaseoMcpServer({
+      database,
+      config: {
+        read: () => config,
+        update: async (change) => {
+          config = change(config);
+        },
+      },
+      getDaemonAddress: () => piped,
+      localPort: taken,
+      tunnels,
+      createMcpServer: permissionServer,
+      logger: pino({ level: "silent" }),
+    });
+    await mcpServer.start();
+    expect(mcpServer.getStatus().mcpUrls).toEqual([]);
+
+    // The preferred port is taken, so another one is used.
+    const status = await mcpServer.configure({ enabled: true }, OWNER);
+    expect(status.mcpUrls).toHaveLength(1);
+    const url = status.mcpUrls[0];
+    expect(url).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/mcp$/u);
+    expect(new URL(url).port).not.toBe(String(taken));
+
+    const refused = await fetch(url, { method: "POST" });
+    expect(refused.status).toBe(401);
+    const { token } = await mcpServer.createToken({
+      label: "cli",
+      permissions: ["workspace.read"],
+      expiresAt: null,
+      grantor: OWNER,
+    });
+    await expect(listTools(url, token)).resolves.toEqual(["tool_workspace_read"]);
+
+    const rebound = await new Promise<number | undefined>((resolve, reject) => {
+      httpRequest(url, { method: "POST", headers: { host: "evil.example" } }, (res) => {
+        res.resume();
+        resolve(res.statusCode);
+      })
+        .on("error", reject)
+        .end();
+    });
+    expect(rebound).toBe(421);
+    expect((await fetch(new URL("/ws", url))).status).toBe(404);
+
+    await mcpServer.configure({ enabled: false }, OWNER);
+    await expect(fetch(url, { method: "POST" })).rejects.toThrow();
+    await new Promise<void>((resolve) => blocker.close(() => resolve()));
+  });
+
   test("orders mcpUrls as public URL, tunnel, LAN addresses when wildcard, and local daemon URL", async () => {
     const opened: Array<{ exposureId: string; host: string; port: number }> = [];
     tunnels.registerProvider(fakeTunnelProvider("https://abc.tunnel.example", opened));

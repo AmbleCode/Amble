@@ -14,7 +14,6 @@ import Globe from "lucide-react-native/icons/globe";
 import ImportIcon from "lucide-react-native/icons/import";
 import RotateCcw from "lucide-react-native/icons/rotate-ccw";
 import Settings from "lucide-react-native/icons/settings";
-import MonitorPlay from "lucide-react-native/icons/monitor-play";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { TerminalProfile } from "@getpaseo/protocol/messages";
 import {
@@ -61,14 +60,12 @@ const ThemedGlobe = withUnistyles(Globe);
 const ThemedImport = withUnistyles(ImportIcon);
 const ThemedRotateCcw = withUnistyles(RotateCcw);
 const ThemedSettings = withUnistyles(Settings);
-const ThemedMonitorPlay = withUnistyles(MonitorPlay);
 
 const mutedColorMapping = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
 
 const MENU_NEW_BROWSER_ICON = <ThemedGlobe size={16} uniProps={mutedColorMapping} />;
 const MENU_IMPORT_ICON = <ThemedImport size={16} uniProps={mutedColorMapping} />;
 const MENU_COPY_ICON = <ThemedCopy size={16} uniProps={mutedColorMapping} />;
-const MENU_PREVIEWS_ICON = <ThemedMonitorPlay size={16} uniProps={mutedColorMapping} />;
 const MENU_REOPEN_CLOSED_ICON = <ThemedRotateCcw size={16} uniProps={mutedColorMapping} />;
 const MENU_ARCHIVE_ICON = <ThemedArchive size={16} uniProps={mutedColorMapping} />;
 const MENU_SETTINGS_ICON = <ThemedSettings size={16} uniProps={mutedColorMapping} />;
@@ -110,7 +107,6 @@ export interface WorkspaceHeaderWorkspaceActions {
   onOpenImportSheet: () => void;
   onOpenProjectContext?: () => void;
   /** Present for a workspace with scripts; both header menus open the Previews sheet. */
-  onOpenPreviews?: () => void;
   /** Present only where the header has no Share app button and the app can be shared. */
   onOpenShareApp?: () => void;
   onCopyWorkspacePath: () => void;
@@ -132,7 +128,6 @@ function WorkspaceHeaderWorkspaceActionItems({
   copyPathDisabled,
   onOpenImportSheet,
   onOpenProjectContext,
-  onOpenPreviews,
   onOpenShareApp,
   onCopyWorkspacePath,
   onCopyBranchName,
@@ -175,15 +170,6 @@ function WorkspaceHeaderWorkspaceActionItems({
           onSelect={onOpenProjectContext}
         >
           {t("projectContext.title")}
-        </DropdownMenuItem>
-      ) : null}
-      {onOpenPreviews ? (
-        <DropdownMenuItem
-          testID="workspace-header-previews"
-          leading={MENU_PREVIEWS_ICON}
-          onSelect={onOpenPreviews}
-        >
-          {t("workspace.header.actions.previews")}
         </DropdownMenuItem>
       ) : null}
       {onOpenShareApp ? (

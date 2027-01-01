@@ -1,34 +1,22 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-// This fixture is an isolation test: the two stores it cares about are already mocked, so
-// it must not cold-load the react-native-web graph just to read Platform.OS. The narrow
-// double below supplies exactly that public value. The real store, redaction and native
-// delegation paths keep their actual consumer coverage in capture.test.ts.
-const FIXTURE_OS = "ios";
-vi.mock("react-native", () => ({ Platform: { OS: FIXTURE_OS } }));
+// This fixture is an isolation test with the store mocked. The real store, redaction and
+// native delegation paths keep their actual consumer coverage in capture.test.ts.
 
 afterEach(() => {
   vi.doUnmock("./store");
-  vi.doUnmock("@/features/diagnostics/error-history/record");
   vi.resetModules();
 });
 
 describe("startup error capture isolation", () => {
-  it("does not load the stores while installing global hooks", async () => {
+  it("does not load the store while installing global hooks", async () => {
     vi.resetModules();
     const capture = vi.fn();
-    const record = vi.fn();
     const storeLoaded = vi.fn();
-    const historyLoaded = vi.fn();
     vi.doMock("./store", () => {
       storeLoaded();
       return { captureClientError: capture, resolveClientErrorMessage: () => "resolved" };
     });
-    vi.doMock("@/features/diagnostics/error-history/record", () => {
-      historyLoaded();
-      return { recordDeviceError: record };
-    });
-
     const { installGlobalClientErrorCapture } = await import("./capture");
     let onError: ((event: unknown) => void) | undefined;
     const teardown = installGlobalClientErrorCapture({
@@ -37,55 +25,13 @@ describe("startup error capture isolation", () => {
       },
     });
     expect(storeLoaded).not.toHaveBeenCalled();
-    expect(historyLoaded).not.toHaveBeenCalled();
 
     onError?.({ message: "failed" });
     await vi.waitFor(() => {
       expect(capture).toHaveBeenCalledWith(
         expect.objectContaining({ code: "CLIENT_UNHANDLED_ERROR" }),
       );
-      expect(record).toHaveBeenCalledWith(
-        expect.objectContaining({
-          code: "CLIENT_UNHANDLED_ERROR",
-          context: expect.objectContaining({ source: "global", platform: FIXTURE_OS }),
-        }),
-      );
     });
-    teardown();
-  });
-
-  it("records bounded context so a persisted entry can be acted on", async () => {
-    vi.resetModules();
-    const record = vi.fn();
-    vi.doMock("./store", () => ({
-      captureClientError: vi.fn(),
-      resolveClientErrorMessage: () => "Name: TypeError\n\nMessage: boom",
-    }));
-    vi.doMock("@/features/diagnostics/error-history/record", () => ({ recordDeviceError: record }));
-
-    const { installGlobalClientErrorCapture } = await import("./capture");
-    let onError: ((event: unknown) => void) | undefined;
-    const teardown = installGlobalClientErrorCapture({
-      addEventListener: (type, listener) => {
-        if (type === "error") onError = listener;
-      },
-    });
-
-    onError?.({ message: "failed" });
-    await vi.waitFor(() => {
-      expect(record).toHaveBeenCalledWith(
-        expect.objectContaining({
-          code: "CLIENT_UNHANDLED_ERROR",
-          context: expect.objectContaining({
-            source: "global",
-            platform: FIXTURE_OS,
-            message: "Name: TypeError\n\nMessage: boom",
-          }),
-        }),
-      );
-    });
-    const { context } = record.mock.calls[0][0] as { context: Record<string, string> };
-    expect(context.platform).toBe(FIXTURE_OS);
     teardown();
   });
 

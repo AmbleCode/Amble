@@ -12,7 +12,6 @@ import { RetainedPanel } from "@/components/retained-panel";
 import { StyleSheet } from "react-native-unistyles";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppLibrary, type SharedPageSlot } from "./app-library";
-import { APP_LIBRARY_CONTENT_MAX_WIDTH } from "./app-library-layout";
 import { useViewerAppIcons } from "./app-icons";
 import { recordAppLibraryOpen } from "./app-library-pins";
 import { createClientPreviewModel } from "./model";
@@ -22,7 +21,6 @@ import { SharedSimulator } from "./shared-simulator";
 import { classifyViewerRecovery } from "./viewer-recovery-model";
 import { ViewerRecoveryNotice } from "./viewer-recovery";
 
-import { ViewerErrorHistorySection } from "@/features/diagnostics/error-history";
 import { useForgetSavedApp } from "./forget-saved-app";
 import { viewerRatingOutcome } from "./viewer-rating-outcome";
 import { usePreviewRating } from "@/features/navigation/product-help/rating-prompt/index";
@@ -339,10 +337,6 @@ export function ViewerHome({
               onUseInvitation={onManage}
             />
           ) : null}
-          <ViewerErrorHistorySection
-            connections={connections}
-            maxWidth={APP_LIBRARY_CONTENT_MAX_WIDTH}
-          />
           {opening ? (
             <OpeningOverlay
               connectionId={opening.connectionId}

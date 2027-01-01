@@ -50,10 +50,9 @@ function expectRestrictedNavigation(source: string) {
 }
 
 describe("app-only viewer composition", () => {
-  test("ViewerHome composes the app library and bounded history, no developer or agent chrome", () => {
+  test("ViewerHome composes the app library, no developer or agent chrome", () => {
     const home = readFileSync(resolve(featureDir, "viewer-home.tsx"), "utf8");
     expect(home).toContain("./app-library");
-    expect(home).toContain("ViewerErrorHistorySection");
     expect(home).not.toMatch(DEVELOPER_NAVIGATION);
     expect(home).not.toMatch(AGENT_CONTROLS);
     expect(home).not.toMatch(ACTIVITY_CHROME);

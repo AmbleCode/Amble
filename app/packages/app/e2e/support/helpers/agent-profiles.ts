@@ -171,7 +171,7 @@ export async function openAgentProfileSettings(page: Page): Promise<void> {
 export async function openAgentProfilesFromSettings(page: Page): Promise<void> {
   await ensureSettingsScopeOpen(page, "computer");
   await page.locator('[data-testid="settings-host-section-ai"]:visible').click();
-  await page.locator('[data-testid="host-page-agent-profiles-row"]:visible').click();
+  await page.locator('[data-testid="settings-host-section-agent-profiles"]:visible').click();
   await expectAppRoute(page, buildSettingsHostSectionRoute(getServerId(), "agent-profiles"));
   await expect(page.getByTestId("agent-profiles-card")).toBeVisible({ timeout: 30_000 });
 }

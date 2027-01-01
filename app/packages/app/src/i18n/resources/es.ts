@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { heldQueueResources } from "./held-queue";
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { pluginSettings } from "./plugin-settings";
@@ -2270,7 +2271,7 @@ export const es: TranslationResources = {
     waysToConnect: "Formas de conectarse",
     addDevice: {
       title: "Añadir un dispositivo",
-      hint: "Elige Acceso completo o solo apps compartidas y envía una invitación.",
+      hint: "Elige lo que puede hacer y envía una invitación.",
     },
     docs: "Docs",
     docsAccessibility: "Abrir la documentación de conectividad",
@@ -2468,7 +2469,7 @@ export const es: TranslationResources = {
     },
     incorrectPassword: {
       title: "Contraseña incorrecta",
-      description: "Este host rechazó la contraseña guardada.",
+      description: "La contraseña es incorrecta. Compruébala e inténtalo de nuevo.",
     },
     updateRequired: {
       title: "Actualiza Amble para conectar",
@@ -3726,6 +3727,12 @@ export const es: TranslationResources = {
         ssh: "SSH",
         direct: "Directo",
         routed: "Vía",
+        localOwner: "Enlace local del propietario",
+        localApp: "Enlace local de la app",
+      },
+      connectionHints: {
+        localOwner: "Privado de tu cuenta de usuario",
+        localApp: "Conexión local estándar de Amble",
       },
       connections: {
         title: "Conexiones",
@@ -4049,6 +4056,26 @@ export const es: TranslationResources = {
       loading: "Cargando...",
       addErrorTitle: "Unable to add provider",
       updateErrorTitle: "No se puede actualizar el proveedor",
+      addKind: {
+        providersTab: "Proveedores",
+        registry: "Del registro",
+        registryHint: "Agentes de programación y alojados",
+        duplicate: "Duplicar un proveedor",
+        duplicateHint: "Nombre y ajustes propios, p. ej. otra cuenta",
+        localModels: "Modelos locales",
+        customCommand: "Comando propio",
+        customCommandHint: "Cualquier agente que hable ACP",
+      },
+      customCommand: {
+        namePlaceholder: "Mi agente",
+        commandHint: "Inicia un agente que habla ACP",
+        problems: {
+          unclosedQuote: "Cierra las comillas",
+          emptyArgument: "Quita las comillas vacías",
+          homePath: "Usa la ruta completa. ~ no se expande",
+          assignment: "Empieza por el programa, no NAME=value",
+        },
+      },
       instance: {
         copiesTitle: "Copias de proveedores",
         saveField: "Guardar {{label}}",
@@ -4302,6 +4329,7 @@ export const es: TranslationResources = {
     noProviders: "No hay proveedores de túnel disponibles.",
     retry: "Reintentar",
   },
+  hostedConnector: hostedConnector.es,
   mcpServer: mcpServer.es,
 
   publicLinks: publicLinkResources["es"],
@@ -4323,7 +4351,7 @@ export const es: TranslationResources = {
       },
       pairDevice: {
         title: "Emparejar dispositivo",
-        description: "Conecta tu teléfono a este demonio",
+        description: "Conecta tu teléfono a este equipo",
       },
     },
   },

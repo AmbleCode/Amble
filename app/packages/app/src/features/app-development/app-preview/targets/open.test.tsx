@@ -20,12 +20,8 @@ vi.mock("react-native", async (importOriginal) => {
   };
 });
 vi.mock("expo-router", () => ({ useRouter: () => ({ push: fixture.push }) }));
-vi.mock("@/hooks/use-is-local-daemon", () => ({ useIsLocalDaemon: () => false }));
 vi.mock("@/constants/layout", () => ({ useIsCompactFormFactor: () => true }));
-vi.mock("@/constants/platform", () => ({ getIsElectron: () => false }));
-vi.mock("@/runtime/host-runtime", () => ({ useHostRuntimeSnapshot: () => null }));
 vi.mock("../open-preview", () => ({ openStudioPreview: vi.fn() }));
-vi.mock("../starting-preview", () => ({ openStartingStudioPreview: vi.fn() }));
 
 function Probe() {
   const open = useRemoteAppOpener("srv-host", "workspace-a");

@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { heldQueueResources } from "./held-queue";
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { pluginSettings } from "./plugin-settings";
@@ -2288,7 +2289,7 @@ export const fr: TranslationResources = {
     waysToConnect: "Moyens de connexion",
     addDevice: {
       title: "Ajouter un appareil",
-      hint: "Choisissez l'accès complet ou les apps partagées uniquement, puis envoyez une invitation.",
+      hint: "Choisissez ce qu’il peut faire, puis envoyez une invitation.",
     },
     docs: "Docs",
     docsAccessibility: "Ouvrir la documentation sur la connectivité",
@@ -2484,7 +2485,7 @@ export const fr: TranslationResources = {
     },
     incorrectPassword: {
       title: "Mot de passe incorrect",
-      description: "Le mot de passe enregistré a été refusé par cet hôte.",
+      description: "Le mot de passe est incorrect. Vérifiez-le et réessayez.",
     },
     updateRequired: {
       title: "Mettez à jour Amble pour vous connecter",
@@ -3792,6 +3793,12 @@ export const fr: TranslationResources = {
         ssh: "SSH",
         direct: "Direct",
         routed: "Via",
+        localOwner: "Lien local propriétaire",
+        localApp: "Lien local de l’app",
+      },
+      connectionHints: {
+        localOwner: "Réservé à votre compte utilisateur",
+        localApp: "Connexion locale standard d’Amble",
       },
       connections: {
         title: "Connexions",
@@ -4122,6 +4129,26 @@ export const fr: TranslationResources = {
       loading: "Chargement…",
       addErrorTitle: "Impossible d’ajouter le fournisseur",
       updateErrorTitle: "Impossible de mettre à jour le fournisseur",
+      addKind: {
+        providersTab: "Fournisseurs",
+        registry: "Depuis le registre",
+        registryHint: "Agents de code et agents hébergés",
+        duplicate: "Dupliquer un fournisseur",
+        duplicateHint: "Nom et réglages propres, p. ex. un 2e compte",
+        localModels: "Modèles locaux",
+        customCommand: "Commande personnalisée",
+        customCommandHint: "Tout agent qui parle ACP",
+      },
+      customCommand: {
+        namePlaceholder: "Mon agent",
+        commandHint: "Lance un agent qui parle ACP",
+        problems: {
+          unclosedQuote: "Fermez le guillemet",
+          emptyArgument: "Retirez les guillemets vides",
+          homePath: "Utilisez le chemin complet. ~ n’est pas développé",
+          assignment: "Commencez par le programme, pas NAME=value",
+        },
+      },
       instance: {
         copiesTitle: "Copies de fournisseurs",
         saveField: "Enregistrer {{label}}",
@@ -4378,6 +4405,7 @@ export const fr: TranslationResources = {
     noProviders: "Aucun fournisseur de tunnel disponible.",
     retry: "Réessayer",
   },
+  hostedConnector: hostedConnector.fr,
   mcpServer: mcpServer.fr,
 
   publicLinks: publicLinkResources["fr"],
@@ -4399,7 +4427,7 @@ export const fr: TranslationResources = {
       },
       pairDevice: {
         title: "Associer un appareil",
-        description: "Connectez votre téléphone à ce daemon",
+        description: "Connectez votre téléphone à cet ordinateur",
       },
     },
   },

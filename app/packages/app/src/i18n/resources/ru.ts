@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { heldQueueResources } from "./held-queue";
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { pluginSettings } from "./plugin-settings";
@@ -2274,7 +2275,7 @@ export const ru: TranslationResources = {
     waysToConnect: "Способы подключения",
     addDevice: {
       title: "Добавить устройство",
-      hint: "Выберите полный доступ или только общие приложения и отправьте приглашение.",
+      hint: "Выберите, что ему можно, и отправьте приглашение.",
     },
     docs: "Документация",
     docsAccessibility: "Открыть документацию по подключению",
@@ -2470,7 +2471,7 @@ export const ru: TranslationResources = {
     },
     incorrectPassword: {
       title: "Неверный пароль",
-      description: "Сохранённый пароль был отклонён этим хостом.",
+      description: "Неверный пароль. Проверьте его и повторите попытку.",
     },
     updateRequired: {
       title: "Обновите Amble для подключения",
@@ -3774,6 +3775,12 @@ export const ru: TranslationResources = {
         ssh: "SSH",
         direct: "Прямой",
         routed: "Через",
+        localOwner: "Локальная связь владельца",
+        localApp: "Локальная связь приложения",
+      },
+      connectionHints: {
+        localOwner: "Только для вашей учётной записи",
+        localApp: "Обычное локальное подключение Amble",
       },
       connections: {
         title: "Подключения",
@@ -4110,6 +4117,26 @@ export const ru: TranslationResources = {
       loading: "Загрузка...",
       addErrorTitle: "Не удалось добавить провайдера",
       updateErrorTitle: "Не удалось обновить провайдера",
+      addKind: {
+        providersTab: "Провайдеры",
+        registry: "Из реестра",
+        registryHint: "Агенты для кода и облачные агенты",
+        duplicate: "Копия провайдера",
+        duplicateHint: "Своё имя и настройки, например второй аккаунт",
+        localModels: "Локальные модели",
+        customCommand: "Своя команда",
+        customCommandHint: "Любой агент с поддержкой ACP",
+      },
+      customCommand: {
+        namePlaceholder: "Мой агент",
+        commandHint: "Запускает агента с поддержкой ACP",
+        problems: {
+          unclosedQuote: "Закройте кавычку",
+          emptyArgument: "Удалите пустые кавычки",
+          homePath: "Укажите полный путь. ~ не раскрывается",
+          assignment: "Начните с программы, а не с NAME=value",
+        },
+      },
       instance: {
         copiesTitle: "Копии провайдеров",
         saveField: "Сохранить {{label}}",
@@ -4365,6 +4392,7 @@ export const ru: TranslationResources = {
     noProviders: "Нет доступных провайдеров туннелей.",
     retry: "Повторить",
   },
+  hostedConnector: hostedConnector.ru,
   mcpServer: mcpServer.ru,
 
   publicLinks: publicLinkResources["ru"],
@@ -4386,7 +4414,7 @@ export const ru: TranslationResources = {
       },
       pairDevice: {
         title: "Подключить устройство",
-        description: "Подключите свой телефон к этому демону",
+        description: "Подключите свой телефон к этому компьютеру",
       },
     },
   },

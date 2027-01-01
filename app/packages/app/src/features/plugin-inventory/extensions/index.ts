@@ -20,3 +20,4 @@ export type { ExtensionDownloads, ReleasedExtension } from "./release-downloads"
 export { mergeAddonCatalog, mergeAddonDownloads } from "./public-addons";
 export { usePublicAddons } from "./use-public-addons";
 export { useReleaseDownloads } from "./use-release-downloads";
+export { installCompanionApp } from "./companion-app";

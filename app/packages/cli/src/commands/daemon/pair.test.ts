@@ -291,3 +291,23 @@ describe("owner approval scope", () => {
     expect(output.stdout.join("")).toContain(enabledOffer.url ?? "");
   });
 });
+
+describe("runPairCommand on a computer the relay refuses", () => {
+  test.each([
+    [true, 1],
+    [false, 0],
+  ])("warns only when refused (%s)", async (refused, warnings) => {
+    const output = createRecordedOutput();
+    await runPairCommand(
+      { daemonTarget, fullHost: true, deviceName: "Phone" },
+      {
+        resolveOffer: async () => enabledOffer,
+        relayRefused: async () => refused,
+        isInteractive: () => false,
+        output,
+      },
+    );
+    expect(output.stderr.filter((line) => line.includes("need Premium"))).toHaveLength(warnings);
+    expect(output.stdout.join("")).toContain("#offer=");
+  });
+});

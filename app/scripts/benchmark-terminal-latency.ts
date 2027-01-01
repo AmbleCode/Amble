@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 /**
  * Reproducible terminal latency benchmark (Node-only, isolated daemon).
  *
@@ -187,6 +188,7 @@ async function bootDaemon(): Promise<BootedDaemon> {
     env: {
       ...process.env,
       PASEO_HOME: paseoHome,
+      AMBLE_INHERIT_PASEO_ENV: "1",
       PASEO_SERVER_ID: "srv_terminal_bench",
       PASEO_LISTEN: `127.0.0.1:${port}`,
       PASEO_NODE_ENV: "development",

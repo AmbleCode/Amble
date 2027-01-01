@@ -1,4 +1,4 @@
-export { DesktopEntry, DesktopLauncher } from "./entry";
+export { DesktopLauncher } from "./entry";
 export { DesktopSettings } from "./settings";
 export { RemoteDesktopScreen } from "./screen";
 export type { AutoOpenTarget } from "./use-auto-open";

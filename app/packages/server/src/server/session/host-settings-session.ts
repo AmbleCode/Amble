@@ -364,6 +364,7 @@ export class HostSettingsSession {
           name: msg.name,
           serverUrl: remote.url,
           ...(msg.scope ? { scope: msg.scope } : {}),
+          ...(msg.allowPrivateAddress ? { allowPrivateAddress: true } : {}),
           ...(msg.clientId
             ? {
                 client: {

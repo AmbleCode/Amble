@@ -53,11 +53,17 @@ const REASONS: Record<string, string> = {
   REWIND_CHECKPOINT_UNAVAILABLE: "There is no saved checkpoint for that message.",
   REWIND_ACCESS_DENIED: "Your access to these files does not allow it.",
   REWIND_STALE_REVIEW: "Something changed while Amble was checking.",
+  REWIND_NO_PREVIEW: "Amble cannot preview file changes for this provider.",
 };
 
 /** Why a reviewed restore cannot be offered, in words for the person. */
 export function rewindPreviewRefusal(error: unknown): string {
-  const code = error instanceof Error ? error.message.split(":", 1)[0] : "";
-  const reason = REASONS[code] ?? "Amble cannot check the files for this chat.";
+  const message = error instanceof Error ? error.message : "";
+  const [code = ""] = message.split(":", 1);
+  // That refusal is Amble's own sentence and names the file.
+  const reason =
+    code === "REWIND_FILE_UNVERIFIABLE"
+      ? message.slice(code.length + 2)
+      : (REASONS[code] ?? "Amble cannot check the files for this chat.");
   return `REWIND_PREVIEW_UNAVAILABLE: ${reason} Nothing was restored.`;
 }

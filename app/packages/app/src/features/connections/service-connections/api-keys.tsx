@@ -268,12 +268,6 @@ export function ApiKeys({ serverId }: { serverId: string }) {
   return (
     <View testID="api-keys">
       <SettingsCard>
-        <SettingsRow
-          label={t("apiKeys.intro", {
-            defaultValue:
-              "Let agents call an API with your key without seeing it. Each key goes to one address only, and Amble asks you before every call.",
-          })}
-        />
         {connected ? null : <ConnectRows busy={busy} onConnect={handleConnect} />}
         {connected && !picked
           ? secrets?.map((secret) => (

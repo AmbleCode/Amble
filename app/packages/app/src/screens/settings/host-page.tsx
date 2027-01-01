@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { AgentLimitRow } from "@/features/queueing/agent-limit/settings-row";
 import { MonthlySpendLimitRow } from "@/features/work-tracking/reply-costs/spend-limit-row";
-import { AgUiProvidersSection } from "@/features/providers/ag-ui-settings";
 import { AutoRestartSection } from "@/features/routing/auto-restart";
 import { ContextHandoffSettings } from "@/features/conversations/context-handoff";
 import ArrowDown from "lucide-react-native/icons/arrow-down";
@@ -28,13 +27,7 @@ import { TerminalProfileIcon } from "@/components/terminal-profile-icon";
 import { AgentProfilesPage, type AgentProfilesBeforeLeaveGuard } from "@/agent-profiles";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { PageLayout } from "@/components/page-layout";
-import {
-  SettingsDetailRow,
-  SettingsBlock,
-  SettingsCard,
-  SettingsRow,
-  SettingsSection,
-} from "@/components/settings";
+import { SettingsBlock, SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
 import { FormTextInput } from "@/components/ui/form-field";
 import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import { Alert as InlineAlert } from "@/components/ui/alert";
@@ -50,6 +43,7 @@ import { ConnectedDevicesView } from "@/devices";
 import { useActiveRefusalHost } from "@/hosts/host-refusal-sheet-state";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useIsLocalDaemon, useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
+import { replaceLocalAddresses } from "@/hosts/local-address";
 import { describeActiveConnection, type HostConnectionDisplay } from "@/hosts/connection-display";
 import { HostWakeSection } from "./host-wake-section";
 import { PublicLinkMigrationNotice } from "@/features/remote-routes/public-links";
@@ -238,6 +232,7 @@ function HostStatusBadges({ serverId }: { serverId: string }) {
 }
 
 export function HostConnectionError({ serverId }: { serverId: string }) {
+  const { t } = useTranslation();
   const isFocused = useIsFocused();
   useActiveRefusalHost(serverId, isFocused);
   const snapshot = useHostRuntimeSnapshot(serverId);
@@ -264,7 +259,9 @@ export function HostConnectionError({ serverId }: { serverId: string }) {
       <InlineAlert
         size="sm"
         variant="error"
-        title={connectionError}
+        title={replaceLocalAddresses(connectionError, (kind) =>
+          t(`settings.host.connectionKinds.${kind}`),
+        )}
         testID="host-connection-error"
       />
     </View>
@@ -385,12 +382,11 @@ export function HostAgentProfilesPage({
 }
 
 /**
- * Agent software tab of AI & agents: provider installation and updates, profiles and AG-UI.
+ * Agent software tab of AI & agents: provider installation and updates.
  * Runtime limits and cleanup live on Performance, and skills have their own AI & agents tab.
  */
 export function HostProvidersPage({ serverId }: { serverId: string }) {
   const host = useHostProfile(serverId);
-  const isConnected = useHostRuntimeIsConnected(serverId);
 
   if (!host) {
     return <HostNotFound />;
@@ -398,11 +394,8 @@ export function HostProvidersPage({ serverId }: { serverId: string }) {
 
   return (
     <View>
-      <AgentSoftwareSection serverId={serverId}>
-        {isConnected ? <AgentProfilesLinkRow serverId={serverId} /> : null}
-      </AgentSoftwareSection>
+      <AgentSoftwareSection serverId={serverId} />
       <ProviderUpdatesSettingsSection serverId={serverId} />
-      <AgUiProvidersSection serverId={serverId} />
     </View>
   );
 }
@@ -938,23 +931,6 @@ function EnableTerminalAgentHooksCard({ serverId }: { serverId: string }) {
         />
       </SettingsRow>
     </SettingsCard>
-  );
-}
-
-/** Agent profiles is its own page (a roster with an editor drawer); this row opens it. */
-function AgentProfilesLinkRow({ serverId }: { serverId: string }) {
-  const { t } = useTranslation();
-  const handleOpen = useCallback(
-    () => router.push(buildSettingsHostSectionRoute(serverId, "agent-profiles")),
-    [serverId],
-  );
-
-  return (
-    <SettingsDetailRow
-      label={t("settings.host.agentProfiles.sectionTitle")}
-      onPress={handleOpen}
-      testID="host-page-agent-profiles-row"
-    />
   );
 }
 

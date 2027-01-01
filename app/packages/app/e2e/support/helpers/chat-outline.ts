@@ -18,7 +18,9 @@ export async function withStreamingMarkdownOutline(
         { length: 60 },
         (_, index) => `Paragraph ${index + 1}.`,
       ).join("\n\n"),
-      mockStreamingAssistantIntervalMs: 80,
+      // Two words a paragraph: the reply is still streaming well after Paragraph 30, where the
+      // reader's checks start. At 80ms it ended about five seconds later.
+      mockStreamingAssistantIntervalMs: 200,
     },
   });
   try {

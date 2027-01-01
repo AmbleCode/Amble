@@ -1,4 +1,5 @@
 import { lookup as dnsLookup } from "node:dns";
+import http from "node:http";
 import https from "node:https";
 import net from "node:net";
 
@@ -57,28 +58,70 @@ export function isBlockedAddress(address: string): boolean {
   );
 }
 
-/** https only, no credentials in the URL, no literal blocked address, no local names. */
-export function assertPublicHttpsUrl(raw: string): URL {
+/**
+ * Loopback and private-network addresses: the part of the blocked ranges an owner may approve
+ * for a server they typed. Link-local, cloud metadata, multicast and reserved stay refused.
+ */
+export function isPrivateNetworkAddress(address: string): boolean {
+  const family = net.isIP(address);
+  const lower = address.toLowerCase();
+  const mapped = /^(?:0{0,4}:){0,5}:?ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(lower);
+  const v4 = family === 4 ? lower : mapped?.[1];
+  if (v4) {
+    // Alibaba Cloud's metadata service sits inside the shared 100.64/10 range.
+    if (v4 === "100.100.100.200") return false;
+    const [a = 0, b = 0] = v4.split(".").map(Number);
+    return (
+      a === 10 ||
+      a === 127 ||
+      (a === 100 && b >= 64 && b <= 127) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168)
+    );
+  }
+  if (family !== 6) return false;
+  // AWS serves metadata from inside the unique local range.
+  if (lower === "fd00:ec2::254") return false;
+  return lower === "::1" || (parseInt(lower.split(":")[0] || "0", 16) & 0xfe00) === 0xfc00;
+}
+
+const refusedAddress = (address: string, approved: boolean) =>
+  isBlockedAddress(address) && !(approved && isPrivateNetworkAddress(address));
+
+const bareHost = (url: URL) => url.hostname.replace(/^\[|\]$/g, "").toLowerCase();
+
+const isLocalName = (host: string) =>
+  host === "localhost" ||
+  host.endsWith(".localhost") ||
+  host.endsWith(".local") ||
+  host.endsWith(".internal");
+
+/**
+ * https only, no credentials in the URL, no literal blocked address, no local names.
+ *
+ * `ownerOrigin` is the origin of a server address the owner typed and then approved. On that
+ * origin alone, http, local names and private-network addresses are accepted. An address a
+ * server hands out (redirect, metadata) that points anywhere else inward stays refused.
+ */
+export function assertPublicHttpsUrl(raw: string, ownerOrigin?: string): URL {
   let url: URL;
   try {
     url = new URL(raw);
   } catch {
     throw new McpOauthNetworkError("MCP_OAUTH_URL_REFUSED");
   }
-  const host = url.hostname.replace(/^\[|\]$/g, "").toLowerCase();
+  const host = bareHost(url);
+  const approved = url.origin === ownerOrigin;
   if (
-    url.protocol !== "https:" ||
+    (url.protocol !== "https:" && !(approved && url.protocol === "http:")) ||
     url.username ||
     url.password ||
     !host ||
     // IPv6 zone identifiers (`fe80::1%eth0`) parse as a name, not an IP, and would bypass
     // the address checks below while still reaching a local interface.
     host.includes("%") ||
-    host === "localhost" ||
-    host.endsWith(".localhost") ||
-    host.endsWith(".local") ||
-    host.endsWith(".internal") ||
-    (net.isIP(host) !== 0 && isBlockedAddress(host))
+    (!approved && isLocalName(host)) ||
+    (net.isIP(host) !== 0 && refusedAddress(host, approved))
   )
     throw new McpOauthNetworkError("MCP_OAUTH_URL_REFUSED");
   return url;
@@ -97,6 +140,8 @@ export interface GuardedFetchOptions {
   maxBytes?: number;
   timeoutMs?: number;
   maxRedirects?: number;
+  /** See {@link assertPublicHttpsUrl}. */
+  ownerOrigin?: string;
 }
 
 /** Injectable so the OAuth flow can be tested without a network. */
@@ -107,7 +152,7 @@ interface AddressAnswer {
   family: number;
 }
 
-type Resolver = (
+export type Resolver = (
   hostname: string,
   callback: (error: NodeJS.ErrnoException | null, addresses: AddressAnswer[]) => void,
 ) => void;
@@ -118,6 +163,32 @@ const resolveAll: Resolver = (hostname, callback) =>
   );
 
 /**
+ * Whether signing in to this typed address needs the owner's approval first: it is http, a local
+ * name, or an address on this computer or network. Addresses no approval covers answer false and
+ * are refused by {@link assertPublicHttpsUrl} or the lookup.
+ */
+export async function needsOwnerApproval(
+  raw: string,
+  resolve: Resolver = resolveAll,
+): Promise<boolean> {
+  if (!URL.canParse(raw)) return false;
+  const url = new URL(raw);
+  const host = bareHost(url);
+  if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) return false;
+  if (!host || host.includes("%")) return false;
+  if (net.isIP(host) !== 0)
+    return !refusedAddress(host, true) && (url.protocol === "http:" || isBlockedAddress(host));
+  if (url.protocol === "http:" || isLocalName(host)) return true;
+  const addresses = await new Promise<AddressAnswer[]>((done) =>
+    resolve(host, (error, list) => done(error ? [] : list)),
+  );
+  return (
+    addresses.some((row) => isBlockedAddress(row.address)) &&
+    !addresses.some((row) => refusedAddress(row.address, true))
+  );
+}
+
+/**
  * Resolve once, reject every blocked answer, and connect to exactly the validated address.
  *
  * Node 20+ enables `autoSelectFamily` by default, so the lookup callback is asked with
@@ -126,13 +197,14 @@ const resolveAll: Resolver = (hostname, callback) =>
  */
 export function createPinnedLookup(
   resolve: Resolver = resolveAll,
+  approved = false,
 ): NonNullable<https.RequestOptions["lookup"]> {
   return (hostname, options, callback) => {
     resolve(hostname, (error, addresses) => {
       if (error) return callback(error, "", 4);
       const list = Array.isArray(addresses) ? addresses : [];
       const chosen = list[0];
-      if (!chosen || list.some((row) => isBlockedAddress(row.address)))
+      if (!chosen || list.some((row) => refusedAddress(row.address, approved)))
         return callback(new McpOauthNetworkError("MCP_OAUTH_ADDRESS_REFUSED") as never, "", 4);
       // Node's lookup option type differs between versions; the runtime flag is what matters.
       if ((options as { all?: unknown }).all === true)
@@ -143,6 +215,7 @@ export function createPinnedLookup(
 }
 
 const pinnedLookup = createPinnedLookup();
+const approvedLookup = createPinnedLookup(resolveAll, true);
 
 function once(url: URL, options: GuardedFetchOptions): Promise<GuardedResponse> {
   const maxBytes = options.maxBytes ?? 256 * 1024;
@@ -156,7 +229,8 @@ function once(url: URL, options: GuardedFetchOptions): Promise<GuardedResponse> 
       if (deadline) clearTimeout(deadline);
       work();
     };
-    const request = https.request(
+    const transport = url.protocol === "http:" ? http : https;
+    const request = transport.request(
       url,
       {
         method: options.method ?? "GET",
@@ -167,7 +241,7 @@ function once(url: URL, options: GuardedFetchOptions): Promise<GuardedResponse> 
         },
         // The lookup returns only the checked address, so Happy Eyeballs has no second
         // address to try even when it asks for every answer.
-        lookup: pinnedLookup,
+        lookup: url.origin === options.ownerOrigin ? approvedLookup : pinnedLookup,
         timeout: timeoutMs,
       },
       (response) => {
@@ -223,14 +297,14 @@ function once(url: URL, options: GuardedFetchOptions): Promise<GuardedResponse> 
 
 export const guardedFetch: GuardedFetch = async (raw, initial = {}) => {
   let options = initial;
-  let url = assertPublicHttpsUrl(raw);
+  let url = assertPublicHttpsUrl(raw, initial.ownerOrigin);
   const limit = options.maxRedirects ?? 3;
   for (let hop = 0; hop <= limit; hop++) {
     const response = await once(url, options);
     if (![301, 302, 303, 307, 308].includes(response.status)) return response;
     const location = response.headers.location;
     if (!location || hop === limit) throw new McpOauthNetworkError("MCP_OAUTH_REDIRECT_REFUSED");
-    url = assertPublicHttpsUrl(new URL(location, url).toString());
+    url = assertPublicHttpsUrl(new URL(location, url).toString(), initial.ownerOrigin);
     // A redirected request never carries a body or caller headers to another origin. Only the
     // response format survives; a credential header added by a future caller cannot leak here.
     const { body: _body, headers, ...rest } = options;

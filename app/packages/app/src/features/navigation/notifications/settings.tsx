@@ -192,7 +192,6 @@ export function NotificationSettings({ heading = true }: { heading?: boolean }) 
         <SettingsCard>
           <SettingsRow
             label={t("settings.notifications.mode.title")}
-            hint={t("settings.notifications.scopeHint")}
             testID="notification-mode-intro"
           />
           <NotificationModeGroup
@@ -206,7 +205,6 @@ export function NotificationSettings({ heading = true }: { heading?: boolean }) 
         <SettingsCard testID="notification-digest-card">
           <SettingsRow
             label={t("settings.notifications.digest.title")}
-            hint={t("settings.notifications.digest.scopeHint")}
             testID="notification-digest-intro"
           />
           <SettingsSwitch

@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { heldQueueResources } from "./held-queue";
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { pluginSettings } from "./plugin-settings";
@@ -2245,7 +2246,7 @@ export const ja: TranslationResources = {
     waysToConnect: "接続方法",
     addDevice: {
       title: "デバイスを追加",
-      hint: "フルアクセスか共有アプリのみを選び、招待を送ります。",
+      hint: "できることを選んでから、招待を送ります。",
     },
     docs: "ドキュメント",
     docsAccessibility: "接続のドキュメントを開く",
@@ -2441,7 +2442,7 @@ export const ja: TranslationResources = {
     },
     incorrectPassword: {
       title: "パスワードが正しくありません",
-      description: "保存されたパスワードがこのホストによって拒否されました。",
+      description: "パスワードが違います。確認してもう一度お試しください。",
     },
     updateRequired: {
       title: "接続するにはAmbleを更新してください",
@@ -3693,6 +3694,12 @@ export const ja: TranslationResources = {
         ssh: "SSH",
         direct: "ダイレクト",
         routed: "経由",
+        localOwner: "ローカル所有者リンク",
+        localApp: "ローカルアプリリンク",
+      },
+      connectionHints: {
+        localOwner: "あなたのユーザーアカウント専用",
+        localApp: "Amble の標準ローカル接続",
       },
       connections: {
         title: "接続",
@@ -4016,6 +4023,26 @@ export const ja: TranslationResources = {
       loading: "読み込み中...",
       addErrorTitle: "プロバイダーを追加できません",
       updateErrorTitle: "プロバイダーを更新できません",
+      addKind: {
+        providersTab: "プロバイダー",
+        registry: "レジストリから",
+        registryHint: "コーディングエージェントとホスト型エージェント",
+        duplicate: "プロバイダーを複製",
+        duplicateHint: "別の名前と設定（2つ目のアカウントなど）",
+        localModels: "ローカルモデル",
+        customCommand: "カスタムコマンド",
+        customCommandHint: "ACPに対応するエージェント",
+      },
+      customCommand: {
+        namePlaceholder: "マイエージェント",
+        commandHint: "ACPに対応するエージェントを起動します",
+        problems: {
+          unclosedQuote: "引用符を閉じてください",
+          emptyArgument: "空の引用符を削除してください",
+          homePath: "フルパスを使ってください。~は展開されません",
+          assignment: "NAME=value ではなくプログラムから始めてください",
+        },
+      },
       instance: {
         copiesTitle: "プロバイダーのコピー",
         saveField: "{{label}}を保存",
@@ -4265,6 +4292,7 @@ export const ja: TranslationResources = {
     noProviders: "利用可能なトンネルプロバイダーがありません。",
     retry: "再試行",
   },
+  hostedConnector: hostedConnector.ja,
   mcpServer: mcpServer.ja,
 
   publicLinks: publicLinkResources["ja"],
@@ -4286,7 +4314,7 @@ export const ja: TranslationResources = {
       },
       pairDevice: {
         title: "デバイスをペアリング",
-        description: "このデーモンにスマートフォンを接続",
+        description: "このコンピューターにスマートフォンを接続",
       },
     },
   },

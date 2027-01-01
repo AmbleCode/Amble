@@ -127,7 +127,7 @@ ships with the app ([ADR-0030](../../../../../../../docs/adr/0030-remote-desktop
 - `status.ts` — the shared status union both viewers use.
 
 Remote Desktop lists computer screens and saved streamable apps directly on
-both the local Electron host and remote hosts. Project preview sets and scripts
+both the local Electron host and remote hosts. Project scripts
 stay in their workspace controls. `whole-desktop/surface.ts` retains saved
 `open=host-app` intents and opens their exact source after a fresh host check;
 stream IDs are never reinterpreted as project scripts or preview targets.

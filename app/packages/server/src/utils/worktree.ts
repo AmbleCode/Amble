@@ -2,7 +2,7 @@
 import { resolveHomeFolder } from "../server/home-folder.js";
 import { promisify } from "util";
 import { constants as fsConstants, type Dirent, existsSync, realpath } from "fs";
-import { copyFile, mkdir, readdir, rm, rmdir, stat } from "fs/promises";
+import { copyFile, mkdir, readdir, readFile, rm, rmdir, stat } from "fs/promises";
 import { join, basename, dirname, isAbsolute, resolve, sep } from "path";
 import { homedir } from "node:os";
 import net from "node:net";
@@ -42,6 +42,7 @@ import {
   UntrustedWorktreeSourceSchema,
   writePaseoWorktreeMetadata,
   writeAmbleWorktreeRuntimeMetadata,
+  worktreeMetadataPathForGitDir,
 } from "./worktree-metadata.js";
 import { withWorktreeLinksRemoved, WorktreeLinkError } from "./worktree-links.js";
 import { runWithRepositoryRoot } from "./git-repository-discovery.js";
@@ -1564,6 +1565,44 @@ export function listPaseoWorktrees(
   return runWithRepositoryRoot(options.cwd, () => listAmbleWorktreesAtRepositoryRoot(options));
 }
 
+async function canonicalizeExistingPath(input: string): Promise<string> {
+  try {
+    return await ownershipIdentityIo(() => resolveNativeOwnershipPath(input));
+  } catch {
+    return resolve(input);
+  }
+}
+
+function toMarkedPathKey(path: string): string {
+  return normalizePathForComparison(path, process.platform === "win32");
+}
+
+/**
+ * Linked worktrees whose Git admin directory holds Amble's marker, found from the admin
+ * directories alone. Only a prefilter: hasAmbleWorktreeMetadata still decides.
+ */
+async function findMarkedWorktreePaths(commonDir: string): Promise<Set<string>> {
+  const adminRoot = join(commonDir, "worktrees");
+  const names = await readdir(adminRoot).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === "ENOENT") return [] as string[];
+    throw error;
+  });
+  const found = await Promise.all(
+    names.map(async (name) => {
+      const adminDir = join(adminRoot, name);
+      try {
+        await stat(worktreeMetadataPathForGitDir(adminDir));
+        const dotGit = (await readFile(join(adminDir, "gitdir"), "utf8")).trim();
+        const path = await normalizePathForOwnership(dirname(resolve(adminDir, dotGit)));
+        return toMarkedPathKey(path);
+      } catch {
+        return null;
+      }
+    }),
+  );
+  return new Set(found.filter((key): key is string => key !== null));
+}
+
 async function listAmbleWorktreesAtRepositoryRoot({
   cwd,
   paseoHome,
@@ -1575,11 +1614,19 @@ async function listAmbleWorktreesAtRepositoryRoot({
   const mainCheckoutPath = await resolveRepoRootFromGitCommonDir(await getGitCommonDir(cwd));
   const roots = await ownershipPathVariants(projectWorktreesRoot);
   const worktrees: AmbleWorktreeInfo[] = [];
+  // Finding the marked ones first keeps a repository with hundreds of foreign worktrees fast.
+  const marked = await findMarkedWorktreePaths(await getGitCommonDir(cwd));
+  const isUnderRoot = (path: string) =>
+    roots.some((root) => getRelativePathInsideRoot(root, path) !== null);
   // Inspect foreign paths sequentially; a large worktree list must not consume the FS pool.
   for (const { unusable: _unusable, isBare: _isBare, ...entry } of entries) {
+    // One native call rules out most foreign paths; the full normalization walks every parent.
+    const quick = await canonicalizeExistingPath(entry.path);
+    if (![entry.path, quick].some((p) => isUnderRoot(p) || marked.has(toMarkedPathKey(p))))
+      continue;
     const path = await normalizePathForOwnership(entry.path);
     if (
-      !roots.some((root) => getRelativePathInsideRoot(root, path) !== null) &&
+      !isUnderRoot(path) &&
       !(path !== mainCheckoutPath && (await hasAmbleWorktreeMetadata(path)))
     )
       continue;

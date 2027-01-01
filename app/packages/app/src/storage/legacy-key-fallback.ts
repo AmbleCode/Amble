@@ -24,6 +24,7 @@ const LEGACY_KEY_BASES: ReadonlySet<string> = new Set([
   "dev-validation-harness-v1",
   "dots-preview-sample-v2",
   "dots-v1",
+  // No longer written; kept so removing the retired history clears both spellings.
   "error-history-v1",
   "host-wake-v1",
   "music-host-sync-v1",
