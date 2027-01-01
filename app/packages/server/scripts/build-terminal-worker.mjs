@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Bundles the terminal worker into one file with its shell integration beside it. The daemon
 // copies this directory (plus node-pty) into $PASEO_HOME/terminal-worker/ and launches the worker
 // from the copy, so a worker that outlives an upgrade never loads files from the installation
@@ -40,6 +41,10 @@ export async function buildTerminalWorkerBundle({ outDir }) {
     path.join(outDir, "shell-integration"),
     { recursive: true },
   );
+  // ghostty-vt resolves ./wasm/ relative to its own module, which is the bundle.
+  await cp(path.join(packageRoot, "src/terminal/ghostty-vt/wasm"), path.join(outDir, "wasm"), {
+    recursive: true,
+  });
 }
 
 function readOutDir(argv) {

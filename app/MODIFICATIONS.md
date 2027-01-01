@@ -2574,6 +2574,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/LICENSE`
 - `packages/server/README.md`
 - `packages/server/package.json`
+- `packages/server/scripts/build-terminal-worker.mjs`
 - `packages/server/scripts/dictation-generate-baseline.ts`
 - `packages/server/scripts/measure-agent-tools-context.ts`
 - `packages/server/scripts/measure-git-observation.ts`
@@ -3514,6 +3515,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/terminal/agent-hooks/terminal-agent-hook-setting.test.ts`
 - `packages/server/src/terminal/headless-terminal.ts`
 - `packages/server/src/terminal/paseo-cli-path.ts`
+- `packages/server/src/terminal/terminal-capture.ts`
 - `packages/server/src/terminal/terminal-manager-factory.ts`
 - `packages/server/src/terminal/terminal-manager.test.ts`
 - `packages/server/src/terminal/terminal-manager.ts`

@@ -32,6 +32,8 @@ export const TERMINAL_WORKER_BUNDLE_NAME = "terminal-worker.mjs";
 // Written last into a finished copy; a directory without it is an interrupted copy.
 const RUNTIME_MARKER = "paseo-terminal-worker-runtime.json";
 const TEMP_PREFIX = ".tmp-";
+// libghostty-vt's binaries, beside the bundle. An upgrade that changes them must not reuse a copy.
+const GHOSTTY_WASM_DIRECTORY = "wasm";
 // Copies this process is still writing, which pruning must leave alone.
 // The names each running copy writes to: its temporary directory and the one it is renamed to.
 const copiesInProgress = new Set<string>();
@@ -122,6 +124,11 @@ function runtimeName(input: {
 }): string {
   const hash = createHash("sha256");
   hash.update(readFileSync(path.join(input.bundleDirectory, TERMINAL_WORKER_BUNDLE_NAME)));
+  const wasmDirectory = path.join(input.bundleDirectory, GHOSTTY_WASM_DIRECTORY);
+  for (const file of readdirSync(wasmDirectory).sort()) {
+    hash.update(file);
+    hash.update(readFileSync(path.join(wasmDirectory, file)));
+  }
   hash.update(readFileSync(path.join(input.nodePtyDirectory, "package.json")));
   hash.update(`${process.platform}-${process.arch}`);
   const version = input.paseoVersion.replace(/[^A-Za-z0-9._-]/g, "_");
@@ -226,6 +233,10 @@ export async function prepareTerminalWorkerRuntime(input: {
     copyTree(
       path.join(input.bundleDirectory, "shell-integration"),
       path.join(temporary, "shell-integration"),
+    );
+    copyTree(
+      path.join(input.bundleDirectory, GHOSTTY_WASM_DIRECTORY),
+      path.join(temporary, GHOSTTY_WASM_DIRECTORY),
     );
     copyNodePty(input.nodePtyDirectory, path.join(temporary, "node_modules", "node-pty"));
     for (const [source, fileName] of files) {
