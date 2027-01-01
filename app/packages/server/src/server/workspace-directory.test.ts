@@ -1454,6 +1454,7 @@ test("scoped descriptor builds allocate independently of archived history", asyn
       workspaceId: "w2",
       createdAt: NOW,
       updatedAt: NOW,
+      labels: {},
     });
     await storage.upsert({
       id: "child",

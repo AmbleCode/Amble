@@ -18714,7 +18714,8 @@ export class Session {
   ): SessionOutboundMessage {
     const projected = this.projectMessageForClient(message, source);
     const adapted = this.adaptMessageForClient(projected, source);
-    if (adapted !== projected) this.delivery.carryProof(projected, adapted);
+    // The permission to deliver belongs to the message as given. Rewriting names copies it.
+    if (adapted !== message) this.delivery.carryProof(message, adapted);
     return adapted;
   }
 

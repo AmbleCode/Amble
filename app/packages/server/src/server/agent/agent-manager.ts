@@ -4606,6 +4606,8 @@ export class AgentManager {
     this.assertAcceptingAgentRegistrations();
     options = this.accountSwitch.withHostRoutingLabels(options);
     config = this.withConvertedOptions(config);
+    // A caller may still name a label the earlier way. Launch decisions read the Amble spelling.
+    if (options.labels) options = { ...options, labels: withBothLabelNames(options.labels) };
     if (this.pluginLifecycle && !config.internal) {
       const sent = exposeFeatureValuesToHook(config);
       const request = await this.pluginLifecycle.before("agent.create.before", {
@@ -7956,7 +7958,9 @@ export class AgentManager {
       nextRecord = {
         ...record,
         ...(updates?.workspaceId ? { workspaceId: updates.workspaceId } : {}),
-        ...(updates?.labels ? { labels: applyRecordPatch(record.labels, updates.labels) } : {}),
+        ...(updates?.labels
+          ? { labels: applyRecordPatch(record.labels, withBothLabelNames(updates.labels)) }
+          : {}),
         archivedAt: null,
         updatedAt: new Date().toISOString(),
       };

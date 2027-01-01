@@ -223,17 +223,19 @@ import { mergeResources } from "./merge";
 // GitHub panel are excluded below. Only the built-in tools strings changed.
 // Merged with the current release: the only difference from its tree is again the seven connector
 // tunnel strings in hostedConnector.
+// Merged with #1120: the only change is browserPressGuard, 31 strings added and 2 reworded in
+// every locale for the Amble permissions control.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "84a8d7e9ca2a5fecb992d1ccdd50bf9edf5a88bbd3acb3f816a59887e2596e87",
-  en: "7e5718b8639f30860e4c6c8e28f4c6bbea2a4a4ce68b6eb647b6f282e843bc5e",
-  es: "467061066ce1d6b2c24dec9fe0c5b8fa9b6d0f16d8d3d9e720e57603d225279e",
-  fr: "99db7e36d0e40460b2ae648f8f73bd6b9bca720305ca15f40f4c1844a750672f",
-  ja: "02ecb9ceb9666f0df34998689b20fbaf7c60332881113c7ba72e072b2c07ef6f",
-  ko: "301cbcc3f2d8a8e2e05bba18af0f62c64dc279f841b9ccd26a3176bec7050953",
-  "pt-BR": "c5e6cc8856bcddade3a9fa48e30cd1388772873f283f5475527493c3ffaa95ff",
-  ru: "28b07c8b014a86ae867f17eeca2934ed95ed7709ed7f6328199d9df6816f8953",
-  "zh-CN": "3944f6b1f52e4ae0e4815a8cbbe46556f5b59e0724a7cf37b50d1b5896d3b5a0",
-  uk: "5a6b2112b4c444ee4e9ad143dc7d6f88a991c6ca1d28322455f0932f1bb33a71",
+  ar: "e2b5ec14b1acbdfa06c7b1d52a098b60cd2110994bc7ea795fffb56942ed4b77",
+  en: "0a2f6123e847acd51a8846c32efe090621e6d781ebd74846cfb4d6045b9fca90",
+  es: "6b0678c179cb92bb5f3dc56e4a75b4c694655a2aa1b541a78eed4f9ec550dbc7",
+  fr: "5fdfb220561915bf02ab9430cb1b02203161bf242d2b18ac258db9d7bd087d40",
+  ja: "89cee664cd9bc72bbd562402f9c501a20f548539f653355ce8e4b46302201e41",
+  ko: "8460ee9daec31ad5aabfef6a934a2df03a2b456e8b61a97130aab79e8efbbd66",
+  "pt-BR": "a624edec006bc3d2eef27ccf994e03ab371741f44277318707a43c7a944b2212",
+  ru: "c761e4cabced178e4345aa42cd603f7d62d12fe1eb74fc83cb564d5ff1a8f5c7",
+  "zh-CN": "b88b5f4d421504af360a6f393d869ff9e47a7b7f9917a7aacd565c02120db160",
+  uk: "8b2974b882db1ade96ea85a2c582158075456e99154b2cbcd299898cf61917be",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.

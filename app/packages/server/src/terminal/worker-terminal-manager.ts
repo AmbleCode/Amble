@@ -1407,6 +1407,8 @@ async function waitForWorkerRecordRemoval(paseoHome: string, workerPid: number):
       () => true,
       (error: NodeJS.ErrnoException) => {
         if (error.code === "ENOENT") return false;
+        // Windows answers EPERM while the worker's deletion of its record is still completing.
+        if (error.code === "EPERM") return true;
         throw error;
       },
     )

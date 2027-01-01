@@ -49,7 +49,12 @@ test("unreachable LAN and overlay leave the existing relay alone, and discovery 
     async () => [{ transport: "http", address: "192.168.1.3", port: 6792 }],
     new AbortController().signal,
   );
-  expect(found).toEqual({ ...lan, endpoint: { address: "192.168.1.3", port: 6792 } });
+  // The saved record keeps the earlier spelling; a learned one is written the current way.
+  expect(found).toEqual({
+    ...lan,
+    kind: "amble-owner-lan-v1",
+    endpoint: { address: "192.168.1.3", port: 6792 },
+  });
   expect(close).toHaveBeenCalledOnce();
 });
 

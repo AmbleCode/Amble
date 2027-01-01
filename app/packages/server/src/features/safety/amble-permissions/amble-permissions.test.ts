@@ -93,7 +93,7 @@ describe("Amble permissions", () => {
   });
 
   it("reaches only the owner's own agents, Bots included", () => {
-    const child = { labels: { "paseo.parent-agent-id": "shared" } };
+    const child = { labels: { "amble.parent-agent-id": "shared" } };
     const agents: Record<string, { owner?: never; labels?: Record<string, string> }> = {
       mine: {},
       bot: {},
