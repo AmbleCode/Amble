@@ -4991,7 +4991,6 @@ export class VoiceAssistantWebSocketServer {
       currentPassword: input.currentPassword,
       isLocalCredential: connection.authMethod === "local_credential",
       signedInWithPassword: endsOnPasswordRemoval(connection.authMethod),
-      sourceKey: `session:${connection.session.getSessionId()}`,
     });
     if (!result.changed) {
       return {
