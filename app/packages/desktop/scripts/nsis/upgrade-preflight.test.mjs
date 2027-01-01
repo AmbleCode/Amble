@@ -100,9 +100,10 @@ function runFixture({
   wait,
   layout,
 }) {
-  const { installName, shortPrevious } = {
+  const { installName, shortPrevious, lockHome } = {
     installName: "old Lyre",
     shortPrevious: false,
+    lockHome: ".amble",
     ...layout,
   };
   const root = mkdtempSync(path.join(os.tmpdir(), "lyre-upgrade-preflight-"));
@@ -116,9 +117,10 @@ function runFixture({
   const harness = path.join(root, "harness.ps1");
   mkdirSync(path.join(install, "resources", "bin"), { recursive: true });
   mkdirSync(path.join(userHome, ".amble"), { recursive: true });
+  mkdirSync(path.join(userHome, lockHome), { recursive: true });
   if (lockPid !== null) {
     writeFileSync(
-      path.join(userHome, ".amble", "lyre.pid"),
+      path.join(userHome, lockHome, "lyre.pid"),
       JSON.stringify({ pid: lockPid, desktopManaged: true }),
     );
   }
@@ -328,6 +330,18 @@ test("stops only the matching managed supervisor through its bundled CLI", () =>
     processes: [{}],
     action: "stop",
     lockPid: 91,
+    disappearAfterStop: true,
+  });
+  assert.equal(result.code, 0, result.output);
+  assert.equal(result.stopped, true, result.output);
+});
+
+test("stops the host of a data home that an upgrade kept under the earlier name", () => {
+  const result = runFixture({
+    processes: [{}],
+    action: "stop",
+    lockPid: 91,
+    layout: { lockHome: ".lyre-foundation" },
     disappearAfterStop: true,
   });
   assert.equal(result.code, 0, result.output);
