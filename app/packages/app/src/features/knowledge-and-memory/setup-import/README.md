@@ -23,7 +23,17 @@ stays unavailable.
 People choose files with the existing file picker or paste selected content.
 SKILL.md companions retain their exact text and reviewed relative paths. The picker
 supplies flat filenames; the companion JSON editor lets the person restore nested
-paths before review. Include LICENSE/NOTICE and every referenced text companion.
+paths before review.
+
+One skill can also come as a `.zip` or `.skill` file, or (desktop and web) as a
+folder, keeping its nested paths (`skill-bundle.ts`, `pick-skill-folder.ts`). The
+behaviour follows CopilotKit/OpenBot's `skill-upload.tsx` (MIT); owner approved
+2026-12-30. The archive is limited to 2 MiB, and its entries to the same 32 files,
+128 KiB per file and 512 KiB in total, checked on declared sizes before inflating
+and again after. Absolute, `..`, backslash and repeated paths are refused, as are
+encrypted archives and binary files. Only files a computer adds itself
+(`__MACOSX`, `.DS_Store`, `.git`) are skipped. The import name is taken from the
+SKILL.md `name`, which the host requires it to match. Include LICENSE/NOTICE and every referenced text companion.
 Scripts/hooks and credential patterns reject the whole package, rather than
 silently dropping a companion. Provider-specific instruction destination and
 skill namespace are explicit. Import does not prove an agent loaded the result,

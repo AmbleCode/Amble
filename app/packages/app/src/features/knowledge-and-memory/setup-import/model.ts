@@ -1,4 +1,11 @@
 import { prepareMcpReference } from "./mcp-review";
+import {
+  MAX_ARCHIVE_BYTES,
+  isSkillArchiveName,
+  readSkillArchive,
+  skillBundleFiles,
+  skillBundleName,
+} from "./skill-bundle";
 import type {
   SetupImportRequest,
   SetupImportPreview,
@@ -58,6 +65,11 @@ const messages: Record<string, string> = {
   SETUP_IMPORT_INVALID_PATH:
     "A companion path is invalid or duplicated. Use relative paths inside the skill package.",
   SETUP_IMPORT_TOO_LARGE: "Use at most 32 text files, 128 KiB per file and 512 KiB in total.",
+  SETUP_IMPORT_ARCHIVE_INVALID:
+    "This zip could not be read. Zip the skill folder without a password and try again.",
+  SETUP_IMPORT_BINARY: "A file is not UTF-8 text. Remove images and other binary files.",
+  SETUP_IMPORT_SKILL_REQUIRED:
+    "Pick one skill: SKILL.md at the top of the folder or zip. Import several skills one at a time.",
   SETUP_IMPORT_EXECUTABLE_UNSUPPORTED:
     "This package contains executable or hook configuration. Keep it outside the active skill catalog until it has a qualified trust flow.",
   SETUP_IMPORT_CREDENTIALS_DENIED: "Remove credentials from the selected files before importing.",
@@ -183,15 +195,7 @@ export function openSetupImport(port: SetupImportPort, seed: Partial<SetupImport
     approve: (reviewed: boolean) => publish({ reviewed }),
     seed: (next: Partial<SetupImportSeed>) => publish({ ...invalidate(), ...next }),
     back: () => publish({ ...invalidate() }),
-    selectFiles: async (
-      pick: () => Promise<
-        | {
-            fileName: string;
-            readBytes(maxBytes: number): Promise<Uint8Array>;
-          }[]
-        | null
-      >,
-    ) => {
+    selectFiles: async (pick: () => Promise<SelectedImportFile[] | null>) => {
       if (state.busy) return;
       const current = ++generation;
       publish({ busy: true, error: null, preview: null, reviewed: false });
@@ -201,11 +205,12 @@ export function openSetupImport(port: SetupImportPort, seed: Partial<SetupImport
           if (active && current === generation) publish({ busy: false });
           return;
         }
-        const files = await readSelectedFiles(selected, () => active && current === generation);
-        if (!files) return;
-        const draft = selectedDraft(files, state.kind);
+        const read = await readSelectedFiles(selected, () => active && current === generation);
+        if (!read) return;
+        const draft = selectedDraft(read.files, state.kind);
+        const named = read.bundle ? skillBundleName(draft.text) : null;
         prepared = null;
-        publish({ busy: false, result: null, ...draft });
+        publish({ busy: false, result: null, ...draft, ...(named ? { namespace: named } : {}) });
       } catch (error) {
         if (active && current === generation) publish({ busy: false, error: importError(error) });
       }
@@ -271,15 +276,32 @@ function filePathFor(kind: SetupImportRequest["kind"]): string {
   if (kind === "mcp-reference") return "mcp.json";
   return "AGENTS.md";
 }
-interface SelectedImportFile {
+export interface SelectedImportFile {
   fileName: string;
+  /** Set by the folder chooser: the path inside the chosen folder, its name included. */
+  relativePath?: string;
   readBytes(maxBytes: number): Promise<Uint8Array>;
 }
 async function readSelectedFiles(
   selected: SelectedImportFile[],
   isCurrent: () => boolean,
-): Promise<SetupImportRequest["files"] | null> {
+): Promise<{ files: SetupImportRequest["files"]; bundle: boolean } | null> {
   if (selected.length > 32) throw new Error("SETUP_IMPORT_TOO_LARGE");
+  const [only] = selected;
+  if (selected.length === 1 && only && !only.relativePath && isSkillArchiveName(only.fileName)) {
+    const archive = await only.readBytes(MAX_ARCHIVE_BYTES);
+    if (!isCurrent()) return null;
+    return { files: skillBundleFiles(readSkillArchive(archive)), bundle: true };
+  }
+  if (selected.some((file) => file.relativePath)) {
+    const entries = [];
+    for (const file of selected) {
+      const bytes = await file.readBytes(128 * 1024);
+      if (!isCurrent()) return null;
+      entries.push({ path: file.relativePath ?? file.fileName, bytes });
+    }
+    return { files: skillBundleFiles(entries), bundle: true };
+  }
   const files: SetupImportRequest["files"] = [];
   let total = 0;
   for (const file of selected) {
@@ -288,11 +310,12 @@ async function readSelectedFiles(
     total += bytes.length;
     if (total > 512 * 1024) throw new Error("SETUP_IMPORT_TOO_LARGE");
     files.push({
-      path: file.fileName,
+      // The desktop dialog on Windows hands back the whole path as the name.
+      path: file.fileName.split(/[\\/]/).pop() ?? file.fileName,
       content: new TextDecoder("utf-8", { fatal: true }).decode(bytes),
     });
   }
-  return files;
+  return { files, bundle: false };
 }
 function selectedDraft(
   files: SetupImportRequest["files"],
