@@ -72,6 +72,7 @@ import { resolveDotComputerServerId } from "../computer/resolve-computer";
 import type { FrameWidth } from "./frame-model";
 import { lastChatOf, useRememberLastChat } from "./last-chat";
 import { ChatHeaderTools } from "./chat-tools";
+import { ChatNotifications } from "./chat-notifications";
 import { coordinatedProject } from "../project-board/model";
 import type { BotsCompanionRequest } from "../computer/companion-view";
 
@@ -811,6 +812,12 @@ export function BotsChat({
             size={size}
             hideLabel={hideInlineLabels}
           />
+          {shownSelection?.target?.kind === "agent" ? (
+            <ChatNotifications
+              serverId={shownSelection.serverId}
+              agentId={shownSelection.target.agentId}
+            />
+          ) : null}
           <HeaderExtras
             compact={size === "compact"}
             watch={watch}
