@@ -200,6 +200,9 @@ final class AmbleCarPlay {
     refreshBotsTab(handlers: handlers)
     home.jobs.updateSections(
       CarPlayBrowseTemplateFactory.jobSections(jobs: snapshot.jobs ?? [], handlers: handlers))
+    home.routines.updateSections(
+      CarPlayBrowseTemplateFactory.routineSections(
+        routines: snapshot.routines ?? [], handlers: handlers))
     let needsYou = snapshot.jobs?.contains { $0.needsYou } == true
     if home.jobs.showsTabBadge != needsYou {
       home.jobs.showsTabBadge = needsYou
@@ -486,6 +489,12 @@ final class AmbleCarPlay {
           self.startCall(["type": "shortcut", "shortcutId": shortcutId])
         }
       },
+      openRoutine: { [weak self] routine in
+        MainActor.assumeIsolated {
+          guard let self, self.isCurrent(generation) else { return }
+          self.confirmRoutine(routine)
+        }
+      },
       selectHost: { [weak self] hostId in
         guard let self, self.isCurrent(generation) else { return }
         self.sendAction(["type": "selectHost", "hostId": hostId])
@@ -537,6 +546,61 @@ final class AmbleCarPlay {
     }
     voiceList = list
     interfaceController.pushTemplate(list, animated: true, completion: nil)
+  }
+
+  /// Run now is one tap away from a list, so the car asks first.
+  @MainActor
+  private func confirmRoutine(_ routine: AmbleCarPlaySnapshot.Routine) {
+    let generation = connectionGeneration
+    presentAlert(
+      titles: ["Run \(routine.title) now?", "Run now?"],
+      actions: [
+        CPAlertAction(title: "Run now", style: .default) { [weak self] _ in
+          Task { @MainActor [weak self] in
+            guard let self, self.isCurrent(generation) else { return }
+            self.dismissAlert {
+              self.sendAction([
+                "type": "runRoutine", "botId": routine.botId, "routineId": routine.id,
+              ])
+            }
+          }
+        },
+        CPAlertAction(title: "Cancel", style: .cancel) { [weak self] _ in
+          Task { @MainActor [weak self] in self?.dismissAlert() }
+        },
+      ])
+  }
+
+  /// What came of an action that has no screen of its own.
+  @MainActor
+  func showNotice(_ message: String) {
+    guard enabled, isConnected, isBrowsing else { return }
+    presentAlert(
+      titles: [message],
+      actions: [
+        CPAlertAction(title: "OK", style: .default) { [weak self] _ in
+          Task { @MainActor [weak self] in self?.dismissAlert() }
+        }
+      ])
+  }
+
+  /// CarPlay shows one presented template at a time; a second one is refused, so it is dropped.
+  @MainActor
+  private func presentAlert(titles: [String], actions: [CPAlertAction]) {
+    guard let interfaceController, interfaceController.presentedTemplate == nil else { return }
+    interfaceController.presentTemplate(
+      CPAlertTemplate(titleVariants: titles, actions: actions), animated: true, completion: nil)
+  }
+
+  @MainActor
+  private func dismissAlert(then: (@MainActor () -> Void)? = nil) {
+    guard let interfaceController, interfaceController.presentedTemplate is CPAlertTemplate else {
+      then?()
+      return
+    }
+    interfaceController.dismissTemplate(animated: true) { _, _ in
+      Task { @MainActor in then?() }
+    }
   }
 
   /// A working or idle agent is called; one that waits for an answer shows what it asks first.
