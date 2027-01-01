@@ -4,7 +4,18 @@
 // read-only, cannot be renamed safely, or were not opened yet.
 //
 // Never overwrites, never commits, and never makes a file git was ignoring visible to git.
-import { appendFile, link, lstat, mkdir, readdir, rename, rmdir, unlink } from "node:fs/promises";
+import {
+  appendFile,
+  link,
+  lstat,
+  mkdir,
+  readdir,
+  readFile,
+  realpath,
+  rename,
+  rmdir,
+  unlink,
+} from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
@@ -40,7 +51,7 @@ export async function renameEarlierProjectNames(
   try {
     // `.lyre`, `.paseo` and `.amble` directly under the person's home are application data,
     // including that of a separately installed Paseo.
-    if (root === path.resolve(options.userHome ?? os.homedir())) return renamed;
+    if (await sameFolder(root, options.userHome ?? os.homedir())) return renamed;
     // A linked worktree follows its main checkout: renaming here would leave it uncommitted.
     if ((await kind(path.join(root, ".git"))) === "file") return renamed;
 
@@ -64,6 +75,16 @@ export async function renameEarlierProjectNames(
     options.logger.info({ directory: root, renamed }, "Renamed project files to Amble names");
   }
   return renamed;
+}
+
+/** The same folder however it is spelled: through links, or in another case. */
+async function sameFolder(left: string, right: string): Promise<boolean> {
+  const identify = async (folder: string) => {
+    const real = await realpath(folder).catch(() => path.resolve(folder));
+    // Windows and macOS file systems ignore case by default.
+    return process.platform === "linux" ? real : real.toLowerCase();
+  };
+  return (await identify(left)) === (await identify(right));
 }
 
 async function kind(file: string): Promise<"file" | "folder" | "link" | null> {
@@ -117,35 +138,90 @@ async function renameFolder(root: string, from: string, to: string): Promise<Pro
   return moved;
 }
 
-async function isIgnored(root: string, relative: string): Promise<boolean> {
-  try {
-    await runGitCommand(["check-ignore", "-q", "--no-index", relative], { cwd: root });
-    return true;
-  } catch {
-    return false;
+/** Which of these paths git ignores. */
+async function ignoredPaths(root: string, paths: string[]): Promise<Set<string>> {
+  const ignored = new Set<string>();
+  for (let start = 0; start < paths.length; start += 100) {
+    try {
+      const { stdout } = await runGitCommand(
+        [
+          "-c",
+          "core.quotePath=false",
+          "check-ignore",
+          "--no-index",
+          "--",
+          ...paths.slice(start, start + 100),
+        ],
+        { cwd: root },
+      );
+      for (const name of stdout.split(/\r?\n/)) if (name) ignored.add(name);
+    } catch {
+      // Git exits with 1 when none are ignored, and fails outside a repository.
+    }
   }
+  return ignored;
+}
+
+/** `from` and everything below it, relative to the project. Links are listed, not entered. */
+async function pathsBelow(root: string, from: string): Promise<string[]> {
+  const found = [from];
+  if ((await kind(path.join(root, from))) !== "folder") return found;
+  for (const name of await readdir(path.join(root, from))) {
+    found.push(...(await pathsBelow(root, `${from}/${name}`)));
+    // Too many to check: leave the project under its earlier names.
+    if (found.length > 5000) throw Object.assign(new Error("Too many files"), { code: "E2BIG" });
+  }
+  return found;
+}
+
+/** Ignore rules that name the earlier path, rewritten for the new one. */
+async function carriedRules(
+  root: string,
+  exclude: string,
+  from: string,
+  to: string,
+): Promise<string[]> {
+  const [top, newTop] = [from.split("/")[0]!, to.split("/")[0]!];
+  // Only a whole name, not one that merely starts with it.
+  const named = new RegExp(`(^!?|/)${top.replaceAll(".", "\\.")}(?=/|$)`, "g");
+  const rules: string[] = [];
+  for (const file of [path.join(root, ".gitignore"), exclude]) {
+    const text = await readFile(file, "utf8").catch(() => "");
+    for (const line of text.split(/\r?\n/)) {
+      const rule = line.trim();
+      const carried = rule.replace(named, `$1${newTop}`);
+      if (!rule.startsWith("#") && carried !== rule) rules.push(carried);
+    }
+  }
+  return rules;
 }
 
 /**
- * If git ignores the earlier name but would not ignore the new one, ignores the new one in the
- * repository's local exclude file first. A credential folder must never become committable.
+ * If git ignores something under the earlier name, ignores it under the new one too, in the
+ * repository's local exclude file, before anything moves. Rules that name the earlier path are
+ * carried over as well, so files written later stay ignored. A credential folder must never
+ * become committable.
  */
 async function keepIgnored(root: string, from: string, to: string): Promise<void> {
-  const folder = (await kind(path.join(root, from))) === "folder";
-  // A folder's contents can be ignored while the folder itself is not.
-  const contents = folder ? await readdir(path.join(root, from)) : [];
-  const pairs: Array<[string, string]> = [
-    [from, to],
-    ...contents.map((name): [string, string] => [`${from}/${name}`, `${to}/${name}`]),
-  ];
-  const needed: string[] = [];
-  for (const [before, after] of pairs) {
-    if ((await isIgnored(root, before)) && !(await isIgnored(root, after)))
-      needed.push(`/${after}`);
+  let exclude: string;
+  try {
+    const output = await runGitCommand(["rev-parse", "--git-path", "info/exclude"], { cwd: root });
+    exclude = path.resolve(root, output.stdout.trim());
+  } catch {
+    return; // Not a git repository: nothing can be committed.
   }
+  const paths = await pathsBelow(root, from);
+  const renamed = (name: string) => `${to}${name.slice(from.length)}`;
+  const before = await ignoredPaths(root, paths);
+  const after = await ignoredPaths(root, paths.map(renamed));
+  const existing = (await readFile(exclude, "utf8").catch(() => "")).split(/\r?\n/);
+  const needed = [
+    ...(await carriedRules(root, exclude, from, to)),
+    ...paths
+      .filter((name) => before.has(name) && !after.has(renamed(name)))
+      .map((name) => `/${renamed(name)}`),
+  ].filter((rule, index, all) => !existing.includes(rule) && all.indexOf(rule) === index);
   if (!needed.length) return;
-  const output = await runGitCommand(["rev-parse", "--git-path", "info/exclude"], { cwd: root });
-  const exclude = path.resolve(root, output.stdout.trim());
   await mkdir(path.dirname(exclude), { recursive: true });
   await appendFile(
     exclude,

@@ -34,6 +34,8 @@ export type HomeRenameResult =
   | { outcome: "not-needed" }
   /** Both folders exist. The new one is in use, as in 0.2.9; nothing is merged. */
   | { outcome: "both-present" }
+  /** Saved records point into the previous home by full path, so it stays in use. */
+  | { outcome: "kept"; folders: string[] }
   /** An older daemon is still running on the previous home. */
   | { outcome: "deferred-running" }
   /** Nothing was switched; the previous home is still in use and the next start retries. */
@@ -48,8 +50,22 @@ export interface HomeRenameOptions {
   onFileStaged?: (relativePath: string) => void | Promise<void>;
 }
 
-// Process state and logs belong to the run that wrote them.
-const NOT_COPIED = /(^|[\\/])([^\\/]+\.(pid|sock|log)|daemon\.exit)$/;
+// The daemon's own process state and logs, at the top of the home. A file by such a name deeper
+// down belongs to a person or a Bot.
+const NOT_COPIED =
+  /^([^\\/]+\.(pid|sock)|(daemon|supervisor|terminal-worker)[^\\/]*\.log|daemon\.exit)$/;
+
+// Chats, Bots and queued messages save the full path of files in these folders. A copy would
+// leave those records pointing at the previous home while new work went to the copy.
+const RECORDED_BY_PATH = [
+  "Bots",
+  "bot/Chords",
+  "uploads",
+  "paseo-attachments",
+  "desktop-attachments",
+  "plans",
+  "workspaces",
+];
 
 export async function migrateDefaultHome(
   options: HomeRenameOptions = {},
@@ -74,6 +90,14 @@ export async function migrateDefaultHome(
   // A home that is itself a link was arranged by its owner. Leave it alone.
   if (!sourceStats.isDirectory()) return { outcome: "not-needed" };
 
+  const recorded = await foldersRecordedByPath(source);
+  if (recorded.length) {
+    log(
+      `Amble home: staying in ${source}. Saved records point into ${recorded.join(", ")} by full path.`,
+    );
+    return { outcome: "kept", folders: recorded };
+  }
+
   try {
     await acquirePidLock(source, null, { ownerPid: process.pid });
   } catch (error) {
@@ -88,6 +112,7 @@ export async function migrateDefaultHome(
   try {
     // Another starter may have finished between the first check and the lock.
     if (await exists(target)) return { outcome: "not-needed" };
+    await removeUnlessDirectory(staging);
     ensurePrivateDirectory(staging);
     const staged = await stageHome(source, staging, options.onFileStaged);
     await verifyStagedFiles(source, staging, staged.files);
@@ -130,6 +155,37 @@ export async function migrateDefaultHome(
   }
 }
 
+async function foldersRecordedByPath(home: string): Promise<string[]> {
+  const recorded: string[] = [];
+  for (const folder of RECORDED_BY_PATH) {
+    if (await holdsFiles(path.join(home, folder))) recorded.push(folder);
+  }
+  return recorded;
+}
+
+/** Whether there is any file or link at or below `folder`. */
+async function holdsFiles(folder: string): Promise<boolean> {
+  const stats = await lstat(folder).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === "ENOENT" || error.code === "ENOTDIR") return null;
+    throw error;
+  });
+  if (!stats) return false;
+  if (!stats.isDirectory()) return true;
+  for (const name of await readdir(folder)) {
+    if (await holdsFiles(path.join(folder, name))) return true;
+  }
+  return false;
+}
+
+/**
+ * Clears a link or file where a staged folder belongs. Writing through a link would change, and
+ * later prune, whatever it points at.
+ */
+async function removeUnlessDirectory(target: string): Promise<void> {
+  const stats = await lstat(target).catch(() => null);
+  if (stats && !stats.isDirectory()) await rm(target, { force: true });
+}
+
 async function exists(file: string): Promise<boolean> {
   return (await lstat(file).catch(() => null)) !== null;
 }
@@ -169,6 +225,7 @@ async function stageHome(
       if (NOT_COPIED.test(child)) continue;
       if (entry.isDirectory()) {
         wanted.add(entry.name);
+        await removeUnlessDirectory(path.join(staging, child));
         await mkdir(path.join(staging, child), { recursive: true });
         await copyMode(path.join(source, child), path.join(staging, child));
         await visit(child);

@@ -44,7 +44,10 @@ Before a daemon starts, and only when no `*_HOME` variable is set, `~/.lyre-foun
 `~/.amble.migrating`, every file is compared, and one rename makes it `~/.amble`. The old folder is
 not changed. Worktrees, chat folders, plugins, add-ons and provider accounts are recorded by
 absolute path, so they stay where they are; `amble-migration.json` in the new home says where.
-A running earlier daemon, a full disk or a mismatch leaves the old home in use.
+
+A home holding Bot folders, uploads, plans, attachments or workspaces is not moved at all: chats,
+Bots and queued messages save the full path of those files. A running earlier daemon, a full disk
+or a mismatch also leaves the old home in use. File access rules cover the old home too.
 
 `scripts/old-names.json` lists the earlier names still in application code. No name may be added,
 and the ones people, devices or scripts can see must be gone 30 days after 0.2.10 is live in both
@@ -60,6 +63,17 @@ phone stores (`storesLiveOn` in that file).
   `lyre://`, which the released native module requires.
 - Session message types have an Amble spelling, used only when both sides announce it. Others
   keep receiving the earlier one.
+
+## Release notes for 0.2.10
+
+- **Do not delete `~/.lyre-foundation`.** Even after the move, Amble still uses folders inside it
+  (worktrees, chat folders, provider sign-ins, plugins), and your keys and old data stay there.
+- **Going back to 0.2.9** uses the old folder again. Chats, settings and other changes made in
+  0.2.10 are not in it. In the desktop app, window settings and sign-ins made after upgrading are
+  not carried back either.
+- **Opening a project renames its files.** `paseo.json` or `lyre.json` becomes `amble.json`, and
+  `.paseo/` or `.lyre/` becomes `.amble/`. Git shows this as a change for you to commit. Teammates
+  on 0.2.9 will not find the renamed files.
 
 ## Checks
 
