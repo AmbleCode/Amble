@@ -204,7 +204,7 @@ test("own phone pairing prepares a single invitation automatically and shares a 
   await waitFor(() =>
     expect(fixture.copy).toHaveBeenCalledWith(
       ownerLanInvitationLink({
-        kind: "lyre-owner-lan-enrollment-v1",
+        kind: "amble-owner-lan-enrollment-v1",
         offer: pin,
         code: "123456",
         permissions: [...DAEMON_PERMISSIONS],
@@ -660,7 +660,7 @@ test("the local code carries what the computer issued, even when the owner holds
   await waitFor(() =>
     expect(fixture.copy).toHaveBeenCalledWith(
       ownerLanInvitationLink({
-        kind: "lyre-owner-lan-enrollment-v1",
+        kind: "amble-owner-lan-enrollment-v1",
         offer: pin,
         code: "123456",
         permissions: issued,
