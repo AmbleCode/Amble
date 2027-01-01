@@ -1,7 +1,7 @@
-// Built-in sidebar rows, Git history and code safety warnings, in every supported locale.
+// Built-in footer rows, Git history and code safety warnings, in every supported locale.
 export const builtInToolsResources = {
   en: {
-    section: "Sidebar and tabs",
+    section: "Tabs",
     computer: { title: "CPU, memory and disk", cpu: "CPU", memory: "Memory", disk: "Disk" },
     replyCosts: {
       title: "Reply costs",
@@ -18,7 +18,7 @@ export const builtInToolsResources = {
     },
   },
   ar: {
-    section: "الشريط الجانبي وعلامات التبويب",
+    section: "علامات التبويب",
     computer: {
       title: "المعالج والذاكرة والقرص",
       cpu: "المعالج",
@@ -40,7 +40,7 @@ export const builtInToolsResources = {
     },
   },
   es: {
-    section: "Barra lateral y pestañas",
+    section: "Pestañas",
     computer: { title: "CPU, memoria y disco", cpu: "CPU", memory: "Memoria", disk: "Disco" },
     replyCosts: {
       title: "Coste de respuestas",
@@ -60,7 +60,7 @@ export const builtInToolsResources = {
     },
   },
   fr: {
-    section: "Barre latérale et onglets",
+    section: "Onglets",
     computer: { title: "CPU, mémoire et disque", cpu: "CPU", memory: "Mémoire", disk: "Disque" },
     replyCosts: {
       title: "Coût des réponses",
@@ -80,7 +80,7 @@ export const builtInToolsResources = {
     },
   },
   ja: {
-    section: "サイドバーとタブ",
+    section: "タブ",
     computer: { title: "CPU・メモリ・ディスク", cpu: "CPU", memory: "メモリ", disk: "ディスク" },
     replyCosts: {
       title: "返信のコスト",
@@ -97,7 +97,7 @@ export const builtInToolsResources = {
     },
   },
   ko: {
-    section: "사이드바와 탭",
+    section: "탭",
     computer: { title: "CPU, 메모리, 디스크", cpu: "CPU", memory: "메모리", disk: "디스크" },
     replyCosts: {
       title: "답변 비용",
@@ -114,7 +114,7 @@ export const builtInToolsResources = {
     },
   },
   "pt-BR": {
-    section: "Barra lateral e abas",
+    section: "Abas",
     computer: { title: "CPU, memória e disco", cpu: "CPU", memory: "Memória", disk: "Disco" },
     replyCosts: {
       title: "Custo das respostas",
@@ -134,7 +134,7 @@ export const builtInToolsResources = {
     },
   },
   ru: {
-    section: "Боковая панель и вкладки",
+    section: "Вкладки",
     computer: { title: "ЦП, память и диск", cpu: "ЦП", memory: "Память", disk: "Диск" },
     replyCosts: {
       title: "Стоимость ответов",
@@ -151,7 +151,7 @@ export const builtInToolsResources = {
     },
   },
   uk: {
-    section: "Бічна панель і вкладки",
+    section: "Вкладки",
     computer: { title: "ЦП, пам’ять і диск", cpu: "ЦП", memory: "Пам’ять", disk: "Диск" },
     replyCosts: {
       title: "Вартість відповідей",
@@ -171,7 +171,7 @@ export const builtInToolsResources = {
     },
   },
   "zh-CN": {
-    section: "侧边栏和标签页",
+    section: "标签页",
     computer: { title: "CPU、内存和磁盘", cpu: "CPU", memory: "内存", disk: "磁盘" },
     replyCosts: {
       title: "回复费用",

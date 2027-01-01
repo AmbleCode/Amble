@@ -10,6 +10,10 @@
     {
       "pattern": "^PASEO-LICENSE",
       "reason": "Licence and attribution notices for Paseo code."
+    },
+    {
+      "pattern": "^(process\\.env\\.)?(AMBLE_)?INHERIT_PASEO_ENV$|^(PASEO_OWNED_SETTINGS|dropPaseoOwnedSettings|isPaseoInstalled|paseoInstalled)$",
+      "reason": "Keeps a separately installed Paseo, another product, from moving Amble's data or port."
     }
   ],
   "expiring": [

@@ -5,7 +5,12 @@ import { readAmbleEnv } from "../../../../utils/amble-env.js";
 
 import type { StreamingTranscriptionSession } from "../../speech-provider.js";
 import type { TurnDetectionSession } from "../../turn-detection-provider.js";
-import { getLocalSpeechModelDir, type LocalSttModelId, type LocalTtsModelId } from "./models.js";
+import {
+  getLocalSpeechModelDir,
+  getLocalSpeechModelReadiness,
+  type LocalSttModelId,
+  type LocalTtsModelId,
+} from "./models.js";
 import { getLocalSttEngine } from "./sherpa/model-catalog.js";
 import { SherpaOfflineRecognizerEngine } from "./sherpa/sherpa-offline-recognizer.js";
 import type { SherpaOnnxNodeModule } from "./sherpa/sherpa-onnx-node-loader.js";
@@ -16,6 +21,8 @@ import {
   type KokoroModelId,
   type KokoroTTS,
 } from "./kokoro/index.js";
+import { PiperTTS } from "./piper/tts.js";
+import { isPiperModelId } from "./piper/voices.js";
 import { SherpaOnnxParakeetSTT } from "./sherpa/sherpa-parakeet-stt.js";
 import {
   ensureSileroVadModel,
@@ -103,7 +110,7 @@ export class LocalSpeechWorkerRuntime {
 
   private readonly sttEngines = new Map<string, LocalSttEngine>();
   private readonly sttProviders = new Map<string, SherpaOnnxParakeetSTT>();
-  private readonly ttsProviders = new Map<string, KokoroTTS>();
+  private readonly ttsProviders = new Map<string, KokoroTTS | PiperTTS>();
   private readonly sessions = new Map<
     string,
     StreamingTranscriptionSession | TurnDetectionSession
@@ -267,17 +274,36 @@ export class LocalSpeechWorkerRuntime {
   private async getTtsProvider(
     modelsDir: string,
     config: LocalSpeechWorkerConfig,
-  ): Promise<KokoroTTS> {
+  ): Promise<KokoroTTS | PiperTTS> {
     const key = ttsKey(modelsDir, config);
     const existing = this.ttsProviders.get(key);
     if (existing) {
       return existing;
     }
-    const selected = ttsModelId(config);
-    let preset: KokoroModelId = selected;
+    let selected = ttsModelId(config);
+    let speakerId = config.voiceTtsSpeakerId;
+    if (isPiperModelId(selected)) {
+      const modelDir = getLocalSpeechModelDir(modelsDir, selected);
+      if ((await getLocalSpeechModelReadiness(modelsDir, selected)).status === "ready") {
+        const piper = new PiperTTS({
+          modelId: selected,
+          modelDir,
+          modelsDir,
+          speed: config.voiceTtsSpeed,
+        });
+        this.ttsProviders.set(key, piper);
+        return piper;
+      }
+      this.logger.warn(
+        { modelId: selected },
+        "Selected voice is not installed; speaking with the shipped Kokoro model",
+      );
+      selected = KOKORO_FALLBACK_MODEL;
+      speakerId = undefined;
+    }
+    let preset = selected as KokoroModelId;
     // Kokoro runs through onnxruntime-node, which takes full paths.
     let modelDir = getLocalSpeechModelDir(modelsDir, selected);
-    let speakerId = config.voiceTtsSpeakerId;
     // Readiness hashes the model once per process, so the always-installed default skips the check
     // and keeps its first-utterance latency. A newer model that was never downloaded falls back to
     // the shipped voice instead of failing the utterance.

@@ -5,6 +5,8 @@ import {
   listProviderCopies,
   newInstanceConfig,
   readBaseProviderId,
+  createCustomCommandId,
+  newCustomCommandConfig,
 } from "./instance";
 
 const taken = (...ids: string[]) => new Set(ids);
@@ -82,5 +84,21 @@ describe("listProviderCopies", () => {
     expect(listProviderCopies(entries, configured)).toEqual([
       { provider: "claude-work", extends: "claude" },
     ]);
+  });
+});
+
+describe("a custom command provider", () => {
+  it("never takes a registry ID or the ACP base", () => {
+    expect(createCustomCommandId("Goose", [], ["goose"])).toBe("goose-2");
+    expect(createCustomCommandId("acp", [], [])).toBe("acp-2");
+    expect(createCustomCommandId("My agent", ["my-agent"], [])).toBe("my-agent-2");
+  });
+
+  it("is an ACP entry started by the typed command", () => {
+    expect(newCustomCommandConfig(" My agent ", ["my-agent", "--acp"])).toEqual({
+      extends: "acp",
+      label: "My agent",
+      command: ["my-agent", "--acp"],
+    });
   });
 });

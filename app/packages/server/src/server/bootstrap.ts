@@ -71,7 +71,9 @@ import {
 import {
   createExternalConnectorRoutes,
   createExternalConnectorWellKnownRoutes,
+  isPublicConnectorRequest,
 } from "../features/agent-session/bots/external-connector/http.js";
+import { createConnectorLocalAccess } from "../features/agent-session/bots/external-connector/local-listener.js";
 import {
   ExternalConnectorService,
   type ExternalConnectorService as ExternalConnectorServiceType,
@@ -1863,10 +1865,15 @@ async function assembleAmbleDaemon({
 
   // Host allowlist / DNS rebinding protection (vite-like semantics).
   // Validate the accepted connection so extra TCP listeners also enforce the allowlist.
+  // The one addition: the Amble Connector's own routes accept the public origin saved for them.
+  let externalBotsService: ExternalConnectorServiceType | undefined;
   app.use((req, res, next) => {
     if (req.socket.localPort !== undefined) {
       const hostHeader = typeof req.headers.host === "string" ? req.headers.host : undefined;
-      if (!isHostnameAllowed(hostHeader, configuredHostnames)) {
+      if (
+        !isHostnameAllowed(hostHeader, configuredHostnames) &&
+        !isPublicConnectorRequest(externalBotsService, { path: req.path, hostHeader })
+      ) {
         res.status(403).json({ error: "Invalid Host header" });
         return;
       }
@@ -1924,7 +1931,6 @@ async function assembleAmbleDaemon({
     handleTerminalActivityRequest,
   );
 
-  let externalBotsService: ExternalConnectorServiceType | undefined;
   app.use(createExternalConnectorWellKnownRoutes(() => externalBotsService));
 
   // Serve the bundled browser web UI when enabled. Mounted after host/CORS
@@ -3422,6 +3428,11 @@ async function assembleAmbleDaemon({
   externalBotsService = new ExternalConnectorService({
     directory: path.join(config.paseoHome, "external-bots"),
     logger,
+    localAccess: createConnectorLocalAccess({
+      service: () => externalBotsService,
+      getDaemonAddress: () => (boundListenTarget?.type === "tcp" ? boundListenTarget : null),
+      logger,
+    }),
     onQuestion: (question) =>
       logger.info(
         { questionId: question.id, botId: question.botId },

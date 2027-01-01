@@ -4,6 +4,7 @@
 // Owns the "Use my real browser profile" consent: off by default, owner-only, one shared
 // browser per Amble data directory, and revoking consent stops the browser and deletes the
 // copies of cookies and logins.
+import { promises as fs } from "node:fs";
 import path from "node:path";
 import {
   browserLabel,
@@ -14,7 +15,7 @@ import {
   type BrowserEnvironment,
   type ChromiumKey,
 } from "./browsers.js";
-import type { LaunchedBrowser } from "./launcher.js";
+import { closeLeftoverBrowser, type LaunchedBrowser } from "./launcher.js";
 import {
   cleanupRealProfileSnapshots,
   snapshotRealProfile,
@@ -58,9 +59,13 @@ export class RealProfileService {
 
   /** Called when the setting is turned off: stop the browser and delete the copies. */
   revoke(): Promise<void> {
+    return this.serialize(() => this.revokeNow());
+  }
+
+  /** At startup: delete copies that a crash or a failed delete left after the setting went off. */
+  sweep(): Promise<void> {
     return this.serialize(async () => {
-      await this.stopNow();
-      await cleanupRealProfileSnapshots(this.options.snapshotRoot);
+      if (!(await this.options.isEnabled())) await this.revokeNow();
     });
   }
 
@@ -80,16 +85,25 @@ export class RealProfileService {
     await current?.handle.stop();
   }
 
+  private async revokeNow() {
+    await this.stopNow();
+    const copies = await fs.readdir(this.options.snapshotRoot).catch(() => []);
+    for (const name of copies) {
+      await closeLeftoverBrowser(path.join(this.options.snapshotRoot, name));
+    }
+    await cleanupRealProfileSnapshots(this.options.snapshotRoot);
+  }
+
   private async ensureNow(): Promise<RealProfileResult> {
     if (!(await this.options.isEnabled())) {
-      await this.stopNow();
-      await cleanupRealProfileSnapshots(this.options.snapshotRoot);
+      await this.revokeNow();
       return {
         ok: false,
         code: "REAL_PROFILE_DISABLED",
         message: "Using your real browser profile is turned off.",
       };
     }
+    if (this.running?.handle.exited?.()) await this.stopNow();
     if (this.running) {
       return {
         ok: true,
@@ -127,6 +141,7 @@ export class RealProfileService {
       };
     }
     const copyDir = path.join(this.options.snapshotRoot, detected);
+    await closeLeftoverBrowser(copyDir);
     const snapshot = await snapshotRealProfile({
       browserLabel: label,
       sourceDir,

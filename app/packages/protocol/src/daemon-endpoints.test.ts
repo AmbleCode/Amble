@@ -13,6 +13,7 @@ import {
   serializeConnectionUri,
   serializeConnectionUriForStorage,
   shouldUseTlsForDefaultHostedRelay,
+  relayRequiresPaidPlan,
 } from "./daemon-endpoints.js";
 
 describe("connection URI parsing", () => {
@@ -349,5 +350,30 @@ describe("relay connection URI security mode", () => {
     "relay://relay.example.com:443/srv_test?key=k&route=rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq&route=rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq",
   ])("rejects invalid route parameter in %s", (badUri) => {
     expect(() => parseRelayConnectionUri(badUri)).toThrow();
+  });
+});
+
+describe("relayRequiresPaidPlan", () => {
+  const offer = { serverId: "srv_test", relay: { endpoint: "relay.test:443" } };
+
+  test("asks the relay over HTTPS and reports only a 402", async () => {
+    const urls: string[] = [];
+    const answer = (status: number) =>
+      (async (url: string) => {
+        urls.push(url);
+        return { status };
+      }) as unknown as typeof fetch;
+
+    expect(await relayRequiresPaidPlan(offer, answer(402))).toBe(true);
+    expect(await relayRequiresPaidPlan(offer, answer(426))).toBe(false);
+    expect(urls[0]).toBe("https://relay.test/ws?serverId=srv_test&role=client&v=2");
+  });
+
+  test("says nothing about the plan when the relay cannot be reached", async () => {
+    const offline = (async () => {
+      throw new Error("offline");
+    }) as unknown as typeof fetch;
+
+    expect(await relayRequiresPaidPlan(offer, offline)).toBe(false);
   });
 });

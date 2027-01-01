@@ -1,7 +1,11 @@
 import type { AgentPromptInput } from "../../../server/agent/agent-sdk-types.js";
 import { ImageInputError } from "./errors.js";
-import { preflightImages, type InputImage } from "./preflight.js";
-import { NativeImageWorker, type ImageDecodeWorker } from "./worker-process.js";
+import type { InputImage } from "./preflight.js";
+
+/** An extra check a composition may add. The host installs none, as in Paseo. */
+export interface ImageDecodeWorker {
+  validate(images: readonly InputImage[], signal: AbortSignal): Promise<void>;
+}
 
 export interface ImageValidationOptions {
   signal?: AbortSignal;
@@ -18,12 +22,16 @@ export function hasPromptImages(
   return Array.isArray(prompt) && prompt.some((block) => block.type === "image");
 }
 
-/** Host-owned validation with independently bounded workers. This receipt concerns bytes only, never consent or authority. */
+/**
+ * Freezes the prompt's bytes and rechecks authority before provider dispatch. It does not decode or
+ * reject pictures: resizing and size limits belong to `preprocessImages`, and the provider judges
+ * the bytes. This receipt concerns bytes only, never consent or authority.
+ */
 export class HostImageValidator implements ImagePromptValidator {
   private readonly lifetime = new AbortController();
   private readonly validated = new WeakSet<AgentPromptInput & object>();
 
-  constructor(private readonly worker: ImageDecodeWorker = new NativeImageWorker()) {}
+  constructor(private readonly worker?: ImageDecodeWorker) {}
 
   async validate(
     prompt: AgentPromptInput,
@@ -48,18 +56,7 @@ export class HostImageValidator implements ImagePromptValidator {
       return copy;
     });
     Object.freeze(snapshot);
-    preflightImages(images);
-    try {
-      await this.worker.validate(images, signal);
-    } catch (error) {
-      // Structural preflight already checked type, bounds and dimensions. A host without the
-      // native decoder still accepts those images instead of failing every picture.
-      if (
-        !(error instanceof ImageInputError) ||
-        error.code !== "IMAGE_ATTACHMENT_VALIDATION_UNSUPPORTED"
-      )
-        throw error;
-    }
+    await this.worker?.validate(images, signal);
     if (signal.aborted) throw new ImageInputError("IMAGE_ATTACHMENT_VALIDATION_CANCELED");
     options.assertCanRun?.();
     this.validated.add(snapshot);

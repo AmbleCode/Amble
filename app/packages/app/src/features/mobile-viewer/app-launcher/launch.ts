@@ -1,7 +1,6 @@
 import { diagnosticCodeFor } from "@/utils/diagnostic-codes";
 import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
 import type { PreviewClient } from "@/features/app-development/app-preview";
-import { recordDeviceError } from "@/features/diagnostics/error-history/record";
 
 export interface AppLaunchTarget {
   serverId: string;
@@ -145,14 +144,6 @@ export function createAppLauncher({ start }: AppLauncherDependencies) {
       } catch (error) {
         if (!isActive()) return { status: "cancelled" };
         const message = describeLaunchFailure(error);
-        recordDeviceError({
-          code: failureCode(error),
-          deviceKind: "host",
-          deviceId: `host:${input.serverId}`,
-          deviceLabel: input.serverId,
-          workspaceId: input.workspaceId,
-          context: { serverId: input.serverId },
-        });
         report({ phase: "error", message });
         return { status: "error", message };
       }

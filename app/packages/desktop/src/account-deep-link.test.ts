@@ -33,3 +33,7 @@ describe("account return deep link parsing", () => {
     expect(hasAccountReturnDeepLink(["app.exe", "--flag", "/tmp/project"])).toBe(false);
   });
 });
+
+it("accepts the slash Windows adds before the fragment", () => {
+  expect(isAccountReturnDeepLink("lyre://account/#signed-in")).toBe(true);
+});

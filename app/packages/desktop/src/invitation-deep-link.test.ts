@@ -52,3 +52,14 @@ describe("invitation deep link parsing", () => {
     expect(parseInvitationDeepLinkFromArgv(["app.exe", "--flag", "/tmp/project"])).toBeNull();
   });
 });
+
+it("reads a link the way Windows hands it over", () => {
+  expect(parseInvitationDeepLink("lyre://pair/#offer=abc")).toBe("lyre://pair#offer=abc");
+  expect(parseInvitationDeepLinkFromArgv(["Amble.exe", "amble://preview/#invite=abc"])).toBe(
+    "amble://preview#invite=abc",
+  );
+  expect(parseInvitationDeepLink("lyre://owner-lan/#invite=abc")).toBe(
+    "lyre://owner-lan#invite=abc",
+  );
+  expect(parseInvitationDeepLink("lyre://other/#offer=abc")).toBeNull();
+});

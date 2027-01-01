@@ -20,6 +20,7 @@ import { useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
 import { PairDeviceModal } from "@/devices";
 import { MobileHostCard, MobileHostPickerSheet } from "@/features/navigation/product-navigation";
 import { CommunityLinks } from "@/components/community-links";
+import { StartTiles, useHasNoProjects } from "@/features/navigation/start-screen";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useMobileHostSelection } from "@/stores/mobile-host-selection-store";
 import {
@@ -193,6 +194,19 @@ export function LibraryScreen() {
   const handleOpenPairDevice = useCallback(() => setIsPairDeviceOpen(true), []);
   const handleClosePairDevice = useCallback(() => setIsPairDeviceOpen(false), []);
 
+  const hasNoProjects = useHasNoProjects();
+  const startTiles = useMemo(
+    () =>
+      hasNoProjects ? (
+        <StartTiles
+          onAddProject={handleCreateProject}
+          onSetupProviders={handleSetupProviders}
+          onPairDevice={localServerId ? handleOpenPairDevice : null}
+        />
+      ) : undefined,
+    [hasNoProjects, handleCreateProject, handleSetupProviders, handleOpenPairDevice, localServerId],
+  );
+
   const handleAddHost = useCallback(() => {
     closeMobileSidebar();
     if (studio) {
@@ -352,6 +366,7 @@ export function LibraryScreen() {
         chatComposer={chatComposer}
         chatComposerFullscreen={Boolean(chatComposer) && chatComposerFullscreen}
         noComputerActions={noComputerActions}
+        startTiles={startTiles}
         onSetupProviders={handleSetupProviders}
         onPairDevice={localServerId ? handleOpenPairDevice : null}
         onOpenProject={handleOpenProject}

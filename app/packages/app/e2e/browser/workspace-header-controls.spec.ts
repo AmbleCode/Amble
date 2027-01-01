@@ -79,12 +79,10 @@ test("projects without an app keep setup in More", async ({ page, withWorkspace 
   // The desktop header offers Share (builds and videos) even without an app, so it
   // appears once the host reports its features; the phone keeps it in More.
   await expect(headerShare).toHaveText("Share");
-  await expect(page.getByTestId("workspace-preview-picker")).toHaveCount(0);
   await expect(page.getByTestId("workspace-run-command")).toHaveCount(0);
   await page.getByTestId("workspace-header-menu-trigger").click();
   await expect(page.getByTestId("workspace-header-menu")).toBeVisible();
   await expect(page.getByTestId("workspace-header-menu")).not.toContainText("Edit scripts");
-  await expect(page.getByTestId("workspace-header-previews")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await page.screenshot({ path: testInfo.outputPath("desktop-share-header.png") });
   await page.setViewportSize({ width: 360, height: 800 });
@@ -99,7 +97,6 @@ test("projects without an app keep setup in More", async ({ page, withWorkspace 
   // Share also lists builds and videos, so it is offered without an app.
   await expect(menuShare).toHaveText("Share");
   await expect(menu).not.toContainText("Edit scripts");
-  await expect(page.getByTestId("workspace-header-previews")).toHaveCount(0);
   await expect(page.getByTestId("workspace-header-copy-path")).toBeVisible();
   await page.screenshot({
     path: testInfo.outputPath("mobile-share-menu.png"),
@@ -109,6 +106,5 @@ test("projects without an app keep setup in More", async ({ page, withWorkspace 
   await expect(menu).toBeHidden();
   await page.setViewportSize({ width: 1280, height: 800 });
   await expect(headerShare).toHaveText("Share");
-  await expect(page.getByTestId("workspace-preview-picker")).toHaveCount(0);
   await expect(page.getByTestId("workspace-run-command")).toHaveCount(0);
 });

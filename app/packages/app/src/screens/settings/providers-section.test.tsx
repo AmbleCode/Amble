@@ -83,9 +83,34 @@ vi.mock("@/stores/session-store", () => ({
 }));
 
 // Only the row summary is used here; the rest of the module is the provider settings screens.
-vi.mock("@/provider-settings", async () => ({
-  ...(await vi.importActual<object>("@/provider-settings/internal/row-summary")),
-  ProviderCopiesSection: () => null,
+// The modal's own steps and tabs have their own suite; here it shows the registry step's content.
+vi.mock("@/provider-settings", async () => {
+  const { AdaptiveModalSheet } = await import("@/components/adaptive-modal-sheet");
+  return {
+    ...(await vi.importActual<object>("@/provider-settings/internal/row-summary")),
+    ProviderCopiesSection: () => null,
+    AddProviderModal: ({
+      registry,
+      onClose,
+    }: {
+      registry: React.ReactNode;
+      onClose: () => void;
+    }) => (
+      <AdaptiveModalSheet
+        visible
+        header={{ title: "Add provider" }}
+        onClose={onClose}
+        testID="host-page-add-provider-card"
+      >
+        {registry}
+      </AdaptiveModalSheet>
+    ),
+  };
+});
+
+vi.mock("@/features/providers/ag-ui-settings", () => ({
+  useRemoteAgentsClient: () => null,
+  RemoteAgents: () => null,
 }));
 
 vi.mock("@/features/models/remote-models", () => ({
@@ -94,6 +119,7 @@ vi.mock("@/features/models/remote-models", () => ({
 
 vi.mock("@/features/providers/provider-setup", () => ({
   LocalModelHelp: () => <button type="button">Set up a local model</button>,
+  useLocalModels: () => ({ open: () => {}, sheets: null }),
   ProviderSetupSheet: ({ provider }: { provider: string }) => (
     <div data-testid="setup-provider">{provider}</div>
   ),
@@ -931,18 +957,9 @@ describe("ProvidersSection", () => {
     expect(container?.querySelector('[data-testid="routing-model-providers"]')).toBeNull();
   });
 
-  it("keeps the profiles row and Local models in one card", () => {
-    act(() =>
-      root?.render(
-        <ToastApiProvider api={toastApi}>
-          <AgentSoftwareSection serverId="server-1">
-            <div data-testid="profiles-row" />
-          </AgentSoftwareSection>
-        </ToastApiProvider>,
-      ),
-    );
+  it("keeps Local models in its own card under the agent list", () => {
+    render();
     const card = container!.querySelector('[data-testid="host-page-provider-links"]')!;
-    expect(card.querySelector('[data-testid="profiles-row"]')).not.toBeNull();
     expect(card.textContent).toContain("Set up a local model");
   });
 
