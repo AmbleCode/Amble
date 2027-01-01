@@ -81,6 +81,8 @@ interface SplitContainerProps {
    * place of its tab rail; above a split it carries workspace controls only.
    */
   renderCompactHeader: (paneTabs: WorkspaceCompactHeaderTabs | null) => ReactNode;
+  /** The edge the Explorer dock sits on; the main column gives up that window corner. */
+  explorerSide: "left" | "right";
   workspace: WorkspaceRef;
   isWorkspaceFocused: boolean;
   uiTabs: WorkspaceTab[];
@@ -105,7 +107,7 @@ interface SplitContainerProps {
   onExitFocusMode: () => void;
 }
 
-interface SplitNodeViewProps extends Omit<SplitContainerProps, "layout"> {
+interface SplitNodeViewProps extends Omit<SplitContainerProps, "layout" | "explorerSide"> {
   node: SplitNode;
   uiTabs: WorkspaceTab[];
   focusedPaneId: string | null;
@@ -149,6 +151,7 @@ const EMPTY_SPLIT_SIZES: number[] = [];
 
 export function SplitContainer({
   layout,
+  explorerSide,
   workspace,
   isWorkspaceFocused,
   uiTabs,
@@ -231,7 +234,10 @@ export function SplitContainer({
     : null;
   const mainColumnWindowChromeCorners =
     !compact && !focusModeEnabled && explorerPane && !explorerPane.hidden
-      ? removeWindowChromeCorner(inheritedWindowChromeCorners, "top-right")
+      ? removeWindowChromeCorner(
+          inheritedWindowChromeCorners,
+          explorerSide === "left" ? "top-left" : "top-right",
+        )
       : inheritedWindowChromeCorners;
   const mainColumnStyle = styles.mainColumn;
   const renderRoot = useMemo(() => wrapRootPaneForStableMount(splitRoot.root), [splitRoot.root]);
