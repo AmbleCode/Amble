@@ -2,7 +2,7 @@
 // Modified by Amble: observe bounded setup quiescence before replica performance measurement.
 import { expect, type Page } from "@playwright/test";
 
-const DATABASE_NAME = "paseo-replica-row-store";
+const DATABASE_NAME = "amble-replica-row-store";
 const STORE_NAME = "rows";
 const SINGLETON_ID = "singleton";
 

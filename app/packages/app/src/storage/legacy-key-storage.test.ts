@@ -4,6 +4,7 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
   default: { getItem: vi.fn(), setItem: vi.fn(), removeItem: vi.fn() },
 }));
 
+import { renamedWebStorage } from "./legacy-key-fallback";
 import { legacyStorageKey, previousStorageKeys, withLegacyKeyFallback } from "./legacy-key-storage";
 
 function memory(initial: Record<string, string> = {}) {
@@ -125,4 +126,28 @@ describe("Bots device keys renamed in 0.2.4", () => {
     const storage = withLegacyKeyFallback(memory());
     expect(await storage.getItem(next)).toBeNull();
   });
+});
+
+it("reads a dotted key saved under the former name, copies it, and removes both", async () => {
+  const values = new Map([["lyre.account.example.test.refresh", "token"]]);
+  const storage = renamedWebStorage({
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => void values.set(key, value),
+    removeItem: (key) => void values.delete(key),
+  });
+  expect(storage.getItem("amble.account.example.test.refresh")).toBe("token");
+  expect([...values.keys()]).toEqual([
+    "lyre.account.example.test.refresh",
+    "amble.account.example.test.refresh",
+  ]);
+  storage.removeItem("amble.account.example.test.refresh");
+  expect(storage.getItem("amble.account.example.test.refresh")).toBeNull();
+});
+
+it("maps only the dotted keys that were renamed", () => {
+  expect(previousStorageKeys("amble.client.signing-identity.v1")).toEqual([
+    "lyre.client.signing-identity.v1",
+  ]);
+  expect(previousStorageKeys('amble.file-draft.v1:["h"]')).toEqual(['lyre.file-draft.v1:["h"]']);
+  expect(previousStorageKeys("amble.studio")).toEqual([]);
 });
