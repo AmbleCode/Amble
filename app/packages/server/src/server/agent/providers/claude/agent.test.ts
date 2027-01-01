@@ -3553,6 +3553,28 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
     }
   });
 
+  const LISTING_CHILD_IMPORTS = `
+            import { deepStrictEqual } from "node:assert";
+            import { ClaudeAgentClient } from ${JSON.stringify(new URL("./agent.ts", import.meta.url).href)};
+            import pino from ${JSON.stringify(import.meta.resolve("pino"))};
+        `;
+  let heapMeasurement: Promise<number> | undefined;
+  /** What loading the modules alone retains. Measured once: each child compiles them afresh. */
+  function loadedListingHeap(): Promise<number> {
+    heapMeasurement ??= promisify(execFile)(process.execPath, [
+      "--expose-gc",
+      "--import",
+      import.meta.resolve("tsx"),
+      "--input-type=module",
+      "--eval",
+      `${LISTING_CHILD_IMPORTS}
+            globalThis.gc();
+            console.log(process.memoryUsage().heapUsed);
+          `,
+    ]).then(({ stdout }) => Number(stdout));
+    return heapMeasurement;
+  }
+
   test.each([
     { providers: 1, requestsPerProvider: 4 },
     { providers: 5, requestsPerProvider: 3 },
@@ -3591,27 +3613,10 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
           await transcript.close();
         }
 
-        const childImports = `
-            import { deepStrictEqual } from "node:assert";
-            import { ClaudeAgentClient } from ${JSON.stringify(new URL("./agent.ts", import.meta.url).href)};
-            import pino from ${JSON.stringify(import.meta.resolve("pino"))};
-        `;
-        // Cap the listing at its own budget on top of what loading the modules retains. A fixed
-        // cap also counted the module graph, which grows with unrelated imports.
-        const { stdout: loadedHeap } = await promisify(execFile)(process.execPath, [
-          "--expose-gc",
-          "--import",
-          import.meta.resolve("tsx"),
-          "--input-type=module",
-          "--eval",
-          `${childImports}
-            globalThis.gc();
-            console.log(process.memoryUsage().heapUsed);
-          `,
-        ]);
+        const loadedHeap = await loadedListingHeap();
         // Well under the 128 MiB transcript, so loading a whole history still runs out of heap.
         const listingBudgetMiB = 64;
-        const heapCapMiB = Math.ceil(Number(loadedHeap) / (1024 * 1024)) + listingBudgetMiB;
+        const heapCapMiB = Math.ceil(loadedHeap / (1024 * 1024)) + listingBudgetMiB;
 
         const { stdout } = await promisify(execFile)(
           process.execPath,
@@ -3621,7 +3626,7 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
             import.meta.resolve("tsx"),
             "--input-type=module",
             "--eval",
-            `${childImports}
+            `${LISTING_CHILD_IMPORTS}
             import { mkdir, symlink } from "node:fs/promises";
             import path from "node:path";
             const clients = [];
@@ -3643,7 +3648,13 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
           `,
           ],
           { timeout: 20_000 },
-        );
+        ).catch((error: Error & { code?: number; signal?: string; stderr?: string }) => {
+          // This has failed with no output on a loaded Windows PC; say how the child ended.
+          throw new Error(
+            `listing child exited with code ${error.code}, signal ${error.signal}, heap cap ${heapCapMiB} MiB: ${error.stderr?.slice(-2000)}`,
+            { cause: error },
+          );
+        });
 
         expect(JSON.parse(stdout)).toEqual([
           {
@@ -3659,6 +3670,8 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
         await removeTempDir(configDir);
       }
     },
+    // Two cold child processes compile the module graph, 11-14 s each on a busy Windows PC.
+    120_000,
   );
 
   test("keeps metadata and UTF-8 across read chunk boundaries", async () => {
