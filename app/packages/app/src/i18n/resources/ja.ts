@@ -541,6 +541,13 @@ export const ja: TranslationResources = {
         noTranscript: "文字起こしが返されませんでした。再試行をタップしてください。",
       },
 
+      kept: "録音は保持されています。",
+
+      saveRecording: "録音を保存",
+      microphoneBusy: "マイクはすでに録音中です。",
+      notSaved: "録音をこの端末に保存できません。",
+      muteOtherSound: "音声入力中はほかの音をミュート",
+
       liveStarted: "Dictating. Words appear in the message as they are recognised.",
       liveDone: "Dictation added {{count}} words.",
       liveDone_one: "Dictation added {{count}} word.",

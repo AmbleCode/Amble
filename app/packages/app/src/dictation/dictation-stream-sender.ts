@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { generateMessageId } from "@/types/stream";
 import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
 import { i18n } from "@/i18n/i18next";
@@ -119,6 +120,17 @@ export class DictationStreamSender {
 
   hasSegments(): boolean {
     return this.segments.length > 0;
+  }
+
+  /** The recorded audio itself, for keeping or saving it. */
+  getSegments(): string[] {
+    return this.segments;
+  }
+
+  /** Takes back a kept recording. Nothing is sent until the user retries. */
+  loadSegments(segments: string[]): void {
+    this.resetStreamForReplay();
+    this.segments = segments;
   }
 
   clearAll(): void {

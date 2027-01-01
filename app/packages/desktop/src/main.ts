@@ -194,6 +194,10 @@ import {
   registerExternalQuitSignals,
   stopDesktopManagedDaemonOnQuitIfNeeded,
 } from "./daemon/quit-lifecycle.js";
+import {
+  createSystemOutputMuteController,
+  registerOutputMuteWindow,
+} from "./features/output-mute/index.js";
 import { runDesktopStartup } from "./desktop-startup.js";
 import { BrowserKeyboard } from "./features/browser-access/browser-keyboard/index.js";
 import {
@@ -292,6 +296,7 @@ const UPDATE_QUIT_DEADLINE_MS = 5_000;
 const pendingBrowserWindowOpenRequests = new PendingBrowserWindowOpenRequests();
 const internalNavigationInbox = new InternalNavigationInbox<PaseoInternalLinkTarget>();
 const desktopAttachments = createDesktopAttachmentManager();
+const outputMute = createSystemOutputMuteController({ platform: process.platform });
 
 // A second-instance launch can arrive before the packaged protocol handler,
 // IPC handlers, and first window exist. Wait for full bootstrap, not just
@@ -1300,6 +1305,7 @@ async function createWindow(
   const untrackWindow = trackAppWindow(mainWindow, Boolean(options.detachedTabToken));
   ownedDesktopWindows.add(mainWindow);
   desktopAttachments.registerWindow(webContentsId);
+  registerOutputMuteWindow(mainWindow.webContents, outputMute);
   features.localTransport.registerTransportWindow(mainWindow.webContents);
   try {
     options.onCreated?.(webContentsId);
@@ -1910,6 +1916,7 @@ async function bootstrap(): Promise<void> {
   });
   features.daemonManager.registerDaemonManager(isTrustedAppRequest, {
     attachments: desktopAttachments,
+    outputMute,
   });
   // The pet, the live card and other app windows reach the daemon too, not only main windows.
   app.on("browser-window-created", (_event, win) =>
@@ -2286,6 +2293,8 @@ const quitLifecycle = createQuitLifecycle({
     });
   },
   stopDesktopManagedDaemonIfNeeded: async () => {
+    // Quitting mid-dictation must not leave the computer muted.
+    await outputMute.restoreAll();
     let confirmed = false;
     try {
       await ensureFeatures();
