@@ -106,6 +106,18 @@ export function RepositoryGraph({
     ),
     [rows, width, state.selectedCommitSha, select],
   );
+  const empty = useMemo(
+    () => <RepositoryMessage message={t("workspaceChrome.panels.repository.noCommits")} />,
+    [t],
+  );
+  const footer = useMemo(
+    () => (
+      <Text style={[styles.muted, styles.footer]}>
+        {t("builtInTools.branchGraph.limit", { total: COMMIT_LIMIT })}
+      </Text>
+    ),
+    [t],
+  );
   return (
     <View style={styles.container} testID="repository-history">
       {railHeader}
@@ -128,14 +140,8 @@ export function RepositoryGraph({
           renderItem={renderRow}
           getItemLayout={rowLayout}
           testID="repository-graph"
-          ListEmptyComponent={
-            <RepositoryMessage message={t("workspaceChrome.panels.repository.noCommits")} />
-          }
-          ListFooterComponent={
-            <Text style={[styles.muted, styles.footer]}>
-              {t("builtInTools.branchGraph.limit", { total: COMMIT_LIMIT })}
-            </Text>
-          }
+          ListEmptyComponent={empty}
+          ListFooterComponent={footer}
         />
       ) : (
         <RepositoryMessage

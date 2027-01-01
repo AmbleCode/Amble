@@ -1820,6 +1820,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/stores/sidebar-view-store.ts`
 - `packages/app/src/stores/workspace-draft-submission-store.ts`
 - `packages/app/src/stores/workspace-layout-actions.ts`
+- `packages/app/src/stores/workspace-layout-persistence.test.ts`
 - `packages/app/src/stores/workspace-layout-storage.ts`
 - `packages/app/src/stores/workspace-layout-store.test.ts`
 - `packages/app/src/stores/workspace-layout-store.ts`
