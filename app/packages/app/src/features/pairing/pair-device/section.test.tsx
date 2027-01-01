@@ -622,7 +622,7 @@ it("keeps an explicit owner invitation with the full-access warning", async () =
     label: "Studio MacBook",
     permissions: [...FULL_ACCESS_PERMISSIONS],
   });
-  expect(ownerInvitationLink(JSON.stringify(offer))).toMatch(/^lyre:\/\/pair#offer=/);
+  expect(ownerInvitationLink(JSON.stringify(offer))).toMatch(/^amble:\/\/pair#offer=/);
 });
 
 it("lets the owner choose a new device's permissions, starting from all of them", async () => {

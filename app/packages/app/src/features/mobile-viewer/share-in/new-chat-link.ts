@@ -1,5 +1,5 @@
 /**
- * `lyre://new?text=…` (also `amble://`, and the `-foundation` schemes): another app, a Shortcut,
+ * `amble://new?text=…` (also `lyre://`, and the `-foundation` schemes): another app, a Shortcut,
  * a web page, a QR code or an NFC tag opens Amble on a new chat with text ready. Includes MIT-licensed
  * work, Copyright (c) 2026 kaishi00.
  *
@@ -29,7 +29,7 @@ function cleanText(text: string): string {
 
 /**
  * Reads a new chat link. Null for anything else, a malformed query or a link with no text
- * (a bare `lyre://new` opens Amble as it is; it does not pick a project for the person).
+ * (a bare `amble://new` opens Amble as it is; it does not pick a project for the person).
  */
 export function parseNewChatLink(url: string): NewChatLinkRequest | null {
   const match = NEW_CHAT_LINK.exec(url);

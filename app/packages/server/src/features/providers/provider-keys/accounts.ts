@@ -1,3 +1,4 @@
+import { resolveHomeFolder } from "../../../server/home-folder.js";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { existsSync } from "node:fs";
@@ -139,7 +140,7 @@ export class ProviderConnections {
     if (accounts.length >= 100)
       return result(`${CODES.LIMIT}: Remove an account before adding another.`);
     const id = `cli-account-${randomUUID()}`;
-    const accountHome = path.join(this.paseoHome, `${provider}-accounts`, id);
+    const accountHome = path.join(resolveHomeFolder(this.paseoHome, `${provider}-accounts`), id);
     try {
       ensurePrivateDirectory(accountHome);
       const configPath = path.join(accountHome, "config.toml");
@@ -240,7 +241,7 @@ export class ProviderConnections {
     return (
       !!env?.[variable] &&
       path.resolve(env[variable]) ===
-        path.resolve(this.paseoHome, `${entry.provider}-accounts`, entry.id)
+        path.resolve(resolveHomeFolder(this.paseoHome, `${entry.provider}-accounts`), entry.id)
     );
   }
 

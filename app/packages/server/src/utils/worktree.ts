@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { resolveHomeFolder } from "../server/home-folder.js";
 import { promisify } from "util";
 import { constants as fsConstants, type Dirent, existsSync, realpath } from "fs";
 import { copyFile, mkdir, readdir, readFile, rm, rmdir, stat } from "fs/promises";
@@ -1076,7 +1077,7 @@ export function resolveAmbleWorktreesBaseRoot(options?: WorktreeRootOptions): st
   }
 
   const home = options?.paseoHome ? resolve(options.paseoHome) : resolvePaseoHome();
-  return join(home, "worktrees");
+  return resolveHomeFolder(home, "worktrees");
 }
 
 export async function getAmbleWorktreesRoot(

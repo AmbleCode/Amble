@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { toAmbleWire } from "@getpaseo/protocol/amble-wire-names";
 import { NATIVE_REVIEW_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
 import {
   dispatchLanguageServiceMessage,
@@ -785,6 +786,7 @@ import {
   ProjectDirectoryRequestError,
 } from "./project-directory-service.js";
 import { runGitCommand } from "../utils/run-git-command.js";
+import { renameEarlierProjectNames } from "../features/knowledge-and-memory/project-config-files/rename-earlier-names.js";
 import { resolveRepositoryDefaultBranch } from "../utils/worktree-base-ref.js";
 import { CreateAgentLifecycleDispatch } from "./agent/create-agent-lifecycle-dispatch.js";
 import { resolveWorktreeSourceCwd } from "./workspace-source.js";
@@ -11162,6 +11164,8 @@ export class Session {
       }
       this.validatePublicAgentWorkspaceIntent(msg);
       this.botsCreation.assertChat(msg);
+      // Saved projects are not added again, so a new chat is when Amble next opens them.
+      await renameEarlierProjectNames(requestedCwd, { logger: this.sessionLogger });
       const trimmedPrompt = initialPrompt?.trim();
       // Reject attachments before provisioning a workspace or worktree.
       const resolvedPrompt =
@@ -15382,6 +15386,7 @@ export class Session {
         if (!directoryExists) {
           return null;
         }
+        await renameEarlierProjectNames(cwd, { logger: this.sessionLogger });
         const projectsBefore = new Map<string, PersistedProjectRecord>();
         for (const project of await this.projectRegistry.list()) {
           projectsBefore.set(project.projectId, project);
@@ -15493,6 +15498,7 @@ export class Session {
     }
 
     try {
+      await renameEarlierProjectNames(cwd, { logger: this.sessionLogger });
       const projectsBefore = new Map<string, PersistedProjectRecord>();
       for (const project of await this.projectRegistry.list()) {
         projectsBefore.set(project.projectId, project);
@@ -18720,6 +18726,11 @@ export class Session {
       ? this.supportsForSource(CLIENT_CAPS.botsWireNames, source)
       : this.supports(CLIENT_CAPS.botsWireNames);
     if (!hasBotsNames) message = botsWireToLegacy(message);
+    // COMPAT(ambleWireNames): the Amble spelling only for a client that reads it.
+    const hasAmbleNames = source
+      ? this.supportsForSource(CLIENT_CAPS.ambleWireNames, source)
+      : this.supports(CLIENT_CAPS.ambleWireNames);
+    if (hasAmbleNames) message = toAmbleWire(message);
     // A git tools result is confirmed at the actual final send, after any time it spent queued
     // or retained: a result produced under an authority/registry epoch that has since changed is
     // replaced by the refresh-required error instead of being delivered.

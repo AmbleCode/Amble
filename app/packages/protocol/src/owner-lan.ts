@@ -87,7 +87,7 @@ export function ownerLanPinLink(raw: unknown): string {
   const bytes = new TextEncoder().encode(JSON.stringify(pin));
   const binary = Array.from(bytes, (byte) => String.fromCharCode(byte)).join("");
   return (
-    "lyre://owner-lan#pin=" +
+    "amble://owner-lan#pin=" +
     btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "")
   );
 }
@@ -97,9 +97,9 @@ export function parseOwnerLanPin(raw: string): OwnerLanOffer {
   try {
     const value = canonicalAmbleLinkScheme(raw.trim());
     if (value.startsWith("{")) return OwnerLanOfferSchema.parse(JSON.parse(value));
-    if (!value.startsWith("lyre://owner-lan#pin=")) throw new Error();
+    if (!value.startsWith("amble://owner-lan#pin=")) throw new Error();
     const encoded = value
-      .slice("lyre://owner-lan#pin=".length)
+      .slice("amble://owner-lan#pin=".length)
       .replaceAll("-", "+")
       .replaceAll("_", "/");
     const binary = atob(encoded.padEnd(Math.ceil(encoded.length / 4) * 4, "="));

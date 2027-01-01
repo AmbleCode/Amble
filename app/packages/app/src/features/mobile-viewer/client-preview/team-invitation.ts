@@ -42,7 +42,7 @@ export function teamInvitationLink(invitation: {
     expiresAt: invitation.expiresAt,
   });
   const envelope = TeamLinkEnvelopeSchema.parse({ ...payload, offer: invitation.offer });
-  return `lyre://preview${TEAM_INVITATION_MARKER}${encodeBase64UrlUtf8(JSON.stringify(envelope))}`;
+  return `amble://preview${TEAM_INVITATION_MARKER}${encodeBase64UrlUtf8(JSON.stringify(envelope))}`;
 }
 
 export interface ParsedTeamInvitation {

@@ -5,5 +5,5 @@ import { canonicalAmbleLinkScheme } from "@getpaseo/protocol/amble-link-scheme";
  * shared-app invitations has to ask this first. Keep this module free of React and native imports.
  */
 export function isLocalPairingLink(raw: string): boolean {
-  return canonicalAmbleLinkScheme(raw.trim()).startsWith("lyre://owner-lan#invite=");
+  return canonicalAmbleLinkScheme(raw.trim()).startsWith("amble://owner-lan#invite=");
 }

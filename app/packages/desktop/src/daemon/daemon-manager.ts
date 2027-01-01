@@ -554,8 +554,14 @@ async function startUnsharedDaemon(recovering: boolean): Promise<DesktopDaemonSt
     }
   }
 
-  const { startDaemonInstance, DaemonInstanceError, resolveDaemonInstancePath } =
-    await loadDaemonControl();
+  const {
+    startDaemonInstance,
+    DaemonInstanceError,
+    resolveDaemonInstancePath,
+    migrateDefaultHome,
+  } = await loadDaemonControl();
+  // Before the home is chosen: the daemon is handed it explicitly and cannot move it itself.
+  await migrateDefaultHome({ log: (message) => log.info(message) });
   const home = getAmbleHome();
   const fastlaneToolchainDir = resolvePackagedFastlaneToolchainDir();
   const baguetteDir = resolvePackagedBaguetteDir();

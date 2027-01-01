@@ -1267,7 +1267,7 @@ describe("native OAuth providers", () => {
       expect(authorize.searchParams.get("code_challenge")).toMatch(/^[\w-]{43}$/);
       const redirect = new URL(authorize.searchParams.get("redirect_to")!);
       expect(`${redirect.protocol}//${redirect.host}${redirect.pathname}`).toBe(
-        "lyre://account/callback",
+        "amble://account/callback",
       );
       expect(redirect.searchParams.get("state")).toBe(fixtureState);
       // The sheet is told which redirect belongs to this attempt, and signing in

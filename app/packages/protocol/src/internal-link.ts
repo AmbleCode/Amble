@@ -1,9 +1,9 @@
-// Amble builds `lyre:` links. Also accepted (COMPAT(amble-link-scheme)): `amble:`, the earlier
+// Amble builds `amble:` links. Also accepted (COMPAT(amble-link-scheme)): `lyre:`, the earlier
 // agent links `lyre-foundation:` and `amble-foundation:`, and `paseo:`. Remove none undated.
-const BUILT_LINK_SCHEME = "lyre:";
+const BUILT_LINK_SCHEME = "amble:";
 export const INTERNAL_LINK_PROTOCOLS: ReadonlySet<string> = new Set([
   BUILT_LINK_SCHEME,
-  "amble:",
+  "lyre:",
   "amble-foundation:",
   "lyre-foundation:",
   "paseo:",
@@ -177,10 +177,10 @@ function isPlainInternalUrl(url: URL): boolean {
 }
 
 /**
- * Parses a navigable in-app `lyre://` URL into a typed target.
+ * Parses a navigable in-app `amble://` URL into a typed target.
  *
  * Intentionally rejects Electron's bundle origin (`paseo://app/...`), host pairing
- * links (`lyre://pair#offer=...` / `#connect=`), query/hash parameters, and unknown
+ * links (`amble://pair#offer=...` / `#connect=`), query/hash parameters, and unknown
  * paths so untrusted or non-navigable links are never routed or bounced out.
  */
 export function parseInternalLink(input: string): PaseoInternalLinkTarget | null {

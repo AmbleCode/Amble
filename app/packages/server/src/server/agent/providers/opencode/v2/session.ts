@@ -311,14 +311,18 @@ export class OpenCodeV2Session implements AgentSession {
     if (system) {
       await this.client.session.instructions.entry.put({
         sessionID: this.id,
-        key: "paseo",
+        key: "amble",
         value: system,
       });
-    } else {
-      const entries = await this.client.session.instructions.entry.list({ sessionID: this.id });
-      if (entries.some((entry) => entry.key === "paseo")) {
-        await this.client.session.instructions.entry.remove({ sessionID: this.id, key: "paseo" });
-      }
+    }
+    // COMPAT(opencodeInstructionKey): sessions created before 0.2.10 hold the entry as "paseo".
+    await this.removeInstructions(system ? ["paseo"] : ["amble", "paseo"]);
+  }
+  private async removeInstructions(keys: readonly string[]) {
+    const entries = await this.client.session.instructions.entry.list({ sessionID: this.id });
+    for (const key of keys) {
+      if (!entries.some((entry) => entry.key === key)) continue;
+      await this.client.session.instructions.entry.remove({ sessionID: this.id, key });
     }
   }
   /** Gives a descendant session the shell environment, which OpenCode does not inherit. */

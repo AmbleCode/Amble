@@ -14,7 +14,7 @@ const MAX_REQUEST_BYTES = 4 * 1024 * 1024;
 const DIRECT_AMBLE_TOOL_NAMES = new Set(["speak"]);
 
 export const PI_AMBLE_TOOL_NAMESPACE = {
-  name: "paseo",
+  name: "amble",
   description: "Amble agents, workspaces, terminals, schedules, browser, and host tools",
 } as const;
 

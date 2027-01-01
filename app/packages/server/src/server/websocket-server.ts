@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { fromAmbleWire } from "@getpaseo/protocol/amble-wire-names";
 import type { BotNotifyLevel } from "@getpaseo/protocol/bot-runtime";
 import { botNotificationMuted } from "../features/agent-session/bots/runtime/bot-notify.js";
 import type { LanguageServices } from "../features/app-development/language-services/index.js";
@@ -4183,6 +4184,8 @@ export class VoiceAssistantWebSocketServer {
       localCredentialAuth: connection.authMethod === "local_credential",
       ...(this.serverCapabilities ? { capabilities: this.serverCapabilities } : {}),
       features: {
+        // COMPAT(ambleWireNames): this host reads Amble message types; see amble-wire-names.ts.
+        ambleWireNames: true,
         connectedHosts: true,
         hostMultiplexing: true,
         // COMPAT(defaultSystemPrompt): added in v0.23.0, remove gate after 2027-06-30.
@@ -5626,7 +5629,7 @@ export class VoiceAssistantWebSocketServer {
       }
 
       // COMPAT(botsWireNames): a 0.2.3 peer spells Bots messages with their former names.
-      const parsed = botsWireToCurrent(JSON.parse(buffer.toString()));
+      const parsed = fromAmbleWire(botsWireToCurrent(JSON.parse(buffer.toString())));
       if (
         rejectPreparseFrame({
           parsed,

@@ -1,3 +1,4 @@
+import { resolveHomeFolder } from "../../../server/home-folder.js";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rm } from "node:fs/promises";
 import path from "node:path";
@@ -260,7 +261,7 @@ async function runInstall(input: InstallAddonInput): Promise<PluginListItem> {
     throw new AddonDownloadError("ADDON_DOWNLOAD_CHECKSUM");
 
   const suffix = randomUUID().slice(0, 8);
-  const root = path.join(input.home, "addons");
+  const root = resolveHomeFolder(input.home, "addons");
   const archivePath = path.join(
     root,
     ".downloads",
