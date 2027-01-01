@@ -387,10 +387,7 @@ export class StoreSubmissionSession {
           (await createConfiguredNativeArtifactExportStorage({
             directory:
               binding.directory ??
-              defaultNativeExportDirectory(
-                this.environment.homeDir ?? homedir(),
-                this.daemonHome,
-              ),
+              defaultNativeExportDirectory(this.environment.homeDir ?? homedir(), this.daemonHome),
             homeDir: this.environment.homeDir ?? homedir(),
             check: async (executable, args, context) => {
               const result = await runOwned({
