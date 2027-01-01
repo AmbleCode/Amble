@@ -4,9 +4,7 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-// The catalogue is imported directly, the same narrow path the low-level emitters use, so a
-// notice does not pull the whole error-history UI (and its native dependencies) into the graph.
-import { describeErrorCode } from "@/features/diagnostics/error-history/catalogue";
+import { describeErrorCode } from "@/features/diagnostics/error-catalogue/catalogue";
 // Narrow paths for the same reason: the wake card's setup UI and sender stay out of this graph.
 import { isHostWakeEnabled } from "@/features/host-presence/host-wake/build-policy";
 import { useHostWakeAction } from "@/features/host-presence/host-wake/use-host-wake";

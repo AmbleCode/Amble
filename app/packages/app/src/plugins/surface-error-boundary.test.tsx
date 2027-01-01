@@ -10,7 +10,6 @@ import { SurfaceErrorBoundary } from "./surface-error-boundary";
 
 // Diagnostics capture pulls in the settings UI; this file tests the boundary only.
 vi.mock("@/features/diagnostics/client-errors", () => ({ captureClientError: vi.fn() }));
-vi.mock("@/features/diagnostics/error-history/record", () => ({ recordDeviceError: vi.fn() }));
 
 vi.mock("react-native-unistyles", () => ({
   StyleSheet: {

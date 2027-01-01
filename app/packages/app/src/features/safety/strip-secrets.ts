@@ -18,9 +18,3 @@ export function stripSecretsFromText(text: string): string {
     .replace(KEY_VALUE_SECRET_PATTERN, "$1[redacted]")
     .replace(GENERIC_URL_PATTERN, "[redacted-url]");
 }
-
-export function boundContextValue(value: string, maxChars = 200): string {
-  const normalized = stripSecretsFromText(value.trim());
-  if (normalized.length <= maxChars) return normalized;
-  return `${normalized.slice(0, maxChars)}[truncated]`;
-}
