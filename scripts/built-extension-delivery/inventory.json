@@ -378,7 +378,7 @@
     {
       "id": "craft-anything",
       "directory": "app/extensions/craft-anything",
-      "version": "0.2.11",
+      "version": "0.2.12",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
@@ -412,10 +412,10 @@
       "blockers": [],
       "expectedLicense": "Apache-2.0",
       "publishedFrom": {
-        "tag": "craft-anything-v0.2.11",
-        "sha256": "e0ce9d32760a8677c5b509bd389fab0ac9a14d119168a4f369fe08dde3bbca6d",
-        "bytes": 126171,
-        "commit": "23daa82cbdc0b3e25e7e72b6500748cce0d8b99b"
+        "tag": "craft-anything-v0.2.12",
+        "sha256": "ffbc14b6574d30baac05fbac0416c91ea671ca830b5835ba370b4590e4856628",
+        "bytes": 128694,
+        "commit": "d636530239debe7aeeaab4d45b52bbabbaf9ff95"
       }
     }
   ],
