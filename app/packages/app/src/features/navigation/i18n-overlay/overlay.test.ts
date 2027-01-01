@@ -203,17 +203,21 @@ import { mergeResources } from "./merge";
 // Both changes meet here. Also since the text-removal pins, compared the same way: the device access
 // and hosted connector merges added 15 strings (deviceAccess, hostedConnector) and reworded the two
 // preset hints, in all ten locales. Nothing of theirs was removed.
+// Re-pinned 2027-01-01 for all ten locales, compared key by key with the previous pins' tree. Removed:
+// the 70 settings.diagnostics.errorHistory strings (Recent issues was removed). Added:
+// hostedConnector.tunnelTarget, the local app and local owner connection names and hints, and the
+// German voice language. builtInTools.section now says "Tabs", since footer rows are listed apart.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "49dfc8866e37c58d3e1a47395891e5f8f1d79f9a6059feb3c04e8f6f296efa84",
-  en: "949ac44421dd4b25ffb1087d55794f52f36a0b2d3973a6548310c8e16a544ea7",
-  es: "123bfcc1826ed63496c090c96c282f275f373179ca690d54c6db1f65c7a79c17",
-  fr: "86fb03b64266fc0c7308bb3245165013e78730df8097da0b134219060539e017",
-  ja: "b31ba0a81cd31bfd23f52af5816bdbe0eb41dac8a4607252e5b18a8feea8bad2",
-  ko: "185d8480414278328f329ff6c384f28efaef41b9ec4f67d787600b4177e5b83f",
-  "pt-BR": "7b61f47060f29b1a43c385b3699720056fb9bc7e855245d3f01366243d2609d7",
-  ru: "5061be9c6744d40d23fb0679643c9bb021221116d144d75e1011386a2efb08ac",
-  "zh-CN": "0e33ffd06e48931a3d33ead03a6a9912edfd47e15a4d101019e399cef2ab62b6",
-  uk: "f960c36f2c788fb6ef10cbb4ee06c9eac8b61883279676310552e7d7b450f32f",
+  ar: "427443df444b8d192397940e1d0e50002e992c6ea6cd972ec07733831070156f",
+  en: "9af6e9dd9d35b9bdd1c7c6a8aa25e3ebd028054cd5607c542701b20812a12175",
+  es: "706ecc1369be2c8341d453cd9618a3113e923c151327729f985f6115b11ba6a1",
+  fr: "093664436ecce4fa6415dba0a2110bfae4592ad972bad1495cb2f53b7201f59e",
+  ja: "a626dfb085e77fc6d1b9c8de66a29235afe6fa5ca7984dff9341f4f8a08aa740",
+  ko: "e42dd4a51a7395c65d0ba6ae9ff28eccddae8e6529238ce45e30ce60b1bd73c7",
+  "pt-BR": "b712eea4b771f333310192b0d754ba6cccdd68ef4ecf0d7aa690e407c857cab5",
+  ru: "7bec3c23ec3da8a04a6e0be80916e9fc0560e87f1451372b8531dff2ee9d7c01",
+  "zh-CN": "3e36598d7f0fa4c2f8335ba3f0f0b47343f430ee25b54e891958af81abf149a5",
+  uk: "bf27bbef973f4f2b04b8e5b5ac6eed4e1280795d88a866c92b665e089a84af13",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
