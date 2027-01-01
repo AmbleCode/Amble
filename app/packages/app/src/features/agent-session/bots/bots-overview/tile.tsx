@@ -183,6 +183,7 @@ export function BotGridTile({
   );
 
   const target = Boolean(botId) && merge?.targetId === botId;
+  const beside = botId && merge?.insert?.id === botId ? merge.insert.place : null;
   const radius = Math.round((faceSize + 8) * 0.2857);
   const ringStyle = useMemo(() => [styles.ring, { borderRadius: radius }], [radius]);
   // Sits on the edge of a round face, about 45 degrees down from its centre.
@@ -252,6 +253,13 @@ export function BotGridTile({
           </View>
         </Animated.View>
       </GestureDetector>
+      {beside ? (
+        <View
+          pointerEvents="none"
+          style={[styles.insert, beside === "before" ? styles.insertBefore : styles.insertAfter]}
+          testID={`${testID}-insert-${beside}`}
+        />
+      ) : null}
       {menu({ open: menuOpen, onOpenChange: setMenuOpen, triggerStyle, triggerProps })}
     </View>
   );
@@ -279,6 +287,16 @@ const styles = StyleSheet.create((theme) => ({
   },
   ringFocused: { borderColor: theme.colors.ring },
   ringTarget: { borderColor: theme.colors.accent },
+  insert: {
+    position: "absolute",
+    top: theme.spacing[2],
+    bottom: theme.spacing[2],
+    width: 3,
+    borderRadius: theme.borderRadius.full,
+    backgroundColor: theme.colors.accent,
+  },
+  insertBefore: { left: 0 },
+  insertAfter: { right: 0 },
   faceOffline: { opacity: theme.opacity[50] },
   dot: {
     position: "absolute",
