@@ -2,7 +2,7 @@
 // levels. Design notes (patterns only, no code copied): Gitea's per-category No access / Read /
 // Write choice; Mantine's segmented control. The computer enforces every choice.
 import ShieldAlert from "lucide-react-native/icons/shield-alert";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -23,25 +23,22 @@ import {
 } from "@/devices/permission-model";
 import { FULL_ACCESS_PERMISSIONS } from "@/devices/scope-summary";
 import type { Theme } from "@/styles/theme";
-import { VIEWER_PERMISSIONS } from "@/stores/access-templates-store";
+import { COLLABORATOR_PERMISSIONS } from "@/stores/access-templates-store";
 
-export const COLLABORATOR_PERMISSIONS = ["daemon.read", "workspace.read", "workspace.write"];
+type PresetId = "collaborator" | "full" | "custom";
 
-type PresetId = "viewer" | "collaborator" | "full" | "custom";
-
-const PRESETS: readonly { id: Exclude<PresetId, "custom">; permissions: readonly string[] }[] = [
-  { id: "viewer", permissions: VIEWER_PERMISSIONS },
-  { id: "collaborator", permissions: COLLABORATOR_PERMISSIONS },
-  { id: "full", permissions: FULL_ACCESS_PERMISSIONS },
-];
-
-export function presetOf(held: readonly string[]): PresetId {
-  const found = PRESETS.find(
-    (preset) =>
-      preset.permissions.length === held.length &&
-      preset.permissions.every((permission) => held.includes(permission)),
-  );
-  return found?.id ?? "custom";
+/** Which template these permissions are, among those this computer can grant. */
+export function presetOf(held: readonly string[], available?: readonly string[]): PresetId {
+  const same = (wanted: readonly string[]) => {
+    const granted = wanted.filter((p) => !available || available.includes(p));
+    return (
+      granted.length > 0 &&
+      granted.length === held.length &&
+      granted.every((permission) => held.includes(permission))
+    );
+  };
+  if (same(FULL_ACCESS_PERMISSIONS)) return "full";
+  return same(COLLABORATOR_PERMISSIONS) ? "collaborator" : "custom";
 }
 
 const rowTitle = (row: PermissionRow, t: TFunction) => t(`deviceAccess.row.${row.id}`);
@@ -52,12 +49,18 @@ const WarningIcon = withUnistyles(ShieldAlert, (theme: Theme) => ({
   color: theme.colors.statusWarning,
 }));
 
-/** A kind of access that is not a set of permissions, such as sharing only apps. */
-export interface OtherAccessChoice {
-  value: string;
-  label: string;
-  hint: string;
-  testID: string;
+/** Sharing only chosen apps. It is its own kind of invitation, not a set of permissions. */
+export interface AppsChoice {
+  active: boolean;
+  onChoose: () => void;
+}
+
+/** Single switches: a stricter kind of grant the computer keeps apart from permissions. */
+export interface SingleSwitchesChoice {
+  on: boolean;
+  onChange: (on: boolean) => void;
+  /** Shown in place of the permission list while on. */
+  children: ReactNode;
 }
 
 export interface PermissionPickerProps {
@@ -70,10 +73,10 @@ export interface PermissionPickerProps {
   onAccountsChange?: (value: boolean) => void;
   /** What the computer can grant. Levels it cannot grant are shown off, and never saved. */
   available?: readonly string[];
-  /** Offered beside the presets. While one is active, the permission list is not shown. */
-  others?: readonly OtherAccessChoice[];
-  activeOther?: string | null;
-  onOther?: (value: string) => void;
+  /** Offered as "Viewer" where apps can be shared. */
+  apps?: AppsChoice;
+  /** Offered under Custom where the computer supports it. */
+  single?: SingleSwitchesChoice;
 }
 
 export function PermissionPicker({
@@ -83,93 +86,155 @@ export function PermissionPicker({
   disabled = false,
   accounts,
   onAccountsChange,
-  others = NO_OTHERS,
-  activeOther = null,
-  onOther,
+  apps,
+  single,
 }: PermissionPickerProps) {
   const { t } = useTranslation();
+  /** Set by tapping Custom, which keeps it highlighted until something changes. */
+  const [tapped, setTapped] = useState<string | null>(null);
   const onChange = useMemo(
     () =>
-      onChangeProp && available
-        ? (next: string[]) => onChangeProp(next.filter((p) => available.includes(p)))
-        : onChangeProp,
+      onChangeProp
+        ? (next: string[]) => {
+            setTapped(null);
+            onChangeProp(available ? next.filter((p) => available.includes(p)) : next);
+          }
+        : undefined,
     [onChangeProp, available],
   );
   const editing = onChange !== undefined;
-  const preset = presetOf(held);
-  const other = others.find((item) => item.value === activeOther);
-  const custom = preset === "custom";
+  const viewer = apps?.active === true;
+  const singleOn = !viewer && single?.on === true;
+  let highlighted: PresetId | "viewer" = presetOf(held, available);
+  if (viewer) highlighted = "viewer";
+  else if (singleOn || tapped === keyOf(held)) highlighted = "custom";
+  const hasApps = apps !== undefined;
   const options = useMemo(
-    () => [
-      ...(["viewer", "collaborator", "full"] as const).map((id) => ({
-        value: id as string,
-        label: t(`deviceAccess.preset.${id}`),
-        testID: `permission-preset-${id}`,
-        disabled,
-      })),
-      ...others.map(({ value, label, testID }) => ({ value, label, testID, disabled })),
-      // Only the name of what is already ticked below, so it never looks like a dead button.
-      ...(custom && !other
-        ? [
-            {
-              value: "custom",
-              label: t("deviceAccess.preset.custom"),
-              testID: "permission-preset-custom",
-              disabled,
-            },
-          ]
-        : []),
-    ],
-    [t, others, custom, other, disabled],
+    () =>
+      (["viewer", "collaborator", "full", "custom"] as const)
+        .filter((id) => id !== "viewer" || hasApps)
+        .map((id) => ({
+          value: id,
+          label: t(`deviceAccess.preset.${id}`),
+          testID: `permission-preset-${id}`,
+          disabled,
+        })),
+    [t, hasApps, disabled],
   );
   const choose = useCallback(
-    (id: string) => {
-      const chosen = PRESETS.find((item) => item.id === id);
-      if (!chosen) {
-        if (id !== "custom") onOther?.(id);
+    (id: PresetId | "viewer") => {
+      if (id === "viewer") {
+        setTapped(null);
+        apps?.onChoose();
         return;
       }
-      onChange?.(FULL_ACCESS_PERMISSIONS.filter((p) => chosen.permissions.includes(p)));
+      if (id === "custom") {
+        // Keeps what is selected. Coming from Viewer nothing is, so nothing is granted.
+        if (viewer) onChange?.([]);
+        setTapped(keyOf(viewer ? [] : held));
+        return;
+      }
+      const wanted = id === "full" ? FULL_ACCESS_PERMISSIONS : COLLABORATOR_PERMISSIONS;
+      onChange?.(FULL_ACCESS_PERMISSIONS.filter((p) => wanted.includes(p)));
     },
-    [onChange, onOther],
+    [apps, viewer, held, onChange],
   );
   const heading = (
     <Text style={styles.heading} accessibilityRole="header">
-      {t("deviceAccess.heading")}
+      {t(editing ? "deviceAccess.defaults" : "deviceAccess.heading")}
     </Text>
   );
   const selector = editing ? (
     <View style={styles.presets}>
       <SegmentedControl
         options={options}
-        value={other?.value ?? preset}
+        value={highlighted}
         onValueChange={choose}
         variant="grouped"
         wrap
         testID="permission-presets"
       />
-      <Text style={styles.hint}>{other?.hint ?? t(`deviceAccess.preset.${preset}Hint`)}</Text>
+      <Text style={styles.hint}>{t(`deviceAccess.preset.${highlighted}Hint`)}</Text>
     </View>
   ) : null;
+  let details: ReactNode = null;
+  if (singleOn) {
+    details = (
+      <>
+        <NotInSingleSwitches held={held} />
+        {single?.children}
+      </>
+    );
+  } else if (!viewer) {
+    details = (
+      <PermissionDetails
+        held={held}
+        onChange={onChange}
+        available={available}
+        disabled={disabled}
+        accounts={accounts}
+        onAccountsChange={onAccountsChange}
+      />
+    );
+  }
   return (
     <View style={styles.root} testID="permission-picker">
       {heading}
       {selector}
-      {other ? null : (
-        <PermissionDetails
-          held={held}
-          onChange={onChange}
-          available={available}
-          disabled={disabled}
-          accounts={accounts}
-          onAccountsChange={onAccountsChange}
-        />
-      )}
+      {editing && single && highlighted === "custom" ? (
+        <SingleSwitchesRow single={single} disabled={disabled} />
+      ) : null}
+      {details}
     </View>
   );
 }
 
-const NO_OTHERS: readonly OtherAccessChoice[] = [];
+const keyOf = (permissions: readonly string[]) => [...permissions].sort().join(" ");
+
+function SingleSwitchesRow({
+  single,
+  disabled,
+}: {
+  single: SingleSwitchesChoice;
+  disabled: boolean;
+}) {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.card}>
+      <View style={styles.row}>
+        <View style={styles.rowHead}>
+          <View style={styles.rowText}>
+            <Text style={styles.rowTitle}>{t("deviceAccess.singleOnly")}</Text>
+            <Text style={styles.hint}>{t("deviceAccess.singleOnlyHint")}</Text>
+          </View>
+          <Switch
+            value={single.on}
+            onValueChange={single.onChange}
+            disabled={disabled}
+            accessibilityLabel={t("deviceAccess.singleOnly")}
+            testID="permission-single-switches"
+          />
+        </View>
+      </View>
+    </View>
+  );
+}
+
+/** Names what was ticked that single switches cannot give, so nothing goes missing unsaid. */
+function NotInSingleSwitches({ held }: { held: readonly string[] }) {
+  const { t } = useTranslation();
+  const dropped = activeLevels(held)
+    .filter(({ row, level }) => row.id !== "workspace" || level.id === "manage")
+    .map(({ row, level }) =>
+      t("deviceAccess.chip", { row: rowTitle(row, t), level: levelName(level.id, t) }),
+    );
+  if (!dropped.length) return null;
+  return (
+    <Text style={styles.hint} testID="permission-single-dropped">
+      {t("deviceAccess.singleDropped", { list: dropped.join(", ") })}
+    </Text>
+  );
+}
 
 /** What the chosen permissions come to: a summary, the warning and every row. */
 function PermissionDetails({

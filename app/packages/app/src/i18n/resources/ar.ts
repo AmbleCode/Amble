@@ -2250,7 +2250,7 @@ export const ar: TranslationResources = {
     waysToConnect: "طرق الاتصال",
     addDevice: {
       title: "إضافة جهاز",
-      hint: "اختر وصولاً كاملاً أو التطبيقات المشتركة فقط، ثم أرسل دعوة.",
+      hint: "اختر ما يمكنه فعله، ثم أرسل دعوة.",
     },
     docs: "الوثائق",
     docsAccessibility: "افتح وثائق الاتصال",

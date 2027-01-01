@@ -127,7 +127,7 @@ function templateName(template: AccessTemplate, t: (key: string) => string): str
   return t(
     template.id === FULL_ACCESS_TEMPLATE_ID
       ? "deviceList.fullAccess"
-      : "deviceList.template.viewer",
+      : "deviceList.template.collaborator",
   );
 }
 
@@ -146,7 +146,7 @@ function TemplateRow({
     ? t(
         template.id === FULL_ACCESS_TEMPLATE_ID
           ? "deviceList.template.fullHint"
-          : "deviceList.template.viewerHint",
+          : "deviceList.template.collaboratorHint",
       )
     : t("deviceList.template.count", { count: template.permissions.length });
   return (

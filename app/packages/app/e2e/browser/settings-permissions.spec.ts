@@ -146,7 +146,7 @@ for (const width of [1280, 390]) {
     await page.getByTestId("devices-pair-button").click();
     await page.getByTestId("pair-device-add").click();
     await expect(page.getByTestId("permission-preset-full")).toBeVisible();
-    await expect(page.getByTestId("pair-device-type-viewer")).toBeVisible();
+    await expect(page.getByTestId("permission-preset-viewer")).toBeVisible();
     await page.getByTestId("permission-preset-full").click();
     const ownerName = page.getByRole("textbox", { name: "Device name", exact: true });
     await expect(ownerName).toBeVisible();

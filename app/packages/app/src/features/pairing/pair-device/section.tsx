@@ -42,7 +42,7 @@ import { useTurnOnRelay } from "./use-turn-on-relay";
 import type { PairedEntry, UserTarget } from "./batch-access";
 import { DeviceTogglePicker, useDeviceToggleSupport } from "./device-toggles";
 import { useDevicePermissionSupport } from "./access-editor";
-import type { DeviceToggle } from "@getpaseo/protocol/remote-access";
+import { DEVICE_TOGGLES, type DeviceToggle } from "@getpaseo/protocol/remote-access";
 import type { DaemonPermission } from "@getpaseo/protocol/daemon-permissions";
 import { RefreshDevicesAndApps, updateSavedPairings } from "@/features/pairing/client-identity/ui";
 import { RemotePairDeviceAccessSection } from "./remote-management";
@@ -595,11 +595,21 @@ export function LocalPairDeviceAccessSection({
   // Adding a device must not itself mint a pairing code. The six-digit code is
   // issued only by the Nearby/local panel; this remote flow creates an
   // invitation link/QR on an explicit action.
-  const selectOther = useCallback((mode: string) => {
-    setAddMode(mode === "limited" ? "limited" : "viewer");
+  const chooseApps = useCallback(() => {
+    setAddMode("viewer");
     setIssued("");
     setStatus("");
   }, []);
+  // Starts from what is ticked without adding to it; the ticked permissions stay as they are.
+  const changeSingleSwitches = useCallback(
+    (on: boolean) => {
+      if (on) setLimitedToggles(togglesWithin(effectivePermissions));
+      setAddMode(on ? "limited" : "owner");
+      setIssued("");
+      setStatus("");
+    },
+    [effectivePermissions],
+  );
   // A new choice needs a new invitation, so the one on screen goes.
   const changeLimitedToggles = useCallback((next: DeviceToggle[]) => {
     setLimitedToggles(next);
@@ -613,7 +623,35 @@ export function LocalPairDeviceAccessSection({
     setIssued("");
     setStatus("");
   }, []);
-  const otherChoices = useOtherChoices(deviceToggles.supported);
+  const appsChoice = useMemo(
+    () => ({ active: addMode === "viewer", onChoose: chooseApps }),
+    [addMode, chooseApps],
+  );
+  const singleChoice = useMemo(
+    () =>
+      deviceToggles.supported
+        ? {
+            on: addMode === "limited",
+            onChange: changeSingleSwitches,
+            children: (
+              <DeviceTogglePicker
+                selected={limitedToggles}
+                disabled={busy || limitedInviteForm.disabled}
+                onChange={changeLimitedToggles}
+              />
+            ),
+          }
+        : undefined,
+    [
+      deviceToggles.supported,
+      addMode,
+      changeSingleSwitches,
+      limitedToggles,
+      busy,
+      limitedInviteForm.disabled,
+      changeLimitedToggles,
+    ],
+  );
   const copyViewerLink = useCallback(
     (link: string) => {
       void run(async (publish) => {
@@ -682,9 +720,8 @@ export function LocalPairDeviceAccessSection({
             selected={effectivePermissions}
             disabled={busy}
             onChange={changeOwnerPermissions}
-            others={otherChoices}
-            activeOther={otherChoiceOf(addMode)}
-            onOther={selectOther}
+            apps={appsChoice}
+            single={singleChoice}
           />
 
           <LimitedPlanNotice addMode={addMode} serverId={serverId} />
@@ -717,7 +754,6 @@ export function LocalPairDeviceAccessSection({
           <LimitedStep
             visible={addMode === "limited"}
             selected={limitedToggles}
-            onSelected={changeLimitedToggles}
             label={ownerLabel}
             onLabel={setOwnerLabel}
             busy={busy}
@@ -837,31 +873,19 @@ function showsOwnerLink(addMode: AddMode, issued: string) {
   return !!issued && (addMode === "owner" || addMode === "limited");
 }
 
-function otherChoiceOf(addMode: AddMode): "apps" | "limited" | null {
-  if (addMode === "viewer") return "apps";
-  return addMode === "limited" ? "limited" : null;
-}
-
-/** The two kinds of access that are not a set of permissions: only apps, or single switches. */
-function useOtherChoices(togglesSupported: boolean) {
-  const { t } = useTranslation();
-  return useMemo(
-    () =>
-      (togglesSupported ? (["apps", "limited"] as const) : (["apps"] as const)).map((id) => ({
-        // Not "viewer": that is the read-only preset beside it.
-        value: id,
-        label: t(`deviceAccess.preset.${id}`),
-        hint: t(`deviceAccess.preset.${id}Hint`),
-        testID: id === "apps" ? "pair-device-type-viewer" : "pair-device-type-limited",
-      })),
-    [t, togglesSupported],
-  );
+/** The single switches that give no more than the ticked permissions do. */
+function togglesWithin(permissions: readonly string[]): DeviceToggle[] {
+  const toggles: DeviceToggle[] = [];
+  if (permissions.includes("workspace.read")) toggles.push("chats.read", "files.read");
+  if (permissions.includes("workspace.write")) {
+    toggles.push("chats.send", "files.write", "terminal");
+  }
+  return DEVICE_TOGGLES.filter((toggle) => toggles.includes(toggle));
 }
 
 function LimitedStep({
   visible,
   selected,
-  onSelected,
   label,
   onLabel,
   busy,
@@ -872,7 +896,6 @@ function LimitedStep({
 }: {
   visible: boolean;
   selected: DeviceToggle[];
-  onSelected: (next: DeviceToggle[]) => void;
   label: string;
   onLabel: (value: string) => void;
   busy: boolean;
@@ -883,19 +906,16 @@ function LimitedStep({
 }) {
   if (!visible) return null;
   return (
-    <>
-      <DeviceTogglePicker selected={selected} disabled={busy || disabled} onChange={onSelected} />
-      <OwnerDeviceInvitationForm
-        limited
-        label={label}
-        onLabel={onLabel}
-        busy={busy || disabled || !selected.length}
-        issued={issued}
-        onApprove={onApprove}
-        disabled={disabled || !selected.length}
-        description={description}
-      />
-    </>
+    <OwnerDeviceInvitationForm
+      limited
+      label={label}
+      onLabel={onLabel}
+      busy={busy || disabled || !selected.length}
+      issued={issued}
+      onApprove={onApprove}
+      disabled={disabled || !selected.length}
+      description={description}
+    />
   );
 }
 

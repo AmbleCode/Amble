@@ -266,12 +266,12 @@ test.each([320, 390, 1100])(
       ).toHaveLength(0);
       await act(async () => requestAddDevice());
       await expect.element(page.getByTestId("permission-preset-full")).toBeVisible();
-      await expect.element(page.getByTestId("pair-device-type-viewer")).toBeVisible();
+      await expect.element(page.getByTestId("permission-preset-viewer")).toBeVisible();
       await page.screenshot({
         path: `../../../../.vitest-screenshots/add-device-${width}.png`,
         element: container,
       });
-      await page.getByTestId("pair-device-type-viewer").click();
+      await page.getByTestId("permission-preset-viewer").click();
       await expect
         .element(page.getByRole("checkbox", { name: "Stockroom", exact: true }))
         .toBeVisible();
@@ -494,7 +494,7 @@ test.each([320, 1100])(
           root.render(<PairDeviceAccessSection key={mode} serverId="local-host" />),
         );
         await act(async () => requestAddDevice());
-        await page.getByTestId("pair-device-type-viewer").click();
+        await page.getByTestId("permission-preset-viewer").click();
         const choice = page.getByRole("checkbox", { name: title, exact: true });
         await expect.element(choice).toBeVisible();
         await expect
@@ -585,7 +585,10 @@ test.each([390, 1100])(
       await shot("limited-list");
 
       await act(async () => requestAddDevice());
-      await page.getByTestId("pair-device-type-limited").click();
+      // From Viewer, Custom starts with nothing ticked, so every switch starts off.
+      await page.getByTestId("permission-preset-viewer").click();
+      await page.getByTestId("permission-preset-custom").click();
+      await page.getByRole("switch", { name: "Single switches only", exact: true }).click();
       const toggle = (name: string) => page.getByRole("switch", { name, exact: true });
       expect(container.textContent).not.toContain("Full control of this computer");
       // Sending needs reading, so it comes on with it, and the warning appears.

@@ -2270,7 +2270,7 @@ export const es: TranslationResources = {
     waysToConnect: "Formas de conectarse",
     addDevice: {
       title: "Añadir un dispositivo",
-      hint: "Elige Acceso completo o solo apps compartidas y envía una invitación.",
+      hint: "Elige lo que puede hacer y envía una invitación.",
     },
     docs: "Docs",
     docsAccessibility: "Abrir la documentación de conectividad",

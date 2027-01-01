@@ -2,7 +2,7 @@ import { requestAddDevice } from "./add-device-request";
 /** @vitest-environment jsdom */
 import React from "react";
 import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi, describe } from "vitest";
 import { i18n } from "@/i18n/i18next";
 import { PERMISSION_ROWS } from "@/devices/permission-model";
 import { FULL_ACCESS_PERMISSIONS } from "@/devices/scope-summary";
@@ -158,8 +158,8 @@ it("guides user invitations without claiming enrollment", async () => {
   act(() => requestAddDevice());
   expect(fixture.owner.approve).not.toHaveBeenCalled();
   expect(fixture.preview.approve).not.toHaveBeenCalled();
-  fireEvent.click(view.getByTestId("pair-device-type-viewer"));
-  expect(view.getByText(i18n.t("deviceAccess.preset.appsHint"))).toBeTruthy();
+  fireEvent.click(view.getByTestId("permission-preset-viewer"));
+  expect(view.getByText(i18n.t("deviceAccess.preset.viewerHint"))).toBeTruthy();
   expect(view.queryByTestId("permission-row-workspace")).toBeNull();
   expect(view.queryByText(/tester/i)).toBeNull();
   fireEvent.change(view.getByLabelText("Viewer device name"), { target: { value: "Alex phone" } });
@@ -454,16 +454,146 @@ it("prevents duplicate bulk submissions and retires queued revocations on host c
   expect(view.queryByText(/Requests finished/)).toBeNull();
 });
 
-it("starts at Full access, with Custom shown only once something is changed", async () => {
+/** The label of the highlighted default. */
+function chosenDefault(view: ReturnType<typeof render>) {
+  const hint = (id: string) => view.queryByText(i18n.t(`deviceAccess.preset.${id}Hint`));
+  return ["viewer", "collaborator", "full", "custom"].filter(hint);
+}
+
+async function openAdd() {
   const view = render(<PairDeviceAccessSection serverId="host" />);
   await waitFor(() => expect(fixture.owner.hostState).toHaveBeenCalledOnce());
   act(() => requestAddDevice());
-  expect(view.getByText(i18n.t("deviceAccess.preset.fullHint"))).toBeTruthy();
-  expect(view.queryByTestId("permission-preset-custom")).toBeNull();
+  return view;
+}
+
+async function createLink(view: ReturnType<typeof render>) {
+  fixture.owner.approve.mockResolvedValue({
+    kind: "amble-owner-v1",
+    code: "123456",
+    permissions: ["workspace.read"],
+    offer: {
+      serverId: "server-1",
+      daemonPublicKeyB64: "key",
+      relayEndpoint: "relay.paseo.sh:443",
+      relayUseTls: true,
+    },
+  });
+  fireEvent.change(view.getByLabelText(/device name/i), { target: { value: "Phone" } });
+  fireEvent.click(view.getByRole("button", { name: "Create pairing link" }));
+  await waitFor(() => expect(fixture.owner.approve).toHaveBeenCalledOnce());
+  return fixture.owner.approve.mock.calls[0]?.[0];
+}
+
+it("starts at Full access under Defaults, with all four choices", async () => {
+  const view = await openAdd();
+  expect(view.getByText("Defaults")).toBeTruthy();
+  for (const id of ["viewer", "collaborator", "full", "custom"])
+    expect(view.getByTestId(`permission-preset-${id}`)).toBeTruthy();
+  expect(chosenDefault(view)).toEqual(["full"]);
+});
+
+it("moves to Custom when a default is changed, and back when it matches again", async () => {
+  const view = await openAdd();
+  fireEvent.click(view.getByTestId("permission-preset-collaborator"));
+  expect(chosenDefault(view)).toEqual(["collaborator"]);
+  fireEvent.click(view.getByTestId("permission-workspace-edit"));
+  expect(chosenDefault(view)).toEqual(["custom"]);
+  fireEvent.click(view.getByTestId("permission-workspace-view"));
+  expect(chosenDefault(view)).toEqual(["collaborator"]);
+});
+
+it("keeps what is selected when Custom is tapped, and sends exactly that", async () => {
+  const view = await openAdd();
+  fireEvent.click(view.getByTestId("permission-preset-collaborator"));
+  fireEvent.click(view.getByTestId("permission-preset-custom"));
+  expect(chosenDefault(view)).toEqual(["custom"]);
+  expect(view.getByTestId("permission-row-workspace")).toBeTruthy();
+  expect(await createLink(view)).toEqual({ label: "Phone", permissions: ["workspace.read"] });
+});
+
+it("goes from Viewer to Custom with nothing granted", async () => {
+  const view = await openAdd();
   fireEvent.click(view.getByTestId("permission-preset-viewer"));
-  expect(view.queryByTestId("permission-preset-custom")).toBeNull();
-  fireEvent.click(view.getByTestId("permission-workspace-manage"));
-  expect(view.getByTestId("permission-preset-custom")).toBeTruthy();
+  expect(chosenDefault(view)).toEqual(["viewer"]);
+  expect(view.queryByTestId("permission-row-workspace")).toBeNull();
+  fireEvent.click(view.getByTestId("permission-preset-custom"));
+  expect(chosenDefault(view)).toEqual(["custom"]);
+  expect(view.getByTestId("permission-row-workspace")).toBeTruthy();
+  expect(
+    (view.getByRole("button", { name: "Create pairing link" }) as HTMLButtonElement).disabled,
+  ).toBe(true);
+});
+
+describe("single switches under Custom", () => {
+  beforeEach(() => {
+    Object.assign(fixture.owner, { setToggles: vi.fn() });
+    useSessionStore.getState().initializeSession("host", null);
+    useSessionStore.getState().updateSessionServerInfo("host", {
+      serverId: "host",
+      hostTier: "pro",
+      features: { deviceToggles: true },
+    } as never);
+  });
+  afterEach(() => {
+    useSessionStore.getState().clearSession("host");
+    Reflect.deleteProperty(fixture.owner, "setToggles");
+  });
+
+  const toggle = (view: ReturnType<typeof render>, id: string) =>
+    within(view.getByTestId(`device-toggle-${id}`)).getByRole("switch");
+  const isOn = (view: ReturnType<typeof render>, id: string) =>
+    toggle(view, id).getAttribute("aria-checked") === "true";
+
+  it("is only offered in Custom", async () => {
+    const view = await openAdd();
+    expect(view.queryByTestId("permission-single-dropped")).toBeNull();
+    expect(view.queryByRole("switch", { name: "Single switches only" })).toBeNull();
+    fireEvent.click(view.getByTestId("permission-preset-custom"));
+    expect(view.getByRole("switch", { name: "Single switches only" })).toBeTruthy();
+  });
+
+  it("adds no more than was ticked, names the rest and sends switches", async () => {
+    const view = await openAdd();
+    fireEvent.click(view.getByTestId("permission-preset-collaborator"));
+    fireEvent.click(view.getByTestId("permission-preset-custom"));
+    fireEvent.click(view.getByRole("switch", { name: "Single switches only" }));
+    expect(isOn(view, "chats.read")).toBe(true);
+    expect(isOn(view, "files.read")).toBe(true);
+    for (const id of ["chats.send", "files.write", "terminal"]) expect(isOn(view, id)).toBe(false);
+    expect(view.queryByTestId("permission-single-dropped")).toBeNull();
+    // Files without chats, which permissions cannot express.
+    fireEvent.click(toggle(view, "chats.read"));
+    expect(chosenDefault(view)).toEqual(["custom"]);
+    expect(await createLink(view)).toEqual({ label: "Phone", toggles: ["files.read"] });
+  });
+
+  it("names what the switches leave out, and restores the ticks when turned off", async () => {
+    const view = await openAdd();
+    fireEvent.click(view.getByTestId("permission-preset-custom"));
+    fireEvent.click(view.getByRole("switch", { name: "Single switches only" }));
+    expect(view.getByTestId("permission-single-dropped").textContent).toContain("Devices");
+    fireEvent.click(view.getByRole("switch", { name: "Single switches only" }));
+    // Still in Custom, with the ticked permissions as they were.
+    expect(chosenDefault(view)).toEqual(["custom"]);
+    expect(await createLink(view)).toEqual({
+      label: "Phone",
+      permissions: [...FULL_ACCESS_PERMISSIONS],
+    });
+  });
+
+  it("leaves the switches when a default is tapped", async () => {
+    const view = await openAdd();
+    fireEvent.click(view.getByTestId("permission-preset-custom"));
+    fireEvent.click(view.getByRole("switch", { name: "Single switches only" }));
+    fireEvent.click(view.getByTestId("permission-preset-full"));
+    expect(chosenDefault(view)).toEqual(["full"]);
+    expect(view.queryByTestId("device-toggle-picker")).toBeNull();
+    expect(await createLink(view)).toEqual({
+      label: "Phone",
+      permissions: [...FULL_ACCESS_PERMISSIONS],
+    });
+  });
 });
 
 it("keeps an explicit owner invitation with the full-access warning", async () => {
@@ -534,7 +664,7 @@ it("needs at least one permission before creating a pairing link", async () => {
   const view = render(<PairDeviceAccessSection serverId="host" />);
   await waitFor(() => expect(fixture.owner.hostState).toHaveBeenCalledOnce());
   act(() => requestAddDevice());
-  fireEvent.click(view.getByTestId("permission-preset-viewer"));
+  fireEvent.click(view.getByTestId("permission-preset-collaborator"));
   fireEvent.click(view.getByTestId("permission-workspace-none"));
   fireEvent.click(view.getByTestId("permission-settings-none"));
   expect(
@@ -553,7 +683,7 @@ it("shows a user QR code per app invitation encoding the same link as the copy f
   const view = render(<PairDeviceAccessSection serverId="host" />);
   await waitFor(() => expect(fixture.preview.hostState).toHaveBeenCalledOnce());
   act(() => requestAddDevice());
-  fireEvent.click(view.getByTestId("pair-device-type-viewer"));
+  fireEvent.click(view.getByTestId("permission-preset-viewer"));
   expect(fixture.viewerQr).not.toHaveBeenCalled();
   fireEvent.change(view.getByLabelText("Viewer device name"), { target: { value: "Alex phone" } });
   fireEvent.click(view.getByRole("checkbox", { name: "Field Notes" }));

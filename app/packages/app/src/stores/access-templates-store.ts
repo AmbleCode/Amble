@@ -16,10 +16,10 @@ export interface AccessTemplate {
 }
 
 export const FULL_ACCESS_TEMPLATE_ID = "builtin.full";
-export const VIEWER_TEMPLATE_ID = "builtin.viewer";
+export const COLLABORATOR_TEMPLATE_ID = "builtin.collaborator";
 
-/** Read-only: see settings, projects, chats and files; change nothing. */
-export const VIEWER_PERMISSIONS = ["daemon.read", "workspace.read"];
+/** Read projects, chats and files; change nothing and see no computer settings. */
+export const COLLABORATOR_PERMISSIONS = ["workspace.read"];
 
 export const BUILT_IN_TEMPLATES: readonly AccessTemplate[] = [
   {
@@ -30,9 +30,9 @@ export const BUILT_IN_TEMPLATES: readonly AccessTemplate[] = [
     builtIn: true,
   },
   {
-    id: VIEWER_TEMPLATE_ID,
-    name: "Viewer",
-    permissions: VIEWER_PERMISSIONS,
+    id: COLLABORATOR_TEMPLATE_ID,
+    name: "Collaborator",
+    permissions: COLLABORATOR_PERMISSIONS,
     connectedAccounts: false,
     builtIn: true,
   },
