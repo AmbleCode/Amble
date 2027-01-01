@@ -16,6 +16,8 @@ import type { PressGuardBook } from "./book.js";
 import type { GuardChoice, PressCard, PressPrompts, PressQuestion } from "./prompts.js";
 import {
   heldKind,
+  sendsPayment,
+  wordKind,
   type GuardKind,
   type GuardLevel,
   type OptionalCard,
@@ -165,8 +167,9 @@ export class BrowserPressGuard {
 
   /** Null lets the command through; anything else is the agent's answer and nothing is pressed. */
   async check(press: GuardedPress): Promise<BrowserToolsResponsePayload | null> {
-    // The owner's own agent with Amble permissions off: nothing here is looked at or held.
-    if (press.agentId && (await this.options.ambleOff?.(press.agentId))) return null;
+    // The owner's own agent with Amble permissions off: only a payment press is still held.
+    if (press.agentId && (await this.options.ambleOff?.(press.agentId)))
+      return this.checkPayment(press);
     const level = this.options.book.level;
     // A mode that skips prompts covers the ordinary cards, not payments or a field set to "ask".
     const quiet = this.off(level, press.agentId);
@@ -182,6 +185,25 @@ export class BrowserPressGuard {
       (quiet ? await this.unreadPayment(press, planned, looked) : heldAs(level, planned, looked));
     if (!kind) return null;
     return this.hold(press, { level, planned, looked, kind });
+  }
+
+  /**
+   * The one card Amble permissions off keeps: a press that pays or orders, read as it is when they
+   * are on. Typing and scripts are not presses. The owner's Payments choice still applies.
+   */
+  private async checkPayment(press: GuardedPress): Promise<BrowserToolsResponsePayload | null> {
+    const { book } = this.options;
+    const planned = pressOf(press.command);
+    if (book.payments !== "ask" || !planned || planned.as) return null;
+    const looked = await this.look(press, planned.input);
+    if ("ok" in looked) return looked;
+    const kind =
+      this.alwaysAsked(planned, looked) ??
+      sentPayment(looked) ??
+      (await this.unreadPayment(press, planned, looked));
+    return kind
+      ? this.hold(press, { level: book.level, planned, looked, kind, ownerOnly: true })
+      : null;
   }
 
   /** What is held in every agent mode and at every level: payments, and fields set to "ask". */
@@ -242,7 +264,13 @@ export class BrowserPressGuard {
 
   private async hold(
     press: GuardedPress,
-    held: { level: GuardLevel; planned: Planned; looked: Look; kind: GuardKind },
+    held: {
+      level: GuardLevel;
+      planned: Planned;
+      looked: Look;
+      kind: GuardKind;
+      ownerOnly?: boolean;
+    },
   ): Promise<BrowserToolsResponsePayload | null> {
     const { level, planned, looked, kind } = held;
     const { probe } = looked;
@@ -262,6 +290,7 @@ export class BrowserPressGuard {
       unread: looked.outcome === "unknown",
       choices: choicesFor(level, probe.site, kind, act),
       ...(act ? { act } : {}),
+      ...(held.ownerOnly ? { ownerOnly: true } : {}),
       ...(planned.detail ? { detail: planned.detail } : {}),
     });
     const answer = await this.wait(entry);
@@ -389,6 +418,17 @@ export class BrowserPressGuard {
     this.asking.set(id, entry);
     return entry;
   }
+}
+
+/**
+ * A payment that reads as sending: an order or payment by its words, or any button or form sent in
+ * on a page that takes a payment. What deletes or cancels is not one.
+ */
+function sentPayment({ probe, outcome }: Look): GuardKind | null {
+  if (outcome !== "press" || (probe.control === "field" && probe.mode === "click")) return null;
+  if (wordKind(probe.label) === "delete") return null;
+  const onPaymentPage = probe.pays && (probe.control === "button" || probe.submits);
+  return onPaymentPage || sendsPayment(probe.label) ? "spend" : null;
 }
 
 function heldAs(level: GuardLevel, planned: Planned, looked: Look): GuardKind | null {

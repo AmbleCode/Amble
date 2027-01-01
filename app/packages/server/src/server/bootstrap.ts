@@ -3934,6 +3934,7 @@ async function assembleAmbleDaemon({
     disposeBotsParity,
     ownerSharedPrompt,
   } = await createBotsComposition({
+    asksPayments: () => pressGuardBook.payments === "ask",
     standingIntents: createStandingIntentsOwnerService(standingIntentStore),
     messageReactions,
     hostMemory,
@@ -3981,6 +3982,8 @@ async function assembleAmbleDaemon({
     // `request_call` also rings a closed phone when this build registered a PushKit token.
     ringPhone: (request) => voipRing.ring(request),
   });
+  // A payment card is answered by the owner: no agent clicks in Amble while one waits.
+  computerUse.addApprovalSource(() => chordsOwnerApprovals.hasPendingPayment());
   agentManager.setOwnerBotPrompt(ownerSharedPrompt);
   // Recovery runs after the Bots composition installs schedule admission and the Chords guard, so the
   // first sweep already uses the intended policy. Nothing before that point dispatches a due run.

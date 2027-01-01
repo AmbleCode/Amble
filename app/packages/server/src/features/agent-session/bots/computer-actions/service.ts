@@ -48,6 +48,7 @@ import {
 } from "./contracts.js";
 import { redactBrowserLog } from "./redact-log.js";
 import { ambleGatesOff } from "../../../safety/amble-permissions/index.js";
+import { sendsPayment, wordKind } from "../../../browser-access/press-guard/rules.js";
 
 function fail(code: string, detail?: Readonly<Record<string, unknown>>): never {
   throw new BotsComputerError(code, detail);
@@ -699,8 +700,12 @@ export class BotsComputerService {
   ) {
     const kind = policyKind(action);
     const current = await this.currentUrl(access, target, grant.browserId, signal);
-    // Amble permissions off: no rules, no cards and no address floor.
-    if (await ambleGatesOff(target.agentId)) return;
+    // Amble permissions off: no rules and no address floor. Only a payment click still asks.
+    if (await ambleGatesOff(target.agentId)) {
+      if (kind && this.paymentClick(access, target, action, current))
+        await this.holdForApproval(access, target, action, kind, current, policy, current, "pay");
+      return;
+    }
     if (kind) {
       const url = action.action === "navigate" ? action.url : current;
       this.observeShadow(access, target, kind, policy, {
@@ -757,6 +762,23 @@ export class BotsComputerService {
   }
   private async asksKind(kind: BotsActionKind): Promise<boolean> {
     return (await this.ports.policy?.asksKind?.(kind)) ?? false;
+  }
+  /**
+   * A click that pays or orders, for Amble permissions off: one that asks with them on and says so in
+   * its own words. "Track order" or "View plan", which only name one, are not.
+   */
+  private paymentClick(
+    access: BotsComputerAccess,
+    target: BotsComputerTarget,
+    action: BotComputerAction,
+    url: string | null,
+  ): boolean {
+    if (action.action !== "click" || this.ports.asksPayments?.() === false) return false;
+    const business = this.businessKind(access, target, action, url);
+    const snapshot = this.snapshots.get(this.key(access.ownerId, target.agentId));
+    const name = elementAt(snapshot?.text, action.ref)?.name ?? "";
+    if (sendsPayment(name)) return business === "send" || business === "pay";
+    return business === "pay" && wordKind(name) === "spend";
   }
   /** The classified business kind of one action, from host-known fields. */
   private businessKind(

@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import type { BrowserAutomationResult } from "@getpaseo/protocol/browser-automation/rpc-schemas";
 import type { BotsComputerTarget } from "@getpaseo/protocol/bot-computer";
+import { setAmbleGatesOff } from "../../../safety/amble-permissions/index.js";
+import { basicComputerPolicy } from "../computer-policy/index.js";
 import { BotsComputerService } from "./service.js";
 import { createBotsComputerBrowserGuard } from "./guard.js";
 import type { BotsComputerAccess, BotsComputerPorts, BotsComputerState } from "./contracts.js";
@@ -12,7 +14,9 @@ const target: BotsComputerTarget = {
   dotId: "dot",
   workspaceId: "workspace",
 };
-function fixture(options: { audit?: BotsComputerPorts["audit"] } = {}) {
+function fixture(
+  options: Partial<Pick<BotsComputerPorts, "audit" | "policy" | "asksPayments">> = {},
+) {
   let state: BotsComputerState | null = null;
   let authorized = true;
   let authorizationHook: (() => Promise<void>) | null = null;
@@ -91,6 +95,8 @@ function fixture(options: { audit?: BotsComputerPorts["audit"] } = {}) {
     broker,
     browserEnabled: () => enabled,
     audit: options.audit,
+    policy: options.policy,
+    asksPayments: options.asksPayments,
     scope: async (_access, id) =>
       id === "agent" ? { dotId: "dot", bindingRevision, workspaceId, cwd: "/allowed" } : null,
     persistence: {
@@ -122,6 +128,9 @@ function fixture(options: { audit?: BotsComputerPorts["audit"] } = {}) {
     broker,
     grant,
     snapshot,
+    setPage: (value: string) => {
+      text = value;
+    },
     state: () => state!,
     authorize: (value: boolean) => {
       authorized = value;
@@ -539,5 +548,51 @@ describe("raw browser tool bypass fence", () => {
       }).execute({ agentId: "agent", command: { command: "list_tabs", args: {} } }),
     ).toMatchObject({ ok: false, error: { code: "browser_denied" } });
     expect(broker.execute).not.toHaveBeenCalled();
+  });
+});
+
+describe("with Amble permissions off", () => {
+  it("still asks before a Bot clicks Place order, and nothing else", async () => {
+    setAmbleGatesOff(async () => true);
+    try {
+      const preview = vi.fn(async () => ({
+        approved: false as const,
+        approvalId: "card",
+        expiresAt: 2000,
+        answers: ["once" as const],
+      }));
+      let payments = true;
+      const test = fixture({
+        asksPayments: () => payments,
+        policy: {
+          get: async () => basicComputerPolicy([]),
+          preview,
+          refuse: async () => ({ approvalId: "site", expiresAt: 2000 }),
+          waived: () => false,
+        },
+      });
+      await test.grant();
+      const press = async (page: string) => {
+        test.setPage(page);
+        const { snapshotId } = await test.snapshot();
+        return test.service.action(test.agent, target, {
+          action: "click",
+          ref: "@e1",
+          snapshotId: snapshotId!,
+        });
+      };
+      for (const label of ["Send", "Track order", "View plan", "Order history"])
+        await press(`- button "${label}" [ref=@e1]`);
+      expect(preview).not.toHaveBeenCalled();
+      for (const label of ["Place order", "Pay now", "Submit order", "Send payment"])
+        await expect(press(`- button "${label}" [ref=@e1]`)).rejects.toMatchObject({
+          code: "BOT_COMPUTER_APPROVAL_REQUIRED",
+        });
+      expect(preview).toHaveBeenCalledWith(expect.objectContaining({ kind: "pay" }));
+      payments = false;
+      await press('- button "Place order" [ref=@e1]');
+    } finally {
+      setAmbleGatesOff(null);
+    }
   });
 });
