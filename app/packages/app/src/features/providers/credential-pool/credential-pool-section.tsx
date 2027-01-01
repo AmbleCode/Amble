@@ -21,7 +21,7 @@ import { settingsStyles } from "@/styles/settings";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import { AddAccountSheet, type PoolAddFlows } from "./add-account-sheet";
 import { AdoptRow, KeychainRow } from "./external-rows";
-import { groupEntries, moveTarget, providerTitle } from "./model";
+import { groupEntries, moveTarget, providerTitle, removalMessageKey } from "./model";
 import {
   createPoolController,
   type PoolClient,
@@ -31,9 +31,6 @@ import {
 import { PoolRow, type PoolConnectionActions, type RowAction } from "./pool-row";
 import { RotationRow, type PoolStrategy } from "./rotation-row";
 
-const removeDeletes = "credentialPool.remove.message";
-const removeKeepsLogin = "credentialPool.remove.cliMessage";
-
 export interface CredentialPoolSectionProps {
   serverId: string;
   /** The saved-connection flows. With them, this list is the one list of accounts and keys. */
@@ -42,6 +39,11 @@ export interface CredentialPoolSectionProps {
     flows: PoolAddFlows;
     /** Changes after the screen edits a saved connection, so the list reloads. */
     revision: unknown;
+    /**
+     * Told which saved connections are account rows, so they are not listed a second time, and
+     * whether this computer can add sign-ins as provider copies. Must keep its identity.
+     */
+    onListed?(connectionIds: readonly string[], replacesAccounts: boolean): void;
     /** A failure from one of the screen's flows. */
     notice?: string;
     /** Shown once above the first provider, such as the caution about using several accounts. */
@@ -169,6 +171,13 @@ function CredentialPoolHost({ serverId, screen }: CredentialPoolSectionProps) {
   );
 
   const snapshot = state.snapshot;
+  const onListed = screen?.onListed;
+  useEffect(() => {
+    if (!snapshot) return;
+    const ids = snapshot.entries.flatMap((entry) => entry.connection?.id ?? []);
+    onListed?.(ids, snapshot.replacesAccounts === true);
+  }, [onListed, snapshot]);
+  const connections = screen?.connections;
   const onAction = useCallback(
     async (entry: PoolEntrySummary, action: RowAction) => {
       const list = (controller.getState().snapshot?.entries ?? []).filter(
@@ -186,18 +195,19 @@ function CredentialPoolHost({ serverId, screen }: CredentialPoolSectionProps) {
       } else {
         const confirmed = await confirmDialog({
           title: t("credentialPool.remove.title", { label: entry.label }),
-          // A CLI's own sign-in stays on the computer; the others are deleted with the entry.
-          message: t(entry.connection?.cliSignIn ? removeKeepsLogin : removeDeletes, {
+          message: t(removalMessageKey(entry), {
             label: entry.label,
             provider: providerTitle(entry.provider),
           }),
           confirmLabel: t("credentialPool.remove.confirm"),
           destructive: true,
         });
-        if (confirmed) await act({ operation: "remove", provider: entry.provider, id: entry.id });
+        if (!confirmed) return;
+        if (entry.connection) await connections?.removing?.(entry.connection);
+        await act({ operation: "remove", provider: entry.provider, id: entry.id });
       }
     },
-    [act, controller, t],
+    [act, connections, controller, t],
   );
   const onStrategy = useCallback(
     (provider: string, strategy: PoolStrategy) => {

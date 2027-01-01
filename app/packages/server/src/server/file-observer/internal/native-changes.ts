@@ -1,5 +1,9 @@
 import { resolve } from "node:path";
-import { type DirectoryWatcher, watchDirectory } from "../../../utils/watch-directory.js";
+import {
+  type DirectoryWatcher,
+  watchablePath,
+  watchDirectory,
+} from "../../../utils/watch-directory.js";
 import type { BackendDiagnostics, ObservationBackend, ObservationHost } from "./contracts.js";
 import { toError } from "./paths.js";
 
@@ -27,6 +31,7 @@ export function createNativeChangesBackend(
 
 class NativeChangesBackend implements ObservationBackend {
   private watcher: DirectoryWatcher | null = null;
+  private closed = false;
 
   constructor(
     private readonly host: ObservationHost,
@@ -34,7 +39,9 @@ class NativeChangesBackend implements ObservationBackend {
   ) {}
 
   async start(): Promise<void> {
-    const watcher = this.observe(this.host.root, (eventType, filename) => {
+    const watchRoot = await watchablePath(this.host.root);
+    if (this.closed) return;
+    const watcher = this.observe(watchRoot, (eventType, filename) => {
       if (!this.host.isActive()) return;
       this.host.metrics.nativeEventCount += 1;
       if (!filename) {
@@ -58,6 +65,7 @@ class NativeChangesBackend implements ObservationBackend {
   async updateIgnore(): Promise<void> {}
 
   async close(): Promise<void> {
+    this.closed = true;
     this.watcher?.close();
     this.watcher = null;
   }

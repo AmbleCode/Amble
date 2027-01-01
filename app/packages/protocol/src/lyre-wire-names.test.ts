@@ -60,8 +60,8 @@ describe("COMPAT(lyreWireNames) accepts v0.1.11 and current spellings", () => {
     ).toBeTruthy();
   });
 
-  it("emits the v0.1.11 spelling by default", () => {
-    expect(OWNER_LAN_EMIT).toBe("lyre-owner-lan-v1");
+  it("emits the Amble spelling", () => {
+    expect(OWNER_LAN_EMIT).toBe("amble-owner-lan-v1");
   });
 
   it.each(["lyre-owner-v1", "amble-owner-v1"])(
@@ -116,7 +116,7 @@ describe("COMPAT(lyreWireNames) accepts v0.1.11 and current spellings", () => {
       expect(ReviewPresetsDocumentSchema.parse({ owner, version: 1, presets: [] }).owner).toBe(
         owner,
       );
-    expect(emptyBrief().owner).toBe("lyre-project-brief");
+    expect(emptyBrief().owner).toBe("amble-project-brief");
   });
 
   it("consent versions accept both spellings and emit the v0.1.11 one", () => {
@@ -144,7 +144,7 @@ describe("COMPAT(lyreWireNames) keeps rejecting unknown values", () => {
 describe("COMPAT(lyreWireNames) signed labels follow the peer's spelling", () => {
   const offer = OwnerLanOfferSchema.parse(lan("lyre-owner-lan-v1"));
   it("binds the challenge kind into the nearby context", () => {
-    expect(ownerNearbyContext(offer, ["b", "a"])).toContain('"lyre-owner-nearby-v1"');
+    expect(ownerNearbyContext(offer, ["b", "a"])).toContain('"amble-owner-nearby-v1"');
     expect(ownerNearbyContext(offer, ["a"], "amble-owner-nearby-v1")).toContain(
       '"amble-owner-nearby-v1"',
     );

@@ -7,10 +7,13 @@ import {
   type MutableDaemonConfigPatch,
 } from "@getpaseo/protocol/messages";
 
-export type AgentToolGroupId = BuiltInToolGroup;
+// COMPAT(retiredGenerativeUi): hosts and saved settings still carry "genui"; it holds no tools.
+export type AgentToolGroupId = Exclude<BuiltInToolGroup, "genui">;
 export type AgentToolGroupsState = Record<AgentToolGroupId, boolean>;
 
-export const AGENT_TOOL_GROUP_ORDER: readonly AgentToolGroupId[] = BUILTIN_TOOL_GROUPS;
+export const AGENT_TOOL_GROUP_ORDER: readonly AgentToolGroupId[] = BUILTIN_TOOL_GROUPS.filter(
+  (group) => group !== "genui",
+);
 export const DEFAULT_AGENT_TOOL_GROUPS: AgentToolGroupsState = { ...DEFAULT_DAEMON_TOOL_GROUPS };
 
 export interface ResolvedAgentToolsState {

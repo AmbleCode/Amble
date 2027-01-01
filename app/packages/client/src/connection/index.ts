@@ -148,6 +148,7 @@ export const DEFAULT_CLIENT_CAPABILITIES = {
   [CLIENT_CAPS.botPetLibrary]: true,
   [CLIENT_CAPS.botHandoffNote]: true,
   [CLIENT_CAPS.botCallRules]: true,
+  [CLIENT_CAPS.botExtrasSync]: true,
   [CLIENT_CAPS.permissionsManage]: true,
   [CLIENT_CAPS.desktopControl]: true,
   [CLIENT_CAPS.agentReplyAlwaysSteer]: true,
@@ -162,6 +163,7 @@ export const DEFAULT_CLIENT_CAPABILITIES = {
   [CLIENT_CAPS.botRuntimeCallEnded]: true,
   [CLIENT_CAPS.agentActiveTurnBehaviors]: true,
   [CLIENT_CAPS.channelAgentWebhookChannels]: true,
+  [CLIENT_CAPS.channelAgentImessage]: true,
   [CLIENT_CAPS.chatBotTarget]: true,
   [CLIENT_CAPS.terminalChunkedReplay]: true,
   [CLIENT_CAPS.binaryChunkingV1]: true,
@@ -200,6 +202,7 @@ export const DEFAULT_CLIENT_CAPABILITIES = {
   [CLIENT_CAPS.explicitEventSubscriptions]: true,
   [CLIENT_CAPS.remoteModelLimitReached]: true,
   [CLIENT_CAPS.ambleProviderIds]: true,
+  [CLIENT_CAPS.ambleWireNames]: true,
   [CLIENT_CAPS.workspaceWaitingStatus]: true,
   // COMPAT(projectlessWorkspaces): opt-in per consumer, since a workspace may then have no project.
   // The app and CLI opt in; other SDK consumers keep receiving project-owned workspaces only.
@@ -217,6 +220,7 @@ export const DEFAULT_CLIENT_CAPABILITIES = {
     | typeof CLIENT_CAPS.pluginDictationAudio
     | typeof CLIENT_CAPS.pluginTerminalAppearance
     | typeof CLIENT_CAPS.pluginChords
+    | typeof CLIENT_CAPS.pluginHostSidebar
     | typeof CLIENT_CAPS.frameCodecs
     | typeof CLIENT_CAPS.projectlessWorkspaces
     | typeof CLIENT_CAPS.workspaceArchiveWarnings

@@ -173,7 +173,7 @@ beforeEach(() => {
 describe("plain-browser web account bridge", () => {
   it("browser startup refresh announces discovery while signout and subsequent sign-in retire", async () => {
     const page = installWindow();
-    page.local.setItem("lyre.account.abcdefghijklmnopqrst.supabase.co.refresh", "saved-refresh");
+    page.local.setItem("amble.account.abcdefghijklmnopqrst.supabase.co.refresh", "saved-refresh");
     vi.stubGlobal(
       "fetch",
       vi.fn(async () =>
@@ -420,7 +420,7 @@ describe("plain-browser web account bridge", () => {
     expect(sent).toEqual(
       Array(2).fill("https://abcdefghijklmnopqrst.supabase.co/functions/v1/amble-account-deletion"),
     );
-    expect(local.getItem("lyre.account.abcdefghijklmnopqrst.supabase.co.deletions")).toContain(
+    expect(local.getItem("amble.account.abcdefghijklmnopqrst.supabase.co.deletions")).toContain(
       fixtureUser,
     );
   });
@@ -793,7 +793,7 @@ describe("plain-browser web account bridge", () => {
     expect(redirect.origin).toBe("https://app.example.test");
     expect(redirect.pathname).toBe(fake.location.pathname);
     expect(redirect.searchParams.get("state")).toBe(fixtureState);
-    const stored = JSON.parse(session.getItem("lyre.account.oauth")!);
+    const stored = JSON.parse(session.getItem("amble.account.oauth")!);
     expect(stored).toMatchObject({ state: fixtureState, provider: "github" });
     expect(typeof stored.verifier).toBe("string");
     // The redirect leaves the page; the request never resolves in this context.
@@ -806,7 +806,7 @@ describe("plain-browser web account bridge", () => {
       `?code=${fixtureCode}&state=${fixtureState}`,
     );
     session.setItem(
-      "lyre.account.oauth",
+      "amble.account.oauth",
       JSON.stringify({ state: fixtureState, verifier: fixtureState, provider: "google" }),
     );
     const fetcher = vi.fn(async () =>
@@ -828,7 +828,7 @@ describe("plain-browser web account bridge", () => {
       code_verifier: fixtureState,
     });
     expect([...localValues(local)]).toContain("web-refresh");
-    expect(session.getItem("lyre.account.oauth")).toBeNull();
+    expect(session.getItem("amble.account.oauth")).toBeNull();
     expect(replaced).toHaveLength(1);
     expect(replaced[0]).not.toMatch(/code=|state=/);
   });
@@ -879,7 +879,7 @@ describe("web sign-in method", () => {
 
   it("restores the only linked method of a session saved without one", async () => {
     const page = installWindow();
-    page.local.setItem("lyre.account.abcdefghijklmnopqrst.supabase.co.refresh", "saved-refresh");
+    page.local.setItem("amble.account.abcdefghijklmnopqrst.supabase.co.refresh", "saved-refresh");
     vi.stubGlobal(
       "fetch",
       vi.fn(async () => linkedSession(["github"])()),

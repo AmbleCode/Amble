@@ -205,6 +205,10 @@ export interface ChannelDraft {
   feishuMode: string;
   dingClientId: string;
   dingClientSecret: string;
+  wecomBotId: string;
+  wecomSecret: string;
+  qqAppId: string;
+  qqAppSecret: string;
   ircServer: string;
   ircPort: string;
   ircNick: string;
@@ -216,6 +220,7 @@ export interface ChannelDraft {
   ncDmRooms: string;
   synIncomingUrl: string;
   synToken: string;
+  imPassword: string;
 }
 /**
  * PEM boundary lines, assembled at run time. The release source check refuses a bundle that
@@ -332,6 +337,14 @@ function chatCredentialsFor(draft: ChannelDraft): ChannelCredentials | undefined
       appSecret: draft.appSecret,
       verifyToken: draft.verifyToken,
     };
+  if (draft.platform === "wecom")
+    return {
+      platform: draft.platform,
+      botId: draft.wecomBotId.trim(),
+      secret: draft.wecomSecret,
+    };
+  if (draft.platform === "qq")
+    return { platform: draft.platform, appId: draft.qqAppId.trim(), appSecret: draft.qqAppSecret };
   return undefined;
 }
 function mailAndWebCredentialsFor(draft: ChannelDraft): ChannelCredentials | undefined {
@@ -426,6 +439,12 @@ function mailAndWebCredentialsFor(draft: ChannelDraft): ChannelCredentials | und
       platform: draft.platform,
       incomingUrl: draft.synIncomingUrl.trim(),
       token: draft.synToken,
+    };
+  if (draft.platform === "imessage")
+    return {
+      platform: draft.platform,
+      serverUrl: draft.serverUrl.trim(),
+      password: draft.imPassword,
     };
   return undefined;
 }
@@ -525,6 +544,10 @@ export function openChannelSetupForm(deps: ChannelSetupDependencies, online: boo
     feishuMode: "webhook",
     dingClientId: "",
     dingClientSecret: "",
+    wecomBotId: "",
+    wecomSecret: "",
+    qqAppId: "",
+    qqAppSecret: "",
     ircServer: "",
     ircPort: "6697",
     ircNick: "",
@@ -536,6 +559,7 @@ export function openChannelSetupForm(deps: ChannelSetupDependencies, online: boo
     ncDmRooms: "",
     synIncomingUrl: "",
     synToken: "",
+    imPassword: "",
   });
   let state = {
     online,

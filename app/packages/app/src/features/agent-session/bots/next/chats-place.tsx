@@ -1,13 +1,14 @@
 // The Chats places of Bots: the list of every chat a Bot has and every team chat, and
 // New chat's choice of whom to talk to. Beside the Bots column they take the chat's place under a
-// Close row; on a phone the list is the Chats tab and New chat is a place of its own.
+// Close row; on a phone the list is the Chats tab and New chat is a place of its own. Where the
+// screen's own Back already leaves the place, the Close row is not drawn.
 import X from "lucide-react-native/icons/x";
 import { useBotsStrings } from "../kit/strings";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { buttonGlyph } from "../kit/components/icon";
-import { SharedScreen, type SharedLocation } from "../kit/compat/expo-router";
+import { SharedScreen, useSharedNavigation, type SharedLocation } from "../kit/compat/expo-router";
 import { botsColor } from "../kit/tokens";
 import { SHARED_SCREENS } from "./screens";
 
@@ -20,25 +21,33 @@ const LOCATIONS: Record<"conversations" | "new-conversation", SharedLocation> = 
 export function ChatsPlace({
   view,
   close,
+  overChats = false,
 }: {
   view: "conversations" | "new-conversation";
   close(): void;
+  /** The Chats list is open beneath this place, so Back returns to it and Close leaves both. */
+  overChats?: boolean;
 }) {
   const { t } = useBotsStrings();
+  const { stack } = useSharedNavigation();
+  // Back pops one place and Close returns to the first: with only one place beneath, they match.
+  const backCloses = !overChats && stack.length === 2 && stack[1]?.view === view;
   const Screen = SHARED_SCREENS[view];
   return (
     <View style={styles.place} testID={`bots-next-${view}-place`}>
-      <View style={styles.top}>
-        <Button
-          size="sm"
-          variant="ghost"
-          leftIcon={CLOSE}
-          onPress={close}
-          testID={`bots-next-${view}-close`}
-        >
-          {t("Close")}
-        </Button>
-      </View>
+      {backCloses ? null : (
+        <View style={styles.top}>
+          <Button
+            size="sm"
+            variant="ghost"
+            leftIcon={CLOSE}
+            onPress={close}
+            testID={`bots-next-${view}-close`}
+          >
+            {t("Close")}
+          </Button>
+        </View>
+      )}
       <View style={styles.fill}>
         {Screen ? (
           <SharedScreen location={LOCATIONS[view]}>

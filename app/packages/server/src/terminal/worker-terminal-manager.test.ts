@@ -46,6 +46,7 @@ import type { TerminalState } from "@getpaseo/protocol/messages";
 import type { TerminalActivity } from "@getpaseo/protocol/terminal-activity";
 import type {
   TerminalWorkerRequest,
+  WorkerListedTerminal,
   WorkerTerminalState,
   TerminalWorkerToParentMessage,
 } from "./terminal-worker-protocol.js";
@@ -196,9 +197,22 @@ class FakeTerminalWorker extends EventEmitter {
   readonly protocolVersion = TERMINAL_WORKER_PROTOCOL_VERSION;
   readonly sentMessages: TerminalWorkerRequest[] = [];
 
+  // Given a listing, the fake answers listTerminals on receipt, as a worker does.
+  constructor(private readonly listing?: WorkerListedTerminal[]) {
+    super();
+  }
+
   send(message: TerminalWorkerRequest, callback: (error: Error | null) => void): boolean {
     this.sentMessages.push(message);
     callback(null);
+    if (message.type === "listTerminals" && this.listing) {
+      this.emitWorkerMessage({
+        type: "response",
+        requestId: message.requestId,
+        ok: true,
+        result: this.listing,
+      });
+    }
     return true;
   }
 
@@ -209,6 +223,27 @@ class FakeTerminalWorker extends EventEmitter {
 
   emitWorkerMessage(message: TerminalWorkerToParentMessage): void {
     this.emit("message", message);
+  }
+
+  /**
+   * Answers the latest create the way a worker that started the terminal does. A reconnected
+   * worker answers a create that was sent on its previous connection.
+   */
+  completeCreate(sentOn: FakeTerminalWorker = this) {
+    const request = sentOn.sentMessages.findLast((message) => message.type === "createTerminal");
+    if (!request) throw new Error("createTerminal request not sent");
+    const { id, cwd, workspaceId } = request.options;
+    if (!id || !workspaceId) throw new Error("createTerminal request has no id or workspace");
+    const terminal = { id, name: "Shell", cwd, workspaceId, activity: null };
+    const state = createTerminalState();
+    this.emitWorkerMessage({ type: "terminalCreated", terminal, state });
+    this.emitWorkerMessage({
+      type: "response",
+      requestId: request.requestId,
+      ok: true,
+      result: { terminal, state },
+    });
+    return request;
   }
 }
 
@@ -1715,29 +1750,10 @@ it("does not resurrect a terminal that exited before its create response was han
     cwd: "/workspace",
     workspaceId: "ws-test",
   });
-  const request = worker.sentMessages.find((message) => message.type === "createTerminal");
-  if (!request) {
-    throw new Error("createTerminal request not sent");
-  }
-
+  const exitInfo = { exitCode: 0, signal: null, lastOutputLines: [] };
   // The worker delivers all three messages in one tick, so the awaiting
   // createTerminal continuation resumes only after the exit was processed.
-  const terminal = {
-    id: "terminal-a",
-    name: "Shell",
-    cwd: "/workspace",
-    workspaceId: "ws-test",
-    activity: null,
-  };
-  const state = createTerminalState();
-  const exitInfo = { exitCode: 0, signal: null, lastOutputLines: [] };
-  worker.emitWorkerMessage({ type: "terminalCreated", terminal, state });
-  worker.emitWorkerMessage({
-    type: "response",
-    requestId: request.requestId,
-    ok: true,
-    result: { terminal, state },
-  });
+  worker.completeCreate();
   worker.emitWorkerMessage({ type: "terminalExit", terminalId: "terminal-a", info: exitInfo });
 
   const session = await created;
@@ -1763,27 +1779,8 @@ it("replays the exit to a listener attached after a create that lost the race", 
     cwd: "/workspace",
     workspaceId: "ws-test",
   });
-  const request = worker.sentMessages.find((message) => message.type === "createTerminal");
-  if (!request) {
-    throw new Error("createTerminal request not sent");
-  }
-
-  const terminal = {
-    id: "terminal-a",
-    name: "Shell",
-    cwd: "/workspace",
-    workspaceId: "ws-test",
-    activity: null,
-  };
-  const state = createTerminalState();
   const exitInfo = { exitCode: 0, signal: null, lastOutputLines: [] };
-  worker.emitWorkerMessage({ type: "terminalCreated", terminal, state });
-  worker.emitWorkerMessage({
-    type: "response",
-    requestId: request.requestId,
-    ok: true,
-    result: { terminal, state },
-  });
+  worker.completeCreate();
   worker.emitWorkerMessage({ type: "terminalExit", terminalId: "terminal-a", info: exitInfo });
 
   const session = await created;
@@ -1833,6 +1830,121 @@ it("rejects createTerminal and registers nothing when the worker cannot start th
   expect(await manager.getTerminals("/workspace")).toEqual([]);
   expect(snapshots).toEqual([]);
 });
+
+// The daemon refuses the id itself: a worker started by an older Paseo would overwrite it.
+it("refuses a create for an id in use without asking the worker", async () => {
+  const worker = new FakeTerminalWorker();
+  manager = createWorkerTerminalManager({ requestTimeoutMs: 50, worker });
+  const options = { id: "terminal-a", cwd: "/workspace", workspaceId: "ws-test" };
+
+  const created = manager.createTerminal(options);
+  await expect(manager.createTerminal(options)).rejects.toThrow("terminal_id_in_use");
+
+  expect(worker.sentMessages).toHaveLength(1);
+  const request = worker.completeCreate();
+  const session = await created;
+
+  await expect(manager.createTerminal(options)).rejects.toThrow("terminal_id_in_use");
+
+  expect(worker.sentMessages).toHaveLength(1);
+  expect(manager.getTerminal("terminal-a")).toBe(session);
+  expect(
+    manager.validateTerminalActivityToken("terminal-a", request.options.activityToken ?? ""),
+  ).toBe("valid");
+});
+
+it("keeps the id of a timed-out create until the worker answers for it", async () => {
+  const worker = new FakeTerminalWorker();
+  manager = createWorkerTerminalManager({ requestTimeoutMs: 20, worker });
+  const options = { id: "terminal-a", cwd: "/workspace", workspaceId: "ws-test" };
+  await expect(manager.createTerminal(options)).rejects.toThrow("request timed out");
+
+  await expect(manager.createTerminal(options)).rejects.toThrow("terminal_id_in_use");
+  expect(worker.sentMessages).toHaveLength(1);
+
+  const request = worker.completeCreate();
+
+  expect(manager.getTerminal("terminal-a")).toBeDefined();
+  expect(
+    manager.validateTerminalActivityToken("terminal-a", request.options.activityToken ?? ""),
+  ).toBe("valid");
+});
+
+it("frees the id of a timed-out create once the worker reports that it failed", async () => {
+  const worker = new FakeTerminalWorker();
+  manager = createWorkerTerminalManager({ requestTimeoutMs: 20, worker });
+  const options = { id: "terminal-a", cwd: "/workspace", workspaceId: "ws-test" };
+  await expect(manager.createTerminal(options)).rejects.toThrow("request timed out");
+  worker.emitWorkerMessage({
+    type: "response",
+    requestId: worker.sentMessages[0]!.requestId,
+    ok: false,
+    error: "command not found",
+  });
+
+  const retried = manager.createTerminal(options);
+  worker.completeCreate();
+
+  await expect(retried).resolves.toMatchObject({ id: "terminal-a" });
+});
+
+// The worker answers listTerminals ahead of its create queue, so adoption misses a queued create.
+it("keeps the id of an unfinished create across a reconnect to the same worker", async () => {
+  const worker = new FakeTerminalWorker();
+  // Another terminal in the listing shows when adoption has finished.
+  const reconnected = new FakeTerminalWorker([
+    {
+      terminal: {
+        id: "terminal-b",
+        name: "Shell",
+        cwd: "/workspace",
+        workspaceId: "ws-test",
+        activity: null,
+      },
+      state: createTerminalState(),
+      activityToken: null,
+      replayPreamble: "",
+    },
+  ]);
+  manager = createWorkerTerminalManager({
+    requestTimeoutMs: 20,
+    worker,
+    reconnect: async () => reconnected,
+  });
+  const options = { id: "terminal-a", cwd: "/workspace", workspaceId: "ws-test" };
+  await expect(manager.createTerminal(options)).rejects.toThrow("request timed out");
+  worker.disconnect();
+  await expect.poll(() => manager?.getTerminal("terminal-b"), { timeout: 10_000 }).toBeDefined();
+
+  await expect(manager.createTerminal(options)).rejects.toThrow("terminal_id_in_use");
+
+  const request = reconnected.completeCreate(worker);
+  expect(manager.getTerminal("terminal-a")).toBeDefined();
+  expect(
+    manager.validateTerminalActivityToken("terminal-a", request.options.activityToken ?? ""),
+  ).toBe("valid");
+});
+
+it("refuses an id that a draining worker's terminal holds", async () => {
+  const paseoHome = createTemporaryHome();
+  const draining = await launchDetachedWorkerWithTerminal(
+    paseoHome,
+    TERMINAL_WORKER_PROTOCOL_VERSION - 1,
+  );
+  manager = await startRealWorkerManager({ paseoHome });
+  const held = manager.getTerminal(draining.terminalId);
+
+  await expect(
+    manager.createTerminal({
+      id: draining.terminalId,
+      workspaceId: "ws-detached",
+      cwd: draining.cwd,
+    }),
+  ).rejects.toThrow("terminal_id_in_use");
+
+  expect(manager.getTerminal(draining.terminalId)).toBe(held);
+  expect(await manager.getTerminals(draining.cwd)).toEqual([held]);
+}, 30000);
 
 // The live worker records in a home, by worker pid.
 async function workerRecords(paseoHome: string): Promise<TerminalWorkerRecord[]> {
@@ -3260,13 +3372,14 @@ it("launches past stale records without signaling an unrelated live pid", async 
   const paseoHome = createTemporaryHome();
   // One worker died; another died and its pid now runs an unrelated process, so nothing
   // listens on its socket. Neither may count against the two-worker limit or be signaled.
-  const exited = spawn(process.execPath, ["-e", ""], { stdio: "ignore" });
-  await waitForProcessExit({ kind: "child-process", child: exited }, { timeoutMs: 5_000 });
   const reusedPortFile = join(paseoHome, "reused.port");
   const reused = spawn(process.execPath, ["-e", buildTcpTestProgramScript(reusedPortFile)], {
     stdio: "ignore",
   });
   try {
+    // Spawned while `reused` runs, so the two stale records get different pids and files.
+    const exited = spawn(process.execPath, ["-e", ""], { stdio: "ignore" });
+    await waitForProcessExit({ kind: "child-process", child: exited }, { timeoutMs: 5_000 });
     const reusedPort = await waitForTcpPortFile(reusedPortFile);
     for (const pid of [exited.pid!, reused.pid!]) {
       writeTerminalWorkerRecord(paseoHome, {
@@ -3285,9 +3398,10 @@ it("launches past stale records without signaling an unrelated live pid", async 
     trackTerminal(await manager.createTerminal({ workspaceId: "ws-no-identity", cwd: paseoHome }));
 
     const records = await workerRecords(paseoHome);
-    expect(records.map((record) => record.pid)).not.toContain(exited.pid);
-    expect(records.map((record) => record.pid)).not.toContain(reused.pid);
+    // Only the new worker's record is left. Its pid can be the exited process's, so the
+    // record id is what tells it apart from the stale ones.
     expect(records).toHaveLength(1);
+    expect(records[0]!.recordId).not.toMatch(/^dead-worker-/);
     expect(reused.exitCode).toBeNull();
     expect(reused.signalCode).toBeNull();
     expect(await probeTcpPort(reusedPort)).toBe("alive");

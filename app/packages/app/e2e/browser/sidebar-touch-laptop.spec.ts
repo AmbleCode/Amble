@@ -34,7 +34,8 @@ test("a touchscreen laptop keeps sidebar actions visible with a fine primary poi
   await expectBarTouchControls(page);
   await expect(page.getByTestId("sidebar-add-project")).toBeInViewport({ ratio: 1 });
   await openAccountMenu(page);
-  for (const testID of ["sidebar-settings", "sidebar-help"]) {
+  for (const testID of ["sidebar-settings", "sidebar-help-center"]) {
+    await page.getByTestId(testID).scrollIntoViewIfNeeded();
     await expect(page.getByTestId(testID)).toBeInViewport({ ratio: 1 });
   }
 });

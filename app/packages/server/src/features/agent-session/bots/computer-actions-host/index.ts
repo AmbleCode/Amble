@@ -10,6 +10,7 @@ import {
   type BotsComputerPorts,
   type BotsComputerToolPort,
 } from "../computer-actions/index.js";
+import { ambleGatesOff } from "../../../safety/amble-permissions/index.js";
 
 export interface BotsComputerHostPorts extends Omit<BotsComputerPorts, "persistence" | "scope"> {
   directory: string;
@@ -122,7 +123,11 @@ export function createBotsComputerHost(ports: BotsComputerHostPorts) {
   };
   // Membership is a host-internal fence, independent of whether a caller still
   // has permission. Revocation must not make a formerly enrolled agent ordinary.
-  const browserGuard = createBotsComputerBrowserGuard(ports.broker, isEnrolled);
+  // Amble permissions off: a Bot may also use the ordinary browser tools.
+  const browserGuard = createBotsComputerBrowserGuard(
+    ports.broker,
+    async (agentId) => !(await ambleGatesOff(agentId)) && (await isEnrolled(agentId)),
+  );
   const observeCanonicalAction = async (
     event: Parameters<BotsComputerService["observeCanonicalAction"]>[2] & { agentId: string },
   ) => {

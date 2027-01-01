@@ -21,7 +21,7 @@ import { resolveBotsSurfaceServerId } from "../computer";
 import { dotsRepository as repository } from "../device-store";
 import { BotsStyleScope } from "../style-scope";
 import { readSharedLocation, sharedNavigation } from "../kit/compat/expo-router";
-import { NextBotsHostSync } from "./host-sync-mount";
+import { NextBotsHostSync, nextBotsHostNotice } from "./host-sync-mount";
 import { LookPreferenceProvider, PetLibraryHosts, useHostLookPreference } from "../pets";
 import { NotificationAvatarCopies } from "../notification-avatar-copies";
 import { useBotComputerAutoBind } from "../computer/use-auto-bind";
@@ -245,6 +245,7 @@ export function NextBotsScreen() {
             />
             <BotsFrame
               data={snapshot.data}
+              hostNotice={nextBotsHostNotice}
               hostId={serverId}
               loading={loading}
               focused={routeFocused}

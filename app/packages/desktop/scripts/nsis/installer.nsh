@@ -70,7 +70,27 @@ Var /GLOBAL LyreDesktopLinkExisted
   Pop $R0
 !macroend
 
+; electron-builder registers `protocols` on macOS and Linux only, so the installer does it for
+; Windows. Without this a pairing or invitation link opens nothing.
+!macro lyreRegisterLink SCHEME
+  WriteRegStr SHCTX "Software\Classes\${SCHEME}" "" "URL:Amble link"
+  WriteRegStr SHCTX "Software\Classes\${SCHEME}" "URL Protocol" ""
+  WriteRegStr SHCTX "Software\Classes\${SCHEME}\shell\open\command" "" '"$INSTDIR\${APP_EXECUTABLE_FILENAME}" "%1"'
+!macroend
+
+; Removes a scheme only while it still starts this installation.
+!macro lyreRemoveLink SCHEME
+  ReadRegStr $R0 SHCTX "Software\Classes\${SCHEME}\shell\open\command" ""
+  ${If} $R0 == '"$INSTDIR\${APP_EXECUTABLE_FILENAME}" "%1"'
+    DeleteRegKey SHCTX "Software\Classes\${SCHEME}"
+  ${EndIf}
+!macroend
+
 !macro customInstall
+  !insertmacro lyreRegisterLink "amble"
+  !insertmacro lyreRegisterLink "amble-foundation"
+  !insertmacro lyreRegisterLink "lyre"
+  !insertmacro lyreRegisterLink "lyre-foundation"
   Call LyreInstallDevelopmentTools
   File /oname=$PLUGINSDIR\lyre-apply-firewall.ps1 "${LYRE_APPLY_FIREWALL}"
   !insertmacro lyreApplyFirewall Add
@@ -162,6 +182,10 @@ Var /GLOBAL LyreDesktopLinkExisted
   ; approval record and the firewall rules keyed to the executable (a per-user uninstall asks
   ; for UAC once to remove them; declining leaves them).
   ${IfNot} ${isUpdated}
+    !insertmacro lyreRemoveLink "amble"
+    !insertmacro lyreRemoveLink "amble-foundation"
+    !insertmacro lyreRemoveLink "lyre"
+    !insertmacro lyreRemoveLink "lyre-foundation"
     DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "electron.app.Amble"
     DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "electron.app.Lyre"
     DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "electron.app.Lyre Studio"

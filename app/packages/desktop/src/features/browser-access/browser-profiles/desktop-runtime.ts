@@ -21,6 +21,8 @@ export async function createDesktopBrowserProfilesRuntime(input: {
   listWebContents(): WebContents[];
   createWindow(options: BrowserWindowConstructorOptions): BrowserWindow;
   initializePartition(session: Session): void;
+  routedPartitions?(profileId: string): Promise<string[]>;
+  releaseRouted?(profileId: string): void;
   requireCaller(event: IpcMainInvokeEvent): { id: number };
   chooseCookieFile(event: IpcMainInvokeEvent): Promise<string | null>;
 }) {
@@ -40,6 +42,8 @@ export async function createDesktopBrowserProfilesRuntime(input: {
         catalogIds,
       );
     },
+    routedPartitions: input.routedPartitions,
+    releaseRouted: input.releaseRouted,
     partitionDirectoryExists: (name) => existsSync(join(input.userDataPath, "Partitions", name)),
     initializePartition: async (partition) => {
       const session = input.fromPartition(partition);
@@ -90,7 +94,7 @@ export async function createDesktopBrowserProfilesRuntime(input: {
         .filter(
           (contents) =>
             !contents.isDestroyed() &&
-            contents.session === sessions.get(partition) &&
+            contents.session === (sessions.get(partition) ?? input.fromPartition(partition)) &&
             ["window", "webview"].includes(contents.getType()) &&
             ![...inspectors].some(
               (window) => !window.isDestroyed() && window.webContents === contents,

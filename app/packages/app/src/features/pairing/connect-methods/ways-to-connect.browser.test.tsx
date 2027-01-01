@@ -41,12 +41,14 @@ vi.mock("react-native-unistyles", async () => {
 vi.mock("react-i18next", async () => {
   const { en } = await import("@/i18n/resources/en");
   const { phoneAuditResources } = await import("@/i18n/resources/phone-audit");
+  const { deviceListResources } = await import("@/i18n/resources/device-list");
   const t = (key: string, options?: { defaultValue?: string }) => {
     const value = key
       .split(".")
       .reduce<unknown>((node, part) => (node as Record<string, unknown>)?.[part], {
         ...en,
         phoneAudit: phoneAuditResources[device.locale],
+        deviceList: deviceListResources[device.locale],
       });
     return typeof value === "string" ? value : (options?.defaultValue ?? key);
   };
@@ -155,11 +157,16 @@ test.each([
       "Paste pairing link",
       "Direct connection",
       "Your computers",
+      "VPN or Tailscale",
     ])
       await expect.element(row(label)).toBeVisible();
-    // Scan QR code and Paste pairing link share this outcome line.
-    await expect.element(page.getByText("Encrypted relay connection.").first()).toBeVisible();
-    await expect.element(page.getByText("Local network or VPN.")).toBeVisible();
+    await expect
+      .element(page.getByText("A code from your computer, local or remote."))
+      .toBeVisible();
+    await expect.element(page.getByText("A pairing link from your computer.")).toBeVisible();
+    await expect.element(page.getByText("An address on this network.")).toBeVisible();
+    await expect.element(page.getByText("Local", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Remote", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Find computers on your local network.")).toBeVisible();
     await expect.element(page.getByText("Find computers signed in to your account.")).toBeVisible();
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
@@ -167,11 +174,12 @@ test.each([
     await act(async () => {
       await row("Scan QR code").click();
       await row("Nearby Search").click();
-      await row("Paste pairing link").click();
       await row("Direct connection").click();
+      await row("Paste pairing link").click();
       await row("Your computers").click();
+      await row("VPN or Tailscale").click();
     });
-    expect(device.opened).toEqual(["scan", "nearby", "link", "direct", "computers"]);
+    expect(device.opened).toEqual(["scan", "nearby", "direct", "link", "computers", "direct"]);
   });
 });
 
@@ -229,7 +237,10 @@ const VPN_ROW = "Your own VPN (Tailscale and others)";
 test("on the desktop app's own computer the VPN row opens the paired VPN controls", async () => {
   device.localDaemon = true;
   device.vpnBridge = true;
+  cameras("videoinput");
   await mount(360, async () => {
+    // The scan row arrives once the camera list is read and moves the rows below it.
+    await expect.element(row("Scan QR code")).toBeVisible();
     await expect.element(row(VPN_ROW)).toBeVisible();
     await expect
       .element(page.getByText("Paired devices can reconnect over a VPN you set up."))

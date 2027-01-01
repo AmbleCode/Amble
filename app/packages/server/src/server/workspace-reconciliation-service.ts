@@ -24,7 +24,7 @@ import {
 import { workspaceIdsForProjects } from "./workspace-directory.js";
 import { CheckoutReadSession } from "../utils/checkout-read-session.js";
 import { getGitCommonDirForWorktreeRoot } from "../utils/worktree-metadata.js";
-import { watchDirectory } from "../utils/watch-directory.js";
+import { watchablePath, watchDirectory } from "../utils/watch-directory.js";
 import { deriveProjectKey } from "./project-key.js";
 
 const resolveRealpath = promisify(realpath);
@@ -695,15 +695,17 @@ export class WorkspaceReconciliationService {
         areEquivalentPaths(target.rootPath, rootPath),
       );
       if (alreadyWatching) continue;
-      this.watchRoot(rootPath);
+      const watchPath = await watchablePath(rootPath);
+      if (this.disposed) return;
+      this.watchRoot(rootPath, watchPath);
     }
   }
 
-  private watchRoot(rootPath: string): void {
+  private watchRoot(rootPath: string, watchPath: string): void {
     try {
       let watcher: ProjectRootWatcher;
       watcher = this.watchProjectRoot(
-        rootPath,
+        watchPath,
         { recursive: false },
         (_event, filename) => {
           if (filename === null || filename.toString() === ".git") {

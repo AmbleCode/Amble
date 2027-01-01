@@ -6,7 +6,7 @@ the usual `daemon.manage` authorization and the `external-plugin` distribution c
 
 The client sends `{ id, version, url, checksumsUrl, sha256 }`, but the host trusts none of it:
 
-- `url` must be exactly `https://github.com/AmbleCode/amble-releases/releases/download/<tag>/<id>-<version>.zip`;
+- `url` must be exactly `https://github.com/AmbleCode/amble-plugins/releases/download/<tag>/<id>-<version>.zip`;
   `checksumsUrl` must be that release's `SHA256SUMS-extensions.txt` or `SHA256SUMS-<id>.txt`.
 - The checksum file's single entry for the archive must equal the request digest, and the
   downloaded bytes must hash to it (`downloadVerifiedToFile`, 50 MiB cap).
@@ -35,6 +35,35 @@ that release is strictly newer than the shipped copy (or the shipped copy states
 the shipped copy is the same version or newer, the entry returns to it, the person's enabled choice
 and settings stay, and the superseded release folder is deleted only if it is this installer's own
 folder. Nothing ever downgrades. `listPlugins` reports `addonVersion` for these two kinds of entry.
+
+**Install files.** A plugin is complete once installed: it may not ask the person for a second
+download. Files too large or too platform-specific for the ZIP are declared in its manifest:
+
+```json
+"installFiles": [
+  {
+    "name": "panel.tar.gz",
+    "platform": "linux",
+    "arch": "x64",
+    "url": "https://github.com/AmbleCode/amble-craft-anything/releases/download/<tag>/<asset>",
+    "sha256": "<64 hex characters>",
+    "bytes": 12345
+  }
+]
+```
+
+- `platform` (`darwin`, `linux`, `win32`) and `arch` (`arm64`, `x64`) are optional; without one the
+  file is for every computer. Only this computer's files are downloaded.
+- `url` must be a release asset of the add-on's own repository in `ADDON_REPOSITORIES`, over HTTPS.
+  Third-party software is republished there first.
+- `bytes` (at most 512 MiB per file, 1 GiB per install) and `sha256` must match exactly.
+- The host saves each file as `<plugin directory>/installed-files/<name>` before registering the
+  plugin. It does not unpack or run anything; the plugin does that from the local file.
+- A bad declaration or a failed download fails the whole install or update, and the previous
+  version stays. The manifest is covered by the ZIP's checksum.
+
+Hosts older than this ignore `installFiles`, so a plugin keeps its own fallback for them. Git, npm
+and folder installs do not use it.
 
 Concurrent requests for one add-on share a single install. Extracted folders are not removed
 when a plugin is later removed from Settings > Plugins. Failures use `AddonDownloadError` codes

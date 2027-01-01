@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 import type { AgentSlashCommand } from "../../../agent-sdk-types.js";
 import { prepareOpenCodePrompt } from "./prompt-input.js";
@@ -21,7 +22,10 @@ describe("prepareOpenCodePrompt", () => {
     };
 
     expect(await prepareOpenCodePrompt("/compact", load)).toEqual({ kind: "compact" });
-    expect(await prepareOpenCodePrompt("  /summarize now ", load)).toEqual({ kind: "compact" });
+    expect(await prepareOpenCodePrompt("  /summarize now ", load)).toEqual({
+      kind: "compact",
+      instructions: "now",
+    });
     expect(loads).toBe(0);
   });
 

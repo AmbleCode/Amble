@@ -12,7 +12,7 @@ test.use({
 });
 
 for (const width of [1280, 390]) {
-  test(`computer Permissions and Paired Devices have separate destinations at ${width}px`, async ({
+  test(`computer Permissions and Devices keep their own controls at ${width}px`, async ({
     page,
   }, testInfo) => {
     // Eleven full navigations, each of which waits for the host socket to reconnect.
@@ -56,17 +56,16 @@ for (const width of [1280, 390]) {
     await expect(page.getByTestId("host-page-identity")).toBeVisible();
     await expect(page.getByTestId("host-options-settings")).toHaveCount(0);
     const permissions = buildSettingsHostSectionRoute(serverId, "permissions");
+    const devices = buildSettingsHostSectionRoute(serverId, "devices");
     await page.goto(permissions);
     await expect(page.getByTestId("host-permissions-open")).toHaveCount(0);
     await expect(page.getByTestId("autoContextHandoff-switch")).toHaveCount(0);
-    // The computer's switches and the sharing permissions are both on the Permissions tab.
+    // The computer's switches are on Permissions; access from other computers is on Devices.
     await expect(page.getByTestId("host-options-settings")).toBeVisible();
-    for (const capability of ["desktop", "desktopControl", "shareApp", "publish"]) {
-      await expect(page.getByTestId(`host-remote-access-enabled-${capability}`)).toHaveCount(0);
-    }
-    await expect(page.getByTestId("remote-app-access")).toHaveCount(0);
-    await expect(page.getByTestId("pair-device-add")).toHaveCount(0);
+    await expect(page.getByTestId("permissions-open-bot-settings")).toBeVisible();
+    await expect(page.getByTestId("host-remote-access-enabled-models")).toHaveCount(0);
 
+    await page.goto(devices);
     for (const capability of ["models", "orchestration", "files"]) {
       await expect(page.getByTestId(`host-remote-access-enabled-${capability}`)).toBeVisible();
     }
@@ -105,17 +104,15 @@ for (const width of [1280, 390]) {
     await page.getByTestId("host-permissions-open").click();
     // The page the link was pressed on stays mounted, hidden, underneath the one it opens.
     if (width > 600) {
-      await expect(page.getByTestId("page-title").filter({ visible: true })).toHaveText(
-        "Permissions",
-      );
+      await expect(page.getByTestId("page-title").filter({ visible: true })).toHaveText("Devices");
     }
     await expect(
       page.getByTestId("host-remote-access-enabled-models").filter({ visible: true }),
     ).toBeVisible();
 
-    await page.goto(buildSettingsHostSectionRoute(serverId, "devices"));
+    await page.goto(devices);
     await expect(page.getByTestId("pair-device-paired-list")).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByTestId("host-remote-access-enabled-models")).toHaveCount(0);
+    await expect(page.getByTestId("host-remote-access-enabled-models")).toBeVisible();
     if (width > 600) {
       await expectSettingsHeader(page, "Devices");
       await expect(
@@ -131,6 +128,7 @@ for (const width of [1280, 390]) {
     await expect(page.getByRole("button", { name: "Refresh devices", exact: true })).toBeVisible();
     await expect(page.getByTestId("pair-device-paired-list")).toContainText("This device");
     await expect(page.getByTestId("devices-connected-clients-card")).toHaveCount(0);
+    await page.getByTestId("devices-ways-to-connect-toggle").click();
     await expect(page.getByTestId("connection-settings-panel")).toBeVisible();
     await expect(
       page.getByRole("switch", { name: "Enable nearby full host access" }),
@@ -138,7 +136,6 @@ for (const width of [1280, 390]) {
     // Viewers never control a computer's screens (ADR-0031), so no grant control is offered.
     await expect(page.getByTestId("viewer-desktop-grants")).toHaveCount(0);
     await expect(page.getByRole("switch", { name: /desktop access/i })).toHaveCount(0);
-    await expect(page.getByTestId("host-remote-access-enabled-models")).toHaveCount(0);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true);
@@ -149,10 +146,10 @@ for (const width of [1280, 390]) {
 
     await page.getByTestId("devices-pair-button").click();
     await page.getByTestId("pair-device-add").click();
-    await expect(page.getByTestId("pair-device-type-owner")).toBeVisible();
-    await expect(page.getByTestId("pair-device-type-viewer")).toBeVisible();
-    await page.getByTestId("pair-device-type-owner").click();
-    const ownerName = page.getByRole("textbox", { name: "Full Access device name" });
+    await expect(page.getByTestId("permission-preset-full")).toBeVisible();
+    await expect(page.getByTestId("permission-preset-viewer")).toBeVisible();
+    await page.getByTestId("permission-preset-full").click();
+    const ownerName = page.getByRole("textbox", { name: "Device name", exact: true });
     await expect(ownerName).toBeVisible();
     await ownerName.fill("Browser Owner invitation");
     await page.getByTestId("pair-device-owner-create").click();
@@ -183,6 +180,7 @@ for (const width of [1280, 390]) {
     await page.getByRole("button", { name: "Save LAN settings", exact: true }).click();
     await expect(page.getByText("Network settings saved.", { exact: true })).toBeVisible();
     await page.reload();
+    await page.getByTestId("devices-ways-to-connect-toggle").click();
     await expect(nearby).toHaveAttribute("aria-checked", "true");
     await nearby.click();
     await page.getByRole("button", { name: "Save LAN settings", exact: true }).click();
@@ -197,7 +195,8 @@ for (const width of [1280, 390]) {
       }
       await page.getByTestId("settings-host-section-permissions").click();
     }
-    await expect(page.getByTestId("host-remote-access-enabled-models")).toBeVisible();
+    await expect(page.getByTestId("host-options-settings")).toBeVisible();
+    await expect(page.getByTestId("host-remote-access-enabled-models")).toHaveCount(0);
     await expect(page.getByTestId("remote-app-access")).toHaveCount(0);
     if (width < 600) {
       await goBackInSettings(page);

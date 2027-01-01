@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { heldQueueResources } from "./held-queue";
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { pluginSettings } from "./plugin-settings";
@@ -300,7 +301,6 @@ export const ar: TranslationResources = {
     attachments: {
       addImage: "أضف صورة",
       pasteImage: "لصق صورة",
-      showPastedText: "عرض في مربع النص",
       addFile: "Upload file",
       addIssueOrPr: "أضف مشكلة أو PR",
       addIssueOrPr_mr: "أضف مشكلة أو MR",
@@ -1107,6 +1107,21 @@ export const ar: TranslationResources = {
           pending: "دفع...",
           success: "دفعت",
         },
+        pullRebase: {
+          label: "سحب (إعادة تأسيس)",
+          pending: "جارٍ السحب...",
+          success: "تم السحب",
+        },
+        forcePush: {
+          label: "دفع إجباري",
+          pending: "جارٍ الدفع...",
+          success: "تم الدفع",
+        },
+        commitAndPush: {
+          label: "إيداع ودفع",
+          pending: "جارٍ الإيداع والدفع...",
+          success: "تم الإيداع والدفع",
+        },
         pullAndPush: {
           label: "سحب ودفع",
           pending: "سحب و دفع...",
@@ -1168,6 +1183,7 @@ export const ar: TranslationResources = {
           pushBehind: "الدفع غير متاح حتى الآن نظرًا لوجود تغييرات أحدث يجب إدخالها أولاً",
           pushNothing: "خدمة الدفع غير متاحة لأنه لا يوجد شيء جديد لإرساله",
           pushUpstreamGone: "الدفع غير متاح لأن الفرع الذي يتتبعه هذا الفرع لم يعد موجودًا",
+          forcePushUnpublished: "انشر الفرع قبل الدفع الإجباري.",
           pullAndPushNoRemote:
             "السحب والدفع غير متاح هنا لأن هذا الفرع غير متصل بجهاز التحكم عن بعد بعد",
           pullAndPushDirty:
@@ -1201,6 +1217,8 @@ export const ar: TranslationResources = {
           failedCommit: "فشل في الالتزام",
           failedPull: "فشل في السحب",
           failedPush: "فشل في الدفع",
+          failedForcePush: "فشل الدفع الإجباري",
+          failedCommitAndPush: "فشل الإيداع والدفع",
           failedPullAndPush: "فشل في السحب والدفع",
           failedCreatePr: "فشل في إنشاء PR",
           failedMergePr: "فشل دمج PR",
@@ -2235,16 +2253,46 @@ export const ar: TranslationResources = {
   },
   devices: {
     title: "الأجهزة",
-    waysToConnect: "طرق الاتصال",
+    waysToConnect: "إضافة اتصال",
     addDevice: {
       title: "إضافة جهاز",
-      hint: "اختر وصولاً كاملاً أو التطبيقات المشتركة فقط، ثم أرسل دعوة.",
+      hint: "اختر ما يمكنه فعله، ثم أرسل دعوة.",
     },
     docs: "الوثائق",
     docsAccessibility: "افتح وثائق الاتصال",
     relay: {
       title: "التتابع",
       hint: "دون إعداد، مشفّر من طرف إلى طرف، امسح رمز QR",
+      switchLabel: "تشغيل Relay",
+      offTitle: "إيقاف Relay؟",
+      offMessage: "ستنقطع الأجهزة المتصلة عبر Relay، ومنها هذا الجهاز.",
+      offAction: "إيقاف",
+      state: {
+        off: "متوقف",
+        connected: "متصل",
+        connecting: "جارٍ الاتصال...",
+        reconnecting: "جارٍ إعادة الاتصال...",
+        error: "تعذّر الاتصال",
+      },
+      webAccessOff: "الوصول عبر الويب متوقف على هذا الكمبيوتر",
+      setBy: "ضُبط بواسطة {{source}}",
+      refresh: "تحديث",
+      disconnectCount: "الأجهزة المتصلة عبر التتابع التي ستنقطع: {{count}}",
+      includesThisDevice: "يشمل ذلك هذا الجهاز.",
+      moveTitle: "الانتقال إلى تتابع آخر؟",
+      moveMessage: "قد تحتاج الأجهزة المحفوظة إلى رابط دعوة جديد.",
+      moveAction: "نقل",
+      server: {
+        title: "خادم التتابع",
+        default: "الافتراضي",
+        custom: "مخصص",
+        defaultHint: "التتابع الذي تستضيفه Amble.",
+        address: "عنوان التتابع",
+        preview: "سيستخدم الكمبيوتر {{url}}",
+        noTls: "هذا العنوان لا يستخدم TLS.",
+        separate: "عنوان مختلف للأجهزة الأخرى",
+        publicAddress: "العنوان للأجهزة الأخرى",
+      },
     },
     tailscale: {
       hint: "اتصال مباشر عبر شبكة tailnet الخاصة بك، أدخل عنوانًا",
@@ -2402,7 +2450,7 @@ export const ar: TranslationResources = {
     },
     incorrectPassword: {
       title: "كلمة مرور غير صحيحة",
-      description: "رفض هذا المضيف كلمة المرور المحفوظة.",
+      description: "كلمة المرور غير صحيحة. تحقق منها وحاول مرة أخرى.",
     },
     updateRequired: {
       title: "حدّث Amble للاتصال",
@@ -2668,6 +2716,7 @@ export const ar: TranslationResources = {
     pillLabelWorking: "{{count}} قيد التشغيل",
     pillLabelWaiting: "{{count}} في الانتظار",
     pillLabelFailed: "{{count}} فشلت",
+    waitingForYou: "بانتظارك",
     pillLabelNeedsInputOne: "واحد يحتاج إدخالاً",
     pillLabelNeedsInputMany: "{{count}} تحتاج إدخالاً",
     pillLabelReadyToReview: "{{count}} جاهزة للمراجعة",
@@ -2707,6 +2756,7 @@ export const ar: TranslationResources = {
           image: "صورة",
           source: "المصدر",
           video: "فيديو",
+          audio: "صوت",
         },
       },
       directoryMissing: "لم يتم العثور على دليل Workspace.",
@@ -2734,6 +2784,7 @@ export const ar: TranslationResources = {
         preservedDescription: "تم الاحتفاظ بالنسخة المفتوحة.",
         conflictDescription: "تم الاحتفاظ بالمحتوى المحلي. اختر الإصدار الذي تريد إبقاءه.",
         overwrite: "استبدال",
+        keepBoth: "الاحتفاظ بكليهما",
         reload: "إعادة تحميل",
         reloadTitle: "إعادة التحميل من القرص؟",
         reloadMessage: "ستفقد تغييراتك المحلية.",
@@ -3070,6 +3121,12 @@ export const ar: TranslationResources = {
         },
         empty: "تظهر الإضافات المثبتة هنا لكتمها بشكل فردي",
       },
+      hidePreviews: {
+        label: "إخفاء معاينات الإشعارات",
+        description: "لا تعرض تنبيهات الهاتف والمتصفح أي رسالة أو أمر أو مسار",
+      },
+      legacyHidePreviewsHostTitle: "حدّث الكمبيوتر لإخفاء المعاينات",
+      legacyHidePreviewsHostHint: "ما زال كمبيوتر بإصدار أقدم يرسل المعاينات كاملة",
       legacyHostTitle: "حدّث المضيف لتفضيلات الإشعارات الفورية",
       legacyHostHint: "حدّث المضيفين المتصلين لمزامنة تفضيلات الإشعارات المخصصة من هذا الجهاز",
       desktop: {
@@ -3141,6 +3198,7 @@ export const ar: TranslationResources = {
       language: "اللغة",
       languagePlaceholder: "اكتشاف تلقائي",
       setBy: "محدد بواسطة {{name}}",
+      setByEnvironment: "محدد بواسطة متغير بيئة على هذا الكمبيوتر",
       unknownProvider: "حدّث التطبيق لإعداد {{provider}}",
       sites: {
         dictationStt: "تحويل الكلام إلى نص",
@@ -3274,6 +3332,10 @@ export const ar: TranslationResources = {
           steer: "توجيه",
           queue: "طابور",
         },
+      },
+      bangCommands: {
+        label: "تشغيل أوامر !",
+        hint: "السؤال قبل تشغيل رسالة تبدأ بـ ! على الكمبيوتر بدلاً من إرسالها.",
       },
       sendShortcut: {
         label: "اختصار الإرسال",
@@ -3542,6 +3604,7 @@ export const ar: TranslationResources = {
         moveTabRight: "نقل علامة التبويب إلى اليمين",
         moveTabUp: "حرك علامة التبويب لأعلى",
         moveTabDown: "حرك علامة التبويب لأسفل",
+        toggleMaximizePane: "تكبير الجزء أو استعادته",
         closePane: "إغلاق الجزء",
         newTerminal: "محطة جديدة",
         searchFiles: "البحث في الملفات",
@@ -3670,6 +3733,12 @@ export const ar: TranslationResources = {
         ssh: "SSH",
         direct: "مباشر",
         routed: "عبر",
+        localOwner: "رابط المالك المحلي",
+        localApp: "رابط التطبيق المحلي",
+      },
+      connectionHints: {
+        localOwner: "خاص بحساب المستخدم",
+        localApp: "اتصال Amble المحلي المعتاد",
       },
       connections: {
         title: "اتصالات",
@@ -3686,7 +3755,7 @@ export const ar: TranslationResources = {
       skills: {
         ...en.settings.host.skills,
         sectionTitle: "مهارات التنسيق",
-        title: "مهارات التنسيق",
+        title: "الأدوات والتعليمات",
         description: "علّم وكلاءك كيفية استخدام أدوات Amble",
         updateAvailable: "التحديث متاح",
         updateTitle: "تحديث مهارات Amble ؟",
@@ -3754,6 +3823,10 @@ export const ar: TranslationResources = {
           accessibilityLabel: "تمكين الأدوات",
           updateFailed: "تعذر تحديث الأدوات.",
         },
+        defaultSystemPrompt: {
+          title: "موجه النظام الافتراضي",
+          hint: "إخبار الوكلاء بأنهم يعملون داخل Amble وبميزات Amble المفعّلة",
+        },
         systemPrompt: {
           title: "موجه النظام",
           hint: "إضافة موجه النظام إلى كافة الوكلاء",
@@ -3768,6 +3841,11 @@ export const ar: TranslationResources = {
       },
       agents: {
         unavailable: "Connect to this host to manage agents",
+        keepRunning: {
+          title: "إبقاء الوكلاء قيد التشغيل أثناء إعادة التشغيل",
+          info: "يستمر وكلاء Claude العاملون أثناء إعادة تشغيل المضيف أو تحديثه، أو بعد تعطله. إيقاف المضيف ينهيهم. متوقف افتراضيًا.",
+          hint: "Claude فقط. إعادة التشغيل لا توقفهم.",
+        },
         resumeOnStartup: {
           title: "استئناف الوكلاء بعد إعادة التشغيل",
           info: "إعادة فتح الوكلاء الذين كانوا يعملون عند توقف المضيف وإرسال طلب الاستئناف. ينطبق ذلك بعد إعادة التشغيل العادية والتعطّل.",
@@ -3895,24 +3973,23 @@ export const ar: TranslationResources = {
           restarting: "جارٍ إعادة التشغيل...",
           unableToReconnectTitle: "غير قادر على إعادة الاتصال",
           unableToReconnectMessage: "لم يعد{{name}}متصلاً بالإنترنت. يرجى التحقق من إعادة تشغيله.",
-          unavailableTitle: "Host غير متوفر",
-          unavailableMessage:
-            "هذا المضيف غير متصل. انتظر حتى يصبح متصلاً بالإنترنت قبل إعادة التشغيل.",
-          offlineTitle: "Host غير متصل",
+          unavailableTitle: "البرنامج الخفي غير متوفر",
+          unavailableMessage: "هذا البرنامج الخفي غير متصل. انتظر حتى يتصل قبل إعادة التشغيل.",
+          offlineTitle: "البرنامج الخفي غير متصل",
           offlineMessage:
-            "هذا المضيف غير متصل.  يقوم Amble بإعادة الاتصال تلقائيًا - انتظر حتى يتم الاتصال بالإنترنت مرة أخرى قبل إعادة التشغيل.",
+            "هذا البرنامج الخفي غير متصل. يعيد Amble الاتصال تلقائيًا؛ انتظر حتى يتصل مرة أخرى قبل إعادة التشغيل.",
           requestFailedTitle: "خطأ",
           requestFailedMessage:
-            "فشل في إرسال طلب إعادة التشغيل.  يقوم Amble بإعادة الاتصال تلقائيًا - حاول مرة أخرى بمجرد ظهور المضيف على أنه متصل بالإنترنت.",
+            "فشل إرسال طلب إعادة التشغيل. يعيد Amble الاتصال تلقائيًا؛ حاول مرة أخرى عندما يظهر البرنامج الخفي متصلًا.",
           closeTerminals: "إعادة التشغيل وإغلاق الطرفيات",
-          closeTerminalsHint: "يعيد التشغيل ويغلق أيضًا كل الطرفيات المفتوحة على هذا المضيف.",
+          closeTerminalsHint: "يغلق أيضًا كل الطرفيات التي يشغّلها البرنامج الخفي.",
           closeTerminalsConfirmMessage:
             "سيُعاد تشغيل الخدمة وتُغلق كل طرفياتها، مما ينهي البرامج التي تعمل فيها. سيعيد التطبيق الاتصال تلقائيًا.",
           dialogFailedMessage: "غير قادر على فتح مربع حوار تأكيد إعادة التشغيل.",
         },
         update: {
           desktopManagedHint:
-            "يدير Amble Desktop هذا البرنامج الخفي. حدّث Amble Desktop على المضيف.",
+            "يدير Amble Desktop هذا البرنامج الخفي. حدّث Amble Desktop على ذلك الكمبيوتر.",
           title: "Update daemon",
           hint: "Update the daemon to the latest version and restart it",
           confirm: "Update",
@@ -3927,11 +4004,10 @@ export const ar: TranslationResources = {
           unableToReconnectTitle: "Unable to reconnect",
           unableToReconnectMessage:
             "{{name}} did not come back online after updating. Please verify the daemon restarted.",
-          unavailableTitle: "Host unavailable",
-          unavailableMessage:
-            "This host is not connected. Wait for it to come online before updating.",
-          offlineTitle: "Host offline",
-          offlineMessage: "This host is offline. Wait until it is back online before updating.",
+          unavailableTitle: "البرنامج الخفي غير متوفر",
+          unavailableMessage: "هذا البرنامج الخفي غير متصل. انتظر حتى يتصل قبل التحديث.",
+          offlineTitle: "البرنامج الخفي غير متصل",
+          offlineMessage: "هذا البرنامج الخفي غير متصل. انتظر حتى يتصل مرة أخرى قبل التحديث.",
           requestFailedTitle: "Update failed",
           requestFailedMessage: "Failed to update the daemon: {{error}}",
           dialogFailedMessage: "Unable to open the update confirmation dialog.",
@@ -3979,6 +4055,66 @@ export const ar: TranslationResources = {
       loading: "تحميل...",
       addErrorTitle: "Unable to add provider",
       updateErrorTitle: "غير قادر على تحديث الموفر",
+      addKind: {
+        providersTab: "المزوّدون",
+        registry: "من السجل",
+        registryHint: "وكلاء البرمجة والوكلاء المستضافون",
+        duplicate: "تكرار مزوّد",
+        duplicateHint: "اسم وإعدادات مستقلة، مثل حساب ثانٍ",
+        localModels: "النماذج المحلية",
+        customCommand: "أمر مخصص",
+        customCommandHint: "أي وكيل يتحدث ACP",
+      },
+      customCommand: {
+        namePlaceholder: "وكيلي",
+        commandHint: "يشغّل وكيلًا يتحدث ACP",
+        problems: {
+          unclosedQuote: "أغلق علامة الاقتباس",
+          emptyArgument: "أزل علامتي الاقتباس الفارغتين",
+          homePath: "استخدم المسار الكامل. لا يُوسَّع ~",
+          assignment: "ابدأ بالبرنامج، لا بـ NAME=value",
+        },
+      },
+      instance: {
+        copiesTitle: "نسخ المزوّدين",
+        saveField: "حفظ {{label}}",
+        clear: "مسح",
+        clearField: "مسح {{label}}",
+        secretSaved: "محفوظ",
+        notSet: "غير معيّن",
+        settings: "الإعدادات",
+        name: "الاسم",
+        description: "الوصف",
+        optional: "اختياري",
+        namePlaceholder: "مثلاً: العمل",
+        signInTitle: "تسجيل الدخول من الطرفية",
+        command: "الأمر",
+        copySignInCommand: "نسخ أمر تسجيل الدخول",
+        duplicate: "تكرار",
+        duplicateHint: "نسخة أخرى بإعداداتها وتسجيل دخولها",
+        duplicateProvider: "تكرار مزوّد",
+        base: "المزوّد",
+        separateFolder: "مجلد منفصل",
+        separateFolderHint: "تسجيل دخول وجلسات خاصة به، إن كان المزوّد يدعم ذلك",
+        create: "إنشاء",
+        advanced: "خيارات متقدمة",
+        advancedHint: "تُقرأ من config.json",
+        on: "مفعّل",
+        off: "متوقف",
+        launchCommand: "أمر التشغيل",
+        defaultValue: "افتراضي",
+        environment: "متغيرات البيئة",
+        none: "لا شيء",
+        removeHint: "يحذفه مع مجلده ومفاتيحه المحفوظة",
+        removeMessage:
+          "سيؤدي هذا إلى حذف المزوّد ومجلده المنفصل ومفاتيحه المحفوظة. لا يمكن التراجع عن ذلك.",
+        copyLabel: "إنشاء نسخة",
+        secretRequiredTitle: "{{field}} مطلوب",
+        secretRequiredDescription: "أدخل {{field}} في الإعدادات أدناه لإكمال الإعداد.",
+        removeHintWithoutFolder: "يحذفه مع مفاتيحه المحفوظة",
+        removeMessageWithoutFolder:
+          "سيؤدي هذا إلى حذف المزود ومفاتيحه المحفوظة. لا يمكن التراجع عن ذلك.",
+      },
       actions: {
         menu: "{{name}} actions",
         remove: "Remove provider",
@@ -4188,6 +4324,7 @@ export const ar: TranslationResources = {
     noProviders: "لا يوجد مزوّدو أنفاق متاحون.",
     retry: "إعادة المحاولة",
   },
+  hostedConnector: hostedConnector.ar,
   mcpServer: mcpServer.ar,
 
   publicLinks: publicLinkResources["ar"],
@@ -4209,7 +4346,7 @@ export const ar: TranslationResources = {
       },
       pairDevice: {
         title: "إقران الجهاز",
-        description: "قم بتوصيل هاتفك بهذا البرنامج الخفي",
+        description: "قم بتوصيل هاتفك بهذا الكمبيوتر",
       },
     },
   },

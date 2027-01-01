@@ -24,16 +24,20 @@ import { sideChatResources } from "@/i18n/resources/side-chat";
 import { projectRemovalSchedulesResources } from "@/i18n/resources/project-removal-schedules";
 import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
+import { exploreResources } from "@/i18n/resources/explore";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
 import { contextHandoffSettingResources } from "@/i18n/resources/context-handoff-setting";
-import { generativeUiCardsResources } from "@/i18n/resources/generative-ui-cards";
+import { chatRecapCompactResources } from "@/i18n/resources/chat-recap-compact";
+import { previewSimulatorControlResources } from "@/i18n/resources/preview-simulator-control";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
 import { browserPushResources } from "@/i18n/resources/browser-push";
 import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
+import { chatPillsResources } from "@/i18n/resources/chat-pills";
 import { settingsTabsResources } from "@/i18n/resources/settings-tabs";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
+import { updateWhenIdleResources } from "@/i18n/resources/update-when-idle";
 import { connectorOutcomeResources } from "@/i18n/resources/connector-outcome";
 import { queueReceiptResources } from "@/i18n/resources/queue-receipt";
 import { simulatorsResources } from "@/i18n/resources/simulators";
@@ -53,6 +57,7 @@ import { phoneActionsResources } from "@/i18n/resources/phone-actions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
 import { desktopBackgroundResources } from "@/i18n/resources/desktop-background";
+import { discordPresenceResources } from "@/i18n/resources/discord-presence";
 import { appBackgroundResources } from "@/i18n/resources/app-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { remoteAudioQualityResources } from "@/i18n/resources/remote-audio-quality";
@@ -72,13 +77,16 @@ export const koDelta = {
   botsHeadings: botsHeadingsResources.ko,
   replySpeed: replySpeedResources.ko,
   contextHandoffSetting: contextHandoffSettingResources.ko,
-  generativeUiCards: generativeUiCardsResources.ko,
+  chatRecapCompact: chatRecapCompactResources.ko,
+  previewSimulatorControl: previewSimulatorControlResources.ko,
   failedReply: failedReplyResources.ko,
   builtInTools: builtInToolsResources.ko,
   botCostHistory: botCostHistoryResources["ko"],
+  chatPills: chatPillsResources["ko"],
   settingsTabs: settingsTabsResources.ko,
   browserPush: browserPushResources["ko"],
   agentLimit: agentLimitResources.ko,
+  updateWhenIdle: updateWhenIdleResources.ko,
   connectorOutcome: connectorOutcomeResources.ko,
   queueReceipt: queueReceiptResources.ko,
   simulators: simulatorsResources.ko,
@@ -104,6 +112,7 @@ export const koDelta = {
   remoteDesktopSession: remoteDesktopSessionResources.ko,
   remoteDesktopViewer: remoteDesktopViewerResources.ko,
   appBackground: appBackgroundResources.ko,
+  discordPresence: discordPresenceResources.ko,
   recoveredDatabase: recoveredDatabaseResources.ko,
   shareIn: shareInResources["ko"],
   sharedChat: sharedChatResources["ko"],
@@ -145,6 +154,7 @@ export const koDelta = {
     },
   },
   settings: {
+    explore: exploreResources.ko,
     sections: {
       watch: "Apple Watch",
     },
@@ -162,6 +172,7 @@ export const koDelta = {
           japanese: "일본어",
           portuguese: "포르투갈어",
           chinese: "중국어",
+          german: "독일어",
         },
         addonHint:
           "발음 추가 기능을 사용하면 원어민처럼 들립니다. 없으면 Amble은 라틴 문자 텍스트를 영어 발음으로 읽고 힌디 문자는 읽지 못합니다.",
@@ -178,14 +189,13 @@ export const koDelta = {
         uninstallMessage:
           "~/.agents, ~/.claude, ~/.codex에서 모든 Amble 오케스트레이션 스킬을 제거합니다.",
         library: {
-          title: "스킬 라이브러리",
+          title: "선택 스킬",
           intro: "에이전트용으로 준비된 스킬입니다. 추가하기 전에는 꺼져 있습니다.",
           builtIn: "기본 제공",
           optional: "선택",
           add: "추가",
           view: "보기",
           hide: "숨기기",
-          needsHermes: "Hermes Agent 설치가 필요합니다.",
           confirmTitle: "{{name}}을(를) 추가할까요?",
           confirmMessage:
             "{{computer}}의 에이전트가 이 스킬을 사용할 수 있게 됩니다. 사용 전에는 이름과 설명만 로드됩니다.",

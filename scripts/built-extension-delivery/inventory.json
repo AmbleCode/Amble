@@ -143,7 +143,7 @@
     {
       "id": "video-editor",
       "directory": "app/extensions/video-editor",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
@@ -173,10 +173,10 @@
         }
       ],
       "publishedFrom": {
-        "tag": "video-editor-v0.2.3",
-        "sha256": "e374de8689e9a09949a51cc6fbb48a31802b9acb6e95c72ad1cf3e15929c65eb",
-        "bytes": 101547010,
-        "commit": "3dd9988f33a43c0e212ce231df7a5ac9a0875404"
+        "tag": "video-editor-v0.2.4",
+        "sha256": "30730d93b69f5c36ae7e07758a3945e801cc1915ec51b7d1594cc2e0b1ed3012",
+        "bytes": 104546916,
+        "commit": "ed83080906936e71e38476933c039970fd7fc363"
       }
     },
     {
@@ -241,7 +241,7 @@
     {
       "id": "amble-design",
       "directory": "app/extensions/amble-design",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
@@ -254,10 +254,10 @@
       "blockers": [],
       "expectedLicense": "Apache-2.0",
       "publishedFrom": {
-        "tag": "amble-design-v0.2.3",
-        "sha256": "fca302b70fc8848f9c04a52efed9ee5788973e1ad430fa7096babdd68a228a6c",
-        "bytes": 23315364,
-        "commit": "f58a70930d3112ad4b0b3f5e5a3e65e0aacdecfc"
+        "tag": "amble-design-v0.2.4",
+        "sha256": "623d3fe497678f0edeed468459202c2f111d9e3f13068a3ceab72611a9d51c3b",
+        "bytes": 23327200,
+        "commit": "0c7ae7eab0009fb837488953a61537ca8edbcd99"
       }
     },
     {
@@ -419,9 +419,7 @@
       }
     }
   ],
-  "shippedWithApp": [
-    "app/extensions/genui"
-  ],
+  "shippedWithApp": [],
   "authorRecipes": [
     "app/plugin-examples/agent-chat",
     "app/plugin-examples/agent-configuration",
@@ -499,7 +497,7 @@
     },
     {
       "directory": "app/extensions/git-history",
-      "reason": "Retired 2026-12-21: the Git history tab is built into Amble (Settings > Appearance > Sidebar and tabs, commit fc3cecc42). Source retained; no longer catalogued or packaged."
+      "reason": "Retired 2026-12-21. Its branch graph and commit checkout are in the GitHub panel's History (0.2.10). Source retained; no longer catalogued or packaged."
     }
   ],
   "externalOwners": [

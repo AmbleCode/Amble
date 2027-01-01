@@ -109,11 +109,11 @@ it("hands the browser path the https link with the same invitation", () => {
   expect(onContinueInBrowser).toHaveBeenCalledExactlyOnceWith(`${RELAY_LINK_URL}#${fragment}`);
 });
 
-it("opens the desktop app with the exact lyre:// payload", () => {
+it("opens the desktop app with the exact amble:// payload", () => {
   const fragment = clientPreviewInvitationLink(viewerInvitation).split("#")[1];
   const { view, onOpenDesktop } = renderLanding(fragment);
   fireEvent.click(view.getByRole("button", { name: "Open Amble" }));
-  expect(onOpenDesktop).toHaveBeenCalledExactlyOnceWith(`lyre://preview#${fragment}`);
+  expect(onOpenDesktop).toHaveBeenCalledExactlyOnceWith(`amble://preview#${fragment}`);
 });
 
 it("recommends the download when the app is not detected, keeping the browser option", async () => {
@@ -136,11 +136,11 @@ it("recommends the download when the app is not detected, keeping the browser op
 
 it("shows an honest error for a missing or invalid invitation", () => {
   const missing = renderLanding(undefined);
-  expect(missing.view.getByText(/RELAY_LINK_INVALID/)).toBeTruthy();
+  expect(missing.view.getByText(/^This invitation link is missing or invalid/)).toBeTruthy();
   expect(missing.view.queryByRole("button", { name: "Continue in browser" })).toBeNull();
   cleanup();
   const invalid = renderLanding(["invite=one", "invite=two"]);
-  expect(invalid.view.getByText(/RELAY_LINK_INVALID/)).toBeTruthy();
+  expect(invalid.view.getByText(/^This invitation link is missing or invalid/)).toBeTruthy();
   expect(invalid.view.queryByRole("button", { name: "Open Amble" })).toBeNull();
 });
 
@@ -158,7 +158,7 @@ it("does not offer enrollment for an expired team invitation", async () => {
     },
   }).split("#")[1];
   const { view } = renderLanding(fragment);
-  expect(view.getByText(/TEAM_INVITE_EXPIRED/)).toBeTruthy();
+  expect(view.getByText(/^This team invitation has expired/)).toBeTruthy();
   expect(view.queryByRole("button", { name: "Continue in browser" })).toBeNull();
   expect(view.queryByRole("button", { name: "Open Amble" })).toBeNull();
 });

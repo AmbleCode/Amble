@@ -19,6 +19,7 @@ export const PROJECT_SKILL_DIRECTORIES = [
   ".claude/skills",
   ".codex/skills",
   ".github/skills",
+  ".amble/skills",
   ".lyre/skills",
 ] as const;
 export type ProjectSkillDirectory = (typeof PROJECT_SKILL_DIRECTORIES)[number];

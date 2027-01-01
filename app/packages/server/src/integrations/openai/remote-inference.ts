@@ -83,6 +83,7 @@ function reportedUsage(body: unknown): { inputTokens?: number; outputTokens?: nu
 export async function completeOpenAiRemoteInference(input: {
   apiKey: string;
   model: string;
+  effort?: string;
   request: RemoteModelInput;
   images?: readonly { mimeType: string; data: string }[];
   signal?: AbortSignal;
@@ -102,6 +103,7 @@ export async function completeOpenAiRemoteInference(input: {
       headers: { Authorization: `Bearer ${input.apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         model: input.model,
+        ...(input.effort ? { reasoning: { effort: input.effort } } : {}),
         input: [
           {
             role: "developer",

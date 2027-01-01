@@ -1,3 +1,4 @@
+import { fromAmbleWire } from "@getpaseo/protocol/amble-wire-names";
 import type {
   NativeMediaSessions,
   NativeStreamDelivery,
@@ -903,7 +904,7 @@ export class PrivatePreviewHost {
       }
       try {
         if (typeof raw === "string" && Buffer.byteLength(raw) <= 2048) {
-          const parsed = JSON.parse(raw);
+          const parsed = fromAmbleWire(JSON.parse(raw));
           if (parsed?.type === "lyre.identity.challenge") {
             const challenge = identity.issue(parsed, "preview");
             clearTimeout(timer);
@@ -936,7 +937,7 @@ export class PrivatePreviewHost {
       if (external) return;
       if (typeof raw === "string") {
         try {
-          const parsed = RenderedPreviewRequestSchema.safeParse(JSON.parse(raw));
+          const parsed = RenderedPreviewRequestSchema.safeParse(fromAmbleWire(JSON.parse(raw)));
           if (
             parsed.success &&
             parsed.data.type === "lyre.preview.render.frame" &&
@@ -1084,7 +1085,7 @@ export class PrivatePreviewHost {
     binding?: { principalId: string; target: PreviewTarget },
   ) {
     if (typeof raw !== "string" || Buffer.byteLength(raw) > 8192) throw new Error("PAIR_REQUIRED");
-    const input = Admission.parse(JSON.parse(raw));
+    const input = Admission.parse(fromAmbleWire(JSON.parse(raw)));
     if (binding && (!("remote" in input) || !input.remote || input.type === "lyre.native.open"))
       throw new Error("PREVIEW_ACCESS_DENIED");
     if (input.type === "lyre.preview.enroll") return this.enrollPreview(socket, input, identity);
@@ -1975,6 +1976,7 @@ export class PrivatePreviewHost {
     } catch {
       parsed = null;
     }
+    parsed = fromAmbleWire(parsed);
     if (this.takeStreamMessage(socket, parsed)) return;
     const videoRequest =
       typeof parsed === "object" &&

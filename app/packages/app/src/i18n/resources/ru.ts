@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { heldQueueResources } from "./held-queue";
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { pluginSettings } from "./plugin-settings";
@@ -299,7 +300,6 @@ export const ru: TranslationResources = {
     attachments: {
       addImage: "Добавить изображение",
       pasteImage: "Вставить изображение",
-      showPastedText: "Показать в поле ввода",
       addFile: "Загрузить файл",
       addIssueOrPr: "Добавить проблему или PR",
       addIssueOrPr_mr: "Добавить проблему или MR",
@@ -1114,6 +1114,21 @@ export const ru: TranslationResources = {
           pending: "Отправка изменений...",
           success: "Изменения отправлены",
         },
+        pullRebase: {
+          label: "Pull (rebase)",
+          pending: "Выполняется pull...",
+          success: "Pull выполнен",
+        },
+        forcePush: {
+          label: "Принудительный push",
+          pending: "Выполняется push...",
+          success: "Push выполнен",
+        },
+        commitAndPush: {
+          label: "Commit и push",
+          pending: "Выполняются commit и push...",
+          success: "Commit и push выполнены",
+        },
         pullAndPush: {
           label: "Получить и отправить изменения",
           pending: "Получение и отправка изменений...",
@@ -1179,6 +1194,7 @@ export const ru: TranslationResources = {
           pushNothing: "Отправка изменений недоступна: нет новых изменений для отправки.",
           pushUpstreamGone:
             "Отправка изменений недоступна: ветка, которую отслеживает эта ветка, больше не существует.",
+          forcePushUnpublished: "Опубликуйте ветку перед принудительным push.",
           pullAndPushNoRemote:
             "Получение и отправка изменений недоступны: эта ветка ещё не связана с удалённым репозиторием.",
           pullAndPushDirty:
@@ -1218,6 +1234,8 @@ export const ru: TranslationResources = {
           failedCommit: "Не удалось создать коммит",
           failedPull: "Не удалось получить изменения",
           failedPush: "Не удалось отправить изменения",
+          failedForcePush: "Не удалось выполнить принудительный push",
+          failedCommitAndPush: "Не удалось выполнить commit и push",
           failedPullAndPush: "Не удалось получить и отправить изменения",
           failedCreatePr: "Не удалось создать PR.",
           failedMergePr: "Не удалось выполнить слияние PR",
@@ -2259,16 +2277,47 @@ export const ru: TranslationResources = {
   },
   devices: {
     title: "Устройства",
-    waysToConnect: "Способы подключения",
+    waysToConnect: "Добавить подключение",
     addDevice: {
       title: "Добавить устройство",
-      hint: "Выберите полный доступ или только общие приложения и отправьте приглашение.",
+      hint: "Выберите, что ему можно, и отправьте приглашение.",
     },
     docs: "Документация",
     docsAccessibility: "Открыть документацию по подключению",
     relay: {
       title: "Ретранслятор",
       hint: "Без настройки, сквозное шифрование, отсканируйте QR-код",
+      switchLabel: "Relay включён",
+      offTitle: "Выключить Relay?",
+      offMessage: "Устройства, подключённые через Relay, включая это, отключатся.",
+      offAction: "Выключить",
+      state: {
+        off: "Выключен",
+        connected: "Подключён",
+        connecting: "Подключение...",
+        reconnecting: "Переподключение...",
+        error: "Не удаётся подключиться",
+      },
+      webAccessOff: "Веб-доступ на этом компьютере выключен",
+      setBy: "Задано через {{source}}",
+      refresh: "Обновить",
+      disconnectCount:
+        "Подключённых через ретранслятор устройств, которые будут отключены: {{count}}",
+      includesThisDevice: "Включая это устройство.",
+      moveTitle: "Перейти на другой ретранслятор?",
+      moveMessage: "Сохранённым устройствам может понадобиться новая ссылка-приглашение.",
+      moveAction: "Перейти",
+      server: {
+        title: "Сервер ретранслятора",
+        default: "По умолчанию",
+        custom: "Свой",
+        defaultHint: "Ретранслятор, который размещает Amble.",
+        address: "Адрес ретранслятора",
+        preview: "Компьютер будет использовать {{url}}",
+        noTls: "Этот адрес не использует TLS.",
+        separate: "Другой адрес для других устройств",
+        publicAddress: "Адрес для других устройств",
+      },
     },
     tailscale: {
       hint: "Прямое подключение через ваш tailnet, по адресу",
@@ -2427,7 +2476,7 @@ export const ru: TranslationResources = {
     },
     incorrectPassword: {
       title: "Неверный пароль",
-      description: "Сохранённый пароль был отклонён этим хостом.",
+      description: "Неверный пароль. Проверьте его и повторите попытку.",
     },
     updateRequired: {
       title: "Обновите Amble для подключения",
@@ -2697,6 +2746,7 @@ export const ru: TranslationResources = {
     pillLabelWorking: "{{count}} в работе",
     pillLabelWaiting: "{{count}} в ожидании",
     pillLabelFailed: "{{count}} с ошибкой",
+    waitingForYou: "Ждёт вас",
     pillLabelNeedsInputOne: "1 ожидает ввода",
     pillLabelNeedsInputMany: "{{count}} ожидают ввода",
     pillLabelReadyToReview: "{{count}} на проверку",
@@ -2736,6 +2786,7 @@ export const ru: TranslationResources = {
           image: "Изображение",
           source: "Исходный текст",
           video: "Видео",
+          audio: "Аудио",
         },
       },
       directoryMissing: "Каталог рабочего пространства не найден.",
@@ -2764,6 +2815,7 @@ export const ru: TranslationResources = {
         conflictDescription:
           "Локальный буфер сохранён в редакторе. Выберите, какую версию оставить.",
         overwrite: "Перезаписать",
+        keepBoth: "Сохранить оба",
         reload: "Перезагрузить",
         reloadTitle: "Перезагрузить с диска?",
         reloadMessage: "Локальные изменения будут потеряны.",
@@ -3104,6 +3156,13 @@ export const ru: TranslationResources = {
         },
         empty: "Установленные плагины появятся здесь, чтобы вы могли отключать их по отдельности",
       },
+      hidePreviews: {
+        label: "Скрывать предпросмотр уведомлений",
+        description: "Уведомления на телефоне и в браузере не показывают сообщения, команды и пути",
+      },
+      legacyHidePreviewsHostTitle: "Обновите компьютер, чтобы скрыть предпросмотр",
+      legacyHidePreviewsHostHint:
+        "Компьютер со старой версией всё ещё отправляет полный предпросмотр",
       legacyHostTitle: "Обновите хост для настроек push-уведомлений",
       legacyHostHint:
         "Обновите подключённые хосты для синхронизации настроек push-уведомлений с этого устройства",
@@ -3177,6 +3236,7 @@ export const ru: TranslationResources = {
       language: "Язык",
       languagePlaceholder: "Автоопределение",
       setBy: "Задано через {{name}}",
+      setByEnvironment: "Задано переменной среды на этом компьютере",
       unknownProvider: "Обновите приложение, чтобы настроить {{provider}}",
       sites: {
         dictationStt: "Распознавание речи",
@@ -3316,6 +3376,10 @@ export const ru: TranslationResources = {
           steer: "Направить",
           queue: "Поставить в очередь",
         },
+      },
+      bangCommands: {
+        label: "Запуск команд !",
+        hint: "Предлагать выполнить на компьютере сообщение, начинающееся с !, вместо отправки.",
       },
       sendShortcut: {
         label: "Сочетание клавиш для отправки",
@@ -3590,6 +3654,7 @@ export const ru: TranslationResources = {
         moveTabRight: "Переместить вкладку вправо",
         moveTabUp: "Переместить вкладку вверх",
         moveTabDown: "Переместить вкладку вниз",
+        toggleMaximizePane: "Развернуть или восстановить панель",
         closePane: "Закрыть панель",
         newTerminal: "Новый терминал",
         searchFiles: "Поиск файлов",
@@ -3719,6 +3784,12 @@ export const ru: TranslationResources = {
         ssh: "SSH",
         direct: "Прямой",
         routed: "Через",
+        localOwner: "Локальная связь владельца",
+        localApp: "Локальная связь приложения",
+      },
+      connectionHints: {
+        localOwner: "Только для вашей учётной записи",
+        localApp: "Обычное локальное подключение Amble",
       },
       connections: {
         title: "Подключения",
@@ -3734,7 +3805,7 @@ export const ru: TranslationResources = {
       },
       skills: {
         sectionTitle: "Навыки",
-        title: "Навыки Amble",
+        title: "Инструменты и промпты",
         description: "Установить встроенные навыки справки, плагинов и оркестрации",
         docs: "Навыки",
         openDocs: "Открыть документацию по навыкам",
@@ -3806,6 +3877,10 @@ export const ru: TranslationResources = {
           accessibilityLabel: "Включить инструменты",
           updateFailed: "Не удалось обновить инструменты.",
         },
+        defaultSystemPrompt: {
+          title: "Системный промпт по умолчанию",
+          hint: "Сообщает агентам, что они работают в Amble и какие функции Amble включены",
+        },
         systemPrompt: {
           title: "Системный промпт",
           hint: "Добавляет системный промпт всем агентам",
@@ -3820,6 +3895,11 @@ export const ru: TranslationResources = {
       },
       agents: {
         unavailable: "Подключитесь к этому хосту, чтобы управлять агентами",
+        keepRunning: {
+          title: "Не останавливать агентов при перезапуске",
+          info: "Работающие агенты Claude продолжают работу, пока хост перезапускается или обновляется, а также после сбоя. Остановка хоста завершает их. По умолчанию выключено.",
+          hint: "Только Claude. Перезапуск их не останавливает.",
+        },
         resumeOnStartup: {
           title: "Возобновлять агентов после перезапуска",
           info: "Открывает агентов, которые работали при остановке хоста, и отправляет сообщение для продолжения. Применяется после обычного перезапуска и сбоя.",
@@ -3961,24 +4041,24 @@ export const ru: TranslationResources = {
           unableToReconnectTitle: "Не удалось переподключиться",
           unableToReconnectMessage:
             "Хост {{name}} не вернулся в сеть. Убедитесь, что демон перезапустился.",
-          unavailableTitle: "Хост недоступен",
+          unavailableTitle: "Демон недоступен",
           unavailableMessage:
-            "Этот хост не подключён. Дождитесь его появления в сети перед перезапуском.",
-          offlineTitle: "Хост не в сети",
+            "Этот демон не подключён. Дождитесь его появления в сети перед перезапуском.",
+          offlineTitle: "Демон не в сети",
           offlineMessage:
-            "Этот хост не в сети. Amble переподключится автоматически. Дождитесь подключения перед перезапуском.",
+            "Этот демон не в сети. Amble переподключится автоматически. Дождитесь подключения перед перезапуском.",
           requestFailedTitle: "Ошибка",
           requestFailedMessage:
-            "Не удалось отправить запрос на перезапуск. Amble переподключается автоматически. Повторите попытку, когда хост появится в сети.",
+            "Не удалось отправить запрос на перезапуск. Amble переподключается автоматически. Повторите попытку, когда демон появится в сети.",
           closeTerminals: "Перезапустить и закрыть терминалы",
-          closeTerminalsHint: "Перезапускает демон и закрывает все терминалы на этом хосте.",
+          closeTerminalsHint: "Также закрывает все терминалы, запущенные демоном.",
           closeTerminalsConfirmMessage:
             "Демон будет перезапущен, а все его терминалы закрыты вместе с запущенными в них программами. Приложение переподключится автоматически.",
           dialogFailedMessage: "Не удалось открыть диалог подтверждения перезапуска.",
         },
         update: {
           desktopManagedHint:
-            "Этот демон управляется Amble Desktop. Обновите Amble Desktop на хосте.",
+            "Этот демон управляется Amble Desktop. Обновите Amble Desktop на том компьютере.",
           title: "Обновить демон",
           hint: "Обновить демон до последней версии и перезапустить его",
           confirm: "Обновить",
@@ -3993,11 +4073,11 @@ export const ru: TranslationResources = {
           unableToReconnectTitle: "Не удалось переподключиться",
           unableToReconnectMessage:
             "Хост {{name}} не вернулся в сеть после обновления. Убедитесь, что демон перезапустился.",
-          unavailableTitle: "Хост недоступен",
+          unavailableTitle: "Демон недоступен",
           unavailableMessage:
-            "Этот хост не подключён. Дождитесь его появления в сети перед обновлением.",
-          offlineTitle: "Хост не в сети",
-          offlineMessage: "Этот хост не в сети. Дождитесь его появления в сети перед обновлением.",
+            "Этот демон не подключён. Дождитесь его появления в сети перед обновлением.",
+          offlineTitle: "Демон не в сети",
+          offlineMessage: "Этот демон не в сети. Дождитесь его появления в сети перед обновлением.",
           requestFailedTitle: "Не удалось обновить",
           requestFailedMessage: "Не удалось обновить демон: {{error}}",
           dialogFailedMessage: "Не удалось открыть диалог подтверждения обновления.",
@@ -4046,6 +4126,67 @@ export const ru: TranslationResources = {
       loading: "Загрузка...",
       addErrorTitle: "Не удалось добавить провайдера",
       updateErrorTitle: "Не удалось обновить провайдера",
+      addKind: {
+        providersTab: "Провайдеры",
+        registry: "Из реестра",
+        registryHint: "Агенты для кода и облачные агенты",
+        duplicate: "Копия провайдера",
+        duplicateHint: "Своё имя и настройки, например второй аккаунт",
+        localModels: "Локальные модели",
+        customCommand: "Своя команда",
+        customCommandHint: "Любой агент с поддержкой ACP",
+      },
+      customCommand: {
+        namePlaceholder: "Мой агент",
+        commandHint: "Запускает агента с поддержкой ACP",
+        problems: {
+          unclosedQuote: "Закройте кавычку",
+          emptyArgument: "Удалите пустые кавычки",
+          homePath: "Укажите полный путь. ~ не раскрывается",
+          assignment: "Начните с программы, а не с NAME=value",
+        },
+      },
+      instance: {
+        copiesTitle: "Копии провайдеров",
+        saveField: "Сохранить {{label}}",
+        clear: "Очистить",
+        clearField: "Очистить {{label}}",
+        secretSaved: "Сохранено",
+        notSet: "Не задано",
+        settings: "Настройки",
+        name: "Название",
+        description: "Описание",
+        optional: "Необязательно",
+        namePlaceholder: "например, Работа",
+        signInTitle: "Вход из терминала",
+        command: "команда",
+        copySignInCommand: "Копировать команду входа",
+        duplicate: "Дублировать",
+        duplicateHint: "Ещё одна копия со своими настройками и входом",
+        duplicateProvider: "Дублировать провайдера",
+        base: "Провайдер",
+        separateFolder: "Отдельная папка",
+        separateFolderHint: "Свой вход и сеансы, если провайдер это поддерживает",
+        create: "Создать",
+        advanced: "Дополнительно",
+        advancedHint: "Читается из config.json",
+        on: "Вкл.",
+        off: "Выкл.",
+        launchCommand: "Команда запуска",
+        defaultValue: "По умолчанию",
+        environment: "Переменные окружения",
+        none: "Нет",
+        removeHint: "Удаляет вместе с папкой и сохранёнными ключами",
+        removeMessage:
+          "Будут удалены провайдер, его отдельная папка и сохранённые ключи. Это нельзя отменить.",
+        copyLabel: "Создать копию",
+        secretRequiredTitle: "Требуется: {{field}}",
+        secretRequiredDescription:
+          "Чтобы завершить настройку, укажите {{field}} в настройках ниже.",
+        removeHintWithoutFolder: "Удаляется вместе с сохранёнными ключами",
+        removeMessageWithoutFolder:
+          "Провайдер и сохранённые ключи будут удалены. Это нельзя отменить.",
+      },
       actions: {
         menu: "Действия с {{name}}",
         remove: "Удалить провайдера",
@@ -4260,6 +4401,7 @@ export const ru: TranslationResources = {
     noProviders: "Нет доступных провайдеров туннелей.",
     retry: "Повторить",
   },
+  hostedConnector: hostedConnector.ru,
   mcpServer: mcpServer.ru,
 
   publicLinks: publicLinkResources["ru"],
@@ -4281,7 +4423,7 @@ export const ru: TranslationResources = {
       },
       pairDevice: {
         title: "Подключить устройство",
-        description: "Подключите свой телефон к этому демону",
+        description: "Подключите свой телефон к этому компьютеру",
       },
     },
   },

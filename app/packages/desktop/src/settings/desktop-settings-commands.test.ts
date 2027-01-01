@@ -3,6 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 
 import { DEFAULT_DESKTOP_SETTINGS, type DesktopSettingsStore } from "./desktop-settings";
 import { createDesktopSettingsCommandHandlers } from "./desktop-settings-commands";
+import { discordPresenceAvailable } from "../features/discord-presence/settings";
+
+const commandDefaults = { ...DEFAULT_DESKTOP_SETTINGS, discordPresenceAvailable };
 
 function createStoreMock(): DesktopSettingsStore {
   return {
@@ -28,13 +31,13 @@ describe("desktop-settings-commands", () => {
     const store = createStoreMock();
     const handlers = createDesktopSettingsCommandHandlers({ settingsStore: store });
 
-    await expect(handlers.get_desktop_settings()).resolves.toEqual(DEFAULT_DESKTOP_SETTINGS);
+    await expect(handlers.get_desktop_settings()).resolves.toEqual(commandDefaults);
     await expect(
       handlers.patch_desktop_settings({
         daemon: { keepRunningAfterQuit: false },
       }),
     ).resolves.toEqual({
-      ...DEFAULT_DESKTOP_SETTINGS,
+      ...commandDefaults,
       releaseChannel: "beta",
     });
 
@@ -54,7 +57,7 @@ describe("desktop-settings-commands", () => {
     });
 
     expect(result).toEqual({
-      ...DEFAULT_DESKTOP_SETTINGS,
+      ...commandDefaults,
       releaseChannel: "beta",
       daemon: {
         manageBuiltInDaemon: false,

@@ -2,7 +2,7 @@
 import { withLegacyKeyFallback } from "@/storage/legacy-key-fallback";
 import type { ProjectIconCacheStorage } from "./icon-cache";
 
-const DATABASE_NAME = "paseo-project-icon-cache";
+const DATABASE_NAME = "amble-project-icon-cache";
 const STORE_NAME = "key-value";
 
 let databasePromise: Promise<IDBDatabase> | null = null;

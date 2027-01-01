@@ -33,6 +33,7 @@ vi.mock("@/screens/settings/permissions-page", () => ({}));
 vi.mock("@/screens/settings/workspaces-page", () => ({}));
 vi.mock("@/screens/settings/experiments-availability", () => ({}));
 vi.mock("@/screens/settings/task-groups", () => ({}));
+vi.mock("@/screens/settings/explore", () => ({}));
 vi.mock("@/plugins/gallery", () => ({}));
 
 // The stand-in store above holds only what the permission gate reads.

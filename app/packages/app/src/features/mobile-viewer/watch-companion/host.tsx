@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { dismissChatNotifications } from "@/features/navigation/notifications/delivered";
-import { AppState, Platform } from "react-native";
+import { AppState } from "react-native";
 import * as Crypto from "expo-crypto";
 import Constants from "expo-constants";
 import { UnistylesRuntime } from "react-native-unistyles";
@@ -194,9 +194,7 @@ export function WatchCompanionHost() {
         speechReady,
         // False only when this iPhone may not act right now.
         phoneActive: presence.permitted(),
-        // The Wear OS app has no calls.
         liveCallsEnabled:
-          Platform.OS === "ios" &&
           Constants.expoConfig?.extra?.ambleWatchLiveCallsEnabled === true &&
           useWatchLiveCallsSetting.getState().enabled,
         // The optional host runtime serves streamed audio; the default turn-taking call uses the
@@ -407,8 +405,7 @@ export function WatchCompanionHost() {
     const cleanup = mountWatchCompanion(bridge, {
       readTargets,
       catchUp: () => replies.sync(),
-      // The Wear OS bridge takes one chunk at a time.
-      ...(Platform.OS === "ios" ? { voiceBytes: WATCH_VOICE_MAX_BYTES } : {}),
+      voiceBytes: WATCH_VOICE_MAX_BYTES,
       follow: (target) => replies.follow(target.serverId, target.agentId),
       uuid: Crypto.randomUUID,
       now: Date.now,

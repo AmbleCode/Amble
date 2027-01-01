@@ -1,5 +1,6 @@
 import type { HostRuntimeSnapshot } from "@/runtime/host-runtime";
 import { isHostAccessEnded } from "@/runtime/host-access-ended";
+import { recordConnectedRoutesFromSnapshot } from "@/features/host-presence/connection-check/previous-routes";
 import type { HostProfile } from "@/types/host-connection";
 import type { NetworkReport } from "./network-source";
 
@@ -16,7 +17,10 @@ export interface ConnectionRecoveryStore {
   getHosts(): HostProfile[];
   getSnapshot(
     serverId: string,
-  ): Pick<HostRuntimeSnapshot, "connectionStatus" | "lastError" | "authFailureReason"> | null;
+  ):
+    | (Pick<HostRuntimeSnapshot, "connectionStatus" | "lastError" | "authFailureReason"> &
+        Partial<Pick<HostRuntimeSnapshot, "activeConnectionId" | "probeByConnectionId">>)
+    | null;
   ensureConnected(serverId: string, options?: { verify?: boolean }): void;
   repairConnection(serverId: string): Promise<void>;
 }
@@ -67,9 +71,14 @@ export function bindConnectionRecovery(
       // A healthy socket is only checked; anything else tries every saved route now. A
       // computer whose refusal still shows is skipped. Probing and reconnecting clear
       // that error, so it is then retried like any outage and the host answers again.
-      if (snapshot?.connectionStatus === "online")
+      if (snapshot?.connectionStatus === "online") {
+        recordConnectedRoutesFromSnapshot(serverId, {
+          connectionStatus: snapshot.connectionStatus,
+          activeConnectionId: snapshot.activeConnectionId ?? null,
+          probeByConnectionId: snapshot.probeByConnectionId ?? new Map(),
+        });
         store.ensureConnected(serverId, { verify: true });
-      else if (!snapshot || !isHostAccessEnded(snapshot))
+      } else if (!snapshot || !isHostAccessEnded(snapshot))
         void store.repairConnection(serverId).catch(() => undefined);
     }
   };
@@ -97,6 +106,11 @@ export function bindConnectionRecovery(
       const snapshot = store.getSnapshot(host.serverId);
       if (!snapshot) continue;
       if (snapshot.connectionStatus === "online") {
+        recordConnectedRoutesFromSnapshot(host.serverId, {
+          connectionStatus: snapshot.connectionStatus,
+          activeConnectionId: snapshot.activeConnectionId ?? null,
+          probeByConnectionId: snapshot.probeByConnectionId ?? new Map(),
+        });
         outages.delete(host.serverId);
         continue;
       }

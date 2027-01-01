@@ -14,6 +14,8 @@ import { i18n } from "@/i18n/i18next";
 import { darkTheme } from "@/styles/theme";
 import { dotsRepository } from "../device-store";
 import { emptyDotsData } from "../model";
+import { Text } from "react-native";
+import { chordsContributionRegistry } from "../extensions/bridge";
 import { BotsSettingsPage } from "./page";
 
 // The shared native-only stand-in draws no sheet; a phone width needs the web one.
@@ -333,8 +335,33 @@ test("the local owner finds the switch for Bots controlling Amble, off until tur
   await show();
   await expect.element(page.getByTestId("bots-amble-control-toggle")).toBeVisible();
   await expect.element(page.getByTestId("bots-amble-control-toggle")).not.toBeChecked();
-  // Reading the setting writes nothing.
-  expect(computerUse.mock.calls).toEqual([[undefined]]);
+  // Each control on the page reads the setting; reading writes nothing.
+  expect((computerUse.mock.calls as unknown[][]).filter(([input]) => input !== undefined)).toEqual(
+    [],
+  );
+});
+
+test("Bot take-over and the per-Bot computer use switches are on the Bots page", async () => {
+  await page.viewport(1100, 1800);
+  const computerUse = vi.fn(async (input?: object) =>
+    input
+      ? { supported: true, bots: [{ agentId: "bot-1", name: "Researcher", enabled: false }] }
+      : { enabled: true, appAllowlist: [], supported: true },
+  );
+  vi.stubGlobal("ambleDesktop", { platform: "win32", remoteOwner: { computerUse } });
+  fixture.localServer = "host";
+  const botLiveBrowser = vi.fn(async () => ({ takeoverAllowed: true }));
+  fixture.client = { botLiveBrowser, botProactivity: () => new Promise(() => undefined) };
+  await show();
+  await expect.element(page.getByTestId("bot-takeover-setting-switch")).toBeChecked();
+  await expect.element(page.getByTestId("computer-use-bot-bot-1")).not.toBeChecked();
+  await expect.element(page.getByText(/follow Computer use in Permissions/)).toBeVisible();
+  // Opening the page writes nothing.
+  expect(botLiveBrowser.mock.calls).toEqual([[{ action: "takeover_access", botId: "computer" }]]);
+  expect(computerUse.mock.calls).not.toContainEqual([
+    expect.objectContaining({ agentId: "bot-1" }),
+  ]);
+  await capture(1100, 1800, "moved");
 });
 
 test("a device that is not the local owner is not offered that switch", async () => {
@@ -382,6 +409,33 @@ test("an older computer says to update and is sent nothing", async () => {
   await expect.element(page.getByTestId("bots-host-mode")).not.toBeInTheDocument();
   expect(fixture.requests).toEqual([]);
   await page.screenshot({ path: `${OUT}/older-computer-390.png` });
+});
+
+test("an add-on's settings section is drawn for the computer it is installed on", async () => {
+  const section = (text: string) => ({
+    kind: "settings-section" as const,
+    id: "settings",
+    label: "Settings",
+    Component: () => <Text>{text}</Text>,
+  });
+  const removeHere = chordsContributionRegistry.register(
+    { serverId: "host", pluginId: "test" },
+    section("Add-on on this computer"),
+  );
+  const removeThere = chordsContributionRegistry.register(
+    { serverId: "other", pluginId: "test" },
+    section("Add-on somewhere else"),
+  );
+  try {
+    await show();
+    await expect.element(page.getByText("Add-on on this computer")).toBeInTheDocument();
+    expect(page.getByText("Add-on somewhere else").query()).toBeNull();
+  } finally {
+    act(() => {
+      removeHere();
+      removeThere();
+    });
+  }
 });
 
 test("a link that names a Bot opens its overrides", async () => {

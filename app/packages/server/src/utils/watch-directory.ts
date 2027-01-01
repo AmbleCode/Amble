@@ -1,9 +1,32 @@
 import { watch } from "node:fs";
-import { isAbsolute } from "node:path";
+import { realpath } from "node:fs/promises";
+import { basename, dirname, isAbsolute, join } from "node:path";
 
 export interface DirectoryWatcher {
   close(): void;
   on(event: "error", listener: (error: Error) => void): unknown;
+}
+
+/**
+ * The spelling of `directory` to hand to `fs.watch`. Every watch on a path that
+ * came from outside the daemon must go through this first.
+ *
+ * Windows reports events under their long names. When the watched path holds an
+ * 8.3 short name (`C:\\Users\\example~1`), libuv finds that an event is not under
+ * the watched path and aborts the whole process (`!_wcsnicmp(filename, dir,
+ * dirlen)` in `fs-event.c`), which no `try` or `error` listener can catch. The
+ * promise form of `realpath` expands short names; `realpathSync` does not.
+ */
+export async function watchablePath(directory: string): Promise<string> {
+  if (process.platform !== "win32") return directory;
+  try {
+    return await realpath(directory);
+  } catch {
+    // The directory may appear later, so expand the part of the path that exists.
+    const parent = dirname(directory);
+    if (parent === directory) return directory;
+    return join(await watchablePath(parent), basename(directory));
+  }
 }
 
 /**

@@ -109,10 +109,17 @@ describe("workspace worktree creation admission", () => {
   });
 
   it("rolls back only its own worktree when bootstrap is revoked mid-preparation", async () => {
-    writeFileSync(join(repoDir, ".gitignore"), ".env\n.env.local\n");
-    writeFileSync(join(repoDir, ".env"), "base\n");
-    writeFileSync(join(repoDir, ".env.local"), "local\n");
-    writeFileSync(join(repoDir, ".worktreeinclude"), ".env\n.env.local\n");
+    writeFileSync(join(repoDir, ".gitignore"), "first/\nsecond/\n");
+    for (const directory of ["first", "second"]) {
+      mkdirSync(join(repoDir, directory));
+      writeFileSync(join(repoDir, directory, "entry"), "base\n");
+    }
+    writeFileSync(
+      join(repoDir, "paseo.json"),
+      JSON.stringify({
+        worktree: { sharedDirectories: ["first", "second"], sharedDirectoryMode: "copy" },
+      }),
+    );
     git(["add", ".gitignore"]);
     git(["commit", "-m", "ignore local files"]);
 
@@ -129,17 +136,17 @@ describe("workspace worktree creation admission", () => {
       createBranchWorktree({
         slug,
         branchName: slug,
-        // `.env` exists only after the first include has been copied, so the fence
+        // `first/entry` exists only after the first share has been copied, so the fence
         // turns stale inside `prepareWorktreeBootstrap`, not before it starts.
         assertCurrent: () => {
-          if (existsSync(join(worktreePath, ".env"))) throw revoked;
+          if (existsSync(join(worktreePath, "first", "entry"))) throw revoked;
         },
       }),
     ).rejects.toBe(revoked);
 
     expect(existsSync(worktreePath)).toBe(false);
     expect(existsSync(join(unrelated.worktreePath, "file.txt"))).toBe(true);
-    expect(readFileSync(join(unrelated.worktreePath, ".env"), "utf8")).toBe("base\n");
+    expect(readFileSync(join(unrelated.worktreePath, "first", "entry"), "utf8")).toBe("base\n");
     expect(git(["branch", "--list", "kept-worktree"])).toContain("kept-worktree");
   });
 

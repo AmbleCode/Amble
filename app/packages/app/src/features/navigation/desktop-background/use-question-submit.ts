@@ -1,5 +1,23 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { usePendingQuestion } from "./pending-question";
+
+/** The model a Quick Ask chat was set to start with. It is not saved as the person's own pick. */
+export function useQuestionStart(draftId: string | undefined) {
+  const model = usePendingQuestion((state) =>
+    state.start && state.start.draftId === draftId ? state.start.model : null,
+  );
+  return useMemo(
+    () =>
+      model
+        ? {
+            provider: model.provider,
+            model: model.model,
+            ...(model.thinkingOptionId ? { thinkingOptionId: model.thinkingOptionId } : {}),
+          }
+        : undefined,
+    [model],
+  );
+}
 
 /**
  * Puts a Quick Ask question in this new chat's composer and sends it once the composer can. If it

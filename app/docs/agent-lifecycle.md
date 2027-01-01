@@ -187,8 +187,10 @@ queue holds references. An empty message is refused, and a recipient holds at mo
 messages.
 
 A message is marked `dispatching` before the provider can receive it and removed when the provider
-admits it. A dispatch that fails transiently (busy/non-steering turn, run-start timeout, mode/RPC
-error, or rejected start) returns the batch to the queue rather than deleting it; non-busy failures
+admits it. When the start of a turn times out, the batch stays `dispatching` and the queue is held
+until the provider answers: a started turn completes the batch, a refused one returns it to the queue.
+A slash command always gets a turn of its own, also when another agent queued it. A dispatch that
+fails transiently (busy/non-steering turn, mode/RPC error, or rejected start) returns the batch to the queue rather than deleting it; non-busy failures
 also hold the queue until the next prompt reopens it. Only pre-dispatch unresolvable payloads (such
 as missing local attachments) or rejected out-of-band commands are discarded so they do not block later messages.
 
@@ -440,7 +442,7 @@ Workspace status is an aggregate activity signal computed **per `workspaceId`**.
 
 Running provider-native subagents contribute `running` to the workspace owned by their parent agent. Their completed, failed, and canceled states stay in the parent's subagents track.
 
-Only the parent's current runtime makes a provider child running. A child's stored status is the last report about it, and that report can come from provider history or from a runtime an earlier daemon ran, so a stored `running` child does not make the workspace running or keep the parent's runtime alive. It counts again once the live session reports it running. Closing a runtime cancels the children that runtime reported running; children it never reported keep their stored status.
+Only the parent's current runtime makes a provider child running. A child's stored status is the last report about it, and that report can come from provider history, so a stored `running` child does not make the workspace running or keep the parent's runtime alive. It counts again once the live session reports it running. Closing a runtime cancels the children that runtime reported running; children it never reported keep their stored status. A crash skips that close, so the daemon cancels every child still stored as `running` when it starts, as it closes agents left mid-turn. A child whose provider reports it running again is running again.
 
 A finished or failed workspace can be marked unread after it has been reviewed. The daemon restores
 attention on its newest eligible workspace-root agent, `error` for an agent whose lifecycle is

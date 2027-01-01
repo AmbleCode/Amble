@@ -3,7 +3,7 @@ import {
   type TaskBudgetLimits,
   type TaskBudgetSnapshot,
 } from "@getpaseo/protocol/task-budgets";
-export const TASK_BUDGET_LABEL = "lyre.taskBudget";
+export const TASK_BUDGET_LABEL = "amble.taskBudget";
 const OFF: TaskBudgetLimits = { runningSeconds: null, reportedCostUsd: null };
 export function readTaskBudgetLimits(value?: string): TaskBudgetLimits {
   try {
@@ -25,6 +25,8 @@ export class TaskBudgetController {
       cancel(agentId: string, runId: string): Promise<"settled" | "refused" | "not_running">;
       current(agentId: string, runId: string): boolean;
       changed?(agentId: string): void;
+      /** Amble permissions off: the owner's limit is kept but does not stop the run. */
+      exempt?(agentId: string): Promise<boolean>;
     },
   ) {}
   snapshot(agentId: string, limits: TaskBudgetLimits, _provider = "unknown"): TaskBudgetSnapshot {
@@ -124,6 +126,7 @@ export class TaskBudgetController {
   }
   private async stop(agentId: string, entry: Entry, reason: "running_time" | "reported_cost") {
     const runId = entry.snapshot.runId;
+    if (await this.ports.exempt?.(agentId)) return;
     if (
       this.disposed ||
       this.entries.get(agentId) !== entry ||

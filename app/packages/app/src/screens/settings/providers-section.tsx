@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "expo-router";
 import type { TFunction } from "i18next";
 import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
@@ -29,7 +29,12 @@ import { selectHostFeature, useHostFeature } from "@/runtime/host-features";
 import { useSessionStore } from "@/stores/session-store";
 import { useProvidersSnapshot } from "@/hooks/use-providers-snapshot";
 import { useProviderInstallation } from "@/components/provider-installation";
-import { readRowSummary, type ProviderSheetFrame } from "@/provider-settings";
+import {
+  AddProviderModal,
+  ProviderCopiesSection,
+  readRowSummary,
+  type ProviderSheetFrame,
+} from "@/provider-settings";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { buildProviderDefinitions } from "@/utils/provider-definitions";
 import {
@@ -38,7 +43,6 @@ import {
   type AcpProviderCatalogItem,
 } from "@/hooks/use-acp-provider-catalog";
 import { ProviderCatalogList } from "@/components/provider-catalog-list";
-import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { useProviderIcon } from "@/components/provider-icons";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
@@ -60,7 +64,8 @@ import {
 } from "@/features/safety/third-party-ai-consent";
 import { isMacAppStoreDesktop } from "@/features/host-presence/host-distribution";
 import { DirectProviderConnections } from "@/features/connections/direct-provider-connections";
-import { LocalModelHelp, ProviderSetupSheet } from "@/features/providers/provider-setup";
+import { ProviderSetupSheet, useLocalModels } from "@/features/providers/provider-setup";
+import { RemoteAgents, useRemoteAgentsClient } from "@/features/providers/ag-ui-settings";
 import { keepsMissingAgentRow } from "@/features/providers/credential-pool/missing-agent";
 import { groupLocalModelProviders } from "@/features/models/local-models/provider-groups";
 import { useProviderSettingsStore } from "@/stores/provider-settings-store";
@@ -718,9 +723,15 @@ export interface ProvidersSectionProps {
  * their own state and authority; Connections only composes the existing owners.
  */
 export function ProviderConnectionsSection({ serverId }: ProvidersSectionProps) {
+  const [listed, setListed] = useState<readonly string[]>([]);
   return (
     <>
-      <DirectProviderConnections key={serverId} serverId={serverId} />
+      <DirectProviderConnections key={serverId} serverId={serverId} onAccountsListed={setListed} />
+      <ProviderCopiesSection
+        key={`copies:${serverId}`}
+        serverId={serverId}
+        listedAsAccounts={listed}
+      />
 
       {/* Guideline 5.1.2(i) and Google Play's User Data policy: name each third-party
           AI provider and let the user turn sharing on and off. Off by default; send
@@ -739,31 +750,8 @@ export function ProviderConnectionsSection({ serverId }: ProvidersSectionProps) 
 }
 
 interface AgentSoftwareSectionProps extends ProvidersSectionProps {
-  /** A row that shares the card with the Local models row, above it. */
-  children?: ReactNode;
   /** The size the detail and catalog sheets take, from a surface they should cover. */
   sheetFrame?: ProviderSheetFrame;
-}
-
-/** The catalog sheet's header and size: its own, or those of the surface it should cover. */
-function useCatalogSheetProps(frame: ProviderSheetFrame | undefined, onClose: () => void) {
-  const { t } = useTranslation();
-  return useMemo(() => {
-    const back = frame?.returns
-      ? {
-          onPress: onClose,
-          accessibilityLabel: t("settings.providers.detail.backToProviders"),
-        }
-      : undefined;
-    const header: SheetHeader = { title: t("providerCatalog.title"), back };
-    return {
-      header,
-      showCloseButton: !back,
-      snapPoints: frame?.snapPoints,
-      desktopMaxWidth: frame?.desktopMaxWidth ?? 700,
-      desktopHeight: frame?.desktopHeight,
-    };
-  }, [frame, onClose, t]);
 }
 
 /**
@@ -771,20 +759,12 @@ function useCatalogSheetProps(frame: ProviderSheetFrame | undefined, onClose: ()
  * readiness and actions and keeps the install catalog behind Browse so the default page stays
  * short. It owns no credential or model state; Set up opens the existing provider-setup owner.
  */
-export function AgentSoftwareSection({
-  serverId,
-  children,
-  sheetFrame,
-}: AgentSoftwareSectionProps) {
-  return (
-    <HostAgentSoftwareSection key={serverId} serverId={serverId} sheetFrame={sheetFrame}>
-      {children}
-    </HostAgentSoftwareSection>
-  );
+export function AgentSoftwareSection({ serverId, sheetFrame }: AgentSoftwareSectionProps) {
+  return <HostAgentSoftwareSection key={serverId} serverId={serverId} sheetFrame={sheetFrame} />;
 }
 
 /** Each selected computer owns a separate installation and setup generation. */
-function HostAgentSoftwareSection({ serverId, children, sheetFrame }: AgentSoftwareSectionProps) {
+function HostAgentSoftwareSection({ serverId, sheetFrame }: AgentSoftwareSectionProps) {
   const { t } = useTranslation();
   const toast = useToast();
   const cardStyle = useSettingsCardStyle();
@@ -1073,7 +1053,17 @@ function HostAgentSoftwareSection({ serverId, children, sheetFrame }: AgentSoftw
     },
     [closeCatalog, openHostedAdd],
   );
-  const catalogSheet = useCatalogSheetProps(sheetFrame, closeCatalog);
+  const localModels = useLocalModels(serverId);
+  const openLocalModelsRow = localModels.open;
+  const openLocalModels = useCallback(() => {
+    closeCatalog();
+    openLocalModelsRow();
+  }, [closeCatalog, openLocalModelsRow]);
+  const remoteClient = useRemoteAgentsClient(serverId);
+  const remoteAgents = useMemo(
+    () => (remoteClient ? <RemoteAgents client={remoteClient} /> : null),
+    [remoteClient],
+  );
   const catalogAvailable = hasServer && isConnected;
   const browseTrailing = useMemo(
     () =>
@@ -1182,67 +1172,72 @@ function HostAgentSoftwareSection({ serverId, children, sheetFrame }: AgentSoftw
       </SettingsSection>
       {hosted.sheet}
 
-      <View style={settingsStyles.card} testID="host-page-provider-links">
-        {children}
-        <LocalModelHelp serverId={serverId} bordered={Boolean(children)} />
-      </View>
+      {localModels.sheets}
 
       {catalogOpen && catalogAvailable ? (
-        <AdaptiveModalSheet
-          webOverlay
-          visible
+        <AddProviderModal
+          serverId={serverId}
+          frame={sheetFrame}
           onClose={closeCatalog}
-          {...catalogSheet}
-          testID="host-page-add-provider-card"
-        >
-          {installError ? (
-            <Text accessibilityRole="alert" style={styles.errorText} testID="provider-add-error">
-              {installError}
-            </Text>
-          ) : null}
-          <ProviderCatalogBoundary>
-            {missingSoftware.length > 0 ? (
-              <View style={settingsStyles.card} testID="missing-agent-software">
-                {missingSoftware
-                  .filter((entry) =>
-                    `${entry.label ?? entry.provider} ${entry.provider}`
-                      .toLowerCase()
-                      .includes(catalogSearch.trim().toLowerCase()),
-                  )
-                  .map((entry, index) => (
-                    <ProviderRow
-                      key={entry.provider}
-                      serverId={serverId}
-                      def={buildProviderDefinitions([entry])[0]!}
-                      entry={entry}
-                      enabled={entry.enabled ?? true}
-                      isToggling={pendingProviderIds.has(entry.provider)}
-                      isRemoving={removingProviderId === entry.provider}
-                      canRemove={
-                        supportsProviderRemoval &&
-                        entry.source === "custom" &&
-                        isConfigOwnedProvider(entry.provider)
-                      }
-                      isFirst={index === 0}
-                      isCodexKey={isCodexDirectKey(entry, config)}
-                      onPress={handleOpenProviderSettings}
-                      onSetup={handleOpenProviderSetup}
-                      onToggleEnabled={handleToggleEnabled}
-                      onRemove={handleRemoveProvider}
-                    />
-                  ))}
-              </View>
-            ) : null}
-            <ProviderCatalogList
-              serverId={serverId}
-              installingProviderId={installingProviderId}
-              onInstall={handleInstall}
-              search={catalogSearch}
-              onSearchChange={setCatalogSearch}
-              onAddHosted={hosted.supported ? addHosted : undefined}
-            />
-          </ProviderCatalogBoundary>
-        </AdaptiveModalSheet>
+          onAdded={handleOpenProviderSettings}
+          onLocalModels={openLocalModels}
+          remoteAgents={remoteAgents}
+          registry={
+            <>
+              {installError ? (
+                <Text
+                  accessibilityRole="alert"
+                  style={styles.errorText}
+                  testID="provider-add-error"
+                >
+                  {installError}
+                </Text>
+              ) : null}
+              <ProviderCatalogBoundary>
+                {missingSoftware.length > 0 ? (
+                  <View style={settingsStyles.card} testID="missing-agent-software">
+                    {missingSoftware
+                      .filter((entry) =>
+                        `${entry.label ?? entry.provider} ${entry.provider}`
+                          .toLowerCase()
+                          .includes(catalogSearch.trim().toLowerCase()),
+                      )
+                      .map((entry, index) => (
+                        <ProviderRow
+                          key={entry.provider}
+                          serverId={serverId}
+                          def={buildProviderDefinitions([entry])[0]!}
+                          entry={entry}
+                          enabled={entry.enabled ?? true}
+                          isToggling={pendingProviderIds.has(entry.provider)}
+                          isRemoving={removingProviderId === entry.provider}
+                          canRemove={
+                            supportsProviderRemoval &&
+                            entry.source === "custom" &&
+                            isConfigOwnedProvider(entry.provider)
+                          }
+                          isFirst={index === 0}
+                          isCodexKey={isCodexDirectKey(entry, config)}
+                          onPress={handleOpenProviderSettings}
+                          onSetup={handleOpenProviderSetup}
+                          onToggleEnabled={handleToggleEnabled}
+                          onRemove={handleRemoveProvider}
+                        />
+                      ))}
+                  </View>
+                ) : null}
+                <ProviderCatalogList
+                  serverId={serverId}
+                  installingProviderId={installingProviderId}
+                  onInstall={handleInstall}
+                  search={catalogSearch}
+                  onSearchChange={setCatalogSearch}
+                  onAddHosted={hosted.supported ? addHosted : undefined}
+                />
+              </ProviderCatalogBoundary>
+            </>
+          }
+        />
       ) : null}
     </>
   );

@@ -71,7 +71,6 @@ const WorkspaceTabTargetStorageSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("pull_request") }),
   z.strictObject({ kind: z.literal("publish") }),
   z.strictObject({ kind: z.literal("repository") }),
-  z.strictObject({ kind: z.literal("git_history") }),
   z.strictObject({ kind: z.literal("workspace_attention") }),
   z.strictObject({
     kind: z.literal("file"),
@@ -138,17 +137,41 @@ export const WorkspaceTabStorageSchema = z.strictObject({
   createdAt: z.number(),
   state: z.json().optional(),
 });
+// COMPAT(gitHistoryTab): the built-in Git history tab was removed in 0.2.10. Layouts that saved
+// one must still load, without it. Remove after 2027-07-01.
+function withoutGitHistoryTabs(pane: unknown): unknown {
+  if (!pane || typeof pane !== "object") return pane;
+  const { tabs, tabIds, focusedTabId } = pane as {
+    tabs?: unknown;
+    tabIds?: unknown;
+    focusedTabId?: unknown;
+  };
+  if (!Array.isArray(tabs)) return pane;
+  const retired = new Set(
+    tabs.filter((tab) => tab?.target?.kind === "git_history").map((tab) => tab.tabId),
+  );
+  if (retired.size === 0) return pane;
+  return {
+    ...pane,
+    tabs: tabs.filter((tab) => !retired.has(tab?.tabId)),
+    tabIds: Array.isArray(tabIds) ? tabIds.filter((id) => !retired.has(id)) : tabIds,
+    focusedTabId: retired.has(focusedTabId) ? null : focusedTabId,
+  };
+}
 const SplitNodeStorageSchema: z.ZodType<SplitNode> = z.lazy(() =>
   z.discriminatedUnion("kind", [
     z.strictObject({
       kind: z.literal("pane"),
-      pane: z.strictObject({
-        id: z.string(),
-        tabIds: z.array(z.string()),
-        focusedTabId: z.string().nullable(),
-        tabs: z.array(WorkspaceTabStorageSchema).optional(),
-        hidden: z.boolean().optional(),
-      }),
+      pane: z.preprocess(
+        withoutGitHistoryTabs,
+        z.strictObject({
+          id: z.string(),
+          tabIds: z.array(z.string()),
+          focusedTabId: z.string().nullable(),
+          tabs: z.array(WorkspaceTabStorageSchema).optional(),
+          hidden: z.boolean().optional(),
+        }),
+      ),
     }),
     z.strictObject({
       kind: z.literal("group"),

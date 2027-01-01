@@ -11,11 +11,11 @@ import {
  */
 export const AMBLE_ROUTING_LABEL_PREFIX = "lyre.routing.";
 /** Entry the chat is on now. */
-export const AMBLE_ROUTING_ENTRY_LABEL = "lyre.routing.entry";
+export const AMBLE_ROUTING_ENTRY_LABEL = "amble.routing.entry";
 /** Doc-specified label naming the list; this host has one list, so its value is "default". */
-export const AMBLE_ROUTING_LIST_LABEL = "lyre.routing.list";
+export const AMBLE_ROUTING_LIST_LABEL = "amble.routing.list";
 /** Existing Automatic same-service failover. A chat uses it or Amble Routing, never both. */
-const AUTO_FAILOVER_LABEL = "lyre.keys.autoFailover";
+const AUTO_FAILOVER_LABEL = "amble.keys.autoFailover";
 
 export interface ChatRoutingState {
   currentEntryId: string | null;
@@ -24,7 +24,7 @@ export interface ChatRoutingState {
   /** How this chat picks its starting entry. Absent keeps the ordered priority behavior. */
   strategy?: AmbleRoutingStrategy;
   /**
-   * Host-validated entry ids from the Bot's `lyre.routing.backups` label. It only narrows the
+   * Host-validated entry ids from the Bot's `amble.routing.backups` label. It only narrows the
    * host list on a failover; starting and creating a chat still use the host list.
    */
   backupEntryIds?: readonly string[];

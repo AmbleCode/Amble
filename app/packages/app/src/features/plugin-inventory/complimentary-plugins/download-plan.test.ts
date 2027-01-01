@@ -8,7 +8,7 @@ import {
 import type { ExtensionDownloads } from "../extensions/release-downloads";
 import { COMPLIMENTARY_PLUGIN_IDS, decideAddonDownloads } from "./download-plan";
 
-const BASE = "https://github.com/AmbleCode/amble-releases/releases/download/";
+const BASE = "https://github.com/AmbleCode/amble-plugins/releases/download/";
 const download = (id: string, version: string) => ({
   url: `${BASE}${id}-v${version}/${id}-${version}.zip`,
   checksums: `${BASE}${id}-v${version}/SHA256SUMS-${id}.txt`,

@@ -165,7 +165,7 @@ it.each([
 ])("keeps malformed or missing invitation visible without bridge calls", ({ fragment }) => {
   mocks.fragment = fragment;
   const view = render(<PreviewInvitationRoute />);
-  expect(view.getByText(/PREVIEW_INVITATION_INVALID/)).toBeTruthy();
+  expect(view.getByText(/^This invitation is missing or invalid/)).toBeTruthy();
   expect(view.queryByRole("button", { name: "Accept app invitation" })).toBeNull();
   expect(mocks.getBridge).not.toHaveBeenCalled();
   expect(mocks.replace).not.toHaveBeenCalled();
@@ -175,7 +175,7 @@ it("allows explicit retry only when the bridge was unavailable and no enrollment
   mocks.getBridge.mockReturnValueOnce(undefined);
   const view = render(<PreviewInvitationRoute />);
   fireEvent.click(view.getByRole("button", { name: "Accept app invitation" }));
-  expect(view.getByText(/PREVIEW_CLIENT_UNAVAILABLE/)).toBeTruthy();
+  expect(view.getByText(/^This version of Amble can't save app access/)).toBeTruthy();
   expect(mocks.enroll).not.toHaveBeenCalled();
   fireEvent.click(view.getByRole("button", { name: "Try again" }));
   await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/viewer"));
@@ -188,7 +188,7 @@ it("contains native bridge construction failures before any enrollment", () => {
   });
   const view = render(<PreviewInvitationRoute />);
   fireEvent.click(view.getByRole("button", { name: "Accept app invitation" }));
-  expect(view.getByText(/PREVIEW_CLIENT_UNAVAILABLE/)).toBeTruthy();
+  expect(view.getByText(/^This version of Amble can't save app access/)).toBeTruthy();
   expect(view.container.textContent).not.toContain("private native detail");
   expect(mocks.enroll).not.toHaveBeenCalled();
 });
@@ -199,7 +199,7 @@ it("shows uncertain acceptance without leaking errors or replaying a possibly co
   );
   const view = render(<PreviewInvitationRoute />);
   fireEvent.click(view.getByRole("button", { name: "Accept app invitation" }));
-  expect(await view.findByText(/PREVIEW_PAIRING_FAILED/)).toBeTruthy();
+  expect(await view.findByText(/^Acceptance could not be confirmed/)).toBeTruthy();
   expect(view.getByText(/Diagnostic: PREVIEW_PAIRING_FAILED at unknown/)).toBeTruthy();
   expect(view.queryByRole("button", { name: "Try again" })).toBeNull();
   expect(view.queryByRole("button", { name: "Accept app invitation" })).toBeNull();
@@ -239,7 +239,7 @@ it.each(["resolve", "reject"] as const)(
       else result.reject(new Error("private old error"));
     });
     expect(mocks.replace).not.toHaveBeenCalled();
-    expect(view.queryByText(/PREVIEW_PAIRING_FAILED/)).toBeNull();
+    expect(view.queryByText(/^Acceptance could not be confirmed/)).toBeNull();
     fireEvent.click(view.getByRole("button", { name: "Accept app invitation" }));
     await waitFor(() => expect(mocks.enroll).toHaveBeenCalledTimes(2));
     expect(mocks.enroll).toHaveBeenLastCalledWith(invitation("synthetic-replacement-code"));

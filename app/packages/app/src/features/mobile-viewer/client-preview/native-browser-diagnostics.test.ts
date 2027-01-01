@@ -84,7 +84,7 @@ test("the FIRST ordinary bridge selection observes default native stages without
     },
   };
   values.set(
-    "lyre.browser.tester-connections.v1",
+    "amble.browser.tester-connections.v1",
     JSON.stringify([
       {
         connectionId: "device",
@@ -158,7 +158,7 @@ test("the FIRST ordinary bridge selection observes default native stages without
     outcome: "failed",
     code: "PREVIEW_ACCESS_DENIED",
   });
-  expect(fixture.closes).toBe(3); // Binding denial retains the existing v4-to-v2 fallback.
+  expect(fixture.closes).toBe(4); // A refused video open is retried as v4, then v2.
   fixture.wrongBinding = false;
   fixture.deny = true;
   await expect(bridge.simulatorOpen!(input)).rejects.toThrow("PREVIEW_ACCESS_DENIED");
@@ -168,8 +168,14 @@ test("the FIRST ordinary bridge selection observes default native stages without
     code: "PREVIEW_ACCESS_DENIED",
   });
   expect(fetch).not.toHaveBeenCalled();
-  expect(fixture.closes).toBe(5); // Existing v4-to-v2 compatibility fallback owns both failed channels.
+  expect(fixture.closes).toBe(7); // The video, v4 and v2 opens each own their failed channel.
   expect(events.filter((event) => event.response === "preview-denied")).toEqual([
+    {
+      phase: "native-response",
+      outcome: "failed",
+      response: "preview-denied",
+      code: "PAIRING_IDENTITY_REQUIRED",
+    },
     {
       phase: "native-response",
       outcome: "failed",

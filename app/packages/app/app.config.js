@@ -1,6 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Modified by Amble: isolate the staged application's identity and cloud ownership.
-const { applyAmbleIdentity, isValidAmblePlayVersionCode } = require("./amble-product.cjs");
+const {
+  applyAmbleIdentity,
+  carPlayEnabled,
+  isValidAmblePlayVersionCode,
+} = require("./amble-product.cjs");
 const fs = require("node:fs");
 const path = require("node:path");
 const pkg = require("./package.json");
@@ -247,7 +251,10 @@ export default applyAmbleIdentity({
       ["expo-secure-store", { configureAndroidBackup: true }],
       ["expo-router", { asyncRoutes: { web: "production" } }],
       // Listed before paste input: see the note in the plugin.
-      ...(process.env.LYRE_WATCH_COMPANION === "1" ? [withWatchLaunch] : []),
+      ...(process.env.LYRE_WATCH_COMPANION === "1" ||
+      carPlayEnabled(process.env, variant.name.endsWith("Debug"))
+        ? [[withWatchLaunch, { watch: process.env.LYRE_WATCH_COMPANION === "1" }]]
+        : []),
       withPasteInput,
       withIosPodDeploymentTarget,
       ...(process.env.LYRE_WATCH_COMPANION === "1" ? [withWatchCompanion] : []),

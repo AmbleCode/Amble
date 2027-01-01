@@ -8,15 +8,11 @@ import { preloadMarkdownParser } from "@/components/markdown/parser-ready";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ExternalLink } from "@/components/ui/external-link";
-import { SearchField } from "@/components/ui/search-field";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { useInstalledPlugins } from "@/plugins/registry";
-import { withoutBuiltInFeatures } from "@/plugins/built-in-features";
 import { useSectionContentReport } from "@/features/navigation/settings-timing";
 import { BrowseTab } from "./browse-tab";
-import { CommunityTab } from "./community/community-tab";
 import type { CommunityPlugin } from "./community/discovery";
 import { InstallPluginSheet, type InstallTarget } from "./install-sheet";
 import { InstalledTab } from "./installed-tab";
@@ -27,18 +23,26 @@ import { PluginRowsSkeleton } from "./skeletons";
 import { SUBMIT_PLUGIN_URL } from "./submit-plugin";
 import { pluginErrorText } from "./error-text";
 
-type GalleryTab = "installed" | "browse" | "community";
+export type PluginGalleryView = "installed" | "browse";
 
 function pluginListState(plugins: { isLoading: boolean; isError: boolean }) {
   if (plugins.isLoading) return "loading";
   return plugins.isError ? "failed" : "ready";
 }
 
-/**
- * Settings → Plugins: the directory to add more and the plugins on this host, behind one switch.
- * Always opens on Browse.
- */
-export function PluginGalleryPage({ serverId }: { serverId: string }) {
+export function PluginGalleryPage({
+  serverId,
+  view,
+  query,
+  compactBrowse,
+  onBrowse,
+}: {
+  serverId: string;
+  view: PluginGalleryView;
+  query: string;
+  compactBrowse: boolean;
+  onBrowse(): void;
+}) {
   const { t } = useTranslation();
   const connected = useHostRuntimeIsConnected(serverId);
   const supported = useHostFeature(serverId, "pluginManagement");
@@ -47,41 +51,15 @@ export function PluginGalleryPage({ serverId }: { serverId: string }) {
   }, []);
   useInstalledPlugins();
   const plugins = useLivePluginList(serverId);
-  useSectionContentReport("plugins", pluginListState(plugins));
+  useSectionContentReport("explore", pluginListState(plugins));
   const directory = usePluginDirectory(serverId);
-  const [tab, setTab] = useState<GalleryTab>("browse");
-  const [query, setQuery] = useState("");
   const [installTarget, setInstallTarget] = useState<InstallTarget | null>(null);
   const installed = useMemo(() => plugins.data ?? [], [plugins.data]);
   const byListing = useMemo(() => installedByListing(installed), [installed]);
-  const listed = useMemo(() => withoutBuiltInFeatures(installed), [installed]);
   const listings = useMemo(
     () => new Map((directory.query.data?.plugins ?? []).map((listing) => [listing.id, listing])),
     [directory.query.data],
   );
-  const tabs = useMemo(
-    () => [
-      {
-        value: "browse" as const,
-        label: t("settings.plugins.gallery.tabs.browse"),
-        testID: "plugin-tab-browse",
-      },
-      {
-        value: "community" as const,
-        label: t("settings.plugins.gallery.tabs.community"),
-        testID: "plugin-tab-community",
-      },
-      {
-        value: "installed" as const,
-        label: plugins.data
-          ? t("settings.plugins.gallery.tabs.installedCount", { count: listed.length })
-          : t("settings.plugins.gallery.tabs.installed"),
-        testID: "plugin-tab-installed",
-      },
-    ],
-    [listed, plugins.data, t],
-  );
-  const browse = useCallback(() => setTab("browse"), []);
   const install = useCallback(
     (listing: PluginListing) => setInstallTarget({ kind: "listing", listing }),
     [],
@@ -121,47 +99,33 @@ export function PluginGalleryPage({ serverId }: { serverId: string }) {
     );
   } else if (plugins.data) {
     content = (
-      <BrowseTab serverId={serverId} installed={byListing} query={query} onInstall={install} />
+      <BrowseTab
+        serverId={serverId}
+        installed={byListing}
+        plugins={installed}
+        query={query}
+        onInstall={install}
+        onInstallCommunity={installCommunity}
+        featuredOnly={compactBrowse}
+        onShowAll={onBrowse}
+      />
     );
-    if (tab === "installed")
+    if (view === "installed")
       content = (
         <InstalledTab
           serverId={serverId}
-          plugins={listed}
+          plugins={installed}
           listings={listings}
           query={query}
-          onBrowse={browse}
-        />
-      );
-    if (tab === "community")
-      content = (
-        <CommunityTab
-          serverId={serverId}
-          plugins={installed}
-          query={query}
-          onInstall={installCommunity}
+          onBrowse={onBrowse}
         />
       );
   }
 
   return (
     <View>
-      <View style={styles.toolbar}>
-        <SegmentedControl options={tabs} value={tab} onValueChange={setTab} testID="plugin-tabs" />
-        <View style={styles.search}>
-          <SearchField
-            value={query}
-            onChangeText={setQuery}
-            placeholder={
-              tab === "installed"
-                ? t("settings.plugins.gallery.search.installed")
-                : t("settings.plugins.gallery.search.browse")
-            }
-            clearAccessibilityLabel={t("settings.plugins.gallery.search.clear")}
-            testID="plugin-search"
-          />
-        </View>
-      </View>
+      {view === "installed" ? <PluginsOffAlert serverId={serverId} /> : null}
+      {content}
       <View style={styles.submit}>
         <ExternalLink
           href={SUBMIT_PLUGIN_URL}
@@ -169,8 +133,6 @@ export function PluginGalleryPage({ serverId }: { serverId: string }) {
           testID="plugin-submit-link"
         />
       </View>
-      {tab === "installed" ? <PluginsOffAlert serverId={serverId} /> : null}
-      {content}
       {installTarget ? (
         <InstallPluginSheet serverId={serverId} target={installTarget} onClose={closeInstall} />
       ) : null}
@@ -179,15 +141,5 @@ export function PluginGalleryPage({ serverId }: { serverId: string }) {
 }
 
 const styles = StyleSheet.create((theme) => ({
-  toolbar: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    gap: theme.spacing[3],
-    marginBottom: theme.spacing[3],
-  },
-  submit: { alignItems: "flex-end", marginBottom: theme.spacing[4] },
-  // The search box sits at the end of the row, as on the website, and takes the whole row when the
-  // tabs leave it too little room.
-  search: { flexGrow: 1, flexBasis: 220, flexDirection: "row", justifyContent: "flex-end" },
+  submit: { alignItems: "flex-end", marginTop: theme.spacing[4] },
 }));

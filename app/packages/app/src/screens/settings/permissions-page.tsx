@@ -1,45 +1,45 @@
-import { useRef } from "react";
+import { useCallback } from "react";
 import { View } from "react-native";
+import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { RetainedPanelActivity } from "@/components/retained-panel";
-import { SettingsCard, SettingsSection } from "@/components/settings";
+import { SettingsCard, SettingsDetailRow, SettingsSection } from "@/components/settings";
 import { usePanelVisible } from "@/components/settings/panel-visibility";
-import { BotTakeoverSetting } from "@/features/agent-session/bots/computer";
+import { AmblePermissionsSettingsSection } from "@/features/safety/amble-permissions";
 import { AgentProtectionsSettingsSection } from "@/features/safety/agent-protections";
 import { ComputerUseSettingsSection } from "@/features/safety/computer-use";
-import {
-  CROSS_COMPUTER_CAPABILITIES,
-  usePermissionReveal,
-} from "@/features/safety/permissions-settings";
 import { ToolApprovalRulesSettingsSection } from "@/features/safety/tool-approval-rules";
 import { AgentRemoteDesktopSetting } from "@/features/remote-desktop/agent-remote-desktop/setting";
-import { HostRemoteAccessPolicy } from "@/features/remote-routes/host-remote-access-policy";
-import { WorkOnThisComputerSettingsSection } from "@/features/work-on-this-computer";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useHosts } from "@/runtime/host-runtime";
 import { settingsStyles } from "@/styles/settings";
+import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
 import { CodeSafetyWarningsRow } from "./code-safety-warnings-row";
 import { HostPermissionOptionsCard } from "./host-permission-options";
 import { useSettingsPermissions } from "./settings-access";
 import { allowsSettingsAction } from "./settings-destinations";
 
 /**
- * Permissions: what agents and other people and computers may do on this computer. Every owner
- * keeps its own gate, saving and authorization; this page only composes their rows.
+ * Permissions: what agents may do on this computer. Every owner keeps its own gate, saving and
+ * authorization; this page only composes their rows. Access from other computers is on Devices.
  */
 export function HostPermissionsPage({ serverId }: { serverId: string }) {
   const { t } = useTranslation();
-  const host = useHosts().find((candidate) => candidate.serverId === serverId);
+  const known = useHosts().some((candidate) => candidate.serverId === serverId);
   const permissions = useSettingsPermissions(serverId);
   const administers = allowsSettingsAction(permissions, "hostAdministration");
   const { config } = useDaemonConfig(serverId);
   const visible = usePanelVisible();
-  const scope = useRef<View>(null);
-  usePermissionReveal(serverId, visible, scope);
-  if (!host) return null;
+  // Per-Bot computer use and Bot take-over live in Settings > Bots; this only opens it.
+  const openBotSettings = useCallback(
+    () => router.push(buildSettingsHostSectionRoute(serverId, "bots")),
+    [serverId],
+  );
+  if (!known) return null;
   return (
     <RetainedPanelActivity active={visible}>
-      <View key={serverId} ref={scope} testID="host-permissions-page">
+      <View key={serverId} testID="host-permissions-page">
+        <AmblePermissionsSettingsSection serverId={serverId} />
         <HostPermissionOptionsCard serverId={serverId} />
         {config?.codeWarnings !== undefined ? (
           <View style={settingsStyles.section}>
@@ -51,19 +51,17 @@ export function HostPermissionsPage({ serverId }: { serverId: string }) {
         <ToolApprovalRulesSettingsSection serverId={serverId} />
         <AgentProtectionsSettingsSection serverId={serverId} />
         {administers ? (
-          <>
-            <SettingsSection title={t("settingsTabs.agentControl")}>
-              <ComputerUseSettingsSection serverId={serverId} />
-              <AgentRemoteDesktopSetting serverId={serverId} />
-              <BotTakeoverSetting serverId={serverId} />
-              <WorkOnThisComputerSettingsSection serverId={serverId} />
-            </SettingsSection>
-            <HostRemoteAccessPolicy
-              serverId={serverId}
-              hostLabel={host.label ?? "This computer"}
-              capabilities={CROSS_COMPUTER_CAPABILITIES}
-            />
-          </>
+          <SettingsSection title={t("settingsTabs.agentControl")}>
+            <ComputerUseSettingsSection serverId={serverId} />
+            <AgentRemoteDesktopSetting serverId={serverId} />
+            <SettingsCard>
+              <SettingsDetailRow
+                label={t("settingsTabs.botPermissions")}
+                onPress={openBotSettings}
+                testID="permissions-open-bot-settings"
+              />
+            </SettingsCard>
+          </SettingsSection>
         ) : null}
       </View>
     </RetainedPanelActivity>

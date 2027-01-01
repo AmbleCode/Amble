@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { heldQueueResources } from "./held-queue";
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { pluginSettings } from "./plugin-settings";
@@ -297,7 +298,6 @@ export const ja: TranslationResources = {
     attachments: {
       addImage: "画像を追加",
       pasteImage: "画像を貼り付け",
-      showPastedText: "テキスト欄に表示",
       addFile: "ファイルをアップロード",
       addIssueOrPr: "イシューまたはPRを追加",
       addIssueOrPr_mr: "イシューまたはMRを追加",
@@ -1104,6 +1104,21 @@ export const ja: TranslationResources = {
           pending: "プッシュ中...",
           success: "プッシュしました",
         },
+        pullRebase: {
+          label: "プル（リベース）",
+          pending: "プル中...",
+          success: "プルしました",
+        },
+        forcePush: {
+          label: "強制プッシュ",
+          pending: "プッシュ中...",
+          success: "プッシュしました",
+        },
+        commitAndPush: {
+          label: "コミットしてプッシュ",
+          pending: "コミットしてプッシュ中...",
+          success: "コミットしてプッシュしました",
+        },
         pullAndPush: {
           label: "プルしてプッシュ",
           pending: "プルしてプッシュ中...",
@@ -1169,6 +1184,7 @@ export const ja: TranslationResources = {
           pushNothing: "プッシュする変更がないため、プッシュは利用できません",
           pushUpstreamGone:
             "このブランチが追跡しているブランチが存在しないため、プッシュは利用できません",
+          forcePushUnpublished: "強制プッシュする前にブランチを公開してください。",
           pullAndPushNoRemote:
             "このブランチはまだリモートに接続されていないため、プル＆プッシュはここでは利用できません",
           pullAndPushDirty:
@@ -1208,6 +1224,8 @@ export const ja: TranslationResources = {
           failedCommit: "コミットに失敗しました",
           failedPull: "プルに失敗しました",
           failedPush: "プッシュに失敗しました",
+          failedForcePush: "強制プッシュに失敗しました",
+          failedCommitAndPush: "コミットとプッシュに失敗しました",
           failedPullAndPush: "プル＆プッシュに失敗しました",
           failedCreatePr: "PRの作成に失敗しました",
           failedMergePr: "PRのマージに失敗しました",
@@ -2231,16 +2249,46 @@ export const ja: TranslationResources = {
   },
   devices: {
     title: "デバイス",
-    waysToConnect: "接続方法",
+    waysToConnect: "接続を追加",
     addDevice: {
       title: "デバイスを追加",
-      hint: "フルアクセスか共有アプリのみを選び、招待を送ります。",
+      hint: "できることを選んでから、招待を送ります。",
     },
     docs: "ドキュメント",
     docsAccessibility: "接続のドキュメントを開く",
     relay: {
       title: "リレー",
       hint: "設定不要、エンドツーエンド暗号化、QR コードをスキャン",
+      switchLabel: "Relay を使用",
+      offTitle: "Relay をオフにしますか？",
+      offMessage: "このデバイスを含め、Relay 経由で接続中のデバイスは切断されます。",
+      offAction: "オフにする",
+      state: {
+        off: "オフ",
+        connected: "接続済み",
+        connecting: "接続中...",
+        reconnecting: "再接続中...",
+        error: "接続できません",
+      },
+      webAccessOff: "このコンピューターではウェブアクセスがオフです",
+      setBy: "{{source}} で設定",
+      refresh: "更新",
+      disconnectCount: "切断されるリレー接続中のデバイス: {{count}}",
+      includesThisDevice: "このデバイスも含まれます。",
+      moveTitle: "別のリレーに切り替えますか？",
+      moveMessage: "保存済みのデバイスには新しい招待リンクが必要になる場合があります。",
+      moveAction: "切り替える",
+      server: {
+        title: "リレーサーバー",
+        default: "デフォルト",
+        custom: "カスタム",
+        defaultHint: "Amble がホストするリレーです。",
+        address: "リレーのアドレス",
+        preview: "このコンピューターは {{url}} を使用します",
+        noTls: "このアドレスは TLS を使用しません。",
+        separate: "他のデバイス用に別のアドレスを使う",
+        publicAddress: "他のデバイス用のアドレス",
+      },
     },
     tailscale: {
       hint: "tailnet 経由で直接接続、アドレスを入力",
@@ -2400,7 +2448,7 @@ export const ja: TranslationResources = {
     },
     incorrectPassword: {
       title: "パスワードが正しくありません",
-      description: "保存されたパスワードがこのホストによって拒否されました。",
+      description: "パスワードが違います。確認してもう一度お試しください。",
     },
     updateRequired: {
       title: "接続するにはAmbleを更新してください",
@@ -2669,6 +2717,7 @@ export const ja: TranslationResources = {
     pillLabelWorking: "{{count}} 件実行中",
     pillLabelWaiting: "{{count}} 件待機中",
     pillLabelFailed: "{{count}} 件失敗",
+    waitingForYou: "あなたを待っています",
     pillLabelNeedsInputOne: "1 件が入力待ち",
     pillLabelNeedsInputMany: "{{count}} 件が入力待ち",
     pillLabelReadyToReview: "{{count}} 件レビュー待ち",
@@ -2708,6 +2757,7 @@ export const ja: TranslationResources = {
           image: "画像",
           source: "ソース",
           video: "動画",
+          audio: "音声",
         },
       },
       directoryMissing: "ワークスペースディレクトリが見つかりません。",
@@ -2735,6 +2785,7 @@ export const ja: TranslationResources = {
         preservedDescription: "開いているコピーは保持されています。",
         conflictDescription: "ローカルの内容は保持されています。残すバージョンを選択してください。",
         overwrite: "上書き",
+        keepBoth: "両方を保持",
         reload: "再読み込み",
         reloadTitle: "ディスクから再読み込みしますか？",
         reloadMessage: "ローカルの変更は失われます。",
@@ -3037,6 +3088,12 @@ export const ja: TranslationResources = {
         },
         empty: "インストールされたプラグインがここに表示され、個別にミュートできます",
       },
+      hidePreviews: {
+        label: "通知のプレビューを非表示",
+        description: "スマートフォンとブラウザの通知にメッセージ、コマンド、パスを表示しません",
+      },
+      legacyHidePreviewsHostTitle: "プレビューを隠すにはコンピューターを更新",
+      legacyHidePreviewsHostHint: "古いバージョンのコンピューターは引き続き全文を送信します",
       legacyHostTitle: "プッシュ通知設定にはホストの更新が必要です",
       legacyHostHint:
         "このデバイスのカスタムプッシュ通知設定を同期するには、接続中のホストを更新してください",
@@ -3109,6 +3166,7 @@ export const ja: TranslationResources = {
       language: "言語",
       languagePlaceholder: "自動検出",
       setBy: "{{name}} で設定",
+      setByEnvironment: "このコンピューターの環境変数で設定",
       unknownProvider: "{{provider}} を設定するにはアプリを更新してください",
       sites: {
         dictationStt: "音声入力",
@@ -3242,6 +3300,10 @@ export const ja: TranslationResources = {
           steer: "指示",
           queue: "キュー",
         },
+      },
+      bangCommands: {
+        label: "! コマンドを実行",
+        hint: "! で始まるメッセージを送信せず、コンピューターで実行するか確認します。",
       },
       sendShortcut: {
         label: "送信ショートカット",
@@ -3511,6 +3573,7 @@ export const ja: TranslationResources = {
         moveTabRight: "タブを右に移動",
         moveTabUp: "タブを上に移動",
         moveTabDown: "タブを下に移動",
+        toggleMaximizePane: "ペインの最大化を切り替え",
         closePane: "ペインを閉じる",
         newTerminal: "新しいターミナル",
         searchFiles: "ファイルを検索",
@@ -3641,6 +3704,12 @@ export const ja: TranslationResources = {
         ssh: "SSH",
         direct: "ダイレクト",
         routed: "経由",
+        localOwner: "ローカル所有者リンク",
+        localApp: "ローカルアプリリンク",
+      },
+      connectionHints: {
+        localOwner: "あなたのユーザーアカウント専用",
+        localApp: "Amble の標準ローカル接続",
       },
       connections: {
         title: "接続",
@@ -3657,7 +3726,7 @@ export const ja: TranslationResources = {
       skills: {
         ...en.settings.host.skills,
         sectionTitle: "オーケストレーションスキル",
-        title: "オーケストレーションスキル",
+        title: "ツールとプロンプト",
         description: "エージェントに Amble ツールの使い方を教えます",
         updateAvailable: "更新が利用可能",
         updateTitle: "Ambleスキルを更新しますか？",
@@ -3726,6 +3795,10 @@ export const ja: TranslationResources = {
           accessibilityLabel: "ツールを有効にする",
           updateFailed: "ツールを更新できませんでした。",
         },
+        defaultSystemPrompt: {
+          title: "デフォルトのシステムプロンプト",
+          hint: "Amble 内で実行していることと、有効な Amble の機能をエージェントに伝えます",
+        },
         systemPrompt: {
           title: "システムプロンプト",
           hint: "すべてのエージェントにシステムプロンプトを追加します",
@@ -3740,6 +3813,11 @@ export const ja: TranslationResources = {
       },
       agents: {
         unavailable: "エージェントを管理するにはこのホストに接続してください",
+        keepRunning: {
+          title: "再起動中もエージェントを実行し続ける",
+          info: "作業中の Claude エージェントは、ホストの再起動や更新中、またはクラッシュ後も動き続けます。ホストを停止すると終了します。初期設定はオフです。",
+          hint: "Claude のみ。再起動しても停止しません。",
+        },
         resumeOnStartup: {
           title: "再起動後にエージェントを再開",
           info: "ホストの停止時に作業中だったエージェントを開き直し、再開メッセージを送信します。通常の再起動とクラッシュの両方に適用されます。",
@@ -3871,24 +3949,24 @@ export const ja: TranslationResources = {
           unableToReconnectTitle: "再接続できません",
           unableToReconnectMessage:
             "{{name}}がオンラインに戻りませんでした。再起動されたことを確認してください。",
-          unavailableTitle: "ホストが利用できません",
+          unavailableTitle: "デーモンが利用できません",
           unavailableMessage:
-            "このホストは接続されていません。再起動する前にオンラインになるまでお待ちください。",
-          offlineTitle: "ホストオフライン",
+            "このデーモンは接続されていません。オンラインになるまで待ってから再起動してください。",
+          offlineTitle: "デーモンはオフラインです",
           offlineMessage:
-            "このホストはオフラインです。Ambleが自動再接続します。再起動は、ホストがオンラインに戻ってから行ってください。",
+            "このデーモンはオフラインです。Ambleは自動的に再接続します。オンラインに戻ってから再起動してください。",
           requestFailedTitle: "エラー",
           requestFailedMessage:
-            "再起動リクエストの送信に失敗しました。Ambleは自動的に再接続します。ホストがオンラインになったら再試行してください。",
+            "再起動リクエストを送信できませんでした。Ambleは自動的に再接続します。デーモンがオンラインになったら再試行してください。",
           closeTerminals: "再起動してターミナルを閉じる",
-          closeTerminalsHint: "再起動し、このホストのすべてのターミナルも閉じます。",
+          closeTerminalsHint: "デーモンが実行しているすべてのターミナルも閉じます。",
           closeTerminalsConfirmMessage:
             "デーモンを再起動し、すべてのターミナルを閉じます。ターミナルで実行中のプログラムは終了します。アプリは自動的に再接続します。",
           dialogFailedMessage: "再起動確認ダイアログを開けませんでした。",
         },
         update: {
           desktopManagedHint:
-            "このデーモンはAmble Desktopによって管理されています。ホスト上のAmble Desktopを更新してください。",
+            "このデーモンはAmble Desktopが管理しています。そのコンピューターでAmble Desktopを更新してください。",
           title: "デーモンを更新",
           hint: "デーモンを最新バージョンに更新して再起動します",
           confirm: "更新",
@@ -3903,12 +3981,11 @@ export const ja: TranslationResources = {
           unableToReconnectTitle: "再接続できません",
           unableToReconnectMessage:
             "{{name}}が更新後にオンラインに戻りませんでした。デーモンが再起動されたことを確認してください。",
-          unavailableTitle: "ホストが利用できません",
+          unavailableTitle: "デーモンが利用できません",
           unavailableMessage:
-            "このホストは接続されていません。更新する前にオンラインになるまでお待ちください。",
-          offlineTitle: "ホストオフライン",
-          offlineMessage:
-            "このホストはオフラインです。オンラインに戻るまで待ってから更新してください。",
+            "このデーモンは接続されていません。オンラインになるまで待ってから更新してください。",
+          offlineTitle: "デーモンはオフラインです",
+          offlineMessage: "このデーモンはオフラインです。オンラインに戻ってから更新してください。",
           requestFailedTitle: "更新に失敗しました",
           requestFailedMessage: "デーモンの更新に失敗しました: {{error}}",
           dialogFailedMessage: "更新確認ダイアログを開けませんでした。",
@@ -3956,6 +4033,65 @@ export const ja: TranslationResources = {
       loading: "読み込み中...",
       addErrorTitle: "プロバイダーを追加できません",
       updateErrorTitle: "プロバイダーを更新できません",
+      addKind: {
+        providersTab: "プロバイダー",
+        registry: "レジストリから",
+        registryHint: "コーディングエージェントとホスト型エージェント",
+        duplicate: "プロバイダーを複製",
+        duplicateHint: "別の名前と設定（2つ目のアカウントなど）",
+        localModels: "ローカルモデル",
+        customCommand: "カスタムコマンド",
+        customCommandHint: "ACPに対応するエージェント",
+      },
+      customCommand: {
+        namePlaceholder: "マイエージェント",
+        commandHint: "ACPに対応するエージェントを起動します",
+        problems: {
+          unclosedQuote: "引用符を閉じてください",
+          emptyArgument: "空の引用符を削除してください",
+          homePath: "フルパスを使ってください。~は展開されません",
+          assignment: "NAME=value ではなくプログラムから始めてください",
+        },
+      },
+      instance: {
+        copiesTitle: "プロバイダーのコピー",
+        saveField: "{{label}}を保存",
+        clear: "消去",
+        clearField: "{{label}}を消去",
+        secretSaved: "保存済み",
+        notSet: "未設定",
+        settings: "設定",
+        name: "名前",
+        description: "説明",
+        optional: "任意",
+        namePlaceholder: "例: 仕事用",
+        signInTitle: "ターミナルからサインイン",
+        command: "コマンド",
+        copySignInCommand: "サインインコマンドをコピー",
+        duplicate: "複製",
+        duplicateHint: "独自の設定とサインインを持つもう 1 つのコピー",
+        duplicateProvider: "プロバイダーを複製",
+        base: "プロバイダー",
+        separateFolder: "専用フォルダー",
+        separateFolderHint:
+          "プロバイダーが対応していれば、サインインとセッションを分けて保持します",
+        create: "作成",
+        advanced: "詳細設定",
+        advancedHint: "config.json の値",
+        on: "オン",
+        off: "オフ",
+        launchCommand: "起動コマンド",
+        defaultValue: "デフォルト",
+        environment: "環境変数",
+        none: "なし",
+        removeHint: "フォルダーと保存済みキーも削除します",
+        removeMessage: "プロバイダー、専用フォルダー、保存済みキーを削除します。元に戻せません。",
+        copyLabel: "コピーを作成",
+        secretRequiredTitle: "{{field}}が必要です",
+        secretRequiredDescription: "下の設定で{{field}}を入力すると、セットアップが完了します。",
+        removeHintWithoutFolder: "保存したキーと一緒に削除します",
+        removeMessageWithoutFolder: "プロバイダーと保存したキーを削除します。元に戻せません。",
+      },
       actions: {
         menu: "{{name}} actions",
         remove: "Remove provider",
@@ -4166,6 +4302,7 @@ export const ja: TranslationResources = {
     noProviders: "利用可能なトンネルプロバイダーがありません。",
     retry: "再試行",
   },
+  hostedConnector: hostedConnector.ja,
   mcpServer: mcpServer.ja,
 
   publicLinks: publicLinkResources["ja"],
@@ -4187,7 +4324,7 @@ export const ja: TranslationResources = {
       },
       pairDevice: {
         title: "デバイスをペアリング",
-        description: "このデーモンにスマートフォンを接続",
+        description: "このコンピューターにスマートフォンを接続",
       },
     },
   },

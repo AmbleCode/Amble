@@ -1376,6 +1376,7 @@ test("advertises client capabilities in hello", async () => {
       bot_connections_v2: true,
       bot_handoff_note_v1: true,
       bot_call_rules_v1: true,
+      bot_extras_sync_v1: true,
       bot_approval_answers_v1: true,
       bot_space_grant_hold_v1: true,
       artifact_dashboards_v1: true,
@@ -1388,6 +1389,7 @@ test("advertises client capabilities in hello", async () => {
       bot_live_browser_generation_v1: true,
       bot_run_target_v1: true,
       channel_agent_webhook_channels_v1: true,
+      channel_agent_imessage_v1: true,
       chat_bot_target_v1: true,
       amble_provider_ids_v1: true,
       permissions_manage_v1: true,
@@ -1875,6 +1877,7 @@ test("registers a push token with or without notification preferences", async ()
 
   const preferences = {
     enabled: true,
+    hidePreviews: false,
     events: {
       agentPermission: true,
       agentError: true,
@@ -9887,15 +9890,17 @@ describe("agent sender active-turn behaviors", () => {
       activeTurnBehavior: "steer",
     });
     const request = respond(transport, {
-      deliveryStatus: "queued",
+      disposition: "steered",
       activeTurnBehavior: "steer",
-      guidance: "Steering the running turn.",
+      guidance:
+        "Steered the running turn. The agent reads your message at its next step and keeps working.",
     });
     expect(request.activeTurnBehavior).toBe("steer");
     await expect(send).resolves.toEqual({
-      deliveryStatus: "queued",
+      disposition: "steered",
       activeTurnBehavior: "steer",
-      guidance: "Steering the running turn.",
+      guidance:
+        "Steered the running turn. The agent reads your message at its next step and keeps working.",
     });
   });
 

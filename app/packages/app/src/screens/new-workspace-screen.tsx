@@ -67,7 +67,7 @@ import {
 } from "@/stores/session-store";
 import { useWorkspace } from "@/stores/session-store-hooks";
 import { buildNewWorkspaceDraftKey, generateDraftId } from "@/stores/draft-keys";
-import { useQuestionSubmit } from "@/features/navigation/desktop-background";
+import { useQuestionStart, useQuestionSubmit } from "@/features/navigation/desktop-background";
 import { usePreferredComputer } from "@/stores/preferred-computer-store";
 import { useOpenAddProject } from "@/hooks/use-open-add-project";
 import { isActiveCreateFlowForDraft, useCreateFlowStore } from "@/stores/create-flow-store";
@@ -473,6 +473,7 @@ function buildWorkspaceDraftSetupForCreatedWorkspace(input: {
 
 function buildComposerInitialValues(input: {
   initialSetup?: WorkspaceDraftTabSetup | null;
+  questionStart?: ReturnType<typeof useQuestionStart>;
 }): CreateAgentInitialValues | undefined {
   if (input.initialSetup) {
     return {
@@ -483,7 +484,7 @@ function buildComposerInitialValues(input: {
       systemPrompt: input.initialSetup.systemPrompt,
     };
   }
-  return undefined;
+  return input.questionStart ?? undefined;
 }
 
 /**
@@ -630,12 +631,13 @@ function buildComposerConfig(input: {
   workspaceDirectory: string | null;
   sourceDirectory: string | null;
   initialSetup?: WorkspaceDraftTabSetup | null;
+  questionStart?: ReturnType<typeof useQuestionStart>;
 }): NonNullable<Parameters<typeof useAgentInputDraft>[0]["composer"]> {
-  const { serverId, workspaceDirectory, sourceDirectory, initialSetup } = input;
+  const { serverId, workspaceDirectory, sourceDirectory, initialSetup, questionStart } = input;
   const workingDir = workspaceDirectory || sourceDirectory || undefined;
   return {
     initialServerId: serverId || null,
-    initialValues: buildComposerInitialValues({ initialSetup }),
+    initialValues: buildComposerInitialValues({ initialSetup, questionStart }),
     initialProviderOptions: initialSetup?.providerOptions,
     context: "new-workspace" as const,
     isVisible: true,
@@ -1181,6 +1183,7 @@ export function NewWorkspaceScreen({
     [draftContextScopeKey, isDraftHandoffActive],
   );
   const launchChoice = useDraftLaunchChoice(draftId, selectedServerId);
+  const questionStart = useQuestionStart(draftId);
   const chatDraft = useAgentInputDraft({
     draftKey,
     composer: {
@@ -1189,6 +1192,7 @@ export function NewWorkspaceScreen({
         workspaceDirectory: workspace?.workspaceDirectory ?? null,
         sourceDirectory: selectedSourceDirectory,
         initialSetup: forkDraftSetup?.setup,
+        questionStart,
       }),
       initialProfile: launchChoice.profile,
     },

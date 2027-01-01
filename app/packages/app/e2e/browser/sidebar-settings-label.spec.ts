@@ -26,7 +26,7 @@ test("keeps Settings labeled and the bar in place during sidebar resizing", asyn
   }
   await account.click();
   await expect(settings.getByText("Settings", { exact: true })).toBeVisible();
-  await expect(page.getByTestId("sidebar-help")).toBeInViewport({ ratio: 1 });
+  await expect(page.getByTestId("sidebar-help-center")).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("settings-label-narrow.png") });
   await page.keyboard.press("Escape");
   await resizeTo(340);

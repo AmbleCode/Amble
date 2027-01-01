@@ -1,6 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { DaemonHelloRejection } from "@getpaseo/client/internal/daemon-client";
 import { parseConnectionOfferFromUrl } from "@getpaseo/protocol/connection-offer";
+import { isLocalPairingLink } from "@/features/pairing/invitation-link/local-link";
+import { parseOwnerLanInvitationLink } from "@/features/remote-routes/remote-access/owner-invitation";
+import { pairingErrorMessage } from "@/utils/pairing-error";
 import type { ConnectionLinkImport, PasswordRequiredPairing } from "@/runtime/host-runtime";
 import { parseRelayConnectionUri } from "@/utils/daemon-endpoints";
 import { getConnectionHelloRejection } from "@/utils/test-daemon-connection";
@@ -74,7 +77,7 @@ export function openPairScan(deps: PairScanDependencies): PairScanModel {
       const helloRejection = getConnectionHelloRejection(error);
       publish({
         status: "stopped",
-        error: error instanceof Error ? error.message : String(error),
+        error: pairingErrorMessage(error, "Pairing failed. Try a new code."),
         helloRejection,
         hostName: hostNameFromLink(link),
       });
@@ -112,7 +115,12 @@ export function openPairScan(deps: PairScanDependencies): PairScanModel {
 
 function pairingLinkFromScan(data: string): string | null {
   const raw = data.trim();
-  if (raw.includes("#offer=") || raw.includes("#connect=") || raw.startsWith("relay://")) {
+  if (
+    isLocalPairingLink(raw) ||
+    raw.includes("#offer=") ||
+    raw.includes("#connect=") ||
+    raw.startsWith("relay://")
+  ) {
     return raw;
   }
   return null;
@@ -120,6 +128,7 @@ function pairingLinkFromScan(data: string): string | null {
 
 function hostNameFromLink(link: string): string {
   try {
+    if (isLocalPairingLink(link)) return parseOwnerLanInvitationLink(link).offer.serverId;
     if (link.startsWith("relay://") || link.includes("#connect=")) {
       return parseRelayConnectionUri(link).offer.serverId;
     }

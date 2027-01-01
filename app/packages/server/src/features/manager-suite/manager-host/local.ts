@@ -497,7 +497,7 @@ export function createLocalManagerHost(ports: LocalManagerPorts) {
       owner: parent ? parent.owner : undefined,
       callerAgentId: options.parentAgentId,
       modeActor,
-      labels: options.parentAgentId ? { "paseo.parent-agent-id": options.parentAgentId } : {},
+      labels: options.parentAgentId ? { "amble.parent-agent-id": options.parentAgentId } : {},
       config: { managerCoordinator: options.coordinator === true },
       assertCanRun: authority.assertCurrent,
       onCreated: async (created) => {
@@ -521,7 +521,7 @@ export function createLocalManagerHost(ports: LocalManagerPorts) {
         provider: record.provider,
         model: record.config?.model,
         workspaceId: record.workspaceId,
-        parentAgentId: record.labels?.["paseo.parent-agent-id"] ?? null,
+        parentAgentId: record.labels?.["amble.parent-agent-id"] ?? null,
         principalId: record.owner?.kind === "device" ? record.owner.principalId : undefined,
         nativeId: managerConversationBinding(record.persistence)?.nativeId,
         archived: "archivedAt" in record && !!record.archivedAt,

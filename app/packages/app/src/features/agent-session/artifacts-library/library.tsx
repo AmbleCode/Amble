@@ -324,6 +324,7 @@ export function ArtifactsLibrary({
   onConnect,
   published = EMPTY_PUBLISHED_SNAPSHOT,
   onRetryPublished,
+  keptFiles,
 }: {
   snapshot: CatalogSnapshot;
   onRefresh: () => void;
@@ -334,6 +335,8 @@ export function ArtifactsLibrary({
   /** Published items from computers that keep a store. They are listed with the rest. */
   published?: PublishedSnapshot;
   onRetryPublished?: (serverId: string) => void;
+  /** The files computers keep for you, shown above the list. */
+  keptFiles?: ReactNode;
 }) {
   const { t } = useTranslation();
   const filters = useArtifactPreferences((state) => state.filters);
@@ -481,9 +484,11 @@ export function ArtifactsLibrary({
           favorites={favorites}
           onRetry={onRetryPublished}
         />
+        {keptFiles}
       </LibraryControls>
     ),
     [
+      keptFiles,
       scopedSnapshot,
       published,
       publishedTotal,
@@ -668,6 +673,12 @@ function PublishedFailure({
   );
 }
 
+/** On a phone the search box has its own row, so its hint fits and the labelled filter lines up. */
+function searchStyle(compact: boolean) {
+  // Chosen here: a native stylesheet must not depend on breakpoints.
+  return compact ? styles.compactSearch : styles.search;
+}
+
 function LibraryControls({
   snapshot,
   published,
@@ -805,7 +816,7 @@ function LibraryControls({
           inputRef={inputRef}
           placeholder={t("artifactsLibrary.search")}
           clearAccessibilityLabel={t("artifactsLibrary.clearSearch")}
-          style={styles.search}
+          style={searchStyle(compact)}
           size={controlSize}
           testID="artifacts-search"
         />
@@ -941,7 +952,20 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "flex-end",
     gap: theme.spacing[2],
   },
-  search: { flex: 1, minWidth: 180, maxWidth: "100%" },
+  search: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 180,
+    maxWidth: "100%",
+  },
+  compactSearch: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: "100%",
+    minWidth: 180,
+    maxWidth: "100%",
+  },
   hiddenFilters: { display: "none" },
   filters: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[3] },
   filter: { flexGrow: 1, flexBasis: 180, minWidth: 0 },

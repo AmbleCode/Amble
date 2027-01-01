@@ -41,7 +41,7 @@ jobs:
 
   verify:
     name: Build, typecheck, lint, format and focused tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     defaults:
       run:
@@ -99,6 +99,10 @@ jobs:
           node scripts/cross-version-check.mjs "$released"
       - name: Internal rename script tests
         run: node --test scripts/rename-internal-names.test.mjs
+      - name: Earlier product name policy
+        run: node --test scripts/old-names.test.mjs scripts/amble-label-names.test.mjs
+      - name: Web app icon tests
+        run: node --test scripts/web-icons.test.mjs
       - name: Packaged import check tests
         run: node --test ../scripts/lib/packaged-import-check.test.mjs
       # The tree carries a lint backlog that `npm run lint` reports in full. The gate is the
@@ -127,6 +131,13 @@ jobs:
       - name: Product name check
         working-directory: app/packages/desktop
         run: npx --no-install vitest run src/amble-name.test.ts
+      # Every release tag's pairing rules are tested below. A release without a committed
+      # fixture is recorded here from its tag, so a new release is covered with no edit.
+      - name: Record pairing rules of releases
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin '+refs/tags/v*:refs/tags/v*'
+          node packages/protocol/scripts/record-pairing-releases.mjs
       - name: Protocol tests
         run: npm run test --workspace=@getpaseo/protocol -- --maxWorkers=1
       - name: Highlighter tests
@@ -140,6 +151,37 @@ jobs:
           src/protected-records.test.ts
           src/secure-channel.test.ts
           --maxWorkers=1
+      # How a first device reaches a computer (docs/connection-testing.md). These also run in the
+      # full suite; they are here so that every pull request and release check runs them.
+      - name: Connection tests (computer)
+        working-directory: app/packages/server
+        run: >-
+          npx --no-install vitest run
+          src/features/remote-routes/remote-access/connections.test.ts
+          src/features/remote-routes/remote-access/invitation-compat.test.ts
+          src/features/remote-routes/remote-access/nearby-pairing.test.ts
+          src/features/remote-routes/remote-access/owner-lan.test.ts
+          src/features/remote-routes/remote-access/owner-account.test.ts
+          src/features/remote-routes/remote-access/direct.test.ts
+          src/features/remote-routes/remote-access/lan-discovery.test.ts
+          --maxWorkers=1
+      - name: Connection tests (SSH)
+        working-directory: app/packages/client
+        run: npx --no-install vitest run src/node/ssh-tunnel.test.ts src/node/ssh-transport-close.test.ts --maxWorkers=1
+      # The connection folders below include browser tests.
+      - name: Install Chromium for the app browser tests
+        working-directory: app/packages/app
+        run: npx --no-install playwright install --with-deps chromium
+
+      - name: Connection tests (app)
+        working-directory: app/packages/app
+        run: >-
+          npx --no-install vitest run
+          src/utils/pairing-error.test.ts
+          src/features/pairing
+          src/features/remote-routes/remote-access/client
+          src/hosts/add-host
+          --maxWorkers=1
       - name: Plugin licence rule tests
         working-directory: app/packages/server
         run: >-
@@ -147,6 +189,15 @@ jobs:
           src/server/plugins/managed-source/license.test.ts
           src/features/plugin-inventory/curated-plugins/index.test.ts
           --maxWorkers=1
+      - name: Terminal engine tests
+        working-directory: app/packages/server
+        run: npx --no-install vitest run src/terminal --maxWorkers=2
+      # The engine Amble shipped before stays until libghostty-vt has been used in a release.
+      - name: Terminal rollback engine tests
+        working-directory: app/packages/server
+        env:
+          AMBLE_TERMINAL_VT_ENGINE: xterm
+        run: npx --no-install vitest run src/terminal/terminal.test.ts src/terminal/worker-terminal-manager.test.ts --maxWorkers=1
 
   # The linked-folder guard only acts on Windows, and its tests are skipped everywhere else.
   windows-linked-folders:
@@ -186,3 +237,13 @@ jobs:
       - name: Linked folder tests
         working-directory: app/packages/server
         run: npx --no-install vitest run src/utils/git-links.test.ts src/utils/worktree-links.test.ts --maxWorkers=1
+      - name: Terminal engine tests on Windows
+        working-directory: app/packages/server
+        run: >-
+          npx --no-install vitest run
+          src/terminal/ghostty-vt
+          src/terminal/terminal-emulator.test.ts
+          src/terminal/terminal.test.ts
+          src/terminal/worker-terminal-manager.test.ts
+          src/terminal/terminal-worker-runtime.test.ts
+          --maxWorkers=1

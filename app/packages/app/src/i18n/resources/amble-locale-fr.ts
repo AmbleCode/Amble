@@ -18,12 +18,17 @@ import { elevatedInputResources } from "./elevated-input";
 import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
+import { botsPauseResources } from "./bots-pause";
+import { botsLooksResources } from "./bots-looks";
 import { botsProactivityResources } from "./bots-proactivity";
+import { botExtrasResources } from "./bot-extras";
 import { botsMorningBriefResources } from "./bots-morning-brief";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
 import { quotesResources } from "./quotes";
+import { workspaceGroupsResources } from "./workspace-groups";
+import { languageServicesResources } from "./language-services";
 import { promptSuggestionsResources } from "./prompt-suggestions";
 import { restartRecoveryResources } from "./restart-recovery";
 import { turnWorkLogResources } from "./turn-work-log";
@@ -37,18 +42,24 @@ import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
 import { botsEraseComputerResources } from "./bots-erase-computer";
+import { botsBrowserLogResources } from "./bots-browser-log";
+import { botsSignInsResources } from "./bots-sign-ins";
+import { botsMoveChatResources } from "./bots-move-chat";
 import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
+import { whenChooserResources } from "./when-chooser";
 import { botsPresetsResources } from "./bots-presets";
 import { connectionCheckResources } from "./connection-check";
+import { transcriptSearchResources } from "./transcript-search";
 import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
 import { agentDesktopPreviewResources } from "./agent-desktop-preview";
+import { agentAppPreviewResources } from "./agent-app-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
@@ -85,11 +96,16 @@ export const frLocalePorted = {
   attachmentReader: attachmentReaderResources["fr"],
   botsPersonMemory: botsPersonMemoryResources["fr"],
   botsCheckIns: botsCheckInsResources["fr"],
+  botsPause: botsPauseResources["fr"],
+  botsLooks: botsLooksResources["fr"],
   botsProactivity: botsProactivityResources["fr"],
+  botExtras: botExtrasResources["fr"],
   botsMorningBrief: botsMorningBriefResources["fr"],
   botsReviewDelegate: botsReviewDelegateResources["fr"],
   chatExport: chatExportResources["fr"],
   quotes: quotesResources["fr"],
+  workspaceGroups: workspaceGroupsResources["fr"],
+  languageServices: languageServicesResources["fr"],
   promptSuggestions: promptSuggestionsResources["fr"],
   restartRecovery: restartRecoveryResources["fr"],
   turnWorkLog: turnWorkLogResources["fr"],
@@ -102,8 +118,11 @@ export const frLocalePorted = {
   workOnThisComputer: workOnThisComputerResources["fr"],
   botsRoomTranscript: botsRoomTranscriptResources["fr"],
   botsHandoffRecovery: botsHandoffRecoveryResources["fr"],
+  botsMoveChat: botsMoveChatResources["fr"],
   botsMoveData: botsMoveDataResources["fr"],
   botsEraseComputer: botsEraseComputerResources["fr"],
+  botsBrowserLog: botsBrowserLogResources["fr"],
+  botsSignIns: botsSignInsResources["fr"],
   botsLiveVoice: botsLiveVoiceResources["fr"],
   botsTracking: botsTrackingResources["fr"],
   botCheckpoints: botsHermesResources["fr"].checkpoints,
@@ -115,13 +134,16 @@ export const frLocalePorted = {
   publicLinks: publicLinkResources["fr"],
   agUiSettings: agUiSettingsResources["fr"],
   eventTriggers: eventTriggersResources["fr"],
+  whenChooser: whenChooserResources["fr"],
   botsPresets: botsPresetsResources["fr"],
   connectionCheck: connectionCheckResources["fr"],
+  transcriptSearch: transcriptSearchResources["fr"],
   connectors: connectorsResources["fr"],
   botsLearning: botsLearningResources["fr"],
   botsTeach: botsTeachResources["fr"],
   agentBrowserPreview: agentBrowserPreviewResources["fr"],
   agentDesktopPreview: agentDesktopPreviewResources["fr"],
+  agentAppPreview: agentAppPreviewResources["fr"],
   browserAgentAccess: browserAgentAccessResources["fr"],
   browserPressGuard: browserPressGuardResources["fr"],
   browserPage: browserPageResources["fr"],
@@ -1162,9 +1184,6 @@ export const frLocalePorted = {
     endingLabel: "Amble Cloud se termine le {{date}}",
     endingHint:
       "Vous gardez l’accès jusque-là. Ensuite, vos ordinateurs cloud et leurs données sont conservés, mais en créer ou en démarrer un nécessite Amble Cloud.",
-    botsLabel: "Bots dans le cloud",
-    botsHint:
-      "Les bots lancés depuis une conversation sur cet ordinateur s'exécutent ici tant qu'il est en marche. Un ordinateur arrêté n'exécute pas les tâches planifiées.",
   },
   executionLocation: {
     runningOn: "S’exécute sur {{where}}",
@@ -2692,7 +2711,7 @@ export const frLocalePorted = {
         description: "Ouvrez une session Claude Code, Codex ou autre lancée dans un terminal",
       },
       pairDevice: {
-        description: "Connectez votre téléphone à ce daemon",
+        description: "Connectez votre téléphone à cet ordinateur",
       },
     },
   },
@@ -3045,6 +3064,7 @@ export const frLocalePorted = {
       backTo: "Retour à {{label}}",
     },
     pillLabelFailed: "{{count}} en échec",
+    waitingForYou: "Vous attend",
     pillLabelNeedsInputOne: "1 attend une réponse",
     pillLabelNeedsInputMany: "{{count}} attendent une réponse",
     pillLabelReadyToReview: "{{count}} à relire",
@@ -3069,6 +3089,7 @@ export const frLocalePorted = {
           ebook: "Livre numérique",
           archive: "Archive",
           video: "Vidéo",
+          audio: "Audio",
         },
       },
       directoryMissing: "Répertoire de l’espace de travail introuvable.",
@@ -3090,6 +3111,7 @@ export const frLocalePorted = {
         preservedDescription: "La copie ouverte est conservée.",
         conflictDescription: "Le contenu local a été conservé. Choisissez la version à garder.",
         overwrite: "Écraser",
+        keepBoth: "Garder les deux",
         reloadTitle: "Recharger depuis le disque ?",
       },
     },
@@ -3255,8 +3277,6 @@ export const frLocalePorted = {
       sentTitle: "Notification de test envoyée",
       sentDescription: "Amble a transmis la notification au système d’exploitation.",
       sendFailedTitle: "Impossible d’envoyer la notification de test",
-      scopeHint:
-        "Choisissez ce qui vous interrompt sur cet appareil. Vos autres appareils conservent leurs propres réglages.",
       info: "Les alertes d’une conversation restent silencieuses tant qu’elle est visible et au premier plan. Les autorisations de notifications système s’appliquent toujours.",
       permissionsLink: "Ouvrir les autorisations",
       mode: {
@@ -3295,9 +3315,8 @@ export const frLocalePorted = {
         soft: "Doux",
       },
       activeDeviceFirst: {
-        title: "Notifier d’abord l’appareil que vous utilisez",
-        label: "Notifier d’abord l’appareil que vous utilisez",
-        hint: "L’appareil utilisé au cours des deux dernières minutes est notifié tout de suite. Les autres attendent 90 secondes et ne sont prévenus que pour les discussions non lues. Les demandes d’autorisation et les questions vont à tous les appareils en même temps.",
+        title: "Différer les alertes de fin et d’échec sur les autres appareils",
+        hint: "Pour chaque ordinateur activé, l’appareil utilisé ces 2 dernières minutes est prévenu en premier. Les autres attendent 90 secondes et ne sont prévenus que si la discussion est toujours non lue. Les demandes d’autorisation et les questions ne sont jamais différées.",
       },
       delivery: {
         title: "État de livraison",
@@ -3307,8 +3326,6 @@ export const frLocalePorted = {
       },
       digest: {
         title: "Finish summaries",
-        scopeHint:
-          "Routine finished work is grouped on this device. Your other devices keep their own settings.",
         enabled: {
           label: "Group finished work",
           hint: "Combines finished-agent alerts into one summary. Permission requests, failures and terminal attention always arrive immediately.",
@@ -3519,88 +3536,6 @@ export const frLocalePorted = {
         rowHint:
           "Collecter les informations sur la connexion, le daemon, les fournisseurs, l’app de bureau et les journaux",
         running: "Diagnostic en cours…",
-      },
-      errorHistory: {
-        quickUnresolvedCount: "Non résolues ({{count}})",
-        quickAllCount: "Tous les problèmes ({{count}})",
-        title: "Error history",
-        rowTitle: "Per-device error history",
-        rowHint: "Failures from pairing, builds, previews, permissions and the app itself",
-        emptyHint: "No failures recorded yet. Problems appear here with their time and code.",
-        open: "View",
-        summary: "{{count}} recorded across {{devices}} devices",
-        latest: "Most recent: {{code}} at {{time}}",
-        deviceHint: "{{device}} · {{kind}} · {{count}} entries",
-        entryMeta: "{{severity}} · {{state}} · {{time}}",
-        copied: "Error details copied",
-        copiedAll: "Error history copied",
-        copyFailed: "Could not copy error history",
-        copyAll: "Copy redacted",
-        clearDeviceLabel: "Clear",
-        clearDevice: "Clear error history for {{device}}",
-        clearAll: "Clear error history",
-        filterAll: "All",
-        filterDevice: "Device",
-        filterCode: "Code",
-        filterResolution: "Status",
-        filterDate: "Date",
-        severity: {
-          info: "Info",
-          warning: "Warning",
-          error: "Error",
-          fatal: "Fatal",
-        },
-        resolution: {
-          all: "All",
-          open: "Open",
-          retrying: "Retrying",
-          resolved: "Resolved",
-          dismissed: "Dismissed",
-          superseded: "Superseded",
-        },
-        range: {
-          all: "Any time",
-          "24h": "Last 24 hours",
-          "7d": "Last 7 days",
-          "30d": "Last 30 days",
-        },
-        action: {
-          retry: "Retry",
-          regrant: "Re-grant",
-          restart: "Restart",
-          copy: "Copy",
-          resolve: "Mark resolved",
-          dismiss: "Dismiss",
-          reopen: "Reopen",
-        },
-        followUpRetry: "Retry the action that failed.",
-        followUpRegrant: "Grant access again in Devices & Access.",
-        followUpRestart: "Restart the app or service that failed.",
-        recentTitle: "Problèmes récents",
-        recentSubtitle: "Consultez et résolvez les problèmes de connexion et d'accès.",
-        quickAll: "Tous les problèmes",
-        quickUnresolved: "Non résolus",
-        localSource:
-          "Enregistré sur cet appareil. Amble ne collecte pas les journaux des autres ordinateurs.",
-        scopedSource: "Seuls les problèmes de vos applications partagées sont affichés.",
-        whatToDoNext: "Que faire ensuite",
-        technicalDetails: "Détails techniques",
-        techCode: "Code",
-        techLocalTime: "Heure locale",
-        techReview: "Vérifiez ces détails avant de les partager.",
-        copyDetails: "Copier les détails masqués",
-        filtersToggle: "Filtres",
-        showAll: "Afficher les {{count}} problèmes",
-        occurrences: "{{count}} occurrences enregistrées",
-        historyTitle: "Historique des occurrences",
-        historyHint:
-          "Occurrences enregistrées, de la plus récente à la plus ancienne. Les anciens enregistrements peuvent ne plus être conservés.",
-        moreOccurrences: "Afficher plus d’occurrences",
-        techSession: "Session",
-        techTransport: "Connexion",
-        howRetry: "Comment réessayer",
-        howRegrant: "Comment se reconnecter",
-        howRestart: "Comment redémarrer",
       },
     },
     about: {
@@ -3844,7 +3779,7 @@ export const frLocalePorted = {
       },
       skills: {
         sectionTitle: "Skills d’orchestration",
-        title: "Skills d’orchestration",
+        title: "Outils et instructions",
         description: "Apprenez à vos agents à utiliser les outils Amble",
         statusFailed: "Impossible de vérifier l’état des skills d’orchestration.",
         updateFailed: "Impossible de mettre à jour les skills d’orchestration.",
@@ -3949,6 +3884,11 @@ export const frLocalePorted = {
       },
       agents: {
         unavailable: "Connectez-vous à cet hôte pour gérer les agents",
+        keepRunning: {
+          title: "Garder les agents actifs pendant les redémarrages",
+          info: "Les agents Claude au travail continuent pendant le redémarrage ou la mise à jour de l’hôte, ou après un plantage. Arrêter l’hôte les termine. Désactivé par défaut.",
+          hint: "Claude uniquement. Un redémarrage ne les arrête pas.",
+        },
         resumeOnStartup: {
           title: "Reprendre les agents après un redémarrage",
           info: "Rouvre les agents qui travaillaient lorsque l’hôte s’est arrêté et envoie le message de reprise. S’applique après un redémarrage normal ou un plantage.",
@@ -4029,16 +3969,16 @@ export const frLocalePorted = {
           restarting: "Redémarrage…",
           unableToReconnectMessage:
             "{{name}} n’est pas revenu en ligne. Vérifiez qu’il a bien redémarré.",
-          unavailableTitle: "Hôte indisponible",
+          unavailableTitle: "Daemon indisponible",
           unavailableMessage:
-            "Cet hôte n’est pas connecté. Attendez qu’il soit en ligne avant de redémarrer.",
-          offlineTitle: "Hôte hors ligne",
+            "Ce daemon n’est pas connecté. Attendez qu’il soit en ligne avant de redémarrer.",
+          offlineTitle: "Daemon hors ligne",
           offlineMessage:
-            "Cet hôte est hors ligne. Amble se reconnecte automatiquement : attendez qu’il soit de nouveau en ligne avant de redémarrer.",
+            "Ce daemon est hors ligne. Amble se reconnecte automatiquement : attendez qu’il soit de nouveau en ligne avant de redémarrer.",
           requestFailedMessage:
-            "Impossible d’envoyer la demande de redémarrage. Amble se reconnecte automatiquement : réessayez quand l’hôte apparaît en ligne.",
+            "Impossible d’envoyer la demande de redémarrage. Amble se reconnecte automatiquement : réessayez quand le daemon apparaît en ligne.",
           closeTerminals: "Redémarrer et fermer les terminaux",
-          closeTerminalsHint: "Redémarre et ferme aussi tous les terminaux ouverts sur cet hôte.",
+          closeTerminalsHint: "Ferme aussi tous les terminaux que le daemon exécute.",
           closeTerminalsConfirmMessage:
             "Le daemon va redémarrer et fermer tous ses terminaux, ce qui arrêtera les programmes qui y tournent. L'app se reconnectera automatiquement.",
           dialogFailedMessage:
@@ -4046,7 +3986,7 @@ export const frLocalePorted = {
         },
         update: {
           desktopManagedHint:
-            "Ce daemon est géré par Amble Desktop. Mettez à jour Amble Desktop sur l’hôte.",
+            "Ce daemon est géré par Amble Desktop. Mettez à jour Amble Desktop sur cet ordinateur.",
           title: "Mettre à jour le daemon",
           hint: "Met à jour le daemon vers la dernière version puis le redémarre",
           confirm: "Mettre à jour",
@@ -4060,12 +4000,12 @@ export const frLocalePorted = {
           phaseComplete: "Mise à jour terminée, redémarrage…",
           unableToReconnectMessage:
             "{{name}} n’est pas revenu en ligne après la mise à jour. Vérifiez que le daemon a bien redémarré.",
-          unavailableTitle: "Hôte indisponible",
+          unavailableTitle: "Daemon indisponible",
           unavailableMessage:
-            "Cet hôte n’est pas connecté. Attendez qu’il soit en ligne avant de lancer la mise à jour.",
-          offlineTitle: "Hôte hors ligne",
+            "Ce daemon n’est pas connecté. Attendez qu’il soit en ligne avant de lancer la mise à jour.",
+          offlineTitle: "Daemon hors ligne",
           offlineMessage:
-            "Cet hôte est hors ligne. Attendez qu’il soit de nouveau en ligne avant de lancer la mise à jour.",
+            "Ce daemon est hors ligne. Attendez qu’il soit de nouveau en ligne avant de lancer la mise à jour.",
           requestFailedTitle: "Échec de la mise à jour",
           requestFailedMessage: "Impossible de mettre à jour le daemon : {{error}}",
           dialogFailedMessage:

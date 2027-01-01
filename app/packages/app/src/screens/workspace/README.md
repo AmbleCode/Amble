@@ -71,11 +71,9 @@ Remote/browser connections without that authority omit it. Apps retain Share
 app, including saved built apps. Publish is an Explorer tab (2026-11-07), with no
 toolbar button and no More entry (2026-12-10): the header's sidebar toggle reaches
 it at every width, and a closed tab returns through the Explorer's New tab menu.
-Previews opens the app previews sheet from More in wide and compact headers when
-the workspace has scripts. Edit scripts is available through Commands and Project
+Edit scripts is available through Commands and Project
 settings, with no duplicate entry in More.
-The chooser stays mounted across toolbar changes, hides with an inactive route,
-and keeps existing drafts. Compact headers retain their existing native play
+Compact headers retain their existing native play
 owner and More placement.
 
 See the [contextual header record](../../../../../../docs/implementation/contextual-header-20261016.md)
@@ -87,7 +85,7 @@ reduces it. Wide toolbars follow More, command, editor, Git, Share app
 and Explorer. Below 900px, editor, Git and Share app remain reachable in More;
 below 600px, Try app uses its existing icon presentation. Simplified and Full
 share the workspace/project title, Git controls, command controls/status and
-sharing. Both use icon-only More, with app-preview management inside it, without
+sharing. Both use icon-only More, without
 the Try app or Built apps/status labels. Both expose Publish directly on wide
 desktop toolbars and in More below 900px. Both use the same host-supported
 destinations and publishing permission checks. Plugin header contributions

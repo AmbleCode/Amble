@@ -1,5 +1,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <uses-feature android:name="android.hardware.type.watch" />
+  <!-- Voice notes: recorded only while the app is in front, sent to the phone to be written out. -->
+  <uses-permission android:name="android.permission.RECORD_AUDIO" />
+  <uses-permission android:name="android.permission.VIBRATE" />
+  <!-- Keeps the app on an always-on display. -->
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+  <queries>
+    <intent>
+      <action android:name="android.intent.action.TTS_SERVICE" />
+    </intent>
+  </queries>
 
   <application
     android:allowBackup="false"
@@ -10,11 +20,82 @@
     <uses-library android:name="com.google.android.wearable" android:required="true" />
     <!-- It talks to the computer only through Amble on the phone. -->
     <meta-data android:name="com.google.android.wearable.standalone" android:value="false" />
-    <activity android:name="org.amble.wear.MainActivity" android:exported="true">
+    <activity
+      android:name="org.amble.wear.MainActivity"
+      android:exported="true"
+      android:launchMode="singleTop">
       <intent-filter>
         <action android:name="android.intent.action.MAIN" />
         <category android:name="android.intent.category.LAUNCHER" />
       </intent-filter>
     </activity>
+
+    <service android:name="org.amble.wear.Events" android:exported="true">
+      <intent-filter>
+        <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+        <data android:scheme="wear" android:host="*" android:path="/amble/snapshot" />
+      </intent-filter>
+      <intent-filter>
+        <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+        <data android:scheme="wear" android:host="*" android:path="/amble/call" />
+      </intent-filter>
+    </service>
+
+    <service
+      android:name="org.amble.wear.Refresh"
+      android:exported="false"
+      android:permission="android.permission.BIND_JOB_SERVICE" />
+
+    <service
+      android:name="org.amble.wear.AmbleTile"
+      android:exported="true"
+      android:label="Amble"
+      android:icon="@drawable/ic_amble"
+      android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+      <intent-filter>
+        <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+      </intent-filter>
+      <meta-data android:name="androidx.wear.tiles.PREVIEW" android:resource="@drawable/ic_amble" />
+    </service>
+    <service
+      android:name="org.amble.wear.TalkTile"
+      android:exported="true"
+      android:label="Talk to Amble"
+      android:icon="@drawable/ic_talk"
+      android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+      <intent-filter>
+        <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+      </intent-filter>
+      <meta-data android:name="androidx.wear.tiles.PREVIEW" android:resource="@drawable/ic_talk" />
+    </service>
+
+    <service
+      android:name="org.amble.wear.AmbleComplication"
+      android:exported="true"
+      android:label="Amble"
+      android:icon="@drawable/ic_amble"
+      android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+      <intent-filter>
+        <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+      </intent-filter>
+      <meta-data
+        android:name="android.support.wearable.complications.SUPPORTED_TYPES"
+        android:value="SHORT_TEXT,LONG_TEXT,ICON" />
+      <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="0" />
+    </service>
+    <service
+      android:name="org.amble.wear.TalkComplication"
+      android:exported="true"
+      android:label="Talk to Amble"
+      android:icon="@drawable/ic_talk"
+      android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+      <intent-filter>
+        <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+      </intent-filter>
+      <meta-data
+        android:name="android.support.wearable.complications.SUPPORTED_TYPES"
+        android:value="SHORT_TEXT,LONG_TEXT,ICON" />
+      <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="0" />
+    </service>
   </application>
 </manifest>

@@ -38,3 +38,9 @@ describe("nearby pairing failure copy", () => {
     expect(pairingFailure(dump)).toContain("(OWNER_INVITATION_DENIED)");
   });
 });
+
+test("does not blame the code for a version mismatch or a dropped network", () => {
+  const schema = Object.assign(new Error('[{"code":"invalid_value"}]'), { name: "ZodError" });
+  expect(pairingFailure(schema)).toContain("different version of Amble");
+  expect(pairingFailure(new TypeError("Network request failed"))).toContain("Couldn't reach");
+});

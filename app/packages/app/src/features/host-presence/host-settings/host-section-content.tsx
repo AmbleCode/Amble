@@ -14,7 +14,7 @@ import { HostPermissionsPage } from "@/screens/settings/permissions-page";
 import { HostWorkspacesPage } from "@/screens/settings/workspaces-page";
 import { isExperimentsAvailable } from "@/screens/settings/experiments-availability";
 import { hostRailSlug } from "@/screens/settings/task-groups";
-import { PluginGalleryPage } from "@/plugins/gallery";
+import { ExplorePage } from "@/screens/settings/explore";
 import { HostBotsAdminPage } from "@/screens/settings/bots-page-access";
 
 /**
@@ -27,7 +27,7 @@ export function hostDestinationSlug(section: HostSectionSlug): HostSectionSlug {
 }
 
 /**
- * AI & agents tabs: Connections, Agent software (the former Agents page), Orchestration, Skills,
+ * AI & agents tabs: Connections, Agent software (the former Agents page), Orchestration,
  * Routing and Usage. Their old slugs open the page on that tab.
  */
 export function renderAiAgentsSection(view: Extract<SettingsView, { kind: "host" }>): ReactNode {
@@ -38,8 +38,19 @@ export function renderAiAgentsSection(view: Extract<SettingsView, { kind: "host"
 
 export function renderAmbleHostSection(view: Extract<SettingsView, { kind: "host" }>): ReactNode {
   switch (view.section) {
+    case "explore":
+    case "skills":
+    case "plugins":
     case "addons":
-      return <PluginGalleryPage serverId={view.serverId} />;
+      return (
+        <ExplorePage
+          key={`${view.serverId}:${view.section}`}
+          serverId={view.serverId}
+          initialFilter={
+            view.section === "skills" ? "skills" : view.section === "explore" ? "all" : "plugins"
+          }
+        />
+      );
     case "containers":
       return <HostTemporaryContainersPage serverId={view.serverId} />;
     case "bots":

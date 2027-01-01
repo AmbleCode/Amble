@@ -18,12 +18,17 @@ import { elevatedInputResources } from "./elevated-input";
 import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
+import { botsPauseResources } from "./bots-pause";
+import { botsLooksResources } from "./bots-looks";
 import { botsProactivityResources } from "./bots-proactivity";
+import { botExtrasResources } from "./bot-extras";
 import { botsMorningBriefResources } from "./bots-morning-brief";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
 import { quotesResources } from "./quotes";
+import { workspaceGroupsResources } from "./workspace-groups";
+import { languageServicesResources } from "./language-services";
 import { promptSuggestionsResources } from "./prompt-suggestions";
 import { restartRecoveryResources } from "./restart-recovery";
 import { turnWorkLogResources } from "./turn-work-log";
@@ -37,18 +42,24 @@ import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
 import { botsEraseComputerResources } from "./bots-erase-computer";
+import { botsBrowserLogResources } from "./bots-browser-log";
+import { botsSignInsResources } from "./bots-sign-ins";
+import { botsMoveChatResources } from "./bots-move-chat";
 import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
+import { whenChooserResources } from "./when-chooser";
 import { botsPresetsResources } from "./bots-presets";
 import { connectionCheckResources } from "./connection-check";
+import { transcriptSearchResources } from "./transcript-search";
 import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
 import { agentDesktopPreviewResources } from "./agent-desktop-preview";
+import { agentAppPreviewResources } from "./agent-app-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
@@ -85,11 +96,16 @@ export const zhCNLocalePorted = {
   attachmentReader: attachmentReaderResources["zh-CN"],
   botsPersonMemory: botsPersonMemoryResources["zh-CN"],
   botsCheckIns: botsCheckInsResources["zh-CN"],
+  botsPause: botsPauseResources["zh-CN"],
+  botsLooks: botsLooksResources["zh-CN"],
   botsProactivity: botsProactivityResources["zh-CN"],
+  botExtras: botExtrasResources["zh-CN"],
   botsMorningBrief: botsMorningBriefResources["zh-CN"],
   botsReviewDelegate: botsReviewDelegateResources["zh-CN"],
   chatExport: chatExportResources["zh-CN"],
   quotes: quotesResources["zh-CN"],
+  workspaceGroups: workspaceGroupsResources["zh-CN"],
+  languageServices: languageServicesResources["zh-CN"],
   promptSuggestions: promptSuggestionsResources["zh-CN"],
   restartRecovery: restartRecoveryResources["zh-CN"],
   turnWorkLog: turnWorkLogResources["zh-CN"],
@@ -102,8 +118,11 @@ export const zhCNLocalePorted = {
   workOnThisComputer: workOnThisComputerResources["zh-CN"],
   botsRoomTranscript: botsRoomTranscriptResources["zh-CN"],
   botsHandoffRecovery: botsHandoffRecoveryResources["zh-CN"],
+  botsMoveChat: botsMoveChatResources["zh-CN"],
   botsMoveData: botsMoveDataResources["zh-CN"],
   botsEraseComputer: botsEraseComputerResources["zh-CN"],
+  botsBrowserLog: botsBrowserLogResources["zh-CN"],
+  botsSignIns: botsSignInsResources["zh-CN"],
   botsLiveVoice: botsLiveVoiceResources["zh-CN"],
   botsTracking: botsTrackingResources["zh-CN"],
   botCheckpoints: botsHermesResources["zh-CN"].checkpoints,
@@ -115,13 +134,16 @@ export const zhCNLocalePorted = {
   publicLinks: publicLinkResources["zh-CN"],
   agUiSettings: agUiSettingsResources["zh-CN"],
   eventTriggers: eventTriggersResources["zh-CN"],
+  whenChooser: whenChooserResources["zh-CN"],
   botsPresets: botsPresetsResources["zh-CN"],
   connectionCheck: connectionCheckResources["zh-CN"],
+  transcriptSearch: transcriptSearchResources["zh-CN"],
   connectors: connectorsResources["zh-CN"],
   botsLearning: botsLearningResources["zh-CN"],
   botsTeach: botsTeachResources["zh-CN"],
   agentBrowserPreview: agentBrowserPreviewResources["zh-CN"],
   agentDesktopPreview: agentDesktopPreviewResources["zh-CN"],
+  agentAppPreview: agentAppPreviewResources["zh-CN"],
   browserAgentAccess: browserAgentAccessResources["zh-CN"],
   browserPressGuard: browserPressGuardResources["zh-CN"],
   browserPage: browserPageResources["zh-CN"],
@@ -1126,9 +1148,6 @@ export const zhCNLocalePorted = {
     endingLabel: "Amble Cloud 将于 {{date}} 结束",
     endingHint:
       "在此之前您仍可使用。之后云电脑及其数据会保留，但创建或启动云电脑需要 Amble Cloud。",
-    botsLabel: "云端机器人",
-    botsHint:
-      "从这台电脑的聊天中启动的机器人会在其运行期间在此运行。已停止的电脑不会执行计划任务。",
   },
   executionLocation: {
     runningOn: "运行于 {{where}}",
@@ -2633,7 +2652,7 @@ export const zhCNLocalePorted = {
       },
       pairDevice: {
         title: "配对设备",
-        description: "将手机连接到此 daemon",
+        description: "将手机连接到此电脑",
       },
     },
   },
@@ -3013,6 +3032,7 @@ export const zhCNLocalePorted = {
     },
     pillLabelWorking: "{{count}} 个运行中",
     pillLabelFailed: "{{count}} 个失败",
+    waitingForYou: "等待你处理",
     pillLabelNeedsInputOne: "1 个需要输入",
     pillLabelNeedsInputMany: "{{count}} 个需要输入",
     pillLabelReadyToReview: "{{count}} 个待查看",
@@ -3041,6 +3061,7 @@ export const zhCNLocalePorted = {
           archive: "压缩包",
           source: "源代码",
           video: "视频",
+          audio: "音频",
         },
       },
       loading: "正在加载文件...",
@@ -3067,6 +3088,7 @@ export const zhCNLocalePorted = {
         preservedDescription: "打开的副本已保留。",
         conflictDescription: "本地内容已保留。请选择要保留的版本。",
         overwrite: "覆盖",
+        keepBoth: "两者都保留",
         reload: "重新加载",
         reloadTitle: "从磁盘重新加载？",
         reloadMessage: "本地更改将丢失。",
@@ -3307,7 +3329,6 @@ export const zhCNLocalePorted = {
       sentTitle: "测试通知已发送",
       sentDescription: "Amble 已将通知交给操作系统。",
       sendFailedTitle: "无法发送测试通知",
-      scopeHint: "选择在此设备上打扰你的内容。你的其他设备保留各自的设置。",
       info: "对话在可见且处于焦点时，其提醒保持安静。系统通知权限仍然适用。",
       permissionsLink: "打开权限",
       mode: {
@@ -3343,9 +3364,8 @@ export const zhCNLocalePorted = {
         soft: "轻柔",
       },
       activeDeviceFirst: {
-        title: "先通知正在使用的设备",
-        label: "先通知正在使用的设备",
-        hint: "过去两分钟内使用的设备会立即收到通知。其他设备等待 90 秒，且仅在聊天仍未读时才通知。权限请求和问题会同时发送到所有设备。",
+        title: "在其他设备上延迟完成和失败提醒",
+        hint: "对于每台已开启的电脑，过去 2 分钟内使用过的设备会先收到提醒。其他设备等待 90 秒，且仅在聊天仍未读时提醒。权限请求和问题从不延迟。",
       },
       delivery: {
         title: "投递状态",
@@ -3354,7 +3374,6 @@ export const zhCNLocalePorted = {
       },
       digest: {
         title: "完成摘要",
-        scopeHint: "常规的已完成工作会在此设备上合并通知。你的其他设备保留各自的设置。",
         enabled: {
           label: "合并已完成的工作",
           hint: "将智能体完成的提醒合并为一条摘要。权限请求、失败和终端需要关注的情况始终会立即送达。",
@@ -3574,86 +3593,6 @@ export const zhCNLocalePorted = {
       playTest: "播放测试",
       playing: "正在播放...",
       playbackFailed: "播放失败：{{message}}",
-      errorHistory: {
-        quickUnresolvedCount: "未解决 ({{count}})",
-        quickAllCount: "全部问题 ({{count}})",
-        title: "错误历史",
-        rowTitle: "各设备的错误历史",
-        rowHint: "来自配对、构建、预览、权限和应用本身的失败记录",
-        emptyHint: "尚未记录任何失败。出现的问题会连同时间和代码显示在这里。",
-        open: "查看",
-        summary: "共记录 {{count}} 条，涉及 {{devices}} 台设备",
-        latest: "最近一次：{{code}}，时间 {{time}}",
-        deviceHint: "{{device}} · {{kind}} · {{count}} 条记录",
-        entryMeta: "{{severity}} · {{state}} · {{time}}",
-        copied: "已复制错误详情",
-        copiedAll: "已复制错误历史",
-        copyFailed: "无法复制错误历史",
-        copyAll: "复制（已脱敏）",
-        clearDeviceLabel: "清除",
-        clearDevice: "清除 {{device}} 的错误历史",
-        clearAll: "清除错误历史",
-        filterAll: "全部",
-        filterDevice: "设备",
-        filterCode: "代码",
-        filterResolution: "状态",
-        filterDate: "日期",
-        severity: {
-          info: "信息",
-          warning: "警告",
-          error: "错误",
-          fatal: "致命",
-        },
-        resolution: {
-          all: "全部",
-          open: "未处理",
-          retrying: "重试中",
-          resolved: "已解决",
-          dismissed: "已忽略",
-          superseded: "已被取代",
-        },
-        range: {
-          all: "不限时间",
-          "24h": "过去 24 小时",
-          "7d": "过去 7 天",
-          "30d": "过去 30 天",
-        },
-        action: {
-          retry: "重试",
-          regrant: "重新授权",
-          restart: "重启",
-          copy: "复制",
-          resolve: "标记为已解决",
-          dismiss: "忽略",
-          reopen: "重新打开",
-        },
-        followUpRetry: "重试失败的操作。",
-        followUpRegrant: "在“设备与访问”中再次授予访问权限。",
-        followUpRestart: "重启出错的应用或服务。",
-        recentTitle: "最近的问题",
-        recentSubtitle: "查看并解决连接和访问问题。",
-        quickAll: "所有问题",
-        quickUnresolved: "未解决",
-        localSource: "记录在此设备上。Amble 不会收集其他计算机的日志。",
-        scopedSource: "仅显示共享应用的问题。",
-        whatToDoNext: "下一步该做什么",
-        technicalDetails: "技术详情",
-        techCode: "代码",
-        techLocalTime: "本地时间",
-        techReview: "分享前请检查这些详情。",
-        copyDetails: "复制已脱敏详情",
-        filtersToggle: "筛选",
-        showAll: "显示全部 {{count}} 个问题",
-        occurrences: "{{count}} 条已保存的发生记录",
-        historyTitle: "发生历史",
-        historyHint: "已保存的记录，按从新到旧的顺序排列。较早的记录可能已不再保留。",
-        moreOccurrences: "显示更多记录",
-        techSession: "会话",
-        techTransport: "连接",
-        howRetry: "如何重试",
-        howRegrant: "如何重新连接",
-        howRestart: "如何重启",
-      },
     },
     about: {
       title: "关于",
@@ -4044,6 +3983,11 @@ export const zhCNLocalePorted = {
         },
       },
       agents: {
+        keepRunning: {
+          title: "重启时保持代理运行",
+          info: "正在工作的 Claude 代理会在主机重启、更新或崩溃后继续运行。停止主机仍会结束它们。默认关闭。",
+          hint: "仅限 Claude。重启不会停止它们。",
+        },
         resumeOnStartup: {
           title: "重启后恢复智能体",
           info: "重新打开主机停止时正在工作的智能体，并发送恢复提示。适用于正常重启和崩溃后的恢复。",
@@ -4100,7 +4044,7 @@ export const zhCNLocalePorted = {
           unableToReconnectMessage: "{{name}} 没有重新上线。请确认它已重启。",
           requestFailedTitle: "错误",
           closeTerminals: "重启并关闭终端",
-          closeTerminalsHint: "重启的同时关闭此主机上的所有终端。",
+          closeTerminalsHint: "同时关闭守护进程正在运行的所有终端。",
           closeTerminalsConfirmMessage:
             "这将重启守护进程并关闭其所有终端，终端中运行的程序会被结束。应用会自动重新连接。",
           dialogFailedMessage: "无法打开重启确认对话框。",

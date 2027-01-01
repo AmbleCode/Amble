@@ -108,7 +108,7 @@ function ComputerUseBots({
 
   return (
     <View testID="computer-use-bots">
-      <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
+      <View style={settingsStyles.row}>
         <View style={settingsStyles.rowContent}>
           <Text style={settingsStyles.rowTitle}>{t("computerUseBots.title")}</Text>
           <Text style={settingsStyles.rowHint}>{t("computerUseBots.hint")}</Text>

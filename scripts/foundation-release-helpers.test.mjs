@@ -179,7 +179,7 @@ test('destination checks reject private repos, changed owners, source additions 
   assert.doesNotThrow(() => assertPublicReleaseRepository(repo, tree));
   assert.throws(() => assertPublicReleaseRepository({ ...repo, isPrivate: true }, tree));
   assert.throws(() =>
-    assertPublicReleaseRepository({ ...repo, nameWithOwner: 'AmbleCode/Amble' }, tree),
+    assertPublicReleaseRepository({ ...repo, nameWithOwner: 'AmbleCode/amble-releases' }, tree),
   );
   assert.throws(() => assertPublicReleaseRepository(repo, { ...tree, truncated: true }));
   assert.throws(() => assertPublicReleaseRepository(repo, { ...tree, sha: 'a'.repeat(40) }));

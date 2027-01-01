@@ -102,6 +102,7 @@ function PairDeviceHeaderActionEnabled({ serverId }: { serverId: string }) {
         serverId={serverId}
         onClose={handleClose}
         onOpenPassword={handleOpenPassword}
+        turnOnRelay
       />
     );
   } else {

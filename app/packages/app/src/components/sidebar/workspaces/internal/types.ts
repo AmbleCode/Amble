@@ -8,6 +8,7 @@ import type { SidebarItemKind } from "@/components/sidebar/sidebar-metrics";
 import type { SidebarSort } from "@/components/sidebar/sidebar-sort";
 import type { StatusBucket } from "@/hooks/sidebar-status-view-model";
 import type { ProjectGroup } from "@/stores/project-groups-store";
+import type { WorkspaceGroupsByProject } from "@/stores/workspace-groups-store";
 import type { PinnedSidebarKeys } from "@/hooks/use-sidebar-pins";
 import type {
   SidebarProjectEntry,
@@ -89,7 +90,27 @@ export type SectionRowVisibility = SidebarRowVisibility<SidebarRowPlacement, Row
 
 export type ResolvedSectionRows = ResolvedSidebarRowVisibility<SidebarRowPlacement, RowOrder>;
 
+/** One of the user's named groups inside a project, with the rows it holds. */
+export interface WorkspaceGroupSlice {
+  id: string;
+  name: string;
+  collapsed: boolean;
+  count: number;
+  /** Folded, the most urgent state of the workspaces it hides; null while open. */
+  status: SidebarStateBucket | null;
+  rows: SectionRowVisibility;
+}
+
 export type Block =
+  | {
+      kind: "workspaceGroups";
+      projectKey: string;
+      ungrouped: SectionRowVisibility;
+      groups: readonly WorkspaceGroupSlice[];
+      /** Null unless the list is in manual order; rows still drag between groups. */
+      order: RowOrder | null;
+      expandKey: string;
+    }
   | {
       kind: "sections";
       items: readonly SidebarSection[];
@@ -162,6 +183,7 @@ export interface SidebarProjectionInput {
   /** Per-project opt-in to label order; falls back to the global label sort. */
   projectLabelGrouping?: Readonly<Record<string, boolean>>;
   projectGroups?: readonly ProjectGroup[];
+  workspaceGroups?: WorkspaceGroupsByProject;
   collapsedProjectGroupIds?: ReadonlySet<string>;
   t: TFunction;
 }

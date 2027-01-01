@@ -42,6 +42,9 @@ public-pages address policy (`isPublicPageAddress`, `publicPageWait`) rather tha
 | `integrations/bot-mcp/sources.ts`          | admitted fetch; optional trailing `network` argument                                          |
 | `server/agent/providers/omp/mcp-bridge.ts` | HTTP and SSE transports use admitted fetch; stdio env filtered; connect-failure logs redacted |
 
+With "Amble permissions" off, the owner's own agents skip these checks and the stdio environment
+filter (`unrestricted`).
+
 ## Owner-configured servers keep working
 
 Each wired seam passes the server URL the owner configured as `configuredUrls`. A request to

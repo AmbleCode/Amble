@@ -43,12 +43,13 @@ export function registerProactivityTool(options: RegisterProactivityToolOptions)
         "Amble's own approvals still decide what you may do.",
       inputSchema: {
         action: z.enum(["get", "update"]),
-        ...ProactivityUpdateSchema.shape,
+        // The daily limit is the person's own ceiling on Bots, so a Bot cannot change it.
+        ...ProactivityUpdateSchema.omit({ dailyLookLimit: true }).shape,
       },
     },
     async (input) => {
       if (input.action === "get") return result(await options.store.get(), "Current settings:");
-      const { action: _action, ...change } = input;
+      const { action: _action, dailyLookLimit: _ownersOnly, ...change } = input;
       return result(await options.store.update(change), "Saved. Current settings:");
     },
   );

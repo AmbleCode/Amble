@@ -9,16 +9,18 @@
 //       list changes so the pull request shows what the release will ship.
 //   node scripts/plugin-release.mjs check <id> <version>
 //       Every pin agrees with <version>, the release tag matches, and the plugin may be listed.
-//   node scripts/plugin-release.mjs adopt <id> <version> --zip <zip> --commit <sha>
+//   node scripts/plugin-release.mjs adopt <id> <version> --zip <zip> --commit <sha> --report <report.json>
 //       For an add-on released from its own repository (release/addon-repositories.json: Amble
 //       Design, Video Editor) instead of `bump`: pins the exact published bytes and sets the
 //       catalogue versions. Merging that pull request is the review of what will ship.
+//       The report is the plugin suite's (AmbleCode/amble-plugins, suite/) and must be a pass for
+//       exactly these bytes.
 //   node scripts/plugin-release.mjs published <id>
 //       Prints where such a release comes from (nothing for add-ons released from here).
 //   node scripts/plugin-release.mjs newer <id> <version>
 //       Fails unless <version> is newer than every version of <id> already offered to apps.
 //   node scripts/plugin-release.mjs feed --file <addons.json> --id <id> --version <v> --zip <zip>
-//       Writes the next revision of the public add-on feed (AmbleCode/extensions) with this release.
+//       Writes the next revision of the public add-on feed (AmbleCode/amble-plugins) with this release.
 //   node scripts/plugin-release.mjs catalogue --file <addons.json> --id <id>
 //       Copies the reviewed catalogue entry into the plugin list (AmbleCode/amble-plugins).
 //   node scripts/plugin-release.mjs standalone --id <id> [--dir <checkout>]
@@ -27,7 +29,7 @@
 //       released from that repository: it is the only source.
 //
 // Tags: the source tag in AmbleCode/Amble is `plugins/<id>-v<version>`; the published release on
-// AmbleCode/amble-releases is `<id>-v<version>` with `<id>-<version>.zip` and `SHA256SUMS-<id>.txt`,
+// AmbleCode/amble-plugins is `<id>-v<version>` with `<id>-<version>.zip` and `SHA256SUMS-<id>.txt`,
 // the names the host verifies before installing (curated-plugins/releases.ts).
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -41,7 +43,7 @@ export const INVENTORY = 'scripts/built-extension-delivery/inventory.json';
 export const APP_CATALOG = 'app/packages/app/src/features/plugin-inventory/extensions/built-catalog.json';
 export const SERVER_CATALOG =
   'app/packages/server/src/features/plugin-inventory/curated-plugins/built-addons.json';
-export const RELEASES = 'AmbleCode/amble-releases';
+export const RELEASES = 'AmbleCode/amble-plugins';
 const DOWNLOAD = `https://github.com/${RELEASES}/releases/download/`;
 const ID = /^[a-z][a-z0-9-]{0,79}$/u;
 const VERSION = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/u;
@@ -257,8 +259,19 @@ function setCatalogueVersion(root, id, version) {
   }
 }
 
+/** A missing, failed or unrelated plugin suite report is not a pass: the current pin stays. */
+function assertSuitePassed(file, { id, version, sha256 }) {
+  assert.ok(file, 'Pass --report: the plugin suite report for this package.');
+  const report = JSON.parse(readFileSync(file, 'utf8'));
+  assert.ok(
+    report.plugin === id && report.version === version && report.sha256 === sha256,
+    'The suite report is for a different package.',
+  );
+  assert.equal(report.verdict, 'pass', `The plugin suite did not pass ${id} ${version}.`);
+}
+
 /** Pins the package an add-on repository published and points the catalogues at it. */
-export function adopt(root, id, version, { zip, commit }) {
+export function adopt(root, id, version, { zip, commit, report }) {
   assert.match(version, VERSION, 'Invalid version.');
   const { inventory, product, external } = locate(root, id);
   assert.ok(external, `${id} is released from here: use bump.`);
@@ -269,10 +282,12 @@ export function adopt(root, id, version, { zip, commit }) {
   assert.match(commit, /^[a-f0-9]{40}$/u, 'Pass the full commit the add-on repository released.');
   const bytes = readFileSync(zip);
   assert.ok(bytes.length > 0 && bytes.length <= addonArchiveLimit(id), 'Invalid archive size.');
+  const sha256 = createHash('sha256').update(bytes).digest('hex');
+  assertSuitePassed(report, { id, version, sha256 });
   product.version = version;
   product.publishedFrom = {
     tag: releaseTag(id, version),
-    sha256: createHash('sha256').update(bytes).digest('hex'),
+    sha256,
     bytes: bytes.length,
     commit,
   };
@@ -446,7 +461,11 @@ export function main(args = process.argv.slice(2), root = ROOT) {
     for (const name of removed) console.log(`  - ${name}`);
     console.log(`After review and merge, tag the exported public commit ${sourceTag(id, version)}.`);
   } else if (command === 'adopt') {
-    const pin = adopt(root, id, version, { zip: option(args, 'zip'), commit: option(args, 'commit') });
+    const pin = adopt(root, id, version, {
+      zip: option(args, 'zip'),
+      commit: option(args, 'commit'),
+      report: option(args, 'report'),
+    });
     console.log(`${id} ${version} pinned to ${pin.sha256} (${pin.bytes} bytes); release tag ${releaseTag(id, version)}.`);
     console.log(`After review and merge, tag that commit on main ${sourceTag(id, version)}.`);
   } else if (command === 'published') {

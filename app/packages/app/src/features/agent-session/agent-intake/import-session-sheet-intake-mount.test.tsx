@@ -43,7 +43,7 @@ const { theme } = vi.hoisted(() => ({
       border: "#444",
       borderAccent: "#555",
       interactionHighlight: "rgba(255,255,255,0.08)",
-      palette: { red: { 300: "#f87171" } },
+      palette: { red: { 300: "#f87171" }, green: { 500: "#22c55e" } },
     },
   },
 }));

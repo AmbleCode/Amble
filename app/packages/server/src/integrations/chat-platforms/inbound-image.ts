@@ -25,7 +25,16 @@ export function sniffImage(bytes: Uint8Array): ChannelInboundImage["mimeType"] |
   return undefined;
 }
 
-export async function fetchInboundImage(input: {
+export async function fetchInboundImage(
+  input: Parameters<typeof fetchInboundBytes>[0],
+): Promise<ChannelInboundImage | undefined> {
+  const bytes = await fetchInboundBytes(input);
+  const mimeType = bytes && sniffImage(bytes);
+  return mimeType ? { mimeType, data: Buffer.from(bytes).toString("base64") } : undefined;
+}
+
+/** The same guarded download for any type, up to `maxBytes`. */
+export async function fetchInboundBytes(input: {
   fetchImpl: typeof fetch;
   /** Built by the adapter from a fixed host and a validated id, never copied from a message. */
   url: string;
@@ -35,7 +44,7 @@ export async function fetchInboundImage(input: {
   signal: AbortSignal;
   maxBytes?: number;
   timeoutMs?: number;
-}): Promise<ChannelInboundImage | undefined> {
+}): Promise<Uint8Array | undefined> {
   const max = input.maxBytes ?? INBOUND_IMAGE_MAX_BYTES;
   let url: URL;
   try {
@@ -75,8 +84,7 @@ export async function fetchInboundImage(input: {
       bytes.set(chunk, offset);
       offset += chunk.length;
     }
-    const mimeType = sniffImage(bytes);
-    return mimeType ? { mimeType, data: Buffer.from(bytes).toString("base64") } : undefined;
+    return bytes;
   } catch {
     return undefined;
   }

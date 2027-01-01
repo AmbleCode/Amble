@@ -47,7 +47,7 @@ for (const experienceMode of ["developer"] as const) {
       );
       await page.reload();
       // The root route redirects once the app loads; record the address after that.
-      await expect(page).toHaveURL(/\/new(?:\?.*)?$/);
+      await expect(page).toHaveURL(/\/(?:new|open-project)(?:\?.*)?$/);
       const originalUrl = page.url();
       // Each control names its purpose in its own tooltip.
       await expectPurposes(page, originalUrl, [
@@ -57,7 +57,8 @@ for (const experienceMode of ["developer"] as const) {
         ["sidebar-schedules", sidebarTooltipResources.en.schedules],
         ["sidebar-dots", sidebarTooltipResources.en.dots],
         ["sidebar-usage-icon", sidebarTooltipResources.en.usage],
-        ["sidebar-account-menu", "Account"],
+        // Signed out, the account button is a Settings button.
+        ["sidebar-account-menu", "Settings"],
       ]);
 
       await openAccountMenu(page);

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { indexedDB as fakeIndexedDb } from "fake-indexeddb";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { clearLegacyReplicaCache } from "./legacy-cleanup.web";
@@ -31,6 +32,21 @@ describe("clearLegacyReplicaCache", () => {
     expect(reopened.oldVersion).toBe(0);
     reopened.database.close();
     await clearLegacyReplicaCache();
+  });
+
+  it("deletes the row store under its earlier name", async () => {
+    const name = "paseo-replica-row-store";
+    await new Promise<void>((resolve) => {
+      const request = indexedDB.open(name, 1);
+      request.addEventListener("success", () => {
+        request.result.close();
+        resolve();
+      });
+    });
+
+    await clearLegacyReplicaCache();
+
+    expect((await indexedDB.databases()).map((database) => database.name)).not.toContain(name);
   });
 
   it("reports a blocked deletion so a later launch can retry", async () => {

@@ -8,6 +8,7 @@ export type PoolPayload = ProviderPoolResponse["payload"];
 
 export interface PoolSnapshot {
   describesConnections?: boolean;
+  replacesAccounts?: boolean;
   entries: PoolEntrySummary[];
   strategies: PoolPayload["strategies"];
   adoptExternalLogins: boolean;
@@ -73,6 +74,7 @@ export function createPoolController(deps: { client: PoolClient }): PoolControll
       adoptExternalLogins: payload.adoptExternalLogins,
       keychainCopy: payload.keychainCopy,
       describesConnections: payload.describesConnections,
+      replacesAccounts: payload.replacesAccounts,
     },
   });
 

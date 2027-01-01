@@ -317,7 +317,7 @@ it("shows a restored child in the nested example while its cached parent remains
     id: "restored-child",
     title: "Restored child",
     parentAgentId: parent.id,
-    labels: { "paseo.parent-agent-id": parent.id },
+    labels: { "amble.parent-agent-id": parent.id },
     archivedAt: parent.archivedAt,
   };
   const store = useSessionStore.getState();

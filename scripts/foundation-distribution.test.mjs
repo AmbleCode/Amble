@@ -1285,7 +1285,7 @@ test('the extension producer verifies both candidates and publishes the dependen
   assert.equal(steps[pair].env.AMBLE_VSCODE_CANDIDATE, '${{ steps.extension.outputs.vsix }}');
   assert.equal(steps[pair].env.AMBLE_AGENTS_CANDIDATE, '${{ steps.agents.outputs.vsix }}');
   assert.equal(steps[pair].if, undefined, 'Private candidates run the installed pair too.');
-  assert.equal(workflow('foundation-distribution-artifacts').jobs.vscode['timeout-minutes'], 20);
+  assert.equal(workflow('foundation-distribution-artifacts').jobs.vscode['timeout-minutes'], 35);
   assert.equal(steps[gate].if, 'inputs.publish');
   assert.equal(steps[gate].env, undefined, 'The acceptance gate receives no publication token.');
   assert.equal(steps[agentsPublish].if, 'inputs.publish');

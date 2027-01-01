@@ -4,11 +4,14 @@ import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { confirmDialog } from "@/utils/confirm-dialog";
+import { installCompanionApp } from "../extensions/companion-app";
 import { useDirectoryInstallation } from "./use-installation";
 import { npmFixtureEntry } from "./fixtures.test-support";
 
 vi.mock("@/constants/platform", () => ({ isNative: false }));
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: vi.fn() }));
+// The desktop download has its own tests and reaches the theme and the desktop bridge.
+vi.mock("../extensions/companion-app", () => ({ installCompanionApp: vi.fn() }));
 
 const entry = npmFixtureEntry;
 const installed = { id: "bots", path: "/fixture/bots", enabled: true, status: "running" as const };
@@ -55,6 +58,7 @@ it("prevents duplicate submissions before React publishes pending state", async 
   await waitFor(() => expect(hook.onInstalled).toHaveBeenCalledOnce());
   expect(hook.client.installPluginSource).toHaveBeenCalledExactlyOnceWith(entry.installInput);
   expect(confirmDialog).toHaveBeenCalledOnce();
+  expect(installCompanionApp).toHaveBeenCalledExactlyOnceWith("bots");
 });
 
 it.each(["host-change", "leave-and-return", "disable-and-enable", "unmount"] as const)(

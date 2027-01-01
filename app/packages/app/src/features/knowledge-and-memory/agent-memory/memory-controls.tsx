@@ -3,7 +3,9 @@ import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import type {
+  AgentMemoryBot,
   AgentMemoryChange,
+  AgentMemoryHistoryEntry,
   AgentMemoryPending,
   AgentMemoryState,
   AgentMemoryStore,
@@ -182,16 +184,138 @@ function Connected({
         </View>
       </SettingsSection>
       {memory?.bots.map((bot) => (
-        <MemoryOwner
-          key={bot.id}
-          botId={bot.id}
-          botName={bot.name}
-          stores={bot.stores}
-          pending={bot.pending}
-          busy={busy}
-          apply={apply}
-        />
+        <View key={bot.id} testID={`agent-memory-bot-${bot.id}`}>
+          <BotSwitches bot={bot} busy={busy} apply={apply} />
+          <MemoryOwner
+            botId={bot.id}
+            botName={bot.name}
+            stores={bot.stores}
+            pending={bot.pending}
+            busy={busy}
+            apply={apply}
+          />
+          <BotHistory bot={bot} busy={busy} apply={apply} />
+        </View>
       ))}
+    </View>
+  );
+}
+
+/** One Bot's memory and look back. An older host reports neither, so nothing is drawn. */
+function BotSwitches({ bot, busy, apply }: { bot: AgentMemoryBot; busy: boolean; apply: Apply }) {
+  const { t } = useTranslation();
+  const setMemory = useCallback(
+    (on: boolean) => void apply({ kind: "bot_settings", botId: bot.id, memoryEnabled: on }),
+    [apply, bot.id],
+  );
+  const setReview = useCallback(
+    (on: boolean) => void apply({ kind: "bot_settings", botId: bot.id, reviewEnabled: on }),
+    [apply, bot.id],
+  );
+  if (bot.memoryEnabled === undefined) return null;
+  return (
+    <SettingsSection title={bot.name}>
+      <View style={settingsStyles.card}>
+        <SwitchRow
+          title={t("agentMemory.botMemory")}
+          label={`${bot.name} · ${t("agentMemory.botMemory")}`}
+          hint={t("agentMemory.botMemoryHint")}
+          value={bot.memoryEnabled}
+          disabled={busy}
+          onChange={setMemory}
+        />
+        <SwitchRow
+          bordered
+          title={t("agentMemory.botReview")}
+          label={`${bot.name} · ${t("agentMemory.botReview")}`}
+          hint={t("agentMemory.botReviewHint")}
+          value={bot.memoryEnabled && bot.reviewEnabled === true}
+          disabled={busy || !bot.memoryEnabled}
+          onChange={setReview}
+        />
+      </View>
+    </SettingsSection>
+  );
+}
+
+const HISTORY_SHOWN = 5;
+
+/** What changed in a Bot's notes, newest first. */
+function BotHistory({ bot, busy, apply }: { bot: AgentMemoryBot; busy: boolean; apply: Apply }) {
+  const { t } = useTranslation();
+  const [all, setAll] = useState(false);
+  const showAll = useCallback(() => setAll(true), []);
+  const rows = bot.history ?? [];
+  if (rows.length === 0) return null;
+  return (
+    <SettingsSection title={`${bot.name} · ${t("agentMemory.history")}`}>
+      <View style={settingsStyles.card}>
+        {(all ? rows : rows.slice(0, HISTORY_SHOWN)).map((row, index) => (
+          <HistoryRow
+            key={row.id}
+            botId={bot.id}
+            row={row}
+            bordered={index > 0}
+            busy={busy}
+            apply={apply}
+          />
+        ))}
+        {!all && rows.length > HISTORY_SHOWN ? (
+          <Button size="sm" variant="ghost" onPress={showAll}>
+            {t("agentMemory.showAll")}
+          </Button>
+        ) : null}
+      </View>
+    </SettingsSection>
+  );
+}
+
+const ACTOR_KEYS = { owner: "byOwner", bot: "byBot", review: "byReview" } as const;
+
+function HistoryRow({
+  botId,
+  row,
+  bordered,
+  busy,
+  apply,
+}: {
+  botId: string;
+  row: AgentMemoryHistoryEntry;
+  bordered: boolean;
+  busy: boolean;
+  apply: Apply;
+}) {
+  const { t } = useTranslation();
+  const undo = useCallback(
+    () => void apply({ kind: "undo", botId, historyId: row.id }),
+    [apply, botId, row.id],
+  );
+  const lines = [
+    ...row.removed.map((entry) => `${t("agentMemory.removed")}: ${entry}`),
+    ...row.added.map((entry) => `${t("agentMemory.added")}: ${entry}`),
+  ];
+  return (
+    <View style={[styles.entry, bordered ? settingsStyles.rowBorder : null]}>
+      <Text style={settingsStyles.rowTitle}>
+        {`${t(`agentMemory.${ACTOR_KEYS[row.actor]}`)} · ${new Date(row.at).toLocaleString()}`}
+      </Text>
+      <Text style={settingsStyles.rowHint} selectable>
+        {lines.join("\n")}
+      </Text>
+      {row.undone ? <Text style={settingsStyles.rowHint}>{t("agentMemory.undone")}</Text> : null}
+      {row.canUndo ? (
+        <View style={styles.actions}>
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={busy}
+            onPress={undo}
+            testID={`agent-memory-undo-${row.id}`}
+          >
+            {t("agentMemory.undo")}
+          </Button>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -250,6 +374,7 @@ function MemoryOwner({
 
 function SwitchRow({
   title,
+  label = title,
   hint,
   value,
   disabled,
@@ -257,6 +382,8 @@ function SwitchRow({
   onChange,
 }: {
   title: string;
+  /** Read out instead of the title where several rows share one. */
+  label?: string;
   hint: string;
   value: boolean;
   disabled: boolean;
@@ -273,7 +400,7 @@ function SwitchRow({
         value={value}
         onValueChange={onChange}
         disabled={disabled}
-        accessibilityLabel={title}
+        accessibilityLabel={label}
       />
     </View>
   );

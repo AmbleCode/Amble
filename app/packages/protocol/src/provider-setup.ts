@@ -5,6 +5,8 @@ export const ProviderSetupStateSchema = z.object({
   auth: z.enum(["authenticated", "required", "unknown"]),
   login: z.enum(["idle", "running", "failed"]),
   canLogin: z.boolean(),
+  canLoginWithCode: z.boolean().optional(),
+  acceptsAuthorizationCode: z.boolean().optional(),
   accountServices: z
     .array(
       z.object({ id: z.string().regex(/^[a-z0-9][a-z0-9._-]{0,99}$/), label: z.string().max(100) }),

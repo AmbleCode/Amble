@@ -1,3 +1,4 @@
+import { fromAmbleWire } from "@getpaseo/protocol/amble-wire-names";
 import {
   PreviewDirectFrames,
   PREVIEW_DIRECT_CHALLENGE,
@@ -245,7 +246,7 @@ export function createPreviewEncryptedChannels(ports: PreviewEncryptedTransportP
               if (direct && !frames) {
                 if (typeof data !== "string" || data.length > 200)
                   throw new Error("PREVIEW_ACCESS_DENIED");
-                const challenge: unknown = JSON.parse(data);
+                const challenge: unknown = fromAmbleWire(JSON.parse(data));
                 if (!challenge || typeof challenge !== "object" || Array.isArray(challenge))
                   throw new Error("PREVIEW_ACCESS_DENIED");
                 const value = challenge as Record<string, unknown>;
@@ -347,7 +348,7 @@ export function createPreviewEncryptedChannels(ports: PreviewEncryptedTransportP
       const offMessage = channel.message((data) => {
         try {
           if (typeof data !== "string" || data.length > maxResponseChars) throw new Error();
-          const response: unknown = JSON.parse(data);
+          const response: unknown = fromAmbleWire(JSON.parse(data));
           if (
             response &&
             typeof response === "object" &&

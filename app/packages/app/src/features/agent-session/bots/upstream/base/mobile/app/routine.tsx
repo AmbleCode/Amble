@@ -1,14 +1,18 @@
 import { Redirect, router, Stack, useLocalSearchParams } from "@/features/agent-session/bots/kit/compat/expo-router";
+import { Button } from "@/features/agent-session/bots/kit/compat/heroui/button";
 import { Alert, View } from "@/features/agent-session/bots/kit/compat/react-native";
 import { ORGANIZATION_ID } from "../src/api";
 import {
   deleteRoutine,
   listRoutineRuns,
   pauseRoutine,
+  resendRoutineNotice,
   resumeRoutine,
   runRoutine,
 } from "../src/api/generated/routines/routines";
 import { authClient } from "../src/auth";
+import { RunNotification } from "@/features/agent-session/bots/kit/components/run-notification";
+import type { BotRoutineRun } from "@/features/agent-session/bots/seams/queries";
 import {
   BotOrb,
   LoadMore,
@@ -53,7 +57,9 @@ export default function RoutineScreen() {
       queryKey: ["routines", routineId, "runs"],
       readPage: async (page) => {
         const answer = await listRoutineRuns(ORGANIZATION_ID, routineId, page);
-        return { items: answer.runs, nextCursor: answer.nextCursor };
+        // The Amble seam that answers this adds what became of each run's notification.
+        const items: BotRoutineRun[] = answer.runs;
+        return { items, nextCursor: answer.nextCursor };
       },
     },
     Boolean(session && routineId),
@@ -80,6 +86,15 @@ export default function RoutineScreen() {
     await action.run("run", async () => {
       await runRoutine(ORGANIZATION_ID, routineId);
       await runs.refresh();
+    });
+  }
+  async function resendNotice(runId: string) {
+    await action.run(runId, async () => {
+      try {
+        await resendRoutineNotice(ORGANIZATION_ID, routineId, runId);
+      } finally {
+        await runs.refresh();
+      }
     });
   }
   async function remove() {
@@ -225,6 +240,7 @@ export default function RoutineScreen() {
                         .filter(Boolean)
                         .join(" · ")}
                     </Text>
+                    <RunNotification run={run} />
                     {run.error ? (
                       // What stopped a failed run is in the color of what failed; why a run was skipped is not an error.
                       <Text
@@ -233,6 +249,24 @@ export default function RoutineScreen() {
                       >
                         {run.error}
                       </Text>
+                    ) : null}
+                    {run.chatNotice === "missed" ? (
+                      <View className="gap-1">
+                        <Text variant="caption" tone="danger">
+                          Not in chat
+                        </Text>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="self-start"
+                          isDisabled={Boolean(action.busy)}
+                          onPress={() => {
+                            void resendNotice(run.id);
+                          }}
+                        >
+                          Send to chat
+                        </Button>
+                      </View>
                     ) : null}
                   </View>
                 ))}

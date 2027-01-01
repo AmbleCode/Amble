@@ -41,6 +41,7 @@ export interface BotsHomePageProps {
   editBot(botId: string): void;
   continueTo(botId: string, text: string): void;
   newBot(): void;
+  newProject(): void;
   /** Opens a team's chat. */
   openRoom(projectId: string): void;
   /** Opens a project's settings. */
@@ -74,6 +75,7 @@ export function BotsHomePage({
   editBot,
   continueTo,
   newBot,
+  newProject,
   openRoom,
   editProject,
   openNeedsYou,
@@ -155,6 +157,7 @@ export function BotsHomePage({
           editDot={editBot}
           assignProject={assignProject}
           newDot={newBot}
+          newProject={newProject}
           openProject={openRoom}
           moveProject={moveProject}
           editProject={editProject}

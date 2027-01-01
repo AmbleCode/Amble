@@ -282,6 +282,9 @@ export async function openSettingsHostSection(
   if ((await item.count()) === 0) await page.goto(route);
   else await item.click();
   await expectAppRoute(page, route);
+  // Usage is reached by loading its route, which starts the app again. The URL is right at once,
+  // so wait for the page itself before the caller times what is on it.
+  if (section === "usage") await expect(page.getByTestId("ai-agents-panel-usage")).toBeVisible();
 }
 
 export async function openLegacyHostSectionRoute(
@@ -377,7 +380,17 @@ export async function fillDirectHostPromptPassword(page: Page, password: string)
   await page.getByRole("textbox", { name: "Host password", exact: true }).fill(password);
 }
 
+/**
+ * Stand on New workspace after a launch. With no projects on any computer the app starts on
+ * Projects instead, so whether an earlier test left a project behind decides where it lands.
+ */
+export async function settleOnNewWorkspace(page: Page, route: string): Promise<void> {
+  await expect(page).toHaveURL(/\/(?:new|open-project)(?:\?|$)/, { timeout: 30_000 });
+  if (new URL(page.url()).pathname === "/open-project") await page.goto(route);
+}
+
 export async function openCompactSettings(page: Page, expectedStartRoute: string): Promise<void> {
+  if (expectedStartRoute.startsWith("/new")) await settleOnNewWorkspace(page, expectedStartRoute);
   await expectAppRoute(page, expectedStartRoute, { timeout: 15_000 });
   await page.getByRole("button", { name: "Open menu", exact: true }).first().click();
   const settingsButton = page.locator('[data-testid="sidebar-settings"]:visible').first();
@@ -775,6 +788,7 @@ export async function serveJson(page: Page, url: string, body: unknown): Promise
 /** Amble lists a computer's agent software on its page and adds more from a catalog sheet. */
 export async function openAddProvider(page: Page): Promise<void> {
   await page.getByTestId("browse-agent-catalog").click();
+  await page.getByTestId("add-provider-kind-registry").click();
   await expect(page.getByRole("textbox", { name: "Search providers" })).toBeVisible();
 }
 
@@ -901,7 +915,7 @@ export async function expectRetiredSidebarSectionsAbsent(page: Page): Promise<vo
     "ai",
     "tools",
     "integrations",
-    "plugins",
+    "explore",
   ]) {
     await expect(sidebar.getByTestId(`settings-host-section-${section}`)).toBeVisible();
   }

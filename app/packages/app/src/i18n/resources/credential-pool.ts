@@ -37,6 +37,7 @@ export const credentialPoolResources = {
       turnOff: "Turn off",
       edit: "Edit",
       rename: "Rename",
+      signInAgain: "Sign in again",
       signIn: "Sign in",
       label: "Actions for {{label}}",
       moveUp: "Move up",
@@ -46,12 +47,20 @@ export const credentialPoolResources = {
       remove: "Remove",
     },
     remove: {
+      copyMessage:
+        "This removes {{label}} and deletes its sign-in folder on this computer. It doesn't sign you out of {{provider}}.",
       cliMessage:
         "Remove this connection from Amble. Its sign-in and conversation files stay on this computer.",
       title: "Remove {{label}}?",
       message:
         "This deletes the saved login or key for {{label}} from this computer. It doesn't sign you out of {{provider}}.",
       confirm: "Remove",
+    },
+    unfinished: {
+      title: "Sign-in not finished",
+      message: "Delete this new account? Its sign-in folder will be deleted.",
+      confirm: "Delete",
+      keep: "Keep",
     },
     rotation: {
       label: "Rotation for {{provider}}",
@@ -197,6 +206,7 @@ export const credentialPoolResources = {
       turnOff: "Desactivar",
       edit: "Editar",
       rename: "Cambiar nombre",
+      signInAgain: "Volver a iniciar sesión",
       signIn: "Iniciar sesión",
       label: "Acciones para {{label}}",
       moveUp: "Subir",
@@ -206,12 +216,20 @@ export const credentialPoolResources = {
       remove: "Quitar",
     },
     remove: {
+      copyMessage:
+        "Se quita {{label}} y se borra su carpeta de inicio de sesión en este equipo. No cierra tu sesión en {{provider}}.",
       cliMessage:
         "Quita esta conexión de Amble. Su inicio de sesión y sus conversaciones permanecen en este equipo.",
       title: "¿Quitar {{label}}?",
       message:
         "Se borra de este equipo la sesión o clave guardada de {{label}}. No cierra tu sesión en {{provider}}.",
       confirm: "Quitar",
+    },
+    unfinished: {
+      title: "Inicio de sesión sin terminar",
+      message: "¿Borrar esta cuenta nueva? Se borrará su carpeta de inicio de sesión.",
+      confirm: "Borrar",
+      keep: "Conservar",
     },
     rotation: {
       label: "Rotación para {{provider}}",
@@ -357,6 +375,7 @@ export const credentialPoolResources = {
       turnOff: "Désactiver",
       edit: "Modifier",
       rename: "Renommer",
+      signInAgain: "Se reconnecter",
       signIn: "Se connecter",
       label: "Actions pour {{label}}",
       moveUp: "Monter",
@@ -366,12 +385,20 @@ export const credentialPoolResources = {
       remove: "Retirer",
     },
     remove: {
+      copyMessage:
+        "{{label}} est retiré et son dossier de connexion est supprimé de cet ordinateur. Cela ne vous déconnecte pas de {{provider}}.",
       cliMessage:
         "Retirez cette connexion d’Amble. Sa session et ses fichiers de conversation restent sur cet ordinateur.",
       title: "Retirer {{label}} ?",
       message:
         "La connexion ou la clé enregistrée de {{label}} est supprimée de cet ordinateur. Cela ne vous déconnecte pas de {{provider}}.",
       confirm: "Retirer",
+    },
+    unfinished: {
+      title: "Connexion non terminée",
+      message: "Supprimer ce nouveau compte ? Son dossier de connexion sera supprimé.",
+      confirm: "Supprimer",
+      keep: "Conserver",
     },
     rotation: {
       label: "Rotation pour {{provider}}",
@@ -516,6 +543,7 @@ export const credentialPoolResources = {
       turnOff: "Desativar",
       edit: "Editar",
       rename: "Renomear",
+      signInAgain: "Entrar novamente",
       signIn: "Entrar",
       label: "Ações para {{label}}",
       moveUp: "Mover para cima",
@@ -525,12 +553,20 @@ export const credentialPoolResources = {
       remove: "Remover",
     },
     remove: {
+      copyMessage:
+        "Remove {{label}} e exclui a pasta de login neste computador. Isso não sai da sua conta em {{provider}}.",
       cliMessage:
         "Remova esta conexão do Amble. O login e os arquivos de conversa continuam neste computador.",
       title: "Remover {{label}}?",
       message:
         "Isso apaga deste computador o login ou a chave salva de {{label}}. Você não sai de {{provider}}.",
       confirm: "Remover",
+    },
+    unfinished: {
+      title: "Login não concluído",
+      message: "Excluir esta nova conta? A pasta de login dela será excluída.",
+      confirm: "Excluir",
+      keep: "Manter",
     },
     rotation: {
       label: "Rotação para {{provider}}",
@@ -672,6 +708,7 @@ export const credentialPoolResources = {
       turnOff: "Выключить",
       edit: "Изменить",
       rename: "Переименовать",
+      signInAgain: "Войти снова",
       signIn: "Войти",
       label: "Действия для {{label}}",
       moveUp: "Выше",
@@ -681,12 +718,20 @@ export const credentialPoolResources = {
       remove: "Удалить",
     },
     remove: {
+      copyMessage:
+        "{{label}} будет удалён вместе с папкой входа на этом компьютере. Это не выполняет выход из {{provider}}.",
       cliMessage:
         "Удалить это подключение из Amble. Вход и файлы разговоров останутся на этом компьютере.",
       title: "Удалить {{label}}?",
       message:
         "Сохранённый вход или ключ {{label}} будет удалён с этого компьютера. Выход из {{provider}} не выполняется.",
       confirm: "Удалить",
+    },
+    unfinished: {
+      title: "Вход не завершён",
+      message: "Удалить эту новую учётную запись? Её папка входа будет удалена.",
+      confirm: "Удалить",
+      keep: "Оставить",
     },
     rotation: {
       label: "Ротация для {{provider}}",
@@ -832,6 +877,7 @@ export const credentialPoolResources = {
       turnOff: "Вимкнути",
       edit: "Змінити",
       rename: "Перейменувати",
+      signInAgain: "Увійти знову",
       signIn: "Увійти",
       label: "Дії для {{label}}",
       moveUp: "Вище",
@@ -841,12 +887,20 @@ export const credentialPoolResources = {
       remove: "Вилучити",
     },
     remove: {
+      copyMessage:
+        "{{label}} буде вилучено разом із текою входу на цьому комп’ютері. Це не виконує вихід із {{provider}}.",
       cliMessage:
         "Видалити це з’єднання з Amble. Вхід і файли розмов залишаться на цьому комп’ютері.",
       title: "Вилучити {{label}}?",
       message:
         "Збережений вхід або ключ {{label}} буде видалено з цього комп'ютера. Вихід із {{provider}} не виконується.",
       confirm: "Вилучити",
+    },
+    unfinished: {
+      title: "Вхід не завершено",
+      message: "Видалити цей новий обліковий запис? Його теку входу буде видалено.",
+      confirm: "Видалити",
+      keep: "Залишити",
     },
     rotation: {
       label: "Ротація для {{provider}}",
@@ -992,6 +1046,7 @@ export const credentialPoolResources = {
       turnOff: "إيقاف",
       edit: "تعديل",
       rename: "إعادة تسمية",
+      signInAgain: "تسجيل الدخول من جديد",
       signIn: "تسجيل الدخول",
       label: "إجراءات {{label}}",
       moveUp: "تحريك لأعلى",
@@ -1001,11 +1056,19 @@ export const credentialPoolResources = {
       remove: "إزالة",
     },
     remove: {
+      copyMessage:
+        "تتم إزالة {{label}} وحذف مجلد تسجيل الدخول الخاص به من هذا الكمبيوتر. لا يؤدي ذلك إلى تسجيل خروجك من {{provider}}.",
       cliMessage: "أزل هذا الاتصال من Amble. يبقى تسجيل الدخول وملفات المحادثات على هذا الحاسوب.",
       title: "إزالة {{label}}؟",
       message:
         "يحذف هذا تسجيل الدخول أو المفتاح المحفوظ لـ {{label}} من هذا الكمبيوتر. لا يسجّل خروجك من {{provider}}.",
       confirm: "إزالة",
+    },
+    unfinished: {
+      title: "لم يكتمل تسجيل الدخول",
+      message: "هل تريد حذف هذا الحساب الجديد؟ سيتم حذف مجلد تسجيل الدخول الخاص به.",
+      confirm: "حذف",
+      keep: "إبقاء",
     },
     rotation: {
       label: "التبديل لـ {{provider}}",
@@ -1146,6 +1209,7 @@ export const credentialPoolResources = {
       turnOff: "オフにする",
       edit: "編集",
       rename: "名前を変更",
+      signInAgain: "もう一度サインイン",
       signIn: "サインイン",
       label: "{{label}} の操作",
       moveUp: "上へ移動",
@@ -1155,12 +1219,20 @@ export const credentialPoolResources = {
       remove: "削除",
     },
     remove: {
+      copyMessage:
+        "{{label}} を削除し、このコンピューター上のサインインフォルダーも削除します。{{provider}} からはサインアウトしません。",
       cliMessage:
         "この接続を Amble から削除します。サインインと会話ファイルはこのコンピューターに残ります。",
       title: "{{label}} を削除しますか？",
       message:
         "{{label}} の保存済みログインまたはキーをこのコンピューターから削除します。{{provider}} からはサインアウトしません。",
       confirm: "削除",
+    },
+    unfinished: {
+      title: "サインインが完了していません",
+      message: "この新しいアカウントを削除しますか？サインインフォルダーも削除されます。",
+      confirm: "削除",
+      keep: "残す",
     },
     rotation: {
       label: "{{provider}} の切り替え方法",
@@ -1307,6 +1379,7 @@ export const credentialPoolResources = {
       turnOff: "끄기",
       edit: "편집",
       rename: "이름 바꾸기",
+      signInAgain: "다시 로그인",
       signIn: "로그인",
       label: "{{label}} 작업",
       moveUp: "위로 이동",
@@ -1316,11 +1389,19 @@ export const credentialPoolResources = {
       remove: "제거",
     },
     remove: {
+      copyMessage:
+        "{{label}}을(를) 삭제하고 이 컴퓨터의 로그인 폴더도 삭제합니다. {{provider}}에서 로그아웃되지는 않습니다.",
       cliMessage: "Amble에서 이 연결을 제거합니다. 로그인과 대화 파일은 이 컴퓨터에 남습니다.",
       title: "{{label}}을(를) 제거할까요?",
       message:
         "이 컴퓨터에서 {{label}}의 저장된 로그인 또는 키를 삭제합니다. {{provider}}에서 로그아웃되지는 않습니다.",
       confirm: "제거",
+    },
+    unfinished: {
+      title: "로그인이 끝나지 않았습니다",
+      message: "이 새 계정을 삭제할까요? 로그인 폴더도 삭제됩니다.",
+      confirm: "삭제",
+      keep: "유지",
     },
     rotation: {
       label: "{{provider}} 전환 방식",
@@ -1462,6 +1543,7 @@ export const credentialPoolResources = {
       turnOff: "关闭",
       edit: "编辑",
       rename: "重命名",
+      signInAgain: "重新登录",
       signIn: "登录",
       label: "{{label}} 的操作",
       moveUp: "上移",
@@ -1471,10 +1553,18 @@ export const credentialPoolResources = {
       remove: "移除",
     },
     remove: {
+      copyMessage:
+        "将移除 {{label}}，并删除它在此电脑上的登录文件夹。这不会让您退出 {{provider}}。",
       cliMessage: "从 Amble 中移除此连接。其登录信息和对话文件仍保留在这台电脑上。",
       title: "移除 {{label}}？",
       message: "这会从这台电脑删除 {{label}} 已保存的登录或密钥，不会让你退出 {{provider}}。",
       confirm: "移除",
+    },
+    unfinished: {
+      title: "登录未完成",
+      message: "删除这个新账户？它的登录文件夹将被删除。",
+      confirm: "删除",
+      keep: "保留",
     },
     rotation: {
       label: "{{provider}} 的轮换方式",

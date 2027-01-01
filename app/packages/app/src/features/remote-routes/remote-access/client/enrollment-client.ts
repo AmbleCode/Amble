@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { RemotePermissionsSchema } from "@getpaseo/protocol/remote-access";
+import {
+  ReceivedPermissionsSchema,
+  RemotePermissionsSchema,
+} from "@getpaseo/protocol/remote-access";
+import { isSameInvitationGrant } from "@getpaseo/protocol/invitation-permissions";
 import { OwnerAccountEnrollmentSchema } from "@getpaseo/protocol/remote-access";
 import type { OwnerOverlayOffer, RemoteOffer } from "@getpaseo/protocol/remote-access";
 import { DeveloperScopeSchema } from "@getpaseo/protocol/developer-access";
@@ -133,7 +137,7 @@ export function createOwnerEnrollmentClient(deps: {
             principalId: z.string().min(1).max(200),
             label: z.string().max(80),
             credential: z.string().min(1).max(128),
-            permissions: RemotePermissionsSchema,
+            permissions: ReceivedPermissionsSchema,
             developer: DeveloperScopeSchema.optional(),
           })
           .parse(
@@ -148,10 +152,7 @@ export function createOwnerEnrollmentClient(deps: {
         // an owner, even when the permission sets happen to match.
         if (result.developer) throw new Error("OWNER_PERMISSION_DENIED");
         const { developer: _rejectedScope, ...grant } = result;
-        if (
-          JSON.stringify([...grant.permissions].sort()) !==
-          JSON.stringify([...invitation.permissions].sort())
-        )
+        if (!isSameInvitationGrant(grant.permissions, invitation.permissions))
           throw new Error("OWNER_PERMISSION_DENIED");
         await saveOwnerRecord({ ...grant, accountPaired: false, offer: invitation.offer });
         await closeRemotePreviewsForHost(invitation.offer.serverId);

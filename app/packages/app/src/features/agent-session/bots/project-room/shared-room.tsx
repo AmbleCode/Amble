@@ -197,6 +197,8 @@ function MemberStrip({
     <View style={styles.members} testID="bot-shared-members" accessibilityRole="list">
       {model.members.map((member) => {
         const status = statusFor(model.statuses, member.botId);
+        const live = model.statuses.find((row) => row.botId === member.botId);
+        const runToken = live?.runToken;
         return (
           <View
             key={member.botId}
@@ -209,11 +211,23 @@ function MemberStrip({
             </Text>
             <View testID={`bot-shared-status-${member.botId}`}>
               <StatusBadge
-                label={statusText(t, status)}
-                variant={STATUS_VARIANTS[status]}
+                label={live?.needsYou ? tx(t, "statusNeedsYou") : statusText(t, status)}
+                variant={live?.needsYou ? "warning" : STATUS_VARIANTS[status]}
                 size="xs"
               />
             </View>
+            {runToken ? (
+              <Button
+                size="sm"
+                variant="ghost"
+                onPress={() => model.stop(member.botId, runToken)}
+                disabled={model.stoppingBotId !== null}
+                accessibilityLabel={tx(t, "stopBot", { name: member.name })}
+                testID={`bot-shared-stop-${member.botId}`}
+              >
+                {tx(t, "stop")}
+              </Button>
+            ) : null}
           </View>
         );
       })}
@@ -321,6 +335,11 @@ export function BotsSharedRoomPanel({
         ) : null}
         <Failure model={model} t={t} />
         <MemberStrip model={model} t={t} />
+        {model.stopFailed ? (
+          <Text style={styles.error} accessibilityRole="alert">
+            {tx(t, "stopError")}
+          </Text>
+        ) : null}
         {model.phase === "ready" && shownEntries.length === 0 ? (
           <Text style={styles.hint}>{tx(t, "empty")}</Text>
         ) : null}

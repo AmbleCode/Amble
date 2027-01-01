@@ -28,6 +28,7 @@ import {
   WorkspaceRegistryStorageError,
 } from "./workspace-registry-storage.js";
 import { writeJsonFileAtomic, type AtomicWriteOptions } from "./atomic-file.js";
+import { fileSignature, type RecordDatabase } from "./record-database/index.js";
 import { applyRecordPatch } from "./record-patch.js";
 import { areEquivalentPaths } from "../utils/path.js";
 import {
@@ -1180,6 +1181,7 @@ export class FileBackedWorkspaceRegistry
   private readonly deferredWaiters = new Map<string, Set<() => void>>();
 
   private readonly legacyFilePath: string | null;
+  private readonly recordDatabase: RecordDatabase | undefined;
 
   /**
    * `filePath` is `workspaces.v2.json`. `legacyFilePath` is the `workspaces.json` it replaces,
@@ -1195,16 +1197,25 @@ export class FileBackedWorkspaceRegistry
         records: readonly PersistedWorkspaceRecord[],
         options?: AtomicWriteOptions,
       ) => Promise<void>;
+      recordDatabase?: RecordDatabase;
     },
   ) {
+    const recordDatabase = options?.recordDatabase;
+    const writeFile = options?.writeRecords ?? writeJsonFileAtomic;
     super({
       filePath,
       logger,
       schema: PersistedWorkspaceRecordSchema,
       getId: (record) => record.workspaceId,
       component: "workspaces",
-      writeRecords: options?.writeRecords,
+      writeRecords: recordDatabase
+        ? async (target, records, writeOptions) => {
+            await writeFile(target, records, writeOptions);
+            recordDatabase.writeWorkspaces(await fileSignature(target), records);
+          }
+        : options?.writeRecords,
     });
+    this.recordDatabase = recordDatabase;
     this.legacyFilePath = options?.legacyFilePath ?? null;
   }
 
@@ -1215,14 +1226,28 @@ export class FileBackedWorkspaceRegistry
     });
   }
 
-  protected override readStoredRecords(): Promise<StoredRecords<PersistedWorkspaceRecord>> {
-    return loadWorkspaceRecords({
+  protected override async readStoredRecords(): Promise<StoredRecords<PersistedWorkspaceRecord>> {
+    // Before the read, so a file changed in between is read again next time.
+    const signature = this.recordDatabase ? await fileSignature(this.filePath) : null;
+    const copy = signature ? this.recordDatabase?.readWorkspaces(signature) : null;
+    const parsed = copy
+      ? z.array(PersistedWorkspaceRecordSchema).safeParse(copy)
+      : { success: false as const };
+    if (parsed.success) {
+      return { records: parsed.data, skipped: [], invalid: null, unparsed: false };
+    }
+    const stored = await loadWorkspaceRecords({
       filePath: this.filePath,
       legacyFilePath: this.legacyFilePath,
       schema: PersistedWorkspaceRecordSchema,
       writeRecords: this.writeRecords,
       logger: this.logger,
     });
+    // A damaged file is always read itself, so it is handled as it was.
+    if (signature && !stored.unparsed && stored.skipped.length === 0) {
+      this.recordDatabase?.writeWorkspaces(signature, stored.records);
+    }
+    return stored;
   }
 
   subscribeToMutations(

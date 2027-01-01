@@ -105,4 +105,22 @@ describe("Reports inbox store", () => {
       expect(await readFile(file, "utf8")).toBe(content);
     },
   );
+
+  test("deleting one report keeps the others and answers the feed's new counts", async () => {
+    const store = make();
+    const first = (await store.post({ feed: "News", title: "First", body: "a" })) as {
+      report: { id: string };
+    };
+    await store.post({ feed: "News", title: "Second", body: "b" });
+
+    const deleted = await store.deleteReport(first.report.id);
+
+    expect(deleted).toMatchObject({ type: "report-feed", feed: { total: 1, unread: 1 } });
+    await expect(store.getReport(first.report.id)).rejects.toMatchObject({
+      code: "BOT_REPORTS_NOT_FOUND",
+    });
+    await expect(store.deleteReport(first.report.id)).rejects.toMatchObject({
+      code: "BOT_REPORTS_NOT_FOUND",
+    });
+  });
 });

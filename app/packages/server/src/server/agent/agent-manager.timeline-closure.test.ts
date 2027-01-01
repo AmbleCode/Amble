@@ -83,7 +83,7 @@ async function harness() {
     workspaceId: "keep-workspace",
     labels: {
       example: "keep",
-      "lyre.chat.visibility": '{"visible":false,"changeId":"memory-fixture"}',
+      "amble.chat.visibility": '{"visible":false,"changeId":"memory-fixture"}',
     },
     initialTitle: "Keep history",
   });

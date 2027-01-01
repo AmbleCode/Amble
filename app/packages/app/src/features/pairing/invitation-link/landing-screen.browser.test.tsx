@@ -81,14 +81,12 @@ test("relay link landing renders the browser and desktop choices in a real brows
     await expect.element(page.getByRole("button", { name: "Download Amble" })).toBeVisible();
     await act(async () => page.getByRole("button", { name: "Download Amble" }).click());
     expect(onOpenDownload).toHaveBeenCalledExactlyOnceWith(
-      "https://github.com/AmbleCode/amble-releases/releases/latest/download/Amble-Setup.exe",
+      "https://github.com/AmbleCode/Amble/releases/latest/download/Amble-Setup.exe",
     );
     await act(async () =>
       page.getByRole("button", { name: "All downloads and release notes" }).click(),
     );
-    expect(onOpenDownload).toHaveBeenLastCalledWith(
-      "https://github.com/AmbleCode/amble-releases/releases",
-    );
+    expect(onOpenDownload).toHaveBeenLastCalledWith("https://github.com/AmbleCode/Amble/releases");
     expect(onOpenDownload).toHaveBeenCalledTimes(2);
     expect(onOpenDownload.mock.calls.every(([url]) => !url.includes(fragment))).toBe(true);
     // The payload never renders as page text.
@@ -105,7 +103,7 @@ test("relay link landing renders the browser and desktop choices in a real brows
 
     await act(async () => page.getByTestId("relay-link-open-app").click());
     expect(onOpenDesktop).toHaveBeenCalledExactlyOnceWith(
-      `lyre://pair#offer=${fragment.split("=")[1]}`,
+      `amble://pair#offer=${fragment.split("=")[1]}`,
     );
   } finally {
     await act(async () => root.unmount());
@@ -134,7 +132,9 @@ test("relay link landing shows an honest error for a missing invitation", async 
         />,
       ),
     );
-    await expect.element(page.getByRole("alert")).toHaveTextContent("RELAY_LINK_INVALID");
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("This invitation link is missing or invalid");
   } finally {
     await act(async () => root.unmount());
     container.remove();

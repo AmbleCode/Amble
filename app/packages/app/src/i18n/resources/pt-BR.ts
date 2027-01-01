@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { heldQueueResources } from "./held-queue";
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { pluginSettings } from "./plugin-settings";
@@ -297,7 +298,6 @@ export const ptBR: TranslationResources = {
     attachments: {
       addImage: "Adicionar imagem",
       pasteImage: "Colar imagem",
-      showPastedText: "Mostrar na caixa de texto",
       addFile: "Enviar arquivo",
       addIssueOrPr: "Adicionar issue ou PR",
       addIssueOrPr_mr: "Adicionar issue ou MR",
@@ -1104,6 +1104,21 @@ export const ptBR: TranslationResources = {
           pending: "Fazendo push...",
           success: "Push concluído",
         },
+        pullRebase: {
+          label: "Pull (rebase)",
+          pending: "Fazendo pull...",
+          success: "Pull concluído",
+        },
+        forcePush: {
+          label: "Forçar push",
+          pending: "Fazendo push...",
+          success: "Push concluído",
+        },
+        commitAndPush: {
+          label: "Commit e push",
+          pending: "Fazendo commit e push...",
+          success: "Commit e push concluídos",
+        },
         pullAndPush: {
           label: "Pull e push",
           pending: "Fazendo pull e push...",
@@ -1171,6 +1186,7 @@ export const ptBR: TranslationResources = {
           pushNothing: "Push não está disponível porque não há nada novo para enviar",
           pushUpstreamGone:
             "Push não está disponível porque a branch que esta branch acompanha não existe mais",
+          forcePushUnpublished: "Publique a branch antes de forçar o push.",
           pullAndPushNoRemote:
             "Pull e push não estão disponíveis aqui porque esta branch ainda não está conectada a um remoto",
           pullAndPushDirty:
@@ -1218,6 +1234,8 @@ export const ptBR: TranslationResources = {
           failedCommit: "Falha ao fazer commit",
           failedPull: "Falha ao fazer pull",
           failedPush: "Falha ao fazer push",
+          failedForcePush: "Falha ao forçar o push",
+          failedCommitAndPush: "Falha no commit e push",
           failedPullAndPush: "Falha ao fazer pull e push",
           failedCreatePr: "Falha ao criar PR",
           failedMergePr: "Falha ao fazer merge da PR",
@@ -2239,16 +2257,46 @@ export const ptBR: TranslationResources = {
   },
   devices: {
     title: "Dispositivos",
-    waysToConnect: "Formas de conexão",
+    waysToConnect: "Adicionar uma conexão",
     addDevice: {
       title: "Adicionar um dispositivo",
-      hint: "Escolha Acesso total ou apenas apps compartilhados e envie um convite.",
+      hint: "Escolha o que ele pode fazer e envie um convite.",
     },
     docs: "Docs",
     docsAccessibility: "Abrir documentação de conectividade",
     relay: {
       title: "Relay",
       hint: "Sem configuração, criptografia de ponta a ponta, escaneie um código QR",
+      switchLabel: "Relay ativado",
+      offTitle: "Desativar o Relay?",
+      offMessage: "Os dispositivos conectados pelo Relay, inclusive este, serão desconectados.",
+      offAction: "Desativar",
+      state: {
+        off: "Desativado",
+        connected: "Conectado",
+        connecting: "Conectando...",
+        reconnecting: "Reconectando...",
+        error: "Não foi possível conectar",
+      },
+      webAccessOff: "O acesso pela web está desativado neste computador",
+      setBy: "Definido por {{source}}",
+      refresh: "Atualizar",
+      disconnectCount: "Dispositivos conectados pelo Relay que serão desconectados: {{count}}",
+      includesThisDevice: "Isso inclui este dispositivo.",
+      moveTitle: "Mudar para outro relay?",
+      moveMessage: "Dispositivos salvos podem precisar de um novo link de convite.",
+      moveAction: "Mudar",
+      server: {
+        title: "Servidor de relay",
+        default: "Padrão",
+        custom: "Personalizado",
+        defaultHint: "O relay hospedado pela Amble.",
+        address: "Endereço do relay",
+        preview: "O computador usará {{url}}",
+        noTls: "Este endereço não usa TLS.",
+        separate: "Endereço diferente para outros dispositivos",
+        publicAddress: "Endereço para outros dispositivos",
+      },
     },
     tailscale: {
       hint: "Conexão direta pela sua tailnet, digite um endereço",
@@ -2408,7 +2456,7 @@ export const ptBR: TranslationResources = {
     },
     incorrectPassword: {
       title: "Senha incorreta",
-      description: "A senha salva foi recusada por este host.",
+      description: "A senha está incorreta. Confira e tente novamente.",
     },
     updateRequired: {
       title: "Atualize o Amble para conectar",
@@ -2677,6 +2725,7 @@ export const ptBR: TranslationResources = {
     pillLabelWorking: "{{count}} em execução",
     pillLabelWaiting: "{{count}} aguardando",
     pillLabelFailed: "{{count}} com falha",
+    waitingForYou: "Esperando por você",
     pillLabelNeedsInputOne: "1 precisa de resposta",
     pillLabelNeedsInputMany: "{{count}} precisam de resposta",
     pillLabelReadyToReview: "{{count}} para revisar",
@@ -2716,6 +2765,7 @@ export const ptBR: TranslationResources = {
           image: "Imagem",
           source: "Fonte",
           video: "Vídeo",
+          audio: "Áudio",
         },
       },
       directoryMissing: "Diretório do workspace não encontrado.",
@@ -2743,6 +2793,7 @@ export const ptBR: TranslationResources = {
         preservedDescription: "A cópia aberta foi preservada.",
         conflictDescription: "O conteúdo local foi preservado. Escolha qual versão manter.",
         overwrite: "Sobrescrever",
+        keepBoth: "Manter ambos",
         reload: "Recarregar",
         reloadTitle: "Recarregar do disco?",
         reloadMessage: "Suas alterações locais serão perdidas.",
@@ -3045,6 +3096,13 @@ export const ptBR: TranslationResources = {
         empty:
           "Os plugins instalados aparecem aqui para que você possa silenciá-los individualmente",
       },
+      hidePreviews: {
+        label: "Ocultar prévias de notificações",
+        description:
+          "Os alertas do celular e do navegador não mostram mensagens, comandos ou caminhos",
+      },
+      legacyHidePreviewsHostTitle: "Atualize o computador para ocultar prévias",
+      legacyHidePreviewsHostHint: "Um computador desatualizado ainda envia as prévias completas",
       legacyHostTitle: "Atualize o host para preferências de push",
       legacyHostHint:
         "Atualize os hosts conectados para sincronizar as preferências de notificações push deste dispositivo",
@@ -3117,6 +3175,7 @@ export const ptBR: TranslationResources = {
       language: "Idioma",
       languagePlaceholder: "Detecção automática",
       setBy: "Definido por {{name}}",
+      setByEnvironment: "Definido por uma variável de ambiente neste computador",
       unknownProvider: "Atualize o app para configurar {{provider}}",
       sites: {
         dictationStt: "Fala para texto",
@@ -3254,6 +3313,10 @@ export const ptBR: TranslationResources = {
           steer: "Orientar",
           queue: "Fila",
         },
+      },
+      bangCommands: {
+        label: "Executar comandos !",
+        hint: "Perguntar se deve executar no computador uma mensagem que começa com ! em vez de enviá-la.",
       },
       sendShortcut: {
         label: "Atalho de envio",
@@ -3526,6 +3589,7 @@ export const ptBR: TranslationResources = {
         moveTabRight: "Mover aba para a direita",
         moveTabUp: "Mover aba para cima",
         moveTabDown: "Mover aba para baixo",
+        toggleMaximizePane: "Maximizar ou restaurar painel",
         closePane: "Fechar painel",
         newTerminal: "Novo terminal",
         searchFiles: "Pesquisar arquivos",
@@ -3655,6 +3719,12 @@ export const ptBR: TranslationResources = {
         ssh: "SSH",
         direct: "Direto",
         routed: "Via",
+        localOwner: "Link local do proprietário",
+        localApp: "Link local do app",
+      },
+      connectionHints: {
+        localOwner: "Privado da sua conta de usuário",
+        localApp: "Conexão local padrão do Amble",
       },
       connections: {
         title: "Conexões",
@@ -3671,7 +3741,7 @@ export const ptBR: TranslationResources = {
       skills: {
         ...en.settings.host.skills,
         sectionTitle: "Skills de orquestração",
-        title: "Skills de orquestração",
+        title: "Ferramentas e instruções",
         description: "Ensine seus agentes a usar as ferramentas do Amble",
         updateAvailable: "Atualização disponível",
         updateTitle: "Atualizar Amble skills?",
@@ -3740,6 +3810,10 @@ export const ptBR: TranslationResources = {
           accessibilityLabel: "Ativar ferramentas",
           updateFailed: "Não foi possível atualizar as ferramentas.",
         },
+        defaultSystemPrompt: {
+          title: "Prompt do sistema padrão",
+          hint: "Informa aos agentes que estão sendo executados no Amble e quais recursos do Amble estão ativados",
+        },
         systemPrompt: {
           title: "Prompt do sistema",
           hint: "Adiciona um prompt do sistema a todos os agentes",
@@ -3754,6 +3828,11 @@ export const ptBR: TranslationResources = {
       },
       agents: {
         unavailable: "Conecte-se a este host para gerenciar agentes",
+        keepRunning: {
+          title: "Manter agentes em execução ao reiniciar",
+          info: "Agentes do Claude que estão trabalhando continuam enquanto o host reinicia ou atualiza, ou após uma falha. Parar o host os encerra. Desativado por padrão.",
+          hint: "Somente Claude. Reiniciar não os interrompe.",
+        },
         resumeOnStartup: {
           title: "Retomar agentes após reiniciar",
           info: "Reabre os agentes que estavam trabalhando quando o host parou e envia a mensagem de retomada. Aplica-se após reinicializações normais e falhas.",
@@ -3884,24 +3963,24 @@ export const ptBR: TranslationResources = {
           unableToReconnectTitle: "Não foi possível reconectar",
           unableToReconnectMessage:
             "{{name}} não voltou a ficar online. Verifique se ele reiniciou.",
-          unavailableTitle: "Host indisponível",
+          unavailableTitle: "Daemon indisponível",
           unavailableMessage:
-            "Este host não está conectado. Aguarde até ele ficar online antes de reiniciar.",
-          offlineTitle: "Host offline",
+            "Este daemon não está conectado. Aguarde até ele ficar online antes de reiniciar.",
+          offlineTitle: "Daemon offline",
           offlineMessage:
-            "Este host está offline. O Amble reconecta automaticamente. Aguarde ele voltar a ficar online antes de reiniciar.",
+            "Este daemon está offline. O Amble reconecta automaticamente; aguarde ele voltar a ficar online antes de reiniciar.",
           requestFailedTitle: "Erro",
           requestFailedMessage:
-            "Falha ao enviar a solicitação de reinício. O Amble reconecta automaticamente. Tente novamente quando o host aparecer como online.",
+            "Falha ao enviar a solicitação de reinício. O Amble reconecta automaticamente; tente novamente quando o daemon aparecer como online.",
           closeTerminals: "Reiniciar e fechar terminais",
-          closeTerminalsHint: "Reinicia e também fecha todos os terminais abertos neste host.",
+          closeTerminalsHint: "Também fecha todos os terminais que o daemon está executando.",
           closeTerminalsConfirmMessage:
             "Isso reiniciará o daemon e fechará todos os terminais dele, encerrando os programas que rodam neles. O app vai se reconectar automaticamente.",
           dialogFailedMessage: "Não foi possível abrir o diálogo de confirmação de reinício.",
         },
         update: {
           desktopManagedHint:
-            "Este daemon é gerenciado pelo Amble Desktop. Atualize o Amble Desktop no host.",
+            "Este daemon é gerenciado pelo Amble Desktop. Atualize o Amble Desktop nesse computador.",
           title: "Atualizar daemon",
           hint: "Atualiza o daemon para a versão mais recente e o reinicia",
           confirm: "Atualizar",
@@ -3916,12 +3995,12 @@ export const ptBR: TranslationResources = {
           unableToReconnectTitle: "Não foi possível reconectar",
           unableToReconnectMessage:
             "{{name}} não voltou a ficar online após a atualização. Verifique se o daemon reiniciou.",
-          unavailableTitle: "Host indisponível",
+          unavailableTitle: "Daemon indisponível",
           unavailableMessage:
-            "Este host não está conectado. Aguarde até ele ficar online antes de atualizar.",
-          offlineTitle: "Host offline",
+            "Este daemon não está conectado. Aguarde até ele ficar online antes de atualizar.",
+          offlineTitle: "Daemon offline",
           offlineMessage:
-            "Este host está offline. Aguarde até ele voltar a ficar online antes de atualizar.",
+            "Este daemon está offline. Aguarde até ele voltar a ficar online antes de atualizar.",
           requestFailedTitle: "Falha na atualização",
           requestFailedMessage: "Falha ao atualizar o daemon: {{error}}",
           dialogFailedMessage: "Não foi possível abrir o diálogo de confirmação da atualização.",
@@ -3969,6 +4048,66 @@ export const ptBR: TranslationResources = {
       loading: "Carregando...",
       addErrorTitle: "Não foi possível adicionar provedor",
       updateErrorTitle: "Não foi possível atualizar provedor",
+      addKind: {
+        providersTab: "Provedores",
+        registry: "Do registro",
+        registryHint: "Agentes de código e hospedados",
+        duplicate: "Duplicar um provedor",
+        duplicateHint: "Nome e ajustes próprios, ex.: outra conta",
+        localModels: "Modelos locais",
+        customCommand: "Comando personalizado",
+        customCommandHint: "Qualquer agente que fale ACP",
+      },
+      customCommand: {
+        namePlaceholder: "Meu agente",
+        commandHint: "Inicia um agente que fala ACP",
+        problems: {
+          unclosedQuote: "Feche as aspas",
+          emptyArgument: "Remova as aspas vazias",
+          homePath: "Use o caminho completo. ~ não é expandido",
+          assignment: "Comece pelo programa, não NAME=value",
+        },
+      },
+      instance: {
+        copiesTitle: "Cópias de provedores",
+        saveField: "Salvar {{label}}",
+        clear: "Limpar",
+        clearField: "Limpar {{label}}",
+        secretSaved: "Salvo",
+        notSet: "Não definido",
+        settings: "Configurações",
+        name: "Nome",
+        description: "Descrição",
+        optional: "Opcional",
+        namePlaceholder: "ex.: Trabalho",
+        signInTitle: "Entrar pelo terminal",
+        command: "comando",
+        copySignInCommand: "Copiar comando de login",
+        duplicate: "Duplicar",
+        duplicateHint: "Outra cópia com configurações e login próprios",
+        duplicateProvider: "Duplicar um provedor",
+        base: "Provedor",
+        separateFolder: "Pasta separada",
+        separateFolderHint: "Login e sessões próprios, quando o provedor oferece suporte",
+        create: "Criar",
+        advanced: "Avançado",
+        advancedHint: "Lido do config.json",
+        on: "Ativado",
+        off: "Desativado",
+        launchCommand: "Comando de inicialização",
+        defaultValue: "Padrão",
+        environment: "Variáveis de ambiente",
+        none: "Nenhuma",
+        removeHint: "Exclui junto com a pasta e as chaves salvas",
+        removeMessage:
+          "Isso exclui o provedor, a pasta separada e as chaves salvas. Não é possível desfazer.",
+        copyLabel: "Criar uma cópia",
+        secretRequiredTitle: "{{field}} obrigatório",
+        secretRequiredDescription: "Informe {{field}} nas configurações abaixo para concluir.",
+        removeHintWithoutFolder: "Exclui junto com as chaves salvas",
+        removeMessageWithoutFolder:
+          "Isso exclui o provedor e suas chaves salvas. Não pode ser desfeito.",
+      },
       actions: {
         menu: "{{name}} actions",
         remove: "Remove provider",
@@ -4180,6 +4319,7 @@ export const ptBR: TranslationResources = {
     noProviders: "Nenhum provedor de túnel disponível.",
     retry: "Tentar novamente",
   },
+  hostedConnector: hostedConnector["pt-BR"],
   mcpServer: mcpServer["pt-BR"],
 
   publicLinks: publicLinkResources["pt-BR"],
@@ -4201,7 +4341,7 @@ export const ptBR: TranslationResources = {
       },
       pairDevice: {
         title: "Parear dispositivo",
-        description: "Conecte seu celular a este daemon",
+        description: "Conecte seu celular a este computador",
       },
     },
   },

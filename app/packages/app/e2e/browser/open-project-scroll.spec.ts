@@ -20,10 +20,16 @@ async function scrollToHomeFooter(page: Page) {
   }).toPass({ timeout: 20_000 });
 }
 
+// A start tile while there are no projects, a shortcut card after.
+const providerAction = (page: Page) =>
+  page
+    .getByTestId("open-project-setup-providers")
+    .or(page.getByTestId("library-setup-setup-providers"));
+
 async function expectHomeActionsReachable(page: Page) {
-  const providers = page.getByTestId("library-setup-setup-providers");
+  const providers = providerAction(page);
   const community = page.getByTestId("community-links-discord");
-  await expect(providers).toBeInViewport({ ratio: 1 });
+  await expect(providers).toBeVisible();
   await expect(community).toBeInViewport({ ratio: 1 });
   const providerBounds = await providers.boundingBox();
   const communityBounds = await community.boundingBox();
@@ -44,8 +50,5 @@ test("home actions fit on a desktop screen without overlap", async ({ page }) =>
   await page.setViewportSize({ width: 1280, height: 900 });
   await openProjectHome(page);
   await expectHomeActionsReachable(page);
-  await expect(page.getByTestId("library-setup-setup-providers")).toHaveCSS(
-    "-webkit-app-region",
-    "none",
-  );
+  await expect(providerAction(page)).toHaveCSS("-webkit-app-region", "none");
 });

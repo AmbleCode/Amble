@@ -1481,7 +1481,6 @@ function CloudWakeStatus({
 }
 
 function CloudUsage({ state, model }: { state: CloudComputersState; model: CloudComputersModel }) {
-  const { t } = useTranslation();
   const size = useIsCompactFormFactor() ? "md" : "sm";
   const usage = state.data!.usage;
   const cents = cloudBudgetCents(state.budgetText);
@@ -1560,7 +1559,6 @@ function CloudUsage({ state, model }: { state: CloudComputersState; model: Cloud
               </Button>
             </View>
           </SettingsRow>
-          <SettingsRow label={t("ambleCloud.botsLabel")} hint={t("ambleCloud.botsHint")} />
         </SettingsCollapsibleRow>
       </SettingsPlainRows>
     </SettingsSection>

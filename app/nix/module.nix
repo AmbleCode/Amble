@@ -231,6 +231,8 @@ in
       '';
 
       environment = {
+        # This service is configured through the PASEO_ names below.
+        AMBLE_INHERIT_PASEO_ENV = "1";
         PASEO_HOME = cfg.dataDir;
         PASEO_LISTEN = "${cfg.listenAddress}:${toString cfg.port}";
       } // lib.optionalAttrs cfg.inheritUserEnvironment (

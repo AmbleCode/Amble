@@ -1,3 +1,4 @@
+import { resolveHomeFolder } from "../../../server/home-folder.js";
 import { existsSync, rmSync } from "node:fs";
 import path from "node:path";
 import { DIRECT_KEY_SOURCES } from "@getpaseo/protocol/direct-key-sources";
@@ -99,7 +100,10 @@ export function poolAccountHome(
   native: "claude" | "codex",
   entryId: string,
 ): string {
-  return path.join(paseoHome, `${native}-accounts`, `${POOL_ACCOUNT_PREFIX}${entryId}`);
+  return path.join(
+    resolveHomeFolder(paseoHome, `${native}-accounts`),
+    `${POOL_ACCOUNT_PREFIX}${entryId}`,
+  );
 }
 
 /** Delete the token files of a projected login, keeping the CLI's own session files. */
@@ -346,7 +350,7 @@ export function projectPool(deps: ProjectionDeps & { now?: () => number }): Proj
     deps.store.patch({ removeProviders: stale });
     for (const id of stale) {
       for (const native of ["claude", "codex"] as const) {
-        const home = path.join(deps.paseoHome, `${native}-accounts`, id);
+        const home = path.join(resolveHomeFolder(deps.paseoHome, `${native}-accounts`), id);
         if (id.startsWith(POOL_ACCOUNT_PREFIX) && existsSync(home))
           rmSync(home, { recursive: true, force: true });
       }

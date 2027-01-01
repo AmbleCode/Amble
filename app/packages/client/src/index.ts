@@ -95,6 +95,8 @@ import type {
 } from "@getpaseo/protocol/messages";
 import { DaemonClient, type CreateAgentRequestOptions } from "./daemon-client.js";
 export { DaemonRpcError } from "./daemon-client.js";
+export type { DaemonRelayConfigInput, DaemonRelayConfigResult } from "./daemon-client.js";
+export type { DaemonRelayStatus } from "@getpaseo/protocol/messages";
 export {
   AgentQueueCollection,
   ARCHIVE_HEAD_LIMIT,

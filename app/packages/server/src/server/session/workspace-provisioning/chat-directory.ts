@@ -1,3 +1,4 @@
+import { resolveHomeFolder } from "../../home-folder.js";
 import { lstat, mkdir, realpath, rmdir } from "node:fs/promises";
 import { isAbsolute, join } from "node:path";
 
@@ -12,7 +13,7 @@ export async function provisionChatDirectory<T>(
   isRegistered: (cwd: string) => Promise<boolean>,
 ): Promise<T> {
   if (!isAbsolute(paseoHome)) throw new Error("CHAT_WORKSPACE_CREATE_FAILED");
-  const root = join(await realpath(paseoHome), "chat-workspaces");
+  const root = resolveHomeFolder(await realpath(paseoHome), "chat-workspaces");
   const previous = pending.get(root) ?? Promise.resolve();
   const operation = previous
     .catch(() => {})

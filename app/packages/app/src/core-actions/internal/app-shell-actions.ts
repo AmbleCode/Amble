@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "expo-router";
 import { useActionHandler, useActionRegistry } from "@/actions";
+import { openLatestBotChat } from "@/features/agent-session/bots/bot-extras/open-latest-chat";
 import { getDisplayPlatform, useKeybindings } from "@/keyboard";
 import { useOpenAddProject } from "@/hooks/use-open-add-project";
 import { useSettingsCoversWorkspace } from "@/navigation/settings-presentation/covers-workspace";
@@ -75,6 +76,9 @@ export function useAppShellActions({
     },
     toggleAgentList,
     cycleTheme,
+    openLatestBotChat: () => {
+      void openLatestBotChat((route) => router.push(route as Parameters<typeof router.push>[0]));
+    },
     dispatch: (actionId) => actions.dispatch(actionId),
   };
 

@@ -30,13 +30,6 @@
   const canvas = byId("canvas");
   const context = canvas.getContext("2d");
 
-  function option(value, label) {
-    const element = document.createElement("option");
-    element.value = value;
-    element.textContent = label;
-    return element;
-  }
-
   function button(label, onClick) {
     const element = document.createElement("button");
     element.type = "button";
@@ -45,34 +38,24 @@
     return element;
   }
 
-  function currentTarget() {
-    return state.targets.find((target) => target.provider === byId("provider").value);
-  }
-
-  function renderModels(selected) {
-    const target = currentTarget();
-    const models = target ? target.models : [];
-    byId("model").replaceChildren(...models.map((model) => option(model.id, model.label)));
-    if (models.some((model) => model.id === selected)) byId("model").value = selected;
-    renderDestination();
-  }
-
-  function renderDestination() {
-    const target = currentTarget();
-    byId("destination").textContent = target
-      ? `Your question and what is shown above go to ${target.providerLabel}. The model has no tools.`
-      : "";
-  }
-
-  function renderTargets() {
-    const select = byId("provider");
-    const known = [...select.options].map((entry) => entry.value).join("\n");
-    if (known === state.targets.map((target) => target.provider).join("\n")) return;
-    select.replaceChildren(
-      ...state.targets.map((target) => option(target.provider, target.providerLabel)),
-    );
-    if (state.provider) select.value = state.provider;
-    renderModels(state.model);
+  // The choice itself is made in Amble's model picker, which opens over this box.
+  function renderModel() {
+    const target = state.targets.find((entry) => entry.provider === state.provider);
+    const model = target?.models.find((entry) => entry.id === state.model);
+    const effort = state.thinkingOptionId;
+    let label = state.modelsLoading ? "Loading models..." : "Try again";
+    if (model) {
+      label = [target.providerLabel, model.label, effort].filter(Boolean).join(" · ");
+    }
+    byId("model").textContent = label;
+    byId("model").title = model ? `Model: ${label}` : label;
+    byId("model").disabled = Boolean(state.busy) || state.modelsLoading;
+    const problem = NOTICES[state.modelProblem];
+    byId("destination").textContent =
+      problem ||
+      (target
+        ? `Your question and what is shown above go to ${target.providerLabel}. The model has no tools.`
+        : "");
   }
 
   function drawPicture() {
@@ -185,14 +168,19 @@
 
     renderCapture();
     renderMode();
-    renderTargets();
+    renderModel();
+    // For the chat draft there is no question or model, only the picture.
+    byId("form").hidden = state.attach;
+    byId("use-text").hidden = state.attach;
+    byId("attach-row").hidden = !state.attach;
+    byId("attach").disabled = busy || state.capture?.kind !== "picture";
     byId("remove").disabled = busy;
-    byId("send").disabled = busy || !state.capture || !state.targets.length;
+    byId("send").disabled = busy || !state.capture || !state.model;
     byId("send").textContent = state.busy === "sending" ? "Sending..." : "Send";
     byId("answer").hidden = !state.answer;
     byId("answer-text").textContent = state.answer || "";
     placeCard();
-    if (!hadCard && state.capture) byId("question").focus();
+    if (!hadCard && state.capture) byId(state.attach ? "attach" : "question").focus();
   }
 
   function point(event) {
@@ -281,8 +269,12 @@
   byId("window").addEventListener("click", () => choose("window"));
   byId("close").addEventListener("click", () => act({ type: "close" }));
   byId("remove").addEventListener("click", () => act({ type: "remove" }));
+  byId("attach").addEventListener("click", () => act({ type: "attach" }));
   byId("copy").addEventListener("click", () => act({ type: "copy" }));
-  byId("provider").addEventListener("change", () => renderModels(null));
+  byId("model").addEventListener("click", () => {
+    const { x, y, width, height } = byId("model").getBoundingClientRect();
+    act({ type: "pick-model", anchor: { x, y, width, height } });
+  });
   byId("form").addEventListener("submit", (event) => {
     event.preventDefault();
     if (!state?.capture) return;
@@ -295,8 +287,6 @@
       type: "send",
       question,
       ...(state.capture.kind === "text" ? { text: byId("text").value } : {}),
-      provider: byId("provider").value,
-      model: byId("model").value,
     });
   });
   byId("question").addEventListener("keydown", (event) => {

@@ -1,7 +1,9 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { isQuietHoursAt, type QuietHours } from "@getpaseo/protocol/notification-preferences";
 import { writePrivateFileAtomic } from "../../../../server/private-files.js";
 import { PROACTIVITY_TOOL } from "./guidance.js";
+import type { LookLog } from "./look-log.js";
 import type { LookEvery, LookSlot, ProactivitySettings } from "./settings.js";
 
 /** Local-time windows in which a slot's look may start. Outside every window nothing starts. */
@@ -19,9 +21,19 @@ export const LOOK_EVERY_MS: Record<LookEvery, number> = {
   daily: 24 * 60 * 60_000,
 };
 
+/**
+ * The longest a Bot goes without a repeating look while nothing the host can see has changed; it
+ * may still find something in files or on the web. The wake rules (first run, something changed,
+ * settings changed, longest silence) are adapted from core/ruby/wake.py in
+ * AtlasOmnia/ruby-for-hermes at 4c9c5d9, Copyright (c) 2026 Ruby for Hermes contributors, MIT
+ * (legal/licenses/ruby-for-hermes-MIT.txt).
+ */
+export const MAX_QUIET_MS = 3 * 60 * 60_000;
 const TICK_MS = 10 * 60_000;
 /** Bots woken per tick, so a host with many Bots spreads a slot over its window. */
 const PER_TICK = 3;
+/** The ledger entry counting the looks started today, as `<day>=<count>`. */
+const COUNT_KEY = "#today";
 const MAX_LEDGER = 2000;
 export const LOOK_AUDIT_ACTION = "proactive.look";
 export const LOOK_PREFIX = "[PROACTIVE LOOK]";
@@ -38,7 +50,7 @@ export function currentSlot(now: Date): LookSlot | null {
 const dayKey = (now: Date) =>
   `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 
-export function lookPrompt(when: LookSlot | "scheduled"): string {
+export function lookPrompt(when: LookSlot | "scheduled", muted: readonly string[] = []): string {
   return [
     `${LOOK_PREFIX} This is your ${when === "scheduled" ? "scheduled" : when} look. The person is not waiting on you.`,
     `Call ${PROACTIVITY_TOOL} (action "get") first and follow it.`,
@@ -47,6 +59,9 @@ export function lookPrompt(when: LookSlot | "scheduled"): string {
     "suggesting it, so that only their yes is missing. Do not repeat anything they have already heard,",
     "do not nag about an offer they did not answer, and say nothing about topics they cancelled.",
     "If nothing earns a message, end your turn without writing anything.",
+    ...(muted.length
+      ? [`The person asked not to hear about these again for now: ${JSON.stringify(muted)}`]
+      : []),
   ].join("\n");
 }
 
@@ -68,8 +83,15 @@ export interface ProactiveLooksPorts {
     failRun(runId: string, reason: unknown): Promise<void>;
   };
   sendTurn(input: { agentId: string; prompt: string; clientMessageId: string }): Promise<void>;
-  /** True while the person's quiet hours are on. Optional. */
-  inQuietHours?(): boolean;
+  /** The person's quiet hours, or null when none are set. No look starts inside them. */
+  quietHours(): QuietHours | null;
+  /** When the host last saw something happen. Absent means never skip. */
+  lastActivityAt?(): number;
+  /** True when the Bot can look somewhere the host cannot watch (apps, a browser). */
+  hasOutsideSources?(botId: string): Promise<boolean>;
+  mutedTopics?(botId: string): Promise<readonly string[]>;
+  /** The record of recent looks; a failure to write it never stops a look. */
+  log?: Pick<LookLog, "started" | "failed">;
   now(): Date;
   diagnostic(code: string, detail?: Record<string, unknown>): void;
 }
@@ -104,11 +126,18 @@ function isDue(mark: string | undefined, plan: LookPlan, now: Date): boolean {
   return !Number.isFinite(last) || now.getTime() - last >= LOOK_EVERY_MS[plan.every];
 }
 
+/** How many looks have started on `day`. */
+function startedOn(marks: Record<string, string>, day: string): number {
+  const [at, count] = marks[COUNT_KEY]?.split("=") ?? [];
+  return at === day ? Number(count) || 0 : 0;
+}
+
 /**
  * Starts a look on each Bot at most once per day and slot, inside that slot's window, when the
  * person has left looks on. A look is one ordinary turn on the Bot's own conversation, audited and
  * admitted like any other prompt; it needs the person's settings to name the slot and never wakes a
- * Bot that is busy, unauthorized or while the Bots runtime is paused. Quiet hours skip the pass.
+ * Bot that is busy, unauthorized or while the Bots runtime is paused. Quiet hours skip the pass, and
+ * the person's daily limit, when they set one, ends the day's looks across all Bots.
  */
 export function createProactiveLooks(
   ports: ProactiveLooksPorts,
@@ -148,17 +177,47 @@ export function createProactiveLooks(
         initiator: { kind: "agent", sourceId },
         action: LOOK_AUDIT_ACTION,
       });
+      const muted = (await ports.mutedTopics?.(botId)) ?? [];
+      await ports.log
+        ?.started({
+          id: sourceId,
+          agentId: botId,
+          at: ports.now().getTime(),
+          when: plan.slot ?? "scheduled",
+        })
+        .catch(() => undefined);
       await ports.sendTurn({
         agentId: botId,
-        prompt: lookPrompt(plan.slot ?? "scheduled"),
+        prompt: lookPrompt(plan.slot ?? "scheduled", muted),
         clientMessageId: sourceId,
       });
       return true;
     } catch (error) {
       if (auditId) await ports.audit.failRun(auditId, error).catch(() => undefined);
+      await ports.log?.failed(sourceId).catch(() => undefined);
       ports.diagnostic("BOT_PROACTIVE_LOOK_FAILED", { botId });
       return false;
     }
+  }
+
+  /**
+   * True only when all of these hold: the last look was under MAX_QUIET_MS ago and on the same
+   * day, the settings are unchanged, the host saw nothing happen since, and the Bot has no source
+   * the host cannot watch. Anything unknown wakes the Bot.
+   */
+  async function nothingHappened(
+    botId: string,
+    woke: string | undefined,
+    signature: string,
+    now: Date,
+  ): Promise<boolean> {
+    if (!ports.lastActivityAt || !ports.hasOutsideSources || !woke) return false;
+    const [at, day, ...rest] = woke.split("|");
+    const since = Number(at);
+    if (!Number.isFinite(since) || now.getTime() - since >= MAX_QUIET_MS) return false;
+    if (day !== dayKey(now) || rest.join("|") !== signature) return false;
+    if (ports.lastActivityAt() >= since) return false;
+    return !(await ports.hasOutsideSources(botId).catch(() => true));
   }
 
   async function tick(): Promise<number> {
@@ -167,18 +226,35 @@ export function createProactiveLooks(
     let woken = 0;
     try {
       const now = ports.now();
-      if (ports.inQuietHours?.()) return 0;
-      const plan = planFor(await ports.readSettings(), now);
+      const quiet = ports.quietHours();
+      if (quiet && isQuietHoursAt(quiet, now)) return 0;
+      const settings = await ports.readSettings();
+      const plan = planFor(settings, now);
       if (!plan) return 0;
       await ports.assertRuntimeRunning();
       const marks = await load();
+      const day = dayKey(now);
+      const limit = settings.dailyLookLimit ?? Number.POSITIVE_INFINITY;
       for (const botId of await ports.listBotIds()) {
-        if (disposed || woken >= PER_TICK) break;
+        if (disposed || woken >= PER_TICK || startedOn(marks, day) >= limit) break;
         if (!isDue(marks[botId], plan, now)) continue;
         if (!(await ports.authorize(botId)) || !(await ports.canAdmitTurn(botId))) continue;
+        const signature = JSON.stringify(settings);
+        const wokeKey = `woke:${botId}`;
+        // A skipped Bot keeps its mark, so the next pass checks again.
+        if (
+          settings.skipQuietLooks !== false &&
+          (await nothingHappened(botId, marks[wokeKey], signature, now))
+        )
+          continue;
         marks[botId] = plan.stamp;
+        marks[wokeKey] = `${now.getTime()}|${dayKey(now)}|${signature}`;
         await save();
-        if (await look(botId, plan)) woken += 1;
+        if (await look(botId, plan)) {
+          woken += 1;
+          marks[COUNT_KEY] = `${day}=${startedOn(marks, day) + 1}`;
+          await save();
+        }
       }
     } catch (error) {
       ports.diagnostic("BOT_PROACTIVE_LOOK_SKIPPED", { error: String(error) });

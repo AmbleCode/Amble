@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { View, type LayoutChangeEvent } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
@@ -12,6 +13,7 @@ import {
   type ViewportSize,
 } from "./geometry";
 import { ViewportToolbar } from "./toolbar";
+import { swipeStep } from "./swipe";
 import type { ZoomableViewportProps } from "./types";
 
 const DEFAULT_MAX_SCALE = 8;
@@ -26,6 +28,7 @@ export function ZoomableViewport({
   maxScale = DEFAULT_MAX_SCALE,
   minScale = DEFAULT_MIN_SCALE,
   onPressOutsideContent,
+  onSwipe,
   style,
   testID,
 }: ZoomableViewportProps) {
@@ -55,6 +58,14 @@ export function ZoomableViewport({
 
   useEffect(() => reset(), [contentSize.height, contentSize.width, reset, viewport]);
 
+  const swipe = useCallback(
+    (dx: number, dy: number) => {
+      const step = swipeStep(dx, dy);
+      if (step) onSwipe?.(step);
+    },
+    [onSwipe],
+  );
+
   const panGesture = useMemo(
     () =>
       Gesture.Pan()
@@ -69,8 +80,23 @@ export function ZoomableViewport({
           const maxY = Math.max(0, (fittedContent.height * scale.value - viewport.height) / 2);
           translateX.value = Math.min(maxX, Math.max(-maxX, startX.value + event.translationX));
           translateY.value = Math.min(maxY, Math.max(-maxY, startY.value + event.translationY));
+        })
+        .onEnd((event) => {
+          if (!onSwipe || scale.value > minScale) return;
+          runOnJS(swipe)(event.translationX, event.translationY);
         }),
-    [fittedContent, minScale, scale, startX, startY, translateX, translateY, viewport],
+    [
+      fittedContent,
+      minScale,
+      onSwipe,
+      scale,
+      startX,
+      startY,
+      swipe,
+      translateX,
+      translateY,
+      viewport,
+    ],
   );
 
   const pinchGesture = useMemo(

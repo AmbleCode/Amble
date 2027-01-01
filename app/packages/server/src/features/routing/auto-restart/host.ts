@@ -99,7 +99,7 @@ async function stillApplies(
   const chat = ports.agentManager.getAgent(agentId) ?? record;
   if (chat.provider !== pending.providerId) return false;
   const routed = ports.routing.chats.has(agentId);
-  const automatic = chat.labels?.["lyre.keys.autoFailover"] === "true";
+  const automatic = chat.labels?.["amble.keys.autoFailover"] === "true";
   const policy = service.limitPolicy({
     labels: chat.labels ?? {},
     workspaceId: chat.workspaceId ?? null,

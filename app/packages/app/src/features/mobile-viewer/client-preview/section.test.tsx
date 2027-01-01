@@ -54,11 +54,6 @@ function FixtureAppTile({ id, onOpen }: { id: string; onOpen(id: string): void }
     </button>
   );
 }
-vi.mock("@/features/diagnostics/error-history", () => ({
-  ViewerErrorHistorySection: ({ connections }: { connections?: { connectionId: string }[] }) => (
-    <div data-testid="viewer-error-history">{connections?.length ?? 0}</div>
-  ),
-}));
 vi.mock("@/components/ui/button", () => ({
   Button: ({ children, onPress }: { children: ReactNode; onPress(): void }) => (
     <button type="button" onClick={onPress}>

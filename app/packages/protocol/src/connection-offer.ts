@@ -4,7 +4,7 @@ import { z } from "zod";
 import { shouldUseTlsForDefaultHostedRelay } from "./daemon-endpoints.js";
 import {
   OwnerInvitationSchema,
-  RemotePermissionsSchema,
+  ReceivedPermissionsSchema,
   type OwnerInvitation,
 } from "./remote-access.js";
 import { decodeOfferFragmentPayload, RELAY_ROUTE_ID_PATTERN } from "./connection-offer-wire.js";
@@ -27,7 +27,7 @@ const OwnerEnrollmentSchema = z
       (value) => (typeof value === "number" && Number.isInteger(value) ? String(value) : value),
       z.string().min(1).max(128),
     ),
-    permissions: RemotePermissionsSchema,
+    permissions: ReceivedPermissionsSchema,
   })
   .strict()
   .optional();

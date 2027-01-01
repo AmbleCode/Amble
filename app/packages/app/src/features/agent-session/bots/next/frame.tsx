@@ -48,6 +48,7 @@ import { BotPetHost } from "../bot-pet-host";
 import { PetCommandCenter } from "@/features/agent-session/bots/pets";
 import { selectProjectCoordinator } from "../project-room/coordinator";
 import { FrameRoom, RoomPane, useFrameRoom } from "./room";
+import { useKeepMutedBotsQuiet } from "../settings/use-bot-status-port";
 import { readKindsAgain } from "../seams/live";
 import { HostedNeedsYou, useHostedNeedsYouCount } from "@/features/providers/hosted/chat";
 import { AnswerInChat, useNeedsYouCount, useSharedNeedsYou } from "./answer-in-chat";
@@ -97,6 +98,8 @@ const NO_HOSTS: readonly FrameSettingsHost[] = [];
 
 export interface BotsFrameProps {
   data: DotsData;
+  /** Computers that cannot be reached: under the Bots list, or above a phone's tabs. */
+  hostNotice?: ReactNode;
   /** The host the shared screens read from, or null when none that keeps Bots is connected. */
   hostId: string | null;
   /**
@@ -149,6 +152,7 @@ function Place({
 
 interface ColumnProps {
   data: DotsData;
+  hostNotice?: ReactNode;
   hostId: string | null;
   /** The host's first list of agents has not arrived yet. */
   loading: boolean;
@@ -536,6 +540,7 @@ function useCreating(data: DotsData, setNotice: (message: string) => void) {
 
 function FrameBody({
   data,
+  hostNotice,
   hostId,
   loading = false,
   hosts,
@@ -561,6 +566,7 @@ function FrameBody({
     if (next > 0) setFrameWidthPx((current) => (Math.abs(current - next) > 0.5 ? next : current));
   }, []);
   const size: FrameWidth = frameWidth(frameWidthPx, compact);
+  useKeepMutedBotsQuiet(data.chats);
   const { stack } = useSharedNavigation();
   const [botId, setBotId] = useState<string | null>(linkedBotId);
   const [chatPushed, setChatPushed] = useState(Boolean(linkedBotId));
@@ -951,6 +957,18 @@ function FrameBody({
     },
     [leaveRoutines, nextChatKey],
   );
+  // A chat moving to another Bot is written in that Bot's empty chat.
+  const openBotNewChat = useCallback(
+    (dotId: string) => {
+      leaveRoutines();
+      setBotId(dotId);
+      setChatPushed(true);
+      setHome(null);
+      setPanel(null);
+      setChatRequest({ dotId, key: nextChatKey(), action: "new" });
+    },
+    [leaveRoutines, nextChatKey],
+  );
   useLinkedChat({
     botId: linkedBotId,
     link: linkedChat,
@@ -986,6 +1004,7 @@ function FrameBody({
   );
   const column: ColumnProps = {
     data,
+    hostNotice,
     tools: showBotsSettings
       ? {
           data,
@@ -1021,6 +1040,7 @@ function FrameBody({
     editBot: openBotPanel,
     continueTo,
     newBot,
+    newProject,
     openRoom,
     editProject,
     openNeedsYou: showNeedsYou,
@@ -1039,6 +1059,8 @@ function FrameBody({
       size={size}
       onBack={onBack}
       showBotPanel={showChatSettings}
+      openBot={openBotNewChat}
+      openBotChat={openBotChat}
       panelOpen={Boolean(panelFor(target))}
       chatRequest={chatRequest?.dotId === target.id ? chatRequest : undefined}
       onChatRequestApplied={consumeChatRequest}
@@ -1083,6 +1105,9 @@ function FrameBody({
         showRoutines={showRoutines}
         openRoom={openRoom}
         openChat={openBotChat}
+        shownDraftId={(dot && shownDrafts[dot.id]) ?? null}
+        chatGone={leaveChat}
+        showUpkeep={showUpkeep}
         notify={setNotice}
         top={top}
         close={room.close}
@@ -1103,7 +1128,14 @@ function FrameBody({
     },
     closePanel,
   );
-  const newChatPlace = <ChatsPlace view="new-conversation" close={leaveRoutines} />;
+  // A phone's Chats list is a tab, so only a wider window has one open beneath New chat.
+  const newChatPlace = (
+    <ChatsPlace
+      view="new-conversation"
+      close={leaveRoutines}
+      overChats={size !== "compact" && chatsOpen}
+    />
+  );
   const chatsPlace = <ChatsPlace view="conversations" close={leaveRoutines} />;
   const routinesPlace = (
     <RoutinesPlace
@@ -1198,6 +1230,7 @@ function FrameBody({
             </TabBody>
           )}
         </View>
+        {hostNotice}
         <FrameTabs hostId={hostId} loading={loading} />
       </View>
     );

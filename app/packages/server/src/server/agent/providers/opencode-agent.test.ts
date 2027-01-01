@@ -663,6 +663,32 @@ describe("OpenCodeAgentClient adapter smoke tests", () => {
     removeTempDirSync(cwd);
   });
 
+  test("says that typed /compact instructions are not used", async () => {
+    const cwd = tmpCwd();
+    const runtime = new TestOpenCodeHarness();
+    const openCodeClient = new TestOpenCodeClient();
+    openCodeClient.sessionSummarizeEvents = manualCompactEvents();
+    runtime.enqueueClient(openCodeClient);
+    const client = new OpenCodeAgentClient(logger, undefined, {
+      serverManager: runtime,
+      createClient: runtime.createClient,
+    });
+    const session = await client.createSession({
+      provider: "opencode",
+      cwd,
+      model: "test-provider/gpt-5.5",
+    });
+
+    const turn = await collectTurnEvents(streamSession(session, "/compact keep the API notes"));
+
+    expect(turn.allTimelineItems).toContainEqual({
+      type: "assistant_message",
+      text: expect.stringContaining("compacted without them"),
+    });
+    expect(openCodeClient.calls.sessionSummarize).toHaveLength(1);
+    await session.close();
+  });
+
   test("manual compact hides the generated summary text", async () => {
     const cwd = tmpCwd();
     const runtime = new TestOpenCodeHarness();

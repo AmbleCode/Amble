@@ -35,6 +35,7 @@ import {
 } from "@/components/adaptive-modal-sheet";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { DropdownTrigger } from "@/components/ui/dropdown-trigger";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -157,7 +158,15 @@ function MenuTrigger({ label, testID }: { label: string; testID: string }) {
 }
 
 /** The page's occasional actions: install from a source, turn plugins off, submit a plugin. */
-export function PluginGalleryMenu({ serverId }: { serverId: string }) {
+export function PluginGalleryMenu({
+  serverId,
+  addLabel,
+  onImportSkills,
+}: {
+  serverId: string;
+  addLabel: string;
+  onImportSkills?: () => void;
+}) {
   const { t } = useTranslation();
   const toast = useToast();
   // COMPAT(pluginSourceInstallation): added in v0.8.0; remove gate after 2027-03-16.
@@ -184,12 +193,19 @@ export function PluginGalleryMenu({ serverId }: { serverId: string }) {
     }
   }, [patchConfig, pluginsOn, t, toast]);
   const submit = useCallback(() => void openExternalUrl(SUBMIT_PLUGIN_URL), []);
-  const label = t("settings.plugins.gallery.menu");
+  const label = addLabel;
   return (
     <>
       <DropdownMenu>
-        <MenuTrigger label={label} testID="plugin-gallery-menu" />
+        <DropdownTrigger leading={installIcon} size="sm" testID="plugin-gallery-menu">
+          {label}
+        </DropdownTrigger>
         <DropdownMenuContent align="end" width={220} sheetTitle={label}>
+          {onImportSkills ? (
+            <DropdownMenuItem leading={bookIcon} onSelect={onImportSkills}>
+              {t("settings.explore.importSkills")}
+            </DropdownMenuItem>
+          ) : null}
           {sourceInstallSupported ? (
             <DropdownMenuItem leading={installIcon} onSelect={openInstall}>
               {t("settings.plugins.gallery.actions.installFromSource")}

@@ -1,9 +1,0 @@
-{
-  "id": "genui",
-  "name": "Generative UI",
-  "description": "Agents and Bots answer with charts, diagrams, maps, plans and forms rendered inline in the chat. Web lookups for photos and maps are on by default.",
-  "icon": "assets/icon.png",
-  "requirements": {
-    "paseo": ">=0.14.0"
-  }
-}

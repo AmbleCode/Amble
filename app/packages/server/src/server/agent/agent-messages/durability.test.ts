@@ -1,11 +1,15 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { access, rm } from "node:fs/promises";
 import { join } from "node:path";
-import { expect, onTestFinished, test } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import type { ModeChangeActor } from "../../../features/agent-session/agent-mode-guard/index.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
+import {
+  createDispatchTracker,
+  waitForDispatchOrEnqueueFailure,
+} from "../../test-utils/agent-messages.js";
 import { openDaemonDatabase, type DaemonDatabase } from "../../database/index.js";
-import { AgentTurnStartRejectedError } from "../agent-prompt.js";
+import { AgentTurnStartRejectedError, waitForQueuedRunStart } from "../agent-prompt.js";
 import type { AgentPromptInput, AgentTimelineItem } from "../agent-sdk-types.js";
 import {
   agentMessageQueueSchema,
@@ -50,6 +54,8 @@ interface DaemonOptions {
   running?: boolean;
   /** The provider takes the prompt and the daemon dies before hearing back. */
   neverAnswers?: boolean;
+  /** What the first dispatch waits on for its turn to start. */
+  firstStart?: Promise<void>;
   refuseStart?: () => boolean;
   failClearRecipient?: () => boolean;
   history?: Record<string, AgentTimelineItem[]>;
@@ -114,6 +120,7 @@ function openDaemon(paseoHome: string, options: DaemonOptions = {}) {
     modeActor?: ModeChangeActor;
     routingEntryBlocked?: boolean;
   }> = [];
+  const dispatchTracker = createDispatchTracker();
   const withdrawn: string[] = [];
   const withdrawnEvents: Array<{ recipientId: string; id: string; reason: string }> = [];
   const purgedClearedIds: Array<{ recipientId: string; ids: readonly string[] }> = [];
@@ -163,8 +170,15 @@ function openDaemon(paseoHome: string, options: DaemonOptions = {}) {
         modeActor: request.modeActor,
         ...(request.routingEntryBlocked ? { routingEntryBlocked: true } : {}),
       });
+      dispatchTracker.record(request.messageIds);
       if (options.neverAnswers) await new Promise<never>(() => {});
       running = true;
+      if (options.firstStart && sent.length === 1)
+        await waitForQueuedRunStart(
+          { getAgent: () => null },
+          request.recipientId,
+          options.firstStart,
+        );
       return "turn_started";
     },
     onError: (error) => {
@@ -184,6 +198,7 @@ function openDaemon(paseoHome: string, options: DaemonOptions = {}) {
     store,
     errors,
     sent,
+    waitForSent: (...messageIds: string[]) => dispatchTracker.waitFor(...messageIds),
     withdrawn,
     withdrawnEvents,
     purgedClearedIds,
@@ -232,6 +247,42 @@ function queue(
   });
 }
 
+async function timeOutFirstStart() {
+  const start = Promise.withResolvers<void>();
+  const daemon = openDaemon(await createHome(), { firstStart: start.promise });
+  vi.useFakeTimers();
+  const queued = queue(daemon.delivery, "once", { activeTurnBehavior: "steer" });
+  try {
+    await vi.advanceTimersByTimeAsync(120_000);
+  } finally {
+    vi.useRealTimers();
+  }
+  await daemon.settle();
+  expect(daemon.ids()).toEqual([["once"]]);
+  expect(daemon.errors).toMatchObject([{ name: "AbortError" }]);
+  expect(await daemon.saved("parent")).toMatchObject([{ id: "once", state: "dispatching" }]);
+  return { start, daemon, queued };
+}
+
+test("a late refusal returns the batch to the held queue", async () => {
+  const { start, daemon } = await timeOutFirstStart();
+  start.reject(new Error("refused"));
+  await daemon.settle();
+  expect(await daemon.saved("parent")).toEqual([{ id: "once", state: "queued", held: true }]);
+  await daemon.delivery.close();
+});
+
+test("a start acknowledged after the queue deadline is not sent again", async () => {
+  const { start, daemon, queued } = await timeOutFirstStart();
+  start.resolve();
+  await daemon.settle();
+  await daemon.endTurn();
+  expect(daemon.ids()).toEqual([["once"]]);
+  expect(await daemon.saved("parent")).toEqual([]);
+  await expect((await queued).dispatched).resolves.toBe("turn_started");
+  await daemon.delivery.close();
+});
+
 test("admission refuses an empty message and a full queue, and saves neither", async () => {
   const daemon = openDaemon(await createHome(), { running: true });
   await expect(queue(daemon.delivery, "empty", { text: "  " })).rejects.toThrow("empty");
@@ -271,9 +322,18 @@ test("a retried admission is the same message, and a reused id for another reque
 test("a dispatch the crash interrupted is removed if the history shows it, and sent again if not", async () => {
   const home = await createHome();
   const crashed = openDaemon(home, { neverAnswers: true });
-  await queue(crashed.delivery, "seen", { recipientId: "received", activeTurnBehavior: "steer" });
-  await queue(crashed.delivery, "unseen", { recipientId: "lost", activeTurnBehavior: "steer" });
-  await crashed.settle();
+  const seenEnqueue = queue(crashed.delivery, "seen", {
+    recipientId: "received",
+    activeTurnBehavior: "steer",
+  });
+  const unseenEnqueue = queue(crashed.delivery, "unseen", {
+    recipientId: "lost",
+    activeTurnBehavior: "steer",
+  });
+  await waitForDispatchOrEnqueueFailure(crashed.waitForSent("seen", "unseen"), [
+    seenEnqueue,
+    unseenEnqueue,
+  ]);
   expect(await crashed.saved("received")).toMatchObject([{ id: "seen", state: "dispatching" }]);
   expect(await crashed.saved("lost")).toMatchObject([{ id: "unseen", state: "dispatching" }]);
 
@@ -291,6 +351,9 @@ test("a dispatch the crash interrupted is removed if the history shows it, and s
   expect(await restarted.saved("received")).toEqual([]);
   expect(await restarted.saved("lost")).toEqual([]);
   await restarted.delivery.close();
+  await crashed.tick();
+  await expect(seenEnqueue).resolves.toMatchObject({ status: "queued" });
+  await expect(unseenEnqueue).resolves.toMatchObject({ status: "queued" });
 });
 
 test("a person's lone prompt counts as received when the history ends with its exact text", async () => {
@@ -445,8 +508,8 @@ test("a withdrawn message is never sent, in this daemon or after a restart", asy
 
 test("a message the provider is receiving can no longer be withdrawn or promoted", async () => {
   const daemon = openDaemon(await createHome(), { neverAnswers: true });
-  await queue(daemon.delivery, "going", { activeTurnBehavior: "steer" });
-  await daemon.settle();
+  const goingEnqueue = queue(daemon.delivery, "going", { activeTurnBehavior: "steer" });
+  await waitForDispatchOrEnqueueFailure(daemon.waitForSent("going"), [goingEnqueue]);
 
   await expect(daemon.delivery.withdraw("parent", "going")).resolves.toEqual({
     status: "already_dispatching",
@@ -455,6 +518,8 @@ test("a message the provider is receiving can no longer be withdrawn or promoted
     status: "already_dispatching",
   });
   expect(daemon.withdrawn).toEqual([]);
+  await daemon.tick();
+  await expect(goingEnqueue).resolves.toMatchObject({ status: "queued" });
 });
 
 test("clearing a recipient drops its queue, rejects waiters with AbortError, and reports the closure reason", async () => {
@@ -539,12 +604,15 @@ test("a message that cannot be read is dropped instead of blocking the ones behi
       },
     ],
   });
-  await queue(daemon.delivery, "fine");
+  const fine = await queue(daemon.delivery, "fine");
 
   await daemon.endTurn();
   await daemon.tick();
 
   await expect(broken.dispatched).rejects.toThrow("Uploaded image");
+  // Reading the attachment is file I/O, which `settle` does not track.
+  await expect(fine.dispatched).resolves.toBe("turn_started");
+  await daemon.settle();
   expect(daemon.ids()).toEqual([["fine"]]);
   expect(await daemon.saved("parent")).toEqual([]);
   await daemon.delivery.close();

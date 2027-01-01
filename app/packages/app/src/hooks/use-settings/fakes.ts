@@ -46,13 +46,23 @@ const DEFAULT_DESKTOP: DesktopSettings = {
   browser: {
     useRealProfile: false,
   },
-  background: { keepRunningWhenClosed: true, quickAskShortcut: null, keepAwakeWhileAgents: false },
+  background: {
+    keepRunningWhenClosed: true,
+    quickAskShortcut: null,
+    quickAskModel: null,
+    keepAwakeWhileAgents: false,
+  },
   screenAsk: {
     enabled: false,
     shortcut: "CommandOrControl+Shift+Space",
     excludedApps: [],
+    provider: null,
+    model: null,
+    thinkingOptionId: null,
   },
   interfaceZoom: 100,
+  discordPresence: { enabled: false, shareAgentCount: false },
+  discordPresenceAvailable: false,
 };
 
 export function createFakeDesktopBridge(

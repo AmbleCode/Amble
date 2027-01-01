@@ -125,6 +125,7 @@ import {
 } from "./integration-extension.js";
 import type { OmpRuntime, OmpRuntimeSession, OmpStartSessionInput } from "./runtime.js";
 import { OmpMcpBridge } from "./mcp-bridge.js";
+import { ambleOffAtLaunch } from "../../../../features/safety/amble-permissions/index.js";
 import { OmpThinkingLevelSchema } from "./rpc-types.js";
 import type {
   OmpAgentSessionEvent,
@@ -2969,6 +2970,7 @@ export class OmpAgentClient implements AgentClient {
     catalog: AmbleToolCatalog | undefined,
     config: AgentSessionConfig,
     launch: Pick<OmpStartSessionInput, "env" | "wrap">,
+    agentId: string | undefined,
   ): Promise<OmpHostToolRouter | undefined> {
     if (!catalog && !config.mcpServers) {
       return;
@@ -2980,6 +2982,7 @@ export class OmpAgentClient implements AgentClient {
       logger: this.logger,
       env: { ...process.env, ...this.runtimeSettings?.env, ...launch.env },
       wrap: launch.wrap,
+      unrestricted: ambleOffAtLaunch(agentId),
     });
     const router = new OmpHostToolRouter({ runtimeSession, catalog, bridge, logger: this.logger });
     try {
@@ -3039,6 +3042,7 @@ export class OmpAgentClient implements AgentClient {
         launchContext?.paseoTools,
         config,
         startInput,
+        launchContext?.agentId,
       );
       const initialState = await this.restoreFastMode(
         runtimeSession,
@@ -3153,6 +3157,7 @@ export class OmpAgentClient implements AgentClient {
         launchContext?.paseoTools,
         resumeConfig.config,
         startInput,
+        launchContext?.agentId,
       );
       const resumedState = await this.applyResumeModel(runtimeSession, resumeConfig.model);
       const config = {
@@ -3303,6 +3308,7 @@ export class OmpAgentClient implements AgentClient {
           launchContext?.paseoTools,
           config,
           startInput,
+          launchContext?.agentId,
         );
         const state = await next.getState();
         if (service && state.model?.provider !== service) throw ompAccountContinuationError();

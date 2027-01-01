@@ -1,6 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { fileURLToPath } from "url";
-import { applyProductEnvAliases, readAmbleEnv } from "../src/utils/amble-env.js";
+import {
+  earlierEnvNameWarnings,
+  applyProductEnvAliases,
+  readAmbleEnv,
+} from "../src/utils/amble-env.js";
 import { appendFileSync, existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import {
@@ -10,10 +14,13 @@ import {
   startPidLockHeartbeat,
   updatePidLock,
 } from "../src/server/pid-lock.js";
+import { migrateDefaultHome } from "../src/server/home-rename-migration.js";
 import { resolvePaseoHome } from "../src/server/paseo-home.js";
 import { daemonLogPath } from "../src/server/daemon-instance.js";
 import { PRIVATE_FILE_MODE } from "../src/server/private-files.js";
 import { loadPersistedConfig } from "../src/server/persisted-config.js";
+import { terminateAgentProcesses } from "../src/server/agent/agent-process/leftover-processes.js";
+import { SUPERVISOR_KEEPS_AGENTS_ENV } from "../src/server/agent/agent-process/update-restart.js";
 import { reapTerminalWorkers } from "../src/terminal/terminal-worker-reaper.js";
 import { sourceLoaderExecArgv } from "../src/server/source-loader.js";
 import { runSupervisor } from "./supervisor.js";
@@ -106,12 +113,18 @@ async function main(): Promise<void> {
   const config = parseConfig(process.argv.slice(2));
   const workerEntry = config.devMode ? resolveDevWorkerEntry() : resolveWorkerEntry();
   const workerExecArgv = resolveWorkerExecArgv(workerEntry, config.devMode);
-  const workerEnv: NodeJS.ProcessEnv = { ...process.env };
+  const workerEnv: NodeJS.ProcessEnv = {
+    ...process.env,
+    [SUPERVISOR_KEEPS_AGENTS_ENV]: String(process.pid),
+  };
   const packagedNodeEntrypointRunner =
     process.env.ELECTRON_RUN_AS_NODE === "1"
       ? resolvePackagedNodeEntrypointRunnerPath(fileURLToPath(import.meta.url))
       : null;
 
+  for (const warning of earlierEnvNameWarnings(process.env)) process.stderr.write(`${warning}\n`);
+  // A launcher that chose a home passes it in the environment, which makes this a no-op.
+  await migrateDefaultHome({ env: workerEnv });
   const paseoHome = resolvePaseoHome(workerEnv);
   // The supervisor usually reads first, so it creates a new desktop home's config.
   const persistedConfig = loadPersistedConfig(paseoHome, undefined, {
@@ -194,6 +207,10 @@ async function main(): Promise<void> {
     cleanupTerminals: async (log) => {
       const result = await reapTerminalWorkers({ paseoHome, log });
       log("Terminal worker cleanup result", { ...result });
+    },
+    cleanupAgents: async (log) => {
+      const ended = await terminateAgentProcesses(paseoHome);
+      if (ended > 0) log("Agent process cleanup result", { ended });
     },
   });
   requestSupervisorShutdown = supervisor.requestShutdown;

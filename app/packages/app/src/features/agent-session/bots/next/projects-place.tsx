@@ -3,9 +3,12 @@
 // (the one Bots has always mounted) over the same device Bots store and the same project
 // actions, so a project is made, edited, assigned and removed exactly as before. Opening a Bot,
 // its settings, its routines or a Space goes to the place Bots already has for it.
-import { useCallback, useMemo, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
+import { Button } from "@/components/ui/button";
+import { TeamMap } from "../bot-extras/team-map";
 import { generateDraftId } from "@/stores/draft-keys";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import { dotsRepository as repository } from "../device-store";
@@ -83,8 +86,20 @@ export function ProjectsPlace({
   settingsRequestHandled,
 }: ProjectsPlaceProps) {
   const actions = useProjectActions(data, openChat, showRoutines);
+  const { t } = useTranslation();
+  const [mapping, setMapping] = useState(false);
+  const showMap = useCallback(() => setMapping(true), []);
+  const hideMap = useCallback(() => setMapping(false), []);
   return (
     <View style={local.root} testID="bots-next-projects">
+      {!!data.projects?.length && (
+        <View style={local.tools}>
+          <Button size="sm" variant="ghost" onPress={showMap} testID="bot-team-map-open">
+            {t("botExtras.teamMap.title")}
+          </Button>
+        </View>
+      )}
+      {mapping && <TeamMap data={data} openBot={showBot} openRoom={openRoom} onClose={hideMap} />}
       <ProjectBoard
         data={data}
         actions={actions}
@@ -103,4 +118,5 @@ export function ProjectsPlace({
 
 const local = StyleSheet.create((theme) => ({
   root: { flex: 1, minHeight: 0, backgroundColor: botsColor(theme, "background") },
+  tools: { flexDirection: "row", justifyContent: "flex-end", paddingHorizontal: theme.spacing[3] },
 }));

@@ -6,6 +6,7 @@ import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { ProjectBoard, type ProjectBoardProps } from "./index";
+import { ProjectSidebar } from "../project-room/settings-sidebar";
 import { emptyDotsData, readDotsData, type DotsData } from "../model";
 import type { DotsWorkspaceActions } from "../dot-home";
 import { darkTheme as capturedDarkTheme, lightTheme as capturedLightTheme } from "@/styles/theme";
@@ -120,6 +121,8 @@ function fixture() {
     ],
   });
 }
+
+const emptyChats = <div />;
 
 function noop() {
   return undefined;
@@ -441,3 +444,55 @@ function renderSettled(root: Root, node: React.ReactNode) {
     </>,
   );
 }
+
+test("The project sidebar puts Coordinator after the name and Space and removal last", async () => {
+  appearance.mode = "dark";
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  await page.viewport(420, 1100);
+  const data = fixture();
+  const container = document.createElement("div");
+  container.style.cssText = "height:100vh;display:flex;flex-direction:column";
+  container.style.backgroundColor = capturedDarkTheme.colors.background;
+  document.body.append(container);
+  const root = createRegistriesRoot(container);
+  const actions = withComposerTestDouble({
+    change: () => true,
+    createId: () => "new",
+    confirm: async () => false,
+    prepareChat: noop,
+  });
+  const board = { actions, active: true, selectDot: noop, selectSpace: noop, editDot: noop };
+  try {
+    await act(async () =>
+      renderSettled(
+        root,
+        <ProjectSidebar
+          data={data}
+          project={data.projects![0]}
+          board={board}
+          chats={emptyChats}
+          close={noop}
+        />,
+      ),
+    );
+    await expect.element(page.getByText("Coordinator", { exact: true })).toBeVisible();
+    const order = [
+      page.getByRole("textbox", { name: "Bots project name", exact: true }),
+      page.getByText("Coordinator", { exact: true }),
+      page.getByTestId("bot-project-chats"),
+      page.getByRole("button", { name: "Remove project", exact: true }),
+    ].map((locator) => locator.element());
+    for (let index = 1; index < order.length; index += 1) {
+      expect(order[index - 1].compareDocumentPosition(order[index])).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+    }
+    await page.screenshot({
+      path: "../../../../../../../../output/coordinator-order/project-sidebar.png",
+    });
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+    vi.unstubAllGlobals();
+  }
+});

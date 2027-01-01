@@ -3,13 +3,11 @@ import { gotoAppShell, openSettings } from "../support/helpers/app";
 import { getServerId } from "../support/helpers/server-id";
 import { openSettingsHost, openSettingsHostSection } from "../support/helpers/settings";
 
-test("the computer's Permissions settings offer the Bot take-over switch", async ({
-  page,
-}, testInfo) => {
+test("the computer's Bots settings offer the Bot take-over switch", async ({ page }, testInfo) => {
   await gotoAppShell(page);
   await openSettings(page);
   await openSettingsHost(page, getServerId());
-  await openSettingsHostSection(page, getServerId(), "permissions");
+  await openSettingsHostSection(page, getServerId(), "bots");
 
   const toggle = page.getByRole("switch", { name: "Allow Bot take-over from other devices" });
   await expect(toggle).toBeChecked({ timeout: 30_000 });

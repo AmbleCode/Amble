@@ -10,6 +10,7 @@ import {
   type PluginListingIndex,
   type PluginListing,
 } from "@getpaseo/protocol/plugin-registry";
+import { installedFromRepository, type CommunityPlugin } from "./community/discovery";
 
 export type DirectorySort = "popular" | "recent" | "name";
 export const ALL_CATEGORIES = "all";
@@ -135,4 +136,83 @@ export function featuredListings(index: PluginListingIndex): PluginListing[] {
 
 export function categoryLabel(index: PluginListingIndex, slug: string): string {
   return index.categories.find((category) => category.slug === slug)?.label ?? slug;
+}
+
+/** Built and released by Amble, as opposed to a directory listing someone else submitted. */
+export function isAmbleListing(listing: PluginListing): boolean {
+  return listing.author.github.toLowerCase() === "amblecode";
+}
+
+/** `owner/name` when the listing's code is a whole GitHub repository, not a folder inside one. */
+function listingRepository(listing: PluginListing): string | undefined {
+  return /^https:\/\/github\.com\/([^/]+\/[^/]+?)(?:\.git)?\/?$/i.exec(listing.repository.url)?.[1];
+}
+
+/** The plugin a listing put on the host, including one installed straight from its repository. */
+export function installedForListing(
+  listing: PluginListing,
+  byListing: ReadonlyMap<string, PluginListItem>,
+  plugins: readonly PluginListItem[],
+): PluginListItem | undefined {
+  const repository = listingRepository(listing);
+  return (
+    byListing.get(listing.id) ??
+    (repository
+      ? installedFromRepository(
+          plugins.filter((plugin) => !installedListingId(plugin)),
+          repository,
+        )
+      : undefined)
+  );
+}
+
+export type PluginEntry =
+  | { kind: "listing"; key: string; amble: boolean; listing: PluginListing }
+  | { kind: "community"; key: string; amble: boolean; plugin: CommunityPlugin };
+
+/**
+ * The directory and the GitHub topic as one list: Amble's first, then everyone else's. A repository
+ * the directory lists appears once, as its reviewed listing. Community plugins have no category.
+ */
+export function mergePluginEntries({
+  listings,
+  directory,
+  community,
+  filter,
+}: {
+  /** The directory's listings that pass the filter, in order. */
+  listings: readonly PluginListing[];
+  /** Every directory listing, so a filter cannot bring back a duplicate. */
+  directory: readonly PluginListing[];
+  community: readonly CommunityPlugin[];
+  filter: DirectoryFilter;
+}): PluginEntry[] {
+  const listed = new Set(directory.map((listing) => listingRepository(listing)?.toLowerCase()));
+  const needle = filter.query.trim().toLowerCase();
+  const found = community.filter(
+    (plugin) =>
+      filter.category === ALL_CATEGORIES &&
+      !listed.has(plugin.repository.toLowerCase()) &&
+      [plugin.name, plugin.description, plugin.repository]
+        .join("\n")
+        .toLowerCase()
+        .includes(needle),
+  );
+  // GitHub's order is by stars; only the name order applies to both sources.
+  if (filter.sort === "name") found.sort((left, right) => left.name.localeCompare(right.name));
+  const entries: PluginEntry[] = [
+    ...listings.map((listing) => ({
+      kind: "listing" as const,
+      key: listing.id,
+      amble: isAmbleListing(listing),
+      listing,
+    })),
+    ...found.map((plugin) => ({
+      kind: "community" as const,
+      key: `community:${plugin.repository}`,
+      amble: plugin.official,
+      plugin,
+    })),
+  ];
+  return entries.sort((left, right) => Number(right.amble) - Number(left.amble));
 }

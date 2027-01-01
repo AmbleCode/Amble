@@ -5,7 +5,8 @@ that are working now (`working.ts`, read from the live session; with none workin
 stands in), the project name and the Coordinator's current task title. Its main area is the
 project's **Coordinator**. The right-hand **project sidebar** (`settings-sidebar.tsx`, opened with
 the header's **Project settings** toggle) holds the existing project settings (org chart, a
-**Space** row, name, Space choice, removal). There is no separate Manage project button.
+**Space** row, name, Space choice, removal). The **Coordinator** preferences sit directly after the
+name and Space, and **Remove project** is always last. There is no separate Manage project button.
 
 **Model.** A Coordinator's composer is the same as any chat's, with the provider/model picker. Its
 model can also be changed from the Bot panel or Specialist settings.

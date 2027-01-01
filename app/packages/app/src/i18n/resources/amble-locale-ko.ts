@@ -18,12 +18,17 @@ import { elevatedInputResources } from "./elevated-input";
 import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
+import { botsPauseResources } from "./bots-pause";
+import { botsLooksResources } from "./bots-looks";
 import { botsProactivityResources } from "./bots-proactivity";
+import { botExtrasResources } from "./bot-extras";
 import { botsMorningBriefResources } from "./bots-morning-brief";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
 import { quotesResources } from "./quotes";
+import { workspaceGroupsResources } from "./workspace-groups";
+import { languageServicesResources } from "./language-services";
 import { promptSuggestionsResources } from "./prompt-suggestions";
 import { restartRecoveryResources } from "./restart-recovery";
 import { turnWorkLogResources } from "./turn-work-log";
@@ -37,18 +42,24 @@ import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
 import { botsEraseComputerResources } from "./bots-erase-computer";
+import { botsBrowserLogResources } from "./bots-browser-log";
+import { botsSignInsResources } from "./bots-sign-ins";
+import { botsMoveChatResources } from "./bots-move-chat";
 import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
+import { whenChooserResources } from "./when-chooser";
 import { botsPresetsResources } from "./bots-presets";
 import { connectionCheckResources } from "./connection-check";
+import { transcriptSearchResources } from "./transcript-search";
 import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
 import { agentDesktopPreviewResources } from "./agent-desktop-preview";
+import { agentAppPreviewResources } from "./agent-app-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
@@ -85,11 +96,16 @@ export const koLocalePorted = {
   attachmentReader: attachmentReaderResources["ko"],
   botsPersonMemory: botsPersonMemoryResources["ko"],
   botsCheckIns: botsCheckInsResources["ko"],
+  botsPause: botsPauseResources["ko"],
+  botsLooks: botsLooksResources["ko"],
   botsProactivity: botsProactivityResources["ko"],
+  botExtras: botExtrasResources["ko"],
   botsMorningBrief: botsMorningBriefResources["ko"],
   botsReviewDelegate: botsReviewDelegateResources["ko"],
   chatExport: chatExportResources["ko"],
   quotes: quotesResources["ko"],
+  workspaceGroups: workspaceGroupsResources["ko"],
+  languageServices: languageServicesResources["ko"],
   promptSuggestions: promptSuggestionsResources["ko"],
   restartRecovery: restartRecoveryResources["ko"],
   turnWorkLog: turnWorkLogResources["ko"],
@@ -102,8 +118,11 @@ export const koLocalePorted = {
   workOnThisComputer: workOnThisComputerResources["ko"],
   botsRoomTranscript: botsRoomTranscriptResources["ko"],
   botsHandoffRecovery: botsHandoffRecoveryResources["ko"],
+  botsMoveChat: botsMoveChatResources["ko"],
   botsMoveData: botsMoveDataResources["ko"],
   botsEraseComputer: botsEraseComputerResources["ko"],
+  botsBrowserLog: botsBrowserLogResources["ko"],
+  botsSignIns: botsSignInsResources["ko"],
   botsLiveVoice: botsLiveVoiceResources["ko"],
   botsTracking: botsTrackingResources["ko"],
   botCheckpoints: botsHermesResources["ko"].checkpoints,
@@ -115,13 +134,16 @@ export const koLocalePorted = {
   publicLinks: publicLinkResources["ko"],
   agUiSettings: agUiSettingsResources["ko"],
   eventTriggers: eventTriggersResources["ko"],
+  whenChooser: whenChooserResources["ko"],
   botsPresets: botsPresetsResources["ko"],
   connectionCheck: connectionCheckResources["ko"],
+  transcriptSearch: transcriptSearchResources["ko"],
   connectors: connectorsResources["ko"],
   botsLearning: botsLearningResources["ko"],
   botsTeach: botsTeachResources["ko"],
   agentBrowserPreview: agentBrowserPreviewResources["ko"],
   agentDesktopPreview: agentDesktopPreviewResources["ko"],
+  agentAppPreview: agentAppPreviewResources["ko"],
   browserAgentAccess: browserAgentAccessResources["ko"],
   browserPressGuard: browserPressGuardResources["ko"],
   browserPage: browserPageResources["ko"],
@@ -1152,9 +1174,6 @@ export const koLocalePorted = {
     endingLabel: "Amble Cloud가 {{date}}에 종료됩니다",
     endingHint:
       "그때까지 이용할 수 있습니다. 이후에도 클라우드 컴퓨터와 데이터는 보존되지만 만들거나 시작하려면 Amble Cloud가 필요합니다.",
-    botsLabel: "클라우드의 봇",
-    botsHint:
-      "이 컴퓨터의 채팅에서 시작한 봇은 컴퓨터가 실행 중인 동안 여기서 실행됩니다. 중지된 컴퓨터에서는 예약된 작업이 실행되지 않습니다.",
   },
   executionLocation: {
     runningOn: "실행 위치: {{where}}",
@@ -3056,7 +3075,7 @@ export const koLocalePorted = {
       },
       pairDevice: {
         title: "기기 페어링",
-        description: "휴대폰을 이 데몬에 연결합니다",
+        description: "휴대폰을 이 컴퓨터에 연결합니다",
       },
     },
   },
@@ -3519,6 +3538,7 @@ export const koLocalePorted = {
     pillLabelMany: "하위 에이전트 {{count}}개",
     pillLabelWorking: "{{count}}개 실행 중",
     pillLabelFailed: "{{count}}개 실패",
+    waitingForYou: "응답을 기다리는 중",
     pillLabelNeedsInputOne: "1개 입력 필요",
     pillLabelNeedsInputMany: "{{count}}개 입력 필요",
     pillLabelReadyToReview: "{{count}}개 검토 대기",
@@ -3554,6 +3574,7 @@ export const koLocalePorted = {
           archive: "압축 파일",
           source: "소스",
           video: "동영상",
+          audio: "오디오",
         },
       },
       directoryMissing: "워크스페이스 디렉터리를 찾을 수 없습니다.",
@@ -3581,6 +3602,7 @@ export const koLocalePorted = {
         preservedDescription: "열린 복사본은 보존됩니다.",
         conflictDescription: "로컬 버퍼가 보존되었습니다. 유지할 버전을 선택하세요.",
         overwrite: "덮어쓰기",
+        keepBoth: "둘 다 유지",
         reload: "새로고침",
         reloadTitle: "디스크에서 다시 로드하시겠습니까?",
         reloadMessage: "로컬 변경사항이 손실됩니다.",
@@ -3831,7 +3853,6 @@ export const koLocalePorted = {
       sentTitle: "테스트 알림을 보냈습니다",
       sentDescription: "Amble가 알림을 운영 체제에 전달했습니다.",
       sendFailedTitle: "테스트 알림을 보낼 수 없음",
-      scopeHint: "이 기기에서 무엇을 알릴지 선택하세요. 다른 기기는 각자의 설정을 유지합니다.",
       info: "대화가 표시되고 포커스된 동안에는 해당 대화의 알림이 조용히 유지됩니다. 시스템 알림 권한은 계속 적용됩니다.",
       permissionsLink: "권한 열기",
       mode: {
@@ -3870,9 +3891,8 @@ export const koLocalePorted = {
         soft: "부드러움",
       },
       activeDeviceFirst: {
-        title: "사용 중인 기기에 먼저 알림",
-        label: "사용 중인 기기에 먼저 알림",
-        hint: "최근 2분 동안 사용한 기기에 즉시 알립니다. 다른 기기는 90초 기다렸다가 읽지 않은 채팅에 대해서만 알립니다. 권한 요청과 질문은 모든 기기에 동시에 전달됩니다.",
+        title: "다른 기기의 완료·실패 알림 늦추기",
+        hint: "켜 둔 컴퓨터마다 최근 2분 동안 사용한 기기에 먼저 알립니다. 다른 기기는 90초 기다린 뒤 채팅을 아직 읽지 않은 경우에만 알립니다. 권한 요청과 질문은 늦추지 않습니다.",
       },
       delivery: {
         title: "전달 상태",
@@ -3881,8 +3901,6 @@ export const koLocalePorted = {
       },
       digest: {
         title: "Finish summaries",
-        scopeHint:
-          "Routine finished work is grouped on this device. Your other devices keep their own settings.",
         enabled: {
           label: "Group finished work",
           hint: "Combines finished-agent alerts into one summary. Permission requests, failures and terminal attention always arrive immediately.",
@@ -4146,87 +4164,6 @@ export const koLocalePorted = {
           client: "클라이언트",
           desktop: "데스크톱",
         },
-      },
-      errorHistory: {
-        quickUnresolvedCount: "미해결 ({{count}})",
-        quickAllCount: "모든 문제 ({{count}})",
-        title: "Error history",
-        rowTitle: "Per-device error history",
-        rowHint: "Failures from pairing, builds, previews, permissions and the app itself",
-        emptyHint: "No failures recorded yet. Problems appear here with their time and code.",
-        open: "View",
-        summary: "{{count}} recorded across {{devices}} devices",
-        latest: "Most recent: {{code}} at {{time}}",
-        deviceHint: "{{device}} · {{kind}} · {{count}} entries",
-        entryMeta: "{{severity}} · {{state}} · {{time}}",
-        copied: "Error details copied",
-        copiedAll: "Error history copied",
-        copyFailed: "Could not copy error history",
-        copyAll: "Copy redacted",
-        clearDeviceLabel: "Clear",
-        clearDevice: "Clear error history for {{device}}",
-        clearAll: "Clear error history",
-        filterAll: "All",
-        filterDevice: "Device",
-        filterCode: "Code",
-        filterResolution: "Status",
-        filterDate: "Date",
-        severity: {
-          info: "Info",
-          warning: "Warning",
-          error: "Error",
-          fatal: "Fatal",
-        },
-        resolution: {
-          all: "All",
-          open: "Open",
-          retrying: "Retrying",
-          resolved: "Resolved",
-          dismissed: "Dismissed",
-          superseded: "Superseded",
-        },
-        range: {
-          all: "Any time",
-          "24h": "Last 24 hours",
-          "7d": "Last 7 days",
-          "30d": "Last 30 days",
-        },
-        action: {
-          retry: "Retry",
-          regrant: "Re-grant",
-          restart: "Restart",
-          copy: "Copy",
-          resolve: "Mark resolved",
-          dismiss: "Dismiss",
-          reopen: "Reopen",
-        },
-        followUpRetry: "Retry the action that failed.",
-        followUpRegrant: "Grant access again in Devices & Access.",
-        followUpRestart: "Restart the app or service that failed.",
-        recentTitle: "최근 문제",
-        recentSubtitle: "연결 및 액세스 문제를 확인하고 해결하세요.",
-        quickAll: "모든 문제",
-        quickUnresolved: "미해결",
-        localSource: "이 기기에 기록됩니다. Amble는 다른 컴퓨터의 로그를 수집하지 않습니다.",
-        scopedSource: "공유된 앱의 문제만 표시됩니다.",
-        whatToDoNext: "다음에 할 일",
-        technicalDetails: "기술 세부 정보",
-        techCode: "코드",
-        techLocalTime: "현지 시간",
-        techReview: "공유하기 전에 이 세부 정보를 확인하세요.",
-        copyDetails: "수정된 세부 정보 복사",
-        filtersToggle: "필터",
-        showAll: "{{count}}개 문제 모두 보기",
-        occurrences: "저장된 발생 기록 {{count}}개",
-        historyTitle: "발생 기록",
-        historyHint:
-          "저장된 기록을 최신순으로 표시합니다. 오래된 기록은 더 이상 보관되지 않을 수 있습니다.",
-        moreOccurrences: "기록 더 보기",
-        techSession: "세션",
-        techTransport: "연결",
-        howRetry: "다시 시도하는 방법",
-        howRegrant: "다시 연결하는 방법",
-        howRestart: "다시 시작하는 방법",
       },
     },
     about: {
@@ -4559,7 +4496,7 @@ export const koLocalePorted = {
       },
       skills: {
         sectionTitle: "오케스트레이션 스킬",
-        title: "오케스트레이션 스킬",
+        title: "도구 및 프롬프트",
         description: "에이전트에게 Amble 도구 사용법을 알려 줍니다",
         statusFailed: "오케스트레이션 스킬 상태를 확인할 수 없습니다.",
         updateFailed: "오케스트레이션 스킬을 업데이트할 수 없습니다.",
@@ -4670,6 +4607,11 @@ export const koLocalePorted = {
       },
       agents: {
         unavailable: "에이전트를 관리하려면 이 호스트에 연결하세요",
+        keepRunning: {
+          title: "재시작 중에도 에이전트 계속 실행",
+          info: "작업 중인 Claude 에이전트는 호스트가 재시작 또는 업데이트되는 동안이나 비정상 종료 후에도 계속 실행됩니다. 호스트를 중지하면 종료됩니다. 기본값은 꺼짐입니다.",
+          hint: "Claude만 해당. 재시작해도 멈추지 않습니다.",
+        },
         resumeOnStartup: {
           title: "재시작 후 에이전트 재개",
           info: "호스트가 중지될 때 작업 중이던 에이전트를 다시 열고 재개 메시지를 보냅니다. 정상 재시작과 비정상 종료 후 모두 적용됩니다.",
@@ -4777,24 +4719,24 @@ export const koLocalePorted = {
           unableToReconnectTitle: "다시 연결할 수 없습니다",
           unableToReconnectMessage:
             "{{name}}이(가) 다시 온라인 상태가 되지 않았습니다. 재시작되었는지 확인하세요.",
-          unavailableTitle: "호스트를 사용할 수 없습니다",
+          unavailableTitle: "데몬을 사용할 수 없습니다",
           unavailableMessage:
-            "이 호스트는 연결되어 있지 않습니다. 재시작하기 전에 온라인 상태가 될 때까지 기다리세요.",
-          offlineTitle: "호스트 오프라인",
+            "이 데몬은 연결되어 있지 않습니다. 온라인 상태가 될 때까지 기다린 후 재시작하세요.",
+          offlineTitle: "데몬 오프라인",
           offlineMessage:
-            "이 호스트는 오프라인입니다. Amble가 자동으로 다시 연결하므로 다시 온라인이 될 때까지 기다린 후 재시작하세요.",
+            "이 데몬은 오프라인입니다. Amble가 자동으로 다시 연결하므로 다시 온라인이 될 때까지 기다린 후 재시작하세요.",
           requestFailedTitle: "오류",
           requestFailedMessage:
-            "재시작 요청을 보내지 못했습니다. Amble가 자동으로 다시 연결하므로 호스트가 온라인으로 표시되면 다시 시도하세요.",
+            "재시작 요청을 보내지 못했습니다. Amble가 자동으로 다시 연결하므로 데몬이 온라인으로 표시되면 다시 시도하세요.",
           closeTerminals: "재시작하고 터미널 닫기",
-          closeTerminalsHint: "재시작하면서 이 호스트의 모든 터미널도 닫습니다.",
+          closeTerminalsHint: "데몬이 실행 중인 모든 터미널도 닫습니다.",
           closeTerminalsConfirmMessage:
             "데몬을 재시작하고 모든 터미널을 닫습니다. 터미널에서 실행 중인 프로그램은 종료됩니다. 앱은 자동으로 다시 연결됩니다.",
           dialogFailedMessage: "재시작 확인 대화 상자를 열 수 없습니다.",
         },
         update: {
           desktopManagedHint:
-            "이 데몬은 Amble Desktop에서 관리됩니다. 호스트에서 Amble 데스크톱을 업데이트합니다.",
+            "이 데몬은 Amble Desktop에서 관리합니다. 해당 컴퓨터에서 Amble Desktop을 업데이트하세요.",
           title: "데몬 업데이트",
           hint: "데몬을 최신 버전으로 업데이트하고 다시 시작하세요.",
           confirm: "업데이트",
@@ -4809,12 +4751,12 @@ export const koLocalePorted = {
           unableToReconnectTitle: "다시 연결할 수 없습니다.",
           unableToReconnectMessage:
             "업데이트 후 {{name}}가 다시 온라인 상태로 돌아오지 않았습니다. 데몬이 다시 시작되었는지 확인하세요.",
-          unavailableTitle: "호스트를 사용할 수 없습니다",
+          unavailableTitle: "데몬을 사용할 수 없습니다",
           unavailableMessage:
-            "이 호스트는 연결되어 있지 않습니다. 업데이트하기 전에 온라인 상태가 될 때까지 기다리십시오.",
-          offlineTitle: "호스트 오프라인",
+            "이 데몬은 연결되어 있지 않습니다. 온라인 상태가 될 때까지 기다린 후 업데이트하세요.",
+          offlineTitle: "데몬 오프라인",
           offlineMessage:
-            "이 호스트는 오프라인 상태입니다. 업데이트하기 전에 다시 온라인 상태가 될 때까지 기다리십시오.",
+            "이 데몬은 오프라인입니다. 다시 온라인이 될 때까지 기다린 후 업데이트하세요.",
           requestFailedTitle: "업데이트 실패",
           requestFailedMessage: "데몬 업데이트 실패: {{error}}",
           dialogFailedMessage: "업데이트 확인 대화 상자를 열 수 없습니다.",

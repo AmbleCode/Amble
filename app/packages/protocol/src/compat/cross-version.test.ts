@@ -119,6 +119,8 @@ describe("current -> previous release", () => {
   // Differences from 0.2.3 that exist in the schema but are kept off the wire for that peer.
   // Every entry names its gate; adding one without a gate is a compatibility defect.
   const GATED_INBOUND = {
+    "bot.runtime.request":
+      "COMPAT(botPause): client rpc-settings-bot-tools.ts botPauses checks features.botPause",
     // COMPAT(botComputerErase): the erase action is sent only to a host advertising it.
     "bot.computer.request":
       "COMPAT(botComputerErase): client rpc-settings-bot-tools.ts botComputerErase checks features.botComputerErase",
@@ -225,6 +227,15 @@ describe("current -> previous release", () => {
     // (server hub/execution-controller.ts), so a caller can tell an older host ignored it.
     "hub.execution.agent.create.request":
       "COMPAT(toolPolicyEvaluation): no Amble client sends it; server hub/execution-controller.ts reports toolPolicyApplied",
+    // COMPAT(channelAgentImessage): also covers the WeCom and QQ platforms.
+    "channel.agent.connections.configure.request":
+      "COMPAT(channelAgentImessage): app channel-agent/settings-section.tsx offers the 0.2.10 platforms only to a host with features.channelAgentImessage",
+    // COMPAT(providerAccountReplace): the new "replace" operation.
+    "provider.pool.request":
+      "COMPAT(providerAccountReplace): app direct-provider-connections/copy-sign-in.ts sends replace only after the host's pool reply says it replaces accounts",
+    // COMPAT(providerSignInCode): the new sign-in actions.
+    provider_setup_request:
+      "COMPAT(providerSignInCode): app provider-setup/content.tsx sends them only when the host reports canLoginWithCode",
   };
   const GATED_OUTBOUND = {
     // COMPAT(botComputerErase): the erase result answers only the erase action.
@@ -242,6 +253,8 @@ describe("current -> previous release", () => {
     "hub.management.daemon.permissions.update.response":
       "COMPAT(permissionsManage): server session.ts emit drops the name for clients without the capability",
     // COMPAT(botDesktopAct): the `act` result answers only the `act` action, which no app sends.
+    "bot.runtime.response":
+      "COMPAT(botPause): the bot_pauses result answers only the pause actions, which 0.2.3 clients never send",
     "bot.bot-desktop.response":
       "COMPAT(botDesktopAct): the act result answers only an act request, which 0.2.3 clients never send",
     // COMPAT(botPackageV2): team, memory and tool settings appear in a draft only for an
@@ -365,10 +378,29 @@ describe("current -> previous release", () => {
     // plugins/notifications.ts validateOpenTarget sends only agent, workspace and screen targets.
     "plugin.notification":
       "COMPAT(pluginNotificationOpenTargets): server plugins/notifications.ts validateOpenTarget drops unknown target types",
+    "channel.agent.connections.list.response":
+      "COMPAT(channelAgentImessage): server session/channel-agent leaves 0.2.10 platforms out for a client without the capability",
+    "channel.agent.connections.configure.response":
+      "COMPAT(channelAgentImessage): answers only a configure request from a client that offers the platform",
   };
   // Types 0.2.3 does not know. Requests are sent only by current clients (an unknown request is
   // answered with `unknown_schema`); pushes are withheld from clients that lack the capability.
   const NEW_INBOUND = [
+    // COMPAT(markdownReportExport): the menu shows only for a host with features.markdownReportExport.
+    "fs.report.export.request",
+    // COMPAT(connectorAgentAvailability): the client throws unless the host advertises
+    // features.connectorAgentAvailability.
+    "connectors.availability.request",
+    // Sent only for a provider the host reports instance settings for, which older hosts never do.
+    "provider.instance.secrets.set.request",
+    // COMPAT(languageServices): sent only to a host that advertises features.languageServices
+    // (app file-panels/source/language/use-language.ts).
+    "workspace.language.request",
+    // COMPAT(transcriptSearch): sent only to a host that advertises features.transcriptSearch.
+    "history.transcripts.search.request",
+    // COMPAT(scheduleChatNotice): Resend is offered only for a run with chatNotice "missed",
+    // which only a host that answers this request reports.
+    "schedule/resend_notice",
     // Sent only by a current client that opens the managed worktree list; an older host answers
     // `unknown_schema`.
     "list_managed_worktrees_request",
@@ -443,6 +475,9 @@ describe("current -> previous release", () => {
     // COMPAT(computerDesktopPreview): sent only to a host that advertises
     // features.computerDesktopPreview (app agent-desktop-preview).
     "computer.control.preview.request",
+    // COMPAT(agentPreviewActivity): sent only to a host that advertises
+    // features.agentPreviewActivity (app agent-app-preview).
+    "agent.preview_activity.request",
     // COMPAT(daemonPasswordManagement): sent only to a host that advertises
     // features.daemonPasswordManagement (client/daemon-client-core.ts
     // requireDaemonPasswordManagementSupport).
@@ -494,11 +529,27 @@ describe("current -> previous release", () => {
     // COMPAT(workspaceArchiveWarnings): client inspectWorkspaceArchive throws unless
     // features.workspaceArchiveWarnings.
     "workspace.archive.inspect.request",
+    // COMPAT(relayControls): client setRelayConfig throws unless features.relayControls.
+    "daemon.relay.set.request",
   ];
   // Replies and pushes follow a request 0.2.3 cannot send, or a queue/tunnel event only a current
   // client subscribes to. agent.queue.update and agent.timeline.rewind answer a queue request or
   // a rewind the previous client never asks for.
   const NEW_OUTBOUND = [
+    // COMPAT(markdownReportExport): the menu shows only for a host with features.markdownReportExport.
+    "fs.report.export.response",
+    // COMPAT(connectorAgentAvailability): answers only the gated availability request.
+    "connectors.availability.response",
+    // Answers provider.instance.secrets.set.request, which an older client cannot send.
+    "provider.instance.secrets.set.response",
+    // COMPAT(languageServices): sent only to a host that advertises features.languageServices
+    // (app file-panels/source/language/use-language.ts).
+    "workspace.language.response",
+    // COMPAT(transcriptSearch): sent only to a host that advertises features.transcriptSearch.
+    "history.transcripts.search.response",
+    // COMPAT(scheduleChatNotice): Resend is offered only for a run with chatNotice "missed",
+    // which only a host that answers this request reports.
+    "schedule/resend_notice/response",
     // Answers list_managed_worktrees_request, which 0.2.3 cannot send.
     "list_managed_worktrees_response",
     // Answers watch.call.request, which 0.2.3 cannot send.
@@ -563,6 +614,8 @@ describe("current -> previous release", () => {
     "channel.agent.rooms.response",
     "agent.timeline.rewind",
     "computer.control.preview.response",
+    // COMPAT(agentPreviewActivity): the answer to a request an older client never sends.
+    "agent.preview_activity.response",
     "daemon.auth.password.set.response",
     "daemon.clients.changed",
     "daemon.clients.list.response",
@@ -604,6 +657,8 @@ describe("current -> previous release", () => {
     // The reply to a request only a newer app sends.
     "plugin.connected_accounts.set.response",
     "workspace.archive.inspect.response",
+    // COMPAT(relayControls): answers only the request above.
+    "daemon.relay.set.response",
   ];
 
   test("the browser messages differ from the previous release only by device emulation and the press probe", () => {
@@ -615,7 +670,7 @@ describe("current -> previous release", () => {
         Array.isArray(value)
           ? value.filter(
               (item) =>
-                !["emulate_device", "probe_press"].includes(
+                !["emulate_device", "probe_press", "sign_ins", "sign_out"].includes(
                   item?.properties?.command?.const ?? item,
                 ),
             )

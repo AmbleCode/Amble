@@ -21,7 +21,6 @@ const loaders: { readonly [K in keyof Features]: () => Promise<Features[K]> } = 
   notifications: () => import("./features/notifications.js"),
   menu: () => import("./features/menu.js"),
   screenAsk: () => import("./features/screen-ask/index.js"),
-  floatingLiveCard: () => import("./features/agent-session/floating-live-card/index.js"),
   workOnThisComputer: () => import("./features/work-on-this-computer/desktop.js"),
   desktopSettings: () => import("./settings/desktop-settings-electron.js"),
   browserAutomationIpc: () => import("./features/browser-access/browser-automation/ipc.js"),
@@ -51,7 +50,6 @@ export interface Features {
   readonly notifications: typeof import("./features/notifications.js");
   readonly menu: typeof import("./features/menu.js");
   readonly screenAsk: typeof import("./features/screen-ask/index.js");
-  readonly floatingLiveCard: typeof import("./features/agent-session/floating-live-card/index.js");
   readonly workOnThisComputer: typeof import("./features/work-on-this-computer/desktop.js");
   readonly desktopSettings: typeof import("./settings/desktop-settings-electron.js");
   readonly browserAutomationIpc: typeof import("./features/browser-access/browser-automation/ipc.js");

@@ -23,6 +23,7 @@ import {
   runPluginWorktreeManagerCheckout,
   type WorktreeSource,
 } from "../../../utils/worktree.js";
+import type { PluginLifecycle } from "../../plugins/lifecycle/index.js";
 import type { PluginWorktreeManagerRuntime } from "../../plugins/runtime.js";
 import type { PluginWorktreeRestoreTarget } from "@getpaseo/plugin/server";
 import { WorktreeRequestError, toWorktreeRequestError } from "../../worktree-errors.js";
@@ -78,6 +79,7 @@ type UnavailableRecoveryState = Extract<WorkspaceRecoveryState, { kind: "unavail
 export function createWorkspaceRecoveryService(deps: {
   paseoHome: string;
   worktreesRoot?: string;
+  lifecycle?: Pick<PluginLifecycle, "wait">;
   worktreeManagers?: Pick<
     PluginWorktreeManagerRuntime,
     "hasWorktreeManager" | "restoreWorktree" | "removeWorktree"
@@ -294,6 +296,18 @@ export function createWorkspaceRecoveryService(deps: {
         throw new WorktreeRequestError({
           code: "unknown",
           message: `Selected project directory is missing from the recreated worktree: ${recreatedWorkspacePath}`,
+        });
+      }
+      // The bundled worktree-include plugin copies `.worktreeinclude` files from this hook.
+      // A worktree manager plugin prepares its own checkout.
+      if (!restoredByPluginId) {
+        await deps.lifecycle?.wait("worktree.create.after", {
+          worktree: {
+            path: recreatedWorktreePath,
+            branch: source.kind === "restore-commit" ? source.commit : source.branchName,
+            sourceCheckout: sourceRepoRoot,
+            untrusted,
+          },
         });
       }
     } catch (error) {

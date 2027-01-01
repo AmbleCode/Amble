@@ -1906,8 +1906,8 @@ test(
     expect(
       (await bApi.paseo.agents.ref(String(remote.agentId)).refresh())?.agent.labels,
     ).toMatchObject({
-      "paseo.parent-agent-id": parent.id,
-      "paseo.parent-server-id": directory.self.serverId,
+      "amble.parent-agent-id": parent.id,
+      "amble.parent-server-id": directory.self.serverId,
     });
     await expect
       .poll(() => parentPrompts.join("\n"), { timeout: 10000 })
@@ -2019,7 +2019,7 @@ test(
       ).toMatchObject({
         success: true,
         serverId: directory.self.serverId,
-        deliveryStatus: "queued",
+        disposition: "turn_started",
       });
       await aClient.waitForFinish(String(self.agentId), 10000);
       expect(
@@ -2160,7 +2160,7 @@ test(
     const child = await bWorkspace.agents.create({
       config: { provider: "claude/claude-test", modeId: "full-access" },
       title: "Batch child",
-      labels: { "paseo.parent-agent-id": parent.id, "paseo.parent-server-id": aId },
+      labels: { "amble.parent-agent-id": parent.id, "amble.parent-server-id": aId },
     });
     const caller = async (host: TestAmbleDaemon, agentId: string) => {
       const mcp = new Client({ name: "batching-agent", version: "1" });
@@ -2183,12 +2183,13 @@ test(
     expect(task.content).toEqual([
       expect.objectContaining({
         type: "text",
-        text: expect.stringContaining('"deliveryStatus":"queued"'),
+        text: expect.stringContaining('"disposition":"turn_started"'),
       }),
     ]);
     expect(task.structuredContent).toMatchObject({
       success: true,
-      deliveryStatus: "queued",
+      disposition: "turn_started",
+      status: "running",
       serverId: bId,
     });
     // An idle recipient must not report old idle as completion of its queued task.
@@ -2203,7 +2204,10 @@ test(
       },
     });
     expect(report.isError).not.toBe(true);
-    expect(report.structuredContent).toMatchObject({ deliveryStatus: "queued", serverId: aId });
+    expect(report.structuredContent).toMatchObject({
+      disposition: "turn_started",
+      serverId: aId,
+    });
     // A CLI process can take longer than the two-second quiet window to start.
     // Exercise each delivery across windows; delivery.test.ts owns batching with a clock.
     await expect.poll(() => parentPrompts, { timeout: 10000 }).toHaveLength(1);
@@ -2224,7 +2228,10 @@ test(
         timeout: 20000,
       },
     );
-    expect(JSON.parse(cli.stdout)).toMatchObject({ status: "queued" });
+    expect(JSON.parse(cli.stdout)).toMatchObject({
+      status: "sent",
+      disposition: "turn_started",
+    });
     await expect.poll(() => parentPrompts, { timeout: 10000 }).toHaveLength(2);
     expect(parentPrompts[1]).toContain("LOCAL_CLI_REPORT");
     const receiptStates = async () => {
@@ -3197,8 +3204,8 @@ test.each([false, true])(
     });
     expect(result.isError).not.toBe(true);
     expect(result.structuredContent).toMatchObject({
-      deliveryStatus: "queued",
-      status: "closed",
+      disposition: "turn_started",
+      status: "running",
       subscribed: false,
     });
     await started.promise;

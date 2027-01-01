@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Modified by Amble Contributors. See app/MODIFICATIONS.md.
+
+# These launchers configure Amble through PASEO_HOME and PASEO_LISTEN.
+export AMBLE_INHERIT_PASEO_ENV=1
 
 default_dev_paseo_root() {
   git rev-parse --show-toplevel 2>/dev/null || pwd

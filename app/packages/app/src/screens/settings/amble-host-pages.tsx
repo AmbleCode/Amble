@@ -1,12 +1,17 @@
 import { useHostMayHaveFeature } from "@/features/host-presence/update-notices";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
+import { useRouter } from "expo-router";
+import { SettingsCard, SettingsDetailRow } from "@/components/settings";
+import { CONTAINERS_PLUGIN_ID, useHostSidebarScreens } from "@/plugins/host-sidebar";
+import { PluginSettingsContent } from "@/plugins/settings";
+import { useHostFeature } from "@/runtime/host-features";
+import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { SkillCatalogSection, SkillLibrarySection } from "@/agent-skills";
-import { SkillProposalsSection } from "@/features/agent-learning/skill-proposals";
 import { PanelVisibilityProvider } from "@/components/settings/panel-visibility";
 import { ChatPerformanceSettings } from "@/features/conversations/context-handoff";
 import { HostPreviewIdleSettings } from "@/features/preview-lifecycle/preview-idle";
+import { PreviewSimulatorControlSettings } from "@/features/app-development/app-preview/simulator-control-setting";
 import { McpToolsSection } from "@/features/mcp/mcp-servers";
 import { McpServerSettings } from "@/mcp-server";
 import { PairedDevicesPage, RemoteAppAccessSection } from "@/features/pairing/pair-device";
@@ -23,12 +28,11 @@ import {
   HostDevicesPage,
   HostToolsPage,
 } from "@/screens/settings/host-page";
-import { AgentSkillsSection } from "@/agent-skills";
+import { ComputerAccessSection } from "@/screens/settings/computer-access-section";
 import { SettingsAccess, useSettingsPermissions } from "@/screens/settings/settings-access";
 import { useIsLocalDaemon } from "@/hooks/use-is-local-daemon";
 import { useHosts } from "@/runtime/host-runtime";
 import { settingsStyles } from "@/styles/settings";
-import { hostDisplayName } from "@/types/host-connection";
 
 function useHostProfile(serverId: string) {
   const hosts = useHosts();
@@ -58,6 +62,7 @@ export function HostPairDeviceAdminPage({ serverId }: { serverId: string }) {
     <HostDevicesPage serverId={serverId}>
       {host ? (
         <SettingsAccess permissions={permissions} action="hostAdministration">
+          <ComputerAccessSection serverId={serverId} />
           <PairedDevicesPage serverId={serverId} />
           {isLocalDaemon ? null : <RemoteAppAccessSection serverId={serverId} />}
         </SettingsAccess>
@@ -98,20 +103,6 @@ export function HostMcpPage({ serverId }: { serverId: string }) {
   );
 }
 
-export function HostAgentSkillsPage({ serverId }: { serverId: string }) {
-  const host = useHostProfile(serverId);
-  if (!host) return <HostNotFound />;
-  return (
-    <View style={settingsStyles.section}>
-      {/* First, because it shows only while something waits and the library below is long. */}
-      <SkillProposalsSection serverId={serverId} />
-      <SkillLibrarySection serverId={serverId} computerName={hostDisplayName(host)} />
-      <SkillCatalogSection serverId={serverId} computerName={hostDisplayName(host)} />
-      <AgentSkillsSection serverId={serverId} />
-    </View>
-  );
-}
-
 /**
  * Chat archiving, visible-chat loading, idle unload and Preview idle time limits change how this
  * computer runs.
@@ -124,6 +115,7 @@ export function HostPerformancePage({ serverId }: { serverId: string }) {
       <HostAgentRuntimeSection serverId={serverId} />
       <ChatPerformanceSettings serverId={serverId} heading={false} />
       <HostPreviewIdleSettings serverId={serverId} />
+      <PreviewSimulatorControlSettings serverId={serverId} />
     </>
   );
 }
@@ -161,7 +153,44 @@ export function HostTemporaryContainersPage({ serverId }: { serverId: string }) 
       </View>
     );
   }
-  return <TemporaryContainersPage serverId={serverId} />;
+  return <HostContainers serverId={serverId} />;
+}
+
+/**
+ * A computer on an older version, and any computer this app cannot ask, keeps the built-in page.
+ * A newer computer gets Containers from its plugin, so without it the page offers the install.
+ */
+function HostContainers({ serverId }: { serverId: string }) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const fromPlugin = useHostFeature(serverId, "containersPlugin");
+  const screen = useHostSidebarScreens(serverId).find(
+    (item) => item.pluginId === CONTAINERS_PLUGIN_ID,
+  );
+  const openPlugins = useCallback(
+    () => router.push(buildSettingsHostSectionRoute(serverId, "plugins")),
+    [router, serverId],
+  );
+  if (!fromPlugin) return <TemporaryContainersPage serverId={serverId} />;
+  if (screen) {
+    return (
+      <PluginSettingsContent
+        serverId={serverId}
+        pluginId={screen.pluginId}
+        screenId={screen.screenId}
+      />
+    );
+  }
+  return (
+    <SettingsCard>
+      <SettingsDetailRow
+        label={t("settings.host.containersPlugin")}
+        hint={t("settings.host.containersPluginHint")}
+        onPress={openPlugins}
+        testID="containers-install-plugin"
+      />
+    </SettingsCard>
+  );
 }
 
 export function HostExperimentsPage({

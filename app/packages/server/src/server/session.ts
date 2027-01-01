@@ -1,5 +1,11 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { withBothLabelNamesDeep } from "@getpaseo/protocol/amble-labels";
+import { toAmbleWire } from "@getpaseo/protocol/amble-wire-names";
 import { NATIVE_REVIEW_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import {
+  dispatchLanguageServiceMessage,
+  type LanguageServices,
+} from "../features/app-development/language-services/index.js";
 import { handleSidebarAndHistoryRequest } from "./session/sidebar-and-history.js";
 import { HostMemorySession } from "../features/agent-tools/host-memory/index.js";
 import {
@@ -11,6 +17,10 @@ import { parseDraftGuessesRequest } from "../features/queueing/draft-guesses/ind
 import { isPromptSuggestionsRequest } from "../features/queueing/prompt-suggestions/index.js";
 import { ChatShellSession } from "../features/agent-session/chat-shell/index.js";
 import type { QueuedMessageDetailsStore } from "../features/queueing/host-queue/details.js";
+import {
+  prepareKeepingMessage,
+  type PreLoadSaves,
+} from "../features/queueing/pre-load-save/index.js";
 import type { QueuedTurnOptions } from "../features/queueing/host-queue/turn-options.js";
 import { readQueuedImage } from "../features/queueing/host-queue/image.js";
 import {
@@ -84,7 +94,9 @@ import {
   defaultAgentReplyBehavior,
   honoredAgentReplyBehavior,
   type AgentMessageBehavior,
+  projectAgentMessageReceipt,
   type AgentMessageDelivery,
+  type AgentMessageReceipt,
 } from "./agent/agent-messages/index.js";
 import pLimit from "p-limit";
 import { findCheckoutMatchingWorkspace } from "./session/workspace-checkout/index.js";
@@ -214,6 +226,11 @@ import {
 import { CursorError } from "./pagination/cursor.js";
 import { type SortSpec } from "./pagination/sortable-pager.js";
 import { prepareAgentHistoryQuery } from "./agent-history-search.js";
+import {
+  openTranscriptIndex,
+  searchTranscripts,
+  type SearchableChat,
+} from "../features/conversations/transcript-search/index.js";
 import { readCachedAgentHistoryPage } from "../features/agent-tools/agent-history-cache/index.js";
 import type { SpeechToTextProvider, TextToSpeechProvider } from "./speech/speech-provider.js";
 import type { TurnDetectionProvider } from "./speech/turn-detection-provider.js";
@@ -737,6 +754,13 @@ import {
 } from "./authorization/index.js";
 import { folderRequestAllowed, togglesAllowOutbound } from "./authorization/device-toggles.js";
 import { mayEnterKeys, noteMessageSender } from "../features/safety/secure-key-entry/index.js";
+import {
+  ambleGatesOff,
+  ambleKnownOutside,
+  isAmbleOwnAgent,
+  outsideSteeringFor,
+  asOutsideWork,
+} from "../features/safety/amble-permissions/index.js";
 
 function resolveWorkspaceSetupRuntime(
   runtime: WorkspaceSetupRuntime | undefined,
@@ -763,6 +787,7 @@ import {
   ProjectDirectoryRequestError,
 } from "./project-directory-service.js";
 import { runGitCommand } from "../utils/run-git-command.js";
+import { renameEarlierProjectNames } from "../features/knowledge-and-memory/project-config-files/rename-earlier-names.js";
 import { resolveRepositoryDefaultBranch } from "../utils/worktree-base-ref.js";
 import { CreateAgentLifecycleDispatch } from "./agent/create-agent-lifecycle-dispatch.js";
 import { resolveWorktreeSourceCwd } from "./workspace-source.js";
@@ -774,6 +799,7 @@ import {
   isCleanRewindRefusal,
   type RewindApplyProgress,
 } from "../features/agent-session/safe-rewind/index.js";
+import { AgentPreviewActivitySession } from "../features/app-development/agent-preview-tools/index.js";
 import {
   ComputerControlSession,
   type DesktopPreviewSource,
@@ -1066,11 +1092,13 @@ export interface SessionOptions {
   agentMessages: AgentMessageDelivery;
   queuedDetails?: QueuedMessageDetailsStore;
   queuedTurns?: QueuedTurnOptions;
+  preLoadSaves?: PreLoadSaves;
   agentQueue?: AgentQueueBackend;
   /** The daemon's archive heads, shared by every session. A session without them builds its own. */
   archiveHeads?: ArchiveHeads;
   /** The daemon's file observer, owned by bootstrap and shared by every session. */
   workspaceFileObserver: FileObserver;
+  languageServices?: LanguageServices;
   /** The daemon's project config store, owned by bootstrap and shared by every session. */
   projectConfigStore: ProjectConfigStore;
   creationService: Pick<CreationService, "create" | "subscribe">;
@@ -1253,6 +1281,8 @@ export interface SessionOptions {
   hostMemory?: import("../features/agent-tools/host-memory/index.js").HostMemory;
   /** The per-chat artifact record, for `agent.artifacts.*`. */
   chatArtifacts?: import("../features/agent-session/chat-artifacts/index.js").ChatArtifactsService;
+  /** The preview an agent is driving, for `agent.preview_activity.*`. */
+  agentPreviewActivity?: import("../features/app-development/agent-preview-tools/index.js").AgentPreviewActivitySources;
   /** Host-owned desktop control, for `computer.control.*`. */
   computerUse?: import("../features/safety/computer-use/index.js").ComputerUseService;
   // COMPAT(amble-routing): added in v0.1.10, remove after 2027-05-01.
@@ -1301,6 +1331,7 @@ export interface SessionOptions {
   daemonVersion?: string;
   daemonRuntimeConfig?: DaemonRuntimeConfig;
   getSourceLocalEndpoint?: (source: object) => string | undefined;
+  isSourceOnRelay?: (source: object | undefined) => boolean;
   getWebSocketRuntimeMetrics?: () => DaemonWebSocketRuntimeDiagnosticSnapshot | null;
   listConnectedClients?: (options?: {
     includeInternal?: boolean;
@@ -1597,6 +1628,8 @@ export class Session {
   private readonly agentStorage: AgentStorage;
   private readonly projectRegistry: ProjectRegistry;
   private readonly workspaceRegistry: WorkspaceRegistry;
+  private readonly languageServices: LanguageServices | undefined;
+  private readonly languageClientKey = uuidv4();
   private readonly agentDirectory: AgentDirectory;
   private readonly directorySync: DirectorySyncService;
   private readonly filesystem: SessionFileSystem;
@@ -1634,6 +1667,7 @@ export class Session {
   private registryMutationQueue: Promise<void> = Promise.resolve();
   private projectUpdateQueue: Promise<void> = Promise.resolve();
   private isCleanedUp = false;
+  private managedWorktreeListing: ReturnType<typeof listManagedWorktreesForSettings> | null = null;
   private worktreeRetentionTrigger: ReturnType<typeof createWorktreeRetentionTrigger> | null = null;
   private gitToolsGeneration = 0;
 
@@ -2294,6 +2328,7 @@ export class Session {
   private readonly backgroundProcessSession: BackgroundProcessSession;
   private readonly computerUse: SessionOptions["computerUse"];
   private readonly computerControlSession: ComputerControlSession;
+  private readonly agentPreviewActivitySession: AgentPreviewActivitySession;
   private readonly messageReactionsSession: MessageReactionsSession;
   private readonly formDraftsSession: FormDraftsSession;
   private readonly watchCallsSession: WatchCallsSession;
@@ -2400,11 +2435,13 @@ export class Session {
   private readonly projectConfigSession: ProjectConfigSession;
   private readonly daemonSession: DaemonSession;
   private readonly getSourceLocalEndpoint?: (source: object) => string | undefined;
+  private readonly isSourceOnRelay?: (source: object | undefined) => boolean;
   private readonly hubExecutionController: HubExecutionController | null;
   private readonly workspaceScripts: WorkspaceScriptsService;
   private readonly messageReceipts: Pick<MessageReceipts, "send" | "accept">;
   private readonly agentMessages: AgentMessageDelivery;
   private readonly queuedDetails: QueuedMessageDetailsStore | undefined;
+  private readonly preLoadSaves: PreLoadSaves | undefined;
   private readonly queuedTurns: QueuedTurnOptions | undefined;
   private readonly agentQueue: AgentQueueBackend;
   private readonly ownsAgentQueue: boolean;
@@ -2529,6 +2566,7 @@ export class Session {
     this.messageReceipts = options.messageReceipts;
     this.agentMessages = options.agentMessages;
     this.queuedDetails = options.queuedDetails;
+    this.preLoadSaves = options.preLoadSaves;
     this.queuedTurns = options.queuedTurns;
     this.ownsAgentQueue = !options.agentQueue;
     this.agentQueue = this.resolveAgentQueue(options);
@@ -2569,6 +2607,7 @@ export class Session {
       sessionId: this.sessionId,
     });
     this.workspaceFileObserver = options.workspaceFileObserver;
+    this.languageServices = options.languageServices;
     this.projectConfigStore = options.projectConfigStore;
     this.installWorktreeRetention();
     this.workspaceFilesSession = new WorkspaceFilesSession({
@@ -2669,6 +2708,11 @@ export class Session {
       workspaceRegistry,
       projectRegistry,
       canWrite: () => !this.isCleanedUp && this.authorization.allowsPermission("workspace.write"),
+      emitForSource: (message, source) => this.emitForSource(message, source),
+    });
+    this.agentPreviewActivitySession = new AgentPreviewActivitySession({
+      sources: options.agentPreviewActivity,
+      allowed: () => !this.isCleanedUp && this.authorization.allowsPermission("daemon.manage"),
       emitForSource: (message, source) => this.emitForSource(message, source),
     });
     this.computerUse = options.computerUse;
@@ -2807,6 +2851,7 @@ export class Session {
       emit: (message) => this.emit(message),
       active: () => !this.isCleanedUp,
       captureManagement: () => this.captureChannelManagement(),
+      supportsImessage: () => this.clientCapabilities.has(CLIENT_CAPS.channelAgentImessage),
       supportsWebhookChannels: () =>
         this.clientCapabilities.has(CLIENT_CAPS.channelAgentWebhookChannels),
       supportsBotTarget: () => this.clientCapabilities.has(CLIENT_CAPS.chatBotTarget),
@@ -2822,6 +2867,7 @@ export class Session {
       emit: (message) => this.emit(message),
       active: () => !this.isCleanedUp,
       captureManagement: () => this.captureChannelManagement(),
+      canManageTunnels: () => this.allowsPermission("tunnel.manage"),
     });
     this.workspaceShareSession = createWorkspaceShareSessionHandler({
       service: options.workspaceShare,
@@ -2885,6 +2931,7 @@ export class Session {
     this.workspaceRecovery = createWorkspaceRecoveryService({
       paseoHome: this.paseoHome,
       worktreesRoot: this.worktreesRoot,
+      lifecycle: this.pluginRuntime,
       worktreeManagers: this.pluginRuntime,
       getWorkspace: (workspaceId) => this.workspaceRegistry.get(workspaceId),
       getProject: (projectId) => this.projectRegistry.get(projectId),
@@ -3429,6 +3476,7 @@ export class Session {
       logger: this.sessionLogger,
     });
     this.getSourceLocalEndpoint = options.getSourceLocalEndpoint;
+    this.isSourceOnRelay = options.isSourceOnRelay;
     this.daemonSession = new DaemonSession({
       host: {
         emit: (msg) => this.emit(msg),
@@ -3468,6 +3516,10 @@ export class Session {
         this.agentManager.listProviderAvailability(availabilityOptions),
       getTerminalsUnavailable: () => terminalManager?.getUnavailableError?.()?.message ?? null,
       listAgents: () => this.agentManager.listAgents(),
+      updateWhenIdle: {
+        enabled: () => daemonConfigStore.get().updateWhenIdle === true,
+        busyAgentCount: () => this.agentManager.countAgentsWithWorkInFlight(),
+      },
       listProjects: () => this.projectRegistry.list(),
       // Diagnostics report both the active count and total archived history.
       listWorkspaces: () => this.workspaceRegistry.listAll(),
@@ -3678,6 +3730,22 @@ export class Session {
           },
           interruptAgentIfRunning: (agentId) => this.interruptAgentIfRunning(agentId),
           hasActiveAgentRun: (agentId) => this.hasActiveAgentRun(agentId),
+          approvals: {
+            // Site sign-in prompts carry credentials and are answered on screen only.
+            pending: (agentId) =>
+              [...(this.agentManager.getAgent(agentId)?.pendingPermissions.values() ?? [])].filter(
+                (request) => !this.agentManager.hasSitePrompt(agentId, request.id),
+              ),
+            subscribe: (agentId, onChange) =>
+              this.agentManager.subscribe(() => onChange(), { agentId }),
+            respond: (agentId, requestId, response) =>
+              this.answerPermissionByVoice({
+                type: "agent_permission_response",
+                agentId,
+                requestId,
+                response,
+              }),
+          },
         },
         logger: this.sessionLogger,
         sessionId: this.sessionId,
@@ -4424,7 +4492,9 @@ export class Session {
       if (this.isCleanedUp) {
         return;
       }
-      await this.workspaceObservation.reconcileNow();
+      // Not awaited: the registry write resolves only after every session's listener, and clients
+      // already have the update. An observation pass can take as long as its slowest read.
+      this.workspaceObservation.scheduleReconcile({ immediate: true });
     } catch (error) {
       this.sessionLogger.warn(
         { err: error, workspaceId: mutation.workspaceId, mutationKind: mutation.kind },
@@ -5072,7 +5142,11 @@ export class Session {
     return this.delivery.request(
       source,
       msg,
-      () => this.handleAdmittedRequest(msg, source),
+      // What a limited device starts or schedules is marked as its own, not the owner's.
+      () =>
+        this.isLimitedSender()
+          ? asOutsideWork(() => this.handleAdmittedRequest(msg, source))
+          : this.handleAdmittedRequest(msg, source),
       timings,
     );
   }
@@ -5877,6 +5951,7 @@ export class Session {
       this.dispatchCheckoutMessage(msg) ??
       this.dispatchWorkspaceLifecycleMessage(msg) ??
       this.dispatchWorkspaceFileMessage(msg, source) ??
+      this.dispatchLanguageMessage(msg) ??
       this.dispatchProviderMessage(msg, source) ??
       this.dispatchOrchestrationSkillsMessage(msg) ??
       this.dispatchAgentSetupMessage(msg) ??
@@ -5916,6 +5991,7 @@ export class Session {
       this.hostMemorySession.dispatch(msg, source) ??
       this.chatArtifactsSession.dispatch(msg, source) ??
       this.computerControlSession.dispatch(msg, source) ??
+      this.agentPreviewActivitySession.dispatch(msg, source) ??
       this.dispatchAgentTimelineMessage(msg, source)
     );
   }
@@ -5999,6 +6075,7 @@ export class Session {
     this.admitLockedHostPrompt();
     this.assertAgentProviderAllowed(entry.agentId);
     await this.assertDeviceMaySpeakInto(entry.agentId);
+    await this.noteMessageSteering(entry.agentId);
     const messageId = `shared:${entry.sourceId}:${entry.id}`;
     const send = async () => {
       const remoteRunOptions = this.remoteTurnRunOptions(entry.agentId, routingEntryBlocked);
@@ -6426,8 +6503,8 @@ export class Session {
                 workspaceId: workspace.workspaceId,
                 scriptName,
               };
-              if (!this.eventResponsibilityGrant(scope) || !configuration.observe(workspace.cwd))
-                return false;
+              if (!this.eventResponsibilityGrant(scope)) return false;
+              if (!(await configuration.observe(workspace.cwd))) return false;
               const scripts = await this.workspaceScripts.list(workspace.workspaceId);
               return (
                 this.eventResponsibilityGrant(scope) &&
@@ -7937,6 +8014,12 @@ export class Session {
     }
     if (
       this.supports(CLIENT_CAPS.pluginRequirementCapabilities) &&
+      this.supports(CLIENT_CAPS.pluginHostSidebar)
+    ) {
+      capabilities.push("host-sidebar-settings-v1");
+    }
+    if (
+      this.supports(CLIENT_CAPS.pluginRequirementCapabilities) &&
       this.supports(CLIENT_CAPS.teamsPeople)
     ) {
       capabilities.push("teams-people-v1");
@@ -8206,23 +8289,21 @@ export class Session {
         // Read the reviewed registry detail first; older hosts and cached bundles fall through to
         // the curated compatibility path below.
         if (/^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(source)) {
-          try {
-            const listing = await pluginRuntime.getRegistryPlugin(source);
-            const request = releaseDownloadFor(source, listing.artifact);
-            if (request) {
-              const plugin = await installAddonDownload({
-                request,
-                plugins: pluginRuntime,
-                home: this.paseoHome,
-              });
-              this.emit({
-                type: "plugin.source.install.response",
-                payload: { requestId: msg.requestId, plugin },
-              });
-              return;
-            }
-          } catch {
-            // A missing or unreachable registry record leaves the compatible path in control.
+          // Only a failed lookup falls back. An install that fails is reported, never retried
+          // along another path.
+          const listing = await pluginRuntime.getRegistryPlugin(source).catch(() => null);
+          const request = listing ? releaseDownloadFor(source, listing.artifact) : null;
+          if (request) {
+            const plugin = await installAddonDownload({
+              request,
+              plugins: pluginRuntime,
+              home: this.paseoHome,
+            });
+            this.emit({
+              type: "plugin.source.install.response",
+              payload: { requestId: msg.requestId, plugin },
+            });
+            return;
           }
         }
         // An Amble-released package installs from its verified release download, like add-ons did.
@@ -8559,6 +8640,8 @@ export class Session {
         return this.handleFetchAgents(msg);
       case "fetch_agent_history_request":
         return this.handleFetchAgentHistory(msg);
+      case "history.transcripts.search.request":
+        return this.handleTranscriptSearch(msg);
       case "fetch_recent_provider_sessions_request":
         return this.handleFetchRecentProviderSessions(msg);
       case "fetch_agent_request":
@@ -8834,7 +8917,12 @@ export class Session {
         return this.daemonSession.handleGetStatusRequest(
           msg,
           source && this.getSourceLocalEndpoint?.(source),
+          { usesRelay: this.isSourceOnRelay?.(source) === true },
         );
+      case "daemon.relay.set.request":
+        return this.daemonSession.handleSetRelayRequest(msg, {
+          usesRelay: this.isSourceOnRelay?.(source) === true,
+        });
       case "daemon.tailscale.set.request":
         return this.daemonSession.handleSetTailscaleRequest(
           msg,
@@ -9016,6 +9104,17 @@ export class Session {
     }
   }
 
+  private dispatchLanguageMessage(msg: SessionInboundMessage): Promise<void> | undefined {
+    return dispatchLanguageServiceMessage(this.languageServices, msg, {
+      clientKey: this.languageClientKey,
+      untrusted: (root) => isCheckoutUntrusted(this.workspaceRegistry, root),
+      authorized: () => !this.isCleanedUp && this.authorization.allowsInbound(msg),
+      reachesDaemonState: (cwd, relativePath) =>
+        this.daemonState.reachesDaemonState({ cwd, relativePath }),
+      emit: (response) => this.emit(response),
+    });
+  }
+
   private dispatchWorkspaceFileMessage(
     msg: SessionInboundMessage,
     source?: object,
@@ -9031,6 +9130,8 @@ export class Session {
         return this.workspaceFilesSession.handleFileUnsubscribeRequest(msg, this.delivery);
       case "fs.file.import.request":
         return this.workspaceFilesSession.handleFileImportRequest(msg, source);
+      case "fs.report.export.request":
+        return this.workspaceFilesSession.handleReportExportRequest(msg, source);
       case "fs.file.write.request":
         return this.workspaceFilesSession.handleFileWriteRequest(msg);
       case "fs.entry.create.request":
@@ -9197,6 +9298,8 @@ export class Session {
         return this.providerCatalogSession.handleCheckProviderUpdatesRequest(msg);
       case "provider.installation.update.request":
         return this.providerCatalogSession.handleUpdateProviderRequest(msg);
+      case "provider.instance.secrets.set.request":
+        return this.providerCatalogSession.handleProviderInstanceSecretsSetRequest(msg);
       case "provider.usage.list.request":
         return this.usageSession.handleLegacyList(msg);
       case "usage.list_reports.request":
@@ -9327,6 +9430,8 @@ export class Session {
         return this.scheduleSession.handleScheduleInspectRequest(msg);
       case "schedule/logs":
         return this.scheduleSession.handleScheduleLogsRequest(msg);
+      case "schedule/resend_notice":
+        return this.scheduleSession.handleScheduleResendNoticeRequest(msg);
       case "schedule/pause":
         return this.scheduleSession.handleSchedulePauseRequest(msg);
       case "schedule/resume":
@@ -10347,8 +10452,6 @@ export class Session {
           error: null,
         },
       });
-
-      await this.emitWorkspaceUpdatesForWorkspaceIds([workspaceId]);
     } catch (error) {
       this.sessionLogger.error(
         { err: error, workspaceId, requestId },
@@ -11062,6 +11165,8 @@ export class Session {
       }
       this.validatePublicAgentWorkspaceIntent(msg);
       this.botsCreation.assertChat(msg);
+      // Saved projects are not added again, so a new chat is when Amble next opens them.
+      await renameEarlierProjectNames(requestedCwd, { logger: this.sessionLogger });
       const trimmedPrompt = initialPrompt?.trim();
       // Reject attachments before provisioning a workspace or worktree.
       const resolvedPrompt =
@@ -11156,6 +11261,9 @@ export class Session {
             : {}),
           onAgentReady: async (agent) => {
             createdAgentId = agent.id;
+            // A chat started from somebody else's, as by the command line, stays theirs.
+            if (msg.callerAgentId && (await ambleKnownOutside(msg.callerAgentId)))
+              outsideSteeringFor(this.agentManager)?.mark(agent.id);
             await botsCreation.admit(agent.id);
             const principalId = this.principalId;
             if (
@@ -12238,8 +12346,10 @@ export class Session {
     answeredBy,
   }: Extract<SessionInboundMessage, { type: "agent_permission_response" }>): Promise<void> {
     try {
-      // Approving, or answering a question, steers the chat like a message does. Denying is free.
+      // Approving, or answering a question, steers the chat like a message does. Denying is free,
+      // but words sent with a denial reach the model too.
       if (response.behavior !== "deny") await this.assertDeviceMaySpeakInto(agentId);
+      if (response.behavior !== "deny" || response.message) this.noteLimitedSteering(agentId);
       // Site sign-in prompts carry credentials in the response; they never reach the provider
       // path, logs or the echo below.
       const sitePrompt = await this.agentManager.respondSitePrompt(agentId, requestId, response, {
@@ -12304,6 +12414,34 @@ export class Session {
       });
       throw error;
     }
+  }
+
+  /**
+   * A spoken answer passes the checks a tapped one does. It is never the Owner's own tap, so
+   * it cannot allow anything in a shared chat.
+   */
+  private async answerPermissionByVoice(
+    message: Extract<SessionInboundMessage, { type: "agent_permission_response" }>,
+  ): Promise<void> {
+    const { agentId, requestId, response } = message;
+    const lockMs = ambleUiLockWindow(message);
+    if (lockMs > 0 && this.computerUse?.isAmbleUnderControl(lockMs))
+      throw new Error(AMBLE_UI_LOCKED);
+    if (
+      !this.authorization.allowsInbound(message) ||
+      (this.isLimitedDevice() && !(await this.deviceMayName(message)))
+    )
+      throw new Error(`Session is not authorized for ${message.type}`);
+    if (response.behavior !== "deny") await this.assertDeviceMaySpeakInto(agentId);
+    if (response.behavior !== "deny" || response.message) this.noteLimitedSteering(agentId);
+    await respondToAgentPermission({
+      agentManager: this.agentManager,
+      agentId,
+      requestId,
+      response,
+      logger: this.sessionLogger,
+      ownerDecision: false,
+    });
   }
 
   private async handleDirectorySuggestionsRequest(msg: DirectorySuggestionsRequest): Promise<void> {
@@ -12384,7 +12522,13 @@ export class Session {
     return handleListManagedWorktreesRequestMessage(
       {
         emit: (message) => this.emit(message),
-        listManagedWorktrees: () => this.listManagedWorktreesForRetention({ measureSizes: true }),
+        // Repeated Refresh presses share one scan instead of stacking them.
+        listManagedWorktrees: () =>
+          (this.managedWorktreeListing ??= this.listManagedWorktreesForRetention({
+            measureSizes: true,
+          }).finally(() => {
+            this.managedWorktreeListing = null;
+          })),
       },
       msg,
     );
@@ -12407,8 +12551,11 @@ export class Session {
     };
     if (!msg.onlyIfRemovable) return handleWorktreeArchiveRequest(dependencies, msg);
     // Settings removal (ADR-0448): the same safety check as cleanup, never forced.
+    // A check that fails must still answer: the client waits for this response without a timeout.
     const blocker = msg.worktreePath
-      ? await this.findManagedWorktreeBlocker(msg.worktreePath)
+      ? await this.findManagedWorktreeBlocker(msg.worktreePath).catch(
+          () => "Git could not check the worktree.",
+        )
       : "No worktree was named.";
     if (blocker) {
       this.emit({
@@ -12440,14 +12587,21 @@ export class Session {
   /** Why a worktree must stay, read fresh right before a removal; null when it may go. */
   private async findManagedWorktreeBlocker(path: string): Promise<string | null> {
     const matches = createRealpathAwarePathMatcher(path);
-    const entries = await this.listManagedWorktreesForRetention({ measureSizes: false });
+    const entries = await this.listManagedWorktreesForRetention({
+      measureSizes: false,
+      onlyPath: path,
+    });
     const entry = entries.find((candidate) => matches(candidate.path));
     if (!entry) return "This is not a worktree Amble manages.";
     return entry.removable ? null : (entry.notRemovableReason ?? "The worktree was left in place.");
   }
 
-  private async listManagedWorktreesForRetention(options: { measureSizes: boolean }) {
+  private async listManagedWorktreesForRetention(options: {
+    measureSizes: boolean;
+    onlyPath?: string;
+  }) {
     return listManagedWorktreesForSettings({
+      onlyPath: options.onlyPath,
       listWorkspaces: async () =>
         (await this.workspaceRegistry.listActive())
           .filter((workspace) => !workspace.archivedAt)
@@ -14131,6 +14285,83 @@ export class Session {
     }
   }
 
+  private async handleTranscriptSearch(
+    request: Extract<SessionInboundMessage, { type: "history.transcripts.search.request" }>,
+  ): Promise<void> {
+    const signal = this.delivery.requestSignal;
+    const active = () => !signal.aborted && this.historyAuthorityCurrent();
+    const { type: _type, requestId, ...search } = request;
+    try {
+      const { chats, existingAgentIds } = await this.listSearchableChats();
+      const payload = await searchTranscripts({
+        request: search,
+        chats,
+        existingAgentIds,
+        index: await openTranscriptIndex(this.paseoHome),
+        source: this.agentManager.savedHistory,
+        isActive: active,
+      });
+      // Access may have changed while indexing: check every returned chat again.
+      const allowed = new Set<string>();
+      for (const agentId of new Set(payload.results.map((result) => result.agentId)))
+        if (await this.authorizeHistoryAgent(agentId)) allowed.add(agentId);
+      if (!active()) return;
+      this.emit({
+        type: "history.transcripts.search.response",
+        payload: {
+          requestId,
+          ...payload,
+          results: payload.results.filter((result) => allowed.has(result.agentId)),
+        },
+      });
+    } catch (error) {
+      this.sessionLogger.error({ err: error }, "Failed to search transcripts");
+      if (!active()) return;
+      this.emit({
+        type: "history.transcripts.search.response",
+        payload: {
+          requestId,
+          results: [],
+          coverage: { chats: 0, searched: 0, pending: 0, withoutMessages: 0, truncated: false },
+          projects: [],
+          providers: [],
+          error: "unavailable",
+        },
+      });
+    }
+  }
+
+  /** The chats this caller may read, by the same per-chat check History uses. */
+  private async listSearchableChats() {
+    const records = await this.agentStorage.listAll();
+    const chats: SearchableChat[] = [];
+    const projects = new Map<string, string | null>();
+    for (const record of records) {
+      if (record.internal || !this.isProviderVisibleToClient(record.provider)) continue;
+      let projectId: string | null = null;
+      if (!(await this.authorizeHistoryAgent(record.id, (id) => (projectId = id)))) continue;
+      let projectName: string | null = null;
+      if (projectId) {
+        if (!projects.has(projectId)) {
+          const project = await this.projectRegistry.get(projectId);
+          projects.set(projectId, project ? resolveProjectDisplayName(project) : null);
+        }
+        projectName = projects.get(projectId) ?? null;
+      }
+      chats.push({
+        agentId: record.id,
+        title: record.title ?? null,
+        provider: record.provider,
+        workspaceId: record.workspaceId ?? null,
+        projectId,
+        projectName,
+        archivedAt: record.archivedAt ?? null,
+        updatedAt: record.lastActivityAt ?? record.updatedAt,
+      });
+    }
+    return { chats, existingAgentIds: new Set(records.map((record) => record.id)) };
+  }
+
   private async handleFetchAgentHistory(
     request: Extract<SessionInboundMessage, { type: "fetch_agent_history_request" }>,
   ): Promise<void> {
@@ -15111,7 +15342,6 @@ export class Session {
       branchName: source.branchName,
       checkoutSource: source.checkoutSource,
       githubPrNumber: source.githubPrNumber,
-      allowLowDisk: source.allowLowDisk,
       firstAgentContext: request.firstAgentContext,
       firstAgentSelection: request.agent?.config,
       title: request.title,
@@ -15157,6 +15387,7 @@ export class Session {
         if (!directoryExists) {
           return null;
         }
+        await renameEarlierProjectNames(cwd, { logger: this.sessionLogger });
         const projectsBefore = new Map<string, PersistedProjectRecord>();
         for (const project of await this.projectRegistry.list()) {
           projectsBefore.set(project.projectId, project);
@@ -15268,6 +15499,7 @@ export class Session {
     }
 
     try {
+      await renameEarlierProjectNames(cwd, { logger: this.sessionLogger });
       const projectsBefore = new Map<string, PersistedProjectRecord>();
       for (const project of await this.projectRegistry.list()) {
         projectsBefore.set(project.projectId, project);
@@ -17575,6 +17807,9 @@ export class Session {
           await this.agentQueue.flush({ agentId });
           return "queued";
         }
+        if (switched.disposition === "dispatched") {
+          return;
+        }
         const stored = await this.agentStorage.get(agentId);
         if (stored && !stored.title && !stored.lastUserMessageAt) {
           const { provisionalTitle } = resolveCreateAgentTitles({ initialPrompt: msg.text });
@@ -17758,6 +17993,35 @@ export class Session {
   }
 
   /** A blocker for a new turn once this calendar month's reported API cost reaches the cap. */
+  private isLimitedSender(): boolean {
+    if (
+      this.authorization.deviceToggles() !== null ||
+      !this.authorization.allowsInbound({ type: "terminal_input" })
+    )
+      return true;
+    // A paired device with wide permissions is still somebody else's unless it is the owner's.
+    const device = this.pairedDeviceStamp();
+    return !!device && this.agentManager.isOwnerHeld?.(device) === false;
+  }
+
+  /** A limited device can steer a chat with a message or an answer; the switch then skips it. */
+  private noteLimitedSteering(agentId: string): boolean {
+    const limited = this.isLimitedSender();
+    if (limited) outsideSteeringFor(this.agentManager)?.mark(agentId);
+    return limited;
+  }
+
+  /** Records whose words a message carries, for "Amble permissions". */
+  private async noteMessageSteering(agentId: string, sourceAgentId?: string): Promise<void> {
+    if (this.noteLimitedSteering(agentId) || isPluginConnection(this.clientId)) return;
+    const steering = outsideSteeringFor(this.agentManager);
+    if (sourceAgentId) {
+      if (!(await isAmbleOwnAgent(sourceAgentId))) steering?.mark(agentId);
+      return;
+    }
+    steering?.ownerSpoke(agentId, this.agentManager.getAgent(agentId)?.lifecycle === "running");
+  }
+
   private async monthlySpendRefusal(): Promise<string | null> {
     const limitUsd = this.daemonConfigStore.get().monthlyApiLimitUsd;
     if (typeof limitUsd !== "number") return null;
@@ -17794,6 +18058,7 @@ export class Session {
         authorization: this.authorization,
         fromAgent: Boolean(msg.sourceAgentId),
       });
+      await this.noteMessageSteering(agentId, msg.sourceAgentId);
 
       // Host-owned fail-closed gate: refuse a remote prompt to a locked host when the
       // opt-in is off, before building a prompt or touching a provider.
@@ -17811,7 +18076,7 @@ export class Session {
         observeRequestPhase(this.delivery.requestTimings, "serialize");
         return;
       }
-      const spendRefusal = await this.monthlySpendRefusal();
+      const spendRefusal = (await ambleGatesOff(agentId)) ? null : await this.monthlySpendRefusal();
       if (spendRefusal) {
         this.emit({
           type: "send_agent_message_response",
@@ -17868,14 +18133,26 @@ export class Session {
       };
       const fingerprint = msg.messageId ? fingerprintRequest(request) : undefined;
       let sideAnswer: string | undefined;
-      let queuedReceipt:
-        | { messageId: string; activeTurnBehavior: AgentMessageBehavior; guidance: string }
-        | undefined;
+      let messageReceipt: AgentMessageReceipt | undefined;
       const enqueue = async () => {
         const queuedId = msg.messageId ?? uuidv4();
         if (!msg.sourceAgentId) {
-          await this.prepareAgentMessage(agentId, msg.text);
           await this.admitQueuedPersonMessage(agentId, followup.taskMode);
+          await prepareKeepingMessage({
+            saves: this.preLoadSaves,
+            isLoaded: () => Boolean(this.agentManager.getAgent(agentId)),
+            agentId,
+            messageId: queuedId,
+            msg,
+            attachments,
+            fingerprint,
+            taskMode: followup.taskMode,
+            principalId:
+              this.isRemote && !isLocalOwnerPrincipalId(this.principalId)
+                ? this.principalId
+                : undefined,
+            prepare: () => this.prepareAgentMessage(agentId, msg.text),
+          });
           await this.keepQueuedSender(agentId, queuedId, msg);
         } else if (!msg.sourceAgentServerId) {
           // The queue delivers without a sender check, so a local sender is admitted here. A
@@ -17913,7 +18190,7 @@ export class Session {
           clearPendingPermissions: false,
           ...(msg.sourceAgentId ? {} : { insertBeforeId: msg.queuedMessage?.insertBeforeId }),
         });
-        queuedReceipt = receipt;
+        messageReceipt = receipt;
         void receipt.dispatched.catch((error) => {
           if (error instanceof Error && error.name === "AbortError") return;
           this.handleAgentRunError(agentId, error, "Failed to dispatch queued agent message");
@@ -17928,7 +18205,21 @@ export class Session {
           !isPromptSuggestionsRequest(msg.text) &&
           parseDraftGuessesRequest(msg.text) === undefined
         ) {
-          await this.prepareAgentMessage(agentId, msg.text);
+          await prepareKeepingMessage({
+            saves: this.preLoadSaves,
+            isLoaded: () => Boolean(this.agentManager.getAgent(agentId)),
+            agentId,
+            messageId: msg.messageId ?? uuidv4(),
+            msg,
+            attachments,
+            fingerprint,
+            taskMode: followup.taskMode,
+            principalId:
+              this.isRemote && !isLocalOwnerPrincipalId(this.principalId)
+                ? this.principalId
+                : undefined,
+            prepare: () => this.prepareAgentMessage(agentId, msg.text),
+          });
         }
         let result: Awaited<ReturnType<typeof sendPromptToAgent>>;
         try {
@@ -17986,13 +18277,17 @@ export class Session {
           sideAnswer = result.answer;
         }
         if (result.disposition === "queued") {
-          queuedReceipt = result.receipt;
+          messageReceipt = result.receipt;
           void result.receipt.dispatched.catch((error) => {
             if (error instanceof Error && error.name === "AbortError") return;
             this.handleAgentRunError(agentId, error, "Failed to dispatch queued agent message");
           });
           await this.agentQueue.flush({ agentId });
           return "queued";
+        }
+        if (result.disposition === "dispatched") {
+          messageReceipt = result.receipt;
+          return;
         }
         if (result.disposition === "turn_started") {
           try {
@@ -18041,14 +18336,7 @@ export class Session {
           agentId,
           accepted: true,
           ...(sideAnswer !== undefined ? { sideAnswer } : {}),
-          ...(queuedReceipt
-            ? {
-                deliveryStatus: "queued" as const,
-                messageId: queuedReceipt.messageId,
-                activeTurnBehavior: queuedReceipt.activeTurnBehavior,
-                guidance: queuedReceipt.guidance,
-              }
-            : {}),
+          ...(messageReceipt ? projectAgentMessageReceipt(messageReceipt) : {}),
           error: null,
         },
       });
@@ -18439,6 +18727,13 @@ export class Session {
       ? this.supportsForSource(CLIENT_CAPS.botsWireNames, source)
       : this.supports(CLIENT_CAPS.botsWireNames);
     if (!hasBotsNames) message = botsWireToLegacy(message);
+    // COMPAT(ambleWireNames): the Amble spelling only for a client that reads it.
+    const hasAmbleNames = source
+      ? this.supportsForSource(CLIENT_CAPS.ambleWireNames, source)
+      : this.supports(CLIENT_CAPS.ambleWireNames);
+    if (hasAmbleNames) message = toAmbleWire(message);
+    // COMPAT(ambleLabels): released apps and plugins read the earlier label keys.
+    message = withBothLabelNamesDeep(message);
     // A git tools result is confirmed at the actual final send, after any time it spent queued
     // or retained: a result produced under an authority/registry epoch that has since changed is
     // replaced by the refresh-required error instead of being delivered.

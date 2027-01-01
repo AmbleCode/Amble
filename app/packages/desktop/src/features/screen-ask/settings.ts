@@ -9,6 +9,8 @@ export interface ScreenAskSettings {
   /** The last model chosen in the ask window. */
   provider: string | null;
   model: string | null;
+  /** Reasoning effort for that model; null is the model's own default. */
+  thinkingOptionId: string | null;
 }
 
 export const SCREEN_ASK_SHORTCUTS = [
@@ -24,6 +26,7 @@ export const DEFAULT_SCREEN_ASK_SETTINGS: ScreenAskSettings = {
   excludedApps: [],
   provider: null,
   model: null,
+  thinkingOptionId: null,
 };
 
 const shortcut = z.enum(SCREEN_ASK_SHORTCUTS);
@@ -38,6 +41,7 @@ export const ScreenAskSettingsSchema = z
     excludedApps: excludedApps.catch([]),
     provider: choice.catch(null),
     model: choice.catch(null),
+    thinkingOptionId: choice.catch(null),
   })
   .catch(() => ({ ...DEFAULT_SCREEN_ASK_SETTINGS, excludedApps: [] }));
 
@@ -47,6 +51,7 @@ const PatchSchema = z.object({
   excludedApps: excludedApps.optional().catch(undefined),
   provider: choice.optional().catch(undefined),
   model: choice.optional().catch(undefined),
+  thinkingOptionId: choice.optional().catch(undefined),
 });
 
 export function coerceScreenAskPatch(input: unknown): Partial<ScreenAskSettings> {

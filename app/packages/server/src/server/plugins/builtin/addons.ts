@@ -1,5 +1,6 @@
+import { resolveHomeFolder } from "../../home-folder.js";
 import { existsSync, readdirSync } from "node:fs";
-import { readFile } from "node:fs/promises";
+import { readFile, rm } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { valid } from "semver";
@@ -7,12 +8,12 @@ import type { DaemonConfigStore } from "../../daemon-config-store.js";
 import { PLUGIN_MANIFEST_FILENAMES } from "../manifest-names.js";
 
 /**
- * Add-ons that ship with every install, turned on until the person turns them off. Amble's own
- * extensions still do not ship (owner decision 2026-12-02); Generative UI does (owner decision
- * 2026-12-26). The server build compiles them from app/extensions (scripts/build-bundled-addons.cjs
- * keeps an identical list, and a node test compares them).
+ * Add-ons that ship with every install, turned on until the person turns them off. None do:
+ * Amble's own extensions do not ship (owner decision 2026-12-02) and Generative UI was removed
+ * (owner decision 2026-12-31). The server build compiles the listed ones from app/extensions
+ * (scripts/build-bundled-addons.cjs keeps an identical list, and a node test compares them).
  */
-export const BUNDLED_ADDON_IDS: readonly string[] = ["genui"];
+export const BUNDLED_ADDON_IDS: readonly string[] = [];
 
 /**
  * Previously bundled, no longer shipped. Teams, Notebooks, Craft Anything and Terminal
@@ -70,6 +71,46 @@ export async function dropUnbundledAddonEntries(
   return dropped;
 }
 
+// Where an installed Amble kept its own add-ons: the desktop app's resources, or the server build.
+const SHIPPED_GENUI_PATH = /[\\/](?:resources|dist[\\/]server)[\\/]addons[\\/]genui[\\/]?$/iu;
+
+/**
+ * COMPAT(retiredGenerativeUi): Generative UI shipped inside 0.2.9 and was removed in 0.2.10, with no
+ * download to replace it. Drop the saved entry for the bundled copy (or one whose folder is gone),
+ * then its settings and data. A copy the person installed from their own folder is left alone.
+ * Remove after 2027-07-01.
+ */
+export async function removeRetiredGenerativeUi(
+  loader: BundledAddonLoader | undefined,
+  configStore: DaemonConfigStore,
+  settingsDirectory: string | undefined,
+  logger: { info(fields: object, message: string): void },
+): Promise<void> {
+  const entry = configStore.get().plugins?.genui;
+  if (entry) {
+    const shipped =
+      entry.source === "directory" &&
+      (!existsSync(entry.path) ||
+        SHIPPED_GENUI_PATH.test(entry.path) ||
+        (Boolean(loader?.rootDirectory) &&
+          isInsideBundledAddonsRoot(entry.path, loader!.rootDirectory)));
+    if (!shipped) return;
+    await configStore.patch((config) => {
+      const next = { ...config.plugins };
+      delete next.genui;
+      return { plugins: next };
+    });
+    logger.info({}, "Removed Generative UI, which no longer ships with Amble");
+  }
+  if (!settingsDirectory) return;
+  for (const folder of [
+    path.join(settingsDirectory, "genui"),
+    path.join(settingsDirectory, "..", "plugin-data", "genui"),
+  ]) {
+    await rm(folder, { recursive: true, force: true });
+  }
+}
+
 /**
  * COMPAT(omniroute): plugins Amble no longer maintains, ships or lists (OmniRoute, removed 2026-11-25,
  * ADR-0246). A saved entry for one would keep loading an old download and register a provider the host
@@ -106,7 +147,7 @@ const RELEASE_FOLDER_SUFFIX = /^-[0-9a-f]{8}$/u;
  */
 export function releaseInstallVersion(sourcePath: string, home: string, id: string): string | null {
   const resolved = path.resolve(sourcePath);
-  if (path.dirname(resolved) !== path.resolve(home, "addons")) return null;
+  if (path.dirname(resolved) !== path.resolve(resolveHomeFolder(home, "addons"))) return null;
   const folder = path.basename(resolved);
   if (!folder.startsWith(`${id}-`)) return null;
   const rest = folder.slice(id.length + 1);

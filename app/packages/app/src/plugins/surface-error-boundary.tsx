@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { Text } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { captureClientError } from "@/features/diagnostics/client-errors";
-import { recordDeviceError } from "@/features/diagnostics/error-history/record";
 import { RenderErrorBoundary } from "@/components/render-error-boundary";
 
 interface SurfaceErrorBoundaryProps {
@@ -44,7 +43,6 @@ function warnSurfaceRenderFailed(error: unknown, componentStack: string | null |
     stack: componentStack ?? null,
     code: "CLIENT_PLUGIN_SURFACE_FAILED",
   });
-  recordDeviceError({ code: "CLIENT_PLUGIN_SURFACE_FAILED" });
 }
 
 const styles = StyleSheet.create((theme) => ({

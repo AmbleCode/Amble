@@ -35,6 +35,8 @@ export interface McpNetworkPolicy {
    */
   readonly configuredUrls?: readonly string[];
   readonly resolver?: McpNameResolver;
+  /** Amble permissions off: any http(s) address is reached, private and metadata ones included. */
+  readonly unrestricted?: boolean;
 }
 
 /**
@@ -115,7 +117,7 @@ export async function admitMcpUrl(
   const host = bareHost(url);
   const configuredClass = configuredClassFor(url, policy);
   const listed = isExplicit(url, policy);
-  const explicit = listed || configuredClass === "private";
+  const explicit = listed || configuredClass === "private" || policy.unrestricted === true;
   const literal = isIP(host);
 
   if (
@@ -140,16 +142,17 @@ export async function admitMcpUrl(
     }
   }
   if (!addresses.length || addresses.length > 64) throw new McpNetworkError("MCP_NETWORK_DENIED");
-  for (const address of addresses) {
+  // An explicit allowlist entry admits any non-metadata address; a configured private host only
+  // its own class.
+  const denied = (address: string): boolean => {
     const v4 = isIP(address) === 6 ? embeddedIpv4(address) : address;
-    if (isMetadataAddress(address) || (v4 && isMetadataAddress(v4)))
-      throw new McpNetworkError("MCP_NETWORK_DENIED");
+    if (isMetadataAddress(address) || (v4 && isMetadataAddress(v4))) return true;
     const privateOk = explicit && isPrivateClass(v4 ?? address);
     const publicOk = !!v4 && isPublicPageAddress(v4) && configuredClass !== "private";
-    // An explicit allowlist entry admits any non-metadata address; a configured private host only
-    // its own class.
-    if (!(listed || privateOk || publicOk)) throw new McpNetworkError("MCP_NETWORK_DENIED");
-  }
+    return !(listed || privateOk || publicOk);
+  };
+  if (!policy.unrestricted && addresses.some(denied))
+    throw new McpNetworkError("MCP_NETWORK_DENIED");
   const address = addresses[0]!;
   return {
     url,

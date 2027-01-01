@@ -1,3 +1,4 @@
+import { renamedWebStorage } from "@/storage/legacy-key-fallback";
 import { createHostDirectoryListTransport } from "@/integrations/supabase";
 import { getDesktopHost } from "@/desktop/host";
 import {
@@ -91,8 +92,10 @@ export const isAccountSessionCurrent = (userId: string, generation: number) =>
   generation === epoch && session?.user.id === userId;
 
 const refreshKey = () =>
-  `lyre.account.${new URL(accountServiceConfiguration()!.url).hostname}.refresh`;
-const OAUTH_KEY = "lyre.account.oauth";
+  `amble.account.${new URL(accountServiceConfiguration()!.url).hostname}.refresh`;
+const OAUTH_KEY = "amble.account.oauth";
+const saved = () => renamedWebStorage(window.localStorage);
+const savedForTab = () => renamedWebStorage(window.sessionStorage);
 const BILLING_HOST = /^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 const BILLING_ACTIONS = new Set([
   "status",
@@ -311,9 +314,7 @@ const deletion = createDeletionClient({
       const config = accountServiceConfiguration();
       if (!config) throw new Error("ACCOUNT_DELETION_SETUP_REQUIRED");
       try {
-        const raw = window.localStorage.getItem(
-          `lyre.account.${new URL(config.url).hostname}.deletions`,
-        );
+        const raw = saved().getItem(`amble.account.${new URL(config.url).hostname}.deletions`);
         if (raw && raw.length > 4096) throw new Error();
         return raw ? parseDeletionReceipts(JSON.parse(raw)) : [];
       } catch {
@@ -324,8 +325,8 @@ const deletion = createDeletionClient({
       const config = accountServiceConfiguration();
       if (!config) throw new Error("ACCOUNT_DELETION_SETUP_REQUIRED");
       try {
-        window.localStorage.setItem(
-          `lyre.account.${new URL(config.url).hostname}.deletions`,
+        saved().setItem(
+          `amble.account.${new URL(config.url).hostname}.deletions`,
           JSON.stringify(parseDeletionReceipts(receipts)),
         );
       } catch {
@@ -342,7 +343,7 @@ const deletion = createDeletionClient({
 
 function readStorage(key: string): string | null {
   try {
-    return typeof window === "undefined" ? null : window.localStorage.getItem(key);
+    return typeof window === "undefined" ? null : saved().getItem(key);
   } catch {
     return null;
   }
@@ -350,7 +351,7 @@ function readStorage(key: string): string | null {
 
 function readSessionValue(key: string): string | null {
   try {
-    return typeof window === "undefined" ? null : window.sessionStorage.getItem(key);
+    return typeof window === "undefined" ? null : savedForTab().getItem(key);
   } catch {
     return null;
   }
@@ -414,8 +415,7 @@ async function accept(value: unknown, generation: number, provider?: AccountStat
     throw new Error("ACCOUNT_RESPONSE_INVALID");
   if (epoch !== generation) return;
   try {
-    if (typeof window !== "undefined")
-      window.localStorage.setItem(refreshKey(), candidate.refresh_token);
+    if (typeof window !== "undefined") saved().setItem(refreshKey(), candidate.refresh_token);
   } catch {
     throw new Error("ACCOUNT_STORAGE_UNAVAILABLE");
   }
@@ -491,7 +491,7 @@ export async function getAccountAccessToken(background = false): Promise<string 
           session = null;
           restored = true;
           try {
-            window.localStorage.removeItem(refreshKey());
+            saved().removeItem(refreshKey());
           } catch {
             /* Memory is already revoked. */
           }
@@ -732,7 +732,7 @@ async function consumeOAuthReturn(): Promise<void> {
     );
   } finally {
     try {
-      window.sessionStorage.removeItem(OAUTH_KEY);
+      savedForTab().removeItem(OAUTH_KEY);
     } catch {
       /* The exchange already committed; a stale pending record cannot reconnect. */
     }
@@ -833,9 +833,9 @@ const webBridge: AccountSignInBridge = {
       restored = true;
       try {
         if (typeof window !== "undefined") {
-          window.localStorage.removeItem(refreshKey());
-          window.localStorage.removeItem(signInMethodKey());
-          window.sessionStorage.removeItem(OAUTH_KEY);
+          saved().removeItem(refreshKey());
+          saved().removeItem(signInMethodKey());
+          savedForTab().removeItem(OAUTH_KEY);
         }
       } catch {
         /* Local sign-out already cleared memory; storage retry is explicit. */

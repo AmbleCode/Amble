@@ -95,3 +95,26 @@ it("refuses a token that belongs to another account", async () => {
   expect(h.transport.status().diagnosticCode).toBe("CHANNEL_MATRIX_IDENTITY_MISMATCH");
   await h.transport.stop();
 });
+
+it("tells an approved sender once that an encrypted room cannot be read", async () => {
+  const encrypted = (sender: string, id: string) => ({
+    ...event(sender, "", id),
+    type: "m.room.encrypted",
+    content: { ciphertext: "opaque" },
+  });
+  const h = harness([
+    encrypted("@mallory:example.org", "$m"),
+    encrypted("alice", "$1"),
+    encrypted("alice", "$2"),
+  ]);
+  await h.transport.start();
+  await until(() => h.calls.some((call) => call.init.method === "PUT"));
+  await until(() => h.calls.filter((call) => call.url.includes("/sync")).length > 2);
+  expect(h.calls.filter((call) => call.init.method === "PUT")).toHaveLength(1);
+  expect(h.sink.deliveries).toEqual([]);
+  expect(h.transport.status()).toEqual({
+    state: "online",
+    diagnosticCode: "CHANNEL_MATRIX_ENCRYPTED_ROOM",
+  });
+  await h.transport.stop();
+});

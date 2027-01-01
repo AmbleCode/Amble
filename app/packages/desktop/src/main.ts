@@ -169,6 +169,7 @@ import {
   getAmbleBrowserProfileSession,
   getPaseoBrowserProfileSessions,
   listBrowserPartitionDirectories,
+  listRoutedBrowserProfilePartitions,
   listPaseoBrowserProfileGuests,
   pruneOrphanedBrowserProfilePartitions,
   readHostBrowserProxyPartitions,
@@ -195,6 +196,11 @@ import {
 } from "./daemon/quit-lifecycle.js";
 import { runDesktopStartup } from "./desktop-startup.js";
 import { BrowserKeyboard } from "./features/browser-access/browser-keyboard/index.js";
+import {
+  BROWSER_SIGN_IN_CHANNEL,
+  handleBrowserGuestAccess,
+  watchBrowserGuestAccess,
+} from "./features/browser-access/browser-sign-in/index.js";
 import type { AppReleaseChannel } from "./features/app-update-types.js";
 import {
   buildInternalLinkRoute,
@@ -204,11 +210,13 @@ import {
 import { InternalNavigationInbox, parseInternalLinkFromArgv } from "./agent-navigation.js";
 import { applyProductEnvAliases } from "@getpaseo/server/product-env";
 import { readLocalDaemonStatus } from "./daemon/local-status.js";
+import { startDiscordPresence } from "./features/discord-presence/index.js";
 import {
   appVersionArgument,
   configureDesktopStorage,
   resolveDesktopProductIdentity,
 } from "./product-identity.js";
+import { moveDesktopProfile } from "./profile-rename.js";
 import { hasAccountReturnDeepLink, isAccountReturnDeepLink } from "./account-deep-link.js";
 import { APP_PRIVILEGED_SCHEME, APP_SCHEME, createAppProtocolHandler } from "./app-scheme.js";
 
@@ -216,11 +224,23 @@ import { APP_PRIVILEGED_SCHEME, APP_SCHEME, createAppProtocolHandler } from "./a
 applyProductEnvAliases();
 const hostDistribution = desktopHostDistribution();
 const isMacStoreHost = hostDistribution.edition === "mac-app-store-host";
-const productIdentity = resolveDesktopProductIdentity({
+const resolvedIdentity = resolveDesktopProductIdentity({
   appDataPath: () => app.getPath("appData"),
   appNameOverride: isMacStoreHost ? undefined : process.env.PASEO_TEST_APP_NAME,
   userDataOverride: isMacStoreHost ? undefined : process.env.PASEO_ELECTRON_USER_DATA_DIR,
 });
+// The App Store build keeps its folder: saved folder permissions point into it by full path.
+const profileMove =
+  resolvedIdentity.previousUserDataPath && !isMacStoreHost
+    ? moveDesktopProfile(resolvedIdentity.previousUserDataPath, resolvedIdentity.userDataPath)
+    : null;
+const productIdentity = {
+  ...resolvedIdentity,
+  userDataPath:
+    profileMove?.userDataPath ??
+    (isMacStoreHost ? resolvedIdentity.previousUserDataPath : null) ??
+    resolvedIdentity.userDataPath,
+};
 const DEV_SERVER_URL = process.env.EXPO_DEV_URL ?? "http://localhost:8081";
 const expectedAppUrl = app.isPackaged ? `${APP_SCHEME}://app` : DEV_SERVER_URL;
 const isTrustedAppWindow = (sender: Electron.WebContents) =>
@@ -498,6 +518,13 @@ log.info("[desktop] app startup", {
   isPackaged: app.isPackaged,
   devWorktreeName,
 });
+if (profileMove && profileMove.outcome !== "already" && profileMove.outcome !== "fresh")
+  log.info("[desktop] profile folder", {
+    outcome: profileMove.outcome,
+    files: profileMove.files,
+    using: profileMove.userDataPath,
+    error: profileMove.error,
+  });
 
 // Allow users to pass Chromium flags via PASEO_ELECTRON_FLAGS for debugging
 // rendering issues (e.g. "--disable-gpu --ozone-platform=x11").
@@ -830,6 +857,15 @@ ipcMain.handle("paseo:browser:focus", (event, browserId: unknown): boolean => {
   }
   contents.focus();
   return true;
+});
+
+ipcMain.handle(BROWSER_SIGN_IN_CHANNEL, (event, input: unknown) => {
+  requireAppRequest(event);
+  const request = (input ?? {}) as Record<string, unknown>;
+  const guest = webContents.fromId(Number(request.webContentsId));
+  // A window speaks only for the pages it shows.
+  if (!guest || guest.hostWebContents !== event.sender) return null;
+  return handleBrowserGuestAccess(guest, request);
 });
 
 ipcMain.handle("paseo:browser:open-devtools", (event, browserId: unknown) => {
@@ -1387,6 +1423,7 @@ async function createWindow(
       });
     });
     registerBrowserWebviewNavigationGuards(contents);
+    watchBrowserGuestAccess(contents);
     features.clientPreview.bindPrivatePreviewGuest(mainWindow.webContents.id, contents);
   });
 
@@ -1729,6 +1766,13 @@ async function bootstrap(): Promise<void> {
         fromPartition: (partition) => session.fromPartition(partition),
         listWebContents: () => webContents.getAllWebContents(),
         createWindow: (options) => new BrowserWindow(options),
+        routedPartitions: async (profileId) =>
+          listRoutedBrowserProfilePartitions(
+            await listBrowserPartitionDirectories(app.getPath("userData")),
+            browserProxy.manager.listKnownPartitions(),
+            profileId,
+          ),
+        releaseRouted: (profileId) => browserProxy.manager.releaseProfile(profileId),
         initializePartition: (profileSession) => {
           if (profileSession !== session.fromPartition(PASEO_BROWSER_PROFILE_PARTITION))
             installWebsitePermissions(profileSession);
@@ -1763,6 +1807,9 @@ async function bootstrap(): Promise<void> {
   // seeded into the process environment so the spawned daemon inherits it too.
   features.account.ensureHostDirectoryEnvironment();
 
+  // Before anything reads a path under the daemon home. An earlier daemon that is still
+  // running defers this to the next daemon start.
+  await features.daemonControl.migrateDefaultHome({ log: (message) => log.info(message) });
   const appDistDir = getAppDistDir();
   const pluginFolder = (id: string) =>
     configuredPluginFolder(features.daemonControl.resolvePaseoHome(process.env), id);
@@ -1773,7 +1820,10 @@ async function bootstrap(): Promise<void> {
       mainDirectory: __dirname,
     }),
     // Add-ons no longer ship with the app; their official downloads live in the daemon's home.
-    downloadsDirectory: path.join(features.daemonControl.resolvePaseoHome(process.env), "addons"),
+    downloadsDirectory: features.daemonControl.resolveHomeFolder(
+      features.daemonControl.resolvePaseoHome(process.env),
+      "addons",
+    ),
     pluginFolder,
   });
   addonWebProfiles = createAddonWebProfiles({
@@ -1811,7 +1861,10 @@ async function bootstrap(): Promise<void> {
       resourcesPath: process.resourcesPath,
       mainDirectory: __dirname,
     }),
-    downloadsDirectory: path.join(features.daemonControl.resolvePaseoHome(process.env), "addons"),
+    downloadsDirectory: features.daemonControl.resolveHomeFolder(
+      features.daemonControl.resolvePaseoHome(process.env),
+      "addons",
+    ),
     pluginFolder,
     ancestors: app.isPackaged ? [`${APP_SCHEME}:`] : [new URL(DEV_SERVER_URL).origin],
   });
@@ -2020,19 +2073,19 @@ async function bootstrap(): Promise<void> {
     movePrivateViewer: features.clientPreview.movePrivatePreviewViewer,
   });
 
-  app.once("will-quit", features.screenAsk.registerScreenAsk());
+  app.once(
+    "will-quit",
+    features.screenAsk.registerScreenAsk({
+      preloadPath: getPreloadPath,
+      additionalArguments: () => [
+        `--amble-host-edition=${hostDistribution.edition}`,
+        windowChromeModeArgument(DESKTOP_WINDOW_CHROME_MODE),
+        appVersionArgument(features.daemonManager.resolveDesktopAppVersion()),
+      ],
+      appUrl: app.isPackaged ? `${APP_SCHEME}://app/` : DEV_SERVER_URL,
+    }),
+  );
   registerDesktopPetOverlay({
-    preloadPath: getPreloadPath,
-    additionalArguments: () => [
-      `--amble-host-edition=${hostDistribution.edition}`,
-      windowChromeModeArgument(DESKTOP_WINDOW_CHROME_MODE),
-      appVersionArgument(features.daemonManager.resolveDesktopAppVersion()),
-    ],
-    appUrl: app.isPackaged ? `${APP_SCHEME}://app/` : DEV_SERVER_URL,
-    requireAppRequest,
-    isQuitting: () => desktopRecovery.isQuitting(),
-  });
-  features.floatingLiveCard.registerDesktopFloatingLiveCard({
     preloadPath: getPreloadPath,
     additionalArguments: () => [
       `--amble-host-edition=${hostDistribution.edition}`,
@@ -2087,6 +2140,15 @@ async function bootstrap(): Promise<void> {
       // answers from a warm cache instead of waiting for the six-second scan.
       { name: "nearby-browser", start: () => features.remoteAccess.startNearbyBrowser() },
       { name: "schedule-keep-awake", start: () => scheduleKeepAwake.start() },
+      {
+        name: "discord-presence",
+        start: () => {
+          closeDiscordPresence = startDiscordPresence(
+            features.desktopSettings.getDesktopSettingsStore(),
+            countLocalRunningAgents,
+          );
+        },
+      },
       {
         name: "manager-peer-enrollment",
         start: () => {
@@ -2171,6 +2233,13 @@ function showDaemonShutdownDialog(): void {
 let closeVscodium: () => Promise<void> = async () => {};
 let closeFileDownloads: () => Promise<void> = async () => {};
 let closeFileMedia: () => void = () => {};
+async function countLocalRunningAgents(signal?: AbortSignal): Promise<number> {
+  const daemon = await features.daemonManager.resolveDesktopDaemonStatus();
+  if (daemon.status !== "running" || signal?.aborted) return 0;
+  const local = await readLocalDaemonStatus(daemon.home);
+  return typeof local.runningAgentCount === "number" ? local.runningAgentCount : 0;
+}
+
 // Holds the app awake while an enabled schedule is due, or while agents run with the switch on.
 // Adapted from get-bb/bb plugins/keep-awake (MIT); the display may still sleep.
 const scheduleKeepAwake = createScheduleKeepAwake({
@@ -2180,12 +2249,7 @@ const scheduleKeepAwake = createScheduleKeepAwake({
   isAgentsKeepAwakeEnabled: async () =>
     (await features.desktopSettings.getDesktopSettingsStore().get()).background
       .keepAwakeWhileAgents === true,
-  countRunningAgents: async () => {
-    const daemon = await features.daemonManager.resolveDesktopDaemonStatus();
-    if (daemon.status !== "running") return 0;
-    const local = await readLocalDaemonStatus(daemon.home);
-    return typeof local.runningAgentCount === "number" ? local.runningAgentCount : 0;
-  },
+  countRunningAgents: countLocalRunningAgents,
   now: () => new Date(),
   setInterval: (task, ms) => setInterval(task, ms),
   clearInterval: (handle) => clearInterval(handle as ReturnType<typeof setInterval>),
@@ -2200,6 +2264,7 @@ let closeStreamRelay: () => Promise<void> = async () => {};
 let closeElevatedInput: () => void = () => {};
 let closePreviewRtc: () => Promise<void> = async () => {};
 let closeRecipientConsent: () => void = () => {};
+let closeDiscordPresence: () => Promise<void> = async () => {};
 app.on("will-quit", () => {
   // Nothing to dispose when the feature modules never loaded (a second instance that quits early).
   if (features) void features.realBrowserProfile.getRealProfileRuntime().dispose();
@@ -2238,6 +2303,7 @@ const quitLifecycle = createQuitLifecycle({
       return result;
     } finally {
       if (!isMacStoreHost || confirmed) {
+        await closeDiscordPresence();
         // Main sessions are disposable; durable task grants remain with the daemon.
         await closeManagerPeerEnrollment();
         await closeStreamRelay();

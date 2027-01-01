@@ -27,6 +27,8 @@ const omittedPublic = new Set([
   "pwa-icon-maskable-512.png",
   // The browser notification worker only runs on the hosted web app.
   "amble-push-worker.js",
+  // The hosted site serves this for the image in the sign-in email.
+  "amble-logo.png",
   // Native viewers embed these separately; the web reader loads only decoder.js and WASM.
   "archive-preview/manifest.json",
   "archive-preview/native-decoder.html",

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentPromptInput, AgentSlashCommand } from "../../../agent-sdk-types.js";
 import { renderPromptAttachmentAsText } from "../../../prompt-attachments.js";
 
@@ -13,7 +14,7 @@ export interface OpenCodeSkillAttachment {
 }
 
 export type PreparedOpenCodePrompt =
-  | { kind: "compact" }
+  | { kind: "compact"; instructions?: string }
   | {
       kind: "command";
       name: string;
@@ -393,7 +394,8 @@ export async function prepareOpenCodePrompt(
   // still scanning user text blocks for skill mentions.
   const leading = segments[0]?.isUserText ? userText.match(LEADING_SLASH_COMMAND) : null;
   if (leading?.[1] === "compact" || leading?.[1] === "summarize") {
-    return { kind: "compact" };
+    const instructions = leading[2]?.trim();
+    return { kind: "compact", ...(instructions ? { instructions } : {}) };
   }
 
   if (!leading && !hasSlashCandidate(segments)) {

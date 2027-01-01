@@ -6,7 +6,11 @@ import {
   requestBotsComputer,
   requestBotsComputerPolicy,
   requestBotsComputerAutoReview,
+  requestBotsComputerBrowserLog,
+  requestBotsComputerSignIns,
+  supportsBotsComputerSignIns,
   supportsBotsComputer,
+  supportsBotsComputerBrowserLog,
 } from "../host-capabilities";
 import { BotsComputerAutomationPanel } from "./automation-panel";
 import { BotsComputerSettings } from "./computer-settings";
@@ -24,6 +28,10 @@ import type { BotsCompanionView } from "./companion-view";
 const botsComputerPorts = {
   supports: supportsBotsComputer,
   request: requestBotsComputer,
+  supportsBrowserLog: supportsBotsComputerBrowserLog,
+  browserLog: requestBotsComputerBrowserLog,
+  supportsSignIns: supportsBotsComputerSignIns,
+  signIns: requestBotsComputerSignIns,
 };
 
 /**

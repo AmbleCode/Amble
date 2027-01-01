@@ -7,6 +7,9 @@ export const botsSettingsResources = {
     title: "Bots",
     scope: "For Bot chats on {{host}}",
     activity: "All Bots on this computer",
+    activitySkipped:
+      "Could not check these conversations: {{names}}. Archived or deleted conversations cannot run. If one is still working, open it and stop it.",
+    activityDenied: "This device is not allowed to pause or resume Bots on this computer.",
     connections: "Connections",
     botConnections: "Bot connections",
     modeOff: "Never",
@@ -76,6 +79,9 @@ export const botsSettingsResources = {
     title: "Bots",
     scope: "لمحادثات Bot على {{host}}",
     activity: "كل Bots على هذا الكمبيوتر",
+    activitySkipped:
+      "تعذّر التحقق من هذه المحادثات: {{names}}. المحادثات المؤرشفة أو المحذوفة لا يمكنها العمل. إذا كانت إحداها لا تزال تعمل، فافتحها وأوقفها.",
+    activityDenied: "لا يُسمح لهذا الجهاز بإيقاف Bots مؤقتًا أو استئنافها على هذا الكمبيوتر.",
     connections: "الاتصالات",
     botConnections: "اتصالات Bot",
     modeOff: "أبدًا",
@@ -145,6 +151,10 @@ export const botsSettingsResources = {
     title: "Bots",
     scope: "Chats de Bot en {{host}}",
     activity: "Todos los Bots de este ordenador",
+    activitySkipped:
+      "No se pudieron comprobar estas conversaciones: {{names}}. Las conversaciones archivadas o eliminadas no pueden ejecutarse. Si alguna sigue trabajando, ábrela y detenla.",
+    activityDenied:
+      "Este dispositivo no tiene permiso para pausar ni reanudar los Bots de este ordenador.",
     connections: "Conexiones",
     botConnections: "Conexiones de Bot",
     modeOff: "Nunca",
@@ -214,6 +224,10 @@ export const botsSettingsResources = {
     title: "Bots",
     scope: "Chats de Bot sur {{host}}",
     activity: "Tous les Bots de cet ordinateur",
+    activitySkipped:
+      "Impossible de vérifier ces conversations : {{names}}. Les conversations archivées ou supprimées ne peuvent pas s’exécuter. Si l’une d’elles travaille encore, ouvrez-la et arrêtez-la.",
+    activityDenied:
+      "Cet appareil n’est pas autorisé à mettre en pause ou à reprendre les Bots de cet ordinateur.",
     connections: "Connexions",
     botConnections: "Connexions des Bots",
     modeOff: "Jamais",
@@ -283,6 +297,10 @@ export const botsSettingsResources = {
     title: "Bots",
     scope: "{{host}} のBotチャット用",
     activity: "このコンピュータのすべての Bots",
+    activitySkipped:
+      "次の会話は確認できませんでした: {{names}}。アーカイブまたは削除された会話は実行できません。まだ動作中のものがあれば、開いて停止してください。",
+    activityDenied:
+      "このデバイスには、このコンピュータの Bots を一時停止または再開する権限がありません。",
     connections: "接続",
     botConnections: "Bot の接続",
     modeOff: "許可しない",
@@ -352,6 +370,9 @@ export const botsSettingsResources = {
     title: "Bots",
     scope: "{{host}}의 Bot 채팅용",
     activity: "이 컴퓨터의 모든 Bots",
+    activitySkipped:
+      "다음 대화를 확인할 수 없습니다: {{names}}. 보관되었거나 삭제된 대화는 실행되지 않습니다. 아직 작업 중인 대화가 있으면 열어서 중지하세요.",
+    activityDenied: "이 기기에는 이 컴퓨터의 Bots를 일시 중지하거나 재개할 권한이 없습니다.",
     connections: "연결",
     botConnections: "Bot 연결",
     modeOff: "허용 안 함",
@@ -421,6 +442,10 @@ export const botsSettingsResources = {
     title: "Bots",
     scope: "Chats de Bot em {{host}}",
     activity: "Todos os Bots deste computador",
+    activitySkipped:
+      "Não foi possível verificar estas conversas: {{names}}. Conversas arquivadas ou excluídas não podem ser executadas. Se alguma ainda estiver trabalhando, abra-a e interrompa-a.",
+    activityDenied:
+      "Este dispositivo não tem permissão para pausar ou retomar os Bots deste computador.",
     connections: "Conexões",
     botConnections: "Conexões de Bot",
     modeOff: "Nunca",
@@ -490,6 +515,10 @@ export const botsSettingsResources = {
     title: "Bots",
     scope: "Чаты Bot на {{host}}",
     activity: "Все Bots на этом компьютере",
+    activitySkipped:
+      "Не удалось проверить эти беседы: {{names}}. Архивированные и удалённые беседы не могут работать. Если какая-то из них всё ещё работает, откройте и остановите её.",
+    activityDenied:
+      "Этому устройству не разрешено приостанавливать и возобновлять Bots на этом компьютере.",
     connections: "Подключения",
     botConnections: "Подключения Bot",
     modeOff: "Никогда",
@@ -559,6 +588,10 @@ export const botsSettingsResources = {
     title: "Bots",
     scope: "Чати Bot на {{host}}",
     activity: "Усі Bots на цьому комп'ютері",
+    activitySkipped:
+      "Не вдалося перевірити ці розмови: {{names}}. Архівовані та видалені розмови не можуть працювати. Якщо якась із них досі працює, відкрийте й зупиніть її.",
+    activityDenied:
+      "Цьому пристрою не дозволено призупиняти та відновлювати Bots на цьому комп'ютері.",
     connections: "Підключення",
     botConnections: "Підключення Bot",
     modeOff: "Ніколи",
@@ -628,6 +661,9 @@ export const botsSettingsResources = {
     title: "机器人",
     scope: "适用于 {{host}} 上的 Bot 对话",
     activity: "此电脑上的所有 Bots",
+    activitySkipped:
+      "无法检查以下对话：{{names}}。已归档或已删除的对话无法运行。如果其中某个仍在工作，请打开并停止它。",
+    activityDenied: "此设备无权暂停或恢复此电脑上的 Bots。",
     connections: "连接",
     botConnections: "Bot 连接",
     modeOff: "从不",

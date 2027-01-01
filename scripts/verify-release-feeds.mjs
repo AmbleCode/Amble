@@ -1,11 +1,10 @@
 #!/usr/bin/env node
-// Verifies a published release's auto-update feeds against its real assets.
+// Verifies a draft or published release's auto-update feeds against its real assets.
 // Usage: node scripts/verify-release-feeds.mjs <tag> [--repo owner/name] [--hashes]
 // Catches the two failures that stall installed updaters: a missing feed for a platform
 // that ships an installer, and a feed whose size (or, with --hashes, SHA-512) no longer
 // matches the uploaded file, as happens when notarization stapling changes the bytes.
 // Every download goes through authenticated `gh`, so drafts and private repositories verify too
-// (ADR-0407: the AmbleCode/Amble copy is verified as a draft before amble-releases goes public).
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createReadStream, mkdtempSync, rmSync } from 'node:fs';
@@ -15,7 +14,7 @@ import { join } from 'node:path';
 const args = process.argv.slice(2);
 const tag = args.find((a) => !a.startsWith('--'));
 const repoFlag = args.indexOf('--repo');
-const repo = repoFlag >= 0 ? args[repoFlag + 1] : 'AmbleCode/amble-releases';
+const repo = repoFlag >= 0 ? args[repoFlag + 1] : 'AmbleCode/Amble';
 const checkHashes = args.includes('--hashes');
 if (!tag) {
   console.error('Usage: verify-release-feeds.mjs <tag> [--repo owner/name] [--hashes]');
@@ -79,7 +78,9 @@ for (const [feed, installer] of platforms) {
     continue;
   }
   const text = gh('release', 'download', tag, '-R', repo, '-p', feed, '-O', '-');
-  for (const file of parseFeed(text).files ?? []) {
+  const files = parseFeed(text).files;
+  if (!files?.length) problems.push(`${feed}: no update files`);
+  for (const file of files ?? []) {
     const asset = assets.get(file.url);
     if (!asset) {
       problems.push(`${feed}: ${file.url} is not a release asset`);

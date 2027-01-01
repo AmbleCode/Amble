@@ -444,17 +444,7 @@ function ProviderForm({
 }
 
 const styles = StyleSheet.create((theme) => ({
-  card: {
-    width: "100%",
-    maxWidth: 720,
-    alignSelf: "flex-start",
-    gap: theme.spacing[3],
-    padding: theme.spacing[3],
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: theme.borderRadius.lg,
-    backgroundColor: theme.colors.surface1,
-  },
+  card: { gap: theme.spacing[3] },
   stack: { gap: theme.spacing[2] },
   start: { alignSelf: "flex-start" },
   entry: {

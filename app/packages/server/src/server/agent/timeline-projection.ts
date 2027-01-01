@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { generativeUiToText } from "@getpaseo/protocol/retired-generative-ui";
 import {
   continuesTimelineTurn,
   findTimelineTurnFooter,
@@ -937,7 +938,14 @@ export function projectTimelineRows(input: {
 
   const toolCollapsed = collapseByIdentity(canonical);
   const assistantMerged = mergeAssistantChunks(toolCollapsed);
-  return mergeReasoningChunks(assistantMerged);
+  return mergeReasoningChunks(assistantMerged).map(withoutRetiredCards);
+}
+
+/** COMPAT(retiredGenerativeUi): old replies' card blocks reach every app as their words. */
+function withoutRetiredCards(entry: TimelineProjectionEntry): TimelineProjectionEntry {
+  if (entry.item.type !== "assistant_message") return entry;
+  const text = generativeUiToText(entry.item.text);
+  return text === entry.item.text ? entry : { ...entry, item: { ...entry.item, text } };
 }
 
 /**

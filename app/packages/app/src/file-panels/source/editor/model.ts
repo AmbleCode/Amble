@@ -1,9 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   PluginFileConflictError,
   PluginFileDeletedError,
   type PluginFile,
   type PluginFileEvent,
 } from "@getpaseo/plugin/client";
+import { mergeText } from "./merge-text";
 
 export type FileEditorStatus =
   | "loading"
@@ -23,11 +25,15 @@ export interface FileEditorSnapshot {
   modified: boolean;
   /** Why the editor is in conflict: the file changed or was deleted on disk. */
   conflict: "changed" | "deleted" | null;
+  /** The disk's changes and the buffer's touch different lines, so both can be kept. */
+  mergeable: boolean;
   /** The failed load's or save's message. */
   error: string | null;
 }
 
-export type FileConflictCallout = { kind: "changed"; canOverwrite: boolean } | { kind: "deleted" };
+export type FileConflictCallout =
+  | { kind: "changed"; canOverwrite: boolean; canKeepBoth: boolean }
+  | { kind: "deleted" };
 
 export interface FileEditorClock {
   setTimeout(callback: () => void, delayMs: number): ReturnType<typeof setTimeout>;
@@ -60,9 +66,12 @@ export class FileEditorModel {
     lineSeparator: "\n",
     modified: false,
     conflict: null,
+    mergeable: false,
     error: null,
   };
   private persisted = "";
+  /** The disk text behind the current conflict, when it has been read. */
+  private diskContent: string | null = null;
   private autosave: ReturnType<typeof setTimeout> | null = null;
   private saving = false;
   private saveSequence = 0;
@@ -95,7 +104,8 @@ export class FileEditorModel {
     const modified = content !== this.persisted;
     let status: FileEditorStatus = modified ? "dirty" : "clean";
     if (this.snapshot.status === "conflict") status = "conflict";
-    this.setSnapshot({ ...this.snapshot, status, content, modified, error: null });
+    const mergeable = status === "conflict" && this.merge(content, this.diskContent) !== null;
+    this.setSnapshot({ ...this.snapshot, status, content, modified, mergeable, error: null });
     if (status === "dirty") this.scheduleAutosave();
     else this.clearAutosave();
   }
@@ -109,6 +119,38 @@ export class FileEditorModel {
   async overwrite(): Promise<void> {
     if (this.snapshot.conflict !== "changed") return;
     await this.write({ force: true });
+  }
+
+  /** Puts the disk's changes into the buffer next to its own, when they do not overlap. */
+  async keepBoth(): Promise<void> {
+    if (this.disposed || this.snapshot.conflict !== "changed") return;
+    const sequence = ++this.readSequence;
+    let disk: string;
+    try {
+      // Read again: the file may have changed since the notice went up.
+      disk = await this.file.readText();
+    } catch {
+      return;
+    }
+    if (this.disposed || this.saving || sequence !== this.readSequence) return;
+    const merged = this.merge(this.snapshot.content, disk);
+    if (merged === null) {
+      this.enterConflict("changed", disk);
+      return;
+    }
+    this.persisted = disk;
+    this.diskContent = null;
+    const modified = merged !== disk;
+    this.setSnapshot({
+      status: modified ? "dirty" : "clean",
+      content: merged,
+      lineSeparator: detectLineSeparator(merged),
+      modified,
+      conflict: null,
+      mergeable: false,
+      error: null,
+    });
+    if (modified) this.scheduleAutosave();
   }
 
   /** Replaces the buffer with the file on disk. */
@@ -182,7 +224,14 @@ export class FileEditorModel {
       this.applyFile(content);
       return;
     }
-    this.enterConflict("changed");
+    this.enterConflict("changed", content);
+  }
+
+  private merge(content: string, disk: string | null): string | null {
+    if (disk === null) return null;
+    // Bytes that are not UTF-8 read as U+FFFD and would be lost on save.
+    if (disk.includes("\uFFFD") && !this.persisted.includes("\uFFFD")) return null;
+    return mergeText(this.persisted, content, disk);
   }
 
   private async write({ force }: { force: boolean }): Promise<void> {
@@ -192,14 +241,24 @@ export class FileEditorModel {
     const content = this.snapshot.content;
     this.saving = true;
     this.eventDuringSave = null;
-    this.setSnapshot({ ...this.snapshot, status: "saving", conflict: null, error: null });
+    this.diskContent = null;
+    this.setSnapshot({
+      ...this.snapshot,
+      status: "saving",
+      conflict: null,
+      mergeable: false,
+      error: null,
+    });
     try {
       await this.file.writeText(content, { force });
     } catch (error) {
       this.saving = false;
       if (this.disposed || sequence !== this.saveSequence) return;
-      if (error instanceof PluginFileConflictError) this.enterConflict("changed");
-      else if (error instanceof PluginFileDeletedError) this.enterConflict("deleted");
+      if (error instanceof PluginFileConflictError) {
+        this.enterConflict("changed");
+        // The refused write did not say what is on disk now.
+        this.eventDuringSave ??= { type: "changed" };
+      } else if (error instanceof PluginFileDeletedError) this.enterConflict("deleted");
       else this.setSnapshot({ ...this.snapshot, status: "error", error: errorMessage(error) });
       this.receivePendingEvent();
       return;
@@ -229,6 +288,7 @@ export class FileEditorModel {
       lineSeparator: detectLineSeparator(content),
       modified: false,
       conflict: null,
+      mergeable: false,
       error: null,
     });
   }
@@ -236,13 +296,16 @@ export class FileEditorModel {
   private adoptUnchangedFile(): void {
     if (this.snapshot.status !== "conflict") return;
     const status = this.snapshot.modified ? "dirty" : "clean";
-    this.setSnapshot({ ...this.snapshot, status, conflict: null, error: null });
+    this.diskContent = null;
+    this.setSnapshot({ ...this.snapshot, status, conflict: null, mergeable: false, error: null });
     if (status === "dirty") this.scheduleAutosave();
   }
 
-  private enterConflict(conflict: "changed" | "deleted"): void {
+  private enterConflict(conflict: "changed" | "deleted", disk: string | null = null): void {
     this.clearAutosave();
-    this.setSnapshot({ ...this.snapshot, status: "conflict", conflict, error: null });
+    this.diskContent = disk;
+    const mergeable = this.merge(this.snapshot.content, disk) !== null;
+    this.setSnapshot({ ...this.snapshot, status: "conflict", conflict, mergeable, error: null });
   }
 
   private isLoaded(): boolean {
@@ -272,7 +335,11 @@ export class FileEditorModel {
 export function getFileConflictCallout(snapshot: FileEditorSnapshot): FileConflictCallout | null {
   if (snapshot.status !== "conflict" || !snapshot.conflict) return null;
   if (snapshot.conflict === "deleted") return { kind: "deleted" };
-  return { kind: "changed", canOverwrite: snapshot.modified };
+  return {
+    kind: "changed",
+    canOverwrite: snapshot.modified,
+    canKeepBoth: snapshot.modified && snapshot.mergeable,
+  };
 }
 
 function detectLineSeparator(content: string): FileLineSeparator {

@@ -181,7 +181,12 @@ function setupFixture(loginTimeoutMs = 180000) {
   };
   const setup = createCopilotNativeAccountSetup(
     { runtimeSettings: settings, selectedAccountHome: home, cwd: path.resolve("approved-project") },
-    { spawn, terminate, loginTimeoutMs },
+    {
+      spawn,
+      terminate,
+      loginTimeoutMs,
+      run: vi.fn().mockRejectedValue(new Error("help unavailable")),
+    },
   );
   return { setup: setup!, login, spawn, terminate, home, settings, auth };
 }

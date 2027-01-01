@@ -11,3 +11,5 @@ export type {
   AddonPluginPort,
   InstallAddonInput,
 } from "./install.js";
+export { INSTALL_FILES_DIRECTORY, selectInstallFiles } from "./install-files.js";
+export type { InstallFile, InstallTarget } from "./install-files.js";

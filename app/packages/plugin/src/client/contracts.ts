@@ -539,10 +539,12 @@ export interface PluginSettingsScreenContribution<Text extends PluginText = stri
   icon: PluginIcon;
   Component: ComponentType<PluginSurfaceProps>;
   /**
-   * Also show this screen as a tab in the named settings page, titled `title`. An older client
-   * ignores it and lists the screen as an ordinary plugin settings screen.
+   * `page`: also show this screen as a tab in the named settings page, titled `title`.
+   * `sidebar`: give this screen its own row in the selected computer's settings sidebar; require
+   * the `host-sidebar-settings-v1` capability for that. An older client ignores either and lists
+   * the screen as an ordinary plugin settings screen.
    */
-  placement?: { page: "ai.routing" };
+  placement?: { page: "ai.routing" } | { sidebar: "computer" };
   /** Earlier spelling of `placement: { page: "ai.routing" }`; both are honored. */
   routingTab?: boolean;
 }

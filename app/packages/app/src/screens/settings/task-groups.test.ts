@@ -64,7 +64,7 @@ describe("settings task groups", () => {
     for (const slug of ["providers", "usage", "model-connections", "omniroute"] as const) {
       expect(hostRailSlug(slug)).toBe("ai");
     }
-    expect(hostRailSlug("addons")).toBe("plugins");
+    expect(hostRailSlug("addons")).toBe("explore");
     expect(hostRailSlug("service-connections")).toBe("integrations");
   });
 
@@ -121,11 +121,11 @@ describe("settings task groups", () => {
     expect(APP_RAIL_ORDER.indexOf("watch")).toBe(APP_RAIL_ORDER.indexOf("general") + 1);
   });
 
-  it("lists Shared chats on the device rail after Chat, never under a computer", () => {
+  it("keeps the old Shared chats address routable but off the rail: it is the Shared page", () => {
     expect(SETTINGS_SECTION_SLUGS).toContain("shared-chats");
-    expect(APP_RAIL_ORDER.indexOf("shared-chats")).toBe(APP_RAIL_ORDER.indexOf("chat") + 1);
+    expect(APP_RAIL_HIDDEN_IDS).toContain("shared-chats");
+    expect(APP_RAIL_ORDER).not.toContain("shared-chats");
     expect(HOST_TASK_GROUPS.flatMap((group) => group.ids)).not.toContain("shared-chats");
-    expect((HOST_SECTION_SLUGS as readonly string[]).includes("shared-chats")).toBe(false);
     expect(normalizeSettingsSectionSlug("shared-chats")).toBe("shared-chats");
   });
 

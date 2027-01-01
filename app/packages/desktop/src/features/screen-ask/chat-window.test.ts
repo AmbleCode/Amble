@@ -89,6 +89,12 @@ vi.mock("./daemon.js", () => ({ localAskHost: {} }));
 vi.mock("./overlay.js", () => ({
   createOverlayWindow: () => ({ window: fakeWindow("overlay"), show: async () => undefined }),
 }));
+vi.mock("./model-picker-window.js", () => ({
+  createModelPickerWindow: () => ({
+    window: fakeWindow("picker"),
+    show: async () => undefined,
+  }),
+}));
 vi.mock("./chat-window.js", () => ({
   createChatWindow: () => ({
     window: fakeWindow("chat"),
@@ -117,11 +123,15 @@ const act = (window: FakeWindow, action: object) =>
     { sender: window.webContents, senderFrame: window.webContents.mainFrame },
     action,
   ) as Promise<void>;
-const send = { type: "send", question: "What?", provider: "claude", model: "m1" };
+const send = { type: "send", question: "What?" };
 
 async function askFromOverlay(): Promise<FakeWindow> {
   const { registerScreenAsk } = await import("./index.js");
-  registerScreenAsk();
+  registerScreenAsk({
+    preloadPath: () => "preload.js",
+    additionalArguments: () => [],
+    appUrl: "paseo://app/",
+  });
   await vi.waitFor(() => expect(electron.shortcut.press).not.toBeNull());
   electron.shortcut.press!();
   return made()[0]!;

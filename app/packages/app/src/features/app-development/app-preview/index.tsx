@@ -94,13 +94,7 @@ export {
 } from "./ide-stream";
 export type { RemoteStudioBridge } from "./remote-studio";
 export { MobileDevelopmentIndicator } from "./mobile-development";
-export {
-  WorkspacePreviewPicker,
-  isWorkspacePreviewPickerVisible,
-  PreviewTargetsPanel,
-  usePreviewTargetName,
-  parsePreviewViewport,
-} from "./targets";
+export { usePreviewTargetName, parsePreviewViewport } from "./targets/metadata";
 
 export function getStudioSourcePaneId(
   workspaceKey: string,

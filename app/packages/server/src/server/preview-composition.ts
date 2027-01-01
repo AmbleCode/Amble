@@ -395,6 +395,7 @@ export function createPreviewComposition(deps: PreviewCompositionDeps): PreviewC
   });
   const nativeDriver = createSystemNativePreviewDriver({
     managedRoot: nativeRoot,
+    controlsSimulator: () => deps.daemonConfigStore.get().previewSimulatorControl !== false,
     environment: process.env,
     prepareFlutterBuildStorage: createFlutterBuildStorage({
       directory: flutterStorageDirectory,

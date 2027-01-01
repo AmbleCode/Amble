@@ -87,3 +87,25 @@ describe("DaemonStateGuard", () => {
     expect(guard.reachesDaemonState({ cwd: home, relativePath: "config.json" })).toBe(false);
   });
 });
+
+describe("DaemonStateGuard after the home moved", () => {
+  test("guards the previous home's keys and accounts as it does the current one", () => {
+    const previous = createHomeFixture();
+    const home = createHomeFixture();
+    writeFileSync(join(previous, "daemon-keypair.json"), "{}\n");
+    mkdirSync(join(previous, "claude-accounts", "a"), { recursive: true });
+    writeFileSync(
+      join(home, "amble-migration.json"),
+      JSON.stringify({ version: 1, from: previous }),
+    );
+    const scoped = new DaemonStateGuard({ paseoHome: home, canAccessDaemonState: () => false });
+    const owner = new DaemonStateGuard({ paseoHome: home, canAccessDaemonState: () => true });
+
+    for (const relativePath of ["daemon-keypair.json", join("claude-accounts", "a")]) {
+      expect(scoped.reachesDaemonState({ cwd: previous, relativePath })).toBe(true);
+    }
+    expect(owner.reachesDaemonState({ cwd: previous, relativePath: "daemon-keypair.json" })).toBe(
+      true,
+    );
+  });
+});

@@ -44,6 +44,12 @@ import {
   normalizeComputerUseSettings,
   type ComputerUseSettings,
 } from "../features/safety/computer-use/index.js";
+import {
+  applyRelaySettingsChange,
+  assertRelayChangeUnlocked,
+  type RelayLocks,
+  type RelaySettingsChange,
+} from "./relay-settings.js";
 import { resolveDaemonToolsFromMutableConfig } from "./tools-config.js";
 import { BUILTIN_TOOL_GROUPS } from "@getpaseo/protocol/tool-groups";
 
@@ -83,16 +89,24 @@ const HOST_PREFERENCE_DEFAULTS = {
   // Owner decision (2026-12-16): built in and on unless turned off.
   codeWarnings: true,
   notifyActiveClientFirst: false,
+  // Owner decision (2026-12-30): chat recaps are off unless turned on.
+  chatRecaps: false,
+  autoCompactAtPercent: 0,
+  // Owner decision (2026-12-30): updates wait for idle agents only when switched on.
+  updateWhenIdle: false,
   // Absent or null means no monthly API spending cap (Nod-derived spend control).
   monthlyApiLimitUsd: null,
   maxRunningAgents: 0,
   worktreeDirectory: "",
   // "When a limit is hit": no default and no workspace choice until the owner makes one.
   whenUsageRunsOut: {},
+  // Owner decision (2026-12-30): Amble takes its preview Simulator's input unless turned off.
+  previewSimulatorControl: true,
 } as const;
 const HOST_PREFERENCE_KEYS = [
   ...(Object.keys(HOST_PREFERENCE_DEFAULTS) as (keyof typeof HOST_PREFERENCE_DEFAULTS)[]),
   "chordsBotsOnOwnComputer",
+  "defaultSystemPrompt",
 ] as const;
 type HostPreferenceKey = (typeof HOST_PREFERENCE_KEYS)[number];
 type HostPreferences = Partial<Pick<MutableDaemonConfig, HostPreferenceKey>>;
@@ -184,9 +198,11 @@ interface SupportedMutableConfigPatch extends HostPreferences, Partial<WorktreeR
   autoArchiveAfterMerge?: boolean;
   enableTerminalAgentHooks?: boolean;
   idleRuntimeCleanup?: boolean;
+  keepAgentsThroughRestart?: boolean;
   resumeOnStartup?: boolean;
   resumePrompt?: string;
   appendSystemPrompt?: string;
+  defaultSystemPrompt?: boolean;
   terminalProfiles?: MutableDaemonConfig["terminalProfiles"];
   agentProfiles?: MutableDaemonConfig["agentProfiles"];
   remoteDesktop?: Partial<NonNullable<MutableDaemonConfig["remoteDesktop"]>>;
@@ -457,6 +473,33 @@ export function toWireDaemonConfig(config: MutableDaemonConfig): MutableDaemonCo
   };
 }
 
+// Applied only when config.json changed them: the unset ones follow another relay setting, and a
+// host embedded with its own relay address must not move on an unrelated reload.
+const RELAY_ADDRESS_RELOAD_PATHS = new Set<string>([
+  "daemon.relay.endpoint",
+  "daemon.relay.publicEndpoint",
+  "daemon.relay.useTls",
+  "daemon.relay.publicUseTls",
+]);
+
+/**
+ * The running relay addresses stay unless config.json changed one of them: a host embedded with its
+ * own relay must not move on an unrelated reload.
+ */
+function keepUnchangedRelayAddresses(
+  desired: MutableDaemonConfig,
+  current: MutableDaemonConfig,
+  changedPaths: readonly string[],
+): MutableDaemonConfig {
+  const addressChanged = changedPaths.some((path) => RELAY_ADDRESS_RELOAD_PATHS.has(path));
+  if (addressChanged || !desired.relay || !current.relay) return desired;
+  const { endpoint, publicEndpoint, useTls, publicUseTls } = current.relay;
+  return {
+    ...desired,
+    relay: { ...desired.relay, endpoint, publicEndpoint, useTls, publicUseTls },
+  };
+}
+
 function getValueAtPath(config: MutableDaemonConfig, path: string): unknown {
   return path
     .split(".")
@@ -471,6 +514,10 @@ const RELOADABLE_PATHS = [
   "daemon.displayName",
   "daemon.relay.enabled",
   "daemon.relay.requireProtectedSecurity",
+  "daemon.relay.endpoint",
+  "daemon.relay.publicEndpoint",
+  "daemon.relay.useTls",
+  "daemon.relay.publicUseTls",
   "daemon.mcp.enabled",
   "daemon.mcp.injectIntoAgents",
   "daemon.tools.enabled",
@@ -507,6 +554,9 @@ const RELOADABLE_PATHS = [
   "daemon.autoRestart",
   "daemon.codeWarnings",
   "daemon.notifyActiveClientFirst",
+  "daemon.chatRecaps",
+  "daemon.autoCompactAtPercent",
+  "daemon.updateWhenIdle",
   "daemon.monthlyApiLimitUsd",
   "daemon.maxRunningAgents",
   "daemon.worktreeDirectory",
@@ -515,12 +565,15 @@ const RELOADABLE_PATHS = [
   "daemon.whenUsageRunsOut",
   "daemon.chordsBotsOnOwnComputer",
   "daemon.appendSystemPrompt",
+  "daemon.defaultSystemPrompt",
   "daemon.terminalProfiles",
   "daemon.agentProfiles",
   "daemon.remoteDesktop",
   "daemon.previewIdle",
+  "daemon.previewSimulatorControl",
   "app.baseUrl",
   "agents.idleRuntimeCleanup",
+  "agents.keepAgentsThroughRestart",
   "agents.resumeOnStartup",
   "agents.resumePrompt",
   "agents.providers",
@@ -535,6 +588,10 @@ const PERSISTED_TO_MUTABLE_PATH = new Map<string, string>([
   ["daemon.displayName", "displayName"],
   ["daemon.relay.enabled", "relay.enabled"],
   ["daemon.relay.requireProtectedSecurity", "relay.requireProtectedSecurity"],
+  ["daemon.relay.endpoint", "relay.endpoint"],
+  ["daemon.relay.publicEndpoint", "relay.publicEndpoint"],
+  ["daemon.relay.useTls", "relay.useTls"],
+  ["daemon.relay.publicUseTls", "relay.publicUseTls"],
   ["daemon.mcp.enabled", "mcp.enabled"],
   ["daemon.mcp.injectIntoAgents", "mcp.injectIntoAgents"],
   ["daemon.tools.enabled", "tools.enabled"],
@@ -571,6 +628,9 @@ const PERSISTED_TO_MUTABLE_PATH = new Map<string, string>([
   ["daemon.autoRestart", "autoRestart"],
   ["daemon.codeWarnings", "codeWarnings"],
   ["daemon.notifyActiveClientFirst", "notifyActiveClientFirst"],
+  ["daemon.chatRecaps", "chatRecaps"],
+  ["daemon.autoCompactAtPercent", "autoCompactAtPercent"],
+  ["daemon.updateWhenIdle", "updateWhenIdle"],
   ["daemon.monthlyApiLimitUsd", "monthlyApiLimitUsd"],
   ["daemon.maxRunningAgents", "maxRunningAgents"],
   ["daemon.worktreeDirectory", "worktreeDirectory"],
@@ -579,12 +639,15 @@ const PERSISTED_TO_MUTABLE_PATH = new Map<string, string>([
   ["daemon.whenUsageRunsOut", "whenUsageRunsOut"],
   ["daemon.chordsBotsOnOwnComputer", "chordsBotsOnOwnComputer"],
   ["daemon.appendSystemPrompt", "appendSystemPrompt"],
+  ["daemon.defaultSystemPrompt", "defaultSystemPrompt"],
   ["daemon.terminalProfiles", "terminalProfiles"],
   ["daemon.agentProfiles", "agentProfiles"],
   ["daemon.remoteDesktop", "remoteDesktop"],
   ["daemon.previewIdle", "previewIdle"],
+  ["daemon.previewSimulatorControl", "previewSimulatorControl"],
   ["app.baseUrl", "app.baseUrl"],
   ["agents.idleRuntimeCleanup", "idleRuntimeCleanup"],
+  ["agents.keepAgentsThroughRestart", "keepAgentsThroughRestart"],
   ["agents.resumeOnStartup", "resumeOnStartup"],
   ["agents.resumePrompt", "resumePrompt"],
   ["agents.providers", "providers"],
@@ -766,8 +829,7 @@ function pickSupportedPatchFields(patch: MutableDaemonConfigPatch): SupportedMut
       : {}),
     ...pickHostPreferencePatch(patch),
     ...pickWorktreeRetentionPatch(patch),
-    ...(patch.resumeOnStartup !== undefined ? { resumeOnStartup: patch.resumeOnStartup } : {}),
-    ...(patch.resumePrompt !== undefined ? { resumePrompt: patch.resumePrompt } : {}),
+    ...restartRecoveryPatch(patch),
     ...(patch.idleRuntimeCleanup !== undefined
       ? { idleRuntimeCleanup: patch.idleRuntimeCleanup }
       : {}),
@@ -858,6 +920,7 @@ export class DaemonConfigStore {
   private readonly applyListeners = new Set<ConfigApplyListener>();
   private readonly fieldChangeHandlers = new Map<string, Set<FieldChangeHandler>>();
   private readonly relayEnabledMutable: boolean;
+  private readonly relayLocks: RelayLocks;
   private readonly reloadSource: DaemonConfigReloadSource | undefined;
   private readonly startupPersisted: PersistedConfig;
   private readonly startupPluginEntries = new Map<string, unknown>();
@@ -873,6 +936,7 @@ export class DaemonConfigStore {
     logger?: LoggerLike,
     options: {
       relayEnabledMutable?: boolean;
+      relayLocks?: RelayLocks;
       reloadSource?: DaemonConfigReloadSource;
       startupPersisted?: PersistedConfig;
       speech?: SpeechSettingsOwner;
@@ -881,6 +945,7 @@ export class DaemonConfigStore {
     this.paseoHome = paseoHome;
     this.logger = getLogger(logger);
     this.relayEnabledMutable = options.relayEnabledMutable ?? true;
+    this.relayLocks = options.relayLocks ?? {};
     this.reloadSource = options.reloadSource;
     this.speechOwner = options.speech;
     this.startupPersisted = options.startupPersisted ?? loadPersistedConfig(paseoHome, this.logger);
@@ -1473,7 +1538,8 @@ export class DaemonConfigStore {
         return false;
       }
       if (
-        ALIASED_TOOL_RELOAD_PATHS.has(persistedPath) &&
+        (ALIASED_TOOL_RELOAD_PATHS.has(persistedPath) ||
+          RELAY_ADDRESS_RELOAD_PATHS.has(persistedPath)) &&
         !changedSinceLastApply.some((path) => pathBelongsTo(path, persistedPath))
       ) {
         return false;
@@ -1527,7 +1593,12 @@ export class DaemonConfigStore {
       (provider) => !(provider in desired.providers),
     );
     const speechChanged = this.speechPersistedChanged(this.lastKnownPersisted, persisted);
-    this.applyReplacement(desired, { removedProviders });
+    this.applyReplacement(
+      keepUnchangedRelayAddresses(desired, this.current, changedSinceLastApply),
+      {
+        removedProviders,
+      },
+    );
     this.lastKnownPersisted = persisted;
     if (speechChanged && this.speechOwner) {
       this.speechOwner.apply(persisted);
@@ -1683,6 +1754,50 @@ export class DaemonConfigStore {
     const result = this.mutations.then(operation);
     this.mutations = result.catch(() => {});
     return result;
+  }
+
+  /**
+   * Saves and applies a relay change as one queued step. `approve` sees the relay settings the host
+   * would run with; when it returns false nothing changes and this resolves to false. Nothing below
+   * waits, so no client can connect between the question and the change.
+   */
+  public updateRelay(
+    change: RelaySettingsChange,
+    approve: (next: NonNullable<MutableDaemonConfig["relay"]>) => boolean,
+  ): Promise<boolean> {
+    return this.enqueue(async () => {
+      assertRelayChangeUnlocked(change, this.relayLocks);
+      if (!this.reloadSource) {
+        throw new Error("Relay settings are unavailable for this daemon instance");
+      }
+      const edit = (source: PersistedConfig): PersistedConfig => ({
+        ...source,
+        daemon: {
+          ...source.daemon,
+          relay: applyRelaySettingsChange(source.daemon?.relay ?? {}, change),
+        },
+      });
+      const knownNext = edit(this.lastKnownPersisted);
+      const resolved = this.reloadSource.resolve(knownNext).mutable.relay;
+      // A setting this change leaves alone keeps what the host runs with.
+      const relay = {
+        ...this.current.relay,
+        ...resolved,
+        enabled: change.enabled ?? this.current.relay?.enabled ?? true,
+      };
+      if (!approve(relay)) return false;
+      const next = MutableDaemonConfigSchema.parse({ ...this.current, relay });
+      const persisted = loadPersistedConfig(this.paseoHome, this.logger);
+      savePersistedConfig(this.paseoHome, edit(persisted), this.logger);
+      try {
+        this.applyReplacement(next, { removedProviders: [] });
+      } catch (error) {
+        savePersistedConfig(this.paseoHome, persisted, this.logger);
+        throw error;
+      }
+      this.lastKnownPersisted = knownNext;
+      return true;
+    });
   }
 
   /** MCP Server settings stay out of the mutable config: its own RPCs own them. */
@@ -1936,6 +2051,7 @@ function mergeMutableDaemonPatch(
   Object.assign(next, pickHostPreferencePatch(patch));
   omitDefaultReplyDelivery(next);
   if (patch.appendSystemPrompt !== undefined) next.appendSystemPrompt = patch.appendSystemPrompt;
+  if (patch.defaultSystemPrompt !== undefined) next.defaultSystemPrompt = patch.defaultSystemPrompt;
   if (patch.terminalProfiles !== undefined) next.terminalProfiles = patch.terminalProfiles;
   if (patch.agentProfiles !== undefined) next.agentProfiles = patch.agentProfiles;
   if (patch.previewIdle !== undefined) {
@@ -1988,7 +2104,11 @@ function mergeMetadataGenerationPatch(
 }
 
 function hasRestartRecoveryPatch(patch: SupportedMutableConfigPatch) {
-  return patch.resumeOnStartup !== undefined || patch.resumePrompt !== undefined;
+  return (
+    patch.keepAgentsThroughRestart !== undefined ||
+    patch.resumeOnStartup !== undefined ||
+    patch.resumePrompt !== undefined
+  );
 }
 
 /** Cheap identity for the config file; `null` disables caching so a failed stat stays fresh. */
@@ -2002,6 +2122,9 @@ function persistedFileSignature(paseoHome: string): string | null {
 }
 function restartRecoveryPatch(patch: SupportedMutableConfigPatch) {
   return {
+    ...(patch.keepAgentsThroughRestart !== undefined
+      ? { keepAgentsThroughRestart: patch.keepAgentsThroughRestart }
+      : {}),
     ...(patch.resumeOnStartup !== undefined ? { resumeOnStartup: patch.resumeOnStartup } : {}),
     ...(patch.resumePrompt !== undefined ? { resumePrompt: patch.resumePrompt } : {}),
   };

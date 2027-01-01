@@ -472,20 +472,28 @@ export function EventTriggerForm({
   model,
   agentId,
   view,
+  initialSource,
+  allowedSources,
   onDone,
   onCancel,
 }: {
   model: EventTriggersModel;
   agentId: string;
   view?: EventTriggerViewWire;
+  /** Optional starting source when opened from a specific trigger choice (create mode only). */
+  initialSource?: SourceChoice;
+  /** Optional subset of source choices when opened from a specific trigger choice. */
+  allowedSources?: readonly SourceChoice[];
   onDone(): void;
   onCancel(): void;
 }) {
   const { t } = useTranslation();
   const editing = view !== undefined;
-  const [draft, setDraft] = useState<EventTriggerDraft>(() =>
-    view ? draftFromView(view) : emptyEventTriggerDraft(),
-  );
+  const [draft, setDraft] = useState<EventTriggerDraft>(() => {
+    if (view) return draftFromView(view);
+    const empty = emptyEventTriggerDraft();
+    return initialSource ? { ...empty, source: initialSource } : empty;
+  });
   const [touched, setTouched] = useState(false);
   const busy = model.pending !== null;
   const { limitsSenders } = model;
@@ -552,8 +560,13 @@ export function EventTriggerForm({
     [t],
   );
   const sourceOptions = useMemo<SelectFieldOption<SourceChoice>[]>(
-    () => SOURCE_CHOICES.map((value) => ({ id: value, value, label: tx(t, `source_${value}`) })),
-    [t],
+    () =>
+      (allowedSources ?? SOURCE_CHOICES).map((value) => ({
+        id: value,
+        value,
+        label: tx(t, `source_${value}`),
+      })),
+    [allowedSources, t],
   );
   const expiryOptions = useMemo<SelectFieldOption<number>[]>(
     () =>

@@ -1,6 +1,19 @@
 import { describe, expect, it, vi } from "vitest";
 import type { HostConnection, HostProfile } from "@/types/host-connection";
-import { checkConnection, type CheckClient, type ConnectionCheckDeps, needsRepair } from "./model";
+import {
+  canAttemptAutoRepair,
+  checkConnection,
+  type CheckClient,
+  type ConnectionCheckDeps,
+  MAX_CONNECTION_REPAIR_ATTEMPTS,
+  needsRepair,
+  runAutoConnectionCheckAndRepair,
+} from "./model";
+import {
+  clearKnownConnectedRoutes,
+  recordConnectedRoute,
+  resolvePreviouslyConnectedRoutes,
+} from "./previous-routes";
 
 const host = { serverId: "srv_1" } as HostProfile;
 const connection = { id: "c1", type: "directTcp", endpoint: "a:1" } as HostConnection;
@@ -103,5 +116,108 @@ describe("when a check leads to a repair", () => {
     expect(needsRepair([broken, working])).toBe(false);
     expect(needsRepair([broken])).toBe(true);
     expect(needsRepair([])).toBe(true);
+  });
+});
+
+describe("automatic repair on previous paths", () => {
+  const passed = { status: "passed" } as const;
+  const skipped = { status: "skipped" } as const;
+  const working = { reach: passed, signIn: passed, live: passed };
+  const unreachable = {
+    reach: { status: "failed" as const, problem: "unreachable" as const, detail: null },
+    signIn: skipped,
+    live: skipped,
+  };
+  const refused = {
+    reach: passed,
+    signIn: { status: "failed" as const, problem: "refused" as const, detail: null },
+    live: skipped,
+  };
+
+  it("blocks automatic repair for host refusals and auth/identity errors", () => {
+    expect(canAttemptAutoRepair([unreachable])).toBe(true);
+    expect(canAttemptAutoRepair([refused])).toBe(false);
+    expect(canAttemptAutoRepair([working])).toBe(false);
+  });
+
+  it("selects only previously connected or preferred non-routed routes", () => {
+    clearKnownConnectedRoutes();
+    const profile = {
+      serverId: "srv_1",
+      preferredConnectionId: "c1",
+      connections: [
+        { id: "c1", type: "directTcp", endpoint: "a:1" },
+        { id: "c2", type: "directTcp", endpoint: "b:2" },
+        { id: "c3", type: "directTcp", endpoint: "c:3" },
+        { id: "c4", type: "routed", originServerId: "srv_other" },
+      ],
+    } as HostProfile;
+    recordConnectedRoute("srv_1", "c3");
+    recordConnectedRoute("srv_1", "c4");
+    const routes = resolvePreviouslyConnectedRoutes(profile, null);
+    expect(routes.map((route) => route.id)).toEqual(["c1", "c3"]);
+  });
+
+  it("stops with zero repairs when there are no previously connected paths", async () => {
+    const repair = vi.fn(async () => ({ connected: true }));
+    const result = await runAutoConnectionCheckAndRepair(
+      { routes: [], isAccessEnded: () => false },
+      { check: vi.fn(), repair, wait: vi.fn(async () => undefined) },
+    );
+    expect(result.status).toBe("no_previous_routes");
+    expect(repair).not.toHaveBeenCalled();
+  });
+
+  it("stops immediately when a check is refused by the host", async () => {
+    const repair = vi.fn(async () => ({ connected: false }));
+    const result = await runAutoConnectionCheckAndRepair(
+      { routes: [connection], isAccessEnded: () => false },
+      {
+        check: vi.fn(async () => refused),
+        repair,
+        wait: vi.fn(async () => undefined),
+      },
+    );
+    expect(result.status).toBe("blocked");
+    expect(result.attempts).toBe(0);
+    expect(repair).not.toHaveBeenCalled();
+  });
+
+  it("retries up to 5 times and stops once a previous route succeeds", async () => {
+    let checks = 0;
+    const repair = vi.fn(async () => ({ connected: checks >= 3 }));
+    const wait = vi.fn(async () => undefined);
+    const result = await runAutoConnectionCheckAndRepair(
+      { routes: [connection], isAccessEnded: () => false },
+      {
+        check: vi.fn(async () => {
+          checks += 1;
+          return checks >= 4 ? working : unreachable;
+        }),
+        repair,
+        wait,
+      },
+    );
+    expect(result.status).toBe("connected");
+    expect(result.attempts).toBe(3);
+    expect(repair).toHaveBeenCalledTimes(3);
+    expect(wait).toHaveBeenCalledTimes(2);
+  });
+
+  it("gives up after exactly 5 failed repair attempts", async () => {
+    const repair = vi.fn(async () => ({ connected: false }));
+    const wait = vi.fn(async () => undefined);
+    const result = await runAutoConnectionCheckAndRepair(
+      { routes: [connection], isAccessEnded: () => false },
+      {
+        check: vi.fn(async () => unreachable),
+        repair,
+        wait,
+      },
+    );
+    expect(result.status).toBe("failed");
+    expect(result.attempts).toBe(MAX_CONNECTION_REPAIR_ATTEMPTS);
+    expect(repair).toHaveBeenCalledTimes(5);
+    expect(wait).toHaveBeenCalledTimes(4);
   });
 });

@@ -2,7 +2,8 @@
 
 Opens generated or workspace images, videos and audio recordings that a chat link points at. A
 file link is classified once in `assistant-file-links/dispatch.ts`; media paths publish a request
-through `store.ts`, and the single `ChatMediaViewerHost` mounted in `root-app.tsx` resolves it.
+through `store.ts`, and the single `ChatMediaViewerHost` mounted inside `RootProviders` in
+`app/_layout.tsx` resolves it.
 
 ## Shape
 

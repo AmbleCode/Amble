@@ -1,4 +1,10 @@
+import { router } from "expo-router";
 import Archive from "lucide-react-native/icons/archive";
+import Blocks from "lucide-react-native/icons/blocks";
+import CircleHelp from "lucide-react-native/icons/circle-question-mark";
+import Import from "lucide-react-native/icons/import";
+import UserRound from "lucide-react-native/icons/user-round";
+import type { LucideIcon } from "lucide-react-native";
 import Monitor from "lucide-react-native/icons/monitor";
 import Server from "lucide-react-native/icons/server";
 import { useCallback, useMemo, useRef, useState, type ComponentProps, type RefObject } from "react";
@@ -11,15 +17,20 @@ import { QUICK_ACCESS_PLUGIN_IDS } from "@/components/quick-access/layout";
 import { useQuickAccessDestinations } from "@/components/quick-access/use-quick-access-destinations";
 import { FooterIconButton } from "@/components/sidebar/sidebar-footer-icon-button";
 import { HostsPage } from "@/components/sidebar/sidebar-footer-overflow-menu";
+import { SidebarHelpMenu, SidebarHelpMenuItems } from "@/components/sidebar/sidebar-help-menu";
 import { SidebarHostPicker } from "@/components/sidebar/sidebar-host-picker";
 import type { SidebarNavAction } from "@/components/sidebar/use-sidebar-nav-actions";
 import { DensityIcon } from "@/components/ui/density-icon";
 import { DropdownMenuItem, DropdownMenuSubTrigger } from "@/components/ui/dropdown-menu";
 import { PluginSidebarItem } from "@/plugins/sidebar-items";
 import { builtinSidebarNavIcon, footerIconKey, useSidebarNavItems } from "@/sidebar-nav";
+import { useHosts } from "@/runtime/host-runtime";
 import { useKeyboardShortcutsStore } from "@/stores/keyboard-shortcuts-store";
+import { useActiveWorkspaceSelection } from "@/stores/navigation-active-workspace-store";
+import { usePreferredComputer } from "@/stores/preferred-computer-store";
 import { useOpenSidebarUsage } from "@/usage/sidebar-item";
 import { useUsageInSidebar } from "@/usage/in-sidebar";
+import { buildSettingsHostSectionRoute, buildSettingsSectionRoute } from "@/utils/host-routes";
 import type { SidebarIconEntry } from "./entry";
 import { useSidebarItemsNeedingRows } from "./item-rows";
 
@@ -27,6 +38,8 @@ export interface SidebarIconHostActions {
   onAddHost: () => void;
   onManageHosts: () => void;
   onOpenHostSettings: (serverId: string) => void;
+  /** The phone's sidebar owns the import sheet, so it hands the command in. */
+  onImportSession?: () => void;
 }
 
 /**
@@ -171,7 +184,6 @@ function UsageMenuRow({ label, openUsage }: { label: string; openUsage: () => vo
   );
 }
 
-const archivedLeading = <DensityIcon icon={Archive} size="sm" color="foregroundMuted" />;
 const hostsLeading = <DensityIcon icon={Server} size="sm" color="foregroundMuted" />;
 const monitorLeading = <DensityIcon icon={Monitor} size="sm" color="foregroundMuted" />;
 
@@ -202,37 +214,80 @@ function pluginEntry(
   };
 }
 
-function archivedEntry(label: string, open: () => void): SidebarIconEntry {
+function CommandMenuRow({
+  testID,
+  icon,
+  label,
+  run,
+}: {
+  testID: string;
+  icon: LucideIcon;
+  label: string;
+  run: () => void;
+}) {
+  const leading = useMemo(
+    () => <DensityIcon icon={icon} size="sm" color="foregroundMuted" />,
+    [icon],
+  );
+  return (
+    <DropdownMenuItem testID={testID} leading={leading} onSelect={run}>
+      {label}
+    </DropdownMenuItem>
+  );
+}
+
+/** One command as an icon on the row, and as a menu row when the row is full. */
+function commandEntry(input: {
+  key: string;
+  testID: string;
+  icon: LucideIcon;
+  label: string;
+  run: () => void;
+}): SidebarIconEntry {
+  const { key, testID, icon, label, run } = input;
   return {
-    key: "archived",
+    key,
     label,
-    button: (
-      <FooterIconButton
-        key="archived"
-        icon={Archive}
-        label={label}
-        onPress={open}
-        testID="sidebar-archived"
-      />
-    ),
-    menu: (
-      <DropdownMenuItem
-        key="archived"
-        testID="sidebar-archived"
-        leading={archivedLeading}
-        onSelect={open}
-      >
-        {label}
-      </DropdownMenuItem>
-    ),
+    button: <FooterIconButton key={key} icon={icon} label={label} onPress={run} testID={testID} />,
+    menu: <CommandMenuRow key={key} testID={testID} icon={icon} label={label} run={run} />,
   };
 }
 
+const HELP_PAGE_ID = "help";
+const helpLeading = <DensityIcon icon={CircleHelp} size="sm" color="foregroundMuted" />;
+
+function helpEntry(label: string): SidebarIconEntry {
+  return {
+    key: "help",
+    label,
+    button: <SidebarHelpMenu key="help" />,
+    menu: (
+      <DropdownMenuSubTrigger
+        key="help"
+        id={HELP_PAGE_ID}
+        testID="sidebar-help"
+        leading={helpLeading}
+      >
+        {label}
+      </DropdownMenuSubTrigger>
+    ),
+    page: { id: HELP_PAGE_ID, title: label, content: <SidebarHelpMenuItems /> },
+  };
+}
+
+/** The computer whose plugins the Plugins icon opens: the one on screen, else the picked one. */
+function usePluginsServerId(): string | null {
+  const active = useActiveWorkspaceSelection()?.serverId;
+  const preferred = usePreferredComputer((state) => state.serverId);
+  const hosts = useHosts();
+  const known = [active, preferred].find((id) => hosts.some((host) => host.serverId === id));
+  return known ?? hosts[0]?.serverId ?? null;
+}
+
 /** Projects heads the wide list, Search sits in the top row and New has its own button. */
-function isRowDestination(id: string, phone: boolean, sharedAppsAvailable: boolean): boolean {
+function isRowDestination(id: string, phone: boolean): boolean {
   if (id === "search" || id === "new-workspace") return false;
-  if (id === "library") return phone;
-  return id !== "shared-apps" || !phone || sharedAppsAvailable;
+  return id !== "library" || phone;
 }
 
 function computersEntry(
@@ -266,8 +321,8 @@ function computersEntry(
 }
 
 /**
- * The bottom row's icons in their default order: the destinations in their Settings > Sidebar
- * order, plugin icons, then the sidebar's own controls. Search and New have their own places above.
+ * The bottom row's icons in their default order: Computers, the destinations in their Settings >
+ * Sidebar order, plugin icons, then the sidebar's other controls. Search and New have their own places above.
  */
 export function useSidebarIconEntries({
   place,
@@ -291,6 +346,7 @@ export function useSidebarIconEntries({
   const { inSidebar: usageHasRow } = useUsageInSidebar();
   const needingRows = useSidebarItemsNeedingRows((state) => state.keys);
   const openUsage = useOpenSidebarUsage();
+  const pluginsServerId = usePluginsServerId();
 
   const entries: SidebarIconEntry[] = [];
   for (const item of ordered) {
@@ -304,7 +360,7 @@ export function useSidebarIconEntries({
       entries.push(pluginEntry(item.key, item.group, "rail", context, needsRows));
       continue;
     }
-    if (besideBar || !isRowDestination(item.id, phone, sharedApps.available)) continue;
+    if (besideBar || !isRowDestination(item.id, phone)) continue;
     const action = actions[item.id];
     let count = 0;
     if (item.id === "activity") count = activity.total;
@@ -343,14 +399,35 @@ export function useSidebarIconEntries({
 
   if (phone) {
     entries.push(
-      archivedEntry(t("sidebar.archived.title"), () => {
-        onBeforeNavigate();
-        useKeyboardShortcutsStore.getState().setCommandCenterOpen(true, { tab: "archived" });
+      commandEntry({
+        key: "archived",
+        testID: "sidebar-archived",
+        icon: Archive,
+        label: t("sidebar.archived.title"),
+        run: () => {
+          onBeforeNavigate();
+          useKeyboardShortcutsStore.getState().setCommandCenterOpen(true, { tab: "archived" });
+        },
       }),
     );
   }
 
-  entries.push(computersEntry(t, phone, hosts, onBeforeNavigate));
+  // Plugins sits second so it stays on the row at phone widths.
+  if (pluginsServerId) {
+    entries.unshift(
+      commandEntry({
+        key: "plugins",
+        testID: "sidebar-plugins",
+        icon: Blocks,
+        label: t("settings.hostSections.plugins"),
+        run: () => {
+          onBeforeNavigate();
+          router.push(buildSettingsHostSectionRoute(pluginsServerId, "plugins"));
+        },
+      }),
+    );
+  }
+  entries.unshift(computersEntry(t, phone, hosts, onBeforeNavigate));
 
   if (!usageHasRow) {
     const label = t("sidebar.footer.usage");
@@ -360,6 +437,34 @@ export function useSidebarIconEntries({
       button: <UsageIcon key="usage" label={label} openUsage={openUsage} />,
       menu: <UsageMenuRow key="usage" label={label} openUsage={openUsage} />,
     });
+  }
+
+  if (phone) {
+    const { onImportSession } = hosts;
+    if (onImportSession) {
+      entries.push(
+        commandEntry({
+          key: "import-session",
+          testID: "sidebar-import-session",
+          icon: Import,
+          label: t("importSession.title"),
+          run: onImportSession,
+        }),
+      );
+    }
+    entries.push(
+      commandEntry({
+        key: "account",
+        testID: "sidebar-account",
+        icon: UserRound,
+        label: t("settings.sections.account"),
+        run: () => {
+          onBeforeNavigate();
+          router.push(buildSettingsSectionRoute("account"));
+        },
+      }),
+      helpEntry(t("sidebar.help.trigger")),
+    );
   }
   return entries;
 }

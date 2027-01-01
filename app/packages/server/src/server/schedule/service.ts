@@ -27,6 +27,9 @@ import {
   type ScheduleResponsibilityAdmission,
   type ScheduleResponsibilityLease,
   type SkippedScheduleWindow,
+  assessSweeperHealth,
+  recordSweep,
+  type SweeperHeartbeatRecord,
 } from "../../features/agent-session/bots/schedule-guard/index.js";
 import { PersonPresence } from "../../features/agent-session/bots/morning-brief/presence.js";
 import {
@@ -64,6 +67,11 @@ import type { PersistedWorkspaceRecord } from "../workspace-registry.js";
 import type { CreateAmbleWorktreeWorkflowResult } from "../worktree-session.js";
 import { heartbeatTiming } from "../../features/events-and-schedules/heartbeat-timing/index.js";
 import { InvalidScheduleIdError, ScheduleStore } from "./store.js";
+import {
+  asOutsideWork,
+  isOutsideWork,
+  outsideSteeringFor,
+} from "../../features/safety/amble-permissions/index.js";
 import type * as ChordsGuard from "../../features/agent-session/bots/schedule-guard/index.js";
 
 export { InvalidScheduleIdError };
@@ -105,6 +113,8 @@ import { CHECK_IN_NAME_PREFIX, isCheckInUnanswered } from "@getpaseo/protocol/sc
 import type { FirstAgentContext, PromptTaskMode } from "@getpaseo/protocol/messages";
 
 const SCHEDULE_TICK_INTERVAL_MS = 1000;
+/** No completed sweep for this long, with schedules active, means scheduled work has stopped. */
+const SWEEP_STALE_MS = 5 * 60_000;
 
 /**
  * A run still `running` after this long outlived any turn a schedule can sensibly hold open. It is
@@ -647,6 +657,12 @@ function scheduleSendTrigger(
   return schedule.cadence.type === "atReset" ? "usage-reset" : "schedule";
 }
 
+/** What the unattended run stopped to ask for, so its record says more than "permission". */
+function waitingFor(request: { title?: string; name: string }): string {
+  const asked = (request.title || request.name).replace(/\s+/g, " ").trim().slice(0, 200);
+  return asked ? `: ${asked}` : "";
+}
+
 export class ScheduleService {
   private readonly botsCoordinator: ScheduleBotsCoordinator;
 
@@ -788,6 +804,9 @@ export class ScheduleService {
   private dispatchReady: ReturnType<typeof createDispatchReadiness> | null = null;
   private stopped = false;
   private tickTimer: ReturnType<typeof setInterval> | null = null;
+  /** The last finished sweep; until there is one, staleness counts from construction. */
+  private sweep: SweeperHeartbeatRecord | null = null;
+  private readonly createdAt: string;
 
   constructor(options: ScheduleServiceOptions) {
     this.logger = options.logger.child({ module: "schedule-service" });
@@ -795,7 +814,12 @@ export class ScheduleService {
     this.store = new ScheduleStore(
       join(options.paseoHome, "schedules"),
       this.logger,
-      (schedule, change) => this.syncHeartbeat(schedule, change),
+      (schedule, change) => {
+        // A schedule somebody else wrote keeps Amble's checks on every chat it runs in.
+        if (change === "write" && isOutsideWork())
+          outsideSteeringFor(this.agentManager)?.mark(`schedule:${schedule.id}`);
+        this.syncHeartbeat(schedule, change);
+      },
     );
     this.presence = new PersonPresence(
       join(options.paseoHome, "bot", "bots", "person-presence.json"),
@@ -815,6 +839,7 @@ export class ScheduleService {
     this.resolveReset = options.resolveReset;
     this.runTarget = options.runTarget;
     this.maxRunMilliseconds = options.maxRunMilliseconds ?? DEFAULT_MAX_RUN_MS;
+    this.createdAt = this.now().toISOString();
     this.botsCoordinator = new ScheduleBotsCoordinator({
       logger: this.logger,
       isTargetBusy: (schedule) => this.targetBusy(schedule),
@@ -1148,6 +1173,34 @@ export class ScheduleService {
     return result;
   }
 
+  /** Writes a finished run's chat notice again. This never loads an agent or dispatches a run. */
+  async resendRunNotice(id: string, runId: string): Promise<ScheduleRun> {
+    const run = (await this.inspect(id)).runs.find((entry) => entry.id === runId);
+    if (!run || run.status === "running" || !scheduleRunReceipt(id, run)) {
+      throw new Error("SCHEDULE_RUN_RECEIPT_UNAVAILABLE");
+    }
+    return this.announceFinishedRun(id, run);
+  }
+
+  /** Sends the notice and keeps on the run whether it reached the chat. */
+  private async announceFinishedRun(scheduleId: string, run: ScheduleRun): Promise<ScheduleRun> {
+    const receipt = scheduleRunReceipt(scheduleId, run);
+    if (!receipt || !this.recordRunReceipt) return run;
+    const chatNotice = (await this.notifyRunReceipt(receipt)) ? "sent" : "missed";
+    try {
+      await this.store.update(scheduleId, (schedule) => ({
+        ...schedule,
+        runs: schedule.runs.map((entry) =>
+          entry.id === run.id ? { ...entry, chatNotice } : entry,
+        ),
+      }));
+    } catch (error) {
+      // Like the notice itself, its record must never fail the run.
+      this.logger.warn({ err: error, scheduleId, runId: run.id }, "Run notice state not saved");
+    }
+    return { ...run, chatNotice };
+  }
+
   private async notifyRunReceipt(receipt: ScheduleRunReceipt | null): Promise<boolean> {
     if (!receipt || !this.recordRunReceipt) return false;
     try {
@@ -1462,6 +1515,20 @@ export class ScheduleService {
     return this.inspect(id);
   }
 
+  /**
+   * When active schedules exist but no sweep has finished lately, the time of the last one. It
+   * cannot speak for a computer that is off or a host that is down: nothing answers then.
+   */
+  stalledSince(schedules: readonly Pick<StoredSchedule, "status">[]): string | null {
+    const health = assessSweeperHealth({
+      record: this.sweep ?? { lastSweepAt: this.createdAt, sweepCount: 0 },
+      now: this.now(),
+      enabledScheduleCount: schedules.filter((schedule) => schedule.status === "active").length,
+      staleAfterMs: SWEEP_STALE_MS,
+    });
+    return health.status === "stalled" ? health.lastSweepAt : null;
+  }
+
   async tick(): Promise<void> {
     const now = this.now();
     const schedules = await this.store.listActive();
@@ -1507,6 +1574,7 @@ export class ScheduleService {
       }
       await this.runSchedule(schedule, now);
     }
+    this.sweep = recordSweep({ previous: this.sweep, now: this.now() });
   }
 
   /**
@@ -1826,7 +1894,7 @@ export class ScheduleService {
     });
     if (interruptedRunId && recovered) {
       const run = recovered.runs.find((entry) => entry.id === interruptedRunId);
-      if (run) await this.notifyRunReceipt(scheduleRunReceipt(scheduleId, run));
+      if (run) await this.announceFinishedRun(scheduleId, run);
     }
     const interruptedWorkspace = interruptedWorkspaces[0];
     if (!interruptedWorkspace) {
@@ -2112,7 +2180,13 @@ ${options.eventContext}`,
   private perform(
     ...run: Parameters<ScheduleService["executeSchedule"]>
   ): ReturnType<ScheduleService["executeSchedule"]> {
-    return this.runner ? this.runner(run[0], run[1]) : this.executeSchedule(...run);
+    const work = () => (this.runner ? this.runner(run[0], run[1]) : this.executeSchedule(...run));
+    const schedule = run[0];
+    const steering = outsideSteeringFor(this.agentManager);
+    if (!steering?.has(`schedule:${schedule.id}`)) return work();
+    // The owner may have written to the chat since; the schedule's words are still not theirs.
+    if (schedule.target.type === "agent") steering.mark(schedule.target.agentId);
+    return asOutsideWork(work);
   }
 
   /** A person sent, approved or scheduled something: an away break ends. */
@@ -2193,7 +2267,7 @@ ${options.eventContext}`,
     if (!updatedSchedule || alreadyEnded) return;
     const committed = updatedSchedule;
     const finished = committed.runs.find((run) => run.id === params.runId);
-    if (finished) await this.notifyRunReceipt(scheduleRunReceipt(params.scheduleId, finished));
+    if (finished) await this.announceFinishedRun(params.scheduleId, finished);
     await this.botsCoordinator.settleRun(committed, params);
   }
 
@@ -2292,7 +2366,9 @@ ${options.eventContext}`,
       waitForActive: true,
     });
     if (waitResult.permission) {
-      throw new Error(`Scheduled agent ${agentId} is waiting for permission`);
+      throw new Error(
+        `Scheduled agent ${agentId} is waiting for permission${waitingFor(waitResult.permission)}`,
+      );
     }
     // Idle and an interrupt ACK do not establish this attempt's outcome.
     // This receipt comes from the same canonical iterator that accepted it.
@@ -2508,7 +2584,10 @@ ${options.eventContext}`,
   /** The most limited paired device that wrote this schedule owns the agents it starts. */
   private scheduleRunOwner(schedule: StoredSchedule): AgentOwner | undefined {
     const owners = (schedule.deviceOwners ?? []).map(
-      (principalId): AgentOwner => ({ kind: "device", principalId }),
+      (principalId): AgentOwner => ({
+        kind: "device",
+        principalId,
+      }),
     );
     return (
       owners.find((owner) => this.agentManager.mayUseConnectedAccounts?.(owner) === false) ??
@@ -2578,8 +2657,8 @@ ${options.eventContext}`,
         workspaceId: workspace.workspaceId,
         title: resolveScheduleAgentTitle(config, schedule.prompt),
         labels: {
-          "paseo.schedule-id": schedule.id,
-          "paseo.schedule-run": runId,
+          "amble.schedule-id": schedule.id,
+          "amble.schedule-run": runId,
         },
         mode: config.modeId,
         thinking: config.thinkingOptionId,
@@ -2632,7 +2711,9 @@ ${options.eventContext}`,
         throw new Error(`Scheduled agent ${agent.id} was canceled`);
       }
       if (waitResult.permission) {
-        throw new Error(`Scheduled agent ${agent.id} is waiting for permission`);
+        throw new Error(
+          `Scheduled agent ${agent.id} is waiting for permission${waitingFor(waitResult.permission)}`,
+        );
       }
       if (waitResult.status === "error") {
         throw new Error(waitResult.lastMessage ?? `Scheduled agent ${agent.id} failed`);

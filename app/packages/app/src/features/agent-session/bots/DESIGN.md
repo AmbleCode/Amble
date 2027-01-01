@@ -195,7 +195,7 @@ components directly, not the class table.
 
 "Bots", one line saying what needs you, and New bot; then **every Bot as a picture tile** (picture
 and name, nothing else written) under its project and Other bots, then **Team chats** as tiles with
-**New group**, then the message box with a **Bot selector** (nothing is chosen for you; `@Name` also
+**New group** and **New project**, then the message box with a **Bot selector** (nothing is chosen for you; `@Name` also
 chooses). What needs you goes above the tiles while there is something, and below the team chats
 otherwise ("You're all caught up"). Approvals and questions are one row that opens the Needs you
 screen. Continue opens the chosen Bot's chat with the text ready; nothing is sent from Home. The grid

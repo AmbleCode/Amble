@@ -1,9 +1,13 @@
 export const connectionCheckResources = {
   en: {
     title: "Check connection",
-    hint: "Tests the connection to this computer and repairs it if a check fails.",
+    hint: "Checks previously connected paths automatically and retries repair up to 5 times.",
     action: "Check and repair",
     checking: "Checking…",
+    repairingAttempt: "Repairing ({{attempt}} of {{max}})…",
+    noPreviousRoutes: "No previously connected paths to repair.",
+    stoppedByHost: "Stopped retrying because this computer refused or disconnected access.",
+    failedAfterAttempts: "Could not reconnect after {{max}} attempts on previous paths.",
     stage: { reach: "Reachability", signIn: "Sign-in", live: "Live updates" },
     status: { passed: "OK", skipped: "Not checked" },
     problem: {
@@ -19,9 +23,13 @@ export const connectionCheckResources = {
   },
   ar: {
     title: "فحص الاتصال",
-    hint: "يختبر الاتصال بهذا الكمبيوتر ويصلحه إذا فشل أحد الفحوص.",
+    hint: "يفحص المسارات المتصلة سابقاً تلقائياً ويعيد محاولة الإصلاح حتى 5 مرات.",
     action: "فحص وإصلاح",
     checking: "جارٍ الفحص…",
+    repairingAttempt: "جارٍ الإصلاح ({{attempt}} من {{max}})…",
+    noPreviousRoutes: "لا توجد مسارات متصلة سابقاً لإصلاحها.",
+    stoppedByHost: "توقفت إعادة المحاولة لأن هذا الكمبيوتر رفض الوصول أو فصل الاتصال.",
+    failedAfterAttempts: "تعذر إعادة الاتصال بعد {{max}} محاولات عبر المسارات السابقة.",
     stage: { reach: "إمكانية الوصول", signIn: "تسجيل الدخول", live: "التحديثات المباشرة" },
     status: { passed: "سليم", skipped: "لم يُفحص" },
     problem: {
@@ -37,9 +45,14 @@ export const connectionCheckResources = {
   },
   es: {
     title: "Comprobar conexión",
-    hint: "Comprueba la conexión con este equipo y la repara si falla algo.",
+    hint: "Comprueba automáticamente las rutas conectadas antes y reintenta la reparación hasta 5 veces.",
     action: "Comprobar y reparar",
     checking: "Comprobando…",
+    repairingAttempt: "Reparando ({{attempt}} de {{max}})…",
+    noPreviousRoutes: "No hay rutas conectadas anteriormente para reparar.",
+    stoppedByHost:
+      "Se detuvieron los reintentos porque este equipo rechazó o desconectó el acceso.",
+    failedAfterAttempts: "No se pudo reconectar tras {{max}} intentos en rutas anteriores.",
     stage: {
       reach: "Accesibilidad",
       signIn: "Inicio de sesión",
@@ -59,9 +72,14 @@ export const connectionCheckResources = {
   },
   fr: {
     title: "Vérifier la connexion",
-    hint: "Teste la connexion à cet ordinateur et la répare en cas d’échec.",
+    hint: "Vérifie automatiquement les chemins déjà connectés et retente la réparation jusqu’à 5 fois.",
     action: "Vérifier et réparer",
     checking: "Vérification…",
+    repairingAttempt: "Réparation ({{attempt}} sur {{max}})…",
+    noPreviousRoutes: "Aucun chemin précédemment connecté à réparer.",
+    stoppedByHost: "Nouvelles tentatives arrêtées car cet ordinateur a refusé ou coupé l’accès.",
+    failedAfterAttempts:
+      "Impossible de se reconnecter après {{max}} tentatives sur les anciens chemins.",
     stage: { reach: "Accessibilité", signIn: "Authentification", live: "Mises à jour en direct" },
     status: { passed: "OK", skipped: "Non vérifié" },
     problem: {
@@ -77,9 +95,13 @@ export const connectionCheckResources = {
   },
   ja: {
     title: "接続を確認",
-    hint: "このコンピューターへの接続を確認し、失敗した場合は修復します。",
+    hint: "以前接続した経路を自動的に確認し、最大5回まで修復を再試行します。",
     action: "確認して修復",
     checking: "確認中…",
+    repairingAttempt: "修復中 ({{attempt}}/{{max}})…",
+    noPreviousRoutes: "修復できる以前の接続経路がありません。",
+    stoppedByHost: "このコンピューターがアクセスを拒否または切断したため再試行を停止しました。",
+    failedAfterAttempts: "以前の経路で {{max}} 回試行しましたが再接続できませんでした。",
     stage: { reach: "到達性", signIn: "サインイン", live: "ライブ更新" },
     status: { passed: "OK", skipped: "未確認" },
     problem: {
@@ -96,9 +118,13 @@ export const connectionCheckResources = {
   },
   ko: {
     title: "연결 확인",
-    hint: "이 컴퓨터와의 연결을 확인하고 실패하면 복구합니다.",
+    hint: "이전에 연결된 경로를 자동으로 확인하고 최대 5회까지 복구를 재시도합니다.",
     action: "확인 및 복구",
     checking: "확인 중…",
+    repairingAttempt: "복구 중 ({{attempt}}/{{max}})…",
+    noPreviousRoutes: "복구할 이전 연결 경로가 없습니다.",
+    stoppedByHost: "이 컴퓨터가 액세스를 거부하거나 연결을 끊어 재시도를 중지했습니다.",
+    failedAfterAttempts: "이전 경로로 {{max}}회 시도했지만 다시 연결하지 못했습니다.",
     stage: { reach: "연결 가능 여부", signIn: "로그인", live: "실시간 업데이트" },
     status: { passed: "정상", skipped: "확인 안 함" },
     problem: {
@@ -114,9 +140,15 @@ export const connectionCheckResources = {
   },
   "pt-BR": {
     title: "Verificar conexão",
-    hint: "Testa a conexão com este computador e a repara se algo falhar.",
+    hint: "Verifica automaticamente os caminhos conectados antes e tenta reparar até 5 vezes.",
     action: "Verificar e reparar",
     checking: "Verificando…",
+    repairingAttempt: "Reparando ({{attempt}} de {{max}})…",
+    noPreviousRoutes: "Nenhum caminho conectado anteriormente para reparar.",
+    stoppedByHost:
+      "Tentativas interrompidas porque este computador recusou ou desconectou o acesso.",
+    failedAfterAttempts:
+      "Não foi possível reconectar após {{max}} tentativas nos caminhos anteriores.",
     stage: { reach: "Alcance", signIn: "Acesso", live: "Atualizações ao vivo" },
     status: { passed: "OK", skipped: "Não verificado" },
     problem: {
@@ -132,9 +164,13 @@ export const connectionCheckResources = {
   },
   ru: {
     title: "Проверить подключение",
-    hint: "Проверяет подключение к компьютеру и чинит его при сбое.",
+    hint: "Автоматически проверяет ранее подключённые пути и повторяет восстановление до 5 раз.",
     action: "Проверить и починить",
     checking: "Проверка…",
+    repairingAttempt: "Восстановление ({{attempt}} из {{max}})…",
+    noPreviousRoutes: "Нет ранее подключённых путей для восстановления.",
+    stoppedByHost: "Повторы остановлены: компьютер отклонил или отключил доступ.",
+    failedAfterAttempts: "Не удалось переподключиться после {{max}} попыток по прежним путям.",
     stage: { reach: "Доступность", signIn: "Вход", live: "Обновления в реальном времени" },
     status: { passed: "ОК", skipped: "Не проверялось" },
     problem: {
@@ -151,9 +187,13 @@ export const connectionCheckResources = {
   },
   "zh-CN": {
     title: "检查连接",
-    hint: "测试与这台电脑的连接，检查失败时自动修复。",
+    hint: "自动检查先前连接过的路径，并在失败时最多重试修复 5 次。",
     action: "检查并修复",
     checking: "正在检查…",
+    repairingAttempt: "正在修复（{{attempt}}/{{max}}）…",
+    noPreviousRoutes: "没有可用于修复的历史连接路径。",
+    stoppedByHost: "此电脑拒绝或断开了访问，已停止重试。",
+    failedAfterAttempts: "使用历史路径重试 {{max}} 次后仍无法重新连接。",
     stage: { reach: "可访问性", signIn: "登录", live: "实时更新" },
     status: { passed: "正常", skipped: "未检查" },
     problem: {
@@ -168,9 +208,13 @@ export const connectionCheckResources = {
   },
   uk: {
     title: "Перевірити підключення",
-    hint: "Перевіряє підключення до комп’ютера й виправляє його в разі збою.",
+    hint: "Автоматично перевіряє раніше підключені шляхи й повторює відновлення до 5 разів.",
     action: "Перевірити й виправити",
     checking: "Перевірка…",
+    repairingAttempt: "Відновлення ({{attempt}} із {{max}})…",
+    noPreviousRoutes: "Немає раніше підключених шляхів для відновлення.",
+    stoppedByHost: "Повтори зупинено: комп’ютер відхилив або відключив доступ.",
+    failedAfterAttempts: "Не вдалося перепідключитися після {{max}} спроб за попередніми шляхами.",
     stage: { reach: "Доступність", signIn: "Вхід", live: "Оновлення наживо" },
     status: { passed: "Гаразд", skipped: "Не перевірялося" },
     problem: {

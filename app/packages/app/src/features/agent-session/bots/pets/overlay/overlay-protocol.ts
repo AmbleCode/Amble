@@ -84,6 +84,21 @@ export function overlayWindowSize(petHeight: number): { width: number; height: n
   };
 }
 
+/**
+ * The window size for a page drawn at the desktop interface size: the pet's page measures in its
+ * own pixels and the window is sized in screen ones. Adapted from petWindows.ts in Hermes Conduit
+ * Desktop (MIT, Copyright (c) 2026 Eric). Rounded to the offered zoom steps.
+ */
+export function zoomedRoom(
+  room: { width: number; height: number },
+  outerWidth: number,
+  innerWidth: number,
+): { width: number; height: number } {
+  const ratio = innerWidth > 0 ? Math.round((outerWidth / innerWidth) * 20) / 20 : 1;
+  const zoom = ratio >= 0.75 && ratio <= 2 ? ratio : 1;
+  return { width: Math.round(room.width * zoom), height: Math.round(room.height * zoom) };
+}
+
 /** Keep the pet's feet where they were when the window changes size. */
 export function resizeAnchoredAtFeet(
   current: ScreenBounds,

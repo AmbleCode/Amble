@@ -36,7 +36,8 @@ test.describe("Publish acceptance", () => {
     await expect(page.getByTestId("store-publish-target-self")).toHaveCount(0);
     await expect(page.getByTestId("deployment-target-panel")).toHaveCount(0);
     await page.goto(buildSettingsHostSectionRoute(getServerId(), "containers"));
-    await expect(page.getByTestId("containers-runtime-bar")).toBeVisible();
+    // A current computer gets Containers from its plugin, so the section offers the install.
+    await expect(page.getByTestId("containers-install-plugin")).toBeVisible();
     await expect(page.getByTestId("dokploy-runtime-panel")).toHaveCount(0);
   });
   test("real store radios: single tab stop, arrows/Home/End move selection + focus, Space keeps", async ({

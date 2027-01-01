@@ -2,6 +2,7 @@
 // The Amble Usage history tab reads the daemon's local transcript summary through the core RPC.
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useQueryClient } from "@tanstack/react-query";
@@ -18,22 +19,34 @@ import {
   formatUsageHistoryTokens,
   formatUsageHistoryUsd,
   summarizeUsageHistory,
-  usageHistoryBucketLabel,
+  usageHistoryChangePct,
+  usageHistoryPreviousWindow,
   usageHistoryRangeWindow,
+  usageHistorySeries,
   USAGE_HISTORY_RANGES,
-  type UsageHistoryBucketSummary,
-  type UsageHistoryModelSummary,
   type UsageHistoryProviderSummary,
   type UsageHistoryRange,
   type UsageHistoryTotals,
+  type UsageHistoryWindow,
 } from "./usage-history-model";
+import {
+  HistoryBreakdown,
+  HistoryCostTypes,
+  HistoryTrend,
+  type HistoryBreakdownView,
+} from "./usage-history-charts";
+import type { UsageHistorySummary } from "@getpaseo/protocol/usage-history";
 
 const STALE_TIME_MS = 60_000;
-const RECENT_BUCKETS = 30;
 const ThemedLoadingSpinner = withUnistyles(LoadingSpinner);
 
 function historyQueryKey(serverId: string, range: UsageHistoryRange) {
   return ["usage-history", serverId, range] as const;
+}
+
+/** The comparison and time-of-day reads, under one prefix so Refresh can drop both. */
+function historyExtraQueryKey(serverId: string, range: UsageHistoryRange) {
+  return ["usage-history-extra", serverId, range] as const;
 }
 
 function HistoryToolbar({
@@ -86,10 +99,13 @@ function HistoryToolbar({
 function Stat({
   label,
   value,
+  note,
   testID,
 }: {
   readonly label: string;
   readonly value: string;
+  /** Reserved while loading so the cards do not jump. */
+  readonly note?: string;
   readonly testID: string;
 }) {
   return (
@@ -98,133 +114,77 @@ function Stat({
       <Text style={styles.statValue} numberOfLines={1}>
         {value}
       </Text>
+      {note !== undefined ? (
+        <Text style={styles.muted} testID={`${testID}-change`}>
+          {note}
+        </Text>
+      ) : null}
     </View>
   );
 }
 
-function HistoryStats({ totals }: { readonly totals: UsageHistoryTotals }) {
+function formatChange(
+  current: number,
+  previous: number | undefined,
+  range: UsageHistoryRange,
+  t: TFunction,
+): string | undefined {
+  if (range === "all") return undefined;
+  if (previous === undefined) return " ";
+  const percent = usageHistoryChangePct(current, previous);
+  if (percent === null) {
+    return t("providerUsage.history.noPrevious", { defaultValue: "No earlier usage to compare" });
+  }
+  const change = `${percent > 0 ? "+" : ""}${percent}%`;
+  switch (range) {
+    case "today":
+      return t("providerUsage.history.changeToday", {
+        defaultValue: "{{change}} vs yesterday by now",
+        change,
+      });
+    case "7d":
+      return t("providerUsage.history.changeWeek", {
+        defaultValue: "{{change}} vs previous 7 days",
+        change,
+      });
+    case "30d":
+      return t("providerUsage.history.changeMonth", {
+        defaultValue: "{{change}} vs previous 30 days",
+        change,
+      });
+  }
+}
+
+function HistoryStats({
+  totals,
+  previous,
+  range,
+}: {
+  readonly totals: UsageHistoryTotals;
+  readonly previous: UsageHistoryTotals | null;
+  readonly range: UsageHistoryRange;
+}) {
   const { t } = useTranslation();
   return (
     <View style={styles.stats}>
       <Stat
         label={t("providerUsage.history.cost", { defaultValue: "Estimated cost" })}
         value={formatUsageHistoryUsd(totals.costUsd)}
+        note={formatChange(totals.costUsd, previous?.costUsd, range, t)}
         testID="usage-history-cost"
       />
       <Stat
         label={t("providerUsage.history.tokens", { defaultValue: "Tokens" })}
         value={formatUsageHistoryTokens(totals.tokens)}
+        note={formatChange(totals.tokens, previous?.tokens, range, t)}
         testID="usage-history-tokens"
       />
       <Stat
         label={t("providerUsage.history.savings", { defaultValue: "Cache savings" })}
         value={formatUsageHistoryUsd(totals.cacheSavingsUsd)}
+        note={formatChange(totals.cacheSavingsUsd, previous?.cacheSavingsUsd, range, t)}
         testID="usage-history-savings"
       />
-    </View>
-  );
-}
-
-function HistoryChart({
-  buckets,
-  resolution,
-  chartPeak,
-  useCost,
-}: {
-  readonly buckets: readonly UsageHistoryBucketSummary[];
-  readonly resolution: "day" | "hour";
-  readonly chartPeak: number;
-  readonly useCost: boolean;
-}) {
-  const { t } = useTranslation();
-  return (
-    <View style={[settingsStyles.card, styles.section]} testID="usage-history-chart">
-      <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>
-          {useCost
-            ? t("providerUsage.history.costOverTime", { defaultValue: "Cost over time" })
-            : t("providerUsage.history.tokensOverTime", { defaultValue: "Tokens over time" })}
-        </Text>
-        <Text style={styles.muted}>
-          {t("providerUsage.history.estimateNote", { defaultValue: "Estimate" })}
-        </Text>
-      </View>
-      <View style={styles.chartBars}>
-        {buckets.map((bucket) => {
-          const value = useCost ? bucket.costUsd : bucket.tokens;
-          const height = chartPeak > 0 ? Math.max(3, Math.round((value / chartPeak) * 64)) : 3;
-          return (
-            <View key={bucket.bucket} style={styles.chartColumn}>
-              <View style={[styles.chartBar, { height }]} />
-              <Text style={styles.chartLabel} numberOfLines={1}>
-                {usageHistoryBucketLabel(bucket.bucket, resolution)}
-              </Text>
-            </View>
-          );
-        })}
-      </View>
-    </View>
-  );
-}
-
-function HistoryModels({
-  models,
-  hiddenModels,
-  records,
-  onShowAll,
-}: {
-  readonly models: readonly UsageHistoryModelSummary[];
-  readonly hiddenModels: number;
-  readonly records: number;
-  readonly onShowAll: () => void;
-}) {
-  const { t } = useTranslation();
-  return (
-    <View style={[settingsStyles.card, styles.section]} testID="usage-history-models">
-      <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>
-          {t("providerUsage.history.byModel", { defaultValue: "By model" })}
-        </Text>
-        <Text style={styles.muted}>
-          {t("providerUsage.history.recordCount", {
-            defaultValue: "{{count}} records",
-            count: records,
-          })}
-        </Text>
-      </View>
-      {models.map((model) => (
-        <View key={`${model.provider}:${model.model}`} style={styles.modelRow}>
-          <View style={styles.modelText}>
-            <Text style={styles.modelName} numberOfLines={1}>
-              {model.model}
-            </Text>
-            <Text style={styles.muted} numberOfLines={1}>
-              {model.providerLabel}
-            </Text>
-          </View>
-          <View style={styles.modelNumbers}>
-            <Text style={styles.modelCost}>{formatUsageHistoryUsd(model.costUsd)}</Text>
-            <Text style={styles.muted}>
-              {formatUsageHistoryTokens(model.tokens)}{" "}
-              {t("providerUsage.history.tokensShort", { defaultValue: "tokens" })}
-            </Text>
-          </View>
-        </View>
-      ))}
-      {hiddenModels > 0 ? (
-        <Button
-          variant="ghost"
-          size="sm"
-          onPress={onShowAll}
-          style={styles.showMore}
-          testID="usage-history-show-more"
-        >
-          {t("providerUsage.history.showAllModels", {
-            defaultValue: "Show {{count}} more models",
-            count: hiddenModels,
-          })}
-        </Button>
-      ) : null}
     </View>
   );
 }
@@ -303,42 +263,59 @@ function HistoryEmpty() {
 }
 
 function HistoryContent({
+  serverId,
+  range,
+  window,
   summary,
-  showAllModels,
+  previous,
+  view,
+  onViewChange,
+  showAll,
   onShowAll,
 }: {
-  readonly summary: UsageHistoryTotals;
-  readonly showAllModels: boolean;
+  readonly serverId: string;
+  readonly range: UsageHistoryRange;
+  readonly window: UsageHistoryWindow;
+  readonly summary: UsageHistorySummary;
+  readonly previous: UsageHistoryTotals | null;
+  readonly view: HistoryBreakdownView;
+  readonly onViewChange: (view: HistoryBreakdownView) => void;
+  readonly showAll: boolean;
   readonly onShowAll: () => void;
 }) {
-  const models = showAllModels ? summary.modelSummaries : summary.modelSummaries.slice(0, 8);
-  const hiddenModels = summary.modelSummaries.length - models.length;
-  const recentBuckets = summary.bucketSummaries.slice(-RECENT_BUCKETS);
-  const peakCost = Math.max(...recentBuckets.map((bucket) => bucket.costUsd), 0);
-  const peakTokens = Math.max(...recentBuckets.map((bucket) => bucket.tokens), 0);
-  const useCostForChart = peakCost > 0;
-  const chartPeak = useCostForChart ? peakCost : peakTokens;
+  const client = useHostRuntimeClient(serverId);
+  const totals = summarizeUsageHistory(summary);
+  const series = usageHistorySeries(totals.bucketSummaries, range, window);
+  // Hourly buckets are only read once someone asks for the time of day.
+  const hours = useFetchQuery({
+    dataShape: "value",
+    staleTimeMs: STALE_TIME_MS,
+    queryKey: [...historyExtraQueryKey(serverId, range), "hours"],
+    queryFn: () => client!.getUsageHistory({ ...window, resolution: "hour" }),
+    enabled: Boolean(client && view === "hours"),
+  });
+  const useCost = totals.costUsd > 0;
   return (
     <>
-      <HistoryStats totals={summary} />
-      {recentBuckets.length > 1 ? (
-        <HistoryChart
-          buckets={recentBuckets}
-          resolution={summary.resolution}
-          chartPeak={chartPeak}
-          useCost={useCostForChart}
-        />
-      ) : null}
-      <HistoryModels
-        models={models}
-        hiddenModels={hiddenModels}
-        records={summary.records}
+      <HistoryStats totals={totals} previous={previous} range={range} />
+      {series.bars.length > 1 ? <HistoryTrend series={series} useCost={useCost} /> : null}
+      <HistoryCostTypes summary={summary} />
+      <HistoryBreakdown
+        summary={summary}
+        models={totals.modelSummaries}
+        records={totals.records}
+        hourly={hours.data}
+        hourlyError={hours.error ? formatUsageHistoryError(hours.error) : null}
+        useCost={useCost}
+        view={view}
+        onViewChange={onViewChange}
+        showAll={showAll}
         onShowAll={onShowAll}
       />
-      <HistoryProviders providers={summary.providerSummaries} />
+      <HistoryProviders providers={totals.providerSummaries} />
       <HistoryNote
-        pricingUnavailable={summary.pricingUnavailable}
-        unpricedRecords={summary.unpricedRecords}
+        pricingUnavailable={totals.pricingUnavailable}
+        unpricedRecords={totals.unpricedRecords}
       />
     </>
   );
@@ -352,7 +329,8 @@ export function UsageHistoryPanel({ serverId }: { serverId: string }) {
   const [range, setRange] = useState<UsageHistoryRange>("7d");
   const [refreshing, setRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState<string | null>(null);
-  const [showAllModels, setShowAllModels] = useState(false);
+  const [view, setView] = useState<HistoryBreakdownView>("models");
+  const [showAll, setShowAll] = useState(false);
   const requestRef = useRef(0);
   const queryClient = useQueryClient();
 
@@ -373,6 +351,15 @@ export function UsageHistoryPanel({ serverId }: { serverId: string }) {
     enabled,
   });
 
+  const previousWindow = useMemo(() => usageHistoryPreviousWindow(range, window), [range, window]);
+  const previousQuery = useFetchQuery({
+    dataShape: "value",
+    staleTimeMs: STALE_TIME_MS,
+    queryKey: [...historyExtraQueryKey(serverId, range), "previous"],
+    queryFn: () => client!.getUsageHistory(previousWindow!),
+    enabled: enabled && previousWindow !== null,
+  });
+
   const refresh = useCallback(() => {
     if (!client || refreshing) return;
     const request = requestRef.current + 1;
@@ -391,6 +378,7 @@ export function UsageHistoryPanel({ serverId }: { serverId: string }) {
         (summary) => {
           if (requestRef.current !== request) return;
           queryClient.setQueryData(queryKey, summary);
+          void queryClient.invalidateQueries({ queryKey: historyExtraQueryKey(serverId, range) });
           setRefreshing(false);
           return summary;
         },
@@ -401,7 +389,7 @@ export function UsageHistoryPanel({ serverId }: { serverId: string }) {
           return undefined;
         },
       );
-  }, [client, queryClient, queryKey, refreshing, window]);
+  }, [client, queryClient, queryKey, range, refreshing, serverId, window]);
 
   if (!supported) {
     return (
@@ -443,14 +431,14 @@ export function UsageHistoryPanel({ serverId }: { serverId: string }) {
   }
 
   const summary = query.data;
-  const totals = summarizeUsageHistory(summary);
+  const previous = previousQuery.data ? summarizeUsageHistory(previousQuery.data) : null;
   return (
     <View style={styles.root} testID="usage-history">
       <HistoryToolbar
         range={range}
         refreshing={refreshing}
         onRangeChange={(value) => {
-          setShowAllModels(false);
+          setShowAll(false);
           setRange(value);
           setRefreshError(null);
         }}
@@ -470,9 +458,18 @@ export function UsageHistoryPanel({ serverId }: { serverId: string }) {
         <HistoryEmpty />
       ) : (
         <HistoryContent
-          summary={totals}
-          showAllModels={showAllModels}
-          onShowAll={() => setShowAllModels(true)}
+          serverId={serverId}
+          range={range}
+          window={window}
+          summary={summary}
+          previous={previous}
+          view={view}
+          onViewChange={(value) => {
+            setShowAll(false);
+            setView(value);
+          }}
+          showAll={showAll}
+          onShowAll={() => setShowAll(true)}
         />
       )}
     </View>
@@ -507,78 +504,9 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize.xl,
     fontWeight: theme.fontWeight.medium,
   },
-  section: {
-    padding: theme.spacing[3],
-    gap: theme.spacing[3],
-  },
-  sectionHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: theme.spacing[3],
-  },
-  sectionTitle: {
-    color: theme.colors.foreground,
-    fontSize: theme.fontSize.base,
-  },
   muted: {
     color: theme.colors.foregroundMuted,
     fontSize: theme.fontSize.sm,
-  },
-  chartBars: {
-    flexDirection: "row",
-    alignItems: "flex-end",
-    gap: 2,
-    height: 94,
-  },
-  chartColumn: {
-    flex: 1,
-    minWidth: 0,
-    alignItems: "center",
-    justifyContent: "flex-end",
-    gap: theme.spacing[1],
-  },
-  chartBar: {
-    width: "100%",
-    maxWidth: 22,
-    minHeight: 3,
-    borderRadius: 2,
-    backgroundColor: theme.colors.accent,
-    opacity: 0.75,
-  },
-  chartLabel: {
-    color: theme.colors.foregroundMuted,
-    fontSize: 10,
-  },
-  modelRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: theme.spacing[3],
-    paddingVertical: theme.spacing[2],
-    borderTopWidth: 1,
-    borderTopColor: theme.colors.border,
-  },
-  modelText: {
-    flex: 1,
-    minWidth: 0,
-    gap: 2,
-  },
-  modelName: {
-    color: theme.colors.foreground,
-    fontSize: theme.fontSize.sm,
-  },
-  modelNumbers: {
-    alignItems: "flex-end",
-    gap: 2,
-  },
-  modelCost: {
-    color: theme.colors.foreground,
-    fontSize: theme.fontSize.sm,
-    fontWeight: theme.fontWeight.medium,
-  },
-  showMore: {
-    alignSelf: "flex-start",
   },
   providerRow: {
     flexDirection: "row",

@@ -102,13 +102,13 @@ async function expectToast(page: Page, message: string): Promise<void> {
 /** The prompts of the whole conversation, after scrolling up through its older pages. */
 async function expectConversationPrompts(page: Page, prompts: string[]): Promise<void> {
   const messages = page.getByTestId("user-message");
-  await expect
-    .poll(async () => {
-      await userScrollsTimelineToHistoryStart(page);
-      return await messages.count();
-    })
-    .toBe(prompts.length);
-  await expect(messages).toContainText(prompts);
+  // A chat that is still reconnecting shows saved rows. History arriving then returns the view
+  // to the end, undoing a scroll in progress, so scroll up again until the whole chat is there.
+  await expect(async () => {
+    await userScrollsTimelineToHistoryStart(page);
+    await expect(messages).toHaveCount(prompts.length, { timeout: 2_000 });
+    await expect(messages).toContainText(prompts, { timeout: 2_000 });
+  }).toPass({ timeout: 60_000 });
 }
 
 // A row React remounts loses this attribute; one that stays mounted keeps it.

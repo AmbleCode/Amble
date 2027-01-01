@@ -14,7 +14,10 @@ import type { MergeCapability } from "./merge-capability";
 export type GitActionId =
   | "commit"
   | "pull"
+  | "pull-rebase"
   | "push"
+  | "force-push"
+  | "commit-and-push"
   | "pull-and-push"
   | "pr"
   | "merge-pr-squash"
@@ -193,8 +196,13 @@ export interface BuildGitActionsInput extends SyncRemotes {
   behindOfOrigin: number | null;
   shouldPromoteArchive: boolean;
   shipDefault: "merge" | "pr";
-  runtime: Record<GitActionId, GitActionRuntimeState>;
+  /** The host can run Pull (Rebase) and Force Push. */
+  supportsRemoteOps?: boolean;
+  runtime: Record<Exclude<GitActionId, RemoteOpActionId>, GitActionRuntimeState> &
+    Partial<Record<RemoteOpActionId, GitActionRuntimeState>>;
 }
+
+type RemoteOpActionId = "pull-rebase" | "force-push" | "commit-and-push";
 
 type PullRequestActionId = Extract<
   GitActionId,
@@ -296,8 +304,6 @@ const PULL_REQUEST_ACTION_MODELS: readonly PullRequestActionModel[] = [
   },
 ];
 
-const REMOTE_ACTION_IDS: GitActionId[] = ["pull", "push", "pull-and-push"];
-
 export function narrowPullRequestState(state: string | null | undefined): "open" | "closed" | null {
   if (state === "open") return "open";
   if (state === "closed") return "closed";
@@ -368,6 +374,10 @@ export function buildGitActions(input: BuildGitActionsInput): GitActions {
     handler: input.runtime["pull-and-push"].handler,
   });
 
+  for (const action of buildRemoteOpActions(input)) {
+    allActions.set(action.id, action);
+  }
+
   for (const model of PULL_REQUEST_ACTION_MODELS) {
     allActions.set(model.id, model.build(input));
   }
@@ -417,7 +427,17 @@ export function buildGitActions(input: BuildGitActionsInput): GitActions {
   const primaryActionId = getPrimaryActionId(input);
   const primary = primaryActionId ? (allActions.get(primaryActionId) ?? null) : null;
 
-  const secondaryIds = [...REMOTE_ACTION_IDS];
+  // Ordered as a menu: each variant follows the action it is a variant of.
+  const secondaryIds = (
+    [
+      "commit-and-push",
+      "pull",
+      "pull-rebase",
+      "push",
+      "force-push",
+      "pull-and-push",
+    ] satisfies GitActionId[]
+  ).filter((id) => allActions.has(id)) as GitActionId[];
   if (!input.isOnBaseBranch) {
     secondaryIds.push(...getFeatureActionIds(input));
   }
@@ -442,6 +462,71 @@ export function actionsWithoutPrimary(gitActions: GitActions): GitAction[] {
   return [...gitActions.secondary, ...gitActions.menu].filter(
     (action) => action.id !== primaryActionId,
   );
+}
+
+function buildRemoteOpActions(input: BuildGitActionsInput): GitAction[] {
+  if (!input.supportsRemoteOps) return [];
+  const ops = [
+    {
+      id: "pull-rebase",
+      key: "pullRebase",
+      unavailableMessage: getPullUnavailableMessage(input),
+    },
+    {
+      id: "force-push",
+      key: "forcePush",
+      unavailableMessage: getForcePushUnavailableMessage(input),
+    },
+    ...(input.hasUncommittedChanges
+      ? ([
+          {
+            id: "commit-and-push",
+            key: "commitAndPush",
+            unavailableMessage: getCommitAndPushUnavailableMessage(input),
+          },
+        ] as const)
+      : []),
+  ] as const;
+  return ops.flatMap(({ id, key, unavailableMessage }) => {
+    const runtime = input.runtime[id];
+    if (!runtime) return [];
+    return [
+      {
+        id,
+        label: i18n.t(`workspace.git.actions.${key}.label`),
+        pendingLabel: i18n.t(`workspace.git.actions.${key}.pending`),
+        successLabel: i18n.t(`workspace.git.actions.${key}.success`),
+        disabled: runtime.disabled,
+        status: runtime.status,
+        unavailableMessage: runtime.disabled ? undefined : unavailableMessage,
+        icon: runtime.icon,
+        startsGroup: false,
+        handler: runtime.handler,
+      },
+    ];
+  });
+}
+
+function getForcePushUnavailableMessage(input: BuildGitActionsInput): string | undefined {
+  if (!input.hasPushRemote) {
+    return i18n.t("workspace.git.actions.unavailable.pushNoRemote");
+  }
+  if (input.upstream !== "tracked") {
+    return i18n.t("workspace.git.actions.unavailable.forcePushUnpublished");
+  }
+  return undefined;
+}
+
+function getCommitAndPushUnavailableMessage(input: BuildGitActionsInput): string | undefined {
+  const commitMessage = getCommitUnavailableMessage(input);
+  if (commitMessage) return commitMessage;
+  if (!input.hasPushRemote) {
+    return i18n.t("workspace.git.actions.unavailable.pushNoRemote");
+  }
+  if ((input.behindOfOrigin ?? 0) > 0) {
+    return i18n.t("workspace.git.actions.unavailable.pushBehind");
+  }
+  return undefined;
 }
 
 function getCommitUnavailableMessage(input: BuildGitActionsInput): string | undefined {

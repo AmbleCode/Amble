@@ -1,4 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { readAutoCompactPercent } from "../auto-compact-env.js";
+import { compactInstructionsIgnoredNotice } from "./compact-notice.js";
 import { codexUpdateEnv } from "./codex-update-home.js";
 import { readCodexModelPages } from "./codex-model-pages.js";
 import { addAttempt, episodeMetadata, type RetryEpisodeCounts } from "./retry-episode.js";
@@ -77,6 +79,7 @@ import {
   type AgentPermissionAction,
   type AgentCapabilityFlags,
   type AgentClient,
+  type NativeSessionStoreInstance,
   type AgentCreateSessionOptions,
   type AgentDraftControls,
   type AgentOptionControl,
@@ -136,6 +139,8 @@ import { z } from "zod";
 import { renderPromptAttachmentAsText } from "../prompt-attachments.js";
 import { composeAgentSystemPrompt, composeSystemPromptParts } from "../system-prompt.js";
 import { CodexInstructionSnapshot } from "./codex/instruction-snapshot.js";
+import { resolveCodexHomeDir } from "./codex/home.js";
+import { codexModelProvider, normalizeOpenAICompatibleBaseUrl } from "./codex/model-provider.js";
 import { CodexAsyncQuestions, codexAsyncQuestionToTimeline } from "./codex/async-questions.js";
 import {
   commandExitMessage,
@@ -445,6 +450,8 @@ interface CodexAppServerAgentDeps {
   };
   customCodexConfig?: CodexCustomProviderConfig | null;
   voiceToolsEnabled?: boolean;
+  /** The host's "compact at N%" setting, handed to Codex's own post-turn compaction. */
+  autoCompactPercent?: number;
   // The CODEX_HOME the session's app-server runs with; prompts and skills are read from it.
   codexHome?: string;
   _createCodexClient?: (
@@ -702,10 +709,6 @@ const defaultCodexAppServerProcess: CodexAppServerProcessPort = {
   resolvePrefix: ({ runtimeSettings }) => resolveCodexLaunchPrefix(runtimeSettings),
   spawn: ({ command, args, options }) => spawnProcess(command, args, options),
 };
-
-function resolveCodexHomeDir(env: NodeJS.ProcessEnv): string {
-  return env.CODEX_HOME ?? path.join(os.homedir(), ".codex");
-}
 
 function decodeEscapedChar(next: string): string {
   if (next === "n") return "\n";
@@ -3867,7 +3870,7 @@ type CodexAppServerUserInput =
 
 export async function codexAppServerTurnInputFromPrompt(
   prompt: CodexPromptInput,
-  _logger: Logger,
+  logger: Logger,
   imageInputFiles?: AgentImageInputFiles,
 ): Promise<CodexAppServerUserInput[]> {
   if (typeof prompt === "string") {
@@ -3889,11 +3892,14 @@ export async function codexAppServerTurnInputFromPrompt(
     }
     if (block.type === "image") {
       if (!imageInputFiles) throw new ImageInputError("IMAGE_ATTACHMENT_STAGING_UNAVAILABLE");
-      const filePath = imageInputFiles.materialize({
-        data: block.data,
-        mimeType: block.mimeType,
-      }).path;
-      output.push({ type: "localImage", path: filePath });
+      const image = { data: block.data, mimeType: block.mimeType };
+      if (imageInputFiles.privateFilesUnavailable) {
+        imageInputFiles.assertActive();
+        output.push(await codexImageFromAttachmentFile(image, logger));
+        imageInputFiles.assertActive();
+      } else {
+        output.push({ type: "localImage", path: imageInputFiles.materialize(image).path });
+      }
       previousTextBlock = false;
       continue;
     }
@@ -3902,6 +3908,21 @@ export async function codexAppServerTurnInputFromPrompt(
     previousTextBlock = true;
   }
   return output;
+}
+
+// Paseo's path: a 0600 file in the daemon's 0700 attachments folder, and a note if it cannot be
+// written, so the message still sends.
+async function codexImageFromAttachmentFile(
+  image: { data: string; mimeType: string },
+  logger: Logger,
+): Promise<CodexAppServerUserInput> {
+  try {
+    return { type: "localImage", path: (await materializeProviderImage(image)).path };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    logger.warn({ message }, "Failed to write Codex image attachment");
+    return toCodexTextInput(`User attached image (failed to write temp file): ${message}`);
+  }
 }
 
 function toCodexTextInput(text: string): Extract<CodexAppServerUserInput, { type: "text" }> {
@@ -3943,18 +3964,6 @@ function buildCodexAppServerInitializeParams(): {
   };
 }
 
-function normalizeOpenAICompatibleBaseUrl(value: string): string | null {
-  const trimmed = value.trim();
-  if (!trimmed) {
-    return null;
-  }
-  const withoutTrailingSlashes = trimmed.replace(/\/+$/u, "");
-  if (withoutTrailingSlashes.endsWith("/v1")) {
-    return withoutTrailingSlashes;
-  }
-  return `${withoutTrailingSlashes}/v1`;
-}
-
 interface CodexCustomProviderConfig {
   model_provider: string;
   model_providers: Record<string, Record<string, unknown>>;
@@ -3978,19 +3987,12 @@ function buildCodexCustomProviderConfig(
   if (!normalizedBaseUrl) {
     return null;
   }
-  const providerConfig: Record<string, unknown> = {
+  const { key: providerKey, config: providerConfig } = codexModelProvider({
+    providerId: customProvider.id,
     name: customProvider.label,
-    base_url: normalizedBaseUrl,
-    wire_api: "responses",
-  };
-  if (runtimeSettings?.env?.OPENAI_API_KEY?.trim()) {
-    providerConfig.env_key = "OPENAI_API_KEY";
-    providerConfig.requires_openai_auth = false;
-  }
-  // Namespace Amble ids so they cannot override Codex's built-ins. A colon is
-  // forbidden in Amble ids, keeping these keys distinct from every legacy id
-  // when both generations are listed together.
-  const providerKey = `paseo:${customProvider.id}`;
+    baseUrl: normalizedBaseUrl,
+    usesEnvironmentKey: Boolean(runtimeSettings?.env?.OPENAI_API_KEY?.trim()),
+  });
   return {
     model_provider: providerKey,
     model_providers: {
@@ -6927,10 +6929,12 @@ export class CodexAppServerAgentSession implements AgentSession {
   ): Promise<SteerResult> {
     if (this.accountRecovery) {
       await this.cancelAccountRecovery();
+      options.onUnavailable?.("account_recovery");
       return { status: "unavailable" };
     }
     const admission = await this.resolveSteerAdmission(options.expectedTurnId);
     if (!admission || !(await this.canSteerPrompt(prompt, admission))) {
+      options.onUnavailable?.(admission ? "prompt_not_steerable" : "no_steerable_turn");
       return { status: "unavailable" };
     }
     return this.submitTurnSteer(prompt, options, admission);
@@ -8343,11 +8347,13 @@ export class CodexAppServerAgentSession implements AgentSession {
       return {
         run: async ({ emit }) => {
           const error = await this.executeCompactCommand();
-          if (error) {
+          // thread/compact/start takes only the thread id, so typed instructions cannot go along.
+          const notice = error ?? (parsed.args ? compactInstructionsIgnoredNotice("Codex") : null);
+          if (notice) {
             emit({
               type: "timeline",
               provider: CODEX_PROVIDER,
-              item: { type: "assistant_message", text: formatOutOfBandStatusMessage(error) },
+              item: { type: "assistant_message", text: formatOutOfBandStatusMessage(notice) },
             });
           }
         },
@@ -8876,6 +8882,10 @@ export class CodexAppServerAgentSession implements AgentSession {
           innerConfig[`mcp_servers.${name}`] = toCodexMcpConfig(serverConfig);
         }
       }
+    }
+    // Older Codex versions ignore this key; the host's own check after a turn covers them.
+    if (this.deps.autoCompactPercent) {
+      innerConfig.model_post_turn_compact_threshold_percent ??= this.deps.autoCompactPercent;
     }
     let configured = applyCodexToolPolicy(innerConfig, this.config.toolPolicy);
     if (this.deps.voiceToolsEnabled) {
@@ -11299,6 +11309,7 @@ export class CodexAppServerAgentClient implements AgentClient {
       command: launch.command,
       args: [...launch.args, "--version"],
       env: this.runtimeSettings?.env,
+      unsetEnv: this.runtimeSettings?.unsetEnv,
       signal,
     });
   }
@@ -11335,6 +11346,7 @@ export class CodexAppServerAgentClient implements AgentClient {
       runtimeSettings: this.runtimeSettings,
       codexHome: resolveCodexHomeDir(buildCodexAppServerEnv(this.runtimeSettings, launchEnv)),
       customCodexConfig: this.customProviderConfig(),
+      autoCompactPercent: readAutoCompactPercent(launchEnv),
     };
   }
 
@@ -11972,8 +11984,12 @@ export class CodexAppServerAgentClient implements AgentClient {
     }
   }
 
-  nativeSessionStoreKey(): string {
-    const home = codexStartupStateDirKey(buildCodexAppServerEnv(this.runtimeSettings));
+  nativeSessionStoreKey(instance?: NativeSessionStoreInstance): string {
+    // An instance's directory is its Codex home unless its own env names another. A home the
+    // instance merely inherits does not count: launching it replaces that with the directory.
+    const home = instance
+      ? path.resolve(instance.env.CODEX_HOME || instance.directory)
+      : codexStartupStateDirKey(buildCodexAppServerEnv(this.runtimeSettings));
     return "codex:" + normalizePathForIdentity(home);
   }
 

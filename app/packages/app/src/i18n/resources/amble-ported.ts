@@ -17,12 +17,17 @@ import { elevatedInputResources } from "./elevated-input";
 import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
+import { botsPauseResources } from "./bots-pause";
+import { botsLooksResources } from "./bots-looks";
 import { botsProactivityResources } from "./bots-proactivity";
+import { botExtrasResources } from "./bot-extras";
 import { botsMorningBriefResources } from "./bots-morning-brief";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
 import { quotesResources } from "./quotes";
+import { workspaceGroupsResources } from "./workspace-groups";
+import { languageServicesResources } from "./language-services";
 import { promptSuggestionsResources } from "./prompt-suggestions";
 import { restartRecoveryResources } from "./restart-recovery";
 import { turnWorkLogResources } from "./turn-work-log";
@@ -36,18 +41,24 @@ import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
 import { botsEraseComputerResources } from "./bots-erase-computer";
+import { botsBrowserLogResources } from "./bots-browser-log";
+import { botsSignInsResources } from "./bots-sign-ins";
+import { botsMoveChatResources } from "./bots-move-chat";
 import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
+import { whenChooserResources } from "./when-chooser";
 import { botsPresetsResources } from "./bots-presets";
 import { connectionCheckResources } from "./connection-check";
+import { transcriptSearchResources } from "./transcript-search";
 import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
 import { agentDesktopPreviewResources } from "./agent-desktop-preview";
+import { agentAppPreviewResources } from "./agent-app-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
@@ -80,11 +91,16 @@ export const enPorted = {
   attachmentReader: attachmentReaderResources["en"],
   botsPersonMemory: botsPersonMemoryResources["en"],
   botsCheckIns: botsCheckInsResources["en"],
+  botsPause: botsPauseResources["en"],
+  botsLooks: botsLooksResources["en"],
   botsProactivity: botsProactivityResources["en"],
+  botExtras: botExtrasResources["en"],
   botsMorningBrief: botsMorningBriefResources["en"],
   botsReviewDelegate: botsReviewDelegateResources["en"],
   chatExport: chatExportResources["en"],
   quotes: quotesResources["en"],
+  workspaceGroups: workspaceGroupsResources["en"],
+  languageServices: languageServicesResources["en"],
   promptSuggestions: promptSuggestionsResources["en"],
   restartRecovery: restartRecoveryResources["en"],
   turnWorkLog: turnWorkLogResources["en"],
@@ -97,8 +113,11 @@ export const enPorted = {
   workOnThisComputer: workOnThisComputerResources["en"],
   botsRoomTranscript: botsRoomTranscriptResources["en"],
   botsHandoffRecovery: botsHandoffRecoveryResources["en"],
+  botsMoveChat: botsMoveChatResources.en,
   botsMoveData: botsMoveDataResources["en"],
   botsEraseComputer: botsEraseComputerResources["en"],
+  botsBrowserLog: botsBrowserLogResources["en"],
+  botsSignIns: botsSignInsResources["en"],
   botsLiveVoice: botsLiveVoiceResources["en"],
   botsTracking: botsTrackingResources["en"],
   botCheckpoints: botsHermesResources["en"].checkpoints,
@@ -106,13 +125,16 @@ export const enPorted = {
   botImport: botsHermesResources["en"].import,
   agUiSettings: agUiSettingsResources["en"],
   eventTriggers: eventTriggersResources["en"],
+  whenChooser: whenChooserResources["en"],
   botsPresets: botsPresetsResources["en"],
   connectionCheck: connectionCheckResources["en"],
+  transcriptSearch: transcriptSearchResources["en"],
   connectors: connectorsResources["en"],
   botsLearning: botsLearningResources["en"],
   botsTeach: botsTeachResources["en"],
   agentBrowserPreview: agentBrowserPreviewResources["en"],
   agentDesktopPreview: agentDesktopPreviewResources["en"],
+  agentAppPreview: agentAppPreviewResources["en"],
   browserAgentAccess: browserAgentAccessResources["en"],
   browserPressGuard: browserPressGuardResources["en"],
   browserPage: browserPageResources["en"],
@@ -292,26 +314,7 @@ export const enPorted = {
     },
   },
   localApps: {
-    open: "Open app",
-    start: "Start app",
-    actionFor: "{{action}}: {{name}}",
-    openInStudio: "Open in Studio",
-    unavailableProject: "This project is not available on this computer right now.",
-    empty: "This project has no app to preview yet.",
-    setUp: "Set up start commands",
-    nativeNote:
-      "Desktop apps open in their own windows. Amble cannot bring an already running one to the front.",
-    showDesktop: "Show desktop and saved apps",
     backToApps: "Back to Remote Desktop",
-    status: {
-      unavailable: "Unavailable",
-      stopped: "Stopped",
-      running: "Running in its own window",
-      ready: "Ready",
-      checking: "Checking readiness",
-      notReady: "Running, not ready",
-      private: "Opens a private view",
-    },
     chooseHost: {
       message: "Choose a computer to view.",
       action: "Choose a computer",
@@ -363,7 +366,7 @@ export const enPorted = {
     },
     sections: {
       activity: "Activity",
-      sharedApps: "Shared Content",
+      sharedApps: "Shared",
       yourProjects: "Your projects",
       backToProjects: "Back to your projects",
     },
@@ -542,9 +545,6 @@ export const enPorted = {
         localHint: "This computer and direct connections. Default: 2 hours.",
         relay: "Relay idle time limit",
         relayHint: "Connections through Relay. Default: 30 minutes.",
-        compatibility: "Viewer compatibility",
-        olderViewers:
-          "Older viewers may keep their own shorter viewing limit. Host cleanup uses these settings; existing pairings are preserved.",
         never: "Never",
         minutes: "{{count}} minutes",
         hours_one: "{{count}} hour",
@@ -894,26 +894,7 @@ export const arPorted = {
     },
   },
   localApps: {
-    open: "فتح التطبيق",
-    start: "تشغيل التطبيق",
-    actionFor: "{{action}}: {{name}}",
-    openInStudio: "مفتوح في Studio",
-    unavailableProject: "هذا المشروع غير متاح على هذا الكمبيوتر حاليًا.",
-    empty: "لا يحتوي هذا المشروع على تطبيق للمعاينة بعد.",
-    setUp: "إعداد أوامر التشغيل",
-    nativeNote:
-      "تُفتح تطبيقات سطح المكتب في نوافذها الخاصة. لا يستطيع Amble إحضار تطبيق قيد التشغيل بالفعل إلى المقدمة.",
-    showDesktop: "عرض سطح المكتب والتطبيقات المحفوظة",
     backToApps: "العودة إلى التطبيقات على هذا الكمبيوتر",
-    status: {
-      unavailable: "غير متاح",
-      stopped: "متوقف",
-      running: "قيد التشغيل في نافذته الخاصة",
-      ready: "جاهز",
-      checking: "جارٍ التحقق من الجاهزية",
-      notReady: "قيد التشغيل، غير جاهز",
-      private: "يفتح عرضًا خاصًا",
-    },
     chooseHost: {
       message: "اختر كمبيوترًا لعرضه.",
       action: "اختيار كمبيوتر",
@@ -965,7 +946,7 @@ export const arPorted = {
     },
     sections: {
       activity: "النشاط",
-      sharedApps: "المحتوى المشترك",
+      sharedApps: "المشترك",
       yourProjects: "مشاريعك",
       backToProjects: "العودة إلى مشاريعك",
     },
@@ -1142,9 +1123,6 @@ export const arPorted = {
         localHint: "This computer and direct connections. Default: 2 hours.",
         relay: "Relay idle time limit",
         relayHint: "Connections through Relay. Default: 30 minutes.",
-        compatibility: "Viewer compatibility",
-        olderViewers:
-          "Older viewers may keep their own shorter viewing limit. Host cleanup uses these settings; existing pairings are preserved.",
         never: "Never",
         minutes: "{{count}} minutes",
         hours_one: "{{count}} hour",
@@ -1500,26 +1478,7 @@ export const esPorted = {
     },
   },
   localApps: {
-    open: "Abrir app",
-    start: "Iniciar app",
-    actionFor: "{{action}}: {{name}}",
-    openInStudio: "Abierta en Studio",
-    unavailableProject: "Este proyecto no está disponible en este equipo ahora mismo.",
-    empty: "Este proyecto aún no tiene ninguna app para previsualizar.",
-    setUp: "Configurar comandos de inicio",
-    nativeNote:
-      "Las apps de escritorio se abren en sus propias ventanas. Amble no puede traer al frente una que ya esté en ejecución.",
-    showDesktop: "Mostrar escritorio y apps guardadas",
     backToApps: "Volver a las apps de este equipo",
-    status: {
-      unavailable: "No disponible",
-      stopped: "Detenida",
-      running: "En ejecución en su propia ventana",
-      ready: "Lista",
-      checking: "Comprobando si está lista",
-      notReady: "En ejecución, no está lista",
-      private: "Abre una vista privada",
-    },
     chooseHost: {
       message: "Elige un equipo para ver.",
       action: "Elegir un equipo",
@@ -1572,7 +1531,7 @@ export const esPorted = {
     },
     sections: {
       activity: "Actividad",
-      sharedApps: "Contenido compartido",
+      sharedApps: "Compartido",
       yourProjects: "Tus proyectos",
       backToProjects: "Volver a tus proyectos",
     },
@@ -1752,9 +1711,6 @@ export const esPorted = {
         localHint: "This computer and direct connections. Default: 2 hours.",
         relay: "Relay idle time limit",
         relayHint: "Connections through Relay. Default: 30 minutes.",
-        compatibility: "Viewer compatibility",
-        olderViewers:
-          "Older viewers may keep their own shorter viewing limit. Host cleanup uses these settings; existing pairings are preserved.",
         never: "Never",
         minutes: "{{count}} minutes",
         hours_one: "{{count}} hour",
@@ -2112,26 +2068,7 @@ export const frPorted = {
     },
   },
   localApps: {
-    open: "Ouvrir l'app",
-    start: "Démarrer l'app",
-    actionFor: "{{action}} : {{name}}",
-    openInStudio: "Ouverte dans Studio",
-    unavailableProject: "Ce projet n'est pas disponible sur cet ordinateur pour le moment.",
-    empty: "Ce projet n'a pas encore d'app à prévisualiser.",
-    setUp: "Configurer les commandes de démarrage",
-    nativeNote:
-      "Les apps de bureau s'ouvrent dans leurs propres fenêtres. Amble ne peut pas mettre au premier plan une app déjà lancée.",
-    showDesktop: "Afficher le bureau et les apps enregistrées",
     backToApps: "Retour aux apps de cet ordinateur",
-    status: {
-      unavailable: "Indisponible",
-      stopped: "Arrêtée",
-      running: "En cours dans sa propre fenêtre",
-      ready: "Prête",
-      checking: "Vérification en cours",
-      notReady: "En cours, pas prête",
-      private: "Ouvre une vue privée",
-    },
     chooseHost: {
       message: "Choisissez un ordinateur à afficher.",
       action: "Choisir un ordinateur",
@@ -2184,7 +2121,7 @@ export const frPorted = {
     },
     sections: {
       activity: "Activité",
-      sharedApps: "Contenu partagé",
+      sharedApps: "Partagé",
       yourProjects: "Vos projets",
       backToProjects: "Retour à vos projets",
     },
@@ -2364,9 +2301,6 @@ export const frPorted = {
         localHint: "This computer and direct connections. Default: 2 hours.",
         relay: "Relay idle time limit",
         relayHint: "Connections through Relay. Default: 30 minutes.",
-        compatibility: "Viewer compatibility",
-        olderViewers:
-          "Older viewers may keep their own shorter viewing limit. Host cleanup uses these settings; existing pairings are preserved.",
         never: "Never",
         minutes: "{{count}} minutes",
         hours_one: "{{count}} hour",
@@ -2724,26 +2658,7 @@ export const jaPorted = {
     },
   },
   localApps: {
-    open: "アプリを開く",
-    start: "アプリを起動",
-    actionFor: "{{action}}: {{name}}",
-    openInStudio: "Studio で開いています",
-    unavailableProject: "このプロジェクトは現在このコンピューターで利用できません。",
-    empty: "このプロジェクトにはプレビューできるアプリがまだありません。",
-    setUp: "起動コマンドを設定",
-    nativeNote:
-      "デスクトップアプリは専用のウィンドウで開きます。Amble は実行中のアプリを前面に表示できません。",
-    showDesktop: "デスクトップと保存済みアプリを表示",
     backToApps: "このコンピューターのアプリに戻る",
-    status: {
-      unavailable: "利用できません",
-      stopped: "停止中",
-      running: "専用ウィンドウで実行中",
-      ready: "準備完了",
-      checking: "準備状況を確認中",
-      notReady: "実行中、未準備",
-      private: "非公開ビューで開きます",
-    },
     chooseHost: {
       message: "表示するコンピューターを選択してください。",
       action: "コンピューターを選択",
@@ -2795,7 +2710,7 @@ export const jaPorted = {
     },
     sections: {
       activity: "アクティビティ",
-      sharedApps: "共有コンテンツ",
+      sharedApps: "共有",
       yourProjects: "あなたのプロジェクト",
       backToProjects: "プロジェクトに戻る",
     },
@@ -2974,9 +2889,6 @@ export const jaPorted = {
         localHint: "This computer and direct connections. Default: 2 hours.",
         relay: "Relay idle time limit",
         relayHint: "Connections through Relay. Default: 30 minutes.",
-        compatibility: "Viewer compatibility",
-        olderViewers:
-          "Older viewers may keep their own shorter viewing limit. Host cleanup uses these settings; existing pairings are preserved.",
         never: "Never",
         minutes: "{{count}} minutes",
         hours_one: "{{count}} hour",
@@ -3330,26 +3242,7 @@ export const koPorted = {
     },
   },
   localApps: {
-    open: "앱 열기",
-    start: "앱 시작",
-    actionFor: "{{action}}: {{name}}",
-    openInStudio: "Studio에서 열림",
-    unavailableProject: "이 프로젝트는 지금 이 컴퓨터에서 사용할 수 없습니다.",
-    empty: "이 프로젝트에는 아직 미리 볼 앱이 없습니다.",
-    setUp: "시작 명령 설정",
-    nativeNote:
-      "데스크톱 앱은 자체 창에서 열립니다. Amble는 이미 실행 중인 앱을 앞으로 가져올 수 없습니다.",
-    showDesktop: "데스크톱 및 저장된 앱 표시",
     backToApps: "이 컴퓨터의 앱으로 돌아가기",
-    status: {
-      unavailable: "사용할 수 없음",
-      stopped: "중지됨",
-      running: "자체 창에서 실행 중",
-      ready: "준비됨",
-      checking: "준비 상태 확인 중",
-      notReady: "실행 중, 준비되지 않음",
-      private: "비공개 보기로 열림",
-    },
     chooseHost: {
       message: "볼 컴퓨터를 선택하세요.",
       action: "컴퓨터 선택",
@@ -3401,7 +3294,7 @@ export const koPorted = {
     },
     sections: {
       activity: "활동",
-      sharedApps: "공유 콘텐츠",
+      sharedApps: "공유",
       yourProjects: "내 프로젝트",
       backToProjects: "내 프로젝트로 돌아가기",
     },
@@ -3579,9 +3472,6 @@ export const koPorted = {
         localHint: "This computer and direct connections. Default: 2 hours.",
         relay: "Relay idle time limit",
         relayHint: "Connections through Relay. Default: 30 minutes.",
-        compatibility: "Viewer compatibility",
-        olderViewers:
-          "Older viewers may keep their own shorter viewing limit. Host cleanup uses these settings; existing pairings are preserved.",
         never: "Never",
         minutes: "{{count}} minutes",
         hours_one: "{{count}} hour",
@@ -3938,26 +3828,7 @@ export const ptBRPorted = {
     },
   },
   localApps: {
-    open: "Abrir app",
-    start: "Iniciar app",
-    actionFor: "{{action}}: {{name}}",
-    openInStudio: "Aberto no Studio",
-    unavailableProject: "Este projeto não está disponível neste computador no momento.",
-    empty: "Este projeto ainda não tem um app para pré-visualizar.",
-    setUp: "Configurar comandos de início",
-    nativeNote:
-      "Apps de desktop abrem em janelas próprias. O Amble não consegue trazer para a frente um app que já está em execução.",
-    showDesktop: "Mostrar área de trabalho e apps salvos",
     backToApps: "Voltar aos apps deste computador",
-    status: {
-      unavailable: "Indisponível",
-      stopped: "Parado",
-      running: "Em execução em janela própria",
-      ready: "Pronto",
-      checking: "Verificando se está pronto",
-      notReady: "Em execução, não está pronto",
-      private: "Abre uma visualização privada",
-    },
     chooseHost: {
       message: "Escolha um computador para visualizar.",
       action: "Escolher um computador",
@@ -4009,7 +3880,7 @@ export const ptBRPorted = {
     },
     sections: {
       activity: "Atividade",
-      sharedApps: "Conteúdo compartilhado",
+      sharedApps: "Compartilhado",
       yourProjects: "Seus projetos",
       backToProjects: "Voltar aos seus projetos",
     },
@@ -4189,9 +4060,6 @@ export const ptBRPorted = {
         localHint: "This computer and direct connections. Default: 2 hours.",
         relay: "Relay idle time limit",
         relayHint: "Connections through Relay. Default: 30 minutes.",
-        compatibility: "Viewer compatibility",
-        olderViewers:
-          "Older viewers may keep their own shorter viewing limit. Host cleanup uses these settings; existing pairings are preserved.",
         never: "Never",
         minutes: "{{count}} minutes",
         hours_one: "{{count}} hour",
@@ -4547,26 +4415,7 @@ export const ruPorted = {
     },
   },
   localApps: {
-    open: "Открыть приложение",
-    start: "Запустить приложение",
-    actionFor: "{{action}}: {{name}}",
-    openInStudio: "Открыто в Studio",
-    unavailableProject: "Этот проект сейчас недоступен на этом компьютере.",
-    empty: "В этом проекте пока нет приложения для предпросмотра.",
-    setUp: "Настроить команды запуска",
-    nativeNote:
-      "Настольные приложения открываются в собственных окнах. Amble не может вывести на передний план уже запущенное приложение.",
-    showDesktop: "Показать рабочий стол и сохранённые приложения",
     backToApps: "Назад к приложениям на этом компьютере",
-    status: {
-      unavailable: "Недоступно",
-      stopped: "Остановлено",
-      running: "Запущено в собственном окне",
-      ready: "Готово",
-      checking: "Проверка готовности",
-      notReady: "Запущено, не готово",
-      private: "Открывает личный просмотр",
-    },
     chooseHost: {
       message: "Выберите компьютер для просмотра.",
       action: "Выбрать компьютер",
@@ -4618,7 +4467,7 @@ export const ruPorted = {
     },
     sections: {
       activity: "Активность",
-      sharedApps: "Общий контент",
+      sharedApps: "Общее",
       yourProjects: "Ваши проекты",
       backToProjects: "Назад к проектам",
     },
@@ -4798,9 +4647,6 @@ export const ruPorted = {
         localHint: "This computer and direct connections. Default: 2 hours.",
         relay: "Relay idle time limit",
         relayHint: "Connections through Relay. Default: 30 minutes.",
-        compatibility: "Viewer compatibility",
-        olderViewers:
-          "Older viewers may keep their own shorter viewing limit. Host cleanup uses these settings; existing pairings are preserved.",
         never: "Never",
         minutes: "{{count}} minutes",
         hours_one: "{{count}} hour",
@@ -5146,25 +4992,7 @@ export const zhCNPorted = {
     },
   },
   localApps: {
-    open: "打开应用",
-    start: "启动应用",
-    actionFor: "{{action}}：{{name}}",
-    openInStudio: "已在 Studio 中打开",
-    unavailableProject: "此项目目前在这台电脑上不可用。",
-    empty: "此项目还没有可预览的应用。",
-    setUp: "设置启动命令",
-    nativeNote: "桌面应用会在各自的窗口中打开。Amble 无法将已在运行的应用切换到前台。",
-    showDesktop: "显示桌面和已保存的应用",
     backToApps: "返回此电脑上的应用",
-    status: {
-      unavailable: "不可用",
-      stopped: "已停止",
-      running: "在自己的窗口中运行",
-      ready: "就绪",
-      checking: "正在检查就绪状态",
-      notReady: "正在运行，未就绪",
-      private: "打开私有视图",
-    },
     chooseHost: {
       message: "选择要查看的电脑。",
       action: "选择电脑",
@@ -5216,7 +5044,7 @@ export const zhCNPorted = {
     },
     sections: {
       activity: "活动",
-      sharedApps: "共享内容",
+      sharedApps: "共享",
       yourProjects: "你的项目",
       backToProjects: "返回你的项目",
     },
@@ -5389,9 +5217,6 @@ export const zhCNPorted = {
         localHint: "适用于这台电脑和直接连接。默认：2 小时。",
         relay: "中继空闲时间上限",
         relayHint: "适用于通过中继的连接。默认：30 分钟。",
-        compatibility: "查看器兼容性",
-        olderViewers:
-          "较旧的查看器可能保留各自更短的查看时限。主机清理使用这些设置；现有配对会被保留。",
         never: "从不",
         minutes: "{{count}} 分钟",
         hours_one: "{{count}} 小时",

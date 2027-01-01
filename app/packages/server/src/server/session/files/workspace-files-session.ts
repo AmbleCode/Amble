@@ -51,6 +51,7 @@ import {
 } from "../../file-explorer/service.js";
 import type { FileObserver } from "../../file-explorer/observer.js";
 import { searchWorkspaceFiles } from "../../file-explorer/workspace-search.js";
+import { exportMarkdownReport } from "../../../features/file-previews/report-export/index.js";
 import { getProjectIcon } from "../../../utils/project-icon.js";
 import { DAEMON_STATE_ACCESS_MESSAGE, type DaemonStateGuard } from "../../daemon-state-guard.js";
 
@@ -83,6 +84,7 @@ const FILE_TRANSFER_DENIAL_REASONS = {
 } as const;
 
 type FileImportRequest = Extract<SessionInboundMessage, { type: "fs.file.import.request" }>;
+type ReportExportRequest = Extract<SessionInboundMessage, { type: "fs.report.export.request" }>;
 
 export interface WorkspaceFilesSessionOptions {
   /** Whether this request source is the local desktop channel; imports are local-only. */
@@ -349,6 +351,27 @@ export class WorkspaceFilesSession {
     this.host.emit(
       {
         type: "fs.file.import.response",
+        payload: { requestId: request.requestId, ...result },
+      },
+      source,
+    );
+  }
+
+  async handleReportExportRequest(request: ReportExportRequest, source?: object): Promise<void> {
+    let result: Awaited<ReturnType<typeof exportMarkdownReport>>;
+    if (this.reachesDaemonState(request.cwd, request.path)) {
+      result = { path: null, error: "failed", detail: DAEMON_STATE_ACCESS_MESSAGE };
+    } else {
+      try {
+        result = await exportMarkdownReport(request);
+      } catch (error) {
+        this.logger.warn({ err: error }, "Report export failed");
+        result = { path: null, error: "failed", detail: getErrorMessage(error) };
+      }
+    }
+    this.host.emit(
+      {
+        type: "fs.report.export.response",
         payload: { requestId: request.requestId, ...result },
       },
       source,

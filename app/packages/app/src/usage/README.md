@@ -50,6 +50,21 @@ owns the presentation. The daemon feature lives at
 Claude Code, Codex, OpenCode, Pi, Grok, Muse, Antigravity and Cursor. It is adapted from
 `matchy233/paseo-token-tally` (MIT); see that feature's `THIRD_PARTY_NOTICES.md`.
 
+## History charts and limit pace (2026-12-30, owner approved)
+
+History shows the whole chosen range. All time starts at the first day with usage and widens its
+bars to weeks, months or years, at most 31 of them. It breaks usage down by cost type, model,
+project, Amble chat and time of day, and compares each total with the previous period up to the
+same time of day. Everything comes from `usage.history.get`; the comparison and time of day are
+extra reads of it, and time of day is read only when opened.
+
+A limit with a known length and reset gets a tick where even use would be now, and "N% over pace"
+when use is ahead of it (`pace.ts`, adapted from `themattvision/paseo-usage-pace` at f7ad1e5,
+MIT). A limit with 10% or less left, or one at least half used and forecast to run out, is warned
+about once per reset (`low-limit-warning.ts`). The warning is an in-app toast from the reports the
+sidebar Usage item already reads; with that item off there is no toast, and nothing is sent to the
+operating system.
+
 ## Preferences
 
 `preferences.ts` is the shared shape plus `composerWindows`. Sidebar pins select one account's

@@ -164,7 +164,7 @@ async function fixture(kind: "routing" | "automatic", wait = "2h") {
             strategy: "priority" as const,
           },
         }
-      : { labels: { "lyre.keys.autoFailover": "true" } }),
+      : { labels: { "amble.keys.autoFailover": "true" } }),
   });
 
   onTestFinished(async () => {

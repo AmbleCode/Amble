@@ -13,7 +13,9 @@ import { SettingsCard, SettingsRow, SettingsSection } from "@/components/setting
 import { BrowserPushSection } from "@/components/settings/browser-push-section";
 import {
   collectNotificationPlugins,
+  hasConnectedHostMissingPushHidePreviews,
   hasConnectedHostMissingPushPreferences,
+  setNotificationHidePreviews,
   setNotificationEventEnabled,
   setNotificationPluginMuted,
   type NotificationEventKey,
@@ -146,6 +148,20 @@ export function NotificationsSection({
     () => isNative && hasConnectedHostMissingPushPreferences(hosts, sessions),
     [hosts, sessions],
   );
+  // An older computer ignores the choice and keeps sending full text, so say so.
+  const showHidePreviewsHostHint = useMemo(
+    () => preferences.hidePreviews && hasConnectedHostMissingPushHidePreviews(hosts, sessions),
+    [hosts, preferences.hidePreviews, sessions],
+  );
+
+  const handleHidePreviewsChange = useCallback(
+    (hidePreviews: boolean) => {
+      void updateSettings((current) => ({
+        notifications: setNotificationHidePreviews(current.notifications, hidePreviews),
+      }));
+    },
+    [updateSettings],
+  );
 
   const handleMasterEnabledChange = useCallback(
     (enabled: boolean) => {
@@ -248,6 +264,32 @@ export function NotificationsSection({
           title={t("settings.notifications.legacyHostTitle")}
           description={t("settings.notifications.legacyHostHint")}
           testID="notifications-legacy-host-alert"
+        />
+      ) : null}
+
+      <View style={!preferences.enabled ? styles.disabledCard : undefined}>
+        <SettingsCard testID="notifications-privacy-card">
+          <SettingsRow
+            label={t("settings.notifications.hidePreviews.label")}
+            hint={t("settings.notifications.hidePreviews.description")}
+          >
+            <Switch
+              value={preferences.hidePreviews}
+              onValueChange={handleHidePreviewsChange}
+              disabled={!preferences.enabled}
+              accessibilityLabel={t("settings.notifications.hidePreviews.label")}
+              testID="notifications-hide-previews-switch"
+            />
+          </SettingsRow>
+        </SettingsCard>
+      </View>
+      {showHidePreviewsHostHint && !showLegacyHostHint ? (
+        <Alert
+          size="sm"
+          variant="info"
+          title={t("settings.notifications.legacyHidePreviewsHostTitle")}
+          description={t("settings.notifications.legacyHidePreviewsHostHint")}
+          testID="notifications-legacy-hide-previews-alert"
         />
       ) : null}
 

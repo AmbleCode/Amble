@@ -6,7 +6,7 @@ import { CrossHostAgentBridge } from "./bridge.js";
 import { createCrossHostAgentCallerAuthority } from "./caller-authority.js";
 import { createCrossHostAgentOwnerRoutes } from "./owner-routes.js";
 
-export const CROSS_HOST_CHILD_LABEL_PREFIX = "lyre.cross-host.child.";
+export const CROSS_HOST_CHILD_LABEL_PREFIX = "amble.cross-host.child.";
 
 interface CompositionDependencies {
   serverId: string;
@@ -14,6 +14,7 @@ interface CompositionDependencies {
   agent(agentId: string): { workspaceId?: string; owner?: AgentOwner } | null;
   requirePrincipal(principalId: string): { permissions: readonly string[] };
   hostTier(): string | null | undefined;
+  ownersChat(agentId: string): Promise<boolean>;
   /** Merges one label into the source chat; existing labels are preserved. */
   setLabels(agentId: string, labels: Record<string, string>): Promise<void>;
 }
@@ -39,6 +40,7 @@ export function createCrossHostAgentComposition(dependencies: CompositionDepende
       serverId: dependencies.serverId,
       agent: dependencies.agent,
       requirePrincipal: dependencies.requirePrincipal,
+      ownersChat: dependencies.ownersChat,
     }),
     createCrossHostToolAccess(dependencies.hostTier),
     rememberChild,

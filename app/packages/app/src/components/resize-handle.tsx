@@ -4,6 +4,7 @@ import { View, type PointerEvent as RNPointerEvent } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import {
+  resolveResizeHandleCursor,
   resolveResizeHandleInteraction,
   startResizeHandleDrag,
   type ResizeHandleDrag,
@@ -26,7 +27,8 @@ export interface ResizeHandleProps {
   groupId: string;
   index: number;
   sizes: number[];
-  containerSize: number;
+  /** A function is read when a drag starts, so the caller need not re-render as its size changes. */
+  containerSize: number | (() => number);
   /** Smallest share either side may be given. */
   minSize?: number;
   onPreviewResizeSplit: (groupId: string, sizes: number[]) => void;
@@ -92,7 +94,8 @@ export function ResizeHandle({
         return;
       }
 
-      if (containerSize <= 0) {
+      const startSize = typeof containerSize === "function" ? containerSize() : containerSize;
+      if (startSize <= 0) {
         return;
       }
 
@@ -104,7 +107,7 @@ export function ResizeHandle({
       setDragging(true);
 
       pointerStatesRef.current.set(pointerId, {
-        containerSize,
+        containerSize: startSize,
         pointerStart:
           direction === "horizontal" ? event.nativeEvent.clientX : event.nativeEvent.clientY,
         drag: startResizeHandleDrag({
@@ -119,8 +122,7 @@ export function ResizeHandle({
       if (pointerStatesRef.current.size === 1) {
         cursorBeforeDragRef.current = document.body.style.cursor;
       }
-      const nextCursor = direction === "horizontal" ? "col-resize" : "row-resize";
-      document.body.style.cursor = nextCursor;
+      document.body.style.cursor = resolveResizeHandleCursor(direction);
       event.preventDefault();
       event.stopPropagation();
       const pointerCaptureElement = hitAreaElement;
@@ -138,9 +140,14 @@ export function ResizeHandle({
           pointerCaptureElement.releasePointerCapture(pointerId);
         }
         resetWindowHorizontalScroll();
+        window.removeEventListener("scroll", handleWindowScroll);
         window.removeEventListener("pointermove", handlePointerMove);
         window.removeEventListener("pointerup", handlePointerUp);
         window.removeEventListener("pointercancel", handlePointerUp);
+      }
+
+      function handleWindowScroll() {
+        resetWindowHorizontalScroll();
       }
 
       function handlePointerMove(moveEvent: PointerEvent) {
@@ -154,7 +161,6 @@ export function ResizeHandle({
         }
 
         moveEvent.preventDefault();
-        resetWindowHorizontalScroll();
         const pointerCurrent = direction === "horizontal" ? moveEvent.clientX : moveEvent.clientY;
         const deltaRatio =
           (pointerCurrent - pointerState.pointerStart) / pointerState.containerSize;
@@ -171,6 +177,7 @@ export function ResizeHandle({
         cleanup();
       }
 
+      window.addEventListener("scroll", handleWindowScroll, { passive: true });
       window.addEventListener("pointermove", handlePointerMove);
       window.addEventListener("pointerup", handlePointerUp);
       window.addEventListener("pointercancel", handlePointerUp);
@@ -184,7 +191,7 @@ export function ResizeHandle({
       .onBegin((event) => {
         setDragging(true);
         touchStateRef.current = {
-          containerSize,
+          containerSize: typeof containerSize === "function" ? containerSize() : containerSize,
           pointerStart: direction === "horizontal" ? event.absoluteX : event.absoluteY,
           drag: startResizeHandleDrag({
             sizes,
@@ -265,12 +272,8 @@ export function ResizeHandle({
         ...(direction === "horizontal"
           ? { left: hitAreaAlignment === "end" ? 0 : -5 }
           : { top: hitAreaAlignment === "end" ? 0 : -5 }),
-        ...(isWeb
-          ? {
-              cursor: direction === "horizontal" ? "col-resize" : "row-resize",
-              touchAction: "none",
-            }
-          : {}),
+        cursor: resolveResizeHandleCursor(direction),
+        ...(isWeb ? { touchAction: "none" } : {}),
       } as object,
     ],
     [direction, hitAreaAlignment],

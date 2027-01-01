@@ -9,7 +9,7 @@ import { expect, test as base, type Page } from "../fixtures";
 import { connectDaemonClient } from "./daemon-client-loader";
 import { addConnectedHostAndReload } from "./hosts";
 import { gotoAppShell, openSettings } from "./app";
-import { openHostSection, selectSettingsHost } from "./settings";
+import { selectSettingsHost } from "./settings";
 import { approveClientPluginsInUi } from "./plugin-execution-approval";
 import { pluginRequirements } from "./plugin-fixture";
 import {
@@ -17,6 +17,7 @@ import {
   expectPluginFailed,
   expectPluginHealthy,
   openPluginPage,
+  openPlugins,
   selectInstalledTab,
   selectPluginPageAction,
 } from "./plugin-gallery";
@@ -112,7 +113,7 @@ export async function openRequirementHost(page: Page, host: { serverId: string; 
   await addConnectedHostAndReload(page, { ...host, label: "Plugin requirements" });
   await openSettings(page);
   await selectSettingsHost(page, host.serverId);
-  await openHostSection(page, host.serverId, "plugins");
+  await openPlugins(page, host.serverId);
   await selectInstalledTab(page);
 }
 

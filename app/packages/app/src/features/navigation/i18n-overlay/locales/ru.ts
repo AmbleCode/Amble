@@ -24,16 +24,20 @@ import { sideChatResources } from "@/i18n/resources/side-chat";
 import { projectRemovalSchedulesResources } from "@/i18n/resources/project-removal-schedules";
 import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
+import { exploreResources } from "@/i18n/resources/explore";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
 import { contextHandoffSettingResources } from "@/i18n/resources/context-handoff-setting";
-import { generativeUiCardsResources } from "@/i18n/resources/generative-ui-cards";
+import { chatRecapCompactResources } from "@/i18n/resources/chat-recap-compact";
+import { previewSimulatorControlResources } from "@/i18n/resources/preview-simulator-control";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
 import { browserPushResources } from "@/i18n/resources/browser-push";
 import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
+import { chatPillsResources } from "@/i18n/resources/chat-pills";
 import { settingsTabsResources } from "@/i18n/resources/settings-tabs";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
+import { updateWhenIdleResources } from "@/i18n/resources/update-when-idle";
 import { connectorOutcomeResources } from "@/i18n/resources/connector-outcome";
 import { queueReceiptResources } from "@/i18n/resources/queue-receipt";
 import { simulatorsResources } from "@/i18n/resources/simulators";
@@ -53,6 +57,7 @@ import { phoneActionsResources } from "@/i18n/resources/phone-actions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
 import { desktopBackgroundResources } from "@/i18n/resources/desktop-background";
+import { discordPresenceResources } from "@/i18n/resources/discord-presence";
 import { appBackgroundResources } from "@/i18n/resources/app-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { remoteAudioQualityResources } from "@/i18n/resources/remote-audio-quality";
@@ -73,13 +78,16 @@ export const ruDelta = {
   botsHeadings: botsHeadingsResources.ru,
   replySpeed: replySpeedResources.ru,
   contextHandoffSetting: contextHandoffSettingResources.ru,
-  generativeUiCards: generativeUiCardsResources.ru,
+  chatRecapCompact: chatRecapCompactResources.ru,
+  previewSimulatorControl: previewSimulatorControlResources.ru,
   failedReply: failedReplyResources.ru,
   builtInTools: builtInToolsResources.ru,
   botCostHistory: botCostHistoryResources["ru"],
+  chatPills: chatPillsResources["ru"],
   settingsTabs: settingsTabsResources.ru,
   browserPush: browserPushResources["ru"],
   agentLimit: agentLimitResources.ru,
+  updateWhenIdle: updateWhenIdleResources.ru,
   connectorOutcome: connectorOutcomeResources.ru,
   queueReceipt: queueReceiptResources.ru,
   simulators: simulatorsResources.ru,
@@ -105,6 +113,7 @@ export const ruDelta = {
   remoteDesktopSession: remoteDesktopSessionResources.ru,
   remoteDesktopViewer: remoteDesktopViewerResources.ru,
   appBackground: appBackgroundResources.ru,
+  discordPresence: discordPresenceResources.ru,
   recoveredDatabase: recoveredDatabaseResources.ru,
   shareIn: shareInResources["ru"],
   sharedChat: sharedChatResources["ru"],
@@ -148,6 +157,7 @@ export const ruDelta = {
     },
   },
   settings: {
+    explore: exploreResources.ru,
     sections: {
       watch: "Apple Watch",
     },
@@ -165,6 +175,7 @@ export const ruDelta = {
           japanese: "Японский",
           portuguese: "Португальский",
           chinese: "Китайский",
+          german: "Немецкий",
         },
         addonHint:
           "Звучит естественно с дополнением для произношения. Без него Amble читает текст латиницей с английским произношением и не может читать письмо хинди.",

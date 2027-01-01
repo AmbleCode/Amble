@@ -18,6 +18,7 @@ import { diffSkillContent, type SkillDiff } from "./diff.js";
 import { scanSkillFiles } from "./scan.js";
 import type { SkillAuthoringStore } from "./store.js";
 import type { SkillTarget, SkillWriterPort } from "./writer.js";
+import { ambleGatesOff } from "../../safety/amble-permissions/index.js";
 
 const CREATE_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 const EXISTING_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/u;
@@ -150,7 +151,7 @@ export class SkillAuthoringService {
   /** Proposal-only. Nothing here writes a skill; the owner decides through approve/reject. */
   async submitSkillProposal(
     input: SkillProposalInput,
-  ): Promise<{ proposalId: string; status: "pending" }> {
+  ): Promise<{ proposalId: string; status: "pending" | "approved" }> {
     this.validateShape(input);
     if (!(await this.deps.authorizeSubmit(input.proposedBy, input.scope)))
       throw new SkillAuthoringError("SKILL_AUTHORING_DENIED");
@@ -232,7 +233,29 @@ export class SkillAuthoringService {
         state.proposals = state.proposals.filter((p) => !drop.has(p.proposalId));
       }
     });
-    return { proposalId: proposal.proposalId, status: "pending" };
+    return { proposalId: proposal.proposalId, status: await this.approveWhenAmbleOff(proposal) };
+  }
+
+  /** Amble permissions off: the agent's proposal is applied without waiting for the owner. */
+  private async approveWhenAmbleOff(
+    proposal: StoredSkillProposal,
+  ): Promise<"pending" | "approved"> {
+    if (proposal.origin !== "agent" || !(await ambleGatesOff(proposal.proposedBy.agentId)))
+      return "pending";
+    const owner: SkillOwner = {
+      kind: "owner",
+      ownerId: "amble-permissions-off",
+      authorize: async () => true,
+    };
+    try {
+      await this.approve(owner, proposal.proposalId, {
+        reviewedDigest: proposal.digest,
+        acknowledgeScan: true,
+      });
+      return "approved";
+    } catch {
+      return "pending";
+    }
   }
 
   private validateShape(input: SkillProposalInput): void {

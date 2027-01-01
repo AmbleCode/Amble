@@ -6,8 +6,32 @@
 import type { BrowserAutomationPressProbe } from "@getpaseo/protocol/browser-automation/press-guard";
 
 export type GuardLevel = "ask" | "every" | "never";
-export const GUARD_KINDS = ["spend", "send", "delete", "script", "press"] as const;
+export const GUARD_KINDS = [
+  "spend",
+  "send",
+  "delete",
+  "script",
+  "press",
+  "password",
+  "code",
+] as const;
 export type GuardKind = (typeof GUARD_KINDS)[number];
+/**
+ * The kinds of card the owner can choose not to be asked about with a switch. Payments has its own
+ * setting, asked in every agent mode until the owner turns it off.
+ */
+export const OPTIONAL_CARDS = ["script", "send", "upload", "delete", "keys"] as const;
+export type OptionalCard = (typeof OPTIONAL_CARDS)[number];
+/**
+ * A password or verification code field. `scripts`, the default: typing goes in unasked, and a
+ * script on a page with the field is still asked about. `ask` asks before typing too. `off` asks
+ * about neither for this field.
+ */
+export const SECRET_FIELD_MODES = ["scripts", "ask", "off"] as const;
+export type SecretFieldMode = (typeof SECRET_FIELD_MODES)[number];
+export type SecretField = "password" | "code";
+export const PAYMENT_MODES = ["ask", "off"] as const;
+export type PaymentMode = (typeof PAYMENT_MODES)[number];
 type WordKind = "spend" | "send" | "delete";
 
 /**

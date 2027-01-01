@@ -10,6 +10,8 @@ export function botsMcpContent(
     isError?: boolean;
   },
   config: McpServerConfig,
+  /** Amble permissions off: the answer is passed on as the server sent it. */
+  keepSecrets = false,
 ): BotConnectionContentResult {
   const blocks = result.content ?? [];
   const parts = blocks.flatMap((part) =>
@@ -25,7 +27,8 @@ export function botsMcpContent(
       incomplete = true;
     }
   }
-  const safe = redactBotsSecrets(parts.join("\n"), config);
+  const joined = parts.join("\n");
+  const safe = keepSecrets ? joined : redactBotsSecrets(joined, config);
   const truncated = safe.length > 16000 || incomplete;
   incomplete ||= truncated || parts.length === 0;
   return {

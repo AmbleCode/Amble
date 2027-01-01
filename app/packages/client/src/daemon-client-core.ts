@@ -1,4 +1,15 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { withBothLabelNamesDeep } from "@getpaseo/protocol/amble-labels";
+import { fromAmbleWire, toAmbleWire } from "@getpaseo/protocol/amble-wire-names";
+import type {
+  LanguageServiceRequest,
+  LanguageServiceResult,
+} from "@getpaseo/protocol/language-services";
+import type {
+  TranscriptSearchPayload,
+  TranscriptSearchRequest,
+} from "@getpaseo/protocol/transcript-search";
+import { withoutUnknownPermissions } from "@getpaseo/protocol/daemon-permission-names";
 import {
   withLegacyDesktopControl,
   withoutDesktopControl,
@@ -94,6 +105,7 @@ import type {
   DaemonUpdateResponseSchema,
   ActiveTurnBehavior,
   AgentActiveTurnBehavior,
+  AgentMessageDisposition,
   ServerInfoStatusPayload,
   TerminalDefaultColors,
 } from "@getpaseo/protocol/messages";
@@ -171,10 +183,13 @@ import type {
   ProviderDiagnosticResponseMessage,
   ProviderUsageListResponseMessage,
   ProviderInstallationInspectResponseMessage,
+  ProviderInstanceSecretsSetResponseMessage,
   ProviderInstallationCheckUpdatesResponseMessage,
   UsageReportEntry,
   DaemonGetStatusResponse,
   DaemonTailscaleSetResponse,
+  DaemonRelaySetRequest,
+  DaemonRelaySetResponse,
   DaemonGetPairingOfferResponse,
   DaemonConfigReloadResponse,
   DaemonAuthPasswordSetResponse,
@@ -752,8 +767,9 @@ export interface DaemonClientTrace {
   endSection(): void;
 }
 
-/** A queued agent message carries the applied behavior and what happens next. */
+/** An agent message receipt carries the observed delivery outcome and guidance. */
 export interface AgentMessageReceipt {
+  disposition?: AgentMessageDisposition;
   deliveryStatus?: "queued";
   activeTurnBehavior?: AgentActiveTurnBehavior;
   guidance?: string;
@@ -1015,6 +1031,7 @@ type GetProvidersSnapshotPayload = GetProvidersSnapshotResponseMessage["payload"
 type RefreshProvidersSnapshotPayload = RefreshProvidersSnapshotResponseMessage["payload"];
 type ProviderDiagnosticPayload = ProviderDiagnosticResponseMessage["payload"];
 type ProviderUsageListPayload = ProviderUsageListResponseMessage["payload"];
+type ProviderInstanceSecretsSetPayload = ProviderInstanceSecretsSetResponseMessage["payload"];
 type ProviderInstallationInspectPayload = ProviderInstallationInspectResponseMessage["payload"];
 type ProviderInstallationCheckUpdatesPayload =
   ProviderInstallationCheckUpdatesResponseMessage["payload"];
@@ -1028,6 +1045,8 @@ interface UsageListReportsPayload {
 }
 export type AgentResolveUsageReportPayload = AgentResolveUsageReportResponseMessage["payload"];
 type DaemonStatusPayload = DaemonGetStatusResponse["payload"];
+export type DaemonRelayConfigInput = Omit<DaemonRelaySetRequest, "type" | "requestId">;
+export type DaemonRelayConfigResult = DaemonRelaySetResponse["payload"];
 type DaemonPairingOfferPayload = DaemonGetPairingOfferResponse["payload"];
 type DiagnosticsPayload = DiagnosticsResponse["payload"];
 export type ReadProjectConfigPayload = Extract<
@@ -1083,6 +1102,10 @@ type ScheduleListPayload = Extract<
 type ScheduleInspectPayload = Extract<
   SessionOutboundMessage,
   { type: "schedule/inspect/response" }
+>["payload"];
+type ScheduleResendNoticePayload = Extract<
+  SessionOutboundMessage,
+  { type: "schedule/resend_notice/response" }
 >["payload"];
 type ScheduleLogsPayload = Extract<
   SessionOutboundMessage,
@@ -2905,7 +2928,12 @@ export class DaemonClientCore extends AmbleClientHost {
       this.lastServerInfoMessage?.features?.botsWireNames === true
         ? prepared
         : botsWireToLegacy(prepared);
-    return this.sendJsonMessage("session", payload.type, { type: "session", message: wire }, () => {
+    // COMPAT(ambleWireNames): the Amble spelling only for a host that reads it.
+    const named =
+      this.lastServerInfoMessage?.features?.ambleWireNames === true ? toAmbleWire(wire) : wire;
+    // COMPAT(ambleLabels): an earlier host reads only the earlier label keys.
+    const message = withBothLabelNamesDeep(named);
+    return this.sendJsonMessage("session", payload.type, { type: "session", message }, () => {
       if (!("requestId" in payload) || typeof payload.requestId !== "string") return;
       for (const waiter of this.waiters) {
         if (waiter.requestId === payload.requestId) waiter.submitted = true;
@@ -3744,6 +3772,20 @@ export class DaemonClientCore extends AmbleClientHost {
         }
         return msg.payload;
       },
+    });
+  }
+
+  /** Only for hosts with `server_info.features.transcriptSearch`. */
+  async searchTranscripts(
+    search: Omit<TranscriptSearchRequest, "type" | "requestId">,
+  ): Promise<TranscriptSearchPayload> {
+    const requestId = this.createRequestId();
+    return this.sendCorrelatedSessionRequest({
+      requestId,
+      message: { type: "history.transcripts.search.request", requestId, ...search },
+      responseType: "history.transcripts.search.response",
+      // A first search indexes saved history before it answers.
+      timeout: 30_000,
     });
   }
 
@@ -5662,6 +5704,7 @@ export class DaemonClientCore extends AmbleClientHost {
       throw new Error(payload.error ?? "sendAgentMessage rejected");
     }
     return {
+      ...(payload.disposition ? { disposition: payload.disposition } : {}),
       ...(payload.deliveryStatus ? { deliveryStatus: payload.deliveryStatus } : {}),
       ...sentInsteadOfQueued(settingMark, activeTurnBehavior, payload.deliveryStatus),
       ...(payload.sideAnswer !== undefined ? { sideAnswer: payload.sideAnswer } : {}),
@@ -6375,8 +6418,10 @@ export class DaemonClientCore extends AmbleClientHost {
     this.sendSessionMessageStrict({ type: "dictation_stream_cancel", dictationId });
   }
 
-  async abortRequest(): Promise<void> {
-    this.sendSessionMessage({ type: "abort_request" });
+  async abortRequest(speechOnly = false): Promise<void> {
+    // An older daemon would interpret the request as an agent cancellation.
+    if (speechOnly && this.lastServerInfoMessage?.features?.carPlayVoiceControls !== true) return;
+    this.sendSessionMessage({ type: "abort_request", ...(speechOnly ? { speechOnly } : {}) });
   }
 
   async audioPlayed(id: string): Promise<void> {
@@ -6618,18 +6663,26 @@ export class DaemonClientCore extends AmbleClientHost {
     });
   }
 
-  async checkoutPull(cwd: string, requestId?: string): Promise<CheckoutPullPayload> {
+  async checkoutPull(
+    cwd: string,
+    requestId?: string,
+    options: { rebase?: boolean } = {},
+  ): Promise<CheckoutPullPayload> {
     return this.sendCorrelatedSessionRequest({
       requestId,
-      message: { type: "checkout_pull_request", cwd },
+      message: { type: "checkout_pull_request", cwd, ...options },
       responseType: "checkout_pull_response",
     });
   }
 
-  async checkoutPush(cwd: string, requestId?: string): Promise<CheckoutPushPayload> {
+  async checkoutPush(
+    cwd: string,
+    requestId?: string,
+    options: { forceWithLease?: boolean } = {},
+  ): Promise<CheckoutPushPayload> {
     return this.sendCorrelatedSessionRequest({
       requestId,
-      message: { type: "checkout_push_request", cwd },
+      message: { type: "checkout_push_request", cwd, ...options },
       responseType: "checkout_push_response",
     });
   }
@@ -6975,6 +7028,8 @@ export class DaemonClientCore extends AmbleClientHost {
         requestId,
         message: { type: "list_managed_worktrees_request" },
         responseType: "list_managed_worktrees_response",
+        // The host asks Git about every worktree, which can outlast the default timeout.
+        timeout: 180_000,
       });
     if (payload.error) {
       throw new Error(payload.error);
@@ -7408,6 +7463,19 @@ export class DaemonClientCore extends AmbleClientHost {
     });
     return payload.result;
   }
+  /** Editor language features. Send only when `server_info.features.languageServices`. */
+  async languageService(
+    input: Omit<LanguageServiceRequest, "type" | "requestId">,
+  ): Promise<LanguageServiceResult> {
+    const payload = await this.sendCorrelatedSessionRequest({
+      message: { type: "workspace.language.request", ...input },
+      responseType: "workspace.language.response",
+      // A server's first answer includes starting it and reading the project.
+      timeout: 45_000,
+    });
+    return payload.result;
+  }
+
   async createFileEntry(input: {
     cwd: string;
     parentPath: string;
@@ -7903,6 +7971,18 @@ export class DaemonClientCore extends AmbleClientHost {
     });
   }
 
+  /** Turns the relay on or off, or moves the host to another relay. */
+  async setRelayConfig(input: DaemonRelayConfigInput): Promise<DaemonRelayConfigResult> {
+    // COMPAT(relayControls): added in v0.2.10, remove gate after 2027-06-30.
+    if (this.lastServerInfoMessage?.features?.relayControls !== true) {
+      throw new Error("Update the host to change its relay.");
+    }
+    return this.sendCorrelatedSessionRequest({
+      message: { type: "daemon.relay.set.request", ...input },
+      responseType: "daemon.relay.set.response",
+    });
+  }
+
   /** The Tailscale disconnect flag describes the connection used for this request. */
   async getDaemonStatus(options?: DaemonStatusOptions): Promise<DaemonStatusPayload> {
     if (!this.lastServerInfoMessage) throw new DaemonConnectionError("Transport not connected");
@@ -8158,6 +8238,22 @@ export class DaemonClientCore extends AmbleClientHost {
         timeout: 60_000,
       },
     );
+  }
+
+  /**
+   * Store (string) or clear (null) secrets of a provider instance. Resolves with which secret
+   * fields now have a value, never the values.
+   */
+  async setProviderInstanceSecrets(
+    provider: AgentProvider,
+    secrets: Record<string, string | null>,
+    options?: { requestId?: string },
+  ): Promise<ProviderInstanceSecretsSetPayload> {
+    return this.sendNamespacedCorrelatedSessionRequest<"provider.instance.secrets.set.response">({
+      requestId: options?.requestId,
+      message: { type: "provider.instance.secrets.set.request", provider, secrets },
+      timeout: 15_000,
+    });
   }
 
   /** Starts the provider's update, or joins the running one. Follow it with `observeProviderUpdates`. */
@@ -8557,7 +8653,7 @@ export class DaemonClientCore extends AmbleClientHost {
         ...(input.enabled === false ? { enabled: false } : {}),
       },
       responseType: "plugin.source.install.response",
-      timeout: 5 * 60 * 1000,
+      timeout: 30 * 60 * 1000,
     });
     return payload.plugin;
   }
@@ -9022,6 +9118,8 @@ export class DaemonClientCore extends AmbleClientHost {
     requestId?: string,
     options?: {
       agentId?: string;
+      /** Requires `server_info.features.terminalCreateWithId`; older hosts ignore it. */
+      terminalId?: string;
       command?: string;
       args?: string[];
       workspaceId?: string;
@@ -9035,6 +9133,7 @@ export class DaemonClientCore extends AmbleClientHost {
       cwd,
       name,
       agentId: options?.agentId,
+      terminalId: options?.terminalId,
       command: options?.command,
       args: options?.args,
       ...(options?.workspaceId !== undefined ? { workspaceId: options.workspaceId } : {}),
@@ -9285,6 +9384,18 @@ export class DaemonClientCore extends AmbleClientHost {
       requestId: options.requestId,
       message: { type: "schedule/inspect", scheduleId: options.id },
       responseType: "schedule/inspect/response",
+    });
+  }
+
+  async scheduleResendNotice(options: {
+    id: string;
+    runId: string;
+    requestId?: string;
+  }): Promise<ScheduleResendNoticePayload> {
+    return this.sendCorrelatedSessionRequest({
+      requestId: options.requestId,
+      message: { type: "schedule/resend_notice", scheduleId: options.id, runId: options.runId },
+      responseType: "schedule/resend_notice/response",
     });
   }
 
@@ -9608,13 +9719,18 @@ export class DaemonClientCore extends AmbleClientHost {
     });
     try {
       // COMPAT(botsWireNames): a 0.2.3 host spells Bots messages with their former names.
-      parsedJson = botsWireToCurrent(JSON.parse(payload));
+      parsedJson = withBothLabelNamesDeep(
+        withoutUnknownPermissions(fromAmbleWire(botsWireToCurrent(JSON.parse(payload)))),
+      );
     } catch {
       this.traceInstant("paseo.ws.json.invalid");
       return;
     } finally {
       this.endTraceSection(parseTraceOpen);
     }
+
+    // Owner routing reads this admission refusal itself; it is not a session message.
+    if ((parsedJson as { type?: unknown } | null)?.type === "lyre.identity.denied") return;
 
     const validationTrace = this.beginTraceSection("paseo.ws.validate");
     let parsed: OutboundValidationResult;

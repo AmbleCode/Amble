@@ -88,6 +88,9 @@ function firstLine(text: string): string {
 /** The empty-tree hash git uses as diff base for root commits. */
 const EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
 
+/** A repository's own config can name diff programs; reading a diff must run neither. */
+const NO_DIFF_PROGRAMS = ["--no-ext-diff", "--no-textconv"];
+
 /** First parent of a commit, or the empty tree for root commits. */
 async function diffBase(directory: string, hash: string): Promise<string> {
   try {
@@ -215,7 +218,7 @@ export async function getGitTree(input: Input): Promise<ZodOutput<typeof gitTree
     let uncommitted: ZodOutput<typeof gitTree.output>["uncommitted"] = null;
     try {
       const [numstat, statusOut] = await Promise.all([
-        runGit(directory, ["diff", "HEAD", "--numstat"]).catch(() => ""),
+        runGit(directory, ["diff", ...NO_DIFF_PROGRAMS, "HEAD", "--numstat"]).catch(() => ""),
         runGit(directory, ["status", "--porcelain"]).catch(() => ""),
       ]);
       let additions = 0;
@@ -286,8 +289,12 @@ interface DiffFile {
 async function diffFiles(directory: string, base: string, head?: string): Promise<DiffFile[]> {
   const revs = head ? [base, head] : [base];
   const [stats, statuses] = await Promise.all([
-    runGit(directory, ["diff", "--numstat", ...revs], 15_000, [1]).catch(() => ""),
-    runGit(directory, ["diff", "--name-status", ...revs], 15_000, [1]).catch(() => ""),
+    runGit(directory, ["diff", ...NO_DIFF_PROGRAMS, "--numstat", ...revs], 15_000, [1]).catch(
+      () => "",
+    ),
+    runGit(directory, ["diff", ...NO_DIFF_PROGRAMS, "--name-status", ...revs], 15_000, [1]).catch(
+      () => "",
+    ),
   ]);
   const statByPath = new Map<string, { additions: number; deletions: number }>();
   for (const line of stats.split("\n")) {
@@ -363,14 +370,20 @@ async function worktreeFiles(directory: string): Promise<DiffFile[]> {
 }
 
 async function worktreePatch(directory: string, filePath: string): Promise<string> {
-  const vsHead = await runGit(directory, ["diff", "HEAD", "--", filePath], 15_000, [1]).catch(
-    () => "",
-  );
+  const vsHead = await runGit(
+    directory,
+    ["diff", ...NO_DIFF_PROGRAMS, "HEAD", "--", filePath],
+    15_000,
+    [1],
+  ).catch(() => "");
   if (vsHead.trim()) return vsHead;
   const emptyBlob = process.platform === "win32" ? "NUL" : "/dev/null";
-  return runGit(directory, ["diff", "--no-index", "--", emptyBlob, filePath], 15_000, [1]).catch(
-    () => "",
-  );
+  return runGit(
+    directory,
+    ["diff", ...NO_DIFF_PROGRAMS, "--no-index", "--", emptyBlob, filePath],
+    15_000,
+    [1],
+  ).catch(() => "");
 }
 
 /** Line counts for an untracked (or otherwise un-diffable) file: every line
@@ -383,7 +396,7 @@ async function untrackedLineCounts(
   const emptyBlob = process.platform === "win32" ? "NUL" : "/dev/null";
   const patch = await runGit(
     directory,
-    ["diff", "--no-index", "--numstat", "--", emptyBlob, filePath],
+    ["diff", ...NO_DIFF_PROGRAMS, "--no-index", "--numstat", "--", emptyBlob, filePath],
     15_000,
     [1],
   ).catch(() => "");
@@ -493,7 +506,7 @@ export async function getCommitDiff(
     const base = await diffBase(directory, assertRevision(input.hash));
     const patch = await runGit(
       directory,
-      ["diff", base, input.hash, "--", input.path],
+      ["diff", ...NO_DIFF_PROGRAMS, base, input.hash, "--", input.path],
       15_000,
       [1],
     );
@@ -559,6 +572,7 @@ export async function getCommitCompareDiff(
   try {
     const patch = await runGit(directory, [
       "diff",
+      ...NO_DIFF_PROGRAMS,
       assertRevision(input.base),
       assertRevision(input.head),
       "--",

@@ -55,7 +55,7 @@ Agent status, setup and local endpoints live in **AI & agents > Providers** (own
 | Unverified, inactive and copied-login notes                   | Lines under the row                                                                                 |
 | Multiple-account notice                                       | Under each provider's accounts                                                                      |
 | Agent status and setup                                        | **Providers**: each agent's row and its **Set up**                                                  |
-| Local endpoint models, **Manage endpoint**                    | **Providers**: the endpoint's row, and **Local models** (the same sheet)                            |
+| Local endpoint models, **Manage endpoint**                    | **Providers**: the endpoint's row, and **Add provider → Local models**                              |
 | Import from Hermes                                            | Removed. Existing logins already appear in the list                                                 |
 
 The model picker still groups existing connections under their provider.

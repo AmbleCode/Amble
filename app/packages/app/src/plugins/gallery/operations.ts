@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { installCompanionApp } from "@/features/plugin-inventory/extensions";
 import type { QueryClient } from "@tanstack/react-query";
 import { useCallback, useSyncExternalStore } from "react";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
@@ -106,6 +107,7 @@ export async function installPlugin(request: InstallRequest): Promise<void> {
     // Write the result before clearing the run, so the row goes straight to Installed.
     upsertPlugin(queryClient, serverId, plugin);
     setOperation(serverId, subject, null);
+    void installCompanionApp(plugin.id);
     request.onInstalled(plugin);
   } catch (error) {
     setOperation(serverId, subject, {

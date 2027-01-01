@@ -1,7 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { resolveHomeFolder } from "../server/home-folder.js";
 import { promisify } from "util";
 import { constants as fsConstants, type Dirent, existsSync, realpath } from "fs";
-import { copyFile, mkdir, readdir, rm, rmdir, stat } from "fs/promises";
+import { copyFile, mkdir, readdir, readFile, rm, rmdir, stat } from "fs/promises";
 import { join, basename, dirname, isAbsolute, resolve, sep } from "path";
 import { homedir } from "node:os";
 import net from "node:net";
@@ -41,6 +42,7 @@ import {
   UntrustedWorktreeSourceSchema,
   writePaseoWorktreeMetadata,
   writeAmbleWorktreeRuntimeMetadata,
+  worktreeMetadataPathForGitDir,
 } from "./worktree-metadata.js";
 import { withWorktreeLinksRemoved, WorktreeLinkError } from "./worktree-links.js";
 import { runWithRepositoryRoot } from "./git-repository-discovery.js";
@@ -1075,7 +1077,7 @@ export function resolveAmbleWorktreesBaseRoot(options?: WorktreeRootOptions): st
   }
 
   const home = options?.paseoHome ? resolve(options.paseoHome) : resolvePaseoHome();
-  return join(home, "worktrees");
+  return resolveHomeFolder(home, "worktrees");
 }
 
 export async function getAmbleWorktreesRoot(
@@ -1563,6 +1565,44 @@ export function listPaseoWorktrees(
   return runWithRepositoryRoot(options.cwd, () => listAmbleWorktreesAtRepositoryRoot(options));
 }
 
+async function canonicalizeExistingPath(input: string): Promise<string> {
+  try {
+    return await ownershipIdentityIo(() => resolveNativeOwnershipPath(input));
+  } catch {
+    return resolve(input);
+  }
+}
+
+function toMarkedPathKey(path: string): string {
+  return normalizePathForComparison(path, process.platform === "win32");
+}
+
+/**
+ * Linked worktrees whose Git admin directory holds Amble's marker, found from the admin
+ * directories alone. Only a prefilter: hasAmbleWorktreeMetadata still decides.
+ */
+async function findMarkedWorktreePaths(commonDir: string): Promise<Set<string>> {
+  const adminRoot = join(commonDir, "worktrees");
+  const names = await readdir(adminRoot).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === "ENOENT") return [] as string[];
+    throw error;
+  });
+  const found = await Promise.all(
+    names.map(async (name) => {
+      const adminDir = join(adminRoot, name);
+      try {
+        await stat(worktreeMetadataPathForGitDir(adminDir));
+        const dotGit = (await readFile(join(adminDir, "gitdir"), "utf8")).trim();
+        const path = await normalizePathForOwnership(dirname(resolve(adminDir, dotGit)));
+        return toMarkedPathKey(path);
+      } catch {
+        return null;
+      }
+    }),
+  );
+  return new Set(found.filter((key): key is string => key !== null));
+}
+
 async function listAmbleWorktreesAtRepositoryRoot({
   cwd,
   paseoHome,
@@ -1574,11 +1614,19 @@ async function listAmbleWorktreesAtRepositoryRoot({
   const mainCheckoutPath = await resolveRepoRootFromGitCommonDir(await getGitCommonDir(cwd));
   const roots = await ownershipPathVariants(projectWorktreesRoot);
   const worktrees: AmbleWorktreeInfo[] = [];
+  // Finding the marked ones first keeps a repository with hundreds of foreign worktrees fast.
+  const marked = await findMarkedWorktreePaths(await getGitCommonDir(cwd));
+  const isUnderRoot = (path: string) =>
+    roots.some((root) => getRelativePathInsideRoot(root, path) !== null);
   // Inspect foreign paths sequentially; a large worktree list must not consume the FS pool.
   for (const { unusable: _unusable, isBare: _isBare, ...entry } of entries) {
+    // One native call rules out most foreign paths; the full normalization walks every parent.
+    const quick = await canonicalizeExistingPath(entry.path);
+    if (![entry.path, quick].some((p) => isUnderRoot(p) || marked.has(toMarkedPathKey(p))))
+      continue;
     const path = await normalizePathForOwnership(entry.path);
     if (
-      !roots.some((root) => getRelativePathInsideRoot(root, path) !== null) &&
+      !isUnderRoot(path) &&
       !(path !== mainCheckoutPath && (await hasAmbleWorktreeMetadata(path)))
     )
       continue;
@@ -1838,17 +1886,45 @@ async function deleteAmbleWorktreeAtRepositoryRoot({
   }
 }
 
-async function assertCleanWorktree(worktreePath: string): Promise<void> {
+// Git can list a moved checkout at its old path even after another repository
+// takes its place. Only the directories inside the removal target are at risk.
+export async function readWorktreeStatuses(worktreePath: string) {
+  const paths = [worktreePath];
+  for await (const path of nestedLinkedWorktrees(worktreePath)) paths.push(path);
+  return readCheckoutStatuses(paths);
+}
+
+async function readCheckoutStatuses(paths: string[]) {
+  return Promise.all(
+    paths.map(async (checkoutPath) => {
+      const { stdout } = await runGitCommand(
+        ["status", "--porcelain", "-z", "--untracked-files=all", "--ignore-submodules=none"],
+        { cwd: checkoutPath, envOverlay: READ_ONLY_GIT_ENV },
+      );
+      return { checkoutPath, status: stdout };
+    }),
+  );
+}
+
+async function assertCleanWorktree(
+  worktreePath: string,
+  nested: "inspect" | "reject",
+): Promise<void> {
+  if (nested === "reject") await assertNoNestedLinkedWorktrees(worktreePath);
   if (!(await pathExists(join(worktreePath, ".git")))) {
     throw new Error("Git could not check the worktree for uncommitted changes.");
   }
-  const status = await runGitCommand(
-    ["status", "--porcelain", "--untracked-files=all", "--ignore-submodules=none"],
-    { cwd: worktreePath, envOverlay: READ_ONLY_GIT_ENV },
-  ).catch(() => {
+  let clean: boolean;
+  try {
+    const statuses =
+      nested === "reject"
+        ? await readCheckoutStatuses([worktreePath])
+        : await readWorktreeStatuses(worktreePath);
+    clean = statuses.every(({ status }) => status.length === 0);
+  } catch {
     throw new Error("Git could not check the worktree for uncommitted changes.");
-  });
-  if (status.stdout.length > 0) {
+  }
+  if (!clean) {
     throw new Error("The worktree has uncommitted changes.");
   }
 }
@@ -1865,7 +1941,10 @@ async function removeCleanWorktree(
     withWorktreeLinksRemoved(
       worktreePath,
       () => runGitCommand(["worktree", "remove", ...args, worktreePath], options),
-      { runGit: executeGitCommand, beforeUnlink: () => assertCleanWorktree(worktreePath) },
+      {
+        runGit: executeGitCommand,
+        beforeUnlink: () => assertCleanWorktree(worktreePath, "inspect"),
+      },
     );
   try {
     await gitRemove([]);
@@ -1889,13 +1968,20 @@ async function removeCleanWorktree(
     }
     // Git refuses even a clean initialized submodule. Recheck the contents
     // before using Git's submodule removal path, without a recursive fallback.
-    await assertNoNestedLinkedWorktrees(worktreePath);
-    await assertCleanWorktree(worktreePath);
+    await assertCleanWorktree(worktreePath, "reject");
     await gitRemove(["--force"]);
   }
 }
 
 async function assertNoNestedLinkedWorktrees(worktreePath: string): Promise<void> {
+  for await (const directory of nestedLinkedWorktrees(worktreePath)) {
+    throw new Error(
+      `Refusing to delete worktree ${worktreePath}: contains nested Git worktree ${directory}`,
+    );
+  }
+}
+
+async function* nestedLinkedWorktrees(worktreePath: string): AsyncGenerator<string> {
   const pending = [worktreePath];
   for (let directory = pending.pop(); directory !== undefined; directory = pending.pop()) {
     let entries: Dirent[];
@@ -1910,9 +1996,7 @@ async function assertNoNestedLinkedWorktrees(worktreePath: string): Promise<void
       entries.some((entry) => entry.name === ".git" && !entry.isDirectory()) &&
       (await isLinkedGitWorktree(directory))
     ) {
-      throw new Error(
-        `Refusing to delete worktree ${worktreePath}: contains nested Git worktree ${directory}`,
-      );
+      yield directory;
     }
     for (const entry of entries) {
       if (entry.name !== ".git" && entry.isDirectory()) {
@@ -1943,7 +2027,7 @@ async function removeRegisteredWorktree({
       {
         runGit: executeGitCommand,
         beforeUnlink: preserveUncommittedChanges
-          ? () => assertCleanWorktree(worktreePath)
+          ? () => assertCleanWorktree(worktreePath, "inspect")
           : undefined,
       },
     );
@@ -1965,8 +2049,8 @@ async function isLinkedGitWorktree(directory: string): Promise<boolean> {
   const result = await runGitCommand(
     ["rev-parse", "--path-format=absolute", "--git-path", "commondir"],
     { cwd: directory, envOverlay: READ_ONLY_GIT_ENV },
-  ).catch(() => null);
-  return result !== null && (await pathExists(result.stdout.replace(/\r?\n$/, "")));
+  );
+  return pathExists(result.stdout.replace(/\r?\n$/, ""));
 }
 
 async function pruneWorktreesBestEffort(cwd: string | null): Promise<void> {
@@ -2013,14 +2097,15 @@ async function prepareAndTryPluginWorktreeRemove(options: {
       });
     }
   }
-  if (!force) await assertCleanWorktree(resolvedWorktree);
 
   const effectiveManagerPluginId =
     worktreeManagerPluginId !== undefined
       ? worktreeManagerPluginId
       : ((await readAmbleWorktreeMetadata(resolvedWorktree).catch(() => null))
           ?.worktreeManagerPluginId ?? null);
-  if (effectiveManagerPluginId) {
+  if (!force) {
+    await assertCleanWorktree(resolvedWorktree, effectiveManagerPluginId ? "reject" : "inspect");
+  } else if (effectiveManagerPluginId) {
     await assertNoNestedLinkedWorktrees(resolvedWorktree);
   }
   const branch = effectiveManagerPluginId
@@ -2264,7 +2349,7 @@ export function createWorktree(
   );
 }
 
-/** Give a new worktree the source checkout's config, listed local files and shared directories. */
+/** Give a new worktree the source checkout's config and shared directories. */
 async function bringInLocalFiles({
   cwd,
   worktreePath,

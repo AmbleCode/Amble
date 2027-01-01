@@ -1,8 +1,9 @@
-import { useCallback } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Platform, Text, View, useWindowDimensions } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { AgentModelDefinition } from "@getpaseo/protocol/agent-types";
 import type { ProviderSetupState } from "@getpaseo/protocol/provider-setup";
+import { Field, FormTextInput } from "@/components/ui/form-field";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { ScrollView } from "@/components/ui/scroll-view";
@@ -15,6 +16,8 @@ const Spinner = withUnistyles(LoadingSpinner);
 const spinnerColor = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
 interface ContentProps {
   state?: ProviderSetupState;
+  chooseSignInMethod?: boolean;
+  remoteSignIn?: boolean;
   provider?: string;
   providerName?: string;
   officialSetupUrl?: string;
@@ -27,7 +30,10 @@ interface ContentProps {
   /** Set while Amble re-checks a provider it just installed; the recovery buttons wait. */
   startup?: "checking" | "waiting";
   client: boolean;
-  check: (action?: "check" | "login") => Promise<void>;
+  check: (
+    action?: "check" | "login" | "login-browser" | "login-code" | "submit-code",
+    authorizationCode?: string,
+  ) => Promise<void>;
   restartHost: () => Promise<void>;
   setRestart: (value: boolean) => void;
   onClose: () => void;
@@ -78,9 +84,11 @@ function checkTitle({ state, startup, providerName }: ContentProps) {
   if (startup === "waiting") return `Starting ${providerName ?? "the provider"}…`;
   return "Checking your models";
 }
-function checkMessage({ state, models, loadedModels, startup, providerName }: ContentProps) {
+function checkMessage(props: ContentProps) {
+  const { state, models, loadedModels, startup, providerName } = props;
   if (!state) return "Checking this provider on the host computer.";
   if (state.login === "failed") return "Sign-in didn't finish. Try again.";
+  if (props.chooseSignInMethod && offersLogin(state)) return signInPrompt(props);
   if (state.login === "running" || state.auth === "required") return state.instructions;
   if (startup === "waiting")
     return `Waiting for ${providerName ?? "the provider"} to start on the host computer. Amble keeps checking and will continue on its own.`;
@@ -132,6 +140,20 @@ function offersLogin(state?: ProviderSetupState) {
     state?.installed && state.canLogin && state.auth === "required" && state.login !== "running",
   );
 }
+function offersCode({ state, chooseSignInMethod }: ContentProps) {
+  return Boolean(chooseSignInMethod && state?.canLoginWithCode);
+}
+/** A browser on another computer is only worth offering when there is no code to use. */
+function showsBrowserButton(props: ContentProps) {
+  return !(props.remoteSignIn && offersCode(props));
+}
+function signInPrompt(props: ContentProps) {
+  if (offersCode(props))
+    return props.remoteSignIn ? "A code works from any device." : "Choose how to sign in.";
+  return props.remoteSignIn
+    ? "The browser opens on the other computer. Finish signing in there."
+    : "Sign in to continue.";
+}
 function canRecheck(props: ContentProps, message: string | false | undefined) {
   return (
     !offersInstall(props) &&
@@ -182,10 +204,39 @@ function showsInstallFailure({ state, installation }: ContentProps) {
     ),
   );
 }
+function SignInChoices(props: ContentProps) {
+  const { state, busy, check, chooseSignInMethod } = props;
+  const login = useCallback(
+    () => void check(chooseSignInMethod && state?.canLoginWithCode ? "login-browser" : "login"),
+    [check, chooseSignInMethod, state?.canLoginWithCode],
+  );
+  const loginWithCode = useCallback(() => void check("login-code"), [check]);
+  return (
+    <>
+      {showsBrowserButton(props) ? (
+        <Button
+          variant={chooseSignInMethod ? "default" : "secondary"}
+          disabled={busy}
+          onPress={login}
+        >
+          {chooseSignInMethod ? "Sign in with the browser" : "Open browser sign-in on host"}
+        </Button>
+      ) : null}
+      {offersCode(props) ? (
+        <Button
+          variant={showsBrowserButton(props) ? "secondary" : "default"}
+          disabled={busy}
+          onPress={loginWithCode}
+        >
+          Sign in with a code
+        </Button>
+      ) : null}
+    </>
+  );
+}
 function SetupStage(props: ContentProps) {
-  const { state, installation, busy, check } = props;
+  const { state, installation, busy } = props;
   const cancel = useCallback(() => void installation?.cancel(), [installation]);
-  const login = useCallback(() => void check("login"), [check]);
   const retry = useCallback(() => void installation?.install(), [installation]);
   const respond = installation?.respondToConsent;
   const allow = useCallback(() => void respond?.("allow"), [respond]);
@@ -241,15 +292,43 @@ function SetupStage(props: ContentProps) {
       ) : null}
       <Text style={styles.title}>{checkTitle(props)}</Text>
       <Text style={styles.text}>{checkMessage(props)}</Text>
-      {offersLogin(state) ? (
-        <Button disabled={busy} onPress={login}>
-          Open browser sign-in on host
-        </Button>
-      ) : null}
+      {offersLogin(state) ? <SignInChoices {...props} /> : null}
     </View>
   );
 }
-function DeviceChallenge({ state, openExternalUrl, setError }: ContentProps) {
+function AuthorizationCodeField({ check, busy }: Pick<ContentProps, "check" | "busy">) {
+  const code = useRef("");
+  const [valid, setValid] = useState(false);
+  const changeCode = useCallback((text: string) => {
+    code.current = text.trim();
+    setValid(/^[A-Za-z0-9._~%+#=-]{1,2048}$/.test(code.current));
+  }, []);
+  const submit = useCallback(() => {
+    if (!valid || busy) return;
+    void check("submit-code", code.current);
+    code.current = "";
+    setValid(false);
+  }, [busy, check, valid]);
+  return (
+    <View style={styles.codeField}>
+      <Field label="Code from Claude">
+        <FormTextInput
+          accessibilityLabel="Code from Claude"
+          autoCapitalize="none"
+          autoCorrect={false}
+          secureTextEntry
+          editable={!busy}
+          onChangeText={changeCode}
+        />
+      </Field>
+      <Button disabled={busy || !valid} onPress={submit}>
+        Submit code
+      </Button>
+    </View>
+  );
+}
+
+function DeviceChallenge({ state, openExternalUrl, setError, check, busy }: ContentProps) {
   const open = useCallback(() => {
     if (state?.verificationUrl)
       void openExternalUrl(state.verificationUrl).catch(() =>
@@ -260,7 +339,7 @@ function DeviceChallenge({ state, openExternalUrl, setError }: ContentProps) {
   return (
     <View style={styles.hero}>
       {state.userCode ? (
-        <Text selectable style={styles.title} accessibilityLabel={`Sign-in code ${state.userCode}`}>
+        <Text selectable style={styles.title} accessibilityLabel="Sign-in code">
           {state.userCode}
         </Text>
       ) : null}
@@ -269,6 +348,7 @@ function DeviceChallenge({ state, openExternalUrl, setError }: ContentProps) {
           Open sign-in page
         </Button>
       ) : null}
+      {state.acceptsAuthorizationCode ? <AuthorizationCodeField check={check} busy={busy} /> : null}
     </View>
   );
 }
@@ -397,6 +477,7 @@ const styles = StyleSheet.create((theme) => ({
     ...(Platform.OS === "web" ? { overflowWrap: "anywhere" as const } : {}),
   },
   hero: { alignItems: "center", gap: theme.spacing[4] },
+  codeField: { alignSelf: "stretch", gap: theme.spacing[4] },
   actions: { flexDirection: "row", justifyContent: "center", gap: theme.spacing[2] },
   recoveryActions: { flexDirection: "row", gap: theme.spacing[2] },
   recoveryAction: { flexGrow: 1, flexShrink: 1, minWidth: 0 },

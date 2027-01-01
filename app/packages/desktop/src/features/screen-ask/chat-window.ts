@@ -2,15 +2,16 @@ import path from "node:path";
 import { app, BrowserWindow, screen } from "electron";
 import type { Rect } from "./redact.js";
 import { unpackedPath } from "./unpacked.js";
+import { interfaceScale } from "../../settings/interface-zoom.js";
 
 export const CHAT_WIDTH = 420;
 export const CHAT_HEIGHT = 520;
 const CHAT_MARGIN = 24;
 
 /** The bottom right of the work area of the display the question was asked on. */
-export function chatBounds(workArea: Rect): Rect {
-  const width = Math.min(CHAT_WIDTH, workArea.width);
-  const height = Math.min(CHAT_HEIGHT, workArea.height);
+export function chatBounds(workArea: Rect, scale = 1): Rect {
+  const width = Math.min(Math.round(CHAT_WIDTH * scale), workArea.width);
+  const height = Math.min(Math.round(CHAT_HEIGHT * scale), workArea.height);
   return {
     x: workArea.x + Math.max(0, workArea.width - width - CHAT_MARGIN),
     y: workArea.y + Math.max(0, workArea.height - height - CHAT_MARGIN),
@@ -24,11 +25,12 @@ export function chatBounds(workArea: Rect): Rect {
  * apps, and unlike Quick Ask it does not hide on blur. It captures nothing.
  */
 export function createChatWindow(askedOn: Rect) {
-  const bounds = chatBounds(screen.getDisplayMatching(askedOn).workArea);
+  const scale = interfaceScale();
+  const bounds = chatBounds(screen.getDisplayMatching(askedOn).workArea, scale);
   const window = new BrowserWindow({
     ...bounds,
-    minWidth: 320,
-    minHeight: 280,
+    minWidth: Math.min(Math.round(320 * scale), bounds.width),
+    minHeight: Math.min(Math.round(280 * scale), bounds.height),
     title: "Ask Amble",
     show: false,
     frame: false,

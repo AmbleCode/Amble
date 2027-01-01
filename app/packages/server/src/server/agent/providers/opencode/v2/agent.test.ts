@@ -56,20 +56,22 @@ describe("OpenCode v2 session lifecycle", () => {
       cwd: "/tmp/project",
       pluginAppendSystemPrompt: ["first"],
     });
-    expect(harness.instructions.get("paseo")).toBe("first");
+    expect(harness.instructions.get("amble")).toBe("first");
     const handle = created.describePersistence()!;
     await created.close();
+    harness.instructions.set("paseo", "from an earlier release");
     const resumed = await client.resumeSession(handle, {
       cwd: "/tmp/project",
       pluginAppendSystemPrompt: ["changed"],
     });
-    expect(harness.instructions.get("paseo")).toBe("changed");
+    expect(harness.instructions.get("amble")).toBe("changed");
+    expect(harness.instructions.has("paseo")).toBe(false);
     await resumed.close();
     const cleared = await client.resumeSession(handle, {
       cwd: "/tmp/project",
       pluginAppendSystemPrompt: undefined,
     });
-    expect(harness.instructions.has("paseo")).toBe(false);
+    expect(harness.instructions.has("amble")).toBe(false);
     await cleared.close();
   });
 

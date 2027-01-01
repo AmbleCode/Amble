@@ -5,7 +5,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import type { SidebarNavItem } from "@/sidebar-nav/model";
 import { QuickAccessBar } from "./quick-access-bar";
 
-const state = vi.hoisted(() => ({ items: [] as unknown[] }));
+const state = vi.hoisted(() => ({ items: [] as unknown[], sidebarOpen: true }));
 
 vi.mock("react-native", () => ({
   ScrollView: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
@@ -33,7 +33,7 @@ vi.mock("@/features/navigation/activity/hooks", () => ({
   useActivityCounts: () => ({ total: 0 }),
 }));
 vi.mock("@/components/sidebar/use-shared-apps-nav", () => ({
-  useSharedAppsNavState: () => ({ available: true, count: 0 }),
+  useSharedAppsNavState: () => ({ count: 0 }),
 }));
 vi.mock("@/components/sidebar/use-sidebar-nav-actions", () => ({
   useSidebarNavActions: () => ({
@@ -51,8 +51,12 @@ vi.mock("@/plugins/sidebar-items", () => ({
   ),
 }));
 vi.mock("@/stores/panel-store", () => ({
-  usePanelStore: (select: (s: { showMobileAgent: () => void }) => unknown) =>
-    select({ showMobileAgent: () => {} }),
+  usePanelStore: (
+    select: (s: { showMobileAgent: () => void; desktop: { agentListOpen: boolean } }) => unknown,
+  ) => select({ showMobileAgent: () => {}, desktop: { agentListOpen: state.sidebarOpen } }),
+}));
+vi.mock("./rail-expand-handle", () => ({
+  RailExpandHandle: () => <div data-testid="quick-access-expand-handle" />,
 }));
 vi.mock("@/usage/sidebar-item", () => ({
   useOpenSidebarUsage: () => () => {},
@@ -61,10 +65,15 @@ vi.mock("@/usage/sidebar-item", () => ({
 }));
 vi.mock("@/utils/desktop-window", () => ({ WindowChromeSafeArea: () => null }));
 vi.mock("./account-menu", () => ({ QuickAccessAccountMenu: () => null }));
-vi.mock("./computers-button", () => ({ QuickAccessComputers: () => null }));
+vi.mock("./computers-button", () => ({
+  QuickAccessComputers: () => <div data-testid="sidebar-hosts-trigger" />,
+}));
 vi.mock("./use-new-chat-route", () => ({ useNewChatRoute: () => "/new" }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  state.sidebarOpen = true;
+});
 
 test("the rail shows every visible plugin header item exactly once", () => {
   state.items = [
@@ -124,10 +133,28 @@ test("Home is the rail's only way to New Chat", () => {
   expect(screen.queryByTestId("sidebar-global-new-workspace")).toBeNull();
 });
 
-test("Shared Content has its icon while switched on, before anything is shared", () => {
+test("Shared has its icon while switched on, before anything is shared", () => {
   state.items = [
     { kind: "builtin", key: "shared-apps", id: "shared-apps", visible: true },
   ] satisfies unknown[] as SidebarNavItem<"header">[];
   render(<QuickAccessBar sidebarDocked />);
   expect(screen.getByTestId("sidebar-shared-apps")).toBeTruthy();
+});
+
+test("Computers leads the rail", () => {
+  state.items = [];
+  render(<QuickAccessBar sidebarDocked />);
+  const computers = screen.getByTestId("sidebar-hosts-trigger");
+  const home = screen.getByTestId("quick-access-home");
+  expect(computers.compareDocumentPosition(home)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+});
+
+test("only a collapsed sidebar leaves a drag edge on the rail", () => {
+  state.items = [];
+  render(<QuickAccessBar sidebarDocked />);
+  expect(screen.queryByTestId("quick-access-expand-handle")).toBeNull();
+  cleanup();
+  state.sidebarOpen = false;
+  render(<QuickAccessBar sidebarDocked={false} />);
+  expect(screen.getByTestId("quick-access-expand-handle")).toBeTruthy();
 });

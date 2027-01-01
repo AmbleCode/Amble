@@ -353,7 +353,7 @@ test("managed failures preserve only fixed quota/auth reasons recognized by the 
   const manager = {
     providerDefinitions: new Map([["copilot-fixture", { cliAccountSource: "copilot" }]]),
   };
-  const agent = { provider: "copilot-fixture", labels: { "lyre.keys.autoFailover": "true" } };
+  const agent = { provider: "copilot-fixture", labels: { "amble.keys.autoFailover": "true" } };
   for (const [reason, expected] of [
     ["429 rate limit", true],
     ["quota exceeded", true],

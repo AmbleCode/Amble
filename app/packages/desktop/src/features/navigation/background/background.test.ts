@@ -23,6 +23,17 @@ function registry(taken: readonly string[] = []) {
   };
 }
 
+describe("quick ask at a larger interface size", () => {
+  it("grows with the page and stays on the display", () => {
+    expect(quickAskBounds({ x: 0, y: 0, width: 800, height: 600 }, 1.5)).toEqual({
+      x: 0,
+      y: 200,
+      width: 800,
+      height: 192,
+    });
+  });
+});
+
 describe("quick ask shortcut", () => {
   it("accepts real shortcuts and refuses keys that typing could set off", () => {
     for (const keys of [defaultQuickAskShortcut("win32"), "Alt+Space", "Ctrl+Shift+\\", "F9"]) {

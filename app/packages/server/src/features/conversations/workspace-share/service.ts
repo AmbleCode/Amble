@@ -148,7 +148,7 @@ const KEEP_ENDED_MS = 30 * 24 * 60 * 60 * 1000;
 const SWEEP_MS = 15_000;
 const NOTICE_MS = 750;
 /** The label with which every updated client records that a chat tab was closed or reopened. */
-const VISIBILITY_LABEL = "lyre.chat.visibility";
+const VISIBILITY_LABEL = "amble.chat.visibility";
 
 function closesChat(labels: Record<string, string>): boolean {
   const raw = labels[VISIBILITY_LABEL];

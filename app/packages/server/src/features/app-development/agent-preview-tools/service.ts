@@ -14,6 +14,7 @@ import {
 } from "@getpaseo/protocol/native-preview-control";
 import type { AgentManager } from "../../../server/agent/agent-manager.js";
 import type { AgentWorkflowAccess } from "../../agent-session/agent-workflow-discovery/index.js";
+import { AgentPreviewUse } from "./use.js";
 import type { NativePreviewLease } from "../../mobile-viewer/client-preview/index.js";
 import type {
   createNativeWorkspaceHost,
@@ -47,6 +48,8 @@ export interface AgentPreviewServiceDependencies {
     }>
   >;
   logger?: { warn(fields: Record<string, unknown>, message: string): void };
+  /** The agent's current turn, or null when idle. Enables the card above its chat. */
+  turnId?(agentId: string): string | null;
 }
 
 export interface AgentPreviewCaller {
@@ -119,6 +122,22 @@ const LEASE_IDLE_MS = 5 * 60_000;
 /** The host holds eight previews in all; agents leave room for people. */
 const MAX_AGENT_PREVIEWS = 4;
 const ACTIVE_PHASES_DONE = new Set<NativePreviewState["phase"]>(["stopped", "failed"]);
+
+const REFUSED: Record<string, string> = {
+  "text-unsupported": "This preview cannot type that text.",
+  "text-too-long": "The text is too long to type at once.",
+  "text-no-field": "No text field has focus. Tap one first.",
+};
+
+/** An input the preview refused is acknowledged, not thrown, so it has to be read. */
+function assertAccepted(replies: readonly unknown[] | void): void {
+  for (const reply of replies ?? []) {
+    if (typeof reply !== "string") continue;
+    const { refused } = JSON.parse(reply) as { refused?: string };
+    if (refused)
+      throw new AgentPreviewError("preview_unsupported", REFUSED[refused] ?? "Input refused.");
+  }
+}
 
 const REASONS: Record<string, string> = {
   NATIVE_TARGET_DENIED: "The host refused this target for this workspace.",
@@ -271,6 +290,20 @@ export function createAgentPreviewService(deps: AgentPreviewServiceDependencies)
   let starts: Promise<unknown> = Promise.resolve();
 
   const ownedKey = (workspaceId: string, preview: string) => `${workspaceId}\0${preview}`;
+  const use = new AgentPreviewUse((agentId) => deps.turnId?.(agentId) ?? null);
+  /** Device names by workspace and target, learned from inspections. */
+  const labels = new Map<string, { label: string; platform: string }>();
+  const asked = new Set<string>();
+
+  /** Records what the agent drives, and learns the device's name once if nothing has named it. */
+  function note(admitted: Admitted, preview: string, targetId: string): void {
+    use.note(admitted.caller, { preview, targetId });
+    const key = ownedKey(admitted.caller.workspaceId, targetId);
+    if (!deps.turnId || labels.has(key) || asked.has(key)) return;
+    asked.add(key);
+    // Queued with starts, so naming a device never makes the agent's own start busy.
+    starts = starts.then(() => inventoryOf(admitted)).catch(() => {});
+  }
 
   async function admit(caller: AgentPreviewCaller, command: string): Promise<Admitted> {
     const identity = { agentId: caller.agentId, workspaceId: caller.workspaceId };
@@ -479,7 +512,7 @@ export function createAgentPreviewService(deps: AgentPreviewServiceDependencies)
       access.current?.("native-preview") === true &&
       deps.decide(identity, "preview_start").allowed &&
       (await access.authorize("native-preview"));
-    return factory.open({
+    const runtime = await factory.open({
       workspaceId: access.workspaceId,
       previewId,
       signal: controller.signal,
@@ -487,7 +520,11 @@ export function createAgentPreviewService(deps: AgentPreviewServiceDependencies)
       authorizedSetup: () => false,
       inactivityRoute: () => "local",
     });
+    runtimeWorkspaces.set(runtime, access.workspaceId);
+    return runtime;
   }
+
+  const runtimeWorkspaces = new WeakMap<NativePreviewWorkspaceControl, string>();
 
   function inspectionFlags() {
     const factory: NativePreviewControlFactory = deps.previews.factory;
@@ -506,7 +543,29 @@ export function createAgentPreviewService(deps: AgentPreviewServiceDependencies)
         REASONS[result.code] ?? "The project could not be inspected.",
         result.code,
       );
-    return InventorySchema.parse(result.inventory);
+    const inventory = InventorySchema.parse(result.inventory);
+    for (const target of inventory.targets)
+      labels.set(ownedKey(runtimeWorkspaces.get(runtime) ?? "", target.id), {
+        label: target.label,
+        platform: target.platform,
+      });
+    return inventory;
+  }
+
+  /** A short-lived control, only to read what this project can launch. */
+  async function inventoryOf(admitted: Admitted) {
+    const controller = new AbortController();
+    const runtime = await open(
+      admitted,
+      `agent-inspect-${randomBytes(4).toString("hex")}`,
+      controller,
+    );
+    try {
+      return await inspect(runtime);
+    } finally {
+      await runtime.dispose().catch(() => {});
+      controller.abort();
+    }
   }
 
   async function disposeOwned(key: string): Promise<void> {
@@ -627,6 +686,7 @@ export function createAgentPreviewService(deps: AgentPreviewServiceDependencies)
         controller,
       });
       kept = true;
+      note(admitted, previewId, target.id);
       return {
         preview: previewId,
         targetId: target.id,
@@ -658,20 +718,7 @@ export function createAgentPreviewService(deps: AgentPreviewServiceDependencies)
         .filter((service) => service.type !== "script")
         .map(webPreview);
       let inventory: z.infer<typeof InventorySchema> | undefined;
-      if (options.includeAvailable) {
-        const controller = new AbortController();
-        const runtime = await open(
-          admitted,
-          `agent-inspect-${randomBytes(4).toString("hex")}`,
-          controller,
-        );
-        try {
-          inventory = await inspect(runtime);
-        } finally {
-          await runtime.dispose().catch(() => {});
-          controller.abort();
-        }
-      }
+      if (options.includeAvailable) inventory = await inventoryOf(admitted);
       if (!admitted.current())
         throw new AgentPreviewError("preview_denied", "Authority changed while listing previews.");
       return {
@@ -729,6 +776,7 @@ export function createAgentPreviewService(deps: AgentPreviewServiceDependencies)
             result.code,
           );
         await disposeOwned(key);
+        use.forget(caller.agentId, preview);
       } catch (error) {
         throw failureFrom(error, "Stopping the preview");
       }
@@ -738,6 +786,7 @@ export function createAgentPreviewService(deps: AgentPreviewServiceDependencies)
       const admitted = await admit(caller, "preview_screenshot");
       try {
         const { held } = await lease(admitted, preview, "view");
+        note(admitted, preview, held.lease.targetId);
         const { width, height } = held.lease.viewport;
         const capture = (size: { width: number; height: number }) =>
           held.channel.captureFrame({
@@ -755,14 +804,15 @@ export function createAgentPreviewService(deps: AgentPreviewServiceDependencies)
           frame = await capture({ width: height, height: width });
         }
         held.lease.assertAuthorized("frame");
-        return {
+        const shot = {
           width: frame.width,
           height: frame.height,
           bytes: Buffer.from(
             frame.bytes instanceof ArrayBuffer ? new Uint8Array(frame.bytes) : frame.bytes,
           ),
-          current: admitted.current,
         };
+        use.picture(caller.agentId, preview, shot);
+        return { ...shot, current: admitted.current };
       } catch (error) {
         throw failureFrom(error, "Taking the screenshot");
       }
@@ -773,6 +823,7 @@ export function createAgentPreviewService(deps: AgentPreviewServiceDependencies)
       const admitted = await admit(caller, "preview_elements");
       try {
         const { held } = await lease(admitted, preview, "view");
+        note(admitted, preview, held.lease.targetId);
         const snapshot = await held.channel.describeScreen({ lease: held.lease });
         held.lease.assertAuthorized("frame");
         if (!admitted.current())
@@ -800,11 +851,21 @@ export function createAgentPreviewService(deps: AgentPreviewServiceDependencies)
     ): Promise<void> {
       const admitted = await admit(caller, command);
       try {
-        const { held } = await lease(admitted, preview, "control");
+        const { held, entry } = await lease(admitted, preview, "control");
+        note(admitted, preview, held.lease.targetId);
+        // A car's screen ignores everything else, which would read as success.
+        if (
+          entry.running?.targetId.endsWith("_carplay") &&
+          inputs.some((input) => input.kind !== "touch" && input.kind !== "swipe")
+        )
+          throw new AgentPreviewError(
+            "preview_unsupported",
+            "A CarPlay screen takes taps and swipes only.",
+          );
         for (const input of inputs) {
           if (caller.signal?.aborted || !admitted.current())
             throw new AgentPreviewError("preview_denied", "The input was cancelled or revoked.");
-          await held.channel.message({
+          const replies = await held.channel.message({
             lease: held.lease,
             raw: JSON.stringify({
               type: "lyre.native.input",
@@ -815,7 +876,9 @@ export function createAgentPreviewService(deps: AgentPreviewServiceDependencies)
               input,
             }),
           });
+          assertAccepted(replies);
         }
+        note(admitted, preview, held.lease.targetId);
       } catch (error) {
         // A refused channel message only says it was denied; keep what actually went wrong.
         if (!(error instanceof AgentPreviewError))
@@ -832,16 +895,30 @@ export function createAgentPreviewService(deps: AgentPreviewServiceDependencies)
       const matches = preview ? [await find(admitted, preview)] : await visible(admitted);
       if (!admitted.current())
         throw new AgentPreviewError("preview_denied", "Authority changed while reading logs.");
+      const [named] = matches;
+      // Reading one preview's logs is following its build or its run.
+      if (preview && named?.entry.state.targetId)
+        note(admitted, preview, named.entry.state.targetId);
       return matches.map(toLog);
+    },
+
+    /** The native preview this agent is driving now, named when the host knows the device. */
+    current(agentId: string) {
+      const used = use.current(agentId);
+      if (!used) return null;
+      const named = labels.get(ownedKey(used.workspaceId, used.targetId));
+      return { ...used, label: named?.label ?? null, platform: named?.platform ?? null };
     },
 
     /** The agent was closed or removed: its previews and leases end with it. */
     releaseAgent(agentId: string): Promise<void> {
+      use.forget(agentId);
       dropLeases((held) => held.agentId === agentId);
       return forget((item) => item.agentId === agentId);
     },
     /** The owner turned the tools off, or the host is shutting down. */
     releaseAll(): Promise<void> {
+      use.clear();
       dropLeases(() => true);
       return forget(() => true);
     },

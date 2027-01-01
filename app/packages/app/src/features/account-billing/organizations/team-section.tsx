@@ -22,9 +22,6 @@ import { canManagePeople, ROLE_LABELS, rolesFor } from "./policy";
 import { exchangeOrganization } from "./transport";
 import { useTeam, type OrganizationExchange } from "./use-team";
 
-const NOTE =
-  "A team is a list of people. Joining one gives nobody access to a computer, project or chat.";
-
 type Run = (command: OrganizationCommand) => Promise<boolean>;
 
 interface TeamProps {
@@ -75,7 +72,7 @@ export function TeamSection({
   return (
     <SettingsSection title="Team" testID="team-settings">
       <SettingsCard>
-        <SettingsRow label="About teams" hint={NOTE} error={error ?? undefined} />
+        {error ? <SettingsRow error={error} /> : null}
         {team && teamOptions.length > 1 ? (
           <SettingsSelect
             label="Showing"

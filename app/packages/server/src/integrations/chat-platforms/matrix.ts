@@ -15,9 +15,12 @@ import type { ChatKind } from "../../features/chat-agents/channel-agent/index.js
 
 /**
  * Matrix client-server API over long-poll /sync. Unencrypted rooms only: an
- * encrypted event is never decrypted and never reaches the agent. The sender and
+ * encrypted event is never decrypted and never reaches the agent; an approved sender is told once
+ * per room, and the status names it, so the silence is not mistaken for a fault. The sender and
  * room are authorised from event metadata before any message body is read.
  */
+const ENCRYPTED_NOTICE = "Amble cannot read encrypted messages. Use a room without encryption.";
+
 export const createMatrixTransport: ExtraPlatformFactory = (options, deps) => {
   const config = options.connection;
   const rawCredentials = config.credentials;
@@ -50,6 +53,10 @@ export const createMatrixTransport: ExtraPlatformFactory = (options, deps) => {
   const memberCounts = new Map<string, number>();
   /** Invites already answered, so a repeated invite is not joined twice. */
   const answeredInvites = new Set<string>();
+  /** Rooms already told that encrypted messages cannot be read. */
+  const encryptedRooms = new Set<string>();
+  const online = () =>
+    life.setState("online", encryptedRooms.size ? "CHANNEL_MATRIX_ENCRYPTED_ROOM" : undefined);
   const filter = (limit: number) =>
     encodeURIComponent(
       JSON.stringify({
@@ -60,7 +67,7 @@ export const createMatrixTransport: ExtraPlatformFactory = (options, deps) => {
           ephemeral: { types: [] },
           state: { types: [] },
           account_data: { types: [] },
-          timeline: { types: ["m.room.message", "m.reaction"], limit },
+          timeline: { types: ["m.room.message", "m.room.encrypted", "m.reaction"], limit },
         },
       }),
     );
@@ -196,6 +203,10 @@ export const createMatrixTransport: ExtraPlatformFactory = (options, deps) => {
       handleReaction(roomId, event);
       return;
     }
+    if (event.type === "m.room.encrypted") {
+      if (verdict === "admit") noteEncrypted(roomId);
+      return;
+    }
     // Authorise before the body is read. An unknown sender in a direct room gets only a code.
     if (event.type !== "m.room.message") return;
     if (verdict === "pair") {
@@ -246,6 +257,15 @@ export const createMatrixTransport: ExtraPlatformFactory = (options, deps) => {
         },
       },
       { present: presentApproval(roomId) },
+    );
+  }
+
+  function noteEncrypted(roomId: string) {
+    if (encryptedRooms.has(roomId) || encryptedRooms.size >= 500) return;
+    encryptedRooms.add(roomId);
+    online();
+    sendText(roomId, ENCRYPTED_NOTICE, signal).catch(() =>
+      options.onDiagnostic?.("CHANNEL_MATRIX_ENCRYPTED_ROOM"),
     );
   }
 
@@ -344,7 +364,7 @@ export const createMatrixTransport: ExtraPlatformFactory = (options, deps) => {
         if (pairing) handleUnlistedDirectRooms(joined);
         since = text(sync.next_batch, 1024) ?? since;
         backoff = 2_000;
-        life.setState("online");
+        online();
       } catch (error) {
         if (life.closed) return;
         if (error instanceof PlatformFailure && (error.status === 401 || error.status === 403)) {

@@ -14,15 +14,19 @@ function deviceFrom(targetLabel: string): string | undefined {
   )?.[1];
 }
 
-/** The hardware controls Apple's testing API can press on this device. */
+/** The hardware controls a preview can press on this device. */
 export function deviceControlsFor(targetLabel: string | undefined) {
-  const device = targetLabel ? deviceFrom(targetLabel) : undefined;
+  const wear = targetLabel?.startsWith("Wear OS") ?? false;
+  const android = wear || /^Android(?: emulator)? · /u.test(targetLabel ?? "");
+  const device = targetLabel && !android ? deviceFrom(targetLabel) : undefined;
   const watch = device?.startsWith("Apple Watch") ?? false;
   return {
     /** A car screen has no keyboard, rotation or hardware buttons. */
     car: / \/ CarPlay on [^/]+ \/ iOS [\d.]+$/u.test(targetLabel ?? ""),
-    watch,
-    home: Boolean(device) && !watch,
+    watch: watch || wear,
+    /** Two screens: it can be folded and unfolded. */
+    fold: device?.startsWith("iPhone Duo") ?? false,
+    home: android || (Boolean(device) && !watch),
     action: /^(?:iPhone (?:15 Pro|1[6-9]|Air|Duo)|Apple Watch Ultra)/u.test(device ?? ""),
   };
 }

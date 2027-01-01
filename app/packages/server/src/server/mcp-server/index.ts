@@ -1,4 +1,4 @@
-import { createServer, type IncomingMessage, type Server } from "node:http";
+import type { IncomingMessage } from "node:http";
 import { isIP } from "node:net";
 import { networkInterfaces } from "node:os";
 import type express from "express";
@@ -28,10 +28,17 @@ import {
 import { OAuthServer } from "./internal/oauth.js";
 import { isHttpsOrLoopback, knownOrigins, resolveRequestOrigin } from "./internal/origins.js";
 import { loadSigningKey, SigningKeyError } from "./internal/signing-key.js";
+import {
+  closeListener,
+  listenOnLoopback,
+  type LoopbackListenerState,
+} from "../loopback-listener.js";
 
 export { mcpServerSchema } from "./internal/schema.js";
 
 const TUNNEL_EXPOSURE_ID = "mcp-server";
+/** Fixed so a configured client keeps working across restarts. */
+const LOCAL_LISTENER_PORT = 6774;
 const WILDCARD_HOSTS = new Set(["0.0.0.0", "::", "[::]"]);
 const TUNNEL_REQUIRES_AUTH_MESSAGE = "Keep Bearer tokens or OAuth on while a tunnel is set.";
 /** Paths that serve MCP on the daemon port. */
@@ -86,11 +93,9 @@ export interface McpServerOptions {
   createMcpServer(permissions: readonly DaemonPermission[]): Promise<McpServer> | McpServer;
   logger: Logger;
   now?: () => Date;
+  /** Preferred port of the local listener used when the daemon has no TCP address. */
+  localPort?: number;
 }
-
-type TunnelListenerState =
-  | { kind: "stopped" }
-  | { kind: "listening"; server: Server; port: number };
 
 function firstHeader(req: IncomingMessage, name: string): string | undefined {
   const value = req.headers[name];
@@ -262,7 +267,8 @@ export class PaseoMcpServer {
   private active = false;
   /** The auth settings requests use. `reconcile` updates them once removed tunnels are closed. */
   private auth: McpServerAuth;
-  private tunnelListener: TunnelListenerState = { kind: "stopped" };
+  private tunnelListener: LoopbackListenerState = { kind: "stopped" };
+  private localListener: LoopbackListenerState = { kind: "stopped" };
   private tunnel: McpServerTunnelStatus | null = null;
   private readonly statusListeners = new Set<(status: McpServerStatus) => void>();
   private readonly accessListeners = new Set<(access: McpServerAccess) => void>();
@@ -316,6 +322,7 @@ export class PaseoMcpServer {
     await this.applying;
     await this.options.tunnels.close(TUNNEL_EXPOSURE_ID).catch(() => undefined);
     await this.closeTunnelListener();
+    await this.closeLocalListener();
     this.approvals.clear();
   }
 
@@ -468,7 +475,7 @@ export class PaseoMcpServer {
   /** The owner's address a request on the daemon port reached, for OAuth metadata. */
   private daemonOrigin(req: IncomingMessage): string | null {
     return resolveRequestOrigin(
-      knownOrigins({ daemon: this.options.getDaemonAddress(), publicUrl: this.publicUrl() }),
+      knownOrigins({ daemon: this.localAddress(), publicUrl: this.publicUrl() }),
       {
         host: firstHeader(req, "host"),
         forwardedHost: firstHeader(req, "x-forwarded-host"),
@@ -522,6 +529,7 @@ export class PaseoMcpServer {
     // not open yet, so a tunnel never serves requests under looser auth settings meant for local use.
     this.auth = nextAuth;
     this.active = enabled && !this.stopped;
+    await this.reconcileLocalListener();
 
     await this.reconcileTunnel({
       enabled: this.active,
@@ -539,6 +547,57 @@ export class PaseoMcpServer {
     this.emitStatus();
   }
 
+  /** The TCP address local clients use: the daemon's own, or else the local listener. */
+  private localAddress(): McpServerDaemonAddress | null {
+    const daemon = this.options.getDaemonAddress();
+    if (daemon) return daemon;
+    return this.localListener.kind === "listening"
+      ? { host: "127.0.0.1", port: this.localListener.port }
+      : null;
+  }
+
+  /**
+   * A desktop-managed daemon listens only on a pipe or Unix socket, which MCP clients cannot
+   * use. While enabled it gets a loopback-only listener serving just the MCP Server routes.
+   */
+  private async reconcileLocalListener(): Promise<void> {
+    if (!this.active || this.options.getDaemonAddress()) {
+      await this.closeLocalListener();
+      return;
+    }
+    if (this.localListener.kind === "listening") return;
+    const routes = createMcpServerRoutes(this.httpDependencies, {
+      mcpPaths: DAEMON_MCP_PATHS,
+      origin: (req) => this.daemonOrigin(req),
+    });
+    const app = createMcpServerTunnelListener((req, res, next) => {
+      // A web page can point its own name at 127.0.0.1, so only the owner's addresses answer.
+      if (!this.daemonOrigin(req)) {
+        res.status(421).json({ error: "misdirected_request" });
+        return;
+      }
+      routes(req, res, next);
+    });
+    const preferred = this.options.localPort ?? LOCAL_LISTENER_PORT;
+    try {
+      this.localListener = await listenOnLoopback(app, preferred).catch((error) => {
+        this.options.logger.warn(
+          { err: error, port: preferred },
+          "MCP Server local port is taken; using another",
+        );
+        return listenOnLoopback(app, 0);
+      });
+    } catch (error) {
+      this.options.logger.error({ err: error }, "MCP Server could not open its local listener");
+    }
+  }
+
+  private async closeLocalListener(): Promise<void> {
+    const listener = this.localListener;
+    this.localListener = { kind: "stopped" };
+    await closeListener(listener);
+  }
+
   private async startTunnelListener(): Promise<number> {
     // A tunnel may rewrite Host to the address it forwards to, so a request arriving here answers
     // as the tunnel whatever its headers say.
@@ -546,34 +605,19 @@ export class PaseoMcpServer {
       mcpPaths: ["/mcp"],
       origin: () => this.tunnelOrigin(),
     });
-    const server = createServer(createMcpServerTunnelListener(routes));
-    await new Promise<void>((resolve, reject) => {
-      server.once("error", reject);
-      server.listen(0, "127.0.0.1", () => {
-        server.off("error", reject);
-        resolve();
-      });
-    });
-    const address = server.address();
-    if (!address || typeof address === "string") {
-      server.closeAllConnections();
-      await new Promise<void>((resolve) => server.close(() => resolve()));
-      throw new Error("MCP Server tunnel listener did not expose a TCP port");
-    }
-    this.tunnelListener = { kind: "listening", server, port: address.port };
+    const listener = await listenOnLoopback(createMcpServerTunnelListener(routes), 0);
+    this.tunnelListener = listener;
     this.options.logger.info(
-      { host: "127.0.0.1", port: address.port },
+      { host: "127.0.0.1", port: listener.port },
       "MCP Server internal tunnel listener started",
     );
-    return address.port;
+    return listener.port;
   }
 
   private async closeTunnelListener(): Promise<void> {
     const listener = this.tunnelListener;
     this.tunnelListener = { kind: "stopped" };
-    if (listener.kind !== "listening") return;
-    listener.server.closeAllConnections();
-    await new Promise<void>((resolve) => listener.server.close(() => resolve()));
+    await closeListener(listener);
   }
 
   private async reconcileTunnel(input: {
@@ -720,7 +764,7 @@ export class PaseoMcpServer {
     if (publicUrl) add(`${publicUrl}/mcp`);
     const tunnelOrigin = this.tunnelOrigin();
     if (tunnelOrigin) add(`${tunnelOrigin}/mcp`);
-    const daemonAddress = this.options.getDaemonAddress();
+    const daemonAddress = this.localAddress();
     if (daemonAddress) {
       if (WILDCARD_HOSTS.has(daemonAddress.host)) {
         for (const address of lanAddresses()) {

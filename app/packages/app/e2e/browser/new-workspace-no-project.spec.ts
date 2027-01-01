@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { settleOnNewWorkspace } from "../support/helpers/settings";
 import { expect, test } from "../support/fixtures";
 import { gotoAppShell } from "../support/helpers/app";
 import { addConnectedHostAndReload } from "../support/helpers/hosts";
@@ -40,12 +41,14 @@ test.describe("Starting a workspace with no project", () => {
     project = null;
   });
 
-  test("starts from an empty Home, the No project '+', Ctrl+N and the Project picker", async ({
+  test("starts from an empty computer, the No project '+', Ctrl+N and the Project picker", async ({
     page,
   }) => {
     const first =
-      await test.step("With no project, Home is ready to send and the workspace lands under No project", async () => {
+      await test.step("With no project, New workspace is ready to send and the workspace lands under No project", async () => {
         await gotoAppShell(page);
+        // Home is Projects while there are no projects.
+        await settleOnNewWorkspace(page, buildNewWorkspaceRoute({ serverId: getServerId() }));
         await expectNewWorkspaceWithNoProject(page);
         const created = await sendNewWorkspacePrompt(page, "Sketch a parser");
         await expectInNoProjectGroup(page, created);

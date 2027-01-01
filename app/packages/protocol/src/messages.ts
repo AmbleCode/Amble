@@ -1,4 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import {
+  LanguageServiceRequestSchema,
+  LanguageServiceResponseSchema,
+} from "./language-services.js";
 import { PreviewPlanSchema } from "./preview-plan.js";
 import { ownerRouteServerInfoFields } from "./owner-route.js";
 import {
@@ -117,6 +121,10 @@ export {
   type NotificationPreferencesInput,
 } from "./notification-preferences.js";
 import { z } from "zod";
+import {
+  TranscriptSearchRequestMessageSchema,
+  TranscriptSearchResponseMessageSchema,
+} from "./transcript-search.js";
 import { HostAppsListRequestSchema, HostAppsListResponseSchema } from "./host-apps.js";
 import { defineSyncCollectionSchemas } from "./sync/schemas.js";
 import { TerminalActivitySchema } from "./terminal-activity.js";
@@ -125,7 +133,12 @@ import { AGENT_LIFECYCLE_STATUSES } from "./agent-lifecycle.js";
 import { MAX_EXPLICIT_AGENT_TITLE_CHARS } from "./agent-title-limits.js";
 import { AgentProviderSchema } from "./provider-manifest.js";
 import { HostPlatformSchema, type HostPlatform } from "./host-directory.js";
-import { ProviderPaseoToolsPolicySchema } from "./provider-config.js";
+import {
+  JsonWireValueSchema,
+  ProviderInstanceSettingsSnapshotSchema,
+  ProviderOverrideSchema,
+  ProviderPaseoToolsPolicySchema,
+} from "./provider-config.js";
 import { TOOL_CALL_ICON_NAMES } from "./agent-types.js";
 import { HostLimitPolicySchema } from "./limit-policy.js";
 import { WORKSPACE_LABEL_COLORS } from "./workspace-labels.js";
@@ -150,6 +163,7 @@ import {
   ScheduleListRequestSchema,
   ScheduleInspectRequestSchema,
   ScheduleLogsRequestSchema,
+  ScheduleResendNoticeRequestSchema,
   SchedulePauseRequestSchema,
   ScheduleResumeRequestSchema,
   ScheduleDeleteRequestSchema,
@@ -159,6 +173,7 @@ import {
   ScheduleListResponseSchema,
   ScheduleInspectResponseSchema,
   ScheduleLogsResponseSchema,
+  ScheduleResendNoticeResponseSchema,
   SchedulePauseResponseSchema,
   ScheduleResumeResponseSchema,
   ScheduleDeleteResponseSchema,
@@ -200,6 +215,10 @@ import {
   ComputerControlStopRequestSchema,
   ComputerControlStopResponseSchema,
 } from "./computer-control.js";
+import {
+  AgentPreviewActivityRequestSchema,
+  AgentPreviewActivityResponseSchema,
+} from "./agent-preview-activity.js";
 import {
   MessageReactionsChangedSchema,
   MessageReactionsGetRequestSchema,
@@ -756,6 +775,16 @@ const MutableDaemonProviderModelSchema = z
 
 const MutableDaemonProviderConfigSchema = z
   .object({
+    // What a provider copy's screen reads. Already validated as config before the host sends it.
+    ...ProviderOverrideSchema.pick({
+      extends: true,
+      label: true,
+      description: true,
+      command: true,
+      env: true,
+      instanceDir: true,
+      instanceSettings: true,
+    }).partial().shape,
     paseoTools: ProviderPaseoToolsPolicySchema.optional(),
     enabled: z.boolean().optional(),
     additionalModels: z.array(MutableDaemonProviderModelSchema).optional(),
@@ -870,6 +899,12 @@ const MutableRelayConfigSchema = z
     // COMPAT(relayProtectedSecurity): added in v0.13.0, keep optional while old daemons are supported.
     // When true the daemon admits only relay sessions that negotiated protected endpoint security.
     requireProtectedSecurity: z.boolean().optional(),
+    // COMPAT(relayControls): added in v0.2.10, optional while older daemons omit the addresses.
+    // Read-only here: `daemon.relay.set.request` changes them.
+    endpoint: z.string().optional(),
+    publicEndpoint: z.string().optional(),
+    useTls: z.boolean().optional(),
+    publicUseTls: z.boolean().optional(),
   })
   .passthrough();
 import { PreviewIdleSettingsSchema } from "./preview-idle.js";
@@ -953,6 +988,9 @@ export const MutableDaemonConfigSchema = z
     autoArchiveFinishedSubagents: z.boolean().optional(),
     // COMPAT(codeWarnings): added in 0.2.7. Absent hosts neither show nor receive the setting.
     codeWarnings: z.boolean().optional(),
+    // COMPAT(updateWhenIdle): added in 0.2.10. Presence advertises that the host can hold its
+    // update until no agent is working.
+    updateWhenIdle: z.boolean().optional(),
     // Absent on older hosts; presence advertises the scratch-file cleanup switch. Absent means off.
     cleanUpAgentScratchFiles: z.boolean().optional(),
     // COMPAT(agentReplyDelivery): added in 0.2.6. Presence advertises the setting; older hosts omit
@@ -974,6 +1012,12 @@ export const MutableDaemonConfigSchema = z
     // COMPAT(notifyActiveClientFirst): added in 0.2.7. Presence advertises the host setting;
     // absent hosts always notify every push device together.
     notifyActiveClientFirst: z.boolean().optional(),
+    // COMPAT(chatRecaps): added in 0.2.10. Presence advertises the host setting. Off by default:
+    // one small-model note after a finished turn, shown to people and never sent to the agent.
+    chatRecaps: z.boolean().optional(),
+    // COMPAT(autoCompactAtPercent): added in 0.2.10. Presence advertises the host setting; 0 leaves
+    // compaction to each provider's own defaults.
+    autoCompactAtPercent: z.number().int().min(0).max(95).optional(),
     // COMPAT(monthlyApiLimit): added in 0.3.x. Absent means no cap; null also clears it. The
     // host stops new turns once the calendar month's provider-reported cost reaches this amount.
     monthlyApiLimitUsd: z.number().min(0).max(1_000_000).nullable().optional(),
@@ -992,15 +1036,21 @@ export const MutableDaemonConfigSchema = z
     // COMPAT(idleRuntimeCleanupSetting): added in v0.13.0, keep optional while old daemons are supported.
     // Persisted host-wide value, applied live by the daemon.
     idleRuntimeCleanup: z.boolean().optional(),
+    // COMPAT(keepAgentsThroughRestart): added in v0.2.10, keep optional for older hosts.
+    keepAgentsThroughRestart: z.boolean().optional(),
     // COMPAT(restartRecovery): added in v0.14.0, keep optional for older hosts.
     resumeOnStartup: z.boolean().optional(),
     resumePrompt: z.string().optional(),
     appendSystemPrompt: z.string().default(""),
+    // COMPAT(defaultSystemPrompt): added in v0.23.0, optional while older daemons omit it.
+    defaultSystemPrompt: z.boolean().optional(),
     terminalProfiles: z.array(TerminalProfileSchema).optional(),
     agentProfiles: z.array(AgentProfileSchema).optional(),
     remoteDesktop: RemoteDesktopConfigSchema.optional(),
     // Optional presence advertises host-owned configurable preview inactivity.
     previewIdle: PreviewIdleSettingsSchema.optional(),
+    // Optional presence advertises that the host can take a preview Simulator's input.
+    previewSimulatorControl: z.boolean().optional(),
     skills: z.object({ selection: AgentSkillSelectionSchema.optional() }).optional(),
     orchestration: MutableOrchestrationConfigSchema.optional(),
     pluginsEnabled: z.boolean().optional(),
@@ -1050,6 +1100,7 @@ export const MutableDaemonConfigPatchSchema = z
     autoContextHandoff: z.boolean().optional(),
     autoArchiveFinishedSubagents: z.boolean().optional(),
     codeWarnings: z.boolean().optional(),
+    updateWhenIdle: z.boolean().optional(),
     // Absent on older hosts; presence advertises the scratch-file cleanup switch. Absent means off.
     cleanUpAgentScratchFiles: z.boolean().optional(),
     // COMPAT(agentReplyDelivery): added in 0.2.6. Presence advertises the setting; older hosts omit
@@ -1067,6 +1118,8 @@ export const MutableDaemonConfigPatchSchema = z
     idleChatUnloadAfterMinutes: z.number().int().min(0).max(1440).optional(),
     autoRestart: z.boolean().optional(),
     notifyActiveClientFirst: z.boolean().optional(),
+    chatRecaps: z.boolean().optional(),
+    autoCompactAtPercent: z.number().int().min(0).max(95).optional(),
     // COMPAT(monthlyApiLimit): added in 0.3.x; null clears the cap.
     monthlyApiLimitUsd: z.number().min(0).max(1_000_000).nullable().optional(),
     maxRunningAgents: z.number().int().min(0).max(1000).optional(),
@@ -1076,13 +1129,16 @@ export const MutableDaemonConfigPatchSchema = z
     worktreeKeepCount: z.number().int().positive().max(100_000).optional(),
     whenUsageRunsOut: HostLimitPolicySchema.optional(),
     idleRuntimeCleanup: z.boolean().optional(),
+    keepAgentsThroughRestart: z.boolean().optional(),
     resumeOnStartup: z.boolean().optional(),
     resumePrompt: z.string().optional(),
     appendSystemPrompt: z.string().optional(),
+    defaultSystemPrompt: z.boolean().optional(),
     terminalProfiles: z.array(TerminalProfileSchema).optional(),
     agentProfiles: z.array(AgentProfileSchema).optional(),
     remoteDesktop: RemoteDesktopConfigPatchSchema.optional(),
     previewIdle: PreviewIdleSettingsSchema.partial().optional(),
+    previewSimulatorControl: z.boolean().optional(),
     orchestration: OrchestrationConfigPatchSchema.optional(),
     pluginsEnabled: z.boolean().optional(),
     plugins: z.record(PluginIdSchema, PluginSourceSchema).optional(),
@@ -1111,7 +1167,6 @@ import type {
   ToolCallDetail,
   ToolCallTimelineItem,
   AgentUsage,
-  JsonValue,
 } from "./agent-types.js";
 import {
   FileTransferCommitRequestSchema,
@@ -1342,6 +1397,8 @@ import {
   ConnectorsAgentAppsResponseSchema,
   ConnectorsToolsRequestSchema,
   ConnectorsToolsResponseSchema,
+  ConnectorsAvailabilityRequestSchema,
+  ConnectorsAvailabilityResponseSchema,
 } from "./connectors.js";
 // COMPAT(omniroute): OmniRoute was removed 2026-11-25 (ADR-0246). Its previous-release messages
 // stay parseable (loosely) until 2027-06-01; no host answers them.
@@ -1755,6 +1812,10 @@ export {
   HostLockStateMessageSchema,
 } from "./host-session-rpc.js";
 
+// Markdown report export RPC (Amble-owned).
+import { ReportExportRequestSchema, ReportExportResponseSchema } from "./report-export.js";
+export { ReportExportRequestSchema, ReportExportResponseSchema } from "./report-export.js";
+
 // Archived workspace catalogue entries (Amble-owned).
 import { ArchivedWorkspaceEntrySchema } from "./archived-workspaces.js";
 export { ArchivedWorkspaceEntrySchema } from "./archived-workspaces.js";
@@ -1763,10 +1824,6 @@ export type { ArchivedWorkspaceEntry } from "./archived-workspaces.js";
 // Agent artifacts RPC pair (Amble-owned).
 import { ArtifactsRequestMessageSchema, ArtifactsResponseMessageSchema } from "./artifacts-rpc.js";
 export type { ArtifactsRequestMessage, ArtifactsResponseMessage } from "./artifacts-rpc.js";
-
-// WebSocket payloads have already crossed JSON serialization. Keeping this as
-// unknown avoids zod-aot's recursive z.json() object-codegen regression.
-const JsonWireValueSchema = z.unknown() as z.ZodType<JsonValue>;
 
 /** Plugin-owned data on an agent or workspace. Amble stores it and never reads a key. */
 const EntityMetadataSchema = z.record(z.string(), JsonWireValueSchema);
@@ -1920,6 +1977,9 @@ export const ProviderSnapshotEntrySchema = z.object({
   preferredDefault: z.boolean().optional(),
   launchWrap: z.boolean().optional(),
   shownModels: z.array(z.string()).optional(),
+  instanceSettings: ProviderInstanceSettingsSnapshotSchema.optional(),
+  signInCommand: z.string().optional(),
+  extends: z.string().optional(),
 });
 
 export const CompactProviderSnapshotModelSchema = AgentModelDefinitionSchema.omit({
@@ -2321,6 +2381,8 @@ export const AgentTimelineItemPayloadSchema: z.ZodType<AgentTimelineItem, unknow
     type: z.literal("notification"),
     level: z.enum(["info", "warning", "error"]),
     message: z.string(),
+    /** A matter the person can ask not to hear about again (bot.proactivity "mute"). */
+    nudgeId: z.string().optional(),
   }),
   z.object({
     type: z.literal("compaction"),
@@ -2462,6 +2524,14 @@ export const AgentBackgroundWorkSummarySchema = z.object({
 
 export type AgentBackgroundWorkSummary = z.infer<typeof AgentBackgroundWorkSummarySchema>;
 
+export const AgentRecapSchema = z.object({
+  goal: z.string(),
+  done: z.string(),
+  next: z.string().nullable(),
+  createdAt: z.string(),
+});
+export type AgentRecap = z.infer<typeof AgentRecapSchema>;
+
 export const AgentSnapshotPayloadSchema = z.object({
   id: z.string(),
   provider: AgentProviderSchema,
@@ -2504,6 +2574,8 @@ export const AgentSnapshotPayloadSchema = z.object({
   lastUsage: AgentUsageSchema.optional(),
   sessionMetrics: z.array(AgentMetricSchema).optional(),
   lastError: z.string().optional(),
+  /** A display-only note about the last finished turn. The agent never reads it. */
+  recap: AgentRecapSchema.optional(),
   title: z.string().nullable(),
   labels: z.record(z.string(), z.string()).default({}),
   metadata: EntityMetadataSchema.optional(),
@@ -2577,7 +2649,10 @@ export const VoiceAudioChunkMessageSchema = z.object({
   isLast: z.boolean(),
 });
 
-export const AbortRequestMessageSchema = z.object({ type: z.literal("abort_request") });
+export const AbortRequestMessageSchema = z.object({
+  type: z.literal("abort_request"),
+  speechOnly: z.boolean().optional(),
+});
 
 export const AudioPlayedMessageSchema = z.object({
   type: z.literal("audio_played"),
@@ -2801,6 +2876,10 @@ export const SetVoiceModeMessageSchema = z.object({
   agentId: z.string().optional(),
   requestId: z.string().optional(),
   voice: BotLiveVoiceSchema.optional(),
+  carPlay: z.boolean().optional(),
+  // COMPAT(carPlayVoiceApprovals): added 2026-12-31. Sent only to a host that advertises it;
+  // the host then reads a car call's pending request out. `allow` also lets voice approve once.
+  voiceApprovals: z.object({ allow: z.boolean() }).optional(),
 });
 
 // COMPAT(githubAttachmentKinds): legacy wire attachment retained when
@@ -3263,6 +3342,19 @@ export const WaitForFinishRequestSchema = z.object({
   timeoutMs: z.number().int().positive().optional(),
 });
 
+// Omitted settings keep their value. `endpoint: null` returns to the hosted relay and drops the
+// public address too; `publicEndpoint: null` makes other devices use `endpoint`.
+export const DaemonRelaySetRequestSchema = z.object({
+  type: z.literal("daemon.relay.set.request"),
+  requestId: z.string(),
+  enabled: z.boolean().optional(),
+  endpoint: z.string().nullable().optional(),
+  useTls: z.boolean().optional(),
+  publicEndpoint: z.string().nullable().optional(),
+  publicUseTls: z.boolean().nullable().optional(),
+  confirmed: z.boolean().optional(),
+});
+
 export const DaemonTailscaleSetRequestSchema = z.object({
   type: z.literal("daemon.tailscale.set.request"),
   requestId: z.string(),
@@ -3377,7 +3469,7 @@ export const PluginSourceInstallRequestSchema = z.object({
 // COMPAT(pluginAddonDownload): added in v0.2.0; remove the gate after 2027-11-02 once the
 // supported daemon floor advertises it. The host downloads one official, checksummed add-on
 // ZIP, extracts it into permanent storage, installs it and turns it on. The URLs must be the
-// release's own `amble-releases` download URLs; the host re-validates every field.
+// release's own `amble-plugins` download URLs; the host re-validates every field.
 export const PluginAddonInstallRequestSchema = z.object({
   type: z.literal("plugin.addon.install.request"),
   requestId: z.string(),
@@ -3825,6 +3917,15 @@ export const ProviderInstallationUpdateRequestMessageSchema = z.object({
 export const ProviderInstallationUpdateSubscribeRequestMessageSchema = z.object({
   type: z.literal("provider.installation.update.subscribe.request"),
   provider: AgentProviderSchema,
+  requestId: z.string(),
+});
+
+export const ProviderInstanceSecretsSetRequestMessageSchema = z.object({
+  type: z.literal("provider.instance.secrets.set.request"),
+  /** The provider instance ID. */
+  provider: AgentProviderSchema,
+  /** A string stores the secret for that field; null clears it. Keys left out are unchanged. */
+  secrets: z.record(z.string(), z.string().nullable()),
   requestId: z.string(),
 });
 
@@ -4676,12 +4777,16 @@ export const CheckoutMergeFromBaseRequestSchema = z.object({
 export const CheckoutPullRequestSchema = z.object({
   type: z.literal("checkout_pull_request"),
   cwd: z.string(),
+  // Rebase local commits onto the remote ones instead of merging.
+  rebase: z.boolean().optional(),
   requestId: z.string(),
 });
 
 export const CheckoutPushRequestSchema = z.object({
   type: z.literal("checkout_push_request"),
   cwd: z.string(),
+  // Replace the remote branch, but only when this branch has held everything in it.
+  forceWithLease: z.boolean().optional(),
   requestId: z.string(),
 });
 
@@ -5028,7 +5133,8 @@ export const CreatePaseoWorktreeRequestSchema = z.object({
   // checkoutSource shipped in v0.2.0-beta.1. Remove after 2027-01-17 once the
   // supported client floor is >= v0.2.0.
   githubPrNumber: z.number().int().positive().optional(),
-  // COMPAT(allowLowDisk): added 2026-12-18; retry after a low-disk refusal.
+  // COMPAT(allowLowDisk): added 2026-12-18; retry after a low-disk refusal. Hosts from 0.2.10 no
+  // longer refuse and ignore it.
   allowLowDisk: z.boolean().optional(),
   requestId: z.string(),
 });
@@ -5184,7 +5290,7 @@ export const WorkspaceCreateRequestSchema = z.object({
       // the supported client floor is >= v0.2.0.
       githubPrNumber: z.number().int().positive().optional(),
       worktreeSlug: z.string().optional(),
-      // COMPAT(allowLowDisk): added 2026-12-18; older hosts ignore the retry and refuse low disk.
+      // COMPAT(allowLowDisk): added 2026-12-18; only 0.2.8-0.2.9 hosts refuse low disk and read it.
       allowLowDisk: z.boolean().optional(),
     }),
   ]),
@@ -5520,6 +5626,14 @@ export const CreateTerminalRequestSchema = z.object({
   cwd: z.string(),
   workspaceId: z.string().optional(),
   name: z.string().optional(),
+  // The new terminal's id, chosen by the client so it can refer to the terminal before the host
+  // answers. Opaque; the charset keeps it safe in env vars, URLs and logs. Omitted by CLI/MCP/older
+  // clients, and the host picks one. A taken id is answered with error "terminal_id_in_use".
+  // Gate: server_info.features.terminalCreateWithId.
+  terminalId: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{1,256}$/)
+    .optional(),
   agentId: z.string().optional(),
   command: z.string().optional(),
   args: z.array(z.string()).optional(),
@@ -6141,6 +6255,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   AudioPlayedMessageSchema,
   FetchAgentsRequestMessageSchema,
   FetchAgentHistoryRequestMessageSchema,
+  TranscriptSearchRequestMessageSchema,
   FetchRecentProviderSessionsRequestMessageSchema,
   FetchWorkspacesRequestMessageSchema,
   FetchWorkspaceRequestMessageSchema,
@@ -6176,6 +6291,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   WaitForFinishRequestSchema,
   DaemonGetStatusRequestSchema,
   DaemonTailscaleSetRequestSchema,
+  DaemonRelaySetRequestSchema,
   DaemonGetPairingOfferRequestSchema,
   DaemonConfigReloadRequestSchema,
   DaemonAuthPasswordSetRequestSchema,
@@ -6245,6 +6361,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   ProviderInstallationCheckUpdatesRequestMessageSchema,
   ProviderInstallationUpdateRequestMessageSchema,
   ProviderInstallationUpdateSubscribeRequestMessageSchema,
+  ProviderInstanceSecretsSetRequestMessageSchema,
   ProviderUsageListRequestMessageSchema,
   UsageListReportsRequestMessageSchema,
   ComputerStatsGetRequestMessageSchema,
@@ -6347,8 +6464,10 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   FileSubscribeRequestSchema,
   FileUnsubscribeRequestSchema,
   FileWriteRequestSchema,
+  LanguageServiceRequestSchema,
   FileEntryCreateRequestSchema,
   FileImportRequestSchema,
+  ReportExportRequestSchema,
   FileEntryRenameRequestSchema,
   FileEntryDuplicateRequestSchema,
   FileEntryDeleteRequestSchema,
@@ -6401,6 +6520,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   ComputerControlGetRequestSchema,
   ComputerControlStopRequestSchema,
   ComputerControlPreviewRequestSchema,
+  AgentPreviewActivityRequestSchema,
   MessageReactionsGetRequestSchema,
   MessageReactionsSetRequestSchema,
   AgentFormDraftGetRequestSchema,
@@ -6411,6 +6531,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   ChatArtifactsDeleteRequestSchema,
   ScheduleInspectRequestSchema,
   ScheduleLogsRequestSchema,
+  ScheduleResendNoticeRequestSchema,
   SchedulePauseRequestSchema,
   ScheduleResumeRequestSchema,
   ScheduleDeleteRequestSchema,
@@ -6497,6 +6618,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   ConnectorsComposioRequestSchema,
   ConnectorsAgentAppsRequestSchema,
   ConnectorsToolsRequestSchema,
+  ConnectorsAvailabilityRequestSchema,
   McpAppsListRequestSchema,
   McpAppsReadRequestSchema,
   McpAppsCancelRequestSchema,
@@ -6612,6 +6734,7 @@ export const TranscriptionResultMessageSchema = z.object({
   type: z.literal("transcription_result"),
   payload: z.object({
     text: z.string(),
+    callCommand: z.enum(["stopSpeaking", "hangUp"]).optional(),
     language: z.string().optional(),
     duration: z.number().optional(),
     requestId: z.string(), // Echoed back from request for tracking
@@ -6625,7 +6748,7 @@ export const TranscriptionResultMessageSchema = z.object({
 
 export const VoiceInputStateMessageSchema = z.object({
   type: z.literal("voice_input_state"),
-  payload: z.object({ isSpeaking: z.boolean() }),
+  payload: z.object({ isSpeaking: z.boolean(), failed: z.boolean().optional() }),
 });
 
 export const DictationStreamAckMessageSchema = z.object({
@@ -6855,6 +6978,8 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(workspaceRequestReceipts): added in v0.8.0; remove gate after 2027-03-07.
         workspaceRequestReceipts: z.boolean().optional(),
         creationLifecycle: z.boolean().optional(),
+        // COMPAT(terminalCreateWithId): added in v0.23.0, remove gate after 2027-06-26.
+        terminalCreateWithId: z.boolean().optional(),
         // COMPAT(hubAgentRpc): added in v0.8.0; remove gate after 2027-03-05.
         hubAgentRpc: z.boolean().optional(),
         // COMPAT(toolPolicyEvaluation): added in v0.21.0; remove gate after 2027-06-08.
@@ -6882,6 +7007,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(nativePreviewDeviceInput): added 2026-12-10. The host accepts hardware
         // button and watch crown input; remove the gate after 2027-12-10.
         nativePreviewDeviceInput: z.boolean().optional(),
+        // COMPAT(nativePreviewFold): added 2026-12-30. The host can fold and unfold an iPhone Duo
+        // Simulator; remove the gate after 2027-12-30.
+        nativePreviewFold: z.boolean().optional(),
         nativePreviewIdle: z.boolean().optional(),
         nativePreviewLiveUpdates: z.boolean().optional(),
         // COMPAT(nativePreviewTabs): added 2026-10-01; retain legacy control until 2027-10-01.
@@ -7025,6 +7153,11 @@ export const ServerInfoStatusPayloadSchema = z
         // reuse flag only when this is set, so an older host never silently ignores them.
         // Remove after 2027-12-05.
         connectorOauthOptions: z.boolean().optional(),
+        // COMPAT(connectorAgentAvailability): added 2026-12-28. Owner-only per-agent connector
+        // availability switch enforced at launch and runtime tool calls.
+        connectorAgentAvailability: z.boolean().optional(),
+        // COMPAT(connectorMultiAccount): added 2026-12-28. Multiple accounts per connector.
+        connectorMultiAccount: z.boolean().optional(),
         // COMPAT(connectionsIncluded): added in 0.2.6. Whether the computer's plan lets agents use
         // Connections. Absent on older hosts, where clients read `hostTier`. Remove the fallback
         // after 2027-12-16.
@@ -7044,9 +7177,13 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(botHandoffNote): the synced one-line note on what to hand this Bot. Absent hosts
         // reject a bot carrying it, so the note stays on the device that wrote it.
         botHandoffNote: z.boolean().optional(),
+        // COMPAT(botExtrasSync): added in 0.2.10; the host keeps playbooks, presets, team
+        // instructions, earlier versions and saved messages. Absent hosts leave them on the device.
+        botExtrasSync: z.boolean().optional(),
         // COMPAT(botCallRules): the host keeps each Bot's "call me when" rules, offers `call_rules`
         // and reminds the Bot of them each turn.
         botCallRules: z.boolean().optional(),
+        botReportDelete: z.boolean().optional(),
         // COMPAT(permissionsManage): the host knows `permissions.manage`. Added in v0.2.7.
         permissionsManage: z.boolean().optional(),
         // COMPAT(desktopControl): the host knows `desktop.control`, so Remote Desktop viewing and
@@ -7104,6 +7241,8 @@ export const ServerInfoStatusPayloadSchema = z
         botSkillCompare: z.boolean().optional(),
         // Optional; absent hosts offer no proactivity setting.
         botProactivity: z.boolean().optional(),
+        // COMPAT(botRecentLooks): added in 0.2.10. A Bot's recent proactive looks can be listed.
+        botRecentLooks: z.boolean().optional(),
         // COMPAT(botCheckpoints, ADR-0319): optional; absent hosts keep no Bot file checkpoints.
         botCheckpoints: z.boolean().optional(),
         // COMPAT(botDailyCopies, ADR-0319): optional; absent hosts keep no daily Bot copies.
@@ -7145,6 +7284,10 @@ export const ServerInfoStatusPayloadSchema = z
         agentMemory: z.boolean().optional(),
         // COMPAT(botComputerErase): added in 0.2.9. The owner can erase one Bot's computer.
         botComputerErase: z.boolean().optional(),
+        // COMPAT(botComputerBrowserLog): added in 0.2.10. A Bot browser's console and network log.
+        botComputerBrowserLog: z.boolean().optional(),
+        // COMPAT(botComputerSignIns): added in 0.2.10. Sites a Bot's browser is signed in to.
+        botComputerSignIns: z.boolean().optional(),
         // COMPAT(botHostBrowser): optional; absent hosts offer no daemon-owned headless bot browser.
         botHostBrowser: z.boolean().optional(),
         botSpecialists: z.boolean().optional(),
@@ -7164,6 +7307,8 @@ export const ServerInfoStatusPayloadSchema = z
         botSourceRules: z.boolean().optional(),
         // COMPAT(botsWireNames): true on every 0.2.4 host; a client that does not see it sends the 0.2.3 names.
         botsWireNames: z.boolean().optional(),
+        // COMPAT(ambleWireNames): the host reads Amble message types.
+        ambleWireNames: z.boolean().optional(),
         scheduleAt: z.boolean().optional(),
         // COMPAT(scheduleAtReset): optional; true only when the host understands a one-time run
         // tied to a connection's usage window. Remove after 2027-12-05.
@@ -7182,6 +7327,10 @@ export const ServerInfoStatusPayloadSchema = z
         botHandoffRules: z.boolean().optional(),
         // COMPAT(Bot parity): never send these RPCs without the peer's individual flag.
         botRuntime: z.boolean().optional(),
+        // COMPAT(botPause): added in 0.2.10. One Bot can be paused on its own.
+        botPause: z.boolean().optional(),
+        // COMPAT(botNotifications): added in 0.2.10. A notification level for each Bot.
+        botNotifications: z.boolean().optional(),
         botLearning: z.boolean().optional(),
         botComputerActions: z.boolean().optional(),
         botResearch: z.boolean().optional(),
@@ -7210,6 +7359,8 @@ export const ServerInfoStatusPayloadSchema = z
         artifacts: z.boolean().optional(),
         // COMPAT(artifactPageData): absent hosts keep no page data and receive no data.* op; remove after 2027-06-01.
         artifactPageData: z.boolean().optional(),
+        // COMPAT(artifactKeptFiles): absent hosts receive no kept.* op; remove after 2027-06-30.
+        artifactKeptFiles: z.boolean().optional(),
         // COMPAT(worktreeRelationships): absent hosts receive no relationship request; remove after 2027-06-01.
         worktreeRelationships: z.boolean().optional(),
         // COMPAT(workspaceBoardCardActivity): absent hosts return planning-only cards; remove after 2027-06-30.
@@ -7438,7 +7589,12 @@ export const ServerInfoStatusPayloadSchema = z
         screenAsk: z.boolean().optional(),
         // COMPAT(screenAskFollowUp): added 2026-12-27; remove gate after 2027-12-27.
         screenAskFollowUp: z.boolean().optional(),
+        // COMPAT(screenAskEffort): added 2026-12-30; remove gate after 2027-12-30.
+        screenAskEffort: z.boolean().optional(),
         temporaryContainers: z.boolean().optional(),
+        // COMPAT(containersPlugin): added in 0.2.10. The Containers page comes from a plugin on this
+        // host. `temporaryContainers` stays for older apps. Remove once the host floor is >= 0.2.10.
+        containersPlugin: z.boolean().optional(),
         // COMPAT(dangerousCommandPolicy): added 2026-11-26 with ADR-0230's Settings switch;
         // remove the gate after 2027-05-26 once the supported host floor reports the policy.
         // Older hosts have no read/write RPC, so clients show no switch there.
@@ -7481,6 +7637,8 @@ export const ServerInfoStatusPayloadSchema = z
         // after 2027-05-13) is spelled apart here: Amble hosts have long used `providerInstallation`
         // for their managed install RPC, so a host that advertises only that has no inspection RPC.
         providerInstallationInspection: z.boolean().optional(),
+        // COMPAT(providerInstances): added in v0.23.0, remove gate after 2027-06-22.
+        providerInstances: z.boolean().optional(),
         // COMPAT(providersSnapshotCwd): added in v0.3.2, remove gate after 2027-02-10.
         providersSnapshotCwd: z.boolean().optional(),
         // COMPAT(directorySync): added in v0.3.x, remove gate after 2027-02-12.
@@ -7498,6 +7656,9 @@ export const ServerInfoStatusPayloadSchema = z
         workspaceBaseBranch: z.boolean().optional(),
         // COMPAT(checkoutWorktreeList): added after v0.16.2, remove gate after 2027-11-19.
         checkoutWorktreeList: z.boolean().optional(),
+        // COMPAT(checkoutRemoteOps): added in Amble 0.2.10, remove gate after 2027-06-30. An older
+        // host ignores the pull and push options, so clients hide those actions without this.
+        checkoutRemoteOps: z.boolean().optional(),
         // COMPAT(worktreeRefActions): added after v0.16.2, remove gate after 2027-11-19.
         // Hosts without it check out a change request even when asked to branch off it.
         worktreeRefActions: z.boolean().optional(),
@@ -7543,6 +7704,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(computerControlStop, ADR-0401): added in Amble 0.2.3, remove gate once the host
         // floor includes it. The host answers computer.control.* requests.
         computerControlStop: z.boolean().optional(),
+        // COMPAT(agentPreviewActivity): added in Amble 0.2.10, remove gate once the host floor
+        // includes it. The host answers agent.preview_activity.request.
+        agentPreviewActivity: z.boolean().optional(),
         // COMPAT(computerDesktopPreview): added in Amble 0.2.6, remove gate once the host floor
         // includes it. The host answers computer.control.preview.request.
         computerDesktopPreview: z.boolean().optional(),
@@ -7565,8 +7729,13 @@ export const ServerInfoStatusPayloadSchema = z
         chatArtifacts: z.boolean().optional(),
         // Amble: a live bot call speaks with the voice named in `set_voice_mode.voice`.
         botLiveVoice: z.boolean().optional(),
+        carPlayVoiceControls: z.boolean().optional(),
+        // COMPAT(carPlayVoiceApprovals): added 2026-12-31.
+        carPlayVoiceApprovals: z.boolean().optional(),
         // COMPAT(relayConfig): added in v0.2.6, remove gate after 2027-01-31.
         relayConfig: z.boolean().optional(),
+        // COMPAT(relayControls): added in v0.2.10, remove gate after 2027-06-30.
+        relayControls: z.boolean().optional(),
         // COMPAT(pushTokenRevocation): added in v0.3.2, remove gate after 2027-02-10.
         pushTokenRevocation: z.boolean().optional(),
         notificationPreferences: z.boolean().optional(),
@@ -7589,6 +7758,8 @@ export const ServerInfoStatusPayloadSchema = z
         agentNotificationPreferences: z.boolean().optional(),
         // COMPAT(pushNotificationPreferences): added in v0.18.0, remove gate after 2027-06-01.
         pushNotificationPreferences: z.boolean().optional(),
+        // COMPAT(pushNotificationHidePreviews): added in 0.2.10, remove gate after 2027-06-30.
+        pushNotificationHidePreviews: z.boolean().optional(),
         // COMPAT(pushAppBadge): added in v0.2.3, remove gate after 2027-05-28.
         pushAppBadge: z.boolean().optional(),
         // Amble 0.2.7: the app sends its picked notification sound with push registration.
@@ -7652,6 +7823,8 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(channelAgentWebhookChannels): Nextcloud Talk and Synology Chat on the existing
         // channel.agent pair; retain through 2027-11-25. Older clients receive neither connection.
         channelAgentWebhookChannels: z.boolean().optional(),
+        // COMPAT(channelAgentImessage): added in 0.2.10, iMessage through BlueBubbles; retain through 2027-12-30.
+        channelAgentImessage: z.boolean().optional(),
         // COMPAT(channelAgentAccessPolicy): ADR-0202 DM/group policy, pairing, bot guard; retain through 2027-05-24.
         channelAgentAccessPolicy: z.boolean().optional(),
         // COMPAT(channelAgentTelegramTopics): ADR-0205 owner create/rename of Telegram forum topics; retain through 2027-05-25.
@@ -7750,6 +7923,8 @@ export const ServerInfoStatusPayloadSchema = z
         idleRuntimeCleanupSetting: z.boolean().optional(),
         // COMPAT(restartRecovery): added in v0.14.0, remove gate after 2027-04-28.
         resumeOnStartupSetting: z.boolean().optional(),
+        // COMPAT(keepAgentsThroughRestart): added in v0.2.10, remove gate after 2027-07-01. Never set on Windows.
+        keepAgentsThroughRestartSetting: z.boolean().optional(),
         // COMPAT(metadataGenerationInstructions): added in v0.18.0, remove gate after 2027-06-01.
         metadataGenerationInstructions: z.boolean().optional(),
         // COMPAT(terminalRestoreModes): added in v0.1.81, remove gate after 2026-11-23.
@@ -7778,6 +7953,8 @@ export const ServerInfoStatusPayloadSchema = z
         agentTimelinePromptIndex: z.boolean().optional(),
         // COMPAT(agentHistorySearch): added in v0.3.0, remove gate after 2027-02-07.
         agentHistorySearch: z.boolean().optional(),
+        // COMPAT(transcriptSearch): added in v0.2.10, remove gate after 2027-06-29.
+        transcriptSearch: z.boolean().optional(),
         // COMPAT(checkoutRefresh): added in v0.1.86, remove gate after 2026-11-29.
         checkoutRefresh: z.boolean().optional(),
         // COMPAT(checkoutReadMetadata): added in Amble 0.1.8; retain old-peer fallback until 2027-04-16.
@@ -7955,9 +8132,13 @@ export const ServerInfoStatusPayloadSchema = z
         providerSubagentArchive: z.boolean().optional(),
         // COMPAT(fsEntryOps): added in v0.3.0, remove gate after 2027-02-08.
         fsEntryOps: z.boolean().optional(),
+        // COMPAT(languageServices): added in v0.2.10; editor language features. Hosts without it
+        // are never sent workspace.language.request. Retain through 2027-12-31.
+        languageServices: z.boolean().optional(),
         // COMPAT(fsEntryDuplicate): added in v0.3.0, remove gate after 2027-02-09.
         fsEntryDuplicate: z.boolean().optional(),
         localFileImport: z.boolean().optional(),
+        markdownReportExport: z.boolean().optional(),
         // COMPAT(filesSearch): added in v0.8.1, remove gate after 2027-03-16.
         filesSearch: z.boolean().optional(),
         // COMPAT(checkoutDiscardChanges): added in v0.3.0, remove gate after 2027-02-08.
@@ -7970,6 +8151,8 @@ export const ServerInfoStatusPayloadSchema = z
         agentProfiles: z.boolean().optional(),
         // COMPAT(agentConfigApply): added in v0.3.2, remove gate after 2027-02-11.
         agentConfigApply: z.boolean().optional(),
+        // COMPAT(defaultSystemPrompt): added in v0.23.0, remove gate after 2027-06-30.
+        defaultSystemPrompt: z.boolean().optional(),
         // COMPAT(mediaRelay): added for the Cloudflare Calls (WebRTC SFU)
         mediaRelay: z.boolean().optional(),
         connectedBuild: z.boolean().optional(),
@@ -9561,20 +9744,25 @@ export const AgentMarkUnreadResponseSchema = z.object({
   }),
 });
 
+export const AgentMessageDispositionSchema = z.enum(["turn_started", "out_of_band", "steered"]);
+export type AgentMessageDisposition = z.infer<typeof AgentMessageDispositionSchema>;
+
 export const SendAgentMessageResponseMessageSchema = z.object({
   type: z.literal("send_agent_message_response"),
   payload: z.object({
     requestId: z.string(),
     agentId: z.string(),
     accepted: z.boolean(),
+    /** How a dispatched message was delivered when it did not stay queued. */
+    disposition: AgentMessageDispositionSchema.optional(),
     deliveryStatus: z.literal("queued").optional(),
     // Ephemeral reply to a `/btw` side question. Never part of the agent timeline.
     sideAnswer: z.string().optional(),
     /** The queued message ID when admitted to the daemon queue. */
     messageId: z.string().optional(),
-    /** The behavior applied to a queued agent message. */
+    /** The behavior applied to an agent message. */
     activeTurnBehavior: AgentActiveTurnBehaviorSchema.optional(),
-    /** What happens to a queued agent message, and how the sender can change it. */
+    /** What happened to the message, and how the sender can change it. */
     guidance: z.string().optional(),
     error: z.string().nullable(),
   }),
@@ -9636,6 +9824,46 @@ export const DaemonTailscaleSetResponseSchema = z.object({
   }),
 });
 
+// COMPAT(relayControls): added in v0.2.10. Everything after `publicUseTls` is optional because
+// daemons without `features.relayControls` omit it.
+export const DaemonRelayStatusSchema = z.object({
+  enabled: z.boolean(),
+  endpoint: z.string(),
+  publicEndpoint: z.string(),
+  useTls: z.boolean(),
+  publicUseTls: z.boolean(),
+  requireProtectedSecurity: z.boolean().optional(),
+  isDefaultEndpoint: z.boolean().optional(),
+  // The daemon's own connection to the relay. It keeps retrying in "reconnecting" (the connection
+  // dropped) and in "error" (the latest attempt failed).
+  state: z.enum(["off", "connecting", "connected", "reconnecting", "error"]).optional(),
+  lastError: z.string().nullable().optional(),
+  // A launch override owns the setting. The source names it, like "AMBLE_RELAY_ENABLED" or
+  // "--no-relay". Each endpoint lock covers the address and its TLS setting together.
+  lockedBy: z.literal("launch").optional(),
+  lockedBySource: z.string().optional(),
+  endpointLockedBy: z.literal("launch").optional(),
+  endpointLockedBySource: z.string().optional(),
+  publicEndpointLockedBy: z.literal("launch").optional(),
+  publicEndpointLockedBySource: z.string().optional(),
+  // Web access is off on the host, so the relay stays off whatever `enabled` says.
+  blockedByWebAccess: z.boolean().optional(),
+  // Whether turning off or moving the relay would disconnect the source of this request.
+  disconnectsCurrentConnection: z.boolean().optional(),
+  connectedClientCount: z.number().int().nonnegative().optional(),
+});
+
+export const DaemonRelaySetResponseSchema = z.object({
+  type: z.literal("daemon.relay.set.response"),
+  payload: z.object({
+    requestId: z.string(),
+    // True when nothing changed because the request would disconnect clients and was not confirmed.
+    confirmationRequired: z.boolean(),
+    disconnectedSessionCount: z.number().int().nonnegative(),
+    relay: DaemonRelayStatusSchema,
+  }),
+});
+
 export const DaemonGetStatusResponseSchema = z.object({
   type: z.literal("daemon.get_status.response"),
   payload: z
@@ -9649,16 +9877,7 @@ export const DaemonGetStatusResponseSchema = z.object({
       listen: z.string().nullable(),
       tailscale: TailscaleStatusSchema.optional(),
       extraListeners: z.array(ExtraListenerStatusSchema).optional(),
-      relay: z
-        .object({
-          enabled: z.boolean(),
-          endpoint: z.string(),
-          publicEndpoint: z.string(),
-          useTls: z.boolean(),
-          publicUseTls: z.boolean(),
-        })
-        .nullable()
-        .optional(),
+      relay: DaemonRelayStatusSchema.nullable().optional(),
       providers: z.array(
         z.object({
           provider: z.string(),
@@ -11105,6 +11324,17 @@ export const ProviderInstallationUpdateSubscribeResponseMessageSchema = z.object
   }),
 });
 
+export const ProviderInstanceSecretsSetResponseMessageSchema = z.object({
+  type: z.literal("provider.instance.secrets.set.response"),
+  payload: z.object({
+    provider: AgentProviderSchema,
+    /** Whether each secret field has a stored value. Never a value. Null when `error` is set. */
+    secretStatus: z.record(z.string(), z.boolean()).nullable(),
+    error: z.string().nullable(),
+    requestId: z.string(),
+  }),
+});
+
 /**
  * Sent to `provider.installation.update.subscribe` owners when an update starts, reports output
  * or finishes. `output` holds only the entries new since the previous progress for `operation.id`.
@@ -11606,6 +11836,9 @@ export const DaemonUpdateResponseSchema = z.object({
     error: z.string().nullable(),
     previousVersion: z.string().nullable(),
     newVersion: z.string().nullable(),
+    // COMPAT(updateWhenIdle): added in 0.2.10. Nothing is installed yet; the host installs the
+    // update once its agents are idle. Older clients show `error`, which says the same.
+    queued: z.boolean().optional(),
   }),
 });
 
@@ -12361,6 +12594,7 @@ type SessionOutboundMessageOptions = [
   typeof AgentStatusMessageSchema,
   typeof FetchAgentsResponseMessageSchema,
   typeof FetchAgentHistoryResponseMessageSchema,
+  typeof TranscriptSearchResponseMessageSchema,
   typeof FetchRecentProviderSessionsResponseMessageSchema,
   typeof FetchWorkspacesResponseMessageSchema,
   typeof FetchWorkspaceResponseMessageSchema,
@@ -12420,6 +12654,7 @@ type SessionOutboundMessageOptions = [
   typeof SetVoiceModeResponseMessageSchema,
   typeof DaemonGetStatusResponseSchema,
   typeof DaemonTailscaleSetResponseSchema,
+  typeof DaemonRelaySetResponseSchema,
   typeof DaemonGetPairingOfferResponseSchema,
   typeof DaemonConfigReloadResponseSchema,
   typeof HubManagementDaemonConnectResponseSchema,
@@ -12504,8 +12739,10 @@ type SessionOutboundMessageOptions = [
   typeof FileSubscribeResponseSchema,
   typeof FileUnsubscribeResponseSchema,
   typeof FileWriteResponseSchema,
+  typeof LanguageServiceResponseSchema,
   typeof FileEntryCreateResponseSchema,
   typeof FileImportResponseSchema,
+  typeof ReportExportResponseSchema,
   typeof FileEntryRenameResponseSchema,
   typeof FileEntryDuplicateResponseSchema,
   typeof FileEntryDeleteResponseSchema,
@@ -12534,6 +12771,7 @@ type SessionOutboundMessageOptions = [
   typeof ProviderInstallationCheckUpdatesResponseMessageSchema,
   typeof ProviderInstallationUpdateResponseMessageSchema,
   typeof ProviderInstallationUpdateSubscribeResponseMessageSchema,
+  typeof ProviderInstanceSecretsSetResponseMessageSchema,
   typeof ProviderInstallationUpdateProgressMessageSchema,
   typeof ProviderInstallationUpdateClearedMessageSchema,
   typeof ProviderUsageListResponseMessageSchema,
@@ -12576,6 +12814,7 @@ type SessionOutboundMessageOptions = [
   typeof ComputerControlGetResponseSchema,
   typeof ComputerControlStopResponseSchema,
   typeof ComputerControlPreviewResponseSchema,
+  typeof AgentPreviewActivityResponseSchema,
   typeof MessageReactionsGetResponseSchema,
   typeof MessageReactionsSetResponseSchema,
   typeof AgentFormDraftGetResponseSchema,
@@ -12587,6 +12826,7 @@ type SessionOutboundMessageOptions = [
   typeof MessageReactionsChangedSchema,
   typeof ScheduleInspectResponseSchema,
   typeof ScheduleLogsResponseSchema,
+  typeof ScheduleResendNoticeResponseSchema,
   typeof SchedulePauseResponseSchema,
   typeof ScheduleResumeResponseSchema,
   typeof ScheduleDeleteResponseSchema,
@@ -12686,6 +12926,7 @@ type SessionOutboundMessageOptions = [
   typeof ConnectorsComposioResponseSchema,
   typeof ConnectorsAgentAppsResponseSchema,
   typeof ConnectorsToolsResponseSchema,
+  typeof ConnectorsAvailabilityResponseSchema,
   typeof McpAppsListResponseSchema,
   typeof McpAppsReadResponseSchema,
   typeof McpAppsCancelResponseSchema,
@@ -13072,6 +13313,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   AgentStatusMessageSchema,
   FetchAgentsResponseMessageSchema,
   FetchAgentHistoryResponseMessageSchema,
+  TranscriptSearchResponseMessageSchema,
   FetchRecentProviderSessionsResponseMessageSchema,
   FetchWorkspacesResponseMessageSchema,
   FetchWorkspaceResponseMessageSchema,
@@ -13131,6 +13373,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   SetVoiceModeResponseMessageSchema,
   DaemonGetStatusResponseSchema,
   DaemonTailscaleSetResponseSchema,
+  DaemonRelaySetResponseSchema,
   DaemonGetPairingOfferResponseSchema,
   DaemonConfigReloadResponseSchema,
   HubManagementDaemonConnectResponseSchema,
@@ -13215,8 +13458,10 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   FileSubscribeResponseSchema,
   FileUnsubscribeResponseSchema,
   FileWriteResponseSchema,
+  LanguageServiceResponseSchema,
   FileEntryCreateResponseSchema,
   FileImportResponseSchema,
+  ReportExportResponseSchema,
   FileEntryRenameResponseSchema,
   FileEntryDuplicateResponseSchema,
   FileEntryDeleteResponseSchema,
@@ -13245,6 +13490,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   ProviderInstallationCheckUpdatesResponseMessageSchema,
   ProviderInstallationUpdateResponseMessageSchema,
   ProviderInstallationUpdateSubscribeResponseMessageSchema,
+  ProviderInstanceSecretsSetResponseMessageSchema,
   ProviderInstallationUpdateProgressMessageSchema,
   ProviderInstallationUpdateClearedMessageSchema,
   ProviderUsageListResponseMessageSchema,
@@ -13287,6 +13533,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   ComputerControlGetResponseSchema,
   ComputerControlStopResponseSchema,
   ComputerControlPreviewResponseSchema,
+  AgentPreviewActivityResponseSchema,
   MessageReactionsGetResponseSchema,
   MessageReactionsSetResponseSchema,
   AgentFormDraftGetResponseSchema,
@@ -13298,6 +13545,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   MessageReactionsChangedSchema,
   ScheduleInspectResponseSchema,
   ScheduleLogsResponseSchema,
+  ScheduleResendNoticeResponseSchema,
   SchedulePauseResponseSchema,
   ScheduleResumeResponseSchema,
   ScheduleDeleteResponseSchema,
@@ -13397,6 +13645,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   ConnectorsComposioResponseSchema,
   ConnectorsAgentAppsResponseSchema,
   ConnectorsToolsResponseSchema,
+  ConnectorsAvailabilityResponseSchema,
   McpAppsListResponseSchema,
   McpAppsReadResponseSchema,
   McpAppsCancelResponseSchema,
@@ -13643,6 +13892,12 @@ export type ProviderDiagnosticResponseMessage = z.infer<
   typeof ProviderDiagnosticResponseMessageSchema
 >;
 export type ProviderInstallation = z.infer<typeof ProviderInstallationSchema>;
+export type ProviderInstanceSecretsSetRequestMessage = z.infer<
+  typeof ProviderInstanceSecretsSetRequestMessageSchema
+>;
+export type ProviderInstanceSecretsSetResponseMessage = z.infer<
+  typeof ProviderInstanceSecretsSetResponseMessageSchema
+>;
 export type ProviderInstallationInspection = z.infer<typeof ProviderInstallationInspectionSchema>;
 export type ProviderInstallationInspectResponseMessage = z.infer<
   typeof ProviderInstallationInspectResponseMessageSchema
@@ -14101,6 +14356,7 @@ export const WSHelloMessageSchema = z.object({
       [CLIENT_CAPS.timelineNotifications]: z.boolean().optional(),
       [CLIENT_CAPS.remoteModelLimitReached]: z.boolean().optional(),
       [CLIENT_CAPS.ambleProviderIds]: z.boolean().optional(),
+      [CLIENT_CAPS.ambleWireNames]: z.boolean().optional(),
       [CLIENT_CAPS.pluginTimelineItems]: z.boolean().optional(),
       [CLIENT_CAPS.timelineProviderSwitches]: z.boolean().optional(),
       [CLIENT_CAPS.usageNotFetched]: z.boolean().optional(),
@@ -14242,3 +14498,6 @@ export type WorkspaceScriptKeepRunningRequest = z.infer<
 >;
 export type TailscaleStatus = z.infer<typeof TailscaleStatusSchema>;
 export type DaemonTailscaleSetResponse = z.infer<typeof DaemonTailscaleSetResponseSchema>;
+export type DaemonRelayStatus = z.infer<typeof DaemonRelayStatusSchema>;
+export type DaemonRelaySetRequest = z.infer<typeof DaemonRelaySetRequestSchema>;
+export type DaemonRelaySetResponse = z.infer<typeof DaemonRelaySetResponseSchema>;

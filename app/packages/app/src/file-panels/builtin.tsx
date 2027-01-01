@@ -2,10 +2,18 @@
 import { useWorkspace, useFileUrl } from "@getpaseo/plugin/client";
 import type { BuiltinFilePanelProps } from "./panels";
 import { useCallback, useMemo, useState, type ReactElement } from "react";
+import { useTranslation } from "react-i18next";
 import { ScrollView, Text, View } from "react-native";
+import Images from "lucide-react-native/icons/images";
+import { resolveFilePreviewReadTarget } from "@/file-explorer/preview-target";
+import { FolderPictures } from "./image-folder";
 import { StyleSheet } from "react-native-unistyles";
 import { ZoomableImage } from "@/components/zoomable-viewport/image";
 import { useSessionStore } from "@/stores/session-store";
+import { useRetainedPanelActive } from "@/components/retained-panel";
+import { useAppVisible } from "@/hooks/use-app-visible";
+import { FILE_UPLOAD_MAX_BYTES } from "@/attachments/upload-limit";
+import { UploadAudioPlayer } from "@/features/agent-session/agent-artifacts/upload-audio-player";
 import { PdfFilePane } from "@/file-pane/pdf-preview";
 import { VideoFilePane } from "@/features/file-previews/local-video-preview/panel";
 import { FileReaderPane, FileReaderWithSource } from "@/features/file-previews/file-readers";
@@ -18,6 +26,7 @@ import { MarkdownPreviewFind } from "./markdown-preview/find";
 import { FileHtmlPreview } from "./html-preview";
 import { FilePanelLoading } from "./loading";
 import { FileMarkdownPreview } from "./markdown-preview";
+import { MarkdownExportMenu } from "./markdown-preview/export-menu";
 import { TextFilePanel, type TextFilePreviewProps } from "./source/panel";
 import type { RenderingFilePanel, SourceFilePanel } from "./catalog";
 
@@ -48,7 +57,7 @@ function SourcePanel(props: BuiltinFilePanelProps) {
 function MarkdownPanel(props: BuiltinFilePanelProps) {
   return (
     <QuoteAndAskTextPanel {...props}>
-      <TextFilePanel {...props} preview={MarkdownPreview} />
+      <TextFilePanel {...props} preview={MarkdownPreview} previewActions={MarkdownExportMenu} />
     </QuoteAndAskTextPanel>
   );
 }
@@ -93,11 +102,77 @@ function HtmlPreview({ text }: TextFilePreviewProps) {
   );
 }
 
-function ImagePanel({ file }: BuiltinFilePanelProps) {
+function ImagePanel({ file, params, workspaceId, host }: BuiltinFilePanelProps) {
+  const url = useFileUrl(file);
+  const { t } = useTranslation();
+  const workspaceRoot = useSessionStore(
+    (state) => state.sessions[host.id]?.workspaces.get(workspaceId)?.workspaceDirectory,
+  );
+  const target = useMemo(
+    () => resolveFilePreviewReadTarget({ path: params.path, workspaceRoot: workspaceRoot ?? "" }),
+    [params.path, workspaceRoot],
+  );
+  const [browsing, setBrowsing] = useState(false);
+  const stopBrowsing = useCallback(() => setBrowsing(false), []);
+  const actions = useMemo(
+    () => [
+      {
+        icon: Images,
+        label: t("Pictures in this folder"),
+        onPress: () => setBrowsing(true),
+        testID: "image-folder-pictures",
+      },
+    ],
+    [t],
+  );
+  if (url.status === "loading") return <FilePanelLoading />;
+  if (url.status === "error") return <FilePanelError message={url.error.message} />;
+  return (
+    <>
+      <ZoomableImage
+        uri={url.url}
+        actions={target ? actions : undefined}
+        testID="image-file-preview"
+      />
+      {browsing && target ? (
+        <FolderPictures
+          serverId={host.id}
+          cwd={target.cwd}
+          path={target.path}
+          onClose={stopBrowsing}
+        />
+      ) : null}
+    </>
+  );
+}
+
+/**
+ * Audio: the file's bytes over the session connection, played by the attachment player. The
+ * idea of a file-tab audio viewer is from WGeorgezzzz/paseo-media-studio (MIT); no code copied.
+ * Owner approved 2026-12-30.
+ */
+function AudioPanel({ file }: BuiltinFilePanelProps) {
+  const { t } = useTranslation();
+  // As with video, a hidden tab or app stops playback.
+  const isActive = useRetainedPanelActive();
+  const isVisible = useAppVisible();
+  if (!isActive || !isVisible) return null;
+  // The whole file is held in memory to play it.
+  if (file.size > FILE_UPLOAD_MAX_BYTES) {
+    return <FilePanelError message={t("panels.file.tooLargeToDisplay")} />;
+  }
+  return <AudioFile file={file} />;
+}
+
+function AudioFile({ file }: Pick<BuiltinFilePanelProps, "file">) {
   const url = useFileUrl(file);
   if (url.status === "loading") return <FilePanelLoading />;
   if (url.status === "error") return <FilePanelError message={url.error.message} />;
-  return <ZoomableImage uri={url.url} testID="image-file-preview" />;
+  return (
+    <View style={styles.centerState} testID="audio-file-preview">
+      <UploadAudioPlayer uri={url.url} />
+    </View>
+  );
 }
 
 /** PDF: Amble's pane reads and renders the bytes itself; they never enter the source editor. */
@@ -188,6 +263,7 @@ const components = {
   "builtin:image": ImagePanel,
   "builtin:pdf": PdfPanel,
   "builtin:video": VideoPanel,
+  "builtin:audio": AudioPanel,
   "builtin:office": DocumentReaderPanel,
   "builtin:apple": DocumentReaderPanel,
   "builtin:ebook": DocumentReaderPanel,

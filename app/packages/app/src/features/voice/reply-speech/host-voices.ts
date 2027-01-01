@@ -3,9 +3,8 @@ import { isOfficialOpenAiBaseUrl } from "@getpaseo/protocol/speech/openai-endpoi
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import {
   KOKORO_DEFAULT_MODEL_ID,
-  isEnglishVoice,
+  isSpokenByHost,
   kokoroVoicesFor,
-  needsPronunciationAddon,
 } from "@/features/voice/local-voice-options";
 import { encodeHostVoice } from "./host-voice";
 import type { DeviceVoice } from "./voices";
@@ -24,14 +23,18 @@ const OPENAI_VOICES = [
 ] as const;
 
 /**
- * Speaking voices on the computer a bot runs on, for the read-aloud picker: local Kokoro, plus
+ * Speaking voices on the computer a bot runs on, for the read-aloud picker: local Kokoro or Piper, plus
  * the OpenAI-compatible voices when Voice settings there use such a server with a saved key. Empty while the
  * host is unreachable or too old to synthesize. Voices whose script the host cannot pronounce
- * (Hindi, Japanese, Chinese) are left out.
+ * (Hindi, Japanese, and Chinese outside the Chinese model) are left out.
  */
 export function useHostKokoroVoices(serverId: string | null | undefined): DeviceVoice[] {
   const client = useHostRuntimeClient(serverId ?? "");
-  const [engines, setEngines] = useState<{ model: string; openai: boolean } | null>(null);
+  const [engines, setEngines] = useState<{
+    client: NonNullable<typeof client>;
+    model: string;
+    openai: boolean;
+  } | null>(null);
   useEffect(() => {
     setEngines(null);
     if (!client) return;
@@ -43,6 +46,7 @@ export function useHostKokoroVoices(serverId: string | null | undefined): Device
         const voiceMode = reply.features?.voiceMode;
         const tts = voiceMode?.tts;
         setEngines({
+          client,
           model: (tts?.provider === "local" && tts.model) || KOKORO_DEFAULT_MODEL_ID,
           // Needs a server other than OpenAI's, which no longer speaks, and a saved key.
           openai:
@@ -60,12 +64,12 @@ export function useHostKokoroVoices(serverId: string | null | undefined): Device
       cancelled = true;
     };
   }, [client]);
-  if (!engines) return [];
+  if (!engines || engines.client !== client) return [];
   const kokoro = kokoroVoicesFor(engines.model)
-    .filter((voice) => isEnglishVoice(voice) || needsPronunciationAddon(voice))
+    .filter(isSpokenByHost)
     .map((voice) => ({
       id: encodeHostVoice({ engine: "local", speakerId: voice.speakerId }),
-      label: `${voice.name} (Kokoro)`,
+      label: `${voice.name} (${voice.piper ? "Piper" : "Kokoro"})`,
       language: voice.language,
     }));
   if (!engines.openai) return kokoro;

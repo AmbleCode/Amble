@@ -94,7 +94,7 @@ afterEach(() => {
 });
 
 test.each([390, 960])(
-  "AGY catalog entry is searchable and adds the ACP profile at %ipx",
+  "catalog entry is searchable and adds the ACP profile at %ipx",
   async (width) => {
     await page.viewport(width, 760);
     const onInstall = vi.fn();
@@ -104,33 +104,40 @@ test.each([390, 960])(
         <ProviderCatalogList serverId="host" installingProviderId={null} onInstall={onInstall} />
       </div>,
     );
-    fireEvent.change(view.getByTestId("provider-catalog-search"), { target: { value: "AGY" } });
-    expect(view.getByText("Antigravity (AGY)")).toBeVisible();
+    fireEvent.change(view.getByTestId("provider-catalog-search"), {
+      target: { value: "Auggie CLI" },
+    });
+    expect(view.getByText("Auggie CLI")).toBeVisible();
     expect(onInstall).not.toHaveBeenCalled();
-    const add = view.getByTestId("install-provider-agy");
+    const add = view.getByTestId("install-provider-auggie");
     expect(add).toBeVisible();
     expect(add.getBoundingClientRect().right).toBeLessThanOrEqual(width + 1);
     expect(view.container.scrollWidth).toBeLessThanOrEqual(width + 1);
     await page.screenshot({
-      path: `../../../.vitest-screenshots/agy-catalog-${width}.png`,
+      path: `../../../.vitest-screenshots/auggie-catalog-${width}.png`,
       element: view.container,
     });
     fireEvent.click(add);
     expect(onInstall).toHaveBeenCalledOnce();
     expect(
-      buildAcpProviderConfigPatch(onInstall.mock.calls[0]![0]).providers?.["agy"],
-    ).toMatchObject({ extends: "acp", command: ["npx", "-y", "paseo-agy-acp@2.4.1"] });
+      buildAcpProviderConfigPatch(onInstall.mock.calls[0]![0]).providers?.["auggie"],
+    ).toMatchObject({
+      extends: "acp",
+      command: ["npx", "-y", "@augmentcode/auggie@0.36.0", "--acp"],
+    });
 
-    state.entries = [{ provider: "agy", enabled: true, status: "ready" } as ProviderSnapshotEntry];
+    state.entries = [
+      { provider: "auggie", enabled: true, status: "ready" } as ProviderSnapshotEntry,
+    ];
     view.rerender(
       <ProviderCatalogList
         serverId="host"
         installingProviderId={null}
         onInstall={onInstall}
-        search="AGY"
+        search="Auggie CLI"
       />,
     );
-    expect(view.queryByTestId("install-provider-agy")).toBeNull();
+    expect(view.queryByTestId("install-provider-auggie")).toBeNull();
     expect(onInstall).toHaveBeenCalledOnce();
   },
 );
@@ -161,8 +168,10 @@ for (const theme of ["light", "dark"] as const) {
       await expect
         .poll(() => dialog.getBoundingClientRect().width)
         .toBeLessThanOrEqual(cardWidth + 1);
-      fireEvent.change(view.getByTestId("provider-catalog-search"), { target: { value: "AGY" } });
-      const title = view.getByText("Antigravity (AGY)");
+      fireEvent.change(view.getByTestId("provider-catalog-search"), {
+        target: { value: "Auggie CLI" },
+      });
+      const title = view.getByText("Auggie CLI");
       await expect
         .poll(() => {
           const range = document.createRange();
@@ -170,11 +179,9 @@ for (const theme of ["light", "dark"] as const) {
           return range.getBoundingClientRect().right <= title.getBoundingClientRect().right + 1;
         })
         .toBe(true);
-      expect(view.getByText("2.4.1")).toBeVisible();
-      expect(
-        view.getByRole("link", { name: "Antigravity (AGY) install instructions" }),
-      ).toBeVisible();
-      const add = view.getByTestId("install-provider-agy");
+      expect(view.getByText("0.36.0")).toBeVisible();
+      expect(view.getByRole("link", { name: "Auggie CLI install instructions" })).toBeVisible();
+      const add = view.getByTestId("install-provider-auggie");
       expect(add.getBoundingClientRect().right).toBeLessThanOrEqual(
         dialog.getBoundingClientRect().right,
       );
@@ -195,14 +202,14 @@ for (const theme of ["light", "dark"] as const) {
         >
           <ProviderCatalogList
             serverId="host"
-            installingProviderId="agy"
+            installingProviderId="auggie"
             onInstall={onInstall}
-            search="AGY"
+            search="Auggie CLI"
           />
         </AdaptiveModalSheet>,
       );
-      expect(view.getByTestId("install-provider-agy")).toBeDisabled();
-      fireEvent.click(view.getByTestId("install-provider-agy"));
+      expect(view.getByTestId("install-provider-auggie")).toBeDisabled();
+      fireEvent.click(view.getByTestId("install-provider-auggie"));
       expect(onInstall).toHaveBeenCalledOnce();
     });
   }

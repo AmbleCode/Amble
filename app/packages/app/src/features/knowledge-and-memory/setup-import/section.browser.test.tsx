@@ -1,4 +1,5 @@
 import React from "react";
+import { strToU8, zipSync } from "fflate";
 import { cleanup, fireEvent, waitFor } from "@testing-library/react";
 import { renderWithRegistries as render } from "@/core-actions/testing";
 import { afterEach, expect, test, vi } from "vitest";
@@ -255,7 +256,7 @@ test("selected files update visible drafts before the exact reviewed payload is 
     },
     { fileName: "LICENSE", readBytes: async () => new TextEncoder().encode("MIT license") },
   ]);
-  fireEvent.click(view.getByText("Choose SKILL.md and companion files"));
+  fireEvent.click(view.getByText("Choose SKILL.md and companion files, or a .zip"));
   await waitFor(() =>
     expect((view.getByTestId("setup-import-content") as HTMLTextAreaElement).value).toBe(
       "Newly selected instructions",
@@ -275,6 +276,42 @@ test("selected files update visible drafts before the exact reviewed payload is 
       }),
     ),
   );
+});
+
+test("a chosen skill folder and a zip fill the draft with nested paths", async () => {
+  const { view } = await form("dark", false);
+  const skill = "---\nname: release-notes\ndescription: Notes.\n---\nWrite them.";
+  const value = (id: string) => (view.getByTestId(id) as HTMLTextAreaElement).value;
+  fireEvent.click(view.getByText("Back to draft"));
+  fireEvent.click(view.getByText("Choose a skill folder"));
+  const input = document.querySelector<HTMLInputElement>(
+    '[data-testid="setup-import-folder-input"]',
+  )!;
+  expect(input.webkitdirectory).toBe(true);
+  const transfer = new DataTransfer();
+  for (const [path, content] of [
+    ["release-notes/SKILL.md", skill],
+    ["release-notes/references/style.md", "Short."],
+  ]) {
+    const file = new File([content!], path!.split("/").pop()!);
+    Object.defineProperty(file, "webkitRelativePath", { value: path });
+    transfer.items.add(file);
+  }
+  // DataTransfer copies keep the object, and with it the folder path.
+  Object.defineProperty(input, "files", { value: Array.from(transfer.files) });
+  fireEvent.change(input);
+  await waitFor(() => expect(value("setup-import-namespace")).toBe("release-notes"));
+  expect(value("setup-import-content")).toBe(skill);
+  expect(value("setup-import-companions")).toContain("references/style.md");
+
+  const zipped = zipSync({ "other/SKILL.md": strToU8(skill.replace("release-notes", "other")) });
+  picker.pickFiles.mockResolvedValueOnce([
+    { fileName: "other.zip", readBytes: async () => zipped },
+  ]);
+  fireEvent.click(view.getByText("Choose SKILL.md and companion files, or a .zip"));
+  await waitFor(() => expect(value("setup-import-namespace")).toBe("other"));
+  expect(document.querySelector('[data-testid="setup-import-folder-input"]')).toBeNull();
+  await capture(view, "skill-archive-draft", false);
 });
 
 test("caller-owned reviewed draft survives form remount and still requires Preview and Apply", async () => {

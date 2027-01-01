@@ -57,13 +57,6 @@ function AppBadgeCard() {
         stackOnCompact
         testID="notification-app-badge"
       />
-      {mode === "off" ? null : (
-        <SettingsRow
-          label={t("appBadge.closed.title")}
-          hint={Platform.OS === "ios" ? t("appBadge.closed.ios") : t("appBadge.closed.android")}
-          testID="notification-app-badge-closed"
-        />
-      )}
       {mode !== "off" && shown === false ? (
         <SettingsRow
           label={t("appBadge.blocked.title")}

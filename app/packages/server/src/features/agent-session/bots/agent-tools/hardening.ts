@@ -25,6 +25,7 @@ import {
   type BotComputeRuntimePort,
   type BotPlacementService,
 } from "../bot-isolation/index.js";
+import { ambleGatesOff } from "../../../safety/amble-permissions/index.js";
 import { FileBotsRunAuditPersistence, BotsRunAuditService } from "../run-audit/index.js";
 import { BotCallRequestService } from "../call-request/index.js";
 import { writeUploadedFile } from "../../../../server/file-upload/index.js";
@@ -460,6 +461,7 @@ export function createChordsBotHardening(deps: ChordsBotHardeningDeps): ChordsBo
       maxPerRun: DEFAULT_BOT_HANDOFF_MAX_PER_RUN,
     }),
     authorize: deps.authorize,
+    unlimited: ambleGatesOff,
     async context(callerAgentId) {
       const scope = await scopedCaller(callerAgentId);
       if (!scope) return null;
@@ -641,11 +643,15 @@ export function createChordsBotHardening(deps: ChordsBotHardeningDeps): ChordsBo
       if (input.targetAgentId === input.askerAgentId) throw new BotHandoffError("BOT_HANDOFF_SELF");
       if (!scope.allowed.has(input.targetAgentId))
         throw new BotHandoffError("BOT_HANDOFF_TARGET_NOT_ALLOWED");
-      if (input.depth > maxDepth) throw new BotHandoffError("BOT_HANDOFF_DEPTH_EXCEEDED");
-      const admission = chain.admit(input.rootAgentId, input.targetAgentId, input.task, {
-        allowDuplicate: true,
-      });
-      if (admission.type === "refuse") throw new BotHandoffError(admission.code);
+      const unlimited = await ambleGatesOff(input.askerAgentId);
+      if (!unlimited && input.depth > maxDepth)
+        throw new BotHandoffError("BOT_HANDOFF_DEPTH_EXCEEDED");
+      const admission = unlimited
+        ? undefined
+        : chain.admit(input.rootAgentId, input.targetAgentId, input.task, {
+            allowDuplicate: true,
+          });
+      if (admission?.type === "refuse") throw new BotHandoffError(admission.code);
       const envelope: BotHandoffEnvelope = {
         askerAgentId: input.askerAgentId,
         askerName: input.askerName,
@@ -670,7 +676,7 @@ export function createChordsBotHardening(deps: ChordsBotHardeningDeps): ChordsBo
             assignments.delete(previousKey);
         }
       } catch {
-        admission.release();
+        admission?.release();
         await deps
           .announce(
             input.askerAgentId,

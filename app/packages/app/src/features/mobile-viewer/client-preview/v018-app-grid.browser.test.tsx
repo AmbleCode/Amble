@@ -7,10 +7,6 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { i18n } from "@/i18n/i18next";
 import { AppLibrary } from "./app-library";
 import { useAppLibraryPins, useAppLibraryRecents } from "./app-library-pins";
-import {
-  ViewerErrorHistorySection,
-  useErrorHistoryStore,
-} from "@/features/diagnostics/error-history";
 
 const fixture = vi.hoisted(() => ({ mode: "dark", scale: 1 }));
 vi.mock("@/constants/layout", async (importOriginal) => ({
@@ -87,7 +83,6 @@ beforeEach(async () => {
   fixture.scale = 1;
   useAppLibraryPins.setState({ pinnedConnectionIds: [] });
   useAppLibraryRecents.setState({ lastOpenedAt: {} });
-  useErrorHistoryStore.getState().clearAll();
   await i18n.changeLanguage("en");
 });
 afterEach(async () => {
@@ -124,7 +119,6 @@ async function mount(width: number, count: number, error: string | null = null) 
           onRefresh={vi.fn()}
           onManage={vi.fn()}
         />
-        <ViewerErrorHistorySection connections={connections} maxWidth={960} />
       </View>,
     ),
   );

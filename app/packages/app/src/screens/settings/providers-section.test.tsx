@@ -83,14 +83,42 @@ vi.mock("@/stores/session-store", () => ({
 }));
 
 // Only the row summary is used here; the rest of the module is the provider settings screens.
-vi.mock("@/provider-settings", () => vi.importActual("@/provider-settings/internal/row-summary"));
+// The modal's own steps and tabs have their own suite; here it shows the registry step's content.
+vi.mock("@/provider-settings", async () => {
+  const { AdaptiveModalSheet } = await import("@/components/adaptive-modal-sheet");
+  return {
+    ...(await vi.importActual<object>("@/provider-settings/internal/row-summary")),
+    ProviderCopiesSection: () => null,
+    AddProviderModal: ({
+      registry,
+      onClose,
+    }: {
+      registry: React.ReactNode;
+      onClose: () => void;
+    }) => (
+      <AdaptiveModalSheet
+        visible
+        header={{ title: "Add provider" }}
+        onClose={onClose}
+        testID="host-page-add-provider-card"
+      >
+        {registry}
+      </AdaptiveModalSheet>
+    ),
+  };
+});
+
+vi.mock("@/features/providers/ag-ui-settings", () => ({
+  useRemoteAgentsClient: () => null,
+  RemoteAgents: () => null,
+}));
 
 vi.mock("@/features/models/remote-models", () => ({
   RemoteModelsSection: () => <div data-testid="remote-models" />,
 }));
 
 vi.mock("@/features/providers/provider-setup", () => ({
-  LocalModelHelp: () => <button type="button">Set up a local model</button>,
+  useLocalModels: () => ({ open: () => {}, sheets: null }),
   ProviderSetupSheet: ({ provider }: { provider: string }) => (
     <div data-testid="setup-provider">{provider}</div>
   ),
@@ -907,7 +935,7 @@ describe("ProvidersSection", () => {
     },
   );
 
-  it("shows Local models with Providers and keeps Connections focused on model accounts", () => {
+  it("keeps Connections focused on model accounts", () => {
     act(() =>
       root?.render(
         <ToastApiProvider api={toastApi}>
@@ -915,9 +943,7 @@ describe("ProvidersSection", () => {
         </ToastApiProvider>,
       ),
     );
-    expect(container?.textContent).toContain("Set up a local model");
     act(() => root?.render(<ProviderConnectionsSection serverId="server-1" />));
-    expect(container?.textContent).not.toContain("Set up a local model");
     expect(container?.querySelector('[data-testid="direct-provider-connections"]')).not.toBeNull();
     expect(container?.querySelector('[data-testid="remote-models"]')).toBeNull();
     // The Routing gateway accounts left with the removed provider; managed-AI screening consent is retired.
@@ -926,21 +952,6 @@ describe("ProvidersSection", () => {
     expect(container?.querySelector('[data-testid="gateway-accounts-disclosure"]')).toBeNull();
     expect(container?.textContent).not.toContain("Manage gateway sign-ins, keys, endpoints");
     expect(container?.querySelector('[data-testid="routing-model-providers"]')).toBeNull();
-  });
-
-  it("keeps the profiles row and Local models in one card", () => {
-    act(() =>
-      root?.render(
-        <ToastApiProvider api={toastApi}>
-          <AgentSoftwareSection serverId="server-1">
-            <div data-testid="profiles-row" />
-          </AgentSoftwareSection>
-        </ToastApiProvider>,
-      ),
-    );
-    const card = container!.querySelector('[data-testid="host-page-provider-links"]')!;
-    expect(card.querySelector('[data-testid="profiles-row"]')).not.toBeNull();
-    expect(card.textContent).toContain("Set up a local model");
   });
 
   it("pauses direct provider connections when its parent Connections tab is hidden", () => {

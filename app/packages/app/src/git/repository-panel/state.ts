@@ -21,7 +21,7 @@ export const repositoryStateSchema = z
       .default("changes"),
     historyQuery: z.string().default(""),
     changesQuery: z.string().default(""),
-    historyScope: z.enum(["recent", "ahead"]).default("recent"),
+    historyScope: z.enum(["recent", "ahead", "graph"]).default("recent"),
     branchQuery: z.string().default(""),
     selectedCommitSha: z.string().nullable().default(null),
     gitToolsView: z.enum(["changes", "branches", "stashes", "more"]).default("branches"),

@@ -118,6 +118,8 @@ import {
 } from "@getpaseo/protocol/connection-offer";
 import { shouldUseDesktopDaemon } from "@/desktop/daemon/desktop-daemon";
 import { isWeb } from "@/constants/platform";
+import { isLocalPairingLink } from "@/features/pairing/invitation-link/local-link";
+import { parseOwnerLanInvitationLink } from "@/features/remote-routes/remote-access/owner-invitation";
 import {
   connectToDaemon,
   getConnectionAuthFailureReason,
@@ -771,7 +773,9 @@ function createDefaultDeps(): HostRuntimeControllerDeps {
               command !== "open_workflow" &&
               command !== "request_file_download" &&
               command !== "emulate_device" &&
-              command !== "probe_press",
+              command !== "probe_press" &&
+              command !== "sign_ins" &&
+              command !== "sign_out",
           ),
         },
       }
@@ -780,6 +784,7 @@ function createDefaultDeps(): HostRuntimeControllerDeps {
     [CLIENT_CAPS.pluginDictationAudio]: true,
     [CLIENT_CAPS.pluginTerminalAppearance]: true,
     [CLIENT_CAPS.pluginChords]: true,
+    [CLIENT_CAPS.pluginHostSidebar]: true,
     [CLIENT_CAPS.fileTransfer]: true,
     ...browserAutomationCapabilities,
     ...(supportsPeopleClient ? { [CLIENT_CAPS.teamsPeople]: true } : {}),
@@ -2435,7 +2440,7 @@ function connectionFromSavedOwnerOffer(offer: OwnerConnectionOffer): HostConnect
   };
 }
 // Modified by Amble: automatic local connection follows the isolated product default.
-import { DEFAULT_DAEMON_PORT } from "@getpaseo/protocol/daemon-endpoints";
+import { DEFAULT_DAEMON_PORT, relayRequiresPaidPlan } from "@getpaseo/protocol/daemon-endpoints";
 const LOCALHOST_FALLBACK_ENDPOINT = `localhost:${DEFAULT_DAEMON_PORT}`;
 const DEFAULT_LOCALHOST_BOOTSTRAP_TIMEOUT_MS = 2500;
 const DEFAULT_PASSWORD_SUBMIT_TIMEOUT_MS = 10_000;
@@ -3256,6 +3261,10 @@ export class HostRuntimeStore {
       invitation,
       label,
       enroll: () => ownerClient.enroll(invitation),
+    }).catch(async (error: unknown) => {
+      // The socket only reports that it closed; ask the relay whether the plan is the reason.
+      if (await relayRequiresPaidPlan(offer)) throw new Error("RELAY_PLAN_REQUIRED");
+      throw error;
     });
     // The owner offer carries no security mode, so a strict link's pin is applied here.
     if (offer.minimumSecurityMode === "protected") {
@@ -3293,7 +3302,15 @@ export class HostRuntimeStore {
     const previous = this.hosts.find((host) => host.serverId === serverId);
     try {
       await this.retireHostAuthority(serverId);
-      const enrolled = await input.enroll();
+      let enrolled: Awaited<ReturnType<HostEnrollmentInput["enroll"]>>;
+      try {
+        enrolled = await input.enroll();
+      } catch (error) {
+        // A refused or unanswered code issued nothing, so the saved credential is the one this
+        // computer already worked with. Keep the computer instead of forgetting it.
+        if (previous) await this.restoreRetiredHost(previous);
+        throw error;
+      }
       if (enrolled.serverId !== serverId || !equal(enrolled.offer, invitation.offer)) {
         throw new Error("OWNER_ENROLLMENT_HOST_MISMATCH");
       }
@@ -3464,6 +3481,12 @@ export class HostRuntimeStore {
     }
   }
 
+  private async restoreRetiredHost(previous: HostProfile): Promise<void> {
+    if (this.hosts.some((host) => host.serverId === previous.serverId)) return;
+    this.setHostsAndSync([...this.hosts, previous]);
+    await this.persistHosts();
+  }
+
   /** Stop every live controller and persisted authority for one host before re-enrollment. */
   private async retireHostAuthority(
     serverId: string,
@@ -3598,8 +3621,26 @@ export class HostRuntimeStore {
     label?: string,
     _password?: string,
   ): Promise<HostProfile> {
+    if (isLocalPairingLink(offerUrlOrFragment))
+      return this.enrollFromLocalLink(offerUrlOrFragment, label);
     const parsed = parseOfferConnectionUrl(offerUrlOrFragment);
     return this.upsertConnectionFromOffer(parsed.offer, label);
+  }
+
+  /** The local QR, from a scanner, the phone camera or a pasted link. */
+  private async enrollFromLocalLink(link: string, label?: string): Promise<HostProfile> {
+    const client = getOwnerEnrollmentClient();
+    if (!client) throw new Error("OWNER_NATIVE_CLIENT_REQUIRED");
+    const invitation = parseOwnerLanInvitationLink(link.trim());
+    const { serverId, daemonPublicKeyB64, endpoint } = invitation.offer;
+    await this.ensureRegistryLoaded();
+    const address = `${endpoint.address}:${endpoint.port}`;
+    const approved = await this.hostConfirmations.confirmLocalLink(
+      { serverId, daemonPublicKeyB64, address },
+      this.hosts,
+    );
+    if (!approved) throw new Error("PAIRING_CANCELLED");
+    return this.enrollHost({ invitation, label, enroll: () => client.enroll(invitation) });
   }
 
   getPendingHostConfirmation(): HostConfirmationRequest | null {
@@ -4790,6 +4831,19 @@ export function useHostRuntimeClient(serverId: string): DaemonClient | null {
     (onStoreChange) => store.subscribe(serverId, onStoreChange),
     () => store.getSnapshot(serverId)?.client ?? null,
     () => store.getSnapshot(serverId)?.client ?? null,
+  );
+}
+
+/** The route in use, without the re-render every latency probe causes on the whole snapshot. */
+export function useHostRuntimeActiveConnection(
+  serverId: string,
+): HostRuntimeSnapshot["activeConnection"] {
+  const store = useHostRuntimeStore();
+  const read = () => store.getSnapshot(serverId)?.activeConnection ?? null;
+  return useSyncExternalStore(
+    (onStoreChange) => store.subscribe(serverId, onStoreChange),
+    read,
+    read,
   );
 }
 

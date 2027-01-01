@@ -1,6 +1,11 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { nativeImage } from "electron";
 import { BrowserAutomationExecuteRequestSchema } from "@getpaseo/protocol/browser-automation/rpc-schemas";
+import {
+  belongsToSite,
+  cookieHost,
+  signedInSites,
+} from "@getpaseo/protocol/browser-automation/sign-ins";
 import type {
   BrowserAutomationConsoleLogEntry,
   BrowserAutomationDialogEvent,
@@ -120,6 +125,8 @@ interface BrowserAutomationWebContents extends ConsoleMessageEmitter {
   setBackgroundThrottling(allowed: boolean): void;
   sendInputEvent(event: IsolatedKeyboardInputEvent): void;
   insertText(text: string): Promise<void>;
+  /** The tab's profile session. */
+  readonly session?: SignInSession;
 }
 
 export function adaptWebContents(
@@ -159,6 +166,7 @@ export function adaptWebContents(
     insertText: (text) => contents.insertText(text),
     ...(options?.guardPointerFocus ? { guardPointerFocus: options.guardPointerFocus } : {}),
     getConsoleMessages: () => consoleMessagesByContentsId.get(contentsId) ?? [],
+    ...(contents.session ? { signIns: sessionSignIns(contents.session) } : {}),
     captureDialogs: (task) => dialogMonitor.capture(task),
     sendDebugCommand: (command: string, params?: Record<string, unknown>) =>
       cdpQueue.run(async () => {
@@ -167,6 +175,43 @@ export function adaptWebContents(
         }
         return contents.debugger.sendCommand(command, params ?? {});
       }),
+  };
+}
+
+interface SignInSession {
+  readonly cookies: {
+    get(filter: Record<string, never>): Promise<
+      Array<{
+        domain?: string;
+        name: string;
+        path?: string;
+        secure?: boolean;
+        httpOnly?: boolean;
+      }>
+    >;
+    remove(url: string, name: string): Promise<void>;
+  };
+  clearStorageData(options: { origin: string }): Promise<void>;
+}
+
+/** The sites of one profile session, and signing out of one of them. Names no cookie outward. */
+export function sessionSignIns(session: SignInSession): NonNullable<TabContents["signIns"]> {
+  return {
+    list: async () => signedInSites(await session.cookies.get({})),
+    signOut: async (site) => {
+      const hosts = new Set([site]);
+      for (const cookie of await session.cookies.get({})) {
+        const host = cookieHost(cookie.domain);
+        if (!belongsToSite(host, site)) continue;
+        hosts.add(host);
+        const scheme = cookie.secure ? "https" : "http";
+        await session.cookies.remove(`${scheme}://${host}${cookie.path ?? "/"}`, cookie.name);
+      }
+      for (const host of hosts) {
+        await session.clearStorageData({ origin: `https://${host}` });
+        await session.clearStorageData({ origin: `http://${host}` });
+      }
+    },
   };
 }
 

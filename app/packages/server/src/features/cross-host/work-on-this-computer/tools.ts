@@ -36,7 +36,7 @@ export function registerWorkOnThisComputerTools(
     broker: CrossHostComputerBroker;
     callerAgentId?: string;
     /** Asked on every call; false makes that computer ask whatever it has saved. */
-    ownerAgent?: () => boolean;
+    ownerAgent?: () => boolean | Promise<boolean>;
   },
 ): void {
   const { broker, callerAgentId } = port;
@@ -48,7 +48,7 @@ export function registerWorkOnThisComputerTools(
     try {
       const { result, label } = await broker.execute(computer, operation, {
         ...(callerAgentId ? { agentId: callerAgentId } : {}),
-        ownerAgent: port.ownerAgent?.() ?? true,
+        ownerAgent: (await port.ownerAgent?.()) ?? true,
         ...(context?.signal ? { signal: context.signal } : {}),
       });
       const text = describeResult(label, operation, result);

@@ -100,6 +100,18 @@ export const platforms = [
     guide: "https://open.dingtalk.com/document/orgapp/robot-overview",
   },
   {
+    id: "wecom",
+    value: "wecom",
+    label: "WeCom",
+    guide: "https://developer.work.weixin.qq.com/document/path/101463",
+  },
+  {
+    id: "qq",
+    value: "qq",
+    label: "QQ",
+    guide: "https://bot.q.qq.com/wiki/",
+  },
+  {
     id: "irc",
     value: "irc",
     label: "IRC",
@@ -116,6 +128,12 @@ export const platforms = [
     value: "synology-chat",
     label: "Synology Chat",
     guide: "https://kb.synology.com/en-us/DSM/help/Chat/chat_integration",
+  },
+  {
+    id: "imessage",
+    value: "imessage",
+    label: "iMessage",
+    guide: "https://docs.bluebubbles.app/",
   },
 ] as const;
 const platformMarks = {

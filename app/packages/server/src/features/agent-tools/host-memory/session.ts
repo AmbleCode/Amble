@@ -36,6 +36,9 @@ export class HostMemorySession {
       if (msg.type === "agent_memory.apply_change.request") {
         const { change } = msg;
         if (change.kind === "settings") await memory.updateSettings(change.settings);
+        else if (change.kind === "bot_settings")
+          await memory.forBot(change.botId).updateSwitches(change);
+        else if (change.kind === "undo") await memory.forBot(change.botId).undo(change.historyId);
         else {
           const store = change.botId ? memory.forBot(change.botId) : memory;
           if (change.kind === "write") await store.ownerWrite(change.target, change.operation);

@@ -4,6 +4,7 @@ import { i18n } from "@/i18n/i18next";
 import { botSettingsSentenceResources } from "@/i18n/resources/bot-settings-sentences";
 import { en as ambleEn } from "@/i18n/resources/en";
 import { es as ambleEs } from "@/i18n/resources/es";
+import { sharedInventoryEnglish } from "@/i18n/resources/shared-inventory";
 import { en } from "./locales/en";
 import { es, esDelta } from "./locales/es";
 import { mergeResources } from "./merge";
@@ -178,17 +179,61 @@ import { mergeResources } from "./merge";
 // Re-pinned for 0.2.9: the Help answer about Subagent replies now names Always steer.// Re-pinned for the late 0.2.9 changes after comparing all served catalogs key by key with
 // 3040fae6b: nothing was removed, and in every locale only the two font hints and the three
 // Proactive Bots placeholders changed. New strings are excluded below.
+// Re-pinned 2026-12-30 for 0.2.10: only the unused skill-library Hermes requirement note
+// was removed. Restoring that leaf alone reproduces every previous locale hash.
+// Re-pinned 2026-12-31 for all ten locales on the 0.2.10 release tree, compared key by key with
+// main. The only removals are the Generative UI strings, the retired "Needs Hermes Agent" hint,
+// settingsTabs.openPermissions and the old label of the active-device notification setting. The
+// nine changed strings are reviewed wording of merged features; no translation was lost.
+// Re-pinned 2026-12-31: error codes were removed from six invitation and shared-app sentences in
+// phoneAudit, in all ten locales. No other served string changed.
+// Re-pinned 2026-12-31: the trigger chooser subtitle was shortened to one sentence in all ten locales.
+// Re-pinned 2026-12-31 after comparing all served catalogs key by key with 7d2bb1503d, which
+// reproduced every previous pin. Only the Daemon settings page wording (79319494c4: "host" now
+// says "daemon" or "computer" in the restart, update and update-when-idle text) and the skills card
+// title, now "Tools & prompts" (75b4bb9fd8), changed. The three added bar strings are listed below.
+// No other served string changed beyond the error codes above.
+// Re-pinned 2026-12-31 for all ten locales after the information-only settings text was removed
+// (owner request): the Preview viewer compatibility row, the Bots on Cloud note and the two
+// notification explanations. Only those six strings were deleted; nothing was added or changed.
+// Re-pinned 2026-12-31 after the Previews screen was removed, compared key by key with the release
+// head, which reproduced every previous pin. Removed in all ten locales:
+// workspace.header.actions.previews and the localApps keys only the removed app chooser used.
+// productNavigation.workspaceTools.back now says "Back to tools" in every locale but uk.
+// Both changes meet here. Also since the text-removal pins, compared the same way: the device access
+// and hosted connector merges added 15 strings (deviceAccess, hostedConnector) and reworded the two
+// preset hints, in all ten locales. Nothing of theirs was removed.
+// Re-pinned 2027-01-01 for all ten locales, compared key by key with the previous pins' tree. Removed:
+// the 70 settings.diagnostics.errorHistory strings (Recent issues was removed). Added:
+// hostedConnector.tunnelTarget, the local app and local owner connection names and hints, and the
+// German voice language. builtInTools.section now says "Tabs", since footer rows are listed apart.
+// Re-pinned 2027-01-01 after the built-in connector tunnels, compared key by key with the previous
+// pins' tree. Nothing was removed. Added: the tunnel strings of hostedConnector, whose internet line
+// says what the sign-in page shows, the provider add-kind and custom command strings, and the private
+// address confirmation. Reworded: four agUiSettings lines, the wrong password and pair device lines.
+// Re-pinned 2027-01-01 for all ten locales: the devices "Ways to connect" heading now reads "Add a
+// connection". The same re-pin picks up strings merged by #1128, #1140 and #1147 after the previous one.
+// Re-pinned 2027-01-01 after the Community tab was folded away, compared key by key with the previous
+// pins' tree. Removed: settings.explore.directory and the gallery community tab and empty strings.
+// Added: the gallery community badge, and in uk the private address confirmation that was missing.
+// Both re-pins above meet here. The only other difference from the release fixes' tree is the seven
+// connector tunnel strings in hostedConnector.
+// Re-pinned 2027-01-01 for all ten locales: the built-in Git history tab was removed, so its title,
+// its off notice and the "Tabs" settings heading are gone. The branch graph strings added to the
+// GitHub panel are excluded below. Only the built-in tools strings changed.
+// Merged with the current release: the only difference from its tree is again the seven connector
+// tunnel strings in hostedConnector.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "a9194eed5cb4e12a5da74e9bcf65295f866fcbaa3ed0d85c4c04df22515703fe",
-  en: "8408dcad176fb22a646342ffe428e45d75e0e39ef754540a70f9372e2abad4c8",
-  es: "593b7ba3d923a9523a3e25dcf90e5b8c11d6640439d4738826a99ffcfa2f3205",
-  fr: "39b44a0c2d54480044fed9afd36d055214507250ff74b744e84c9732dd37aa29",
-  ja: "1a0504a8ff12543659963a7944f3ce99dd43829d87430d438133f96e5833a5ca",
-  ko: "66b872d16940ddfa009c6fcf76055b4545f4560666036dcc4d5cfdcbb585282f",
-  "pt-BR": "658bfc6c20e308aa5c6b99de15db485a5b19f3d6e7cc050e584d1c8f67030ab1",
-  ru: "0fffbd4cba366d1d3250a0299908b5d64ce9782d8481ac3a60e30ca66c6de058",
-  "zh-CN": "484d1831bfdbf7d531a4584c945985d3dadd2601e6acc30f477a6332dc3074ad",
-  uk: "24cfc8b0b816376bd7639de90db0e0d2c4faf3effc8d91067ee6f2211e096aed",
+  ar: "84a8d7e9ca2a5fecb992d1ccdd50bf9edf5a88bbd3acb3f816a59887e2596e87",
+  en: "7e5718b8639f30860e4c6c8e28f4c6bbea2a4a4ce68b6eb647b6f282e843bc5e",
+  es: "467061066ce1d6b2c24dec9fe0c5b8fa9b6d0f16d8d3d9e720e57603d225279e",
+  fr: "99db7e36d0e40460b2ae648f8f73bd6b9bca720305ca15f40f4c1844a750672f",
+  ja: "02ecb9ceb9666f0df34998689b20fbaf7c60332881113c7ba72e072b2c07ef6f",
+  ko: "301cbcc3f2d8a8e2e05bba18af0f62c64dc279f841b9ccd26a3176bec7050953",
+  "pt-BR": "c5e6cc8856bcddade3a9fa48e30cd1388772873f283f5475527493c3ffaa95ff",
+  ru: "28b07c8b014a86ae867f17eeca2934ed95ed7709ed7f6328199d9df6816f8953",
+  "zh-CN": "3944f6b1f52e4ae0e4815a8cbbe46556f5b59e0724a7cf37b50d1b5896d3b5a0",
+  uk: "5a6b2112b4c444ee4e9ad143dc7d6f88a991c6ca1d28322455f0932f1bb33a71",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -213,10 +258,21 @@ const UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY = [
 
 // Amble namespaces added after the snapshot was taken. They are removed before hashing too.
 const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
+  // The Windows Firewall line in Add a device.
+  "phoneAccess",
+  "settings.general.bangCommands",
+  // The Shared page inventory was added after the snapshot, with English fallback.
+  "sharedInventory",
+  // The voice settings line that stands in for a variable with the old product name.
+  "settings.voice.setByEnvironment",
+  // The number of available plugin updates on Explore's Installed tab.
+  "settings.explore.installedUpdates",
   // New Settings tab headings are covered by settings-tabs-resources.test.ts.
   "settingsTabs",
   // Given a translation when settings search started finding the spending limit.
   "builtInTools.replyCosts.limitTitle",
+  // The GitHub panel's branch graph and commit checkout.
+  "builtInTools.branchGraph",
   // Settings pages added after the snapshot: MCP Server, its tunnels, and Simulators.
   "mcpServer",
   "simulators",
@@ -227,6 +283,10 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "remoteDesktopAgentVoice",
   // The button that reorders the sidebar's bottom icon row.
   "quickAccess.reorderIcons",
+  // Added with the choice of what stays on the sidebar bar, present in all ten locales.
+  "quickAccess.customizeBar",
+  "quickAccess.customizeBarHint",
+  "quickAccess.showOnBar",
   // Added with the late 0.2.9 changes: Bot correction rules and skill comparison, the context
   // handoff switch, the speech server fields and the commit-during-conflict reason.
   "botsCorrections",
@@ -307,6 +367,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "panels.file.filePanels.builtin.ebook",
   // Added with the Files-tab archive reader panel.
   "panels.file.filePanels.builtin.archive",
+  // Added with the Files-tab audio player.
+  "panels.file.filePanels.builtin.audio",
   // Added with the 0.2.5 integration: Amble Cloud usage, the recovered-database notice, browser agent
   // access, the recent-workspace switcher, remote sign-in help, the Play/App Store tool requirement
   // messages and a few single labels. Reviewed additions; no existing string was lost.
@@ -380,6 +442,7 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   // Added with the active-device-first push timing setting, present in all ten locales.
   "settings.notifications.activeDeviceFirst",
   "subagents.parent.parentOnComputer",
+  "subagents.waitingForYou",
   // Added with the Devices access, password and details screens, the password-protected pairing
   // line, and the reworded phone share messages. Devices > connected was reworded from "clients".
   "devices.access",
@@ -390,6 +453,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "devices.connected",
   "pairing.device.passwordProtected",
   "phoneAudit.share.appsUnreachable",
+  // Added with the slow-load note in the Share dialogs, present in all ten locales.
+  "phoneAudit.share.slowLoading",
   "phoneAudit.share.projectUnavailable",
   "phoneAudit.share.projectsUnreachable",
   // The memory page no longer carries its long info line; its removal changes every pin, so the
@@ -511,7 +576,6 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "botsPersonMemory.importUse",
   "botsPersonMemory.noMatch",
   "botsPersonMemory.search",
-  "composer.attachments.showPastedText",
   "elevatedInput.appliesNow",
   "elevatedInput.approveCode",
   "elevatedInput.approveTitle",
@@ -595,8 +659,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   // Added with the VPN row in Ways to connect.
   "phoneAudit.connect.ownVpn",
   "phoneAudit.connect.ownVpnHint",
-  // Added with the Generative UI card switches in Appearance settings, present in all ten locales.
-  "generativeUiCards",
+  // Added with Search messages in Amble history, present in all ten locales.
+  "transcriptSearch",
   // Added with the taken-over Bot browser and its take-over switch, present in all ten locales.
   "botsComputerPane.settings.takeoverTitle",
   "botsComputerPane.settings.takeoverHint",
@@ -628,8 +692,6 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "settings.host.tools.groups.bots.title",
   "settings.host.tools.groups.crossHost.hint",
   "settings.host.tools.groups.crossHost.title",
-  "settings.host.tools.groups.genui.hint",
-  "settings.host.tools.groups.genui.title",
   "settings.host.tools.groups.publishing.hint",
   "settings.host.tools.groups.publishing.title",
   "settings.host.tools.groups.remoteDesktop.hint",
@@ -716,6 +778,18 @@ describe("Amble i18n overlay", () => {
   ])("heads the %s New workspace screen with its full name", async (locale, heading) => {
     await i18n.loadLanguages(locale);
     expect(i18n.getResource(locale, "translation", "newWorkspace.title")).toBe(heading);
+  });
+
+  it("serves Shared inventory copy in English and falls back for other locales", async () => {
+    await i18n.loadLanguages(["en", "es"]);
+    expect(i18n.getResource("en", "translation", "sharedInventory")).toEqual(
+      sharedInventoryEnglish,
+    );
+
+    const translate = i18n.getFixedT("es");
+    expect(translate("sharedInventory.received")).toBe(sharedInventoryEnglish.received);
+    expect(translate("sharedInventory.teamMembers", { count: 1 })).toBe("1 team member");
+    expect(translate("sharedInventory.teamMembers", { count: 2 })).toBe("2 team members");
   });
 
   it("keeps base keys and lets Amble win on conflicts", () => {

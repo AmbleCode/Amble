@@ -230,3 +230,22 @@ describe("browser keyboard policy", () => {
     ).toBe(false);
   });
 });
+
+describe("page shortcuts", () => {
+  test("keeps find and page zoom with the browser tab", () => {
+    const press = (key: string, shift = false) =>
+      classifyBrowserReservedShortcut(
+        { type: "keyDown", key, shift, control: true, meta: false, alt: false },
+        { isMac: false },
+      );
+
+    expect(["f", "=", "+", "-", "0"].map((key) => press(key))).toEqual([
+      "find",
+      "zoom-in",
+      "zoom-in",
+      "zoom-out",
+      "zoom-reset",
+    ]);
+    expect(press("f", true)).toBeNull();
+  });
+});

@@ -5,6 +5,8 @@ import { createSystemIosCaptureOperations } from "./ios-capture-system.js";
 import { createIosCaptureAdapter } from "./ios-capture.js";
 import type { CarPlayScreen } from "./carplay.js";
 import type { ServeSim } from "./serve-sim.js";
+import { duoPoseOf, isDuo, type DuoPose } from "./duo.js";
+import type { SimulatorControl } from "./simulator-control.js";
 import {
   preferHelperFrames,
   type XCTestElementSource,
@@ -21,7 +23,7 @@ import {
   type IosSimulatorOwner,
 } from "./ios-adapter.js";
 import { createSystemIosPreviewProcessOwner } from "./ios-process.js";
-import { createSystemIosSimulatorTarget } from "./ios-target.js";
+import { createSystemIosSimulatorTarget, type IosSystemSimulatorTarget } from "./ios-target.js";
 import { resolveNativeArtifactLocation } from "./artifact-path.js";
 import type { NativePreviewResolvedTarget } from "./channel.js";
 import type { NativeProjectTarget } from "./types.js";
@@ -45,6 +47,8 @@ export interface PreparedIosInput {
 
 /** Implementations must be target-scoped; this feature does not provide a generic iOS input path. */
 export interface IosInputTarget {
+  /** An iPhone Duo, whose two screens take touches separately and which can be folded. */
+  foldable?: boolean;
   /** Which simulator the input helper is built for; iPhone and iPad when absent. */
   platform?: "ios" | "watchos";
   simulatorId: string;
@@ -86,6 +90,8 @@ export interface SystemIosPreviewSelection {
   carPlay?: CarPlayScreen;
   /** Live video from the simulator's framebuffer, where the host has serve-sim. */
   serveSim?: ServeSim;
+  /** Takes the Simulator's input back from Device Hub when the person allows it. */
+  simulatorControl?: SimulatorControl;
   artifactRoot: string;
   bundleJavaScript?: boolean;
   scratchRoot: string;
@@ -173,6 +179,38 @@ async function prepareSelectedInput(options: SystemIosPreviewSelection, target: 
   return options.inputBridge.prepare?.(target).catch(() => undefined);
 }
 
+// How often a gesture also asks whether Device Hub has taken the input since.
+const CONTROL_CHECK_MS = 2_000;
+const SHUTDOWN_CHECK_MS = 10_000;
+
+/**
+ * A car's screen has its own input, a Duo's goes through a guest helper Device Hub does not block,
+ * and without serve-sim there is no direct input to keep.
+ */
+function directControl(options: SystemIosPreviewSelection): SimulatorControl | undefined {
+  const own = options.carPlay || isDuo(options.deviceType);
+  return options.serveSim && !own ? options.simulatorControl : undefined;
+}
+
+/** The first event of an action, never the middle of a drag. */
+function startsGesture(envelope: unknown): boolean {
+  const input = (envelope as { input?: { kind?: string; action?: string } }).input;
+  return input !== undefined && (input.kind !== "touch" || input.action === "down");
+}
+
+async function openDevelopmentServer(
+  options: SystemIosPreviewSelection,
+  simulatorId: string,
+  signal: AbortSignal,
+): Promise<void> {
+  const result = await runNativeCommand(
+    "xcrun",
+    ["simctl", "openurl", simulatorId, options.developmentServerUrl!],
+    { cwd: options.projectRoot, env: options.env, signal, timeoutMs: 15000 },
+  );
+  if (result.exitCode !== 0) throw new Error("NATIVE_PREVIEW_FAILED");
+}
+
 function rotate(screen: { width: number; height: number }, envelope: unknown): void {
   const { input } = envelope as { input?: { kind?: string; value?: string } };
   if (input?.kind !== "orientation") return;
@@ -180,6 +218,29 @@ function rotate(screen: { width: number; height: number }, envelope: unknown): v
   if ((input.value === "landscape") === width > height) return;
   screen.width = height;
   screen.height = width;
+}
+
+function foldTo(envelope: unknown): DuoPose | undefined {
+  const { input } = envelope as { input?: { kind?: string; value?: string } };
+  if (input?.kind !== "fold") return undefined;
+  return input.value === "open" ? "open" : "folded";
+}
+
+/**
+ * Behind the home screen the helper keeps picturing the screen it last saw the app on, so after a
+ * fold its frame of the dark one is dropped and `simctl` pictures the lit one instead.
+ */
+function framesOfScreen(
+  frames: XCTestFrameSource | undefined,
+  folded: () => DuoPose | undefined,
+): XCTestFrameSource | undefined {
+  if (!frames) return undefined;
+  return async (signal) => {
+    const bytes = await frames(signal);
+    const wanted = folded();
+    if (!bytes || !wanted) return bytes;
+    return duoPoseOf(pngViewport(bytes)) === wanted ? bytes : undefined;
+  };
 }
 
 /** Composes the host-owned iOS build, simulator, capture and target-scoped input seams. */
@@ -310,6 +371,10 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
     heldLease = await target.owner.acquire(simulatorId, { signal, timeoutMs });
     reportStep({ step: "boot", phase: "succeeded" });
     assertAllowed(options, signal);
+    // Before the app is installed and launched: taking control closes running apps.
+    const control = directControl(options);
+    if (control) await control.take(simulatorId, signal);
+    assertAllowed(options, signal);
     let consumed = false;
     const simulatorOwner: IosSimulatorOwner = {
       acquire: async (targetSimulatorId, acquireOptions) => {
@@ -387,17 +452,7 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
     if (options.developmentServerUrl) {
       assertAllowed(options, signal);
       if (!(await target.verifyOwnedTarget(signal))) throw new Error("NATIVE_TARGET_DENIED");
-      const result = await runNativeCommand(
-        "xcrun",
-        ["simctl", "openurl", simulatorId, options.developmentServerUrl],
-        {
-          cwd: options.projectRoot,
-          env: options.env,
-          signal,
-          timeoutMs: 15000,
-        },
-      );
-      if (result.exitCode !== 0) throw new Error("NATIVE_PREVIEW_FAILED");
+      await openDevelopmentServer(options, simulatorId, signal);
     }
     buildPending = false;
     assertAllowed(options, signal);
@@ -481,6 +536,28 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
       if (options.inputBridge.isPrepared(handleNow) === false)
         throw new Error("IOS_XCTEST_HELPER_UNAVAILABLE");
     };
+    const foldable = isDuo(options.deviceType);
+    /** The screen last asked for by a fold; undefined until someone folds. */
+    let foldedTo: DuoPose | undefined;
+    let controlCheckedAt = Date.now();
+    let takingBack: Promise<void> | undefined;
+    /** Device Hub can take the input while a preview is open: take it back and reopen the app. */
+    const keepControl = async (): Promise<void> => {
+      if (!control || (!takingBack && Date.now() - controlCheckedAt < CONTROL_CHECK_MS)) return;
+      takingBack ??= (async () => {
+        if (!(await control.take(simulatorId, signal))) return;
+        // The restart ended the app and every input connection to the old daemon.
+        await Promise.allSettled([...bridges.values()].map((bridge) => bridge.dispose()));
+        const operation = { signal, timeoutMs: Math.min(timeoutMs, 60_000) };
+        const launched = await heldLease!.launch(adapterSession!.bundleId, operation);
+        if (launched.exitCode !== 0) throw new Error("NATIVE_PREVIEW_FAILED");
+        if (options.developmentServerUrl) await openDevelopmentServer(options, simulatorId, signal);
+      })().finally(() => {
+        controlCheckedAt = Date.now();
+        takingBack = undefined;
+      });
+      await takingBack;
+    };
     const getBridge = async (session: NativeInteractionSession) => {
       const existing = bridges.get(session);
       if (existing) return existing.pending;
@@ -490,6 +567,7 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
       const startInput = () =>
         inputFactory.start({
           ...inputTargetHandle(),
+          ...(foldable ? { foldable } : {}),
           orientedViewport: { ...screen },
           currentViewport: () => ({ ...screen }),
           verifyTarget: (verificationSignal) => target.verifyOwnedTarget(verificationSignal),
@@ -549,6 +627,7 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
         throw error;
       }
     };
+    watchForShutdown(target, signal, abort);
     return {
       viewport: screen,
       leaseSignal: signal,
@@ -562,7 +641,11 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
                 options.authorize() &&
                 (await target.verifyOwnedTarget(captureSignal)),
             },
-            operations: preferHelperFrames(captureOperations, simulatorId, preparedInput?.frames),
+            operations: preferHelperFrames(
+              captureOperations,
+              simulatorId,
+              framesOfScreen(preparedInput?.frames, () => foldedTo),
+            ),
             session,
             // A project's build deadline must not become a per-frame deadline.
             timeoutMs: Math.min(timeoutMs, 10_000),
@@ -594,9 +677,10 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
       }: Parameters<NonNullable<NativePreviewResolvedTarget["input"]>>[0]) =>
         tracked(async () => {
           session.assertAuthorized("input");
+          if (startsGesture(envelope)) await keepControl();
           // iPhone and iPad pointers move live when the touch helper is ready; everything else,
           // and any case it cannot take, goes through XCTest as before.
-          if (!options.carPlay && !watch) {
+          if (!options.serveSim && usesLiveTouch({ ...options, watch })) {
             liveTouch ??= createLiveTouchRouter({
               simulatorId,
               cacheRoot: path.join(options.scratchRoot, "live-touch"),
@@ -613,13 +697,19 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
           const bridge = await getBridge(session);
           session.assertAuthorized("input");
           await bridge.sendInput(envelope);
+          foldedTo = foldTo(envelope) ?? foldedTo;
           // A car screen never turns.
           if (!options.carPlay) rotate(screen, envelope);
           session.assertAuthorized("input");
         }),
       ...(options.serveSim
         ? {
-            liveVideo: offersLiveVideo({ ...screen, carPlay: Boolean(options.carPlay), watch }),
+            liveVideo: offersLiveVideo({
+              deviceType: options.deviceType,
+              carPlay: Boolean(options.carPlay),
+            }),
+            // A turned screen keeps the panel's own frame shape.
+            scaledVideo: true,
             startEncodedVideo: async ({
               session,
               signal: videoSignal,
@@ -654,14 +744,52 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
 }
 
 /**
- * Live video is offered only where video and touch have been seen to work: iPhone-shaped screens.
- * iPad, iPhone Duo, Apple Watch and CarPlay keep screenshots.
+ * Ends a preview whose Simulator was shut down or deleted from outside Amble, which otherwise
+ * stays listed as running. Two readings in a row, so a restart in progress is left alone.
  */
-export function offersLiveVideo(screen: {
-  width: number;
-  height: number;
-  carPlay: boolean;
+function watchForShutdown(
+  // A watch target has no shutdown reading of its own.
+  target: { simulatorId: string } & Pick<IosSystemSimulatorTarget, "isShutDown">,
+  signal: AbortSignal,
+  end: () => void,
+): void {
+  if (!target.isShutDown || signal.aborted) return;
+  let seen = 0;
+  let checking = false;
+  const timer = setInterval(() => {
+    if (checking) return;
+    checking = true;
+    void target.isShutDown!(signal)
+      .then((gone) => {
+        seen = gone ? seen + 1 : 0;
+        if (seen >= 2 && !signal.aborted) end();
+        return undefined;
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        checking = false;
+      });
+  }, SHUTDOWN_CHECK_MS);
+  timer.unref?.();
+  signal.addEventListener("abort", () => clearInterval(timer), { once: true });
+}
+
+/**
+ * Live video is offered only where video and input have been seen to work. An iPhone Duo's two
+ * screens are not followed yet, so it keeps screenshots; its CarPlay screen is its own display.
+ */
+export function offersLiveVideo(preview: { deviceType: string; carPlay: boolean }): boolean {
+  return preview.carPlay || !isDuo(preview.deviceType);
+}
+
+/**
+ * The live-touch helper addresses one touch target, the one single-screen iPhones and iPads use.
+ * A watch, a car screen and iPhone Duo (whose screens have their own targets) never take it.
+ */
+export function usesLiveTouch(preview: {
+  deviceType: string;
+  carPlay?: unknown;
   watch: boolean;
 }): boolean {
-  return !screen.carPlay && !screen.watch && screen.width / screen.height < 0.6;
+  return !preview.carPlay && !preview.watch && !isDuo(preview.deviceType);
 }

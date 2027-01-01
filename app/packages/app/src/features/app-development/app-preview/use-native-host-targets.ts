@@ -6,7 +6,9 @@ import {
   EMPTY_CONNECTED_NATIVE_DISCOVERY,
   type ConnectedNativeDiscovery,
   type ConnectedNativeRuntime,
+  type ConnectedNativeTarget,
 } from "./native-host-targets";
+import { isNativeHostOffline, nativeHostStatus } from "./native-target-host";
 
 type RuntimeStore = ReturnType<typeof hostRuntime.getHostRuntimeStore>;
 
@@ -14,6 +16,35 @@ export function currentHostRuntime(): RuntimeStore | undefined {
   const get = (hostRuntime as { getHostRuntimeStore?: typeof hostRuntime.getHostRuntimeStore })
     .getHostRuntimeStore;
   return typeof get === "function" ? get() : undefined;
+}
+
+/**
+ * A computer that goes offline drops out of discovery. Its last devices stay listed, so the picker
+ * can show them as offline, and a computer never seen online gets one row of its own.
+ */
+function withOfflineHosts(
+  runtime: RuntimeStore | undefined,
+  sourceServerId: string,
+  found: ConnectedNativeTarget[],
+  seen: Map<string, ConnectedNativeTarget[]>,
+): { targets: ConnectedNativeTarget[]; offlineHosts: { serverId: string; label: string }[] } {
+  const hosts = runtime?.getHosts?.() ?? [];
+  for (const host of hosts) {
+    if (isNativeHostOffline(runtime, host.serverId)) continue;
+    const own = found.filter((item) => item.hostServerId === host.serverId);
+    if (own.length) seen.set(host.serverId, own);
+    else seen.delete(host.serverId);
+  }
+  const targets = [...found];
+  const offlineHosts: { serverId: string; label: string }[] = [];
+  for (const host of hosts) {
+    if (host.serverId === sourceServerId || !isNativeHostOffline(runtime, host.serverId)) continue;
+    if (found.some((item) => item.hostServerId === host.serverId)) continue;
+    const remembered = seen.get(host.serverId);
+    if (remembered) targets.push(...remembered);
+    else offlineHosts.push({ serverId: host.serverId, label: host.label });
+  }
+  return { targets, offlineHosts };
 }
 
 function runtimeHostKey(runtime: RuntimeStore | undefined) {
@@ -27,6 +58,7 @@ function runtimeHostKey(runtime: RuntimeStore | undefined) {
         host.serverId,
         host.label,
         client?.getConnectionState?.().status ?? "",
+        nativeHostStatus(runtime, host.serverId) ?? "",
         info?.platform ?? "",
         info?.features?.nativePreviewTabs === true ? "preview" : "",
         info?.features?.connectedBuild === true ? "sync" : "",
@@ -39,7 +71,12 @@ export function useConnectedNativeHosts(input: {
   serverId: string;
   workspaceId: string;
   projectId: string;
-}): { discovery: ConnectedNativeDiscovery; loading: boolean; refresh(): void } {
+}): {
+  discovery: ConnectedNativeDiscovery;
+  offlineHosts: { serverId: string; label: string }[];
+  loading: boolean;
+  refresh(): void;
+} {
   const workspace = useWorkspace(input.serverId, input.workspaceId);
   const projectKey = workspace?.project?.projectKey ?? null;
   const branch = workspace?.gitRuntime?.currentBranch ?? null;
@@ -97,5 +134,15 @@ export function useConnectedNativeHosts(input: {
     return () => abort.abort();
   }, [runtime, signal, source]);
   const refresh = useCallback(() => setSignal((value) => value + 1), []);
-  return { discovery, loading, refresh };
+  const seen = useRef(new Map<string, ConnectedNativeTarget[]>());
+  const listed = useMemo(() => {
+    const merged = withOfflineHosts(
+      runtime as RuntimeStore | undefined,
+      input.serverId,
+      discovery.targets,
+      seen.current,
+    );
+    return { ...merged, discovery: { ...discovery, targets: merged.targets } };
+  }, [discovery, input.serverId, runtime]);
+  return { discovery: listed.discovery, offlineHosts: listed.offlineHosts, loading, refresh };
 }

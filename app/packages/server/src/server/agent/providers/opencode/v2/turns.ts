@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { compactInstructionsIgnoredNotice } from "../../compact-notice.js";
 import { structuredOutput } from "./structured-output.js";
 import type { OpenCodeEvent, SessionInfo, SessionMessageInfo } from "@opencode/client";
 import type { Logger } from "pino";
@@ -519,6 +520,15 @@ export class SessionTurns {
     if (this.turn !== turn) return;
     if (prepared.kind === "compact") {
       commit?.();
+      // OpenCode's compact takes no instructions; say so instead of dropping them quietly.
+      if (prepared.instructions) {
+        this.options.emit({
+          type: "timeline",
+          provider: "opencode",
+          turnId: turn.id,
+          item: { type: "assistant_message", text: compactInstructionsIgnoredNotice("OpenCode") },
+        });
+      }
       await this.options.client().session.compact({ sessionID: this.options.id });
       return;
     }

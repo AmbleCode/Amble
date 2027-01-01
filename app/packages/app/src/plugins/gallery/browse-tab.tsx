@@ -2,7 +2,7 @@
 import { router } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Image, ScrollView, Text, View, type PressableStateCallbackType } from "react-native";
+import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { PluginListItem } from "@getpaseo/protocol/messages";
 import type { PluginListingIndex, PluginListing } from "@getpaseo/protocol/plugin-registry";
@@ -11,10 +11,15 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { DropdownTrigger } from "@/components/ui/dropdown-trigger";
-import { PressHighlight } from "@/components/ui/press-highlight";
-import { useIsCompactFormFactor } from "@/constants/layout";
 import { useContainerWidthBelow } from "@/hooks/use-container-width";
+import { useHostFeature } from "@/runtime/host-features";
 import { usePluginActions } from "./actions";
+import { CommunityRow, useCommunityPlugins } from "./community/community-row";
+import {
+  CommunityLimitError,
+  installedFromRepository,
+  type CommunityPlugin,
+} from "./community/discovery";
 import { ListingInstallControl } from "./install-control";
 import {
   ALL_CATEGORIES,
@@ -22,23 +27,35 @@ import {
   featuredListings,
   filterDirectory,
   formatInstallCount,
+  installedForListing,
+  isAmbleListing,
   listingAuthor,
   listingAuthorAvatar,
-  listingFirstImage,
   listingText,
+  mergePluginEntries,
+  type DirectoryFilter,
   type DirectorySort,
+  type PluginEntry,
 } from "./listing";
 import { usePluginOperation } from "./operations";
-import { PluginMeta, PluginRow, PluginTile } from "./plugin-row";
+import { PluginRow } from "./plugin-row";
 import { usePluginDirectory, usePrefetchPluginListing } from "./queries";
 import { buildPluginListingRoute } from "./routes";
 import { PluginRowsSkeleton } from "./skeletons";
+import { SourceBadge } from "./source-badge";
 import { pluginErrorText } from "./error-text";
 
 const SORTS: DirectorySort[] = ["popular", "recent", "name"];
-// Below this width the featured grid has two columns instead of four.
-const FEATURED_FOUR_COLUMNS = 760;
+const FEATURED_TWO_COLUMNS = 700;
 const LISTING_PAGE = 50;
+
+// The host's bundled catalog remains available when the configured registry is offline.
+const FEATURED_AMBLE_RELEASES = [
+  "amble/terminal-appearance",
+  "amble/amble-notebooks",
+  "amble/amble-design",
+  "amble/code-safety",
+];
 
 /** "author · 1.1k installs". */
 export function useListingMeta() {
@@ -72,26 +89,45 @@ function ListingRow({
   onUninstall(plugin: PluginListItem): void;
   onPrepareOpen(listingId: string): void;
 }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const meta = useListingMeta();
   const operation = usePluginOperation(serverId, listing.id);
   const { name, description } = listingText(listing, i18n.language);
+  const reviewed = listing.scorecardSummary?.review?.status === "passed";
+  const source = isAmbleListing(listing)
+    ? t("settings.plugins.gallery.community.official")
+    : t("settings.plugins.gallery.community.badge");
+  const label = [name, source, ...(reviewed ? [t("settings.explore.reviewed")] : [])].join(", ");
   const open = useCallback(
     () => router.push(buildPluginListingRoute(serverId, listing.id)),
     [listing.id, serverId],
   );
   const prepare = useCallback(() => onPrepareOpen(listing.id), [listing.id, onPrepareOpen]);
+  const badge = useMemo(
+    () => (
+      <View style={styles.badges}>
+        <SourceBadge label={source} />
+        {reviewed ? (
+          <Text style={styles.reviewedBadge} accessibilityElementsHidden>
+            {"\u2713"}
+          </Text>
+        ) : null}
+      </View>
+    ),
+    [reviewed, source],
+  );
   return (
     <PluginRow
       name={name}
       icon={listing.icon}
       description={description}
-      meta={meta(listing)}
+      meta={`${t("settings.explore.plugin")} \u00b7 ${meta(listing)}`}
+      badge={badge}
       authorAvatar={listingAuthorAvatar(listing)}
       error={!installedPlugin && operation?.status === "failed" ? operation.error : undefined}
       onPress={open}
       onPrepareOpen={prepare}
-      accessibilityLabel={name}
+      accessibilityLabel={label}
       testID={`plugin-listing-${listing.id}`}
     >
       <ListingInstallControl
@@ -103,102 +139,6 @@ function ListingRow({
         onUninstall={onUninstall}
       />
     </PluginRow>
-  );
-}
-
-type HoverState = PressableStateCallbackType & { hovered?: boolean };
-
-function FeaturedCard({
-  serverId,
-  listing,
-  onPrepareOpen,
-}: {
-  serverId: string;
-  listing: PluginListing;
-  onPrepareOpen(listingId: string): void;
-}) {
-  const { i18n } = useTranslation();
-  const meta = useListingMeta();
-  const { name, description } = listingText(listing, i18n.language);
-  const image = listingFirstImage(listing, i18n.language);
-  const source = useMemo(() => (image ? { uri: image } : null), [image]);
-  const open = useCallback(
-    () => router.push(buildPluginListingRoute(serverId, listing.id)),
-    [listing.id, serverId],
-  );
-  const prepare = useCallback(() => onPrepareOpen(listing.id), [listing.id, onPrepareOpen]);
-  const cardStyle = useCallback(
-    ({ hovered }: HoverState) => [styles.featured, hovered && styles.featuredHovered],
-    [],
-  );
-  return (
-    <PressHighlight
-      accessibilityRole="button"
-      accessibilityLabel={name}
-      onPress={open}
-      onHoverIn={prepare}
-      onPressIn={prepare}
-      style={cardStyle}
-      highlightStyle={styles.featuredPressed}
-      testID={`plugin-featured-${listing.id}`}
-    >
-      <View style={styles.media}>
-        {source ? <Image source={source} style={styles.mediaImage} resizeMode="cover" /> : null}
-      </View>
-      <View style={styles.featuredBody}>
-        <View style={styles.featuredTitle}>
-          <PluginTile name={name} icon={listing.icon} />
-          <Text style={styles.featuredName} numberOfLines={1}>
-            {name}
-          </Text>
-        </View>
-        <Text style={styles.featuredDescription} numberOfLines={2}>
-          {description}
-        </Text>
-        <PluginMeta text={meta(listing)} authorAvatar={listingAuthorAvatar(listing)} />
-      </View>
-    </PressHighlight>
-  );
-}
-
-/** Every featured listing: a row to swipe on a phone, a grid of four or two columns otherwise. */
-function Featured({
-  serverId,
-  listings,
-  onPrepareOpen,
-}: {
-  serverId: string;
-  listings: PluginListing[];
-  onPrepareOpen(listingId: string): void;
-}) {
-  const { t } = useTranslation();
-  const compact = useIsCompactFormFactor();
-  const grid = useContainerWidthBelow(FEATURED_FOUR_COLUMNS, { initialIsBelow: false });
-  const cellStyle = grid.isBelow ? styles.cellHalf : styles.cellQuarter;
-  return (
-    <SettingsSection title={t("settings.plugins.gallery.sections.featured")}>
-      {compact ? (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.featuredRow}
-        >
-          {listings.map((listing) => (
-            <View key={listing.id} style={styles.cellSwipe}>
-              <FeaturedCard serverId={serverId} listing={listing} onPrepareOpen={onPrepareOpen} />
-            </View>
-          ))}
-        </ScrollView>
-      ) : (
-        <View style={styles.featuredGrid} onLayout={grid.onLayout}>
-          {listings.map((listing) => (
-            <View key={listing.id} style={cellStyle}>
-              <FeaturedCard serverId={serverId} listing={listing} onPrepareOpen={onPrepareOpen} />
-            </View>
-          ))}
-        </View>
-      )}
-    </SettingsSection>
   );
 }
 
@@ -257,23 +197,32 @@ function FilterMenu<Value extends string>({
 }
 
 /**
- * The listings in pages: the directory has hundreds, and rendering them all makes switching to
+ * The plugins in pages: the directory has hundreds, and rendering them all makes switching to
  * Browse and typing in search lag. A new query, category or sort starts again at the first page.
  */
-function ListingList({
+function PluginList({
   serverId,
-  listings,
+  entries,
   installed,
+  plugins,
+  canInstallCommunity,
   onInstall,
+  onInstallCommunity,
   onPrepareOpen,
+  grid = false,
 }: {
   serverId: string;
-  listings: PluginListing[];
+  entries: readonly PluginEntry[];
   installed: ReadonlyMap<string, PluginListItem>;
+  plugins: readonly PluginListItem[];
+  canInstallCommunity: boolean;
   onInstall(listing: PluginListing): void;
+  onInstallCommunity(plugin: CommunityPlugin): void;
   onPrepareOpen(listingId: string): void;
+  grid?: boolean;
 }) {
   const { t } = useTranslation();
+  const columns = useContainerWidthBelow(FEATURED_TWO_COLUMNS, { initialIsBelow: true });
   const actions = usePluginActions(serverId);
   const uninstall = useCallback(
     (plugin: PluginListItem) => void actions.run("remove", plugin),
@@ -281,34 +230,48 @@ function ListingList({
   );
   const [limit, setLimit] = useState(LISTING_PAGE);
   const showMore = useCallback(() => setLimit((value) => value + LISTING_PAGE), []);
-  if (!listings.length)
+  const rows = entries.slice(0, limit).map((entry) => {
+    if (entry.kind === "community")
+      return (
+        <CommunityRow
+          key={entry.key}
+          serverId={serverId}
+          plugin={entry.plugin}
+          installed={installedFromRepository(plugins, entry.plugin.repository) !== undefined}
+          canInstall={canInstallCommunity}
+          onInstall={onInstallCommunity}
+        />
+      );
+    const installedPlugin = installedForListing(entry.listing, installed, plugins);
     return (
-      <SettingsCard testID="plugin-directory-list">
-        <View style={styles.empty}>
-          <Text style={styles.emptyText}>{t("settings.plugins.gallery.empty.noMatches")}</Text>
-        </View>
-      </SettingsCard>
+      <ListingRow
+        key={entry.key}
+        serverId={serverId}
+        listing={entry.listing}
+        installedPlugin={installedPlugin}
+        uninstalling={
+          actions.pending?.action === "remove" && actions.pending.pluginId === installedPlugin?.id
+        }
+        onInstall={onInstall}
+        onUninstall={uninstall}
+        onPrepareOpen={onPrepareOpen}
+      />
     );
+  });
   return (
     <>
-      <SettingsCard testID="plugin-directory-list">
-        {listings.slice(0, limit).map((listing) => (
-          <ListingRow
-            key={listing.id}
-            serverId={serverId}
-            listing={listing}
-            installedPlugin={installed.get(listing.id)}
-            uninstalling={
-              actions.pending?.action === "remove" &&
-              actions.pending.pluginId === installed.get(listing.id)?.id
-            }
-            onInstall={onInstall}
-            onUninstall={uninstall}
-            onPrepareOpen={onPrepareOpen}
-          />
-        ))}
-      </SettingsCard>
-      {listings.length > limit ? (
+      {grid ? (
+        <View style={styles.grid} onLayout={columns.onLayout} testID="plugin-featured-grid">
+          {rows.map((row) => (
+            <View key={row.key} style={columns.isBelow ? styles.full : styles.half}>
+              <SettingsCard>{row}</SettingsCard>
+            </View>
+          ))}
+        </View>
+      ) : (
+        <SettingsCard testID="plugin-directory-list">{rows}</SettingsCard>
+      )}
+      {entries.length > limit ? (
         <View style={styles.more}>
           <Button variant="outline" onPress={showMore} testID="plugin-directory-more">
             {t("settings.plugins.gallery.actions.showMore")}
@@ -319,26 +282,20 @@ function ListingList({
   );
 }
 
-function Directory({
-  serverId,
+function DirectoryFilters({
   index,
-  installed,
-  query,
-  onInstall,
+  category,
+  sort,
+  onCategory,
+  onSort,
 }: {
-  serverId: string;
   index: PluginListingIndex;
-  installed: ReadonlyMap<string, PluginListItem>;
-  query: string;
-  onInstall(listing: PluginListing): void;
+  category: string;
+  sort: DirectorySort;
+  onCategory(category: string): void;
+  onSort(sort: DirectorySort): void;
 }) {
-  const { t, i18n } = useTranslation();
-  const prefetchListing = usePrefetchPluginListing(serverId);
-  const [category, setCategory] = useState<string>(ALL_CATEGORIES);
-  const [sort, setSort] = useState<DirectorySort>("popular");
-  const listings = filterDirectory(index, { query, category, sort }, i18n.language);
-  const browsing = !query.trim() && category === ALL_CATEGORIES;
-  const featured = browsing ? featuredListings(index) : [];
+  const { t } = useTranslation();
   const categoryOptions = useMemo(
     () => [
       { value: ALL_CATEGORIES, label: t("settings.plugins.gallery.filters.allCategories") },
@@ -351,138 +308,261 @@ function Directory({
       SORTS.map((value) => ({ value, label: t(`settings.plugins.gallery.filters.${value}`) })),
     [t],
   );
-  const listTitle =
-    category === ALL_CATEGORIES
-      ? t("settings.plugins.gallery.sections.all")
-      : categoryLabel(index, category);
+  return (
+    <View style={styles.filters}>
+      <FilterMenu
+        label={t("settings.plugins.gallery.filters.category")}
+        value={category}
+        options={categoryOptions}
+        onChange={onCategory}
+        testID="plugin-category-filter"
+      />
+      <FilterMenu<DirectorySort>
+        label={t("settings.plugins.gallery.filters.sort")}
+        value={sort}
+        options={sortOptions}
+        onChange={onSort}
+        testID="plugin-sort"
+      />
+    </View>
+  );
+}
+
+/** One source failing says so here and leaves the other's plugins listed. */
+function SourceAlerts({
+  directory,
+  community,
+}: {
+  directory: ReturnType<typeof usePluginDirectory>;
+  community: ReturnType<typeof useCommunityPlugins>;
+}) {
+  const { t } = useTranslation();
+  const retryDirectory = useCallback(() => void directory.query.refetch(), [directory.query]);
+  const retryCommunity = useCallback(() => void community.refetch(), [community]);
   return (
     <>
-      <View style={styles.filters}>
-        <FilterMenu
-          label={t("settings.plugins.gallery.filters.category")}
-          value={category}
-          options={categoryOptions}
-          onChange={setCategory}
-          testID="plugin-category-filter"
-        />
-        <FilterMenu<DirectorySort>
-          label={t("settings.plugins.gallery.filters.sort")}
-          value={sort}
-          options={sortOptions}
-          onChange={setSort}
-          testID="plugin-sort"
-        />
-      </View>
-      {featured.length ? (
-        <Featured serverId={serverId} listings={featured} onPrepareOpen={prefetchListing} />
+      {directory.supported ? null : (
+        <Alert size="sm" variant="warning" title={t("settings.plugins.gallery.directory.update")} />
+      )}
+      {directory.query.isError ? (
+        <Alert
+          size="sm"
+          variant="error"
+          title={t("settings.plugins.gallery.directory.errorTitle")}
+          description={pluginErrorText(directory.query.error)}
+        >
+          <Button variant="outline" onPress={retryDirectory} testID="plugin-directory-retry">
+            {t("settings.plugins.states.retry")}
+          </Button>
+        </Alert>
       ) : null}
-      <SettingsSection title={listTitle}>
-        <ListingList
-          key={`${query}\n${category}\n${sort}`}
-          serverId={serverId}
-          listings={listings}
-          installed={installed}
-          onInstall={onInstall}
-          onPrepareOpen={prefetchListing}
+      {community.isError ? (
+        <Alert
+          size="sm"
+          variant="error"
+          title={
+            community.error instanceof CommunityLimitError
+              ? t("settings.plugins.gallery.community.limit")
+              : t("settings.plugins.gallery.community.error")
+          }
+        >
+          <Button variant="outline" onPress={retryCommunity} testID="plugin-community-retry">
+            {t("settings.plugins.states.retry")}
+          </Button>
+        </Alert>
+      ) : null}
+    </>
+  );
+}
+
+const NO_LISTINGS: PluginListing[] = [];
+
+type ListContext = Omit<Parameters<typeof PluginList>[0], "entries" | "grid">;
+
+function FeaturedOverview({
+  entries,
+  context,
+  onShowAll,
+}: {
+  entries: readonly PluginEntry[];
+  context: ListContext;
+  onShowAll(): void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <SettingsSection title={t("settings.plugins.gallery.sections.featured")}>
+        <PluginList grid entries={entries} {...context} />
+      </SettingsSection>
+      <View style={styles.more}>
+        <Button variant="outline" onPress={onShowAll}>
+          {t("settings.explore.showAllPlugins")}
+        </Button>
+      </View>
+    </>
+  );
+}
+
+/** Every plugin from both sources, under the filters the directory offers. */
+function AllPlugins({
+  directory,
+  community,
+  filter,
+  context,
+  onCategory,
+  onSort,
+}: {
+  directory: ReturnType<typeof usePluginDirectory>;
+  community: ReturnType<typeof useCommunityPlugins>;
+  filter: DirectoryFilter;
+  context: ListContext;
+  onCategory(category: string): void;
+  onSort(sort: DirectorySort): void;
+}) {
+  const { t, i18n } = useTranslation();
+  const index = directory.query.data;
+  const { query, category, sort } = filter;
+  const entries = mergePluginEntries({
+    listings: index ? filterDirectory(index, filter, i18n.language) : NO_LISTINGS,
+    directory: index?.plugins ?? NO_LISTINGS,
+    community: community.data ?? [],
+    filter,
+  });
+  const title =
+    index && category !== ALL_CATEGORIES
+      ? categoryLabel(index, category)
+      : t("settings.plugins.gallery.sections.all");
+  const needsUpdate =
+    !context.canInstallCommunity && entries.some((entry) => entry.kind === "community");
+  // With a source missing, an empty list is not a "no match": the alert above says why.
+  const noMatches = !entries.length && Boolean(index && community.data);
+  return (
+    <>
+      {index ? (
+        <DirectoryFilters
+          index={index}
+          category={category}
+          sort={sort}
+          onCategory={onCategory}
+          onSort={onSort}
         />
+      ) : null}
+      <View style={styles.alerts}>
+        <SourceAlerts directory={directory} community={community} />
+        {needsUpdate ? (
+          <Alert
+            size="sm"
+            variant="warning"
+            title={t("settings.plugins.gallery.community.update")}
+          />
+        ) : null}
+      </View>
+      <SettingsSection title={title}>
+        {entries.length ? (
+          <PluginList key={`${query}\n${category}\n${sort}`} entries={entries} {...context} />
+        ) : null}
+        {noMatches ? (
+          <SettingsCard testID="plugin-directory-list">
+            <View style={styles.empty}>
+              <Text style={styles.emptyText}>{t("settings.plugins.gallery.empty.noMatches")}</Text>
+            </View>
+          </SettingsCard>
+        ) : null}
+        {!community.data && !community.isError ? (
+          <PluginRowsSkeleton testID="plugin-community-loading" />
+        ) : null}
       </SettingsSection>
     </>
+  );
+}
+
+/** The overview's featured listings; none once the reader searches, filters or asks for all. */
+function overviewListings(index: PluginListingIndex | undefined, filter: DirectoryFilter) {
+  if (!index || filter.query.trim() || filter.category !== ALL_CATEGORIES) return NO_LISTINGS;
+  return featuredListings(
+    index.featured.length ? index : { ...index, featured: FEATURED_AMBLE_RELEASES },
   );
 }
 
 export function BrowseTab({
   serverId,
   installed,
+  plugins,
   query,
   onInstall,
+  onInstallCommunity,
+  featuredOnly,
+  onShowAll,
 }: {
   serverId: string;
+  featuredOnly: boolean;
+  onShowAll(): void;
   /** Installed plugins by the listing they came from. */
   installed: ReadonlyMap<string, PluginListItem>;
+  plugins: readonly PluginListItem[];
   query: string;
   onInstall(listing: PluginListing): void;
+  onInstallCommunity(plugin: CommunityPlugin): void;
 }) {
-  const { t } = useTranslation();
   const directory = usePluginDirectory(serverId);
-  const retry = useCallback(() => void directory.query.refetch(), [directory.query]);
-  if (!directory.supported)
-    return (
-      <Alert size="sm" variant="warning" title={t("settings.plugins.gallery.directory.update")} />
-    );
-  if (directory.query.isError)
-    return (
-      <Alert
-        size="sm"
-        variant="error"
-        title={t("settings.plugins.gallery.directory.errorTitle")}
-        description={pluginErrorText(directory.query.error)}
-      >
-        <Button variant="outline" onPress={retry}>
-          {t("settings.plugins.states.retry")}
-        </Button>
-      </Alert>
-    );
-  if (!directory.query.data) return <PluginRowsSkeleton testID="plugin-directory-loading" />;
+  const prefetchListing = usePrefetchPluginListing(serverId);
+  // COMPAT(pluginInstallDisabled): added in v0.2.7, remove gate after 2027-12-17.
+  const canInstallCommunity = useHostFeature(serverId, "pluginInstallDisabled");
+  const [category, setCategory] = useState<string>(ALL_CATEGORIES);
+  const [sort, setSort] = useState<DirectorySort>("name");
+  const index = directory.query.data;
+  const directoryPending = directory.supported && !index && !directory.query.isError;
+  const filter = { query, category, sort };
+  const featured = featuredOnly ? overviewListings(index, filter) : NO_LISTINGS;
+  // The short overview shows featured listings only, so it does not ask GitHub.
+  const community = useCommunityPlugins(!featured.length && !(featuredOnly && directoryPending));
+
+  if (directoryPending) return <PluginRowsSkeleton testID="plugin-directory-loading" />;
+
+  const context: ListContext = {
+    serverId,
+    installed,
+    plugins,
+    canInstallCommunity,
+    onInstall,
+    onInstallCommunity,
+    onPrepareOpen: prefetchListing,
+  };
+  if (index && featured.length) {
+    const entries = mergePluginEntries({
+      listings: featured,
+      directory: index.plugins,
+      community: [],
+      filter,
+    });
+    return <FeaturedOverview entries={entries} context={context} onShowAll={onShowAll} />;
+  }
   return (
-    <Directory
-      serverId={serverId}
-      index={directory.query.data}
-      installed={installed}
-      query={query}
-      onInstall={onInstall}
+    <AllPlugins
+      directory={directory}
+      community={community}
+      filter={filter}
+      context={context}
+      onCategory={setCategory}
+      onSort={setSort}
     />
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
+  badges: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
+  reviewedBadge: { color: theme.colors.foregroundMuted, fontWeight: theme.fontWeight.semibold },
   filters: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: theme.spacing[2],
-    marginBottom: theme.spacing[6],
-  },
-  featuredRow: { flexDirection: "row", gap: theme.spacing[3] },
-  // Percent widths and a gap would overflow the row, so each cell carries half the gap on each side
-  // and the grid pulls out by the same amount to keep the cards on the section's edges.
-  featuredGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    marginHorizontal: -theme.spacing[3] / 2,
-    marginBottom: -theme.spacing[3],
-  },
-  cellQuarter: {
-    width: "25%",
-    paddingHorizontal: theme.spacing[3] / 2,
     marginBottom: theme.spacing[3],
   },
-  cellHalf: {
-    width: "50%",
-    paddingHorizontal: theme.spacing[3] / 2,
-    marginBottom: theme.spacing[3],
-  },
-  cellSwipe: { width: 260 },
-  featured: {
-    flexGrow: 1,
-    backgroundColor: theme.colors.surface1,
-    borderRadius: theme.borderRadius.lg,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    overflow: "hidden",
-  },
-  featuredHovered: { backgroundColor: theme.colors.surface2 },
-  featuredPressed: { backgroundColor: theme.colors.surface3 },
-  media: {
-    aspectRatio: 16 / 10,
-    backgroundColor: theme.colors.surface2,
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
-  },
-  mediaImage: { width: "100%", height: "100%" },
-  featuredBody: { padding: theme.spacing[3], gap: theme.spacing[1] },
-  featuredTitle: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
-  featuredName: { flex: 1, color: theme.colors.foreground, fontSize: theme.fontSize.base },
-  featuredDescription: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
-  empty: { padding: theme.spacing[6], alignItems: "center" },
+  grid: { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -theme.spacing[1] },
+  full: { width: "100%", paddingHorizontal: theme.spacing[1], marginBottom: theme.spacing[2] },
+  half: { width: "50%", paddingHorizontal: theme.spacing[1], marginBottom: theme.spacing[2] },
+  alerts: { gap: theme.spacing[3], marginBottom: theme.spacing[3] },
+  empty: { alignItems: "center", padding: theme.spacing[6] },
   emptyText: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
-  more: { alignItems: "center", marginTop: theme.spacing[3] },
+  more: { alignItems: "flex-start", marginTop: theme.spacing[3] },
 }));

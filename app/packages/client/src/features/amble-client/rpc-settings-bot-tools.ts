@@ -37,6 +37,14 @@ import {
 import {
   BotRuntimeRequestSchema,
   BotRuntimeResultSchema,
+  BotPauseRequestSchema,
+  BotPausesSchema,
+  BotNotifyRequestSchema,
+  BotNotifyLevelsSchema,
+  type BotNotifyRequest,
+  type BotNotifyLevels,
+  type BotPauseRequest,
+  type BotPauses,
   type BotRuntimeRequest,
   type BotRuntimeResult,
 } from "@getpaseo/protocol/bot-runtime";
@@ -67,6 +75,14 @@ import {
   BotComputerLegacyAutoReviewResultSchema,
   BotComputerEraseRequestSchema,
   BotComputerEraseResultSchema,
+  BotComputerBrowserLogRequestSchema,
+  BotComputerBrowserLogSchema,
+  BotComputerSignInsRequestSchema,
+  BotComputerSignInsSchema,
+  type BotComputerSignIns,
+  type BotComputerSignInsRequest,
+  type BotComputerBrowserLog,
+  type BotComputerBrowserLogRequest,
   type BotComputerEraseResult,
   type BotComputerAutoReviewRequest,
   type BotComputerAutoReviewResult,
@@ -465,6 +481,19 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }): Promise<CorrelatedResponsePayload<"fs.file.import.response">> {
     return this.sendNamespacedCorrelatedSessionRequest<"fs.file.import.response">({
       message: { type: "fs.file.import.request", ...input },
+    });
+  }
+
+  async exportMarkdownReport(input: {
+    cwd: string;
+    path: string;
+    content: string;
+    format: "docx" | "pdf";
+  }): Promise<CorrelatedResponsePayload<"fs.report.export.response">> {
+    return this.sendNamespacedCorrelatedSessionRequest<"fs.report.export.response">({
+      message: { type: "fs.report.export.request", ...input },
+      // PDF conversion can take minutes.
+      timeout: 300_000,
     });
   }
 
@@ -1383,6 +1412,24 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     return BotSkillCompareResultSchema.parse(response.result);
   }
 
+  async botRecentLooks(
+    agentIds: string[],
+  ): Promise<import("@getpaseo/protocol/bot-proactivity").BotLooks> {
+    if (this.getLastServerInfoMessage()?.features?.botRecentLooks !== true)
+      throw new Error("BOT_PROACTIVITY_UNAVAILABLE");
+    const { BotProactivityRequestSchema, BotLooksSchema } =
+      await import("@getpaseo/protocol/bot-proactivity");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.proactivity.response">({
+      message: {
+        type: "bot.proactivity.request",
+        request: BotProactivityRequestSchema.parse({ action: "looks", agentIds }),
+      },
+      timeout: 30000,
+    });
+    if (response.error) throw new Error(response.error);
+    return BotLooksSchema.parse(response.looks);
+  }
+
   async botProactivity(
     request: import("@getpaseo/protocol/bot-proactivity").BotProactivityRequest,
   ): Promise<import("@getpaseo/protocol/bot-proactivity").BotProactivitySettings> {
@@ -1582,6 +1629,29 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     return BotResponsibilitiesResultSchema.parse(response.result);
   }
 
+  /** COMPAT(botPause): added in 0.2.10. Lists paused Bots, or pauses or resumes one. */
+  async botPauses(request: BotPauseRequest): Promise<BotPauses> {
+    if (this.getLastServerInfoMessage()?.features?.botPause !== true)
+      throw new Error("BOT_RUNTIME_UNAVAILABLE");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.runtime.response">({
+      message: { type: "bot.runtime.request", request: BotPauseRequestSchema.parse(request) },
+      timeout: 30000,
+    });
+    if (response.error) throw new Error(response.error);
+    return BotPausesSchema.parse(response.result);
+  }
+
+  async botNotifyLevels(request: BotNotifyRequest): Promise<BotNotifyLevels> {
+    if (this.getLastServerInfoMessage()?.features?.botNotifications !== true)
+      throw new Error("BOT_RUNTIME_UNAVAILABLE");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.runtime.response">({
+      message: { type: "bot.runtime.request", request: BotNotifyRequestSchema.parse(request) },
+      timeout: 30000,
+    });
+    if (response.error) throw new Error(response.error);
+    return BotNotifyLevelsSchema.parse(response.result);
+  }
+
   async botRuntime(request: BotRuntimeRequest): Promise<BotRuntimeResult> {
     if (this.getLastServerInfoMessage()?.features?.botRuntime !== true)
       throw new Error("BOT_RUNTIME_UNAVAILABLE");
@@ -1638,6 +1708,38 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     });
     if (response.error) throw new Error(response.error);
     return BotComputerStatusSchema.parse(response.result);
+  }
+
+  /** COMPAT(botComputerBrowserLog): added in 0.2.10. The owner reads a Bot tab's log. */
+  async botComputerBrowserLog(
+    target: Omit<BotComputerBrowserLogRequest, "action">,
+  ): Promise<BotComputerBrowserLog> {
+    if (this.getLastServerInfoMessage()?.features?.botComputerBrowserLog !== true)
+      throw new Error("BOT_COMPUTER_UNAVAILABLE");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.computer.response">({
+      message: {
+        type: "bot.computer.request",
+        request: BotComputerBrowserLogRequestSchema.parse({ ...target, action: "browser_log" }),
+      },
+      timeout: 30000,
+    });
+    if (response.error) throw new Error(response.error);
+    return BotComputerBrowserLogSchema.parse(response.result);
+  }
+
+  /** COMPAT(botComputerSignIns): added in 0.2.10. Lists, or signs out of, a Bot browser's sites. */
+  async botComputerSignIns(request: BotComputerSignInsRequest): Promise<BotComputerSignIns> {
+    if (this.getLastServerInfoMessage()?.features?.botComputerSignIns !== true)
+      throw new Error("BOT_COMPUTER_UNAVAILABLE");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.computer.response">({
+      message: {
+        type: "bot.computer.request",
+        request: BotComputerSignInsRequestSchema.parse(request),
+      },
+      timeout: 30000,
+    });
+    if (response.error) throw new Error(response.error);
+    return BotComputerSignInsSchema.parse(response.result);
   }
 
   /** COMPAT(botComputerErase): added in 0.2.9. The owner erases one Bot's computer on this host. */
@@ -2460,13 +2562,45 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
    * Owner-only: the tools one connected app's server reports (ADR-0334). Listing only. Gate on
    * `server_info.features.connectorTools`.
    */
-  async listConnectorTools(connectorId: string) {
+  async listConnectorTools(connectorId: string, accountId?: string) {
     // COMPAT(connectorTools): remove after 2027-11-26.
     if (this.getLastServerInfoMessage()?.features?.connectorTools !== true)
       throw new Error("CONNECTOR_UNAVAILABLE");
     return this.sendNamespacedCorrelatedSessionRequest<"connectors.tools.list.response">({
-      message: { type: "connectors.tools.list.request", connectorId },
+      message: {
+        type: "connectors.tools.list.request",
+        connectorId,
+        ...(accountId ? { accountId } : {}),
+      },
       timeout: 20000,
+    });
+  }
+
+  /** Owner-only: read which connectors are switched off for one agent. */
+  async getConnectorAvailability(agentId: string) {
+    if (this.getLastServerInfoMessage()?.features?.connectorAgentAvailability !== true)
+      throw new Error("CONNECTOR_UNAVAILABLE");
+    return this.sendNamespacedCorrelatedSessionRequest<"connectors.availability.response">({
+      message: {
+        type: "connectors.availability.request",
+        agentId,
+        operation: { op: "get" },
+      },
+      timeout: 15000,
+    });
+  }
+
+  /** Owner-only: switch one connector on or off for one agent (launch + runtime enforced). */
+  async setConnectorAvailability(agentId: string, connectorId: string, enabled: boolean) {
+    if (this.getLastServerInfoMessage()?.features?.connectorAgentAvailability !== true)
+      throw new Error("CONNECTOR_UNAVAILABLE");
+    return this.sendNamespacedCorrelatedSessionRequest<"connectors.availability.response">({
+      message: {
+        type: "connectors.availability.request",
+        agentId,
+        operation: { op: "set", connectorId, enabled },
+      },
+      timeout: 15000,
     });
   }
 
@@ -2659,9 +2793,13 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     return payload;
   }
 
-  async setupProvider(provider: AgentProvider, action: "check" | "login" | "cancel") {
+  async setupProvider(
+    provider: AgentProvider,
+    action: "check" | "login" | "login-browser" | "login-code" | "submit-code" | "cancel",
+    authorizationCode?: string,
+  ) {
     return this.sendCorrelatedSessionRequest({
-      message: { type: "provider_setup_request", provider, action },
+      message: { type: "provider_setup_request", provider, action, authorizationCode },
       responseType: "provider_setup_response",
       // Outlast the host's 120 s provider deadline so its coded error reaches the user.
       timeout: 125000,

@@ -6,6 +6,7 @@ import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import { ChatUnloadingSettings } from "@/features/conversations/chat-unloading";
+import { AutoCompactSettingRow } from "@/features/conversations/chat-recap/settings";
 
 type Setting =
   | "autoContextHandoff"
@@ -54,6 +55,7 @@ export function ContextHandoffSettings({ serverId }: { serverId: string }) {
     <SettingsSection title={t("contextHandoffSetting.section")}>
       <SettingsCard>
         <HostSetting key={serverId} serverId={serverId} field="autoContextHandoff" />
+        <AutoCompactSettingRow serverId={serverId} />
       </SettingsCard>
     </SettingsSection>
   );

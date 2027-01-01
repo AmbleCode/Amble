@@ -81,6 +81,12 @@ content, Archive, Restore and Delete (with confirmation); those actions are owne
 - Archived published items stay hidden until **Show archived published**, which appears
   only when there are archived items.
 
+## Kept files
+
+`kept-section.tsx` lists each computer's kept files (name, note, computer) above the list, with
+Open, Note and Delete. Only the search box filters them. A file is kept from the picture viewer or
+from a sent attachment's preview (`../artifacts/keep.tsx`).
+
 ## Ownership
 
 - `screen.tsx` composes existing host connections, route focus and preview/conversation

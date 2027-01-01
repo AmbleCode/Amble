@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AmbleCode/amble-releases/releases/latest"><img src="https://img.shields.io/github/v/release/AmbleCode/amble-releases?style=flat&logo=github&label=Release&color=3B3B3B&labelColor=1A1A1A" alt="Latest release"></a>
+  <a href="https://github.com/AmbleCode/Amble/releases/latest"><img src="https://img.shields.io/github/v/release/AmbleCode/Amble?style=flat&logo=github&label=Release&color=3B3B3B&labelColor=1A1A1A" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm_Shield_1.0.0-3B3B3B?labelColor=1A1A1A" alt="License: PolyForm Shield 1.0.0 (source available)"></a>
   <a href="https://amblecode.com" target="_blank"><img src="https://img.shields.io/badge/Website-amblecode.com-3B3B3B?labelColor=1A1A1A" alt="Website"></a>
   <a href="https://discord.gg/2DvqFBDa2V" target="_blank"><img src="https://img.shields.io/badge/Discord-Join-3B3B3B?logo=discord&logoColor=white&labelColor=1A1A1A" alt="Discord"></a>
@@ -23,7 +23,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AmbleCode/amble-releases/releases/latest"><b>Download</b></a> ·
+  <a href="https://github.com/AmbleCode/Amble/releases/latest"><b>Download</b></a> ·
   <a href="#-two-ways-to-work">Two ways to work</a> ·
   <a href="#-on-your-phone">On your phone</a> ·
   <a href="#-features">Features</a> ·

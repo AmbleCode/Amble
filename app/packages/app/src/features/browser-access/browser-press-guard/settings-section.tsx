@@ -9,6 +9,7 @@ import { getElectronHost } from "@/desktop/electron/host";
 import { useIsLocalDaemon } from "@/hooks/use-is-local-daemon";
 import { settingsStyles } from "@/styles/settings";
 import { confirmDialog } from "@/utils/confirm-dialog";
+import { PressChoices } from "./choices";
 import type {
   BrowserPressAllowance,
   BrowserPressGuardChange,
@@ -80,6 +81,7 @@ function LocalSettings({
         confirmLabel: t("browserPressGuard.confirmAction"),
         cancelLabel: t("common.actions.cancel"),
         destructive: true,
+        defaultCancel: true,
       }).then((confirmed) => {
         if (confirmed) void apply({ level });
         return undefined;
@@ -101,6 +103,13 @@ function LocalSettings({
   const changeAskUnattended = useCallback(
     (askUnattended: boolean) => {
       void apply({ askUnattended });
+    },
+    [apply],
+  );
+
+  const changeParentAnswers = useCallback(
+    (parentAnswers: boolean) => {
+      void apply({ parentAnswers });
     },
     [apply],
   );
@@ -142,6 +151,12 @@ function LocalSettings({
       {level === "ask" && settings?.askUnattended !== undefined ? (
         <UnattendedRow value={settings.askUnattended} onChange={changeAskUnattended} />
       ) : null}
+      {level !== "never" && settings?.parentAnswers !== undefined ? (
+        <ParentAnswersRow value={settings.parentAnswers} onChange={changeParentAnswers} />
+      ) : null}
+      {settings?.unasked !== undefined ? (
+        <PressChoices settings={settings} onChange={apply} />
+      ) : null}
       <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
         <View style={settingsStyles.rowContent}>
           <Text style={settingsStyles.rowTitle}>{t("browserPressGuard.sitesTitle")}</Text>
@@ -171,6 +186,24 @@ function UnattendedRow({ value, onChange }: { value: boolean; onChange(value: bo
         onValueChange={onChange}
         accessibilityLabel={t("browserPressGuard.unattendedTitle")}
         testID="browser-press-guard-unattended"
+      />
+    </View>
+  );
+}
+
+function ParentAnswersRow({ value, onChange }: { value: boolean; onChange(value: boolean): void }) {
+  const { t } = useTranslation();
+  return (
+    <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
+      <View style={settingsStyles.rowContent}>
+        <Text style={settingsStyles.rowTitle}>{t("browserPressGuard.parentTitle")}</Text>
+        <Text style={settingsStyles.rowHint}>{t("browserPressGuard.parentHint")}</Text>
+      </View>
+      <Switch
+        value={value}
+        onValueChange={onChange}
+        accessibilityLabel={t("browserPressGuard.parentTitle")}
+        testID="browser-press-guard-parent-answers"
       />
     </View>
   );

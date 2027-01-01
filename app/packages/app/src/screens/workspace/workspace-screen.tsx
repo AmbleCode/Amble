@@ -8,7 +8,6 @@ import {
   openStudioPreview,
   useExplorerSidebarSide,
 } from "@/features/app-development/app-preview";
-import { useWorkspacePreviewPicker } from "./use-workspace-preview-picker";
 import { createNativePreviewTabTarget } from "@/features/app-development/app-preview/native/index";
 import { useTerminalAutoOpenFilter } from "@/features/navigation/detached-window-tabs";
 import { useGithubPanelAvailability } from "@/git/repository-panel";
@@ -155,7 +154,10 @@ import {
   getHostRuntimeStore,
   useHostRuntimeClient,
   useHostRuntimeIsConnected,
-  useHostRuntimeSnapshot,
+  useHostRuntimeActiveConnection,
+  useHostRuntimeConnectionStatus,
+  useHostRuntimeHelloRejection,
+  useHostRuntimeLastError,
   useHosts,
 } from "@/runtime/host-runtime";
 import { prefetchProvidersSnapshot } from "@/hooks/use-providers-snapshot";
@@ -670,7 +672,6 @@ interface WorkspaceHeaderTitleBarProps {
   copyPathDisabled: boolean;
   onOpenImportSheet: () => void;
   onOpenProjectContext?: () => void;
-  onOpenPreviews?: () => void;
   onCopyWorkspacePath: () => void;
   onCopyBranchName: () => void;
   onOpenSetupTab: () => void;
@@ -688,7 +689,6 @@ function WorkspaceHeaderTitleBar({
   copyPathDisabled,
   onOpenImportSheet,
   onOpenProjectContext,
-  onOpenPreviews,
   onCopyWorkspacePath,
   onCopyBranchName,
   onOpenSetupTab,
@@ -746,7 +746,6 @@ function WorkspaceHeaderTitleBar({
             copyPathDisabled={copyPathDisabled}
             onOpenImportSheet={onOpenImportSheet}
             onOpenProjectContext={onOpenProjectContext}
-            onOpenPreviews={onOpenPreviews}
             onCopyWorkspacePath={onCopyWorkspacePath}
             onCopyBranchName={onCopyBranchName}
             onOpenSetupTab={onOpenSetupTab}
@@ -985,7 +984,9 @@ function useResolvedWorkspaceRouteState(input: {
   recovery: WorkspaceRecoveryModel;
   isLookingUpArchive: boolean;
 }): WorkspaceRouteState {
-  const hostSnapshot = useHostRuntimeSnapshot(input.serverId);
+  const connectionStatus = useHostRuntimeConnectionStatus(input.serverId);
+  const lastError = useHostRuntimeLastError(input.serverId);
+  const helloRejection = useHostRuntimeHelloRejection(input.serverId);
   const hasRestoredCachedDirectory = useSessionStore(
     (state) => state.sessions[input.serverId]?.hasRestoredCachedDirectory ?? false,
   );
@@ -993,9 +994,9 @@ function useResolvedWorkspaceRouteState(input: {
     () =>
       resolveWorkspaceRouteState({
         hostName: input.hostName,
-        connectionStatus: hostSnapshot?.connectionStatus ?? "connecting",
-        lastError: hostSnapshot?.lastError ?? null,
-        helloRejection: hostSnapshot?.helloRejection ?? null,
+        connectionStatus,
+        lastError,
+        helloRejection,
         workspace: input.workspace,
         hasHydratedWorkspaces: input.hasHydratedWorkspaces,
         hasRestoredCachedDirectory,
@@ -1004,9 +1005,9 @@ function useResolvedWorkspaceRouteState(input: {
       }),
     [
       input.hostName,
-      hostSnapshot?.connectionStatus,
-      hostSnapshot?.lastError,
-      hostSnapshot?.helloRejection,
+      connectionStatus,
+      lastError,
+      helloRejection,
       input.workspace,
       input.hasHydratedWorkspaces,
       hasRestoredCachedDirectory,
@@ -1538,8 +1539,7 @@ function WorkspaceScreenContent({
   // Starting a service script (one that serves an app) also opens its App Preview; plain scripts
   // only run. launchWorkspacePreview starts the service, shows the loading preview and loads the
   // app once it is healthy.
-  const previewActiveConnection =
-    useHostRuntimeSnapshot(normalizedServerId)?.activeConnection ?? null;
+  const previewActiveConnection = useHostRuntimeActiveConnection(normalizedServerId);
   const previewPerClientInstancesSupported = useHostFeature(
     normalizedServerId,
     "previewPerClientInstances",
@@ -2996,10 +2996,7 @@ function WorkspaceScreenContent({
       }),
     [activeFileLineEnd, activeFileLineStart, activeFilePath],
   );
-  const shouldRenderDesktopPaneFallback = useMemo(
-    () => !isMobile && !canRenderDesktopPaneSplits,
-    [isMobile, canRenderDesktopPaneSplits],
-  );
+  const shouldRenderDesktopPaneFallback = layoutMode === "single-pane";
   useEffect(() => {
     if (!isRouteFocused || isNative || typeof document === "undefined" || activeTabDescriptor) {
       return;
@@ -3280,13 +3277,6 @@ function WorkspaceScreenContent({
     side: explorerSide,
     onToggle: handleToggleExplorerSidebar,
   });
-  const previewPicker = useWorkspacePreviewPicker({
-    serverId: normalizedServerId,
-    workspaceId: normalizedWorkspaceId,
-    active: isRouteFocused,
-    scriptCount: workspaceScripts.length,
-    onServiceStarted: handleScriptTerminalStarted,
-  });
   const headerRight = useMemo(
     () => (
       <View
@@ -3407,7 +3397,6 @@ function WorkspaceScreenContent({
                 copyPathDisabled={!workspaceDirectory}
                 onOpenImportSheet={openImportSheet}
                 onOpenProjectContext={workspaceDirectory ? openProjectContext : undefined}
-                onOpenPreviews={previewPicker.open}
                 onCopyWorkspacePath={handleCopyWorkspacePath}
                 onCopyBranchName={handleCopyBranchName}
                 onOpenSetupTab={handleOpenSetupTab}
@@ -3418,7 +3407,6 @@ function WorkspaceScreenContent({
         />
       ) : null,
     [
-      previewPicker.open,
       canOpenImportSheet,
       currentBranchName,
       handleCopyBranchName,
@@ -3543,7 +3531,6 @@ function WorkspaceScreenContent({
             onCreateBrowser={handleCreateBrowserTab}
             onOpenImportSheet={openImportSheet}
             onOpenProjectContext={workspaceDirectory ? openProjectContext : undefined}
-            onOpenPreviews={previewPicker.open}
             onOpenShareApp={openShareApp}
             onCopyWorkspacePath={handleCopyWorkspacePath}
             onCopyBranchName={handleCopyBranchName}
@@ -3579,7 +3566,6 @@ function WorkspaceScreenContent({
       openImportSheet,
       openProjectContext,
       openShareApp,
-      previewPicker.open,
       showCreateBrowserTab,
       showWorkspaceSetup,
       workspaceDirectory,
@@ -3618,6 +3604,7 @@ function WorkspaceScreenContent({
         compact={isMobile}
         hideCompactHeader={hideCompactSplitHeader}
         onExitFocusMode={toggleFocusMode}
+        explorerSide={explorerSide}
         workspace={workspace}
         isWorkspaceFocused={isPaneRouteFocused}
         uiTabs={uiTabs}
@@ -3645,6 +3632,7 @@ function WorkspaceScreenContent({
     isMobile,
     hideCompactSplitHeader,
     toggleFocusMode,
+    explorerSide,
     workspace,
     isPaneRouteFocused,
     uiTabs,
@@ -3767,6 +3755,7 @@ function WorkspaceScreenContent({
       floating={centerColumnChromeState.floating}
       headerHeight={centerChrome.headerHeight}
       sheets={compactSheets}
+      shouldPaintPaneSurface={shouldRenderDesktopPaneFallback}
     >
       {workspaceBody}
     </WorkspaceCenterColumn>
@@ -3802,7 +3791,7 @@ function WorkspaceScreenContent({
         onRenameTab={handleRenameTab}
         onExitFocusMode={toggleFocusMode}
         buildPaneContentModel={buildDesktopPaneContentModel}
-        headerAction={explorerControls.dockAction}
+        toggleAction={explorerControls.dockAction}
         side={explorerSide}
       />
     );
@@ -3967,7 +3956,6 @@ function WorkspaceScreenContent({
               onReorderTabsInPane={commands.tabs.reorder}
               onSplitPane={commands.panes.split}
             >
-              {explorerControls.titlebarAction}
               {workspaceCenterColumn}
               {sharedExplorer}
             </WorkspaceTabDragScope>
@@ -3988,9 +3976,9 @@ function WorkspaceScreenContent({
           onImportedAgent={handleImportedAgent}
           onImported={navigateToImportedAgent}
           onOpenArchived={navigateToArchivedAgent}
+          excerptTargetAgentId={focusedPaneAgentId}
         />
         {contextToolsSheets}
-        {previewPicker.sheet}
         {isMobile ? shareApp.sheet : null}
         {headerShare.sheet}
         {mobileWorkspaceTools}

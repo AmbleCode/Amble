@@ -86,6 +86,8 @@ import ArrowRightLeft from "lucide-react-native/icons/arrow-right-left";
 import Square from "lucide-react-native/icons/square";
 import AudioLines from "lucide-react-native/icons/audio-lines";
 import ImageIcon from "lucide-react-native/icons/image";
+import ScreenShareIcon from "lucide-react-native/icons/scan";
+import { useScreenshotAttachment } from "./attachments/use-screenshot";
 import ClipboardPaste from "lucide-react-native/icons/clipboard-paste";
 import Paperclip from "lucide-react-native/icons/paperclip";
 import History from "lucide-react-native/icons/rotate-ccw-clock";
@@ -246,8 +248,7 @@ import type {
   UserComposerAttachment,
   WorkspaceComposerAttachment,
 } from "@/attachments/types";
-import { selectedBlob, type SelectedFile } from "@/attachments/selected-file";
-import { nextPastedTextName, pastedTextFor, rememberPastedText } from "./long-paste";
+import type { SelectedFile } from "@/attachments/selected-file";
 import { resolveComposerAttachmentSubmitFormat } from "@/composer/attachments/submit";
 import { ComposerInputProvider, type ComposerInput } from "@/composer/session";
 import type { ComposerFocusOptions } from "@/composer/model";
@@ -287,6 +288,8 @@ import { parseSideQuestionText, readSideAnswer } from "./side-question";
 import { keepSideAnswer, useSideAnswer } from "@/features/queueing/side-questions";
 import { expandHatchCommand } from "./hatch-command";
 import { resolveClientSlashCommand, type ClientSlashCommand } from "@/client-slash-commands";
+import { expandLearnCommand } from "@/features/agent-session/bots/bot-extras/learn-command";
+import { useComposerPurpose } from "@/composer/purpose";
 import { router } from "expo-router";
 import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
 import { togglePetVisibility } from "@/features/agent-session/bots";
@@ -1319,6 +1322,7 @@ function ComposerContentImpl({
   const pluginClientSlashCommands = handlesClientCommands
     ? installedPluginClientSlashCommands
     : NO_PLUGIN_CLIENT_SLASH_COMMANDS;
+  const composerPurpose = useComposerPurpose();
   const appCommands = useAppSlashCommands({
     serverId,
     agentId,
@@ -1534,6 +1538,8 @@ function ComposerContentImpl({
       setSelectedAttachments,
       replaceUserInput,
       serverId,
+      agentId,
+      openOrchestration,
     ],
   );
 
@@ -1682,7 +1688,8 @@ function ComposerContentImpl({
     ) => {
       onMessageSent?.();
       // `/hatch <description>` is the pet-hatching skill: the agent gets the instruction, not the bare command.
-      text = expandHatchCommand(text) ?? appCommands.expand(text) ?? text;
+      const learn = composerPurpose === "assistant" ? expandLearnCommand(text) : null;
+      text = learn ?? expandHatchCommand(text) ?? appCommands.expand(text) ?? text;
       if (onSubmitMessageRef.current) {
         assertManagerCreationSubmission(serverId, managerProviderRef.current, submittedTaskMode);
         await onSubmitMessageRef.current({
@@ -1717,6 +1724,7 @@ function ComposerContentImpl({
       agentState.goalTaskMode,
       appCommands,
       appSettings.sendBehavior,
+      composerPurpose,
       cwd,
       isNativeControl,
       onMessageSent,
@@ -2146,10 +2154,10 @@ function ComposerContentImpl({
   const clearSendError = useCallback(() => setSendError(null), []);
   const runChatShell = useMemo(
     () =>
-      chatShellSupported && hasAgent && client
+      appSettings.bangCommands && chatShellSupported && hasAgent && client
         ? (targetAgentId: string, typed: string) => client.runChatShellCommand(targetAgentId, typed)
         : null,
-    [chatShellSupported, client, hasAgent],
+    [appSettings.bangCommands, chatShellSupported, client, hasAgent],
   );
   const {
     hold: holdShellCommand,
@@ -2446,23 +2454,6 @@ function ComposerContentImpl({
     [handleGenericFilesDropped],
   );
 
-  // A long paste is attached rather than typed. A failed upload puts the words in the box.
-  const handlePasteLongText = useCallback(
-    async (text: string) => {
-      const fileName = nextPastedTextName([
-        ...selectedAttachments.flatMap((entry) =>
-          entry.kind === "file" ? [entry.attachment.fileName] : [],
-        ),
-        ...pendingFiles.map((entry) => entry.file.fileName),
-      ]);
-      const file = new Blob([text], { type: "text/plain" });
-      const [uploaded] = await uploadSelectedFiles([selectedBlob(file, fileName, "text/plain")]);
-      if (uploaded) rememberPastedText(uploaded.attachment.id, text);
-      else insertUserInput(text);
-    },
-    [insertUserInput, pendingFiles, selectedAttachments, uploadSelectedFiles],
-  );
-
   const handleRemoveAttachment = useCallback(
     (index: number) => {
       forgeAutoAttachRef.current?.markForgeAttachmentRemoved(selectedAttachments[index]);
@@ -2482,15 +2473,6 @@ function ComposerContentImpl({
 
   const handleOpenAttachment = useCallback(
     (attachment: ComposerAttachment) => {
-      // Opening a paste puts its words back in the box.
-      const pasted =
-        attachment.kind === "file" ? pastedTextFor(attachment.attachment.id) : undefined;
-      if (pasted !== undefined) {
-        const index = selectedAttachments.indexOf(attachment);
-        if (index >= 0) handleRemoveAttachment(index);
-        insertUserInput(pasted);
-        return;
-      }
       openComposerAttachment({
         attachment,
         setLightboxMetadata,
@@ -2500,7 +2482,7 @@ function ComposerContentImpl({
         },
       });
     },
-    [handleRemoveAttachment, insertUserInput, openAttachment, selectedAttachments],
+    [openAttachment],
   );
 
   const handleCancelAgent = useCallback(() => {
@@ -2960,6 +2942,9 @@ function ComposerContentImpl({
     ],
   );
 
+  const showScreenshotError = useCallback((message: string) => toastErrorRef.current(message), []);
+  const takeScreenshot = useScreenshotAttachment({ addImages, onError: showScreenshotError });
+
   const attachmentMenuItems = useMemo<AttachmentMenuItem[]>(() => {
     const items: AttachmentMenuItem[] = [
       {
@@ -3000,6 +2985,14 @@ function ComposerContentImpl({
         onSelect: () => {
           void handlePasteImage();
         },
+      });
+    }
+    if (takeScreenshot) {
+      items.push({
+        id: "screenshot",
+        label: t("Screenshot"),
+        icon: <ThemedScreenshot size={ICON_SIZE.md} uniProps={iconForegroundMutedMapping} />,
+        onSelect: takeScreenshot,
       });
     }
     items.push(
@@ -3046,6 +3039,7 @@ function ComposerContentImpl({
     openRecentPrompts,
     pluginAttachments.menuItems,
     showRecentPrompts,
+    takeScreenshot,
     t,
   ]);
 
@@ -3372,7 +3366,6 @@ function ComposerContentImpl({
         onAttachButtonRef={handleAttachButtonRef}
         onAddImages={mode.showAttachments ? addImages : undefined}
         onPasteFiles={mode.showAttachments ? handlePasteFiles : undefined}
-        onPasteLongText={mode.showAttachments ? handlePasteLongText : undefined}
         onPasteImages={mode.showAttachments ? handleNativePasteImages : undefined}
         client={client}
         isReadyForDictation={isDictationReady}
@@ -3762,6 +3755,7 @@ const ThemedAudioLines = withUnistyles(AudioLines);
 const ThemedPaperclip = withUnistyles(Paperclip);
 const ThemedCamera = withUnistyles(Camera);
 const ThemedVideo = withUnistyles(Video);
+const ThemedScreenshot = withUnistyles(ScreenShareIcon);
 const ThemedImageIcon = withUnistyles(ImageIcon);
 const ThemedClipboardPaste = withUnistyles(ClipboardPaste);
 const ThemedHistory = withUnistyles(History);

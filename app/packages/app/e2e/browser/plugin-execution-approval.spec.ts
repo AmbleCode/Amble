@@ -1,10 +1,13 @@
 import path from "node:path";
 import { expect, test } from "../support/fixtures";
 import { gotoAppShell, openSettings } from "../support/helpers/app";
-import { openHostSection } from "../support/helpers/settings";
-import { getServerId } from "../support/helpers/server-id";
 import { waitForSettledPosition } from "../support/helpers/sheet-layout";
-import { openPluginPage, openPluginPageActions } from "../support/helpers/plugin-gallery";
+import {
+  openPlugins,
+  openPluginPage,
+  openPluginPageActions,
+  selectInstalledTab,
+} from "../support/helpers/plugin-gallery";
 import {
   allowPluginExecution,
   cancelPluginExecutionBypassConfirm,
@@ -140,8 +143,8 @@ test("prompts sequentially before evaluating stacked client plugins, holds layou
 
     await test.step("settings surfaces the declined plugin and lets the user allow or block it", async () => {
       await openSettings(page);
-      await openHostSection(page, getServerId(), "plugins");
-      await page.getByTestId("plugin-tab-installed").click();
+      await openPlugins(page);
+      await selectInstalledTab(page);
       await expect(page.getByTestId(`plugin-row-${BETA.id}`)).toContainText("blocked");
       await openPluginPage(page, BETA.name, BETA.id);
       await expect(page.getByTestId("plugin-client-blocked-alert")).toBeVisible();

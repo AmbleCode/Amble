@@ -25,7 +25,8 @@ import { classifyLink } from "@getpaseo/protocol/link-classification";
 import { pluginOverviewUrl } from "@getpaseo/protocol/plugin-overview";
 import { openExternalUrl } from "@/utils/open-external-url";
 import { useOptionalToast } from "@/contexts/toast-context";
-import { AttachmentLightbox, type ImageLightboxSource } from "@/components/attachment-lightbox";
+import { AttachmentLightbox } from "@/components/attachment-lightbox";
+import { useLightboxGallery } from "@/components/lightbox-gallery";
 import type { Theme } from "@/styles/theme";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { isWeb } from "@/constants/platform";
@@ -234,10 +235,10 @@ type ReadMarkdownLink =
   | { kind: "source"; source: AssistantFileLinkSource }
   | { kind: "inert" };
 
-/** The text view, with the long press its menu needs on native. */
+/** The text view, with the link menu's native gestures. */
 function MarkdownText(props: ComponentProps<typeof ThemedMarkdown> & { markdown: string }) {
-  const longPress = useLinkMenuLongPress(props.markdown);
-  return <ThemedMarkdown {...props} {...longPress} />;
+  const linkMenuGestures = useLinkMenuLongPress(props.markdown);
+  return <ThemedMarkdown {...props} {...linkMenuGestures} />;
 }
 
 function resolveHostImageContext(
@@ -326,7 +327,14 @@ const MarkdownPart = memo(function MarkdownPart({
       ephemeralOccurrence ? { ephemeral: true } : undefined,
     );
   const toast = useOptionalToast();
-  const [image, setImage] = useState<ImageLightboxSource | null>(null);
+  // The pressed picture, and the reply's other pictures to move to.
+  const [pressedImage, setPressedImage] = useState<string | null>(null);
+  const pictures = useMemo(() => {
+    const loaded = Object.keys(imageSources);
+    const urls = pressedImage === null || loaded.includes(pressedImage) ? loaded : [pressedImage];
+    return urls.map((uri) => ({ type: "uri" as const, uri }));
+  }, [imageSources, pressedImage]);
+  const viewer = useLightboxGallery(pictures);
   // What a link is, for pressing it and for its menu alike.
   const readLink = useStableEvent(({ url, sourceType }: LinkPressEvent): ReadMarkdownLink => {
     // Executable URL schemes never reach native dispatch or a menu.
@@ -377,9 +385,10 @@ const MarkdownPart = memo(function MarkdownPart({
     return { kind: "path", source: link.source, inspection, workspace: linkWorkspace };
   });
   const pressImage = useStableEvent(({ url }: { url: string }) => {
-    if (url !== PENDING_MARKDOWN_IMAGE) setImage({ type: "uri", uri: url });
+    if (url === PENDING_MARKDOWN_IMAGE) return;
+    setPressedImage(url);
+    viewer.open(Math.max(0, Object.keys(imageSources).indexOf(url)));
   });
-  const closeImage = useStableEvent(() => setImage(null));
   const isCompactLayout = useIsCompactFormFactor();
   const segments = useMemo(
     () =>
@@ -420,7 +429,13 @@ const MarkdownPart = memo(function MarkdownPart({
           )}
         </MarkdownBlockStack>
       </LinkMenu>
-      {image ? <AttachmentLightbox source={image} onClose={closeImage} /> : null}
+      {viewer.source ? (
+        <AttachmentLightbox
+          source={viewer.source}
+          gallery={viewer.gallery}
+          onClose={viewer.close}
+        />
+      ) : null}
     </MarkdownStreamingContext.Provider>
   );
 });

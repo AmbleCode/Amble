@@ -23,7 +23,6 @@ import FlaskConical from "lucide-react-native/icons/flask-conical";
 import Container from "lucide-react-native/icons/container";
 import PanelLeft from "lucide-react-native/icons/panel-left";
 import MessageSquare from "lucide-react-native/icons/message-square";
-import MessagesSquare from "lucide-react-native/icons/messages-square";
 import Cpu from "lucide-react-native/icons/cpu";
 import UserRound from "lucide-react-native/icons/user-round";
 import Wrench from "lucide-react-native/icons/wrench";
@@ -86,11 +85,6 @@ export const SIDEBAR_SECTION_ITEMS: SidebarSectionItem[] = [
   },
   { id: "chat", labelKey: "settings.sections.chatAndPanes", icon: MessageSquare },
   {
-    id: "shared-chats",
-    labelKey: "sharedChat.sectionTitle",
-    icon: MessagesSquare,
-  },
-  {
     id: "shortcuts",
     labelKey: "settings.sections.shortcuts",
     icon: Keyboard,
@@ -136,7 +130,7 @@ export const HOST_SECTION_ITEMS: HostSectionItem[] = [
   { id: "voice", labelKey: "settings.hostSections.voice", icon: Mic },
   { id: "usage", labelKey: "settings.hostSections.usage", icon: Gauge },
   { id: "terminals", labelKey: "settings.hostSections.terminals", icon: SquareTerminal },
-  { id: "plugins", labelKey: "settings.hostSections.plugins", icon: Blocks },
+  { id: "explore", labelKey: "settings.explore.title", icon: Blocks },
   { id: "amble-tools", labelKey: "settings.ambleTools.title", icon: Wrench },
   { id: "containers", labelKey: "settings.hostSections.containers", icon: Container },
   { id: "experiments", labelKey: "settings.aiAgents.tabs.experiments", icon: FlaskConical },

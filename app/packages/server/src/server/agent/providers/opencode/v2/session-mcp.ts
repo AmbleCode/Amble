@@ -27,6 +27,7 @@ interface ConnectSessionMcpInput {
   env: NodeJS.ProcessEnv;
   /** The agent's wrap, which stdio servers run behind. */
   wrap?: LaunchWrap;
+  unrestricted?: boolean;
 }
 
 /**
@@ -50,6 +51,7 @@ export class SessionMcp {
             cwd: input.cwd,
             env: input.env,
             wrap: input.wrap,
+            unrestricted: input.unrestricted,
             clientName: "paseo-opencode",
           });
           return { name, connection };

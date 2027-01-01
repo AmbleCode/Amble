@@ -35,6 +35,10 @@ export interface ServiceConnectionAgentDependencies {
   captureProject(id: string): Promise<Placement<{ archivedAt?: string | null }> | null>;
   /** Whether the host's plan includes Connections. */
   connectionsIncluded?: () => boolean;
+  /** True when a connector/service has been switched off for this specific agent. */
+  isConnectorDisabledForAgent?: (agentId: string, connectorId: string) => boolean;
+  /** "Amble permissions" off: per-agent connector switches do not apply. */
+  amblePermissionsOff?: (agentId: string) => Promise<boolean>;
 }
 
 function deny(): never {
@@ -150,16 +154,25 @@ export function createServiceConnectionToolPort(
             }
           },
         });
+        const switchedOff =
+          (await deps.amblePermissionsOff?.(agentId)) === true
+            ? undefined
+            : deps.isConnectorDisabledForAgent;
         // Read-only list and content reads escape this adapter. No OAuth flow,
         // mutation, send or provider write is exposed.
         return {
           service: {
             list: () => {
               assertCurrent();
-              return service.list();
+              const isDisabled = switchedOff;
+              const items = service.list();
+              return isDisabled
+                ? items.filter((item) => !isDisabled(agentId, item.providerId))
+                : items;
             },
             read: (input: ReadConnectionInput) => {
               assertCurrent();
+              if (switchedOff?.(agentId, input.providerId)) deny();
               return service.read(input);
             },
           },

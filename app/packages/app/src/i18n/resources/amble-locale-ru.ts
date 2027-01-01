@@ -18,12 +18,17 @@ import { elevatedInputResources } from "./elevated-input";
 import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
+import { botsPauseResources } from "./bots-pause";
+import { botsLooksResources } from "./bots-looks";
 import { botsProactivityResources } from "./bots-proactivity";
+import { botExtrasResources } from "./bot-extras";
 import { botsMorningBriefResources } from "./bots-morning-brief";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
 import { quotesResources } from "./quotes";
+import { workspaceGroupsResources } from "./workspace-groups";
+import { languageServicesResources } from "./language-services";
 import { promptSuggestionsResources } from "./prompt-suggestions";
 import { restartRecoveryResources } from "./restart-recovery";
 import { turnWorkLogResources } from "./turn-work-log";
@@ -37,18 +42,24 @@ import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
 import { botsEraseComputerResources } from "./bots-erase-computer";
+import { botsBrowserLogResources } from "./bots-browser-log";
+import { botsSignInsResources } from "./bots-sign-ins";
+import { botsMoveChatResources } from "./bots-move-chat";
 import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
+import { whenChooserResources } from "./when-chooser";
 import { botsPresetsResources } from "./bots-presets";
 import { connectionCheckResources } from "./connection-check";
+import { transcriptSearchResources } from "./transcript-search";
 import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
 import { agentDesktopPreviewResources } from "./agent-desktop-preview";
+import { agentAppPreviewResources } from "./agent-app-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
@@ -85,11 +96,16 @@ export const ruLocalePorted = {
   attachmentReader: attachmentReaderResources["ru"],
   botsPersonMemory: botsPersonMemoryResources["ru"],
   botsCheckIns: botsCheckInsResources["ru"],
+  botsPause: botsPauseResources["ru"],
+  botsLooks: botsLooksResources["ru"],
   botsProactivity: botsProactivityResources["ru"],
+  botExtras: botExtrasResources["ru"],
   botsMorningBrief: botsMorningBriefResources["ru"],
   botsReviewDelegate: botsReviewDelegateResources["ru"],
   chatExport: chatExportResources["ru"],
   quotes: quotesResources["ru"],
+  workspaceGroups: workspaceGroupsResources["ru"],
+  languageServices: languageServicesResources["ru"],
   promptSuggestions: promptSuggestionsResources["ru"],
   restartRecovery: restartRecoveryResources["ru"],
   turnWorkLog: turnWorkLogResources["ru"],
@@ -102,8 +118,11 @@ export const ruLocalePorted = {
   workOnThisComputer: workOnThisComputerResources["ru"],
   botsRoomTranscript: botsRoomTranscriptResources["ru"],
   botsHandoffRecovery: botsHandoffRecoveryResources["ru"],
+  botsMoveChat: botsMoveChatResources["ru"],
   botsMoveData: botsMoveDataResources["ru"],
   botsEraseComputer: botsEraseComputerResources["ru"],
+  botsBrowserLog: botsBrowserLogResources["ru"],
+  botsSignIns: botsSignInsResources["ru"],
   botsLiveVoice: botsLiveVoiceResources["ru"],
   botsTracking: botsTrackingResources["ru"],
   botCheckpoints: botsHermesResources["ru"].checkpoints,
@@ -115,13 +134,16 @@ export const ruLocalePorted = {
   publicLinks: publicLinkResources["ru"],
   agUiSettings: agUiSettingsResources["ru"],
   eventTriggers: eventTriggersResources["ru"],
+  whenChooser: whenChooserResources["ru"],
   botsPresets: botsPresetsResources["ru"],
   connectionCheck: connectionCheckResources["ru"],
+  transcriptSearch: transcriptSearchResources["ru"],
   connectors: connectorsResources["ru"],
   botsLearning: botsLearningResources["ru"],
   botsTeach: botsTeachResources["ru"],
   agentBrowserPreview: agentBrowserPreviewResources["ru"],
   agentDesktopPreview: agentDesktopPreviewResources["ru"],
+  agentAppPreview: agentAppPreviewResources["ru"],
   browserAgentAccess: browserAgentAccessResources["ru"],
   browserPressGuard: browserPressGuardResources["ru"],
   browserPage: browserPageResources["ru"],
@@ -1163,9 +1185,6 @@ export const ruLocalePorted = {
     endingLabel: "Amble Cloud заканчивается {{date}}",
     endingHint:
       "Доступ сохраняется до этой даты. Затем облачные компьютеры и данные сохраняются, но для создания или запуска нужен Amble Cloud.",
-    botsLabel: "Боты в облаке",
-    botsHint:
-      "Боты, запущенные из чата на этом компьютере, работают здесь, пока он запущен. Остановленный компьютер не выполняет запланированные задачи.",
   },
   executionLocation: {
     runningOn: "Выполняется на: {{where}}",
@@ -3106,7 +3125,7 @@ export const ruLocalePorted = {
       },
       pairDevice: {
         title: "Подключить устройство",
-        description: "Подключите свой телефон к этому демону",
+        description: "Подключите свой телефон к этому компьютеру",
       },
     },
   },
@@ -3575,6 +3594,7 @@ export const ruLocalePorted = {
     pillLabelMany: "Субагентов: {{count}}",
     pillLabelWorking: "{{count}} в работе",
     pillLabelFailed: "{{count}} с ошибкой",
+    waitingForYou: "Ждёт вас",
     pillLabelNeedsInputOne: "1 ожидает ввода",
     pillLabelNeedsInputMany: "{{count}} ожидают ввода",
     pillLabelReadyToReview: "{{count}} на проверку",
@@ -3610,6 +3630,7 @@ export const ruLocalePorted = {
           archive: "Архив",
           source: "Исходный текст",
           video: "Видео",
+          audio: "Аудио",
         },
       },
       directoryMissing: "Каталог рабочего пространства не найден.",
@@ -3638,6 +3659,7 @@ export const ruLocalePorted = {
         conflictDescription:
           "Локальный буфер сохранён в редакторе. Выберите, какую версию оставить.",
         overwrite: "Перезаписать",
+        keepBoth: "Сохранить оба",
         reload: "Перезагрузить",
         reloadTitle: "Перезагрузить с диска?",
         reloadMessage: "Локальные изменения будут потеряны.",
@@ -3888,8 +3910,6 @@ export const ruLocalePorted = {
       sentTitle: "Тестовое уведомление отправлено",
       sentDescription: "Amble передал уведомление операционной системе.",
       sendFailedTitle: "Не удалось отправить тестовое уведомление",
-      scopeHint:
-        "Выберите, что отвлекает вас на этом устройстве. Другие устройства сохраняют свои настройки.",
       info: "Оповещения разговора остаются тихими, пока он видим и в фокусе. Разрешения системных уведомлений по-прежнему действуют.",
       permissionsLink: "Открыть разрешения",
       mode: {
@@ -3928,9 +3948,8 @@ export const ruLocalePorted = {
         soft: "Мягкий",
       },
       activeDeviceFirst: {
-        title: "Сначала уведомлять устройство, которое вы используете",
-        label: "Сначала уведомлять устройство, которое вы используете",
-        hint: "Устройство, использованное за последние две минуты, получает уведомление сразу. Остальные ждут 90 секунд и получают уведомление, только если чат всё ещё не прочитан. Запросы разрешений и вопросы приходят на все устройства одновременно.",
+        title: "Задерживать на других устройствах уведомления о завершении и сбое",
+        hint: "Для каждого включённого компьютера первым уведомляется устройство, которым вы пользовались в последние 2 минуты. Остальные ждут 90 секунд и получают уведомление, только если чат всё ещё не прочитан. Запросы разрешений и вопросы не задерживаются.",
       },
       delivery: {
         title: "Состояние доставки",
@@ -3940,8 +3959,6 @@ export const ruLocalePorted = {
       },
       digest: {
         title: "Finish summaries",
-        scopeHint:
-          "Routine finished work is grouped on this device. Your other devices keep their own settings.",
         enabled: {
           label: "Group finished work",
           hint: "Combines finished-agent alerts into one summary. Permission requests, failures and terminal attention always arrive immediately.",
@@ -4216,87 +4233,6 @@ export const ruLocalePorted = {
           client: "Клиент",
           desktop: "Настольное приложение",
         },
-      },
-      errorHistory: {
-        quickUnresolvedCount: "Не решено ({{count}})",
-        quickAllCount: "Все проблемы ({{count}})",
-        title: "Error history",
-        rowTitle: "Per-device error history",
-        rowHint: "Failures from pairing, builds, previews, permissions and the app itself",
-        emptyHint: "No failures recorded yet. Problems appear here with their time and code.",
-        open: "View",
-        summary: "{{count}} recorded across {{devices}} devices",
-        latest: "Most recent: {{code}} at {{time}}",
-        deviceHint: "{{device}} · {{kind}} · {{count}} entries",
-        entryMeta: "{{severity}} · {{state}} · {{time}}",
-        copied: "Error details copied",
-        copiedAll: "Error history copied",
-        copyFailed: "Could not copy error history",
-        copyAll: "Copy redacted",
-        clearDeviceLabel: "Clear",
-        clearDevice: "Clear error history for {{device}}",
-        clearAll: "Clear error history",
-        filterAll: "All",
-        filterDevice: "Device",
-        filterCode: "Code",
-        filterResolution: "Status",
-        filterDate: "Date",
-        severity: {
-          info: "Info",
-          warning: "Warning",
-          error: "Error",
-          fatal: "Fatal",
-        },
-        resolution: {
-          all: "All",
-          open: "Open",
-          retrying: "Retrying",
-          resolved: "Resolved",
-          dismissed: "Dismissed",
-          superseded: "Superseded",
-        },
-        range: {
-          all: "Any time",
-          "24h": "Last 24 hours",
-          "7d": "Last 7 days",
-          "30d": "Last 30 days",
-        },
-        action: {
-          retry: "Retry",
-          regrant: "Re-grant",
-          restart: "Restart",
-          copy: "Copy",
-          resolve: "Mark resolved",
-          dismiss: "Dismiss",
-          reopen: "Reopen",
-        },
-        followUpRetry: "Retry the action that failed.",
-        followUpRegrant: "Grant access again in Devices & Access.",
-        followUpRestart: "Restart the app or service that failed.",
-        recentTitle: "Недавние проблемы",
-        recentSubtitle: "Просматривайте и устраняйте проблемы подключения и доступа.",
-        quickAll: "Все проблемы",
-        quickUnresolved: "Не решены",
-        localSource: "Записано на этом устройстве. Amble не собирает журналы с других компьютеров.",
-        scopedSource: "Показаны только проблемы ваших общих приложений.",
-        whatToDoNext: "Что делать дальше",
-        technicalDetails: "Технические детали",
-        techCode: "Код",
-        techLocalTime: "Местное время",
-        techReview: "Проверьте эти детали перед отправкой.",
-        copyDetails: "Копировать отредактированные детали",
-        filtersToggle: "Фильтры",
-        showAll: "Показать все проблемы: {{count}}",
-        occurrences: "Сохранённых повторений: {{count}}",
-        historyTitle: "История повторений",
-        historyHint:
-          "Сохранённые повторения, начиная с последних. Старые записи могут больше не храниться.",
-        moreOccurrences: "Показать больше повторений",
-        techSession: "Сеанс",
-        techTransport: "Соединение",
-        howRetry: "Как повторить",
-        howRegrant: "Как подключиться снова",
-        howRestart: "Как перезапустить",
       },
     },
     about: {
@@ -4632,7 +4568,7 @@ export const ruLocalePorted = {
       },
       skills: {
         sectionTitle: "Навыки оркестрации",
-        title: "Навыки оркестрации",
+        title: "Инструменты и промпты",
         description: "Научите агентов пользоваться инструментами Amble",
         docs: "Навыки",
         openDocs: "Открыть документацию по навыкам",
@@ -4671,14 +4607,13 @@ export const ruLocalePorted = {
           delete: "Удалить навык",
         },
         library: {
-          title: "Библиотека навыков",
+          title: "Дополнительные навыки",
           intro: "Готовые навыки для ваших агентов. Ни один не включён, пока вы его не добавите.",
           builtIn: "Встроенные",
           optional: "Дополнительные",
           add: "Добавить",
           view: "Открыть",
           hide: "Скрыть",
-          needsHermes: "Требуется установленный Hermes Agent.",
           confirmTitle: "Добавить {{name}}?",
           confirmMessage:
             "Ваши агенты на {{computer}} смогут использовать этот навык. Пока он не используется, загружаются только название и описание.",
@@ -4769,6 +4704,11 @@ export const ruLocalePorted = {
       },
       agents: {
         unavailable: "Подключитесь к этому хосту, чтобы управлять агентами",
+        keepRunning: {
+          title: "Не останавливать агентов при перезапуске",
+          info: "Работающие агенты Claude продолжают работу, пока хост перезапускается или обновляется, а также после сбоя. Остановка хоста завершает их. По умолчанию выключено.",
+          hint: "Только Claude. Перезапуск их не останавливает.",
+        },
         resumeOnStartup: {
           title: "Возобновлять агентов после перезапуска",
           info: "Открывает агентов, которые работали при остановке хоста, и отправляет сообщение для продолжения. Применяется после обычного перезапуска и сбоя.",
@@ -4877,24 +4817,24 @@ export const ruLocalePorted = {
           unableToReconnectTitle: "Не удалось переподключиться",
           unableToReconnectMessage:
             "Хост {{name}} не вернулся в сеть. Убедитесь, что демон перезапустился.",
-          unavailableTitle: "Хост недоступен",
+          unavailableTitle: "Демон недоступен",
           unavailableMessage:
-            "Этот хост не подключён. Дождитесь его появления в сети перед перезапуском.",
-          offlineTitle: "Хост не в сети",
+            "Этот демон не подключён. Дождитесь его появления в сети перед перезапуском.",
+          offlineTitle: "Демон не в сети",
           offlineMessage:
-            "Этот хост не в сети. Amble переподключится автоматически. Дождитесь подключения перед перезапуском.",
+            "Этот демон не в сети. Amble переподключится автоматически. Дождитесь подключения перед перезапуском.",
           requestFailedTitle: "Ошибка",
           requestFailedMessage:
-            "Не удалось отправить запрос на перезапуск. Amble переподключается автоматически. Повторите попытку, когда хост появится в сети.",
+            "Не удалось отправить запрос на перезапуск. Amble переподключается автоматически. Повторите попытку, когда демон появится в сети.",
           closeTerminals: "Перезапустить и закрыть терминалы",
-          closeTerminalsHint: "Перезапускает демон и закрывает все терминалы на этом хосте.",
+          closeTerminalsHint: "Также закрывает все терминалы, запущенные демоном.",
           closeTerminalsConfirmMessage:
             "Демон будет перезапущен, а все его терминалы закрыты вместе с запущенными в них программами. Приложение переподключится автоматически.",
           dialogFailedMessage: "Не удалось открыть диалог подтверждения перезапуска.",
         },
         update: {
           desktopManagedHint:
-            "Этот демон управляется Amble Desktop. Обновите Amble Desktop на хосте.",
+            "Этот демон управляется Amble Desktop. Обновите Amble Desktop на том компьютере.",
           title: "Обновить демон",
           hint: "Обновить демон до последней версии и перезапустить его",
           confirm: "Обновить",
@@ -4909,11 +4849,11 @@ export const ruLocalePorted = {
           unableToReconnectTitle: "Не удалось переподключиться",
           unableToReconnectMessage:
             "Хост {{name}} не вернулся в сеть после обновления. Убедитесь, что демон перезапустился.",
-          unavailableTitle: "Хост недоступен",
+          unavailableTitle: "Демон недоступен",
           unavailableMessage:
-            "Этот хост не подключён. Дождитесь его появления в сети перед обновлением.",
-          offlineTitle: "Хост не в сети",
-          offlineMessage: "Этот хост не в сети. Дождитесь его появления в сети перед обновлением.",
+            "Этот демон не подключён. Дождитесь его появления в сети перед обновлением.",
+          offlineTitle: "Демон не в сети",
+          offlineMessage: "Этот демон не в сети. Дождитесь его появления в сети перед обновлением.",
           requestFailedTitle: "Не удалось обновить",
           requestFailedMessage: "Не удалось обновить демон: {{error}}",
           dialogFailedMessage: "Не удалось открыть диалог подтверждения обновления.",

@@ -4,19 +4,33 @@ import { expect, type Page } from "../fixtures";
 import { getServerId } from "./server-id";
 import { expectAppRoute } from "./route-assertions";
 import { escapeRegex } from "./regex";
+import { openHostSection } from "./settings";
 
 /**
- * Settings → Host → Plugins: the Installed and Browse tabs, the page menu, the install sheet and a
+ * Settings → Host → Explore, filtered to plugins: the Installed and Browse tabs, the page menu, the install sheet and a
  * plugin's own page. Helpers that take a plugin name expect the manifest name, which is the plugin
  * ID when the manifest has none.
  */
 
+/** Where the computer's plugins are listed, and where a plugin's page goes back to. */
 export function pluginsRoute(serverId = getServerId()): string {
-  return buildSettingsHostSectionRoute(serverId, "plugins");
+  return buildSettingsHostSectionRoute(serverId, "explore");
 }
 
 export function pluginPageRoute(pluginId: string, serverId = getServerId()): string {
-  return `${pluginsRoute(serverId)}/${encodeURIComponent(pluginId)}`;
+  return `${buildSettingsHostSectionRoute(serverId, "plugins")}/${encodeURIComponent(pluginId)}`;
+}
+
+/** Opens Explore on the computer's plugins, on the Browse tab. */
+export async function openPlugins(page: Page, serverId = getServerId()): Promise<void> {
+  await openHostSection(page, serverId, "explore");
+  await filterToPlugins(page);
+}
+
+async function filterToPlugins(page: Page): Promise<void> {
+  const filter = page.getByTestId("explore-filter-plugins").filter({ visible: true });
+  await filter.click();
+  await expect(filter).toHaveAttribute("aria-selected", "true");
 }
 
 /** Settings keeps the Plugins page mounted beneath a plugin's page, so read visible rows only. */
@@ -46,20 +60,18 @@ export async function expectToast(page: Page, message: string): Promise<void> {
 // Tabs and search
 
 export async function selectInstalledTab(page: Page): Promise<void> {
-  const tab = page.getByRole("button", { name: /^Installed/ });
+  const tab = page.getByTestId("explore-installed").filter({ visible: true });
   await tab.click();
   await expect(tab).toHaveAttribute("aria-selected", "true");
 }
 
 export async function searchInstalled(page: Page, query: string): Promise<void> {
-  await page.getByRole("textbox", { name: "Search installed", exact: true }).fill(query);
+  await page.getByTestId("explore-search").filter({ visible: true }).fill(query);
 }
 
 export async function clearSearch(page: Page): Promise<void> {
-  await page.getByRole("button", { name: "Clear search", exact: true }).click();
-  await expect(page.getByRole("textbox", { name: "Search installed", exact: true })).toHaveValue(
-    "",
-  );
+  await page.getByRole("button", { name: "Clear skill search", exact: true }).click();
+  await expect(page.getByTestId("explore-search").filter({ visible: true })).toHaveValue("");
 }
 
 // Installed rows
@@ -129,9 +141,7 @@ export async function turnPluginsBackOn(page: Page): Promise<void> {
 // The page menu
 
 function galleryMenu(page: Page) {
-  return page.getByRole("button", { name: "More plugin actions", exact: true }).filter({
-    visible: true,
-  });
+  return page.getByTestId("plugin-gallery-menu").filter({ visible: true });
 }
 
 async function openGalleryMenu(page: Page): Promise<void> {
@@ -222,6 +232,8 @@ export async function openPluginPage(page: Page, name: string, pluginId = name):
 
 export async function backToPlugins(page: Page, pluginId: string): Promise<void> {
   await page.getByRole("button", { name: "Back to plugins", exact: true }).click();
+  await filterToPlugins(page);
+  await selectInstalledTab(page);
   await expect(pluginRow(page, pluginId)).toBeVisible();
 }
 

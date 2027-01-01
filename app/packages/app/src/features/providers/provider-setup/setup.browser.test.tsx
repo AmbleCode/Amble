@@ -65,7 +65,9 @@ vi.mock("@/runtime/host-features", async (original) => ({
 }));
 vi.mock("expo-router", () => ({ useRouter: () => ({ push() {} }) }));
 vi.mock("@/utils/open-external-url", () => ({ openExternalUrl: vi.fn(async () => {}) }));
-vi.mock("./local-model-guide", () => ({ LocalModelHelp: () => null }));
+vi.mock("./local-model-guide", () => ({
+  useLocalModels: () => ({ open: () => {}, sheets: null }),
+}));
 vi.mock("./use-installation", () => ({
   useProviderInstallation: (_host: string, provider: string, installed: () => Promise<void>) => {
     setup.installed = installed;
@@ -1047,6 +1049,75 @@ test.each([320, 960])(
       );
       expect(container.textContent).not.toContain("ABCD-1234");
       expect(container.textContent).not.toContain("Open sign-in page");
+    } finally {
+      act(() => root.unmount());
+      container.remove();
+      vi.unstubAllGlobals();
+    }
+  },
+);
+
+test.each([320, 960])(
+  "saved account sign-in offers the supported methods at %ipx",
+  async (width) => {
+    const { page } = await import("vitest/browser");
+    vi.stubGlobal("React", React);
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    await page.viewport(width, 720);
+    const container = document.createElement("div");
+    document.body.append(container);
+    const root = createRegistriesRoot(container);
+    const check = vi.fn(async () => {});
+    const dismiss = () => {};
+    const state: ProviderSetupState = {
+      installed: true,
+      auth: "required",
+      login: "idle",
+      canLogin: true,
+      canLoginWithCode: true,
+      instructions: "Choose how to sign in to this Claude account.",
+    };
+    const render = (remoteSignIn: boolean, canLoginWithCode = true) => (
+      <AdaptiveModalSheet visible header={{ title: "Sign in to Claude" }} onClose={dismiss}>
+        <ProviderSetupContent
+          state={{ ...state, canLoginWithCode }}
+          chooseSignInMethod
+          remoteSignIn={remoteSignIn}
+          busy={false}
+          error=""
+          models="idle"
+          loadedModels={[]}
+          restart={false}
+          client
+          check={check}
+          restartHost={done}
+          setRestart={noop}
+          onClose={noop}
+          openExternalUrl={done}
+          setError={noop}
+        />
+      </AdaptiveModalSheet>
+    );
+    try {
+      await act(async () => root.render(render(false)));
+      const browser = page.getByRole("button", { name: "Sign in with the browser" });
+      const code = page.getByRole("button", { name: "Sign in with a code" });
+      await expect.element(browser).toBeVisible();
+      await expect.element(code).toBeVisible();
+      await browser.click();
+      expect(check).toHaveBeenLastCalledWith("login-browser");
+      await page.screenshot({
+        path: `../../../.vitest-screenshots/provider-sign-in-method-${width}.png`,
+      });
+      await act(async () => root.render(render(true)));
+      await expect.element(browser).not.toBeInTheDocument();
+      await code.click();
+      expect(check).toHaveBeenLastCalledWith("login-code");
+      await act(async () => root.render(render(true, false)));
+      await expect.element(code).not.toBeInTheDocument();
+      await expect
+        .element(page.getByRole("button", { name: "Sign in with the browser" }))
+        .toBeVisible();
     } finally {
       act(() => root.unmount());
       container.remove();

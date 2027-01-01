@@ -1,5 +1,7 @@
 import type { ChildProcess } from "node:child_process";
 import { homedir } from "node:os";
+import { execCommand } from "../../../../utils/spawn.js";
+import { observeDeviceChallenge, type DeviceChallenge } from "../device-challenge.js";
 import type { NativeAccountSetup, NativeAccountSetupInput } from "../index.js";
 import {
   createProviderEnv,
@@ -22,6 +24,9 @@ export type CopilotAccountAuth = "authenticated" | "required" | "unknown";
 export interface CopilotAccountProbeResult {
   auth: CopilotAccountAuth;
   diagnosticCode?: string;
+  canLoginWithCode?: boolean;
+  verificationUrl?: string;
+  userCode?: string;
 }
 export interface CopilotAccountCommand {
   command: string;
@@ -35,15 +40,20 @@ export function copilotAccountLoginCommand(input: {
   args?: string[];
   home: string;
   options?: SpawnProcessOptions;
+  method?: "browser" | "code";
 }): CopilotAccountCommand {
   assertCopilotAccountCommand(input.args ?? []);
   return {
     command: input.command,
-    args: [...(input.args ?? []), "login", "--web-flow"],
+    args: [
+      ...(input.args ?? []),
+      "login",
+      input.method === "code" ? "--device-code" : "--web-flow",
+    ],
     options: {
       ...input.options,
       envOverlay: { ...input.options?.envOverlay, ...copilotAccountEnv(input.home) },
-      stdio: "ignore",
+      stdio: input.method === "code" ? ["ignore", "pipe", "pipe"] : "ignore",
     },
   };
 }
@@ -175,6 +185,13 @@ export async function checkCopilotAccountAuth(
   }
 }
 
+interface CopilotLoginJob {
+  promise: Promise<CopilotAccountProbeResult>;
+  finish: (status: CopilotAccountProbeResult) => void;
+  child?: ChildProcess;
+  challenge?: DeviceChallenge;
+}
+
 /** Optional AgentClient setup factory. The session composition owner retains it. */
 export function createCopilotNativeAccountSetup(
   input: NativeAccountSetupInput & {
@@ -187,6 +204,7 @@ export function createCopilotNativeAccountSetup(
     resolveLaunch?: typeof resolveProviderLaunch;
     timeoutMs?: number;
     loginTimeoutMs?: number;
+    run?: typeof execCommand;
   } = {},
 ): NativeAccountSetup | undefined {
   if (input.service !== undefined) return undefined; // Copilot has one native login service.
@@ -199,13 +217,7 @@ export function createCopilotNativeAccountSetup(
     return undefined;
   }
   const home = input.selectedAccountHome ?? copilotHome(env);
-  let loginJob:
-    | {
-        promise: Promise<CopilotAccountProbeResult>;
-        finish: (status: CopilotAccountProbeResult) => void;
-        child?: ChildProcess;
-      }
-    | undefined;
+  let loginJob: CopilotLoginJob | undefined;
   let generation = 0;
   const probes = new Set<AbortController>();
   const terminate =
@@ -230,12 +242,31 @@ export function createCopilotNativeAccountSetup(
     auth: "unknown",
     diagnosticCode: COPILOT_ACCOUNT_DIAGNOSTICS.SETUP_UNAVAILABLE,
   });
+  let codeSupported: boolean | undefined;
   const check = async (): Promise<CopilotAccountProbeResult> => {
     const controller = new AbortController();
     probes.add(controller);
     try {
       const config = await launch();
-      return await checkCopilotAccountAuth({ ...config, signal: controller.signal }, dependencies);
+      const status = await checkCopilotAccountAuth(
+        { ...config, signal: controller.signal },
+        dependencies,
+      );
+      if (status.auth === "required" && codeSupported === undefined && !controller.signal.aborted) {
+        const help = await (dependencies.run ?? execCommand)(
+          config.command,
+          [...config.args, "login", "--help"],
+          { ...config.options, timeout: 5000, maxBuffer: 16384, signal: controller.signal },
+        ).catch(() => undefined);
+        codeSupported = Boolean(
+          help?.stdout.includes("--device-code") && help.stdout.includes("--web-flow"),
+        );
+      }
+      return {
+        ...status,
+        ...(codeSupported ? { canLoginWithCode: true } : {}),
+        ...loginJob?.challenge,
+      };
     } catch {
       return unknown();
     } finally {
@@ -249,7 +280,7 @@ export function createCopilotNativeAccountSetup(
     loginJob?.finish(unknown());
     if (child) await terminate(child).catch(() => undefined);
   };
-  const login = (): Promise<CopilotAccountProbeResult> => {
+  const login = (method?: "browser" | "code"): Promise<CopilotAccountProbeResult> => {
     if (loginJob) return loginJob.promise;
     const started = generation;
     let complete: ((status: CopilotAccountProbeResult) => void) | undefined;
@@ -263,7 +294,7 @@ export function createCopilotNativeAccountSetup(
       Math.min(Math.max(dependencies.loginTimeoutMs ?? 180000, 1), 180000),
     );
     timer.unref();
-    const job = {
+    const job: CopilotLoginJob = {
       promise,
       child: undefined as ChildProcess | undefined,
       finish: (status: CopilotAccountProbeResult) => {
@@ -282,7 +313,8 @@ export function createCopilotNativeAccountSetup(
         const status = await check();
         if (!current()) return;
         if (status.auth !== "required") return job.finish(status);
-        const config = copilotAccountLoginCommand(await launch());
+        if (method === "code" && !codeSupported) return job.finish(unknown());
+        const config = copilotAccountLoginCommand({ ...(await launch()), method });
         if (!current()) return;
         const child = (dependencies.spawn ?? spawnProcess)(
           config.command,
@@ -290,6 +322,10 @@ export function createCopilotNativeAccountSetup(
           config.options,
         );
         job.child = child;
+        if (method === "code")
+          observeDeviceChallenge(child, "copilot", (challenge) => {
+            if (current()) job.challenge = challenge;
+          });
         // Native exit success alone is not account proof. The promise remains
         // pending through browser sign-in, then checks selected-home user auth.
         child.once("error", () => {

@@ -188,7 +188,7 @@ test("late responses after client replacement or disposal cannot clear pending c
 test("new root chats appear; subagent tracking and archived history keep their owners", () => {
   sessions.host.agents = new Map([
     ["a", agent()],
-    ["child", agent("child", { "paseo.parent-agent-id": "a" })],
+    ["child", agent("child", { "amble.parent-agent-id": "a" })],
     ["archived", { ...agent("archived"), archivedAt: "2026-10-01" }],
   ]);
   start();

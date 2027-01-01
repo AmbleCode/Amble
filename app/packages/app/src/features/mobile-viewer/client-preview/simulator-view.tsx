@@ -45,6 +45,7 @@ import { usePreviewActivity } from "@/features/preview-lifecycle/preview-idle";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import { simulatorRatingOutcome } from "./viewer-rating-outcome";
 import { screenGeometry, screenShapeFor } from "./screen-shape";
+import { areInAppSubscriptionsEnabled } from "@/features/account-billing/subscriptions/availability/index";
 import { usePreviewRating } from "@/features/navigation/product-help/rating-prompt/index";
 
 const MAX_INPUT_QUEUE = 8;
@@ -60,6 +61,7 @@ const SAFE_DIAGNOSTICS = new Set([
   "PREVIEW_CONNECTION_TIMEOUT",
   "PREVIEW_DISCONNECTED",
   "PREVIEW_CLIENT_FAILED",
+  "PREVIEW_PAID_REQUIRED",
   "NATIVE_CHANNEL_BUSY",
   "NATIVE_INPUT_DENIED",
   "NATIVE_INPUT_INVALID",
@@ -119,12 +121,13 @@ export interface SimulatorViewControls {
   /** Hardware buttons and the watch crown, on hosts that accept them. */
   press(input: NativeDeviceInput): void;
   retry(): void;
-  snapshot(): string | null;
+  snapshot(): string | null | Promise<string | null>;
 }
 
 export type NativeDeviceInput =
   | { kind: "button"; value: "home" | "action" }
-  | { kind: "crown"; delta: number };
+  | { kind: "crown"; delta: number }
+  | { kind: "fold"; value: "folded" | "open" };
 
 type ViewStatus =
   | "connecting"
@@ -163,6 +166,12 @@ function portraitViewport(viewport: { width: number; height: number }) {
     ? { width: viewport.height, height: viewport.width }
     : { ...viewport };
 }
+/** An iPhone or iPad sends video in its panel's own shape, however the screen is turned. */
+function sendsPanelVideo(deviceLabel: string | undefined): boolean {
+  return /\b(?:iPhone|iPad)\b/u.test(deviceLabel ?? "");
+}
+// A turned screen is read after its rotation animation.
+const ROTATION_SETTLE_MS = 800;
 function moveInputKey(inputs: NativePreviewInput[]): "touch-move" | undefined {
   const first = inputs[0];
   return inputs.length === 1 && first?.kind === "touch" && first.action === "move"
@@ -313,7 +322,7 @@ function useSimulatorView({
   const recoveringRef = useRef(false);
   const [route, setRoute] = useState<NativeSimulatorChannel["route"] | null>(null);
   const [live, setLive] = useState<NativeSimulatorStreamControl | null>(null);
-  const liveSnapshotRef = useRef<(() => string | null) | null>(null);
+  const liveSnapshotRef = useRef<(() => string | null | Promise<string | null>) | null>(null);
   usePreviewRating(simulatorRatingOutcome(status, Boolean(image || video)));
   const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [layout, setLayout] = useState({ width: 1, height: 1 });
@@ -782,6 +791,8 @@ function useSimulatorView({
   const liveShown = useCallback(
     (picture: { width: number; height: number }) => {
       videoReadyRef.current = true;
+      // Its shape says nothing about which way the screen is turned.
+      if (sendsPanelVideo(deviceLabel)) return;
       // Input is mapped on the device's own pixel grid; video may be scaled down.
       const next = picture.width > picture.height ? "landscape" : "portrait";
       const shown = frameDimensionsRef.current;
@@ -791,7 +802,7 @@ function useSimulatorView({
       setShownSize(size);
       setOrientation(next);
     },
-    [viewport],
+    [deviceLabel, viewport],
   );
   const liveStopped = useCallback(() => {
     videoReadyRef.current = false;
@@ -917,20 +928,38 @@ function useSimulatorView({
       if (!channel) return;
       await channel.input({ kind: "orientation", value: next });
       if (abortRef.current?.signal.aborted || generation !== generationRef.current) return;
-      frameDimensionsRef.current = orientedViewport(viewport, next);
-      setShownSize(null);
-      setOrientation(next);
+      let size = orientedViewport(viewport, next);
+      let shown: "portrait" | "landscape" = next;
+      if (videoReadyRef.current && sendsPanelVideo(deviceLabel)) {
+        // An app may stay upright, and panel video cannot say: one screenshot does.
+        await new Promise((resolve) => setTimeout(resolve, ROTATION_SETTLE_MS));
+        const actual = frameSizeOf(await channel.capture({ ...size }));
+        if (abortRef.current?.signal.aborted || generation !== generationRef.current) return;
+        if (actual) {
+          size = actual;
+          shown = actual.width > actual.height ? "landscape" : "portrait";
+        }
+      }
+      frameDimensionsRef.current = size;
+      setShownSize(shown === next ? null : size);
+      setOrientation(shown);
     });
-  }, [canControl, enqueue, orientation, releaseTouch, viewport]);
+  }, [canControl, deviceLabel, enqueue, orientation, releaseTouch, viewport]);
 
   const pressDevice = useCallback(
     (input: NativeDeviceInput) => {
       if (!canControl) return;
+      // The other screen has its own point grid; finish a held press on this one first.
+      if (input.kind === "fold") releaseTouch();
       enqueue(async () => {
         await channelRef.current?.input(input);
+        if (input.kind !== "fold") return;
+        // The unfolded screen starts out wide. The next frame says its real size.
+        setShownSize(frameDimensionsRef.current);
+        setOrientation(input.value === "open" ? "landscape" : "portrait");
       });
     },
-    [canControl, enqueue],
+    [canControl, enqueue, releaseTouch],
   );
 
   const onLayout = useCallback((event: LayoutChangeEvent) => {
@@ -1346,6 +1375,10 @@ function SimulatorLiveLayer({ model }: { model: SimulatorViewModel }) {
     <SimulatorLive
       stream={live}
       active={liveActive}
+      turned={
+        sendsPanelVideo(model.deviceLabel) &&
+        model.frameDimensions.width > model.frameDimensions.height
+      }
       maxDimension={Math.max(240, Math.max(layout.width, layout.height) * PixelRatio.get())}
       onPicture={liveShown}
       onStopped={liveStopped}
@@ -1397,6 +1430,7 @@ function SimulatorFrameMedia({ model }: { model: SimulatorViewModel }) {
 function SimulatorFramePicture({ model }: { model: SimulatorViewModel }) {
   const { video, generationRef, stoppedRef, videoReadyRef, setVideo, image, imageSource, status } =
     model;
+  const { diagnostic } = model;
   const onReady = useCallback(() => {
     if (video?.generation === generationRef.current && !stoppedRef.current)
       videoReadyRef.current = true;
@@ -1424,8 +1458,20 @@ function SimulatorFramePicture({ model }: { model: SimulatorViewModel }) {
         testID="simulator-frame"
       />
     );
+  if (diagnostic === "PREVIEW_PAID_REQUIRED") return <SimulatorPaidPlanNotice />;
   return (
     <Text style={styles.placeholder}>{status === "connecting" ? "Connecting…" : "No frame"}</Text>
+  );
+}
+
+/** Store builds without in-app plans must not send people to buy one. */
+function SimulatorPaidPlanNotice() {
+  return (
+    <Text accessibilityRole="alert" style={styles.placeholder}>
+      {areInAppSubscriptionsEnabled()
+        ? "This needs a paid plan. Viewing from outside the computer’s network is part of Amble Premium and above. On the same network it works on Free."
+        : "Remote viewing is unavailable here. Connect from the computer’s local network."}
+    </Text>
   );
 }
 

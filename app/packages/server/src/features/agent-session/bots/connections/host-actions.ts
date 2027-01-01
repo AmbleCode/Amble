@@ -33,13 +33,13 @@ export function withBotsHostActions(
       };
     },
     ownerOnly: (config) => actions.owns(config),
-    discover: (config, check, signal, authorize) =>
+    discover: (config, check, signal, authorize, network) =>
       actions.owns(config)
         ? actions.discover(config)
-        : (discover ?? discoverBotsHttpSources)(config, check, signal, authorize),
-    call: (config, tool, args, check, signal, authorize) =>
+        : (discover ?? discoverBotsHttpSources)(config, check, signal, authorize, network),
+    call: (config, tool, args, check, signal, authorize, network) =>
       actions.owns(config)
         ? actions.call(config, tool, args, check, signal, authorize)
-        : (call ?? callBotsHttpTool)(config, tool, args, check, signal, authorize),
+        : (call ?? callBotsHttpTool)(config, tool, args, check, signal, authorize, network),
   };
 }
