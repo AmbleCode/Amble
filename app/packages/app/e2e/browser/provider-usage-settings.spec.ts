@@ -49,9 +49,10 @@ test.describe("provider usage settings", () => {
 
     await gotoAppShell(page);
     await openSettings(page);
-    expect(usageFixture.requestCount()).toBe(0);
+    // The sidebar's Usage row may already have read the reports; the page reads them itself.
+    const requestsBefore = usageFixture.requestCount();
     await openSettingsHostSection(page, serverId, "usage");
-    await usageFixture.waitForRequestCount(1);
+    await usageFixture.waitForRequestCount(requestsBefore + 1);
 
     const card = page.getByTestId("usage-card");
     await expect(card).toBeVisible({ timeout: 10_000 });

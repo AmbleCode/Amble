@@ -79,7 +79,7 @@ vi.mock("@/hooks/use-import-session", () => ({
 }));
 vi.mock("@/hosts/host-chooser", () => ({ useHostChooser: () => fixture.chooseHost }));
 vi.mock("@/hooks/use-is-local-daemon", () => ({ useLocalDaemonServerId: () => "a" }));
-vi.mock("@/desktop/components/pair-device-modal", () => ({
+vi.mock("@/devices", () => ({
   PairDeviceModal: ({ onClose }: { onClose(): void }) => {
     fixture.closePair = onClose;
     return null;
