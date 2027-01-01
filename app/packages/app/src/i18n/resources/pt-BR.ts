@@ -3709,6 +3709,12 @@ export const ptBR: TranslationResources = {
         ssh: "SSH",
         direct: "Direto",
         routed: "Via",
+        localOwner: "Link local do proprietário",
+        localApp: "Link local do app",
+      },
+      connectionHints: {
+        localOwner: "Privado da sua conta de usuário",
+        localApp: "Conexão local padrão do Amble",
       },
       connections: {
         title: "Conexões",

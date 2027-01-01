@@ -3723,6 +3723,12 @@ export const ar: TranslationResources = {
         ssh: "SSH",
         direct: "مباشر",
         routed: "عبر",
+        localOwner: "رابط المالك المحلي",
+        localApp: "رابط التطبيق المحلي",
+      },
+      connectionHints: {
+        localOwner: "خاص بحساب المستخدم",
+        localApp: "اتصال Amble المحلي المعتاد",
       },
       connections: {
         title: "اتصالات",

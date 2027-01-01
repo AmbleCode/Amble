@@ -3693,6 +3693,12 @@ export const ja: TranslationResources = {
         ssh: "SSH",
         direct: "ダイレクト",
         routed: "経由",
+        localOwner: "ローカル所有者リンク",
+        localApp: "ローカルアプリリンク",
+      },
+      connectionHints: {
+        localOwner: "あなたのユーザーアカウント専用",
+        localApp: "Amble の標準ローカル接続",
       },
       connections: {
         title: "接続",

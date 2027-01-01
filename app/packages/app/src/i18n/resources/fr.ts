@@ -3792,6 +3792,12 @@ export const fr: TranslationResources = {
         ssh: "SSH",
         direct: "Direct",
         routed: "Via",
+        localOwner: "Lien local propriétaire",
+        localApp: "Lien local de l’app",
+      },
+      connectionHints: {
+        localOwner: "Réservé à votre compte utilisateur",
+        localApp: "Connexion locale standard d’Amble",
       },
       connections: {
         title: "Connexions",

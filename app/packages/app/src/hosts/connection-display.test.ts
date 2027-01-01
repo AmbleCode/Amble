@@ -68,14 +68,14 @@ function hostProfile(
 }
 
 describe("describeHostConnection: local routes", () => {
-  it("shows a long socket path as plain Local when compact, and its last two segments when detailed", () => {
+  it("shows a long socket path as plain Local when compact, and shortens a chosen path when detailed", () => {
     expect(describeHostConnection(socket(MAC_SOCKET))).toEqual({
       compact: { kind: "local" },
-      detail: { kind: "localSocket", endpoint: "…/paseo-501/owner-a1b2c3d4e5f6a7b8.sock" },
+      detail: { kind: "localOwner", endpoint: "" },
     });
-    expect(describeHostConnection(socket("/run/user/1000/paseo/owner-1234.sock")).detail).toEqual({
+    expect(describeHostConnection(socket("/run/user/1000/custom/host-1234.sock")).detail).toEqual({
       kind: "localSocket",
-      endpoint: "…/paseo/owner-1234.sock",
+      endpoint: "…/custom/host-1234.sock",
     });
   });
 
@@ -87,9 +87,20 @@ describe("describeHostConnection: local routes", () => {
   });
 
   it("strips the Windows pipe prefix in the detail view", () => {
-    expect(describeHostConnection(pipe("\\\\.\\pipe\\paseo-owner-9f3c2a"))).toEqual({
+    expect(describeHostConnection(pipe("\\\\.\\pipe\\my-host"))).toEqual({
       compact: { kind: "local" },
-      detail: { kind: "localPipe", endpoint: "paseo-owner-9f3c2a" },
+      detail: { kind: "localPipe", endpoint: "my-host" },
+    });
+  });
+
+  it("never shows the internal name of a pipe Amble created", () => {
+    expect(describeHostConnection(pipe("\\\\.\\pipe\\paseo-owner-9f3c2a")).detail).toEqual({
+      kind: "localOwner",
+      endpoint: "",
+    });
+    expect(describeHostConnection(pipe("\\\\.\\pipe\\lyre-desktop-9e82ad")).detail).toEqual({
+      kind: "localApp",
+      endpoint: "",
     });
   });
 
@@ -190,7 +201,7 @@ describe("describeDisplayedConnection", () => {
       describeDisplayedConnection({ host, activeConnection: active, isLocalHost: true }),
     ).toEqual({
       compact: { kind: "local" },
-      detail: { kind: "localSocket", endpoint: "…/paseo-501/owner-a1b2c3d4e5f6a7b8.sock" },
+      detail: { kind: "localOwner", endpoint: "" },
     });
   });
 
@@ -229,7 +240,7 @@ describe("describeDisplayedConnection", () => {
     };
     expect(describeActiveConnection(active, { isLocalHost: true })).toEqual({
       compact: { kind: "local" },
-      detail: { kind: "localPipe", endpoint: "paseo-owner-9f3c2a" },
+      detail: { kind: "localOwner", endpoint: "" },
     });
   });
 
