@@ -187,8 +187,13 @@ export function useFrameBotSettings(input: FrameBotSettingsInput): {
     },
     [notify],
   );
+  const openConnections = useCallback(
+    () => void leaveToRoute(`/settings/bots?bot=${encodeURIComponent(dot.id)}`),
+    [dot.id, leaveToRoute],
+  );
   const tools = useMemo<BotSettingsTools>(
     () => ({
+      connections: openConnections,
       renderComputer: ({ close, section }) => (
         <BotComputerSettingsHost
           dot={dot}
@@ -252,6 +257,7 @@ export function useFrameBotSettings(input: FrameBotSettingsInput): {
       leaveToRoute,
       openChat,
       openCompanion,
+      openConnections,
       showRoutines,
       showUpkeep,
       shownDraftId,

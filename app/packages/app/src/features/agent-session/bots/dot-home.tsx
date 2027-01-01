@@ -107,6 +107,8 @@ export type SpecialistSettingsGroup =
   | "conversations";
 
 export interface BotSettingsTools {
+  /** Opens the Bot's apps and tools, which are kept in Settings > Bots. */
+  connections?(): void;
   memories?(): void;
   research?(): void;
   schedules?(): void;
@@ -803,6 +805,15 @@ export function DotSettings({
       ) : null}
     </SettingsSection>
   );
+  const connectionsRow = tools?.connections ? (
+    <SettingsCard>
+      <SettingsDetailRow
+        label={t("Connections and tools")}
+        onPress={tools.connections}
+        testID="bot-settings-connections-open"
+      />
+    </SettingsCard>
+  ) : null;
   const permissionsSection = (
     <>
       {rulesSection}
@@ -850,6 +861,7 @@ export function DotSettings({
         <BotStatusSection capabilities={capabilities} port={tools?.settingsHost} />
         {actions.renderSharingControls?.(dot, visible)}
         {permissionsSection}
+        {connectionsRow}
         <SettingsSection title={t("Where it runs")} testID="bot-settings-runs">
           <PaneRows>{computerRow}</PaneRows>
         </SettingsSection>
@@ -924,6 +936,7 @@ export function DotSettings({
                 <>
                   {computerRow}
                   {permissionsSection}
+                  {connectionsRow}
                   <BotConnectionSection dot={dot} serverId={botServerId} />
                   {places?.knowledge.length || tools?.memories || tools?.research ? (
                     <SettingsSection title={t("Memory and research")}>
