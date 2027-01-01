@@ -2,9 +2,10 @@
 import React from "react";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import "@/i18n/i18next";
+import { i18n } from "@/i18n/i18next";
 import { WindowsNetworkNotice } from "./windows-network-notice";
 
+void i18n;
 const fixture = vi.hoisted(() => ({ platform: "win32", open: vi.fn() }));
 vi.mock("@/desktop/host", () => ({
   getDesktopHost: () => ({ platform: fixture.platform }),
