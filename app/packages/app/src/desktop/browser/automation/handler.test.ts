@@ -673,6 +673,30 @@ describe("mountBrowserAutomationHandler", () => {
     ]);
   });
 
+  test("an agent on another computer gets an ordinary tab, without the real profile", async () => {
+    const browser = new BrowserAutomationHandlerHarness();
+    const commands: string[] = [];
+    browser.mount({
+      serverId: "server-1",
+      host: {
+        browser: browser.browser,
+        invoke: async (command: string) => {
+          commands.push(command);
+          return command === "real_profile_enabled"
+            ? true
+            : { ok: false, code: "REAL_PROFILE_OTHER_COMPUTER" };
+        },
+      } as DesktopHostBridge,
+    });
+
+    browser.receive(browserNewTabRequest());
+    await vi.waitFor(() => expect(browser.client.sentResponses).toHaveLength(1));
+
+    expect(commands).toEqual(["real_profile_enabled", "real_profile_open_tab"]);
+    const result = newTabResultFrom(browser.client.payloadAt(0));
+    expect(browser.resident.ensuredWebviews[0]).toMatchObject({ browserId: result.browserId });
+  });
+
   test("no-URL agent tab opens blank in the default profile", async () => {
     const browser = new BrowserAutomationHandlerHarness();
     browser.mount({ serverId: "server-1" });

@@ -62,6 +62,11 @@ export class RealProfileRuntime {
     return this.tabs.resize(browserId, width, height);
   }
 
+  /** Deletes copies left behind while the setting is off. */
+  sweep(): Promise<void> {
+    return this.service.sweep();
+  }
+
   /** Applies a consent change: turning it off closes tabs, stops the browser, deletes the copies. */
   async onSettingChanged(enabled: boolean): Promise<void> {
     if (enabled) return;
