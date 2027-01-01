@@ -27,6 +27,7 @@ no new stored field and no protocol change.
 | Order kept per dashboard                                                 | Order kept per computer; the mix across computers stays on the device                                                                               | Each computer speaks only for its own rows.                                          |
 
 The wide layout's Messages sidebar stays one flat list in its recency or hand-dragged order. It is a
-message list, and headings would take that order away.
+message list, and headings would take that order away. A project's row there has a right-click and
+"More" menu with the team chat and the project's settings.
 
 The licence notice is in `legal/third-party-notices.txt`.

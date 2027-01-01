@@ -11,7 +11,11 @@ import { BotListArrangement, BotTileDetails, type BotListEntry } from "../kit/co
 import { dotsRepository as repository } from "../device-store";
 import type { HubItem } from "../bots-overview/hub-model";
 import type { Dot, DotsData } from "../model";
-import { ProjectHeadingRow, type ProjectHeadingActions } from "../project-headings/heading-row";
+import {
+  ProjectHeadingRow,
+  ProjectRowActions,
+  type ProjectHeadingActions,
+} from "../project-headings/heading-row";
 import { useBotHeadingFoldStore } from "../project-headings/folded-store";
 import { moveBotsProject, projectHeadings } from "../project-headings/model";
 import { reorderBotsInDeviceOrder } from "./bot-order";
@@ -96,7 +100,11 @@ export function BotGroups({ data, openTeamChat, editProject, children }: BotGrou
       },
     [actions, detailOf, dots, folded, projects, reorder, toggle],
   );
-  return <BotListArrangement.Provider value={arrange}>{children}</BotListArrangement.Provider>;
+  return (
+    <ProjectRowActions.Provider value={actions}>
+      <BotListArrangement.Provider value={arrange}>{children}</BotListArrangement.Provider>
+    </ProjectRowActions.Provider>
+  );
 }
 
 const styles = StyleSheet.create((theme) => ({
