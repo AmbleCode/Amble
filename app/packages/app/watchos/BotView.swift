@@ -250,7 +250,9 @@ struct NoteView: View {
       }
     }
     if !client.canAct { Text("Open Amble on your iPhone to send. Your draft stays here.").font(.footnote) }
-    if let feedback = client.feedback[conversation] {
+    // The waiting lines above already say this.
+    if let feedback = client.feedback[conversation],
+       agent.pendingSend == nil || feedback != "Waiting for the chat to be free." {
       Text(feedback).font(.footnote).accessibilityAddTraits(.updatesFrequently)
     } else if draft.attempted && !draft.sent && !sending && agent.pendingSend == nil {
       Text(watchRecovery("WATCH_DELIVERY_UNKNOWN")).font(.footnote)

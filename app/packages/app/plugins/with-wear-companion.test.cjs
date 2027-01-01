@@ -60,9 +60,9 @@ test("both ends use the same paths and capability names", () => {
   const module = read(`${phone}java/org/amble/watch/AmbleWatchCompanionModule.kt`);
   const service = read(`${phone}java/org/amble/watch/AmbleWearListenerService.kt`);
   const link = read("wearos/src/main/java/org/amble/wear/PhoneLink.kt");
-  for (const value of ["/amble/snapshot", "amble_watch_app"])
+  for (const value of ["/amble/snapshot", "/amble/call", "amble_watch_app"])
     assert.ok((module + read("wearos/src/main/res/values/wear.xml") + link).includes(value), value);
-  for (const value of ["/amble/request", "amble_phone_app"]) {
+  for (const value of ["/amble/request", "/amble/log", "amble_phone_app"]) {
     assert.ok(link.includes(value), value);
     assert.ok((service + read(`${phone}res/values/wear.xml`)).includes(value), value);
   }
