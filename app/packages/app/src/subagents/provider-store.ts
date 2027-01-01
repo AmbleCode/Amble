@@ -132,7 +132,7 @@ export function selectRunningProviderSubagentParentIds(
   serverId: string,
 ): ReadonlySet<string> {
   const parents = new Set<string>();
-  const prefix = `${serverId} `;
+  const prefix = `${serverId}\0`;
   for (const [key, descriptor] of descriptors) {
     if (key.startsWith(prefix) && descriptor.status === "running") {
       parents.add(descriptor.parentAgentId);
