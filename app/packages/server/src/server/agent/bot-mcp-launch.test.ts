@@ -10,6 +10,7 @@ function fixture(managed: (id: string) => Promise<boolean>) {
   Object.assign(manager, {
     agents: new Map(),
     managerCoordinatorProfiles: new Map(),
+    openSessions: new Set(),
     providerDefinitions: new Map(),
     clients: new Map([["claude", { assertNativeMcpIsolation: vi.fn() }]]),
     normalizeConfig: async (config: AgentSessionConfig) => config,

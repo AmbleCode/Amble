@@ -76,9 +76,11 @@ const PATH_END = String.raw`(?![a-zA-Z0-9${PATH_NON_ASCII}_@%+:/\\-]|\.${PATH_CH
 // Korean particles attach without whitespace. Prefer a known filename before a
 // complete particle, even where the broader absolute-path rule could consume it.
 // Particles stack (에는, 에서도, 와의) and a copula can follow (입니다, 이다).
-const KOREAN_PARTICLE =
-  "(?:에서|에게|한테|으로|부터|까지|처럼|보다|이나|은|는|이|가|을|를|에|로|와|과|의|도|만)";
-const KOREAN_ENDING = String.raw`(?:${KOREAN_PARTICLE}{1,3}(?:입니다|이다)?|입니다|이다)`;
+// Escape the literal particles and endings inside String.raw so minifiers never emit raw UTF-8
+// bytes that defeat V8's zero-copy external one-byte bundle mmap, and so the compiled link pattern
+// stays a 1-byte Latin-1 string in V8.
+const KOREAN_PARTICLE = String.raw`(?:\uC5D0\uC11C|\uC5D0\uAC8C|\uD55C\uD14C|\uC73C\uB85C|\uBD80\uD130|\uAE4C\uC9C0|\uCC98\uB7FC|\uBCF4\uB2E4|\uC774\uB098|\uC740|\uB294|\uC774|\uAC00|\uC744|\uB97C|\uC5D0|\uB85C|\uC640|\uACFC|\uC758|\uB3C4|\uB9CC)`;
+const KOREAN_ENDING = String.raw`(?:${KOREAN_PARTICLE}{1,3}(?:\uC785\uB2C8\uB2E4|\uC774\uB2E4)?|\uC785\uB2C8\uB2E4|\uC774\uB2E4)`;
 const FILE_BEFORE_PARTICLE = String.raw`${PATH_PREFIX}?(?:${PATH_SEGMENT}[\\/])*${FILE_NAME}${LINE_SUFFIX}(?=${KOREAN_ENDING}${PATH_END})`;
 
 function createTextPattern(path: string, forgeReferencePattern?: string): RegExp {

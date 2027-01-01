@@ -677,7 +677,7 @@ test("OpenCode persistence excludes launch-only instructions from storage and cl
     workspaceId: undefined,
   });
   try {
-    expect(harness.instructions.get("paseo")).toMatch(
+    expect(harness.instructions.get("amble")).toMatch(
       /^Daemon instruction\n\n[\s\S]*\n\nPlugin instruction$/,
     );
     await manager.flush();

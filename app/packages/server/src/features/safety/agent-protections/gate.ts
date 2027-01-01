@@ -1,4 +1,4 @@
-import { earlierLabelKey } from "@getpaseo/protocol/amble-labels";
+import { currentLabelKey, earlierLabelKey } from "@getpaseo/protocol/amble-labels";
 import type { AgentAddress } from "@getpaseo/protocol/addresses";
 import { PARENT_AGENT_ID_LABEL, PARENT_SERVER_ID_LABEL } from "@getpaseo/protocol/agent-labels";
 import {
@@ -245,7 +245,7 @@ export function createAgentProtectionGate(input: AgentProtectionGateInput) {
     if (serverId === localServerId) return policy.isDescendant({ agentId, lookupLabels });
     const holds = (labels: Labels | undefined) =>
       Object.entries(labels ?? {}).some(([key, value]) => {
-        if (!key.startsWith(earlierLabelKey(CROSS_HOST_CHILD_LABEL_PREFIX))) return false;
+        if (!currentLabelKey(key).startsWith(CROSS_HOST_CHILD_LABEL_PREFIX)) return false;
         const child = parseChildLink(value);
         return child?.serverId === serverId && child.agentId === agentId;
       });

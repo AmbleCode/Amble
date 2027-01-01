@@ -44,8 +44,10 @@ if [ -d "${MACOS_DIR}" ]; then
     exit 1
   fi
   APP_EXECUTABLE="${MACOS_HELPER_EXECUTABLE}"
+elif [ -x "${RESOURCES_DIR}/../amble-desktop.bin" ]; then
+  APP_EXECUTABLE="${RESOURCES_DIR}/../amble-desktop.bin"
 elif [ -x "${RESOURCES_DIR}/../lyre.bin" ]; then
-  # Linux: the Electron binary behind the lyre launcher.
+  # Linux packages from before 0.2.10.
   APP_EXECUTABLE="${RESOURCES_DIR}/../lyre.bin"
 elif [ -x "${RESOURCES_DIR}/../lyre" ]; then
   APP_EXECUTABLE="${RESOURCES_DIR}/../lyre"

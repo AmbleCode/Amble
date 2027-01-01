@@ -89,7 +89,7 @@ export function earlierLabelKey(key: string): string {
  * `current` for everything this release builds or receives.
  */
 export function withBothLabelNames<T>(
-  labels: Record<string, T>,
+  labels: Record<string, T> = {},
   wins: "current" | "earlier" = "current",
 ): Record<string, T> {
   const result: Record<string, T> = { ...labels };

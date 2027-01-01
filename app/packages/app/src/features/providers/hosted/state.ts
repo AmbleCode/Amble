@@ -30,6 +30,8 @@ export interface HostedStatus {
   localUrl?: string | null;
   /** Set by hosts that offer the built-in tunnels. */
   tunnelChoices?: true;
+  /** This device is not the host computer, so it may only turn a tunnel off. */
+  tunnelLocalOnly?: true;
   tunnelProviderId?: string | null;
   tunnel?: { providerId: string; state: string; url: string | null; error: string | null } | null;
   bots: HostedProvider[];

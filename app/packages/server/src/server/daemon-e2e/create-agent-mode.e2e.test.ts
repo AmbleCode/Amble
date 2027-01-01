@@ -313,6 +313,8 @@ test("constrained callers can change the mode of a stored Antigravity descendant
 
     // Restart daemon against the same home: child exists only in storage and catalog is cold in memory.
     ctx2 = await startDaemon();
+    // Only a loaded agent can call. The parent is loaded on restart only if its turn was cut off.
+    await ctx2.client.refreshAgent(caller.id);
     const mcp2 = new Client({ name: "restart-mode-change", version: "1" });
     clients.push(mcp2);
     await mcp2.connect(

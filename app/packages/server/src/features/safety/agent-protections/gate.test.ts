@@ -22,6 +22,7 @@ import type {
   AgentSessionConfig,
   AgentStreamEvent,
 } from "../../../server/agent/agent-sdk-types.js";
+import { setAmbleOwnAgent } from "../amble-permissions/index.js";
 import { createAmbleToolCatalog } from "../../../server/agent/tools/paseo-tools.js";
 import type { ToolHosts } from "../../../server/agent/host-operations/index.js";
 import type { ScheduleService } from "../../../server/schedule/service.js";
@@ -160,6 +161,7 @@ class Client implements AgentClient {
 
 const cleanups: Array<() => Promise<void>> = [];
 afterEach(async () => {
+  setAmbleOwnAgent(null);
   while (cleanups.length > 0) await cleanups.pop()!();
 });
 
@@ -167,6 +169,8 @@ const switches = (value: boolean) =>
   Object.fromEntries(AGENT_PROTECTION_KEYS.map((key) => [key, value])) as AgentProtections;
 
 async function createHarness() {
+  // Only the owner has written into these chats, so they may start work on another computer.
+  setAmbleOwnAgent(async () => true);
   const logger = createTestLogger();
   const workdir = await createTempDir("agent-protections-gate-", { cleanup: "manual" });
   const agentStorage = new AgentStorage(join(workdir, "agents"), logger);

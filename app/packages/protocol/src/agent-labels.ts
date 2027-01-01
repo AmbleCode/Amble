@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentAddress } from "./addresses.js";
+import { currentLabelKey } from "./amble-labels.js";
 export const PARENT_SERVER_ID_LABEL = "amble.parent-server-id";
 export const PARENT_AGENT_ID_LABEL = "amble.parent-agent-id";
 export const AUTOMATIC_KEY_ORDER_LABEL = "amble.keys.order";
@@ -10,7 +11,8 @@ export function getOpenAgentTabLabel(clientId: string): string {
 }
 
 export function isOpenAgentTabLabel(label: string): boolean {
-  return label.startsWith(OPEN_AGENT_TAB_LABEL_PREFIX);
+  // Either spelling: the earlier one is kept beside the current one and is a tab label too.
+  return currentLabelKey(label).startsWith(OPEN_AGENT_TAB_LABEL_PREFIX);
 }
 
 export interface AgentLabelSource {

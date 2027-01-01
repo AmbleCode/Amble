@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { currentLabelKey } from "@getpaseo/protocol/amble-labels";
 import type {
   AgentManager,
   AgentManagerEvent,
@@ -707,10 +708,16 @@ export class ContextHandoffService {
     agent = this.current(attempt);
     attempt.creationSelection = this.selection(agent);
     const labels: Record<string, string> = { ...agent.labels, [HANDOFF_PREVIOUS]: agent.id };
-    delete labels[HANDOFF_STATE];
-    delete labels[HANDOFF_NEXT];
-    for (const key of Object.keys(labels))
-      if (key.startsWith("amble.open-agent-tab.")) delete labels[key];
+    // Both spellings go: a spelling left behind is copied back when the successor is created.
+    for (const key of Object.keys(labels)) {
+      const name = currentLabelKey(key);
+      if (
+        name === HANDOFF_STATE ||
+        name === HANDOFF_NEXT ||
+        name.startsWith("amble.open-agent-tab.")
+      )
+        delete labels[key];
+    }
     // What somebody else said travels in the summary, and so does the mark.
     if (!(await isAmbleOwnAgent(agent.id)))
       outsideSteeringFor(this.dependencies.manager)?.mark(successorId);

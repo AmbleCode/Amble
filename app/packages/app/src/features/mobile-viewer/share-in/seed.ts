@@ -1,4 +1,4 @@
-import { persistAttachmentFromFileUri } from "@/attachments/service";
+import { holdSavedAttachments, persistAttachmentFromFileUri } from "@/attachments/service";
 import { selectedNativeFile } from "@/attachments/native/selected-file";
 import { uploadFileAttachments, type ComposerSendClient } from "@/composer/actions";
 import type { UserComposerAttachment } from "@/attachments/types";
@@ -19,31 +19,34 @@ export async function seedShareDraft(
   text = "",
   client: ShareUploadClient | null = null,
 ): Promise<{ draftId: string }> {
-  const attachments: UserComposerAttachment[] = [];
-  for (const image of selection.images) {
-    const metadata = await persistAttachmentFromFileUri({
-      uri: image.uri,
-      mimeType: image.mimeType,
-      fileName: image.fileName,
+  // Held until the draft references them: a draft change during a document upload would collect them.
+  return holdSavedAttachments(async () => {
+    const attachments: UserComposerAttachment[] = [];
+    for (const image of selection.images) {
+      const metadata = await persistAttachmentFromFileUri({
+        uri: image.uri,
+        mimeType: image.mimeType,
+        fileName: image.fileName,
+      });
+      attachments.push({ kind: "image", metadata });
+    }
+    if (selection.documents.length > 0) {
+      if (!client) throw new Error("SHARE_IN_OFFLINE");
+      const files = selection.documents.map((document, index) =>
+        selectedNativeFile(
+          document.uri,
+          document.fileName || `shared-file-${index + 1}`,
+          document.mimeType,
+        ),
+      );
+      const uploaded = await uploadFileAttachments({ client, files });
+      attachments.push(...uploaded);
+    }
+    const draftId = generateDraftId();
+    useDraftStore.getState().saveDraftInput({
+      draftKey: buildNewWorkspaceDraftKey(draftId),
+      draft: { text, attachments },
     });
-    attachments.push({ kind: "image", metadata });
-  }
-  if (selection.documents.length > 0) {
-    if (!client) throw new Error("SHARE_IN_OFFLINE");
-    const files = selection.documents.map((document, index) =>
-      selectedNativeFile(
-        document.uri,
-        document.fileName || `shared-file-${index + 1}`,
-        document.mimeType,
-      ),
-    );
-    const uploaded = await uploadFileAttachments({ client, files });
-    attachments.push(...uploaded);
-  }
-  const draftId = generateDraftId();
-  useDraftStore.getState().saveDraftInput({
-    draftKey: buildNewWorkspaceDraftKey(draftId),
-    draft: { text, attachments },
+    return { draftId };
   });
-  return { draftId };
 }

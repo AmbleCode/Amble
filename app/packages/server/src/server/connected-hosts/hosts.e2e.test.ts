@@ -14,6 +14,7 @@ import { createHostClient, createHostChannelTransport } from "@getpaseo/client/n
 import { createTestPaseoDaemon, type TestAmbleDaemon } from "../test-utils/paseo-daemon.js";
 import { connectComputerCode } from "../test-utils/computer-code-client.js";
 import { ownerRequest } from "../test-utils/owner-request.js";
+import { setAmbleOwnAgent } from "../../features/safety/amble-permissions/index.js";
 import type { HostDirectory } from "@getpaseo/protocol/hosts";
 import { parentAddressLabels } from "@getpaseo/protocol/agent-labels";
 import { connect as connectTcp, createServer as createTcpServer, type AddressInfo } from "node:net";
@@ -106,6 +107,7 @@ function completionLogger() {
   );
 }
 afterEach(async () => {
+  setAmbleOwnAgent(null);
   for (const close of cleanup.splice(0).toReversed()) await close();
 });
 async function daemon(
@@ -1831,6 +1833,8 @@ test(
   { timeout: 30000 },
   async () => {
     const parentPrompts: string[] = [];
+    // The caller starts last: daemons in one process share the owner check, and the last one wins.
+    const b = await daemon();
     const a = await daemon({
       agentClients: createTestAgentClients({
         onStartTurn: (prompt, config) => {
@@ -1838,7 +1842,6 @@ test(
         },
       }),
     });
-    const b = await daemon();
     const { paseo, client: aClient } = await api(a);
     await paseo.hosts.add({ connection: `127.0.0.1:${b.port}`, label: "Fleet B" });
     const directory = await online(paseo);
@@ -2048,8 +2051,9 @@ test(
   "a background caller's MCP and SDK children and workspaces on B are background unless it overrides",
   { timeout: 30000 },
   async () => {
-    const a = await daemon();
+    // The caller starts last: daemons in one process share the owner check, and the last one wins.
     const b = await daemon();
+    const a = await daemon();
     const { paseo } = await api(a);
     await paseo.hosts.add({ connection: `127.0.0.1:${b.port}`, label: "Fleet B" });
     const directory = await online(paseo);
@@ -2122,6 +2126,14 @@ test(
     cleanup.push(async () => {
       finishChild.resolve();
     });
+    const b = await daemon({
+      agentClients: createTestAgentClients({
+        onStartTurn: () => {
+          if (++childTurn === 1) childStarted.resolve();
+        },
+        beforeTurnComplete: () => (childTurn === 1 ? finishChild.promise : Promise.resolve()),
+      }),
+    });
     const a = await daemon({
       logger: completionLogger(),
       agentClients: createTestAgentClients({
@@ -2131,14 +2143,8 @@ test(
         },
       }),
     });
-    const b = await daemon({
-      agentClients: createTestAgentClients({
-        onStartTurn: () => {
-          if (++childTurn === 1) childStarted.resolve();
-        },
-        beforeTurnComplete: () => (childTurn === 1 ? finishChild.promise : Promise.resolve()),
-      }),
-    });
+    // Agents on both computers reach across, and one process holds only one owner check.
+    setAmbleOwnAgent(async () => true);
     const origin = await api(a);
     const destination = await api(b);
     await origin.paseo.hosts.add({ connection: `127.0.0.1:${b.port}` });
@@ -2473,8 +2479,9 @@ test(
   "a remote child without a mode starts in its same-provider caller's mode",
   { timeout: 30000 },
   async () => {
-    const a = await daemon({ mcpEnabled: true });
+    // The caller starts last: daemons in one process share the owner check, and the last one wins.
     const b = await daemon();
+    const a = await daemon({ mcpEnabled: true });
     const origin = await api(a);
     const destination = await api(b);
     await origin.paseo.hosts.add({ connection: `127.0.0.1:${b.port}` });
@@ -2533,8 +2540,9 @@ test(
       return clients;
     };
     // Only the caller's host gives "careful" a tier, and nothing has loaded that catalog yet.
-    const a = await daemon({ mcpEnabled: true, agentClients: withCarefulMode("safe") });
+    // The caller starts last: daemons in one process share the owner check, and the last one wins.
     const b = await daemon({ agentClients: withCarefulMode() });
+    const a = await daemon({ mcpEnabled: true, agentClients: withCarefulMode("safe") });
     // Off unless the owner turns it on.
     await saveAgentProtections(a.paseoHome, { limitHelperFreedom: true });
     const origin = await api(a);
@@ -2610,6 +2618,10 @@ test(
     cleanup.push(async () => {
       finish.resolve();
     });
+    // The caller starts last: daemons in one process share the owner check, and the last one wins.
+    const b = await daemon({
+      agentClients: createTestAgentClients({ beforeTurnComplete: () => finish.promise }),
+    });
     const a = await daemon({
       mcpEnabled: true,
       logger: completionLogger(),
@@ -2619,9 +2631,6 @@ test(
             parentPrompts.push(String(prompt));
         },
       }),
-    });
-    const b = await daemon({
-      agentClients: createTestAgentClients({ beforeTurnComplete: () => finish.promise }),
     });
     const origin = await api(a);
     const destination = await api(b);
@@ -3162,15 +3171,16 @@ test.each([false, true])(
     const parentPrompts: string[] = [];
     const started = Promise.withResolvers<void>();
     const finish = Promise.withResolvers<void>();
-    const a = await daemon({
-      agentClients: createTestAgentClients({
-        onStartTurn: (prompt) => parentPrompts.push(String(prompt)),
-      }),
-    });
+    // The caller starts last: daemons in one process share the owner check, and the last one wins.
     const b = await daemon({
       agentClients: createTestAgentClients({
         onStartTurn: () => started.resolve(),
         beforeTurnComplete: () => finish.promise,
+      }),
+    });
+    const a = await daemon({
+      agentClients: createTestAgentClients({
+        onStartTurn: (prompt) => parentPrompts.push(String(prompt)),
       }),
     });
     cleanup.push(async () => finish.resolve());
@@ -3432,6 +3442,8 @@ test(
   { timeout: 30000 },
   async () => {
     const parentPrompts: string[] = [];
+    // The caller starts last: daemons in one process share the owner check, and the last one wins.
+    const b = await daemon();
     const a = await daemon({
       agentClients: createTestAgentClients({
         onStartTurn: (prompt, config) => {
@@ -3439,7 +3451,6 @@ test(
         },
       }),
     });
-    const b = await daemon();
     const { paseo } = await api(a);
     await paseo.hosts.add({ connection: `127.0.0.1:${b.port}`, label: "ShortId B" });
     const serverId = (await online(paseo)).hosts[0]!.serverId!;
