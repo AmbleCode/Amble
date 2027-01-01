@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { splitMermaidFences } from "../mermaid/segments";
+import { createElement, type ReactElement } from "react";
+import { createCodeFenceRegistry } from "../registry";
+import { splitCodeFences } from "../split";
+import { createSvgCodeFenceRenderer } from "./renderer";
 import { sanitizeSvg, svgPicture, SVG_MAX_BYTES } from "./picture-source";
 
 const svg = (body: string, attributes = 'viewBox="0 0 100 50"') =>
@@ -138,21 +141,34 @@ describe("ordinary drawings", () => {
 });
 
 describe("the phone renderer's split", () => {
+  const registry = createCodeFenceRegistry([
+    createSvgCodeFenceRenderer((code) => createElement("svg", { code })),
+    {
+      languages: ["mermaid"],
+      priority: "builtin",
+      render: ({ code }) => createElement("mermaid", { code }),
+    },
+  ]);
+  const split = (markdown: string) =>
+    splitCodeFences(markdown, { registry, streaming: false, messagePhase: "complete" });
+  const kinds = (markdown: string) =>
+    split(markdown).map((part) => (part.kind === "fence" ? part.element.type : part.kind));
+
   it("takes a drawable svg fence out of the text", () => {
-    const parts = splitMermaidFences("Before\n\n```svg\n<svg><rect/></svg>\n```\n\nAfter");
-    expect(parts.map((part) => part.kind)).toEqual(["markdown", "svg", "markdown"]);
-    expect(parts[1]?.source).toBe("<svg><rect/></svg>");
+    const source = "Before\n\n```svg\n<svg><rect/></svg>\n```\n\nAfter";
+    expect(kinds(source)).toEqual(["markdown", "svg", "markdown"]);
+    const drawing = split(source)[1] as { element: ReactElement<{ code: string }> };
+    expect(drawing.element.props.code).toBe("<svg><rect/></svg>");
   });
 
   it("leaves an svg fence that cannot be drawn where it was", () => {
     const source = "- item\n\n  ```svg\n  <svg><rect\n  ```";
-    expect(splitMermaidFences(source)).toEqual([{ kind: "markdown", id: "0", source }]);
+    expect(split(source)).toEqual([{ kind: "markdown", key: "markdown:start", source }]);
   });
 
   it("splits mermaid and svg in one reply", () => {
-    const parts = splitMermaidFences(
-      "```mermaid\ngraph TD\nA-->B\n```\n\n```SVG\n<svg><rect/></svg>\n```",
-    );
-    expect(parts.map((part) => part.kind)).toEqual(["mermaid", "markdown", "svg"]);
+    const source = "```mermaid\ngraph TD\nA-->B\n```\n\n```SVG\n<svg><rect/></svg>\n```";
+    // Blank space between two drawings is not a text view of its own.
+    expect(kinds(source)).toEqual(["mermaid", "svg"]);
   });
 });

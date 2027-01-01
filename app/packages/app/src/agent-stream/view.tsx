@@ -144,6 +144,7 @@ import { recordRenderProfileReasons } from "@/utils/render-profiler";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { useStreamHistoryWindow } from "./use-stream-history-window";
 import { deriveTurnActivity } from "./turn-activity";
+import { PluginMarkdownSurface } from "@/plugins/markdown-surface";
 import { PluginTimelineItemView, useInstalledTimelineTransform } from "@/plugins/timeline";
 import { PluginChatFooterItems, useInsidePluginChatFooter } from "@/plugins/chat-footer-items";
 import { useInstalledPlugins } from "@/plugins/registry";
@@ -1785,7 +1786,25 @@ function agentStreamViewPropsEqual(
   return reasons.length === 0;
 }
 
-export const AgentStreamView = memo(AgentStreamViewComponent, agentStreamViewPropsEqual);
+/**
+ * Lets the host's plugins draw in the stream's Markdown. A read-only stream is a provider
+ * subagent's transcript, whose ID names no agent, so its blocks are only in the workspace.
+ */
+const AgentStreamViewWithPlugins = forwardRef<AgentStreamViewHandle, AgentStreamViewProps>(
+  function AgentStreamViewWithPlugins(props, ref) {
+    return (
+      <PluginMarkdownSurface
+        serverId={props.serverId ?? props.context.serverId ?? ""}
+        workspaceId={props.context.workspaceId ?? props.workspace?.workspaceId}
+        agentId={props.readOnly ? undefined : props.agentId}
+      >
+        <AgentStreamViewComponent {...props} ref={ref} />
+      </PluginMarkdownSurface>
+    );
+  },
+);
+
+export const AgentStreamView = memo(AgentStreamViewWithPlugins, agentStreamViewPropsEqual);
 AgentStreamView.displayName = "AgentStreamView";
 
 interface ToolCallSlotProps extends Omit<

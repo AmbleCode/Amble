@@ -14,9 +14,11 @@ import {
 } from "@/utils/command-center-focus-restore";
 import type { InstalledPlugin } from "../types";
 import { toPluginComposer } from "./model";
+import { emptyPluginContributions } from "../empty-contributions";
 
 function installed(): InstalledPlugin {
   return {
+    ...emptyPluginContributions(),
     id: "review",
     serverId: "host-1",
     clientBundle: "bundle",
@@ -30,21 +32,6 @@ function installed(): InstalledPlugin {
       throw new Error("Subscriptions are not used here");
     },
     cleanup: () => {},
-    settingsScreens: [],
-    surfaces: [],
-    sidebarItems: { header: [], footer: [] },
-    legacySidebarItems: [],
-    sidebarViews: [],
-    filePanels: [],
-    composerItems: [],
-    composerPillItems: [],
-    newWorkspaceItems: [],
-    workspaceRowBadgeItems: [],
-    workspacePanels: [],
-    actions: [],
-    keybindings: [],
-    commandCenterItems: [],
-    clientSlashCommands: [],
     attachmentSources: [
       {
         id: "issues",
@@ -59,12 +46,6 @@ function installed(): InstalledPlugin {
         }),
       },
     ],
-    themes: [],
-    timelineTransformers: [],
-    timelineRenderers: [],
-    notificationOpenHandlers: [],
-    chatFooterItems: [],
-    changesMenuItems: [],
   };
 }
 

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Platform, processColor, type ColorValue } from 'react-native';
 import type { MarkdownStyle } from './types/MarkdownStyle';
 
@@ -80,6 +81,11 @@ function isSubStyleEqual(
   return true;
 }
 
+function isSameKeyOrder(a: object, b: object): boolean {
+  const keys = Object.keys(b);
+  return Object.keys(a).every((key, index) => key === keys[index]);
+}
+
 export function isStyleEqual(
   a: MarkdownStyle,
   b: MarkdownStyle,
@@ -98,6 +104,8 @@ export function isStyleEqual(
     ) {
       return false;
     }
+    // linkVariants applies its first matching key, so reordering changes the style.
+    if (key === 'linkVariants' && !isSameKeyOrder(subA, subB)) return false;
   }
   return true;
 }

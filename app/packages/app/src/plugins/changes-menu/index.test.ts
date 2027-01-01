@@ -78,6 +78,8 @@ function makePlugin(
     timelineTransformers: [],
     timelineRenderers: [],
     notificationOpenHandlers: [],
+    codeBlockRenderers: [],
+    markdownMatchers: [],
     changesMenuItems,
     ...overrides,
   };

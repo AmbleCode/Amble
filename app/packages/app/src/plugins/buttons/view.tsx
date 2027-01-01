@@ -55,6 +55,7 @@ import { SurfaceErrorBoundary } from "../surface-error-boundary";
 import { toPluginTheme } from "../theme";
 import { buttonMatches, type RegisteredPluginButton } from "./model";
 import { pluginButtonStore } from "./store";
+import { PluginMarkdownSurface } from "../markdown-surface";
 import { resolvePluginPlatform } from "../platform";
 
 interface ButtonView {
@@ -204,7 +205,7 @@ function ButtonBody({
   if (behavior.kind === "popover") {
     const Content = behavior.Content;
     return (
-      <PluginPopoverContent>
+      <PluginPopoverContent leave={close}>
         <Content {...view.props} close={close} />
       </PluginPopoverContent>
     );
@@ -239,9 +240,11 @@ function ButtonSurfaceBody({
 }) {
   return (
     <SurfaceErrorBoundary installation={view.entry.installation} Surface={behavior}>
-      <ButtonEnvironment view={view}>
-        <ButtonBody view={view} behavior={behavior} path={path} />
-      </ButtonEnvironment>
+      <PluginMarkdownSurface serverId={view.entry.installation.serverId} {...view.entry.context}>
+        <ButtonEnvironment view={view}>
+          <ButtonBody view={view} behavior={behavior} path={path} />
+        </ButtonEnvironment>
+      </PluginMarkdownSurface>
     </SurfaceErrorBoundary>
   );
 }
