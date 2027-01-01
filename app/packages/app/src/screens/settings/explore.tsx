@@ -29,29 +29,24 @@ function resolveExploreState({
   tab,
   filter,
   query,
-  pluginSource,
 }: {
   tab: ExploreTab;
   filter: ExploreFilter;
   query: string;
-  pluginSource: "browse" | "community";
 }) {
   const matches = (kind: ExploreFilter) => filter === "all" || filter === kind;
   const searching = query.trim().length > 0;
   const browse = tab === "browse";
   const overview = browse && filter === "all" && !searching;
-  const pluginView: PluginGalleryView =
-    tab === "installed" ? "installed" : filter === "plugins" ? pluginSource : "browse";
+  const pluginView: PluginGalleryView = tab === "installed" ? "installed" : "browse";
   return {
     browse,
     searching,
     skillsVisible: !browse && matches("skills"),
     pluginsVisible: matches("plugins"),
     browseSkillsVisible: browse && matches("skills"),
-    pluginSourceVisible: browse && filter === "plugins",
     connectorsVisible: filter === "connectors" || (filter === "all" && (!browse || searching)),
     pluginView,
-    includeCommunity: browse && pluginView === "browse" && searching,
     compactBrowse: overview,
     featuredSkillsOnly: overview,
   };
@@ -72,7 +67,6 @@ export function ExplorePage({
   const [tab, setTab] = useState<ExploreTab>("browse");
   const [filter, setFilter] = useState<ExploreFilter>(initialFilter);
   const [query, setQuery] = useState("");
-  const [pluginSource, setPluginSource] = useState<"browse" | "community">("browse");
   const [importOpen, setImportOpen] = useState(false);
   const [visitedInstalledSkills, setVisitedInstalledSkills] = useState(false);
 
@@ -83,11 +77,10 @@ export function ExplorePage({
   const showAllPlugins = useCallback(() => {
     setTab("browse");
     setFilter("plugins");
-    setPluginSource("browse");
   }, []);
   const importSkills = useCallback(() => setImportOpen(true), []);
 
-  const view = resolveExploreState({ tab, filter, query, pluginSource });
+  const view = resolveExploreState({ tab, filter, query });
 
   return (
     <View style={styles.page} testID="explore-page">
@@ -155,26 +148,6 @@ export function ExplorePage({
           onOpenChange={setImportOpen}
         />
       </View>
-      {view.pluginSourceVisible ? (
-        <SegmentedControl
-          options={[
-            {
-              value: "browse",
-              label: t("settings.explore.directory"),
-              testID: "explore-source-directory",
-            },
-            {
-              value: "community",
-              label: t("settings.plugins.gallery.tabs.community"),
-              testID: "explore-source-community",
-            },
-          ]}
-          value={pluginSource}
-          onValueChange={setPluginSource}
-          size="sm"
-          wrap
-        />
-      ) : null}
       {view.browseSkillsVisible ? (
         <SkillLibrarySection
           serverId={serverId}
@@ -189,7 +162,6 @@ export function ExplorePage({
           serverId={serverId}
           view={view.pluginView}
           query={query}
-          includeCommunity={view.includeCommunity}
           compactBrowse={view.compactBrowse}
           onBrowse={showAllPlugins}
         />

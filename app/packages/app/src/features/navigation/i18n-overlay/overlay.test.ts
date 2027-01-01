@@ -211,17 +211,24 @@ import { mergeResources } from "./merge";
 // pins' tree. Nothing was removed. Added: the tunnel strings of hostedConnector, whose internet line
 // says what the sign-in page shows, the provider add-kind and custom command strings, and the private
 // address confirmation. Reworded: four agUiSettings lines, the wrong password and pair device lines.
+// Re-pinned 2027-01-01 for all ten locales: the devices "Ways to connect" heading now reads "Add a
+// connection". The same re-pin picks up strings merged by #1128, #1140 and #1147 after the previous one.
+// Re-pinned 2027-01-01 after the Community tab was folded away, compared key by key with the previous
+// pins' tree. Removed: settings.explore.directory and the gallery community tab and empty strings.
+// Added: the gallery community badge, and in uk the private address confirmation that was missing.
+// Both re-pins above meet here. The only other difference from the release fixes' tree is the seven
+// connector tunnel strings in hostedConnector.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "e0c19700d7007b1613d0f41f75d595b4f68831ef8caaa1436eed090bce567e94",
-  en: "dbc5788e71176ee7bbd7e9694e9e400ca080bb8ff0ef743ad93035a79a142433",
-  es: "ccdfc6b82bbbc74efabf2ddd0f6064923b48afcd7341e36fb2a892789a4f1a3e",
-  fr: "4aa1f61f69baa029e31f473088701df151bf8bc818f93a7a99dbf8853a13bb56",
-  ja: "b0e4f639a25db07ed0f0ac3e4a2b29a988a2cc4dab19382f46073ae3caa51966",
-  ko: "cd06bb2921c8fc732a9d6f3eb9ccea46af801a0165286f988f0ebe4e3a72cf26",
-  "pt-BR": "762fc4394f8a5fb614bffd95841db90cd7477978649751ff1f58b2df3de66c68",
-  ru: "89f861dca4a89f402f1cc9ffd187700551b8670545223fc79540b1968b766297",
-  "zh-CN": "8e18728645f9fc4ce97ebdd559e67593e42eb23010a957581dc5fb392c8e7959",
-  uk: "a8c0e7a5a8736cfd1864719c4c902f3d5db428e7209b4588adc512142d22da50",
+  ar: "4de7463194d88e694689577a3e3cff5d6fa30b1e594e07c553a21ba4a6beae82",
+  en: "17f8cf2742cb24e76439ed71543c5fb9d29f16d63f63a39a2aa61cc91909c17b",
+  es: "58472b8b6be1bca3b03c963f1aac18fe4d65e0385c86b0be859344671eeb0c50",
+  fr: "67ec06d5dbb73627e520c04e6da2e747ee15f8cfb858781093ad10c99e28401e",
+  ja: "4f1998f08408216f6a094de63da5fd4b5a53c7355f3398b6d1870c8a6041f096",
+  ko: "f16362014716276349e4bfd7a2f897762a6c852a8f87486da3f349a60d854f60",
+  "pt-BR": "f12c253caea151567de8ff42f2e3fd0be2f129db13057d3a0e7218d36431dfa6",
+  ru: "4cbaeca3c2d9b9cdde98e3932bb362e803d6cf8da3f4af80424200617098c9a1",
+  "zh-CN": "15655ed411d90c5dfa437c879a496bded78ac12418b4ccf4f77aeb0f95bccfe3",
+  uk: "fc0aff13f023384dacff3348396653c963c869c0c2947746360c8cfe6fafe619",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
