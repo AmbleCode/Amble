@@ -1,7 +1,7 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import os from "node:os";
+import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 import { applyProductEnvAliases, isPaseoInstalled } from "./amble-env.js";
 
 const installed = () => true;
@@ -43,14 +43,14 @@ describe("Paseo's home and listen address", () => {
   });
 
   test("Paseo counts as installed once its daemon has written a config", () => {
-    const userHome = mkdtempSync(path.join(os.tmpdir(), "amble-paseo-installed-"));
+    const userHome = createTempDirSync("amble-paseo-installed-");
     try {
       mkdirSync(path.join(userHome, ".paseo"));
       expect(isPaseoInstalled(userHome)).toBe(false);
       writeFileSync(path.join(userHome, ".paseo", "config.json"), "{}");
       expect(isPaseoInstalled(userHome)).toBe(true);
     } finally {
-      rmSync(userHome, { recursive: true, force: true });
+      removeTempDirSync(userHome);
     }
   });
 });
