@@ -8641,7 +8641,7 @@ export class DaemonClientCore extends AmbleClientHost {
         ...(input.enabled === false ? { enabled: false } : {}),
       },
       responseType: "plugin.source.install.response",
-      timeout: 5 * 60 * 1000,
+      timeout: 30 * 60 * 1000,
     });
     return payload.plugin;
   }

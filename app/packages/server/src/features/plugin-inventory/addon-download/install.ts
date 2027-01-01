@@ -9,6 +9,12 @@ import {
   extractVerifiedArchive,
   ToolRuntimeError,
 } from "../../agent-tools/tool-runtime/index.js";
+import {
+  downloadInstallFiles,
+  readDeclaredInstallFiles,
+  selectInstallFiles,
+  type InstallFile,
+} from "./install-files.js";
 
 const RELEASE_BASE = "https://github.com/AmbleCode/amble-plugins/releases/download/";
 // Amble's own plugins release from their own repository. A request may name one of these
@@ -68,6 +74,8 @@ export interface InstallAddonInput {
   home: string;
   signal?: AbortSignal;
   fetcher?: typeof fetch;
+  /** The computer install files are chosen for; this one unless a test says otherwise. */
+  target?: { platform: string; arch: string };
 }
 
 export type AddonDownloadFailure =
@@ -209,6 +217,22 @@ async function assertPackageVersion(directory: string, version: string): Promise
     throw new AddonDownloadError("ADDON_DOWNLOAD_PACKAGE");
 }
 
+async function requiredInstallFiles(
+  input: InstallAddonInput,
+  directory: string,
+): Promise<InstallFile[]> {
+  const declared = await readDeclaredInstallFiles(directory).catch(() => {
+    throw new AddonDownloadError("ADDON_DOWNLOAD_PACKAGE");
+  });
+  const files = selectInstallFiles(
+    declared,
+    ADDON_REPOSITORIES[input.request.id],
+    input.target ?? { platform: process.platform, arch: process.arch },
+  );
+  if (!files) throw new AddonDownloadError("ADDON_DOWNLOAD_PACKAGE");
+  return files;
+}
+
 // A double click or a second client must not extract and install the same add-on twice.
 const inFlight = new Map<string, Promise<PluginListItem>>();
 
@@ -270,6 +294,13 @@ async function runInstall(input: InstallAddonInput): Promise<PluginListItem> {
     });
     if (manifest.id !== request.id) throw new AddonDownloadError("ADDON_DOWNLOAD_PACKAGE");
     await assertPackageVersion(directory, request.version);
+    // Everything the plugin needs arrives with it, so nothing is fetched on first use.
+    await downloadInstallFiles({
+      files: await requiredInstallFiles(input, directory),
+      directory,
+      signal,
+      fetcher: input.fetcher,
+    });
     if (!previous || !plugins.replaceAddonDirectory)
       return await plugins.installDirectory({ path: directory });
     const updated = await plugins.replaceAddonDirectory({ id: request.id, path: directory });
