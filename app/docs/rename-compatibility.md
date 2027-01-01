@@ -77,17 +77,49 @@ phone stores (`storesLiveOn` in that file).
 
 ### Still under an earlier name
 
-| What                                                                            | Why                                                                                                                             |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `worktrees`, `chat-workspaces` inside an upgraded install's old home            | Git records them by full path, and provider CLIs file conversation history by working folder. Moving them would break resuming. |
-| `*-accounts` inside the old home                                                | Provider sign-ins are tied to the folder path. Moving them would sign the person out.                                           |
-| `plugins`, `addons` inside the old home                                         | Installed plugins are recorded by full path.                                                                                    |
-| macOS and Linux keychain entry (`Lyre Studio Safe Storage`)                     | Renaming it makes saved passwords and browser sign-ins unreadable.                                                              |
-| Linux package `lyre-foundation`, command `lyre`, desktop entry and window class | An update finds the installed app by these. Changing them needs an upgrade test on Linux first.                                 |
-| Mac App Store build's profile folder                                            | Saved folder permissions point into it by full path.                                                                            |
-| Consent version strings                                                         | The deployed account service compares them.                                                                                     |
-| Provider ids                                                                    | Sent according to the other side's capability.                                                                                  |
-| App ids (`net.lyrestudio.*`)                                                    | A new id is a new app in the stores.                                                                                            |
+| What                                                                 | Why                                                                                                                             |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `worktrees`, `chat-workspaces` inside an upgraded install's old home | Git records them by full path, and provider CLIs file conversation history by working folder. Moving them would break resuming. |
+| `*-accounts` inside the old home                                     | Provider sign-ins are tied to the folder path. Moving them would sign the person out.                                           |
+| `plugins`, `addons` inside the old home                              | Installed plugins are recorded by full path.                                                                                    |
+| macOS and Linux keychain entry (`Lyre Studio Safe Storage`)          | Renaming it makes saved passwords and browser sign-ins unreadable.                                                              |
+| Mac App Store build's profile folder                                 | Saved folder permissions point into it by full path.                                                                            |
+| Consent version strings                                              | The deployed account service compares them.                                                                                     |
+| Provider ids                                                         | Sent according to the other side's capability.                                                                                  |
+
+## Why a home with Bot folders or attachments is still not moved
+
+Rewriting the saved paths in a copy was built and rejected in review (AmbleCode/Amble #1157):
+
+- Connected-account chats remember a hash of the account folder path, so account folders cannot move.
+- Bot responsibility approvals digest folder paths, which a rewrite cannot detect in general.
+- Switching account, forking and rewinding need a chat's history folder to match its working folder.
+- A repository's linked worktrees record full paths on both sides.
+
+The `~/.lyre-foundation` fallback therefore stays after the old names go. The keychain entry cannot
+be moved either: Electron reads only the entry named after the running app, and copying it under a
+new name makes macOS ask for the person's login password.
+
+## Linux names
+
+The package and command are `amble-desktop` (`amble` is the command line tool). The package replaces
+`lyre-foundation`, and `/opt/Amble/lyre` stays as a link for autostart entries and scripts. A pinned
+launcher icon has to be pinned again, and typing `lyre` no longer starts the app. The Linux build in
+`.github/workflows/isolated-frame.yml` upgrades the published deb and rpm.
+
+## Identifiers that stay
+
+Changing any of these makes a new app that installed copies never update to.
+
+| Identifier                                                                            | Where                                                                              |
+| ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `net.lyrestudio.lyre` (and `.debug`)                                                  | Android package and Wear OS app                                                    |
+| `net.lyrestudio.lyre`, `.NotificationService`, `.watchkitapp`, `.watchkitapp.widgets` | iPhone, iPad and Apple Watch bundle IDs                                            |
+| `group.net.lyrestudio.lyre.watchkitapp`                                               | Apple app group; shared data is tied to it                                         |
+| `net.lyrestudio.lyre.desktop`                                                         | Windows install and uninstall identity, and the macOS bundle ID the updater checks |
+| `net.lyrestudio.lyre.mas-host`                                                        | Mac App Store                                                                      |
+| `lyrestudio.amble-studio`, `lyrestudio.amble-agents`                                  | VS Code extension IDs (the publisher is part of the ID)                            |
+| `lyre-foundation` (Expo slug)                                                         | The Expo project the mobile builds and store submissions belong to                 |
 
 ## Going back to 0.2.9
 
