@@ -229,17 +229,19 @@ import { mergeResources } from "./merge";
 // hostedConnector.cloudflareNeeds gave way to cloudflareOff, and localOnly was added.
 // Re-pinned after the pairing message fixes, compared key by key: only the two
 // phoneAudit.invite.notInstalled strings changed, in every locale.
+// Re-pinned after the account removal change (#1162), compared key by key: only
+// settings.providers.instance.removeMessage changed, in every locale.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "047bec7218e6761b387cdf86cc689e6df84b95466411432b62af3158323b56b0",
-  en: "5da2abc9486661edc6b067341840f653d8c776e1fae02ceb1170505be4ec9abb",
-  es: "1bdc67d513222843ebc9cd5b52ddc82cc2470cc9d25d10d2d04311af33c7ab40",
-  fr: "e81777b4f5c99cab8b04d19b7ff4aaec5ca18f2e456f9dfc0f8c6d0f2f5f9ef8",
-  ja: "a272c2106f33b114f09f8ae1fda97b65762936ff08a8e8666c96b946454cdd78",
-  ko: "2fa4b6263d7b805992260680ec399e3a8a6422cc60eb145234dc66a6237c7733",
-  "pt-BR": "22ef2779d90e9badd1bfe91081ed38a31fe163f79a18ae9cba18a8df519ec3c5",
-  ru: "43f64c8bbeba1a3b7c72ccfa89196e463d849caecd3eb0692ab9198e47ea2225",
-  "zh-CN": "5ae6a1a7fc47a193aa2b3a893a444ce04a6fa6137eb3fe7633a3eabb9d14ddc7",
-  uk: "c7d4565c22d6b0930f59c312fa4e11b3175bfb7a1544eef93b85ebcc474e1ff3",
+  ar: "f24abee4276ab235a7f2f85cbb8b0e2fa1d30cd26e074e52cc22333e2ecca35c",
+  en: "ba37c99ec9130f32da5c99d7aac45ffa039d254ec158250ec12b82d17faca025",
+  es: "b39cdf763ceb0dcae593b151110aa99744fbb3036233a8963daebd92839fb41a",
+  fr: "a72c0f3a92512ec197b8b1759891660670c556b75d9729bf69691e524b56e02a",
+  ja: "5e6daa2a2f5e62808eb9cd22853d09e78537e1b7a41ae7de3d7de73461cfa772",
+  ko: "dcfb69995a9478fdedb53aab6f111d7ccbbf610673b6cf5d4423fabcb2f2bd49",
+  "pt-BR": "929d836a746aa9333ea84b97d617bca0e05035fa5f427a1736f9917a8660beeb",
+  ru: "30ef6c4d6a368b14e5187409bcc2ba07b00f74b5a37bb28deb2147713462e2b6",
+  "zh-CN": "de7e3a0a023fe273fd6d005511336c2a5658ecc07aaae3853789807a8d3d3f41",
+  uk: "f4265a16da49871cc9f5166fd429bb680c85d0782919f99cae44c86c55dc3493",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.

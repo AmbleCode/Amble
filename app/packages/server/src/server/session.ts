@@ -567,6 +567,7 @@ import {
   patchDaemonConfigFromSettings,
   publicDaemonConfig,
 } from "../features/providers/provider-keys/index.js";
+import { removeProvidersSafely } from "../features/providers/provider-copies/removal.js";
 import { CredentialPoolSessionPort } from "../features/providers/credential-pool/index.js";
 import { LocalModelSession } from "./local-model/session.js";
 import { AiGatewaySession } from "./ai-gateway/session.js";
@@ -2668,6 +2669,7 @@ export class Session {
       service: options.credentialPool,
       emit: (message) => this.emit(message),
       allowed: () => !this.isCleanedUp && this.authorization.allowsPermission("daemon.manage"),
+      clientShowsDeletion: () => this.supports(CLIENT_CAPS.providerCopyRemoval),
     });
     this.sharedQueueSession = new SharedQueueSession({
       queue: options.sharedQueue,
@@ -3021,6 +3023,7 @@ export class Session {
       allowed: () => this.allowsAppAction("publish"),
       environment: publishEnvironment,
       phoneAppHome: join(paseoHome, "phone-apps"),
+      daemonHome: paseoHome,
       ownerScripts: createOwnerPublishScripts({
         home: paseoHome,
         projects: () => this.projectRegistry.list(),
@@ -4826,6 +4829,8 @@ export class Session {
           );
           return;
         }
+
+        if (event.type === "out_of_band_completed") return;
 
         const serializedEvent = serializeAgentStreamEvent(event.event);
         if (!serializedEvent) {
@@ -8889,20 +8894,7 @@ export class Session {
         return (
           Object.hasOwn(msg.config, "sharedAgentProfilesImport")
             ? this.applySharedProfilesImport(msg.config)
-            : patchDaemonConfigFromSettings(
-                {
-                  get: () => this.daemonConfigStore.get(),
-                  patch: (patch) =>
-                    this.daemonConfigStore.patch(
-                      (current) => {
-                        assertNoExternalRequiredPluginMutation(current.plugins, patch.plugins);
-                        return patch;
-                      },
-                      () => this.canSetWorkerPermissionLevel(),
-                    ),
-                },
-                msg.config,
-              )
+            : this.patchDaemonConfig(msg.config)
         ).then((config) => {
           return this.emit({
             type: "set_daemon_config_response",
@@ -8919,6 +8911,37 @@ export class Session {
       default:
         return this.dispatchDaemonMessage(msg, source);
     }
+  }
+
+  private patchDaemonConfig(requested: MutableDaemonConfigPatch) {
+    const apply = () =>
+      patchDaemonConfigFromSettings(
+        {
+          get: () => this.daemonConfigStore.get(),
+          patch: (patch) =>
+            this.daemonConfigStore.patch(
+              (current) => {
+                assertNoExternalRequiredPluginMutation(current.plugins, patch.plugins);
+                return patch;
+              },
+              () => this.canSetWorkerPermissionLevel(),
+            ),
+        },
+        requested,
+      );
+    if (!requested.removeProviders?.length) return Promise.resolve(apply());
+    return removeProvidersSafely(
+      {
+        paseoHome: this.paseoHome,
+        providers: this.daemonConfigStore.get().providers,
+        removing: requested.removeProviders,
+        clientShowsDeletion: this.supports(CLIENT_CAPS.providerCopyRemoval),
+        isInUse: async (id) =>
+          this.agentManager.listAgents().some((agent) => agent.provider === id) ||
+          (await this.agentStorage.listAll()).some((agent) => agent.provider === id),
+      },
+      apply,
+    );
   }
 
   private dispatchDaemonMessage(
@@ -11179,7 +11202,10 @@ export class Session {
       this.validatePublicAgentWorkspaceIntent(msg);
       this.botsCreation.assertChat(msg);
       // Saved projects are not added again, so a new chat is when Amble next opens them.
-      await renameEarlierProjectNames(requestedCwd, { logger: this.sessionLogger });
+      await renameEarlierProjectNames(requestedCwd, {
+        logger: this.sessionLogger,
+        daemonHome: this.paseoHome,
+      });
       const trimmedPrompt = initialPrompt?.trim();
       // Reject attachments before provisioning a workspace or worktree.
       const resolvedPrompt =
@@ -15418,7 +15444,10 @@ export class Session {
         if (!directoryExists) {
           return null;
         }
-        await renameEarlierProjectNames(cwd, { logger: this.sessionLogger });
+        await renameEarlierProjectNames(cwd, {
+          logger: this.sessionLogger,
+          daemonHome: this.paseoHome,
+        });
         const projectsBefore = new Map<string, PersistedProjectRecord>();
         for (const project of await this.projectRegistry.list()) {
           projectsBefore.set(project.projectId, project);
@@ -15530,7 +15559,10 @@ export class Session {
     }
 
     try {
-      await renameEarlierProjectNames(cwd, { logger: this.sessionLogger });
+      await renameEarlierProjectNames(cwd, {
+        logger: this.sessionLogger,
+        daemonHome: this.paseoHome,
+      });
       const projectsBefore = new Map<string, PersistedProjectRecord>();
       for (const project of await this.projectRegistry.list()) {
         projectsBefore.set(project.projectId, project);

@@ -157,6 +157,15 @@ export function createSubscriptionObservation(input: {
               });
               return;
             }
+            if (event.type === "out_of_band_completed") {
+              const current = agentManager.getAgent(agentId);
+              if (!current) return;
+              const snapshot = snapshotWithWaiting(current);
+              updates = updates
+                .then(() => handler(snapshot, undefined, null, event.commandId))
+                .catch(onError);
+              return;
+            }
             if (event.type === "agent_stream") {
               handleStreamEvent(event.event);
             }

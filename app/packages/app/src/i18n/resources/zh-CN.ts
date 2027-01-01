@@ -4055,7 +4055,8 @@ export const zhCN: TranslationResources = {
         environment: "环境变量",
         none: "无",
         removeHint: "同时删除其文件夹和已保存的密钥",
-        removeMessage: "将删除该提供商、其独立文件夹和已保存的密钥。此操作无法撤销。",
+        removeMessage:
+          "将删除该提供商、其包含登录信息和对话的文件夹以及已保存的密钥。此操作无法撤销。",
         copyLabel: "创建副本",
         secretRequiredTitle: "需要{{field}}",
         secretRequiredDescription: "在下方设置中填写{{field}}即可完成设置。",
