@@ -21,6 +21,7 @@ the person's own settings for it (`settings.ts`, `tool.ts`).
 - `rpc.ts` serves the owner-only `bot.proactivity.request` (`daemon.manage`), advertised as
   `server_info.features.botProactivity`; the app panel is `hermes/proactivity-panel.tsx`
   ("Proactive Bots" in Bot settings).
+- No background look starts during the person's quiet hours (the same host setting nudges read).
 - Repeat suppression, quiet hours and the "awaiting the person" rule stay in
   `features/work-tracking/proactive-nudges` (`send_nudge`).
 - The feature is an owner-approved exception to the open-source-source rule (2026-12-23); the
