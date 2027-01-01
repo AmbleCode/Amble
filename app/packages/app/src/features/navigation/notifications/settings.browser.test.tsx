@@ -311,15 +311,8 @@ test.each([390, 1024])("merged Notifications section renders one header at %ipx"
       .element(page.getByRole("radio", { name: "All activity", exact: true }))
       .toBeVisible();
     await expect.element(page.getByRole("radio", { name: "Off", exact: true })).toBeVisible();
-    // The device scope is visible copy (not tooltip-only), and the old redundant row is gone.
-    await expect
-      .element(
-        page.getByText(
-          "Choose what interrupts you on this device. Your other devices keep their own settings.",
-          { exact: true },
-        ),
-      )
-      .toBeVisible();
+    // Information-only text and the old redundant row are gone.
+    expect(page.getByText(/Your other devices keep their own settings/).elements()).toHaveLength(0);
     expect(page.getByText("Included notifications", { exact: true }).elements()).toHaveLength(0);
     // Desktop-only groups stay out of the merged section off desktop.
     expect(page.getByText("Notification permission", { exact: true }).elements()).toHaveLength(0);
