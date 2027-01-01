@@ -14,8 +14,9 @@ this chat, always for the site, or deny. The daemon enforces it in the browser b
 - Detection is from what the page shows: button words, card fields, checkout and billing
   addresses, and the field's type and name. A one-click purchase elsewhere, an unusual button, a
   script on another page or a control the page disguises can get through.
-- With "Amble permissions" off (the default, `../../safety/amble-permissions`) none of this runs
-  for the owner's own agents.
+- With "Amble permissions" off (the default, `../../safety/amble-permissions`) only a press that
+  pays or orders is still held for the owner's own agents, while Payments is "Ask". Typing and
+  scripts are not presses, so they are not held.
 - `prompts.ts` puts the card in the chat. Only an owner of the computer can allow.
 - Settings are owner-only, over the local route `/api/browser-press-guard`.
 

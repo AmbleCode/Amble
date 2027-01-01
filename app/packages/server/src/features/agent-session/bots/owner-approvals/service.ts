@@ -150,6 +150,14 @@ export class OwnerApprovalService {
     }
   }
 
+  /** True while a payment card waits: no agent may click in Amble meanwhile, to answer it. */
+  hasPendingPayment(): boolean {
+    const now = this.now();
+    return [...this.pending.values()].some(
+      (record) => record.actionKind === "pay" && record.expiresAt > now,
+    );
+  }
+
   /** Stage a change. Re-preparing the same change returns the existing request. */
   async prepare(input: {
     kind: OwnerApprovalKind;
@@ -195,8 +203,9 @@ export class OwnerApprovalService {
     this.pending.set(record.id, record);
     // Preparing is not a decision: a failed audit row never blocks the card.
     await this.note(record, "prepared").catch(() => undefined);
-    // Amble permissions off: the change is applied at once. A failure leaves its outcome to read.
-    if (await ambleGatesOff(input.preparedBy))
+    // Amble permissions off: the change is applied at once, except a payment, which stays the
+    // owner's to approve. A failure leaves its outcome to read.
+    if (record.actionKind !== "pay" && (await ambleGatesOff(input.preparedBy)))
       await this.decide(record.id, "approve").catch(() => undefined);
     return record;
   }

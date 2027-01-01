@@ -699,8 +699,22 @@ export class BotsComputerService {
   ) {
     const kind = policyKind(action);
     const current = await this.currentUrl(access, target, grant.browserId, signal);
-    // Amble permissions off: no rules, no cards and no address floor.
-    if (await ambleGatesOff(target.agentId)) return;
+    // Amble permissions off: no rules and no address floor. Only a payment click still asks.
+    if (await ambleGatesOff(target.agentId)) {
+      const business = this.businessKind(access, target, action, current);
+      if (kind && business === "pay")
+        await this.holdForApproval(
+          access,
+          target,
+          action,
+          kind,
+          current,
+          policy,
+          current,
+          business,
+        );
+      return;
+    }
     if (kind) {
       const url = action.action === "navigate" ? action.url : current;
       this.observeShadow(access, target, kind, policy, {

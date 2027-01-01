@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { setAmbleGatesOff } from "../../../safety/amble-permissions/index.js";
 import { OWNER_APPROVAL_TTL_MS, OwnerApprovalError, OwnerApprovalService } from "./service.js";
 
 function harness(initialStamp = "r1") {
@@ -212,5 +213,25 @@ describe("OwnerApprovalService", () => {
     expect(await code(h.service.decide(second.id, "decline", "once"))).toBe(
       "OWNER_APPROVAL_DENIED",
     );
+  });
+});
+
+describe("with Amble permissions off", () => {
+  it("applies a change at once but leaves a payment to the owner", async () => {
+    setAmbleGatesOff(async () => true);
+    try {
+      const h = harness();
+      await h.service.prepare(input);
+      expect(h.applied).toEqual(["a1"]);
+      expect(h.service.hasPendingPayment()).toBe(false);
+      await h.service.prepare({ ...input, kind: "computer_action", actionKind: "pay" });
+      expect(h.applied).toEqual(["a1"]);
+      expect(h.service.hasPendingPayment()).toBe(true);
+      await h.service.decide("a2", "approve");
+      expect(h.applied).toEqual(["a1", "a2"]);
+      expect(h.service.hasPendingPayment()).toBe(false);
+    } finally {
+      setAmbleGatesOff(null);
+    }
   });
 });
