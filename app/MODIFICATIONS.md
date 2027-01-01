@@ -1705,6 +1705,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/screens/settings/daemon-lifecycle.ts`
 - `packages/app/src/screens/settings/editor-section.tsx`
 - `packages/app/src/screens/settings/files-section.tsx`
+- `packages/app/src/screens/settings/general/sending-section.tsx`
 - `packages/app/src/screens/settings/host-appearance-section.tsx`
 - `packages/app/src/screens/settings/host-page.tsx`
 - `packages/app/src/screens/settings/keyboard-shortcuts-section.tsx`

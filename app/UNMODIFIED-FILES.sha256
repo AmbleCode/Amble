@@ -1492,7 +1492,6 @@ c69d69711f95f8a837d4a6c5e537e2ac24ed33f8c7c1e76fb55bd10ef8384a97  app/packages/a
 e373d1c5dc83e27dbf97b2f746ccbfc7d07f3c366f239028223a0b9cefdce0ff  app/packages/app/src/screens/settings/daemon-lifecycle.test.ts
 8416eb178d10e0686ff9709afd2d95d985f1787905cf2796c47b6ee71f4cc29d  app/packages/app/src/screens/settings/daemon-reconnect.test.ts
 ee37198e9b51ce567d71d6191f02fde38592454d4f6f5b55f0b1c1b4b8a0570e  app/packages/app/src/screens/settings/daemon-reconnect.ts
-56439b99dc54b89816703594bce5965003bd8aec78a727bf5ea896971577023e  app/packages/app/src/screens/settings/general/sending-section.tsx
 21b148cea7a6f7c7476868b8274f560fecd185d3dd6f67e8e5dc2da6863c5726  app/packages/app/src/screens/settings/idle-runtime-cleanup-card.tsx
 c7afbb8fe4cc34f9c8c198698d5e1ea44fcd12affa9bf141ce8df234d51c4be6  app/packages/app/src/screens/settings/terminal-profile-edit-modal.tsx
 c236a9c7cf896e95c9a0e1e68187535ea0d067522302c29cb9820bcd319f65e4  app/packages/app/src/screens/workspace/compact-workspace-header/index.browser.test.tsx
