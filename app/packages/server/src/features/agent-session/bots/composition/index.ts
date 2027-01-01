@@ -1934,6 +1934,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         { action: "save", expectedGeneration, document },
       );
       if (result.type === "conflict") return { type: "conflict", generation: result.generation };
+      if (result.type !== "document") throw new Error("CHORDS_BOT_ASSIGNMENT_UNAVAILABLE");
       return { type: "saved", generation: result.generation, document: result.document };
     },
   };
