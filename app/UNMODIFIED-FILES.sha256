@@ -248,7 +248,6 @@ d7a24828bb064a8d210a2b68cce009ddcecabfc058ff7ce6406b0c207f7b9239  app/packages/a
 4e853deddc0c0cd913e82b8b4ef8c5d7d1f49e9ef384b8ac8db0c038751e4a9e  app/packages/app/e2e/support/helpers/project-view-key.ts
 648e439ab32c12abae29a0e672fb3ac344a69d39b0845d9b95bf527cf86c432c  app/packages/app/e2e/support/helpers/provider-subagents.ts
 49b94e17f006ae130017086d89352837c51beecae30ebd63497111d4e19f2384  app/packages/app/e2e/support/helpers/questions.ts
-4d680350bb22dd183e04e40de60a39ac7b29cd82d6589af7eadd94cbc42cd250  app/packages/app/e2e/support/helpers/react-renders.ts
 9b9ede6949129b438a5070452e6f4644ef561394cb509780cbc03cf8233321b8  app/packages/app/e2e/support/helpers/regex.ts
 cb7af0152bd895e787be49e7672c4db56bfc6137c6e1d28bbcaa1d69b1b03ac7  app/packages/app/e2e/support/helpers/rename.ts
 41a347e749931ea76df9c8d0f2e9b5da4b5210eeb27e88ee00fe4a1b1577b473  app/packages/app/e2e/support/helpers/rewind-flow.ts
@@ -3495,7 +3494,6 @@ d1f4321908f28368902f0db51574aa4dc637808ab54bce96a6ca9e5c57248e60  app/packages/s
 7cffc9acde8cbd54c7d04db0c9424e109fda877f2bc1c7331bdcf05312272c88  app/packages/server/src/server/git-metadata-event-rules.ts
 7126ef52666bd4cc78e04c8ca24a63ca190e5fbbf8c9655ab4a201d97127ecec  app/packages/server/src/server/git-observation-paths.ts
 c33c09a995bdff7a9593ca354842a4affda83ebc5eb4a2a8c54fcc6711933749  app/packages/server/src/server/hostnames.test.ts
-2c11d24f5d047b7b86f21c2f1e15482be97ad4c96f1cd3de3a37fe7c85479e2b  app/packages/server/src/server/hostnames.ts
 3e75892aac9f652243e9777a40180920fdfb67af940b7be886ea87939380936f  app/packages/server/src/server/hub/hub-cli-contract.test.ts
 0a6f039a755937d740a4fafd9159d7474d31bdad3caf46788d63c30cc05afe4b  app/packages/server/src/server/hub/relationship-retry.test.ts
 049e59ff5effa582a3804ad6228af5a8262174d4c5b828948a437590eef63f9b  app/packages/server/src/server/hub/relationship-retry.ts

@@ -65,7 +65,10 @@ export function LocalVoiceFields({
   const selectedVoice = voices.find((voice) => voice.speakerId === selectedSpeaker);
   const voiceHint =
     speakerHint ??
-    (selectedVoice && !isEnglishVoice(selectedVoice)
+    (selectedVoice &&
+    !isEnglishVoice(selectedVoice) &&
+    !selectedVoice.mandarin &&
+    !selectedVoice.piper
       ? t(
           needsPronunciationAddon(selectedVoice)
             ? "settings.voice.localVoice.addonHint"

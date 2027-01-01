@@ -161,3 +161,39 @@ describe("local Kokoro lifecycle", () => {
     tts.free();
   });
 });
+
+describe("speakers a model does not offer", () => {
+  it("speaks with the default voice instead of an excluded one", async () => {
+    const styles = new Float32Array(103 * 510 * 256);
+    // The first style value of each speaker's rows names the speaker.
+    for (let speaker = 0; speaker < 103; speaker++)
+      styles.fill(speaker, speaker * 510 * 256, (speaker + 1) * 510 * 256);
+    const spoken: number[] = [];
+    const tts = new KokoroTTS(
+      { preset: "kokoro-int8-multi-lang-v1_1", modelDir: "/injected", speakerId: 0 },
+      async () => ({
+        vocabulary: new Map([
+          [" ", 1],
+          ["a", 2],
+        ]),
+        voices: styles,
+        phonemize: (text) => [...text],
+        inference: {
+          run: async (input) => {
+            spoken.push(input.style[0]);
+            return Float32Array.of(0);
+          },
+          release: () => undefined,
+        },
+      }),
+    );
+    await tts.synthesizeSpeech("a");
+    await tts.synthesizeSpeech("a", { speakerId: 2 });
+    await tts.synthesizeSpeech("a", { speakerId: 60 });
+    expect(spoken).toEqual([3, 3, 60]);
+    await expect(tts.synthesizeSpeech("a", { speakerId: 103 })).rejects.toThrow(
+      "KOKORO_SPEAKER_INVALID",
+    );
+    tts.free();
+  });
+});

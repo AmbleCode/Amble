@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { heldQueueResources } from "./held-queue";
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { pluginSettings } from "./plugin-settings";
@@ -2254,7 +2255,7 @@ export const ptBR: TranslationResources = {
     waysToConnect: "Formas de conexão",
     addDevice: {
       title: "Adicionar um dispositivo",
-      hint: "Escolha Acesso total ou apenas apps compartilhados e envie um convite.",
+      hint: "Escolha o que ele pode fazer e envie um convite.",
     },
     docs: "Docs",
     docsAccessibility: "Abrir documentação de conectividade",
@@ -3709,6 +3710,12 @@ export const ptBR: TranslationResources = {
         ssh: "SSH",
         direct: "Direto",
         routed: "Via",
+        localOwner: "Link local do proprietário",
+        localApp: "Link local do app",
+      },
+      connectionHints: {
+        localOwner: "Privado da sua conta de usuário",
+        localApp: "Conexão local padrão do Amble",
       },
       connections: {
         title: "Conexões",
@@ -3947,24 +3954,24 @@ export const ptBR: TranslationResources = {
           unableToReconnectTitle: "Não foi possível reconectar",
           unableToReconnectMessage:
             "{{name}} não voltou a ficar online. Verifique se ele reiniciou.",
-          unavailableTitle: "Host indisponível",
+          unavailableTitle: "Daemon indisponível",
           unavailableMessage:
-            "Este host não está conectado. Aguarde até ele ficar online antes de reiniciar.",
-          offlineTitle: "Host offline",
+            "Este daemon não está conectado. Aguarde até ele ficar online antes de reiniciar.",
+          offlineTitle: "Daemon offline",
           offlineMessage:
-            "Este host está offline. O Amble reconecta automaticamente. Aguarde ele voltar a ficar online antes de reiniciar.",
+            "Este daemon está offline. O Amble reconecta automaticamente; aguarde ele voltar a ficar online antes de reiniciar.",
           requestFailedTitle: "Erro",
           requestFailedMessage:
-            "Falha ao enviar a solicitação de reinício. O Amble reconecta automaticamente. Tente novamente quando o host aparecer como online.",
+            "Falha ao enviar a solicitação de reinício. O Amble reconecta automaticamente; tente novamente quando o daemon aparecer como online.",
           closeTerminals: "Reiniciar e fechar terminais",
-          closeTerminalsHint: "Reinicia e também fecha todos os terminais abertos neste host.",
+          closeTerminalsHint: "Também fecha todos os terminais que o daemon está executando.",
           closeTerminalsConfirmMessage:
             "Isso reiniciará o daemon e fechará todos os terminais dele, encerrando os programas que rodam neles. O app vai se reconectar automaticamente.",
           dialogFailedMessage: "Não foi possível abrir o diálogo de confirmação de reinício.",
         },
         update: {
           desktopManagedHint:
-            "Este daemon é gerenciado pelo Amble Desktop. Atualize o Amble Desktop no host.",
+            "Este daemon é gerenciado pelo Amble Desktop. Atualize o Amble Desktop nesse computador.",
           title: "Atualizar daemon",
           hint: "Atualiza o daemon para a versão mais recente e o reinicia",
           confirm: "Atualizar",
@@ -3979,12 +3986,12 @@ export const ptBR: TranslationResources = {
           unableToReconnectTitle: "Não foi possível reconectar",
           unableToReconnectMessage:
             "{{name}} não voltou a ficar online após a atualização. Verifique se o daemon reiniciou.",
-          unavailableTitle: "Host indisponível",
+          unavailableTitle: "Daemon indisponível",
           unavailableMessage:
-            "Este host não está conectado. Aguarde até ele ficar online antes de atualizar.",
-          offlineTitle: "Host offline",
+            "Este daemon não está conectado. Aguarde até ele ficar online antes de atualizar.",
+          offlineTitle: "Daemon offline",
           offlineMessage:
-            "Este host está offline. Aguarde até ele voltar a ficar online antes de atualizar.",
+            "Este daemon está offline. Aguarde até ele voltar a ficar online antes de atualizar.",
           requestFailedTitle: "Falha na atualização",
           requestFailedMessage: "Falha ao atualizar o daemon: {{error}}",
           dialogFailedMessage: "Não foi possível abrir o diálogo de confirmação da atualização.",
@@ -4283,6 +4290,7 @@ export const ptBR: TranslationResources = {
     noProviders: "Nenhum provedor de túnel disponível.",
     retry: "Tentar novamente",
   },
+  hostedConnector: hostedConnector["pt-BR"],
   mcpServer: mcpServer["pt-BR"],
 
   publicLinks: publicLinkResources["pt-BR"],

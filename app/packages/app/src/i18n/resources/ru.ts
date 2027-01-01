@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { heldQueueResources } from "./held-queue";
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { pluginSettings } from "./plugin-settings";
@@ -2274,7 +2275,7 @@ export const ru: TranslationResources = {
     waysToConnect: "Способы подключения",
     addDevice: {
       title: "Добавить устройство",
-      hint: "Выберите полный доступ или только общие приложения и отправьте приглашение.",
+      hint: "Выберите, что ему можно, и отправьте приглашение.",
     },
     docs: "Документация",
     docsAccessibility: "Открыть документацию по подключению",
@@ -3774,6 +3775,12 @@ export const ru: TranslationResources = {
         ssh: "SSH",
         direct: "Прямой",
         routed: "Через",
+        localOwner: "Локальная связь владельца",
+        localApp: "Локальная связь приложения",
+      },
+      connectionHints: {
+        localOwner: "Только для вашей учётной записи",
+        localApp: "Обычное локальное подключение Amble",
       },
       connections: {
         title: "Подключения",
@@ -4025,24 +4032,24 @@ export const ru: TranslationResources = {
           unableToReconnectTitle: "Не удалось переподключиться",
           unableToReconnectMessage:
             "Хост {{name}} не вернулся в сеть. Убедитесь, что демон перезапустился.",
-          unavailableTitle: "Хост недоступен",
+          unavailableTitle: "Демон недоступен",
           unavailableMessage:
-            "Этот хост не подключён. Дождитесь его появления в сети перед перезапуском.",
-          offlineTitle: "Хост не в сети",
+            "Этот демон не подключён. Дождитесь его появления в сети перед перезапуском.",
+          offlineTitle: "Демон не в сети",
           offlineMessage:
-            "Этот хост не в сети. Amble переподключится автоматически. Дождитесь подключения перед перезапуском.",
+            "Этот демон не в сети. Amble переподключится автоматически. Дождитесь подключения перед перезапуском.",
           requestFailedTitle: "Ошибка",
           requestFailedMessage:
-            "Не удалось отправить запрос на перезапуск. Amble переподключается автоматически. Повторите попытку, когда хост появится в сети.",
+            "Не удалось отправить запрос на перезапуск. Amble переподключается автоматически. Повторите попытку, когда демон появится в сети.",
           closeTerminals: "Перезапустить и закрыть терминалы",
-          closeTerminalsHint: "Перезапускает демон и закрывает все терминалы на этом хосте.",
+          closeTerminalsHint: "Также закрывает все терминалы, запущенные демоном.",
           closeTerminalsConfirmMessage:
             "Демон будет перезапущен, а все его терминалы закрыты вместе с запущенными в них программами. Приложение переподключится автоматически.",
           dialogFailedMessage: "Не удалось открыть диалог подтверждения перезапуска.",
         },
         update: {
           desktopManagedHint:
-            "Этот демон управляется Amble Desktop. Обновите Amble Desktop на хосте.",
+            "Этот демон управляется Amble Desktop. Обновите Amble Desktop на том компьютере.",
           title: "Обновить демон",
           hint: "Обновить демон до последней версии и перезапустить его",
           confirm: "Обновить",
@@ -4057,11 +4064,11 @@ export const ru: TranslationResources = {
           unableToReconnectTitle: "Не удалось переподключиться",
           unableToReconnectMessage:
             "Хост {{name}} не вернулся в сеть после обновления. Убедитесь, что демон перезапустился.",
-          unavailableTitle: "Хост недоступен",
+          unavailableTitle: "Демон недоступен",
           unavailableMessage:
-            "Этот хост не подключён. Дождитесь его появления в сети перед обновлением.",
-          offlineTitle: "Хост не в сети",
-          offlineMessage: "Этот хост не в сети. Дождитесь его появления в сети перед обновлением.",
+            "Этот демон не подключён. Дождитесь его появления в сети перед обновлением.",
+          offlineTitle: "Демон не в сети",
+          offlineMessage: "Этот демон не в сети. Дождитесь его появления в сети перед обновлением.",
           requestFailedTitle: "Не удалось обновить",
           requestFailedMessage: "Не удалось обновить демон: {{error}}",
           dialogFailedMessage: "Не удалось открыть диалог подтверждения обновления.",
@@ -4365,6 +4372,7 @@ export const ru: TranslationResources = {
     noProviders: "Нет доступных провайдеров туннелей.",
     retry: "Повторить",
   },
+  hostedConnector: hostedConnector.ru,
   mcpServer: mcpServer.ru,
 
   publicLinks: publicLinkResources["ru"],

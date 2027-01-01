@@ -643,3 +643,35 @@ test("a browser rejects LAN-only QR and links before asking for a code", async (
   await view.findByText(/BROWSER_LAN_PAIRING_UNSUPPORTED/);
   expect(fixture.enroll).not.toHaveBeenCalled();
 });
+test("the local code carries what the computer issued, even when the owner holds more", async () => {
+  // A computer's own owner has permissions that a device code never grants.
+  const issued = DAEMON_PERMISSIONS.filter(
+    (permission) => permission !== "permissions.manage" && permission !== "desktop.control",
+  );
+  fixture.owner.prepareNearby.mockResolvedValue({
+    kind: "amble-owner-lan-enrollment-v1",
+    code: "123456",
+    offer: pin,
+    permissions: issued,
+  });
+  const view = await showOwn();
+  await view.findByText("Verification QR");
+  fireEvent.click(view.getByText("Copy"));
+  await waitFor(() =>
+    expect(fixture.copy).toHaveBeenCalledWith(
+      ownerLanInvitationLink({
+        kind: "lyre-owner-lan-enrollment-v1",
+        offer: pin,
+        code: "123456",
+        permissions: issued,
+      }),
+    ),
+  );
+  fixture.owner.hostState.mockResolvedValue({
+    serverId: "host",
+    permissions: [...DAEMON_PERMISSIONS],
+    principals: [{ id: "phone", permissions: issued }],
+  });
+  await waitFor(() => expect(fixture.paired).toHaveBeenCalledTimes(1), { timeout: 2000 });
+  view.unmount();
+});

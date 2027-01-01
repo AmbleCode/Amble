@@ -33,7 +33,7 @@ export function RealBrowserProfileCard() {
           <Text style={settingsStyles.rowHint}>
             {t("settings.browserProfile.description", {
               defaultValue:
-                "Local browsing uses your real logins. Amble copies your default browser's profile (cookies, logins, preferences) into a managed snapshot and drives it with your installed browser. Your live profile is never opened directly, and the copy is refreshed from it on each run. Only Chromium browsers (Chrome, Edge, Brave, Brave Origin, Chromium) are supported; a non-Chromium default fails with a clear message. Turning this off deletes the copy. Off by default.",
+                "New tabs that agents on this computer open with Amble's browser tools use your logins. Bots, agents on other computers, other browser tools and your own tabs don't. Amble copies your default browser's profile (cookies, saved logins, autofill, preferences) and runs your installed browser on the copy; it only reads your own profile. The copy is refreshed when that browser starts, or the last one is reused while a Windows browser is open. Chrome, Edge, Brave, Brave Origin and Chromium only. Current Chrome and Edge on Windows don't let a copy read their cookies, so tabs fail with a message. Turning this off deletes the copy. Off by default.",
             })}
           </Text>
         </View>

@@ -6,7 +6,7 @@ Code lives in `packages/server/src/server/mcp-server/` (server), `packages/app/s
 
 ## Addresses and tunnel isolation
 
-The MCP Server mounts its routes directly on the daemon's HTTP server: `POST /mcp` (for example `http://127.0.0.1:6767/mcp`), plus OAuth discovery and `/oauth/*` while sign-in is on. On the main daemon server, `/mcp/agents` aliases the same handler (`COMPAT(legacyExternalMcpPath)`) for older client configurations while internal agents use `/_internal/mcp/agents`. The daemon's own `daemon.listen` address decides which local and LAN interfaces accept these routes.
+The MCP Server mounts its routes directly on the daemon's HTTP server: `POST /mcp` (for example `http://127.0.0.1:6767/mcp`), plus OAuth discovery and `/oauth/*` while sign-in is on. On the main daemon server, `/mcp/agents` aliases the same handler (`COMPAT(legacyExternalMcpPath)`) for older client configurations while internal agents use `/_internal/mcp/agents`. The daemon's own `daemon.listen` address decides which local and LAN interfaces accept these routes. A desktop-managed daemon listens on a named pipe or Unix socket, which MCP clients cannot use. While MCP Server is enabled on such a daemon it also serves the same routes on `http://127.0.0.1:6774/mcp` (another free port if that one is taken). That listener answers only loopback and public-URL `Host` values, returns `404` on every other path, and closes when MCP Server is turned off.
 
 ```text
 daemon port (while enabled)        http://127.0.0.1:6767/mcp       daemon.listen (/mcp/agents aliases /mcp)

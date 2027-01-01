@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { createVoicePreviewController, type VoicePreviewDeps } from "./preview-controller";
-import { VOICE_PREVIEW_SAMPLE, planVoicePreview, type VoicePreviewSelection } from "./preview-plan";
+import {
+  VOICE_PREVIEW_SAMPLE,
+  VOICE_PREVIEW_SAMPLE_MANDARIN,
+  planVoicePreview,
+  type VoicePreviewSelection,
+} from "./preview-plan";
 
 type LocalSelection = Extract<VoicePreviewSelection, { engine: "local" }>;
 
@@ -22,6 +27,31 @@ describe("planVoicePreview", () => {
     expect(planVoicePreview(local(), true)).toEqual({
       kind: "ready",
       request: { text: VOICE_PREVIEW_SAMPLE, speakerId: 1, speed: 1.25 },
+    });
+  });
+
+  it("gives a Chinese voice a Chinese sample but keeps a written message", () => {
+    const chinese = local({
+      modelId: "kokoro-int8-multi-lang-v1_1",
+      hostModelId: "kokoro-int8-multi-lang-v1_1",
+      speakerId: 3,
+    });
+    expect(planVoicePreview(chinese, true)).toMatchObject({
+      request: { text: VOICE_PREVIEW_SAMPLE_MANDARIN },
+    });
+    expect(planVoicePreview(chinese, true, "Own words")).toMatchObject({
+      request: { text: "Own words" },
+    });
+  });
+
+  it("previews a Piper voice with a sentence in its own language", () => {
+    const german = local({
+      modelId: "piper-de_DE-thorsten-medium",
+      hostModelId: "piper-de_DE-thorsten-medium",
+      speakerId: 0,
+    });
+    expect(planVoicePreview(german, true)).toMatchObject({
+      request: { text: expect.stringContaining("Hallo") },
     });
   });
 

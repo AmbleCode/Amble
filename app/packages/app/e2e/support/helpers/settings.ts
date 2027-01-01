@@ -282,6 +282,9 @@ export async function openSettingsHostSection(
   if ((await item.count()) === 0) await page.goto(route);
   else await item.click();
   await expectAppRoute(page, route);
+  // Usage is reached by loading its route, which starts the app again. The URL is right at once,
+  // so wait for the page itself before the caller times what is on it.
+  if (section === "usage") await expect(page.getByTestId("ai-agents-panel-usage")).toBeVisible();
 }
 
 export async function openLegacyHostSectionRoute(

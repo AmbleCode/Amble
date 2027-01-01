@@ -1182,9 +1182,6 @@ export const esLocalePorted = {
     endingLabel: "Amble Cloud termina el {{date}}",
     endingHint:
       "Mantienes el acceso hasta entonces. Después se conservan tus equipos en la nube y sus datos, pero crear o iniciar uno requiere Amble Cloud.",
-    botsLabel: "Bots en la nube",
-    botsHint:
-      "Los bots iniciados desde un chat en este equipo se ejecutan aquí mientras esté en marcha. Un equipo detenido no ejecuta tareas programadas.",
   },
   executionLocation: {
     runningOn: "Se ejecuta en {{where}}",
@@ -2736,8 +2733,6 @@ export const esLocalePorted = {
       sentTitle: "Notificación de prueba enviada",
       sentDescription: "Amble entregó la notificación al sistema operativo.",
       sendFailedTitle: "No se pudo enviar la notificación de prueba",
-      scopeHint:
-        "Elige qué te interrumpe en este dispositivo. Tus otros dispositivos conservan sus propios ajustes.",
       info: "Los avisos de una conversación permanecen silenciosos mientras está visible y en primer plano. Los permisos de notificaciones del sistema siguen aplicándose.",
       permissionsLink: "Abrir permisos",
       mode: {
@@ -2787,8 +2782,6 @@ export const esLocalePorted = {
       },
       digest: {
         title: "Finish summaries",
-        scopeHint:
-          "El trabajo rutinario finalizado se agrupa en este dispositivo. Tus otros dispositivos conservan sus propios ajustes.",
         enabled: {
           label: "Group finished work",
           hint: "Combina las alertas de agentes finalizados en un solo resumen. Las solicitudes de permisos, los fallos y la atención de terminales llegan siempre de inmediato.",
@@ -2950,90 +2943,6 @@ export const esLocalePorted = {
     diagnostics: {
       title: "Diagnóstico",
       playbackFailed: "Error de reproducción: {{message}}",
-      errorHistory: {
-        quickUnresolvedCount: "Sin resolver ({{count}})",
-        quickAllCount: "Todos los problemas ({{count}})",
-        title: "Historial de errores",
-        rowTitle: "Historial de errores por dispositivo",
-        rowHint:
-          "Fallos de emparejamiento, compilaciones, vistas previas, permisos y la propia app",
-        emptyHint:
-          "Aún no hay fallos registrados. Los problemas aparecen aquí con su hora y código.",
-        open: "View",
-        summary: "{{count}} recorded across {{devices}} devices",
-        latest: "Most recent: {{code}} at {{time}}",
-        deviceHint: "{{device}} · {{kind}} · {{count}} entries",
-        entryMeta: "{{severity}} · {{state}} · {{time}}",
-        copied: "Detalles del error copiados",
-        copiedAll: "Historial de errores copiado",
-        copyFailed: "No se pudo copiar el historial de errores",
-        copyAll: "Copy redacted",
-        clearDeviceLabel: "Clear",
-        clearDevice: "Borrar el historial de errores de {{device}}",
-        clearAll: "Borrar el historial de errores",
-        filterAll: "All",
-        filterDevice: "Device",
-        filterCode: "Code",
-        filterResolution: "Status",
-        filterDate: "Date",
-        severity: {
-          info: "Info",
-          warning: "Warning",
-          error: "Error",
-          fatal: "Fatal",
-        },
-        resolution: {
-          all: "All",
-          open: "Abrir",
-          retrying: "Retrying",
-          resolved: "Resolved",
-          dismissed: "Dismissed",
-          superseded: "Superseded",
-        },
-        range: {
-          all: "Any time",
-          "24h": "Last 24 hours",
-          "7d": "Last 7 days",
-          "30d": "Last 30 days",
-        },
-        action: {
-          retry: "Retry",
-          regrant: "Re-grant",
-          restart: "Restart",
-          copy: "Copy",
-          resolve: "Mark resolved",
-          dismiss: "Dismiss",
-          reopen: "Reopen",
-        },
-        followUpRetry: "Vuelve a intentar la acción que falló.",
-        followUpRegrant: "Vuelve a conceder el acceso en Dispositivos y acceso.",
-        followUpRestart: "Reinicia la app o el servicio que falló.",
-        recentTitle: "Problemas recientes",
-        recentSubtitle: "Consulta y resuelve problemas de conexión y acceso.",
-        quickAll: "Todos los problemas",
-        quickUnresolved: "Sin resolver",
-        localSource:
-          "Registrado en este dispositivo. Amble no recopila registros de otros equipos.",
-        scopedSource: "Solo se muestran los problemas de tus apps compartidas.",
-        whatToDoNext: "Qué hacer a continuación",
-        technicalDetails: "Detalles técnicos",
-        techCode: "Código",
-        techLocalTime: "Hora local",
-        techReview: "Revisa estos detalles antes de compartirlos.",
-        copyDetails: "Copiar detalles censurados",
-        filtersToggle: "Filtros",
-        showAll: "Mostrar los {{count}} problemas",
-        occurrences: "{{count}} ocurrencias guardadas",
-        historyTitle: "Historial de ocurrencias",
-        historyHint:
-          "Ocurrencias guardadas, de la más reciente a la más antigua. Es posible que los registros antiguos ya no se conserven.",
-        moreOccurrences: "Mostrar más ocurrencias",
-        techSession: "Sesión",
-        techTransport: "Conexión",
-        howRetry: "Cómo reintentar",
-        howRegrant: "Cómo reconectar",
-        howRestart: "Cómo reiniciar",
-      },
     },
     about: {
       appVersion: "Versión de la aplicación",
@@ -3367,14 +3276,13 @@ export const esLocalePorted = {
           unableToReconnectMessage:
             "{{name}} no volvió a conectarse. Por favor verifique que se haya reiniciado.",
           unavailableMessage:
-            "Este host no está conectado. Espere a que se conecte antes de reiniciar.",
-          offlineTitle: "Host fuera de línea",
+            "Este demonio no está conectado. Espera a que se conecte antes de reiniciar.",
+          offlineTitle: "Demonio sin conexión",
           offlineMessage:
-            "Este anfitrión está desconectado. Amble se vuelve a conectar automáticamente; espere hasta que vuelva a estar en línea antes de reiniciar.",
+            "Este demonio está sin conexión. Amble se reconecta automáticamente; espera a que vuelva a estar en línea antes de reiniciar.",
           requestFailedMessage:
-            "No se pudo enviar la solicitud de reinicio. Amble se vuelve a conectar automáticamente; inténtelo nuevamente una vez que el host se muestre en línea.",
-          closeTerminalsHint:
-            "Reinicia y además cierra todas las terminales abiertas en este host.",
+            "No se pudo enviar la solicitud de reinicio. Amble se reconecta automáticamente; inténtalo de nuevo cuando el demonio aparezca en línea.",
+          closeTerminalsHint: "También cierra todas las terminales que ejecuta el demonio.",
           closeTerminalsConfirmMessage:
             "Esto reiniciará el daemon y cerrará todas sus terminales, terminando los programas que se ejecutan en ellas. La app se reconectará automáticamente.",
           dialogFailedMessage:
@@ -3382,7 +3290,7 @@ export const esLocalePorted = {
         },
         update: {
           desktopManagedHint:
-            "Este daemon está administrado por Amble Desktop. Actualiza Amble Desktop en el host.",
+            "Amble Desktop administra este demonio. Actualiza Amble Desktop en ese equipo.",
         },
         remove: {
           confirmMessage: "¿Quitar {{name}}? Esto eliminará sus conexiones guardadas.",

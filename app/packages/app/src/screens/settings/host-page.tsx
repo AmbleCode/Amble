@@ -50,6 +50,7 @@ import { ConnectedDevicesView } from "@/devices";
 import { useActiveRefusalHost } from "@/hosts/host-refusal-sheet-state";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useIsLocalDaemon, useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
+import { replaceLocalAddresses } from "@/hosts/local-address";
 import { describeActiveConnection, type HostConnectionDisplay } from "@/hosts/connection-display";
 import { HostWakeSection } from "./host-wake-section";
 import { PublicLinkMigrationNotice } from "@/features/remote-routes/public-links";
@@ -238,6 +239,7 @@ function HostStatusBadges({ serverId }: { serverId: string }) {
 }
 
 export function HostConnectionError({ serverId }: { serverId: string }) {
+  const { t } = useTranslation();
   const isFocused = useIsFocused();
   useActiveRefusalHost(serverId, isFocused);
   const snapshot = useHostRuntimeSnapshot(serverId);
@@ -264,7 +266,9 @@ export function HostConnectionError({ serverId }: { serverId: string }) {
       <InlineAlert
         size="sm"
         variant="error"
-        title={connectionError}
+        title={replaceLocalAddresses(connectionError, (kind) =>
+          t(`settings.host.connectionKinds.${kind}`),
+        )}
         testID="host-connection-error"
       />
     </View>
@@ -532,11 +536,7 @@ export function HostDaemonPage({ serverId }: { serverId: string }) {
 
       {isLocalDaemon ? <LocalDaemonSection /> : null}
 
-      {!isLocalDaemon ? (
-        <SettingsBlock>
-          <UpdateDaemonCard key={host.serverId} host={host} />
-        </SettingsBlock>
-      ) : null}
+      {!isLocalDaemon ? <UpdateDaemonCard key={`update-${host.serverId}`} host={host} /> : null}
 
       <UpdateWhenIdleCard serverId={serverId} />
 
@@ -648,6 +648,10 @@ function RestartDaemonCard({ host }: { host: HostProfile }) {
 
   const handleRestart = useCallback(() => startRestart(false), [startRestart]);
   const handleRestartAndCloseTerminals = useCallback(() => startRestart(true), [startRestart]);
+  // Both buttons read the same so they are the same width; the row says which one closes terminals.
+  const restartLabel = isRestarting
+    ? t("settings.host.daemon.restart.restarting")
+    : t("settings.host.daemon.restart.confirm");
 
   return (
     <SettingsCard testID="host-page-restart-card">
@@ -662,20 +666,23 @@ function RestartDaemonCard({ host }: { host: HostProfile }) {
           disabled={isRestarting || !daemonClient || !isConnected}
           testID="host-page-restart-button"
         >
-          {isRestarting
-            ? t("settings.host.daemon.restart.restarting")
-            : t("settings.host.daemon.restart.confirm")}
+          {restartLabel}
         </Button>
       </SettingsRow>
       {terminalsSurviveRestart ? (
-        <SettingsRow hint={t("settings.host.daemon.restart.closeTerminalsHint")}>
+        <SettingsRow
+          label={t("settings.host.daemon.restart.closeTerminals")}
+          hint={t("settings.host.daemon.restart.closeTerminalsHint")}
+        >
           <Button
             variant="outline"
+            leftIcon={restartIcon}
+            accessibilityLabel={t("settings.host.daemon.restart.closeTerminals")}
             onPress={handleRestartAndCloseTerminals}
             disabled={isRestarting || !daemonClient || !isConnected}
             testID="host-page-restart-close-terminals-button"
           >
-            {t("settings.host.daemon.restart.closeTerminals")}
+            {restartLabel}
           </Button>
         </SettingsRow>
       ) : null}
@@ -849,52 +856,55 @@ function UpdateDaemonCard({ host }: { host: HostProfile }) {
   const buttonLabel = isUpdating ? updateState.phase : t("settings.host.daemon.update.confirm");
 
   return (
-    <SettingsCard testID="host-page-update-card">
-      <SettingsRow
-        label={t("settings.host.daemon.update.title")}
-        hint={
-          desktopManaged && !supportsSelfUpdate
-            ? t("settings.host.daemon.update.desktopManagedHint")
-            : t("settings.host.daemon.update.hint")
-        }
-      >
-        <Button
-          variant="outline"
-          leftIcon={updateIcon}
-          onPress={handleUpdate}
-          disabled={
-            (desktopManaged && !supportsSelfUpdate) || isUpdating || !daemonClient || !isConnected
+    // The block lives here so that no update to offer leaves no empty space above the next card.
+    <SettingsBlock>
+      <SettingsCard testID="host-page-update-card">
+        <SettingsRow
+          label={t("settings.host.daemon.update.title")}
+          hint={
+            desktopManaged && !supportsSelfUpdate
+              ? t("settings.host.daemon.update.desktopManagedHint")
+              : t("settings.host.daemon.update.hint")
           }
-          testID="host-page-update-button"
         >
-          {buttonLabel}
-        </Button>
-      </SettingsRow>
-      {updateState.status === "complete" ? (
-        <InlineAlert
-          size="sm"
-          variant="success"
-          title={t("desktop.daemon.lifecycle.workerUpdated", {
-            version: updateState.workerVersion,
-          })}
-          description={t("desktop.daemon.lifecycle.supervisorRefresh")}
-        />
-      ) : null}
-      {updateState.status === "queued" ? (
-        <InlineAlert size="sm" variant="info" title={t("updateWhenIdle.waiting")} />
-      ) : null}
-      {updateState.status === "failed" ? (
-        <View style={styles.cardAlert}>
+          <Button
+            variant="outline"
+            leftIcon={updateIcon}
+            onPress={handleUpdate}
+            disabled={
+              (desktopManaged && !supportsSelfUpdate) || isUpdating || !daemonClient || !isConnected
+            }
+            testID="host-page-update-button"
+          >
+            {buttonLabel}
+          </Button>
+        </SettingsRow>
+        {updateState.status === "complete" ? (
           <InlineAlert
             size="sm"
-            variant="error"
-            title={updateState.title}
-            description={updateState.message}
-            testID="host-page-update-error"
+            variant="success"
+            title={t("desktop.daemon.lifecycle.workerUpdated", {
+              version: updateState.workerVersion,
+            })}
+            description={t("desktop.daemon.lifecycle.supervisorRefresh")}
           />
-        </View>
-      ) : null}
-    </SettingsCard>
+        ) : null}
+        {updateState.status === "queued" ? (
+          <InlineAlert size="sm" variant="info" title={t("updateWhenIdle.waiting")} />
+        ) : null}
+        {updateState.status === "failed" ? (
+          <View style={styles.cardAlert}>
+            <InlineAlert
+              size="sm"
+              variant="error"
+              title={updateState.title}
+              description={updateState.message}
+              testID="host-page-update-error"
+            />
+          </View>
+        ) : null}
+      </SettingsCard>
+    </SettingsBlock>
   );
 }
 

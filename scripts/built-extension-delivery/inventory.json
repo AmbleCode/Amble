@@ -241,7 +241,7 @@
     {
       "id": "amble-design",
       "directory": "app/extensions/amble-design",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
@@ -254,10 +254,10 @@
       "blockers": [],
       "expectedLicense": "Apache-2.0",
       "publishedFrom": {
-        "tag": "amble-design-v0.2.3",
-        "sha256": "fca302b70fc8848f9c04a52efed9ee5788973e1ad430fa7096babdd68a228a6c",
-        "bytes": 23315364,
-        "commit": "f58a70930d3112ad4b0b3f5e5a3e65e0aacdecfc"
+        "tag": "amble-design-v0.2.4",
+        "sha256": "623d3fe497678f0edeed468459202c2f111d9e3f13068a3ceab72611a9d51c3b",
+        "bytes": 23327200,
+        "commit": "0c7ae7eab0009fb837488953a61537ca8edbcd99"
       }
     },
     {

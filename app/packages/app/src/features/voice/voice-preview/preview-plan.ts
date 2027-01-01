@@ -1,10 +1,14 @@
 import type { LocalSpeechModel } from "@getpaseo/protocol/speech/rpc-schemas";
+import { kokoroVoicesFor } from "@/features/voice/local-voice-options/kokoro-voices";
 
 /**
  * The text a voice preview speaks until the person sets their own (see test-message.ts). It is
  * never translated: the computer's voices are built to read English.
  */
 export const VOICE_PREVIEW_SAMPLE = "Hi, this is how I sound when I read replies aloud in Amble.";
+
+/** Spoken instead of the English sample by a voice that only speaks Chinese well. */
+export const VOICE_PREVIEW_SAMPLE_MANDARIN = "你好，这是我朗读回复时的声音。";
 
 /** Why a preview cannot be played for the current selection. */
 export type VoicePreviewBlocker =
@@ -74,10 +78,16 @@ export function planVoicePreview(
   }
   // The computer would read another model's speaker number from its current model.
   if (selection.modelId !== selection.hostModelId) return blocked("saveModel");
+  const picked = kokoroVoicesFor(selection.modelId).find(
+    (voice) => voice.speakerId === selection.speakerId,
+  );
+  // A voice that does not read English well gets a sentence in its own language.
+  const sample = picked?.mandarin ? VOICE_PREVIEW_SAMPLE_MANDARIN : picked?.piper?.sample;
   return {
     kind: "ready",
     request: {
-      text,
+      // A message the person wrote is spoken as it is.
+      text: sample && text === VOICE_PREVIEW_SAMPLE ? sample : text,
       ...(selection.speakerId !== undefined ? { speakerId: selection.speakerId } : {}),
       speed: selection.speed,
     },

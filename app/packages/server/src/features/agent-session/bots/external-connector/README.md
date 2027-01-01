@@ -75,6 +75,19 @@ injected webhook sender; vendor UI clicks and live callbacks must be verified on
 Grok Build CLI is a separate local provider and is covered by the Grok ACP fix in this release, not
 by this connector.
 
+**Host header.** The daemon refuses unknown `Host` values (DNS-rebinding protection). While the
+connector is on, its routes, and only those, also accept the hostname of the saved public origin, so
+a tunnel or proxy does not need a `daemon.hostnames` entry or a `Host` rewrite. The proxy forwards
+`/api/external-bots/*`, `/.well-known/oauth-protected-resource/api/external-bots/connector` and
+`/.well-known/oauth-authorization-server/api/external-bots`. ChatGPT signs in with OAuth and the
+Bot's consent key; it does not accept the static token.
+
+**Where the tunnel points.** The dialog shows a local address while the connector is on. A host with
+a TCP address shows that one. A desktop-managed host listens only on a pipe or Unix socket, so it
+opens `http://127.0.0.1:6775` (another free port if taken) serving the routes above and nothing else,
+and closes it when the connector is turned off. Loopback `Host` values are accepted there, for tunnels
+that rewrite `Host`.
+
 **Owner steps.** In Settings > Providers > Add provider, choose Hosted agent. Existing connector
 records and earlier assignments appear automatically. New chat offers active hosted providers
 and recent hosted chats.

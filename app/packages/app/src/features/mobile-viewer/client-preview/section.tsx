@@ -6,7 +6,6 @@ import { getClientPreviewBridge } from "./platform";
 import { ViewerIdleNotice } from "./viewer-idle-notice";
 import { AppViewerMenu } from "./app-viewer-menu";
 import { AppLibrary, type SharedPageSlot } from "./app-library";
-import { APP_LIBRARY_CONTENT_MAX_WIDTH } from "./app-library-layout";
 import { useViewerAppIcons } from "./app-icons";
 import type { BrowserAppNavigation } from "@/desktop/browser/pane";
 import { recordAppLibraryOpen } from "./app-library-pins";
@@ -14,7 +13,6 @@ import { RetainedPanel } from "@/components/retained-panel";
 import { BrowserPane } from "@/desktop/browser/pane";
 import { useBrowserStore } from "@/desktop/browser/store";
 import { getDesktopHost } from "@/desktop/host";
-import { ViewerErrorHistorySection } from "@/features/diagnostics/error-history";
 import { PreviewAuthenticationSurface } from "@/features/mobile-viewer/preview-authentication";
 import { createClientPreviewModel, type ClientPreviewSnapshot } from "./model";
 import { OpeningOverlay } from "./opening-overlay";
@@ -218,10 +216,6 @@ function ConnectedClientPreview({
             forgettingId={forgotten.pendingId}
             forgetError={forgotten.error}
             unavailableMessage={unavailableMessage}
-          />
-          <ViewerErrorHistorySection
-            connections={connections}
-            maxWidth={APP_LIBRARY_CONTENT_MAX_WIDTH}
           />
         </ScrollView>
       </RetainedPanel>

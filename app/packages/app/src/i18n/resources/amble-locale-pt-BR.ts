@@ -1182,9 +1182,6 @@ export const ptBRLocalePorted = {
     endingLabel: "O Amble Cloud termina em {{date}}",
     endingHint:
       "Você mantém o acesso até lá. Depois, seus computadores na nuvem e dados são mantidos, mas criar ou iniciar um exige o Amble Cloud.",
-    botsLabel: "Bots na nuvem",
-    botsHint:
-      "Bots iniciados a partir de um chat neste computador são executados aqui enquanto ele estiver ligado. Um computador parado não executa tarefas agendadas.",
   },
   executionLocation: {
     runningOn: "Executando em {{where}}",
@@ -2751,8 +2748,6 @@ export const ptBRLocalePorted = {
       sentTitle: "Notificação de teste enviada",
       sentDescription: "O Amble entregou a notificação ao sistema operacional.",
       sendFailedTitle: "Não foi possível enviar a notificação de teste",
-      scopeHint:
-        "Escolha o que interrompe você neste dispositivo. Seus outros dispositivos mantêm as próprias configurações.",
       info: "Os alertas de uma conversa ficam silenciosos enquanto ela está visível e em foco. As permissões de notificação do sistema continuam valendo.",
       permissionsLink: "Abrir permissões",
       mode: {
@@ -2802,8 +2797,6 @@ export const ptBRLocalePorted = {
       },
       digest: {
         title: "Finish summaries",
-        scopeHint:
-          "Routine finished work is grouped on this device. Your other devices keep their own settings.",
         enabled: {
           label: "Group finished work",
           hint: "Combines finished-agent alerts into one summary. Permission requests, failures and terminal attention always arrive immediately.",
@@ -2961,88 +2954,6 @@ export const ptBRLocalePorted = {
       title: "Diagnósticos",
       testAudio: "Testar áudio",
       playbackFailed: "Falha na reprodução: {{message}}",
-      errorHistory: {
-        quickUnresolvedCount: "Não resolvidas ({{count}})",
-        quickAllCount: "Todos os problemas ({{count}})",
-        title: "Error history",
-        rowTitle: "Per-device error history",
-        rowHint: "Failures from pairing, builds, previews, permissions and the app itself",
-        emptyHint: "No failures recorded yet. Problems appear here with their time and code.",
-        open: "View",
-        summary: "{{count}} recorded across {{devices}} devices",
-        latest: "Most recent: {{code}} at {{time}}",
-        deviceHint: "{{device}} · {{kind}} · {{count}} entries",
-        entryMeta: "{{severity}} · {{state}} · {{time}}",
-        copied: "Error details copied",
-        copiedAll: "Error history copied",
-        copyFailed: "Could not copy error history",
-        copyAll: "Copy redacted",
-        clearDeviceLabel: "Clear",
-        clearDevice: "Clear error history for {{device}}",
-        clearAll: "Clear error history",
-        filterAll: "All",
-        filterDevice: "Device",
-        filterCode: "Code",
-        filterResolution: "Status",
-        filterDate: "Date",
-        severity: {
-          info: "Info",
-          warning: "Warning",
-          error: "Error",
-          fatal: "Fatal",
-        },
-        resolution: {
-          all: "All",
-          open: "Open",
-          retrying: "Retrying",
-          resolved: "Resolved",
-          dismissed: "Dismissed",
-          superseded: "Superseded",
-        },
-        range: {
-          all: "Any time",
-          "24h": "Last 24 hours",
-          "7d": "Last 7 days",
-          "30d": "Last 30 days",
-        },
-        action: {
-          retry: "Retry",
-          regrant: "Re-grant",
-          restart: "Restart",
-          copy: "Copy",
-          resolve: "Mark resolved",
-          dismiss: "Dismiss",
-          reopen: "Reopen",
-        },
-        followUpRetry: "Retry the action that failed.",
-        followUpRegrant: "Grant access again in Devices & Access.",
-        followUpRestart: "Restart the app or service that failed.",
-        recentTitle: "Problemas recentes",
-        recentSubtitle: "Veja e resolva problemas de conexão e acesso.",
-        quickAll: "Todos os problemas",
-        quickUnresolved: "Não resolvidos",
-        localSource:
-          "Registrado neste dispositivo. O Amble não coleta logs de outros computadores.",
-        scopedSource: "Apenas problemas dos seus apps compartilhados são exibidos.",
-        whatToDoNext: "O que fazer a seguir",
-        technicalDetails: "Detalhes técnicos",
-        techCode: "Código",
-        techLocalTime: "Hora local",
-        techReview: "Revise estes detalhes antes de compartilhá-los.",
-        copyDetails: "Copiar detalhes editados",
-        filtersToggle: "Filtros",
-        showAll: "Mostrar todos os {{count}} problemas",
-        occurrences: "{{count}} ocorrências salvas",
-        historyTitle: "Histórico de ocorrências",
-        historyHint:
-          "Ocorrências salvas, da mais recente à mais antiga. Registros antigos podem não estar mais disponíveis.",
-        moreOccurrences: "Mostrar mais ocorrências",
-        techSession: "Sessão",
-        techTransport: "Conexão",
-        howRetry: "Como tentar novamente",
-        howRegrant: "Como reconectar",
-        howRestart: "Como reiniciar",
-      },
     },
     about: {
       appVersion: "Versão do app",
@@ -3385,21 +3296,21 @@ export const ptBRLocalePorted = {
           unableToReconnectTitle: "Não foi possível reconectar",
           unableToReconnectMessage:
             "{{name}} não voltou a ficar online. Verifique se ele reiniciou.",
-          unavailableTitle: "Host indisponível",
+          unavailableTitle: "Daemon indisponível",
           unavailableMessage:
-            "Este host não está conectado. Aguarde até ele ficar online antes de reiniciar.",
+            "Este daemon não está conectado. Aguarde até ele ficar online antes de reiniciar.",
           offlineMessage:
-            "Este host está offline. O Amble reconecta automaticamente. Aguarde ele voltar a ficar online antes de reiniciar.",
+            "Este daemon está offline. O Amble reconecta automaticamente; aguarde ele voltar a ficar online antes de reiniciar.",
           requestFailedMessage:
-            "Falha ao enviar a solicitação de reinício. O Amble reconecta automaticamente. Tente novamente quando o host aparecer como online.",
-          closeTerminalsHint: "Reinicia e também fecha todos os terminais abertos neste host.",
+            "Falha ao enviar a solicitação de reinício. O Amble reconecta automaticamente; tente novamente quando o daemon aparecer como online.",
+          closeTerminalsHint: "Também fecha todos os terminais que o daemon está executando.",
           closeTerminalsConfirmMessage:
             "Isso reiniciará o daemon e fechará todos os terminais dele, encerrando os programas que rodam neles. O app vai se reconectar automaticamente.",
           dialogFailedMessage: "Não foi possível abrir o diálogo de confirmação de reinício.",
         },
         update: {
           desktopManagedHint:
-            "Este daemon é gerenciado pelo Amble Desktop. Atualize o Amble Desktop no host.",
+            "Este daemon é gerenciado pelo Amble Desktop. Atualize o Amble Desktop nesse computador.",
           hint: "Atualiza o daemon para a versão mais recente e o reinicia",
           confirmMessage:
             "Isso vai atualizar o daemon para a versão mais recente e reiniciá-lo. Agentes em execução serão interrompidos brevemente.",
@@ -3408,11 +3319,11 @@ export const ptBRLocalePorted = {
           unableToReconnectTitle: "Não foi possível reconectar",
           unableToReconnectMessage:
             "{{name}} não voltou a ficar online após a atualização. Verifique se o daemon reiniciou.",
-          unavailableTitle: "Host indisponível",
+          unavailableTitle: "Daemon indisponível",
           unavailableMessage:
-            "Este host não está conectado. Aguarde até ele ficar online antes de atualizar.",
+            "Este daemon não está conectado. Aguarde até ele ficar online antes de atualizar.",
           offlineMessage:
-            "Este host está offline. Aguarde até ele voltar a ficar online antes de atualizar.",
+            "Este daemon está offline. Aguarde até ele voltar a ficar online antes de atualizar.",
           requestFailedTitle: "Falha na atualização",
           dialogFailedMessage: "Não foi possível abrir o diálogo de confirmação da atualização.",
         },

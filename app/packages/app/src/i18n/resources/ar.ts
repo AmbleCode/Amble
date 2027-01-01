@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { heldQueueResources } from "./held-queue";
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { pluginSettings } from "./plugin-settings";
@@ -2250,7 +2251,7 @@ export const ar: TranslationResources = {
     waysToConnect: "طرق الاتصال",
     addDevice: {
       title: "إضافة جهاز",
-      hint: "اختر وصولاً كاملاً أو التطبيقات المشتركة فقط، ثم أرسل دعوة.",
+      hint: "اختر ما يمكنه فعله، ثم أرسل دعوة.",
     },
     docs: "الوثائق",
     docsAccessibility: "افتح وثائق الاتصال",
@@ -3723,6 +3724,12 @@ export const ar: TranslationResources = {
         ssh: "SSH",
         direct: "مباشر",
         routed: "عبر",
+        localOwner: "رابط المالك المحلي",
+        localApp: "رابط التطبيق المحلي",
+      },
+      connectionHints: {
+        localOwner: "خاص بحساب المستخدم",
+        localApp: "اتصال Amble المحلي المعتاد",
       },
       connections: {
         title: "اتصالات",
@@ -3957,24 +3964,23 @@ export const ar: TranslationResources = {
           restarting: "جارٍ إعادة التشغيل...",
           unableToReconnectTitle: "غير قادر على إعادة الاتصال",
           unableToReconnectMessage: "لم يعد{{name}}متصلاً بالإنترنت. يرجى التحقق من إعادة تشغيله.",
-          unavailableTitle: "Host غير متوفر",
-          unavailableMessage:
-            "هذا المضيف غير متصل. انتظر حتى يصبح متصلاً بالإنترنت قبل إعادة التشغيل.",
-          offlineTitle: "Host غير متصل",
+          unavailableTitle: "البرنامج الخفي غير متوفر",
+          unavailableMessage: "هذا البرنامج الخفي غير متصل. انتظر حتى يتصل قبل إعادة التشغيل.",
+          offlineTitle: "البرنامج الخفي غير متصل",
           offlineMessage:
-            "هذا المضيف غير متصل.  يقوم Amble بإعادة الاتصال تلقائيًا - انتظر حتى يتم الاتصال بالإنترنت مرة أخرى قبل إعادة التشغيل.",
+            "هذا البرنامج الخفي غير متصل. يعيد Amble الاتصال تلقائيًا؛ انتظر حتى يتصل مرة أخرى قبل إعادة التشغيل.",
           requestFailedTitle: "خطأ",
           requestFailedMessage:
-            "فشل في إرسال طلب إعادة التشغيل.  يقوم Amble بإعادة الاتصال تلقائيًا - حاول مرة أخرى بمجرد ظهور المضيف على أنه متصل بالإنترنت.",
+            "فشل إرسال طلب إعادة التشغيل. يعيد Amble الاتصال تلقائيًا؛ حاول مرة أخرى عندما يظهر البرنامج الخفي متصلًا.",
           closeTerminals: "إعادة التشغيل وإغلاق الطرفيات",
-          closeTerminalsHint: "يعيد التشغيل ويغلق أيضًا كل الطرفيات المفتوحة على هذا المضيف.",
+          closeTerminalsHint: "يغلق أيضًا كل الطرفيات التي يشغّلها البرنامج الخفي.",
           closeTerminalsConfirmMessage:
             "سيُعاد تشغيل الخدمة وتُغلق كل طرفياتها، مما ينهي البرامج التي تعمل فيها. سيعيد التطبيق الاتصال تلقائيًا.",
           dialogFailedMessage: "غير قادر على فتح مربع حوار تأكيد إعادة التشغيل.",
         },
         update: {
           desktopManagedHint:
-            "يدير Amble Desktop هذا البرنامج الخفي. حدّث Amble Desktop على المضيف.",
+            "يدير Amble Desktop هذا البرنامج الخفي. حدّث Amble Desktop على ذلك الكمبيوتر.",
           title: "Update daemon",
           hint: "Update the daemon to the latest version and restart it",
           confirm: "Update",
@@ -3989,11 +3995,10 @@ export const ar: TranslationResources = {
           unableToReconnectTitle: "Unable to reconnect",
           unableToReconnectMessage:
             "{{name}} did not come back online after updating. Please verify the daemon restarted.",
-          unavailableTitle: "Host unavailable",
-          unavailableMessage:
-            "This host is not connected. Wait for it to come online before updating.",
-          offlineTitle: "Host offline",
-          offlineMessage: "This host is offline. Wait until it is back online before updating.",
+          unavailableTitle: "البرنامج الخفي غير متوفر",
+          unavailableMessage: "هذا البرنامج الخفي غير متصل. انتظر حتى يتصل قبل التحديث.",
+          offlineTitle: "البرنامج الخفي غير متصل",
+          offlineMessage: "هذا البرنامج الخفي غير متصل. انتظر حتى يتصل مرة أخرى قبل التحديث.",
           requestFailedTitle: "Update failed",
           requestFailedMessage: "Failed to update the daemon: {{error}}",
           dialogFailedMessage: "Unable to open the update confirmation dialog.",
@@ -4290,6 +4295,7 @@ export const ar: TranslationResources = {
     noProviders: "لا يوجد مزوّدو أنفاق متاحون.",
     retry: "إعادة المحاولة",
   },
+  hostedConnector: hostedConnector.ar,
   mcpServer: mcpServer.ar,
 
   publicLinks: publicLinkResources["ar"],

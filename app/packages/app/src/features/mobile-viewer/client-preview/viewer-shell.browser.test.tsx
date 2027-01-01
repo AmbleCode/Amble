@@ -56,7 +56,6 @@ vi.mock("expo-crypto", () => ({
   randomUUID: () => crypto.randomUUID(),
   getRandomBytes: (size: number) => crypto.getRandomValues(new Uint8Array(size)),
 }));
-vi.mock("@/features/diagnostics/error-history", () => ({ ViewerErrorHistorySection: () => null }));
 vi.mock("@/features/app-development/app-preview", () => ({
   getStudioPreviewBridge: () => null,
   HostedRenderedViewer: () => null,

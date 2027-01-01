@@ -1182,9 +1182,6 @@ export const frLocalePorted = {
     endingLabel: "Amble Cloud se termine le {{date}}",
     endingHint:
       "Vous gardez l’accès jusque-là. Ensuite, vos ordinateurs cloud et leurs données sont conservés, mais en créer ou en démarrer un nécessite Amble Cloud.",
-    botsLabel: "Bots dans le cloud",
-    botsHint:
-      "Les bots lancés depuis une conversation sur cet ordinateur s'exécutent ici tant qu'il est en marche. Un ordinateur arrêté n'exécute pas les tâches planifiées.",
   },
   executionLocation: {
     runningOn: "S’exécute sur {{where}}",
@@ -3278,8 +3275,6 @@ export const frLocalePorted = {
       sentTitle: "Notification de test envoyée",
       sentDescription: "Amble a transmis la notification au système d’exploitation.",
       sendFailedTitle: "Impossible d’envoyer la notification de test",
-      scopeHint:
-        "Choisissez ce qui vous interrompt sur cet appareil. Vos autres appareils conservent leurs propres réglages.",
       info: "Les alertes d’une conversation restent silencieuses tant qu’elle est visible et au premier plan. Les autorisations de notifications système s’appliquent toujours.",
       permissionsLink: "Ouvrir les autorisations",
       mode: {
@@ -3329,8 +3324,6 @@ export const frLocalePorted = {
       },
       digest: {
         title: "Finish summaries",
-        scopeHint:
-          "Routine finished work is grouped on this device. Your other devices keep their own settings.",
         enabled: {
           label: "Group finished work",
           hint: "Combines finished-agent alerts into one summary. Permission requests, failures and terminal attention always arrive immediately.",
@@ -3541,88 +3534,6 @@ export const frLocalePorted = {
         rowHint:
           "Collecter les informations sur la connexion, le daemon, les fournisseurs, l’app de bureau et les journaux",
         running: "Diagnostic en cours…",
-      },
-      errorHistory: {
-        quickUnresolvedCount: "Non résolues ({{count}})",
-        quickAllCount: "Tous les problèmes ({{count}})",
-        title: "Error history",
-        rowTitle: "Per-device error history",
-        rowHint: "Failures from pairing, builds, previews, permissions and the app itself",
-        emptyHint: "No failures recorded yet. Problems appear here with their time and code.",
-        open: "View",
-        summary: "{{count}} recorded across {{devices}} devices",
-        latest: "Most recent: {{code}} at {{time}}",
-        deviceHint: "{{device}} · {{kind}} · {{count}} entries",
-        entryMeta: "{{severity}} · {{state}} · {{time}}",
-        copied: "Error details copied",
-        copiedAll: "Error history copied",
-        copyFailed: "Could not copy error history",
-        copyAll: "Copy redacted",
-        clearDeviceLabel: "Clear",
-        clearDevice: "Clear error history for {{device}}",
-        clearAll: "Clear error history",
-        filterAll: "All",
-        filterDevice: "Device",
-        filterCode: "Code",
-        filterResolution: "Status",
-        filterDate: "Date",
-        severity: {
-          info: "Info",
-          warning: "Warning",
-          error: "Error",
-          fatal: "Fatal",
-        },
-        resolution: {
-          all: "All",
-          open: "Open",
-          retrying: "Retrying",
-          resolved: "Resolved",
-          dismissed: "Dismissed",
-          superseded: "Superseded",
-        },
-        range: {
-          all: "Any time",
-          "24h": "Last 24 hours",
-          "7d": "Last 7 days",
-          "30d": "Last 30 days",
-        },
-        action: {
-          retry: "Retry",
-          regrant: "Re-grant",
-          restart: "Restart",
-          copy: "Copy",
-          resolve: "Mark resolved",
-          dismiss: "Dismiss",
-          reopen: "Reopen",
-        },
-        followUpRetry: "Retry the action that failed.",
-        followUpRegrant: "Grant access again in Devices & Access.",
-        followUpRestart: "Restart the app or service that failed.",
-        recentTitle: "Problèmes récents",
-        recentSubtitle: "Consultez et résolvez les problèmes de connexion et d'accès.",
-        quickAll: "Tous les problèmes",
-        quickUnresolved: "Non résolus",
-        localSource:
-          "Enregistré sur cet appareil. Amble ne collecte pas les journaux des autres ordinateurs.",
-        scopedSource: "Seuls les problèmes de vos applications partagées sont affichés.",
-        whatToDoNext: "Que faire ensuite",
-        technicalDetails: "Détails techniques",
-        techCode: "Code",
-        techLocalTime: "Heure locale",
-        techReview: "Vérifiez ces détails avant de les partager.",
-        copyDetails: "Copier les détails masqués",
-        filtersToggle: "Filtres",
-        showAll: "Afficher les {{count}} problèmes",
-        occurrences: "{{count}} occurrences enregistrées",
-        historyTitle: "Historique des occurrences",
-        historyHint:
-          "Occurrences enregistrées, de la plus récente à la plus ancienne. Les anciens enregistrements peuvent ne plus être conservés.",
-        moreOccurrences: "Afficher plus d’occurrences",
-        techSession: "Session",
-        techTransport: "Connexion",
-        howRetry: "Comment réessayer",
-        howRegrant: "Comment se reconnecter",
-        howRestart: "Comment redémarrer",
       },
     },
     about: {
@@ -4056,16 +3967,16 @@ export const frLocalePorted = {
           restarting: "Redémarrage…",
           unableToReconnectMessage:
             "{{name}} n’est pas revenu en ligne. Vérifiez qu’il a bien redémarré.",
-          unavailableTitle: "Hôte indisponible",
+          unavailableTitle: "Daemon indisponible",
           unavailableMessage:
-            "Cet hôte n’est pas connecté. Attendez qu’il soit en ligne avant de redémarrer.",
-          offlineTitle: "Hôte hors ligne",
+            "Ce daemon n’est pas connecté. Attendez qu’il soit en ligne avant de redémarrer.",
+          offlineTitle: "Daemon hors ligne",
           offlineMessage:
-            "Cet hôte est hors ligne. Amble se reconnecte automatiquement : attendez qu’il soit de nouveau en ligne avant de redémarrer.",
+            "Ce daemon est hors ligne. Amble se reconnecte automatiquement : attendez qu’il soit de nouveau en ligne avant de redémarrer.",
           requestFailedMessage:
-            "Impossible d’envoyer la demande de redémarrage. Amble se reconnecte automatiquement : réessayez quand l’hôte apparaît en ligne.",
+            "Impossible d’envoyer la demande de redémarrage. Amble se reconnecte automatiquement : réessayez quand le daemon apparaît en ligne.",
           closeTerminals: "Redémarrer et fermer les terminaux",
-          closeTerminalsHint: "Redémarre et ferme aussi tous les terminaux ouverts sur cet hôte.",
+          closeTerminalsHint: "Ferme aussi tous les terminaux que le daemon exécute.",
           closeTerminalsConfirmMessage:
             "Le daemon va redémarrer et fermer tous ses terminaux, ce qui arrêtera les programmes qui y tournent. L'app se reconnectera automatiquement.",
           dialogFailedMessage:
@@ -4073,7 +3984,7 @@ export const frLocalePorted = {
         },
         update: {
           desktopManagedHint:
-            "Ce daemon est géré par Amble Desktop. Mettez à jour Amble Desktop sur l’hôte.",
+            "Ce daemon est géré par Amble Desktop. Mettez à jour Amble Desktop sur cet ordinateur.",
           title: "Mettre à jour le daemon",
           hint: "Met à jour le daemon vers la dernière version puis le redémarre",
           confirm: "Mettre à jour",
@@ -4087,12 +3998,12 @@ export const frLocalePorted = {
           phaseComplete: "Mise à jour terminée, redémarrage…",
           unableToReconnectMessage:
             "{{name}} n’est pas revenu en ligne après la mise à jour. Vérifiez que le daemon a bien redémarré.",
-          unavailableTitle: "Hôte indisponible",
+          unavailableTitle: "Daemon indisponible",
           unavailableMessage:
-            "Cet hôte n’est pas connecté. Attendez qu’il soit en ligne avant de lancer la mise à jour.",
-          offlineTitle: "Hôte hors ligne",
+            "Ce daemon n’est pas connecté. Attendez qu’il soit en ligne avant de lancer la mise à jour.",
+          offlineTitle: "Daemon hors ligne",
           offlineMessage:
-            "Cet hôte est hors ligne. Attendez qu’il soit de nouveau en ligne avant de lancer la mise à jour.",
+            "Ce daemon est hors ligne. Attendez qu’il soit de nouveau en ligne avant de lancer la mise à jour.",
           requestFailedTitle: "Échec de la mise à jour",
           requestFailedMessage: "Impossible de mettre à jour le daemon : {{error}}",
           dialogFailedMessage:

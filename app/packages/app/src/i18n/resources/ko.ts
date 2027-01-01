@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { heldQueueResources } from "./held-queue";
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { pluginSettings } from "./plugin-settings";
@@ -2247,7 +2248,7 @@ export const ko: TranslationResources = {
     waysToConnect: "연결 방법",
     addDevice: {
       title: "기기 추가",
-      hint: "전체 액세스 또는 공유 앱만 선택한 다음 초대를 보내세요.",
+      hint: "할 수 있는 일을 고른 다음 초대를 보내세요.",
     },
     docs: "문서",
     docsAccessibility: "연결 문서 열기",
@@ -3739,6 +3740,12 @@ export const ko: TranslationResources = {
         ssh: "SSH",
         direct: "직접 연결",
         routed: "경유",
+        localOwner: "로컬 소유자 링크",
+        localApp: "로컬 앱 링크",
+      },
+      connectionHints: {
+        localOwner: "내 사용자 계정 전용",
+        localApp: "Amble 기본 로컬 연결",
       },
       connections: {
         title: "연결",
@@ -3979,24 +3986,24 @@ export const ko: TranslationResources = {
           unableToReconnectTitle: "다시 연결할 수 없습니다",
           unableToReconnectMessage:
             "{{name}}이(가) 다시 온라인 상태가 되지 않았습니다. 재시작되었는지 확인하세요.",
-          unavailableTitle: "호스트를 사용할 수 없습니다",
+          unavailableTitle: "데몬을 사용할 수 없습니다",
           unavailableMessage:
-            "이 호스트는 연결되어 있지 않습니다. 재시작하기 전에 온라인 상태가 될 때까지 기다리세요.",
-          offlineTitle: "호스트 오프라인",
+            "이 데몬은 연결되어 있지 않습니다. 온라인 상태가 될 때까지 기다린 후 재시작하세요.",
+          offlineTitle: "데몬 오프라인",
           offlineMessage:
-            "이 호스트는 오프라인입니다. Amble가 자동으로 다시 연결하므로 다시 온라인이 될 때까지 기다린 후 재시작하세요.",
+            "이 데몬은 오프라인입니다. Amble가 자동으로 다시 연결하므로 다시 온라인이 될 때까지 기다린 후 재시작하세요.",
           requestFailedTitle: "오류",
           requestFailedMessage:
-            "재시작 요청을 보내지 못했습니다. Amble가 자동으로 다시 연결하므로 호스트가 온라인으로 표시되면 다시 시도하세요.",
+            "재시작 요청을 보내지 못했습니다. Amble가 자동으로 다시 연결하므로 데몬이 온라인으로 표시되면 다시 시도하세요.",
           closeTerminals: "재시작하고 터미널 닫기",
-          closeTerminalsHint: "재시작하면서 이 호스트의 모든 터미널도 닫습니다.",
+          closeTerminalsHint: "데몬이 실행 중인 모든 터미널도 닫습니다.",
           closeTerminalsConfirmMessage:
             "데몬을 재시작하고 모든 터미널을 닫습니다. 터미널에서 실행 중인 프로그램은 종료됩니다. 앱은 자동으로 다시 연결됩니다.",
           dialogFailedMessage: "재시작 확인 대화 상자를 열 수 없습니다.",
         },
         update: {
           desktopManagedHint:
-            "이 데몬은 Amble Desktop에서 관리됩니다. 호스트에서 Amble 데스크톱을 업데이트합니다.",
+            "이 데몬은 Amble Desktop에서 관리합니다. 해당 컴퓨터에서 Amble Desktop을 업데이트하세요.",
           title: "데몬 업데이트",
           hint: "데몬을 최신 버전으로 업데이트하고 다시 시작하세요.",
           confirm: "업데이트",
@@ -4011,12 +4018,12 @@ export const ko: TranslationResources = {
           unableToReconnectTitle: "다시 연결할 수 없습니다.",
           unableToReconnectMessage:
             "업데이트 후 {{name}}가 다시 온라인 상태로 돌아오지 않았습니다. 데몬이 다시 시작되었는지 확인하세요.",
-          unavailableTitle: "호스트를 사용할 수 없습니다",
+          unavailableTitle: "데몬을 사용할 수 없습니다",
           unavailableMessage:
-            "이 호스트는 연결되어 있지 않습니다. 업데이트하기 전에 온라인 상태가 될 때까지 기다리십시오.",
-          offlineTitle: "호스트 오프라인",
+            "이 데몬은 연결되어 있지 않습니다. 온라인 상태가 될 때까지 기다린 후 업데이트하세요.",
+          offlineTitle: "데몬 오프라인",
           offlineMessage:
-            "이 호스트는 오프라인 상태입니다. 업데이트하기 전에 다시 온라인 상태가 될 때까지 기다리십시오.",
+            "이 데몬은 오프라인입니다. 다시 온라인이 될 때까지 기다린 후 업데이트하세요.",
           requestFailedTitle: "업데이트 실패",
           requestFailedMessage: "데몬 업데이트 실패: {{error}}",
           dialogFailedMessage: "업데이트 확인 대화 상자를 열 수 없습니다.",
@@ -4312,6 +4319,7 @@ export const ko: TranslationResources = {
     noProviders: "사용 가능한 터널 공급자가 없습니다.",
     retry: "다시 시도",
   },
+  hostedConnector: hostedConnector.ko,
   mcpServer: mcpServer.ko,
 
   publicLinks: publicLinkResources["ko"],

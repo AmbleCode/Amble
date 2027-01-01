@@ -287,7 +287,7 @@ export const ukCurrent = {
       daemon: {
         restart: {
           closeTerminals: "Перезапустити й закрити термінали",
-          closeTerminalsHint: "Перезапустити та закрити всі термінали, що працюють на цьому хості.",
+          closeTerminalsHint: "Також закриває всі термінали, запущені демоном.",
           closeTerminalsConfirmMessage:
             "Демон буде перезапущено, а всі його термінали закрито, тож програми в них завершаться. Застосунок підключиться автоматично.",
         },
@@ -440,11 +440,6 @@ export const ukCurrent = {
   workspace: {
     terminal: {
       restoreRequiresUpdate: "Оновіть хост, щоб переглядати термінали.",
-    },
-    header: {
-      actions: {
-        previews: "Попередній перегляд",
-      },
     },
     git: {
       diff: {

@@ -89,9 +89,6 @@ export const ambleCloudResources = {
     endingLabel: "Amble Cloud ends {{date}}",
     endingHint:
       "You keep access until then. Afterwards your cloud computers and data are kept, but creating or starting one needs Amble Cloud.",
-    botsLabel: "Bots on Cloud",
-    botsHint:
-      "Bots started from a chat on this computer run here while it is running. A stopped computer does not run scheduled work.",
   },
   ar: {
     byoc: byocEnglish,
@@ -123,9 +120,6 @@ export const ambleCloudResources = {
     endingLabel: "ينتهي Amble Cloud في {{date}}",
     endingHint:
       "يبقى وصولك حتى ذلك الحين. بعده تُحفظ أجهزتك السحابية وبياناتها، لكن إنشاء جهاز أو تشغيله يتطلب Amble Cloud.",
-    botsLabel: "الروبوتات على السحابة",
-    botsHint:
-      "تعمل الروبوتات التي تبدأ من محادثة على هذا الكمبيوتر هنا ما دام يعمل. لا ينفّذ الكمبيوتر المتوقف أي عمل مجدول.",
   },
   es: {
     executionLocation: "Amble Cloud: {{name}}",
@@ -162,9 +156,6 @@ export const ambleCloudResources = {
     endingLabel: "Amble Cloud termina el {{date}}",
     endingHint:
       "Mantienes el acceso hasta entonces. Después se conservan tus equipos en la nube y sus datos, pero crear o iniciar uno requiere Amble Cloud.",
-    botsLabel: "Bots en la nube",
-    botsHint:
-      "Los bots iniciados desde un chat en este equipo se ejecutan aquí mientras esté en marcha. Un equipo detenido no ejecuta tareas programadas.",
   },
   fr: {
     executionLocation: "Amble Cloud : {{name}}",
@@ -201,9 +192,6 @@ export const ambleCloudResources = {
     endingLabel: "Amble Cloud se termine le {{date}}",
     endingHint:
       "Vous gardez l’accès jusque-là. Ensuite, vos ordinateurs cloud et leurs données sont conservés, mais en créer ou en démarrer un nécessite Amble Cloud.",
-    botsLabel: "Bots dans le cloud",
-    botsHint:
-      "Les bots lancés depuis une conversation sur cet ordinateur s'exécutent ici tant qu'il est en marche. Un ordinateur arrêté n'exécute pas les tâches planifiées.",
   },
   ja: {
     executionLocation: "Amble Cloud: {{name}}",
@@ -239,9 +227,6 @@ export const ambleCloudResources = {
     endingLabel: "Amble Cloudは{{date}}に終了します",
     endingHint:
       "それまでは利用できます。その後もクラウドコンピューターとデータは保持されますが、作成や起動にはAmble Cloudが必要です。",
-    botsLabel: "クラウド上のボット",
-    botsHint:
-      "このコンピューターのチャットから開始したボットは、稼働中のあいだここで実行されます。停止中のコンピューターではスケジュールされた作業は実行されません。",
   },
   ko: {
     executionLocation: "Amble Cloud: {{name}}",
@@ -275,9 +260,6 @@ export const ambleCloudResources = {
     endingLabel: "Amble Cloud가 {{date}}에 종료됩니다",
     endingHint:
       "그때까지 이용할 수 있습니다. 이후에도 클라우드 컴퓨터와 데이터는 보존되지만 만들거나 시작하려면 Amble Cloud가 필요합니다.",
-    botsLabel: "클라우드의 봇",
-    botsHint:
-      "이 컴퓨터의 채팅에서 시작한 봇은 컴퓨터가 실행 중인 동안 여기서 실행됩니다. 중지된 컴퓨터에서는 예약된 작업이 실행되지 않습니다.",
   },
   "pt-BR": {
     executionLocation: "Amble Cloud: {{name}}",
@@ -314,9 +296,6 @@ export const ambleCloudResources = {
     endingLabel: "O Amble Cloud termina em {{date}}",
     endingHint:
       "Você mantém o acesso até lá. Depois, seus computadores na nuvem e dados são mantidos, mas criar ou iniciar um exige o Amble Cloud.",
-    botsLabel: "Bots na nuvem",
-    botsHint:
-      "Bots iniciados a partir de um chat neste computador são executados aqui enquanto ele estiver ligado. Um computador parado não executa tarefas agendadas.",
   },
   ru: {
     executionLocation: "Amble Cloud: {{name}}",
@@ -352,9 +331,6 @@ export const ambleCloudResources = {
     endingLabel: "Amble Cloud заканчивается {{date}}",
     endingHint:
       "Доступ сохраняется до этой даты. Затем облачные компьютеры и данные сохраняются, но для создания или запуска нужен Amble Cloud.",
-    botsLabel: "Боты в облаке",
-    botsHint:
-      "Боты, запущенные из чата на этом компьютере, работают здесь, пока он запущен. Остановленный компьютер не выполняет запланированные задачи.",
   },
   uk: {
     executionLocation: "Amble Cloud: {{name}}",
@@ -390,9 +366,6 @@ export const ambleCloudResources = {
     endingLabel: "Amble Cloud закінчується {{date}}",
     endingHint:
       "Доступ зберігається до цієї дати. Потім хмарні комп’ютери та дані зберігаються, але для створення або запуску потрібен Amble Cloud.",
-    botsLabel: "Боти в хмарі",
-    botsHint:
-      "Боти, запущені з чату на цьому комп'ютері, працюють тут, поки він запущений. Зупинений комп'ютер не виконує запланованих завдань.",
   },
   "zh-CN": {
     executionLocation: "Amble Cloud：{{name}}",
@@ -423,8 +396,5 @@ export const ambleCloudResources = {
     endingLabel: "Amble Cloud 将于 {{date}} 结束",
     endingHint:
       "在此之前您仍可使用。之后云电脑及其数据会保留，但创建或启动云电脑需要 Amble Cloud。",
-    botsLabel: "云端机器人",
-    botsHint:
-      "从这台电脑的聊天中启动的机器人会在其运行期间在此运行。已停止的电脑不会执行计划任务。",
   },
 } as const;

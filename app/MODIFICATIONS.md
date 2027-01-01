@@ -379,6 +379,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/project-ownership.ts`
 - `packages/app/e2e/support/helpers/project-settings.ts`
 - `packages/app/e2e/support/helpers/provider-update-failure.ts`
+- `packages/app/e2e/support/helpers/react-renders.ts`
 - `packages/app/e2e/support/helpers/relay-deployment.ts`
 - `packages/app/e2e/support/helpers/replica-cache-perf.ts`
 - `packages/app/e2e/support/helpers/replica-cache-storage.ts`
@@ -3244,6 +3245,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/host-machine-kind.test.ts`
 - `packages/server/src/server/host-machine-kind.ts`
 - `packages/server/src/server/host-name.ts`
+- `packages/server/src/server/hostnames.ts`
 - `packages/server/src/server/hub/daemon-executions.test.ts`
 - `packages/server/src/server/hub/daemon-executions.ts`
 - `packages/server/src/server/hub/execution-controller.test.ts`

@@ -55,6 +55,13 @@ vi.mock("@/features/mobile-viewer/client-preview", () => ({
   },
   ViewerDesktopSection: () => <div>Granted desktops</div>,
 }));
+// The Shared page's own list and sent links have their own tests; this one is about the route.
+vi.mock("@/features/mobile-viewer/client-preview/shared-inventory", () => ({
+  SharedInventory: () => null,
+}));
+vi.mock("@/features/mobile-viewer/client-preview/shared-outgoing", () => ({
+  SharedOutgoing: () => null,
+}));
 vi.mock("@/desktop/host", () => ({
   isElectronRuntime: () => false,
   getInstalledDesktopAppVersion: () => null,

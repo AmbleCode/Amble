@@ -10,7 +10,6 @@ import {
   subscribePreviewDiagnostics,
 } from "@/features/mobile-viewer/client-preview";
 import type { PreviewDiagnosticEntry } from "@/features/mobile-viewer/client-preview";
-import { recordDeviceError } from "@/features/diagnostics/error-history/record";
 import { attachAgentNote } from "./screenshot";
 import {
   describePreviewCode,
@@ -21,21 +20,6 @@ import {
 interface ErrorRow {
   key: string;
   entry: PreviewDiagnosticEntry;
-}
-
-function recordPreviewDiagnostic(
-  entry: PreviewDiagnosticEntry,
-  serverId: string,
-  workspaceId: string,
-): void {
-  recordDeviceError({
-    code: entry.code,
-    deviceKind: "host",
-    deviceId: `host:${serverId}`,
-    deviceLabel: serverId,
-    workspaceId,
-    context: { serverId },
-  });
 }
 
 /** Recent runtime warnings and errors for the running preview, with an attach action. */
@@ -56,7 +40,6 @@ export function PreviewErrorCodes({
   useEffect(() => {
     nextKey.current = 0;
     const seeded = getPreviewDiagnostics();
-    for (const entry of seeded) recordPreviewDiagnostic(entry, serverId, workspaceId);
     setRows(
       seeded.map((entry) => ({
         key: `seed-${nextKey.current++}`,
@@ -64,7 +47,6 @@ export function PreviewErrorCodes({
       })),
     );
     return subscribePreviewDiagnostics((entry) => {
-      recordPreviewDiagnostic(entry, serverId, workspaceId);
       setRows((current) => [...current.slice(-49), { key: `live-${nextKey.current++}`, entry }]);
     });
   }, [serverId, workspaceId]);

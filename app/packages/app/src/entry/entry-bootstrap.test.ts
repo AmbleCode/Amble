@@ -23,6 +23,7 @@ function executeEntry(failingModule?: string, failCaptureInstall = false, failRe
   });
   const registerRecovery = vi.fn();
   const log = vi.fn();
+  const removeItem = vi.fn(() => Promise.resolve());
   const appRoot = () => null;
 
   const modules: Record<string, unknown> = {
@@ -38,8 +39,7 @@ function executeEntry(failingModule?: string, failCaptureInstall = false, failRe
         if (failCaptureInstall) throw new Error("Failed installing capture");
       }),
     },
-    "./src/features/diagnostics/error-history/record": { setErrorHistoryDeviceIdentity: vi.fn() },
-    "./src/utils/client-id": { getOrCreateClientId: () => Promise.resolve("client-id") },
+    "./src/storage/legacy-key-storage": { default: { removeItem } },
     "./src/root-app": { RootApp: appRoot },
     "./src/data/query-client": { queryClient: { invalidateQueries: vi.fn() } },
     "./src/hooks/use-is-local-daemon": { observeLocalDaemonServerId: () => ({}) },
@@ -71,7 +71,7 @@ function executeEntry(failingModule?: string, failCaptureInstall = false, failRe
     console: { error: log },
   });
 
-  return { loaded, registerApp, registerRecovery, log, appRoot };
+  return { loaded, registerApp, registerRecovery, log, appRoot, removeItem };
 }
 
 describe("production entry bootstrap", () => {
@@ -86,8 +86,7 @@ describe("production entry bootstrap", () => {
       "@expo/metro-runtime",
       "expo-router/build/fast-refresh",
       "./src/features/diagnostics/client-errors/capture",
-      "./src/features/diagnostics/error-history/record",
-      "./src/utils/client-id",
+      "./src/storage/legacy-key-storage",
       "./src/watchdog",
       "./src/root-app",
       "./src/data/query-client",
@@ -103,6 +102,7 @@ describe("production entry bootstrap", () => {
       "expo-router/build/renderRootComponent",
     ]);
     expect(result.registerApp).toHaveBeenCalledExactlyOnceWith(result.appRoot);
+    expect(result.removeItem).toHaveBeenCalledExactlyOnceWith("amble-error-history-v1");
     expect(result.registerRecovery).not.toHaveBeenCalled();
   });
 

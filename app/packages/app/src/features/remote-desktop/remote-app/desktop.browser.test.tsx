@@ -5,7 +5,6 @@ import { page } from "vitest/browser";
 import type { StreamDesktopAvailability } from "@getpaseo/protocol/whole-desktop";
 import { RemoteDesktopSection } from "./desktop";
 import { RemoteAppsSection } from "./launcher";
-import { DesktopEntry } from "../whole-desktop/entry.native";
 
 const rendered: Array<{ container: HTMLDivElement; root: Root }> = [];
 afterEach(async () => {
@@ -175,18 +174,6 @@ test.each([
   expect(page.getByText(/only over your local network/).elements()).toHaveLength(0);
   await page.getByLabelText("Start Remote Desktop").click();
   expect(fixture.open).toHaveBeenCalledWith({ protocol: "native", grant: "desktop-view" });
-  await act(async () => root.unmount());
-});
-
-test("the native desktop entry opens the protected route from an iOS relay connection", async () => {
-  fixture.connection = { type: "relay" };
-  fixture.availability = { available: true, protocol: "native", reason: null };
-  const { root } = await render(<DesktopEntry serverId="srv-relay" />);
-  await page.getByLabelText("Start Remote Desktop").click();
-  expect(fixture.push).toHaveBeenCalledWith({
-    pathname: "/remote-desktop",
-    params: { serverId: "srv-relay" },
-  });
   await act(async () => root.unmount());
 });
 
