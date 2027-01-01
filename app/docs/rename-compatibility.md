@@ -42,12 +42,21 @@ development scripts and tests). Use `AMBLE_HOME` and `AMBLE_LISTEN`.
 
 Before a daemon starts, and only when no `*_HOME` variable is set, `~/.lyre-foundation` is copied to
 `~/.amble.migrating`, every file is compared, and one rename makes it `~/.amble`. The old folder is
-not changed. Worktrees, chat folders, plugins, add-ons and provider accounts are recorded by
-absolute path, so they stay where they are; `amble-migration.json` in the new home says where.
+not changed.
 
-A home holding Bot folders, uploads, plans, attachments or workspaces is not moved at all: chats,
-Bots and queued messages save the full path of those files. A running earlier daemon, a full disk
-or a mismatch also leaves the old home in use. File access rules cover the old home too.
+Amble saves full paths, and refuses a path that is not its own real path, so links are not used.
+Instead the paths in the copy's records (JSON, TOML, YAML and SQLite) are rewritten. A person's and
+a Bot's files, and provider history in account folders, are copied byte for byte. Only `worktrees`
+stays where it is (on macOS also `claude-accounts`); `amble-migration.json` says where.
+
+The home is not moved at all, and nothing is changed, when any of these is found:
+
+- a rewritten path in an object or table that also carries a digest or signature;
+- a reference to the old home in a record that cannot be rewritten;
+- a linked git worktree or a Python virtual environment inside a folder that would move;
+- a chat in a folder that would move, from a provider other than Claude or Codex, which may file its
+  history by folder;
+- a running earlier daemon, a full disk or a copy that does not match.
 
 `scripts/old-names.json` lists the earlier names still in application code. No name may be added,
 and the ones people, devices or scripts can see must be gone 30 days after 0.2.10 is live in both
@@ -77,25 +86,23 @@ phone stores (`storesLiveOn` in that file).
 
 ### Still under an earlier name
 
-| What                                                                            | Why                                                                                                                             |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `worktrees`, `chat-workspaces` inside an upgraded install's old home            | Git records them by full path, and provider CLIs file conversation history by working folder. Moving them would break resuming. |
-| `*-accounts` inside the old home                                                | Provider sign-ins are tied to the folder path. Moving them would sign the person out.                                           |
-| `plugins`, `addons` inside the old home                                         | Installed plugins are recorded by full path.                                                                                    |
-| macOS and Linux keychain entry (`Lyre Studio Safe Storage`)                     | Renaming it makes saved passwords and browser sign-ins unreadable.                                                              |
-| Linux package `lyre-foundation`, command `lyre`, desktop entry and window class | An update finds the installed app by these. Changing them needs an upgrade test on Linux first.                                 |
-| Mac App Store build's profile folder                                            | Saved folder permissions point into it by full path.                                                                            |
-| Consent version strings                                                         | The deployed account service compares them.                                                                                     |
-| Provider ids                                                                    | Sent according to the other side's capability.                                                                                  |
-| App ids (`net.lyrestudio.*`)                                                    | A new id is a new app in the stores.                                                                                            |
+| What                                                                            | Why                                                                                                                      |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `worktrees` inside an upgraded install's old home                               | The person's repository records each by full path, and so does build output inside them. Moving them means editing both. |
+| `claude-accounts` inside the old home, on macOS                                 | Claude Code names its keychain entry after the folder path. Moving it would sign the account out.                        |
+| macOS and Linux keychain entry (`Lyre Studio Safe Storage`)                     | Renaming it makes saved passwords and browser sign-ins unreadable.                                                       |
+| Linux package `lyre-foundation`, command `lyre`, desktop entry and window class | An update finds the installed app by these. Changing them needs an upgrade test on Linux first.                          |
+| Mac App Store build's profile folder                                            | Saved folder permissions point into it by full path.                                                                     |
+| Consent version strings                                                         | The deployed account service compares them.                                                                              |
+| Provider ids                                                                    | Sent according to the other side's capability.                                                                           |
+| App ids (`net.lyrestudio.*`)                                                    | A new id is a new app in the stores.                                                                                     |
 
 ## Going back to 0.2.9
 
 The user-facing notes are in `release/notes/0.2.10.md`.
 
-- **Moved home.** 0.2.9 also prefers `~/.amble`, so it uses the moved data. It does not read where
-  the kept folders are: worktrees in the old home are not its own, provider accounts may ask for
-  sign-in again, and plugins installed before the move cannot be updated.
+- **Moved home.** 0.2.9 also prefers `~/.amble`, whose saved paths now name it. Worktrees stayed in
+  the old home, so 0.2.9 does not treat them as its own.
 - **Home not moved.** 0.2.9 uses `~/.lyre-foundation`, the same folder 0.2.10 used.
 - **Desktop profile.** 0.2.9 uses `Lyre Foundation` again. Changes and sign-ins made in 0.2.10 are
   not carried back.

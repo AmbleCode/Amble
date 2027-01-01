@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, realpath, symlink, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
@@ -71,34 +72,29 @@ async function writePreviousHome(): Promise<void> {
 }
 
 describe("migrateDefaultHome", () => {
-  test("copies a 0.2.9 home, keeps the original and leaves path-bound folders in place", async () => {
+  test("copies a 0.2.9 home, keeps the original and leaves worktrees in place", async () => {
     await writePreviousHome();
     const before = await snapshot(previous);
+    // On macOS a Claude account's keychain entry is named after its folder, so it stays too.
+    const kept = process.platform === "darwin" ? ["claude-accounts", "worktrees"] : ["worktrees"];
 
     const result = await run();
 
-    expect(result).toMatchObject({
-      outcome: "migrated",
-      keptInPlace: ["chat-workspaces", "claude-accounts", "plugins", "worktrees"],
-    });
+    expect(result).toMatchObject({ outcome: "migrated", keptInPlace: kept });
     expect(await snapshot(previous)).toEqual(before);
     const copied = await snapshot(current);
     delete copied["amble-migration.json"];
-    expect(copied).toEqual({
-      "agents/project/agent.json": '{"id":"agent"}',
-      "bot/runtime/state.json": "{}",
-      "config.json": '{"version":1}',
-      "daemon-keypair.json": '{"secretKeyB64":"SECRET-KEY"}',
-      "paseo.db": "database",
-      "paseo.db-wal": "log-ahead",
-      "projects/workspaces.json": "[]",
-      "server-id": "srv_test",
-    });
-    for (const folder of ["worktrees", "chat-workspaces", "claude-accounts", "plugins"]) {
+    const stays = (file: string) => kept.some((folder) => file.startsWith(`${folder}/`));
+    const expected = Object.fromEntries(
+      Object.entries(before).filter(([file]) => !stays(file) && file !== "daemon.log"),
+    );
+    expect(copied).toEqual(expected);
+    for (const folder of kept) {
       expect(resolveHomeFolder(current, folder)).toBe(path.join(previous, folder));
     }
-    expect(resolveHomeFolder(current, "agents")).toBe(path.join(current, "agents"));
-    expect(resolveHomeFolder(current, "codex-accounts")).toBe(path.join(current, "codex-accounts"));
+    for (const folder of ["agents", "plugins", "chat-workspaces", "codex-accounts"]) {
+      expect(resolveHomeFolder(current, folder)).toBe(path.join(current, folder));
+    }
     expect(messages.join("\n")).not.toContain("SECRET");
     expect(await readFile(path.join(current, "amble-migration.json"), "utf8")).not.toContain(
       "SECRET",
@@ -203,7 +199,7 @@ describe("migrateDefaultHome", () => {
   });
 });
 
-test("new chats after the move keep using the chat folder earlier records point at", async () => {
+test("new chats after the move use the moved chat folder", async () => {
   await writePreviousHome();
   await mkdir(path.join(previous, "chat-workspaces", "Chats"), { recursive: true });
   await run();
@@ -214,27 +210,99 @@ test("new chats after the move keep using the chat folder earlier records point 
     async () => true,
   );
 
-  expect(await realpath(cwd)).toBe(await realpath(path.join(previous, "chat-workspaces", "Chats")));
+  expect(await realpath(cwd)).toBe(await realpath(path.join(current, "chat-workspaces", "Chats")));
 });
 
 describe("migrateDefaultHome with records that name the previous home", () => {
-  test("stays in place for an upgrade with a Bot's files and an attachment", async () => {
+  const record = (value: unknown) => JSON.stringify(value);
+  const read = async (relative: string) =>
+    JSON.parse(await readFile(path.join(current, relative), "utf8")) as Record<string, string>;
+
+  test("points saved paths at the moved files and leaves the old records alone", async () => {
     await writePreviousHome();
-    const botFile = path.join(previous, "bot", "Chords", "bot-1", "memory.md");
-    const attachment = path.join(previous, "uploads", "upload_1", "photo.png");
-    await put(previous, "bot/Chords/bot-1/memory.md", "remembers");
-    await put(previous, "Bots/bot-2/run.log", "the Bot's own log");
+    const saved = (home: string) => ({
+      cwd: path.join(home, "Bots", "bot-1"),
+      attachment: path.join(home, "uploads", "upload_1", "photo.png"),
+      forward: `${home.replaceAll("\\", "/")}/plans/a.md`,
+      tilde: "~/x",
+      worktree: path.join(previous, "worktrees", "abc", "feature"),
+      provider: "claude",
+    });
+    await put(previous, "Bots/bot-1/notes.md", `see ${previous}/uploads`);
     await put(previous, "uploads/upload_1/photo.png", "image");
-    await put(previous, "agents/project/chat.json", JSON.stringify({ botFile, attachment }));
+    await put(previous, "agents/project/chat.json", record(saved(previous)));
     const before = await snapshot(previous);
 
-    expect(await run()).toEqual({ outcome: "kept", folders: ["Bots", "bot/Chords", "uploads"] });
+    expect((await run()).outcome).toBe("migrated");
+
+    expect(await read("agents/project/chat.json")).toEqual(saved(current));
+    // A person's and a Bot's files are copied byte for byte.
+    expect(await readFile(path.join(current, "Bots/bot-1/notes.md"), "utf8")).toBe(
+      `see ${previous}/uploads`,
+    );
+    expect(await snapshot(previous)).toEqual(before);
+  });
+
+  test("moves plugins and accounts and rewrites their recorded paths", async () => {
+    await writePreviousHome();
+    await put(previous, "plugins/registry.json", record({ root: `${previous}/plugins/demo` }));
+    await put(previous, "codex-accounts/a/sessions/s.jsonl", record({ cwd: `${previous}/Bots` }));
+
+    const result = await run();
+
+    expect(result).toMatchObject({ outcome: "migrated", keptInPlace: ["worktrees"] });
+    expect(await read("plugins/registry.json")).toEqual({ root: `${current}/plugins/demo` });
+    // A provider's history is its own.
+    expect(await read("codex-accounts/a/sessions/s.jsonl")).toEqual({ cwd: `${previous}/Bots` });
+  });
+
+  test("rewrites paths saved in a database", async () => {
+    await writePreviousHome();
+    const { DatabaseSync } = createRequire(import.meta.url)(
+      "node:sqlite",
+    ) as typeof import("node:sqlite");
+    const value = path.join(previous, "uploads", "a.png");
+    const database = new DatabaseSync(path.join(previous, "index.sqlite"));
+    database.exec("PRAGMA journal_mode=WAL; CREATE TABLE files (path TEXT)");
+    database.prepare("INSERT INTO files VALUES (?)").run(value);
+    database.close();
+
+    expect((await run()).outcome).toBe("migrated");
+
+    const moved = new DatabaseSync(path.join(current, "index.sqlite"));
+    expect(moved.prepare("SELECT path FROM files").get()).toEqual({
+      path: path.join(current, "uploads", "a.png"),
+    });
+    moved.close();
+  });
+
+  test.each([
+    [
+      "integrity-record",
+      "bot/receipt.json",
+      () => record({ digest: "abc", request: { file: path.join(previous, "uploads", "a") } }),
+    ],
+    [
+      "unknown-reference",
+      "bot/link.json",
+      () => record({ url: "file:///x/.lyre-foundation%2Fuploads" }),
+    ],
+    ["environment", "workspaces/w/.git", () => "gitdir: elsewhere"],
+    [
+      "provider-history",
+      "agents/project/pi.json",
+      () => record({ provider: "pi", cwd: path.join(previous, "Bots", "bot-1") }),
+    ],
+  ])("stays on the old home: %s", async (reason, file, content) => {
+    await writePreviousHome();
+    await put(previous, file, content());
+    const before = await snapshot(previous);
+
+    expect(await run()).toMatchObject({ outcome: "blocked", reason });
 
     expect(existsSync(current)).toBe(false);
     expect(existsSync(path.join(userHome, HOME_MIGRATION_STAGING))).toBe(false);
     expect(await snapshot(previous)).toEqual(before);
-    expect(await readFile(botFile, "utf8")).toBe("remembers");
-    expect(await readFile(attachment, "utf8")).toBe("image");
   });
 
   test("moves a home whose recorded folders are empty", async () => {

@@ -7,15 +7,14 @@ import path from "node:path";
 export const HOME_MIGRATION_RECORD = "amble-migration.json";
 
 /**
- * Folders whose contents are recorded elsewhere by absolute path (git worktree metadata, chat
- * working directories, plugin install paths, provider account homes). Copying them would orphan
- * those records, so the migration leaves them where they are and records their location.
- * `*-accounts` folders are covered by pattern.
+ * Folders the migration leaves where they are, recording their location:
+ * - `worktrees`: the person's repository records each one by full path, and build output inside
+ *   them does too. Moving them would mean editing the repository.
+ * - `claude-accounts` on macOS: Claude Code names its keychain entry after the folder path, so a
+ *   moved account would be signed out.
  */
-const KEPT_IN_PLACE = new Set(["worktrees", "chat-workspaces", "plugins", "addons"]);
-
 export function isKeptInPlace(name: string): boolean {
-  return KEPT_IN_PLACE.has(name) || name.endsWith("-accounts");
+  return name === "worktrees" || (name === "claude-accounts" && process.platform === "darwin");
 }
 
 const records = new Map<string, Readonly<Record<string, string>>>();

@@ -22,6 +22,12 @@ import path from "node:path";
 
 import { DEFAULT_HOME_DIRECTORY, PREVIOUS_HOME_DIRECTORY } from "./amble-home.js";
 import { HOME_MIGRATION_RECORD, isKeptInPlace } from "./home-folder.js";
+import {
+  assertHistorySurvives,
+  createPathRewrite,
+  HomeMoveBlocked,
+  rewriteRecords,
+} from "./home-rename-records.js";
 import { acquirePidLock, PidLockError, releasePidLock } from "./pid-lock.js";
 import { ensurePrivateDirectory } from "./private-files.js";
 
@@ -34,8 +40,8 @@ export type HomeRenameResult =
   | { outcome: "not-needed" }
   /** Both folders exist. The new one is in use, as in 0.2.9; nothing is merged. */
   | { outcome: "both-present" }
-  /** Saved records point into the previous home by full path, so it stays in use. */
-  | { outcome: "kept"; folders: string[] }
+  /** Something saved a path that cannot be rewritten for certain; the previous home stays. */
+  | { outcome: "blocked"; reason: HomeMoveBlocked["reason"]; file: string }
   /** An older daemon is still running on the previous home. */
   | { outcome: "deferred-running" }
   /** Nothing was switched; the previous home is still in use and the next start retries. */
@@ -54,18 +60,6 @@ export interface HomeRenameOptions {
 // down belongs to a person or a Bot.
 const NOT_COPIED =
   /^([^\\/]+\.(pid|sock)|(daemon|supervisor|terminal-worker)[^\\/]*\.log|daemon\.exit)$/;
-
-// Chats, Bots and queued messages save the full path of files in these folders. A copy would
-// leave those records pointing at the previous home while new work went to the copy.
-const RECORDED_BY_PATH = [
-  "Bots",
-  "bot/Chords",
-  "uploads",
-  "paseo-attachments",
-  "desktop-attachments",
-  "plans",
-  "workspaces",
-];
 
 export async function migrateDefaultHome(
   options: HomeRenameOptions = {},
@@ -90,14 +84,6 @@ export async function migrateDefaultHome(
   // A home that is itself a link was arranged by its owner. Leave it alone.
   if (!sourceStats.isDirectory()) return { outcome: "not-needed" };
 
-  const recorded = await foldersRecordedByPath(source);
-  if (recorded.length) {
-    log(
-      `Amble home: staying in ${source}. Saved records point into ${recorded.join(", ")} by full path.`,
-    );
-    return { outcome: "kept", folders: recorded };
-  }
-
   try {
     await acquirePidLock(source, null, { ownerPid: process.pid });
   } catch (error) {
@@ -114,8 +100,14 @@ export async function migrateDefaultHome(
     if (await exists(target)) return { outcome: "not-needed" };
     await removeUnlessDirectory(staging);
     ensurePrivateDirectory(staging);
-    const staged = await stageHome(source, staging, options.onFileStaged);
+    // A link into a folder that stays behind keeps pointing there.
+    const links = createPathRewrite(userHome, isKeptInPlace, await readdir(source));
+    const staged = await stageHome(source, staging, options.onFileStaged, links.apply);
     await verifyStagedFiles(source, staging, staged.files);
+    // Only now that the copy is known to be faithful are its saved paths pointed at the new home.
+    const rewrite = createPathRewrite(userHome, isKeptInPlace, Object.keys(staged.keptInPlace));
+    await assertHistorySurvives(staging, rewrite);
+    await rewriteRecords(staging, rewrite);
     await writeFile(
       path.join(staging, HOME_MIGRATION_RECORD),
       `${JSON.stringify(
@@ -149,32 +141,14 @@ export async function migrateDefaultHome(
     // Roll back: discard the copy. A killed process leaves it behind for the next start.
     // rm does not follow links, so nothing outside the staging folder is touched.
     await rm(staging, { recursive: true, force: true }).catch(() => {});
+    if (error instanceof HomeMoveBlocked) {
+      log(`Amble home: staying in ${source}. ${error.reason} in ${error.file}.`);
+      return { outcome: "blocked", reason: error.reason, file: error.file };
+    }
     return failed(log, error);
   } finally {
     await releasePidLock(source, { ownerPid: process.pid });
   }
-}
-
-async function foldersRecordedByPath(home: string): Promise<string[]> {
-  const recorded: string[] = [];
-  for (const folder of RECORDED_BY_PATH) {
-    if (await holdsFiles(path.join(home, folder))) recorded.push(folder);
-  }
-  return recorded;
-}
-
-/** Whether there is any file or link at or below `folder`. */
-async function holdsFiles(folder: string): Promise<boolean> {
-  const stats = await lstat(folder).catch((error: NodeJS.ErrnoException) => {
-    if (error.code === "ENOENT" || error.code === "ENOTDIR") return null;
-    throw error;
-  });
-  if (!stats) return false;
-  if (!stats.isDirectory()) return true;
-  for (const name of await readdir(folder)) {
-    if (await holdsFiles(path.join(folder, name))) return true;
-  }
-  return false;
 }
 
 /**
@@ -209,6 +183,7 @@ async function stageHome(
   source: string,
   staging: string,
   onFileStaged: HomeRenameOptions["onFileStaged"],
+  retarget: (destination: string) => string,
 ): Promise<StagedHome> {
   const result: StagedHome = { files: [], bytes: 0, keptInPlace: {} };
   const visit = async (relative: string): Promise<void> => {
@@ -231,7 +206,7 @@ async function stageHome(
         await visit(child);
       } else if (entry.isSymbolicLink()) {
         wanted.add(entry.name);
-        await copyLink(path.join(source, child), path.join(staging, child));
+        await copyLink(path.join(source, child), path.join(staging, child), retarget);
       } else if (entry.isFile()) {
         wanted.add(entry.name);
         result.bytes += await stageFile(path.join(source, child), path.join(staging, child));
@@ -265,12 +240,17 @@ async function copyMode(from: string, to: string): Promise<void> {
   await chmod(to, (await lstat(from)).mode & 0o777);
 }
 
-async function copyLink(from: string, to: string): Promise<void> {
-  const destination = await readlink(from);
+async function copyLink(
+  from: string,
+  to: string,
+  retarget: (destination: string) => string,
+): Promise<void> {
+  const original = await readlink(from);
+  const destination = retarget(original);
   await rm(to, { recursive: true, force: true });
   const type =
     process.platform === "win32" &&
-    (await lstat(path.resolve(path.dirname(from), destination)).catch(() => null))?.isDirectory()
+    (await lstat(path.resolve(path.dirname(from), original)).catch(() => null))?.isDirectory()
       ? "junction"
       : "file";
   await symlink(destination, to, type);
