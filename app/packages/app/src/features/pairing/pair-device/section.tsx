@@ -43,6 +43,7 @@ import {
   type TeamInviteResult,
   type TeamStreamSourceState,
 } from "./use-team-access";
+import { useTurnOnRelay } from "./use-turn-on-relay";
 import type { PairedEntry, UserTarget } from "./batch-access";
 import { DeviceTogglePicker, useDeviceToggleSupport } from "./device-toggles";
 import { useDevicePermissionSupport } from "./access-editor";
@@ -129,6 +130,13 @@ function pairingFailure(error: unknown, remote: boolean, t: TFunction): string {
   if (error instanceof Error && error.message.includes("WEB_ACCESS_UNAVAILABLE")) {
     console.warn("[pair-device] WEB_ACCESS_UNAVAILABLE");
     return t("deviceList.error.webOff");
+  }
+  // The host refuses the change when it was started with Relay forced off.
+  if (error instanceof Error && error.message.includes("daemon launch override")) {
+    return t("pairing.device.relayLockedByLaunch", {
+      defaultValue:
+        "This computer was started with relay forced on or off (AMBLE_RELAY_ENABLED or a relay flag). Remove it, restart the host, then try again. Local-network pairing still works.",
+    });
   }
   if (!remote) {
     console.warn("[pair-device] PAIR_DEVICE_FAILED: built-in host");
@@ -268,7 +276,9 @@ export function LocalPairDeviceAccessSection({
     [services, t],
   );
 
+  const turnOnRelay = useTurnOnRelay(serverId);
   const teamAccess = useTeamAccess({
+    turnOnRelay,
     clientPreview,
     targets,
     selectedTargets,
@@ -397,6 +407,7 @@ export function LocalPairDeviceAccessSection({
     }
     if (addMode !== "limited" && !effectivePermissions.length) return;
     void run(async (publish) => {
+      await turnOnRelay();
       const offer = await remoteOwner.approve(
         addMode === "limited"
           ? { label, toggles: limitedToggles }
@@ -420,6 +431,7 @@ export function LocalPairDeviceAccessSection({
     addMode,
     limitedToggles,
     canChangePermissions,
+    turnOnRelay,
     t,
   ]);
 
@@ -446,6 +458,7 @@ export function LocalPairDeviceAccessSection({
       const userInvitations: string[] = [];
       const links: { title: string; shareLink: string }[] = [];
       publish(() => setViewerInvitations([]));
+      await turnOnRelay();
       for (const target of targets.filter((item) =>
         selectedTargets.includes(`${item.workspaceId}:${item.scriptName}`),
       )) {
@@ -470,7 +483,7 @@ export function LocalPairDeviceAccessSection({
       });
       await refresh();
     });
-  }, [run, clientPreview, devLabel, selectedTargets, targets, refresh, paired, t]);
+  }, [run, clientPreview, devLabel, selectedTargets, targets, refresh, paired, turnOnRelay, t]);
 
   const createTeamLink = useCallback(() => teamAccess.approveTeam(refresh), [teamAccess, refresh]);
 
@@ -486,6 +499,7 @@ export function LocalPairDeviceAccessSection({
   const inviteReplacement = useCallback(
     async (entry: PairedEntry, target?: UserTarget) => {
       if (!remoteOwner || !clientPreview) throw new Error("PAIR_DEVICE_FAILED");
+      await turnOnRelay();
       if (target)
         return shareableInvitationLink(
           clientPreviewInvitationLink(
@@ -507,7 +521,7 @@ export function LocalPairDeviceAccessSection({
         ),
       );
     },
-    [remoteOwner, clientPreview, ownerPermissions],
+    [remoteOwner, clientPreview, ownerPermissions, turnOnRelay],
   );
 
   useEffect(() => {
