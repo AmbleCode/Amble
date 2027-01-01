@@ -57,6 +57,8 @@ export function createWatchRoutines(ports: WatchRoutinePorts) {
   /** The computer each listed routine runs on. */
   const listed = new Map<string, string>();
   const key = (serverId: string, routineId: string) => `${serverId}:${routineId}`;
+  /** The runs there were when a Run now from here went unconfirmed. */
+  const runsBefore = new Map<string, ReadonlySet<string>>();
 
   const chatOf = (botId: string, serverId: string, schedule: ScheduleSummary) =>
     ports
@@ -152,8 +154,32 @@ export function createWatchRoutines(ports: WatchRoutinePorts) {
       } catch {
         // Sent, with no answer.
       }
+      runsBefore.set(key(serverId, routineId), new Set(found.schedule.runs.map((run) => run.id)));
       ports.uncertain.add(key(serverId, routineId));
       return "unconfirmed";
+    },
+
+    /**
+     * For a screen that shows no runs: reads them before a retry and says what became of an
+     * unconfirmed Run now. Only "clear" means running again cannot repeat it.
+     */
+    async review(
+      botId: string,
+      routineId: string,
+    ): Promise<"clear" | "running" | "ran" | "unchecked"> {
+      const serverId = listed.get(JSON.stringify([botId, routineId]));
+      if (!serverId) return "clear";
+      const id = key(serverId, routineId);
+      const before = runsBefore.get(id);
+      if (!before && !ports.uncertain.has(id)) return "clear";
+      const found = await inspect(botId, routineId);
+      if (!found) return "unchecked";
+      ports.uncertain.clear(id, found.token);
+      runsBefore.delete(id);
+      if (running(found.schedule)) return "running";
+      // Left unconfirmed by another screen: nothing to compare with, so ask for one more tap.
+      if (!before) return "unchecked";
+      return found.schedule.runs.some((run) => !before.has(run.id)) ? "ran" : "clear";
     },
   };
 }

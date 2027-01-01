@@ -77,6 +77,10 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
   const recordingRef = useRef<RecordingHandle | null>(null);
   // Audio still arriving from a microphone that is closing goes into the kept recording.
   const keptTailRef = useRef<RecordingHandle | null>(null);
+  // Set while a recording is kept: what its closing microphone still holds belongs to it, on this
+  // device only.
+  const retainTailRef = useRef(false);
+  const tailStopRef = useRef<Promise<void>>(Promise.resolve());
   const restoreRef = useRef<Promise<void>>(Promise.resolve());
   const drainRef = useRef<Promise<unknown>>(Promise.resolve());
   const [isRestoring, setIsRestoring] = useState(() => !!keptKey);
@@ -399,6 +403,11 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
         keptTailRef.current.append(audioData);
         return;
       }
+      if (retainTailRef.current) {
+        senderRef.current?.retainSegment(audioData);
+        recordingRef.current?.append(audioData);
+        return;
+      }
       const owner = audioOwnerRef.current;
       const current = optionsRef.current;
       if (
@@ -468,6 +477,7 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
     setIsProcessing(false);
     setStatus({ kind: "recording" });
     keptTailRef.current = null;
+    retainTailRef.current = false;
     clearStreamingState();
     beginRecordingCopy();
     const attempt = attemptGuardRef.current.next();
@@ -534,6 +544,7 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
       return;
     }
     actionGateRef.current.cancelling = true;
+    retainTailRef.current = false;
     isRecordingRef.current = false;
     isProcessingRef.current = false;
     stopDurationTracking();
@@ -669,6 +680,7 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
     setDuration(0);
     setStatus({ kind: "idle" });
     setError(null);
+    retainTailRef.current = false;
     clearStreamingState();
     removeRecording();
   }, [clearStreamingState, removeRecording, wakeDelivery]);
@@ -705,8 +717,19 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
     setIsRecording(false);
     setIsProcessing(false);
     stopDurationTracking();
-    setStatus(senderRef.current?.hasSegments() ? { kind: "failed", kept: true } : { kind: "idle" });
-    void audioStopRef.current().catch(() => undefined);
+    setStatus({ kind: "failed", kept: true });
+    retainTailRef.current = true;
+    // Nothing new starts until the microphone has closed.
+    pendingAudioStopsRef.current++;
+    tailStopRef.current = audioStopRef
+      .current()
+      .catch(() => undefined)
+      .then(() => {
+        pendingAudioStopsRef.current--;
+        // Nothing was recorded at all, so there is nothing to offer.
+        if (retainTailRef.current && !senderRef.current?.hasSegments()) setStatus({ kind: "idle" });
+        return;
+      });
   }, [stopDurationTracking, wakeDelivery]);
 
   const reset = useCallback(() => {
@@ -721,6 +744,7 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
     setError(null);
     setStartError(null);
     setStatus({ kind: "idle" });
+    retainTailRef.current = false;
     clearStreamingState();
     recordingRef.current?.release();
     recordingRef.current = null;
@@ -843,12 +867,12 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
       const recording = recordingRef.current;
       recordingRef.current = null;
       keptTailRef.current = recording;
+      retainTailRef.current = false;
       sender?.clearAll();
       // A stopping capture can emit its final PCM after an await. Keep new starts
       // blocked until it has fully drained, even when the replacement host is allowed.
       pendingAudioStops.current++;
-      drainRef.current = audioStop
-        .current()
+      drainRef.current = Promise.all([tailStopRef.current, audioStop.current()])
         .catch(() => {})
         .finally(() => {
           pendingAudioStops.current--;

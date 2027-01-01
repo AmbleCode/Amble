@@ -3,7 +3,10 @@ import { validateBotsConversationTarget } from "@/features/agent-session/bots/am
 import { prepareBotsSchedule } from "@/features/agent-session/bots/amble-workflows/schedule-enrollment";
 import { dotsRepository } from "@/features/agent-session/bots/device-store";
 import { uncertainSchedules } from "@/features/agent-session/bots/utility-pages/schedule-uncertainty";
-import { createWatchRoutines } from "@/features/mobile-viewer/watch-companion/routines-source";
+import {
+  createWatchRoutines,
+  type WatchRunResult,
+} from "@/features/mobile-viewer/watch-companion/routines-source";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import { readCarPlayRoutines, runCarPlayRoutine, type CarPlayRoutine } from "./routines";
@@ -99,8 +102,11 @@ export function useCarRoutines({
   }, [botsJson, enabled, online, refresh]);
 
   const run = useCallback(
-    async (botId: string, routineId: string) => {
-      const result = await runCarPlayRoutine(port, botId, routineId);
+    async (botId: string, routineId: string, onLate: (result: WatchRunResult) => void) => {
+      const result = await runCarPlayRoutine(port, botId, routineId, (late) => {
+        onLate(late);
+        void refresh();
+      });
       void refresh();
       return result;
     },

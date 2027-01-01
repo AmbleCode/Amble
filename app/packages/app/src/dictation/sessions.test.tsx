@@ -212,6 +212,31 @@ describe("dictation sessions", () => {
     expect(overlayShown()).toBe(false);
   });
 
+  it("writes a chat's transcript to its own draft after its composer moves to another", async () => {
+    const first = composer();
+    const second = composer();
+    const show = async (chat: string, value: DictationComposer) => {
+      act(() =>
+        root.render(
+          <>
+            <DictationSessionsHost />
+            <Composer key="same" chat={chat} value={value} />
+          </>,
+        ),
+      );
+      await settle();
+    };
+    await show("a", first);
+    await record("a", "AAAA");
+    await show("b", second);
+    const accept = fixture.overlay!.onAccept as () => void;
+    await act(async () => accept());
+    await settle();
+    expect(first.writeToDraft).toHaveBeenCalledWith("kept words");
+    expect(second.writeToDraft).not.toHaveBeenCalled();
+    expect(second.receiveTranscript).not.toHaveBeenCalled();
+  });
+
   it("stops and keeps the recording when its chat goes away with its draft", async () => {
     await render(["d", composer({ writeToDraft: undefined })]);
     await record("d", "AAAA");

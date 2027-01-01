@@ -582,7 +582,10 @@ function ActiveCarPlayBridge() {
   const runRoutine = useCallback(
     async (botId: string, routineId: string) => {
       if (!admitted || blocked) return;
-      showCarPlayNotice(carPlayRunMessage(await routines.run(botId, routineId)));
+      const result = await routines.run(botId, routineId, (late) =>
+        showCarPlayNotice(carPlayRunMessage(late)),
+      );
+      showCarPlayNotice(carPlayRunMessage(result));
     },
     [admitted, blocked, routines],
   );
