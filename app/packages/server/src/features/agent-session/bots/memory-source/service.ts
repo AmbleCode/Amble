@@ -114,6 +114,12 @@ export class BotsMemorySourceService {
     };
   }
 
+  /** The choices and copies kept for one Bot, for the reset record. */
+  async listDot(dotId: string) {
+    const { sources } = await this.load();
+    return sources.filter((entry) => entry.source.target.dotId === dotId);
+  }
+
   /** A Bot was removed: the choices and copies of its conversations go with it. */
   async removeDot(dotId: string): Promise<void> {
     const { sources } = await this.load();

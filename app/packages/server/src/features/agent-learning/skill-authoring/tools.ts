@@ -24,7 +24,7 @@ const evidence = z
 const requestId = z.string().min(1).max(120).optional();
 
 const REVIEW_NOTE =
-  " This only queues a proposal for the owner. It never writes a skill; do not claim it is saved or installed, and wait for owner review.";
+  " With Amble permissions on, this waits for the owner's review; with them off it is applied at once. Say a change is saved only when the returned status is approved.";
 
 /**
  * Proposal-only tools. There is deliberately no approve, reject or write tool: an agent can never
@@ -82,9 +82,7 @@ export function registerSkillAuthoringToolsInScope(
     },
     {
       name: "propose_skill_delete",
-      description:
-        "Propose archiving a skill that is wrong, duplicated or obsolete. The owner reviews the full content before anything is removed." +
-        REVIEW_NOTE,
+      description: "Propose archiving a skill that is wrong, duplicated or obsolete." + REVIEW_NOTE,
       schema: z.strictObject({
         skillName: name,
         scope,

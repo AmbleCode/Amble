@@ -69,8 +69,16 @@ export function BotManageSection({
     }
     void confirmDialog({
       title: t("Reset {{name}}?", { name: dot.name.trim() || t("this bot") }),
-      message: describePlan(reset.plan, t),
-      confirmLabel: t("Delete and reset"),
+      message: [
+        describePlan(reset.plan, t),
+        t(
+          "Chats are archived and stay in History. The Bot's notes, including ones you typed, and a record of the rest are kept in a reset folder on the computer. Routines, goals and permissions don't come back by themselves.",
+        ),
+        t(
+          "Kept: the Bot, its instructions, model, access, files, knowledge and learned skills, your sign-ins, what Amble knows about you, and every other Bot.",
+        ),
+      ].join("\n\n"),
+      confirmLabel: t("Reset"),
       cancelLabel: t("Cancel"),
       destructive: true,
     }).then((confirmed) => {
@@ -118,13 +126,18 @@ export function BotManageSection({
       <SettingsRow
         key="reset"
         label={t("Reset")}
-        hint={planText ?? t("Deletes your chats and its scheduled work.")}
+        hint={
+          reset.done
+            ? t("Done. This Bot starts fresh with you.")
+            : (planText ??
+              t("Archives your chats with it and clears its notes and scheduled work."))
+        }
         error={reset.failure ?? undefined}
         layout="stacked"
         testID="bot-settings-reset"
       >
         <Button variant="outline" disabled={reset.pending} onPress={review}>
-          {reset.plan ? t("Delete and reset") : t("Review what it deletes")}
+          {reset.plan ? t("Reset") : t("Review what it resets")}
         </Button>
         {reset.plan?.conversationsKept ? (
           <Text style={settingsStyles.rowHint}>
@@ -160,8 +173,8 @@ function describePlan(
   const parts = (
     [
       [plan.conversations, "conversation", "conversations"],
-      [plan.memories, "memory", "memories"],
-      [plan.memoriesFormed, "memory it formed", "memories it formed"],
+      [plan.memories, "copied app memory", "copied app memories"],
+      [plan.memoriesFormed, "note", "notes"],
       [plan.schedules, "routine", "routines"],
       [plan.goals, "goal", "goals"],
       [plan.checkIns, "check-in", "check-ins"],
@@ -171,6 +184,6 @@ function describePlan(
     .filter(([count]) => count > 0)
     .map(([count, one, many]) => `${count} ${t(count === 1 ? one : many)}`);
   return parts.length
-    ? t("This deletes {{items}}.", { items: parts.join(", ") })
-    : t("There is nothing of yours to delete.");
+    ? t("This resets {{items}}.", { items: parts.join(", ") })
+    : t("There is nothing of yours to reset.");
 }

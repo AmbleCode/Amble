@@ -57,6 +57,7 @@ async function launch(
     env?: NodeJS.ProcessEnv;
     args?: string[];
     symlink?: boolean;
+    previousName?: boolean;
     rerun?: boolean;
   } = {},
 ) {
@@ -67,10 +68,10 @@ async function launch(
     mkdirSync(app);
     mkdirSync(commands);
     writeFileSync(
-      join(app, "lyre"),
+      join(app, "amble-desktop"),
       `#!${process.execPath}\nconsole.log(JSON.stringify({ args: process.argv.slice(2), marker: process.env.PASEO_DESKTOP_SANDBOX_DISABLED ?? null, reason: process.env.PASEO_DESKTOP_SANDBOX_REASON ?? null }));\n`,
     );
-    chmodSync(join(app, "lyre"), 0o755);
+    chmodSync(join(app, "amble-desktop"), 0o755);
     // The command interface represents the host's userns policy, independent of CI's host.
     writeFileSync(join(commands, "unshare"), `#!/bin/sh\nexit ${options.namespaces ? 0 : 1}\n`);
     chmodSync(join(commands, "unshare"), 0o755);
@@ -86,8 +87,9 @@ async function launch(
     chmodSync(join(app, "chrome-sandbox"), 0o755);
     installLinuxLauncher(app);
     if (options.rerun) installLinuxLauncher(app);
-    const executablePath = options.symlink ? join(root, "paseo") : join(app, "lyre");
-    if (options.symlink) symlinkSync(join(app, "lyre"), executablePath);
+    const name = options.previousName ? "lyre" : "amble-desktop";
+    const executablePath = options.symlink ? join(root, "paseo") : join(app, name);
+    if (options.symlink) symlinkSync(join(app, name), executablePath);
     const args = options.args ?? ["path with spaces", "$(touch never)", "semi;colon", "*.txt"];
     const result = spawnSync(executablePath, args, {
       encoding: "utf8",
@@ -165,6 +167,13 @@ it("reports an explicit user override without injecting a duplicate", async () =
 it("resolves symlink launches and keeps the real executable intact on repeated launcher installation", async () => {
   const result = await launch({ symlink: true, rerun: true });
   expect(result.args).toEqual(["--no-sandbox", ...result.input]);
+});
+
+it("still launches by the name earlier releases saved, also through a link", async () => {
+  for (const symlink of [false, true]) {
+    const result = await launch({ previousName: true, symlink, rerun: true });
+    expect(result.args).toEqual(["--no-sandbox", ...result.input]);
+  }
 });
 
 it("does not depend on APPIMAGE being present for an extracted portable app", async () => {

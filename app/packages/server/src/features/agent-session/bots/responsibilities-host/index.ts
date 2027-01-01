@@ -432,6 +432,13 @@ export async function createBotsResponsibilitiesHost(ports: BotsResponsibilities
   return {
     service,
     tools,
+    /** Bot reset only: the host's own owner access, never an agent's. */
+    goals: {
+      open: (agentIds: ReadonlySet<string>) =>
+        service.openForAgents(ownerAccess("owner"), agentIds),
+      complete: (agentIds: ReadonlySet<string>) =>
+        service.completeForAgents(ownerAccess("owner"), agentIds),
+    },
     execute: (access: BotsOwnerAccess, request: BotResponsibilitiesRequest, signal?: AbortSignal) =>
       service.execute(adapt(access, signal), request),
     assertDelivery: (

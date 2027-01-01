@@ -3942,6 +3942,7 @@ async function assembleAmbleDaemon({
   } = await createBotsComposition({
     standingIntents: createStandingIntentsOwnerService(standingIntentStore),
     messageReactions,
+    hostMemory,
     channelBotTarget: channelBotTarget.binding,
     config,
     logger,
