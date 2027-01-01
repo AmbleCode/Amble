@@ -69,7 +69,7 @@ export function createOutputMuteController({
     }
   }
 
-  async function applyRestore(): Promise<void> {
+  async function restoreSavedOutput(): Promise<void> {
     const restore = activeRestore;
     activeRestore = null;
     appliedMuted = false;
@@ -110,7 +110,7 @@ export function createOutputMuteController({
         if (windowsWantingMute.size > 0) {
           await applyMute();
         } else {
-          await applyRestore();
+          await restoreSavedOutput();
         }
       }
     } finally {
