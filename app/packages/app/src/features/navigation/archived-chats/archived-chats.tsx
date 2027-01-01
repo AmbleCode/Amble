@@ -223,7 +223,7 @@ function ArchivedChatRow({ entry, onOpen, showWorkspace }: ArchivedChatRowProps)
 
 const styles = StyleSheet.create((theme) => ({
   container: { gap: theme.spacing[2] },
-  filters: { justifyContent: "center" },
+  filters: { alignSelf: "center" },
   statusRow: {
     flexDirection: "row",
     alignItems: "center",
