@@ -5,6 +5,17 @@ import { configuredSubscriptionCopy, type ProviderCopyConfig } from "./index.js"
 
 type ConfiguredProviders = Readonly<Record<string, ProviderCopyConfig | undefined>> | undefined;
 
+/** Folders moved aside whose provider cleanup has not run yet. */
+const keptFolders = new Set<string>();
+
+/**
+ * Whether the removal under way keeps this copy's folder, so a sign-in stored outside it, such as
+ * in the macOS Keychain, has to stay too. Answers yes once per removal.
+ */
+export function takeKeptCopyFolder(folder: string): boolean {
+  return keptFolders.delete(folder);
+}
+
 /**
  * Move the folders of subscription copies aside before they are removed, so deleting the copy
  * cannot take its sign-in and conversations with it. For a client that never told the person the
@@ -17,7 +28,10 @@ export async function keepCopyFolders(
 ): Promise<() => Promise<void>> {
   const moved: Array<[from: string, to: string]> = [];
   const restore = async () => {
-    for (const [from, to] of moved.splice(0)) await rename(to, from);
+    for (const [from, to] of moved.splice(0)) {
+      keptFolders.delete(from);
+      await rename(to, from);
+    }
   };
   try {
     for (const id of removing) {
@@ -28,6 +42,7 @@ export async function keepCopyFolders(
       try {
         await rename(folder, kept);
         moved.push([folder, kept]);
+        keptFolders.add(folder);
       } catch (error) {
         // A copy that never launched has no folder.
         if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
