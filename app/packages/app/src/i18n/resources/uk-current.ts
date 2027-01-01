@@ -442,11 +442,6 @@ export const ukCurrent = {
     terminal: {
       restoreRequiresUpdate: "Оновіть хост, щоб переглядати термінали.",
     },
-    header: {
-      actions: {
-        previews: "Попередній перегляд",
-      },
-    },
     git: {
       diff: {
         baseBranch: {

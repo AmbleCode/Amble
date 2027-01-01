@@ -36,7 +36,6 @@ export function LocalPublishPanel({
   projectName,
   active,
   providedModel,
-  embedded = false,
   onOpened,
 }: {
   serverId: string;
@@ -46,8 +45,6 @@ export function LocalPublishPanel({
   projectName: string;
   active: boolean;
   providedModel?: LocalPublishModel;
-  /** The surface around the panel already pads it. */
-  embedded?: boolean;
   onOpened?(): void;
 }) {
   const { t } = useTranslation();
