@@ -14,6 +14,7 @@ import { tmpdir } from "node:os";
 import { randomUUID } from "node:crypto";
 
 import pino from "pino";
+import { writeJsonFileAtomic } from "../atomic-file.js";
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import {
   AgentManager,
@@ -8125,6 +8126,37 @@ test("provider-side model switch survives reload and is stored on disk", async (
   expect(client.resumeOverrides.at(-1)?.model).toBe("gpt-5.4");
   const reopenedStorage = new AgentStorage(join(workdir, "agents"), logger);
   expect((await reopenedStorage.get(snapshot.id))?.config?.model).toBe("gpt-5.4");
+  removeTempDirSync(workdir);
+});
+
+test("a label patch that cannot be stored stays out of the live agent", async () => {
+  const workdir = createTempDirSync("agent-manager-rejected-patch-", { cleanup: "manual" });
+  let rejectWrites = false;
+  const storage = new AgentStorage(join(workdir, "agents"), logger, {
+    writeRecord: async (filePath, record) => {
+      if (rejectWrites) throw new Error("patch rejected");
+      await writeJsonFileAtomic(filePath, record);
+    },
+  });
+  const manager = new AgentManager({
+    clients: { codex: new TestAgentClient() },
+    registry: storage,
+    logger,
+  });
+  const { id } = await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
+    workspaceId: undefined,
+    labels: { probe: "base" },
+  });
+  await storage.flush();
+
+  rejectWrites = true;
+  await expect(manager.setLabels(id, { probe: "rejected" })).rejects.toThrow("patch rejected");
+  expect(manager.getAgent(id)?.labels.probe).toBe("base");
+
+  rejectWrites = false;
+  await manager.setLabels(id, { surface: "mobile" });
+  expect((await storage.get(id))?.labels).toEqual({ probe: "base", surface: "mobile" });
+  await manager.flushForShutdown();
   removeTempDirSync(workdir);
 });
 

@@ -233,6 +233,8 @@ export interface AgentSnapshotOptions {
   internal?: boolean;
   /** A provider switch appends its retired handle so the chat can reopen on either provider. */
   previousSessions?: StoredPersistenceHandle[];
+  /** A patch the live agent takes only if it is stored. */
+  pendingFields?: Pick<ManagedAgent, "metadata"> | Pick<ManagedAgent, "labels">;
   /** Host-only staged attention projection. Never mutate live state before commit. */
   guardedAttention?: {
     labelKey: string;
@@ -242,6 +244,11 @@ export interface AgentSnapshotOptions {
     /** Synchronous publication of committed fields, before the next queued projection. */
     committed(): void;
   };
+}
+
+/** Later than the previous update even when the clock has not moved. */
+export function nextAgentUpdatedAt(previousMs: number): Date {
+  return new Date(Math.max(Date.now(), previousMs + 1));
 }
 
 type StoredPersistenceHandle = z.infer<typeof PERSISTENCE_HANDLE_OBJECT_SCHEMA>;
@@ -561,6 +568,7 @@ export class AgentStorage {
     agentId: string,
     mutate: (existing: StoredAgentRecord | null) => StoredAgentRecord | null,
     guarded?: { assertCurrent(): void; committed(): void },
+    onStored?: () => void,
   ): Promise<void> {
     const previous = this.waitForPendingWrite(agentId);
     const next = previous.then(async () => {
@@ -574,7 +582,7 @@ export class AgentStorage {
       if (!record) {
         return undefined;
       }
-      await this.writeRecord(record, guarded);
+      await this.writeRecord(record, guarded, onStored);
       guarded?.committed();
       return undefined;
     });
@@ -592,12 +600,14 @@ export class AgentStorage {
   private async writeRecord(
     record: StoredAgentRecord,
     options?: AtomicWriteOptions,
+    onStored?: () => void,
   ): Promise<void> {
     const agentId = record.id;
     const nextPath = this.buildRecordPath(record);
     const previousPath = this.pathById.get(agentId);
 
     await this.writeRecordToDisk(nextPath, recordForDisk(record), options);
+    onStored?.();
     this.addIndexedPath(agentId, nextPath);
 
     if (previousPath && previousPath !== nextPath) {
@@ -692,6 +702,9 @@ export class AgentStorage {
       : undefined;
     guarded?.assertCurrent();
     await this.load();
+    const fields = options?.pendingFields;
+    let updatedAt: Date;
+    let published = false;
     const hasTitleOverride =
       options !== undefined && Object.prototype.hasOwnProperty.call(options, "title");
     const hasInternalOverride =
@@ -707,15 +720,31 @@ export class AgentStorage {
       : agent;
     await this.queueRecordMutation(
       agent.id,
-      (existing) =>
-        mergeStoredAgentSnapshot(projected, existing, {
+      (existing) => {
+        let snapshot = projected;
+        if (fields) {
+          updatedAt = nextAgentUpdatedAt(agent.updatedAt.getTime());
+          snapshot = { ...projected, ...fields, updatedAt };
+        }
+        return mergeStoredAgentSnapshot(snapshot, existing, {
           hasTitleOverride,
           hasInternalOverride,
           hasPreviousSessionsOverride,
           options,
-        }),
+        });
+      },
       guarded,
+      // The live agent changes inside the write queue, and only once the record is stored.
+      fields
+        ? () => {
+            Object.assign(agent, fields, { updatedAt });
+            published = true;
+          }
+        : undefined,
     );
+    if (fields && !published) {
+      throw new Error(`Agent ${agent.id} is being deleted`);
+    }
   }
 
   async setArchivedQueueIds(
