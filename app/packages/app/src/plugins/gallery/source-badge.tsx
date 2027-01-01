@@ -18,5 +18,5 @@ const styles = StyleSheet.create((theme) => ({
     backgroundColor: theme.colors.surface2,
     paddingHorizontal: theme.spacing[2],
   },
-  text: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.xs },
+  text: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
 }));
