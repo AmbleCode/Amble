@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import net from "node:net";
 
 export type HostnamesConfig = true | string[] | undefined;
