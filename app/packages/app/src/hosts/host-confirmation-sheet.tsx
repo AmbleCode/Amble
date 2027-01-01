@@ -67,7 +67,9 @@ export function HostConfirmationSheet() {
           />
         )}
         <DetailRow
-          label={t("pairing.hostConfirmation.relayLabel")}
+          label={t(
+            pending.local ? "deviceList.connect.address" : "pairing.hostConfirmation.relayLabel",
+          )}
           value={pending.relayEndpoint}
           testID="host-confirmation-relay"
         />

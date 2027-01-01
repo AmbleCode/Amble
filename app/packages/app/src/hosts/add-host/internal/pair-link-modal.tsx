@@ -21,6 +21,7 @@ import { getConnectionHelloRejection } from "@/utils/test-daemon-connection";
 import { PairingTargetTracker } from "@/components/pair-link-credentials";
 import { Button } from "@/components/ui/button";
 import { usePairLinkIntake } from "@/features/mobile-viewer/client-preview";
+import { isOwnerPairingLink } from "@/features/mobile-viewer/client-preview/pair-link-intake";
 import { useSharedChatIntake } from "@/features/conversations/workspace-share/links/index";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import type { EditingTextInputHandle } from "@/components/ui/text-input";
@@ -156,7 +157,7 @@ function PairLinkModalContent({
         return;
       }
       if (amble.intercept(raw)) return;
-      if (!raw.includes("#offer=") && !raw.startsWith("relay://") && !raw.includes("#connect=")) {
+      if (!isOwnerPairingLink(raw)) {
         setErrorMessage(t("pairing.link.errors.missingOffer"));
         return;
       }

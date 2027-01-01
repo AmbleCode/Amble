@@ -2,7 +2,8 @@
 import { useCallback, useMemo, useState } from "react";
 import UserPlus from "lucide-react-native/icons/user-plus";
 import { useTranslation } from "react-i18next";
-import { withUnistyles } from "react-native-unistyles";
+import { Text } from "react-native";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { SettingsCard, SettingsDetailRow, SettingsSection } from "@/components/settings";
 import { mutedIconColorMapping } from "@/components/ui/icon-color";
@@ -44,7 +45,6 @@ export function WaysToConnect({
 }: WaysToConnectProps) {
   const { t } = useTranslation();
   const [pairing, setPairing] = useState(false);
-  const methodRows = useConnectMethodRows();
   const openPairing = useCallback(() => {
     if (onOpenRelay) {
       onOpenRelay();
@@ -54,6 +54,7 @@ export function WaysToConnect({
   }, [onOpenRelay]);
   const closePairing = useCallback(() => setPairing(false), []);
   const vpnAvailable = useOwnVpnAvailable(serverId);
+  const methodRows = useConnectMethodRows({ withVpnAddress: !vpnAvailable });
   const [vpnOpen, setVpnOpen] = useState(false);
   const openVpn = useCallback(() => {
     if (onOpenVpn) {
@@ -75,8 +76,8 @@ export function WaysToConnect({
 
   return (
     <SettingsSection title={t("devices.waysToConnect")} link={docsLink}>
-      <SettingsCard>
-        {onAddDevice ? (
+      {onAddDevice ? (
+        <SettingsCard>
           <SettingsDetailRow
             leading={ADD_DEVICE_ICON}
             label={t("devices.addDevice.title", { defaultValue: "Add a device" })}
@@ -86,11 +87,16 @@ export function WaysToConnect({
             onPress={onAddDevice}
             testID="pair-device-add"
           />
-        ) : null}
+        </SettingsCard>
+      ) : null}
+      <Text style={styles.group}>{t("deviceList.connect.local")}</Text>
+      <SettingsCard>{methodRows.local}</SettingsCard>
+      <Text style={styles.group}>{t("deviceList.connect.remote")}</Text>
+      <SettingsCard>
         {/* Amble: the relay is part of a paid plan, so the row states that. */}
         <RelaySetupRow serverId={serverId} onPress={openPairing} testID="devices-relay" />
         <RelaySwitchRow serverId={serverId} />
-        {methodRows}
+        {methodRows.remote}
         {vpnAvailable ? <OwnVpnRow onPress={openVpn} /> : null}
       </SettingsCard>
       {vpnOpen ? (
@@ -114,3 +120,12 @@ export function WaysToConnect({
     </SettingsSection>
   );
 }
+
+const styles = StyleSheet.create((theme) => ({
+  group: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.sm,
+    marginTop: theme.spacing[3],
+    marginBottom: theme.spacing[2],
+  },
+}));
