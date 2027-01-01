@@ -16,7 +16,14 @@ import { selectHostFeature, useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import { confirmDialog } from "@/utils/confirm-dialog";
-import { createInstanceId, newInstanceConfig, readRemovalCopy, type NewInstance } from "./instance";
+import {
+  createCustomCommandId,
+  createInstanceId,
+  newCustomCommandConfig,
+  newInstanceConfig,
+  readRemovalCopy,
+  type NewInstance,
+} from "./instance";
 import { createProviderSettingsWriter, type ProviderSettingsWriter } from "./instance-settings";
 
 export type ProviderEntry = NonNullable<ReturnType<typeof useProvidersSnapshot>["entries"]>[number];
@@ -41,6 +48,8 @@ export interface ProviderConfigActions {
   addFromCatalog: (entry: AcpProviderCatalogItem) => Promise<boolean>;
   /** Adds another instance of a registered provider under an ID no provider holds. */
   addInstance: (instance: NewInstance) => { providerId: string; added: Promise<boolean> };
+  /** Adds an ACP agent started by a command the user typed; resolves its ID, or null. */
+  addCustomCommand: (name: string, command: string[]) => Promise<string | null>;
 }
 
 /** Writes a provider's Enabled flag, adds catalog providers and removes config-owned ones. */
@@ -169,6 +178,24 @@ export function useProviderConfigActions(serverId: string): ProviderConfigAction
     [add, config, entries],
   );
 
+  const addCustomCommand = useCallback(
+    async (name: string, command: string[]) => {
+      const providerId = createCustomCommandId(
+        name,
+        [
+          ...(entries ?? []).map((entry) => entry.provider),
+          ...Object.keys(config?.providers ?? {}),
+        ],
+        getAcpProviderCatalog().map((entry) => entry.id),
+      );
+      const added = await add(providerId, () => ({
+        providers: { [providerId]: newCustomCommandConfig(name, command) },
+      }));
+      return added ? providerId : null;
+    },
+    [add, config, entries],
+  );
+
   return {
     togglingProviderId,
     setEnabled,
@@ -178,6 +205,7 @@ export function useProviderConfigActions(serverId: string): ProviderConfigAction
     addingProviderId,
     addFromCatalog,
     addInstance,
+    addCustomCommand,
   };
 }
 

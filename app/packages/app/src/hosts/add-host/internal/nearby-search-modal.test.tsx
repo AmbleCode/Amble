@@ -42,7 +42,10 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHosts: () => [],
   useHostMutations: () => ({ enrollHost: fixture.save }),
 }));
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock("react-i18next", () => ({
+  initReactI18next: { type: "3rdParty", init: () => {} },
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
 vi.mock("@/components/adaptive-modal-sheet", () => ({
   AdaptiveModalSheet: ({
     children,

@@ -176,6 +176,16 @@ async function withDeadline<T>(
   }
 }
 
+function wholeEnv(
+  ambient: NodeJS.ProcessEnv,
+  configured: Record<string, string> | undefined,
+): Record<string, string> {
+  const result: Record<string, string> = {};
+  for (const [name, value] of Object.entries(ambient))
+    if (value !== undefined) result[name] = value;
+  return { ...result, ...configured };
+}
+
 function createTransport({ config, cwd, env, wrap, unrestricted }: ConnectMcpServerInput) {
   if (config.type === "stdio") {
     const launch = applyLaunchWrap({ command: config.command, args: config.args ?? [] }, wrap);
@@ -184,7 +194,7 @@ function createTransport({ config, cwd, env, wrap, unrestricted }: ConnectMcpSer
       args: launch.args,
       cwd,
       // AMBLE: stdio servers get a filtered environment (features/safety/mcp-network-admission).
-      env: unrestricted ? { ...env, ...config.env } : filterMcpStdioEnv(env, config.env),
+      env: unrestricted ? wholeEnv(env, config.env) : filterMcpStdioEnv(env, config.env),
       stderr: "ignore",
     });
   }

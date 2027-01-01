@@ -46,7 +46,10 @@ vi.mock("@/utils/test-daemon-connection", () => ({
       : null,
 }));
 vi.mock("@/constants/layout", () => ({ useIsCompactFormFactor: () => false }));
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock("react-i18next", () => ({
+  initReactI18next: { type: "3rdParty", init: () => {} },
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
 vi.mock("@/components/ui/button", () => ({
   Button: ({
     children,

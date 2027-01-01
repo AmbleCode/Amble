@@ -20,6 +20,7 @@ import {
   type BotConnectionContentResult,
   type BotConnectionMonitorEffect,
 } from "@getpaseo/protocol/bot-connections";
+import type { McpNetworkPolicy } from "../../../safety/mcp-network-admission/index.js";
 
 export type BotsConnectionsCode =
   | "BOT_CONNECTIONS_DENIED"
@@ -213,6 +214,7 @@ export interface BotsConnectionsPorts {
     check: () => void,
     signal: AbortSignal,
     authorize?: () => Promise<void | BotsConnectionMonitorSourceGuard>,
+    network?: McpNetworkPolicy,
   ) => Promise<{
     tools: Array<{
       name: string;
@@ -231,6 +233,7 @@ export interface BotsConnectionsPorts {
     check: () => void,
     signal: AbortSignal,
     authorize?: () => Promise<void | BotsConnectionMonitorSourceGuard>,
+    network?: McpNetworkPolicy,
   ) => Promise<BotConnectionContentResult>;
   readResource?: (
     config: McpServerConfig,

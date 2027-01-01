@@ -1,7 +1,13 @@
 import { createServer, type Server } from "node:http";
 import { timingSafeEqual } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
-import { guardedFetch, McpOauthNetworkError, type GuardedFetch } from "./network.js";
+import {
+  guardedFetch,
+  McpOauthNetworkError,
+  needsOwnerApproval,
+  type GuardedFetch,
+  type Resolver,
+} from "./network.js";
 import {
   buildAuthorizationUrl,
   discoverAuthorizationServer,
@@ -41,6 +47,8 @@ export interface McpOauthServiceDeps {
   /** Opens the authorization URL in a browser on the host computer. */
   openUrl(url: string): Promise<void>;
   fetch?: GuardedFetch;
+  /** Injected in tests. Resolves a typed server name to see whether it is on this network. */
+  resolve?: Resolver;
   now?: () => number;
   flowLifetimeMs?: number;
   /** Injected in tests. Resolves early when the signal aborts. */
@@ -74,6 +82,11 @@ export interface McpOauthStartInput {
   callbackPort?: number;
   /** Use the client this host kept for the name, in memory or in its token record. */
   reuseClient?: boolean;
+  /**
+   * The owner saw the warning for this server's private or http address and chose to continue.
+   * Without it such a start fails with `MCP_OAUTH_PRIVATE_ADDRESS`.
+   */
+  allowPrivateAddress?: boolean;
 }
 
 /** Ports below this need elevated rights on some systems and are not offered. */
@@ -150,6 +163,12 @@ export class McpOauthService {
     return this.flows.get(flow.name) === flow && this.epochIs(flow.name, flow.epoch);
   }
 
+  /** Requests for a sign-in the owner approved also accept that one origin. */
+  private fetchFor(ownerOrigin: string | undefined): GuardedFetch {
+    if (!ownerOrigin) return this.fetch;
+    return (url, options) => this.fetch(url, { ...options, ownerOrigin });
+  }
+
   /** Starts sign-in and returns once the host browser was asked to open. */
   async start(input: McpOauthStartInput): Promise<McpOauthStatus> {
     const epoch = this.bump(input.name);
@@ -163,7 +182,13 @@ export class McpOauthService {
         (!Number.isInteger(port) || port < MIN_CALLBACK_PORT || port > 65_535)
       )
         throw new McpOauthError("MCP_OAUTH_PORT_INVALID");
-      const metadata = await discoverAuthorizationServer(input.serverUrl, this.fetch);
+      const inward = await needsOwnerApproval(input.serverUrl, this.deps.resolve);
+      // Not kept as an outcome: the client asks the owner and starts again.
+      if (inward && !input.allowPrivateAddress)
+        return { state: "failed", code: "MCP_OAUTH_PRIVATE_ADDRESS" };
+      const ownerOrigin = inward ? new URL(input.serverUrl).origin : undefined;
+      const fetch = this.fetchFor(ownerOrigin);
+      const metadata = await discoverAuthorizationServer(input.serverUrl, fetch, ownerOrigin);
       if (!this.epochIs(input.name, epoch)) return this.status(input.name);
       const typed = input.client ?? (input.reuseClient ? await this.keptClient(input) : undefined);
       if (input.reuseClient && !typed) throw new McpOauthError("MCP_OAUTH_CLIENT_REQUIRED");
@@ -178,7 +203,7 @@ export class McpOauthService {
         state,
         port,
         prepare: async (redirectUri) => {
-          const client = typed ?? (await registerClient(metadata, redirectUri, this.fetch));
+          const client = typed ?? (await registerClient(metadata, redirectUri, fetch));
           return {
             client,
             url: buildAuthorizationUrl({
@@ -200,11 +225,12 @@ export class McpOauthService {
             verifier,
             redirectUri,
             resource: input.serverUrl,
-            fetch: this.fetch,
+            fetch,
             now: this.now(),
           });
           return {
             serverUrl: input.serverUrl,
+            ...(ownerOrigin ? { ownerOrigin } : {}),
             tokenEndpoint: metadata.tokenEndpoint,
             clientId: client.clientId,
             ...(client.clientSecret ? { clientSecret: client.clientSecret } : {}),
@@ -619,14 +645,16 @@ export class McpOauthService {
         const current = record;
         const epoch = this.epoch(name);
         const renew = current.grant === "device" ? refreshDeviceRecord : refreshRecord;
-        pending = renew(current, this.fetch, this.now()).then(async (next) => {
-          // A disconnect or registry edit retired this record while the refresh was in flight.
-          if (!this.epochIs(name, epoch)) throw new McpOauthError("MCP_OAUTH_TOKEN_FAILED");
-          await this.deps.store.set(name, next);
-          this.refreshFailed.delete(name);
-          this.notify();
-          return next;
-        });
+        pending = renew(current, this.fetchFor(current.ownerOrigin), this.now()).then(
+          async (next) => {
+            // A disconnect or registry edit retired this record while the refresh was in flight.
+            if (!this.epochIs(name, epoch)) throw new McpOauthError("MCP_OAUTH_TOKEN_FAILED");
+            await this.deps.store.set(name, next);
+            this.refreshFailed.delete(name);
+            this.notify();
+            return next;
+          },
+        );
         this.refreshing.set(name, pending);
         const clear = () => this.refreshing.delete(name);
         pending.then(clear, clear);

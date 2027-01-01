@@ -62,6 +62,8 @@ export interface DesktopDialogAskOptions {
   cancelLabel?: string;
   kind?: "info" | "warning" | "error";
   defaultCancel?: boolean;
+  /** One button: a message to read, not a choice. */
+  acknowledge?: boolean;
 }
 
 export interface DesktopDialogOpenOptions {

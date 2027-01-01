@@ -262,6 +262,7 @@ describe("settings order and grouping", () => {
       "Projects",
       "Containers",
       "AI & Agents",
+      "Agent profiles",
       "Tools & prompts",
       "Terminals",
       "Connections",

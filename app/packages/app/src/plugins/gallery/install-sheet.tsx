@@ -22,7 +22,7 @@ import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useHostRuntimeClient, useHosts } from "@/runtime/host-runtime";
 import { pluginDisplayName } from "@/plugins/plugin-list";
 import { listingAuthor, listingSource, listingText, listingVersion } from "./listing";
-import { communitySubject } from "./community/community-tab";
+import { communitySubject } from "./community/community-row";
 import type { CommunityPlugin } from "./community/discovery";
 import { dismissFailedOperation, installPlugin, usePluginOperation } from "./operations";
 
