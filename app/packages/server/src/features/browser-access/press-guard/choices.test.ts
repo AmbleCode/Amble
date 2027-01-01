@@ -134,10 +134,25 @@ describe("what the owner chose to be asked about", () => {
     await expectNoCard(click);
 
     seen = probe({ label: "Place order", control: "button" });
-    await expectCard(click);
+    const held = check(click);
+    await expect.poll(() => cards.length, { timeout: 10_000 }).toBe(1);
+    const card = cards.shift()!;
+    expect(prompts.answerForParent(AGENT, card.id, "once")).toBeNull();
+    prompts.respond(AGENT, card.id, { behavior: "deny" }, { owner: true });
+    expect(await held).toMatchObject({ ok: false });
     // A saved card was filled in: the press on the checkout is held whatever it says.
     seen = probe({ label: "Continue", control: "button", pays: true });
     await expectCard(click);
+
+    for (const label of ["Submit order", "Submit payment", "Send payment", "Submit donation"]) {
+      seen = probe({ label, control: "button" });
+      await expectCard(click);
+    }
+    // A button on a page that takes a payment, even one that reads as sending.
+    seen = probe({ label: "Send", control: "button", pays: true });
+    await expectCard(click);
+    seen = probe({ label: "Remove item", control: "button", pays: true });
+    await expectNoCard(click);
 
     await book.setPayments("off");
     await expectNoCard(click);

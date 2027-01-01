@@ -3940,6 +3940,7 @@ async function assembleAmbleDaemon({
     disposeBotsParity,
     ownerSharedPrompt,
   } = await createBotsComposition({
+    asksPayments: () => pressGuardBook.payments === "ask",
     standingIntents: createStandingIntentsOwnerService(standingIntentStore),
     messageReactions,
     channelBotTarget: channelBotTarget.binding,

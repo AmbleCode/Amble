@@ -546,6 +546,17 @@ export function wordKind(label: string): WordKind | null {
 }
 
 /**
+ * Words that send an order, a payment or a donation ("Submit order"), which `wordKind` reads as
+ * sending. Only Amble permissions off asks this: with them on, sending is asked about anyway.
+ */
+export function sendsPayment(label: string): boolean {
+  return (
+    wordKind(label) === "send" &&
+    /(?<![\p{L}\p{N}])(?:orders?|payments?|donations?)(?![\p{L}\p{N}])/iu.test(label)
+  );
+}
+
+/**
  * Whether a press is held, and as what. A click in a field only puts the keys there. Past that: a
  * control whose words say it buys, sends or deletes; a key outside any field, which a page may treat
  * as a command; a button or a form sent in on a page that takes a payment; a form or a box whose

@@ -20,7 +20,7 @@ export interface ParentAnswersDependencies {
   enabled(): boolean;
   /** Whether agents are kept from writing the labels that say who started whom. */
   lineageProtected(): boolean;
-  prompts: Pick<PressPrompts, "isOpen" | "answerForParent">;
+  prompts: Pick<PressPrompts, "isOpen" | "ownerOnly" | "answerForParent">;
   agent(agentId: string): { labels?: Record<string, string>; title?: string | null } | null;
   savedLabels(agentId: string): Promise<Record<string, string> | undefined>;
   isSharedChat(agentId: string): boolean;
@@ -73,7 +73,8 @@ export function createParentAnswers(deps: ParentAnswersDependencies): HostPrompt
 
   return {
     async access(callerAgentId, agentId, requestId) {
-      return (await mayAnswer(callerAgentId, agentId, requestId))
+      return !deps.prompts.ownerOnly(agentId, requestId) &&
+        (await mayAnswer(callerAgentId, agentId, requestId))
         ? "parent-may-answer"
         : "owner-only";
     },
@@ -86,7 +87,10 @@ export function createParentAnswers(deps: ParentAnswersDependencies): HostPrompt
           "An agent can answer only with once, session or deny. Only the owner can choose Always allow.",
         );
       // In a shared chat only the Owner's own client can allow anything.
-      if (choice !== "deny" && deps.isSharedChat(agentId))
+      if (
+        choice !== "deny" &&
+        (deps.isSharedChat(agentId) || deps.prompts.ownerOnly(agentId, requestId))
+      )
         throw new PaseoToolInputError(OWNER_ONLY_ANSWER);
       const answered = deps.prompts.answerForParent(agentId, requestId, choice);
       if (!answered)

@@ -263,6 +263,8 @@ import {
 } from "../../../safety/amble-permissions/index.js";
 
 export interface BotsCompositionInput {
+  /** The owner's Payments choice for the browser, which a Bot's payment click follows too. */
+  asksPayments?(): boolean;
   /** The owner's view of standing intents (list and cancel), when the host keeps the store. */
   standingIntents?: StandingIntentsOwnerService;
   config: PaseoDaemonConfig;
@@ -1575,6 +1577,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   // the Owner chose. Every decision is recorded before it takes effect.
   const botsComputerHost = createBotsComputerHost({
     policy: botsComputerPolicy.port,
+    asksPayments: input.asksPayments,
     protectedPorts: listenPorts(config.listen),
     shadow: botsAutoReviewShadow.observer,
     autoReview: botsAutoReviewAct,

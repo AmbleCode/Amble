@@ -26,10 +26,12 @@ Off sets aside, per gate:
 
 Not set aside (owner decision for 0.2.10): a browser press that pays or orders still asks, as it
 does with the switch on, while the saved Payments setting is "Ask". That is a click, key, drop or
-choice on a Pay or Place order control, a button or form sent on a page that takes a payment (a
-checkout filled from the vault included), an unreadable press on such a page, and a Bot computer
-click read as paying. No agent can click in Amble while a Bot's payment card waits. Typing, scripts,
-uploads, connector tools, commands and desktop control that spend money are not asked about.
+choice on a Pay or Place order control (words such as "Submit order" included), a button or form sent
+on a page that takes a payment (a checkout filled from the vault included), an unreadable press on
+such a page, and a Bot computer click whose words pay or order. A parent agent cannot allow the
+browser card, and no agent can click in Amble or by remote desktop while a Bot's card waits. Typing,
+scripts, uploads, connector tools, commands and desktop control that spend money are not asked about,
+and a command can answer a card as the owner would.
 
 Not set aside, because it limits what someone else can do: shared chats, limited devices, team
 members, and any chat such a sender, a chat app or a connected service has written into

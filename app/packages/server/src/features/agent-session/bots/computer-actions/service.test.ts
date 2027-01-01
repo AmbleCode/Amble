@@ -14,7 +14,9 @@ const target: BotsComputerTarget = {
   dotId: "dot",
   workspaceId: "workspace",
 };
-function fixture(options: Partial<Pick<BotsComputerPorts, "audit" | "policy">> = {}) {
+function fixture(
+  options: Partial<Pick<BotsComputerPorts, "audit" | "policy" | "asksPayments">> = {},
+) {
   let state: BotsComputerState | null = null;
   let authorized = true;
   let authorizationHook: (() => Promise<void>) | null = null;
@@ -94,6 +96,7 @@ function fixture(options: Partial<Pick<BotsComputerPorts, "audit" | "policy">> =
     browserEnabled: () => enabled,
     audit: options.audit,
     policy: options.policy,
+    asksPayments: options.asksPayments,
     scope: async (_access, id) =>
       id === "agent" ? { dotId: "dot", bindingRevision, workspaceId, cwd: "/allowed" } : null,
     persistence: {
@@ -558,7 +561,9 @@ describe("with Amble permissions off", () => {
         expiresAt: 2000,
         answers: ["once" as const],
       }));
+      let payments = true;
       const test = fixture({
+        asksPayments: () => payments,
         policy: {
           get: async () => basicComputerPolicy([]),
           preview,
@@ -576,12 +581,16 @@ describe("with Amble permissions off", () => {
           snapshotId: snapshotId!,
         });
       };
-      await press('- button "Send" [ref=@e1]');
+      for (const label of ["Send", "Track order", "View plan", "Order history"])
+        await press(`- button "${label}" [ref=@e1]`);
       expect(preview).not.toHaveBeenCalled();
-      await expect(press('- button "Place order" [ref=@e1]')).rejects.toMatchObject({
-        code: "BOT_COMPUTER_APPROVAL_REQUIRED",
-      });
+      for (const label of ["Place order", "Pay now", "Submit order", "Send payment"])
+        await expect(press(`- button "${label}" [ref=@e1]`)).rejects.toMatchObject({
+          code: "BOT_COMPUTER_APPROVAL_REQUIRED",
+        });
       expect(preview).toHaveBeenCalledWith(expect.objectContaining({ kind: "pay" }));
+      payments = false;
+      await press('- button "Place order" [ref=@e1]');
     } finally {
       setAmbleGatesOff(null);
     }

@@ -230,6 +230,15 @@ describe("with Amble permissions off", () => {
       await h.service.decide("a2", "approve");
       expect(h.applied).toEqual(["a1", "a2"]);
       expect(h.service.hasPendingPayment()).toBe(false);
+      // With them on, a waiting payment card blocks nothing it did not before.
+      setAmbleGatesOff(async () => false);
+      await h.service.prepare({
+        ...input,
+        kind: "computer_action",
+        actionKind: "pay",
+        stamp: "r2",
+      });
+      expect(h.service.hasPendingPayment()).toBe(false);
     } finally {
       setAmbleGatesOff(null);
     }

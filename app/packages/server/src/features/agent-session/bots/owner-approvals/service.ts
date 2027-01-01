@@ -112,6 +112,9 @@ export class OwnerApprovalService {
   private readonly pending = new Map<string, OwnerApprovalRecord>();
   private readonly settled: Settled[] = [];
 
+  /** Payment cards Amble permissions off left to the owner. */
+  private readonly keptPayments = new Set<string>();
+
   constructor(private readonly ports: OwnerApprovalPorts) {}
 
   private now() {
@@ -137,6 +140,7 @@ export class OwnerApprovalService {
 
   private settle(record: OwnerApprovalRecord, outcome: Settled["outcome"]) {
     this.pending.delete(record.id);
+    this.keptPayments.delete(record.id);
     this.settled.push({ id: record.id, preparedBy: record.preparedBy, outcome });
     if (this.settled.length > MAX_SETTLED) this.settled.shift();
   }
@@ -150,11 +154,14 @@ export class OwnerApprovalService {
     }
   }
 
-  /** True while a payment card waits: no agent may click in Amble meanwhile, to answer it. */
+  /**
+   * True while a payment card Amble permissions off left to the owner waits: no agent may click in
+   * Amble meanwhile, to answer it. With them on, nothing here counts.
+   */
   hasPendingPayment(): boolean {
     const now = this.now();
     return [...this.pending.values()].some(
-      (record) => record.actionKind === "pay" && record.expiresAt > now,
+      (record) => this.keptPayments.has(record.id) && record.expiresAt > now,
     );
   }
 
@@ -205,8 +212,10 @@ export class OwnerApprovalService {
     await this.note(record, "prepared").catch(() => undefined);
     // Amble permissions off: the change is applied at once, except a payment, which stays the
     // owner's to approve. A failure leaves its outcome to read.
-    if (record.actionKind !== "pay" && (await ambleGatesOff(input.preparedBy)))
-      await this.decide(record.id, "approve").catch(() => undefined);
+    if (await ambleGatesOff(input.preparedBy)) {
+      if (record.actionKind === "pay") this.keptPayments.add(record.id);
+      else await this.decide(record.id, "approve").catch(() => undefined);
+    }
     return record;
   }
 
