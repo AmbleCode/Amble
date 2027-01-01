@@ -846,6 +846,7 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
           ended: null,
         };
         store.addMember(record, choice.name, choice.alive);
+        if (choice.limitKey) limitKeys.set(record.id, choice.limitKey);
         host.markPendingPermissions(agentId);
         return {
           shareId: record.id,
@@ -864,6 +865,7 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
       if (store.memberName(shareId) === undefined) return;
       await end(shareId, "revoked");
       store.removeMember(shareId);
+      limitKeys.delete(shareId);
     },
 
     // ---- Guests ---------------------------------------------------------------------------
