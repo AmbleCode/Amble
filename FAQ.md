@@ -87,10 +87,11 @@ library. Hosted services record what they need to run and to apply plan limits.
 
 ## Is it safe to let agents run on my computer?
 
-Treat an agent like a person with access to your account on that computer. Amble asks for
-permission where the agent supports it, but it does not sandbox agents, plugins, extensions or
-project scripts. Install and run only what you trust, and read the [security policy](SECURITY.md)
-before you expose your computer to a network.
+Treat an agent like a person with access to your account on that computer. The agent's own
+permission prompts depend on the agent and its mode. Amble's own extra checks, its approval cards
+and limits, are off by default; turn them on under Settings > Permissions. Amble does not sandbox
+plugins, extensions or project scripts. Install and run only what you trust, and read the
+[security policy](SECURITY.md) before you expose your computer to a network.
 
 ## Which agents can I use?
 
