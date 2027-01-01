@@ -2255,7 +2255,7 @@ export const ptBR: TranslationResources = {
     waysToConnect: "Formas de conexão",
     addDevice: {
       title: "Adicionar um dispositivo",
-      hint: "Escolha Acesso total ou apenas apps compartilhados e envie um convite.",
+      hint: "Escolha o que ele pode fazer e envie um convite.",
     },
     docs: "Docs",
     docsAccessibility: "Abrir documentação de conectividade",

@@ -2246,7 +2246,7 @@ export const ja: TranslationResources = {
     waysToConnect: "接続方法",
     addDevice: {
       title: "デバイスを追加",
-      hint: "フルアクセスか共有アプリのみを選び、招待を送ります。",
+      hint: "できることを選んでから、招待を送ります。",
     },
     docs: "ドキュメント",
     docsAccessibility: "接続のドキュメントを開く",

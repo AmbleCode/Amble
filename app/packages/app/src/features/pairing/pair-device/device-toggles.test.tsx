@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { i18n } from "@/i18n/i18next";
 import { ConnectedDevicesView } from "@/devices";
 import { FULL_ACCESS_PERMISSIONS } from "@/devices/scope-summary";
-import { useAccessTemplates, VIEWER_PERMISSIONS } from "@/stores/access-templates-store";
+import { useAccessTemplates, COLLABORATOR_PERMISSIONS } from "@/stores/access-templates-store";
 import { toggleStates, toggleSummary, withToggle } from "./device-toggles";
 import { RemotePairDeviceAccessSection } from "./remote-management";
 
@@ -349,19 +349,19 @@ describe("access templates (access-template-picker.tsx + access-editor.tsx)", ()
     return view;
   }
 
-  it("applies the built-in Viewer template to the draft and saves exactly its permissions", async () => {
+  it("applies the built-in Collaborator template to the draft and saves exactly its permissions", async () => {
     const view = await openIpadEditor();
     expect(view.getByTestId("permission-chip-workspace").textContent).toContain("Edit");
-    fireEvent.click(view.getAllByRole("button", { name: "Viewer" })[0]!);
+    fireEvent.click(view.getAllByRole("button", { name: "Collaborator" })[0]!);
     expect(view.getByTestId("permission-chip-workspace").textContent).not.toContain("Edit");
-    expect(view.getByTestId("permission-chip-settings").textContent).toContain("View");
+    expect(view.queryByTestId("permission-chip-settings")).toBeNull();
     fireEvent.click(view.getByRole("button", { name: "Save changes" }));
     await waitFor(() =>
       expect(fixture.manage).toHaveBeenCalledWith({
         serverId: "pc",
         action: "set-permissions",
         principalId: "ipad",
-        permissions: [...VIEWER_PERMISSIONS],
+        permissions: [...COLLABORATOR_PERMISSIONS],
       }),
     );
   });
@@ -384,14 +384,14 @@ describe("access templates (access-template-picker.tsx + access-editor.tsx)", ()
     const view = renderPage();
     await openRow(view, "ipad");
     expect(view.queryByRole("button", { name: "Save changes" })).toBeNull();
-    fireEvent.click(view.getAllByRole("button", { name: "Viewer" })[0]!);
+    fireEvent.click(view.getAllByRole("button", { name: "Collaborator" })[0]!);
     fireEvent.click(view.getByRole("button", { name: "Save changes" }));
     await waitFor(() =>
       expect(fixture.manage).toHaveBeenCalledWith({
         serverId: "pc",
         action: "set-permissions",
         principalId: "ipad",
-        permissions: [...VIEWER_PERMISSIONS],
+        permissions: [...COLLABORATOR_PERMISSIONS],
       }),
     );
   });

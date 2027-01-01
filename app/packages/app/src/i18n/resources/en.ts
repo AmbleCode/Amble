@@ -2248,7 +2248,7 @@ export const en = {
     waysToConnect: "Ways to connect",
     addDevice: {
       title: "Add a device",
-      hint: "Choose Full Access or shared apps only, then send an invitation.",
+      hint: "Choose what it can do, then send an invitation.",
     },
     docs: "Docs",
     docsAccessibility: "Open connectivity documentation",
