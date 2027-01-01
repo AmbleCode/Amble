@@ -2,7 +2,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import Download from "lucide-react-native/icons/download";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
@@ -17,7 +17,12 @@ import {
 import { useMarkdownParserReady } from "@/components/markdown/parser-ready";
 import { MarkdownRenderer } from "@/components/markdown/renderer";
 import { PAGE_LAYOUT_WIDE_MAX_WIDTH } from "@/components/page-layout";
-import { SettingsBackLink, SettingsCard, SettingsSection } from "@/components/settings";
+import {
+  SettingsBackLink,
+  SettingsCard,
+  SettingsRow,
+  SettingsSection,
+} from "@/components/settings";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { foregroundIconColorMapping } from "@/components/ui/icon-color";
@@ -168,7 +173,7 @@ function replacePlugin(plugins: PluginListItem[] | undefined, updated: PluginLis
  * version Amble has already reviewed; it never picks a version. Hidden for local and explicit
  * sources and on hosts that predate it.
  */
-function AutoUpdateSwitch({ serverId, plugin }: { serverId: string; plugin: PluginListItem }) {
+function useAutoUpdateSwitch(serverId: string, plugin: PluginListItem) {
   const { t } = useTranslation();
   const toast = useToast();
   const queryClient = useQueryClient();
@@ -200,9 +205,9 @@ function AutoUpdateSwitch({ serverId, plugin }: { serverId: string; plugin: Plug
   );
   if (!supported || !registryBacked) return null;
   const label = t("settings.plugins.gallery.actions.autoUpdate");
-  return (
-    <View style={styles.autoUpdate}>
-      <Text style={styles.autoUpdateLabel}>{label}</Text>
+  return {
+    label,
+    control: (
       <Switch
         value={plugin.trusted === true}
         onValueChange={change}
@@ -210,25 +215,33 @@ function AutoUpdateSwitch({ serverId, plugin }: { serverId: string; plugin: Plug
         accessibilityLabel={`${pluginDisplayName(plugin)}: ${label}`}
         testID="plugin-auto-update"
       />
-    </View>
-  );
+    ),
+  };
 }
 
-function InstalledControls({
+/**
+ * The installed plugin's name and what can be done with it. Every switch is named. On a narrow
+ * page the switches move into rows below the name, which otherwise has no room left.
+ */
+function InstalledHeader({
   serverId,
   plugin,
   listing,
+  children,
+  stacked,
   onRemoved,
-  includeMenu = true,
 }: {
   serverId: string;
   plugin: PluginListItem;
   listing?: PluginListing;
+  /** The tile, name and publisher. */
+  children: ReactNode;
+  stacked: boolean;
   onRemoved(): void;
-  includeMenu?: boolean;
 }) {
   const { t } = useTranslation();
   const actions = usePluginActions(serverId);
+  const autoUpdate = useAutoUpdateSwitch(serverId, plugin);
   const name = pluginDisplayName(plugin);
   const pendingAction =
     actions.pending?.pluginId === plugin.id ? actions.pending.action : undefined;
@@ -243,28 +256,67 @@ function InstalledControls({
     [actions, onRemoved, plugin],
   );
   const onAction = useCallback((action: PluginAction) => void act(action), [act]);
+  const enabledLabel = t("settings.providers.detail.enabled");
+  const enabledSwitch = (
+    <Switch
+      value={plugin.enabled}
+      onValueChange={toggle}
+      disabled={pendingAction !== undefined}
+      accessibilityLabel={`${name}: ${t(
+        plugin.enabled ? "settings.plugins.actions.disable" : "settings.plugins.actions.enable",
+      )}`}
+    />
+  );
+  const menu = (
+    <PluginActionsMenu
+      serverId={serverId}
+      plugin={plugin}
+      listing={listing}
+      repositoryUrl={listing?.repository.url}
+      pendingAction={pendingAction}
+      onAction={onAction}
+    />
+  );
+
+  if (stacked) {
+    return (
+      <View style={styles.stackedHeader}>
+        <View style={styles.titleRow}>
+          <View style={styles.heroIdentity}>{children}</View>
+          {menu}
+        </View>
+        <UpdateButton serverId={serverId} plugin={plugin} />
+        <SettingsCard testID="plugin-page-switches">
+          <SettingsRow key="enabled" label={enabledLabel}>
+            {enabledSwitch}
+          </SettingsRow>
+          {autoUpdate ? (
+            <SettingsRow key="auto-update" label={autoUpdate.label}>
+              {autoUpdate.control}
+            </SettingsRow>
+          ) : null}
+        </SettingsCard>
+      </View>
+    );
+  }
+
   return (
-    <View style={styles.controls}>
-      <UpdateButton serverId={serverId} plugin={plugin} />
-      <AutoUpdateSwitch serverId={serverId} plugin={plugin} />
-      <Switch
-        value={plugin.enabled}
-        onValueChange={toggle}
-        disabled={pendingAction !== undefined}
-        accessibilityLabel={`${name}: ${t(
-          plugin.enabled ? "settings.plugins.actions.disable" : "settings.plugins.actions.enable",
-        )}`}
-      />
-      {includeMenu ? (
-        <PluginActionsMenu
-          serverId={serverId}
-          plugin={plugin}
-          listing={listing}
-          repositoryUrl={listing?.repository.url}
-          pendingAction={pendingAction}
-          onAction={onAction}
-        />
-      ) : null}
+    <View style={styles.heroHeader}>
+      <View style={styles.heroIdentity}>{children}</View>
+      <View style={styles.controls}>
+        <UpdateButton serverId={serverId} plugin={plugin} />
+        {autoUpdate ? (
+          <View style={styles.labelledSwitch}>
+            <Text style={styles.switchLabel}>{autoUpdate.label}</Text>
+            {autoUpdate.control}
+          </View>
+        ) : null}
+        <View style={styles.labelledSwitch}>
+          <Text style={styles.switchLabel}>{enabledLabel}</Text>
+          {enabledSwitch}
+        </View>
+        {menu}
+      </View>
     </View>
   );
 }
@@ -343,34 +395,19 @@ function failedUpdateError(
   return failedError(operation);
 }
 
-function HeaderActionRow({
+function ListingActionRow({
   serverId,
-  plugin,
   listing,
   displayName,
   installOperation,
   onInstall,
-  onRemoved,
 }: {
   serverId: string;
-  plugin?: PluginListItem;
-  listing?: PluginListing;
+  listing: PluginListing;
   displayName: string;
   installOperation: PluginOperation | undefined;
   onInstall(listing: PluginListing): void;
-  onRemoved(): void;
 }) {
-  if (plugin) {
-    return (
-      <InstalledControls
-        serverId={serverId}
-        plugin={plugin}
-        listing={listing}
-        onRemoved={onRemoved}
-      />
-    );
-  }
-  if (!listing) return null;
   return (
     <View style={styles.installRow}>
       <ListingInstallControl
@@ -603,6 +640,34 @@ function UnlistedPluginView({
   onRemoved(): void;
 }) {
   const { t } = useTranslation();
+  const identity = (
+    <View style={styles.identityHeader}>
+      <PluginTile
+        name={model.name}
+        icon={hostIcon(plugin?.icon)}
+        installedId={plugin?.id}
+        size="lg"
+      />
+      <View style={styles.identity}>
+        <View style={styles.nameRow}>
+          <Text style={styles.name} numberOfLines={2} testID="plugin-page-name">
+            {model.name}
+          </Text>
+          {plugin?.required ? (
+            <StatusBadge label={t("settings.plugins.status.required")} variant="muted" size="xs" />
+          ) : null}
+          {plugin && model.error ? (
+            <StatusBadge label={t("settings.plugins.status.failed")} variant="error" size="xs" />
+          ) : null}
+        </View>
+        {plugin && plugin.name && plugin.name !== plugin.id ? (
+          <Text style={styles.subline} numberOfLines={1}>
+            {plugin.id}
+          </Text>
+        ) : null}
+      </View>
+    </View>
+  );
   return (
     <View>
       {compact ? null : (
@@ -610,39 +675,20 @@ function UnlistedPluginView({
           <SettingsBackLink label={t("settings.plugins.screens.backToPlugins")} onPress={onBack} />
         </View>
       )}
-      <View style={styles.localHeader}>
-        <PluginTile
-          name={model.name}
-          icon={hostIcon(plugin?.icon)}
-          installedId={plugin?.id}
-          size="lg"
-        />
-        <View style={styles.identity}>
-          <View style={styles.nameRow}>
-            <Text style={styles.name} numberOfLines={1} testID="plugin-page-name">
-              {model.name}
-            </Text>
-            {plugin?.required ? (
-              <StatusBadge
-                label={t("settings.plugins.status.required")}
-                variant="muted"
-                size="xs"
-              />
-            ) : null}
-            {plugin && model.error ? (
-              <StatusBadge label={t("settings.plugins.status.failed")} variant="error" size="xs" />
-            ) : null}
-          </View>
-          {plugin && plugin.name && plugin.name !== plugin.id ? (
-            <Text style={styles.subline} numberOfLines={1}>
-              {plugin.id}
-            </Text>
-          ) : null}
+      {plugin ? (
+        <InstalledHeader
+          serverId={serverId}
+          plugin={plugin}
+          stacked={compact}
+          onRemoved={onRemoved}
+        >
+          {identity}
+        </InstalledHeader>
+      ) : (
+        <View style={styles.heroHeader}>
+          <View style={styles.heroIdentity}>{identity}</View>
         </View>
-        {plugin ? (
-          <InstalledControls serverId={serverId} plugin={plugin} onRemoved={onRemoved} />
-        ) : null}
-      </View>
+      )}
       {plugin ? <PluginsOffAlert serverId={serverId} /> : null}
       {plugin ? <PluginClientBlockedAlert serverId={serverId} plugin={plugin} /> : null}
       {plugin?.id === VSCODIUM_PLUGIN_ID ? <VscodiumRemove /> : null}
@@ -757,22 +803,31 @@ function ListedPluginLayout({
   authorPluginCount: number;
 }) {
   const { i18n } = useTranslation();
+  const identity = <PluginIdentityHeader listing={listing} plugin={plugin} model={model} />;
   const hero = (
     <>
-      <View style={styles.heroHeader}>
-        <View style={styles.heroIdentity}>
-          <PluginIdentityHeader listing={listing} plugin={plugin} model={model} />
-        </View>
-        <HeaderActionRow
+      {plugin ? (
+        <InstalledHeader
           serverId={serverId}
           plugin={plugin}
           listing={listing}
-          displayName={model.name}
-          installOperation={installOperation}
-          onInstall={onInstall}
+          stacked={stacked}
           onRemoved={onRemoved}
-        />
-      </View>
+        >
+          {identity}
+        </InstalledHeader>
+      ) : (
+        <View style={styles.heroHeader}>
+          <View style={styles.heroIdentity}>{identity}</View>
+          <ListingActionRow
+            serverId={serverId}
+            listing={listing}
+            displayName={model.name}
+            installOperation={installOperation}
+            onInstall={onInstall}
+          />
+        </View>
+      )}
       {plugin ? <PluginsOffAlert serverId={serverId} /> : null}
       {plugin ? <PluginClientBlockedAlert serverId={serverId} plugin={plugin} /> : null}
       {plugin?.id === VSCODIUM_PLUGIN_ID ? <VscodiumRemove /> : null}
@@ -1086,12 +1141,8 @@ const styles = StyleSheet.create((theme) => ({
     flex: 1,
     minWidth: 0,
   },
-  localHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.spacing[3],
-    marginBottom: theme.spacing[4],
-  },
+  stackedHeader: { gap: theme.spacing[3], marginBottom: theme.spacing[4] },
+  titleRow: { flexDirection: "row", alignItems: "center", gap: theme.spacing[3] },
   identityHeader: {
     flexDirection: "row",
     alignItems: "center",
@@ -1124,8 +1175,8 @@ const styles = StyleSheet.create((theme) => ({
     fontWeight: theme.fontWeight.medium,
   },
   controls: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
-  autoUpdate: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
-  autoUpdateLabel: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
+  labelledSwitch: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
+  switchLabel: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   installRow: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
   tabBar: {
     flexGrow: 0,

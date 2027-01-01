@@ -75,7 +75,8 @@ for (const mode of ["developer"] as const) {
       );
 
       await page.setViewportSize({ width: 390, height: 844 });
-      await expect(page.getByTestId("schedules-new")).toBeVisible();
+      // Only the phone layout has this button; `schedules-new` is there before the switch too.
+      await expect(page.getByTestId("menu-button").filter({ visible: true })).toBeVisible();
       await expectStableHeight(page.getByTestId("schedule-templates"));
       await page.getByTestId("schedules-new").click();
       await expect(sheet).toBeVisible();
@@ -128,8 +129,8 @@ for (const mode of ["developer"] as const) {
       await expectStableHeight(row);
       await capture(`schedules-populated-${mode}-desktop.png`);
       await page.setViewportSize({ width: 390, height: 844 });
-      // The sidebar stays for a moment after the resize and squeezes the row; wait for the phone layout.
-      await expect(page.getByTestId("schedules-new")).toBeVisible();
+      // A row measured before the phone layout is one line shorter than after it.
+      await expect(page.getByTestId("menu-button").filter({ visible: true })).toBeVisible();
       await expectStableHeight(row);
       await capture(`schedules-populated-${mode}-mobile.png`);
       await menu.click();

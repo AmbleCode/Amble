@@ -473,3 +473,14 @@ test("pairs a computer saved only as reached over Remote SSH, on desktop", async
   expect(fixture.repair).toHaveBeenCalledWith(expect.objectContaining({ accessToken: "" }));
   expect(view.queryByText(/Could not connect this computer/)).toBeNull();
 });
+
+test("a saved computer that fails to pair is not called unconnected", async () => {
+  fixture.saved = [savedProfile()];
+  fixture.repair.mockRejectedValue(new Error("PAIRING_REQUEST_FAILED"));
+  const view = render(<BrowserAccountComputers onContinue={vi.fn()} onSaved={vi.fn()} />);
+  await press(await view.findByRole("checkbox", { name: /Office PC/ }));
+  await press(view.getByRole("button", { name: "Pair and continue" }));
+  expect((await view.findByRole("alert")).textContent).toBe(
+    "Could not pair this computer. Check that Amble is running and try again.",
+  );
+});

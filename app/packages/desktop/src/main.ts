@@ -546,7 +546,7 @@ applyRemotePlayoutDelay(app.commandLine, process.env);
 
 if (process.platform === "linux") {
   // Keep the desktop/dock identity independent of the wrapped Electron filename.
-  app.setDesktopName("Lyre Foundation.desktop");
+  app.setDesktopName("amble-desktop.desktop");
   if (!app.commandLine.hasSwitch("class")) app.commandLine.appendSwitch("class", "Lyre Foundation");
   log.info("[linux-sandbox]", {
     enabled: !app.commandLine.hasSwitch("no-sandbox"),
@@ -1658,10 +1658,13 @@ function setupSingleInstanceLock(): boolean {
         isDefaultApp: false,
       });
       log.info("[open-project] second-instance openProjectPath:", openProjectPath);
-      // Opening Amble again opens a new window in the running app, with or without a
-      // project path. Wait for bootstrap so the protocol + IPC handlers exist first.
+      // Opening Amble again shows the window kept in the tray; otherwise it opens a new
+      // window in the running app. Wait for bootstrap so the protocol + IPC handlers exist first.
       void bootstrapComplete
-        .then(() => desktopWindowOwner.openAdditional({ pendingProjectPath: openProjectPath }))
+        .then(() => {
+          if (!openProjectPath && desktopBackground?.showHiddenWindow()) return;
+          return desktopWindowOwner.openAdditional({ pendingProjectPath: openProjectPath });
+        })
         .catch((error) => {
           log.error("[window] failed to create window from second-instance", error);
         });
@@ -2385,7 +2388,8 @@ app.on("will-quit", () => features?.remoteAccess.closeNearbyBrowser());
 registerExternalQuitSignals({ signals: process, quit: () => app.quit() });
 
 app.on("window-all-closed", () => {
-  if (process.platform !== "darwin") {
+  // A Mac app normally stays in the Dock; with "Keep running" off it quits like elsewhere.
+  if (process.platform !== "darwin" || desktopBackground?.quitsWhenAllClosed()) {
     app.quit();
   }
 });

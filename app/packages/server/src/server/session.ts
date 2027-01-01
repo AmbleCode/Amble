@@ -2868,6 +2868,7 @@ export class Session {
       active: () => !this.isCleanedUp,
       captureManagement: () => this.captureChannelManagement(),
       canManageTunnels: () => this.allowsPermission("tunnel.manage"),
+      isLocalConnection: () => !this.isRemote,
     });
     this.workspaceShareSession = createWorkspaceShareSessionHandler({
       service: options.workspaceShare,
@@ -11887,12 +11888,30 @@ export class Session {
       );
     }
   }
+  /**
+   * Resumes an idle-collected agent under this connection's provider access. The manager would
+   * otherwise resume it without that check, and the file authorizer needs its live directory.
+   * Missing and archived agents are left for the rewind to refuse.
+   */
+  private async loadCollectedAgentForRewind(agentId: string): Promise<void> {
+    if (this.agentManager.getAgent(agentId)) return;
+    const record = await this.agentStorage.get(agentId);
+    if (!record || record.archivedAt) return;
+    await ensureUnarchivedAgentLoaded(agentId, {
+      agentManager: this.agentManager,
+      agentStorage: this.agentStorage,
+      initializationAdmission: this.remoteProviderInitializationAdmission(),
+      logger: this.sessionLogger,
+    });
+  }
+
   private async handleAgentRewindRequest(
     msg: Extract<SessionInboundMessage, { type: "agent.rewind.request" }>,
     source?: object,
   ): Promise<void> {
     const progress: RewindApplyProgress = { written: 0, unknown: false };
     try {
+      await this.loadCollectedAgentForRewind(msg.agentId);
       this.assertAgentProviderAllowed(msg.agentId);
       this.rewindInitiators.set(msg.agentId, source);
       const authorize = this.rewindFileAuthorizer(msg.agentId);
@@ -18714,7 +18733,8 @@ export class Session {
   ): SessionOutboundMessage {
     const projected = this.projectMessageForClient(message, source);
     const adapted = this.adaptMessageForClient(projected, source);
-    if (adapted !== projected) this.delivery.carryProof(projected, adapted);
+    // The permission to deliver belongs to the message as given. Rewriting names copies it.
+    if (adapted !== message) this.delivery.carryProof(message, adapted);
     return adapted;
   }
 

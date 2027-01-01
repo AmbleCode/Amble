@@ -3991,6 +3991,14 @@ export class AgentManager {
     return rows.map((row) => row.item);
   }
 
+  /**
+   * A live entry stays in the map while idle runtime cleanup closes it, but using it would
+   * race the close. Callers must take the loader's close barrier instead of the live entry.
+   */
+  private hasUsableResidentRuntime(agentId: string): boolean {
+    return this.agents.has(agentId) && !this.collectingRuntimes.has(agentId);
+  }
+
   /** Quiesced snapshot of the canonical timeline; fails when a write may still be pending. */
   async readCommittedTimeline(
     id: string,
@@ -4606,6 +4614,8 @@ export class AgentManager {
     this.assertAcceptingAgentRegistrations();
     options = this.accountSwitch.withHostRoutingLabels(options);
     config = this.withConvertedOptions(config);
+    // A caller may still name a label the earlier way. Launch decisions read the Amble spelling.
+    if (options.labels) options = { ...options, labels: withBothLabelNames(options.labels) };
     if (this.pluginLifecycle && !config.internal) {
       const sent = exposeFeatureValuesToHook(config);
       const request = await this.pluginLifecycle.before("agent.create.before", {
@@ -7956,7 +7966,9 @@ export class AgentManager {
       nextRecord = {
         ...record,
         ...(updates?.workspaceId ? { workspaceId: updates.workspaceId } : {}),
-        ...(updates?.labels ? { labels: applyRecordPatch(record.labels, updates.labels) } : {}),
+        ...(updates?.labels
+          ? { labels: applyRecordPatch(record.labels, withBothLabelNames(updates.labels)) }
+          : {}),
         archivedAt: null,
         updatedAt: new Date().toISOString(),
       };
@@ -8311,11 +8323,14 @@ export class AgentManager {
 
   private async findOutOfBandRecipient(agentId: string): Promise<ActiveManagedAgent | null> {
     const live = this.agents.get(agentId);
-    const collecting = this.collectingRuntimes.has(agentId);
-    if (live?.session && !collecting && !this.historySessions.has(live.session)) {
+    if (
+      live?.session &&
+      this.hasUsableResidentRuntime(agentId) &&
+      !this.historySessions.has(live.session)
+    ) {
       return live;
     }
-    if (collecting || !live) {
+    if (!this.hasUsableResidentRuntime(agentId)) {
       await this.waitForAgentClose(agentId);
       const storage = this.requireRegistry();
       // Normal dispatch owns unarchiving. Decline without loading archived history.
@@ -9066,7 +9081,7 @@ export class AgentManager {
         "CONTEXT_HANDOFF_FAILED: This chat is refreshing its context. Try sending again in a moment.",
       );
     this.noteAgentActivity(agentId);
-    if (this.collectingRuntimes.has(agentId) || (!this.agents.has(agentId) && this.registry))
+    if (!this.hasUsableResidentRuntime(agentId) && this.registry)
       return this.streamAfterRuntimeCollection(
         agentId,
         prompt,
@@ -10913,6 +10928,21 @@ export class AgentManager {
     },
   ): Promise<void> {
     if (mode !== "conversation" && !protectedRestore) throw new Error("REWIND_REVIEW_REQUIRED");
+    // A prompt after runtime collection resumes the stored record on demand; rewind must too,
+    // and a runtime collected mid-close must not serve the rewind. History reads keep taking
+    // the stored path below without resuming the provider.
+    const registry = this.registry;
+    if (!this.hasUsableResidentRuntime(agentId) && registry) {
+      const record = await registry.get(agentId);
+      if (!record) throw new Error(`Unknown agent '${agentId}'`);
+      if (record.archivedAt) throw new Error(`Agent is archived: ${agentId}`);
+      await ensureAgentLoaded(agentId, {
+        agentManager: this,
+        agentStorage: registry,
+        purpose: "interactive",
+        logger: this.logger,
+      });
+    }
     let agent = this.requireSessionAgent(agentId);
     if (this.historySessions.has(agent.session)) {
       agent = await this.ensureInteractiveSession(agentId);

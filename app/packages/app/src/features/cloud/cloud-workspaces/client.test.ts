@@ -256,6 +256,6 @@ describe("cloud account transport", () => {
     const url = cloudOwnerPairingUrl(invitation);
     const parsed = parseConnectionOfferFromUrl(url)!;
     expect(ownerInvitationFromConnectionOffer(parsed)).toEqual(invitation);
-    expect(url.startsWith("lyre://pair#offer=")).toBe(true);
+    expect(url.startsWith("amble://pair#offer=")).toBe(true);
   });
 });

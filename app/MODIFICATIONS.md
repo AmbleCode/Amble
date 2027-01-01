@@ -677,6 +677,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/file-actions-menu.tsx`
 - `packages/app/src/components/file-change-icon.tsx`
 - `packages/app/src/components/file-drop/file-drop-backdrop.tsx`
+- `packages/app/src/components/file-drop/use-drop-listeners.ts`
 - `packages/app/src/components/file-explorer-pane.tsx`
 - `packages/app/src/components/floating-header/index.tsx`
 - `packages/app/src/components/headers/back-header.tsx`
@@ -2690,6 +2691,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/features/mcp/mcp-servers/registry.test.ts`
 - `packages/server/src/features/mcp/mcp-servers/registry.ts`
 - `packages/server/src/git-metadata/git-metadata.parity.test.ts`
+- `packages/server/src/process-launcher/internal/proxy-session.ts`
 - `packages/server/src/server/agent-attention-policy.test.ts`
 - `packages/server/src/server/agent-attention-policy.ts`
 - `packages/server/src/server/agent-history-search.test.ts`
@@ -3190,6 +3192,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/daemon-e2e/project-path-spaces.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/real-provider-test-config.ts`
 - `packages/server/src/server/daemon-e2e/relay-transport.e2e.test.ts`
+- `packages/server/src/server/daemon-e2e/rewind-idle-collection.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/rewind-user-message-dedupe-claude.real.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/send-during-tool-call-claude.real.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/send-during-tool-call-codex.real.e2e.test.ts`

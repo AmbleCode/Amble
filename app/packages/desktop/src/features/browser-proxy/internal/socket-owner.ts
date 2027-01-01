@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFile as nodeExecFile, spawn as nodeSpawn } from "node:child_process";
 import { readFile as nodeReadFile } from "node:fs/promises";
+import path from "node:path";
 import { promisify } from "node:util";
 
 const execFileAsync = promisify(nodeExecFile);
@@ -17,20 +18,37 @@ export interface SocketOwnerVerifier {
   dispose?: () => void;
 }
 
-export interface WindowsSocketOwnerWorker {
+interface WindowsSocketOwnerWorker {
   lookup: (input: SocketOwnerCheckInput) => Promise<boolean>;
-  prepare?: () => void;
+  prepare: () => void;
   dispose: () => void;
 }
 
-/** The parts of the worker's child process this module uses. */
 export interface WindowsWorkerProcess {
+  readonly stdin: {
+    write: (chunk: string) => unknown;
+    on: (event: "error", listener: (error: Error) => void) => unknown;
+  };
+  readonly stdout: {
+    on: (event: "data", listener: (chunk: Buffer | string) => void) => unknown;
+  };
+  readonly stderr: {
+    on: (event: "data", listener: (chunk: Buffer | string) => void) => unknown;
+  };
   readonly killed: boolean;
   readonly exitCode: number | null;
-  kill(): boolean;
-  on(event: "error" | "exit", listener: () => void): unknown;
-  stdin: { on(event: "error", listener: () => void): unknown; write(data: string): unknown };
-  stdout: { on(event: "data", listener: (chunk: Buffer | string) => void): unknown };
+  kill: () => boolean;
+  on: {
+    (event: "error", listener: (error: Error) => void): unknown;
+    (
+      event: "close",
+      listener: (code: number | null, signal: NodeJS.Signals | null) => void,
+    ): unknown;
+  };
+}
+
+export interface SocketOwnerLogger {
+  warn: (message: string, details?: Record<string, unknown>) => void;
 }
 
 export interface OsSocketOwnerVerifierDeps {
@@ -42,58 +60,97 @@ export interface OsSocketOwnerVerifierDeps {
     args: string[],
     options?: { timeout?: number; windowsHide?: boolean },
   ) => Promise<{ stdout: string }>;
-  createWindowsWorker?: () => WindowsSocketOwnerWorker;
-  spawnWindowsWorkerProcess?: () => WindowsWorkerProcess;
+  spawn?: (command: string, args: string[]) => WindowsWorkerProcess;
+  log?: SocketOwnerLogger;
 }
 
 const LINUX_LOOPBACK_IPV4_HEX = "0100007F";
 const LINUX_LOOPBACK_IPV4_MAPPED_IPV6_HEX = "0000000000000000FFFF00000100007F";
-/** One read of the connection table plus one owner query; seconds on a busy or slow computer. */
-const LOOKUP_TIMEOUT_MS = 10_000;
-/** Starting PowerShell and loading what it needs can take far longer than one lookup. */
-const WINDOWS_WORKER_START_TIMEOUT_MS = 30_000;
-const WINDOWS_WORKER_MAX_BATCH = 64;
-/**
- * Prints `ready` once warm, then answers each line of `<clientPort> <serverPort>` pairs with one
- * `1` or `0` per pair. One read of the connection table serves the whole line.
- */
-const WINDOWS_WORKER_SCRIPT = [
-  "$selfSid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value;",
-  "$cache = @{};",
-  "function Test-SameUser([int]$ownerPid) {",
-  "  $now = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds();",
-  "  $entry = $cache[$ownerPid];",
-  "  if ($entry -and ($now - $entry.ts) -lt 10000) { return $entry.ok }",
-  "  $ok = $false;",
-  "  try {",
-  '    $proc = Get-CimInstance Win32_Process -Filter "ProcessId=$ownerPid" -ErrorAction SilentlyContinue;',
-  "    if ($proc) {",
-  "      $sid = (Invoke-CimMethod -InputObject $proc -MethodName GetOwnerSid).Sid;",
-  "      $ok = ($sid -eq $selfSid);",
-  "    }",
-  "  } catch { $ok = $false }",
-  "  $cache[$ownerPid] = @{ ok = $ok; ts = $now };",
-  "  return $ok",
-  "}",
-  "$null = Test-SameUser $PID;",
-  "function Get-LoopbackOwners {",
-  "  $owners = @{};",
-  "  foreach ($c in (Get-NetTCPConnection -LocalAddress 127.0.0.1 -RemoteAddress 127.0.0.1 -ErrorAction SilentlyContinue)) {",
-  '    $owners["$($c.LocalPort) $($c.RemotePort)"] = [int]$c.OwningProcess',
+const LOOKUP_TIMEOUT_MS = 3_000;
+const WINDOWS_WORKER_STARTUP_TIMEOUT_MS = 20_000;
+const WINDOWS_WORKER_STARTUP_BACKOFF_MS = 15_000;
+const MAX_WORKER_STDERR_CHARS = 4_096;
+// Calls Win32 directly because Get-NetTCPConnection and Win32_Process go through
+// WMI, which takes seconds per lookup on some machines (issue #11507).
+// The lines are joined with spaces, so no line comments inside the C#.
+export const WINDOWS_OWNER_CSHARP = [
+  "using System;",
+  "using System.Runtime.InteropServices;",
+  "using System.Security.Principal;",
+  "public static class AmbleSocketOwner {",
+  '  [DllImport("iphlpapi.dll")] static extern uint GetExtendedTcpTable(IntPtr table, ref int size, bool order, int family, int tableClass, uint reserved);',
+  '  [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(uint access, bool inherit, int pid);',
+  '  [DllImport("advapi32.dll")] static extern bool OpenProcessToken(IntPtr process, uint access, out IntPtr token);',
+  '  [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr handle);',
+  "  const int AF_INET = 2, TCP_TABLE_OWNER_PID_CONNECTIONS = 4, ERROR_INSUFFICIENT_BUFFER = 122;",
+  "  const int LOOPBACK = 0x0100007F, ROW_BYTES = 24;",
+  "  const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000, TOKEN_QUERY = 0x8;",
+  "  static int Port(int raw) { return ((raw & 0xFF) << 8) | ((raw >> 8) & 0xFF); }",
+  "  static int FindPid(int clientPort, int serverPort) {",
+  "    int size = 0;",
+  "    uint error = ERROR_INSUFFICIENT_BUFFER;",
+  "    IntPtr table = IntPtr.Zero;",
+  "    try {",
+  "      for (int attempt = 0; attempt < 5 && error == ERROR_INSUFFICIENT_BUFFER; attempt++) {",
+  "        Marshal.FreeHGlobal(table);",
+  "        table = IntPtr.Zero;",
+  "        table = Marshal.AllocHGlobal(size);",
+  "        error = GetExtendedTcpTable(table, ref size, false, AF_INET, TCP_TABLE_OWNER_PID_CONNECTIONS, 0);",
+  "      }",
+  "      if (error != 0) return 0;",
+  "      int count = Marshal.ReadInt32(table);",
+  "      for (int i = 0; i < count; i++) {",
+  "        int row = 4 + i * ROW_BYTES;",
+  "        if (Marshal.ReadInt32(table, row + 4) == LOOPBACK && Port(Marshal.ReadInt32(table, row + 8)) == clientPort &&",
+  "            Marshal.ReadInt32(table, row + 12) == LOOPBACK && Port(Marshal.ReadInt32(table, row + 16)) == serverPort)",
+  "          return Marshal.ReadInt32(table, row + 20);",
+  "      }",
+  "      return 0;",
+  "    } finally { Marshal.FreeHGlobal(table); }",
   "  }",
-  "  return $owners",
+  "  static bool IsProcessOwnedByCurrentUser(IntPtr process) {",
+  "    IntPtr token = IntPtr.Zero;",
+  "    try {",
+  "      if (!OpenProcessToken(process, TOKEN_QUERY, out token)) return false;",
+  "      using (WindowsIdentity owner = new WindowsIdentity(token))",
+  "      using (WindowsIdentity self = WindowsIdentity.GetCurrent())",
+  "        return owner.User != null && self.User != null && owner.User.Equals(self.User);",
+  "    } finally {",
+  "      if (token != IntPtr.Zero) CloseHandle(token);",
+  "    }",
+  "  }",
+  "  public static bool VerifyOwnedByCurrentUser(Func<int> findPid, Func<int, IntPtr> openProcess, Func<IntPtr, bool> isTokenCurrentUser, Action<IntPtr> closeHandle) {",
+  "    int pid = findPid();",
+  "    if (pid <= 0) return false;",
+  "    IntPtr process = openProcess(pid);",
+  "    if (process == IntPtr.Zero) return false;",
+  "    try {",
+  "      if (findPid() != pid) return false;",
+  "      return isTokenCurrentUser(process);",
+  "    } finally {",
+  "      closeHandle(process);",
+  "    }",
+  "  }",
+  "  public static bool IsOwnedByCurrentUser(int clientPort, int serverPort) {",
+  "    return VerifyOwnedByCurrentUser(",
+  "      () => FindPid(clientPort, serverPort),",
+  "      pid => OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid),",
+  "      IsProcessOwnedByCurrentUser,",
+  "      handle => CloseHandle(handle));",
+  "  }",
   "}",
-  "$null = Get-LoopbackOwners;",
+].join(" ");
+const WINDOWS_WORKER_SCRIPT = [
+  "$ErrorActionPreference = 'Stop';",
+  `Add-Type -TypeDefinition '${WINDOWS_OWNER_CSHARP}';`,
   "[Console]::Out.WriteLine('ready');",
   "while (($line = [Console]::In.ReadLine()) -ne $null) {",
-  "  $parts = $line.Trim().Split(' ');",
-  "  $owners = Get-LoopbackOwners;",
-  "  $answer = '';",
-  "  for ($i = 0; $i + 1 -lt $parts.Length; $i += 2) {",
-  "    $owner = $owners[$parts[$i] + ' ' + $parts[$i + 1]];",
-  "    if ($owner -and (Test-SameUser ([int]$owner))) { $answer += '1' } else { $answer += '0' }",
-  "  }",
-  "  [Console]::Out.WriteLine($answer);",
+  "  $ok = $false;",
+  "  try {",
+  "    $parts = $line.Trim().Split(' ');",
+  "    $ok = [AmbleSocketOwner]::IsOwnedByCurrentUser([int]$parts[0], [int]$parts[1]);",
+  "  } catch { $ok = $false }",
+  "  [Console]::Out.WriteLine($(if ($ok) { '1' } else { '0' }));",
   "}",
 ].join(" ");
 
@@ -103,6 +160,20 @@ function formatHexPort(port: number): string {
 
 function isValidPort(port: number): boolean {
   return Number.isInteger(port) && port >= 1 && port <= 65535;
+}
+
+/**
+ * Windows PowerShell by its install path so socket-owner verification does not
+ * depend on or trust the caller's PATH.
+ */
+export function windowsPowerShellPath(env: NodeJS.ProcessEnv = process.env): string {
+  const systemRoot =
+    env.SystemRoot?.trim() ||
+    env.SYSTEMROOT?.trim() ||
+    env.WINDIR?.trim() ||
+    env.windir?.trim() ||
+    "C:\\Windows";
+  return path.win32.join(systemRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
 }
 
 export function findLinuxLoopbackSocketUid(
@@ -166,164 +237,219 @@ export function findDarwinLoopbackSocketUid(
   return null;
 }
 
-export function parseWindowsLoopbackSocketOwner(output: string): string | null {
-  const sid = output.trim();
-  return /^S-1-\d+(?:-\d+)+$/u.test(sid) ? sid : null;
+function formatExitReason(code: number | null, signal: NodeJS.Signals | null): string {
+  if (code !== null) return `exited with code ${code}`;
+  if (signal !== null) return `killed by signal ${signal}`;
+  return "exited unexpectedly";
 }
 
-function spawnWindowsPowerShellWorkerProcess(): WindowsWorkerProcess {
-  return nodeSpawn(
-    "powershell.exe",
-    ["-NoProfile", "-NonInteractive", "-Command", WINDOWS_WORKER_SCRIPT],
-    { stdio: ["pipe", "pipe", "ignore"], windowsHide: true },
-  );
+function killProcess(proc: WindowsWorkerProcess | null): void {
+  if (!proc || proc.killed) return;
+  try {
+    proc.kill();
+  } catch {
+    // ignore
+  }
 }
 
 /**
  * Keeps a single warm PowerShell worker on Windows so parallel browser
- * connections do not each pay PowerShell startup + WMI cold boot. Lookups that
- * arrive while one is in progress are answered together by the next request.
- * Start-up and answering are timed separately; either timeout rejects the
- * connections it covers and replaces the worker.
+ * connections do not each pay PowerShell startup + C# compilation.
+ * Serializes line-delimited `<clientPort> <serverPort>` lookups, logs stderr on
+ * failure, and backs off after startup failures instead of respawning per request.
  */
 function createPersistentWindowsPowerShellWorker(
-  spawnProcess: () => WindowsWorkerProcess,
+  spawn: NonNullable<OsSocketOwnerVerifierDeps["spawn"]>,
+  log?: SocketOwnerLogger,
 ): WindowsSocketOwnerWorker {
   let child: WindowsWorkerProcess | null = null;
-  let ready = false;
   let stdoutBuffer = "";
+  let stderrBuffer = "";
+  let ready = false;
   let disposed = false;
-  let timer: ReturnType<typeof setTimeout> | null = null;
+  let startupBlockedUntil = 0;
 
   interface QueuedLookup {
     input: SocketOwnerCheckInput;
     resolve: (allowed: boolean) => void;
+    timer: ReturnType<typeof setTimeout> | null;
   }
 
-  let active: QueuedLookup[] = [];
+  let active: QueuedLookup | null = null;
   const queue: QueuedLookup[] = [];
 
-  const clearTimer = () => {
-    if (timer) clearTimeout(timer);
-    timer = null;
+  const appendStderr = (chunk: Buffer | string) => {
+    if (stderrBuffer.length >= MAX_WORKER_STDERR_CHARS) return;
+    stderrBuffer += chunk.toString().slice(0, MAX_WORKER_STDERR_CHARS - stderrBuffer.length);
   };
 
-  const armTimer = (timeoutMs: number) => {
-    clearTimer();
-    timer = setTimeout(reset, timeoutMs);
-    timer.unref?.();
+  const drainQueueWithFalse = (): number => {
+    const queued = queue.splice(0);
+    for (const item of queued) {
+      if (item.timer) clearTimeout(item.timer);
+      item.resolve(false);
+    }
+    return queued.length;
   };
 
-  /** Rejects what the current worker owed and replaces it if connections are still waiting. */
-  const reset = () => {
-    clearTimer();
-    // A worker that never started would not start for the connections behind it either.
-    const rejected = ready ? active : [...active, ...queue.splice(0)];
-    active = [];
+  const handleFailure = (reason: string) => {
+    const wasReady = ready;
+    const stderr = stderrBuffer.trim();
     const oldChild = child;
     child = null;
-    ready = false;
     stdoutBuffer = "";
-    if (oldChild && !oldChild.killed) {
-      try {
-        oldChild.kill();
-      } catch {
-        // ignore
-      }
+    stderrBuffer = "";
+    ready = false;
+
+    const current = active;
+    active = null;
+    if (current) {
+      if (current.timer) clearTimeout(current.timer);
+      current.resolve(false);
     }
-    for (const lookup of rejected) lookup.resolve(false);
+    killProcess(oldChild);
+
+    if (disposed) return;
+
+    if (!wasReady) {
+      startupBlockedUntil = Date.now() + WINDOWS_WORKER_STARTUP_BACKOFF_MS;
+      const deniedQueued = drainQueueWithFalse();
+      log?.warn("[browser-proxy] Windows socket-owner worker failed to start", {
+        reason,
+        ...(stderr ? { stderr } : {}),
+        deniedQueued,
+        retryAfterMs: WINDOWS_WORKER_STARTUP_BACKOFF_MS,
+      });
+      return;
+    }
+
+    log?.warn("[browser-proxy] Windows socket-owner worker failed", {
+      reason,
+      ...(stderr ? { stderr } : {}),
+    });
     pumpQueue();
   };
 
-  const handleLine = (line: string) => {
+  const handleStdoutLine = (line: string) => {
     if (!ready) {
-      if (line !== "ready") return;
-      ready = true;
-      clearTimer();
-    } else {
-      if (active.length === 0) return;
-      clearTimer();
-      const answered = active;
-      active = [];
-      const complete = line.length === answered.length;
-      answered.forEach((lookup, index) => lookup.resolve(complete && line[index] === "1"));
+      if (line === "ready") {
+        ready = true;
+        if (active) armDeadline(active);
+      }
+      return;
+    }
+    const current = active;
+    active = null;
+    if (current) {
+      if (current.timer) clearTimeout(current.timer);
+      current.resolve(line === "1");
     }
     pumpQueue();
   };
 
-  const ensureChild = (): WindowsWorkerProcess => {
+  const ensureChild = (): WindowsWorkerProcess | null => {
+    if (disposed) return null;
     if (child && !child.killed && child.exitCode === null) {
       return child;
     }
-    const proc = spawnProcess();
+    let proc: WindowsWorkerProcess;
+    try {
+      proc = spawn(windowsPowerShellPath(), [
+        "-NoProfile",
+        "-NonInteractive",
+        "-Command",
+        WINDOWS_WORKER_SCRIPT,
+      ]);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      handleFailure(`spawn failed: ${message}`);
+      return null;
+    }
     child = proc;
-    ready = false;
     stdoutBuffer = "";
-    armTimer(WINDOWS_WORKER_START_TIMEOUT_MS);
+    stderrBuffer = "";
+    ready = false;
 
-    const onFailure = () => {
-      if (child === proc) reset();
-    };
-    proc.stdin.on("error", onFailure);
-    proc.on("error", onFailure);
-    proc.on("exit", onFailure);
-    proc.stdout.on("data", (chunk) => {
+    // Ignore async EPIPE on stdin so proc.on("close") can flush stderr first.
+    proc.stdin.on("error", () => {});
+    proc.stderr.on("data", (chunk: Buffer | string) => {
+      if (child === proc) appendStderr(chunk);
+    });
+    proc.stdout.on("data", (chunk: Buffer | string) => {
       if (child !== proc) return;
       stdoutBuffer += chunk.toString();
       let newlineIndex = stdoutBuffer.indexOf("\n");
       while (newlineIndex >= 0) {
+        if (child !== proc) return;
         const line = stdoutBuffer.slice(0, newlineIndex).trim();
         stdoutBuffer = stdoutBuffer.slice(newlineIndex + 1);
-        handleLine(line);
+        handleStdoutLine(line);
         newlineIndex = stdoutBuffer.indexOf("\n");
       }
+    });
+    proc.on("error", (error: Error) => {
+      if (child === proc) handleFailure(`spawn error: ${error.message}`);
+    });
+    proc.on("close", (code: number | null, signal: NodeJS.Signals | null) => {
+      if (child === proc) handleFailure(formatExitReason(code, signal));
     });
     return proc;
   };
 
+  // Process startup has its own limit: counting it against the lookup limit killed
+  // every cold worker on machines where PowerShell takes longer than that to start.
+  const armDeadline = (lookup: QueuedLookup) => {
+    if (lookup.timer) clearTimeout(lookup.timer);
+    lookup.timer = setTimeout(
+      () => {
+        if (active === lookup) {
+          handleFailure(ready ? "lookup timeout" : "startup timeout");
+        }
+      },
+      ready ? LOOKUP_TIMEOUT_MS : WINDOWS_WORKER_STARTUP_TIMEOUT_MS,
+    );
+    lookup.timer.unref?.();
+  };
+
   const pumpQueue = () => {
-    if (disposed || active.length > 0 || queue.length === 0) return;
-    let proc: WindowsWorkerProcess;
-    try {
-      proc = ensureChild();
-    } catch {
-      for (const lookup of queue.splice(0)) lookup.resolve(false);
+    if (disposed || active || queue.length === 0) return;
+    if (Date.now() < startupBlockedUntil) {
+      drainQueueWithFalse();
       return;
     }
-    if (!ready) return;
-    active = queue.splice(0, WINDOWS_WORKER_MAX_BATCH);
-    armTimer(LOOKUP_TIMEOUT_MS);
-    const pairs = active.map(({ input }) => `${input.clientPort} ${input.serverPort}`);
+    const next = queue.shift()!;
+    active = next;
+    const proc = ensureChild();
+    if (!proc) return;
+    armDeadline(next);
+
     try {
-      proc.stdin.write(`${pairs.join(" ")}\n`);
-    } catch {
-      reset();
+      proc.stdin.write(`${next.input.clientPort} ${next.input.serverPort}\n`);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      handleFailure(`stdin write failed: ${message}`);
     }
   };
 
   return {
     lookup: (input) =>
       new Promise<boolean>((resolve) => {
-        if (disposed) {
+        if (disposed || Date.now() < startupBlockedUntil) {
           resolve(false);
           return;
         }
-        queue.push({ input, resolve });
+        queue.push({ input, resolve, timer: null });
         pumpQueue();
       }),
     prepare: () => {
-      if (disposed) return;
-      try {
-        ensureChild();
-      } catch {
-        // The first lookup tries again and fails closed.
-      }
+      if (Date.now() < startupBlockedUntil) return;
+      ensureChild();
     },
     dispose: () => {
       if (disposed) return;
       disposed = true;
-      for (const queued of queue.splice(0)) queued.resolve(false);
-      reset();
+      drainQueueWithFalse();
+      handleFailure("disposed");
     },
   };
 }
@@ -346,14 +472,14 @@ export function createOsSocketOwnerVerifier(
       return { stdout: result.stdout };
     });
 
+  const spawn =
+    deps.spawn ??
+    ((command, args) => nodeSpawn(command, args, { stdio: "pipe", windowsHide: true }));
+
   let windowsWorker: WindowsSocketOwnerWorker | null = null;
   const getWindowsWorker = (): WindowsSocketOwnerWorker => {
     if (!windowsWorker) {
-      windowsWorker = deps.createWindowsWorker
-        ? deps.createWindowsWorker()
-        : createPersistentWindowsPowerShellWorker(
-            deps.spawnWindowsWorkerProcess ?? spawnWindowsPowerShellWorkerProcess,
-          );
+      windowsWorker = createPersistentWindowsPowerShellWorker(spawn, deps.log);
     }
     return windowsWorker;
   };
@@ -411,7 +537,7 @@ export function createOsSocketOwnerVerifier(
   };
 
   verify.prepare = () => {
-    if (platform === "win32") getWindowsWorker().prepare?.();
+    if (platform === "win32") getWindowsWorker().prepare();
   };
 
   verify.dispose = () => {

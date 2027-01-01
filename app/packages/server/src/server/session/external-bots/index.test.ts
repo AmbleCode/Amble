@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, expect, test } from "vitest";
-import type { SessionOutboundMessage } from "../../messages.js";
+import type { SessionInboundMessage, SessionOutboundMessage } from "../../messages.js";
 import { ExternalConnectorService } from "../../../features/agent-session/bots/external-connector/service.js";
 import { createExternalBotsSessionHandler } from "./index.js";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
@@ -11,7 +11,12 @@ afterEach(async () => {
 });
 
 async function handler(
-  options: { withService?: boolean; current?: () => boolean; tunnels?: boolean } = {},
+  options: {
+    withService?: boolean;
+    current?: () => boolean;
+    tunnels?: boolean;
+    local?: boolean;
+  } = {},
 ) {
   let service: ExternalConnectorService | undefined;
   if (options.withService !== false) {
@@ -31,6 +36,7 @@ async function handler(
   let current = options.current ?? (() => true);
   const dispatch = createExternalBotsSessionHandler({
     canManageTunnels: () => options.tunnels ?? true,
+    isLocalConnection: () => options.local ?? true,
     ...(service ? { service } : {}),
     emit: (message) => emitted.push(message),
     active: () => true,
@@ -156,7 +162,7 @@ test("putting the connector on the internet needs the network permission", async
   await dispatch({
     type: "external-bots.request",
     requestId: "tunnel",
-    request: { action: "configure", enabled: true, tunnelProviderId: "cloudflared" },
+    request: { action: "configure", enabled: true, tunnelProviderId: "tailscale-funnel" },
   });
   expect(emitted[0]).toMatchObject({ payload: { error: "EXTERNAL_BOTS_DENIED" } });
   expect((await service!.status()).enabled).toBe(false);
@@ -164,7 +170,7 @@ test("putting the connector on the internet needs the network permission", async
 
 test("a saved tunnel cannot be turned back on without the network permission", async () => {
   const { dispatch, emitted, service } = await handler({ tunnels: false });
-  await service!.configure({ enabled: false, tunnelProviderId: "cloudflared" });
+  await service!.configure({ enabled: false, tunnelProviderId: "tailscale-funnel" });
   const configure = (request: { enabled: boolean; publicBaseUrl?: string | null }) =>
     dispatch({
       type: "external-bots.request",
@@ -183,4 +189,31 @@ test("a saved tunnel cannot be turned back on without the network permission", a
   await configure({ enabled: true, publicBaseUrl: "https://amble.example" });
   expect(emitted.at(-1)).toMatchObject({ payload: { error: null } });
   expect(await service!.status()).toMatchObject({ enabled: true, tunnelProviderId: null });
+});
+
+test("only the computer itself can turn a built-in tunnel on, and any device can turn it off", async () => {
+  const { dispatch, emitted, service } = await handler({ local: false });
+  const send = async (
+    request: Extract<SessionInboundMessage, { type: "external-bots.request" }>["request"],
+  ) => {
+    await dispatch({ type: "external-bots.request", requestId: "remote", request });
+    return emitted.at(-1);
+  };
+  expect(
+    await send({ action: "configure", enabled: true, tunnelProviderId: "tailscale-funnel" }),
+  ).toMatchObject({ payload: { error: "EXTERNAL_BOTS_DENIED" } });
+  expect((await service!.status()).tunnelProviderId).toBeNull();
+
+  // Turned on at the computer, then off and (not) on again from the connected device.
+  await service!.configure({ enabled: true, tunnelProviderId: "tailscale-funnel" });
+  expect(await send({ action: "status" })).toMatchObject({
+    payload: { result: { enabled: true, tunnelLocalOnly: true } },
+  });
+  expect(await send({ action: "configure", enabled: false })).toMatchObject({
+    payload: { error: null },
+  });
+  expect(await send({ action: "configure", enabled: true })).toMatchObject({
+    payload: { error: "EXTERNAL_BOTS_DENIED" },
+  });
+  expect((await service!.status()).enabled).toBe(false);
 });

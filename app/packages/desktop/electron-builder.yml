@@ -293,8 +293,9 @@ dmg:
       type: link
       path: /Applications
 linux:
-  # Lower case, no space: the /usr/bin command and the binary under /opt/Amble.
-  executableName: lyre
+  # Lower case, no space: the /usr/bin command and the binary under /opt/Amble. Not "amble": that
+  # is the command line tool's name.
+  executableName: amble-desktop
   category: Development
   icon: assets
   artifactName: "Amble-${version}-${arch}.${ext}"
@@ -315,17 +316,23 @@ linux:
     - rpm
     - tar.gz
 deb:
-  packageName: lyre-foundation
+  packageName: amble-desktop
   afterInstall: scripts/linux-sandbox/after-install.tpl
+  # Installing over a package under the earlier name removes that one. User data is not in it.
+  fpm:
+    - "--replaces=lyre-foundation"
+    - "--conflicts=lyre-foundation"
 rpm:
-  packageName: lyre-foundation
+  packageName: amble-desktop
   afterInstall: scripts/linux-sandbox/after-install.tpl
   # Electron apps can bundle the same binaries under different install paths.
   fpm:
     - "--rpm-rpmbuild-define=_build_id_links none"
+    - "--replaces=lyre-foundation"
+    - "--conflicts=lyre-foundation"
 appImage:
   # A nonempty argument list replaces builder's hardcoded --no-sandbox default.
-  executableArgs: ["--class=Lyre Foundation"]
+  executableArgs: ["--class=amble-desktop"]
   # Keep the AppImage filename stable across versions (no ${version}) so
   # electron-updater overwrites the file in place instead of renaming it to a new
   # versioned path. A rename orphans the old binary, breaks desktop shortcuts, and
@@ -353,6 +360,9 @@ win:
       to: bin/paseo.cmd
     - from: bin/amble.cmd
       to: bin/amble.cmd
+    # The tray and window icon are read from resources; without it there is no tray icon.
+    - from: assets/icon.ico
+      to: icon.ico
   target:
     - target: nsis
       arch:
