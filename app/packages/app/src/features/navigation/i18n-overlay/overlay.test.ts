@@ -186,17 +186,19 @@ import { mergeResources } from "./merge";
 // nine changed strings are reviewed wording of merged features; no translation was lost.
 // Re-pinned 2026-12-31: error codes were removed from six invitation and shared-app sentences in
 // phoneAudit, in all ten locales. No other served string changed.
+// Re-pinned 2026-12-31: the trigger chooser subtitle was shortened to one sentence in all ten locales.
+// No other served string changed beyond the error codes above.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "d115c577bf0672fc1b9cbebbe980a6502bac4fad7182f34512a0871310e8e806",
-  en: "57106c62458043d3a3d636530726cd3be3d46f51bdddb8b0df47080cfb7ced94",
-  es: "d932dd1234f6be579e22ad8a194eceb64acfb7e65eb461b892ff342d99164224",
-  fr: "cbe3011a74e2234b26a4af527e75180ed32d77c6f1d393b24b873ce55c546d75",
-  ja: "1021abf0cb1b511eb3a9e9771320b7293dd5901ab08285835b2ef8e13c3bbc17",
-  ko: "a636192807ae8983ece32acc456bffe9cfc86754a00d781e7775c40a028a028b",
-  "pt-BR": "2134acdcb5f3a434abd0824e855473a1a7f7ab485eea6a26fb7ab2593691f665",
-  ru: "dc81e9ab5239a72c911802b348d768f1a4cca941ad05f360381f2a688e3e7365",
-  "zh-CN": "b85c50b4759998bc13763fbda0aa3f8688745acfb6634bce7f0613e9dd34773d",
-  uk: "6f16eef3feae4c1192d75b5533e9079c263556eb689caf09834a5cfe63c40760",
+  ar: "092a034fae48f23a8a640d89024b18d644e8ce7e70d1102c884655c0ede98bde",
+  en: "2c2d9a583fad7a455fe28b11465ad2b01429c913c2d3b20b832d464f36eaca4f",
+  es: "24d8fe965efc7a9262f309f8c657f8ac7890a463033a4949b79845874615edab",
+  fr: "cdb572fae20d8574fbd0f850bcc5c15501bd4638c29cce942bc47f6a4a304e28",
+  ja: "994804f5f8421c5c40965d3ea7cb7904860701f4c3e1b0acd80a3c63e5cd6446",
+  ko: "fd50956828056ebdde61330adfbb6cd8bca5772f6e2f5691715b16128ea9a839",
+  "pt-BR": "51f6aa8c4d757b7d9921ed65d918f19cf4df6d842f2a4e6aefc6216417500da3",
+  ru: "138a32ec5d1198a51281c59ceebcff54ca9dcc2d5af2d592d1eaae51c342a65a",
+  "zh-CN": "c29f3af99e7a3168ee3693d68bb03dc530503cc54c51f8e792f31b7f85fb0952",
+  uk: "a04c9458931e60aaabc496de8da1593d37bc04980a9b6bdde40c6df73e9cedf0",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
