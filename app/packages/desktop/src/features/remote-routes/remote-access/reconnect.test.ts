@@ -178,7 +178,8 @@ test("desktop Nearby connections save authenticated relay metadata and reuse the
     original.offer,
     original.offer,
     relayOffer,
-    original.offer,
+    // Found again on this network, so the host writes the current spelling.
+    { ...original.offer, kind: "amble-owner-lan-v1" },
   ]);
   expect(fixture.exchange.mock.calls.map(([, value]) => value)).toEqual([
     { type: "lyre.owner.admit", credential: original.credential },
@@ -194,7 +195,10 @@ test("desktop account pairing discovers LAN without replacing its saved grant or
     opened = vi.fn();
   socket.on("open", opened);
   await vi.waitFor(() => expect(opened).toHaveBeenCalledOnce());
-  expect(fixture.open).toHaveBeenCalledExactlyOnceWith(original.offer, expect.any(AbortSignal));
+  expect(fixture.open).toHaveBeenCalledExactlyOnceWith(
+    { ...original.offer, kind: "amble-owner-lan-v1" },
+    expect.any(AbortSignal),
+  );
   expect(fixture.exchange).toHaveBeenCalledWith(expect.anything(), {
     type: "lyre.owner.admit",
     credential: original.credential,
