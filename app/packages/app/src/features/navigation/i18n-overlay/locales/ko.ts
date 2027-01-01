@@ -172,6 +172,7 @@ export const koDelta = {
           japanese: "일본어",
           portuguese: "포르투갈어",
           chinese: "중국어",
+          german: "독일어",
         },
         addonHint:
           "발음 추가 기능을 사용하면 원어민처럼 들립니다. 없으면 Amble은 라틴 문자 텍스트를 영어 발음으로 읽고 힌디 문자는 읽지 못합니다.",

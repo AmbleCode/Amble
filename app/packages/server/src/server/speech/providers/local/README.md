@@ -60,6 +60,17 @@ records the new pins, owner-trusted Windows/Linux inventory admission and pendin
 native requalification. Both new Mac targets remain denied; earlier signed
 derivative and native receipts apply only to their original bytes.
 
+## Kokoro downloads and the Chinese voices
+
+The release archives of the Kokoro 1.0 and 1.1 models are overwritten in place, so their members are
+fetched one by one from a pinned commit of the maintainer's Hugging Face repositories
+(`KOKORO_PINNED_FILE_BASES`). The member hashes in `kokoro/assets/` are unchanged by this, so
+installed copies stay valid.
+
+`kokoro-int8-multi-lang-v1_1` is Kokoro v1.1-zh. `kokoro/chinese-frontend.ts` speaks it from the
+release's `lexicon-zh.txt`, with no eSpeak, jieba or rule files. Only its 100 Chinese speakers are
+offered: speakers 0-2 are English voices trained on synthetic recordings of unclear origin.
+
 ## Recognition model downloads
 
 `sherpa/model-catalog.ts` pins every download by size and SHA-256. The sherpa-onnx GitHub release
@@ -84,3 +95,11 @@ rewrites its IPA to Kokoro symbols as hexgrad/misaki (Apache-2.0) does. eSpeak i
 never linked, bundled or added to core code, and the add-on is built and released from its own
 repository (`AmbleCode/amble-espeak-ng-addon`), not this one. Japanese and Chinese have no route. To test the real program,
 set `ESPEAK_NG_TEST_DIR` to a directory that contains `espeak-ng` and `espeak-ng-data`.
+
+## Piper voices
+
+`piper/` speaks four voices, one model each (Alba, Thorsten, Siwis, davefx), with ONNX Runtime and the
+eSpeak NG add-on. They are the retrained files in `rhasspy/piper-voices`, pinned to one commit. Do not
+swap in the older files of the same names: those are fine-tuned from research-only recordings.
+Downloading a voice installs the add-on first, and the voices are listed only where
+`PRONUNCIATION_ADDON_RELEASES` has an entry for the computer.

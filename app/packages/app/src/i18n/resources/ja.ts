@@ -2441,7 +2441,7 @@ export const ja: TranslationResources = {
     },
     incorrectPassword: {
       title: "パスワードが正しくありません",
-      description: "保存されたパスワードがこのホストによって拒否されました。",
+      description: "パスワードが違います。確認してもう一度お試しください。",
     },
     updateRequired: {
       title: "接続するにはAmbleを更新してください",
@@ -3697,6 +3697,12 @@ export const ja: TranslationResources = {
         ssh: "SSH",
         direct: "ダイレクト",
         routed: "経由",
+        localOwner: "ローカル所有者リンク",
+        localApp: "ローカルアプリリンク",
+      },
+      connectionHints: {
+        localOwner: "あなたのユーザーアカウント専用",
+        localApp: "Amble の標準ローカル接続",
       },
       connections: {
         title: "接続",

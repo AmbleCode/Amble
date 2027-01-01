@@ -5,6 +5,7 @@ export {
   defaultSpeakerFor,
   isEnglishVoice,
   isSpeakerValidForModel,
+  isSpokenByHost,
   kokoroVoicesFor,
   needsPronunciationAddon,
   nearestSpeed,

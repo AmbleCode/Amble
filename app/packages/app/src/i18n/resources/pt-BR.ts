@@ -2450,7 +2450,7 @@ export const ptBR: TranslationResources = {
     },
     incorrectPassword: {
       title: "Senha incorreta",
-      description: "A senha salva foi recusada por este host.",
+      description: "A senha está incorreta. Confira e tente novamente.",
     },
     updateRequired: {
       title: "Atualize o Amble para conectar",
@@ -3713,6 +3713,12 @@ export const ptBR: TranslationResources = {
         ssh: "SSH",
         direct: "Direto",
         routed: "Via",
+        localOwner: "Link local do proprietário",
+        localApp: "Link local do app",
+      },
+      connectionHints: {
+        localOwner: "Privado da sua conta de usuário",
+        localApp: "Conexão local padrão do Amble",
       },
       connections: {
         title: "Conexões",

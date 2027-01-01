@@ -30,7 +30,6 @@ import {
   redactAppDiagnosticReport,
 } from "@/diagnostics/app-diagnostic-report";
 import { collectDesktopDiagnosticSections } from "@/diagnostics/desktop-diagnostic-report";
-import { recordDeviceError } from "@/features/diagnostics/error-history/record";
 import { getHostRuntimeStore, useHosts, type HostRuntimeSnapshot } from "@/runtime/host-runtime";
 import { ICON_SIZE, type Theme } from "@/styles/theme";
 import { hostDisplayName, type HostProfile } from "@/types/host-connection";
@@ -323,13 +322,6 @@ async function collectHostDiagnosticSections(
 
     return { sections, status: "done" };
   } catch (error) {
-    recordDeviceError({
-      code: "DIAGNOSTICS_COLLECTION_FAILED",
-      deviceKind: "host",
-      deviceId: `host:${host.serverId}`,
-      deviceLabel: hostDisplayName(host),
-      context: { serverId: host.serverId, hostLabel: hostDisplayName(host) },
-    });
     sections.push(
       formatDiagnosticSection(`Host diagnostics: ${hostDisplayName(host)}`, [
         { label: "Error", value: toMessage(error) },

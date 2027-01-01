@@ -727,7 +727,7 @@ test("file-only plugin rewind preserves the conversation before and after a repl
     );
     await expect(
       manager.previewRewind(agentId, "client-B", "files", {}, async () => true),
-    ).rejects.toThrow("REWIND_PREVIEW_UNAVAILABLE");
+    ).rejects.toThrow("REWIND_NO_PREVIEW");
     expect(nativeMessages).toEqual(["A", "B", "C"]);
     expect(await messages()).toEqual(["A", "Reply A", "B", "Reply B", "C", "Reply C"]);
     await manager.runAgent(agentId, "D", { clientMessageId: "client-D" });

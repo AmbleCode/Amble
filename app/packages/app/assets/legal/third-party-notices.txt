@@ -4965,6 +4965,29 @@ Contains work by Silent Hacks in the terminal appearance settings and the conver
 changed by Amble. The Apache License 2.0 text is reproduced elsewhere in this document.
 
 ==============================================================================
+PIPER VOICES, CC BY 4.0 AND CC0 1.0 (downloaded on demand)
+Source: https://huggingface.co/rhasspy/piper-voices at commit
+8d2c956a41f53fda9e69322732b123196795ab29. Each download includes the voice's MODEL_CARD.
+The models are used unchanged. Naming a speaker or dataset implies no endorsement.
+
+- Alba (en_GB-alba-medium): trained on the "Alba speech corpus", University of Edinburgh,
+  CC BY 4.0, https://datashare.ed.ac.uk/handle/10283/3270
+- Siwis (fr_FR-siwis-medium): trained on the "SIWIS French Speech Synthesis Database",
+  University of Edinburgh, CC BY 4.0, https://datashare.ed.ac.uk/handle/10283/2353
+- Alba and Siwis are fine-tuned from the hifi_tts_92 base voice, trained on Cori Samuel's
+  readings in the "Hi-Fi Multi-Speaker English TTS Dataset" (NVIDIA Corporation), CC BY 4.0,
+  https://www.openslr.org/109/
+- Thorsten (de_DE-thorsten-medium): Thorsten-Voice dataset by Thorsten Müller, CC0 1.0,
+  https://github.com/thorstenMueller/Thorsten-Voice
+- davefx (es_ES-davefx-medium): OHF-Voice voice-datasets, CC0 1.0,
+  https://github.com/OHF-Voice/voice-datasets
+- Thorsten and davefx are fine-tuned from the rdh base voice, CC0 1.0,
+  https://github.com/r-dh/dutch-vl-tts
+
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/legalcode
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+==============================================================================
 MISAKI, Apache-2.0
 Source: https://github.com/hexgrad/misaki
 The rewrite of eSpeak phonemes to Kokoro symbols follows misaki's EspeakG2P. The Apache
@@ -6278,6 +6301,45 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
+==============================================================================
+KOKORO 82M v1.1-zh, Apache-2.0
+
+Creator: hexgrad. Model card: https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh
+Chinese speech data: LongMaoData (https://www.longmaosoft.com/), which the model
+card states was freely and permissively granted to the model's author.
+License: Apache-2.0. The LICENSE file is downloaded with the model, and the
+Apache License 2.0 text is reproduced elsewhere in this document.
+
+The k2-fsa Sherpa ONNX project supplies the ONNX export and int8 quantization
+used as kokoro-int8-multi-lang-v1_1, and its Chinese pronunciation list
+lexicon-zh.txt, which it generates with misaki (Apache-2.0,
+https://github.com/hexgrad/misaki) and pypinyin (MIT,
+https://github.com/mozillazg/python-pinyin):
+https://github.com/k2-fsa/sherpa-onnx/tree/master/scripts/kokoro/v1.1-zh
+The files are downloaded on request and are not bundled with Amble. Amble offers
+the Chinese speakers only. Amble does not claim to have trained or converted the
+model, and no endorsement is implied.
+
+PYPINYIN, MIT LICENSE
+Copyright (c) 2016 mozillazg, 闲耘 <hotoo.cn@gmail.com>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in the
+Software without restriction, including without limitation the rights to use,
+copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the
+Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ---
 

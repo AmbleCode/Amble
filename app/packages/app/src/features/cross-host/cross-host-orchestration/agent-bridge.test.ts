@@ -8,7 +8,7 @@ import type { AgentPermissionRequest } from "@getpaseo/protocol/agent-types";
 import { getDesktopHost } from "@/desktop/host";
 vi.mock("@/runtime/host-runtime", () => ({ getHostRuntimeStore: vi.fn() }));
 vi.mock("@/desktop/host", () => ({ getDesktopHost: vi.fn() }));
-vi.mock("../../diagnostics/error-history", () => ({
+vi.mock("../../safety/strip-secrets", () => ({
   stripSecretsFromText: (text: string) => text.replace(/token=[^\s]+/g, "token=[redacted]"),
 }));
 import { executeCrossHostAgentRequest, startDesktopCrossHostAgentBridge } from "./agent-bridge";

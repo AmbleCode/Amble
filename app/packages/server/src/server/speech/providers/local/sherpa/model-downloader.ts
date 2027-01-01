@@ -23,6 +23,9 @@ import {
 import { verifyModelFiles } from "./model-admission.js";
 import { ensureCleanKokoroModel } from "../kokoro/index.js";
 import { isKokoroModelId } from "../kokoro/model-inputs.js";
+import { resolvePronunciationAddon } from "../kokoro/pronunciation-addon.js";
+import { isPiperModelId } from "../piper/voices.js";
+import type { installPronunciationAddon } from "../../../../../features/voice/pronunciation-addon/index.js";
 
 // Reported while a model installs, so Settings can show real progress instead of a spinner.
 export type SherpaOnnxModelInstallProgress =
@@ -40,6 +43,8 @@ export interface EnsureSherpaOnnxModelOptions {
    * their place and they are kept in a folder beside it. Working files are never replaced.
    */
   replaceRetained?: boolean;
+  /** Replaced in tests; downloads the add-on a Piper voice needs. */
+  installAddon?: typeof installPronunciationAddon;
 }
 
 export function getSherpaOnnxModelDir(modelsDir: string, modelId: SherpaOnnxModelId): string {
@@ -302,6 +307,18 @@ async function installArchive(params: InstallParams & { archiveUrl: string }): P
   }
 }
 
+/** Asking for a Piper voice is asking for the add-on it speaks through: no separate step. */
+async function ensurePronunciationAddon(options: EnsureSherpaOnnxModelOptions): Promise<void> {
+  const { modelsDir, signal } = options;
+  if ((await resolvePronunciationAddon(modelsDir)).status === "ready") return;
+  // Loaded on demand: the speech worker imports this file and cannot load the installer's host code.
+  const installAddon =
+    options.installAddon ??
+    (await import("../../../../../features/voice/pronunciation-addon/index.js"))
+      .installPronunciationAddon;
+  await installAddon({ modelsDir, signal });
+}
+
 export async function ensureSherpaOnnxModel(
   options: EnsureSherpaOnnxModelOptions,
 ): Promise<string> {
@@ -312,6 +329,7 @@ export async function ensureSherpaOnnxModel(
       signal: options.signal,
     });
   }
+  if (isPiperModelId(options.modelId)) await ensurePronunciationAddon(options);
   const logger = options.logger.child({
     module: "speech",
     provider: "local",

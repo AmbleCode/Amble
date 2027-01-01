@@ -456,12 +456,6 @@ UI mode grants no authority. Saved owner/developer hosts retain normal workspace
 startup even when temporarily offline. Viewer links accepted from pairing or
 deep linking route a native viewer-only device directly here.
 
-The model records preview open and live disconnect failures in error history only after
-`connections()` has admitted the selected connection ID. Polling retains that bounded session
-scope for the current viewer and stops attributing failures after close or generation changes.
-Host transport IDs, caller-provided unmatched IDs and raw bridge error text never become viewer
-history scope.
-
 A lost transport or numeric channel close is not proof that an app was revoked.
 Native suspension and the status watchdog keep the document hidden during recovery.
 The host's separate idle-status reply supplies the owned app deadline without resetting

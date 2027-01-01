@@ -3,6 +3,7 @@
 // uezo/dots-bridge (Copyright (c) 2026 uezo, MIT), KI7MT/agent-inbox
 // (Copyright (c) 2026 Greg Beam, MIT) and robinAKL/agent-room
 // (Copyright (c) 2026 Agent Room contributors, MIT). Full notices in legal/licenses/.
+import type { ConnectorLocalAccess } from "./local-listener.js";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { HOSTED_CHAT_MESSAGE_LIMIT } from "@getpaseo/protocol/external-bots";
@@ -72,6 +73,8 @@ export class ExternalRpcError extends Error {
 }
 
 export interface ExternalConnectorServiceOptions {
+  /** Gives a tunnel something on this computer to connect to; follows the on/off setting. */
+  localAccess?: ConnectorLocalAccess;
   directory: string;
   now?: () => number;
   postWebhook?: ExternalWebhookPost;
@@ -402,12 +405,14 @@ export class ExternalConnectorService {
       );
       this.timer.unref?.();
     }
+    await this.options.localAccess?.reconcile(this.state.settings.enabled);
   }
 
   async dispose(): Promise<void> {
     this.disposed = true;
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
+    await this.options.localAccess?.close();
     await this.processing?.catch(() => undefined);
   }
 
@@ -479,6 +484,7 @@ export class ExternalConnectorService {
       enabled: state.settings.enabled,
       publicBaseUrl: state.settings.publicBaseUrl,
       routePath: EXTERNAL_CONNECTOR_ROUTE,
+      localUrl: this.options.localAccess?.url() ?? null,
       connectorUrl: state.settings.publicBaseUrl
         ? `${state.settings.publicBaseUrl}${EXTERNAL_CONNECTOR_ROUTE}`
         : null,
@@ -526,7 +532,7 @@ export class ExternalConnectorService {
         : input.publicBaseUrl
           ? PublicBaseUrlSchema.parse(input.publicBaseUrl)
           : null;
-    return await this.transact((state) => {
+    const saved = await this.transact((state) => {
       if (input.enabled && !(publicBaseUrl ?? state.settings.publicBaseUrl)) {
         throw new ExternalConnectorError("EXTERNAL_BOTS_INVALID", "Public HTTPS address required");
       }
@@ -536,6 +542,8 @@ export class ExternalConnectorService {
       };
       return { enabled: state.settings.enabled, publicBaseUrl: state.settings.publicBaseUrl };
     });
+    await this.options.localAccess?.reconcile(saved.enabled);
+    return saved;
   }
 
   async listBots() {

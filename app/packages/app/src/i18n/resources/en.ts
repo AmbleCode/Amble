@@ -2443,7 +2443,7 @@ export const en = {
     },
     incorrectPassword: {
       title: "Incorrect password",
-      description: "The saved password was rejected by this host.",
+      description: "The password is wrong. Check it and try again.",
     },
     updateRequired: {
       title: "Update Amble to connect",
@@ -3825,6 +3825,12 @@ export const en = {
         ssh: "SSH",
         direct: "Direct",
         routed: "Via",
+        localOwner: "Local owner link",
+        localApp: "Local app link",
+      },
+      connectionHints: {
+        localOwner: "Private to your user account",
+        localApp: "Amble's standard local connection",
       },
       connections: {
         title: "Connections",
