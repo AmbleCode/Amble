@@ -1541,7 +1541,24 @@ test.each([false, true])(
       await client.connect();
       await client.restoreWorkspace(created.workspace!.id);
       expect(await readFile(path.join(cwd, "from-plugin-base.txt"), "utf8")).toBe("base");
-      expect(await readFile(orderFile, "utf8")).toBe(hookRecordsBeforeRestore);
+      // Restoring runs worktree.create.after again, so worktree-include copies its files back.
+      // No other hook runs.
+      const restoreRecords = (await readFile(orderFile, "utf8"))
+        .slice(hookRecordsBeforeRestore.length)
+        .trim()
+        .split("\n")
+        .map((line) => JSON.parse(line));
+      expect(restoreRecords.map((record) => record.hook)).toEqual(["worktree.create.after"]);
+      expect({
+        ...restoreRecords[0].worktree,
+        sourceCheckout: await realpath(restoreRecords[0].worktree.sourceCheckout),
+      }).toEqual({
+        path: cwd,
+        branch: "plugin-branch",
+        sourceCheckout: await realpath(repository),
+        untrusted: false,
+      });
+      expect(await readFile(path.join(cwd, "plugin-ready.txt"), "utf8")).toBe("ready");
       const beforeFailure = await client.fetchWorkspaces();
       const worktreesBeforeFailure = execFileSync("git", ["worktree", "list", "--porcelain"], {
         cwd: repository,
