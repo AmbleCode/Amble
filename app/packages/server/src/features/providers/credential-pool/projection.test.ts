@@ -219,7 +219,7 @@ describe("projectPool", () => {
     expect(store.providers[id].enabled).toBe(true);
   });
 
-  it("removes the profile and the login home when the entry is removed", () => {
+  it("removes the profile and the login, and keeps the conversations, with the entry", () => {
     const pool = new CredentialPool({ home: path.join(dir, "pool") });
     const { entry } = pool.addEntry({
       provider: "anthropic",
@@ -232,11 +232,15 @@ describe("projectPool", () => {
     projectPool({ pool, store, paseoHome: dir });
     const home = poolAccountHome(dir, "claude", entry.id);
     expect(existsSync(home)).toBe(true);
+    const conversation = path.join(home, "projects", "chat.jsonl");
+    mkdirSync(path.dirname(conversation), { recursive: true });
+    writeFileSync(conversation, "{}");
     pool.removeEntry("anthropic", entry.id);
     const result = projectPool({ pool, store, paseoHome: dir });
     expect(result.removed).toEqual([`cli-account-pool-${entry.id}`]);
     expect(store.providers[`cli-account-pool-${entry.id}`]).toBeUndefined();
-    expect(existsSync(home)).toBe(false);
+    expect(existsSync(path.join(home, ".credentials.json"))).toBe(false);
+    expect(existsSync(conversation)).toBe(true);
   });
 
   it("projects a borrowed Claude Code login from its own file and never stores the token", () => {

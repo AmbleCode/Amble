@@ -4216,7 +4216,7 @@ export const en = {
         none: "None",
         removeHint: "Deletes it with its folder and saved keys",
         removeMessage:
-          "This deletes the provider, its separate folder and its saved keys. It cannot be undone.",
+          "This deletes the provider, its folder with its sign-in and conversations, and its saved keys. It cannot be undone.",
         copyLabel: "Create a copy",
         secretRequiredTitle: "{{field}} required",
         secretRequiredDescription: "Enter the {{field}} in Settings below to finish setup.",
