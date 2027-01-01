@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { cancelPendingTerminal } from "@/terminal/pending-terminals";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import type { WorkspaceTabDescriptor } from "@/screens/workspace/workspace-tabs-types";
 import { i18n } from "@/i18n/i18next";
@@ -120,7 +121,10 @@ export function buildBulkCloseConfirmationMessage(
 export function closeBulkWorkspaceTabs(input: CloseBulkWorkspaceTabsInput): void {
   const { client, groups, closeLayoutTabs, archiveAgentBatch, logLabel, warn } = input;
   const agentIds = groups.archiveAgentTabs.map((tab) => tab.agentId);
-  const terminalIds = groups.terminalTabs.map((tab) => tab.terminalId);
+  // Terminals still opening are dropped here; the host is not asked to close what it lacks.
+  const terminalIds = groups.terminalTabs
+    .map((tab) => tab.terminalId)
+    .filter((terminalId) => !cancelPendingTerminal(terminalId));
 
   const targetsToClose: Array<{ tabId: string; target: WorkspaceTabDescriptor["target"] }> = [
     ...groups.layoutOnlyAgentTabs.map(({ tabId, agentId }) => ({

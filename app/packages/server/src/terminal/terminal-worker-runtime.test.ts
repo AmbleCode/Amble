@@ -47,6 +47,8 @@ function makeSources(bundleSource = "export {};\n"): {
   writeFileSync(path.join(bundleDirectory, "terminal-worker.mjs"), bundleSource);
   mkdirSync(path.join(bundleDirectory, "shell-integration", "zsh"), { recursive: true });
   writeFileSync(path.join(bundleDirectory, "shell-integration", "zsh", ".zshenv"), "# zsh\n");
+  mkdirSync(path.join(bundleDirectory, "wasm"));
+  writeFileSync(path.join(bundleDirectory, "wasm", "ghostty-vt.wasm"), "vt");
   const nodePtyDirectory = makeDir("tw-node-pty-");
   writeFileSync(path.join(nodePtyDirectory, "package.json"), '{"version":"1.2.3"}\n');
   mkdirSync(path.join(nodePtyDirectory, "lib"));
@@ -105,6 +107,7 @@ describe("terminal worker runtime copy", () => {
     expect(entry.scriptPath).toBe(path.join(directory, "terminal-worker.mjs"));
     expect(entry.execArgv).toEqual([]);
     expect(existsSync(path.join(directory, "shell-integration", "zsh", ".zshenv"))).toBe(true);
+    expect(readFileSync(path.join(directory, "wasm", "ghostty-vt.wasm"), "utf8")).toBe("vt");
     const nodePty = path.join(directory, "node_modules", "node-pty");
     expect(existsSync(path.join(nodePty, "lib", "index.js"))).toBe(true);
     expect(readdirSync(path.join(nodePty, "prebuilds"))).toEqual([

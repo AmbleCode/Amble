@@ -842,6 +842,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/task-list-row.test.tsx`
 - `packages/app/src/components/task-list-row.tsx`
 - `packages/app/src/components/terminal-copy-paste-actions.tsx`
+- `packages/app/src/components/terminal-emulator-contract.ts`
+- `packages/app/src/components/terminal-emulator.tsx`
 - `packages/app/src/components/terminal-pane.tsx`
 - `packages/app/src/components/terminal-profile-icon.tsx`
 - `packages/app/src/components/toast-host.browser.test.tsx`
@@ -1814,17 +1816,25 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/terminal/local-links/terminal-local-link-provider.test.ts`
 - `packages/app/src/terminal/local-links/terminal-local-link-provider.ts`
 - `packages/app/src/terminal/native-renderer/font.native.ts`
+- `packages/app/src/terminal/native-renderer/headless-terminal-output-drain.test.ts`
+- `packages/app/src/terminal/native-renderer/headless-terminal-output-drain.ts`
+- `packages/app/src/terminal/native-renderer/terminal-renderer-capability.test.ts`
+- `packages/app/src/terminal/native-renderer/terminal-renderer-capability.ts`
 - `packages/app/src/terminal/runtime/terminal-connection-status.ts`
 - `packages/app/src/terminal/runtime/terminal-emulator-runtime.browser.test.ts`
+- `packages/app/src/terminal/runtime/terminal-emulator-runtime.test.ts`
 - `packages/app/src/terminal/runtime/terminal-emulator-runtime.ts`
 - `packages/app/src/terminal/runtime/terminal-font.ts`
 - `packages/app/src/terminal/runtime/terminal-resize-repro.browser.test.ts`
+- `packages/app/src/terminal/runtime/terminal-stream-controller.test.ts`
+- `packages/app/src/terminal/runtime/terminal-stream-controller.ts`
 - `packages/app/src/test/agent-queue-daemon.ts`
 - `packages/app/src/test/seed-session.ts`
 - `packages/app/src/test/sync-host.ts`
 - `packages/app/src/timeline/replica.test.ts`
 - `packages/app/src/timeline/session-stream-reducers.test.ts`
 - `packages/app/src/timeline/session-stream-reducers.ts`
+- `packages/app/src/timeline/sync-status.tsx`
 - `packages/app/src/timeline/timeline-sync-plan.ts`
 - `packages/app/src/timeline/turn-liveness.test.ts`
 - `packages/app/src/timeline/turn-liveness.ts`
@@ -1941,6 +1951,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/utils/split-markdown-blocks.ts`
 - `packages/app/src/utils/status-dot-color.ts`
 - `packages/app/src/utils/status-loader.ts`
+- `packages/app/src/utils/terminal-renderer-readiness.test.ts`
+- `packages/app/src/utils/terminal-renderer-readiness.ts`
 - `packages/app/src/utils/test-daemon-connection.test.ts`
 - `packages/app/src/utils/test-daemon-connection.ts`
 - `packages/app/src/utils/tool-call-icon-name.test.ts`
@@ -2128,6 +2140,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/cli/src/commands/terminal/create.ts`
 - `packages/cli/src/commands/terminal/kill.ts`
 - `packages/cli/src/commands/terminal/ls.ts`
+- `packages/cli/src/commands/terminal/schema.ts`
 - `packages/cli/src/commands/terminal/send-keys.ts`
 - `packages/cli/src/commands/terminal/shared.ts`
 - `packages/cli/src/commands/usage/index.test.ts`
@@ -2428,6 +2441,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/src/messages.agent-queue.test.ts`
 - `packages/protocol/src/messages.agent-skills.test.ts`
 - `packages/protocol/src/messages.attachments.test.ts`
+- `packages/protocol/src/messages.create-terminal-size.test.ts`
 - `packages/protocol/src/messages.file-editing.test.ts`
 - `packages/protocol/src/messages.plugins.test.ts`
 - `packages/protocol/src/messages.provider-subagents.test.ts`
@@ -2574,6 +2588,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/LICENSE`
 - `packages/server/README.md`
 - `packages/server/package.json`
+- `packages/server/scripts/build-terminal-worker.mjs`
 - `packages/server/scripts/dictation-generate-baseline.ts`
 - `packages/server/scripts/measure-agent-tools-context.ts`
 - `packages/server/scripts/measure-git-observation.ts`
@@ -3514,6 +3529,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/terminal/agent-hooks/terminal-agent-hook-setting.test.ts`
 - `packages/server/src/terminal/headless-terminal.ts`
 - `packages/server/src/terminal/paseo-cli-path.ts`
+- `packages/server/src/terminal/terminal-capture.ts`
 - `packages/server/src/terminal/terminal-manager-factory.ts`
 - `packages/server/src/terminal/terminal-manager.test.ts`
 - `packages/server/src/terminal/terminal-manager.ts`
