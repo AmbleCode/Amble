@@ -91,11 +91,12 @@ that rewrite `Host`.
 **Built-in tunnels (owner-approved for Amble 0.2.10).** The dialog offers Tailscale, Cloudflare or
 the owner's own address. Source (ADR-0419): the MCP Server tunnel, `server/mcp-server/` and its
 tunnel providers, from getpaseo/paseo (Apache-2.0). Nothing opens until the owner picks one and
-turns the Connector on; that needs `daemon.manage` and `tunnel.manage`. The provider gets its own
-loopback listener with the routes above only, never the daemon port, and every call signs in as
-before. While a tunnel is picked its address replaces the saved one. Tailscale needs to be installed
-and signed in with Funnel allowed; Cloudflare needs `cloudflared`, and its free address changes on
-restart, so vendor apps must be pointed at the new one.
+turns the Connector on; that needs `daemon.manage` and `tunnel.manage`, from the computer itself.
+A connected device can turn the Connector off but not turn a tunnel on (ADR-0033). The provider
+gets its own loopback listener with the routes above only, never the daemon port, and every call
+signs in as before. While a tunnel is picked its address replaces the saved one. Tailscale needs to
+be installed and signed in with Funnel allowed. Cloudflare is shown greyed out for now: the host
+refuses to choose or start it, and an already saved choice does not reopen.
 
 **Owner steps.** In Settings > Providers > Add provider, choose Hosted agent. Existing connector
 records and earlier assignments appear automatically. New chat offers active hosted providers
