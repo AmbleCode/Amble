@@ -56,12 +56,12 @@ function expandHomeDir(input: string): string {
   return input;
 }
 
-function resolveDefaultHome(): string {
-  const current = path.join(os.homedir(), DEFAULT_HOME_DIRECTORY);
+export function resolveDefaultHome(userHome: string = os.homedir()): string {
+  const current = path.join(userHome, DEFAULT_HOME_DIRECTORY);
   if (isDaemonHome(current)) return current;
   // An installation that predates the rename keeps using its data in place, also when something
   // else, such as an earlier build's native exports, has since created the new folder.
-  const previous = path.join(os.homedir(), PREVIOUS_HOME_DIRECTORY);
+  const previous = path.join(userHome, PREVIOUS_HOME_DIRECTORY);
   if (!existsSync(previous)) return current;
   return !existsSync(current) || isDaemonHome(previous) ? previous : current;
 }

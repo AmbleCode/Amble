@@ -58,8 +58,9 @@ phone stores (`storesLiveOn` in that file).
 - Opening a project renames `paseo.json` or `lyre.json` to `amble.json`, and `.paseo/` or `.lyre/`
   to `.amble/`. Nothing named Amble is replaced, nothing is committed, and a read-only project
   keeps working under its old names. The home folder, linked worktrees and `.paseo/` folders that
-  hold Hub resources are left alone, and so is any folder that is or holds a daemon data home
-  (yours, or another Amble or Paseo install's).
+  hold Hub resources are left alone, and so is your daemon data home. A folder that looks like
+  another Amble or Paseo install's data home is left alone too, but not one that is more than three
+  levels down, deeper inside a linked folder, or holds nothing that marks it (only logs, say).
 - Amble writes `amble://` links and still opens `lyre://` ones. The native preview sign-in keeps
   `lyre://`, which the released native module requires.
 - Session message types have an Amble spelling, used only when both sides announce it. Others
