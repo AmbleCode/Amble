@@ -89,7 +89,14 @@ export class CreateAgentPreferencesService {
               typeof update === "function" ? update(next) : { ...next, ...update },
             );
           }
-          await this.storage.write(next);
+          try {
+            await this.storage.write(next);
+          } catch (error) {
+            // A full browser store should not block starting a chat. Retry with the next update.
+            if (!(error instanceof Error && error.name === "QuotaExceededError")) {
+              throw error;
+            }
+          }
           this.preferences = next;
           this.isLoaded = true;
           for (const item of batch) item.resolve(next);

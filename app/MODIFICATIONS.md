@@ -1207,6 +1207,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/git/diff-document/word-boundaries.test.ts`
 - `packages/app/src/git/diff-document/word-boundaries.ts`
 - `packages/app/src/git/diff-document/workspace-cache.tsx`
+- `packages/app/src/git/diff-pane.browser.test.tsx`
 - `packages/app/src/git/diff-pane.tsx`
 - `packages/app/src/git/diff-sharing.test.ts`
 - `packages/app/src/git/diff-sharing.ts`
