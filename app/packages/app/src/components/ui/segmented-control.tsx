@@ -114,6 +114,9 @@ export function SegmentedControl<T extends string>({
   const grouped = variant === "grouped";
   const groupedSizeStyle = grouped && size === "md" ? styles.groupedSegmentMd : undefined;
 
+  // A visible track stops at its last segment. `fill` and a caller's own `style` own the width.
+  const hugs = variant !== "pills" && !fill && style === undefined;
+
   const containerStyle = useMemo(
     () => [
       styles.container,
@@ -122,12 +125,13 @@ export function SegmentedControl<T extends string>({
       grouped && styles.groupedContainer,
       wrap && styles.containerWrap,
       touchLine && styles.containerTouchLine,
+      hugs && styles.containerHugging,
       style,
     ],
-    [containerSizeStyle, containerVariantStyle, grouped, style, touchLine, wrap],
+    [containerSizeStyle, containerVariantStyle, grouped, hugs, style, touchLine, wrap],
   );
 
-  return (
+  const control = (
     <View style={containerStyle} testID={testID}>
       {options.map((option) => {
         const isSelected = option.value === value;
@@ -154,6 +158,8 @@ export function SegmentedControl<T extends string>({
       })}
     </View>
   );
+  // A row around the track, not `alignSelf`: that would move a control that sits in a row.
+  return hugs ? <View style={styles.hugRow}>{control}</View> : control;
 }
 
 function SegmentItem<T extends string>({
@@ -278,6 +284,13 @@ const styles = StyleSheet.create((theme) => {
     container: {
       flexDirection: "row",
       alignItems: "center",
+    },
+    hugRow: {
+      flexDirection: "row",
+    },
+    // Lets a long or wrapping control still give way to a narrow parent.
+    containerHugging: {
+      flexShrink: 1,
     },
     containerTrack: {
       backgroundColor: theme.colors.surface2,

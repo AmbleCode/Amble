@@ -36,6 +36,37 @@ describe("SegmentedControl", () => {
     expect(unselected.getAttribute("aria-selected")).toBe("false");
   });
 
+  it("draws a track only as wide as its segments inside a wide column", () => {
+    const options = [
+      { value: "directory", label: "Directory", testID: "source-directory" },
+      { value: "community", label: "Community", testID: "source-community" },
+    ];
+    const { getByTestId } = render(
+      <div style={{ display: "flex", flexDirection: "column", width: 900 }}>
+        <SegmentedControl
+          testID="hugging"
+          value="directory"
+          onValueChange={vi.fn()}
+          options={options}
+        />
+        <SegmentedControl
+          testID="filling"
+          value="directory"
+          onValueChange={vi.fn()}
+          options={options}
+          fill
+        />
+      </div>,
+    );
+
+    const track = getByTestId("hugging").getBoundingClientRect();
+    const last = getByTestId("hugging").lastElementChild!.getBoundingClientRect();
+
+    expect(track.width).toBeLessThan(300);
+    expect(track.right - last.right).toBeLessThanOrEqual(6);
+    expect(getByTestId("filling").getBoundingClientRect().width).toBe(900);
+  });
+
   it("calls onValueChange only when clicking an enabled unselected segment", () => {
     const onValueChange = vi.fn();
     const { getByTestId } = render(
