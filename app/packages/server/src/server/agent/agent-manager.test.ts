@@ -11429,7 +11429,7 @@ test("archiveAgent on an internal parent still archives its attached children", 
   );
   await manager.createAgent({ provider: "codex", cwd: workdir, title: "Child" }, undefined, {
     workspaceId: undefined,
-    labels: { "paseo.parent-agent-id": parentAgentId },
+    labels: { "amble.parent-agent-id": parentAgentId },
   });
 
   await manager.archiveAgent(parentAgentId);
@@ -11465,7 +11465,7 @@ test("archiveAgent on a parent archives its live internal children", async () =>
   await manager.createAgent(
     { provider: "codex", cwd: workdir, title: "Internal Child", internal: true },
     undefined,
-    { workspaceId: undefined, labels: { "paseo.parent-agent-id": parentAgentId } },
+    { workspaceId: undefined, labels: { "amble.parent-agent-id": parentAgentId } },
   );
   expect(manager.getAgent(childAgentId)).not.toBeNull();
 

@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { withBothLabelNamesDeep } from "@getpaseo/protocol/amble-labels";
 import { fromAmbleWire, toAmbleWire } from "@getpaseo/protocol/amble-wire-names";
 import type {
   LanguageServiceRequest,
@@ -2928,17 +2929,14 @@ export class DaemonClientCore extends AmbleClientHost {
     // COMPAT(ambleWireNames): the Amble spelling only for a host that reads it.
     const named =
       this.lastServerInfoMessage?.features?.ambleWireNames === true ? toAmbleWire(wire) : wire;
-    return this.sendJsonMessage(
-      "session",
-      payload.type,
-      { type: "session", message: named },
-      () => {
-        if (!("requestId" in payload) || typeof payload.requestId !== "string") return;
-        for (const waiter of this.waiters) {
-          if (waiter.requestId === payload.requestId) waiter.submitted = true;
-        }
-      },
-    );
+    // COMPAT(ambleLabels): an earlier host reads only the earlier label keys.
+    const message = withBothLabelNamesDeep(named);
+    return this.sendJsonMessage("session", payload.type, { type: "session", message }, () => {
+      if (!("requestId" in payload) || typeof payload.requestId !== "string") return;
+      for (const waiter of this.waiters) {
+        if (waiter.requestId === payload.requestId) waiter.submitted = true;
+      }
+    });
   }
 
   private sendTransportFrame(
@@ -9716,7 +9714,9 @@ export class DaemonClientCore extends AmbleClientHost {
     });
     try {
       // COMPAT(botsWireNames): a 0.2.3 host spells Bots messages with their former names.
-      parsedJson = withoutUnknownPermissions(fromAmbleWire(botsWireToCurrent(JSON.parse(payload))));
+      parsedJson = withBothLabelNamesDeep(
+        withoutUnknownPermissions(fromAmbleWire(botsWireToCurrent(JSON.parse(payload)))),
+      );
     } catch {
       this.traceInstant("paseo.ws.json.invalid");
       return;

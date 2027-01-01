@@ -60,7 +60,7 @@ function fixture(options: { reuseChat?: boolean } = {}) {
       thinkingOptionId: "high",
     },
     currentModeId: "review",
-    labels: { personal: "keep", "paseo.open-agent-tab.desktop": "1" },
+    labels: { personal: "keep", "amble.open-agent-tab.desktop": "1" },
     lifecycle: "idle",
     pendingPermissions: new Map(),
     activeTurnId: null,
@@ -249,7 +249,7 @@ test("unowned local Owner transfers only a summary into a fresh configured agent
     owner: undefined,
     labels: { personal: "keep", [HANDOFF_PREVIOUS]: "original" },
   });
-  expect(options.labels["paseo.open-agent-tab.desktop"]).toBeUndefined();
+  expect(options.labels["amble.open-agent-tab.desktop"]).toBeUndefined();
   expect(f.source.labels).toMatchObject({
     [HANDOFF_STATE]: "continued",
     [HANDOFF_NEXT]: successorId,
@@ -464,7 +464,7 @@ test.each(["internal", "cross-host", "daemon", "child", "legacy", "unknown usage
     if (kind === "cross-host") f.source.crossHostLocalWorker = true;
     if (kind === "daemon")
       f.source.owner = { kind: "daemon", daemonId: "host", executionId: "scheduled" };
-    if (kind === "child") f.source.labels["paseo.parent-agent-id"] = "parent";
+    if (kind === "child") f.source.labels["amble.parent-agent-id"] = "parent";
     if (kind === "legacy") f.source.workspaceId = undefined;
     if (kind === "unknown usage") f.source.lastUsage = { inputTokens: 100_000 };
     if (kind === "off") f.disable();
@@ -609,7 +609,7 @@ test("a running managed child blocks a boundary suggestion", async () => {
   f.agents.set("child", {
     ...f.source,
     id: "child",
-    labels: { "paseo.parent-agent-id": "original" },
+    labels: { "amble.parent-agent-id": "original" },
     lifecycle: "running",
   } as ManagedAgent);
   f.completePlanTurn();

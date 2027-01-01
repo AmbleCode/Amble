@@ -1463,7 +1463,7 @@ test("scoped descriptor builds allocate independently of archived history", asyn
       createdAt: NOW,
       updatedAt: NOW,
       lastStatus: "running",
-      labels: { "paseo.parent-agent-id": "parent" },
+      labels: { "amble.parent-agent-id": "parent" },
     });
     await registry.initialize();
     const agents = new AgentDirectory({

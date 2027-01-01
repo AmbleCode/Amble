@@ -38,9 +38,9 @@ describe("remote children created by the current conversation", () => {
   it("retains host-recorded creations without loading their old timeline pages", () => {
     expect([
       ...createdCrossHostAgents([], {
-        "lyre.cross-host.child.request": JSON.stringify({ serverId: "remote", agentId: "child" }),
+        "amble.cross-host.child.request": JSON.stringify({ serverId: "remote", agentId: "child" }),
         other: JSON.stringify({ serverId: "remote", agentId: "unrelated" }),
-        "lyre.cross-host.child.bad": "broken",
+        "amble.cross-host.child.bad": "broken",
       }).get("remote")!,
     ]).toEqual(["child"]);
   });

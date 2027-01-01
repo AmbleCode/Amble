@@ -1,3 +1,4 @@
+import { withBothLabelNames } from "@getpaseo/protocol/amble-labels";
 import { setImmediate } from "node:timers/promises";
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { stripGenerativeUiInstructions } from "@getpaseo/protocol/retired-generative-ui";
@@ -806,7 +807,7 @@ export type AgentLifecycleEvent =
 export type AgentLifecycleListener = (event: AgentLifecycleEvent) => void | Promise<void>;
 
 function closesChatLabels(labels: Record<string, string>): boolean {
-  const raw = labels["lyre.chat.visibility"];
+  const raw = labels["amble.chat.visibility"];
   if (!raw || raw.length > 256) return false;
   try {
     const value: unknown = JSON.parse(raw);
@@ -1530,7 +1531,7 @@ function createAbortError(signal: AbortSignal | undefined, fallbackMessage: stri
 
 /** The user labels and plugin metadata an agent carries; both default to empty. */
 function agentEntityData(source?: { labels?: Record<string, string>; metadata?: AgentMetadata }) {
-  return { labels: source?.labels ?? {}, metadata: source?.metadata ?? {} };
+  return { labels: withBothLabelNames(source?.labels ?? {}), metadata: source?.metadata ?? {} };
 }
 
 // PASEO_WORKSPACE_ID lets an agent rename or archive its own workspace; several workspaces can
@@ -6178,7 +6179,7 @@ export class AgentManager {
     if (this.ambleRouting?.chats.has(agent.id) === true)
       return isRoutingSwitchableFailure(error) || limit !== undefined;
     return (
-      agent.labels["lyre.keys.autoFailover"] === "true" &&
+      agent.labels["amble.keys.autoFailover"] === "true" &&
       Boolean(providerSwitchingSource(this.providerDefinitions.get(agent.provider))) &&
       classifyProviderAccountFailure(error, limit) !== null
     );
@@ -7497,9 +7498,9 @@ export class AgentManager {
     labels = stripRoutingLabels(labels);
     this.noteChatVisibilityDemand(agentId, labels);
     if (
-      labels["lyre.keys.autoFailover"] === "false" ||
-      Object.hasOwn(labels, "lyre.keys.selection") ||
-      Object.hasOwn(labels, "lyre.keys.order")
+      labels["amble.keys.autoFailover"] === "false" ||
+      Object.hasOwn(labels, "amble.keys.selection") ||
+      Object.hasOwn(labels, "amble.keys.order")
     )
       this.accountSwitch.retireAccountContinuation(agentId);
     await this.updateLabels(agentId, () => labels);
@@ -7515,7 +7516,7 @@ export class AgentManager {
       const patch = update({ ...agent.labels });
       const selection = getAutomaticKeySelection(patch);
       if (selection) {
-        patch["lyre.keys.selection"] = JSON.stringify(
+        patch["amble.keys.selection"] = JSON.stringify(
           reconcileConnectionSwitchingSelection(
             getAutomaticKeySelection(agent.labels),
             selection,
@@ -7555,7 +7556,7 @@ export class AgentManager {
   private async writeLabels(agentId: string, patch: AgentLabelPatch): Promise<WriteLabelsResult> {
     const liveAgent = this.agents.get(agentId);
     if (liveAgent) {
-      liveAgent.labels = applyRecordPatch(liveAgent.labels, patch);
+      liveAgent.labels = applyRecordPatch(liveAgent.labels, withBothLabelNames(patch));
       this.touchUpdatedAt(liveAgent);
       await this.persistSnapshot(liveAgent);
       this.emitState(liveAgent, { persist: false });
@@ -7580,7 +7581,9 @@ export class AgentManager {
     const nextRecord = {
       ...record,
       ...(patch.title ? { title: patch.title } : {}),
-      ...(patch.labels ? { labels: applyRecordPatch(record.labels, patch.labels) } : {}),
+      ...(patch.labels
+        ? { labels: applyRecordPatch(record.labels, withBothLabelNames(patch.labels)) }
+        : {}),
       ...(patch.metadata ? { metadata: applyRecordPatch(record.metadata, patch.metadata) } : {}),
       updatedAt: this.nextStoredUpdatedAt(record),
     };
@@ -8018,7 +8021,7 @@ export class AgentManager {
     if (
       labels &&
       Object.keys(labels).some(
-        (key) => key === "lyre.chat.visibility" || key.startsWith("paseo.open-agent-tab."),
+        (key) => key === "amble.chat.visibility" || key.startsWith("amble.open-agent-tab."),
       )
     )
       this.noteAgentActivity(agentId);

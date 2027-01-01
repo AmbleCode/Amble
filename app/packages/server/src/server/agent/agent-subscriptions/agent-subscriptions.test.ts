@@ -50,7 +50,7 @@ function makeChildSnapshot(
 ): AgentSnapshotPayload {
   return makeSnapshot(id, {
     ...overrides,
-    labels: { "paseo.parent-agent-id": parentId, ...overrides.labels },
+    labels: { "amble.parent-agent-id": parentId, ...overrides.labels },
   });
 }
 

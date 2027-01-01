@@ -3015,8 +3015,8 @@ function createToolCatalog(
     const inheritedLabels: Record<string, string> = {};
     const callerPolicy = caller?.labels?.[LIMIT_POLICY_LABEL];
     if (callerPolicy) inheritedLabels[LIMIT_POLICY_LABEL] = callerPolicy;
-    if (caller?.labels?.["lyre.keys.autoFailover"] === "true")
-      inheritedLabels["lyre.keys.autoFailover"] = "true";
+    if (caller?.labels?.["amble.keys.autoFailover"] === "true")
+      inheritedLabels["amble.keys.autoFailover"] = "true";
     const callerBackups = caller?.labels?.[LYRE_ROUTING_BACKUPS_LABEL];
     if (callerBackups) inheritedLabels[LYRE_ROUTING_BACKUPS_LABEL] = callerBackups;
     return {
@@ -3031,9 +3031,9 @@ function createToolCatalog(
       labels: {
         ...inheritedLabels,
         ...parsedArgs.labels,
-        ...(parsedArgs.automaticSwitching === true ? { "lyre.keys.autoFailover": "true" } : {}),
+        ...(parsedArgs.automaticSwitching === true ? { "amble.keys.autoFailover": "true" } : {}),
         ...(callerAgentId && !resolvedArgs.detached && options.serverId
-          ? { "paseo.parent-server-id": options.serverId }
+          ? { "amble.parent-server-id": options.serverId }
           : {}),
       },
       mode: parsedArgs.settings?.modeId,
@@ -3488,7 +3488,7 @@ function createToolCatalog(
               isAmbleToolEnabled(options.paseoToolPolicy, "queue_agent_tasks") &&
               isAmbleToolEnabled(options.paseoToolPolicy, "send_agent_prompt") &&
               (configuredWorkerLimit(daemonConfigStore?.get().orchestration) !== null ||
-                parent.labels["lyre.dispatch.max-workers"] !== undefined)
+                parent.labels["amble.dispatch.max-workers"] !== undefined)
                 ? "queued"
                 : "immediate",
             assignments: workers.map((worker, index) => ({
@@ -3557,8 +3557,8 @@ function createToolCatalog(
               const entry = prepared.get(worker)!;
               entry.args.parsedArgs.labels = {
                 ...entry.args.parsedArgs.labels,
-                "lyre.multitask-team-id": journal.teamId,
-                "lyre.multitask-assignment-index": String(index),
+                "amble.multitask-team-id": journal.teamId,
+                "amble.multitask-assignment-index": String(index),
               };
               let createdAgentId: string | undefined;
               try {
@@ -3603,16 +3603,16 @@ function createToolCatalog(
           : await agentStorage.multitaskAssignments.list(parent.id);
         assertActive();
         const children = (await agentStorage.listAll()).filter(
-          (agent) => agent.labels["paseo.parent-agent-id"] === parent.id,
+          (agent) => agent.labels["amble.parent-agent-id"] === parent.id,
         );
         assertActive();
         const teams = saved.map((record) =>
           Object.assign(record, {
             associatedAgents: children
-              .filter((agent) => agent.labels["lyre.multitask-team-id"] === record.teamId)
+              .filter((agent) => agent.labels["amble.multitask-team-id"] === record.teamId)
               .map((agent) => ({
                 agentId: agent.id,
-                assignmentIndex: agent.labels["lyre.multitask-assignment-index"],
+                assignmentIndex: agent.labels["amble.multitask-assignment-index"],
                 status: agentManager.getAgent(agent.id)?.lifecycle ?? agent.lastStatus,
               })),
           }),

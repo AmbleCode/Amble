@@ -1265,7 +1265,7 @@ describe("cross-host create resolves its root from the authorized target workspa
     );
     expect(target.createAgent).toHaveBeenCalledWith(
       expect.objectContaining({
-        labels: { "paseo.parent-agent-id": "parent-agent", "paseo.parent-server-id": "srv_source" },
+        labels: { "amble.parent-agent-id": "parent-agent", "amble.parent-server-id": "srv_source" },
       }),
     );
     const bare = client();

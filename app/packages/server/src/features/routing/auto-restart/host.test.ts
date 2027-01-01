@@ -250,7 +250,7 @@ async function fixture(
       })
     : null;
   const labels = {
-    ...(kind === "automatic" ? { "lyre.keys.autoFailover": "true" } : {}),
+    ...(kind === "automatic" ? { "amble.keys.autoFailover": "true" } : {}),
     ...(bot ? { [PARENT_AGENT_ID_LABEL]: bot.id } : {}),
     ...options.labels,
   };
@@ -650,7 +650,7 @@ test("a chat moved to another connection is not continued", async () => {
   const [schedule] = await f.pending();
   // A change that bypassed every cancel path is still caught before sending.
   const labels = f.manager.getAgent(f.agentId)!.labels;
-  delete labels["lyre.keys.autoFailover"];
+  delete labels["amble.keys.autoFailover"];
   const before = f.starts.length;
   f.moveTo(START + 2 * HOUR);
   await f.schedules().tick();

@@ -781,8 +781,8 @@ function shouldForwardRemoteUpsert(
 ): boolean {
   const parentLabelsChanged =
     prev !== null &&
-    (prev.labels["paseo.parent-agent-id"] !== snapshot.labels["paseo.parent-agent-id"] ||
-      prev.labels["paseo.parent-server-id"] !== snapshot.labels["paseo.parent-server-id"]);
+    (prev.labels["amble.parent-agent-id"] !== snapshot.labels["amble.parent-agent-id"] ||
+      prev.labels["amble.parent-server-id"] !== snapshot.labels["amble.parent-server-id"]);
   return Boolean(
     snapshot.archivedAt ||
     parentLabelsChanged ||

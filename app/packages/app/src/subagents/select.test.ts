@@ -77,7 +77,7 @@ function makeAgent(input: Partial<Agent> & Pick<Agent, "id">): Agent {
     ...AGENT_DEFAULTS,
     ...input,
     labels: {
-      ...(input.parentAgentId ? { "paseo.parent-agent-id": input.parentAgentId } : {}),
+      ...(input.parentAgentId ? { "amble.parent-agent-id": input.parentAgentId } : {}),
       ...input.labels,
     },
   };
@@ -108,13 +108,13 @@ describe("selectSubagentsForParent", () => {
     const local = makeAgent({
       id: childId,
       parentAgentId: parentId,
-      labels: { "paseo.parent-agent-id": parentId, "paseo.parent-server-id": SERVER_ID },
+      labels: { "amble.parent-agent-id": parentId, "amble.parent-server-id": SERVER_ID },
     });
     const remote = makeAgent({
       id: childId,
       serverId: "server-2",
       parentAgentId: null,
-      labels: { "paseo.parent-agent-id": parentId, "paseo.parent-server-id": SERVER_ID },
+      labels: { "amble.parent-agent-id": parentId, "amble.parent-server-id": SERVER_ID },
     });
     setAgents([local]);
     useSessionStore.getState().initializeSession("server-2", null as unknown as DaemonClient);
@@ -141,12 +141,12 @@ describe("selectSubagentsForParent", () => {
     const child = makeAgent({
       id: "child",
       serverId: "server-2",
-      labels: { "paseo.parent-agent-id": "root", "paseo.parent-server-id": SERVER_ID },
+      labels: { "amble.parent-agent-id": "root", "amble.parent-server-id": SERVER_ID },
     });
     const grandchild = makeAgent({
       id: "grandchild",
       serverId: "server-3",
-      labels: { "paseo.parent-agent-id": "child", "paseo.parent-server-id": "server-2" },
+      labels: { "amble.parent-agent-id": "child", "amble.parent-server-id": "server-2" },
     });
     setAgents([]);
     for (const [id, agent] of [
@@ -569,7 +569,7 @@ describe("selectSubagentsForParent", () => {
     setAgents([
       makeAgent({ id: "parent-a" }),
       makeAgent({ id: "parent-b" }),
-      { ...child, parentAgentId: "parent-b", labels: { "paseo.parent-agent-id": "parent-b" } },
+      { ...child, parentAgentId: "parent-b", labels: { "amble.parent-agent-id": "parent-b" } },
     ]);
 
     expect(

@@ -121,7 +121,7 @@ it("uses stable existing-manager identity and only the approved project workspac
   expect(deps.agentManager.streamAgent).not.toHaveBeenCalled();
   expect(vi.mocked(deps.agentManager.createAgent).mock.calls[0]![2]).toMatchObject({
     owner: { kind: "device", principalId: expect.stringMatching(/^channel:/) },
-    labels: { "lyre.channel.connection": "bot-1" },
+    labels: { "amble.channel.connection": "bot-1" },
   });
 });
 it("denies wrong sender, channel, platform, missing project and archived resources", async () => {

@@ -122,7 +122,7 @@ test("a subagent's queued reply to its parent follows Subagent replies (steer)",
     const child = await client.createAgent({
       provider: "claude",
       cwd: recipient.cwd,
-      labels: { "paseo.parent-agent-id": recipient.id },
+      labels: { "amble.parent-agent-id": recipient.id },
     });
     // What `amble agent send --behavior queue` from inside the subagent sends.
     const receipt = await client.sendAgentMessage(recipient.id, "Milestone done", {
@@ -552,7 +552,7 @@ for (const setting of ["always-steer", "steer"] as const) {
       const child = await client.createAgent({
         provider: "claude",
         cwd: recipient.cwd,
-        labels: { "paseo.parent-agent-id": recipient.id },
+        labels: { "amble.parent-agent-id": recipient.id },
       });
       const steers = refuseSteers(daemon);
       await client.sendAgentMessage(recipient.id, "Milestone done", { sourceAgentId: child.id });

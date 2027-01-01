@@ -100,7 +100,7 @@ jobs:
       - name: Internal rename script tests
         run: node --test scripts/rename-internal-names.test.mjs
       - name: Earlier product name policy
-        run: node --test scripts/old-names.test.mjs
+        run: node --test scripts/old-names.test.mjs scripts/amble-label-names.test.mjs
       - name: Web app icon tests
         run: node --test scripts/web-icons.test.mjs
       - name: Packaged import check tests

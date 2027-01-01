@@ -384,7 +384,7 @@ test("attempts each ordered eligible connection once and stops on exhaustion", a
     providerDefinitions: f.providerDefinitions,
   });
   await f.manager.setLabels(f.agent.id, {
-    "lyre.keys.order": JSON.stringify(["p0", "p2", "p1", "p3"]),
+    "amble.keys.order": JSON.stringify(["p0", "p2", "p1", "p3"]),
   });
   await expect(f.manager.runAgent(f.agent.id, "Finish")).rejects.toThrow("usage_limit_reached");
   expect(f.starts.map((s) => s.provider)).toEqual(["p0", "p2", "p1"]);
@@ -433,7 +433,7 @@ test.each([false, undefined])(
   async (enabled) => {
     const f = await fixture();
     if (enabled === false) await f.manager.setAutoKeyFailover(f.agent.id, false);
-    else await f.manager.setLabels(f.agent.id, { "lyre.keys.autoFailover": "" });
+    else await f.manager.setLabels(f.agent.id, { "amble.keys.autoFailover": "" });
     await expect(f.manager.runAgent(f.agent.id, "Finish")).rejects.toThrow("usage_limit_reached");
     expect(f.starts.map((s) => s.provider)).toEqual(["p0"]);
     expect(f.resumes).toEqual([]);
@@ -617,7 +617,7 @@ test.each([{ members: [] }, { members: ["p0"] }])(
   async ({ members }) => {
     const f = await fixture();
     await f.manager.setLabels(f.agent.id, {
-      "lyre.keys.selection": JSON.stringify({ codex: members }),
+      "amble.keys.selection": JSON.stringify({ codex: members }),
     });
     await expect(f.manager.runAgent(f.agent.id, "Finish")).rejects.toThrow("usage_limit_reached");
     expect(f.resumes).toEqual([]);
@@ -631,7 +631,7 @@ test("a combined list naming only removed connections falls back to the real poo
     writeLabels(id: string, patch: Record<string, string>): Promise<unknown>;
   };
   await raw.writeLabels(f.agent.id, {
-    "lyre.keys.selection": JSON.stringify({
+    "amble.keys.selection": JSON.stringify({
       "connections:codex": ["removed-1", "removed-2"],
       codex: ["p0", "p1"],
     }),

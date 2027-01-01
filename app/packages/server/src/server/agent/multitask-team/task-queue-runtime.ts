@@ -91,7 +91,7 @@ function requireQueueWorker(
 ): StoredAgentRecord {
   const worker = requireQueueParent(record);
   if (
-    worker.labels["paseo.parent-agent-id"] !== parent.id ||
+    worker.labels["amble.parent-agent-id"] !== parent.id ||
     JSON.stringify(worker.owner) !== JSON.stringify(parent.owner)
   )
     denied();
@@ -141,7 +141,7 @@ function reference(
     thinkingOptionId: record.config?.thinkingOptionId ?? null,
     remote: Boolean(record.config?.remoteInference),
     crossHostLocalWorker: Boolean(record.crossHostLocalWorker),
-    parent: record.labels["paseo.parent-agent-id"] ?? null,
+    parent: record.labels["amble.parent-agent-id"] ?? null,
   };
 }
 

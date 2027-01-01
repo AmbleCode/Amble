@@ -168,8 +168,8 @@ const kinds: Array<[string, Becomes]> = [
     "belongs to someone other than the Owner",
     (f) => f.manager.adoptAgentOwner(f.agent.id, "channel:someone"),
   ],
-  ["was made for Slack", (f) => f.label("lyre.slack.connection", "slack-1")],
-  ["was made for a chat channel", (f) => f.label("lyre.channel.connection", "channel-1")],
+  ["was made for Slack", (f) => f.label("amble.slack.connection", "slack-1")],
+  ["was made for a chat channel", (f) => f.label("amble.channel.connection", "channel-1")],
   ["is a Bot's call request", (f) => f.label("amble.botCall.request", "pending:1")],
   ["cannot be checked against the Bots records", record("unreadable")],
   [
