@@ -1004,6 +1004,8 @@ a1cb924c3730b24a29abbcc38cfaf80b61c8cc352abc581a6daa4f16a23834aa  app/packages/a
 a2f8e04b68b910b98dae23f34f89d6ab2e75631b7e4bed75a5153dabdeaea00c  app/packages/app/src/diagnostics/store.ts
 769d1fd40709d7ae36b8609ad4f5d08a4714cfe10ec8db30b1008459a93d5bd0  app/packages/app/src/dictation/dictation-stream-sender.test.ts
 d7db58808157f585fa78d8ee1f220d257708bcda585939b065752f0109621c9c  app/packages/app/src/dictation/dictation-stream-sender.ts
+7a7a77ec7c5c9b63a4ac8b75af18471d524ec992897a1ecd0658f3288dbe2af9  app/packages/app/src/dictation/recording-wake.test.ts
+083a43c151fa25e02e14c10c1fba0813005b4a5b12c71b17b2bc138d382dbd0e  app/packages/app/src/dictation/recording-wake.ts
 3d9868fbe5044e62aa052a4797dcc1e7749f4796de8190447e04f4b5760a5a6c  app/packages/app/src/fdroid/expo-camera.tsx
 2b033f6b4726916ef629d129c08efb24188c3f80edb3d1d1f2759ffbca9eed83  app/packages/app/src/file-explorer/filter/internal/model.test.ts
 2e9bd1417d4df3b89ec3c8987f7728a73749cc072077b32e2c025fef57c85cbf  app/packages/app/src/file-explorer/filter/internal/model.ts
