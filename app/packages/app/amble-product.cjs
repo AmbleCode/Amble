@@ -129,6 +129,7 @@ function wearVersionCode(phoneVersionCode) {
 }
 
 module.exports = {
+  carPlayEnabled,
   WEAR_VERSION_OFFSET,
   wearVersionCode,
   applyAmbleIdentity,

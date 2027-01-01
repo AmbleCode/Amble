@@ -6,6 +6,8 @@ import {
   setCarPlayChooseChatFirst,
   setCarPlayPlaysSounds,
 } from "@/native/call-platform";
+import { useCarPlayShortcuts } from "./shortcuts";
+import { CarPlayShortcutsSettings } from "./shortcuts-settings";
 
 /** CarPlay preferences kept on this device; shown in Settings > General on CarPlay builds. */
 export function CarPlaySettingsSection() {
@@ -26,24 +28,36 @@ function CarPlaySettingsBody() {
     setPlaysSounds(enabled);
     setCarPlayPlaysSounds(enabled);
   }, []);
+  const callOnOpen = useCarPlayShortcuts((state) => state.callOnOpen);
+  const setCallOnOpen = useCarPlayShortcuts((state) => state.setCallOnOpen);
   return (
-    <SettingsSection title="CarPlay" testID="settings-carplay">
-      <SettingsCard>
-        <SettingsSwitch
-          testID="settings-carplay-choose-chat"
-          label="Choose a chat first"
-          hint="CarPlay opens on your pinned and recent chats, with New voice call at the top. Off: Voice starts as soon as CarPlay opens."
-          value={chooseChatFirst}
-          onValueChange={changeChooseChatFirst}
-        />
-        <SettingsSwitch
-          testID="settings-carplay-sounds"
-          label="Status sounds"
-          hint="A soft tone when your turn is sent and a low one if voice fails."
-          value={playsSounds}
-          onValueChange={changePlaysSounds}
-        />
-      </SettingsCard>
-    </SettingsSection>
+    <>
+      <SettingsSection title="CarPlay" testID="settings-carplay">
+        <SettingsCard>
+          <SettingsSwitch
+            testID="settings-carplay-choose-chat"
+            label="Choose a chat first"
+            hint="CarPlay opens on your pinned and recent chats, with New voice call at the top. Off: CarPlay opens on your Bots."
+            value={chooseChatFirst}
+            onValueChange={changeChooseChatFirst}
+          />
+          <SettingsSwitch
+            testID="settings-carplay-call-on-open"
+            label="Call when CarPlay opens"
+            hint="Starts a voice call with your selected Bot right away."
+            value={callOnOpen}
+            onValueChange={setCallOnOpen}
+          />
+          <SettingsSwitch
+            testID="settings-carplay-sounds"
+            label="Status sounds"
+            hint="A soft tone when your turn is sent and a low one if voice fails."
+            value={playsSounds}
+            onValueChange={changePlaysSounds}
+          />
+        </SettingsCard>
+      </SettingsSection>
+      <CarPlayShortcutsSettings />
+    </>
   );
 }

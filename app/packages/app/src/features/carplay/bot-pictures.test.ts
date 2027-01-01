@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CARPLAY_PET_FRAME,
+  carPlayBallColors,
   carPlayPetSource,
   carPlayPictureFileName,
   carPlayPictureFilePrefix,
@@ -66,5 +67,17 @@ describe("CarPlay Bot picture files", () => {
     const name = carPlayPictureFileName("../../etc/passwd", "k");
     expect(name).not.toContain("/");
     expect(name).not.toContain("..");
+  });
+});
+
+describe("the ball a Bot shows in the car", () => {
+  it("keeps the colours the person chose", () => {
+    expect(carPlayBallColors("scout", "ball:#112233,#445566")).toEqual(["#112233", "#445566"]);
+  });
+
+  it("seeds a Bot without chosen colours, or with a Pet, from its id", () => {
+    const seeded = carPlayBallColors("scout", undefined);
+    expect(seeded).toHaveLength(3);
+    expect(carPlayBallColors("scout", "pet:anything")).toEqual(seeded);
   });
 });

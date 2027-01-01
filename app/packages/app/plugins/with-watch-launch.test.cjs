@@ -22,11 +22,11 @@ function templateAppDelegate() {
 }
 
 /** Runs the real plugins in app.config order and returns what prebuild would write. */
-async function generate() {
+async function generate(options) {
   const { default: withBuildProperties } = require("expo-build-properties/app.plugin.js");
   let config = { name: "Amble", slug: "amble", sdkVersion: "57.0.0", _internal: {} };
   config._internal.projectRoot = path.join(__dirname, "..");
-  config = withWatchLaunch(config);
+  config = withWatchLaunch(config, options);
   config = withPasteInput(config);
   config = withBuildProperties(config, { ios: { enableSceneSupport: true } });
   const run = async (mod, modResults) =>
@@ -72,10 +72,22 @@ test("uses the same notification name as the native watch link", () => {
   assert.match(native, /forInfoDictionaryKey: "AmbleWatchLaunch"/);
 });
 
-test("is listed before paste input and only in watch builds", () => {
+test("is listed before paste input, in watch and CarPlay builds", () => {
   const config = fs.readFileSync(path.join(__dirname, "..", "app.config.js"), "utf8");
-  const launch = config.indexOf('LYRE_WATCH_COMPANION === "1" ? [withWatchLaunch]');
+  const launch = config.indexOf("[[withWatchLaunch, {");
   assert.ok(launch > 0 && launch < config.indexOf("      withPasteInput,"));
+  assert.match(config, /carPlayEnabled\(process\.env, variant\.name\.endsWith\("Debug"\)\)/);
+});
+
+test("a CarPlay build starts React Native for the car without declaring the watch", async () => {
+  const { swift, infoPlist } = await generate({ watch: false });
+  assert.equal(infoPlist.AmbleWatchLaunch, undefined);
+  assert.ok(swift.includes('Notification.Name("AmbleCarPlayNeedsRuntime")'));
+  const native = fs.readFileSync(
+    path.join(__dirname, "..", "modules/amble-call-platform/ios/AmbleCarPlay.swift"),
+    "utf8",
+  );
+  assert.match(native, /Notification\.Name\("AmbleCarPlayNeedsRuntime"\)/);
 });
 
 test("refuses startup code it does not recognise", () => {

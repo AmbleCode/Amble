@@ -1,8 +1,8 @@
 // Adapted from Hermes Conduit (Conduit/CarPlay/CarPlayBrowseTemplates.swift) for Amble.
 // Portions Copyright (c) 2026 kaishi00 (MIT). See legal/third-party-notices.txt.
 //
-// The home the voice screen takes turns with: four tabs, Talk (New voice call, the chat Listen
-// continues, and shortcuts), Chats, Jobs and Voice (computers and Bots). The two take turns as
+// The home the voice screen takes turns with, and the car's first screen: four tabs, Bots (a grid;
+// a tap calls that Bot), Chats, Jobs and Voice (computers and Bots). The two take turns as
 // the root template, so nothing goes deeper than two levels (CarPlay allows voice apps three).
 // Rows carry titles, status and an icon only, never a reply: answers are always spoken.
 //
@@ -18,29 +18,32 @@ struct CarPlayBrowseHandlers {
   var openChat: (AmbleCarPlaySnapshot.Chat) -> Void = { _ in }
   var newCall: () -> Void = {}
   var selectBot: (String) -> Void = { _ in }
+  var callBot: (String) -> Void = { _ in }
+  var openJob: (AmbleCarPlaySnapshot.Job) -> Void = { _ in }
+  var runShortcut: (String) -> Void = { _ in }
   var selectHost: (String) -> Void = { _ in }
 }
 
 enum CarPlayHomeTab: Int, CaseIterable, Equatable {
-  case talk
+  case bots
   case chats
   case jobs
   case voice
 
   var title: String {
     switch self {
-    case .talk: return "Talk"
+    case .bots: return "Bots"
     case .chats: return "Chats"
-    case .jobs: return "Jobs"
+    case .jobs: return "Inbox"
     case .voice: return "Voice"
     }
   }
 
   var symbol: String {
     switch self {
-    case .talk: return "mic.fill"
+    case .bots: return "person.2.fill"
     case .chats: return "bubble.left.and.bubble.right.fill"
-    case .jobs: return "checklist"
+    case .jobs: return "tray.fill"
     case .voice: return "waveform.circle.fill"
     }
   }
@@ -61,11 +64,14 @@ final class CarPlayTabBarObserver: NSObject, CPTabBarTemplateDelegate {
   }
 }
 
-/// The home's tab bar and the list on each tab, which the coordinator keeps current.
+/// The home's tab bar and the template on each tab, which the coordinator keeps current.
 @MainActor
 struct CarPlayHome {
   let tabBar: CPTabBarTemplate
-  let talk: CPListTemplate
+  let botGrid: CPGridTemplate
+  /// Stands in for the grid while there is no Bot to show, to say why.
+  let noBots: CPListTemplate
+  var showsBotGrid = false
   let chats: CPListTemplate
   let jobs: CPListTemplate
   let voice: CPListTemplate
@@ -73,16 +79,16 @@ struct CarPlayHome {
   /// CarPlay opens a tab bar made root on its first tab, so with Choose a chat first on, Chats
   /// leads and Browse/End land on it without showing Talk first.
   static func order(chatsFirst: Bool) -> [CarPlayHomeTab] {
-    chatsFirst ? [.chats, .talk, .jobs, .voice] : CarPlayHomeTab.allCases
+    chatsFirst ? [.chats, .bots, .jobs, .voice] : CarPlayHomeTab.allCases
   }
 
   func templates(chatsFirst: Bool) -> [CPTemplate] {
     Self.order(chatsFirst: chatsFirst).map { list(for: $0) }
   }
 
-  func list(for tab: CarPlayHomeTab) -> CPListTemplate {
+  func list(for tab: CarPlayHomeTab) -> CPTemplate {
     switch tab {
-    case .talk: return talk
+    case .bots: return showsBotGrid ? botGrid : noBots
     case .chats: return chats
     case .jobs: return jobs
     case .voice: return voice
@@ -95,6 +101,8 @@ enum CarPlayBrowseTemplateFactory {
   /// CarPlay's driving list limit: at most 12 rows per list template.
   static let maximumListItems = 12
   static let maximumChats = 11
+  /// The most buttons a grid template shows. The Voice tab lists the other Bots.
+  static let maximumGridBots = 8
 
   @MainActor
   static var drivingItemCap: Int {
@@ -106,62 +114,66 @@ enum CarPlayBrowseTemplateFactory {
     func tab(_ tab: CarPlayHomeTab) -> CPListTemplate {
       let list = CPListTemplate(title: tab.title, sections: [])
       list.tabTitle = tab.title
-      list.tabImage = symbolImage(tab.symbol)
+      list.tabImage = tabImage(tab)
       return list
     }
-    let talk = tab(.talk)
+    let botGrid = CPGridTemplate(title: CarPlayHomeTab.bots.title, gridButtons: [])
+    botGrid.tabTitle = CarPlayHomeTab.bots.title
+    botGrid.tabImage = tabImage(.bots)
+    let noBots = tab(.bots)
+    setBotsEmptyText(noBots, placeholder: nil)
     let chats = tab(.chats)
     let jobs = jobsTemplate(handlers: CarPlayBrowseHandlers())
     jobs.tabTitle = CarPlayHomeTab.jobs.title
-    jobs.tabImage = symbolImage(CarPlayHomeTab.jobs.symbol)
+    jobs.tabImage = tabImage(.jobs)
     let voice = tab(.voice)
     // With nothing paired the Voice tab has no rows; say so, as Jobs and Chats do, instead of
     // showing a blank screen (seen in the iOS 27.2 simulator, 2026-12-22).
-    voice.emptyViewTitleVariants = ["No computers or Bots"]
-    voice.emptyViewSubtitleVariants = ["Add a computer in Amble on your iPhone."]
+    setVoiceEmptyText(voice, placeholder: nil)
     let tabs = CarPlayHome.order(chatsFirst: chatsFirst).map { tab -> CPTemplate in
       switch tab {
-      case .talk: return talk
+      case .bots: return noBots
       case .chats: return chats
       case .jobs: return jobs
       case .voice: return voice
       }
     }
     let tabBar = CPTabBarTemplate(templates: tabs)
-    return CarPlayHome(tabBar: tabBar, talk: talk, chats: chats, jobs: jobs, voice: voice)
+    return CarPlayHome(
+      tabBar: tabBar, botGrid: botGrid, noBots: noBots, chats: chats, jobs: jobs, voice: voice)
   }
 
-  /// The Talk tab: New voice call and the chat Listen continues, then the shortcuts hint.
-  static func talkSections(
-    continuing chat: AmbleCarPlaySnapshot.Chat?,
-    bots: [AmbleCarPlaySnapshot.Bot] = [],
+  /// The tab bar draws and tints its own icons, so it takes the plain symbol.
+  private static func tabImage(_ tab: CarPlayHomeTab) -> UIImage? {
+    UIImage(systemName: tab.symbol)
+  }
+
+  static func setBotsEmptyText(_ list: CPListTemplate, placeholder: String?) {
+    list.emptyViewTitleVariants = [placeholder ?? "No Bots"]
+    list.emptyViewSubtitleVariants = []
+  }
+
+  /// One button a Bot, with its Pet picture. A tap calls it.
+  static func botButtons(
+    bots: [AmbleCarPlaySnapshot.Bot],
+    selectedBotId: String?,
     handlers: CarPlayBrowseHandlers
-  ) -> [CPListSection] {
-    var items = [newVoiceCallItem(handlers: handlers)]
-    if let chat {
-      let item = CPListItem(
-        text: chat.title,
-        detailText: "Continue",
-        image: botPicture(for: chat.botId, in: bots) ?? symbolImage("bubble.left.fill")
-      )
-      item.handler = { _, completion in
-        CarPlayMainThread.run {
-          handlers.openChat(chat)
-          completion()
-        }
+  ) -> [CPGridButton] {
+    visibleIndices(bots, cap: maximumGridBots) { $0.id == selectedBotId }.map { index in
+      let bot = bots[index]
+      return CPGridButton(
+        titleVariants: [bot.name],
+        image: botPicture(bot) ?? symbolImage("person.crop.circle.fill")
+      ) { _ in
+        CarPlayMainThread.run { handlers.callBot(bot.id) }
       }
-      items.append(item)
     }
-    let hint = CPListItem(
-      text: "No shortcuts yet",
-      detailText: "Shortcuts aren't available in Amble yet.",
-      image: symbolImage("bolt.fill")
-    )
-    hint.isEnabled = false
-    return [
-      CPListSection(items: items),
-      CPListSection(items: [hint], header: "Shortcuts", sectionIndexTitle: nil),
-    ]
+  }
+
+  static func setVoiceEmptyText(_ voice: CPListTemplate, placeholder: String?) {
+    voice.emptyViewTitleVariants = [placeholder ?? "No computers or Bots"]
+    voice.emptyViewSubtitleVariants =
+      placeholder == nil ? ["Add a computer in Amble on your iPhone."] : []
   }
 
   private static func newVoiceCallItem(handlers: CarPlayBrowseHandlers) -> CPListItem {
@@ -221,7 +233,27 @@ enum CarPlayBrowseTemplateFactory {
     attachedChatID: String?,
     handlers: CarPlayBrowseHandlers
   ) -> [CPListSection] {
-    var sections = [CPListSection(items: [newVoiceCallItem(handlers: handlers)])]
+    var top = [newVoiceCallItem(handlers: handlers)]
+    if let chat = (chats.pinnedChats + chats.recentChats).first(where: { $0.id == attachedChatID }) {
+      top.append(
+        row(
+          chat.title, detail: "Continue",
+          image: botPicture(for: chat.botId, in: chats.bots) ?? symbolImage("bubble.left.fill")
+        ) { handlers.openChat(chat) })
+    }
+    var sections = [CPListSection(items: top)]
+    if let shortcuts = chats.shortcuts, !shortcuts.isEmpty {
+      sections.append(
+        CPListSection(
+          items: shortcuts.map { shortcut in
+            row(shortcut.title, detail: nil, image: symbolImage("bolt.fill")) {
+              handlers.runShortcut(shortcut.id)
+            }
+          },
+          header: "Shortcuts",
+          sectionIndexTitle: nil
+        ))
+    }
     if !chats.pinnedChats.isEmpty {
       sections.append(
         CPListSection(
@@ -285,10 +317,84 @@ enum CarPlayBrowseTemplateFactory {
     }
   }
 
+  private static func row(
+    _ title: String, detail: String?, image: UIImage, action: @escaping @MainActor () -> Void
+  ) -> CPListItem {
+    let item = CPListItem(text: title, detailText: detail, image: image)
+    item.handler = { _, completion in
+      CarPlayMainThread.run {
+        action()
+        completion()
+      }
+    }
+    return item
+  }
+
+  /// Agents that wait for the person, then those working.
+  static func jobSections(
+    jobs: [AmbleCarPlaySnapshot.Job], handlers: CarPlayBrowseHandlers
+  ) -> [CPListSection] {
+    let items = jobs.prefix(drivingItemCap).map { job in
+      row(
+        job.title, detail: job.detail,
+        image: symbolImage(job.needsYou ? "exclamationmark.circle.fill" : "clock.fill")
+      ) { handlers.openJob(job) }
+    }
+    return items.isEmpty ? [] : [CPListSection(items: items)]
+  }
+
+  /// What an agent asks, all of it, then its safe answers and a way to talk to it. It is a pushed
+  /// list: a CarPlay alert shows at most three buttons, and presenting an action sheet crashed
+  /// CarPlay's own UI process in the iOS 27.2 simulator (2026-12-31).
+  static func promptList(
+    job: AmbleCarPlaySnapshot.Job,
+    answer: @escaping @MainActor (AmbleCarPlaySnapshot.Choice) -> Void,
+    talk: @escaping @MainActor () -> Void
+  ) -> CPListTemplate {
+    let lines = wrapped(job.message ?? "Answer this one on your iPhone.", width: 55)
+    let message = stride(from: 0, to: lines.count, by: 2).map { index in
+      let item = CPListItem(
+        text: lines[index], detailText: index + 1 < lines.count ? lines[index + 1] : nil)
+      // Enabled so it reads at full strength; a tap does nothing.
+      item.handler = { _, completion in completion() }
+      return item
+    }
+    var actions = (job.choices ?? []).map { choice in
+      row(
+        choice.label, detail: nil,
+        image: symbolImage(choice.destructive ? "xmark.circle.fill" : "checkmark.circle.fill")
+      ) { answer(choice) }
+    }
+    actions.append(row("Talk to it", detail: nil, image: symbolImage("mic.fill"), action: talk))
+    return CPListTemplate(
+      title: job.title,
+      sections: [CPListSection(items: message), CPListSection(items: actions)])
+  }
+
+  /// Words filled into lines no longer than `width`, so a request is never cut off in a row.
+  private static func wrapped(_ text: String, width: Int) -> [String] {
+    var lines: [String] = []
+    var line = ""
+    for word in text.split(whereSeparator: \.isWhitespace) {
+      var rest = Substring(word)
+      if !line.isEmpty, line.count + 1 + rest.count > width {
+        lines.append(line)
+        line = ""
+      }
+      while rest.count > width {
+        lines.append(String(rest.prefix(width)))
+        rest = rest.dropFirst(width)
+      }
+      line += line.isEmpty ? String(rest) : " " + String(rest)
+    }
+    if !line.isEmpty { lines.append(line) }
+    return lines
+  }
+
   static func jobsTemplate(handlers: CarPlayBrowseHandlers) -> CPListTemplate {
-    let template = CPListTemplate(title: "Voice Jobs", sections: [])
-    template.emptyViewTitleVariants = ["No Voice Jobs"]
-    template.emptyViewSubtitleVariants = ["Voice jobs aren't available in Amble yet."]
+    let template = CPListTemplate(title: "Inbox", sections: [])
+    template.emptyViewTitleVariants = ["Nothing waiting"]
+    template.emptyViewSubtitleVariants = ["Agents show here while they work or need you."]
     return template
   }
 
@@ -299,6 +405,7 @@ enum CarPlayBrowseTemplateFactory {
     bots: [AmbleCarPlaySnapshot.Bot],
     selectedHostId: String?,
     selectedBotId: String?,
+    botsPlaceholder: String? = nil,
     handlers: CarPlayBrowseHandlers,
     limit: Int? = nil
   ) -> [CPListSection] {
@@ -342,6 +449,11 @@ enum CarPlayBrowseTemplateFactory {
           header: "Bots",
           sectionIndexTitle: nil
         ))
+    } else if !visibleHosts.isEmpty, visibleHosts.count < cap, let botsPlaceholder {
+      let waiting = CPListItem(text: botsPlaceholder, detailText: nil)
+      waiting.isEnabled = false
+      sections.append(
+        CPListSection(items: [waiting], header: "Bots", sectionIndexTitle: nil))
     }
     return sections
   }
