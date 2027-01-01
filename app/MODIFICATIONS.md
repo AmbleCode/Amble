@@ -2690,6 +2690,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/package.json`
 - `packages/server/scripts/build-terminal-worker.mjs`
 - `packages/server/scripts/dictation-generate-baseline.ts`
+- `packages/server/scripts/mcp-echo-test-server.mjs`
 - `packages/server/scripts/measure-agent-tools-context.ts`
 - `packages/server/scripts/measure-git-observation.ts`
 - `packages/server/scripts/supervisor-entrypoint.env.test.ts`

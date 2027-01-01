@@ -3144,7 +3144,6 @@ a3ae574c7667c44ba9bb784dd2313d705c507ef8ab741e7f111560939126b4c6  app/packages/r
 057f9410f0c640709a8cd7a659d131ceaed7f1e9a367d3cf372fd810ea0cc028  app/packages/server/scripts/dev-runner.ts
 aca7e7e298ab67ede7eb6dce203b682d35022fa8e0f37064093f9c4b47a44c7f  app/packages/server/scripts/download-speech-models.ts
 3b0eec2573bd6c6ae09db91d08908fb5a70f3d8540581f613795b433195c3405  app/packages/server/scripts/list-speech-models.ts
-8a335d79c86d0e25248fb1e0c5d4f057627ed45758eed9dc39a5aad160009b75  app/packages/server/scripts/mcp-echo-test-server.mjs
 49180829eafa8164fe0275fb14a6626c9b9da9dc49542485b33d3759883509ac  app/packages/server/scripts/mcp-stdio-socket-bridge-cli.mjs
 e4b4af42a7775b1b971f4ce51fe11305917ee143aacbc986d1553e6a9be1881b  app/packages/server/scripts/measure-diff-subscriptions.ts
 f4141a2d5303947c1e12af2f2bb65231952a48b6242547316908e31d10f0cd15  app/packages/server/scripts/measure-file-observer.test.ts
