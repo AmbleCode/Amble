@@ -896,6 +896,8 @@ async function openRealProfileTab(params: {
         },
       };
     }
+    // An agent on another computer gets an ordinary tab, without this person's logins.
+    if (result.code === "REAL_PROFILE_OTHER_COMPUTER") return null;
     // The setting is on, so a failure is reported instead of silently opening a signed-out tab.
     return browserAutomationFailure({
       requestId: params.requestId,

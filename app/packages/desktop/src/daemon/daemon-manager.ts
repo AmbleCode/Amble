@@ -1003,7 +1003,9 @@ export function createDaemonCommandHandlers(options?: {
   const settingsHandlers = createDesktopSettingsCommandHandlers({
     settingsStore: getDesktopSettingsStore(),
   });
-  const profileHandlers = createRealProfileCommandHandlers(settingsHandlers);
+  const profileHandlers = createRealProfileCommandHandlers(settingsHandlers, {
+    localServerId: async () => (await resolveDesktopDaemonStatus()).serverId || null,
+  });
   return {
     ...settingsHandlers,
     ...profileHandlers,
