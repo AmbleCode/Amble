@@ -594,6 +594,15 @@ describe("server settings", () => {
     expect(byTestId("mcp-server-urls").textContent).toContain("Turn on MCP Server to get a URL");
   });
 
+  it("does not ask to turn on a listening server that has no local URL", () => {
+    const { model } = recordingModel();
+    mount(
+      <UrlsSection serverId="srv-1" model={model} status={tunnelStatus({}, { mcpUrls: [] })} />,
+    );
+    expect(byTestId("mcp-server-urls").textContent).toContain("No local URL on this host");
+    expect(byTestId("mcp-server-urls").textContent).not.toContain("Turn on MCP Server");
+  });
+
   it("shows why a tunnel failed and retries the same provider", async () => {
     const { model, calls } = recordingModel();
     mount(
