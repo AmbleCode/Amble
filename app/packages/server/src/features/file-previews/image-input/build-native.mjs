@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
-// Native image validation is unavailable on platforms without a qualified runner.
+// Private image input files are unavailable on platforms without a helper.
 if (process.platform === "win32") {
   if (process.arch !== "x64" || !process.env.SystemRoot)
     throw new Error("IMAGE_NATIVE_BUILD_UNSUPPORTED");
@@ -28,7 +28,7 @@ if (process.platform === "win32") {
     process.env.SystemRoot,
     "Microsoft.NET/Framework64/v4.0.30319/csc.exe",
   );
-  for (const name of ["ImageInputHost", "ImageInputFiles"]) {
+  for (const name of ["ImageInputFiles"]) {
     const output = path.join(destination, `${name}.exe`);
     const existing = await fs.lstat(output).catch((error) => {
       if (error.code === "ENOENT") return null;
@@ -50,7 +50,7 @@ if (process.platform === "win32") {
     );
     if (result.status !== 0) throw new Error("IMAGE_NATIVE_BUILD_FAILED");
   }
-  process.stdout.write("Built Windows image validation and private input hosts.\n");
+  process.stdout.write("Built the Windows private image input host.\n");
 } else if (process.platform === "darwin") {
   const feature = path.dirname(fileURLToPath(import.meta.url));
   const destination = path.resolve(
@@ -67,11 +67,8 @@ if (process.platform === "win32") {
     cursor = path.dirname(cursor);
   }
   await fs.mkdir(destination, { recursive: true });
-  const headers = path.resolve(path.dirname(process.execPath), "../include/node");
-  await fs.access(path.join(headers, "node_api.h"));
-  for (const name of ["ImageInputHost", "ImageInputFiles", "ImageInputGuard"]) {
-    const addon = name === "ImageInputGuard";
-    const output = path.join(destination, name + (addon ? ".node" : ""));
+  for (const name of ["ImageInputFiles"]) {
+    const output = path.join(destination, name);
     const existing = await fs.lstat(output).catch((error) => {
       if (error.code === "ENOENT") return null;
       throw error;
@@ -90,7 +87,6 @@ if (process.platform === "win32") {
       "x86_64",
       "-mmacosx-version-min=13.0",
     ];
-    if (addon) flags.push("-bundle", "-undefined", "dynamic_lookup", "-I", headers);
     flags.push(path.join(feature, "native/macos", name + ".c"), "-o", output);
     const built = spawnSync("/usr/bin/xcrun", flags, {
       timeout: 30_000,
@@ -99,5 +95,5 @@ if (process.platform === "win32") {
     });
     if (built.status !== 0) throw new Error("IMAGE_NATIVE_BUILD_FAILED");
   }
-  process.stdout.write("Built universal Mac image validation and private input hosts.\n");
+  process.stdout.write("Built the universal Mac private image input host.\n");
 }
