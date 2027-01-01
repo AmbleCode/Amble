@@ -1,8 +1,7 @@
-import { mkdtempSync, rmSync } from "node:fs";
 import { createServer } from "node:http";
-import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 import {
   assertPublicHttpsUrl,
   guardedFetch,
@@ -82,7 +81,7 @@ describe("owner-approved private server addresses", () => {
   });
 
   test("a sign-in asks first, then runs only after approval", async () => {
-    const dir = mkdtempSync(path.join(os.tmpdir(), "amble-mcp-private-"));
+    const dir = createTempDirSync("amble-mcp-private-");
     const seen: (string | undefined)[] = [];
     const service = new McpOauthService({
       store: new McpOauthStore(path.join(dir, "tokens.json")),
@@ -92,7 +91,7 @@ describe("owner-approved private server addresses", () => {
         return { status: 404, headers: {}, body: "" };
       },
     });
-    cleanups.push(() => rmSync(dir, { recursive: true, force: true }));
+    cleanups.push(() => removeTempDirSync(dir));
     const input = { name: "nas", serverUrl: "http://192.168.1.4:3000/mcp" };
 
     expect(await service.start(input)).toEqual({
