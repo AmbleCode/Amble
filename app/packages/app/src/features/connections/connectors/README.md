@@ -157,9 +157,13 @@ A connected app shows its server's own list. Otherwise the names come from
 `published-tools.json`, read on the date in `readOn`:
 
 - `live`: the server answered `initialize` and `tools/list` without a sign-in.
-- `url`: the vendor's documentation page, where the names stand in a tool table, list or
+- `code` with `url` and `licence`: the vendor's own open-source repository on GitHub (a README,
+  tool table or tool definitions). Only names and one-line descriptions are taken. The page says
+  it read source code, and that the server may differ.
+- `url` alone: the vendor's documentation page, where the names stand in a tool table, list or
   heading. At most 128 are kept; `total` is how many the page named.
 
-An app with no entry says no published list was found. Add a name only from one of these two
-sources, never from memory or a guess. Descriptions are the vendor's own, cut to one line, and
+An app with no entry says no published list was found. Add a name only from one of these three
+sources, never from memory or a guess, and check that the source describes the server the
+catalogue connects to: a vendor's docs-search or self-hosted server has a different list. Descriptions are the vendor's own, cut to one line, and
 are not translated.

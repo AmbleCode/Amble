@@ -158,6 +158,7 @@ export const connectorsResources = {
     toolsAfterConnect: "Agents can use these once {{name}} is connected.",
     toolsSourceLive: "As {{name}}'s server lists them now.",
     toolsSourceServer: "As {{name}}'s server listed them on {{date}}.",
+    toolsSourceCode: "From {{name}}'s published source code, read {{date}}. The server may differ.",
     toolsSourceDocs:
       "From {{name}}'s published documentation, read {{date}}. The server may differ.",
     toolsNotFound:
@@ -370,6 +371,8 @@ export const connectorsResources = {
     toolsAfterConnect: "Los agentes podrán usarlas cuando {{name}} esté conectado.",
     toolsSourceLive: "Como los muestra ahora el servidor de {{name}}.",
     toolsSourceServer: "Como los mostraba el servidor de {{name}} el {{date}}.",
+    toolsSourceCode:
+      "Del código fuente publicado por {{name}}, leído el {{date}}. El servidor puede ser distinto.",
     toolsSourceDocs:
       "De la documentación publicada de {{name}}, leída el {{date}}. El servidor puede diferir.",
     toolsNotFound:
@@ -586,6 +589,8 @@ export const connectorsResources = {
     toolsAfterConnect: "Les agents pourront les utiliser une fois {{name}} connecté.",
     toolsSourceLive: "Tels que le serveur de {{name}} les liste actuellement.",
     toolsSourceServer: "Tels que le serveur de {{name}} les listait le {{date}}.",
+    toolsSourceCode:
+      "D'après le code source publié par {{name}}, consulté le {{date}}. Le serveur peut différer.",
     toolsSourceDocs:
       "D’après la documentation publiée de {{name}}, consultée le {{date}}. Le serveur peut différer.",
     toolsNotFound:
@@ -797,6 +802,8 @@ export const connectorsResources = {
     toolsAfterConnect: "Os agentes poderão usá-las quando {{name}} estiver conectado.",
     toolsSourceLive: "Como o servidor de {{name}} os lista agora.",
     toolsSourceServer: "Como o servidor de {{name}} os listava em {{date}}.",
+    toolsSourceCode:
+      "Do código-fonte publicado por {{name}}, lido em {{date}}. O servidor pode ser diferente.",
     toolsSourceDocs:
       "Da documentação publicada de {{name}}, lida em {{date}}. O servidor pode ser diferente.",
     toolsNotFound:
@@ -1011,6 +1018,8 @@ export const connectorsResources = {
     toolsAfterConnect: "Агенты смогут использовать их после подключения {{name}}.",
     toolsSourceLive: "Так их сейчас перечисляет сервер {{name}}.",
     toolsSourceServer: "Так их перечислял сервер {{name}} {{date}}.",
+    toolsSourceCode:
+      "Из опубликованного исходного кода {{name}}, прочитано {{date}}. Сервер может отличаться.",
     toolsSourceDocs:
       "Из опубликованной документации {{name}}, прочитано {{date}}. На сервере список может отличаться.",
     toolsNotFound:
@@ -1223,6 +1232,8 @@ export const connectorsResources = {
     toolsAfterConnect: "Агенти зможуть користуватися ними після підключення {{name}}.",
     toolsSourceLive: "Так їх зараз перелічує сервер {{name}}.",
     toolsSourceServer: "Так їх перелічував сервер {{name}} {{date}}.",
+    toolsSourceCode:
+      "З опублікованого вихідного коду {{name}}, прочитано {{date}}. Сервер може відрізнятися.",
     toolsSourceDocs:
       "З опублікованої документації {{name}}, прочитано {{date}}. На сервері список може відрізнятися.",
     toolsNotFound:
@@ -1426,6 +1437,8 @@ export const connectorsResources = {
     toolsAfterConnect: "يمكن للوكلاء استخدامها بعد ربط {{name}}.",
     toolsSourceLive: "كما يعرضها خادم {{name}} الآن.",
     toolsSourceServer: "كما عرضها خادم {{name}} في {{date}}.",
+    toolsSourceCode:
+      "من الشيفرة المصدرية المنشورة لـ{{name}}، بتاريخ قراءة {{date}}. قد يختلف الخادم.",
     toolsSourceDocs: "من وثائق {{name}} المنشورة، بتاريخ قراءة {{date}}. قد يختلف الخادم.",
     toolsNotFound: "لم نجد قائمة أدوات منشورة لـ {{name}}. تظهر أدواته هنا بعد الاتصال.",
     toolsMoreInDocs: "هناك {{count}} أخرى في وثائق {{name}}.",
@@ -1634,6 +1647,8 @@ export const connectorsResources = {
     toolsAfterConnect: "{{name}} を接続すると、エージェントがこれらを使用できます。",
     toolsSourceLive: "{{name}} のサーバーが現在一覧にしているツールです。",
     toolsSourceServer: "{{date}} に {{name}} のサーバーが一覧にしていたツールです。",
+    toolsSourceCode:
+      "{{name}} が公開しているソースコードより（{{date}} 時点）。サーバーとは異なる場合があります。",
     toolsSourceDocs:
       "{{name}} の公開ドキュメントより（{{date}} 取得）。サーバーと異なる場合があります。",
     toolsNotFound:
@@ -1843,6 +1858,8 @@ export const connectorsResources = {
     toolsAfterConnect: "{{name}}을(를) 연결하면 에이전트가 사용할 수 있습니다.",
     toolsSourceLive: "{{name}} 서버가 지금 제공하는 목록입니다.",
     toolsSourceServer: "{{date}}에 {{name}} 서버가 제공한 목록입니다.",
+    toolsSourceCode:
+      "{{name}}의 공개 소스 코드에서 {{date}}에 확인했습니다. 서버와 다를 수 있습니다.",
     toolsSourceDocs: "{{name}}의 공개 문서에서 {{date}}에 확인했습니다. 서버와 다를 수 있습니다.",
     toolsNotFound: "{{name}}의 공개된 도구 목록을 찾지 못했습니다. 연결하면 여기에 표시됩니다.",
     toolsMoreInDocs: "{{count}}개가 {{name}} 문서에 더 있습니다.",
@@ -2040,6 +2057,7 @@ export const connectorsResources = {
     toolsAfterConnect: "连接 {{name}} 后，智能体即可使用这些工具。",
     toolsSourceLive: "{{name}} 服务器当前列出的工具。",
     toolsSourceServer: "{{name}} 服务器在 {{date}} 列出的工具。",
+    toolsSourceCode: "来自 {{name}} 公开的源代码，读取于 {{date}}。服务器可能有所不同。",
     toolsSourceDocs: "来自 {{name}} 的公开文档，读取于 {{date}}。服务器上的实际工具可能不同。",
     toolsNotFound: "未找到 {{name}} 公开的工具列表。连接后会显示在这里。",
     toolsMoreInDocs: "另有 {{count}} 个工具见 {{name}} 的文档。",

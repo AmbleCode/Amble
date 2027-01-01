@@ -50,6 +50,12 @@ describe("an app's tool names before it is connected", () => {
     expect(screen.queryByTestId(`tool-name-${list.tools[6].name}`)).toBeNull();
   });
 
+  it("says when the names come from the vendor's source code", () => {
+    render(<AppToolNames connectorId="todoist" name="Todoist" />);
+    expect(screen.getByText(/From Todoist's published source code/)).toBeTruthy();
+    expect(screen.queryByText(/published documentation/)).toBeNull();
+  });
+
   it("says so when no published list was found, and names none", () => {
     render(<AppToolNames connectorId="linear" name="Linear" />);
     expect(screen.getByText(/We found no published tool list for Linear/)).toBeTruthy();
@@ -64,13 +70,20 @@ describe("an app's tool names before it is connected", () => {
 
   it("holds only plain, unrepeated tool names with a source for each app", () => {
     for (const [id, app] of Object.entries(
-      data.apps as Record<string, { live?: boolean; url?: string; tools: string[][] }>,
+      data.apps as Record<
+        string,
+        { live?: boolean; code?: boolean; licence?: string; url?: string; tools: string[][] }
+      >,
     )) {
       const names = app.tools.map(([name]) => name);
       expect(names.length, id).toBeGreaterThan(0);
       expect(new Set(names).size, id).toBe(names.length);
       for (const name of names) expect(name, id).toMatch(/^[a-zA-Z0-9_.-]{1,100}$/);
       if (!app.live) expect(app.url, id).toMatch(/^https:\/\//);
+      if (app.code) {
+        expect(app.url, id).toMatch(/^https:\/\/github\.com\//);
+        expect(app.licence, id).toBeTruthy();
+      }
     }
   });
 });

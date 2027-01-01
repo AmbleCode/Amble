@@ -63,10 +63,11 @@ export function ToolNameList({ tools }: { tools: readonly ConnectorToolSummary[]
 function sourceNote(input: {
   live: boolean;
   published: PublishedToolList | null;
-}): "toolsSourceLive" | "toolsSourceServer" | "toolsSourceDocs" | null {
+}): "toolsSourceLive" | "toolsSourceServer" | "toolsSourceCode" | "toolsSourceDocs" | null {
   if (input.live) return "toolsSourceLive";
   if (!input.published) return null;
-  return input.published.live ? "toolsSourceServer" : "toolsSourceDocs";
+  if (input.published.live) return "toolsSourceServer";
+  return input.published.code ? "toolsSourceCode" : "toolsSourceDocs";
 }
 
 /**
