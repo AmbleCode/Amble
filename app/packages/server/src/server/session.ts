@@ -11,6 +11,10 @@ import { parseDraftGuessesRequest } from "../features/queueing/draft-guesses/ind
 import { isPromptSuggestionsRequest } from "../features/queueing/prompt-suggestions/index.js";
 import { ChatShellSession } from "../features/agent-session/chat-shell/index.js";
 import type { QueuedMessageDetailsStore } from "../features/queueing/host-queue/details.js";
+import {
+  prepareKeepingMessage,
+  type PreLoadSaves,
+} from "../features/queueing/pre-load-save/index.js";
 import type { QueuedTurnOptions } from "../features/queueing/host-queue/turn-options.js";
 import { readQueuedImage } from "../features/queueing/host-queue/image.js";
 import {
@@ -1066,6 +1070,7 @@ export interface SessionOptions {
   agentMessages: AgentMessageDelivery;
   queuedDetails?: QueuedMessageDetailsStore;
   queuedTurns?: QueuedTurnOptions;
+  preLoadSaves?: PreLoadSaves;
   agentQueue?: AgentQueueBackend;
   /** The daemon's archive heads, shared by every session. A session without them builds its own. */
   archiveHeads?: ArchiveHeads;
@@ -2405,6 +2410,7 @@ export class Session {
   private readonly messageReceipts: Pick<MessageReceipts, "send" | "accept">;
   private readonly agentMessages: AgentMessageDelivery;
   private readonly queuedDetails: QueuedMessageDetailsStore | undefined;
+  private readonly preLoadSaves: PreLoadSaves | undefined;
   private readonly queuedTurns: QueuedTurnOptions | undefined;
   private readonly agentQueue: AgentQueueBackend;
   private readonly ownsAgentQueue: boolean;
@@ -2529,6 +2535,7 @@ export class Session {
     this.messageReceipts = options.messageReceipts;
     this.agentMessages = options.agentMessages;
     this.queuedDetails = options.queuedDetails;
+    this.preLoadSaves = options.preLoadSaves;
     this.queuedTurns = options.queuedTurns;
     this.ownsAgentQueue = !options.agentQueue;
     this.agentQueue = this.resolveAgentQueue(options);
@@ -17874,8 +17881,22 @@ export class Session {
       const enqueue = async () => {
         const queuedId = msg.messageId ?? uuidv4();
         if (!msg.sourceAgentId) {
-          await this.prepareAgentMessage(agentId, msg.text);
           await this.admitQueuedPersonMessage(agentId, followup.taskMode);
+          await prepareKeepingMessage({
+            saves: this.preLoadSaves,
+            isLoaded: () => Boolean(this.agentManager.getAgent(agentId)),
+            agentId,
+            messageId: queuedId,
+            msg,
+            attachments,
+            fingerprint,
+            taskMode: followup.taskMode,
+            principalId:
+              this.isRemote && !isLocalOwnerPrincipalId(this.principalId)
+                ? this.principalId
+                : undefined,
+            prepare: () => this.prepareAgentMessage(agentId, msg.text),
+          });
           await this.keepQueuedSender(agentId, queuedId, msg);
         } else if (!msg.sourceAgentServerId) {
           // The queue delivers without a sender check, so a local sender is admitted here. A
@@ -17928,7 +17949,21 @@ export class Session {
           !isPromptSuggestionsRequest(msg.text) &&
           parseDraftGuessesRequest(msg.text) === undefined
         ) {
-          await this.prepareAgentMessage(agentId, msg.text);
+          await prepareKeepingMessage({
+            saves: this.preLoadSaves,
+            isLoaded: () => Boolean(this.agentManager.getAgent(agentId)),
+            agentId,
+            messageId: msg.messageId ?? uuidv4(),
+            msg,
+            attachments,
+            fingerprint,
+            taskMode: followup.taskMode,
+            principalId:
+              this.isRemote && !isLocalOwnerPrincipalId(this.principalId)
+                ? this.principalId
+                : undefined,
+            prepare: () => this.prepareAgentMessage(agentId, msg.text),
+          });
         }
         let result: Awaited<ReturnType<typeof sendPromptToAgent>>;
         try {

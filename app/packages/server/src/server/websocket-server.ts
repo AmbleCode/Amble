@@ -102,6 +102,7 @@ import {
   createQueuedTurnOptions,
   type QueuedTurnOptions,
 } from "../features/queueing/host-queue/turn-options.js";
+import { createPreLoadSaves, type PreLoadSaves } from "../features/queueing/pre-load-save/index.js";
 import { queuedRunOptions } from "../features/queueing/host-queue/task-mode.js";
 import { SharedQueueStaging } from "../features/queueing/shared-queue/staging.js";
 import {
@@ -1062,6 +1063,8 @@ export class VoiceAssistantWebSocketServer {
   private readonly queueRetry: ReturnType<typeof createQueueRetry>;
   readonly queuedDetails: QueuedMessageDetailsStore;
   readonly queuedTurns: QueuedTurnOptions;
+  private readonly preLoadSaves: PreLoadSaves;
+  private readonly agentMessageStore: AgentMessageQueueStore;
   /** Synced agent queues. Callers evict an agent's partition when it is archived or deleted. */
   readonly agentQueue: AgentQueueBackend;
   private readonly archiveHeads: ArchiveHeads;
@@ -1374,6 +1377,10 @@ export class VoiceAssistantWebSocketServer {
       join(paseoHome, "queued-message-details.json"),
       (err) => this.logger.warn({ err }, "Failed to keep queued message details"),
     );
+    this.preLoadSaves = createPreLoadSaves(join(paseoHome, "pre-load-sends.json"), (err) =>
+      this.logger.warn({ err }, "Failed to keep a message while its chat loads"),
+    );
+    this.agentMessageStore = resolveAgentMessageQueueStore(agentMessageQueueStore);
     this.queuedTurns = createQueuedTurnOptions({
       readSender: async (agentId, messageId) => {
         const kept = await this.queuedDetails.read(agentId, messageId);
@@ -1402,7 +1409,7 @@ export class VoiceAssistantWebSocketServer {
         manager: agentManager,
         limit: () => this.daemonConfigStore.get().maxRunningAgents,
       }),
-      store: resolveAgentMessageQueueStore(agentMessageQueueStore),
+      store: this.agentMessageStore,
       paseoHome,
       recipientStatus: async (agentId) => {
         const record = await agentStorage.get(agentId);
@@ -2049,6 +2056,11 @@ export class VoiceAssistantWebSocketServer {
 
   private cloudComputerId: string | null = null;
   /** Marks this daemon as a Amble Cloud VM so server_info can report its location. */
+  /** Queues, held, what a stopped daemon was still loading. Call before the queues are restored. */
+  public async restorePreLoadSends(): Promise<void> {
+    await this.preLoadSaves.restore(this.agentMessageStore, this.queuedDetails);
+  }
+
   public setCloudComputerId(id: string | null): void {
     this.cloudComputerId = id;
   }
@@ -3471,6 +3483,7 @@ export class VoiceAssistantWebSocketServer {
       agentMessages: this.agentMessages,
       queuedDetails: this.queuedDetails,
       queuedTurns: this.queuedTurns,
+      preLoadSaves: this.preLoadSaves,
       agentQueue: this.agentQueue,
       archiveHeads: this.archiveHeads,
       workspaceFileObserver: this.workspaceFileObserver,
