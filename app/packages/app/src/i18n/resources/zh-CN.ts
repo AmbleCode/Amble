@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { pluginSettings } from "./plugin-settings";
 import { heldQueueResources } from "./held-queue";
@@ -4241,6 +4242,7 @@ export const zhCN: TranslationResources = {
     noProviders: "没有可用的隧道提供程序。",
     retry: "重试",
   },
+  hostedConnector: hostedConnector["zh-CN"],
   mcpServer: mcpServer["zh-CN"],
 
   publicLinks: publicLinkResources["zh-CN"],

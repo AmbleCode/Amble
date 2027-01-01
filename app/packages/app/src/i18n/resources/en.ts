@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { pluginGallery } from "./plugin-gallery";
 import { publicLinkResources } from "./public-links";
@@ -4404,6 +4405,7 @@ export const en = {
     noProviders: "No tunnel providers available.",
     retry: "Retry",
   },
+  hostedConnector: hostedConnector.en,
   mcpServer: mcpServer.en,
 
   publicLinks: publicLinkResources.en,

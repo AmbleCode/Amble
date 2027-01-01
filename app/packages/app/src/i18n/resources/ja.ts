@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { heldQueueResources } from "./held-queue";
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { pluginSettings } from "./plugin-settings";
@@ -4265,6 +4266,7 @@ export const ja: TranslationResources = {
     noProviders: "利用可能なトンネルプロバイダーがありません。",
     retry: "再試行",
   },
+  hostedConnector: hostedConnector.ja,
   mcpServer: mcpServer.ja,
 
   publicLinks: publicLinkResources["ja"],
