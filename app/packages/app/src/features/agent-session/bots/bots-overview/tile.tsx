@@ -67,6 +67,27 @@ export interface BotGridTileProps {
   onKeyDown?(event: TileKeyEvent): void;
 }
 
+/** The bar on the side of a tile where the Bot in hand would be moved. */
+function InsertMark({
+  insert,
+  botId,
+  testID,
+}: {
+  insert: TileMerge["insert"] | undefined;
+  botId: string | undefined;
+  testID: string;
+}) {
+  if (!insert || insert.id !== botId) return null;
+  const side = insert.place === "before" ? styles.insertBefore : styles.insertAfter;
+  return (
+    <View
+      pointerEvents="none"
+      style={[styles.insert, side]}
+      testID={`${testID}-insert-${insert.place}`}
+    />
+  );
+}
+
 export function BotGridTile({
   testID,
   pressTestID,
@@ -183,7 +204,6 @@ export function BotGridTile({
   );
 
   const target = Boolean(botId) && merge?.targetId === botId;
-  const beside = botId && merge?.insert?.id === botId ? merge.insert.place : null;
   const radius = Math.round((faceSize + 8) * 0.2857);
   const ringStyle = useMemo(() => [styles.ring, { borderRadius: radius }], [radius]);
   // Sits on the edge of a round face, about 45 degrees down from its centre.
@@ -253,13 +273,7 @@ export function BotGridTile({
           </View>
         </Animated.View>
       </GestureDetector>
-      {beside ? (
-        <View
-          pointerEvents="none"
-          style={[styles.insert, beside === "before" ? styles.insertBefore : styles.insertAfter]}
-          testID={`${testID}-insert-${beside}`}
-        />
-      ) : null}
+      <InsertMark insert={merge?.insert} botId={botId} testID={testID} />
       {menu({ open: menuOpen, onOpenChange: setMenuOpen, triggerStyle, triggerProps })}
     </View>
   );
