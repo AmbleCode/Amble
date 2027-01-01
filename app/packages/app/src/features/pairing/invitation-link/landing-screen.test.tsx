@@ -109,11 +109,11 @@ it("hands the browser path the https link with the same invitation", () => {
   expect(onContinueInBrowser).toHaveBeenCalledExactlyOnceWith(`${RELAY_LINK_URL}#${fragment}`);
 });
 
-it("opens the desktop app with the exact lyre:// payload", () => {
+it("opens the desktop app with the exact amble:// payload", () => {
   const fragment = clientPreviewInvitationLink(viewerInvitation).split("#")[1];
   const { view, onOpenDesktop } = renderLanding(fragment);
   fireEvent.click(view.getByRole("button", { name: "Open Amble" }));
-  expect(onOpenDesktop).toHaveBeenCalledExactlyOnceWith(`lyre://preview#${fragment}`);
+  expect(onOpenDesktop).toHaveBeenCalledExactlyOnceWith(`amble://preview#${fragment}`);
 });
 
 it("recommends the download when the app is not detected, keeping the browser option", async () => {

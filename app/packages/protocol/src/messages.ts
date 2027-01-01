@@ -7301,6 +7301,8 @@ export const ServerInfoStatusPayloadSchema = z
         botSourceRules: z.boolean().optional(),
         // COMPAT(botsWireNames): true on every 0.2.4 host; a client that does not see it sends the 0.2.3 names.
         botsWireNames: z.boolean().optional(),
+        // COMPAT(ambleWireNames): the host reads Amble message types.
+        ambleWireNames: z.boolean().optional(),
         scheduleAt: z.boolean().optional(),
         // COMPAT(scheduleAtReset): optional; true only when the host understands a one-time run
         // tied to a connection's usage window. Remove after 2027-12-05.
@@ -14338,6 +14340,7 @@ export const WSHelloMessageSchema = z.object({
       [CLIENT_CAPS.timelineNotifications]: z.boolean().optional(),
       [CLIENT_CAPS.remoteModelLimitReached]: z.boolean().optional(),
       [CLIENT_CAPS.ambleProviderIds]: z.boolean().optional(),
+      [CLIENT_CAPS.ambleWireNames]: z.boolean().optional(),
       [CLIENT_CAPS.pluginTimelineItems]: z.boolean().optional(),
       [CLIENT_CAPS.timelineProviderSwitches]: z.boolean().optional(),
       [CLIENT_CAPS.usageNotFetched]: z.boolean().optional(),

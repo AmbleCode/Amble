@@ -40,7 +40,7 @@ export function OwnerInvitationQr({
           source={image}
           style={compact ? compactImageStyle : imageStyle}
           accessibilityLabel={
-            invitation.startsWith("lyre://owner-lan#pin=")
+            invitation.startsWith("amble://owner-lan#pin=")
               ? "Host verification QR code"
               : "Full Access invitation QR code"
           }

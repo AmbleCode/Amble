@@ -20,7 +20,7 @@ test("the tree follows the earlier-name policy today", () => {
 
 const policy = {
   release: "0.2.10",
-  releasedOn: "2027-01-10",
+  storesLiveOn: "2027-01-10",
   windowDays: 30,
   permanent: [{ pattern: "^PASEO-LICENSE$", reason: "licence" }],
   expiring: [{ pattern: "^LYRE_" }],
@@ -47,8 +47,8 @@ test("listed names pass inside the window and fail once it ends", () => {
   assert.doesNotMatch(late[0], /PASEO-LICENSE|resolvePaseoHome/);
 });
 
-test("the release day must be recorded once the version moves past it", () => {
-  const unreleased = { ...policy, releasedOn: null };
+test("the day both phone stores were live must be recorded once the version moves past it", () => {
+  const unreleased = { ...policy, storesLiveOn: null };
   assert.deepEqual(check({ policy: unreleased, version: "0.2.10" }), []);
-  assert.match(check({ policy: unreleased })[0], /releasedOn/);
+  assert.match(check({ policy: unreleased })[0], /storesLiveOn/);
 });

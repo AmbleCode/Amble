@@ -34,7 +34,7 @@ module.exports = {
   protocols: [
     {
       name: "Amble Foundation agent link",
-      schemes: ["lyre", "amble-foundation", "lyre-foundation"],
+      schemes: ["amble", "lyre", "amble-foundation", "lyre-foundation"],
     },
   ],
   files: [...filePatterns],

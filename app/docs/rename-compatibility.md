@@ -40,7 +40,19 @@ absolute path, so they stay where they are; `amble-migration.json` in the new ho
 A running earlier daemon, a full disk or a mismatch leaves the old home in use.
 
 `scripts/old-names.json` lists the earlier names still in application code. No name may be added,
-and the ones people, devices or scripts can see must be gone 30 days after 0.2.10 ships.
+and the ones people, devices or scripts can see must be gone 30 days after 0.2.10 is live in both
+phone stores (`storesLiveOn` in that file).
+
+## 0.2.10: projects, links and messages
+
+- Opening a project renames `paseo.json` or `lyre.json` to `amble.json`, and `.paseo/` or `.lyre/`
+  to `.amble/`. Nothing named Amble is replaced, nothing is committed, and a read-only project
+  keeps working under its old names. The home folder, linked worktrees and `.paseo/` folders that
+  hold Hub resources are left alone.
+- Amble writes `amble://` links and still opens `lyre://` ones. The native preview sign-in keeps
+  `lyre://`, which the released native module requires.
+- Session message types have an Amble spelling, used only when both sides announce it. Others
+  keep receiving the earlier one.
 
 ## Checks
 

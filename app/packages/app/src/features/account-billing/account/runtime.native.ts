@@ -471,8 +471,8 @@ function waitForOAuthCode(expectedState: string, generation: number): OAuthWaite
           settleCancel("ACCOUNT_OAUTH_PROVIDER_FAILED");
         } else if (
           typeof raw === "string" &&
-          (raw.startsWith("lyre://account/callback") ||
-            raw.startsWith("amble://account/callback") ||
+          (raw.startsWith("amble://account/callback") ||
+            raw.startsWith("lyre://account/callback") ||
             raw.startsWith("amble-foundation://account/callback") ||
             raw.startsWith("lyre-foundation://account/callback"))
         )

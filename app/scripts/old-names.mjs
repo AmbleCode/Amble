@@ -4,7 +4,8 @@
 //                                        after deciding that a new one is unavoidable)
 //
 // Policy, in old-names.json: no name may be added. Names people, devices or scripts can see
-// (`expiring`) must be removed within `windowDays` of the day `release` ships. Internal code
+// (`expiring`) must be removed within `windowDays` of the day `release` is live in both phone
+// stores (`storesLiveOn`: the later of the App Store and Google Play dates). Internal code
 // identifiers are renamed in a later phase, and `permanent` names stay.
 // old-names.test.mjs enforces this.
 import { execFileSync } from "node:child_process";
@@ -58,12 +59,12 @@ export function isExpiring(name, policy) {
   );
 }
 
-/** The first day on which a non-permanent name is a failure, or null before the release. */
+/** The first day on which a non-permanent name is a failure, or null before both stores are live. */
 export function removalDeadline(policy) {
-  if (!policy.releasedOn) return null;
-  const released = Date.parse(`${policy.releasedOn}T00:00:00Z`);
-  if (Number.isNaN(released)) throw new Error("releasedOn must be YYYY-MM-DD");
-  return new Date(released + policy.windowDays * 86_400_000);
+  if (!policy.storesLiveOn) return null;
+  const live = Date.parse(`${policy.storesLiveOn}T00:00:00Z`);
+  if (Number.isNaN(live)) throw new Error("storesLiveOn must be YYYY-MM-DD");
+  return new Date(live + policy.windowDays * 86_400_000);
 }
 
 function isLaterVersion(version, than) {
@@ -78,8 +79,10 @@ export function checkOldNames({ policy, names, today, version }) {
   if (added.length) {
     problems.push(`New earlier names are not allowed; use Amble: ${added.join(", ")}`);
   }
-  if (!policy.releasedOn && isLaterVersion(version, policy.release)) {
-    problems.push(`Record in old-names.json the day ${policy.release} shipped (releasedOn).`);
+  if (!policy.storesLiveOn && isLaterVersion(version, policy.release)) {
+    problems.push(
+      `Record in old-names.json the day ${policy.release} was live in both phone stores (storesLiveOn).`,
+    );
   }
   const deadline = removalDeadline(policy);
   if (deadline && today >= deadline) {

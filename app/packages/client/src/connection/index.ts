@@ -202,6 +202,7 @@ export const DEFAULT_CLIENT_CAPABILITIES = {
   [CLIENT_CAPS.explicitEventSubscriptions]: true,
   [CLIENT_CAPS.remoteModelLimitReached]: true,
   [CLIENT_CAPS.ambleProviderIds]: true,
+  [CLIENT_CAPS.ambleWireNames]: true,
   [CLIENT_CAPS.workspaceWaitingStatus]: true,
   // COMPAT(projectlessWorkspaces): opt-in per consumer, since a workspace may then have no project.
   // The app and CLI opt in; other SDK consumers keep receiving project-owned workspaces only.

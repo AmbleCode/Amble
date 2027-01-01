@@ -17,7 +17,7 @@ describe("client preview invitations", () => {
   it("encodes and decodes an app-scoped Amble link", () => {
     const link = clientPreviewInvitationLink(invitation);
 
-    expect(link).toMatch(/^lyre:\/\/preview#invite=/);
+    expect(link).toMatch(/^amble:\/\/preview#invite=/);
     expect(parseClientPreviewInvitation(link)).toEqual(invitation);
   });
 
@@ -72,8 +72,8 @@ describe("client preview invitations", () => {
         },
       }),
     );
-    const relabeled = pairLink.replace("lyre://pair#offer=", "lyre://preview#invite=");
-    expect(relabeled).toMatch(/^lyre:\/\/preview#invite=/);
+    const relabeled = pairLink.replace("amble://pair#offer=", "amble://preview#invite=");
+    expect(relabeled).toMatch(/^amble:\/\/preview#invite=/);
     expect(() => parseClientPreviewInvitation(relabeled)).toThrow("PREVIEW_INVITATION_INVALID");
     // The relabeled link carries no #offer= fragment, so the owner parser
     // rejects it as well: neither parser accepts the other's bytes.

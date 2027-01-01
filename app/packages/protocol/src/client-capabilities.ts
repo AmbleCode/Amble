@@ -195,6 +195,9 @@ export const CLIENT_CAPS = {
   // Hosts send the `amble-*` ids only to clients that advertise this; everyone else (including
   // peers that cannot be identified) gets the v0.1.11 spelling. Remove after 2027-05-16.
   ambleProviderIds: "amble_provider_ids_v1",
+  // COMPAT(ambleWireNames): added in 0.2.10. The client reads Amble message types. A later host
+  // refuses clients without it, which released apps show as "Update Amble to connect".
+  ambleWireNames: "amble_wire_names_v1",
   // COMPAT(agentActiveTurnBehaviors): added in v0.17.2, remove after 2027-05-22 once client floor >= v0.17.2.
   // An agent sender's steer means wait-for-turn-end from clients without it, because older
   // CLIs and connected hosts send an explicit steer for every default agent send.
