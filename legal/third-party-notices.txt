@@ -408,6 +408,14 @@ Source: https://github.com/kaishi00/hermes-conduit
 Copyright (c) 2026 kaishi00
 The MIT notice is reproduced below.
 
+HERMES CONDUIT, KEPT FILES — MIT License
+Source: https://github.com/kaishi00/hermes-conduit (revision e52edee3,
+Conduit/Services/ArtifactPins.swift)
+Copyright (c) 2026 Hermes Conduit
+Keeping a copy of an attachment with a note (artifacts/kept.ts in the server;
+artifacts/kept-file.ts, keep.tsx and artifacts-library/kept-section.tsx in the app) is
+adapted from it and changed. The MIT notice with this copyright line is reproduced below.
+
 HERMES CONDUIT DESKTOP — MIT License
 Source: https://github.com/kaishi00/hermes-conduit-desktop
 Revision: cc86cae

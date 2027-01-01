@@ -19,6 +19,7 @@ import {
   type StoredArtifact,
   type StoredArtifactVersion,
 } from "./store.js";
+import { createKeptFiles } from "./kept.js";
 
 const MAX_MESSAGE_LENGTH = 1_024;
 
@@ -74,7 +75,19 @@ export function createArtifactsService(options: ArtifactsServiceOptions): Artifa
           : new ArtifactsStorageError(MESSAGES.unavailable);
     }
   }
+  const kept = createKeptFiles(options.hostHome, now);
   let tail: Promise<unknown> = Promise.resolve();
+
+  async function keptResult(
+    action: Extract<ArtifactsAction, { op: `kept.${string}` }>,
+    authority: ArtifactsAuthority,
+  ): Promise<ArtifactsResult> {
+    if (action.op !== "kept.list") await fence(authority);
+    if (action.op === "kept.add") await kept.add(action);
+    if (action.op === "kept.note") await kept.setNote(action.fileId, action.note);
+    if (action.op === "kept.remove") await kept.remove(action.fileId);
+    return { kind: "kept", files: await kept.list() };
+  }
 
   function exclusive<T>(run: () => Promise<T>): Promise<T> {
     const result = tail.then(run, run);
@@ -338,6 +351,11 @@ export function createArtifactsService(options: ArtifactsServiceOptions): Artifa
     authority: ArtifactsAuthority,
   ): Promise<ArtifactsResult> {
     switch (action.op) {
+      case "kept.list":
+      case "kept.add":
+      case "kept.note":
+      case "kept.remove":
+        return keptResult(action, authority);
       case "list":
         return list(action);
       case "get":
