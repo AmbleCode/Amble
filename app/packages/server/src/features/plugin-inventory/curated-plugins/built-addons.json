@@ -201,9 +201,9 @@
     "id": "video-editor",
     "category": "addon",
     "name": "Video editor",
-    "version": "0.2.5",
+    "version": "0.2.6",
     "directory": "extensions/video-editor",
-    "releaseTag": "video-editor-v0.2.5",
+    "releaseTag": "video-editor-v0.2.6",
     "license": "Apache-2.0",
     "summary": "Edit imported footage in the workspace panel, with Amble agents operating the same project.",
     "overview": [
@@ -220,7 +220,7 @@
       "Local auto-captions use Transformers.js (Hugging Face, Apache-2.0), ONNX Runtime Web (Microsoft, MIT) and OpenAI Whisper converted by Xenova (Apache-2.0): Whisper tiny in the full desktop editor, Whisper tiny English in the previous one. The package's notice files carry the licences."
     ],
     "status": "source",
-    "reason": "Release 0.2.5 is published from AmbleCode/amble-video-editor on OpenReel 2.0.5; its packaged desktop tests pass on Linux, Windows and macOS, including agent audio export and re-import. Creating a project, importing audio, adding a clip and undoing it were checked with 0.2.3 on an isolated Amble 0.2.9 daemon; the editor panel was not. Fetching its caption model during installation has not been tried in Amble. The full editor needs a desktop app that serves add-on interfaces; older apps keep the previous editor.",
+    "reason": "Release 0.2.6 is published from AmbleCode/amble-video-editor on OpenReel 2.0.5; its packaged desktop tests pass on Linux, Windows and macOS, including agent audio export and re-import. Creating a project, importing audio, adding a clip and undoing it were checked with 0.2.3 on an isolated Amble 0.2.9 daemon; the editor panel was not. Fetching its caption model during installation has not been tried in Amble. The full editor needs a desktop app that serves add-on interfaces; older apps keep the previous editor.",
     "requirements": [
       "Requires foundation >=0.11.2 <1.0.0 and Amble >=0.2.4 <1.0.0. The full editor interface needs a desktop app that serves add-on interfaces; browsers, phones and older desktop apps keep the previous editor.",
       "Owner access to the selected computer is required to install, enable and use it. The add-on carries its caption and segmentation models (about 102 MB download, 150 MB archive limit)."
