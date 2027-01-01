@@ -221,34 +221,60 @@ function ManagedWorktreesList({ serverId }: { serverId: string }) {
     [client, refresh, removingPath, t],
   );
 
+  const refreshButton = useMemo(
+    () => (
+      <Button
+        variant="outline"
+        size="sm"
+        onPress={refresh}
+        disabled={loading || !client}
+        loading={loading}
+        testID="host-page-worktree-list-refresh"
+      >
+        {loading ? t("worktreeRetention.list.refreshing") : t("worktreeRetention.list.refresh")}
+      </Button>
+    ),
+    [client, loading, refresh, t],
+  );
+
   const rows = useMemo(() => {
     const now = new Date();
     return (entries ?? []).map((entry) => buildWorktreeRow(entry, now));
   }, [entries]);
 
   return (
-    <View style={styles.list} testID="host-page-worktree-list">
-      <View style={styles.listHeader}>
-        <Text style={styles.listTitle}>{t("worktreeRetention.list.title")}</Text>
-        <Button
-          variant="outline"
-          size="sm"
-          onPress={refresh}
-          disabled={loading || !client}
-          loading={loading}
-          testID="host-page-worktree-list-refresh"
-        >
-          {loading ? t("worktreeRetention.list.refreshing") : t("worktreeRetention.list.refresh")}
-        </Button>
-      </View>
+    <SettingsSection
+      title={t("worktreeRetention.list.title")}
+      info={t("worktreeRetention.list.info")}
+      trailing={refreshButton}
+      style={styles.list}
+      testID="host-page-worktree-list"
+      flush
+    >
       <SettingsCard>
         {loadError ? (
-          <Text
-            accessibilityRole="alert"
-            style={[settingsStyles.rowError, styles.pad]}
-            testID="host-page-worktree-list-error"
-          >
-            {t("worktreeRetention.list.loadFailed")}
+          <View style={styles.errorRow}>
+            <Text
+              accessibilityRole="alert"
+              style={[settingsStyles.rowError, styles.errorText]}
+              testID="host-page-worktree-list-error"
+            >
+              {t("worktreeRetention.list.loadFailed")}
+            </Text>
+            <Button
+              variant="outline"
+              size="sm"
+              onPress={refresh}
+              disabled={loading}
+              testID="host-page-worktree-list-retry"
+            >
+              {t("worktreeRetention.list.retry")}
+            </Button>
+          </View>
+        ) : null}
+        {entries === null && !loadError ? (
+          <Text style={[styles.empty, styles.pad]} testID="host-page-worktree-list-loading">
+            {t("worktreeRetention.list.loading")}
           </Text>
         ) : null}
         {entries && rows.length === 0 && !loadError ? (
@@ -268,7 +294,7 @@ function ManagedWorktreesList({ serverId }: { serverId: string }) {
           />
         ))}
       </SettingsCard>
-    </View>
+    </SettingsSection>
   );
 }
 
@@ -350,17 +376,17 @@ const styles = StyleSheet.create((theme) => ({
     width: 88,
   },
   list: {
-    gap: theme.spacing[2],
     marginTop: theme.spacing[3],
   },
-  listHeader: {
+  errorRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: theme.spacing[2],
+    padding: theme.spacing[4],
   },
-  listTitle: {
-    color: theme.colors.foreground,
-    fontSize: theme.fontSize.base,
+  errorText: {
+    flex: 1,
   },
   empty: {
     color: theme.colors.foregroundMuted,

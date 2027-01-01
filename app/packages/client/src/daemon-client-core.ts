@@ -7018,6 +7018,8 @@ export class DaemonClientCore extends AmbleClientHost {
         requestId,
         message: { type: "list_managed_worktrees_request" },
         responseType: "list_managed_worktrees_response",
+        // The host asks Git about every worktree, which can outlast the default timeout.
+        timeout: 180_000,
       });
     if (payload.error) {
       throw new Error(payload.error);
