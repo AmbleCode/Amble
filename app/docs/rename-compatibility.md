@@ -86,16 +86,39 @@ phone stores (`storesLiveOn` in that file).
 
 ### Still under an earlier name
 
-| What                                                                            | Why                                                                                                                      |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `worktrees` inside an upgraded install's old home                               | The person's repository records each by full path, and so does build output inside them. Moving them means editing both. |
-| `claude-accounts` inside the old home, on macOS                                 | Claude Code names its keychain entry after the folder path. Moving it would sign the account out.                        |
-| macOS and Linux keychain entry (`Lyre Studio Safe Storage`)                     | Renaming it makes saved passwords and browser sign-ins unreadable.                                                       |
-| Linux package `lyre-foundation`, command `lyre`, desktop entry and window class | An update finds the installed app by these. Changing them needs an upgrade test on Linux first.                          |
-| Mac App Store build's profile folder                                            | Saved folder permissions point into it by full path.                                                                     |
-| Consent version strings                                                         | The deployed account service compares them.                                                                              |
-| Provider ids                                                                    | Sent according to the other side's capability.                                                                           |
-| App ids (`net.lyrestudio.*`)                                                    | A new id is a new app in the stores.                                                                                     |
+| What                                                        | Why                                                                                                                      |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `worktrees` inside an upgraded install's old home           | The person's repository records each by full path, and so does build output inside them. Moving them means editing both. |
+| `claude-accounts` inside the old home, on macOS             | Claude Code names its keychain entry after the folder path. Moving it would sign the account out.                        |
+| macOS and Linux keychain entry (`Lyre Studio Safe Storage`) | Renaming it makes saved passwords and browser sign-ins unreadable.                                                       |
+| Mac App Store build's profile folder                        | Saved folder permissions point into it by full path.                                                                     |
+| Consent version strings                                     | The deployed account service compares them.                                                                              |
+| Provider ids                                                | Sent according to the other side's capability.                                                                           |
+
+The keychain entry cannot be moved safely. Electron reads only the entry named after the running
+app, and copying it under a new name makes macOS ask for the person's login password, while the
+Linux stores differ by desktop. A failure there loses saved passwords and browser sign-ins.
+
+## Linux names
+
+The package and command are `amble-desktop` (`amble` is the command line tool). The package replaces
+`lyre-foundation`, and `/opt/Amble/lyre` stays as a link for autostart entries and scripts. A pinned
+launcher icon has to be pinned again, and typing `lyre` no longer starts the app.
+`.github/workflows/linux-package-upgrade.yml` upgrades the published deb and rpm.
+
+## Identifiers that stay
+
+Changing any of these makes a new app that installed copies never update to.
+
+| Identifier                                                                            | Where                                                                              |
+| ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `net.lyrestudio.lyre` (and `.debug`)                                                  | Android package and Wear OS app                                                    |
+| `net.lyrestudio.lyre`, `.NotificationService`, `.watchkitapp`, `.watchkitapp.widgets` | iPhone, iPad and Apple Watch bundle IDs                                            |
+| `group.net.lyrestudio.lyre.watchkitapp`                                               | Apple app group; shared data is tied to it                                         |
+| `net.lyrestudio.lyre.desktop`                                                         | Windows install and uninstall identity, and the macOS bundle ID the updater checks |
+| `net.lyrestudio.lyre.mas-host`                                                        | Mac App Store                                                                      |
+| `lyrestudio.amble-studio`, `lyrestudio.amble-agents`                                  | VS Code extension IDs (the publisher is part of the ID)                            |
+| `lyre-foundation` (Expo slug)                                                         | The Expo project the mobile builds and store submissions belong to                 |
 
 ## Going back to 0.2.9
 
