@@ -3378,7 +3378,7 @@ const ukBase = {
   },
   devices: {
     title: "Пристрої",
-    waysToConnect: "Способи підключення",
+    waysToConnect: "Додати підключення",
     addDevice: {
       title: "Додати пристрій",
       hint: "Виберіть, що йому можна, і надішліть запрошення.",

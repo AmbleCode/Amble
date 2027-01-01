@@ -2268,7 +2268,7 @@ export const es: TranslationResources = {
   },
   devices: {
     title: "Dispositivos",
-    waysToConnect: "Formas de conectarse",
+    waysToConnect: "Añadir una conexión",
     addDevice: {
       title: "Añadir un dispositivo",
       hint: "Elige lo que puede hacer y envía una invitación.",

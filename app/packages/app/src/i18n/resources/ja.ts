@@ -2243,7 +2243,7 @@ export const ja: TranslationResources = {
   },
   devices: {
     title: "デバイス",
-    waysToConnect: "接続方法",
+    waysToConnect: "接続を追加",
     addDevice: {
       title: "デバイスを追加",
       hint: "できることを選んでから、招待を送ります。",

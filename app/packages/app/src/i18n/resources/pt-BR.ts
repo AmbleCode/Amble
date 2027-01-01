@@ -2252,7 +2252,7 @@ export const ptBR: TranslationResources = {
   },
   devices: {
     title: "Dispositivos",
-    waysToConnect: "Formas de conexão",
+    waysToConnect: "Adicionar uma conexão",
     addDevice: {
       title: "Adicionar um dispositivo",
       hint: "Escolha o que ele pode fazer e envie um convite.",
