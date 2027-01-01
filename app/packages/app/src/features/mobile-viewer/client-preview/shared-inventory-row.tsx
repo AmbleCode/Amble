@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
@@ -51,10 +51,17 @@ export function SharedInventoryRow({
 }) {
   const { t } = useTranslation();
   const Icon = icons[kind];
-  const mark = (
-    <HeaderIconBadge>
-      <Icon size={ICON_SIZE.lg} strokeWidth={ICON_STROKE_WIDTH} uniProps={mutedIconColorMapping} />
-    </HeaderIconBadge>
+  const mark = useMemo(
+    () => (
+      <HeaderIconBadge>
+        <Icon
+          size={ICON_SIZE.lg}
+          strokeWidth={ICON_STROKE_WIDTH}
+          uniProps={mutedIconColorMapping}
+        />
+      </HeaderIconBadge>
+    ),
+    [Icon],
   );
   return (
     <SettingsRow

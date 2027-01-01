@@ -36,26 +36,74 @@ vi.mock("./shared-app-about-sheet", () => ({ SharedAppAboutSheet: () => null }))
 vi.mock("./shared-app-tile", () => ({ SharedAppTile: () => null }));
 vi.mock("expo-router/react-navigation", () => ({ useIsFocused: () => true }));
 vi.mock("@/runtime/host-runtime", () => ({
+  getHostRuntimeStore: () => ({
+    getHosts: () => [],
+    getSnapshot: () => null,
+    subscribe: () => () => undefined,
+  }),
   useHosts: () => [{ serverId: "studio", label: "Studio PC" }],
   useHostRuntimeClient: () => ports,
   useHostRuntimeIsConnected: () => ports.connected,
+  useHostRuntimeConnectionStatus: () => (ports.connected ? "online" : "offline"),
+  useHostRuntimeConnectionStatuses: () => new Map(),
+  useHostRuntimeSnapshot: () => null,
+  useHostRuntimeStore: () => ({
+    getHosts: () => [],
+    getSnapshot: () => null,
+    subscribe: () => () => undefined,
+  }),
+  useHostRegistryLoaded: () => true,
+  useHostRegistryStatus: () => "ready",
+  useHostRuntimeIsDirectoryLoading: () => false,
+  useHostRuntimeIsInitialConnectionPending: () => false,
+  useHostRuntimeAgentDirectoryStatus: () => "ready",
+  useHostRuntimeHelloRejection: () => null,
+  useHostRuntimeLastError: () => null,
+  useHostRuntimeConnectionWarnings: () => [],
+  useHostConfirmation: () => ({}),
+  useHostMutations: () => ({}),
+  useHostsOnFirstConnection: () => new Set(),
+  getHostRuntimeConnectionStatusSince: () => null,
+  isHostRuntimeConnected: () => ports.connected,
+  isHostRuntimeDirectoryLoading: () => false,
+  hasConfiguredLocalDaemonOverride: () => false,
+  readInitialDaemonConnectionHint: () => null,
 }));
-vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => true }));
-vi.mock("@/hooks/use-is-local-daemon", () => ({ useLocalDaemonServerId: () => null }));
-vi.mock("@/stores/session-store", () => ({
-  useSessionStore: (select: (state: unknown) => unknown) =>
-    select({
-      sessions: {
-        studio: {
-          client: ports,
-          serverInfo: {
-            permissions: ports.owner ? ["daemon.manage", "access.manage"] : ["app.share"],
-            features: { workspaceShare: true, previewAccessManagement: true, sharedContent: true },
+vi.mock("@/runtime/host-features", async (original) => ({
+  ...(await original<typeof import("@/runtime/host-features")>()),
+  useHostFeature: () => true,
+}));
+vi.mock("@/hooks/use-is-local-daemon", async (original) => ({
+  ...(await original<typeof import("@/hooks/use-is-local-daemon")>()),
+  useLocalDaemonServerId: () => null,
+  useIsLocalDaemon: () => false,
+}));
+vi.mock("@/stores/session-store", async (importOriginal) => {
+  const original = await importOriginal<typeof import("@/stores/session-store")>();
+  return {
+    ...original,
+    useSessionStore: Object.assign(
+      (select: (state: unknown) => unknown) =>
+        select({
+          ...original.useSessionStore.getState(),
+          sessions: {
+            studio: {
+              client: ports,
+              serverInfo: {
+                permissions: ports.owner ? ["daemon.manage", "access.manage"] : ["app.share"],
+                features: {
+                  workspaceShare: true,
+                  previewAccessManagement: true,
+                  sharedContent: true,
+                },
+              },
+            },
           },
-        },
-      },
-    }),
-}));
+        }),
+      original.useSessionStore,
+    ),
+  };
+});
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: ports.confirm }));
 vi.mock("@/features/conversations/workspace-share/guest-ports", () => ({
   savedChats: { list: ports.listChats },
@@ -64,6 +112,7 @@ vi.mock("@/features/conversations/workspace-share/guest-ports", () => ({
 vi.mock("@/features/conversations/workspace-share/intake", () => ({
   takePendingLink: ports.takeLink,
   useOpenJoinedChat: () => ports.openChat,
+  useSharedChatIntake: () => () => false,
 }));
 vi.mock("@/features/conversations/workspace-share/join-modal", () => ({
   JoinSharedChatModal: ({
@@ -76,7 +125,9 @@ vi.mock("@/features/conversations/workspace-share/join-modal", () => ({
     onJoined(chat: unknown): void;
   }) => {
     ports.joined = onJoined;
-    return visible ? <div data-testid="join-modal">{initialLink}</div> : null;
+    return visible ? (
+      <div data-testid="join-modal">{initialLink || "Join a shared chat"}</div>
+    ) : null;
   },
 }));
 vi.mock("react-i18next", async (original) => ({
@@ -174,9 +225,11 @@ function renderReceived(props: SharedInventoryProps) {
   return <SharedInventory {...props} />;
 }
 async function mount(width = 834, { empty = false, loading = false } = {}) {
-  await page.viewport(width, 980);
+  const height = width < 600 ? 1080 : 980;
+  await page.viewport(width, height);
   Object.assign(node.style, {
     width: `${width}px`,
+    minHeight: `${height}px`,
     boxSizing: "border-box",
     padding: "16px",
     background: "#fafafa",
