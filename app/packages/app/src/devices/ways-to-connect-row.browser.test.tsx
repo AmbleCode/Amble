@@ -97,9 +97,11 @@ vi.mock("@/features/pairing/pair-device/owner-overlay-adapter", () => ({
 vi.mock("@/features/pairing/pair-device/owner-lan-pin-panel", () => ({
   OwnerLanPinPanel: () => null,
 }));
+vi.mock("@/features/mobile-viewer/client-preview", () => ({
+  getClientPreviewBridge: () => fixture.preview,
+}));
 vi.mock("@/desktop/host", () => ({
   getDesktopHost: () => ({ remoteOwner: fixture.owner, clientPreview: fixture.preview }),
-  getClientPreviewBridge: () => fixture.preview,
   isElectronRuntime: () => false,
   isElectronRuntimeMac: () => false,
   getDesktopWindowChromeMode: () => null,

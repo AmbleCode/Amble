@@ -118,7 +118,7 @@ function WaysRow({
     model && online && (model.owner.supported || model.preview.supported) ? model : null;
   return (
     <SettingsCollapsibleRow
-      label={t("devices.waysToConnect")}
+      label={t("deviceList.connect.ways")}
       summary={summary}
       testID="devices-ways-to-connect"
     >

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { PanelVisibilityProvider, usePanelVisible } from "@/components/settings/panel-visibility";
-import { getClientPreviewBridge, getDesktopHost } from "@/desktop/host";
+import { getDesktopHost } from "@/desktop/host";
+import { getClientPreviewBridge } from "@/features/mobile-viewer/client-preview";
 import { useLocalDaemonServerIdState } from "@/hooks/use-is-local-daemon";
 import { useConnectionSettings, type ConnectionSettingsModel } from "./connection-settings";
 import { PairDeviceServicesProvider, type PairDeviceServices } from "./services";
