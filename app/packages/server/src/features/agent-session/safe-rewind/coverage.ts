@@ -1,9 +1,11 @@
-import { RewindFilesystem, fail } from "./filesystem.js";
+import { RewindFilesystem, UNVERIFIABLE_FILE, fail } from "./filesystem.js";
 
 /** Ephemeral evidence from foreground native Write/Edit hooks; never inferred from history. */
 export class ClaudeRewindCoverage {
   private expected: string | null = null;
   private invalid = false;
+  /** The file that ended coverage, when that is why. */
+  private unverifiable: string | null = null;
   private pending: { id: string; file: string; expectedText: string; before: string } | null = null;
   private readonly revisions = new Map<string, string>();
   // Existing manual changes are exclusions, never inferred agent edits or restore targets.
@@ -38,7 +40,9 @@ export class ClaudeRewindCoverage {
       if (hook.hook_event_name === "PreToolUse")
         await this.beforeEdit(hook.tool_use_id!, file, hook.tool_name!, input);
       else await this.afterEdit(hook, file);
-    } catch {
+    } catch (error) {
+      if (error instanceof Error && error.message.startsWith(UNVERIFIABLE_FILE))
+        this.unverifiable = error.message;
       this.invalid = true;
       this.pending = null;
     }
@@ -107,6 +111,7 @@ export class ClaudeRewindCoverage {
         fail("REWIND_DIVERGENT_EDITS");
   }
   async assert(paths: string[]): Promise<void> {
+    if (this.unverifiable) fail(this.unverifiable);
     if (
       this.invalid ||
       this.pending ||

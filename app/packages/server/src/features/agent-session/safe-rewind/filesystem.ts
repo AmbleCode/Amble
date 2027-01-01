@@ -5,6 +5,10 @@ import {
   readExplorerFileBytes,
   assertDeveloperSourceAccess,
 } from "../../../server/file-explorer/service.js";
+import {
+  DEVELOPER_SOURCE_MAX_BYTES,
+  isDeveloperSourcePath,
+} from "../../../server/file-explorer/developer-source-policy.js";
 import { createRunGitCommand } from "../../../utils/run-git-command.js";
 
 const git = createRunGitCommand("safe-rewind");
@@ -12,6 +16,11 @@ export const digest = (value: string) => createHash("sha256").update(value).dige
 export const fail = (code: string): never => {
   throw new Error(code);
 };
+
+/** The refusal for a file that cannot be checked; what follows the code is shown to the person. */
+export const UNVERIFIABLE_FILE = "REWIND_FILE_UNVERIFIABLE";
+const unverifiable = (file: string, why: string): never =>
+  fail(`${UNVERIFIABLE_FILE}: Amble cannot check ${file}: ${why}.`);
 
 export class RewindFilesystem {
   readonly root: string;
@@ -40,7 +49,17 @@ export class RewindFilesystem {
   }
   async read(file: string) {
     const relativePath = this.relative(file);
-    await assertDeveloperSourceAccess({ root: this.root, relativePath });
+    if (!isDeveloperSourcePath(relativePath))
+      unverifiable(relativePath, "it does not read files with that type, name or folder");
+    await assertDeveloperSourceAccess({
+      root: this.root,
+      relativePath,
+    }).catch(async (error: unknown) => {
+      const stat = await lstat(path.join(this.root, relativePath)).catch(() => null);
+      if (stat && stat.size > DEVELOPER_SOURCE_MAX_BYTES)
+        unverifiable(relativePath, "it is larger than 128 KB");
+      throw error;
+    });
     const full = path.join(this.root, relativePath);
     const canonicalRoot = await realpath(this.root);
     const canonical = await realpath(full);
@@ -57,7 +76,7 @@ export class RewindFilesystem {
       relativePath,
       maxBytes: 128 * 1024,
     });
-    if (fileData.kind !== "text") fail("REWIND_FILE_UNSUPPORTED");
+    if (fileData.kind !== "text") unverifiable(relativePath, "it is not a text file");
     const text = Buffer.from(fileData.bytes).toString("utf8");
     return { text, revision: fileData.revision, identity: digest(fileData.revision + "\0" + text) };
   }

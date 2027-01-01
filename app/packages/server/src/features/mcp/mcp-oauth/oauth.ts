@@ -8,7 +8,8 @@ export type McpOauthCode =
   | "MCP_OAUTH_TOKEN_FAILED"
   | "MCP_OAUTH_CLIENT_REQUIRED"
   | "MCP_OAUTH_PORT_BUSY"
-  | "MCP_OAUTH_PORT_INVALID";
+  | "MCP_OAUTH_PORT_INVALID"
+  | "MCP_OAUTH_PRIVATE_ADDRESS";
 
 /** Codes only. Server bodies, codes and tokens are never copied into an error. */
 export class McpOauthError extends Error {
@@ -67,8 +68,12 @@ function wellKnown(base: URL, suffix: string): string {
 }
 
 /** The issuer the server points at, or its own origin when there is no usable metadata. */
-async function discoverIssuer(serverUrl: string, fetch: GuardedFetch): Promise<string> {
-  const server = assertPublicHttpsUrl(serverUrl);
+async function discoverIssuer(
+  serverUrl: string,
+  fetch: GuardedFetch,
+  ownerOrigin: string | undefined,
+): Promise<string> {
+  const server = assertPublicHttpsUrl(serverUrl, ownerOrigin);
   try {
     const resource = json(await fetch(wellKnown(server, "oauth-protected-resource")));
     // RFC 9728 section 3.3: the document must describe this resource. Ignore a document that
@@ -82,7 +87,9 @@ async function discoverIssuer(serverUrl: string, fetch: GuardedFetch): Promise<s
     const first = Array.isArray(resource?.authorization_servers)
       ? text(resource.authorization_servers[0])
       : undefined;
-    return first ? assertPublicHttpsUrl(first).toString().replace(/\/$/, "") : server.origin;
+    return first
+      ? assertPublicHttpsUrl(first, ownerOrigin).toString().replace(/\/$/, "")
+      : server.origin;
   } catch {
     // Servers without protected-resource metadata use their own origin as the issuer.
     return server.origin;
@@ -93,6 +100,7 @@ async function discoverIssuer(serverUrl: string, fetch: GuardedFetch): Promise<s
 function readAuthorizationServerMetadata(
   metadata: Record<string, unknown> | null,
   expectedIssuer: string,
+  ownerOrigin: string | undefined,
 ): AuthorizationServerMetadata | null {
   if (!metadata) return null;
   const authorizationEndpoint = text(metadata.authorization_endpoint);
@@ -110,10 +118,10 @@ function readAuthorizationServerMetadata(
       normalizedUrl(declaredIssuer) !== normalizedUrl(expectedIssuer)
     )
       throw new McpOauthError("MCP_OAUTH_DISCOVERY_FAILED");
-    assertPublicHttpsUrl(authorizationEndpoint);
-    assertPublicHttpsUrl(tokenEndpoint);
+    assertPublicHttpsUrl(authorizationEndpoint, ownerOrigin);
+    assertPublicHttpsUrl(tokenEndpoint, ownerOrigin);
     const registration = text(metadata.registration_endpoint);
-    if (registration) assertPublicHttpsUrl(registration);
+    if (registration) assertPublicHttpsUrl(registration, ownerOrigin);
     return {
       issuer: expectedIssuer,
       authorizationEndpoint,
@@ -139,12 +147,16 @@ function readAuthorizationServerMetadata(
   }
 }
 
-/** RFC 9728 then RFC 8414 / OIDC discovery. Every URL is public https. */
+/**
+ * RFC 9728 then RFC 8414 / OIDC discovery. Every URL is public https, except on an origin the
+ * owner typed and approved.
+ */
 export async function discoverAuthorizationServer(
   serverUrl: string,
   fetch: GuardedFetch,
+  ownerOrigin?: string,
 ): Promise<AuthorizationServerMetadata> {
-  const issuerUrl = await discoverIssuer(serverUrl, fetch);
+  const issuerUrl = await discoverIssuer(serverUrl, fetch, ownerOrigin);
   const issuer = new URL(issuerUrl);
   const expectedIssuer = issuerUrl.replace(/\/$/, "");
   for (const suffix of ["oauth-authorization-server", "openid-configuration"]) {
@@ -154,7 +166,7 @@ export async function discoverAuthorizationServer(
     } catch {
       continue;
     }
-    const found = readAuthorizationServerMetadata(metadata, expectedIssuer);
+    const found = readAuthorizationServerMetadata(metadata, expectedIssuer, ownerOrigin);
     if (found) return found;
   }
   throw new McpOauthError("MCP_OAUTH_DISCOVERY_FAILED");

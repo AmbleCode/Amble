@@ -2409,7 +2409,7 @@ export const zhCN: TranslationResources = {
     },
     incorrectPassword: {
       title: "密码错误",
-      description: "已保存的密码被此主机拒绝。",
+      description: "密码错误。请检查后重试。",
     },
     updateRequired: {
       title: "更新 Amble 以连接",

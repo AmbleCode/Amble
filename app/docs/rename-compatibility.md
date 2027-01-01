@@ -31,6 +31,13 @@ for a key it had already copied.
 | Licences             | Licence and attribution text.                                                                                                                                                                 |
 | File names           | Source files keep their names, so upstream changes still apply.                                                                                                                               |
 
+## Paseo installed beside Amble
+
+Paseo reads `PASEO_HOME` and `PASEO_LISTEN` too. Where Paseo's data is present
+(`~/.paseo/config.json`), Amble ignores those two unless the `AMBLE_` or `LYRE_` name is also set,
+or `AMBLE_INHERIT_PASEO_ENV=1` says they are meant for Amble (the container image, Nix module,
+development scripts and tests). Use `AMBLE_HOME` and `AMBLE_LISTEN`.
+
 ## Checks
 
 - `app/scripts/cross-version-check.mjs`: this build against the released 0.2.8 packages, both ways.

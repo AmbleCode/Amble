@@ -10,6 +10,8 @@ interface AskOptions {
   okLabel?: string;
   cancelLabel?: string;
   kind?: "info" | "warning" | "error";
+  /** A message to read, with one button instead of a choice. */
+  acknowledge?: boolean;
 }
 
 interface AskWithCheckboxOptions extends AskOptions {
@@ -92,11 +94,15 @@ export function registerDialogHandlers(
       type: resolveDialogType(options?.kind),
       title: options?.title ?? "Confirm",
       message,
-      buttons: [options?.cancelLabel ?? "Cancel", options?.okLabel ?? "OK"],
-      defaultId: 1,
-      cancelId: 0,
+      ...(options?.acknowledge
+        ? { buttons: [options.okLabel ?? "OK"], defaultId: 0, cancelId: 0 }
+        : {
+            buttons: [options?.cancelLabel ?? "Cancel", options?.okLabel ?? "OK"],
+            defaultId: 1,
+            cancelId: 0,
+          }),
     });
-    return result.response === 1;
+    return options?.acknowledge === true || result.response === 1;
   });
 
   ipcMain.handle(

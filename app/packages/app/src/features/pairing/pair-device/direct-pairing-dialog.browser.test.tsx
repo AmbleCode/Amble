@@ -16,6 +16,7 @@ vi.mock("@/runtime/host-runtime", () => ({
 }));
 vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("react-i18next", () => ({
+  initReactI18next: { type: "3rdParty", init: () => {} },
   useTranslation: () => ({
     t: (key: string, values: Record<string, string | number> = {}) =>
       key.replace(/\{\{(\w+)\}\}/gu, (_match, name: string) => String(values[name])),
