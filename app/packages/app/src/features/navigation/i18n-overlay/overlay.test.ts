@@ -212,17 +212,20 @@ import { mergeResources } from "./merge";
 // Re-pinned 2027-01-01 after the Community tab was folded away, compared key by key with the previous
 // pins' tree. Removed: settings.explore.directory and the gallery community tab and empty strings.
 // Added: the gallery community badge, and in uk the private address confirmation that was missing.
+// Re-pinned 2027-01-01 for all ten locales: the built-in Git history tab was removed, so its title,
+// its off notice and the "Tabs" settings heading are gone. The branch graph strings added to the
+// GitHub panel are excluded below. Only the built-in tools strings changed.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "19780b9495af9a4a15dc5f532f96ca67985f7bb22c4aaaf9a0c4a139c32d568d",
-  en: "647d5597ffb38f9652f262d02adb391438a74c89115ec25199e51cf194bcdcbc",
-  es: "823b1de1486a98359ecdf71da042a4e6c35b5f9edd27c5cbf4b38e957afb7412",
-  fr: "2d5ce6b9d35519e4dd5a40b56fd624b39b3a601ed8580e768e310e11dd91d537",
-  ja: "a10ac46573e92e8aaa936f4100589e7751fefe2c89b2e0c97b9ebb1b6052578e",
-  ko: "85a688400e548903f5f8b901647b667360f32869d486bace928a9645d8fbd8f6",
-  "pt-BR": "e2a522b6d9b01a330a3b5c6d83eeee0432bbf50853c42299655d465c9377ca55",
-  ru: "ddaed138300920f4f1fec03de011bc7112c94e84ea4de31c8f84ca28163207a1",
-  "zh-CN": "3b0fccc784929d44cfe223d2397dd8dfd5b171645be307df5286d097154bc480",
-  uk: "e0fdbdcee8287337cdebb4e4b7a03b10d80cada86f0f0fb606a37623e23f09d8",
+  ar: "14e6f65089966951a187d62f9bab09c26ee129ea34d036eacaa7616b03c576c6",
+  en: "a463a6f580f9129b5716129390fed8305db603a90523ef7dabd504947eec60b0",
+  es: "2f8515f7f79470d5312258f6db305020ca2de6d12e32e58823ce087d9e61c5ce",
+  fr: "7cd9d662cc0e6bdf8310df198f1b92eb61c48b6c92b47b27888dcfcaaf3cf74b",
+  ja: "0b52857e47a575b724af8e5481c262d85bd7887a02d0bb5022363f9e363045a6",
+  ko: "dd66fc3dc9328fbf3758ae8ddda1dbb3a5c25dda83d2fdaeb28a88862fcef353",
+  "pt-BR": "37d2d84da01b66882584c36cfaded85b804ead05a373198849694a370f1c5eae",
+  ru: "5f546d078f0d0017159a57eaaf96dee7d6c3772b6b739f538a3ec09775140ba9",
+  "zh-CN": "ea0d95f1075ee283d6b7feac4b53249ff4b51b94d94fb75f5ebf526942e065c5",
+  uk: "322aef53a5e5c850e70664421e7d3ce14628b1c2fa1aec278ed7eea08ff247ce",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -258,6 +261,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "settingsTabs",
   // Given a translation when settings search started finding the spending limit.
   "builtInTools.replyCosts.limitTitle",
+  // The GitHub panel's branch graph and commit checkout.
+  "builtInTools.branchGraph",
   // Settings pages added after the snapshot: MCP Server, its tunnels, and Simulators.
   "mcpServer",
   "simulators",
