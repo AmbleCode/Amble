@@ -241,6 +241,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "settingsTabs",
   // Given a translation when settings search started finding the spending limit.
   "builtInTools.replyCosts.limitTitle",
+  // The GitHub panel's branch graph and commit checkout.
+  "builtInTools.branchGraph",
   // Settings pages added after the snapshot: MCP Server, its tunnels, and Simulators.
   "mcpServer",
   "simulators",
