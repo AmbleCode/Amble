@@ -4,6 +4,7 @@ import { createNativeInteractionSession } from "./interaction.js";
 import {
   launchSystemIosPreview,
   offersLiveVideo,
+  usesLiveTouch,
   type SystemIosPreviewSelection,
 } from "./ios-runtime.js";
 
@@ -351,13 +352,57 @@ test("a viewer opened after a rotation is told the rotated screen", async () => 
   await runtime.stop();
 });
 
-test("live video is offered on iPhone-shaped screens only", () => {
-  const phone = { carPlay: false, watch: false };
-  expect(offersLiveVideo({ ...phone, width: 1206, height: 2622 })).toBe(true);
-  expect(offersLiveVideo({ ...phone, width: 750, height: 1334 })).toBe(true);
-  // iPad (A16) and iPhone Duo: taps did not arrive over live video.
-  expect(offersLiveVideo({ ...phone, width: 1640, height: 2360 })).toBe(false);
-  expect(offersLiveVideo({ ...phone, width: 1398, height: 2034 })).toBe(false);
-  expect(offersLiveVideo({ width: 416, height: 496, carPlay: false, watch: true })).toBe(false);
-  expect(offersLiveVideo({ width: 800, height: 480, carPlay: true, watch: false })).toBe(false);
+test("live video covers every Apple screen but the two of iPhone Duo", () => {
+  const type = (name: string) => `com.apple.CoreSimulator.SimDeviceType.${name}`;
+  for (const name of ["iPhone-17", "iPad-A16", "Apple-Watch-Series-10-46mm"])
+    expect(offersLiveVideo({ deviceType: type(name), carPlay: false })).toBe(true);
+  expect(offersLiveVideo({ deviceType: type("iPhone-Duo"), carPlay: false })).toBe(false);
+  expect(offersLiveVideo({ deviceType: type("iPhone-Duo"), carPlay: true })).toBe(true);
+});
+
+test("the single-target live-touch helper is kept off iPhone Duo, watches and car screens", () => {
+  const type = (name: string) => `com.apple.CoreSimulator.SimDeviceType.${name}`;
+  expect(usesLiveTouch({ deviceType: type("iPad-A16"), watch: false })).toBe(true);
+  expect(usesLiveTouch({ deviceType: type("iPhone-17"), watch: false })).toBe(true);
+  expect(usesLiveTouch({ deviceType: type("iPhone-Duo"), watch: false })).toBe(false);
+  expect(usesLiveTouch({ deviceType: type("Apple-Watch-Series-10-42mm"), watch: true })).toBe(
+    false,
+  );
+  expect(usesLiveTouch({ deviceType: type("iPhone-17"), watch: false, carPlay: {} })).toBe(false);
+});
+
+test("after a Duo unfolds, the helper's picture of the dark cover is not used", async () => {
+  const f = dependencies();
+  f.base.deviceType = "com.apple.CoreSimulator.SimDeviceType.iPhone-Duo";
+  // The fixture picture is small, so it reads as the folded screen.
+  const frames = vi.fn(async () => png);
+  f.base.inputBridge.prepare = vi.fn(async () => ({ stop: async () => {}, frames }));
+  const runtime = await launchSystemIosPreview(f.base);
+  const session = createNativeInteractionSession({
+    projectId: "project",
+    workspaceId: "workspace",
+    targetId: "target",
+    deviceId: "device",
+    sessionId: "session",
+    grantId: "grant",
+    grant: "control",
+    leaseSignal: runtime.leaseSignal,
+    authorization: { authorize: () => true },
+  });
+  const binding = { sessionId: "session", grantId: "grant", generation: 1 };
+  const picture = (sequence: number) =>
+    runtime.capture({ session, request: { ...binding, sequence, width: 320, height: 240 } });
+  const taken = f.screenshot.mock.calls.length;
+  await picture(0);
+  expect(f.screenshot).toHaveBeenCalledTimes(taken);
+  await runtime.input?.({
+    session,
+    envelope: { ...binding, sequence: 0, input: { kind: "fold", value: "open" } },
+  });
+  expect(f.base.inputBridge.start).toHaveBeenCalledWith(
+    expect.objectContaining({ foldable: true }),
+  );
+  await picture(1);
+  expect(f.screenshot).toHaveBeenCalledTimes(taken + 1);
+  await runtime.stop();
 });

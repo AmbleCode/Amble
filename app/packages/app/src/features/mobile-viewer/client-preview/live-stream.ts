@@ -14,6 +14,8 @@ export interface SimulatorLiveProps {
   active: boolean;
   /** Longest side worth sending, in device pixels. */
   maxDimension?: number;
+  /** The screen is on its side but the video still arrives in the panel's own shape. */
+  turned?: boolean;
   /** A picture of this size is on screen. */
   onPicture(size: { width: number; height: number }): void;
   /** Video is not being shown; the viewer resumes screenshots. */

@@ -14,6 +14,8 @@ import MoreHorizontal from "lucide-react-native/icons/ellipsis";
 import FlaskConical from "lucide-react-native/icons/flask-conical";
 import ChevronDown from "lucide-react-native/icons/chevron-down";
 import ChevronUp from "lucide-react-native/icons/chevron-up";
+import FoldHorizontal from "lucide-react-native/icons/fold-horizontal";
+import UnfoldHorizontal from "lucide-react-native/icons/unfold-horizontal";
 import House from "lucide-react-native/icons/house";
 import Zap from "lucide-react-native/icons/zap";
 import ListChecks from "lucide-react-native/icons/list-checks";
@@ -360,12 +362,21 @@ function NativeDeviceButtons({
   const supported = useSessionStore(
     (state) => state.sessions[serverId]?.serverInfo?.features?.nativePreviewDeviceInput === true,
   );
+  const foldSupported = useSessionStore(
+    (state) => state.sessions[serverId]?.serverInfo?.features?.nativePreviewFold === true,
+  );
+  const { t } = useTranslation();
+  const fold = useCallback(() => controls.press({ kind: "fold", value: "folded" }), [controls]);
+  const unfold = useCallback(() => controls.press({ kind: "fold", value: "open" }), [controls]);
   const home = useCallback(() => controls.press({ kind: "button", value: "home" }), [controls]);
   const action = useCallback(() => controls.press({ kind: "button", value: "action" }), [controls]);
   const crownUp = useCallback(() => controls.press({ kind: "crown", delta: -0.25 }), [controls]);
   const crownDown = useCallback(() => controls.press({ kind: "crown", delta: 0.25 }), [controls]);
   if (!supported) return null;
+  const canFold = device.fold && foldSupported;
   const buttons = [
+    { show: canFold, label: t("Fold screen"), icon: FoldHorizontal, onPress: fold },
+    { show: canFold, label: t("Unfold screen"), icon: UnfoldHorizontal, onPress: unfold },
     { show: device.home, label: "Press Home", icon: House, onPress: home },
     { show: device.action, label: "Press the Action button", icon: Zap, onPress: action },
     { show: device.watch, label: "Turn the Digital Crown up", icon: ChevronUp, onPress: crownUp },

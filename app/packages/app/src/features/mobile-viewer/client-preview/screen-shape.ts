@@ -22,6 +22,8 @@ export function deviceControlsFor(targetLabel: string | undefined) {
     /** A car screen has no keyboard, rotation or hardware buttons. */
     car: / \/ CarPlay on [^/]+ \/ iOS [\d.]+$/u.test(targetLabel ?? ""),
     watch,
+    /** Two screens: it can be folded and unfolded. */
+    fold: device?.startsWith("iPhone Duo") ?? false,
     home: Boolean(device) && !watch,
     action: /^(?:iPhone (?:15 Pro|1[6-9]|Air|Duo)|Apple Watch Ultra)/u.test(device ?? ""),
   };
