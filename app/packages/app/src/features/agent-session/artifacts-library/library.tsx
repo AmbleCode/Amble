@@ -946,7 +946,14 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "flex-end",
     gap: theme.spacing[2],
   },
-  search: { flex: 1, minWidth: 180, maxWidth: "100%" },
+  // On a phone the search box has its own row, so its hint fits and the labelled filter lines up.
+  search: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: { xs: "100%", md: 0 },
+    minWidth: 180,
+    maxWidth: "100%",
+  },
   hiddenFilters: { display: "none" },
   filters: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[3] },
   filter: { flexGrow: 1, flexBasis: 180, minWidth: 0 },

@@ -32,6 +32,7 @@ import { ConnectionSettingsPanel } from "./connection-settings";
 import { usePairDeviceAccessAvailable } from "./availability";
 import { AccessManagement, type RunAccessAction } from "./access-management";
 import { OwnerDeviceInvitationForm } from "./access-overview";
+import { OwnerConnectChoices } from "./local-connect";
 import { PairingPermissions } from "./pairing-permissions";
 import { FULL_ACCESS_PERMISSIONS, canChangeDevicePermissions } from "@/devices/scope-summary";
 import { PairingLinkQr } from "./invitation-qr";
@@ -576,6 +577,11 @@ export function LocalPairDeviceAccessSection({
   const showAdd = useCallback(() => setAddOpen(true), []);
   useEffect(() => subscribeAddDeviceRequest(serverId, showAdd), [serverId, showAdd]);
   const hideAdd = useCallback(() => setAddOpen(false), []);
+  const localPaired = useCallback(async () => {
+    setAddOpen(false);
+    await refresh();
+    onPairingComplete?.();
+  }, [refresh, onPairingComplete]);
   // Adding a device must not itself mint a pairing code. The six-digit code is
   // issued only by the Nearby/local panel; this remote flow creates an
   // invitation link/QR on an explicit action.
@@ -699,26 +705,37 @@ export function LocalPairDeviceAccessSection({
             onSelect={selectViewer}
           />
 
-          <OwnerLinkPlanNotice addMode={addMode} serverId={serverId} />
+          <LimitedPlanNotice addMode={addMode} serverId={serverId} />
 
-          {addMode === "owner" ? (
-            <>
-              <PairingPermissions
-                available={availablePermissions}
-                selected={effectivePermissions}
-                disabled={busy}
-                onChange={changeOwnerPermissions}
-              />
-              <OwnerDeviceInvitationForm
-                label={ownerLabel}
-                onLabel={setOwnerLabel}
-                busy={busy}
-                issued={!!issued}
-                onApprove={approveOwner}
-                {...ownerInviteForm}
-              />
-            </>
-          ) : null}
+          <OwnerConnectChoices
+            open={addOpen}
+            addMode={addMode}
+            serverId={serverId}
+            remoteManaged={!!services}
+            onPaired={localPaired}
+          >
+            <RelayLinkPlanNotice serverId={serverId} />
+            <PairingPermissions
+              available={availablePermissions}
+              selected={effectivePermissions}
+              disabled={busy}
+              onChange={changeOwnerPermissions}
+            />
+            <OwnerDeviceInvitationForm
+              label={ownerLabel}
+              onLabel={setOwnerLabel}
+              busy={busy}
+              issued={!!issued}
+              onApprove={approveOwner}
+              {...ownerInviteForm}
+            />
+            <DeviceInvitationResult
+              issued={issued}
+              addMode={addMode}
+              busy={busy}
+              onCopy={copyOwnerLink}
+            />
+          </OwnerConnectChoices>
 
           <LimitedStep
             visible={addMode === "limited"}
@@ -760,7 +777,7 @@ export function LocalPairDeviceAccessSection({
             />
           ) : null}
 
-          <DeviceInvitationResult
+          <LimitedInvitationResult
             issued={issued}
             addMode={addMode}
             busy={busy}
@@ -822,9 +839,15 @@ export function LocalPairDeviceAccessSection({
   );
 }
 
-function OwnerLinkPlanNotice({ addMode, serverId }: { addMode: AddMode; serverId: string }) {
-  if (addMode !== "owner" && addMode !== "limited") return null;
+/** Full Access shows its link and notice inside the Remote group; limited devices show them here. */
+function LimitedPlanNotice({ addMode, serverId }: { addMode: AddMode; serverId: string }) {
+  if (addMode !== "limited") return null;
   return <RelayLinkPlanNotice serverId={serverId} />;
+}
+
+function LimitedInvitationResult(props: Parameters<typeof DeviceInvitationResult>[0]) {
+  if (props.addMode !== "limited") return null;
+  return <DeviceInvitationResult {...props} />;
 }
 
 /** Full Access and limited devices pair with the same kind of link. */

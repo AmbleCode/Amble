@@ -1,5 +1,18 @@
 # Nearby host discovery
 
+## Local and Remote (2026-12-31)
+
+Full Access in Add a device, the Add connection sheet and Ways to connect are split into two groups.
+Local: the local QR, Nearby with its six-digit code, and a direct address. Remote: the relay link
+(a paid plan on the computer), the person's own VPN, account computers and SSH.
+
+The local QR is ADR-0015's full owner invitation (`lyre://owner-lan#invite=`). It is made only after
+"Show local QR", only on the computer itself, and local network access is still turned on by its own
+button. Phones read it from the in-app scanners, the phone camera and pasted links, all through
+`upsertConnectionFromOfferUrl`, which asks before enrolling. It carries `#invite=`, so readers check
+`isLocalPairingLink` before treating a link as a shared app. Releases before 0.2.10 cannot read it;
+they use Nearby.
+
 ## One device list (2026-12-13)
 
 The Devices page draws a single list. `ConnectedDevicesView` owns the live sessions and hands them

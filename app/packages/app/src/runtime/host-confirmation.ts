@@ -17,7 +17,9 @@ type HostConfirmationQuestion = {
   serverId: string;
   /** Fingerprint of the key in the link. */
   keyFingerprint: string;
+  /** For a local link this is the computer's address on the network, and `local` is set. */
   relayEndpoint: string;
+  local?: true;
 } & (
   | { kind: "newHost" }
   /** The saved host has no relay key yet, or the link uses its key through another relay or TLS setting. */
@@ -71,6 +73,34 @@ export class HostConfirmations {
     const question = describeLink(offer, savedHosts);
     if (!question) return Promise.resolve(true);
     return this.ask({ ...question, id: this.nextRequestId++ });
+  }
+
+  /**
+   * A same-network link always asks. A saved local route does not keep the computer's key, so it
+   * cannot be matched silently, and enrolling retires what this device holds for that computer.
+   */
+  confirmLocalLink(
+    offer: { serverId: string; daemonPublicKeyB64: string; address: string },
+    savedHosts: HostProfile[],
+  ): Promise<boolean> {
+    const link = {
+      serverId: offer.serverId,
+      keyFingerprint: formatDaemonKeyFingerprint(offer.daemonPublicKeyB64),
+      relayEndpoint: offer.address,
+      local: true as const,
+      id: this.nextRequestId++,
+    };
+    const saved = savedHosts.find((host) => host.serverId === offer.serverId);
+    if (!saved) return this.ask({ ...link, kind: "newHost" });
+    const replaced = findReplacedRelayKey(saved.connections, offer.daemonPublicKeyB64);
+    if (replaced === null)
+      return this.ask({ ...link, kind: "changedConnection", savedLabel: saved.label });
+    return this.ask({
+      ...link,
+      kind: "keyChanged",
+      savedLabel: saved.label,
+      savedKeyFingerprint: formatDaemonKeyFingerprint(replaced),
+    });
   }
 
   private ask(request: HostConfirmationRequest): Promise<boolean> {

@@ -6,7 +6,7 @@ export const whenChooserResources = {
   en: {
     button: "When should this happen?",
     title: "When should this happen?",
-    subtitle: "Pick what starts the work. You can pause or remove it later.",
+    subtitle: "Pick what starts the work.",
     back: "Back to trigger choices",
     choiceTimerTitle: "On a schedule",
     choiceTimerHint: "Run a prompt at a set time or repeating interval.",
@@ -63,7 +63,7 @@ export const whenChooserResources = {
   es: {
     button: "¿Cuándo debe ocurrir?",
     title: "¿Cuándo debe ocurrir?",
-    subtitle: "Elige qué inicia el trabajo. Puedes pausarlo o quitarlo después.",
+    subtitle: "Elige qué inicia el trabajo.",
     back: "Volver a las opciones",
     choiceTimerTitle: "En un horario",
     choiceTimerHint: "Ejecuta una instrucción a una hora fija o en un intervalo.",
@@ -122,8 +122,7 @@ export const whenChooserResources = {
   fr: {
     button: "Quand cela doit-il arriver ?",
     title: "Quand cela doit-il arriver ?",
-    subtitle:
-      "Choisissez ce qui lance le travail. Vous pourrez le mettre en pause ou le supprimer.",
+    subtitle: "Choisissez ce qui lance le travail.",
     back: "Retour aux choix",
     choiceTimerTitle: "Selon un horaire",
     choiceTimerHint: "Exécute une consigne à heure fixe ou à intervalle régulier.",
@@ -183,7 +182,7 @@ export const whenChooserResources = {
   "pt-BR": {
     button: "Quando isso deve acontecer?",
     title: "Quando isso deve acontecer?",
-    subtitle: "Escolha o que inicia o trabalho. Você pode pausar ou remover depois.",
+    subtitle: "Escolha o que inicia o trabalho.",
     back: "Voltar às opções",
     choiceTimerTitle: "Em um horário",
     choiceTimerHint: "Executa um prompt em horário fixo ou intervalo repetido.",
@@ -244,7 +243,7 @@ export const whenChooserResources = {
   ru: {
     button: "Когда это должно происходить?",
     title: "Когда это должно происходить?",
-    subtitle: "Выберите, что запускает работу. Позже её можно поставить на паузу или удалить.",
+    subtitle: "Выберите, что запускает работу.",
     back: "Назад к вариантам",
     choiceTimerTitle: "По расписанию",
     choiceTimerHint: "Запускает задачу в заданное время или с интервалом.",
@@ -302,7 +301,7 @@ export const whenChooserResources = {
   uk: {
     button: "Коли це має відбуватися?",
     title: "Коли це має відбуватися?",
-    subtitle: "Виберіть, що запускає роботу. Пізніше її можна поставити на паузу або видалити.",
+    subtitle: "Виберіть, що запускає роботу.",
     back: "Назад до варіантів",
     choiceTimerTitle: "За розкладом",
     choiceTimerHint: "Запускає запит у визначений час або з інтервалом.",
@@ -360,7 +359,7 @@ export const whenChooserResources = {
   ar: {
     button: "متى يجب أن يحدث هذا؟",
     title: "متى يجب أن يحدث هذا؟",
-    subtitle: "اختر ما يبدأ العمل. يمكنك إيقافه مؤقتاً أو إزالته لاحقاً.",
+    subtitle: "اختر ما يبدأ العمل.",
     back: "العودة إلى الخيارات",
     choiceTimerTitle: "وفق جدول زمني",
     choiceTimerHint: "تشغيل طلب في وقت محدد أو بفاصل زمني متكرر.",
@@ -417,7 +416,7 @@ export const whenChooserResources = {
   ja: {
     button: "いつ実行しますか？",
     title: "いつ実行しますか？",
-    subtitle: "作業を開始するきっかけを選んでください。後から一時停止や削除ができます。",
+    subtitle: "作業を開始するきっかけを選んでください。",
     back: "選択肢に戻る",
     choiceTimerTitle: "スケジュールで実行",
     choiceTimerHint: "指定した時刻や間隔でプロンプトを実行します。",
@@ -476,7 +475,7 @@ export const whenChooserResources = {
   ko: {
     button: "언제 실행할까요?",
     title: "언제 실행할까요?",
-    subtitle: "작업을 시작할 조건을 선택하세요. 나중에 일시 중지하거나 삭제할 수 있습니다.",
+    subtitle: "작업을 시작할 조건을 선택하세요.",
     back: "선택 목록으로 돌아가기",
     choiceTimerTitle: "일정에 따라",
     choiceTimerHint: "지정한 시간이나 간격마다 프롬프트를 실행합니다.",
@@ -533,7 +532,7 @@ export const whenChooserResources = {
   "zh-CN": {
     button: "什么时候触发？",
     title: "什么时候触发？",
-    subtitle: "选择启动工作的方式。你之后可以随时暂停或删除。",
+    subtitle: "选择启动工作的方式。",
     back: "返回触发方式",
     choiceTimerTitle: "按计划定时",
     choiceTimerHint: "在设定时间或按重复间隔运行提示。",

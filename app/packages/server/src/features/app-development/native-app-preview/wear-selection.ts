@@ -10,7 +10,6 @@ import type {
   NativePreviewRequirement,
   NativePreviewTarget,
 } from "@getpaseo/protocol/native-preview-control";
-import type { NativeWorkspaceDriver } from "./workspace-host.js";
 
 export interface WearPreviewChoice {
   id: string;
@@ -75,7 +74,6 @@ export function wearTarget(choice: WearPreviewChoice): NativePreviewTarget {
     id: choice.id,
     platform: "wearos",
     label: choice.label,
-    viewOnly: true,
     variants: [choice.selection.variantName],
     schemes: [],
   };
@@ -100,15 +98,4 @@ export function wearRequirements(
         : "Install a matching Wear OS system image in Android Studio SDK Manager, then refresh. A phone image cannot run this preview.",
     },
   ];
-}
-export function wearViewOnly(
-  running: Awaited<ReturnType<NativeWorkspaceDriver["launch"]>>,
-): Awaited<ReturnType<NativeWorkspaceDriver["launch"]>> {
-  return {
-    ...running,
-    viewOnly: true,
-    input: async () => {
-      throw new Error("NATIVE_TARGET_DENIED");
-    },
-  };
 }

@@ -1,4 +1,5 @@
 // The merged device list on the Devices page, in every supported locale.
+import { deviceConnectResources } from "./device-connect";
 import { deviceListExtraResources } from "./device-list-extra";
 
 const deviceListBase = {
@@ -2379,14 +2380,22 @@ const deviceListBase = {
 } as const;
 
 export const deviceListResources = {
-  en: { ...deviceListBase.en, ...deviceListExtraResources.en },
-  ar: { ...deviceListBase.ar, ...deviceListExtraResources.ar },
-  es: { ...deviceListBase.es, ...deviceListExtraResources.es },
-  fr: { ...deviceListBase.fr, ...deviceListExtraResources.fr },
-  ja: { ...deviceListBase.ja, ...deviceListExtraResources.ja },
-  ko: { ...deviceListBase.ko, ...deviceListExtraResources.ko },
-  "pt-BR": { ...deviceListBase["pt-BR"], ...deviceListExtraResources["pt-BR"] },
-  ru: { ...deviceListBase.ru, ...deviceListExtraResources.ru },
-  uk: { ...deviceListBase.uk, ...deviceListExtraResources.uk },
-  "zh-CN": { ...deviceListBase["zh-CN"], ...deviceListExtraResources["zh-CN"] },
+  en: { ...deviceListBase.en, ...deviceListExtraResources.en, connect: deviceConnectResources.en },
+  ar: { ...deviceListBase.ar, ...deviceListExtraResources.ar, connect: deviceConnectResources.ar },
+  es: { ...deviceListBase.es, ...deviceListExtraResources.es, connect: deviceConnectResources.es },
+  fr: { ...deviceListBase.fr, ...deviceListExtraResources.fr, connect: deviceConnectResources.fr },
+  ja: { ...deviceListBase.ja, ...deviceListExtraResources.ja, connect: deviceConnectResources.ja },
+  ko: { ...deviceListBase.ko, ...deviceListExtraResources.ko, connect: deviceConnectResources.ko },
+  "pt-BR": {
+    ...deviceListBase["pt-BR"],
+    ...deviceListExtraResources["pt-BR"],
+    connect: deviceConnectResources["pt-BR"],
+  },
+  ru: { ...deviceListBase.ru, ...deviceListExtraResources.ru, connect: deviceConnectResources.ru },
+  uk: { ...deviceListBase.uk, ...deviceListExtraResources.uk, connect: deviceConnectResources.uk },
+  "zh-CN": {
+    ...deviceListBase["zh-CN"],
+    ...deviceListExtraResources["zh-CN"],
+    connect: deviceConnectResources["zh-CN"],
+  },
 } as const;
