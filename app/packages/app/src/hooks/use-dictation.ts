@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { useSessionStore } from "@/stores/session-store";
 import {
   managedVoiceUsage,
@@ -11,6 +12,7 @@ import {
 import { AudioCaptureStartError, type AudioCaptureStartFailure } from "@/audio";
 import { DictationStreamSender } from "@/dictation/dictation-stream-sender";
 import { completeDictation } from "@/dictation/result";
+import { createRecordingWake } from "@/dictation/recording-wake";
 import { useDictationAudioSource } from "@/hooks/use-dictation-audio-source";
 import { generateMessageId } from "@/types/stream";
 import { AttemptGuard } from "@/utils/attempt-guard";
@@ -22,6 +24,11 @@ import {
   type UseDictationOptions,
   type UseDictationResult,
 } from "./use-dictation.shared";
+
+const acquireRecordingWake = createRecordingWake({
+  activate: async (tag) => activateKeepAwakeAsync(tag),
+  deactivate: async (tag) => deactivateKeepAwake(tag),
+});
 
 /**
  * Why a press on a connected computer cannot record. Null while a dropped connection or a stopping
@@ -132,6 +139,15 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
     isRecordingRef.current = isRecording;
   }, [isRecording]);
   const isRecordingActive = useCallback(() => isRecordingRef.current, []);
+
+  // The screen stays on for as long as the microphone is recording.
+  useEffect(() => {
+    if (!isRecording) return;
+    const release = acquireRecordingWake();
+    return () => {
+      void release();
+    };
+  }, [isRecording]);
 
   const isProcessingRef = useRef(isProcessing);
   useEffect(() => {
