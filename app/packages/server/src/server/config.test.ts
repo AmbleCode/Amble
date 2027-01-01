@@ -41,6 +41,24 @@ describe("server config", () => {
     expect(blockingMs).toBeLessThan(50);
   });
 
+  test("a reload resolves the saved relay addresses", () => {
+    const reloaded = resolveReloadableConfig(
+      {
+        version: 1,
+        daemon: {
+          relay: { endpoint: "relay.example.com:8443", publicEndpoint: "public.example.com:443" },
+        },
+      },
+      { env: {} },
+    );
+    expect(reloaded).toMatchObject({
+      relayEndpoint: "relay.example.com:8443",
+      relayPublicEndpoint: "public.example.com:443",
+      relayUseTls: false,
+      relayPublicUseTls: false,
+    });
+  });
+
   test.each([undefined, false, true])(
     "restart recovery stays on unless turned off (%s)",
     async (enabled) => {

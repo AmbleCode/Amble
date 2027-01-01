@@ -26,8 +26,14 @@ function relayConfig(
   options: { relayEnabledFallback?: boolean },
 ): MutableDaemonConfig["relay"] {
   const relay = persisted.daemon?.relay;
+  const endpoint = relay?.endpoint ?? "relay.amblecode.com:443";
+  const useTls = relay?.useTls ?? endpoint === "relay.amblecode.com:443";
   return {
     enabled: relay?.enabled ?? options.relayEnabledFallback ?? true,
+    endpoint,
+    publicEndpoint: relay?.publicEndpoint ?? endpoint,
+    useTls,
+    publicUseTls: relay?.publicUseTls ?? useTls,
     requireProtectedSecurity: relay?.requireProtectedSecurity ?? true,
   };
 }
@@ -1687,6 +1693,7 @@ describe("DaemonConfigStore reload", () => {
     options: {
       overrideControlledPaths?: string[];
       initialPersisted?: PersistedConfig;
+      initialRelay?: Partial<NonNullable<MutableDaemonConfig["relay"]>>;
     } = {},
   ) {
     const paseoHome = createTempDirSync("paseo-daemon-config-reload-", { cleanup: "manual" });
@@ -1700,6 +1707,9 @@ describe("DaemonConfigStore reload", () => {
     const persisted = loadPersistedConfig(paseoHome);
     const relayEnabledFallback = persisted.daemon?.relay?.enabled === undefined;
     const initialMutable = reloadableConfig(persisted, { relayEnabledFallback });
+    if (options.initialRelay) {
+      initialMutable.relay = { ...initialMutable.relay!, ...options.initialRelay };
+    }
     const store = new DaemonConfigStore(paseoHome, initialMutable, undefined, {
       reloadSource: {
         resolve: (nextPersisted) => {
@@ -1922,8 +1932,8 @@ describe("DaemonConfigStore reload", () => {
     });
 
     expect(await store.reload()).toEqual({
-      appliedPaths: ["daemon.relay.enabled"],
-      restartRequiredPaths: ["daemon.relay.endpoint", "daemon.relay.useTls"],
+      appliedPaths: ["daemon.relay.enabled", "daemon.relay.endpoint"],
+      restartRequiredPaths: [],
       overrideControlledPaths: [],
     });
   });
@@ -1950,11 +1960,9 @@ describe("DaemonConfigStore reload", () => {
     writeConfig(paseoHome, { version: 1 });
 
     expect(await store.reload()).toEqual({
-      appliedPaths: ["daemon.browserTools.enabled"],
+      appliedPaths: ["daemon.browserTools.enabled", "daemon.relay.endpoint"],
       restartRequiredPaths: [
         "daemon.listen",
-        "daemon.relay.endpoint",
-        "daemon.relay.useTls",
         "daemon.serviceProxy.listen",
         "daemon.serviceProxy.publicBaseUrl",
       ],
@@ -1977,9 +1985,92 @@ describe("DaemonConfigStore reload", () => {
 
     expect(await store.reload()).toEqual({
       appliedPaths: [],
-      restartRequiredPaths: ["daemon.relay.endpoint"],
+      restartRequiredPaths: [],
       overrideControlledPaths: ["daemon.relay.enabled"],
     });
+  });
+
+  test("saves and applies a relay change, keeping unrelated relay settings", async () => {
+    const { paseoHome, store } = createReloadableStore({
+      initialPersisted: {
+        version: 1,
+        daemon: { relay: { enabled: true, requireProtectedSecurity: false } },
+      },
+    });
+
+    const applied = await store.updateRelay(
+      { endpoint: "wss://relay.example.test/ws" },
+      () => true,
+    );
+
+    expect(applied).toBe(true);
+    expect(store.get().relay).toEqual({
+      enabled: true,
+      endpoint: "relay.example.test:443",
+      publicEndpoint: "relay.example.test:443",
+      useTls: true,
+      publicUseTls: true,
+      requireProtectedSecurity: false,
+    });
+    expect(loadPersistedConfig(paseoHome).daemon?.relay).toEqual({
+      enabled: true,
+      endpoint: "relay.example.test:443",
+      useTls: true,
+      requireProtectedSecurity: false,
+    });
+  });
+
+  test("an unrelated reload keeps the relay a host was started with", async () => {
+    const { paseoHome, store } = createReloadableStore({
+      initialRelay: { endpoint: "embedded.example.test:443" },
+    });
+    writeConfig(paseoHome, { version: 1, daemon: { browserTools: { enabled: true } } });
+
+    await store.reload();
+
+    expect(store.get().relay?.endpoint).toBe("embedded.example.test:443");
+  });
+
+  test("a reload moves the relay when config.json changed its address", async () => {
+    const { paseoHome, store } = createReloadableStore();
+    writeConfig(paseoHome, {
+      version: 1,
+      daemon: { relay: { endpoint: "relay.example.test:8443" } },
+    });
+
+    await store.reload();
+
+    expect(store.get().relay).toMatchObject({
+      endpoint: "relay.example.test:8443",
+      publicEndpoint: "relay.example.test:8443",
+      useTls: false,
+    });
+  });
+
+  test("a refused relay change writes nothing", async () => {
+    const { paseoHome, store } = createReloadableStore({
+      initialPersisted: { version: 1, daemon: { relay: { enabled: true } } },
+    });
+    const before = store.get();
+
+    expect(await store.updateRelay({ enabled: false }, () => false)).toBe(false);
+
+    expect(store.get()).toEqual(before);
+    expect(loadPersistedConfig(paseoHome).daemon?.relay).toEqual({ enabled: true });
+  });
+
+  test("restores the saved relay settings when applying them fails", async () => {
+    const { paseoHome, store } = createReloadableStore({
+      initialPersisted: { version: 1, daemon: { relay: { enabled: true } } },
+    });
+    store.onApply(() => {
+      throw new Error("Apply failed");
+    });
+
+    await expect(store.updateRelay({ enabled: false }, () => true)).rejects.toThrow("Apply failed");
+
+    expect(store.get().relay?.enabled).toBe(true);
+    expect(loadPersistedConfig(paseoHome).daemon?.relay).toEqual({ enabled: true });
   });
 
   test("invalid JSON and invalid schema apply nothing", async () => {

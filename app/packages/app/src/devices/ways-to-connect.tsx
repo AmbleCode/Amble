@@ -16,6 +16,7 @@ import { ConnectionSettingsPanel } from "@/features/pairing/pair-device";
 import { ICON_SIZE } from "@/styles/theme";
 import { PairDeviceModal } from "./pair-device-modal";
 import { CONNECTIVITY_DOCS_URL } from "./pair-device-section";
+import { RelaySwitchRow } from "./relay-switch-row";
 
 const ThemedUserPlus = withUnistyles(UserPlus);
 const ADD_DEVICE_ICON = <ThemedUserPlus size={ICON_SIZE.md} uniProps={mutedIconColorMapping} />;
@@ -88,6 +89,7 @@ export function WaysToConnect({
         ) : null}
         {/* Amble: the relay is part of a paid plan, so the row states that. */}
         <RelaySetupRow serverId={serverId} onPress={openPairing} testID="devices-relay" />
+        <RelaySwitchRow serverId={serverId} />
         {methodRows}
         {vpnAvailable ? <OwnVpnRow onPress={openVpn} /> : null}
       </SettingsCard>

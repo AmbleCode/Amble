@@ -175,6 +175,8 @@ import type {
   UsageReportEntry,
   DaemonGetStatusResponse,
   DaemonTailscaleSetResponse,
+  DaemonRelaySetRequest,
+  DaemonRelaySetResponse,
   DaemonGetPairingOfferResponse,
   DaemonConfigReloadResponse,
   DaemonAuthPasswordSetResponse,
@@ -1028,6 +1030,8 @@ interface UsageListReportsPayload {
 }
 export type AgentResolveUsageReportPayload = AgentResolveUsageReportResponseMessage["payload"];
 type DaemonStatusPayload = DaemonGetStatusResponse["payload"];
+export type DaemonRelayConfigInput = Omit<DaemonRelaySetRequest, "type" | "requestId">;
+export type DaemonRelayConfigResult = DaemonRelaySetResponse["payload"];
 type DaemonPairingOfferPayload = DaemonGetPairingOfferResponse["payload"];
 type DiagnosticsPayload = DiagnosticsResponse["payload"];
 export type ReadProjectConfigPayload = Extract<
@@ -7900,6 +7904,18 @@ export class DaemonClientCore extends AmbleClientHost {
     return this.sendCorrelatedSessionRequest({
       message: { type: "daemon.tailscale.set.request", enabled, confirmed },
       responseType: "daemon.tailscale.set.response",
+    });
+  }
+
+  /** Turns the relay on or off, or moves the host to another relay. */
+  async setRelayConfig(input: DaemonRelayConfigInput): Promise<DaemonRelayConfigResult> {
+    // COMPAT(relayControls): added in v0.2.10, remove gate after 2027-06-30.
+    if (this.lastServerInfoMessage?.features?.relayControls !== true) {
+      throw new Error("Update the host to change its relay.");
+    }
+    return this.sendCorrelatedSessionRequest({
+      message: { type: "daemon.relay.set.request", ...input },
+      responseType: "daemon.relay.set.response",
     });
   }
 
