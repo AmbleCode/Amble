@@ -1,14 +1,14 @@
 import { describe, expect, test } from "vitest";
 import {
-  ERROR_HISTORY_CODES,
+  ERROR_CATALOGUE_CODES,
   describeErrorCode,
-  ERROR_HISTORY_FALLBACK_MESSAGE,
+  ERROR_CATALOGUE_FALLBACK_MESSAGE,
 } from "./catalogue";
 
-describe("error history catalogue", () => {
+describe("error catalogue", () => {
   test("every catalogued code has a user-safe message and at least one action", () => {
-    expect(ERROR_HISTORY_CODES.length).toBeGreaterThan(20);
-    for (const code of ERROR_HISTORY_CODES) {
+    expect(ERROR_CATALOGUE_CODES.length).toBeGreaterThan(20);
+    for (const code of ERROR_CATALOGUE_CODES) {
       const described = describeErrorCode(code);
       expect(described.userMessage.trim().length).toBeGreaterThan(0);
       expect(described.allowedActions.length).toBeGreaterThan(0);
@@ -37,7 +37,7 @@ describe("error history catalogue", () => {
   test("falls back when there is no code at all", () => {
     const described = describeErrorCode("");
     expect(described.code).toBe("UNKNOWN_ERROR");
-    expect(described.userMessage).toBe(ERROR_HISTORY_FALLBACK_MESSAGE);
+    expect(described.userMessage).toBe(ERROR_CATALOGUE_FALLBACK_MESSAGE);
   });
 
   test("marks permission failures as re-grantable and crashes as restartable", () => {

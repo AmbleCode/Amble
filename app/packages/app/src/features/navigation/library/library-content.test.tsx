@@ -123,7 +123,6 @@ vi.mock("@/components/hosts/host-picker", () => ({
   HostPicker: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 
-vi.mock("@/features/diagnostics/error-history", () => ({ ViewerErrorHistorySection: () => null }));
 const sharedWithYou = vi.hoisted(() => ({ connections: [] as { connectionId: string }[] }));
 vi.mock("@/features/mobile-viewer/client-preview/shared-with-you", () => ({
   SharedWithYouSection: () => (
