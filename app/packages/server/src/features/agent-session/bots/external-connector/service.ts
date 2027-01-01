@@ -4,6 +4,7 @@
 // (Copyright (c) 2026 Greg Beam, MIT) and robinAKL/agent-room
 // (Copyright (c) 2026 Agent Room contributors, MIT). Full notices in legal/licenses/.
 import type { ConnectorLocalAccess } from "./local-listener.js";
+import type { ConnectorTunnel } from "./tunnel.js";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { HOSTED_CHAT_MESSAGE_LIMIT } from "@getpaseo/protocol/external-bots";
@@ -18,6 +19,7 @@ import {
   ExternalWakeSchema,
   type ExternalBotRecord,
   type ExternalBotVendor,
+  type ExternalConnectorSettings,
   type ExternalConnectorState,
   type ExternalDelivery,
   type ExternalEventName,
@@ -75,6 +77,8 @@ export class ExternalRpcError extends Error {
 export interface ExternalConnectorServiceOptions {
   /** Gives a tunnel something on this computer to connect to; follows the on/off setting. */
   localAccess?: ConnectorLocalAccess;
+  /** The built-in tunnel the owner can pick instead of their own address. */
+  tunnel?: ConnectorTunnel;
   directory: string;
   now?: () => number;
   postWebhook?: ExternalWebhookPost;
@@ -406,12 +410,14 @@ export class ExternalConnectorService {
       this.timer.unref?.();
     }
     await this.options.localAccess?.reconcile(this.state.settings.enabled);
+    await this.reconcileTunnel(this.state.settings);
   }
 
   async dispose(): Promise<void> {
     this.disposed = true;
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
+    await this.options.tunnel?.close();
     await this.options.localAccess?.close();
     await this.processing?.catch(() => undefined);
   }
@@ -461,49 +467,67 @@ export class ExternalConnectorService {
     return bot;
   }
 
+  private async reconcileTunnel(settings: ExternalConnectorSettings): Promise<void> {
+    await this.options.tunnel?.reconcile(
+      settings.enabled ? (settings.tunnelProviderId ?? null) : null,
+    );
+  }
+
+  /** The origin hosted agents use: the tunnel's while one is picked, else the saved address. */
+  private publicOrigin(settings: ExternalConnectorSettings): string | null {
+    if (settings.tunnelProviderId) return this.options.tunnel?.origin() ?? null;
+    return settings.publicBaseUrl;
+  }
+
   private requireConnectorUrl(state: ExternalConnectorState): string {
-    if (!state.settings.publicBaseUrl) {
+    const origin = this.publicOrigin(state.settings);
+    if (!origin) {
       throw new ExternalConnectorError(
         "EXTERNAL_BOTS_INVALID",
         "Set a public HTTPS address first.",
       );
     }
-    return `${state.settings.publicBaseUrl}${EXTERNAL_CONNECTOR_ROUTE}`;
+    return `${origin}${EXTERNAL_CONNECTOR_ROUTE}`;
   }
 
-  /** The saved public origin's hostname, only while the connector is on. */
+  /** The public origin's hostname, only while the connector is on. */
   publicHostname(): string | null {
     const settings = this.disposed ? undefined : this.state?.settings;
-    if (!settings?.enabled || !settings.publicBaseUrl) return null;
-    return new URL(settings.publicBaseUrl).hostname;
+    const origin = settings?.enabled ? this.publicOrigin(settings) : null;
+    return origin ? new URL(origin).hostname : null;
   }
 
   async status() {
-    return await this.readState((state) => ({
-      hostedChats: true as const,
-      enabled: state.settings.enabled,
-      publicBaseUrl: state.settings.publicBaseUrl,
-      routePath: EXTERNAL_CONNECTOR_ROUTE,
-      localUrl: this.options.localAccess?.url() ?? null,
-      connectorUrl: state.settings.publicBaseUrl
-        ? `${state.settings.publicBaseUrl}${EXTERNAL_CONNECTOR_ROUTE}`
-        : null,
-      oauth: state.settings.publicBaseUrl
-        ? {
-            authorizationServer: `${state.settings.publicBaseUrl}/api/external-bots/.well-known/oauth-authorization-server`,
-            authorizationEndpoint: `${state.settings.publicBaseUrl}/api/external-bots/oauth/authorize`,
-            tokenEndpoint: `${state.settings.publicBaseUrl}/api/external-bots/oauth/token`,
-            registrationEndpoint: `${state.settings.publicBaseUrl}/api/external-bots/oauth/register`,
-            revocationEndpoint: `${state.settings.publicBaseUrl}/api/external-bots/oauth/revoke`,
-            protectedResource: `${state.settings.publicBaseUrl}/api/external-bots/connector/.well-known/oauth-protected-resource`,
-          }
-        : null,
-      bots: state.bots.map((bot) => ({
-        ...publicBot(bot),
-        wakeMethod: this.wakeMethod(bot, state),
-      })),
-      needsYou: state.questions.filter((question) => question.status === "open").length,
-    }));
+    return await this.readState((state) => {
+      const origin = this.publicOrigin(state.settings);
+      return {
+        hostedChats: true as const,
+        ...(this.options.tunnel ? { tunnelChoices: true as const } : {}),
+        tunnelProviderId: state.settings.tunnelProviderId ?? null,
+        tunnel: this.options.tunnel?.status() ?? null,
+        publicOrigin: origin,
+        enabled: state.settings.enabled,
+        publicBaseUrl: state.settings.publicBaseUrl,
+        routePath: EXTERNAL_CONNECTOR_ROUTE,
+        localUrl: this.options.localAccess?.url() ?? null,
+        connectorUrl: origin ? `${origin}${EXTERNAL_CONNECTOR_ROUTE}` : null,
+        oauth: origin
+          ? {
+              authorizationServer: `${origin}/api/external-bots/.well-known/oauth-authorization-server`,
+              authorizationEndpoint: `${origin}/api/external-bots/oauth/authorize`,
+              tokenEndpoint: `${origin}/api/external-bots/oauth/token`,
+              registrationEndpoint: `${origin}/api/external-bots/oauth/register`,
+              revocationEndpoint: `${origin}/api/external-bots/oauth/revoke`,
+              protectedResource: `${origin}/api/external-bots/connector/.well-known/oauth-protected-resource`,
+            }
+          : null,
+        bots: state.bots.map((bot) => ({
+          ...publicBot(bot),
+          wakeMethod: this.wakeMethod(bot, state),
+        })),
+        needsYou: state.questions.filter((question) => question.status === "open").length,
+      };
+    });
   }
 
   private wakeMethod(bot: ExternalBotRecord, state: ExternalConnectorState): string {
@@ -525,24 +549,46 @@ export class ExternalConnectorService {
     return work(this.current());
   }
 
-  async configure(input: { enabled: boolean; publicBaseUrl?: string | null }) {
+  async configure(
+    input: {
+      enabled: boolean;
+      publicBaseUrl?: string | null;
+      tunnelProviderId?: string | null;
+    },
+    caller: { canManageTunnels: boolean } = { canManageTunnels: true },
+  ) {
     const publicBaseUrl =
       input.publicBaseUrl === undefined
         ? undefined
         : input.publicBaseUrl
           ? PublicBaseUrlSchema.parse(input.publicBaseUrl)
           : null;
+    // Saving an address of one's own leaves the tunnel, including from apps without the choice.
+    const tunnelChange =
+      input.tunnelProviderId === undefined && publicBaseUrl ? null : input.tunnelProviderId;
+    if (tunnelChange && !this.options.tunnel) {
+      throw new ExternalConnectorError("EXTERNAL_BOTS_UNAVAILABLE", "Tunnels are unavailable");
+    }
     const saved = await this.transact((state) => {
-      if (input.enabled && !(publicBaseUrl ?? state.settings.publicBaseUrl)) {
-        throw new ExternalConnectorError("EXTERNAL_BOTS_INVALID", "Public HTTPS address required");
-      }
-      state.settings = {
+      const next: ExternalConnectorSettings = {
+        ...state.settings,
         enabled: input.enabled,
         publicBaseUrl: publicBaseUrl === undefined ? state.settings.publicBaseUrl : publicBaseUrl,
       };
-      return { enabled: state.settings.enabled, publicBaseUrl: state.settings.publicBaseUrl };
+      if (tunnelChange === null) delete next.tunnelProviderId;
+      else if (tunnelChange !== undefined) next.tunnelProviderId = tunnelChange;
+      if (next.enabled && !next.publicBaseUrl && !next.tunnelProviderId) {
+        throw new ExternalConnectorError("EXTERNAL_BOTS_INVALID", "Public HTTPS address required");
+      }
+      // A saved tunnel goes on the internet again when the Connector is turned back on.
+      if (next.enabled && next.tunnelProviderId && !caller.canManageTunnels) {
+        throw new ExternalConnectorError("EXTERNAL_BOTS_DENIED", "Network permission required");
+      }
+      state.settings = next;
+      return { ...next };
     });
     await this.options.localAccess?.reconcile(saved.enabled);
+    await this.reconcileTunnel(saved);
     return saved;
   }
 
@@ -1649,9 +1695,9 @@ export class ExternalConnectorService {
 
   async oauthAuthorizationServerMetadata() {
     return await this.readState((state) => {
-      if (!state.settings.publicBaseUrl)
+      const base = this.publicOrigin(state.settings);
+      if (!base)
         throw new ExternalConnectorError("EXTERNAL_BOTS_UNAVAILABLE", "Public address not set");
-      const base = state.settings.publicBaseUrl;
       return {
         issuer: `${base}/api/external-bots`,
         authorization_endpoint: `${base}/api/external-bots/oauth/authorize`,
@@ -1672,7 +1718,7 @@ export class ExternalConnectorService {
       const connectorUrl = this.requireConnectorUrl(state);
       return {
         resource: connectorUrl,
-        authorization_servers: [`${state.settings.publicBaseUrl}/api/external-bots`],
+        authorization_servers: [`${this.publicOrigin(state.settings)}/api/external-bots`],
         scopes_supported: [...EXTERNAL_CONNECTOR_SCOPES],
         bearer_methods_supported: ["header"],
       };

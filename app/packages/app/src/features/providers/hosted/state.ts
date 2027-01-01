@@ -28,6 +28,10 @@ export interface HostedStatus {
   connectorUrl: string | null;
   /** Where a tunnel on the host computer forwards to. Absent on older hosts. */
   localUrl?: string | null;
+  /** Set by hosts that offer the built-in tunnels. */
+  tunnelChoices?: true;
+  tunnelProviderId?: string | null;
+  tunnel?: { providerId: string; state: string; url: string | null; error: string | null } | null;
   bots: HostedProvider[];
 }
 
@@ -119,6 +123,19 @@ export function useHostedQuery<T>(
     refetchInterval,
   });
   return { ...query, data: available ? query.data : undefined, available };
+}
+
+/** What the host says about its tunnel providers: whether each one can run there. */
+export function useConnectorTunnelProviders(serverId: string, active: boolean) {
+  const { client, available } = useHostedOwner(serverId);
+  return useFetchQuery({
+    queryKey: ["hosted-providers", serverId, "tunnel-providers"],
+    dataShape: "list",
+    staleTimeMs: 30_000,
+    enabled: available && active,
+    queryFn: async () => (await client!.listTunnelProviders()).providers,
+    retry: false,
+  }).data;
 }
 
 export function useHostedAction(serverId: string) {

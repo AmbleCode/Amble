@@ -73,7 +73,11 @@ import {
   createExternalConnectorWellKnownRoutes,
   isPublicConnectorRequest,
 } from "../features/agent-session/bots/external-connector/http.js";
-import { createConnectorLocalAccess } from "../features/agent-session/bots/external-connector/local-listener.js";
+import {
+  createConnectorListenerApp,
+  createConnectorLocalAccess,
+} from "../features/agent-session/bots/external-connector/local-listener.js";
+import { createConnectorTunnel } from "../features/agent-session/bots/external-connector/tunnel.js";
 import {
   ExternalConnectorService,
   type ExternalConnectorService as ExternalConnectorServiceType,
@@ -3482,6 +3486,11 @@ async function assembleAmbleDaemon({
     localAccess: createConnectorLocalAccess({
       service: () => externalBotsService,
       getDaemonAddress: () => (boundListenTarget?.type === "tcp" ? boundListenTarget : null),
+      logger,
+    }),
+    tunnel: createConnectorTunnel({
+      tunnels: tunnelManager,
+      handler: createConnectorListenerApp(() => externalBotsService),
       logger,
     }),
     onQuestion: (question) =>
