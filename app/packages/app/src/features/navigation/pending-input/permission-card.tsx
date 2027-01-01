@@ -13,6 +13,7 @@ import { MarkdownOccurrenceContext } from "@/components/markdown/occurrence-cont
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { PlanCard } from "@/components/plan-card";
+import { PluginFreeMarkdown } from "@/plugins/markdown-surface";
 import { ToolCallDetailsContent } from "@/components/tool-call-details";
 import { QuestionFormCard } from "@/components/question-form-card";
 import { dismissChatNotifications } from "@/features/navigation/notifications/delivered";
@@ -100,10 +101,12 @@ export function PermissionRequestCard(props: PermissionRequestCardProps) {
   }
   return (
     <MarkdownOccurrenceContext.Provider value={occurrenceContext}>
-      <PermissionRequestCardContent
-        key={pendingInputIdentity(props.serverId, props.permission)}
-        {...props}
-      />
+      <PluginFreeMarkdown>
+        <PermissionRequestCardContent
+          key={pendingInputIdentity(props.serverId, props.permission)}
+          {...props}
+        />
+      </PluginFreeMarkdown>
     </MarkdownOccurrenceContext.Provider>
   );
 }

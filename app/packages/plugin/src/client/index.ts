@@ -44,6 +44,9 @@ export type {
   PluginSidebarContribution,
   PluginChatFooterItemProps,
   PluginChatFooterItemContribution,
+  PluginCodeBlockContext,
+  PluginCodeBlockRenderInput,
+  PluginCodeBlockRendererContribution,
   PluginTimelineTransformerContribution,
   PluginTimelineItemProps,
   PluginTimelineRendererContribution,
@@ -54,6 +57,9 @@ export type {
   PluginCommandCenterActionItem,
   PluginCommandCenterItemContribution,
   PluginClientSlashCommandContribution,
+  PluginMarkdownMatcherStyle,
+  PluginMarkdownMatcherPressContext,
+  PluginMarkdownMatcherContribution,
   SettingsState,
 } from "./contracts.js";
 export type {
@@ -225,6 +231,11 @@ export interface PluginPeopleAccount {
   /** Why the phase is "unavailable". Absent on older clients. */
   readonly reason?: PluginPeopleUnavailableReason;
   readonly userId: string | null;
+  /**
+   * "team": people are added and removed in the host app's Team settings, so a plugin offers no
+   * member controls of its own. Absent: the plugin's own member commands work.
+   */
+  readonly membership?: "team";
   /** Changes on account retirement. Key private drafts/data by this entire value. */
   readonly scope: string | null;
   exchange(

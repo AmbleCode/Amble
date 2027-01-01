@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 "use strict";
 
 import { Platform } from 'react-native';
@@ -332,8 +333,6 @@ export const normalizeMarkdownStyle = style => {
     const userValue = style[key];
     result[key] = mergeSubStyle(DEFAULT_NORMALIZED_STYLE[key], userValue);
   });
-
-  // Normalize variants longest-pattern-first so specific patterns win.
   const transparent = normalizeColor('transparent');
   const linkBase = result.link;
   result.linkVariants = normalizeLinkVariantEntries(style.linkVariants).map(([pattern, override]) => {

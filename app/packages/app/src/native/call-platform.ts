@@ -14,6 +14,7 @@ export type CarPlayAction =
   | { type: "newCall"; botId?: string }
   | { type: "openChat"; chatId: string }
   | { type: "shortcut"; shortcutId: string }
+  | { type: "runRoutine"; botId: string; routineId: string }
   | { type: "talk"; jobId: string }
   | { type: "answer"; jobId: string; requestId: string; choiceId: string }
   | { type: "selectBot"; botId: string }
@@ -71,6 +72,8 @@ export function endSystemCall(): void {}
 
 /** Pushes the rows, voice state and setup message the car shows. */
 export function setCarPlaySnapshot(_snapshotJson: string): void {}
+
+export function showCarPlayNotice(_message: string): void {}
 
 export function carPlayPreferences(): CarPlayPreferences {
   return NO_PREFERENCES;

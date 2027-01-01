@@ -19,7 +19,7 @@ import { BotMenu, factLines, reasonText, type AssignProject } from "./roster-par
 import { rosterStyles } from "./roster-styles";
 import { chatDateLabel } from "./team-chats-model";
 import { BotGridTile, type TileMenuProps } from "./tile";
-import { useTileMerge, type TileMerge } from "./tile-merge";
+import { useTileMerge, type ReorderTiles, type TileMerge } from "./tile-merge";
 import { tileSignal, type TileSignal } from "./tile-model";
 
 export interface RosterHandlers {
@@ -44,6 +44,8 @@ interface RosterProps extends RosterHandlers {
   titled?: boolean;
   /** One Bot was held over another; absent, tiles cannot be dragged. */
   mergeBots?(source: string, target: string): void;
+  /** One Bot was let go beside another; needs `mergeBots`, which makes the tiles draggable. */
+  reorderBots?: ReorderTiles;
 }
 const NO_UNREAD: ReadonlySet<string> = new Set();
 
@@ -364,10 +366,11 @@ export function PetsRoster({
   titled = false,
   startGroupWith,
   mergeBots,
+  reorderBots,
 }: RosterProps) {
   const { t } = useBotsStrings();
   const compact = useIsCompactFormFactor();
-  const merge = useTileMerge(mergeBots ?? null);
+  const merge = useTileMerge(mergeBots ?? null, reorderBots ?? null);
   const workingEnd = hub.needs.length + hub.working.length;
   const headings = useMemo(
     () => projectHeadings(hub.ready, data.projects ?? []),

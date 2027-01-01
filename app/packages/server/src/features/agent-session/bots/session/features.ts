@@ -27,6 +27,10 @@ export function botsSessionFeatureFlags(session: {
     ...(session.supports?.(CLIENT_CAPS.botExtrasSync) === true
       ? { botExtrasSync: session.allowsBotCapability("botExtras") }
       : {}),
+    // COMPAT(botReset): added in 0.2.10; Owner only, like the document it changes.
+    ...(session.supports?.(CLIENT_CAPS.botReset) === true
+      ? { botReset: session.allowsBotCapability("bots") }
+      : {}),
     // COMPAT(botCallRules): the host stores "call me when" rules and reminds the Bot of them.
     botCallRules:
       session.allowsBotCapability("bots") && session.supports?.(CLIENT_CAPS.botCallRules) === true,

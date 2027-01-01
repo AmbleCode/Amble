@@ -5,6 +5,7 @@ import { createTeamMemberDoor, type TeamChatCandidate } from "./door.js";
 import { createTeamMemberOwner } from "./owner.js";
 import { TeamAccessStore } from "./store.js";
 import type { PairingSnapshot } from "../client-identity/index.js";
+import { redactForArchive } from "../../safety/secret-redaction/index.js";
 
 interface SavedChat {
   id: string;
@@ -21,7 +22,7 @@ export interface TeamAccessPorts {
     shareable(chatId: string): Promise<boolean>;
     openMember(
       chatId: string,
-      choice: { mode: "view" | "send"; name: string; alive?: () => boolean },
+      choice: { mode: "view" | "send"; name: string; alive?: () => boolean; limitKey?: string },
     ): Promise<{ shareId: string; invitation: string }>;
     closeMember(shareId: string): Promise<void>;
   };
@@ -37,9 +38,9 @@ function switchedProof(
   verify: TeamProofVerifier | null,
   enabled: () => Promise<boolean>,
 ): TeamProofVerifier {
-  return async (context, proof, signal) => {
+  return async (context, proof, signal, ownerId) => {
     if (!verify) throw new Error("TEAM_ACCESS_UNAVAILABLE");
-    const answer = await verify(context, proof, signal);
+    const answer = await verify(context, proof, signal, ownerId);
     if (!(await enabled())) throw new Error("TEAM_ACCESS_DENIED");
     return answer;
   };
@@ -70,7 +71,8 @@ export function composeTeamMemberAccess(input: {
       if (chat.internal || chat.archivedAt || !chat.workspaceId) continue;
       const project = await ports.workspaceProject(chat.workspaceId);
       if (!project || !(await ports.shares.shareable(chat.id))) continue;
-      listed.push({ chatId: chat.id, title: chat.title?.trim() || "Chat", ...project });
+      const title = redactForArchive(chat.title?.trim() || "Chat");
+      listed.push({ chatId: chat.id, title, ...project });
     }
     return listed;
   }

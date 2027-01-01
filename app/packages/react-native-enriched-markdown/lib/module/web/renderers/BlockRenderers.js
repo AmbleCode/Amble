@@ -127,7 +127,8 @@ function CodeBlockRenderer({
   node,
   styles,
   renderChildren,
-  callbacks
+  callbacks,
+  endsDocument
 }) {
   const language = node.attributes?.language;
   const CustomCodeBlock = capabilities.renderers?.codeBlock;
@@ -141,7 +142,9 @@ function CodeBlockRenderer({
       },
       children: /*#__PURE__*/_jsx(CustomCodeBlock, {
         code: extractNodeText(node),
-        language: language ?? ''
+        language: language ?? '',
+        endsDocument: endsDocument,
+        closed: node.attributes?.fenceClosed === 'true'
       })
     });
   }

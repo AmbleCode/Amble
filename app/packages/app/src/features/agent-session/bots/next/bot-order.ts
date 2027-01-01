@@ -1,4 +1,4 @@
-// Dragging a Bot among the others in the new Bots list. The order is the device's own Bots order
+// Dragging a Bot among the others, in the Bots list or on the Home tiles. The order is the device's own Bots order
 // (the saved `messageOrder` older releases also keep), so one drag is seen by both
 // layouts. Pinned Bots stay above the rest, in the order they were pinned.
 import { setMessageOrder } from "../actions";
@@ -19,4 +19,29 @@ export function reorderBotsInDeviceOrder(data: DotsData, ids: readonly string[])
   const order = [...keys];
   for (const [index, slot] of slots.entries()) order[slot] = next[index];
   return setMessageOrder(data, order);
+}
+
+/** The Home tiles' order: the dragged order once the device has saved one, else as given. */
+export function inDeviceOrder<Bot extends { id: string }>(
+  data: DotsData,
+  bots: readonly Bot[],
+): readonly Bot[] {
+  if (!data.messageOrder?.length) return bots;
+  const places = new Map(boardEntryKeys(boardEntries(data)).map((key, index) => [key, index]));
+  const placeOf = (bot: Bot) => places.get(botsMessageRowKey("bot", bot.id)) ?? places.size;
+  return [...bots].sort((a, b) => placeOf(a) - placeOf(b));
+}
+
+/** The device's order after `source` was let go beside `target`, among the `shown` Bots. */
+export function moveBotBeside(
+  data: DotsData,
+  shown: readonly string[],
+  source: string,
+  target: string,
+  place: "before" | "after",
+): DotsData {
+  if (source === target || !shown.includes(source) || !shown.includes(target)) return data;
+  const ids = shown.filter((id) => id !== source);
+  ids.splice(ids.indexOf(target) + (place === "after" ? 1 : 0), 0, source);
+  return reorderBotsInDeviceOrder(data, ids);
 }

@@ -22,8 +22,9 @@ export function createTeamMemberOwner(input: {
   async function state(): Promise<TeamMemberAccessState> {
     return {
       orgId: store.linkedOrg(),
-      people: store.grants().map(({ accountId, label, revision, switches }) => ({
+      people: store.grants().map(({ accountId, memberRef, label, revision, switches }) => ({
         accountId,
+        memberRef,
         label,
         revision,
         chats: switches.chats,
@@ -41,15 +42,19 @@ export function createTeamMemberOwner(input: {
       case "get":
         break;
       case "link":
-        store.link(command.orgId);
+        // An app that does not say who is sharing cannot be checked later, so it cannot share.
+        if (!command.ownerId) throw new Error("TEAM_ACCESS_DENIED");
+        store.link(command.orgId, command.ownerId);
         break;
       case "unlink":
         store.unlink();
         break;
       case "set": {
+        if (!command.memberRef) throw new Error("TEAM_ACCESS_STALE");
         // Only switches this build enforces can be turned on from here.
         const saved = store.setGrant({
           accountId: command.accountId,
+          memberRef: command.memberRef,
           label: command.label,
           revision: command.revision,
           switches: { ...noTeamSwitches(), chats: command.chats },
@@ -64,7 +69,12 @@ export function createTeamMemberOwner(input: {
     return state();
   }
 
-  return { run, unlink: () => store.unlink() };
+  /** This computer signed out, or signed in as someone other than the person who shared it. */
+  function accountChanged(accountId: string | null): void {
+    if (accountId === null || (store.linkedOwner() ?? accountId) !== accountId) store.unlink();
+  }
+
+  return { run, accountChanged };
 }
 export type TeamMemberOwner = ReturnType<typeof createTeamMemberOwner>;
 

@@ -1959,7 +1959,7 @@ function LearningSection({
           botToolRef("propose_bot_learning") +
           " with captureIds [" +
           JSON.stringify(capture.id) +
-          "]. Explain uncertainty and propose only guidance supported by that evidence. The proposal must wait for owner review; do not save a memory, install a skill, or change instructions yourself.",
+          "]. Explain uncertainty and propose only guidance supported by that evidence. Only propose it; do not save a memory, install a skill, or change instructions yourself.",
       )
       .then(() =>
         notify(t("Learning task added to the unsent request. Review and send it in Amble.")),

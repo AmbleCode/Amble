@@ -374,6 +374,8 @@ export function useDictationAudioSource(config: DictationAudioSourceConfig): Dic
 
     const { processor, source, gain, context, stream, pending, mode, recorder } = refs.current;
 
+    // A second stop while this one is closing must not emit the same tail again.
+    refs.current.pending = new Int16Array(0);
     disconnectDictationAudioGraph({ processor, source, gain, stream });
 
     if (mode === "recorder") {

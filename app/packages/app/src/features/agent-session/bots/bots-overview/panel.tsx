@@ -17,6 +17,7 @@ import type { ProjectHeadingActions } from "../project-headings/heading-row";
 import { buildHub } from "./hub-model";
 import { hubStyles } from "./hub-styles";
 import { PetsRoster } from "./pets-roster";
+import { inDeviceOrder } from "../next/bot-order";
 import { latestChatsByDot } from "./roster-model";
 import { useGroupPicker } from "./use-group-picker";
 import { TeamChats } from "./team-chats";
@@ -73,6 +74,13 @@ export interface BotsOverviewProps {
   startGroup?(botIds: readonly string[]): void;
   /** Holding one Bot over another asked for a group of the two. */
   mergeBots?(source: string, target: string): void;
+  /** A Bot was let go beside another, among the Bots the tiles show in `shown` order. */
+  moveBot?(
+    shown: readonly string[],
+    source: string,
+    target: string,
+    place: "before" | "after",
+  ): void;
   /** The Bots list stands beside this page, so it lists neither the Bots nor their groups. */
   listBeside?: boolean;
   /** What follows the team chats, such as the hidden Bots. */
@@ -174,6 +182,7 @@ export function BotsOverview({
   footer,
   startGroup,
   mergeBots,
+  moveBot,
   listBeside,
 }: BotsOverviewProps) {
   const styles = useChordsStyles();
@@ -205,10 +214,22 @@ export function BotsOverview({
   const bots = useMemo(() => {
     const listed = standaloneBots(data).filter((dot) => !hidden.has(dot.id));
     return orderRosterBots(
-      listed,
+      inDeviceOrder(data, listed),
       Object.fromEntries([...pinned].map((id) => [id, true as const])),
     );
   }, [data, hidden, pinned]);
+  const reorderBots = useMemo(
+    () =>
+      moveBot &&
+      ((source: string, target: string, place: "before" | "after") =>
+        moveBot(
+          bots.map((bot) => bot.id),
+          source,
+          target,
+          place,
+        )),
+    [bots, moveBot],
+  );
   const rosterData = useMemo<DotsData>(
     () => ({ ...data, dots: data.dots.filter((dot) => !hidden.has(dot.id)) }),
     [data, hidden],
@@ -268,6 +289,7 @@ export function BotsOverview({
             titled={urgent}
             startGroupWith={group.startWith}
             mergeBots={mergeBots}
+            reorderBots={reorderBots}
           />
         ),
         below: start,

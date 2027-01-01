@@ -416,7 +416,7 @@ function projectBotsResult<T extends { type: string } | null>(
   result: T,
   support: { hostBrowser: boolean; petLibrary: boolean; handoffNote: boolean; callRules: boolean },
 ): T {
-  if (!result || result.type !== "document") return result;
+  if (!result || (result.type !== "document" && result.type !== "reset")) return result;
   let document = (result as unknown as { document: never }).document;
   if (!support.hostBrowser) document = downgradeHostBrowserSources(document);
   if (!support.petLibrary) document = downgradeMascots(document);

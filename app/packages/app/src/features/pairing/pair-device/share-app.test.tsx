@@ -68,6 +68,10 @@ vi.mock("@/stores/session-store", () => ({
     });
   },
 }));
+// The team row is the account service's to offer; it has its own tests.
+vi.mock("@/features/account-billing/organizations/share-entry", () => ({
+  useTeamShare: () => null,
+}));
 vi.mock("@/desktop/host", () => ({
   isElectronRuntime: () => false,
   getDesktopHost: () => ({

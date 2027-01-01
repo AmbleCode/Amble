@@ -23,6 +23,7 @@ import { ensurePluginRuntimeModules } from "./runtime-modules";
 import { PluginEvaluationFailures, unsupportedPluginRuntime } from "./evaluation-failures";
 import { pluginExecutionApprovals } from "./execution-approval";
 import type { InstalledPlugin } from "./types";
+import { emptyPluginContributions } from "./empty-contributions";
 
 type CatalogPlugin = Awaited<ReturnType<DaemonClient["getPluginCatalog"]>>[number];
 export type PluginCatalogStatus = "loading" | "ready" | "error";
@@ -318,6 +319,7 @@ export class PluginRegistry {
       }
       const lifetime = new AbortController();
       installation = {
+        ...emptyPluginContributions(),
         lifetime,
         locale: this.dependencies.localeSource.getLocale(),
         i18n: new PluginTranslationRuntime(this.dependencies.localeSource),
@@ -338,27 +340,6 @@ export class PluginRegistry {
         requirements: entry.requirements,
         queryClient: new QueryClient(),
         cleanup: () => undefined,
-        surfaces: [],
-        settingsScreens: [],
-        sidebarViews: [],
-        sidebarItems: { header: [], footer: [] },
-        legacySidebarItems: [],
-        workspaceRowBadgeItems: [],
-        filePanels: [],
-        composerItems: [],
-        composerPillItems: [],
-        newWorkspaceItems: [],
-        workspacePanels: [],
-        actions: [],
-        keybindings: [],
-        commandCenterItems: [],
-        clientSlashCommands: [],
-        attachmentSources: [],
-        themes: [],
-        chatFooterItems: [],
-        timelineTransformers: [],
-        timelineRenderers: [],
-        notificationOpenHandlers: [],
       };
       const unsubscribeTranslations = installation.i18n.subscribe(() => this.publish());
       installation.lifetime.signal.addEventListener("abort", unsubscribeTranslations, {

@@ -67,7 +67,7 @@ export function registerPublishSetupToolsInScope(
     "change_publish_setup",
     {
       description:
-        "Propose one setup change (app identifier, fastlane Appfile/Snapfile/Screengrabfile values, or store listing text). Only call it when the person asked for or agreed to that change. The person sees the exact diff and must approve it; it works only in their own ask-first turn. It cannot take keys or passwords (the person adds those in Publish) and cannot build, upload or release.",
+        "Propose one setup change (app identifier, fastlane Appfile/Snapfile/Screengrabfile values, or store listing text). Only call it when the person asked for or agreed to that change. It works only in the person's own ask-first turn. With Amble permissions on, they see the exact diff and must approve it; with them off (the default), it is written at once. It cannot take keys or passwords (the person adds those in Publish) and cannot build, upload or release.",
       inputSchema: ChangePublishSetupSchema,
     },
     (input, context) => run((service, access) => service.change(access, input, context.signal)),

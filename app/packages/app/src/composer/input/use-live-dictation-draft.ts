@@ -28,6 +28,25 @@ export interface UseLiveDictationDraftOptions {
   isProcessing: boolean;
   status: string;
   messages: LiveDictationMessages;
+  /** The chat's kept-recording key, or null when recordings are not kept. */
+  resumeKey?: string | null;
+}
+
+/**
+ * Sessions whose composer closed before the transcript arrived. The live words stay in the draft;
+ * the next composer for the chat uses the session so a retried transcript replaces them.
+ */
+const left = new Map<string, LiveDictationSession>();
+
+/** The draft without the live words of a session whose composer is gone, and forgets it. */
+export function takeLeftLiveDraft(key: string, draft: string): string {
+  const session = left.get(key);
+  left.delete(key);
+  return session ? settleLiveDictation(session, draft) : draft;
+}
+
+export function forgetLeftLiveDraft(key: string): void {
+  left.delete(key);
 }
 
 export interface LiveDictationDraft {
@@ -57,6 +76,7 @@ export function useLiveDictationDraft(options: UseLiveDictationDraftOptions): Li
   const [announcement, setAnnouncement] = useState("");
 
   const end = useCallback(() => {
+    left.delete(optionsRef.current.resumeKey ?? "");
     sessionRef.current = null;
     setIsLive(false);
   }, []);
@@ -71,7 +91,7 @@ export function useLiveDictationDraft(options: UseLiveDictationDraftOptions): Li
 
   const settle = useCallback(
     (finalText: string) => {
-      const session = sessionRef.current;
+      const session = sessionRef.current ?? left.get(optionsRef.current.resumeKey ?? "");
       const draft = optionsRef.current.getDraft();
       if (!session) return draft;
       const value = settleLiveDictation(session, draft);
@@ -82,6 +102,18 @@ export function useLiveDictationDraft(options: UseLiveDictationDraftOptions): Li
       return value;
     },
     [end],
+  );
+
+  // Also runs when this composer moves on to another chat without being remounted.
+  const { resumeKey } = options;
+  useEffect(
+    () => () => {
+      if (resumeKey && sessionRef.current) left.set(resumeKey, sessionRef.current);
+      sessionRef.current = null;
+      wasDictatingRef.current = false;
+      setIsLive(false);
+    },
+    [resumeKey],
   );
 
   const cancel = useCallback(() => {
@@ -95,12 +127,15 @@ export function useLiveDictationDraft(options: UseLiveDictationDraftOptions): Li
   useEffect(() => {
     if (!enabled) return;
     if (isDictating && !wasDictatingRef.current && !sessionRef.current) {
-      sessionRef.current = beginLiveDictation(optionsRef.current.getDraft());
+      // A composer opened on a running recording carries on with the words already in the draft.
+      const key = optionsRef.current.resumeKey ?? "";
+      sessionRef.current = left.get(key) ?? beginLiveDictation(optionsRef.current.getDraft());
+      left.delete(key);
       setIsLive(true);
       setAnnouncement(optionsRef.current.messages.started);
     }
     wasDictatingRef.current = isDictating;
-  }, [enabled, isDictating]);
+  }, [enabled, isDictating, resumeKey]);
 
   useEffect(() => {
     const session = sessionRef.current;

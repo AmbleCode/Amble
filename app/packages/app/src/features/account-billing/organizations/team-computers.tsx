@@ -1,6 +1,5 @@
 // What a teammate sees: computers someone shared with them, and the chats they were given.
 import { useCallback, useEffect, useRef, useState } from "react";
-import AsyncStorage from "@/storage/legacy-key-storage";
 import { decodeTeamComputerLink, type TeamMemberChat } from "@getpaseo/protocol/team-member";
 import { SettingsAction, SettingsCard, SettingsInput, SettingsRow } from "@/components/settings";
 import {
@@ -9,36 +8,16 @@ import {
   savedChats,
   useOpenJoinedChat,
 } from "@/features/conversations/workspace-share";
+import { saveTeamComputerLinks, useTeamComputerLinks } from "./invite-store";
 import { issueTeamProof } from "./team-proof";
 import { openTeamSession, type TeamSession } from "./team-session";
 
-const KEY = "amble.teamComputers";
-
-async function savedLinks(): Promise<string[]> {
-  try {
-    const value = JSON.parse((await AsyncStorage.getItem(KEY)) ?? "[]") as unknown;
-    return Array.isArray(value)
-      ? value.filter((item): item is string => typeof item === "string")
-      : [];
-  } catch {
-    return [];
-  }
-}
-
 export function TeamComputers({ userId }: { userId: string }) {
-  const [links, setLinks] = useState<string[]>([]);
+  const links = useTeamComputerLinks();
   const [text, setText] = useState("");
   const [form, setForm] = useState(0);
   const [invalid, setInvalid] = useState(false);
 
-  useEffect(() => {
-    void savedLinks().then(setLinks);
-  }, []);
-
-  const save = useCallback((next: string[]) => {
-    setLinks(next);
-    void AsyncStorage.setItem(KEY, JSON.stringify(next));
-  }, []);
   const add = useCallback(() => {
     try {
       decodeTeamComputerLink(text);
@@ -47,13 +26,13 @@ export function TeamComputers({ userId }: { userId: string }) {
       return;
     }
     setInvalid(false);
-    save([...links.filter((link) => link !== text.trim()), text.trim()]);
+    void saveTeamComputerLinks([...links.filter((link) => link !== text.trim()), text.trim()]);
     setText("");
     setForm((value) => value + 1);
-  }, [links, save, text]);
+  }, [links, text]);
   const forget = useCallback(
-    (link: string) => save(links.filter((item) => item !== link)),
-    [links, save],
+    (link: string) => void saveTeamComputerLinks(links.filter((item) => item !== link)),
+    [links],
   );
 
   return (

@@ -2,11 +2,12 @@
 // and enforces these; the account service has no say in them.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as Clipboard from "expo-clipboard";
-import type { Organization } from "@getpaseo/protocol/account-organizations";
-import type {
-  TeamChatLevel,
-  TeamMemberAccessCommand,
-  TeamMemberAccessState,
+import type { Organization, OrganizationCommand } from "@getpaseo/protocol/account-organizations";
+import {
+  decodeTeamComputerLink,
+  type TeamChatLevel,
+  type TeamMemberAccessCommand,
+  type TeamMemberAccessState,
 } from "@getpaseo/protocol/team-member";
 import {
   SettingsAction,
@@ -19,17 +20,10 @@ import { useHostProjects } from "@/projects/host-projects";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient, useHosts } from "@/runtime/host-runtime";
 import { confirmDialog } from "@/utils/confirm-dialog";
-
-export const SEND_WARNING =
-  "Someone who can send messages can have the agent run anything on this computer as you, including whatever your AI provider is connected to. It is trust, not a sandbox: only give it to someone you would let use this computer.";
-
-const READ_NOTE = "They see the whole chat, including anything the agent has already shown in it.";
-
-const LEVELS: { value: TeamChatLevel; label: string }[] = [
-  { value: "off", label: "No chats" },
-  { value: "read", label: "Read" },
-  { value: "send", label: "Read and send" },
-];
+import { ACCESS_LABELS, ACCESS_OPTIONS, READ_NOTE, SEND_WARNING } from "./access";
+import { InviteCard } from "./invite";
+import { offerFor } from "./invite-store";
+import { canManagePeople } from "./policy";
 
 interface SharingProps {
   /** The team on screen, or null when this account has none. */
@@ -57,12 +51,24 @@ export function ComputerSharing({ team, userId, teamIds }: SharingProps) {
   );
 }
 
+/** Present where the owner can also invite from the computer itself. */
+export interface HostInvite {
+  busy: boolean;
+  run(command: OrganizationCommand): Promise<boolean>;
+  refresh(): void;
+}
+
 interface HostProps extends SharingProps {
   serverId: string;
   name: string;
+  invite?: HostInvite;
+  /** Projects ticked to begin with for someone who has no access yet. */
+  preselected?: readonly string[];
 }
 
-function HostSharing(props: HostProps) {
+const NOTHING: readonly string[] = [];
+
+export function HostSharing(props: HostProps) {
   const client = useHostRuntimeClient(props.serverId);
   const supported = useHostFeature(props.serverId, "teamMemberAccess");
   // An older computer, or a connection that does not own it, shows nothing.
@@ -113,7 +119,12 @@ function useRetireStale(
   const left = !!state?.orgId && !teamIds.includes(state.orgId);
   const gone =
     state && team && state.orgId === team.id
-      ? state.people.find((person) => !team.members.some((m) => m.userId === person.accountId))
+      ? state.people.find(
+          (person) =>
+            !team.members.some(
+              (m) => m.userId === person.accountId && m.memberRef === person.memberRef,
+            ),
+        )
       : undefined;
   const goneId = gone?.accountId;
   // Each is asked once: a computer that does not accept it must not be asked in a loop.
@@ -128,14 +139,15 @@ function useRetireStale(
 }
 
 function SupportedHost(props: HostProps & { send: Send }) {
-  const { serverId, name, team, teamIds, userId, send } = props;
+  const { serverId, name, team, teamIds, userId, send, invite } = props;
+  const preselected = props.preselected ?? NOTHING;
   const { state, busy, error, run } = useAccess(send);
   useRetireStale(state, { team, teamIds }, busy, run);
   const [copied, setCopied] = useState(false);
   const shared = !!team && state?.orgId === team.id;
   const toggle = useCallback(
     async (next: boolean) => {
-      if (next) return team && run({ kind: "link", orgId: team.id });
+      if (next) return team && run({ kind: "link", orgId: team.id, ownerId: userId });
       const confirmed = await confirmDialog({
         title: `Stop sharing ${name}?`,
         message: "Everyone is disconnected and their access on this computer is removed.",
@@ -144,7 +156,7 @@ function SupportedHost(props: HostProps & { send: Send }) {
       });
       if (confirmed) await run({ kind: "unlink" });
     },
-    [name, run, team],
+    [name, run, team, userId],
   );
   const copy = useCallback(async () => {
     if (!state?.computerLink) return;
@@ -180,86 +192,174 @@ function SupportedHost(props: HostProps & { send: Send }) {
               key={member.userId}
               serverId={serverId}
               accountId={member.userId}
+              memberRef={member.memberRef}
               name={member.name}
               email={member.email ?? null}
+              inviteId={member.inviteId ?? null}
+              preselected={preselected}
               access={state.people.find((person) => person.accountId === member.userId)}
               busy={busy}
               run={run}
             />
           ))
         : null}
+      {shared && invite && canManagePeople(team.role) && state.computerLink ? (
+        <HostInviteCard
+          serverId={serverId}
+          computerLink={state.computerLink}
+          preselected={preselected}
+          team={team}
+          invite={invite}
+        />
+      ) : null}
       {shared ? <Activity state={state} team={team} /> : null}
     </SettingsCard>
+  );
+}
+
+function HostInviteCard({
+  serverId,
+  computerLink,
+  preselected,
+  team,
+  invite,
+}: {
+  serverId: string;
+  computerLink: string;
+  preselected: readonly string[];
+  team: Organization;
+  invite: HostInvite;
+}) {
+  const serverIds = useMemo(() => [serverId], [serverId]);
+  const projects = useHostProjects(serverIds);
+  const computer = useMemo(
+    () => ({
+      serverId,
+      link: decodeTeamComputerLink(computerLink),
+      preselected,
+      projects: projects.map((project) => ({
+        key: project.viewKey,
+        name: project.projectName,
+        ids: project.hosts
+          .filter((host) => host.serverId === serverId)
+          .map((host) => host.projectId),
+      })),
+    }),
+    [computerLink, preselected, projects, serverId],
+  );
+  return (
+    <InviteCard
+      team={team}
+      busy={invite.busy}
+      run={invite.run}
+      refresh={invite.refresh}
+      computer={computer}
+    />
   );
 }
 
 function Person({
   serverId,
   accountId,
+  memberRef,
   name,
   email,
+  inviteId,
   access,
+  preselected,
   busy,
   run,
 }: {
   serverId: string;
   accountId: string;
+  memberRef: string | undefined;
   name: string;
   email: string | null;
+  inviteId: string | null;
   access: TeamMemberAccessState["people"][number] | undefined;
+  preselected: readonly string[];
   busy: boolean;
   run: Run;
 }) {
   const serverIds = useMemo(() => [serverId], [serverId]);
   const projects = useHostProjects(serverIds);
-  const level = access?.chats.level ?? "off";
+  // Someone with no access yet: what will be given when the owner taps Give access.
+  const [draft, setDraft] = useState<{ level: TeamChatLevel; projectIds: string[] } | null>(null);
+  const [offered, setOffered] = useState<{ level: TeamChatLevel; projectIds: string[] } | null>(
+    null,
+  );
+  useEffect(() => {
+    if (!inviteId) return;
+    void offerFor(inviteId, serverId).then(setOffered);
+  }, [inviteId, serverId]);
+  const waiting = !access;
+  const chats = access?.chats ??
+    draft ??
+    offered ?? { level: "read" as const, projectIds: [...preselected] };
+  const { level, projectIds } = chats;
+
+  const confirmSend = useCallback(
+    () =>
+      confirmDialog({
+        title: `Let ${name} send messages?`,
+        message: SEND_WARNING,
+        confirmLabel: "Allow sending",
+        destructive: true,
+      }),
+    [name],
+  );
   const save = useCallback(
-    (chats: { level: TeamChatLevel; projectIds: string[] }) =>
+    (next: { level: TeamChatLevel; projectIds: string[] }) =>
       run({
         kind: "set",
         accountId,
         label: name,
+        memberRef,
         revision: access?.revision ?? null,
-        chats: { ...chats, chatIds: access?.chats.chatIds ?? [] },
+        chats: { ...next, chatIds: access?.chats.chatIds ?? [] },
       }),
-    [access, accountId, name, run],
+    [access, accountId, memberRef, name, run],
   );
   const choose = useCallback(
     async (next: TeamChatLevel) => {
       if (next === level) return;
-      if (next === "send") {
-        const confirmed = await confirmDialog({
-          title: `Let ${name} send messages?`,
-          message: SEND_WARNING,
-          confirmLabel: "Allow sending",
-          destructive: true,
-        });
-        if (!confirmed) return;
-      }
+      if (waiting) return setDraft({ level: next, projectIds });
       if (next === "off") return void run({ kind: "revoke", accountId });
-      await save({ level: next, projectIds: access?.chats.projectIds ?? [] });
+      if (next === "send" && !(await confirmSend())) return;
+      await save({ level: next, projectIds });
     },
-    [access, accountId, level, name, run, save],
+    [accountId, confirmSend, level, projectIds, run, save, waiting],
   );
   const setProject = useCallback(
     (ids: string[], allowed: boolean) => {
-      const current = access?.chats.projectIds ?? [];
-      void save({
-        level,
-        projectIds: allowed
-          ? [...new Set([...current, ...ids])]
-          : current.filter((id) => !ids.includes(id)),
-      });
+      const next = allowed
+        ? [...new Set([...projectIds, ...ids])]
+        : projectIds.filter((id) => !ids.includes(id));
+      if (waiting) return setDraft({ level, projectIds: next });
+      void save({ level, projectIds: next });
     },
-    [access, level, save],
+    [level, projectIds, save, waiting],
   );
+  const give = useCallback(async () => {
+    if (level === "send" && !(await confirmSend())) return;
+    await save({ level, projectIds });
+  }, [confirmSend, level, projectIds, save]);
+  const who = email ? `${name} (${email})` : name;
   return (
     <>
       <SettingsSelect
-        label={email ? `${name} (${email})` : name}
-        hint={level === "send" ? SEND_WARNING : level === "read" ? READ_NOTE : undefined}
+        label={who}
+        hint={
+          waiting
+            ? "Waiting for access"
+            : level === "send"
+              ? SEND_WARNING
+              : level === "read"
+                ? READ_NOTE
+                : undefined
+        }
         value={level}
-        options={LEVELS}
+        options={ACCESS_OPTIONS}
         onValueChange={choose}
         disabled={busy}
       />
@@ -274,12 +374,21 @@ function Person({
                 key={project.viewKey}
                 label={`${name}: chats in ${project.projectName}`}
                 ids={ids}
-                allowed={ids.some((id) => access?.chats.projectIds.includes(id))}
+                allowed={ids.some((id) => projectIds.includes(id))}
                 busy={busy}
                 change={setProject}
               />
             );
           })}
+      {waiting && level !== "off" ? (
+        <SettingsAction
+          label={`Give ${name} access`}
+          hint={projectIds.length ? ACCESS_LABELS[level] : "Choose at least one project."}
+          actionLabel="Give access"
+          onPress={give}
+          disabled={busy || projectIds.length === 0}
+        />
+      ) : null}
     </>
   );
 }

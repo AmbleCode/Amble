@@ -543,6 +543,13 @@ export const ar: TranslationResources = {
         noTranscript: "لم يتم إرجاع نص. اضغط على إعادة المحاولة.",
       },
 
+      kept: "تم الاحتفاظ بالتسجيل.",
+
+      saveRecording: "حفظ التسجيل",
+      microphoneBusy: "الميكروفون يسجّل بالفعل.",
+      notSaved: "لم يُحفظ التسجيل على هذا الجهاز.",
+      muteOtherSound: "كتم الأصوات الأخرى أثناء الإملاء",
+
       liveStarted: "Dictating. Words appear in the message as they are recognised.",
       liveDone: "Dictation added {{count}} words.",
       liveDone_one: "Dictation added {{count}} word.",

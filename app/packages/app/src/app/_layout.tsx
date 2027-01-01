@@ -17,6 +17,7 @@ import {
   isScreenAskPickerWindow,
   ScreenAskPickerWindow,
 } from "@/features/navigation/screen-ask-model/picker-window";
+import { DictationSessionsHost } from "@/dictation/sessions-host";
 import { StudioRootAdapter } from "@/features/app-development/vscode-studio/composition/root-adapter/index";
 import { LaunchScreen, useNativeSplashLaunchCommit } from "@/native-splash";
 import {
@@ -1223,6 +1224,7 @@ function RootOverlayProviders({ children }: { children: ReactNode }) {
           <BottomSheetModalProvider>
             {children}
             <WindowLayoutActionsHost />
+            <DictationSessionsHost />
             <WorkspaceTabCloseErrorToasts />
           </BottomSheetModalProvider>
         </PortalProvider>

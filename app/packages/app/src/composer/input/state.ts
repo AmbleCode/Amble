@@ -140,12 +140,13 @@ export function computeCanStartDictation(input: {
   isReadyForDictation: boolean | undefined;
   disabled: boolean;
   dictationUnavailableMessage: string | null | undefined;
+  allowOffline?: boolean;
 }): boolean {
   const socketConnected = input.client?.isConnected ?? false;
   const readyForDictation = input.isReadyForDictation ?? socketConnected;
-  return (
-    socketConnected && readyForDictation && !input.disabled && !input.dictationUnavailableMessage
-  );
+  // With `allowOffline`, an unreachable computer is fine: the recording waits on this device.
+  const ready = socketConnected ? readyForDictation : !!input.allowOffline && input.client !== null;
+  return ready && !input.disabled && !input.dictationUnavailableMessage;
 }
 
 export function runDefaultSendAction(ctx: SendActionContext): void {

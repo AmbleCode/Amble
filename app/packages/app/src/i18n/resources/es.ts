@@ -541,6 +541,13 @@ export const es: TranslationResources = {
         noTranscript: "No se devolvió ninguna transcripción. Toca reintentar.",
       },
 
+      kept: "Grabación conservada.",
+
+      saveRecording: "Guardar grabación",
+      microphoneBusy: "El micrófono ya está grabando.",
+      notSaved: "Grabación no guardada en este dispositivo.",
+      muteOtherSound: "Silenciar otros sonidos al dictar",
+
       liveStarted: "Dictating. Words appear in the message as they are recognised.",
       liveDone: "Dictation added {{count}} words.",
       liveDone_one: "Dictation added {{count}} word.",

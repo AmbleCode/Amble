@@ -94,6 +94,8 @@ export interface BotSettingsHostPort {
     plan: BotResetPlan | null;
     pending: boolean;
     failure: string | null;
+    /** The last reset finished. */
+    done?: boolean;
     loadPlan(): void;
     reset(): void;
   };

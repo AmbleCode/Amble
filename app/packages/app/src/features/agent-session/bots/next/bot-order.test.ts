@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { emptyDotsData, type Dot, type DotsData } from "../model";
-import { reorderBotsInDeviceOrder } from "./bot-order";
+import { inDeviceOrder, moveBotBeside, reorderBotsInDeviceOrder } from "./bot-order";
 
 const dot = (id: string): Dot => ({ id, name: id, instructions: "", spaceId: null });
 const data = (patch: Partial<DotsData> = {}): DotsData => ({
@@ -48,5 +48,24 @@ describe("reorderBotsInDeviceOrder", () => {
   it("changes nothing for a Bot this device does not list", () => {
     const start = data({ messageOrder: ["bot:a", "bot:b", "bot:c", "bot:d"] });
     expect(reorderBotsInDeviceOrder(start, ["a", "ghost"])).toBe(start);
+  });
+});
+
+describe("moving a Home tile beside another", () => {
+  const saved = data({ messageOrder: ["bot:a", "bot:b", "bot:c", "bot:d"] });
+  const shown = ["a", "b", "c", "d"];
+  const tiles = (next: DotsData) => inDeviceOrder(next, next.dots).map((bot) => bot.id);
+
+  it("lands before or after the tile it was let go beside", () => {
+    expect(tiles(moveBotBeside(saved, shown, "d", "b", "before"))).toEqual(["a", "d", "b", "c"]);
+    expect(tiles(moveBotBeside(saved, shown, "a", "c", "after"))).toEqual(["b", "c", "a", "d"]);
+  });
+
+  it("changes nothing for a Bot the tiles do not show", () => {
+    expect(moveBotBeside(saved, shown, "a", "x", "after")).toBe(saved);
+  });
+
+  it("keeps the given order until the device has saved one", () => {
+    expect(inDeviceOrder(data(), [dot("c"), dot("a")]).map((bot) => bot.id)).toEqual(["c", "a"]);
   });
 });

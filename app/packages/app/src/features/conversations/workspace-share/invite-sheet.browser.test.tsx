@@ -38,6 +38,10 @@ vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightC
 vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn() }));
 vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
 vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => fixture.viewOnly }));
+// The team row is the account service's to offer; it has its own tests.
+vi.mock("@/features/account-billing/organizations/share-entry", () => ({
+  useTeamShare: () => null,
+}));
 vi.mock("@/contexts/toast-context", () => ({
   useToast: () => ({ copied: vi.fn(), error: vi.fn() }),
 }));
