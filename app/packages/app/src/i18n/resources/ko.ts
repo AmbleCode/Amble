@@ -2446,7 +2446,7 @@ export const ko: TranslationResources = {
     },
     incorrectPassword: {
       title: "비밀번호가 올바르지 않습니다",
-      description: "저장된 비밀번호가 이 호스트에서 거부되었습니다.",
+      description: "비밀번호가 올바르지 않습니다. 확인한 후 다시 시도하세요.",
     },
     updateRequired: {
       title: "연결하려면 Amble를 업데이트하세요",
@@ -3740,6 +3740,12 @@ export const ko: TranslationResources = {
         ssh: "SSH",
         direct: "직접 연결",
         routed: "경유",
+        localOwner: "로컬 소유자 링크",
+        localApp: "로컬 앱 링크",
+      },
+      connectionHints: {
+        localOwner: "내 사용자 계정 전용",
+        localApp: "Amble 기본 로컬 연결",
       },
       connections: {
         title: "연결",

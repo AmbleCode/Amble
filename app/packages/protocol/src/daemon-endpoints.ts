@@ -312,6 +312,37 @@ export function buildRelayWebSocketUrl(params: {
 }
 
 /**
+ * Whether the relay refuses this computer because it has no paid plan. It answers 402 before any
+ * socket upgrade, so a plain request can tell that apart from a computer that is unreachable.
+ */
+export async function relayRequiresPaidPlan(
+  offer: {
+    serverId: string;
+    relay: { endpoint: string; useTls?: boolean; routeId?: string };
+  },
+  fetcher: typeof fetch = fetch,
+  timeoutMs = 4000,
+): Promise<boolean> {
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), timeoutMs);
+  try {
+    const url = buildRelayWebSocketUrl({
+      endpoint: offer.relay.endpoint,
+      useTls: offer.relay.useTls ?? shouldUseTlsForDefaultHostedRelay(offer.relay.endpoint),
+      serverId: offer.serverId,
+      routeId: offer.relay.routeId,
+      role: "client",
+    });
+    const response = await fetcher(url.replace(/^ws/, "http"), { signal: abort.signal });
+    return response.status === 402;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
  * @deprecated Migration fallback for stored relay connections/offers that predate
  * explicit relay useTls. Delete after two release cycles.
  */

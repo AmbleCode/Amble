@@ -2409,7 +2409,7 @@ export const zhCN: TranslationResources = {
     },
     incorrectPassword: {
       title: "密码错误",
-      description: "已保存的密码被此主机拒绝。",
+      description: "密码错误。请检查后重试。",
     },
     updateRequired: {
       title: "更新 Amble 以连接",
@@ -3673,6 +3673,12 @@ export const zhCN: TranslationResources = {
         ssh: "SSH",
         direct: "直连",
         routed: "经由",
+        localOwner: "本地所有者链接",
+        localApp: "本地应用链接",
+      },
+      connectionHints: {
+        localOwner: "仅限你的用户账户",
+        localApp: "Amble 的标准本地连接",
       },
       connections: {
         title: "连接",

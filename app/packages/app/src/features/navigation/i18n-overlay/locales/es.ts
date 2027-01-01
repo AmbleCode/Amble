@@ -550,6 +550,7 @@ export const esDelta = {
           japanese: "Japonés",
           portuguese: "Portugués",
           chinese: "Chino",
+          german: "Alemán",
         },
         addonHint:
           "Suena nativo con el complemento de pronunciación. Sin él, Amble lee el texto en alfabeto latino con pronunciación inglesa y no puede leer la escritura hindi.",

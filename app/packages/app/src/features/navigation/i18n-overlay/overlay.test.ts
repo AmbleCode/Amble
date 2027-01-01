@@ -196,17 +196,28 @@ import { mergeResources } from "./merge";
 // Re-pinned 2026-12-31 for all ten locales after the information-only settings text was removed
 // (owner request): the Preview viewer compatibility row, the Bots on Cloud note and the two
 // notification explanations. Only those six strings were deleted; nothing was added or changed.
+// Re-pinned 2026-12-31 after the Previews screen was removed, compared key by key with the release
+// head, which reproduced every previous pin. Removed in all ten locales:
+// workspace.header.actions.previews and the localApps keys only the removed app chooser used.
+// productNavigation.workspaceTools.back now says "Back to tools" in every locale but uk.
+// Both changes meet here. Also since the text-removal pins, compared the same way: the device access
+// and hosted connector merges added 15 strings (deviceAccess, hostedConnector) and reworded the two
+// preset hints, in all ten locales. Nothing of theirs was removed.
+// Re-pinned 2027-01-01 for all ten locales, compared key by key with the previous pins' tree. Removed:
+// the 70 settings.diagnostics.errorHistory strings (Recent issues was removed). Added:
+// hostedConnector.tunnelTarget, the local app and local owner connection names and hints, and the
+// German voice language. builtInTools.section now says "Tabs", since footer rows are listed apart.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "1c0d63921c310e03bed56070bf8f78d9e3d790a4f0b6e0595540cea7840fc10e",
-  en: "611d5fd4805e969251aaa384c277126b250a849fb4e0c9769225e81a5f318ce9",
-  es: "b56b8274514f48e50967aafb34f53cd4dbcea26734aff233eb7987ee6d3b5c30",
-  fr: "84c454ae8f1f46a68e0cd717fff55d528a50d01bbe2ebb92e1300bcc206ce445",
-  ja: "a986583872de9441494e32a36345228f09220509a445e198dcbec1cc8ff8f7c1",
-  ko: "c04e9178c59d988b8858f940a7857a10a853f68610679c2339d9a15d1601e294",
-  "pt-BR": "d04b2a3d906271420d262868a9eff5e2ad75d1c5fac6a82a95eab50b6c4c7a93",
-  ru: "bf020d201cd7f6263ade926f0bffbb19becac2a1291a53f71571969d3414345a",
-  "zh-CN": "b16b85a264198b0130d6af7eb723956d1a5df36b6745e81c82b8221e67eb6ccc",
-  uk: "c1c02bc588c415d8354d18fae538614a53fd13d30a6e614fc74592ae578be53c",
+  ar: "427443df444b8d192397940e1d0e50002e992c6ea6cd972ec07733831070156f",
+  en: "9af6e9dd9d35b9bdd1c7c6a8aa25e3ebd028054cd5607c542701b20812a12175",
+  es: "706ecc1369be2c8341d453cd9618a3113e923c151327729f985f6115b11ba6a1",
+  fr: "093664436ecce4fa6415dba0a2110bfae4592ad972bad1495cb2f53b7201f59e",
+  ja: "a626dfb085e77fc6d1b9c8de66a29235afe6fa5ca7984dff9341f4f8a08aa740",
+  ko: "e42dd4a51a7395c65d0ba6ae9ff28eccddae8e6529238ce45e30ce60b1bd73c7",
+  "pt-BR": "b712eea4b771f333310192b0d754ba6cccdd68ef4ecf0d7aa690e407c857cab5",
+  ru: "7bec3c23ec3da8a04a6e0be80916e9fc0560e87f1451372b8531dff2ee9d7c01",
+  "zh-CN": "3e36598d7f0fa4c2f8335ba3f0f0b47343f430ee25b54e891958af81abf149a5",
+  uk: "bf27bbef973f4f2b04b8e5b5ac6eed4e1280795d88a866c92b665e089a84af13",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.

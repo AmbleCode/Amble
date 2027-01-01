@@ -2471,7 +2471,7 @@ export const ru: TranslationResources = {
     },
     incorrectPassword: {
       title: "Неверный пароль",
-      description: "Сохранённый пароль был отклонён этим хостом.",
+      description: "Неверный пароль. Проверьте его и повторите попытку.",
     },
     updateRequired: {
       title: "Обновите Amble для подключения",
@@ -3775,6 +3775,12 @@ export const ru: TranslationResources = {
         ssh: "SSH",
         direct: "Прямой",
         routed: "Через",
+        localOwner: "Локальная связь владельца",
+        localApp: "Локальная связь приложения",
+      },
+      connectionHints: {
+        localOwner: "Только для вашей учётной записи",
+        localApp: "Обычное локальное подключение Amble",
       },
       connections: {
         title: "Подключения",

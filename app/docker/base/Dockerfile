@@ -99,6 +99,7 @@ RUN set -eux; \
 FROM ${NODE_IMAGE}
 
 ENV HOME=/home/paseo \
+    AMBLE_INHERIT_PASEO_ENV=1 \
     PASEO_HOME=/home/paseo/.paseo \
     PASEO_LISTEN=0.0.0.0:6767 \
     PASEO_WEB_UI_ENABLED=true \

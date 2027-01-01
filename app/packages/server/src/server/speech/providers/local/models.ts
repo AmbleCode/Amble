@@ -11,6 +11,9 @@ import {
 import { verifyModelFiles } from "./sherpa/model-admission.js";
 import { isCleanKokoroModelReady } from "./kokoro/index.js";
 import { isKokoroModelId } from "./kokoro/model-inputs.js";
+import { resolvePronunciationAddon } from "./kokoro/pronunciation-addon.js";
+import { isPiperModelId } from "./piper/voices.js";
+import { pronunciationAddonInstallable } from "../../../../features/voice/pronunciation-addon/releases.js";
 import {
   DEFAULT_LOCAL_STT_MODEL,
   DEFAULT_LOCAL_TTS_MODEL,
@@ -37,8 +40,11 @@ export {
 
 export type LocalSpeechModelSpec = ReturnType<typeof listSherpaOnnxModels>[number];
 
-export function listLocalSpeechModels(): LocalSpeechModelSpec[] {
-  return listSherpaOnnxModels();
+/** Piper voices cannot speak without the add-on, so they are offered only where it can be had. */
+export function listLocalSpeechModels(
+  addonInstallable: boolean = pronunciationAddonInstallable(),
+): LocalSpeechModelSpec[] {
+  return listSherpaOnnxModels().filter((model) => addonInstallable || !isPiperModelId(model.id));
 }
 
 export function getLocalSpeechModelDir(modelsDir: string, modelId: LocalSpeechModelId): string {
@@ -93,8 +99,11 @@ export async function getLocalSpeechModelReadiness(
         signal,
       });
     }
+    // A Piper voice is usable only with the add-on; "missing" offers the download that installs it.
+    const usable =
+      !isPiperModelId(modelId) || (await resolvePronunciationAddon(modelsDir)).status === "ready";
     throwIfModelReadinessAborted(signal);
-    return { status: "ready" };
+    return { status: usable ? "ready" : "missing" };
   } catch (error) {
     throwIfModelReadinessAborted(signal, error);
     return {

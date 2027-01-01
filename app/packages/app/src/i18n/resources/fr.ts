@@ -2485,7 +2485,7 @@ export const fr: TranslationResources = {
     },
     incorrectPassword: {
       title: "Mot de passe incorrect",
-      description: "Le mot de passe enregistré a été refusé par cet hôte.",
+      description: "Le mot de passe est incorrect. Vérifiez-le et réessayez.",
     },
     updateRequired: {
       title: "Mettez à jour Amble pour vous connecter",
@@ -3793,6 +3793,12 @@ export const fr: TranslationResources = {
         ssh: "SSH",
         direct: "Direct",
         routed: "Via",
+        localOwner: "Lien local propriétaire",
+        localApp: "Lien local de l’app",
+      },
+      connectionHints: {
+        localOwner: "Réservé à votre compte utilisateur",
+        localApp: "Connexion locale standard d’Amble",
       },
       connections: {
         title: "Connexions",

@@ -1,6 +1,7 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { registerDialogHandlers } from "./dialogs.js";
 const f = vi.hoisted(() => ({
+  message: vi.fn(async (_window: unknown, _options: unknown) => ({ response: 0 })),
   handlers: new Map<string, (...args: unknown[]) => Promise<unknown>>(),
   open: vi.fn(async (_window: unknown, _options: unknown) => ({
     canceled: false,
@@ -14,7 +15,7 @@ vi.mock("electron", () => ({
       f.handlers.set(name, listener),
   },
   BrowserWindow: { fromWebContents: () => null, getFocusedWindow: () => null },
-  dialog: { showOpenDialog: f.open },
+  dialog: { showOpenDialog: f.open, showMessageBox: f.message },
 }));
 beforeEach(() => {
   f.handlers.clear();
@@ -58,4 +59,12 @@ test("direct edition keeps its ordinary dialog without accepting renderer bookma
     { directory: true, securityScopedBookmarks: true },
   );
   expect(f.open.mock.calls[0]?.[1]).not.toHaveProperty("securityScopedBookmarks");
+});
+test("a message to read has one button, and a question still has two", async () => {
+  registerDialogHandlers(() => true);
+  const ask = f.handlers.get("paseo:dialog:ask")!;
+  await expect(ask({ sender: {} }, "done", { acknowledge: true })).resolves.toBe(true);
+  expect(f.message.mock.calls.at(-1)?.[1]).toMatchObject({ buttons: ["OK"] });
+  await expect(ask({ sender: {} }, "sure?", {})).resolves.toBe(false);
+  expect(f.message.mock.calls.at(-1)?.[1]).toMatchObject({ buttons: ["Cancel", "OK"] });
 });

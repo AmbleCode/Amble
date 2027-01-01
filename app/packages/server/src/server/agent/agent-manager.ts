@@ -11051,6 +11051,7 @@ export class AgentManager {
   ): Promise<AgentRewindPreview> {
     // Do not hydrate, resume or launch retained sessions for inspection.
     const agent = this.agents.get(agentId);
+    if (agent && !agent.session.previewRewindFiles) throw new Error("REWIND_NO_PREVIEW");
     if (
       !agent?.session.previewRewindFiles ||
       this.hasInFlightRun(agentId) ||
