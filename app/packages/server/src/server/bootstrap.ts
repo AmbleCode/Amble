@@ -659,6 +659,12 @@ import { terminateWithTreeKill } from "../utils/tree-kill.js";
 import { withTimeout } from "../utils/promise-timeout.js";
 import { isHostnameAllowed, type HostnamesConfig } from "./hostnames.js";
 import {
+  startDesktopLoopback,
+  wantsDesktopLoopback,
+  type DesktopLoopback,
+} from "./desktop-loopback.js";
+import { DEFAULT_DAEMON_PORT } from "./daemon-config-layout.js";
+import {
   createRequireBearerMiddleware,
   extractHttpBearerToken,
   type DaemonAuthConfig,
@@ -840,6 +846,8 @@ export interface PaseoDaemonConfig {
   /** Test seam: the foundation version that plugin `paseo` requirements are checked against. */
   foundationVersion?: string;
   desktopManaged?: boolean;
+  /** The 127.0.0.1 port beside a desktop host's pipe or socket. Defaults to the daemon port. */
+  desktopLoopbackPort?: number;
   worktreesRoot?: string;
   corsAllowedOrigins: string[];
   allowedHosts?: HostnamesConfig;
@@ -2055,6 +2063,7 @@ async function assembleAmbleDaemon({
   let ownerLan: Awaited<ReturnType<typeof startOwnerLanListener>> | undefined;
   let ownerLanRearm: OwnerLanRearm = { schedule: () => {}, dispose: () => {} };
   let ownerIpcListener: Awaited<ReturnType<typeof startDesktopOwnerIpcListener>> = null;
+  let desktopLoopback: DesktopLoopback | null = null;
   const ownerLanOffer = () =>
     ownerLan?.available()
       ? {
@@ -5432,6 +5441,22 @@ async function assembleAmbleDaemon({
     return mcpBaseUrl;
   }
 
+  const startLoopbackBesidePipe = async (): Promise<DesktopLoopback | null> => {
+    const wanted = wantsDesktopLoopback({
+      desktopManaged: config.desktopManaged,
+      listenType: listenTarget.type,
+      setting: readAmbleEnv(process.env, "DESKTOP_LOOPBACK"),
+    });
+    if (!wanted) return null;
+    return startDesktopLoopback({
+      target: httpServer,
+      hasPassword: () => Boolean(passwordStore.getPasswordHash()),
+      isPreviewHost: (host) => serviceProxy.ownsUpgradeHost(host),
+      port: config.desktopLoopbackPort ?? DEFAULT_DAEMON_PORT,
+      logger,
+    });
+  };
+
   const start = async () => {
     let mainStarted = false;
     try {
@@ -6095,6 +6120,9 @@ async function assembleAmbleDaemon({
         });
       }
 
+      // A desktop host's pipe or socket cannot be forwarded or opened in a browser.
+      desktopLoopback = await startLoopbackBesidePipe();
+
       // Start speech service after listening so synchronous Sherpa native
       // model loading doesn't block the server from accepting connections.
       speechService.start();
@@ -6242,6 +6270,8 @@ async function assembleAmbleDaemon({
     await ownerOverlay.close();
     await stopDesktopOwnerIpcListener(ownerIpcListener).catch(() => undefined);
     ownerIpcListener = null;
+    await desktopLoopback?.close().catch(() => undefined);
+    desktopLoopback = null;
     remoteOwner.close();
     previewRtcSessions?.closeAll();
     lanPreviewEndpoint = undefined;

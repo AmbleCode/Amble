@@ -45,6 +45,11 @@ separately.
   - On Windows it is a named pipe with a new random name on each start, using the default pipe
     permissions. The password is not asked for over it, so treat accounts that can reach the
     pipe, including administrators of the computer, as able to control the daemon.
+- A daemon the desktop app starts on a private pipe or socket also listens on `127.0.0.1:6777`.
+  Every account and program on the computer can open that port, so it answers only the health
+  check until a daemon password is set, and preview addresses are never served on it. With a
+  password it behaves like any TCP daemon. Set `AMBLE_DESKTOP_LOOPBACK=0` to close it. Another
+  program that takes the port first would receive what you send to it, including the password.
 - A client with full access to a daemon is a trusted operator of the user account the daemon runs
   as.
 - Traffic that goes through a relay is encrypted between the client and the daemon. The daemon
