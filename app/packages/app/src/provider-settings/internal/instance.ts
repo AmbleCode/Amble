@@ -32,6 +32,20 @@ export function createInstanceId(baseId: string, name: string, taken: ReadonlySe
   return id;
 }
 
+/** An ID for a custom command. A registry provider is stored under its ID, so neither takes one. */
+export function createCustomCommandId(
+  name: string,
+  taken: readonly string[],
+  registryIds: readonly string[],
+): string {
+  return createInstanceId("", name, new Set([CUSTOM_COMMAND_BASE, ...taken, ...registryIds]));
+}
+
+/** The config entry that adds a custom command provider: an ACP agent started by `command`. */
+export function newCustomCommandConfig(name: string, command: string[]) {
+  return { extends: CUSTOM_COMMAND_BASE, label: name.trim(), command };
+}
+
 export interface NewInstance {
   baseId: string;
   name: string;

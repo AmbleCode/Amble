@@ -4046,6 +4046,26 @@ export const ar: TranslationResources = {
       loading: "تحميل...",
       addErrorTitle: "Unable to add provider",
       updateErrorTitle: "غير قادر على تحديث الموفر",
+      addKind: {
+        providersTab: "المزوّدون",
+        registry: "من السجل",
+        registryHint: "وكلاء البرمجة والوكلاء المستضافون",
+        duplicate: "تكرار مزوّد",
+        duplicateHint: "اسم وإعدادات مستقلة، مثل حساب ثانٍ",
+        localModels: "النماذج المحلية",
+        customCommand: "أمر مخصص",
+        customCommandHint: "أي وكيل يتحدث ACP",
+      },
+      customCommand: {
+        namePlaceholder: "وكيلي",
+        commandHint: "يشغّل وكيلًا يتحدث ACP",
+        problems: {
+          unclosedQuote: "أغلق علامة الاقتباس",
+          emptyArgument: "أزل علامتي الاقتباس الفارغتين",
+          homePath: "استخدم المسار الكامل. لا يُوسَّع ~",
+          assignment: "ابدأ بالبرنامج، لا بـ NAME=value",
+        },
+      },
       instance: {
         copiesTitle: "نسخ المزوّدين",
         saveField: "حفظ {{label}}",
