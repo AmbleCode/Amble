@@ -871,7 +871,7 @@
     "credits": [
       "Built on Craft Anything (storytold/craft-anything, Copyright (c) 2026 ArtCraft Team and the Craft Anything contributors; MIT or Apache-2.0). The downloaded panel program is built from a pinned upstream commit with Amble's changes, listed in the add-on's NOTICE.md, and embeds fonts under the SIL Open Font License. The ArtCraft name and logos are trademarks of the ArtCraft Team."
     ],
-    "reason": "Release 0.2.11 is published from AmbleCode/amble-craft-anything. Installing its pinned panel and listing projects were checked on an isolated Amble 0.2.9 daemon; the panel view and an agent build were not.",
+    "reason": "Release 0.2.12 is published from AmbleCode/amble-craft-anything; its builds pass. Installing its pinned panel and listing projects were checked with 0.2.11 on an isolated Amble 0.2.9 daemon; the panel view and an agent build were not. Delivering the panel during installation has not been tried in Amble.",
     "requirements": [
       "Requires foundation >=0.11.2 and a host advertising Amble extension tools.",
       "Owner access to the selected host is required. The add-on downloads the pinned panel for this computer and checks its SHA-256 only when you ask to install."
