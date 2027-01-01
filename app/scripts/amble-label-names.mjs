@@ -7,6 +7,8 @@ import { fileURLToPath } from "node:url";
 
 const SOURCE = fileURLToPath(new URL("../packages/protocol/src/amble-labels.ts", import.meta.url));
 const QUOTE = "([\"'`])";
+/** Files whose job is to name the earlier spellings. */
+export const NAMES_BOTH = /(amble-labels|amble-wire|lyre-wire|bots-compat|wire-compat|\/fixtures\/|\/generated\/)/;
 
 function list(source, name) {
   const body = new RegExp(`const ${name} = \\[([^\\]]*)\\]`).exec(source)?.[1];
@@ -39,7 +41,7 @@ export function withAmbleLabelNames(text) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const check = process.argv.includes("--check");
   const changed = process.argv.slice(2).filter((file) => {
-    if (file === "--check") return false;
+    if (file === "--check" || NAMES_BOTH.test(file.replaceAll("\\", "/"))) return false;
     const before = readFileSync(file, "utf8");
     const after = withAmbleLabelNames(before);
     if (after !== before && !check) writeFileSync(file, after);
