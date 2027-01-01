@@ -13,6 +13,9 @@ export const quickAccessResources = {
     newChat: "New",
     projects: "Projects",
     reorderIcons: "Reorder icons",
+    customizeBar: "Customize bar",
+    customizeBarHint: "Switched on stays on the bar. The rest go in More.",
+    showOnBar: "Show on bar: {{name}}",
   },
   ar: {
     bar: "شريط الوصول السريع",
@@ -27,6 +30,9 @@ export const quickAccessResources = {
     newChat: "محادثة جديدة",
     projects: "المشاريع",
     reorderIcons: "إعادة ترتيب الأيقونات",
+    customizeBar: "تخصيص الشريط",
+    customizeBarHint: "ما تشغّله يبقى على الشريط، والباقي في «المزيد».",
+    showOnBar: "إظهار على الشريط: {{name}}",
   },
   es: {
     bar: "Barra de acceso rápido",
@@ -41,6 +47,9 @@ export const quickAccessResources = {
     newChat: "Nuevo chat",
     projects: "Proyectos",
     reorderIcons: "Reordenar iconos",
+    customizeBar: "Personalizar barra",
+    customizeBarHint: "Lo activado se queda en la barra. El resto va a Más.",
+    showOnBar: "Mostrar en la barra: {{name}}",
   },
   fr: {
     bar: "Barre d'accès rapide",
@@ -55,6 +64,9 @@ export const quickAccessResources = {
     newChat: "Nouvelle discussion",
     projects: "Projets",
     reorderIcons: "Réorganiser les icônes",
+    customizeBar: "Personnaliser la barre",
+    customizeBarHint: "Ce qui est activé reste sur la barre. Le reste va dans Plus.",
+    showOnBar: "Afficher sur la barre : {{name}}",
   },
   ja: {
     bar: "クイックアクセスバー",
@@ -69,6 +81,9 @@ export const quickAccessResources = {
     newChat: "新しいチャット",
     projects: "プロジェクト",
     reorderIcons: "アイコンを並べ替え",
+    customizeBar: "バーをカスタマイズ",
+    customizeBarHint: "オンの項目はバーに残り、それ以外は「その他」に入ります。",
+    showOnBar: "バーに表示: {{name}}",
   },
   ko: {
     bar: "빠른 액세스 바",
@@ -83,6 +98,9 @@ export const quickAccessResources = {
     newChat: "새 채팅",
     projects: "프로젝트",
     reorderIcons: "아이콘 순서 변경",
+    customizeBar: "바 맞춤설정",
+    customizeBarHint: "켠 항목은 바에 남고 나머지는 더보기에 들어갑니다.",
+    showOnBar: "바에 표시: {{name}}",
   },
   "pt-BR": {
     bar: "Barra de acesso rápido",
@@ -97,6 +115,9 @@ export const quickAccessResources = {
     newChat: "Novo chat",
     projects: "Projetos",
     reorderIcons: "Reordenar ícones",
+    customizeBar: "Personalizar barra",
+    customizeBarHint: "O que estiver ativado fica na barra. O resto vai para Mais.",
+    showOnBar: "Mostrar na barra: {{name}}",
   },
   ru: {
     bar: "Панель быстрого доступа",
@@ -111,6 +132,9 @@ export const quickAccessResources = {
     newChat: "Новый чат",
     projects: "Проекты",
     reorderIcons: "Изменить порядок значков",
+    customizeBar: "Настроить панель",
+    customizeBarHint: "Включённые значки остаются на панели, остальные — в «Ещё».",
+    showOnBar: "Показывать на панели: {{name}}",
   },
   uk: {
     bar: "Панель швидкого доступу",
@@ -125,6 +149,9 @@ export const quickAccessResources = {
     newChat: "Новий чат",
     projects: "Проєкти",
     reorderIcons: "Змінити порядок значків",
+    customizeBar: "Налаштувати панель",
+    customizeBarHint: "Увімкнені значки лишаються на панелі, решта — у «Ще».",
+    showOnBar: "Показувати на панелі: {{name}}",
   },
   "zh-CN": {
     bar: "快速访问栏",
@@ -139,5 +166,8 @@ export const quickAccessResources = {
     newChat: "新建聊天",
     projects: "项目",
     reorderIcons: "调整图标顺序",
+    customizeBar: "自定义工具栏",
+    customizeBarHint: "开启的图标留在工具栏上，其余放在“更多”中。",
+    showOnBar: "在工具栏上显示：{{name}}",
   },
 } as const;
