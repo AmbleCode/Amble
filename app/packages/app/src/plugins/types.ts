@@ -21,7 +21,6 @@ import type {
   PluginComposerPillItemContribution as SDKPluginComposerPillItemContribution,
   PluginSidebarContribution as SDKPluginSidebarContribution,
   PluginSidebarViewContribution,
-  PluginChangesMenuItemContribution as SDKPluginChangesMenuItemContribution,
   PluginSidebarItemContribution as SDKPluginSidebarItemContribution,
   PluginWorkspaceRowBadgeItemContribution as SDKPluginWorkspaceRowBadgeItemContribution,
   PluginScreenContribution as SDKPluginScreenContribution,
@@ -49,7 +48,6 @@ type PluginClientSlashCommandContribution = SDKPluginClientSlashCommandContribut
 type PluginComposerPillContribution = SDKPluginComposerPillContribution<PluginText>;
 type PluginComposerPillItemContribution = SDKPluginComposerPillItemContribution<PluginText>;
 type PluginSidebarContribution = SDKPluginSidebarContribution<PluginText>;
-type PluginChangesMenuItemContribution = SDKPluginChangesMenuItemContribution<PluginText>;
 type PluginSidebarItemContribution = SDKPluginSidebarItemContribution<PluginText> & {
   presentation?: "icon";
 };
@@ -125,7 +123,6 @@ export interface EvaluatedPlugin {
   timelineTransformers: PluginTimelineTransformerContribution[];
   timelineRenderers: PluginTimelineRendererContribution[];
   notificationOpenHandlers: PluginNotificationOpenHandler[];
-  changesMenuItems: PluginChangesMenuItemContribution[];
 }
 
 export interface InstalledPlugin extends EvaluatedPlugin {
@@ -163,5 +160,4 @@ export type {
   PluginTimelineRendererContribution,
   PluginTimelineTransformerContribution,
   PluginNotificationOpenHandler,
-  PluginChangesMenuItemContribution,
 };

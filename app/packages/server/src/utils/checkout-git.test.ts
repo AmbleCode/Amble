@@ -3524,6 +3524,45 @@ const x = 1;
     });
   });
 
+  it.each([
+    "bad branch",
+    "-f",
+    "--orphan",
+    "a..b",
+    "a@{1}",
+    "a~1",
+    "a^",
+    "a:b",
+    "a?",
+    "a*",
+    "a[b",
+    "a\\b",
+    "a\nb",
+    "a/",
+    "/a",
+    "a//b",
+    ".a",
+    "a/.b",
+    "a.lock",
+    "a.lock/b",
+    "a.",
+    "@",
+    "",
+  ])("rejects invalid checkout target %j", async (name) => {
+    await expect(resolveBranchCheckout(repoDir, name)).rejects.toThrow(/Invalid branch/);
+  });
+
+  it("rejects previous-checkout shorthand even when Git expands it", async () => {
+    execFileSync("git", ["checkout", "-b", "next"], { cwd: repoDir });
+    expect(
+      execFileSync("git", ["check-ref-format", "--branch", "@{-1}"], {
+        cwd: repoDir,
+        encoding: "utf8",
+      }).trim(),
+    ).toBe("main");
+    await expect(resolveBranchCheckout(repoDir, "@{-1}")).rejects.toThrow(/Invalid branch/);
+  });
+
   it("resolves branch checkout targets with local precedence and origin normalization", async () => {
     const remoteDir = join(tempDir, "remote.git");
     execFileSync("git", ["init", "--bare", "-b", "main", remoteDir]);
@@ -3554,6 +3593,8 @@ const x = 1;
     execFileSync("git", ["push", "-u", "origin", "feature/remote-only"], { cwd: otherClone });
     execFileSync("git", ["fetch", "origin"], { cwd: repoDir });
 
+    execFileSync("git", ["update-ref", "refs/remotes/origin/-f", "HEAD"], { cwd: repoDir });
+    await expect(resolveBranchCheckout(repoDir, "origin/-f")).rejects.toThrow("Invalid branch: -f");
     await expect(resolveBranchCheckout(repoDir, "feature/local")).resolves.toEqual({
       kind: "local",
       name: "feature/local",
@@ -5307,6 +5348,35 @@ const x = 1;
 });
 
 describe("discardChanges", () => {
+  it("keeps a replacement directory when discarding a staged file deletion", async () => {
+    const { repoDir } = initRepo();
+    execFileSync("git", ["rm", "file.txt"], { cwd: repoDir });
+    mkdirSync(join(repoDir, "file.txt"));
+    const notes = join(repoDir, "file.txt", "notes.txt");
+    writeFileSync(notes, "unsaved work\n");
+
+    await expect(discardChanges(repoDir, ["file.txt"])).rejects.toThrow(/file.txt/);
+
+    expect(readTextFile(notes)).toBe("unsaved work\n");
+    expect(
+      execFileSync("git", ["diff", "--cached", "--name-status"], { cwd: repoDir }).toString(),
+    ).toBe("D\tfile.txt\n");
+  });
+
+  it("keeps an untracked file blocking restoration of a deleted child", async () => {
+    const { repoDir } = initRepo();
+    const parent = join(repoDir, "src");
+    mkdirSync(parent);
+    writeFileSync(join(parent, "old.txt"), "original\n");
+    await commitAll(repoDir, "add nested file");
+    removeTempDirSync(parent);
+    writeFileSync(parent, "unsaved work\n");
+
+    await expect(discardChanges(repoDir, ["src/old.txt"])).rejects.toThrow(/src/);
+
+    expect(readTextFile(parent)).toBe("unsaved work\n");
+  });
+
   it("discards staged and unstaged modifications, deletions, and untracked files", async () => {
     const { tempDir, repoDir } = initRepo();
     try {

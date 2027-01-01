@@ -1250,6 +1250,8 @@ export const ko: TranslationResources = {
           reasonWithDiffStat: "{{reason}} ({{diffStat}})",
           folderItemDeleted: "폴더의 항목 {{count}}개가 영구적으로 삭제됩니다",
           folderItemsDeleted: "폴더의 항목 {{count}}개가 영구적으로 삭제됩니다",
+          unpushedSubmoduleCommit: "서브모듈의 푸시되지 않은 커밋 {{count}}개가 영구적으로 삭제됩니다",
+          unpushedSubmoduleCommits: "서브모듈의 푸시되지 않은 커밋 {{count}}개가 영구적으로 삭제됩니다",
           checkFailed: "이 워크스페이스를 확인하지 못했습니다: {{message}}",
           pluginWarning: "{{plugin}}: {{warning}}",
         },

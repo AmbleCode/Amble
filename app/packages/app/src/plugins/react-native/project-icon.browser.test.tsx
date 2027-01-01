@@ -72,7 +72,6 @@ function makePlugin(serverId: string): InstalledPlugin {
     cleanup: () => undefined,
     settingsScreens: [],
     surfaces: [],
-    changesMenuItems: [],
     sidebarViews: [],
     sidebarItems: { header: [], footer: [] },
     legacySidebarItems: [],

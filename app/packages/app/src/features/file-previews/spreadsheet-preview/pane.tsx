@@ -11,6 +11,7 @@ import { useSessionStore } from "@/stores/session-store";
 import { useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { resolveFilePreviewReadTarget } from "@/file-explorer/preview-target";
 import { useLiveFile } from "@/file-pane/live-file/hook";
+import { describeFileReadError } from "@/file-pane/read-error";
 import { ReaderChromeProvider, formatReaderSize } from "@/features/file-previews/reader-chrome";
 import type { WorkspaceFileLocation } from "@/workspace/file-open";
 import { SpreadsheetPreview } from "./preview";
@@ -92,7 +93,9 @@ export function SpreadsheetFilePane({
       <Text style={styles.message}>
         {!available
           ? t("workspace.terminal.hostDisconnected")
-          : (live.error ?? t("panels.file.loading"))}
+          : live.error
+              ? describeFileReadError(live.error, t)
+              : t("panels.file.loading")}
       </Text>
       {available && live.error ? (
         <Button variant="outline" size="sm" onPress={live.refresh} loading={live.isRetrying}>

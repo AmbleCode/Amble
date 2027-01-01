@@ -23,6 +23,25 @@ describe("resolvePaseoHome", () => {
     return parent;
   }
 
+  test.each([
+    ["unset", {}],
+    ["empty", { AMBLE_HOME: "", LYRE_HOME: "", PASEO_HOME: "" }],
+    ["whitespace", { AMBLE_HOME: " \t\n ", PASEO_HOME: "   " }],
+  ])("uses the default home when the home variables are %s", (_label, env) => {
+    const parent = fakeUserHome();
+    expect(resolvePaseoHome(env)).toBe(path.join(parent, ".amble"));
+  });
+
+  test("a blank value does not hide the next variable", () => {
+    expect(resolvePaseoHome({ AMBLE_HOME: " ", PASEO_HOME: "selected-home" })).toBe(
+      path.resolve("selected-home"),
+    );
+  });
+
+  test("resolves an explicit relative home against the working directory", () => {
+    expect(resolvePaseoHome({ PASEO_HOME: "." })).toBe(process.cwd());
+  });
+
   test("the compatibility entry shares the Amble resolver", () => {
     const env = { AMBLE_HOME: "selected-home", PASEO_HOME: "legacy-home" };
     expect(resolvePaseoHome(env)).toBe(resolveAmbleHome(env));

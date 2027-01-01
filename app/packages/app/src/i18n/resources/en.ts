@@ -1254,6 +1254,10 @@ export const en = {
           reasonWithDiffStat: "{{reason}} ({{diffStat}})",
           folderItemDeleted: "{{count}} item in the folder will be permanently deleted",
           folderItemsDeleted: "{{count}} items in the folder will be permanently deleted",
+          unpushedSubmoduleCommit:
+            "{{count}} unpushed commit in a submodule will be permanently deleted",
+          unpushedSubmoduleCommits:
+            "{{count}} unpushed commits in submodules will be permanently deleted",
           checkFailed: "Couldn't check this workspace: {{message}}",
           pluginWarning: "{{plugin}}: {{warning}}",
         },

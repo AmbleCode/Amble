@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { DaemonClientCore } from "../daemon-client-core.js";
 
 export interface PaseoTerminal {
@@ -87,7 +88,7 @@ export interface PaseoWorkspaceTerminalActions {
 type TerminalClient = Pick<
   DaemonClientCore,
   | "ensureConnected"
-  | "getLastServerInfoMessage"
+  | "hostFeatures"
   | "createTerminal"
   | "listTerminals"
   | "sendTerminalInput"
@@ -103,7 +104,7 @@ export function createTerminalActions(
   function client(): TerminalClient {
     daemonClient.ensureConnected();
     // COMPAT(workspaceTerminals): added in v0.7.3, remove gate after 2027-09-05.
-    if (daemonClient.getLastServerInfoMessage()?.features?.workspaceTerminals !== true) {
+    if (daemonClient.hostFeatures()?.workspaceTerminals !== true) {
       throw new Error("Update the host to use workspace terminals through the SDK.");
     }
     return daemonClient;

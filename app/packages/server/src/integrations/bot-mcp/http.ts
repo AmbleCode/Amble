@@ -1,5 +1,4 @@
 import type { McpNetworkPolicy } from "../../features/safety/mcp-network-admission/index.js";
-import { CallToolResultSchema } from "@modelcontextprotocol/sdk/types.js";
 import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
 import type { BotConnectionContentResult } from "@getpaseo/protocol/bot-connections";
 import { withBotsHttpClient, type BotsMcpAuthorize } from "./sources.js";
@@ -24,6 +23,7 @@ export async function callBotsHttpTool(
     signal,
     ["tools/call"],
     async (client) => {
+      const { CallToolResultSchema } = await import("@modelcontextprotocol/sdk/types.js");
       const result = CallToolResultSchema.parse(
         await client.callTool({ name, arguments: args }, undefined, { signal, timeout: 30000 }),
       );

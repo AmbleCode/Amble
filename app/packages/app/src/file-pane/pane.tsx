@@ -11,6 +11,7 @@ import { FilePanelLoading } from "@/file-panels/loading";
 import { FilePanelPicker, useFilePanelChoice } from "@/file-panels";
 import { FilePanelView } from "@/file-panels/view";
 import { resolveFilePreviewReadTarget } from "@/file-explorer/preview-target";
+import { describeFileReadError } from "@/file-pane/read-error";
 import { useFileDownload } from "@/hooks/use-file-download";
 import { useAppActivelyVisible } from "@/hooks/use-app-visible";
 import { getComponentMountKey } from "@/panels/panel-instance-attributes";
@@ -106,7 +107,7 @@ export function FilePane({
   } else if (snapshot.status === "error") {
     body = (
       <>
-        <Text style={styles.errorText}>{snapshot.error}</Text>
+        <Text style={styles.errorText}>{describeFileReadError(snapshot.error, t)}</Text>
         <Button variant="outline" onPress={handle.retry}>
           {t("common.actions.retry")}
         </Button>

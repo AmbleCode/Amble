@@ -109,7 +109,10 @@ export function openSpeechProviderForm(
   const savedOpenAi = site.provider === "openai" ? site : undefined;
   const initialOpenAi: OpenAiValues = {
     baseUrl: savedOpenAi?.baseUrl ?? "",
-    openAiModel: resolveOpenAiModel(kind, savedOpenAi?.model),
+    openAiModel: resolveOpenAiModel(kind, savedOpenAi?.model, {
+      baseUrl: savedOpenAi?.baseUrl,
+      setByEnv: Boolean(envOverrides[speechSiteFieldPath(siteId, "baseUrl")]),
+    }),
     voice: resolveOpenAiVoice(savedOpenAi?.voice),
   };
   const initialLanguage = site.language ?? "";

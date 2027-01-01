@@ -7,8 +7,6 @@
 // these self-authenticating routes. Authentication and the disabled gate run
 // before body parsing.
 import { Router, type Request, type Response } from "express";
-import { toNodeHandler } from "@modelcontextprotocol/node";
-import { createMcpHandler } from "@modelcontextprotocol/server";
 import { isSameHostname } from "../../../../server/hostnames.js";
 import {
   EXTERNAL_CONNECTOR_ROUTE,
@@ -16,7 +14,6 @@ import {
   isHttpsUrl,
   isLoopbackHttpUrl,
 } from "./contracts.js";
-import { createExternalBotMcpServer } from "./mcp.js";
 import { ExternalOAuthError, type ExternalConnectorService } from "./service.js";
 
 const MAX_BODY_BYTES = 64 * 1024;
@@ -360,6 +357,10 @@ export function createExternalConnectorRoutes(service: () => ExternalConnectorSe
           });
           return;
         }
+        // The MCP server libraries load with the first request, not with the daemon.
+        const { toNodeHandler } = await import("@modelcontextprotocol/node");
+        const { createMcpHandler } = await import("@modelcontextprotocol/server");
+        const { createExternalBotMcpServer } = await import("./mcp.js");
         const handler = createMcpHandler(
           () => createExternalBotMcpServer(value, auth.botId, auth),
           {

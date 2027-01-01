@@ -1258,6 +1258,8 @@ export const ja: TranslationResources = {
           reasonWithDiffStat: "{{reason}}（{{diffStat}}）",
           folderItemDeleted: "フォルダ内の{{count}}項目が完全に削除されます",
           folderItemsDeleted: "フォルダ内の{{count}}項目が完全に削除されます",
+          unpushedSubmoduleCommit: "サブモジュール内の未プッシュのコミット{{count}}件が完全に削除されます",
+          unpushedSubmoduleCommits: "サブモジュール内の未プッシュのコミット{{count}}件が完全に削除されます",
           checkFailed: "このワークスペースを確認できませんでした: {{message}}",
           pluginWarning: "{{plugin}}: {{warning}}",
         },

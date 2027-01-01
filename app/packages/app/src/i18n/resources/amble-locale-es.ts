@@ -71,6 +71,7 @@ import { workspaceCleanupResources } from "./workspace-cleanup";
 import { cloudUntranslated } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
+import { welcomeInstallResources } from "./welcome-install";
 import { botsActionsResources } from "./bots-actions";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the es catalog, kept apart from the base resource
@@ -130,6 +131,7 @@ export const esLocalePorted = {
   botImport: botsHermesResources["es"].import,
   scheduleRunOn: scheduleRunOnResources["es"],
   setupWalkthrough: setupWalkthroughResources["es"],
+  welcomeInstall: welcomeInstallResources["es"],
   botsActions: botsActionsResources["es"],
   publicLinks: publicLinkResources["es"],
   agUiSettings: agUiSettingsResources["es"],

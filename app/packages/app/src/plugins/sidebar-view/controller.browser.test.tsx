@@ -66,7 +66,6 @@ function makePlugin(
     cleanup: () => undefined,
     settingsScreens: [],
     surfaces: [],
-    changesMenuItems: [],
     sidebarViews,
     sidebarItems: { header: [], footer: [] },
     legacySidebarItems: [],

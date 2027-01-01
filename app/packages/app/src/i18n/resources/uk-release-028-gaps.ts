@@ -151,6 +151,10 @@ export const ukRelease028Gaps = {
           reasonWithDiffStat: "{{reason}} ({{diffStat}})",
           folderItemDeleted: "Буде остаточно видалено елемент у папці: {{count}}",
           folderItemsDeleted: "Буде остаточно видалено елементів у папці: {{count}}",
+          unpushedSubmoduleCommit:
+            "Буде остаточно видалено невідправлених комітів у підмодулях: {{count}}",
+          unpushedSubmoduleCommits:
+            "Буде остаточно видалено невідправлених комітів у підмодулях: {{count}}",
           checkFailed: "Не вдалося перевірити цей робочий простір: {{message}}",
           pluginWarning: "{{plugin}}: {{warning}}",
         },

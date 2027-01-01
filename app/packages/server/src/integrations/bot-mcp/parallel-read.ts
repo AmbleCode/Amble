@@ -1,6 +1,3 @@
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { CallToolResultSchema } from "@modelcontextprotocol/sdk/types.js";
 import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
 import { boundedResponse } from "./http.js";
 import { redactBotsSecrets, botsJson } from "./validation.js";
@@ -27,6 +24,12 @@ export async function callBotsParallelReadTool(
     !["web_search", "web_fetch"].includes(name)
   )
     throw new Error("BOT_RESEARCH_SEARCH_UNAVAILABLE");
+  // The MCP SDK loads with the first connection, not with the daemon.
+  const { Client: McpSdkClient } = await import("@modelcontextprotocol/sdk/client/index.js");
+  const { StreamableHTTPClientTransport } =
+    await import("@modelcontextprotocol/sdk/client/streamableHttp.js");
+  const { CallToolResultSchema } = await import("@modelcontextprotocol/sdk/types.js");
+  check();
   const url = new URL(config.url);
   let requests = 0;
   let calls = 0;
@@ -67,7 +70,7 @@ export async function callBotsParallelReadTool(
       }
     },
   });
-  const client = new Client(
+  const client = new McpSdkClient(
     { name: "Amble Bots public research", version: "1.0.0" },
     { capabilities: {} },
   );

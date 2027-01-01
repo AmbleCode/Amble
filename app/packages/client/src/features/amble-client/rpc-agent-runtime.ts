@@ -125,7 +125,7 @@ export abstract class AmbleClientRpc extends AmbleClientChatExtrasRpc {
     // COMPAT(providerContinuation): added in Amble v0.2.x staging; retain through 2027-11-06
     // and while supported older hosts omit server_info.features.providerContinuation.
     assertHostAnswered(this.getLastServerInfoMessage());
-    if (this.getLastServerInfoMessage()?.features?.providerContinuation !== true) {
+    if (this.hostFeatures()?.providerContinuation !== true) {
       throw new AgentProviderContinuationError(
         "PROVIDER_CONTINUATION_UNAVAILABLE: Update the host to continue a chat on another provider.",
         "PROVIDER_CONTINUATION_UNAVAILABLE",
@@ -150,7 +150,7 @@ export abstract class AmbleClientRpc extends AmbleClientChatExtrasRpc {
   }
 
   async previewRewindAgent(agentId: string, messageId: string, mode: "files" | "both") {
-    if (this.getLastServerInfoMessage()?.features?.safeRewindPreview !== true) {
+    if (this.hostFeatures()?.safeRewindPreview !== true) {
       throw new Error(
         "REWIND_PREVIEW_UNSUPPORTED: Nothing was restored. Update Amble on the connected computer to restore files, or restore the conversation only.",
       );
@@ -372,7 +372,7 @@ export abstract class AmbleClientRpc extends AmbleClientChatExtrasRpc {
   }): Promise<PluginListItem> {
     const requestId = this.createRequestId();
     // COMPAT(pluginAddonDownload): added in v0.2.0; remove after 2027-11-02 once the daemon floor supports it.
-    if (this.getLastServerInfoMessage()?.features?.pluginAddonDownload !== true) {
+    if (this.hostFeatures()?.pluginAddonDownload !== true) {
       throw new Error("Update the host to download add-ons from Amble.");
     }
     const payload = await this.sendCorrelatedSessionRequest({
@@ -396,7 +396,7 @@ export abstract class AmbleClientRpc extends AmbleClientChatExtrasRpc {
     if (
       !transport ||
       connection.status !== "connected" ||
-      this.lastServerInfoMessage?.features?.scheduleRunCancellation !== true
+      this.hostFeatures()?.scheduleRunCancellation !== true
     ) {
       throw new Error("SCHEDULE_RUN_CANCEL_UNAVAILABLE");
     }

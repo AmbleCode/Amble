@@ -87,7 +87,7 @@ export function normalizeObservedRemoteIp(raw: string | undefined): string | nul
       return ipv4;
     }
   }
-  return isIP(candidate) !== 0 ? candidate : null;
+  return isIP(candidate) !== 0 ? candidate.toLowerCase() : null;
 }
 
 function parseBrowserName(userAgent: string | undefined): string | null {

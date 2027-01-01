@@ -477,6 +477,7 @@ test("discovers a Pi OAuth login independently of the CLI login", async () => {
     );
     expect(inputs.map((account) => account.input)).toContainEqual({
       route: { store: "pi", path: join(directory, ".pi", "agent", "auth.json") },
+      accountKey: "pi-account",
     });
   } finally {
     await rm(directory, { recursive: true, force: true });
@@ -498,7 +499,8 @@ async function accountFor(input: CodexUsageInput) {
     },
   );
   const account = accounts.find(
-    (candidate) => JSON.stringify(candidate.input) === JSON.stringify(input),
+    (candidate) =>
+      JSON.stringify(inputSchema.parse(candidate.input).route) === JSON.stringify(input.route),
   );
   if (!account) throw new Error("Expected discovered login");
   return { key: account.key, ...(account.label ? { label: account.label } : {}) };
@@ -655,7 +657,7 @@ test("session discovery isolates CODEX_HOME and excludes foreign routes", async 
     };
     const accounts = await discover(scope, { home: "/unused-default-home", env: {} });
     expect(accounts).toHaveLength(1);
-    expect(accounts[0]?.input).toEqual(authInput(home));
+    expect(accounts[0]?.input).toEqual({ ...authInput(home), accountKey: "session-account" });
     expect(
       await discover({ ...scope, env: { ...scope.env, OPENAI_BASE_URL: "https://other.test" } }),
     ).toEqual([]);
@@ -1047,7 +1049,10 @@ test("configured pi session scopes without a selected model discover tilde PI_CO
       expect.objectContaining({
         key: "pi-codex-acct",
         provider: "pi",
-        input: { route: { store: "pi", path: join(home, "pi-work", "auth.json") } },
+        input: {
+          route: { store: "pi", path: join(home, "pi-work", "auth.json") },
+          accountKey: "pi-codex-acct",
+        },
       }),
     ]);
     expect(
@@ -1056,6 +1061,56 @@ test("configured pi session scopes without a selected model discover tilde PI_CO
         lookup,
       ),
     ).toEqual([]);
+  } finally {
+    await rm(home, { recursive: true, force: true });
+  }
+});
+
+async function seatLogin(codexHome: string, userId: string) {
+  const claims = {
+    "https://api.openai.com/auth": {
+      chatgpt_account_id: "ws-business",
+      chatgpt_user_id: userId,
+    },
+  };
+  const token = `header.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.signature`;
+  await mkdir(codexHome, { recursive: true });
+  await writeFile(
+    join(codexHome, "auth.json"),
+    JSON.stringify({ tokens: { access_token: token, account_id: "ws-business" } }),
+  );
+}
+
+test("two seats in one workspace get separate accounts and a switched seat is refused", async () => {
+  const home = await mkdtemp(join(tmpdir(), "codex-business-seats-"));
+  const codexHome = join(home, ".codex");
+  const scope = {
+    kind: "session" as const,
+    provider: "codex",
+    env: { HOME: home, CODEX_HOME: codexHome },
+  };
+  try {
+    await seatLogin(codexHome, "user-alice");
+    const [alice] = await discover(scope, { home, env: {} });
+    expect(alice?.key).toBe("user-alice.ws-business");
+
+    await seatLogin(codexHome, "user-bob");
+    const [bob] = await discover(scope, { home, env: {} });
+    expect(bob?.key).toBe("user-bob.ws-business");
+
+    await expect(
+      fetchUsage(
+        inputSchema.parse(alice?.input),
+        async () => {
+          throw new Error("must not ask for usage");
+        },
+        { home, env: {} },
+      ),
+    ).rejects.toThrow("different account");
+
+    await seatLogin(codexHome, "auth0|carol");
+    const [carol] = await discover(scope, { home, env: {} });
+    expect(carol?.key).toMatch(/^[a-f0-9]{64}$/);
   } finally {
     await rm(home, { recursive: true, force: true });
   }

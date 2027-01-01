@@ -1,5 +1,4 @@
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import {
   createMcpAdmittedFetch,
   mcpAllowedPrivateHostsFromEnv,
@@ -86,6 +85,10 @@ export async function readHttpToolCatalog(
   signal: AbortSignal,
   network: McpNetworkPolicy = {},
 ) {
+  // The MCP SDK loads with the first connection, not with the daemon.
+  const { Client: McpSdkClient } = await import("@modelcontextprotocol/sdk/client/index.js");
+  const { StreamableHTTPClientTransport } =
+    await import("@modelcontextprotocol/sdk/client/streamableHttp.js");
   const admittedFetch = createMcpAdmittedFetch({
     allowedPrivateHosts: mcpAllowedPrivateHostsFromEnv(process.env),
     // Never for a request from a device that is not the owner's.
@@ -119,7 +122,7 @@ export async function readHttpToolCatalog(
       return boundedResponse(response, check, remaining);
     },
   });
-  const client = new Client(
+  const client = new McpSdkClient(
     { name: "Amble reviewed tool diagnosis", version: "1.0.0" },
     { capabilities: {} },
   );

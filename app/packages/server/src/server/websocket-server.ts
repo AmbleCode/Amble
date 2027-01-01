@@ -303,8 +303,12 @@ import {
   extractWsBearerToken,
   type DaemonAuthConfig,
   hasExternalForwardedClient,
+  passwordSourceKeyForIp,
 } from "./auth.js";
-import { DaemonPasswordStore } from "./auth/daemon-password-store.js";
+import {
+  resolveDaemonPasswordStore,
+  type DaemonPasswordStore,
+} from "./auth/daemon-password-store.js";
 import { isOwnerSocket } from "./owner-ipc.js";
 import { resolveSessionAdmission } from "./session-admission-auth.js";
 import {
@@ -1714,7 +1718,9 @@ export class VoiceAssistantWebSocketServer {
       self: { serverId, label: getHostName(), version: this.daemonVersion },
       logger: logger.child({ module: "connected-hosts" }),
     });
-    this.passwordStore = this.resolvePasswordStore(auth, daemonConfigStore);
+    this.passwordStore = resolveDaemonPasswordStore(auth, (hash) =>
+      daemonConfigStore.persistAuthPasswordHash(hash),
+    );
     this.daemonConfigStore = daemonConfigStore;
     this.unsubscribePasswordChange = this.bindPasswordReloadListener();
     this.mcpBaseUrl = mcpBaseUrl;
@@ -2031,7 +2037,9 @@ export class VoiceAssistantWebSocketServer {
         preAdmitted = { ...OWNER_SESSION_ADMISSION, authMethod: "local_credential" };
       } else if (password && hasHeaderCredential) {
         const requestMetadata = extractSocketRequestMetadata(request);
-        const verification = await this.passwordStore.verify(token);
+        const verification = await this.passwordStore.verify(token, {
+          sourceKey: passwordSourceKeyForIp(requestMetadata.remoteAddress, "direct"),
+        });
         if (!verification.ok) {
           if (verification.throttled) {
             this.logger.warn(
@@ -2922,11 +2930,20 @@ export class VoiceAssistantWebSocketServer {
   ): void {
     const prepared = this.prepareJsonDelivery(sockets, message, reportRejection);
     if (!prepared) return;
-    for (const ws of prepared.sockets) {
+    this.sendJsonFrames(prepared.sockets, message, prepared.payload, prepared.bytes);
+  }
+
+  private sendJsonFrames(
+    sockets: WebSocketLike[],
+    message: WSOutboundMessage,
+    payload: string,
+    bytes: number,
+  ): void {
+    for (const ws of sockets) {
       this.sendFrameToClient(
         ws,
-        prepared.payload,
-        prepared.bytes,
+        payload,
+        bytes,
         () => {
           this.runtimeMetrics.recordOutboundMessage(message, ws.bufferedAmount);
         },
@@ -2969,10 +2986,35 @@ export class VoiceAssistantWebSocketServer {
       payload = JSON.stringify(message);
     } catch (err) {
       this.logger.warn({ err }, "ws_serialize_failed");
+      this.answerUnserializableReply(writableSockets, message, err);
       return null;
     }
 
     return { sockets: writableSockets, payload, bytes: outboundFrameByteLength(payload) };
+  }
+
+  // Dropping a reply leaves its caller waiting for the RPC timeout. These sockets were already
+  // admitted for the reply, so the error that replaces it needs no delivery check of its own.
+  private answerUnserializableReply(
+    sockets: WebSocketLike[],
+    message: WSOutboundMessage,
+    cause: unknown,
+  ): void {
+    if (message.type !== "session") return;
+    for (const ws of sockets) {
+      const request = this.sessions.get(ws)?.session.delivery.repliedRequest(message.message);
+      if (!request) continue;
+      const reply = wrapSessionMessage({
+        type: "rpc_error",
+        payload: {
+          ...request,
+          error: `Response could not be serialized: ${getErrorMessage(cause)}`,
+          code: "response_serialization_failed",
+        },
+      });
+      const frame = JSON.stringify(reply);
+      this.sendJsonFrames([ws], reply, frame, outboundFrameByteLength(frame));
+    }
   }
 
   private sendHelloResponse(
@@ -3915,10 +3957,15 @@ export class VoiceAssistantWebSocketServer {
     try {
       const versionBefore = this.passwordStore.getVersion();
       const passwordHash = this.passwordStore.getPasswordHash();
+      // Failed attempts are paced per source; relay sockets carry no address of their own.
+      const sourceKey =
+        pending.identity.transport === "relay"
+          ? "relay"
+          : passwordSourceKeyForIp(pending.identity.remoteAddress, "direct");
       const resolved = await resolveSessionAdmission({
         credential: message.auth,
         passwordHash,
-        verifyPassword: (candidate) => this.passwordStore.verify(candidate),
+        verifyPassword: (candidate) => this.passwordStore.verify(candidate, { sourceKey }),
       });
       if (this.pendingConnections.get(ws) !== pending) return false;
       if ("rejection" in resolved) {
@@ -4943,6 +4990,7 @@ export class VoiceAssistantWebSocketServer {
       currentPassword: input.currentPassword,
       isLocalCredential: connection.authMethod === "local_credential",
       signedInWithPassword: endsOnPasswordRemoval(connection.authMethod),
+      sourceKey: `session:${connection.session.getSessionId()}`,
     });
     if (!result.changed) {
       return {
@@ -4976,20 +5024,6 @@ export class VoiceAssistantWebSocketServer {
       passwordConfigured: false,
       disconnectedSessionCount,
     };
-  }
-
-  private resolvePasswordStore(
-    auth: DaemonAuthConfig | undefined,
-    daemonConfigStore: DaemonConfigStore,
-  ): DaemonPasswordStore {
-    return (
-      auth?.passwordStore ??
-      new DaemonPasswordStore({
-        initialHash: auth?.password,
-        managedByEnv: auth?.managedByEnv === true,
-        persistHash: (hash) => daemonConfigStore.persistAuthPasswordHash(hash),
-      })
-    );
   }
 
   private bindPasswordReloadListener(): () => void {

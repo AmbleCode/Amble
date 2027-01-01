@@ -1342,6 +1342,17 @@ export class HostRuntimeController {
     return cycle;
   }
 
+  /**
+   * For a daemon that has only just come up: a host with no client yet is probed now instead of on
+   * the next retry tick. A host that has a client is left to it, so a probe cannot move the host to
+   * another route while that client reconnects.
+   */
+  probeNowIfUnconnected(): Promise<void> {
+    if (this.activeClient) return Promise.resolve();
+    // Restarts probing: failures from before the daemon was up say nothing about it now.
+    return this.runProbeCycleNow({ clearRefusals: true });
+  }
+
   private async runProbeCycle(): Promise<void> {
     this.beginInitialConnectionAttempt();
     const requestVersion = ++this.probeRequestVersion;
@@ -4582,6 +4593,10 @@ export class HostRuntimeStore {
   /** Cached directory data is not a canonical snapshot of the current connection. */
   hasCurrentAgentSnapshot(serverId: string): boolean {
     return this.directorySyncByServer.get(serverId)?.hasCurrentAgentSnapshot() ?? false;
+  }
+
+  probeNowIfUnconnected(serverId: string): Promise<void> {
+    return this.controllers.get(serverId)?.probeNowIfUnconnected() ?? Promise.resolve();
   }
 
   async refreshAgentDirectory(
