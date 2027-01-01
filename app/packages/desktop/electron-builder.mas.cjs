@@ -11,7 +11,7 @@ module.exports = {
   extends: null,
   appId: "net.lyrestudio.lyre.mas-host",
   productName: "Amble",
-  executableName: "Lyre Foundation",
+  executableName: "Amble",
   npmRebuild: false,
   electronVersion: require("./package.json").devDependencies.electron,
   electronDist: configuredRuntime(__dirname),
