@@ -266,8 +266,8 @@ function computersEntry(
 }
 
 /**
- * The bottom row's icons in their default order: the destinations in their Settings > Sidebar
- * order, plugin icons, then the sidebar's own controls. Search and New have their own places above.
+ * The bottom row's icons in their default order: Computers, the destinations in their Settings >
+ * Sidebar order, plugin icons, then the sidebar's other controls. Search and New have their own places above.
  */
 export function useSidebarIconEntries({
   place,
@@ -350,7 +350,7 @@ export function useSidebarIconEntries({
     );
   }
 
-  entries.push(computersEntry(t, phone, hosts, onBeforeNavigate));
+  entries.unshift(computersEntry(t, phone, hosts, onBeforeNavigate));
 
   if (!usageHasRow) {
     const label = t("sidebar.footer.usage");

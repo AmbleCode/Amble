@@ -16,6 +16,7 @@ import { QuickAccessAccountMenu } from "./account-menu";
 import { UsageButton } from "./usage-button";
 import { QuickAccessComputers } from "./computers-button";
 import { QUICK_ACCESS_BAR_WIDTH, QUICK_ACCESS_PLUGIN_IDS } from "./layout";
+import { RailExpandHandle } from "./rail-expand-handle";
 import { useNewChatRoute } from "./use-new-chat-route";
 import { useQuickAccessDestinations } from "./use-quick-access-destinations";
 
@@ -72,6 +73,7 @@ export function QuickAccessBar({ sidebarDocked }: { sidebarDocked: boolean }) {
   );
   const { actions, destinations, pluginItems, activity, sharedApps } =
     useQuickAccessDestinations(includePlugin);
+  const sidebarCollapsed = usePanelStore((state) => !state.desktop.agentListOpen);
   const upperGroupRef = useRef<View | null>(null);
   // An overlaid project sidebar closes when the bar takes the person elsewhere.
   const closeOverlay = usePanelStore((state) => state.showMobileAgent);
@@ -98,7 +100,7 @@ export function QuickAccessBar({ sidebarDocked }: { sidebarDocked: boolean }) {
           <TitlebarDragRegion />
           <WindowChromeSafeArea placement="below" />
         </View>
-        {/* The destinations get the whole column down to the computer button, and scroll past it. */}
+        {/* Computers leads; the destinations get the column down to the footer and scroll past it. */}
         <ScrollView style={styles.upper}>
           <View
             ref={upperGroupRef}
@@ -106,6 +108,7 @@ export function QuickAccessBar({ sidebarDocked }: { sidebarDocked: boolean }) {
             style={styles.group}
             testID="quick-access-upper"
           >
+            <QuickAccessComputers onBeforeNavigate={closeOverlay} />
             <SidebarHeaderRow
               icon={House}
               label={t("quickAccess.home")}
@@ -138,12 +141,12 @@ export function QuickAccessBar({ sidebarDocked }: { sidebarDocked: boolean }) {
           </View>
         </ScrollView>
         <View style={styles.group} testID="quick-access-lower">
-          <QuickAccessComputers onBeforeNavigate={closeOverlay} />
           <UsageSidebarRoot>
             <UsageButton />
           </UsageSidebarRoot>
           <QuickAccessAccountMenu onBeforeNavigate={closeOverlay} />
         </View>
+        {sidebarCollapsed ? <RailExpandHandle /> : null}
       </View>
     </SidebarRailContext.Provider>
   );
@@ -157,6 +160,8 @@ const styles = StyleSheet.create((theme) => ({
     borderRightColor: theme.colors.border,
     alignItems: "center",
     userSelect: "none",
+    // The drag edge reaches past the bar, over the content beside it.
+    zIndex: 1,
   },
   dragArea: { position: "relative", alignSelf: "stretch", minHeight: theme.spacing[2] },
   upper: { alignSelf: "stretch", flex: 1, minHeight: 0, marginBottom: theme.spacing[2] },

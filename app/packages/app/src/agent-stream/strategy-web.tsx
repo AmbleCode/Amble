@@ -1439,6 +1439,10 @@ function WebStreamViewport(props: StreamRenderInput & { isMobileBreakpoint: bool
       markUpwardInputEvidence();
       if (scrollContainer.scrollTop <= USER_SCROLL_DELTA_EPSILON) {
         rearmHistoryStartFromUserIntent();
+      } else if (followOutputRef.current) {
+        // Stop following on the input itself. A busy renderer can deliver the scroll event
+        // after the evidence window, or a layout change can re-pin the list before it.
+        stopFollowingOutputFromUserIntent();
       }
     };
     const handleWheel = (event: WheelEvent) => {
@@ -1575,6 +1579,7 @@ function WebStreamViewport(props: StreamRenderInput & { isMobileBreakpoint: bool
     isActive,
     markUpwardInputEvidence,
     rearmHistoryStartFromUserIntent,
+    stopFollowingOutputFromUserIntent,
   ]);
 
   useEffect(() => {

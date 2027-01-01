@@ -10,7 +10,11 @@ import { useSharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { TitlebarDragSurface } from "@/components/desktop/titlebar-drag-surface";
-import { resolveDesktopSidebarWidth } from "@/components/desktop-sidebar-layout";
+import {
+  resolveDesktopSidebarWidth,
+  resolveSidebarRailSnap,
+} from "@/components/desktop-sidebar-layout";
+import { QuickAccessBar } from "@/components/quick-access/quick-access-bar";
 import { QUICK_ACCESS_BAR_WIDTH } from "@/components/quick-access/layout";
 import { NewChatRow, ProjectsLink } from "@/components/quick-access/project-sidebar-header";
 import { RetainedPanelActivity } from "@/components/retained-panel";
@@ -106,6 +110,12 @@ interface SidebarLabels {
   settings: string;
 }
 
+interface ResizeResult {
+  nextWidth: number;
+  snapped: boolean;
+  success: boolean;
+}
+
 interface ResizeSession {
   baseWidth: number;
   active: boolean;
@@ -122,6 +132,7 @@ export const LeftSidebar = memo(function LeftSidebar({ active }: { active: boole
   const sidebarOriginWorkspace = activeWorkspace ?? settingsSidebarWorkspace;
   const closeSidebar = usePanelStore((state) => state.showMobileAgent);
   const setSidebarWidth = usePanelStore((state) => state.setSidebarWidth);
+  const collapseSidebar = usePanelStore((state) => state.closeDesktopAgentList);
 
   const openProjectPicker = useOpenAddProject();
   const { open: openImportSession, sheet: importSessionSheet } = useImportSession();
@@ -208,6 +219,10 @@ export const LeftSidebar = memo(function LeftSidebar({ active }: { active: boole
   const startWidth = useSharedValue(leading.width);
   const dragWidth = useSharedValue(leading.width);
   const [resizePressed, setResizePressed] = useState(false);
+  // While a drag is past the snap width the sidebar draws the rail it will become.
+  const snappedValue = useSharedValue(false);
+  const [railSnapped, setRailSnapped] = useState(false);
+  const { mergesQuickAccess } = leading;
   const [resizeSession, setResizeSession] = useState<ResizeSession | null>(null);
   const isDragging =
     resizeSession !== null &&
@@ -232,18 +247,19 @@ export const LeftSidebar = memo(function LeftSidebar({ active }: { active: boole
   }, []);
 
   const commitResize = useCallback(
-    ({ nextWidth, success }: { nextWidth: number; success: boolean }) => {
-      if (success && nextWidth !== leading.width) {
-        setSidebarWidth(nextWidth);
-      }
+    ({ nextWidth, snapped, success }: ResizeResult) => {
+      // Folding into the rail keeps the saved width for the next time the sidebar opens.
+      if (success && snapped) collapseSidebar();
+      else if (success && nextWidth !== leading.width) setSidebarWidth(nextWidth);
       setResizeSession(null);
     },
-    [leading.width, setSidebarWidth],
+    [collapseSidebar, leading.width, setSidebarWidth],
   );
 
   const finalizeResize = useCallback(() => {
     setResizePressed(false);
     setResizeSession(null);
+    setRailSnapped(false);
   }, []);
 
   const resizeGesture = useMemo(
@@ -262,17 +278,32 @@ export const LeftSidebar = memo(function LeftSidebar({ active }: { active: boole
         .onStart((event) => {
           startWidth.value = leading.width - event.translationX;
           dragWidth.value = leading.width;
+          snappedValue.value = false;
           scheduleOnRN(startResize, leading.width);
         })
         .onUpdate((event) => {
           const newWidth = startWidth.value + event.translationX;
-          dragWidth.value = resolveDesktopSidebarWidth({
+          const snapped = resolveSidebarRailSnap({
             requestedWidth: newWidth,
-            viewportWidth,
+            snapped: snappedValue.value,
           });
+          if (snapped !== snappedValue.value) {
+            snappedValue.value = snapped;
+            scheduleOnRN(setRailSnapped, snapped);
+          }
+          // A sidebar that lists the destinations leaves the rail behind; beside the rail it
+          // leaves nothing, because the rail is already drawn.
+          const railWidth = mergesQuickAccess ? QUICK_ACCESS_BAR_WIDTH : 0;
+          dragWidth.value = snapped
+            ? railWidth
+            : resolveDesktopSidebarWidth({ requestedWidth: newWidth, viewportWidth });
         })
         .onEnd((_event, success) => {
-          scheduleOnRN(commitResize, { nextWidth: dragWidth.value, success });
+          scheduleOnRN(commitResize, {
+            nextWidth: dragWidth.value,
+            snapped: snappedValue.value,
+            success,
+          });
         })
         .onFinalize(() => {
           scheduleOnRN(finalizeResize);
@@ -284,6 +315,8 @@ export const LeftSidebar = memo(function LeftSidebar({ active }: { active: boole
       leading.resizable,
       leading.width,
       markResizePressed,
+      mergesQuickAccess,
+      snappedValue,
       startResize,
       startWidth,
       viewportWidth,
@@ -325,7 +358,9 @@ export const LeftSidebar = memo(function LeftSidebar({ active }: { active: boole
             dragging={isDragging}
             dragWidth={dragWidth}
           >
-            <View style={sidebarSurfaceStyle}>
+            <View
+              style={railSnapped ? [sidebarSurfaceStyle, styles.snappedAway] : sidebarSurfaceStyle}
+            >
               {isCompactLayout ? (
                 // The phone navigation opens Usage, as the desktop footer does under its own root.
                 <UsageSidebarRoot>
@@ -366,6 +401,11 @@ export const LeftSidebar = memo(function LeftSidebar({ active }: { active: boole
                 />
               ) : null}
             </View>
+            {railSnapped && mergesQuickAccess ? (
+              <View pointerEvents="none" style={styles.railPreview} testID="sidebar-rail-preview">
+                <QuickAccessBar sidebarDocked={false} />
+              </View>
+            ) : null}
           </ResizableDockFrame>
         </MobilePanelOverlay>
       </RetainedPanelActivity>
@@ -744,6 +784,9 @@ const projectsSectionHeaderElement = <ProjectsSectionHeader />;
 const mobileWorkspacesSectionHeaderElement = <MobileWorkspacesSectionHeader />;
 
 const styles = StyleSheet.create((theme) => ({
+  // Hidden, not unmounted: the resize handle inside still owns the drag.
+  snappedAway: { opacity: 0 },
+  railPreview: { position: "absolute", top: 0, bottom: 0, left: 0, flexDirection: "row" },
   // A short window keeps room for the list's heading, one project and one workspace.
   workspaceRoom: {
     flexGrow: 1,

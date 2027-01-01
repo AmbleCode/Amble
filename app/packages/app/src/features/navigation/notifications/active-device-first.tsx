@@ -28,11 +28,10 @@ export function ActiveDeviceFirstSettings() {
     [connectionStatuses, hosts, supported],
   );
   if (eligibleHosts.length === 0) return null;
-  const showHostLabel = eligibleHosts.length > 1;
   return (
     <SettingsSection
       title={t("settings.notifications.activeDeviceFirst.title")}
-      heading={false}
+      subtitle={t("settings.notifications.activeDeviceFirst.hint")}
       testID="notification-active-device-first"
     >
       <SettingsCard>
@@ -40,11 +39,7 @@ export function ActiveDeviceFirstSettings() {
           <HostActiveDeviceFirstRow
             key={host.serverId}
             serverId={host.serverId}
-            label={
-              showHostLabel
-                ? hostDisplayName(host)
-                : t("settings.notifications.activeDeviceFirst.label")
-            }
+            label={hostDisplayName(host)}
           />
         ))}
       </SettingsCard>
@@ -70,11 +65,9 @@ function HostActiveDeviceFirstRow({ serverId, label }: { serverId: string; label
     },
     [mutation],
   );
-  const hint = t("settings.notifications.activeDeviceFirst.hint");
   return (
     <SettingsRow
       label={label}
-      hint={hint}
       error={mutation.error?.message}
       testID={`notification-active-device-first-${serverId}`}
     >
@@ -82,7 +75,7 @@ function HostActiveDeviceFirstRow({ serverId, label }: { serverId: string; label
         value={config ? config.notifyActiveClientFirst === true : null}
         onValueChange={handleValueChange}
         disabled={!config || mutation.isPending}
-        accessibilityLabel={label}
+        accessibilityLabel={`${t("settings.notifications.activeDeviceFirst.title")}: ${label}`}
         testID={`notification-active-device-first-switch-${serverId}`}
       />
     </SettingsRow>

@@ -41,7 +41,7 @@ const helpLeading = <DensityIcon icon={CircleHelp} size="sm" color="foregroundMu
 
 /**
  * The wide sidebar's bottom row. Its icons fill the width in the person's order; the rest go behind
- * the caret, and Help and Settings end the line. Beside the Quick Access Bar, which has the account
+ * the caret. The account ends the line, or Help and Settings while signed out. Beside the Quick Access Bar, which has the account
  * and its own destinations, it holds the plugin icons only.
  */
 export function SidebarIconRow({
@@ -85,7 +85,7 @@ export function SidebarIconRow({
     width,
     slot: footerControlSize,
     icons: icons.length,
-    fixed: besideBar ? 0 : 1 + (signedIn ? 1 : 0),
+    fixed: besideBar ? 0 : 1,
     help: !besideBar && !signedIn,
   });
   const inline = icons.slice(0, split.inline);
@@ -128,7 +128,7 @@ export function SidebarIconRow({
         {!besideBar && signedIn ? (
           <QuickAccessAccountMenu asIcon onBeforeNavigate={onBeforeNavigate} />
         ) : null}
-        {besideBar ? null : (
+        {besideBar || signedIn ? null : (
           <FooterIconButton
             testID="sidebar-settings"
             label={settingsLabel}
