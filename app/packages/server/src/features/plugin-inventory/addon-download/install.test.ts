@@ -451,3 +451,83 @@ describe("publishedChecksum", () => {
     ).toBeUndefined();
   });
 });
+
+describe("install files", () => {
+  const REPOSITORY = "https://github.com/AmbleCode/amble-design";
+  const tool = Buffer.from("tool-bytes");
+  const file = {
+    name: "tool.bin",
+    platform: "linux",
+    arch: "x64",
+    url: `${REPOSITORY}/releases/download/tools-v1/tool.bin`,
+    sha256: createHash("sha256").update(tool).digest("hex"),
+    bytes: tool.length,
+  };
+  const target = { platform: "linux", arch: "x64" };
+  let home: string;
+  beforeEach(async () => {
+    home = await createTempDir("addon-files-", { cleanup: "manual" });
+  });
+  afterEach(async () => {
+    await removeTempDir(home);
+  });
+
+  async function install(installFiles: unknown[], served: Buffer = tool) {
+    const bytes = await archiveBytes("amble-design", {
+      "amble-plugin.json": JSON.stringify({ id: "amble-design", installFiles }),
+    });
+    const request = requestFor(bytes);
+    const installed: string[] = [];
+    const asked: string[] = [];
+    const plugins: AddonPluginPort = {
+      inspectDirectory: vi.fn(async () => ({ id: "amble-design" })),
+      installDirectory: vi.fn(async ({ path: directory }) => {
+        installed.push(await readFile(path.join(directory, "installed-files", "tool.bin"), "utf8"));
+        return { id: "amble-design" } as unknown as PluginListItem;
+      }),
+    };
+    const fetcher = vi.fn(async (input: string | URL | Request) => {
+      const url = String(input);
+      asked.push(url);
+      if (url === file.url) return respond(url, served);
+      return url.endsWith(".zip")
+        ? respond(url, bytes)
+        : respond(url, `${request.sha256}  amble-design-0.1.0.zip\n`);
+    }) as unknown as typeof fetch;
+    const result = installAddonDownload({ request, plugins, home, fetcher, target });
+    return { result, installed, asked, plugins };
+  }
+
+  it("are in place before the plugin is registered, for this computer only", async () => {
+    const other = { ...file, platform: "win32", url: `${REPOSITORY}/releases/download/t/win.bin` };
+    const { result, installed, asked } = await install([other, file]);
+    await result;
+    expect(installed).toEqual(["tool-bytes"]);
+    expect(asked).not.toContain(other.url);
+  });
+
+  it.each([
+    ["a wrong digest", [file], Buffer.from("tool-bytez"), "ADDON_DOWNLOAD_CHECKSUM"],
+    ["a wrong size", [file], Buffer.from("longer tool bytes"), "ADDON_DOWNLOAD_UNAVAILABLE"],
+    [
+      "another repository",
+      [{ ...file, url: "https://github.com/someone/else/releases/download/v1/tool.bin" }],
+      tool,
+      "ADDON_DOWNLOAD_PACKAGE",
+    ],
+    [
+      "a climbing url",
+      [{ ...file, url: `${REPOSITORY}/releases/download/../../x` }],
+      tool,
+      "ADDON_DOWNLOAD_PACKAGE",
+    ],
+    ["a path as a name", [{ ...file, name: "../tool.bin" }], tool, "ADDON_DOWNLOAD_PACKAGE"],
+    ["the same name twice", [file, file], tool, "ADDON_DOWNLOAD_PACKAGE"],
+  ])("install nothing with %s", async (_name, declared, served, code) => {
+    const { result, plugins } = await install(declared, served);
+    await expect(result).rejects.toMatchObject({ code });
+    expect(plugins.installDirectory).not.toHaveBeenCalled();
+    const left = await readdir(path.join(home, "addons"));
+    expect(left).toEqual([".downloads"]);
+  });
+});

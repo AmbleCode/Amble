@@ -5,9 +5,8 @@ import { createEmptyWorktreeBootstrapReport } from "../worktree-bootstrap/index.
 
 test("preparation diagnostics survive the existing setup wire without becoming command output", () => {
   const bootstrap = createEmptyWorktreeBootstrapReport();
-  bootstrap.includeFile = { present: true, declaredEntries: 2 };
   bootstrap.entries = [
-    { path: ".env", operation: "copy", status: "copied", kind: "file" },
+    { path: ".env", operation: "share", status: "copied", kind: "file" },
     {
       path: "node_modules",
       operation: "share",

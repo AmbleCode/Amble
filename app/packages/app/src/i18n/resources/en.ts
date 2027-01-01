@@ -295,7 +295,6 @@ export const en = {
     attachments: {
       addImage: "Add image",
       pasteImage: "Paste image",
-      showPastedText: "Show in text box",
       addFile: "Upload file",
       addIssueOrPr: "Add issue or PR",
       addIssueOrPr_mr: "Add issue or MR",
@@ -2245,7 +2244,7 @@ export const en = {
   },
   devices: {
     title: "Devices",
-    waysToConnect: "Ways to connect",
+    waysToConnect: "Add a connection",
     addDevice: {
       title: "Add a device",
       hint: "Choose what it can do, then send an invitation.",
@@ -3426,6 +3425,10 @@ export const en = {
           steer: "Steer",
           queue: "Queue",
         },
+      },
+      bangCommands: {
+        label: "Run ! commands",
+        hint: "Ask to run a message starting with ! on the computer instead of sending it.",
       },
       sendShortcut: {
         label: "Send shortcut",
