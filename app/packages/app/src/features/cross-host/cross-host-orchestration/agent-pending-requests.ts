@@ -1,7 +1,7 @@
 import { AgentPermissionRequestPayloadSchema } from "@getpaseo/protocol/messages";
 import type { AgentPermissionRequest } from "@getpaseo/protocol/agent-types";
 import type { CrossHostAgentResult } from "@getpaseo/protocol/cross-host-agent-bridge";
-import { stripSecretsFromText } from "../../diagnostics/error-history";
+import { stripSecretsFromText } from "../../safety/strip-secrets";
 
 type PendingRequests = Required<
   Pick<CrossHostAgentResult, "pendingRequests" | "pendingRequestCount" | "pendingRequestsTruncated">

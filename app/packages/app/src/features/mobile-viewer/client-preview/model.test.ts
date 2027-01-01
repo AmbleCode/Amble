@@ -3,10 +3,6 @@ import type { ClientPreviewBridge } from "@/desktop/host";
 import { createClientPreviewModel } from "./model";
 import { clientPreviewInvitationLink, parseClientPreviewInvitation } from "./invitation";
 import { teamInvitationLink } from "./team-invitation";
-import { filterAuthorizedEntries } from "@/features/diagnostics/error-history/scope";
-import { useErrorHistoryStore } from "@/features/diagnostics/error-history/store";
-import { authorizedScopeFromConnections } from "@/features/diagnostics/error-history/authorization";
-import { recordDeviceError } from "@/features/diagnostics/error-history/record";
 
 function fixture(overrides: Partial<ClientPreviewBridge> = {}) {
   const bridge: ClientPreviewBridge = {
@@ -82,88 +78,6 @@ describe("private viewer lifecycle", () => {
       vi.useRealTimers();
     }
   });
-  it("records an admitted viewer connection failure in its authorized session scope", async () => {
-    useErrorHistoryStore.getState().clearAll();
-    const { model } = fixture({
-      connections: async () => [{ connectionId: "connection", label: "Phone" }],
-      open: async () => {
-        throw new Error("PREVIEW_CONNECTION_TIMEOUT: secret-token");
-      },
-    });
-
-    await model.refresh();
-    await model.open("connection");
-
-    recordDeviceError({ code: "PREVIEW_DISCONNECTED" });
-    const entries = useErrorHistoryStore.getState().entries;
-    expect(
-      filterAuthorizedEntries(
-        entries,
-        authorizedScopeFromConnections(model.getState().connections),
-      ),
-    ).toHaveLength(1);
-    expect(filterAuthorizedEntries(entries, { projectIds: [], sessionIds: ["other"] })).toEqual([]);
-    expect(filterAuthorizedEntries(entries, { projectIds: [], sessionIds: [] })).toEqual([]);
-    expect(entries.some((entry) => entry.sessionId === "connection")).toBe(true);
-    expect(JSON.stringify(entries)).not.toContain("secret-token");
-    model.close();
-  });
-
-  it("does not record a late open failure after the viewer screen closes", async () => {
-    useErrorHistoryStore.getState().clearAll();
-    let rejectOpen!: (error: Error) => void;
-    const { model } = fixture({
-      connections: async () => [{ connectionId: "admitted", label: "Phone" }],
-      open: () =>
-        new Promise((_resolve, reject) => {
-          rejectOpen = reject;
-        }),
-    });
-    await model.refresh();
-    const opening = model.open("admitted");
-    await Promise.resolve();
-    model.close();
-    rejectOpen(new Error("PREVIEW_CONNECTION_TIMEOUT"));
-    await opening;
-    expect(useErrorHistoryStore.getState().entries).toEqual([]);
-  });
-
-  it("does not attach an unmatched caller id to a viewer failure", async () => {
-    useErrorHistoryStore.getState().clearAll();
-    const { model } = fixture({
-      connections: async () => [{ connectionId: "admitted", label: "Phone" }],
-      open: async () => {
-        throw new Error("PREVIEW_CONNECTION_TIMEOUT");
-      },
-    });
-
-    await model.refresh();
-    await model.open("credential-shaped-caller-input");
-
-    expect(useErrorHistoryStore.getState().entries).toEqual([]);
-    model.close();
-  });
-
-  it("keeps the admitted session while recording a live disconnect", async () => {
-    useErrorHistoryStore.getState().clearAll();
-    const { model } = fixture({
-      connections: async () => [{ connectionId: "admitted", label: "Phone" }],
-      state: async () => ({ state: "disconnected", code: "PREVIEW_DISCONNECTED" }),
-    });
-
-    await model.refresh();
-    await model.open("admitted");
-    await Promise.resolve();
-    await Promise.resolve();
-
-    const entries = useErrorHistoryStore.getState().entries;
-    expect(entries[0]?.sessionId).toBe("admitted");
-    expect(
-      filterAuthorizedEntries(entries, { projectIds: [], sessionIds: ["admitted"] }),
-    ).toHaveLength(1);
-    model.close();
-  });
-
   it("offers an iOS update when the native viewer profile is unsupported", async () => {
     const { model } = fixture({
       open: async () => {

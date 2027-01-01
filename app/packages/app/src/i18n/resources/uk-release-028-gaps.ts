@@ -241,7 +241,7 @@ export const ukRelease028Gaps = {
     },
     incorrectPassword: {
       title: "Неправильний пароль",
-      description: "Хост відхилив збережений пароль.",
+      description: "Неправильний пароль. Перевірте його та спробуйте ще раз.",
     },
     updateRequired: {
       title: "Оновіть Amble, щоб під’єднатися",
@@ -345,6 +345,12 @@ export const ukRelease028Gaps = {
         localSocket: "Локальний сокет",
         localPipe: "Локальний канал",
         localhost: "Localhost",
+        localOwner: "Локальний зв’язок власника",
+        localApp: "Локальний зв’язок застосунку",
+      },
+      connectionHints: {
+        localOwner: "Лише для вашого облікового запису",
+        localApp: "Звичайне локальне підключення Amble",
       },
       workspaces: {
         archiveAfterMerge: {

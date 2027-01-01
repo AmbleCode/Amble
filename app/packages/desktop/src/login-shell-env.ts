@@ -9,6 +9,7 @@ import { randomUUID } from "node:crypto";
 import { userInfo as defaultUserInfo } from "node:os";
 import { basename } from "node:path";
 import { stripLinuxDesktopRuntimeEnv } from "@getpaseo/server/process";
+import { applyProductEnvAliases } from "@getpaseo/server/product-env";
 import defaultLog from "electron-log/main";
 
 const DEFAULT_RESOLVE_TIMEOUT_MS = 30_000;
@@ -525,6 +526,8 @@ export function inheritLoginShellEnv(input: LoginShellEnvDependencies = {}): voi
       deps.env.AMBLE_HOME = explicitDaemonHome;
       deps.env.PASEO_HOME = explicitDaemonHome;
     }
+    // A shell profile may export Paseo's own settings.
+    applyProductEnvAliases(deps.env);
     deps.logger.info("[login-shell-env] applied", {
       attemptKind,
       durationMs: deps.now() - startedAt,

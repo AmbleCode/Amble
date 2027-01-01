@@ -438,7 +438,7 @@ function RemotePairDeviceAccessForHost({
         testID="pair-device-add-sheet"
       >
         <View style={styles.container}>
-          <Text style={styles.heading}>{t("deviceList.add.stepOwner")}</Text>
+          <Text style={styles.heading}>{t("deviceList.add.stepAccess")}</Text>
           {invitationPermissionsSupported ? (
             <PairingPermissions
               available={availablePermissions}

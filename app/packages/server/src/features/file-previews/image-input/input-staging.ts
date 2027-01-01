@@ -3,7 +3,6 @@ import type {
   AgentPromptInput,
 } from "../../../server/agent/agent-sdk-types.js";
 import { ImageInputError } from "./errors.js";
-import { preflightImages } from "./preflight.js";
 import { DarwinImageStagingFiles } from "./darwin-staging-files.js";
 import {
   unsupportedImageStagingFiles,
@@ -82,8 +81,7 @@ export class InputImageStaging implements ImageInputStagingOwner {
     this.retryCleanup();
     const images =
       typeof prompt === "string" ? [] : prompt.filter((block) => block.type === "image");
-    preflightImages(images);
-    const lease = new InputLease(images, options, () => this.files.createRequest(), {
+    const lease = new InputLease(images, options, this.files, {
       removed: () => {
         this.leases.delete(lease);
         this.failedCleanup.delete(lease);
@@ -137,6 +135,10 @@ class InputLease implements ImageInputLease {
     return this.writtenTurnId;
   }
 
+  get privateFilesUnavailable(): boolean {
+    return this.files.unavailable === true;
+  }
+
   readonly finalWrite: NonNullable<AgentImageInputFiles["finalWrite"]> = {
     write: (turnId, write) => {
       this.assertActive();
@@ -174,7 +176,7 @@ class InputLease implements ImageInputLease {
   constructor(
     images: ReadonlyArray<{ data: string; mimeType: string }>,
     private readonly options: ImageInputLeaseOptions,
-    private readonly createRequest: () => StagedImageRequest,
+    private readonly files: ImageStagingFileStore,
     private readonly owner: { removed: () => void; failed: () => void },
   ) {
     const captured = new Map<string, Set<string>>();
@@ -205,7 +207,7 @@ class InputLease implements ImageInputLease {
     this.assertActive();
     if (!this.images.get(image.mimeType)?.has(image.data))
       throw new ImageInputError("IMAGE_ATTACHMENT_INVALID");
-    this.request ??= this.createRequest();
+    this.request ??= this.files.createRequest();
     const result = this.request.materialize(image);
     this.assertActive();
     return result;

@@ -1,14 +1,12 @@
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
-import { StyleSheet } from "react-native-unistyles";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { SettingsCard, SettingsInput, SettingsRow, SettingsSwitch } from "@/components/settings";
-import { Button } from "@/components/ui/button";
 import { ComboboxItem } from "@/components/ui/combobox";
 import { SelectField, type SelectFieldRenderOptionInput } from "@/components/ui/select-field";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useProvidersSnapshot } from "@/hooks/use-providers-snapshot";
+import { FormFooter } from "./form-footer";
 import { readBaseProviderId } from "./instance";
 import { useProviderConfigActions } from "./provider-config";
 import { ProviderGlyph } from "./provider-glyph";
@@ -26,15 +24,18 @@ export interface InstanceSheetProps {
   frame?: ProviderSheetFrame;
 }
 
-/** Makes another instance of a registered provider, with its own name, settings and sign-in. */
-export function InstanceSheet({
+/** The form that copies a registered provider, with its footer. One definition for both sheets. */
+export function useDuplicateForm({
   serverId,
-  visible,
   initialBaseId,
-  onClose,
+  onCancel,
   onCreated,
-  frame = OVERLAY_SHEET_FRAME,
-}: InstanceSheetProps) {
+}: {
+  serverId: string;
+  initialBaseId?: string;
+  onCancel: () => void;
+  onCreated: (providerId: string) => void;
+}) {
   const { t } = useTranslation();
   const { entries } = useProvidersSnapshot(serverId);
   const { config } = useDaemonConfig(serverId);
@@ -57,10 +58,10 @@ export function InstanceSheet({
   const { baseId, instanceDir, creating, canCreate } = state;
   const base = bases.find((entry) => entry.provider === baseId);
 
-  const close = useCallback(() => {
+  const cancel = useCallback(() => {
     reopen();
-    onClose();
-  }, [onClose, reopen]);
+    onCancel();
+  }, [onCancel, reopen]);
   const handleCreate = useCallback(() => {
     void form.submit(addInstance).then((providerId) => {
       if (providerId !== null) {
@@ -70,39 +71,6 @@ export function InstanceSheet({
       return providerId;
     });
   }, [addInstance, form, onCreated, reopen]);
-
-  const header = useMemo<SheetHeader>(
-    () => ({
-      title: t("settings.providers.instance.duplicateProvider"),
-      back: frame.returns
-        ? {
-            onPress: close,
-            accessibilityLabel: t("settings.providers.detail.backToProviders"),
-          }
-        : undefined,
-    }),
-    [frame.returns, close, t],
-  );
-  const footer = useMemo(
-    () => (
-      <View style={styles.footer}>
-        <Button style={styles.footerButton} variant="secondary" onPress={close}>
-          {t("common.actions.cancel")}
-        </Button>
-        <Button
-          style={styles.footerButton}
-          variant="default"
-          onPress={handleCreate}
-          disabled={!canCreate}
-          loading={creating}
-          testID="instance-create"
-        >
-          {t("settings.providers.instance.create")}
-        </Button>
-      </View>
-    ),
-    [canCreate, creating, close, handleCreate, t],
-  );
 
   const options = useMemo(
     () =>
@@ -128,6 +96,80 @@ export function InstanceSheet({
     [serverId],
   );
 
+  const body = (
+    <SettingsCard key={opening}>
+      <SettingsRow label={t("settings.providers.instance.base")}>
+        <SelectField
+          field={false}
+          label={t("settings.providers.instance.base")}
+          value={baseId}
+          selectedDisplay={selectedDisplay}
+          options={options}
+          onChange={form.setBase}
+          placeholder={t("settings.providers.loading")}
+          emptyText={t("providerCatalog.noProviders")}
+          triggerLeading={baseIcon}
+          renderOption={renderOption}
+          searchable={false}
+        />
+      </SettingsRow>
+      <SettingsInput
+        label={t("settings.providers.instance.name")}
+        placeholder={t("settings.providers.instance.namePlaceholder")}
+        initialValue=""
+        onChangeText={form.setName}
+        onSubmitEditing={handleCreate}
+      />
+      <SettingsSwitch
+        label={t("settings.providers.instance.separateFolder")}
+        hint={t("settings.providers.instance.separateFolderHint")}
+        value={instanceDir}
+        onValueChange={form.setInstanceDir}
+      />
+    </SettingsCard>
+  );
+  const footer = (
+    <FormFooter
+      submitLabel={t("settings.providers.instance.create")}
+      onCancel={cancel}
+      onSubmit={handleCreate}
+      canSubmit={canCreate}
+      submitting={creating}
+      submitTestID="instance-create"
+    />
+  );
+  return { body, footer, reset: reopen, cancel };
+}
+
+/** Makes another instance of a registered provider, with its own name, settings and sign-in. */
+export function InstanceSheet({
+  serverId,
+  visible,
+  initialBaseId,
+  onClose,
+  onCreated,
+  frame = OVERLAY_SHEET_FRAME,
+}: InstanceSheetProps) {
+  const { t } = useTranslation();
+  const {
+    body,
+    footer,
+    cancel: close,
+  } = useDuplicateForm({ serverId, initialBaseId, onCancel: onClose, onCreated });
+
+  const header = useMemo<SheetHeader>(
+    () => ({
+      title: t("settings.providers.instance.duplicateProvider"),
+      back: frame.returns
+        ? {
+            onPress: close,
+            accessibilityLabel: t("settings.providers.detail.backToProviders"),
+          }
+        : undefined,
+    }),
+    [frame.returns, close, t],
+  );
+
   return (
     <AdaptiveModalSheet
       header={header}
@@ -140,36 +182,7 @@ export function InstanceSheet({
       snapPoints={frame.snapPoints}
       testID="provider-instance-sheet"
     >
-      <SettingsCard key={opening}>
-        <SettingsRow label={t("settings.providers.instance.base")}>
-          <SelectField
-            field={false}
-            label={t("settings.providers.instance.base")}
-            value={baseId}
-            selectedDisplay={selectedDisplay}
-            options={options}
-            onChange={form.setBase}
-            placeholder={t("settings.providers.loading")}
-            emptyText={t("providerCatalog.noProviders")}
-            triggerLeading={baseIcon}
-            renderOption={renderOption}
-            searchable={false}
-          />
-        </SettingsRow>
-        <SettingsInput
-          label={t("settings.providers.instance.name")}
-          placeholder={t("settings.providers.instance.namePlaceholder")}
-          initialValue=""
-          onChangeText={form.setName}
-          onSubmitEditing={handleCreate}
-        />
-        <SettingsSwitch
-          label={t("settings.providers.instance.separateFolder")}
-          hint={t("settings.providers.instance.separateFolderHint")}
-          value={instanceDir}
-          onValueChange={form.setInstanceDir}
-        />
-      </SettingsCard>
+      {body}
     </AdaptiveModalSheet>
   );
 }
@@ -196,14 +209,3 @@ function BaseOption({
     />
   );
 }
-
-const styles = StyleSheet.create((theme) => ({
-  footer: {
-    flex: 1,
-    flexDirection: "row",
-    gap: theme.spacing[3],
-  },
-  footerButton: {
-    flex: 1,
-  },
-}));

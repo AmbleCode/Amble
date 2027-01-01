@@ -49,15 +49,11 @@ runStartup(
       },
     },
     {
-      name: "device-identity",
+      // Recent issues was removed in 0.2.10; drop the history it stored on this device.
+      name: "retired-error-history",
       run: () => {
-        const {
-          setErrorHistoryDeviceIdentity,
-        } = require("./src/features/diagnostics/error-history/record");
-        const { getOrCreateClientId } = require("./src/utils/client-id");
-        void getOrCreateClientId().then((clientId: string) =>
-          setErrorHistoryDeviceIdentity({ clientId }),
-        );
+        const storage = require("./src/storage/legacy-key-storage").default;
+        void storage.removeItem("amble-error-history-v1").catch(() => {});
       },
     },
     {

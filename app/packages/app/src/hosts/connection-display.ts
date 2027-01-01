@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { localAddressKind, type LocalAddressKind } from "@/hosts/local-address";
 import type { ActiveConnection } from "@/runtime/host-runtime";
 import type { HostConnection, HostProfile } from "@/types/host-connection";
 
@@ -10,7 +11,8 @@ export type HostConnectionDetailKind =
   | HostConnectionKind
   | "localSocket"
   | "localPipe"
-  | "localhost";
+  | "localhost"
+  | LocalAddressKind;
 
 /** Plain "Local" says it all, so it is the only compact kind without an address. */
 export type CompactConnectionFacet =
@@ -117,6 +119,12 @@ function sameDisplay(
   return { compact: { kind, endpoint }, detail: { kind, endpoint } };
 }
 
+// Amble's own pipes and sockets have no address worth showing: the kind says which one it is.
+function describeLocal(path: string, chosen: DetailConnectionFacet): HostConnectionDisplay {
+  const kind = localAddressKind(path);
+  return { compact: { kind: "local" }, detail: kind ? { kind, endpoint: "" } : chosen };
+}
+
 function describeTcp(endpoint: string, isLocalHost: boolean): HostConnectionDisplay {
   const formatted = formatConnectionEndpoint(endpoint);
   if (isLocalHost && isLoopbackEndpoint(endpoint)) {
@@ -174,15 +182,15 @@ function routeOfActiveConnection(connection: ActiveConnection): Route {
 function describeRoute(route: Route, options: DescribeConnectionOptions): HostConnectionDisplay {
   switch (route.type) {
     case "directSocket":
-      return {
-        compact: { kind: "local" },
-        detail: { kind: "localSocket", endpoint: shortenSocketPath(route.path) },
-      };
+      return describeLocal(route.path, {
+        kind: "localSocket",
+        endpoint: shortenSocketPath(route.path),
+      });
     case "directPipe":
-      return {
-        compact: { kind: "local" },
-        detail: { kind: "localPipe", endpoint: shortenPipeName(route.path) },
-      };
+      return describeLocal(route.path, {
+        kind: "localPipe",
+        endpoint: shortenPipeName(route.path),
+      });
     case "directTcp":
       return describeTcp(route.endpoint, options.isLocalHost === true);
     case "relay":

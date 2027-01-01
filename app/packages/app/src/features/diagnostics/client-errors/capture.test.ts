@@ -1,8 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  getErrorHistoryEntries,
-  useErrorHistoryStore,
-} from "@/features/diagnostics/error-history/store";
 import { installGlobalClientErrorCapture } from "./capture";
 import { getClientErrorEntries, useClientErrorStore } from "./store";
 
@@ -10,7 +6,6 @@ let teardown: (() => void) | null = null;
 
 beforeEach(() => {
   useClientErrorStore.getState().clear();
-  useErrorHistoryStore.getState().clearAll();
 });
 
 afterEach(() => {
@@ -40,48 +35,6 @@ describe("global client error capture", () => {
       "CLIENT_UNHANDLED_REJECTION",
     ]);
     expect(entries[1]?.message).toBe("rejected");
-  });
-
-  it("persists the failure message and platform with the recorded code", async () => {
-    const listeners = new Map<string, (event: unknown) => void>();
-    teardown = installGlobalClientErrorCapture({
-      addEventListener: (type, listener) => {
-        listeners.set(type, listener);
-      },
-      removeEventListener: (type) => {
-        listeners.delete(type);
-      },
-    });
-
-    listeners.get("error")?.({ error: new Error("socket exploded") });
-    await vi.waitFor(() => expect(getErrorHistoryEntries()).toHaveLength(1));
-
-    const entry = getErrorHistoryEntries()[0];
-    expect(entry?.code).toBe("CLIENT_UNHANDLED_ERROR");
-    expect(entry?.context.source).toBe("global");
-    expect(entry?.context.platform).toEqual(expect.any(String));
-    expect(entry?.context.message).toContain("socket exploded");
-  });
-
-  it("keeps the persisted message free of secrets and urls", async () => {
-    const listeners = new Map<string, (event: unknown) => void>();
-    teardown = installGlobalClientErrorCapture({
-      addEventListener: (type, listener) => {
-        listeners.set(type, listener);
-      },
-      removeEventListener: (type) => {
-        listeners.delete(type);
-      },
-    });
-
-    listeners.get("error")?.({
-      message: "request to https://example.com/hook?token=abc123 failed",
-    });
-    await vi.waitFor(() => expect(getErrorHistoryEntries()).toHaveLength(1));
-
-    const message = getErrorHistoryEntries()[0]?.context.message ?? "";
-    expect(message).not.toContain("abc123");
-    expect(message).not.toContain("https://example.com/hook");
   });
 
   it("wraps a native global handler and preserves the previous handler", async () => {

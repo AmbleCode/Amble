@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { SettingsRow } from "@/components/settings";
+import { localAddressKind, replaceLocalAddresses } from "@/hosts/local-address";
 import { isHostAccessEnded } from "@/runtime/host-access-ended";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { repairHostConnection, type HostRepairOutcome } from "@/screens/settings/host-repair";
@@ -21,17 +22,21 @@ import { runConnectionCheck } from "./run";
 
 interface CheckedRoute {
   id: string;
-  label: string;
+  connection: HostConnection;
   report: ConnectionReport;
 }
 
-function routeLabel(connection: HostConnection): string {
+function routeLabel(t: TFunction, connection: HostConnection): string {
   if (connection.type === "relay") return connection.relayEndpoint;
   if (connection.type === "directTcp") return connection.endpoint;
   if (connection.type === "remoteSsh") return connection.host;
-  return connection.type === "directSocket" || connection.type === "directPipe"
-    ? connection.path
-    : connection.id;
+  if (connection.type !== "directSocket" && connection.type !== "directPipe") return connection.id;
+  const kind = localAddressKind(connection.path);
+  return kind ? t(`settings.host.connectionKinds.${kind}`) : connection.path;
+}
+
+function readableError(t: TFunction, message: string): string {
+  return replaceLocalAddresses(message, (kind) => t(`settings.host.connectionKinds.${kind}`));
 }
 
 function StageRow({ label, result }: { label: string; result: StageResult }) {
@@ -40,9 +45,8 @@ function StageRow({ label, result }: { label: string; result: StageResult }) {
     return <SettingsRow label={label} hint={t(`connectionCheck.status.${result.status}`)} />;
   }
   const problem = t(`connectionCheck.problem.${result.problem}`);
-  return (
-    <SettingsRow label={label} error={result.detail ? `${problem} (${result.detail})` : problem} />
-  );
+  const detail = result.detail ? readableError(t, result.detail) : null;
+  return <SettingsRow label={label} error={detail ? `${problem} (${detail})` : problem} />;
 }
 
 function connectedSummary(t: TFunction, outcome: HostRepairOutcome): string {
@@ -75,7 +79,10 @@ function summaryMessage(
   },
 ): { text: string; failed: boolean } {
   if (input.error) {
-    return { text: t("settings.host.daemon.repair.error", { message: input.error }), failed: true };
+    return {
+      text: t("settings.host.daemon.repair.error", { message: readableError(t, input.error) }),
+      failed: true,
+    };
   }
   if (input.phase === "checking") {
     return { text: t("connectionCheck.checking"), failed: false };
@@ -164,7 +171,7 @@ export function ConnectionCheckCard({ host }: { host: HostProfile }) {
                   const connection = previousRoutes[index];
                   return {
                     id: connection.id,
-                    label: routeLabel(connection),
+                    connection,
                     report,
                   };
                 }),
@@ -194,7 +201,7 @@ export function ConnectionCheckCard({ host }: { host: HostProfile }) {
             const connection = previousRoutes[index];
             return {
               id: connection.id,
-              label: routeLabel(connection),
+              connection,
               report,
             };
           }),
@@ -227,7 +234,7 @@ export function ConnectionCheckCard({ host }: { host: HostProfile }) {
       />
       {routes.map((route) => (
         <View key={route.id}>
-          <SettingsRow label={route.label} />
+          <SettingsRow label={routeLabel(t, route.connection)} />
           {CHECK_STAGES.map((stage) => (
             <StageRow
               key={stage}

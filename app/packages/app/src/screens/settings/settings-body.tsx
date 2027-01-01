@@ -53,9 +53,7 @@ import { formatVersionWithPrefix } from "@/desktop/updates/desktop-updates";
 import { resolveAppVersion } from "@/utils/app-version";
 import { openChangelog } from "@/changelog";
 import { useAppDiagnosticStore } from "@/diagnostics/store";
-import { useToast } from "@/contexts/toast-context";
 import { TwoMachineAcceptancePanel } from "@/features/verification/two-machine-acceptance";
-import { ErrorHistorySection, type DeviceErrorEntry } from "@/features/diagnostics/error-history";
 import { LegalSection } from "@/features/account-billing/legal";
 import { AccountListSyncSetting } from "@/features/account-billing/account-list-sync";
 import { NotificationSettings } from "@/features/navigation/notifications";
@@ -441,7 +439,6 @@ function DiagnosticsSection({
   handlePlaybackTest,
 }: DiagnosticsSectionProps) {
   const { t } = useTranslation();
-  const toast = useToast();
   const openAppDiagnostic = useAppDiagnosticStore((state) => state.open);
   const [acceptanceOpen, setAcceptanceOpen] = useState(false);
   const openAcceptance = useCallback(() => setAcceptanceOpen(true), []);
@@ -449,18 +446,6 @@ function DiagnosticsSection({
   const handlePlayPress = useCallback(() => {
     void handlePlaybackTest();
   }, [handlePlaybackTest]);
-  const handleErrorFollowUp = useCallback(
-    (_entry: DeviceErrorEntry, action: "retry" | "regrant" | "restart") => {
-      if (action === "regrant") {
-        toast.show(t("settings.diagnostics.errorHistory.followUpRegrant"));
-      } else if (action === "restart") {
-        toast.show(t("settings.diagnostics.errorHistory.followUpRestart"));
-      } else {
-        toast.show(t("settings.diagnostics.errorHistory.followUpRetry"));
-      }
-    },
-    [t, toast],
-  );
   return (
     <>
       <SettingsSection title={t("settings.diagnostics.title")}>
@@ -518,7 +503,6 @@ function DiagnosticsSection({
       {acceptanceOpen && primaryServerId ? (
         <TwoMachineAcceptancePanel primaryServerId={primaryServerId} onClose={closeAcceptance} />
       ) : null}
-      <ErrorHistorySection onFollowUp={handleErrorFollowUp} />
     </>
   );
 }

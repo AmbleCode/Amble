@@ -1,4 +1,3 @@
-import { recordDeviceError } from "@/features/diagnostics/error-history/record";
 import { connectionFailureCode } from "@/utils/connection-failure";
 import { directRequestFailureMessage, pairingErrorMessage } from "@/utils/pairing-error";
 
@@ -55,6 +54,5 @@ export function pairingFailure(failure: unknown): string {
   // from the message text before falling back to the generic denial.
   const bounded = PAIRING_FAILURE_CODES.has(message) ? message : connectionFailureCode(message);
   const code = bounded && PAIRING_FAILURE_CODES.has(bounded) ? bounded : "OWNER_INVITATION_DENIED";
-  recordDeviceError({ code });
   return pairingFailureMessage(code);
 }

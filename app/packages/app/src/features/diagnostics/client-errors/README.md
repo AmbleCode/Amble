@@ -22,18 +22,11 @@ Sources and their owners:
   connection failure once per failure code using only the bounded code and its
   plain-language sentence; raw transport text is never retained.
 
-Global captures also record into the durable error history with `source`, `platform` and the
-bounded failure message as context. Without it a persisted `CLIENT_UNHANDLED_ERROR` is a code
-with no cause, and the in-memory list that holds the real message does not survive a reload.
-`store.ts`'s `resolveClientErrorMessage` is shared by both paths so the two records describe the
-same failure. The history store bounds each context value and strips URL/token shapes; the
-`connection` emitter already attaches context this way.
-
 Native fatal errors synchronously emit at most twelve numeric Hermes bundle locations
 under `AmbleNativeFatal` before delegating to the existing handler. The location parser
 never emits the error message, symbols, URLs or local paths, and bounds stack parsing.
 This provides source-map coordinates even when native error reporting terminates before
-asynchronous history storage completes. It does not intercept or suppress native failures.
+anything else is recorded. It does not intercept or suppress native failures.
 
 Codes are client-local strings, not the legacy protocol catalog: `CLIENT_UNHANDLED_ERROR`,
 `CLIENT_UNHANDLED_REJECTION`, `CLIENT_FATAL_ERROR`, `CLIENT_PLUGIN_SURFACE_FAILED`, or a

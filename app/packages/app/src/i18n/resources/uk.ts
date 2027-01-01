@@ -1,6 +1,7 @@
 import { computerUseAmbleResources } from "./computer-use-amble";
 import { fileSearchResources } from "./file-search";
 import { heldQueueResources } from "./held-queue";
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
@@ -297,6 +298,7 @@ const ukBase = {
   setupWalkthrough: setupWalkthroughResources["uk"],
   botsActions: botsActionsResources["uk"],
   // Amble: Ukrainian MCP Server text is not translated yet; it shows the English text until it is.
+  hostedConnector: hostedConnector.uk,
   mcpServer: mcpServer.uk,
   tunnels: {
     unavailable: "Unavailable",
@@ -3379,7 +3381,7 @@ const ukBase = {
     waysToConnect: "Способи підключення",
     addDevice: {
       title: "Додати пристрій",
-      hint: "Виберіть повний доступ або лише спільні застосунки та надішліть запрошення.",
+      hint: "Виберіть, що йому можна, і надішліть запрошення.",
     },
     docs: "Документація",
     docsAccessibility: "Відкрити документацію про підключення",
@@ -5205,8 +5207,6 @@ const ukBase = {
             "Вимикає сповіщення про активність на цьому пристрої. Оновлення, помилки й запити дозволів залишаються видимими в Amble.",
         },
       },
-      scopeHint:
-        "Виберіть, що може відволікати вас на цьому пристрої. Інші пристрої зберігають власні налаштування.",
       info: "Сповіщення розмови не надходять, поки її відкрито й вона у фокусі. Дозволи системних сповіщень усе одно діють.",
       sound: {
         title: "Звук і перевірка",
@@ -5238,8 +5238,6 @@ const ukBase = {
       },
       digest: {
         title: "Підсумки завершення",
-        scopeHint:
-          "На цьому пристрої звичайні повідомлення про завершену роботу об’єднуються. Інші пристрої зберігають власні налаштування.",
         enabled: {
           label: "Групувати завершену роботу",
           hint: "Об’єднує сповіщення про завершення агентів в один підсумок. Запити дозволів, помилки й повідомлення терміналів, що потребують уваги, завжди надходять одразу.",
@@ -5376,9 +5374,6 @@ const ukBase = {
         localHint: "Цей комп’ютер і прямі з’єднання. Типово: 2 години.",
         relay: "Час бездіяльності через ретранслятор",
         relayHint: "З’єднання через ретранслятор. Типово: 30 хвилин.",
-        compatibility: "Сумісність пристроїв перегляду",
-        olderViewers:
-          "Старіші пристрої перегляду можуть мати коротший власний ліміт. Комп’ютер використовує ці налаштування для очищення; наявні сполучення зберігаються.",
         never: "Ніколи",
         minutes: "{{count}} хвилин",
         hours_one: "{{count}} година",
@@ -5517,87 +5512,6 @@ const ukBase = {
           client: "Клієнт",
           desktop: "Застосунок для комп'ютера",
         },
-      },
-      errorHistory: {
-        quickUnresolvedCount: "Невирішені ({{count}})",
-        quickAllCount: "Усі проблеми ({{count}})",
-        title: "Історія помилок",
-        rowTitle: "Історія помилок за пристроями",
-        rowHint: "Помилки сполучення, збірок, попереднього перегляду, дозволів і самого застосунку",
-        emptyHint: "Помилок ще не записано. Проблеми з’являтимуться тут із часом і кодом.",
-        open: "Переглянути",
-        summary: "Записів: {{count}}, пристроїв: {{devices}}",
-        latest: "Остання: {{code}} о {{time}}",
-        deviceHint: "{{device}} · {{kind}} · записів: {{count}}",
-        entryMeta: "{{severity}} · {{state}} · {{time}}",
-        copied: "Подробиці помилки скопійовано",
-        copiedAll: "Історію помилок скопійовано",
-        copyFailed: "Не вдалося скопіювати історію помилок",
-        copyAll: "Скопіювати без конфіденційних даних",
-        clearDeviceLabel: "Очистити",
-        clearDevice: "Очистити історію помилок для {{device}}",
-        clearAll: "Очистити історію помилок",
-        filterAll: "Усі",
-        filterDevice: "Пристрій",
-        filterCode: "Код",
-        filterResolution: "Статус",
-        filterDate: "Дата",
-        severity: {
-          info: "Інформація",
-          warning: "Попередження",
-          error: "Помилка",
-          fatal: "Критична",
-        },
-        resolution: {
-          all: "Усі",
-          open: "Відкрито",
-          retrying: "Повторна спроба",
-          resolved: "Вирішено",
-          dismissed: "Відхилено",
-          superseded: "Замінено новішим",
-        },
-        range: {
-          all: "За весь час",
-          "24h": "За останні 24 години",
-          "7d": "За останні 7 днів",
-          "30d": "За останні 30 днів",
-        },
-        action: {
-          retry: "Повторити",
-          regrant: "Надати доступ знову",
-          restart: "Перезапустити",
-          copy: "Копіювати",
-          resolve: "Позначити вирішеним",
-          dismiss: "Закрити",
-          reopen: "Відкрити знову",
-        },
-        followUpRetry: "Повторіть дію, яка завершилася помилкою.",
-        followUpRegrant: "Знову надайте доступ у розділі «Пристрої та доступ».",
-        followUpRestart: "Перезапустіть застосунок або службу, де сталася помилка.",
-        recentTitle: "Останні проблеми",
-        recentSubtitle: "Переглядайте й усувайте проблеми зі з’єднанням і доступом.",
-        quickAll: "Усі проблеми",
-        quickUnresolved: "Невирішені",
-        localSource: "Записано на цьому пристрої. Amble не збирає журнали з інших комп’ютерів.",
-        scopedSource: "Показано лише проблеми ваших спільних застосунків.",
-        whatToDoNext: "Що робити далі",
-        technicalDetails: "Технічні відомості",
-        techCode: "Код",
-        techLocalTime: "Місцевий час",
-        techReview: "Перегляньте ці відомості, перш ніж ділитися ними.",
-        copyDetails: "Скопіювати відомості без конфіденційних даних",
-        filtersToggle: "Фільтри",
-        showAll: "Показати всі проблеми: {{count}}",
-        occurrences: "Збережених випадків: {{count}}",
-        historyTitle: "Історія випадків",
-        historyHint:
-          "Збережені випадки, починаючи з найновіших. Старі записи можуть уже не зберігатися.",
-        moreOccurrences: "Показати інші випадки",
-        techSession: "Сеанс",
-        techTransport: "З’єднання",
-        howRetry: "Як повторити спробу",
-        howRegrant: "Як підключитися знову",
-        howRestart: "Як перезапустити",
       },
     },
     about: {
@@ -6715,6 +6629,26 @@ const ukBase = {
       loading: "Завантаження...",
       addErrorTitle: "Не вдалося додати провайдера",
       updateErrorTitle: "Не вдалося оновити провайдера",
+      addKind: {
+        providersTab: "Провайдери",
+        registry: "З реєстру",
+        registryHint: "Агенти для коду та хмарні агенти",
+        duplicate: "Копія провайдера",
+        duplicateHint: "Власна назва й налаштування, напр. другий акаунт",
+        localModels: "Локальні моделі",
+        customCommand: "Власна команда",
+        customCommandHint: "Будь-який агент із підтримкою ACP",
+      },
+      customCommand: {
+        namePlaceholder: "Мій агент",
+        commandHint: "Запускає агента з підтримкою ACP",
+        problems: {
+          unclosedQuote: "Закрийте лапки",
+          emptyArgument: "Приберіть порожні лапки",
+          homePath: "Вкажіть повний шлях. ~ не розгортається",
+          assignment: "Почніть із програми, а не з NAME=value",
+        },
+      },
       instance: {
         copiesTitle: "Копії провайдерів",
         saveField: "Зберегти {{label}}",
@@ -8024,26 +7958,7 @@ const ukBase = {
   },
   localApps: {
     title: "Віддалений робочий стіл",
-    open: "Відкрити застосунок",
-    start: "Запустити застосунок",
-    actionFor: "{{action}}: {{name}}",
-    openInStudio: "Відкрити в Studio",
-    unavailableProject: "Цей проєкт зараз недоступний на цьому комп’ютері.",
-    empty: "У цьому проєкті ще немає застосунку для попереднього перегляду.",
-    setUp: "Налаштувати команди запуску",
-    nativeNote:
-      "Настільні застосунки відкриваються у власних вікнах. Amble не може вивести вже запущений застосунок на передній план.",
-    showDesktop: "Показати робочий стіл і збережені застосунки",
     backToApps: "Повернутися до віддаленого робочого столу",
-    status: {
-      unavailable: "Недоступно",
-      stopped: "Зупинено",
-      running: "Працює у власному вікні",
-      ready: "Готово",
-      checking: "Перевірка готовності",
-      notReady: "Працює, але не готовий",
-      private: "Відкриває приватний перегляд",
-    },
     chooseHost: {
       message: "Виберіть комп’ютер для перегляду.",
       action: "Вибрати комп’ютер",

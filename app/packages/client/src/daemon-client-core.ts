@@ -7027,6 +7027,8 @@ export class DaemonClientCore extends AmbleClientHost {
         requestId,
         message: { type: "list_managed_worktrees_request" },
         responseType: "list_managed_worktrees_response",
+        // The host asks Git about every worktree, which can outlast the default timeout.
+        timeout: 180_000,
       });
     if (payload.error) {
       throw new Error(payload.error);
@@ -9723,6 +9725,9 @@ export class DaemonClientCore extends AmbleClientHost {
     } finally {
       this.endTraceSection(parseTraceOpen);
     }
+
+    // Owner routing reads this admission refusal itself; it is not a session message.
+    if ((parsedJson as { type?: unknown } | null)?.type === "lyre.identity.denied") return;
 
     const validationTrace = this.beginTraceSection("paseo.ws.validate");
     let parsed: OutboundValidationResult;

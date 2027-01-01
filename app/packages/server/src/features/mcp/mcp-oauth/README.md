@@ -20,6 +20,11 @@ in its own browser and receives the code on a loopback listener.
   there is no second address to try. Discovered endpoints are checked
   again; authorization metadata must name the issuer it was fetched from, and
   protected-resource metadata must name the server URL or it is ignored.
+- **Private addresses.** A saved server address that is http, a local name, or on this
+  computer or network fails with `MCP_OAUTH_PRIVATE_ADDRESS`. The client warns once and starts
+  again with `allowPrivateAddress`. That relaxes the rules for that one origin only, including
+  token refresh; redirects and metadata pointing anywhere else inward stay refused, and so do
+  link-local, cloud metadata, multicast and reserved addresses.
 - **Client.** Amble registers as a public client. When the server lists its token endpoint
   authentication methods without `none`, it registers for `client_secret_post`, or
   `client_secret_basic` when that is all the server lists; a missing secret fails registration

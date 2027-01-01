@@ -180,6 +180,7 @@ export const frDelta = {
           japanese: "Japonais",
           portuguese: "Portugais",
           chinese: "Chinois",
+          german: "Allemand",
         },
         addonHint:
           "Un rendu naturel avec le module de prononciation. Sans lui, Amble lit le texte en alphabet latin avec une prononciation anglaise et ne peut pas lire l'écriture hindi.",

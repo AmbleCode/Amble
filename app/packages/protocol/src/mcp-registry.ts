@@ -189,6 +189,11 @@ export const McpOauthManageRequestSchema = z.object({
   /** Only for an authorization server without dynamic registration. */
   clientId: z.string().min(1).max(500).optional(),
   clientSecret: z.string().min(1).max(2000).optional(),
+  /**
+   * The owner accepted the warning for a server address that is private, local or http. Send it
+   * only after a start answered `MCP_OAUTH_PRIVATE_ADDRESS`.
+   */
+  allowPrivateAddress: z.boolean().optional(),
 });
 
 export const McpOauthManageResponseSchema = z.object({

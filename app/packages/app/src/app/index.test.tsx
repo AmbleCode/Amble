@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import React from "react";
-import { cleanup, render } from "@testing-library/react";
+import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import Index from "./index";
 
@@ -9,6 +9,12 @@ const fixture = vi.hoisted(() => ({
   invitation: false,
   starting: false,
   givenUp: false,
+  setup: false,
+  projects: "other" as "pending" | "none" | "other",
+  selection: null as { serverId: string; workspaceId: string } | null,
+}));
+vi.mock("@/features/navigation/start-screen", () => ({
+  useStartProjects: () => fixture.projects,
 }));
 vi.mock("expo-router", () => ({
   usePathname: () => "/",
@@ -21,7 +27,7 @@ vi.mock("./_layout", () => ({
     startupBlocker: { kind: fixture.starting ? "managed-daemon-starting" : "none" },
     hasGivenUpWaitingForHost: fixture.givenUp,
     isWaitingForHost: !fixture.givenUp,
-    isWaitingForSetup: false,
+    isWaitingForSetup: fixture.setup,
   }),
 }));
 vi.mock("@/runtime/host-runtime", () => ({
@@ -33,7 +39,7 @@ vi.mock("@/stores/session-store-hooks", () => ({
   useWorkspaceExists: () => true,
 }));
 vi.mock("@/stores/navigation-active-workspace-store", () => ({
-  useLastWorkspaceSelection: () => null,
+  useLastWorkspaceSelection: () => fixture.selection,
   useIsLastWorkspaceSelectionHydrated: () => true,
 }));
 vi.mock("@/desktop/daemon/desktop-daemon", () => ({ shouldUseDesktopDaemon: () => true }));
@@ -54,6 +60,9 @@ beforeEach(() =>
     invitation: false,
     starting: false,
     givenUp: false,
+    setup: false,
+    projects: "other",
+    selection: null,
   }),
 );
 afterEach(cleanup);
@@ -87,4 +96,39 @@ test("the offer does not cover host startup or error recovery", () => {
   const view = render(<Index />);
   expect(view.getByText("Startup")).toBeTruthy();
   expect(view.queryByTestId("redirect")).toBeNull();
+});
+test("no projects opens the Projects page", () => {
+  fixture.projects = "none";
+  const view = render(<Index />);
+  expect(view.getByTestId("redirect").textContent).toBe("/open-project");
+});
+test("a saved workspace is still restored when no project is listed", () => {
+  fixture.projects = "none";
+  fixture.selection = { serverId: "host", workspaceId: "chat" };
+  const view = render(<Index />);
+  expect(view.getByTestId("redirect").textContent).toBe("/h/host");
+});
+test("links and Welcome come first when no project is listed", () => {
+  fixture.projects = "none";
+  fixture.invitation = true;
+  expect(render(<Index />).getByTestId("redirect").textContent).toBe("/invitation");
+  cleanup();
+  fixture.invitation = false;
+  fixture.hosts = [];
+  fixture.givenUp = true;
+  expect(render(<Index />).getByTestId("redirect").textContent).toBe("/welcome");
+});
+test("waits for the computers to answer, then gives up on the usual start page", () => {
+  vi.useFakeTimers();
+  fixture.projects = "pending";
+  const view = render(<Index />);
+  expect(view.queryByTestId("redirect")).toBeNull();
+  act(() => vi.advanceTimersByTime(3_000));
+  expect(view.getByTestId("redirect").textContent).toBe("/h/host");
+  vi.useRealTimers();
+});
+test("an undecided setup sheet still holds the splash", () => {
+  fixture.projects = "none";
+  fixture.setup = true;
+  expect(render(<Index />).queryByTestId("redirect")).toBeNull();
 });

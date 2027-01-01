@@ -2440,7 +2440,7 @@ function connectionFromSavedOwnerOffer(offer: OwnerConnectionOffer): HostConnect
   };
 }
 // Modified by Amble: automatic local connection follows the isolated product default.
-import { DEFAULT_DAEMON_PORT } from "@getpaseo/protocol/daemon-endpoints";
+import { DEFAULT_DAEMON_PORT, relayRequiresPaidPlan } from "@getpaseo/protocol/daemon-endpoints";
 const LOCALHOST_FALLBACK_ENDPOINT = `localhost:${DEFAULT_DAEMON_PORT}`;
 const DEFAULT_LOCALHOST_BOOTSTRAP_TIMEOUT_MS = 2500;
 const DEFAULT_PASSWORD_SUBMIT_TIMEOUT_MS = 10_000;
@@ -3261,6 +3261,10 @@ export class HostRuntimeStore {
       invitation,
       label,
       enroll: () => ownerClient.enroll(invitation),
+    }).catch(async (error: unknown) => {
+      // The socket only reports that it closed; ask the relay whether the plan is the reason.
+      if (await relayRequiresPaidPlan(offer)) throw new Error("RELAY_PLAN_REQUIRED");
+      throw error;
     });
     // The owner offer carries no security mode, so a strict link's pin is applied here.
     if (offer.minimumSecurityMode === "protected") {

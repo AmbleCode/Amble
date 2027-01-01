@@ -40,26 +40,26 @@ export function ProviderRestore({
       <Text style={styles.text}>
         {t("rewind.provider.warning", {
           defaultValue:
-            "The provider restores the files itself. It can overwrite or delete edits you made later. Amble cannot show what will change first and keeps no recovery copy.",
+            "The provider restores the files itself. It can overwrite or delete edits you made later, including work you have not committed. Amble cannot show what will change first and keeps no recovery copy.",
         })}
       </Text>
       <Button
         size={size}
-        variant="destructive"
-        disabled={busy}
-        onPress={onConfirm}
-        testID="rewind-provider-confirm"
-      >
-        {t("rewind.provider.confirm", { defaultValue: "Overwrite files" })}
-      </Button>
-      <Button
-        size={size}
-        variant="ghost"
+        variant="default"
         disabled={busy}
         onPress={cancel}
         testID="rewind-provider-cancel"
       >
         {t("common.actions.cancel", { defaultValue: "Cancel" })}
+      </Button>
+      <Button
+        size={size}
+        variant="outline"
+        disabled={busy}
+        onPress={onConfirm}
+        testID="rewind-provider-confirm"
+      >
+        {t("rewind.provider.confirm", { defaultValue: "Overwrite files" })}
       </Button>
     </View>
   );

@@ -13,7 +13,6 @@ vi.mock("lucide-react-native/icons/check", async () => ({
 vi.mock("@/features/app-development/app-preview", async () => ({
   MobileDevelopmentIndicator: () => null,
   PreviewErrorCodes: {},
-  PreviewTargetsPanel: () => null,
   cancelPreviewScreenshot: () => null,
   requestPreviewScreenshot: () => null,
   useAppDiagnosis: () => ({}),

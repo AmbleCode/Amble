@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { pluginGallery } from "./plugin-gallery";
 import { publicLinkResources } from "./public-links";
@@ -2247,7 +2248,7 @@ export const en = {
     waysToConnect: "Ways to connect",
     addDevice: {
       title: "Add a device",
-      hint: "Choose Full Access or shared apps only, then send an invitation.",
+      hint: "Choose what it can do, then send an invitation.",
     },
     docs: "Docs",
     docsAccessibility: "Open connectivity documentation",
@@ -2443,7 +2444,7 @@ export const en = {
     },
     incorrectPassword: {
       title: "Incorrect password",
-      description: "The saved password was rejected by this host.",
+      description: "The password is wrong. Check it and try again.",
     },
     updateRequired: {
       title: "Update Amble to connect",
@@ -3821,6 +3822,12 @@ export const en = {
         ssh: "SSH",
         direct: "Direct",
         routed: "Via",
+        localOwner: "Local owner link",
+        localApp: "Local app link",
+      },
+      connectionHints: {
+        localOwner: "Private to your user account",
+        localApp: "Amble's standard local connection",
       },
       connections: {
         title: "Connections",
@@ -4154,6 +4161,26 @@ export const en = {
       loading: "Loading...",
       addErrorTitle: "Unable to add provider",
       updateErrorTitle: "Unable to update provider",
+      addKind: {
+        providersTab: "Providers",
+        registry: "From the registry",
+        registryHint: "Coding agents and hosted agents",
+        duplicate: "Duplicate a provider",
+        duplicateHint: "Own name and settings, e.g. a second account",
+        localModels: "Local models",
+        customCommand: "Custom command",
+        customCommandHint: "Any agent that speaks ACP",
+      },
+      customCommand: {
+        namePlaceholder: "My agent",
+        commandHint: "Starts an agent that speaks ACP",
+        problems: {
+          unclosedQuote: "Close the quote",
+          emptyArgument: "Remove the empty quotes",
+          homePath: "Use the full path. ~ is not expanded",
+          assignment: "Start with the program, not NAME=value",
+        },
+      },
       instance: {
         copiesTitle: "Provider copies",
         saveField: "Save {{label}}",
@@ -4404,6 +4431,7 @@ export const en = {
     noProviders: "No tunnel providers available.",
     retry: "Retry",
   },
+  hostedConnector: hostedConnector.en,
   mcpServer: mcpServer.en,
 
   publicLinks: publicLinkResources.en,
@@ -4425,7 +4453,7 @@ export const en = {
       },
       pairDevice: {
         title: "Pair device",
-        description: "Connect your phone to this daemon",
+        description: "Connect your phone to this computer",
       },
     },
   },

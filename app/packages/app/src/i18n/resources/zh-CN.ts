@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { pluginSettings } from "./plugin-settings";
 import { heldQueueResources } from "./held-queue";
@@ -2216,7 +2217,7 @@ export const zhCN: TranslationResources = {
     waysToConnect: "连接方式",
     addDevice: {
       title: "添加设备",
-      hint: "选择完全访问或仅共享应用，然后发送邀请。",
+      hint: "选择它能做什么，然后发送邀请。",
     },
     docs: "文档",
     docsAccessibility: "打开连接文档",
@@ -2408,7 +2409,7 @@ export const zhCN: TranslationResources = {
     },
     incorrectPassword: {
       title: "密码错误",
-      description: "已保存的密码被此主机拒绝。",
+      description: "密码错误。请检查后重试。",
     },
     updateRequired: {
       title: "更新 Amble 以连接",
@@ -3672,6 +3673,12 @@ export const zhCN: TranslationResources = {
         ssh: "SSH",
         direct: "直连",
         routed: "经由",
+        localOwner: "本地所有者链接",
+        localApp: "本地应用链接",
+      },
+      connectionHints: {
+        localOwner: "仅限你的用户账户",
+        localApp: "Amble 的标准本地连接",
       },
       connections: {
         title: "连接",
@@ -3995,6 +4002,26 @@ export const zhCN: TranslationResources = {
       loading: "正在加载...",
       addErrorTitle: "无法添加提供商",
       updateErrorTitle: "无法更新提供商",
+      addKind: {
+        providersTab: "提供商",
+        registry: "从注册表添加",
+        registryHint: "编程代理和托管代理",
+        duplicate: "复制提供商",
+        duplicateHint: "独立的名称和设置，例如第二个账号",
+        localModels: "本地模型",
+        customCommand: "自定义命令",
+        customCommandHint: "任何支持 ACP 的代理",
+      },
+      customCommand: {
+        namePlaceholder: "我的代理",
+        commandHint: "启动支持 ACP 的代理",
+        problems: {
+          unclosedQuote: "请补全引号",
+          emptyArgument: "请删除空引号",
+          homePath: "请使用完整路径，~ 不会展开",
+          assignment: "请以程序开头，而不是 NAME=value",
+        },
+      },
       instance: {
         copiesTitle: "提供商副本",
         saveField: "保存{{label}}",
@@ -4241,6 +4268,7 @@ export const zhCN: TranslationResources = {
     noProviders: "没有可用的隧道提供程序。",
     retry: "重试",
   },
+  hostedConnector: hostedConnector["zh-CN"],
   mcpServer: mcpServer["zh-CN"],
 
   publicLinks: publicLinkResources["zh-CN"],
@@ -4262,7 +4290,7 @@ export const zhCN: TranslationResources = {
       },
       pairDevice: {
         title: "配对设备",
-        description: "将手机连接到此 daemon",
+        description: "将手机连接到此电脑",
       },
     },
   },
