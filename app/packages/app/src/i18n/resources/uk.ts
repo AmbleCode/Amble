@@ -4951,6 +4951,7 @@ const ukBase = {
       language: "Мова",
       languagePlaceholder: "Автовизначення",
       setBy: "Задано через {{name}}",
+      setByEnvironment: "Задано змінною середовища на цьому комп’ютері",
       unknownProvider: "Оновіть застосунок, щоб налаштувати {{provider}}",
       sites: {
         dictationStt: "Перетворення мовлення на текст",

@@ -184,17 +184,21 @@ import { mergeResources } from "./merge";
 // main. The only removals are the Generative UI strings, the retired "Needs Hermes Agent" hint,
 // settingsTabs.openPermissions and the old label of the active-device notification setting. The
 // nine changed strings are reviewed wording of merged features; no translation was lost.
+// Re-pinned 2026-12-31: error codes were removed from six invitation and shared-app sentences in
+// phoneAudit, in all ten locales. No other served string changed.
+// Re-pinned 2026-12-31: the trigger chooser subtitle was shortened to one sentence in all ten locales.
+// No other served string changed beyond the error codes above.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "46efabc79b0318a6645e4f4df399ddc4e8612f5dd5e66ade5ebe742f3b56713a",
-  en: "16569685336ac99cd5ac02106b502f490ee6fa42c686736a163e4654afa71841",
-  es: "e7209fd895e3328d85e71688630f9a3c91e9a1e6e483d991f36d7195c3ad08ea",
-  fr: "5ab36bfd49b575c4352565dab3d7141902524c25af0b76fb8dd332a6a45e495a",
-  ja: "f58cf49879860b86fb95c5f7ba801492bf8c28528b6159f14a0711a12717cb7b",
-  ko: "50217a323ef7d763c49a0a96f98822665e1c8959cd5357fa04d23ea464734144",
-  "pt-BR": "01c241928a6041d36784e9e0cbde1895ad726091a3267733f4e8a811da602a8f",
-  ru: "9561929dc13726dca59542c8060f050157acb202e34a43356bcbf710a412076b",
-  "zh-CN": "fe0c454900bcdbcaaa5e1ccea6bed207a9e1ecbefc466d44841857d4ad6365d4",
-  uk: "4d19192f2efcc7b9699d08dc1dacae773b8567c3b0b1442470dbe8a3e76be178",
+  ar: "092a034fae48f23a8a640d89024b18d644e8ce7e70d1102c884655c0ede98bde",
+  en: "2c2d9a583fad7a455fe28b11465ad2b01429c913c2d3b20b832d464f36eaca4f",
+  es: "24d8fe965efc7a9262f309f8c657f8ac7890a463033a4949b79845874615edab",
+  fr: "cdb572fae20d8574fbd0f850bcc5c15501bd4638c29cce942bc47f6a4a304e28",
+  ja: "994804f5f8421c5c40965d3ea7cb7904860701f4c3e1b0acd80a3c63e5cd6446",
+  ko: "fd50956828056ebdde61330adfbb6cd8bca5772f6e2f5691715b16128ea9a839",
+  "pt-BR": "51f6aa8c4d757b7d9921ed65d918f19cf4df6d842f2a4e6aefc6216417500da3",
+  ru: "138a32ec5d1198a51281c59ceebcff54ca9dcc2d5af2d592d1eaae51c342a65a",
+  "zh-CN": "c29f3af99e7a3168ee3693d68bb03dc530503cc54c51f8e792f31b7f85fb0952",
+  uk: "a04c9458931e60aaabc496de8da1593d37bc04980a9b6bdde40c6df73e9cedf0",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -219,6 +223,8 @@ const UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY = [
 
 // Amble namespaces added after the snapshot was taken. They are removed before hashing too.
 const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
+  // The voice settings line that stands in for a variable with the old product name.
+  "settings.voice.setByEnvironment",
   // The number of available plugin updates on Explore's Installed tab.
   "settings.explore.installedUpdates",
   // New Settings tab headings are covered by settings-tabs-resources.test.ts.

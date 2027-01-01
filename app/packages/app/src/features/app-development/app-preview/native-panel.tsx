@@ -1666,7 +1666,7 @@ function NativeViewOnlyNote({ target }: { target: NativePreviewTarget | undefine
         Watch preview is view-only. Touch and Digital Crown controls are not available yet.
       </Text>
     );
-  if (target?.platform === "wearos")
+  if (target?.platform === "wearos" && target.viewOnly)
     return (
       <Text style={styles.note}>
         Wear OS preview is view-only. Touch and rotary controls are not available yet.

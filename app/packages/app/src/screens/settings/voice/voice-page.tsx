@@ -13,6 +13,7 @@ import {
   SettingsSection,
 } from "@/components/settings";
 import { Alert } from "@/components/ui/alert";
+import { setByHint } from "./set-by-hint";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/contexts/toast-api-context";
@@ -231,7 +232,7 @@ function FeatureSwitchRow({
     <SettingsRow
       label={label}
       labelAccessory={labelAccessory}
-      hint={envVar ? t("settings.voice.setBy", { name: envVar }) : hint}
+      hint={envVar ? setByHint(t, envVar) : hint}
     >
       <Switch
         value={value}

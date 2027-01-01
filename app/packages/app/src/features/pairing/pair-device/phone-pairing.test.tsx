@@ -1,4 +1,5 @@
 /** @vitest-environment jsdom */
+import { i18n } from "@/i18n/i18next";
 import React, { useCallback } from "react";
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -35,6 +36,8 @@ const fixture = vi.hoisted(() => ({
   cameraPermissions: vi.fn(),
   scan: null as null | ((result: { data: string }) => void),
 }));
+void i18n;
+
 vi.mock("@/hooks/use-is-local-daemon", () => ({ useLocalDaemonServerId: () => fixture.localId }));
 // Method availability follows the device: a camera phone scans QR, a desktop
 // shows nearby through the Electron bridge, and a plain browser gets QR and Link.
@@ -191,7 +194,7 @@ test("own phone pairing prepares a single invitation automatically and shares a 
   expect(view.queryByText("123456")).toBeNull();
   // The remote pairing layout is one view: the QR code and the link, with no method tabs.
   await view.findByText("Verification QR");
-  expect(view.getByText(/Scan this QR code with Amble on your phone/)).toBeTruthy();
+  expect(view.getByText(/Scan with Amble on your phone/)).toBeTruthy();
   expect(view.queryByText("Nearby")).toBeNull();
   expect(view.queryByText("QR code")).toBeNull();
   expect(view.queryByText("Copy pairing link")).toBeNull();
@@ -209,7 +212,7 @@ test("own phone pairing prepares a single invitation automatically and shares a 
     ),
   );
   await view.findByText("Copied");
-  expect(view.getByText(/Treat this pairing link like a password/)).toBeTruthy();
+  expect(view.getByText(/Treat this link like a password/)).toBeTruthy();
   expect(fixture.owner.prepareNearby).toHaveBeenCalledTimes(1);
   expect(fixture.restart).not.toHaveBeenCalled();
 });
@@ -219,7 +222,7 @@ test("local networking is enabled only after the displayed restart action", asyn
     .mockResolvedValueOnce({ ...lan, active: false })
     .mockResolvedValue(lan);
   const view = await showOwn();
-  expect(view.getByText("Enabling pairing restarts this host.")).toBeTruthy();
+  expect(view.getByText("This restarts Amble on this computer.")).toBeTruthy();
   expect(fixture.owner.saveLan).not.toHaveBeenCalled();
   fireEvent.click(view.getByText("Enable local pairing"));
   await view.findByText("Verification QR");

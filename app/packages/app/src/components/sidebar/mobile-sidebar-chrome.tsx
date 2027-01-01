@@ -22,20 +22,16 @@ import {
 import { BlurView } from "expo-blur";
 import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from "expo-glass-effect";
 import type { BottomSheetBackgroundProps } from "@gorhom/bottom-sheet";
-import { router } from "expo-router";
 import ChevronUp from "lucide-react-native/icons/chevron-up";
-import CircleHelp from "lucide-react-native/icons/circle-question-mark";
 import FolderPlus from "lucide-react-native/icons/folder-plus";
 import House from "lucide-react-native/icons/house";
-import Import from "lucide-react-native/icons/import";
 import Plus from "lucide-react-native/icons/plus";
 import Settings from "lucide-react-native/icons/settings";
 import Settings2 from "lucide-react-native/icons/settings-2";
-import UserRound from "lucide-react-native/icons/user-round";
 import X from "lucide-react-native/icons/x";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
-import { MenuItem, MenuLabel, MenuRoot, MenuSubTrigger, MenuSurface } from "@/components/ui/menu";
+import { MenuItem, MenuLabel, MenuRoot, MenuSurface } from "@/components/ui/menu";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import type { Theme } from "@/styles/theme";
@@ -44,9 +40,7 @@ import { useSidebarNavItems } from "@/sidebar-nav";
 import { UsageSidebarItem } from "@/usage/sidebar-item";
 import { useUsageInSidebar } from "@/usage/in-sidebar";
 import { hexColorWithAlpha } from "@/utils/color";
-import { buildSettingsSectionRoute } from "@/utils/host-routes";
 import { SidebarDisplayPreferencesMenu } from "./display-preferences/menu";
-import { SidebarHelpMenuItems } from "./sidebar-help-menu";
 import { RecentProjectsHold } from "./phone/recent-projects-hold";
 import { useSidebarNavActions } from "./use-sidebar-nav-actions";
 import { IconLongPressContext } from "./sidebar-footer-icon-button";
@@ -220,11 +214,15 @@ export function MobileSidebarDock({
   const { reduceMotion, reduceTransparency } = useAccessibilityPreferences();
   // A plugin's popover lands here once the sheet holding its row has gone.
   const anchorRef = useRef<View | null>(null);
+  const entryActions = useMemo(
+    () => ({ ...hosts, onImportSession: handleImportSession }),
+    [handleImportSession, hosts],
+  );
   const entries = useSidebarIconEntries({
     place: "phone",
     anchorRef,
     onBeforeNavigate: closeSidebar,
-    hosts,
+    hosts: entryActions,
   });
   const { ordered, move, reordering, startReordering, stopReordering } = useOrderedEntries(entries);
   const [width, setWidth] = useState(0);
@@ -271,17 +269,6 @@ export function MobileSidebarDock({
   const openMore = useCallback(() => setMoreOpen(true), []);
   const closeMore = useCallback(() => setMoreOpen(false), []);
   const openDisplay = useCallback(() => setDisplayOpen(true), []);
-  const leave = useCallback(
-    (action: () => void) => {
-      closeSidebar();
-      action();
-    },
-    [closeSidebar],
-  );
-  const openAccount = useCallback(
-    () => leave(() => router.push(buildSettingsSectionRoute("account"))),
-    [leave],
-  );
   const sheetBackground = useMemo(
     () =>
       function SidebarMoreBackground(props: BottomSheetBackgroundProps) {
@@ -305,22 +292,12 @@ export function MobileSidebarDock({
       ),
       preferences: <Settings2 size={18} color={muted} />,
       add: <Plus size={18} color={muted} />,
-      importSession: <Import size={18} color={muted} />,
-      account: <UserRound size={18} color={muted} />,
-      help: <CircleHelp size={18} color={muted} />,
       reorder: <ChevronUp size={18} color={muted} />,
     }),
     [closeMore, muted, t, theme.colors.foreground],
   );
   const moreLabel = t("sidebar.mobile.more", { defaultValue: "More" });
-  const helpLabel = t("sidebar.help.trigger");
-  const pages = useMemo(
-    () => [
-      ...overflow.flatMap((entry) => entry.page ?? []),
-      { id: "help", title: helpLabel, content: <SidebarHelpMenuItems /> },
-    ],
-    [helpLabel, overflow],
-  );
+  const pages = useMemo(() => overflow.flatMap((entry) => entry.page ?? []), [overflow]);
   const byKey = new Map(inline.map((entry) => [entry.key, entry]));
   const renderDockIcon = (key: string) => (
     <View key={key} style={styles.dockSlot}>
@@ -411,13 +388,6 @@ export function MobileSidebarDock({
           >
             {t("sidebar.actions.addProject")}
           </MenuItem>
-          <MenuItem
-            testID="sidebar-import-session"
-            leading={controls.importSession}
-            onSelect={handleImportSession}
-          >
-            {t("importSession.title")}
-          </MenuItem>
           {footerItems.map((item) =>
             item.kind === "plugin" &&
             item.visible &&
@@ -431,12 +401,6 @@ export function MobileSidebarDock({
               />
             ) : null,
           )}
-          <MenuItem testID="sidebar-account" leading={controls.account} onSelect={openAccount}>
-            {t("settings.sections.account")}
-          </MenuItem>
-          <MenuSubTrigger id="help" testID="sidebar-help" leading={controls.help}>
-            {helpLabel}
-          </MenuSubTrigger>
           <MenuItem testID="sidebar-reorder" leading={controls.reorder} onSelect={startReordering}>
             {t("quickAccess.reorderIcons")}
           </MenuItem>

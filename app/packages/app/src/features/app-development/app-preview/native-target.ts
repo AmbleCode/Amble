@@ -48,7 +48,7 @@ export function createStartAction(
 }
 
 export function nativeTargetGrant(target: NativePreviewTarget | undefined): "view" | "control" {
-  // Apple Watch takes touch, Crown and side button like any Simulator; a host that cannot
-  // says so with viewOnly. Wear OS stays view-only either way.
-  return target?.platform === "wearos" || target?.viewOnly ? "view" : "control";
+  // A watch takes touch and its crown like any other device; a host that cannot says so
+  // with viewOnly, as hosts before 0.2.10 do for Wear OS.
+  return target?.viewOnly ? "view" : "control";
 }

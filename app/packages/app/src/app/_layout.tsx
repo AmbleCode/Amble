@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { isOwnerPairingLink } from "@/features/mobile-viewer/client-preview/pair-link-intake";
 import { AppLockGate } from "@/features/safety/app-lock";
 import { ChatMediaViewerHost } from "@/features/file-previews/chat-media-viewer";
 import { LiveReplyTracker } from "@/features/mobile-viewer/live-reply";
@@ -899,8 +900,7 @@ function OfferLinkListener() {
     let cancelled = false;
     const handleUrl = async (url: string | null) => {
       if (!url) return;
-      if (!url.includes("#offer=") && !url.includes("#connect=") && !url.startsWith("relay://"))
-        return;
+      if (!isOwnerPairingLink(url)) return;
       // A browser offer is a choice: the invitation landing owns the explicit
       // accept action. Root and unknown paths still reach the same chooser.
       if (isWeb && url.includes("#offer=")) {
