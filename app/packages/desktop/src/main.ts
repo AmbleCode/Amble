@@ -216,6 +216,7 @@ import {
   configureDesktopStorage,
   resolveDesktopProductIdentity,
 } from "./product-identity.js";
+import { moveDesktopProfile } from "./profile-rename.js";
 import { hasAccountReturnDeepLink, isAccountReturnDeepLink } from "./account-deep-link.js";
 import { APP_PRIVILEGED_SCHEME, APP_SCHEME, createAppProtocolHandler } from "./app-scheme.js";
 
@@ -223,11 +224,23 @@ import { APP_PRIVILEGED_SCHEME, APP_SCHEME, createAppProtocolHandler } from "./a
 applyProductEnvAliases();
 const hostDistribution = desktopHostDistribution();
 const isMacStoreHost = hostDistribution.edition === "mac-app-store-host";
-const productIdentity = resolveDesktopProductIdentity({
+const resolvedIdentity = resolveDesktopProductIdentity({
   appDataPath: () => app.getPath("appData"),
   appNameOverride: isMacStoreHost ? undefined : process.env.PASEO_TEST_APP_NAME,
   userDataOverride: isMacStoreHost ? undefined : process.env.PASEO_ELECTRON_USER_DATA_DIR,
 });
+// The App Store build keeps its folder: saved folder permissions point into it by full path.
+const profileMove =
+  resolvedIdentity.previousUserDataPath && !isMacStoreHost
+    ? moveDesktopProfile(resolvedIdentity.previousUserDataPath, resolvedIdentity.userDataPath)
+    : null;
+const productIdentity = {
+  ...resolvedIdentity,
+  userDataPath:
+    profileMove?.userDataPath ??
+    (isMacStoreHost ? resolvedIdentity.previousUserDataPath : null) ??
+    resolvedIdentity.userDataPath,
+};
 const DEV_SERVER_URL = process.env.EXPO_DEV_URL ?? "http://localhost:8081";
 const expectedAppUrl = app.isPackaged ? `${APP_SCHEME}://app` : DEV_SERVER_URL;
 const isTrustedAppWindow = (sender: Electron.WebContents) =>
@@ -505,6 +518,13 @@ log.info("[desktop] app startup", {
   isPackaged: app.isPackaged,
   devWorktreeName,
 });
+if (profileMove && profileMove.outcome !== "already" && profileMove.outcome !== "fresh")
+  log.info("[desktop] profile folder", {
+    outcome: profileMove.outcome,
+    files: profileMove.files,
+    using: profileMove.userDataPath,
+    error: profileMove.error,
+  });
 
 // Allow users to pass Chromium flags via PASEO_ELECTRON_FLAGS for debugging
 // rendering issues (e.g. "--disable-gpu --ozone-platform=x11").
