@@ -89,16 +89,22 @@ phone stores (`storesLiveOn` in that file).
 | Provider ids                                                                    | Sent according to the other side's capability.                                                                                  |
 | App ids (`net.lyrestudio.*`)                                                    | A new id is a new app in the stores.                                                                                            |
 
-## Release notes for 0.2.10
+## Going back to 0.2.9
 
-- **Do not delete `~/.lyre-foundation`.** Even after the move, Amble still uses folders inside it
-  (worktrees, chat folders, provider sign-ins, plugins), and your keys and old data stay there.
-- **Going back to 0.2.9** uses the old folder again. Chats, settings and other changes made in
-  0.2.10 are not in it. In the desktop app, window settings and sign-ins made after upgrading are
-  not carried back either.
-- **Opening a project renames its files.** `paseo.json` or `lyre.json` becomes `amble.json`, and
-  `.paseo/` or `.lyre/` becomes `.amble/`. Git shows this as a change for you to commit. Teammates
-  on 0.2.9 will not find the renamed files.
+The user-facing notes are in `release/notes/0.2.10.md`.
+
+- **Moved home.** 0.2.9 also prefers `~/.amble`, so it uses the moved data. It does not read where
+  the kept folders are: worktrees in the old home are not its own, provider accounts may ask for
+  sign-in again, and plugins installed before the move cannot be updated.
+- **Home not moved.** 0.2.9 uses `~/.lyre-foundation`, the same folder 0.2.10 used.
+- **Desktop profile.** 0.2.9 uses `Lyre Foundation` again. Changes and sign-ins made in 0.2.10 are
+  not carried back.
+- **Project files.** 0.2.9 reads `amble.json` and `.amble/`. Upstream Paseo reads neither.
+
+## The old home stays after the old names go
+
+The `~/.lyre-foundation` fallback in `amble-home.ts` is not part of the 30-day removal. Homes that
+were not moved, and the folders kept inside moved ones, depend on it.
 
 ## Checks
 
