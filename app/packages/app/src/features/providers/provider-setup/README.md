@@ -78,8 +78,8 @@ The optional `onReady` completion saves the caller's selection before Done dismi
 failed saves stay retryable. Incomplete setup dismisses through the existing
 sheet/header **Close** without selecting a provider. Turning a provider off does not launch setup.
 
-`LocalModelHelp` exposes one **Local models** button in agent onboarding and host
-Providers settings. On capable hosts it opens model management, with the optional
+`useLocalModels` is the one way into local models: **Local models** in the **Add provider**
+dialog calls it. On capable hosts it opens model management, with the optional
 five-step guide available inside through **Setup guide**. Older hosts open the guide
 directly. Closing the guide returns to the still-open catalog, preserving its drafts.
 The guide offers Ollama, LM Studio and llama.cpp paths with numbered instructions,
@@ -89,9 +89,8 @@ walkthroughs. `local-model-guide-data.ts` owns the steps;
 image descriptions. Every Amble screenshot retains the full window. LM Studio has
 written vendor instructions only because launch failed on the recording machine.
 
-The current Settings entry is **AI & agents → Providers → Local models**;
-older screenshots show Providers directly in Settings. `agentSoftware` is the
-internal tab key, not its visible label. `AgentSoftwareSection` mounts `LocalModelHelp`.
+The current entry is **AI & agents → Providers → Add provider → Local models**.
+`agentSoftware` is the internal tab key, not its visible label.
 The primary connection route is
 **Add Local Model → Add → Use Model**; llama.cpp uses
 **Connect to a local server → Test Connection**. The selectable/copyable OpenCode
@@ -100,7 +99,7 @@ Navigation stays outside the scrolling content, and each step resets scroll posi
 Links and clipboard actions use the existing helpers. Source timestamps, transforms
 and image hashes are in `assets/README.md` and `assets/provenance.json`.
 
-`LocalModelHelp` takes the host's `serverId`. When that host advertises
+`useLocalModels` takes the host's `serverId`. When that host advertises
 `server_info.features.localModelSetup`, step one also shows an "On this computer"
 checklist from `client.inspectLocalModel(...)`: runner installed, runner running, a
 model downloaded, and the agent step left manual because Amble cannot see an agent's
@@ -190,7 +189,7 @@ owners. The guide still does not install a runner or assert provider readiness.
 ## Connect AI sheet (no entry point since 2026-11-30)
 
 `index.tsx` exports the controlled `ConnectAiSheet` alongside `ProviderSetupSheet`,
-`LocalModelHelp` and `guidedModelSelectionReady`. Its only caller was **Connect AI** in the model
+`useLocalModels` and `guidedModelSelectionReady`. Its only caller was **Connect AI** in the model
 picker, which the owner removed with the picker redesign, so the sheet is not mounted anywhere. See
 the [quick-start facade](../provider-quick-start/README.md). Accounts and setup are reached in
 **Settings > AI & agents > Connections**; the sheet renders only the connection and free-setup

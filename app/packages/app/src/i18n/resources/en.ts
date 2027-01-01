@@ -2245,7 +2245,7 @@ export const en = {
   },
   devices: {
     title: "Devices",
-    waysToConnect: "Ways to connect",
+    waysToConnect: "Add a connection",
     addDevice: {
       title: "Add a device",
       hint: "Choose what it can do, then send an invitation.",

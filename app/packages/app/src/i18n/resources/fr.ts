@@ -2286,7 +2286,7 @@ export const fr: TranslationResources = {
   },
   devices: {
     title: "Appareils",
-    waysToConnect: "Moyens de connexion",
+    waysToConnect: "Ajouter une connexion",
     addDevice: {
       title: "Ajouter un appareil",
       hint: "Choisissez ce qu’il peut faire, puis envoyez une invitation.",

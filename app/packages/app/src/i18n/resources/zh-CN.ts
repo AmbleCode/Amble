@@ -2214,7 +2214,7 @@ export const zhCN: TranslationResources = {
   },
   devices: {
     title: "设备",
-    waysToConnect: "连接方式",
+    waysToConnect: "添加连接",
     addDevice: {
       title: "添加设备",
       hint: "选择它能做什么，然后发送邀请。",
