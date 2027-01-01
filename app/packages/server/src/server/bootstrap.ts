@@ -73,6 +73,7 @@ import {
   createExternalConnectorWellKnownRoutes,
   isPublicConnectorRequest,
 } from "../features/agent-session/bots/external-connector/http.js";
+import { createConnectorLocalAccess } from "../features/agent-session/bots/external-connector/local-listener.js";
 import {
   ExternalConnectorService,
   type ExternalConnectorService as ExternalConnectorServiceType,
@@ -659,6 +660,12 @@ import { terminateWithTreeKill } from "../utils/tree-kill.js";
 import { withTimeout } from "../utils/promise-timeout.js";
 import { isHostnameAllowed, type HostnamesConfig } from "./hostnames.js";
 import {
+  desktopLoopbackOrigins,
+  desktopLoopbackPort,
+  startDesktopLoopback,
+  type DesktopLoopback,
+} from "./desktop-loopback.js";
+import {
   createRequireBearerMiddleware,
   extractHttpBearerToken,
   type DaemonAuthConfig,
@@ -840,6 +847,8 @@ export interface PaseoDaemonConfig {
   /** Test seam: the foundation version that plugin `paseo` requirements are checked against. */
   foundationVersion?: string;
   desktopManaged?: boolean;
+  /** The 127.0.0.1 port beside a desktop host's pipe or socket. Defaults to the daemon port. */
+  desktopLoopbackPort?: number;
   worktreesRoot?: string;
   corsAllowedOrigins: string[];
   allowedHosts?: HostnamesConfig;
@@ -1898,6 +1907,14 @@ async function assembleAmbleDaemon({
     mcpServerRoutes(req, res, next);
   });
 
+  // A desktop host's pipe or socket cannot be forwarded or opened in a browser.
+  const loopbackPort = desktopLoopbackPort({
+    desktopManaged: config.desktopManaged,
+    listenType: listenTarget.type,
+    setting: readAmbleEnv(process.env, "DESKTOP_LOOPBACK"),
+    port: config.desktopLoopbackPort,
+  });
+
   // CORS - credentialed access only for the exact origins this host trusts.
   const fixedAllowedOrigins = [
     // Packaged desktop renderers use the custom paseo:// protocol scheme.
@@ -1910,6 +1927,7 @@ async function assembleAmbleDaemon({
           `http://127.0.0.1:${listenTarget.port}`,
         ]
       : []),
+    ...desktopLoopbackOrigins(loopbackPort),
   ];
   const allowedOrigins = new Set([...config.corsAllowedOrigins, ...fixedAllowedOrigins]);
   daemonConfigStore.onFieldChange("cors.allowedOrigins", (value) => {
@@ -2055,6 +2073,7 @@ async function assembleAmbleDaemon({
   let ownerLan: Awaited<ReturnType<typeof startOwnerLanListener>> | undefined;
   let ownerLanRearm: OwnerLanRearm = { schedule: () => {}, dispose: () => {} };
   let ownerIpcListener: Awaited<ReturnType<typeof startDesktopOwnerIpcListener>> = null;
+  let desktopLoopback: DesktopLoopback | null = null;
   const ownerLanOffer = () =>
     ownerLan?.available()
       ? {
@@ -3427,6 +3446,11 @@ async function assembleAmbleDaemon({
   externalBotsService = new ExternalConnectorService({
     directory: path.join(config.paseoHome, "external-bots"),
     logger,
+    localAccess: createConnectorLocalAccess({
+      service: () => externalBotsService,
+      getDaemonAddress: () => (boundListenTarget?.type === "tcp" ? boundListenTarget : null),
+      logger,
+    }),
     onQuestion: (question) =>
       logger.info(
         { questionId: question.id, botId: question.botId },
@@ -4527,6 +4551,11 @@ async function assembleAmbleDaemon({
     decide: (caller, command) => browserAccess.decide(caller, command),
     listServices: (workspaceId) => privatePreviewScripts.list(workspaceId),
     logger,
+    turnId: (agentId) => {
+      const agent = agentManager.getAgent(agentId);
+      if (agent?.lifecycle !== "running") return null;
+      return agent.activeForegroundTurnId ?? "autonomous";
+    },
   });
   const disconnectAgentPreview = connectAgentPreviewLifecycle(agentPreview, {
     agents: agentManager,
@@ -5524,6 +5553,11 @@ async function assembleAmbleDaemon({
                 restartRecovery: restartRecoveryNotice,
                 webAccess,
                 computerUse,
+                agentPreviewActivity: {
+                  native: agentPreview,
+                  browser: botsLiveBrowser.activity,
+                  listServices: (workspaceId) => privatePreviewScripts.list(workspaceId),
+                },
                 messageReactions,
                 hostMemory,
                 chatArtifacts: chatArtifacts.service,
@@ -6095,6 +6129,12 @@ async function assembleAmbleDaemon({
         });
       }
 
+      desktopLoopback = await startDesktopLoopback({
+        target: httpServer,
+        port: loopbackPort,
+        logger,
+      });
+
       // Start speech service after listening so synchronous Sherpa native
       // model loading doesn't block the server from accepting connections.
       speechService.start();
@@ -6242,6 +6282,8 @@ async function assembleAmbleDaemon({
     await ownerOverlay.close();
     await stopDesktopOwnerIpcListener(ownerIpcListener).catch(() => undefined);
     ownerIpcListener = null;
+    await desktopLoopback?.close().catch(() => undefined);
+    desktopLoopback = null;
     remoteOwner.close();
     previewRtcSessions?.closeAll();
     lanPreviewEndpoint = undefined;

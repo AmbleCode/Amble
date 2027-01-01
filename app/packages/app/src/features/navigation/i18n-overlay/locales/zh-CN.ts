@@ -174,6 +174,7 @@ export const zhCNDelta = {
           japanese: "日语",
           portuguese: "葡萄牙语",
           chinese: "中文",
+          german: "德语",
         },
         addonHint:
           "使用发音附加组件时听起来像母语。没有它时，Amble 会用英语发音朗读拉丁文字，并且无法朗读印地语文字。",

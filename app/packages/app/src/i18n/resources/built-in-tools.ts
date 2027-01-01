@@ -1,7 +1,6 @@
-// Built-in sidebar rows, Git history and code safety warnings, in every supported locale.
+// Built-in footer rows, the branch graph and code safety warnings, in every supported locale.
 export const builtInToolsResources = {
   en: {
-    section: "Sidebar and tabs",
     computer: { title: "CPU, memory and disk", cpu: "CPU", memory: "Memory", disk: "Disk" },
     replyCosts: {
       title: "Reply costs",
@@ -11,14 +10,24 @@ export const builtInToolsResources = {
       untitled: "Untitled chat",
       limitTitle: "Monthly API spending limit",
     },
-    gitHistory: { title: "Git history", off: "Git history is off. Turn it on in Settings." },
+    branchGraph: {
+      title: "Graph",
+      refresh: "Refresh",
+      limit: "Newest {{total}} commits from all branches.",
+      checkout: "Check out commit…",
+      checkoutTitle: "Check out commit {{sha}}?",
+      checkoutMessage:
+        "The project folder switches to this commit and is no longer on a branch. Git stops if uncommitted changes would be overwritten. Create a branch before committing new work.",
+      checkoutConfirm: "Check out",
+      cancel: "Cancel",
+      checkedOut: "Checked out {{sha}}",
+    },
     codeSafety: {
       title: "Code safety warnings",
       hint: "Tells the agent when code it writes looks risky.",
     },
   },
   ar: {
-    section: "الشريط الجانبي وعلامات التبويب",
     computer: {
       title: "المعالج والذاكرة والقرص",
       cpu: "المعالج",
@@ -33,14 +42,24 @@ export const builtInToolsResources = {
       untitled: "محادثة بلا عنوان",
       limitTitle: "حد الإنفاق الشهري لواجهة API",
     },
-    gitHistory: { title: "سجل Git", off: "سجل Git متوقف. شغّله من الإعدادات." },
+    branchGraph: {
+      title: "الرسم البياني",
+      refresh: "تحديث",
+      limit: "أحدث {{total}} إيداع من كل الفروع.",
+      checkout: "الانتقال إلى الإيداع…",
+      checkoutTitle: "الانتقال إلى الإيداع {{sha}}؟",
+      checkoutMessage:
+        "ينتقل مجلد المشروع إلى هذا الإيداع ولا يعود على أي فرع. يتوقف Git إذا كانت التغييرات غير المودعة ستُستبدل. أنشئ فرعًا قبل إيداع عمل جديد.",
+      checkoutConfirm: "انتقال",
+      cancel: "إلغاء",
+      checkedOut: "تم الانتقال إلى {{sha}}",
+    },
     codeSafety: {
       title: "تحذيرات أمان الكود",
       hint: "ينبّه الوكيل عندما يبدو الكود الذي يكتبه خطرًا.",
     },
   },
   es: {
-    section: "Barra lateral y pestañas",
     computer: { title: "CPU, memoria y disco", cpu: "CPU", memory: "Memoria", disk: "Disco" },
     replyCosts: {
       title: "Coste de respuestas",
@@ -50,9 +69,17 @@ export const builtInToolsResources = {
       untitled: "Chat sin título",
       limitTitle: "Límite mensual de gasto en API",
     },
-    gitHistory: {
-      title: "Historial de Git",
-      off: "El historial de Git está desactivado. Actívalo en Ajustes.",
+    branchGraph: {
+      title: "Gráfico",
+      refresh: "Actualizar",
+      limit: "Los {{total}} commits más recientes de todas las ramas.",
+      checkout: "Hacer checkout del commit…",
+      checkoutTitle: "¿Hacer checkout del commit {{sha}}?",
+      checkoutMessage:
+        "La carpeta del proyecto pasa a este commit y deja de estar en una rama. Git se detiene si se sobrescribieran cambios sin confirmar. Crea una rama antes de confirmar trabajo nuevo.",
+      checkoutConfirm: "Hacer checkout",
+      cancel: "Cancelar",
+      checkedOut: "Checkout de {{sha}} hecho",
     },
     codeSafety: {
       title: "Avisos de seguridad del código",
@@ -60,7 +87,6 @@ export const builtInToolsResources = {
     },
   },
   fr: {
-    section: "Barre latérale et onglets",
     computer: { title: "CPU, mémoire et disque", cpu: "CPU", memory: "Mémoire", disk: "Disque" },
     replyCosts: {
       title: "Coût des réponses",
@@ -70,9 +96,17 @@ export const builtInToolsResources = {
       untitled: "Chat sans titre",
       limitTitle: "Limite mensuelle de dépenses API",
     },
-    gitHistory: {
-      title: "Historique Git",
-      off: "L’historique Git est désactivé. Activez-le dans les réglages.",
+    branchGraph: {
+      title: "Graphe",
+      refresh: "Actualiser",
+      limit: "Les {{total}} commits les plus récents de toutes les branches.",
+      checkout: "Extraire le commit…",
+      checkoutTitle: "Extraire le commit {{sha}} ?",
+      checkoutMessage:
+        "Le dossier du projet passe à ce commit et n’est plus sur une branche. Git s’arrête si des changements non validés seraient écrasés. Créez une branche avant de valider du nouveau travail.",
+      checkoutConfirm: "Extraire",
+      cancel: "Annuler",
+      checkedOut: "Commit {{sha}} extrait",
     },
     codeSafety: {
       title: "Alertes de sécurité du code",
@@ -80,7 +114,6 @@ export const builtInToolsResources = {
     },
   },
   ja: {
-    section: "サイドバーとタブ",
     computer: { title: "CPU・メモリ・ディスク", cpu: "CPU", memory: "メモリ", disk: "ディスク" },
     replyCosts: {
       title: "返信のコスト",
@@ -90,14 +123,24 @@ export const builtInToolsResources = {
       untitled: "無題のチャット",
       limitTitle: "API の月間利用額の上限",
     },
-    gitHistory: { title: "Git 履歴", off: "Git 履歴はオフです。設定でオンにできます。" },
+    branchGraph: {
+      title: "グラフ",
+      refresh: "更新",
+      limit: "すべてのブランチの最新コミット {{total}} 件。",
+      checkout: "コミットをチェックアウト…",
+      checkoutTitle: "コミット {{sha}} をチェックアウトしますか？",
+      checkoutMessage:
+        "プロジェクトフォルダーはこのコミットに切り替わり、ブランチから離れます。未コミットの変更が上書きされる場合、Git は中止します。新しい作業をコミットする前にブランチを作成してください。",
+      checkoutConfirm: "チェックアウト",
+      cancel: "キャンセル",
+      checkedOut: "{{sha}} をチェックアウトしました",
+    },
     codeSafety: {
       title: "コード安全性の警告",
       hint: "書いたコードが危険そうなときにエージェントへ知らせます。",
     },
   },
   ko: {
-    section: "사이드바와 탭",
     computer: { title: "CPU, 메모리, 디스크", cpu: "CPU", memory: "메모리", disk: "디스크" },
     replyCosts: {
       title: "답변 비용",
@@ -107,14 +150,24 @@ export const builtInToolsResources = {
       untitled: "제목 없는 채팅",
       limitTitle: "월간 API 지출 한도",
     },
-    gitHistory: { title: "Git 기록", off: "Git 기록이 꺼져 있습니다. 설정에서 켜세요." },
+    branchGraph: {
+      title: "그래프",
+      refresh: "새로고침",
+      limit: "모든 브랜치의 최신 커밋 {{total}}개.",
+      checkout: "커밋 체크아웃…",
+      checkoutTitle: "커밋 {{sha}}을(를) 체크아웃할까요?",
+      checkoutMessage:
+        "프로젝트 폴더가 이 커밋으로 전환되며 더 이상 브랜치에 있지 않습니다. 커밋하지 않은 변경 사항이 덮어써지면 Git이 중단합니다. 새 작업을 커밋하기 전에 브랜치를 만드세요.",
+      checkoutConfirm: "체크아웃",
+      cancel: "취소",
+      checkedOut: "{{sha}} 체크아웃함",
+    },
     codeSafety: {
       title: "코드 안전 경고",
       hint: "에이전트가 작성한 코드가 위험해 보이면 알려줍니다.",
     },
   },
   "pt-BR": {
-    section: "Barra lateral e abas",
     computer: { title: "CPU, memória e disco", cpu: "CPU", memory: "Memória", disk: "Disco" },
     replyCosts: {
       title: "Custo das respostas",
@@ -124,9 +177,17 @@ export const builtInToolsResources = {
       untitled: "Chat sem título",
       limitTitle: "Limite mensal de gastos com API",
     },
-    gitHistory: {
-      title: "Histórico do Git",
-      off: "O histórico do Git está desativado. Ative em Configurações.",
+    branchGraph: {
+      title: "Grafo",
+      refresh: "Atualizar",
+      limit: "Os {{total}} commits mais recentes de todos os branches.",
+      checkout: "Fazer checkout do commit…",
+      checkoutTitle: "Fazer checkout do commit {{sha}}?",
+      checkoutMessage:
+        "A pasta do projeto passa para este commit e deixa de estar em um branch. O Git para se alterações sem commit fossem sobrescritas. Crie um branch antes de fazer commit de um novo trabalho.",
+      checkoutConfirm: "Fazer checkout",
+      cancel: "Cancelar",
+      checkedOut: "Checkout de {{sha}} feito",
     },
     codeSafety: {
       title: "Avisos de segurança do código",
@@ -134,7 +195,6 @@ export const builtInToolsResources = {
     },
   },
   ru: {
-    section: "Боковая панель и вкладки",
     computer: { title: "ЦП, память и диск", cpu: "ЦП", memory: "Память", disk: "Диск" },
     replyCosts: {
       title: "Стоимость ответов",
@@ -144,14 +204,24 @@ export const builtInToolsResources = {
       untitled: "Чат без названия",
       limitTitle: "Месячный лимит расходов на API",
     },
-    gitHistory: { title: "История Git", off: "История Git выключена. Включите её в настройках." },
+    branchGraph: {
+      title: "Граф",
+      refresh: "Обновить",
+      limit: "Последние {{total}} коммитов из всех веток.",
+      checkout: "Переключиться на коммит…",
+      checkoutTitle: "Переключиться на коммит {{sha}}?",
+      checkoutMessage:
+        "Папка проекта переключится на этот коммит и не будет находиться ни в одной ветке. Git остановится, если незакоммиченные изменения были бы перезаписаны. Создайте ветку, прежде чем коммитить новую работу.",
+      checkoutConfirm: "Переключиться",
+      cancel: "Отмена",
+      checkedOut: "Выполнен переход на {{sha}}",
+    },
     codeSafety: {
       title: "Предупреждения о безопасности кода",
       hint: "Сообщает агенту, если написанный им код выглядит опасно.",
     },
   },
   uk: {
-    section: "Бічна панель і вкладки",
     computer: { title: "ЦП, пам’ять і диск", cpu: "ЦП", memory: "Пам’ять", disk: "Диск" },
     replyCosts: {
       title: "Вартість відповідей",
@@ -161,9 +231,17 @@ export const builtInToolsResources = {
       untitled: "Чат без назви",
       limitTitle: "Місячний ліміт витрат на API",
     },
-    gitHistory: {
-      title: "Історія Git",
-      off: "Історію Git вимкнено. Увімкніть її в налаштуваннях.",
+    branchGraph: {
+      title: "Граф",
+      refresh: "Оновити",
+      limit: "Останні {{total}} комітів з усіх гілок.",
+      checkout: "Перейти на коміт…",
+      checkoutTitle: "Перейти на коміт {{sha}}?",
+      checkoutMessage:
+        "Тека проєкту перемкнеться на цей коміт і не буде на жодній гілці. Git зупиниться, якщо незакомічені зміни було б перезаписано. Створіть гілку, перш ніж комітити нову роботу.",
+      checkoutConfirm: "Перейти",
+      cancel: "Скасувати",
+      checkedOut: "Виконано перехід на {{sha}}",
     },
     codeSafety: {
       title: "Попередження про безпеку коду",
@@ -171,7 +249,6 @@ export const builtInToolsResources = {
     },
   },
   "zh-CN": {
-    section: "侧边栏和标签页",
     computer: { title: "CPU、内存和磁盘", cpu: "CPU", memory: "内存", disk: "磁盘" },
     replyCosts: {
       title: "回复费用",
@@ -181,7 +258,18 @@ export const builtInToolsResources = {
       untitled: "未命名对话",
       limitTitle: "每月 API 支出上限",
     },
-    gitHistory: { title: "Git 历史", off: "Git 历史已关闭。可在设置中开启。" },
+    branchGraph: {
+      title: "图谱",
+      refresh: "刷新",
+      limit: "所有分支中最新的 {{total}} 个提交。",
+      checkout: "检出提交…",
+      checkoutTitle: "检出提交 {{sha}}？",
+      checkoutMessage:
+        "项目文件夹将切换到此提交，不再位于任何分支上。如果会覆盖未提交的更改，Git 将停止。提交新工作前请先创建分支。",
+      checkoutConfirm: "检出",
+      cancel: "取消",
+      checkedOut: "已检出 {{sha}}",
+    },
     codeSafety: { title: "代码安全提醒", hint: "当智能体写的代码看起来有风险时提醒它。" },
   },
 };

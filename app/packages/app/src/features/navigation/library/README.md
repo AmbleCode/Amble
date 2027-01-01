@@ -212,13 +212,20 @@ the no-computer state. The desktop download link retains its platform gate;
 an Electron install with no computer offers Settings, where
 the existing Enable local daemon control remains available.
 
-With a computer but no projects, one Add a project button opens the full existing
-folder/clone/create flow. The chat composer appears directly below it when the chosen
+While no computer lists a project, the page shows start tiles in place of the empty
+list and the shortcut cards: Add a project, Import session, Setup providers and, on
+an install with its own computer, Pair device. They are shown only once every saved
+computer has answered, ignore the page's computer filter, and leave once a project
+exists. An app launch with no workspace to restore also opens here in that case
+(2027-01-01 owner request) instead of New chat. The loading screen waits up to three
+seconds for the computers to answer; links, pairing, Welcome and setup are unchanged.
+
+The chat composer appears directly below when the chosen
 computer advertises `ambleChatWorkspaces`. It reuses `NewWorkspaceScreen` with the
 `library-chat` presentation, including provider controls, attachments, host-owned creation,
 error handling and a persistent draft per computer. Sending creates the conversation;
-opening the Library does not start an agent. Import remains in the sidebar and new
-workspace owners; the main Library no longer repeats that action. AI configuration
+opening the Library does not start an agent. With projects, Import remains in the sidebar and new
+workspace owners; the main Library does not repeat that action. AI configuration
 and local pairing keep their owners.
 The Library composer stays mounted through creation's workspace publication and navigation;
 creation failures retain its draft and existing retry behavior. Its active-route guard is

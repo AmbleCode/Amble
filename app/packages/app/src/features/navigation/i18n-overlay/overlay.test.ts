@@ -196,17 +196,36 @@ import { mergeResources } from "./merge";
 // Re-pinned 2026-12-31 for all ten locales after the information-only settings text was removed
 // (owner request): the Preview viewer compatibility row, the Bots on Cloud note and the two
 // notification explanations. Only those six strings were deleted; nothing was added or changed.
+// Re-pinned 2026-12-31 after the Previews screen was removed, compared key by key with the release
+// head, which reproduced every previous pin. Removed in all ten locales:
+// workspace.header.actions.previews and the localApps keys only the removed app chooser used.
+// productNavigation.workspaceTools.back now says "Back to tools" in every locale but uk.
+// Both changes meet here. Also since the text-removal pins, compared the same way: the device access
+// and hosted connector merges added 15 strings (deviceAccess, hostedConnector) and reworded the two
+// preset hints, in all ten locales. Nothing of theirs was removed.
+// Re-pinned 2027-01-01 for all ten locales, compared key by key with the previous pins' tree. Removed:
+// the 70 settings.diagnostics.errorHistory strings (Recent issues was removed). Added:
+// hostedConnector.tunnelTarget, the local app and local owner connection names and hints, and the
+// German voice language. builtInTools.section now says "Tabs", since footer rows are listed apart.
+// Re-pinned 2027-01-01 for all ten locales: the devices "Ways to connect" heading now reads "Add a
+// connection". The same re-pin picks up strings merged by #1128, #1140 and #1147 after the previous one.
+// Re-pinned 2027-01-01 after the Community tab was folded away, compared key by key with the previous
+// pins' tree. Removed: settings.explore.directory and the gallery community tab and empty strings.
+// Added: the gallery community badge, and in uk the private address confirmation that was missing.
+// Re-pinned 2027-01-01 for all ten locales: the built-in Git history tab was removed, so its title,
+// its off notice and the "Tabs" settings heading are gone. The branch graph strings added to the
+// GitHub panel are excluded below. Only the built-in tools strings changed.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "1c0d63921c310e03bed56070bf8f78d9e3d790a4f0b6e0595540cea7840fc10e",
-  en: "611d5fd4805e969251aaa384c277126b250a849fb4e0c9769225e81a5f318ce9",
-  es: "b56b8274514f48e50967aafb34f53cd4dbcea26734aff233eb7987ee6d3b5c30",
-  fr: "84c454ae8f1f46a68e0cd717fff55d528a50d01bbe2ebb92e1300bcc206ce445",
-  ja: "a986583872de9441494e32a36345228f09220509a445e198dcbec1cc8ff8f7c1",
-  ko: "c04e9178c59d988b8858f940a7857a10a853f68610679c2339d9a15d1601e294",
-  "pt-BR": "d04b2a3d906271420d262868a9eff5e2ad75d1c5fac6a82a95eab50b6c4c7a93",
-  ru: "bf020d201cd7f6263ade926f0bffbb19becac2a1291a53f71571969d3414345a",
-  "zh-CN": "b16b85a264198b0130d6af7eb723956d1a5df36b6745e81c82b8221e67eb6ccc",
-  uk: "c1c02bc588c415d8354d18fae538614a53fd13d30a6e614fc74592ae578be53c",
+  ar: "14e6f65089966951a187d62f9bab09c26ee129ea34d036eacaa7616b03c576c6",
+  en: "a463a6f580f9129b5716129390fed8305db603a90523ef7dabd504947eec60b0",
+  es: "2f8515f7f79470d5312258f6db305020ca2de6d12e32e58823ce087d9e61c5ce",
+  fr: "7cd9d662cc0e6bdf8310df198f1b92eb61c48b6c92b47b27888dcfcaaf3cf74b",
+  ja: "0b52857e47a575b724af8e5481c262d85bd7887a02d0bb5022363f9e363045a6",
+  ko: "dd66fc3dc9328fbf3758ae8ddda1dbb3a5c25dda83d2fdaeb28a88862fcef353",
+  "pt-BR": "37d2d84da01b66882584c36cfaded85b804ead05a373198849694a370f1c5eae",
+  ru: "5f546d078f0d0017159a57eaaf96dee7d6c3772b6b739f538a3ec09775140ba9",
+  "zh-CN": "ea0d95f1075ee283d6b7feac4b53249ff4b51b94d94fb75f5ebf526942e065c5",
+  uk: "322aef53a5e5c850e70664421e7d3ce14628b1c2fa1aec278ed7eea08ff247ce",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -231,6 +250,7 @@ const UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY = [
 
 // Amble namespaces added after the snapshot was taken. They are removed before hashing too.
 const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
+  "settings.general.bangCommands",
   // The Shared page inventory was added after the snapshot, with English fallback.
   "sharedInventory",
   // The voice settings line that stands in for a variable with the old product name.
@@ -241,6 +261,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "settingsTabs",
   // Given a translation when settings search started finding the spending limit.
   "builtInTools.replyCosts.limitTitle",
+  // The GitHub panel's branch graph and commit checkout.
+  "builtInTools.branchGraph",
   // Settings pages added after the snapshot: MCP Server, its tunnels, and Simulators.
   "mcpServer",
   "simulators",
@@ -544,7 +566,6 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "botsPersonMemory.importUse",
   "botsPersonMemory.noMatch",
   "botsPersonMemory.search",
-  "composer.attachments.showPastedText",
   "elevatedInput.appliesNow",
   "elevatedInput.approveCode",
   "elevatedInput.approveTitle",

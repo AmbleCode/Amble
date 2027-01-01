@@ -297,7 +297,6 @@ export const ko: TranslationResources = {
     attachments: {
       addImage: "이미지 추가",
       pasteImage: "이미지 붙여넣기",
-      showPastedText: "입력란에 표시",
       addFile: "파일 업로드",
       addIssueOrPr: "이슈 또는 PR 추가",
       addIssueOrPr_mr: "이슈 또는 MR 추가",
@@ -2245,7 +2244,7 @@ export const ko: TranslationResources = {
   },
   devices: {
     title: "기기",
-    waysToConnect: "연결 방법",
+    waysToConnect: "연결 추가",
     addDevice: {
       title: "기기 추가",
       hint: "할 수 있는 일을 고른 다음 초대를 보내세요.",
@@ -2446,7 +2445,7 @@ export const ko: TranslationResources = {
     },
     incorrectPassword: {
       title: "비밀번호가 올바르지 않습니다",
-      description: "저장된 비밀번호가 이 호스트에서 거부되었습니다.",
+      description: "비밀번호가 올바르지 않습니다. 확인한 후 다시 시도하세요.",
     },
     updateRequired: {
       title: "연결하려면 Amble를 업데이트하세요",
@@ -3345,6 +3344,10 @@ export const ko: TranslationResources = {
           queue: "대기열",
         },
       },
+      bangCommands: {
+        label: "! 명령 실행",
+        hint: "!로 시작하는 메시지를 보내는 대신 컴퓨터에서 실행할지 묻습니다.",
+      },
       sendShortcut: {
         label: "전송 단축키",
         options: {
@@ -3740,6 +3743,12 @@ export const ko: TranslationResources = {
         ssh: "SSH",
         direct: "직접 연결",
         routed: "경유",
+        localOwner: "로컬 소유자 링크",
+        localApp: "로컬 앱 링크",
+      },
+      connectionHints: {
+        localOwner: "내 사용자 계정 전용",
+        localApp: "Amble 기본 로컬 연결",
       },
       connections: {
         title: "연결",
@@ -4065,6 +4074,26 @@ export const ko: TranslationResources = {
       loading: "불러오는 중...",
       addErrorTitle: "프로바이더를 추가할 수 없습니다",
       updateErrorTitle: "프로바이더를 업데이트할 수 없습니다",
+      addKind: {
+        providersTab: "제공업체",
+        registry: "레지스트리에서",
+        registryHint: "코딩 에이전트와 호스팅 에이전트",
+        duplicate: "제공업체 복제",
+        duplicateHint: "별도 이름과 설정(예: 두 번째 계정)",
+        localModels: "로컬 모델",
+        customCommand: "사용자 지정 명령",
+        customCommandHint: "ACP를 지원하는 모든 에이전트",
+      },
+      customCommand: {
+        namePlaceholder: "내 에이전트",
+        commandHint: "ACP를 지원하는 에이전트를 시작합니다",
+        problems: {
+          unclosedQuote: "따옴표를 닫으세요",
+          emptyArgument: "빈 따옴표를 지우세요",
+          homePath: "전체 경로를 사용하세요. ~는 확장되지 않습니다",
+          assignment: "NAME=value가 아닌 프로그램으로 시작하세요",
+        },
+      },
       instance: {
         copiesTitle: "제공자 복사본",
         saveField: "{{label}} 저장",
@@ -4335,7 +4364,7 @@ export const ko: TranslationResources = {
       },
       pairDevice: {
         title: "기기 페어링",
-        description: "휴대폰을 이 데몬에 연결합니다",
+        description: "휴대폰을 이 컴퓨터에 연결합니다",
       },
     },
   },

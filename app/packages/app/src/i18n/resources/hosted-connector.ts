@@ -4,6 +4,7 @@ const en = {
   address: "Public address",
   addressHint:
     "Your own HTTPS address or tunnel to this computer. Forward only /api/external-bots and /.well-known/oauth-*.",
+  tunnelTarget: "Point your tunnel at {{url}}",
   save: "Save address",
   turnOn: "Turn on connector",
   turnOff: "Turn off connector",
@@ -20,6 +21,7 @@ const ar: typeof en = {
   address: "العنوان العام",
   addressHint:
     "عنوان HTTPS أو نفق خاص بك يصل إلى هذا الكمبيوتر. مرّر فقط /api/external-bots و /.well-known/oauth-*.",
+  tunnelTarget: "وجّه النفق إلى {{url}}",
   save: "حفظ العنوان",
   turnOn: "تشغيل الموصل",
   turnOff: "إيقاف الموصل",
@@ -35,6 +37,7 @@ const es: typeof en = {
   address: "Dirección pública",
   addressHint:
     "Tu propia dirección HTTPS o túnel hacia este equipo. Reenvía solo /api/external-bots y /.well-known/oauth-*.",
+  tunnelTarget: "Apunta tu túnel a {{url}}",
   save: "Guardar dirección",
   turnOn: "Activar conector",
   turnOff: "Desactivar conector",
@@ -52,6 +55,7 @@ const fr: typeof en = {
   address: "Adresse publique",
   addressHint:
     "Votre propre adresse HTTPS ou tunnel vers cet ordinateur. Transférez uniquement /api/external-bots et /.well-known/oauth-*.",
+  tunnelTarget: "Dirigez votre tunnel vers {{url}}",
   save: "Enregistrer l’adresse",
   turnOn: "Activer le connecteur",
   turnOff: "Désactiver le connecteur",
@@ -69,6 +73,7 @@ const ja: typeof en = {
   address: "公開アドレス",
   addressHint:
     "このコンピューターにつながる自分の HTTPS アドレスまたはトンネルです。/api/external-bots と /.well-known/oauth-* のみを転送してください。",
+  tunnelTarget: "トンネルの転送先: {{url}}",
   save: "アドレスを保存",
   turnOn: "コネクタをオンにする",
   turnOff: "コネクタをオフにする",
@@ -86,6 +91,7 @@ const ko: typeof en = {
   address: "공개 주소",
   addressHint:
     "이 컴퓨터로 연결되는 본인의 HTTPS 주소 또는 터널입니다. /api/external-bots와 /.well-known/oauth-*만 전달하세요.",
+  tunnelTarget: "터널 대상: {{url}}",
   save: "주소 저장",
   turnOn: "커넥터 켜기",
   turnOff: "커넥터 끄기",
@@ -102,6 +108,7 @@ const ptBR: typeof en = {
   address: "Endereço público",
   addressHint:
     "Seu próprio endereço HTTPS ou túnel até este computador. Encaminhe apenas /api/external-bots e /.well-known/oauth-*.",
+  tunnelTarget: "Aponte seu túnel para {{url}}",
   save: "Salvar endereço",
   turnOn: "Ativar conector",
   turnOff: "Desativar conector",
@@ -119,6 +126,7 @@ const ru: typeof en = {
   address: "Публичный адрес",
   addressHint:
     "Ваш HTTPS-адрес или туннель к этому компьютеру. Перенаправляйте только /api/external-bots и /.well-known/oauth-*.",
+  tunnelTarget: "Направьте туннель на {{url}}",
   save: "Сохранить адрес",
   turnOn: "Включить коннектор",
   turnOff: "Выключить коннектор",
@@ -135,6 +143,7 @@ const uk: typeof en = {
   address: "Публічна адреса",
   addressHint:
     "Ваша HTTPS-адреса або тунель до цього комп’ютера. Пересилайте лише /api/external-bots і /.well-known/oauth-*.",
+  tunnelTarget: "Спрямуйте тунель на {{url}}",
   save: "Зберегти адресу",
   turnOn: "Увімкнути конектор",
   turnOff: "Вимкнути конектор",
@@ -151,6 +160,7 @@ const zhCN: typeof en = {
   address: "公开地址",
   addressHint:
     "指向本电脑的自有 HTTPS 地址或隧道。仅转发 /api/external-bots 和 /.well-known/oauth-*。",
+  tunnelTarget: "将隧道指向 {{url}}",
   save: "保存地址",
   turnOn: "开启连接器",
   turnOff: "关闭连接器",

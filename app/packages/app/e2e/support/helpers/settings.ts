@@ -284,7 +284,7 @@ export async function openSettingsHostSection(
   await expectAppRoute(page, route);
   // Usage is reached by loading its route, which starts the app again. The URL is right at once,
   // so wait for the page itself before the caller times what is on it.
-  if (section === "usage") await expect(page.getByTestId("ai-agents-tab-usage")).toBeVisible();
+  if (section === "usage") await expect(page.getByTestId("ai-agents-panel-usage")).toBeVisible();
 }
 
 export async function openLegacyHostSectionRoute(
@@ -778,6 +778,7 @@ export async function serveJson(page: Page, url: string, body: unknown): Promise
 /** Amble lists a computer's agent software on its page and adds more from a catalog sheet. */
 export async function openAddProvider(page: Page): Promise<void> {
   await page.getByTestId("browse-agent-catalog").click();
+  await page.getByTestId("add-provider-kind-registry").click();
   await expect(page.getByRole("textbox", { name: "Search providers" })).toBeVisible();
 }
 

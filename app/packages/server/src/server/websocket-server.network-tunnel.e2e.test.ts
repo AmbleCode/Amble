@@ -666,7 +666,8 @@ describe("WebSocketServer network tunnel E2E", () => {
         );
       });
 
-      await control.patchDaemonConfig({ resumeOnStartup: true });
+      // A patch that changes nothing announces nothing, and this setting is on by default.
+      await control.patchDaemonConfig({ resumeOnStartup: false });
       await observerReceivedConfigBroadcast;
       await new Promise((resolve) => setTimeout(resolve, 50));
       expect(tunnel.receivedTextAfterReady).toEqual([]);

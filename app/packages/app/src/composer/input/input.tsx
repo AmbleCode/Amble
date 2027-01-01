@@ -111,8 +111,7 @@ import { RenderProfile } from "@/utils/render-profiler";
 import { useComposerHeight } from "./height";
 import { ComposerInputPresentation } from "./presentation";
 import { resolveComposerInputMode, type ComposerInputMode } from "@/composer/input-mode";
-import { clipboardMessageText, pasteLinkedClipboardText } from "@/composer/pasted-text";
-import { isLongPaste } from "@/composer/long-paste";
+import { pasteLinkedClipboardText } from "@/composer/pasted-text";
 import type { NativePastedFile } from "@/composer/native-pasted-image";
 import {
   EditingTextInput,
@@ -203,8 +202,6 @@ export interface MessageInputProps {
   onAttachButtonRef?: (node: View | null) => void;
   onAddImages?: (images: ImageAttachment[]) => void;
   onPasteFiles?: (files: File[]) => void;
-  /** Takes a long paste as an attachment instead of typing it. */
-  onPasteLongText?: (text: string) => void;
   onPasteImages?: (files: readonly NativePastedFile[]) => void;
   client: DaemonClient | null;
   /** Dictation start gate from host runtime (socket connected + directory ready). */
@@ -577,7 +574,6 @@ interface PasteEffectArgs {
   isRealtimeVoiceForCurrentAgent: boolean;
   onAddImages: ((images: ImageAttachment[]) => void) | undefined;
   onPasteFiles: ((files: File[]) => void) | undefined;
-  onPasteLongText: ((text: string) => void) | undefined;
 }
 
 function usePasteEffect(args: PasteEffectArgs): void {
@@ -590,18 +586,7 @@ function usePasteEffect(args: PasteEffectArgs): void {
     isRealtimeVoiceForCurrentAgent,
     onAddImages,
     onPasteFiles,
-    onPasteLongText,
   } = args;
-
-  const pasteLongText = useEffectEvent((clipboardData: DataTransfer | null) => {
-    if (!isConnected || isSubmitLoading || !onPasteLongText) return false;
-
-    const text = clipboardMessageText(clipboardData);
-    if (!isLongPaste(text)) return false;
-
-    onPasteLongText(text);
-    return true;
-  });
 
   const pasteFiles = useEffectEvent((clipboardData: DataTransfer | null) => {
     if (!isConnected || isSubmitLoading || !onPasteFiles || getIsElectron()) return false;
@@ -627,10 +612,6 @@ function usePasteEffect(args: PasteEffectArgs): void {
       if (didPasteFiles) event.preventDefault();
 
       if (imageFiles.length === 0) {
-        if (!didPasteFiles && pasteLongText(event.clipboardData)) {
-          event.preventDefault();
-          return;
-        }
         if (!didPasteFiles && pasteLinkedClipboardText(textarea, event.clipboardData)) {
           event.preventDefault();
         }
@@ -1386,7 +1367,6 @@ interface ResolvedMessageInputProps {
   onAttachButtonRef: ((node: View | null) => void) | undefined;
   onAddImages: ((images: ImageAttachment[]) => void) | undefined;
   onPasteFiles: ((files: File[]) => void) | undefined;
-  onPasteLongText: ((text: string) => void) | undefined;
   onPasteImages: ((files: readonly NativePastedFile[]) => void) | undefined;
   client: DaemonClient | null;
   isReadyForDictation: boolean | undefined;
@@ -1440,7 +1420,6 @@ function resolveMessageInputProps(props: MessageInputProps): ResolvedMessageInpu
     onAttachButtonRef: props.onAttachButtonRef,
     onAddImages: props.onAddImages,
     onPasteFiles: props.onPasteFiles,
-    onPasteLongText: props.onPasteLongText,
     onPasteImages: props.onPasteImages,
     client: props.client,
     isReadyForDictation: props.isReadyForDictation,
@@ -1536,7 +1515,6 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       onAttachButtonRef,
       onAddImages,
       onPasteFiles,
-      onPasteLongText,
       onPasteImages,
       client,
       isReadyForDictation,
@@ -2193,7 +2171,6 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       isRealtimeVoiceForCurrentAgent,
       onAddImages,
       onPasteFiles,
-      onPasteLongText,
       isSubmitLoading,
     });
 

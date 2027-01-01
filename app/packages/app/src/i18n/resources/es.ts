@@ -298,7 +298,6 @@ export const es: TranslationResources = {
     attachments: {
       addImage: "Agregar imagen",
       pasteImage: "Pegar imagen",
-      showPastedText: "Mostrar en el cuadro de texto",
       addFile: "Upload file",
       addIssueOrPr: "Agregar problema oPR",
       addIssueOrPr_mr: "Agregar problema o MR",
@@ -2268,7 +2267,7 @@ export const es: TranslationResources = {
   },
   devices: {
     title: "Dispositivos",
-    waysToConnect: "Formas de conectarse",
+    waysToConnect: "Añadir una conexión",
     addDevice: {
       title: "Añadir un dispositivo",
       hint: "Elige lo que puede hacer y envía una invitación.",
@@ -2469,7 +2468,7 @@ export const es: TranslationResources = {
     },
     incorrectPassword: {
       title: "Contraseña incorrecta",
-      description: "Este host rechazó la contraseña guardada.",
+      description: "La contraseña es incorrecta. Compruébala e inténtalo de nuevo.",
     },
     updateRequired: {
       title: "Actualiza Amble para conectar",
@@ -3327,6 +3326,10 @@ export const es: TranslationResources = {
           queue: "Cola",
         },
       },
+      bangCommands: {
+        label: "Ejecutar comandos !",
+        hint: "Preguntar si ejecutar en el equipo un mensaje que empieza por ! en vez de enviarlo.",
+      },
       sendShortcut: {
         label: "Atajo de envío",
         options: {
@@ -3727,6 +3730,12 @@ export const es: TranslationResources = {
         ssh: "SSH",
         direct: "Directo",
         routed: "Vía",
+        localOwner: "Enlace local del propietario",
+        localApp: "Enlace local de la app",
+      },
+      connectionHints: {
+        localOwner: "Privado de tu cuenta de usuario",
+        localApp: "Conexión local estándar de Amble",
       },
       connections: {
         title: "Conexiones",
@@ -4050,6 +4059,26 @@ export const es: TranslationResources = {
       loading: "Cargando...",
       addErrorTitle: "Unable to add provider",
       updateErrorTitle: "No se puede actualizar el proveedor",
+      addKind: {
+        providersTab: "Proveedores",
+        registry: "Del registro",
+        registryHint: "Agentes de programación y alojados",
+        duplicate: "Duplicar un proveedor",
+        duplicateHint: "Nombre y ajustes propios, p. ej. otra cuenta",
+        localModels: "Modelos locales",
+        customCommand: "Comando propio",
+        customCommandHint: "Cualquier agente que hable ACP",
+      },
+      customCommand: {
+        namePlaceholder: "Mi agente",
+        commandHint: "Inicia un agente que habla ACP",
+        problems: {
+          unclosedQuote: "Cierra las comillas",
+          emptyArgument: "Quita las comillas vacías",
+          homePath: "Usa la ruta completa. ~ no se expande",
+          assignment: "Empieza por el programa, no NAME=value",
+        },
+      },
       instance: {
         copiesTitle: "Copias de proveedores",
         saveField: "Guardar {{label}}",
@@ -4325,7 +4354,7 @@ export const es: TranslationResources = {
       },
       pairDevice: {
         title: "Emparejar dispositivo",
-        description: "Conecta tu teléfono a este demonio",
+        description: "Conecta tu teléfono a este equipo",
       },
     },
   },

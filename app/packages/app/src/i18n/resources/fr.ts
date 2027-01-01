@@ -299,7 +299,6 @@ export const fr: TranslationResources = {
     attachments: {
       addImage: "Ajouter une image",
       pasteImage: "Coller une image",
-      showPastedText: "Afficher dans la zone de texte",
       addFile: "Importer un fichier",
       addIssueOrPr: "Ajouter un ticket ou une PR",
       addIssueOrPr_mr: "Ajouter un ticket ou une MR",
@@ -2286,7 +2285,7 @@ export const fr: TranslationResources = {
   },
   devices: {
     title: "Appareils",
-    waysToConnect: "Moyens de connexion",
+    waysToConnect: "Ajouter une connexion",
     addDevice: {
       title: "Ajouter un appareil",
       hint: "Choisissez ce qu’il peut faire, puis envoyez une invitation.",
@@ -2485,7 +2484,7 @@ export const fr: TranslationResources = {
     },
     incorrectPassword: {
       title: "Mot de passe incorrect",
-      description: "Le mot de passe enregistré a été refusé par cet hôte.",
+      description: "Le mot de passe est incorrect. Vérifiez-le et réessayez.",
     },
     updateRequired: {
       title: "Mettez à jour Amble pour vous connecter",
@@ -3391,6 +3390,10 @@ export const fr: TranslationResources = {
           queue: "File d’attente",
         },
       },
+      bangCommands: {
+        label: "Exécuter les commandes !",
+        hint: "Proposer d’exécuter sur l’ordinateur un message commençant par ! au lieu de l’envoyer.",
+      },
       sendShortcut: {
         label: "Raccourci d’envoi",
         options: {
@@ -3793,6 +3796,12 @@ export const fr: TranslationResources = {
         ssh: "SSH",
         direct: "Direct",
         routed: "Via",
+        localOwner: "Lien local propriétaire",
+        localApp: "Lien local de l’app",
+      },
+      connectionHints: {
+        localOwner: "Réservé à votre compte utilisateur",
+        localApp: "Connexion locale standard d’Amble",
       },
       connections: {
         title: "Connexions",
@@ -4123,6 +4132,26 @@ export const fr: TranslationResources = {
       loading: "Chargement…",
       addErrorTitle: "Impossible d’ajouter le fournisseur",
       updateErrorTitle: "Impossible de mettre à jour le fournisseur",
+      addKind: {
+        providersTab: "Fournisseurs",
+        registry: "Depuis le registre",
+        registryHint: "Agents de code et agents hébergés",
+        duplicate: "Dupliquer un fournisseur",
+        duplicateHint: "Nom et réglages propres, p. ex. un 2e compte",
+        localModels: "Modèles locaux",
+        customCommand: "Commande personnalisée",
+        customCommandHint: "Tout agent qui parle ACP",
+      },
+      customCommand: {
+        namePlaceholder: "Mon agent",
+        commandHint: "Lance un agent qui parle ACP",
+        problems: {
+          unclosedQuote: "Fermez le guillemet",
+          emptyArgument: "Retirez les guillemets vides",
+          homePath: "Utilisez le chemin complet. ~ n’est pas développé",
+          assignment: "Commencez par le programme, pas NAME=value",
+        },
+      },
       instance: {
         copiesTitle: "Copies de fournisseurs",
         saveField: "Enregistrer {{label}}",
@@ -4401,7 +4430,7 @@ export const fr: TranslationResources = {
       },
       pairDevice: {
         title: "Associer un appareil",
-        description: "Connectez votre téléphone à ce daemon",
+        description: "Connectez votre téléphone à cet ordinateur",
       },
     },
   },

@@ -21,6 +21,8 @@ import {
 import { GitReadStatus } from "@/git/native-tools";
 import { LegacyRepositoryHistory } from "./history";
 import { RepositoryHistoryRow } from "./history-row";
+import { RepositoryGraph } from "./history-graph";
+import { useBranchGraphSupported, useHistoryScopeOptions } from "./history-scopes";
 import { RepositoryListHeader, repositoryStyles as styles } from "./list-kit";
 import type { RepositoryState } from "./state";
 interface Props {
@@ -39,14 +41,16 @@ export function RepositoryHistory(props: Props) {
   const supported = useSessionStore(
     (store) => store.sessions[props.serverId]?.serverInfo?.features?.gitToolsHistory === true,
   );
+  const graph = useBranchGraphSupported(props.serverId);
+  if (graph && props.state.historyScope === "graph") return <RepositoryGraph {...props} />;
   if (!supported || !props.workspaceId) return <LegacyRepositoryHistory {...props} />;
   return (
     <View style={styles.container}>
-      <RetainedPanel active={props.state.historyScope === "recent"}>
+      <RetainedPanel active={props.state.historyScope !== "ahead"}>
         <NativeHistory
           {...props}
           workspaceId={props.workspaceId}
-          railHeader={props.state.historyScope === "recent" ? props.railHeader : undefined}
+          railHeader={props.state.historyScope !== "ahead" ? props.railHeader : undefined}
         />
       </RetainedPanel>
       <RetainedPanel active={props.state.historyScope === "ahead"}>
@@ -61,6 +65,7 @@ export function RepositoryHistory(props: Props) {
 function NativeHistory({
   serverId,
   workspaceId,
+  cwd,
   state,
   onStateChange,
   onOpenCommit,
@@ -117,7 +122,7 @@ function NativeHistory({
   );
   const search = useCallback((historyQuery: string) => change({ historyQuery }), [change]);
   const scope = useCallback(
-    (historyScope: "recent" | "ahead") => change({ historyScope }),
+    (historyScope: RepositoryState["historyScope"]) => change({ historyScope }),
     [change],
   );
   const select = useCallback(
@@ -214,18 +219,14 @@ function NativeHistory({
   const open = useCallback(() => {
     if (state.selectedCommitSha) onOpenCommit(state.selectedCommitSha);
   }, [state.selectedCommitSha, onOpenCommit]);
-  const scopes = useMemo(
-    () => [
-      { value: "recent" as const, label: copy("Recent") },
-      { value: "ahead" as const, label: copy("Ahead") },
-    ],
-    [copy],
-  );
+  const scopes = useHistoryScopeOptions(useBranchGraphSupported(serverId));
   const detail = nativeCommitDetail({
     state,
     selected,
     serverId,
     workspaceId,
+    cwd,
+    onCheckedOut: refresh,
     nativeSupported,
     nativeEnabled,
     onOpenOperation,
@@ -354,6 +355,8 @@ interface DetailProps extends Pick<
   "serverId" | "nativeSupported" | "nativeEnabled" | "onOpenOperation" | "state"
 > {
   workspaceId: string;
+  cwd: string;
+  onCheckedOut: () => void;
   selected: import("@/git/native-tools").GitRepositoryCommit | undefined;
   backToBlame: () => void;
   open: () => void;
@@ -369,6 +372,8 @@ function nativeCommitDetail({
   selected,
   serverId,
   workspaceId,
+  cwd,
+  onCheckedOut,
   nativeSupported,
   nativeEnabled,
   onOpenOperation,
@@ -406,6 +411,9 @@ function nativeCommitDetail({
             commitRef={state.selectedCommitSha}
             enabled={Boolean(nativeEnabled)}
             open={onOpenOperation}
+            serverId={serverId}
+            cwd={cwd}
+            onCheckedOut={onCheckedOut}
           />
         ) : null}
         <Button variant="outline" size="sm" style={styles.action} onPress={open}>

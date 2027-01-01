@@ -37,11 +37,12 @@ This section replaces the placement statements below where they differ.
   Orchestration > On this computer** keeps Model orchestration and Subagent replies; it no longer
   repeats the Enable Amble tools switch or the instruction editor. The unused duplicate
   `paseo-tools-card.tsx` and `browser-tools-card.tsx` views are removed.
-- **Sidebar owns Sidebar and tabs.** The built-in rows toggles for CPU/memory/disk, Reply costs and
-  Git history moved out of Appearance into `sidebar/built-in-tools-section.tsx`, next to the
-  sidebar's own visibility and order controls.
+- **Sidebar owns the built-in footer rows.** The toggles for CPU/memory/disk and Reply costs live in
+  `sidebar/built-in-tools-section.tsx` and are listed under Footer, next to the footer's own
+  visibility and order controls. The Git history tab and its setting were removed in 0.2.10; the
+  branch graph is in the GitHub panel.
 - **Search follows ownership.** Show thinking, Always expand reasoning, Detail level and Chat
-  outline index under Chat; Sidebar and tabs index under Sidebar; command-line installation indexes
+  outline index under Chat; the footer rows index under Sidebar; command-line installation indexes
   under General (desktop only); Sandboxed agent tools index under Tools & prompts.
 - Dead duplicate host-section branches in `settings-body.tsx` were removed. AI & agents, Tools &
   prompts and their aliases render through `host-section-content.tsx` once.

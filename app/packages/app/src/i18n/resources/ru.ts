@@ -300,7 +300,6 @@ export const ru: TranslationResources = {
     attachments: {
       addImage: "Добавить изображение",
       pasteImage: "Вставить изображение",
-      showPastedText: "Показать в поле ввода",
       addFile: "Загрузить файл",
       addIssueOrPr: "Добавить проблему или PR",
       addIssueOrPr_mr: "Добавить проблему или MR",
@@ -2272,7 +2271,7 @@ export const ru: TranslationResources = {
   },
   devices: {
     title: "Устройства",
-    waysToConnect: "Способы подключения",
+    waysToConnect: "Добавить подключение",
     addDevice: {
       title: "Добавить устройство",
       hint: "Выберите, что ему можно, и отправьте приглашение.",
@@ -2471,7 +2470,7 @@ export const ru: TranslationResources = {
     },
     incorrectPassword: {
       title: "Неверный пароль",
-      description: "Сохранённый пароль был отклонён этим хостом.",
+      description: "Неверный пароль. Проверьте его и повторите попытку.",
     },
     updateRequired: {
       title: "Обновите Amble для подключения",
@@ -3372,6 +3371,10 @@ export const ru: TranslationResources = {
           queue: "Поставить в очередь",
         },
       },
+      bangCommands: {
+        label: "Запуск команд !",
+        hint: "Предлагать выполнить на компьютере сообщение, начинающееся с !, вместо отправки.",
+      },
       sendShortcut: {
         label: "Сочетание клавиш для отправки",
         options: {
@@ -3775,6 +3778,12 @@ export const ru: TranslationResources = {
         ssh: "SSH",
         direct: "Прямой",
         routed: "Через",
+        localOwner: "Локальная связь владельца",
+        localApp: "Локальная связь приложения",
+      },
+      connectionHints: {
+        localOwner: "Только для вашей учётной записи",
+        localApp: "Обычное локальное подключение Amble",
       },
       connections: {
         title: "Подключения",
@@ -4111,6 +4120,26 @@ export const ru: TranslationResources = {
       loading: "Загрузка...",
       addErrorTitle: "Не удалось добавить провайдера",
       updateErrorTitle: "Не удалось обновить провайдера",
+      addKind: {
+        providersTab: "Провайдеры",
+        registry: "Из реестра",
+        registryHint: "Агенты для кода и облачные агенты",
+        duplicate: "Копия провайдера",
+        duplicateHint: "Своё имя и настройки, например второй аккаунт",
+        localModels: "Локальные модели",
+        customCommand: "Своя команда",
+        customCommandHint: "Любой агент с поддержкой ACP",
+      },
+      customCommand: {
+        namePlaceholder: "Мой агент",
+        commandHint: "Запускает агента с поддержкой ACP",
+        problems: {
+          unclosedQuote: "Закройте кавычку",
+          emptyArgument: "Удалите пустые кавычки",
+          homePath: "Укажите полный путь. ~ не раскрывается",
+          assignment: "Начните с программы, а не с NAME=value",
+        },
+      },
       instance: {
         copiesTitle: "Копии провайдеров",
         saveField: "Сохранить {{label}}",
@@ -4388,7 +4417,7 @@ export const ru: TranslationResources = {
       },
       pairDevice: {
         title: "Подключить устройство",
-        description: "Подключите свой телефон к этому демону",
+        description: "Подключите свой телефон к этому компьютеру",
       },
     },
   },

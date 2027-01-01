@@ -250,6 +250,12 @@ function publisherRevision(repository: string, commit: string): string {
   return `https://huggingface.co/csukuangfj/${repository}/resolve/${commit}`;
 }
 
+// Each Piper voice is read from one commit of the publisher's repository. These are the retrained
+// files: their base voices are not built on the research-only Lessac recordings.
+function piperVoiceRevision(folder: string): string {
+  return `https://huggingface.co/rhasspy/piper-voices/resolve/8d2c956a41f53fda9e69322732b123196795ab29/${folder}`;
+}
+
 export const SHERPA_ONNX_MODEL_CATALOG = {
   "parakeet-tdt-0.6b-v2-int8": {
     kind: "stt-offline",
@@ -453,7 +459,7 @@ export const SHERPA_ONNX_MODEL_CATALOG = {
     label: "Kokoro 1.0 (English)",
     description: "Newer Kokoro release with more voices. English read-aloud only.",
     languages: ["en"],
-    downloadSizeBytes: 349_886_476,
+    downloadSizeBytes: 353_773_561,
     sha256: "60703707bc05ccd48d60e1eb723f38b07d6e474795a0b6a588d7220400e0f7a4",
   },
   "kokoro-int8-en-v0_19": {
@@ -490,8 +496,147 @@ export const SHERPA_ONNX_MODEL_CATALOG = {
     description:
       "Smaller download of Kokoro 1.0. English read-aloud only. May sound or perform differently.",
     languages: ["en"],
-    downloadSizeBytes: 132_353_410,
+    downloadSizeBytes: 142_415_998,
     sha256: "72c347230107ef8a31098ec4d468a605244beef5f1ed00db97efa13518800653",
+  },
+  "kokoro-int8-multi-lang-v1_1": {
+    kind: "tts",
+    archiveUrl:
+      "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-int8-multi-lang-v1_1.tar.bz2",
+    extractedDir: "kokoro-int8-multi-lang-v1_1/amble-runtime-v1",
+    requiredFiles: [
+      "model.int8.onnx",
+      "voices.bin",
+      "tokens.txt",
+      "lexicon-zh.txt",
+      "LICENSE",
+      "component-manifest.json",
+    ],
+    label: "Kokoro (Chinese)",
+    description: "100 Mandarin Chinese voices. English words inside a reply may be unclear.",
+    languages: ["zh", "en"],
+    downloadSizeBytes: 170_186_790,
+    sha256: "6ea79a9e7384721688b715d0fd4075a057559ca98e82b17760ead993918c777c",
+  },
+  "piper-en_GB-alba-medium": {
+    kind: "tts",
+    pinnedFiles: {
+      baseUrl: piperVoiceRevision("en/en_GB/alba/medium"),
+      files: [
+        {
+          name: "en_GB-alba-medium.onnx",
+          sizeBytes: 63_221_984,
+          sha256: "1f9da809b6da1ef4190bb5dd6cce4f4af803274539e9cf9e0693085150bac3d7",
+        },
+        {
+          name: "en_GB-alba-medium.onnx.json",
+          sizeBytes: 6_295,
+          sha256: "ed4b1f015a8aae5eb26d4bdeed7b712c660f5698a0dd954aa6df9c8be60b900b",
+        },
+        {
+          name: "MODEL_CARD",
+          sizeBytes: 501,
+          sha256: "0190e1016a03c46c23f8e920f395a83fc82705ed1b49ba1ded185d7d8357dd6a",
+        },
+      ],
+    },
+    extractedDir: "piper-en_GB-alba-medium",
+    requiredFiles: ["en_GB-alba-medium.onnx", "en_GB-alba-medium.onnx.json", "MODEL_CARD"],
+    label: "Piper Alba (British English)",
+    description:
+      "One British English voice. The first download also installs the eSpeak NG pronunciation add-on (GPL-3.0).",
+    languages: ["en"],
+    downloadSizeBytes: 63_228_780,
+  },
+  "piper-de_DE-thorsten-medium": {
+    kind: "tts",
+    pinnedFiles: {
+      baseUrl: piperVoiceRevision("de/de_DE/thorsten/medium"),
+      files: [
+        {
+          name: "de_DE-thorsten-medium.onnx",
+          sizeBytes: 63_221_984,
+          sha256: "fd270eb3d1ebf91d763f8a0f949b1b1bebdfefaea18c3aaf8577dd34536e064f",
+        },
+        {
+          name: "de_DE-thorsten-medium.onnx.json",
+          sizeBytes: 6_455,
+          sha256: "e5bb7410dcbbcc0be6f4544f6bc66612b315ab5cb3099ec44bb46d860bc7cca9",
+        },
+        {
+          name: "MODEL_CARD",
+          sizeBytes: 427,
+          sha256: "c638118fb06eb07d59e60270097c250cf2de81a037320a8a6306fec652ad13b0",
+        },
+      ],
+    },
+    extractedDir: "piper-de_DE-thorsten-medium",
+    requiredFiles: ["de_DE-thorsten-medium.onnx", "de_DE-thorsten-medium.onnx.json", "MODEL_CARD"],
+    label: "Piper Thorsten (German)",
+    description:
+      "One German voice. The first download also installs the eSpeak NG pronunciation add-on (GPL-3.0).",
+    languages: ["de"],
+    downloadSizeBytes: 63_228_866,
+  },
+  "piper-fr_FR-siwis-medium": {
+    kind: "tts",
+    pinnedFiles: {
+      baseUrl: piperVoiceRevision("fr/fr_FR/siwis/medium"),
+      files: [
+        {
+          name: "fr_FR-siwis-medium.onnx",
+          sizeBytes: 63_221_984,
+          sha256: "b1d946fd68d0347155fa59bce0a018924abbef3c1561181db45ca463d83963ef",
+        },
+        {
+          name: "fr_FR-siwis-medium.onnx.json",
+          sizeBytes: 6_369,
+          sha256: "3b3efdbcdcae930c40d8255527170ec5c87bf05e510b67f53d75fd028df40f43",
+        },
+        {
+          name: "MODEL_CARD",
+          sizeBytes: 502,
+          sha256: "f75d76ec577b5e7a49a7462883d31ef65383022387818a9a0b75bdaf90b9010c",
+        },
+      ],
+    },
+    extractedDir: "piper-fr_FR-siwis-medium",
+    requiredFiles: ["fr_FR-siwis-medium.onnx", "fr_FR-siwis-medium.onnx.json", "MODEL_CARD"],
+    label: "Piper Siwis (French)",
+    description:
+      "One French voice. The first download also installs the eSpeak NG pronunciation add-on (GPL-3.0).",
+    languages: ["fr"],
+    downloadSizeBytes: 63_228_855,
+  },
+  "piper-es_ES-davefx-medium": {
+    kind: "tts",
+    pinnedFiles: {
+      baseUrl: piperVoiceRevision("es/es_ES/davefx/medium"),
+      files: [
+        {
+          name: "es_ES-davefx-medium.onnx",
+          sizeBytes: 63_221_984,
+          sha256: "d2c9224e122321aac3c33343957fff4d0f465226cb74c66b0f520ca3f8c0dd07",
+        },
+        {
+          name: "es_ES-davefx-medium.onnx.json",
+          sizeBytes: 6_175,
+          sha256: "7d82d069eccca0f87963bd23c33166fe1ef6d24a6b231543931bfe692397f256",
+        },
+        {
+          name: "MODEL_CARD",
+          sizeBytes: 418,
+          sha256: "2d55d0d84100cde9d9ed88866c2625c89d333a45507d88aa8bae40f6de94c134",
+        },
+      ],
+    },
+    extractedDir: "piper-es_ES-davefx-medium",
+    requiredFiles: ["es_ES-davefx-medium.onnx", "es_ES-davefx-medium.onnx.json", "MODEL_CARD"],
+    label: "Piper davefx (Spanish)",
+    description:
+      "One Spanish voice. The first download also installs the eSpeak NG pronunciation add-on (GPL-3.0).",
+    languages: ["es"],
+    downloadSizeBytes: 63_228_577,
   },
 } as const satisfies Record<string, SherpaOnnxCatalogEntry>;
 

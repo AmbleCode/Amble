@@ -36,6 +36,35 @@ the shipped copy is the same version or newer, the entry returns to it, the pers
 and settings stay, and the superseded release folder is deleted only if it is this installer's own
 folder. Nothing ever downgrades. `listPlugins` reports `addonVersion` for these two kinds of entry.
 
+**Install files.** A plugin is complete once installed: it may not ask the person for a second
+download. Files too large or too platform-specific for the ZIP are declared in its manifest:
+
+```json
+"installFiles": [
+  {
+    "name": "panel.tar.gz",
+    "platform": "linux",
+    "arch": "x64",
+    "url": "https://github.com/AmbleCode/amble-craft-anything/releases/download/<tag>/<asset>",
+    "sha256": "<64 hex characters>",
+    "bytes": 12345
+  }
+]
+```
+
+- `platform` (`darwin`, `linux`, `win32`) and `arch` (`arm64`, `x64`) are optional; without one the
+  file is for every computer. Only this computer's files are downloaded.
+- `url` must be a release asset of the add-on's own repository in `ADDON_REPOSITORIES`, over HTTPS.
+  Third-party software is republished there first.
+- `bytes` (at most 512 MiB per file, 1 GiB per install) and `sha256` must match exactly.
+- The host saves each file as `<plugin directory>/installed-files/<name>` before registering the
+  plugin. It does not unpack or run anything; the plugin does that from the local file.
+- A bad declaration or a failed download fails the whole install or update, and the previous
+  version stays. The manifest is covered by the ZIP's checksum.
+
+Hosts older than this ignore `installFiles`, so a plugin keeps its own fallback for them. Git, npm
+and folder installs do not use it.
+
 Concurrent requests for one add-on share a single install. Extracted folders are not removed
 when a plugin is later removed from Settings > Plugins. Failures use `AddonDownloadError` codes
 (`ADDON_DOWNLOAD_REQUEST`, `_UNAVAILABLE`, `_CHECKSUM`, `_PACKAGE`, `_CURRENT`, `_OTHER_SOURCE`)

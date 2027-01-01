@@ -379,6 +379,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/project-ownership.ts`
 - `packages/app/e2e/support/helpers/project-settings.ts`
 - `packages/app/e2e/support/helpers/provider-update-failure.ts`
+- `packages/app/e2e/support/helpers/react-renders.ts`
 - `packages/app/e2e/support/helpers/relay-deployment.ts`
 - `packages/app/e2e/support/helpers/replica-cache-perf.ts`
 - `packages/app/e2e/support/helpers/replica-cache-storage.ts`
@@ -1705,6 +1706,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/screens/settings/daemon-lifecycle.ts`
 - `packages/app/src/screens/settings/editor-section.tsx`
 - `packages/app/src/screens/settings/files-section.tsx`
+- `packages/app/src/screens/settings/general/sending-section.tsx`
 - `packages/app/src/screens/settings/host-appearance-section.tsx`
 - `packages/app/src/screens/settings/host-page.tsx`
 - `packages/app/src/screens/settings/keyboard-shortcuts-section.tsx`
@@ -1820,6 +1822,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/stores/sidebar-view-store.ts`
 - `packages/app/src/stores/workspace-draft-submission-store.ts`
 - `packages/app/src/stores/workspace-layout-actions.ts`
+- `packages/app/src/stores/workspace-layout-persistence.test.ts`
 - `packages/app/src/stores/workspace-layout-storage.ts`
 - `packages/app/src/stores/workspace-layout-store.test.ts`
 - `packages/app/src/stores/workspace-layout-store.ts`
@@ -2114,6 +2117,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/cli/src/commands/agent/reload.ts`
 - `packages/cli/src/commands/agent/run.test.ts`
 - `packages/cli/src/commands/agent/run.ts`
+- `packages/cli/src/commands/agent/send.test.ts`
 - `packages/cli/src/commands/agent/send.ts`
 - `packages/cli/src/commands/agent/stop.ts`
 - `packages/cli/src/commands/agent/update.ts`
@@ -3796,11 +3800,14 @@ Paths are relative to `app/`. Keep this list current with
 - `plugins/worktree-include/server/copy.test.ts`
 - `plugins/worktree-include/server/copy.ts`
 - `release-tools/app-store/fastlane/Appfile`
+- `scripts/benchmark-terminal-latency.ts`
 - `scripts/build-apk.mjs`
 - `scripts/build-daemon-web-ui.mjs`
 - `scripts/builtin-plugins-dist.test.mjs`
 - `scripts/changelog-utils.test.mjs`
 - `scripts/dev-daemon.sh`
+- `scripts/dev-home.sh`
+- `scripts/dev.ps1`
 - `scripts/emit-release-env.mjs`
 - `scripts/measure-relay-latency.ts`
 - `scripts/oxlint/paseo-plugin.mjs`

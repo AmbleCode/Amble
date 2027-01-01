@@ -59,6 +59,7 @@ import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
 import { agentDesktopPreviewResources } from "./agent-desktop-preview";
+import { agentAppPreviewResources } from "./agent-app-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
@@ -142,6 +143,7 @@ export const esLocalePorted = {
   botsTeach: botsTeachResources["es"],
   agentBrowserPreview: agentBrowserPreviewResources["es"],
   agentDesktopPreview: agentDesktopPreviewResources["es"],
+  agentAppPreview: agentAppPreviewResources["es"],
   browserAgentAccess: browserAgentAccessResources["es"],
   browserPressGuard: browserPressGuardResources["es"],
   browserPage: browserPageResources["es"],
@@ -2317,7 +2319,7 @@ export const esLocalePorted = {
         description: "Configurar Claude Code, Codex y más",
       },
       pairDevice: {
-        description: "Conecta tu teléfono a este demonio",
+        description: "Conecta tu teléfono a este equipo",
       },
     },
   },
@@ -2943,90 +2945,6 @@ export const esLocalePorted = {
     diagnostics: {
       title: "Diagnóstico",
       playbackFailed: "Error de reproducción: {{message}}",
-      errorHistory: {
-        quickUnresolvedCount: "Sin resolver ({{count}})",
-        quickAllCount: "Todos los problemas ({{count}})",
-        title: "Historial de errores",
-        rowTitle: "Historial de errores por dispositivo",
-        rowHint:
-          "Fallos de emparejamiento, compilaciones, vistas previas, permisos y la propia app",
-        emptyHint:
-          "Aún no hay fallos registrados. Los problemas aparecen aquí con su hora y código.",
-        open: "View",
-        summary: "{{count}} recorded across {{devices}} devices",
-        latest: "Most recent: {{code}} at {{time}}",
-        deviceHint: "{{device}} · {{kind}} · {{count}} entries",
-        entryMeta: "{{severity}} · {{state}} · {{time}}",
-        copied: "Detalles del error copiados",
-        copiedAll: "Historial de errores copiado",
-        copyFailed: "No se pudo copiar el historial de errores",
-        copyAll: "Copy redacted",
-        clearDeviceLabel: "Clear",
-        clearDevice: "Borrar el historial de errores de {{device}}",
-        clearAll: "Borrar el historial de errores",
-        filterAll: "All",
-        filterDevice: "Device",
-        filterCode: "Code",
-        filterResolution: "Status",
-        filterDate: "Date",
-        severity: {
-          info: "Info",
-          warning: "Warning",
-          error: "Error",
-          fatal: "Fatal",
-        },
-        resolution: {
-          all: "All",
-          open: "Abrir",
-          retrying: "Retrying",
-          resolved: "Resolved",
-          dismissed: "Dismissed",
-          superseded: "Superseded",
-        },
-        range: {
-          all: "Any time",
-          "24h": "Last 24 hours",
-          "7d": "Last 7 days",
-          "30d": "Last 30 days",
-        },
-        action: {
-          retry: "Retry",
-          regrant: "Re-grant",
-          restart: "Restart",
-          copy: "Copy",
-          resolve: "Mark resolved",
-          dismiss: "Dismiss",
-          reopen: "Reopen",
-        },
-        followUpRetry: "Vuelve a intentar la acción que falló.",
-        followUpRegrant: "Vuelve a conceder el acceso en Dispositivos y acceso.",
-        followUpRestart: "Reinicia la app o el servicio que falló.",
-        recentTitle: "Problemas recientes",
-        recentSubtitle: "Consulta y resuelve problemas de conexión y acceso.",
-        quickAll: "Todos los problemas",
-        quickUnresolved: "Sin resolver",
-        localSource:
-          "Registrado en este dispositivo. Amble no recopila registros de otros equipos.",
-        scopedSource: "Solo se muestran los problemas de tus apps compartidas.",
-        whatToDoNext: "Qué hacer a continuación",
-        technicalDetails: "Detalles técnicos",
-        techCode: "Código",
-        techLocalTime: "Hora local",
-        techReview: "Revisa estos detalles antes de compartirlos.",
-        copyDetails: "Copiar detalles censurados",
-        filtersToggle: "Filtros",
-        showAll: "Mostrar los {{count}} problemas",
-        occurrences: "{{count}} ocurrencias guardadas",
-        historyTitle: "Historial de ocurrencias",
-        historyHint:
-          "Ocurrencias guardadas, de la más reciente a la más antigua. Es posible que los registros antiguos ya no se conserven.",
-        moreOccurrences: "Mostrar más ocurrencias",
-        techSession: "Sesión",
-        techTransport: "Conexión",
-        howRetry: "Cómo reintentar",
-        howRegrant: "Cómo reconectar",
-        howRestart: "Cómo reiniciar",
-      },
     },
     about: {
       appVersion: "Versión de la aplicación",

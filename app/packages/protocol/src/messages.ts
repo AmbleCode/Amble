@@ -216,6 +216,10 @@ import {
   ComputerControlStopResponseSchema,
 } from "./computer-control.js";
 import {
+  AgentPreviewActivityRequestSchema,
+  AgentPreviewActivityResponseSchema,
+} from "./agent-preview-activity.js";
+import {
   MessageReactionsChangedSchema,
   MessageReactionsGetRequestSchema,
   MessageReactionsGetResponseSchema,
@@ -5129,7 +5133,8 @@ export const CreatePaseoWorktreeRequestSchema = z.object({
   // checkoutSource shipped in v0.2.0-beta.1. Remove after 2027-01-17 once the
   // supported client floor is >= v0.2.0.
   githubPrNumber: z.number().int().positive().optional(),
-  // COMPAT(allowLowDisk): added 2026-12-18; retry after a low-disk refusal.
+  // COMPAT(allowLowDisk): added 2026-12-18; retry after a low-disk refusal. Hosts from 0.2.10 no
+  // longer refuse and ignore it.
   allowLowDisk: z.boolean().optional(),
   requestId: z.string(),
 });
@@ -5285,7 +5290,7 @@ export const WorkspaceCreateRequestSchema = z.object({
       // the supported client floor is >= v0.2.0.
       githubPrNumber: z.number().int().positive().optional(),
       worktreeSlug: z.string().optional(),
-      // COMPAT(allowLowDisk): added 2026-12-18; older hosts ignore the retry and refuse low disk.
+      // COMPAT(allowLowDisk): added 2026-12-18; only 0.2.8-0.2.9 hosts refuse low disk and read it.
       allowLowDisk: z.boolean().optional(),
     }),
   ]),
@@ -6515,6 +6520,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   ComputerControlGetRequestSchema,
   ComputerControlStopRequestSchema,
   ComputerControlPreviewRequestSchema,
+  AgentPreviewActivityRequestSchema,
   MessageReactionsGetRequestSchema,
   MessageReactionsSetRequestSchema,
   AgentFormDraftGetRequestSchema,
@@ -7696,6 +7702,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(computerControlStop, ADR-0401): added in Amble 0.2.3, remove gate once the host
         // floor includes it. The host answers computer.control.* requests.
         computerControlStop: z.boolean().optional(),
+        // COMPAT(agentPreviewActivity): added in Amble 0.2.10, remove gate once the host floor
+        // includes it. The host answers agent.preview_activity.request.
+        agentPreviewActivity: z.boolean().optional(),
         // COMPAT(computerDesktopPreview): added in Amble 0.2.6, remove gate once the host floor
         // includes it. The host answers computer.control.preview.request.
         computerDesktopPreview: z.boolean().optional(),
@@ -9733,20 +9742,25 @@ export const AgentMarkUnreadResponseSchema = z.object({
   }),
 });
 
+export const AgentMessageDispositionSchema = z.enum(["turn_started", "out_of_band", "steered"]);
+export type AgentMessageDisposition = z.infer<typeof AgentMessageDispositionSchema>;
+
 export const SendAgentMessageResponseMessageSchema = z.object({
   type: z.literal("send_agent_message_response"),
   payload: z.object({
     requestId: z.string(),
     agentId: z.string(),
     accepted: z.boolean(),
+    /** How a dispatched message was delivered when it did not stay queued. */
+    disposition: AgentMessageDispositionSchema.optional(),
     deliveryStatus: z.literal("queued").optional(),
     // Ephemeral reply to a `/btw` side question. Never part of the agent timeline.
     sideAnswer: z.string().optional(),
     /** The queued message ID when admitted to the daemon queue. */
     messageId: z.string().optional(),
-    /** The behavior applied to a queued agent message. */
+    /** The behavior applied to an agent message. */
     activeTurnBehavior: AgentActiveTurnBehaviorSchema.optional(),
-    /** What happens to a queued agent message, and how the sender can change it. */
+    /** What happened to the message, and how the sender can change it. */
     guidance: z.string().optional(),
     error: z.string().nullable(),
   }),
@@ -12798,6 +12812,7 @@ type SessionOutboundMessageOptions = [
   typeof ComputerControlGetResponseSchema,
   typeof ComputerControlStopResponseSchema,
   typeof ComputerControlPreviewResponseSchema,
+  typeof AgentPreviewActivityResponseSchema,
   typeof MessageReactionsGetResponseSchema,
   typeof MessageReactionsSetResponseSchema,
   typeof AgentFormDraftGetResponseSchema,
@@ -13516,6 +13531,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   ComputerControlGetResponseSchema,
   ComputerControlStopResponseSchema,
   ComputerControlPreviewResponseSchema,
+  AgentPreviewActivityResponseSchema,
   MessageReactionsGetResponseSchema,
   MessageReactionsSetResponseSchema,
   AgentFormDraftGetResponseSchema,

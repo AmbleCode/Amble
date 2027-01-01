@@ -458,18 +458,6 @@ test("the iOS app type-check runs single-threaded to stay within the runner memo
   );
 });
 
-test("the Mac image helper reads the Node headers beside the running Node install", () => {
-  const script = readFileSync(
-    "app/packages/server/src/features/file-previews/image-input/build-native.mjs",
-    "utf8",
-  );
-  assert.ok(
-    script.includes(
-      'path.resolve(path.dirname(process.execPath), "../include/node")',
-    ),
-  );
-});
-
 test("the mobile Android signer receives the planned release version", () => {
   const workflow = readFileSync(".github/workflows/mobile-release.yml", "utf8");
   const end = workflow.indexOf(

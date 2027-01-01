@@ -379,7 +379,7 @@ export abstract class AmbleClientRpc extends AmbleClientChatExtrasRpc {
       requestId,
       message: { type: "plugin.addon.install.request", requestId, ...input },
       responseType: "plugin.addon.install.response",
-      timeout: 5 * 60 * 1000,
+      timeout: 30 * 60 * 1000,
     });
     return payload.plugin;
   }
