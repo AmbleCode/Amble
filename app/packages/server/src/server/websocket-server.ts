@@ -1549,11 +1549,6 @@ export class VoiceAssistantWebSocketServer {
       hasReadyFollowUp: (agentId) => this.agentMessages.hasReadyFollowUp(agentId),
       onForegroundTurnFinalized: (agentId) => this.agentMessages.notifyTurnEnded(agentId),
     });
-    this.agentQueue = createAgentQueueBackend({
-      agentMessages: this.agentMessages,
-      onError: (err, { agentId }) =>
-        this.logger.error({ err, agentId }, "Failed to emit agent queue update"),
-    });
     this.messageReceipts = new MessageReceipts(join(paseoHome, "agent-requests"));
     this.videoThumbnails = new VideoThumbnailCache(join(paseoHome, "cache", "video-thumbnails"));
     this.sharedQueueStaging = new SharedQueueStaging({
