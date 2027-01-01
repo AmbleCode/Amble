@@ -475,6 +475,9 @@ describe("current -> previous release", () => {
     // COMPAT(computerDesktopPreview): sent only to a host that advertises
     // features.computerDesktopPreview (app agent-desktop-preview).
     "computer.control.preview.request",
+    // COMPAT(agentPreviewActivity): sent only to a host that advertises
+    // features.agentPreviewActivity (app agent-app-preview).
+    "agent.preview_activity.request",
     // COMPAT(daemonPasswordManagement): sent only to a host that advertises
     // features.daemonPasswordManagement (client/daemon-client-core.ts
     // requireDaemonPasswordManagementSupport).
@@ -611,6 +614,8 @@ describe("current -> previous release", () => {
     "channel.agent.rooms.response",
     "agent.timeline.rewind",
     "computer.control.preview.response",
+    // COMPAT(agentPreviewActivity): the answer to a request an older client never sends.
+    "agent.preview_activity.response",
     "daemon.auth.password.set.response",
     "daemon.clients.changed",
     "daemon.clients.list.response",

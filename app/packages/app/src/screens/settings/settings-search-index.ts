@@ -92,10 +92,8 @@ export const APP_SECTION_ROW_KEYS: Partial<Record<SettingsSectionSlug, readonly 
   ],
   sidebar: [
     "settings.sections.sidebar",
-    "builtInTools.section",
     "builtInTools.computer.title",
     "builtInTools.replyCosts.title",
-    "builtInTools.gitHistory.title",
   ],
   shortcuts: ["settings.shortcuts.dialogTitle"],
   notifications: [

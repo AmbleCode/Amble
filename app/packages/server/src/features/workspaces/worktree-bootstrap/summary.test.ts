@@ -10,14 +10,8 @@ function report(input: {
   entries?: WorktreeBootstrapEntryResult[];
   warnings?: WorktreeBootstrapWarning[];
   counts?: WorktreeBootstrapReport["counts"];
-  includePresent?: boolean;
-  declaredEntries?: number;
 }): WorktreeBootstrapReport {
   return {
-    includeFile: {
-      present: input.includePresent ?? (input.entries?.length ?? 0) > 0,
-      declaredEntries: input.declaredEntries ?? input.entries?.length ?? 0,
-    },
     entries: input.entries ?? [],
     warnings: input.warnings ?? [],
     counts: input.counts ?? { copied: 0, linked: 0, skipped: 0, failed: 0 },
@@ -36,9 +30,6 @@ function entry(
 describe("formatWorktreeBootstrapReport", () => {
   it("returns an empty string when there is no preparation work", () => {
     expect(formatWorktreeBootstrapReport(report({}))).toBe("");
-    expect(
-      formatWorktreeBootstrapReport(report({ includePresent: true, declaredEntries: 0 })),
-    ).toBe("");
   });
 
   it("reports truthful counts and only skipped/failed entries", () => {
@@ -101,7 +92,7 @@ describe("formatWorktreeBootstrapReport", () => {
       }),
     );
     const warnings: WorktreeBootstrapWarning[] = Array.from({ length: 30 }, (_, index) => ({
-      code: index % 2 === 0 ? "shared_directory_limit" : "include_entry_limit",
+      code: index % 2 === 0 ? "shared_directory_limit" : "invalid_shared_directory",
       message: `private warning message ${index}`,
     }));
 
@@ -111,7 +102,9 @@ describe("formatWorktreeBootstrapReport", () => {
     expect(text).toContain("showing 50 of 120");
     expect(text).toContain("showing 20 of 30");
     expect(text.match(/^- skipped \[copy\]/gm)).toHaveLength(50);
-    expect(text.match(/^- (?:shared_directory_limit|include_entry_limit)$/gm)).toHaveLength(20);
+    expect(text.match(/^- (?:shared_directory_limit|invalid_shared_directory)$/gm)).toHaveLength(
+      20,
+    );
     expect(text).not.toContain("private warning message");
     expect(text.length).toBeLessThanOrEqual(12_000);
   });

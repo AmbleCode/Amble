@@ -317,8 +317,6 @@ export const zhCN: TranslationResources = {
       kindImage_one: "{{count}} 张图片",
       kindImage_other: "{{count}} 张图片",
       untitledImage: "图片",
-
-      showPastedText: "在输入框中显示",
     },
     errors: {
       removePluginCommandAttachments: "请先移除附件，再运行 /{{command}}。",
@@ -2214,7 +2212,7 @@ export const zhCN: TranslationResources = {
   },
   devices: {
     title: "设备",
-    waysToConnect: "连接方式",
+    waysToConnect: "添加连接",
     addDevice: {
       title: "添加设备",
       hint: "选择它能做什么，然后发送邀请。",
@@ -3278,6 +3276,10 @@ export const zhCN: TranslationResources = {
           steer: "引导",
           queue: "排队",
         },
+      },
+      bangCommands: {
+        label: "运行 ! 命令",
+        hint: "以 ! 开头的消息先询问是否在电脑上运行，而不是直接发送。",
       },
       sendShortcut: {
         label: "发送快捷键",

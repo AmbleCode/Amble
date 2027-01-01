@@ -106,7 +106,7 @@ vi.mock("@/features/providers/provider-setup/use-installation", () => ({
   },
 }));
 vi.mock("@/features/providers/provider-setup/local-model-guide", () => ({
-  LocalModelHelp: () => null,
+  useLocalModels: () => ({ open: () => {}, sheets: null }),
 }));
 vi.mock("@/utils/open-external-url", () => ({ openExternalUrl: async () => {} }));
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: fixture.confirm }));

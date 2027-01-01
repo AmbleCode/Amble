@@ -2,7 +2,7 @@ import React, { act } from "react";
 import { createRegistriesRoot } from "@/core-actions/testing";
 import { page } from "vitest/browser";
 import { expect, test, vi } from "vitest";
-import { LocalModelGuideContent, LocalModelHelp } from "./local-model-guide";
+import { LocalModelGuideContent, useLocalModels } from "./local-model-guide";
 import type { Theme } from "@/styles/theme";
 import { localModelGuideSteps } from "./local-model-guide-data";
 
@@ -206,6 +206,19 @@ test.each([
   },
 );
 
+/** Stands in for the Add provider dialog, which opens local models through the hook. */
+function LocalModelsOpener() {
+  const localModels = useLocalModels("local-host");
+  return (
+    <>
+      <button type="button" onClick={localModels.open}>
+        Local models
+      </button>
+      {localModels.sheets}
+    </>
+  );
+}
+
 test.each([
   [1400, 1],
   [600, 1],
@@ -220,12 +233,7 @@ test.each([
   document.body.append(container);
   const root = createRegistriesRoot(container);
   try {
-    await act(async () => root.render(<LocalModelHelp serverId="local-host" />));
-    expect(container.querySelectorAll('[role="button"]')).toHaveLength(1);
-    await page.screenshot({
-      path: `../../../../.vitest-screenshots/local-models-entry-${height}.png`,
-      element: container,
-    });
+    await act(async () => root.render(<LocalModelsOpener />));
     await page.getByRole("button", { name: "Local models", exact: true }).click();
     await expect.element(page.getByText("Qwen", { exact: true })).toBeVisible();
     await page.screenshot({
@@ -302,11 +310,11 @@ test.each([1280, 900, 390])(
         path: `../../../../.vitest-screenshots/local-model-bundled-${width}.png`,
         element: container,
       });
-      const screenshot = page.getByTestId("local-model-screenshot-amble-settings").element();
+      const screenshot = page.getByTestId("local-model-screenshot-amble-discover").element();
       const image = screenshot.querySelector("img")!;
       const bounds = screenshot.getBoundingClientRect();
       const fittedHeight = (bounds.width * image.naturalHeight) / image.naturalWidth;
-      const instruction = localModelGuideSteps("ollama")[3]!.instructions![0]!;
+      const instruction = localModelGuideSteps("ollama")[3]!.instructions![1]!;
       const text = page.getByText(instruction.text, { exact: true }).element();
       const visibleImageGap =
         bounds.top + (bounds.height - fittedHeight) / 2 - text.getBoundingClientRect().bottom;

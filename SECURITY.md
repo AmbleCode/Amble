@@ -45,6 +45,13 @@ separately.
   - On Windows it is a named pipe with a new random name on each start, using the default pipe
     permissions. The password is not asked for over it, so treat accounts that can reach the
     pipe, including administrators of the computer, as able to control the daemon.
+- A daemon the desktop app starts on a private pipe or socket also listens on `127.0.0.1:6777`,
+  as Paseo's does on its own port. It behaves like any TCP daemon on loopback. **Without a daemon
+  password, every program and every account on the computer can open that port, control Amble and
+  run commands as you.** Set a daemon password to restrict it, or `AMBLE_DESKTOP_LOOPBACK=0` to
+  close it. A tunnel or proxy that forwards to this port passes that access on, so set a password
+  before using one. Another program that takes the port first would receive what you send to it,
+  including the password.
 - A client with full access to a daemon is a trusted operator of the user account the daemon runs
   as.
 - Traffic that goes through a relay is encrypted between the client and the daemon. The daemon

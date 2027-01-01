@@ -80,6 +80,28 @@ export class AgentBrowserActivity {
     return { browserId: entry.browserId, workspaceId: entry.workspaceId };
   }
 
+  /** When the agent last drove its current tab; now while a command is still running. */
+  lastUsedAt(agentId: string): number | null {
+    if (!this.current(agentId)) return null;
+    const entry = this.entries.get(agentId);
+    if (!entry) return null;
+    return entry.inFlight > 0 ? this.now() : entry.lastSuccessAt;
+  }
+
+  /** The address of the tab the agent is driving, asked of the browser without counting as use. */
+  async address(agentId: string): Promise<string | null> {
+    const preview = this.current(agentId);
+    if (!preview) return null;
+    const result = await this.execute({
+      agentId,
+      workspaceId: preview.workspaceId,
+      timeoutMs: FRAME_TIMEOUT_MS,
+      command: { command: "list_tabs", args: {} },
+    });
+    if (!result.ok || result.result.command !== "list_tabs") return null;
+    return result.result.tabs.find((tab) => tab.browserId === preview.browserId)?.url ?? null;
+  }
+
   async view(agentId: string): Promise<AgentBrowserView> {
     const preview = this.current(agentId);
     if (!preview) return NOTHING;

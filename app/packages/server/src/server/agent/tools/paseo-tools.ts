@@ -165,6 +165,7 @@ import { getParentAgentIdFromLabels } from "@getpaseo/protocol/agent-labels";
 import {
   defaultAgentReplyBehavior,
   honoredAgentReplyBehavior,
+  projectAgentMessageReceipt,
   type AgentMessageDelivery,
 } from "../agent-messages/index.js";
 import type { AgentSubscriptions } from "../agent-subscriptions/index.js";
@@ -238,6 +239,7 @@ import type {
 import type { AgentManager, ManagedAgent } from "../agent-manager.js";
 import {
   AgentActiveTurnBehaviorSchema,
+  AgentMessageDispositionSchema,
   AgentProfileSchema,
   OrchestrationModelRefSchema,
   type DaemonPermission,
@@ -3973,12 +3975,12 @@ function createToolCatalog(
       title: "Send agent prompt",
       description:
         scope === "agent"
-          ? 'Send a message to another agent. The response returns at once without changing your subscriptions and reports `subscribed: true | false`. Its guidance says whether the message steers the running turn, waits for it to end, or interrupts it, and whether you will be notified automatically (call subscribe_agent if you are not subscribed and want lifecycle updates). Without activeTurnBehavior the computer\'s "Subagent replies" setting applies: it steers unless the owner changed it (a provider that cannot steer queues), or queue while the recipient waits on a permission request and the setting is interrupt. Pass queue to wait for turn end; from a subagent to its parent it applies only when the setting is Queue or Interrupt. The recipient reads your messages in the order you sent them. A steer the recipient has not read is lost if its turn stops or is interrupted, along with the agent-queued messages it carried. Amble supplies caller identity.'
+          ? 'Send a message to another agent. The response waits briefly for initial dispatch (not for turn completion) without changing your subscriptions and reports `subscribed: true | false`. Its guidance says whether the message steers the running turn, waits for it to end, or interrupts it, and whether you will be notified automatically (call subscribe_agent if you are not subscribed and want lifecycle updates). Without activeTurnBehavior the computer\'s "Subagent replies" setting applies: it steers unless the owner changed it (a provider that cannot steer queues), or queue while the recipient waits on a permission request and the setting is interrupt. Pass queue to wait for turn end; from a subagent to its parent it applies only when the setting is Queue or Interrupt. The recipient reads your messages in the order you sent them. A steer the recipient has not read is lost if its turn stops or is interrupted, along with the agent-queued messages it carried. Amble supplies caller identity.'
           : "Send a prompt to an agent. With activeTurnBehavior queue, ordinary prompts wait for a running turn to end. Some provider commands can run alongside an active turn. The default is interrupt.",
       inputSchema: sendAgentPromptInputSchema,
       outputSchema: {
         success: z.boolean(),
-        disposition: z.enum(["turn_started", "out_of_band", "steered"]).optional(),
+        disposition: AgentMessageDispositionSchema.optional(),
         answer: z.string().optional(),
         deliveryStatus: z.literal("queued").optional(),
         messageId: z.string().optional(),
@@ -4035,8 +4037,9 @@ function createToolCatalog(
             targetAgentId: agentId,
           }) ?? false)
         : false;
-      function formatQueuedResponse(receipt: AgentMessageReceipt) {
-        const baseGuidance = callerAgentId ? receipt.guidance : TOP_LEVEL_QUEUED_PROMPT_GUIDANCE;
+      function formatReceiptResponse(receipt: AgentMessageReceipt) {
+        const projected = projectAgentMessageReceipt(receipt);
+        const baseGuidance = callerAgentId ? projected.guidance : TOP_LEVEL_QUEUED_PROMPT_GUIDANCE;
         const guidance = callerAgentId
           ? `${baseGuidance} ${promptSubscriptionGuidance(subscribed, callerAgentId)}`
           : baseGuidance;
@@ -4044,9 +4047,7 @@ function createToolCatalog(
           content: [],
           structuredContent: {
             success: true,
-            deliveryStatus: receipt.status,
-            messageId: receipt.messageId,
-            activeTurnBehavior: receipt.activeTurnBehavior,
+            ...projected,
             status: agentManager.getAgent(agentId)?.lifecycle ?? "idle",
             subscribed,
             guidance,
@@ -4098,7 +4099,7 @@ function createToolCatalog(
           // Nobody to tell; the queue keeps the failure on the message.
           void receipt.dispatched.catch(() => {});
         }
-        return formatQueuedResponse(receipt);
+        return formatReceiptResponse(receipt);
       }
 
       const dispatch = await sendPromptToAgent({
@@ -4121,8 +4122,8 @@ function createToolCatalog(
       });
 
       // Return once the provider has accepted the turn, so the status reports it running.
-      if (dispatch.disposition === "queued") {
-        return formatQueuedResponse(dispatch.receipt);
+      if (dispatch.disposition === "queued" || dispatch.disposition === "dispatched") {
+        return formatReceiptResponse(dispatch.receipt);
       }
       const { disposition } = dispatch;
       if (dispatch.disposition === "turn_started") {

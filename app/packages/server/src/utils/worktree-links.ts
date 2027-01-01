@@ -37,7 +37,7 @@ function isMissing(error: unknown): boolean {
  * (a cloud folder). A junction to `\\?\Volume{...}` or a volume mounted on a folder is such a
  * directory, and Git for Windows deletes what is behind it.
  */
-async function redirectTarget(path: string, stats: Stats): Promise<string | null> {
+export async function redirectTarget(path: string, stats: Stats): Promise<string | null> {
   const parent = dirname(path);
   const [real, realParent, parentStats] = await Promise.all([
     realpath(path),

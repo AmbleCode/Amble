@@ -2,10 +2,11 @@
 
 ## paseo-git-tree
 
-Git history (here, in `app/packages/app/src/features/workspaces/git-history/` and in `app/packages/protocol/src/git-history/`) is adapted from https://github.com/ZFhuang/paseo-git-tree
+The branch graph and commit checkout (here, in `app/packages/app/src/git/repository-panel/graph-lanes.tsx`
+and in `app/packages/protocol/src/git-history/`) are adapted from https://github.com/ZFhuang/paseo-git-tree
 (commit 8c99642eff41e3d8d338e9181d0bcec8d86ba5d2), MIT licensed.
 
-Changes by Amble Contributors: rebuilt as a built-in Amble feature, limited requests to open workspace folders,
+Changes by Amble Contributors: rebuilt as a built-in Amble feature (the graph is now part of the GitHub panel), limited requests to open workspace folders,
 refused revisions that git would read as options, kept uncommitted-file diffs inside the workspace,
 validated the branch name used by pull, fixed hooks called after an early return, and moved the
 tests to Vitest.

@@ -1706,6 +1706,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/screens/settings/daemon-lifecycle.ts`
 - `packages/app/src/screens/settings/editor-section.tsx`
 - `packages/app/src/screens/settings/files-section.tsx`
+- `packages/app/src/screens/settings/general/sending-section.tsx`
 - `packages/app/src/screens/settings/host-appearance-section.tsx`
 - `packages/app/src/screens/settings/host-page.tsx`
 - `packages/app/src/screens/settings/keyboard-shortcuts-section.tsx`
@@ -1821,6 +1822,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/stores/sidebar-view-store.ts`
 - `packages/app/src/stores/workspace-draft-submission-store.ts`
 - `packages/app/src/stores/workspace-layout-actions.ts`
+- `packages/app/src/stores/workspace-layout-persistence.test.ts`
 - `packages/app/src/stores/workspace-layout-storage.ts`
 - `packages/app/src/stores/workspace-layout-store.test.ts`
 - `packages/app/src/stores/workspace-layout-store.ts`
@@ -2116,6 +2118,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/cli/src/commands/agent/reload.ts`
 - `packages/cli/src/commands/agent/run.test.ts`
 - `packages/cli/src/commands/agent/run.ts`
+- `packages/cli/src/commands/agent/send.test.ts`
 - `packages/cli/src/commands/agent/send.ts`
 - `packages/cli/src/commands/agent/stop.ts`
 - `packages/cli/src/commands/agent/update.ts`

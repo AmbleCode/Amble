@@ -130,6 +130,16 @@ export abstract class AmbleClientChatExtrasRpc extends AmbleClientSettingsBotRpc
     });
   }
 
+  /** The app or web preview this agent is driving, or a null preview. */
+  async getAgentPreviewActivity(agentId: string, seenFrameId: string | null) {
+    if (this.lastServerInfoMessage?.features?.agentPreviewActivity !== true) {
+      throw new Error("AGENT_PREVIEW_ACTIVITY_UNAVAILABLE");
+    }
+    return this.sendNamespacedCorrelatedSessionRequest<"agent.preview_activity.response">({
+      message: { type: "agent.preview_activity.request", agentId, seenFrameId },
+    });
+  }
+
   async stopComputerControl(agentId: string) {
     this.requireComputerControl();
     return this.sendNamespacedCorrelatedSessionRequest<"computer.control.stop.response">({
