@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const SOURCE = fileURLToPath(new URL("../packages/protocol/src/amble-labels.ts", import.meta.url));
 const QUOTE = "([\"'`])";
 /** Files whose job is to name the earlier spellings. */
-export const NAMES_BOTH = /(amble-labels|amble-wire|lyre-wire|bots-compat|wire-compat|\/fixtures\/|\/generated\/)/;
+export const NAMES_BOTH = /(amble-labels|amble-wire|lyre-wire|bots-compat|wire-compat|agent-protections\/gate\.ts|reserved-agent-labels|\/fixtures\/|\/generated\/)/;
 
 function list(source, name) {
   const body = new RegExp(`const ${name} = \\[([^\\]]*)\\]`).exec(source)?.[1];
