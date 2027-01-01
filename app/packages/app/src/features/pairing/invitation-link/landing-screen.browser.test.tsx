@@ -132,7 +132,9 @@ test("relay link landing shows an honest error for a missing invitation", async 
         />,
       ),
     );
-    await expect.element(page.getByRole("alert")).toHaveTextContent("RELAY_LINK_INVALID");
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("This invitation link is missing or invalid");
   } finally {
     await act(async () => root.unmount());
     container.remove();

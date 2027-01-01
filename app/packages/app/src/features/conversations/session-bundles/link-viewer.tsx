@@ -48,7 +48,6 @@ export function SessionLinkViewer({
                   "This link is invalid, expired, revoked or unavailable. Ask the sender for a new link, or refresh to check the connection.",
               })}
             </Text>
-            <Text style={styles.note}>{state.code}</Text>
             <Button variant="outline" onPress={refresh}>
               {t("sessionLinks.refreshViewer", { defaultValue: "Refresh conversation" })}
             </Button>
