@@ -1,4 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+// oxlint-disable-next-line paseo/no-sync-io -- one small read when the guard is made
+import { readFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import {
   getRelativePathInsideRoot,
@@ -6,6 +9,8 @@ import {
   normalizePathForIdentity,
 } from "../utils/path.js";
 import { resolveAmbleWorktreesBaseRoot } from "../utils/worktree.js";
+import { PREVIOUS_HOME_DIRECTORY } from "./amble-home.js";
+import { HOME_MIGRATION_RECORD } from "./home-folder.js";
 import { expandUserPath, resolvePathFromBase } from "./path-utils.js";
 
 export const DAEMON_STATE_ACCESS_MESSAGE = "Access to Amble daemon state is not allowed";
@@ -62,6 +67,24 @@ function isBlanketBannedSecret(relativeToHome: string): boolean {
   );
 }
 
+/**
+ * Homes an earlier release used. Their keys, credentials and provider accounts are still there
+ * after the move to `~/.amble`, so they get the same rules as the current home.
+ */
+function earlierHomes(paseoHome: string): string[] {
+  const homes = [path.join(os.homedir(), PREVIOUS_HOME_DIRECTORY)];
+  try {
+    const record = JSON.parse(
+      // oxlint-disable-next-line paseo/no-sync-io -- the guard is built synchronously
+      readFileSync(path.join(paseoHome, HOME_MIGRATION_RECORD), "utf8"),
+    ) as { from?: unknown };
+    if (typeof record.from === "string" && path.isAbsolute(record.from)) homes.push(record.from);
+  } catch {
+    // A home that was never moved has no record.
+  }
+  return homes;
+}
+
 export interface DaemonStateGuardOptions {
   paseoHome: string;
   /** The configured worktrees root, absolute or relative to `paseoHome`. */
@@ -89,11 +112,13 @@ export interface DaemonStateGuardOptions {
  */
 export class DaemonStateGuard {
   private readonly paseoHome: string;
+  private readonly homes: string[];
   private readonly readableRoots: string[];
   private readonly canAccessDaemonState: () => boolean;
 
   constructor(options: DaemonStateGuardOptions) {
     this.paseoHome = path.resolve(options.paseoHome);
+    this.homes = [this.paseoHome, ...earlierHomes(this.paseoHome)];
     this.readableRoots = [
       resolveAmbleWorktreesBaseRoot({
         paseoHome: this.paseoHome,
@@ -112,9 +137,13 @@ export class DaemonStateGuard {
   }
 
   private isDaemonState(requested: string): boolean {
-    // Directories can be created after the daemon starts, so resolve them per check.
-    const home = normalizePathForIdentity(this.paseoHome);
     const target = normalizePathForIdentity(requested);
+    return this.homes.some((home) => this.isStateOf(home, target));
+  }
+
+  private isStateOf(daemonHome: string, target: string): boolean {
+    // Directories can be created after the daemon starts, so resolve them per check.
+    const home = normalizePathForIdentity(daemonHome);
     const relative = getRelativePathInsideRoot(home, target);
     if (relative === null) return false;
     if (isBlanketBannedSecret(relative)) return true;

@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { mkdir, readdir, readFile, realpath, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, realpath, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
@@ -215,4 +215,63 @@ test("new chats after the move keep using the chat folder earlier records point 
   );
 
   expect(await realpath(cwd)).toBe(await realpath(path.join(previous, "chat-workspaces", "Chats")));
+});
+
+describe("migrateDefaultHome with records that name the previous home", () => {
+  test("stays in place for an upgrade with a Bot's files and an attachment", async () => {
+    await writePreviousHome();
+    const botFile = path.join(previous, "bot", "Chords", "bot-1", "memory.md");
+    const attachment = path.join(previous, "uploads", "upload_1", "photo.png");
+    await put(previous, "bot/Chords/bot-1/memory.md", "remembers");
+    await put(previous, "Bots/bot-2/run.log", "the Bot's own log");
+    await put(previous, "uploads/upload_1/photo.png", "image");
+    await put(previous, "agents/project/chat.json", JSON.stringify({ botFile, attachment }));
+    const before = await snapshot(previous);
+
+    expect(await run()).toEqual({ outcome: "kept", folders: ["Bots", "bot/Chords", "uploads"] });
+
+    expect(existsSync(current)).toBe(false);
+    expect(existsSync(path.join(userHome, HOME_MIGRATION_STAGING))).toBe(false);
+    expect(await snapshot(previous)).toEqual(before);
+    expect(await readFile(botFile, "utf8")).toBe("remembers");
+    expect(await readFile(attachment, "utf8")).toBe("image");
+  });
+
+  test("moves a home whose recorded folders are empty", async () => {
+    await writePreviousHome();
+    await mkdir(path.join(previous, "uploads", "upload_1"), { recursive: true });
+    expect((await run()).outcome).toBe("migrated");
+  });
+
+  test("copies a person's log, pid and socket names below the top of the home", async () => {
+    await writePreviousHome();
+    for (const name of ["server.log", "app.pid", "db.sock"]) {
+      await put(previous, `projects/notes/${name}`, name);
+    }
+    expect((await run()).outcome).toBe("migrated");
+    for (const name of ["server.log", "app.pid", "db.sock"]) {
+      expect(await readFile(path.join(current, "projects", "notes", name), "utf8")).toBe(name);
+    }
+    expect(existsSync(path.join(current, "daemon.log"))).toBe(false);
+  });
+
+  test("never writes through a link left where a staged folder belongs", async () => {
+    await writePreviousHome();
+    const outside = path.join(userHome, "outside");
+    await put(outside, "keep.txt", "mine");
+    const staging = path.join(userHome, HOME_MIGRATION_STAGING);
+    await mkdir(staging, { recursive: true });
+    await symlink(
+      outside,
+      path.join(staging, "agents"),
+      process.platform === "win32" ? "junction" : "dir",
+    );
+
+    expect((await run()).outcome).toBe("migrated");
+
+    expect(await snapshot(outside)).toEqual({ "keep.txt": "mine" });
+    expect(await readFile(path.join(current, "agents", "project", "agent.json"), "utf8")).toBe(
+      '{"id":"agent"}',
+    );
+  });
 });
