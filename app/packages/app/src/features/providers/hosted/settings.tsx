@@ -85,11 +85,11 @@ export function useHostedProviderSettings(serverId: string) {
 
 const OWN_ADDRESS = "own";
 const TUNNELS = [
-  { value: "tailscale-funnel", label: "Tailscale", needs: "hostedConnector.tailscaleNeeds" },
-  { value: "cloudflared", label: "Cloudflare", needs: "hostedConnector.cloudflareNeeds" },
+  { value: "tailscale-funnel", label: "Tailscale", disabled: false },
+  { value: "cloudflared", label: "Cloudflare", disabled: true },
 ] as const;
 
-/** What a built-in tunnel needs and how it is doing. Choosing one starts nothing by itself. */
+/** What the Tailscale tunnel needs and how it is doing. Choosing one starts nothing by itself. */
 function TunnelChoiceNotes({
   serverId,
   status,
@@ -106,7 +106,7 @@ function TunnelChoiceNotes({
   return (
     <>
       <Text style={styles.meta}>{t("hostedConnector.internet")}</Text>
-      <Text style={styles.meta}>{t(choice.needs)}</Text>
+      <Text style={styles.meta}>{t("hostedConnector.tailscaleNeeds")}</Text>
       {availability?.status === "unavailable" ? (
         <Text style={styles.warning}>
           {t("hostedConnector.notReady", {
@@ -131,6 +131,7 @@ function ConnectorActions({
   status,
   origin,
   tunnelId,
+  blocked,
   switching,
   pending,
   apply,
@@ -138,6 +139,8 @@ function ConnectorActions({
   status: HostedStatus;
   origin: string;
   tunnelId: string | null;
+  /** The chosen tunnel cannot be turned on from here. */
+  blocked: boolean;
   switching: boolean;
   pending: boolean;
   apply: (request: ExternalBotsRequest) => void;
@@ -162,7 +165,7 @@ function ConnectorActions({
       {canTurnOn ? (
         <Button
           variant="outline"
-          disabled={(!tunnelId && !origin) || pending}
+          disabled={blocked || (!tunnelId && !origin) || pending}
           onPress={() =>
             apply({
               action: "configure",
@@ -210,7 +213,9 @@ function ConnectorAddressCard({
   useHostedQuery<HostedStatus>(
     serverId,
     { action: "status" },
-    status.enabled && Boolean(status.tunnelProviderId) && status.tunnel?.state !== "ready",
+    status.enabled &&
+      TUNNELS.some((item) => item.value === status.tunnelProviderId && !item.disabled) &&
+      status.tunnel?.state !== "ready",
     2_000,
   );
   const options = [...TUNNELS, { value: OWN_ADDRESS, label: t("hostedConnector.own") }];
@@ -226,8 +231,16 @@ function ConnectorAddressCard({
             testID="connector-address-choice"
           />
         ) : null}
+        {status.tunnelChoices ? (
+          <Text style={styles.meta}>{t("hostedConnector.cloudflareOff")}</Text>
+        ) : null}
+        {tunnel && status.tunnelLocalOnly && !tunnel.disabled ? (
+          <Text style={styles.warning}>{t("hostedConnector.localOnly")}</Text>
+        ) : null}
         {tunnel ? (
-          <TunnelChoiceNotes serverId={serverId} status={status} choice={tunnel} />
+          tunnel.disabled ? null : (
+            <TunnelChoiceNotes serverId={serverId} status={status} choice={tunnel} />
+          )
         ) : (
           <Field label={t("hostedConnector.address")} hint={t("hostedConnector.addressHint")}>
             <FormTextInput
@@ -243,6 +256,7 @@ function ConnectorAddressCard({
           status={status}
           origin={origin.trim()}
           tunnelId={tunnel?.value ?? null}
+          blocked={Boolean(tunnel && (tunnel.disabled || status.tunnelLocalOnly))}
           switching={selected !== applied}
           pending={pending}
           apply={apply}

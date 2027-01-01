@@ -86,7 +86,7 @@ this new location on 2026-11-29, on condition that the person is warned first
 
 - The app shows the warning and sends `set-adopt` with `allowKeychainCopy`. Until then the host
   asks only whether the item exists, which reads no secret, and copies nothing. An older app cannot
-  allow it. Turning adoption off removes the account, its folder and the approval.
+  allow it. Turning adoption off removes the account, its login file and the approval.
 - The refresh token is never used or copied, and the item is never written. When the copy expires,
   it works again after Claude Code has renewed its sign-in.
 - With both a file and the item, the one still valid is used, else the later expiry. The
@@ -170,7 +170,9 @@ existing switching, quota and model discovery already understand:
   `.credentials.json` (Claude) or `auth.json` and `config.toml` (Codex), shown as a `cli-account-*`
   profile. A dead login is switched off.
 - API key: a `direct-key-pool-<id>` saved key, inactive until verified like every saved key.
-- A removed entry removes its profile and deletes its home.
+- A removed entry removes its profile and its login file. The chats the CLI wrote in the folder stay.
+- **Sign in again** keeps the old login while a conversation, schedule, Bot, profile or setting
+  names it (`references.ts`).
 - A profile carries only the `params` markers that `provider-registry.ts` strips before an agent
   adapter sees them. Adapters reject unknown settings and the host then refuses to save the
   profile, which a fake config store in a test will not show.

@@ -1491,6 +1491,8 @@ export class HubRelationshipHarness {
 
   async restartDaemon(): Promise<void> {
     await this.stopDaemon();
+    // The next `socketDialed()` means the new daemon's socket, not a closed one of the old.
+    this.observedSockets = this.remote.sockets.length;
     await this.startDaemon();
   }
 

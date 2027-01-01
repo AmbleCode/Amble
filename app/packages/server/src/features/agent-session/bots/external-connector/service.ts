@@ -39,6 +39,15 @@ import {
   type ExternalWebhookResponse,
 } from "./webhooks.js";
 
+/** Built-in tunnels the dialog shows greyed out; none is opened, even one already saved. */
+const DISABLED_TUNNEL_PROVIDERS: ReadonlySet<string> = new Set(["cloudflared"]);
+
+function assertTunnelOffered(providerId: string | null | undefined): void {
+  if (providerId && DISABLED_TUNNEL_PROVIDERS.has(providerId)) {
+    throw new ExternalConnectorError("EXTERNAL_BOTS_UNAVAILABLE", "This tunnel is not available");
+  }
+}
+
 const MAX_BOTS = 64;
 const MAX_TASKS = 500;
 const MAX_QUESTIONS = 500;
@@ -468,8 +477,9 @@ export class ExternalConnectorService {
   }
 
   private async reconcileTunnel(settings: ExternalConnectorSettings): Promise<void> {
+    const providerId = settings.enabled ? (settings.tunnelProviderId ?? null) : null;
     await this.options.tunnel?.reconcile(
-      settings.enabled ? (settings.tunnelProviderId ?? null) : null,
+      providerId && DISABLED_TUNNEL_PROVIDERS.has(providerId) ? null : providerId,
     );
   }
 
@@ -569,6 +579,7 @@ export class ExternalConnectorService {
     if (tunnelChange && !this.options.tunnel) {
       throw new ExternalConnectorError("EXTERNAL_BOTS_UNAVAILABLE", "Tunnels are unavailable");
     }
+    assertTunnelOffered(tunnelChange);
     const saved = await this.transact((state) => {
       const next: ExternalConnectorSettings = {
         ...state.settings,
@@ -580,6 +591,7 @@ export class ExternalConnectorService {
       if (next.enabled && !next.publicBaseUrl && !next.tunnelProviderId) {
         throw new ExternalConnectorError("EXTERNAL_BOTS_INVALID", "Public HTTPS address required");
       }
+      if (next.enabled) assertTunnelOffered(next.tunnelProviderId);
       // A saved tunnel goes on the internet again when the Connector is turned back on.
       if (next.enabled && next.tunnelProviderId && !caller.canManageTunnels) {
         throw new ExternalConnectorError("EXTERNAL_BOTS_DENIED", "Network permission required");

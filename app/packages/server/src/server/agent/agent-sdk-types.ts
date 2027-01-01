@@ -1249,6 +1249,8 @@ export interface AgentSession {
     prompt: AgentPromptInput,
     context?: { taskMode?: PromptTaskMode },
   ): {
+    /** True when run waits for completion, including any provider-side work. */
+    settlesOnReturn?: boolean;
     run(ctx: { emit: (event: AgentStreamEvent) => void }): Promise<void>;
   } | null;
 }
