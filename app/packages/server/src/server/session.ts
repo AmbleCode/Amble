@@ -2845,6 +2845,7 @@ export class Session {
       emit: (message) => this.emit(message),
       active: () => !this.isCleanedUp,
       captureManagement: () => this.captureChannelManagement(),
+      canManageTunnels: () => this.allowsPermission("tunnel.manage"),
     });
     this.workspaceShareSession = createWorkspaceShareSessionHandler({
       service: options.workspaceShare,

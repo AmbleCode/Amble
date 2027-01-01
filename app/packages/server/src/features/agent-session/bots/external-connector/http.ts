@@ -94,9 +94,9 @@ async function allowOrigin(request: Request, service: ExternalConnectorService):
   const origin = request.headers.origin;
   if (typeof origin !== "string") return false;
   const status = await service.status();
-  if (!status.publicBaseUrl) return false;
+  if (!status.publicOrigin) return false;
   try {
-    const expected = new URL(status.publicBaseUrl).origin;
+    const expected = new URL(status.publicOrigin).origin;
     return new URL(origin).origin === expected;
   } catch {
     return false;
@@ -328,8 +328,8 @@ export function createExternalConnectorRoutes(service: () => ExternalConnectorSe
         const match = /^Bearer\s+([A-Za-z0-9._~+/-]+=*)$/u.exec(authorization.trim());
         const auth = match ? await value.authenticateBearer(match[1]!) : null;
         if (!auth) {
-          const resourceMetadata = status.publicBaseUrl
-            ? `${status.publicBaseUrl}${EXTERNAL_CONNECTOR_ROUTE}/.well-known/oauth-protected-resource`
+          const resourceMetadata = status.publicOrigin
+            ? `${status.publicOrigin}${EXTERNAL_CONNECTOR_ROUTE}/.well-known/oauth-protected-resource`
             : undefined;
           response
             .status(401)

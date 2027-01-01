@@ -18,6 +18,8 @@ export function createExternalBotsSessionHandler(options: {
   emit(message: SessionOutboundMessage): void;
   active(): boolean;
   captureManagement(): ChannelManagementAdmission;
+  /** Putting the Connector on the internet also needs the network permission. */
+  canManageTunnels(): boolean;
 }) {
   const current = (): ExternalConnectorService => {
     if (!options.service) throw new ExternalConnectorError("EXTERNAL_BOTS_UNAVAILABLE");
@@ -47,10 +49,17 @@ export function createExternalBotsSessionHandler(options: {
             result = await service.status();
             break;
           case "configure":
+            if (request.tunnelProviderId && !options.canManageTunnels()) {
+              error = "EXTERNAL_BOTS_DENIED";
+              break;
+            }
             result = await service.configure({
               enabled: request.enabled,
               ...(request.publicBaseUrl !== undefined
                 ? { publicBaseUrl: request.publicBaseUrl }
+                : {}),
+              ...(request.tunnelProviderId !== undefined
+                ? { tunnelProviderId: request.tunnelProviderId }
                 : {}),
             });
             break;

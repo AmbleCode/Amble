@@ -15,6 +15,14 @@ const en = {
   hide: "Hide credentials",
   oauthOnly:
     "In ChatGPT, choose OAuth and enter this consent key. ChatGPT does not accept a token.",
+  own: "My own",
+  internet:
+    "This puts the Connector on the internet. Only Connector routes are reachable, and they require sign-in.",
+  tailscaleNeeds: "Needs Tailscale installed and signed in, with Funnel allowed.",
+  cloudflareNeeds: "Needs cloudflared installed. The free address changes on restart.",
+  notReady: "Not ready: {{reason}}",
+  connecting: "Connecting…",
+  tunnelFailed: "Tunnel failed: {{reason}}",
 };
 
 const ar: typeof en = {
@@ -31,6 +39,14 @@ const ar: typeof en = {
   consentKey: "مفتاح موافقة OAuth: ‏{{value}}",
   hide: "إخفاء بيانات الاعتماد",
   oauthOnly: "في ChatGPT، اختر OAuth وأدخل مفتاح الموافقة هذا. لا يقبل ChatGPT رمزًا.",
+  own: "خاص بي",
+  internet:
+    "يؤدي هذا إلى إتاحة الموصل على الإنترنت. لا يمكن الوصول إلا إلى مسارات الموصل، وهي تتطلب تسجيل الدخول.",
+  tailscaleNeeds: "يتطلب تثبيت Tailscale وتسجيل الدخول والسماح بـ Funnel.",
+  cloudflareNeeds: "يتطلب تثبيت cloudflared. يتغير العنوان المجاني عند إعادة التشغيل.",
+  notReady: "غير جاهز: {{reason}}",
+  connecting: "جارٍ الاتصال…",
+  tunnelFailed: "فشل النفق: {{reason}}",
 };
 
 const es: typeof en = {
@@ -49,6 +65,14 @@ const es: typeof en = {
   hide: "Ocultar credenciales",
   oauthOnly:
     "En ChatGPT, elige OAuth e introduce esta clave de consentimiento. ChatGPT no acepta un token.",
+  own: "Propia",
+  internet:
+    "Esto publica el conector en internet. Solo se puede acceder a sus rutas y requieren iniciar sesión.",
+  tailscaleNeeds: "Requiere Tailscale instalado, con sesión iniciada y Funnel permitido.",
+  cloudflareNeeds: "Requiere cloudflared instalado. La dirección gratuita cambia al reiniciar.",
+  notReady: "No está listo: {{reason}}",
+  connecting: "Conectando…",
+  tunnelFailed: "Falló el túnel: {{reason}}",
 };
 
 const fr: typeof en = {
@@ -67,6 +91,14 @@ const fr: typeof en = {
   hide: "Masquer les identifiants",
   oauthOnly:
     "Dans ChatGPT, choisissez OAuth et saisissez cette clé de consentement. ChatGPT n’accepte pas de jeton.",
+  own: "La mienne",
+  internet:
+    "Le connecteur devient accessible sur internet. Seules ses routes sont accessibles, avec connexion obligatoire.",
+  tailscaleNeeds: "Nécessite Tailscale installé et connecté, avec Funnel autorisé.",
+  cloudflareNeeds: "Nécessite cloudflared installé. L’adresse gratuite change au redémarrage.",
+  notReady: "Pas prêt : {{reason}}",
+  connecting: "Connexion…",
+  tunnelFailed: "Échec du tunnel : {{reason}}",
 };
 
 const ja: typeof en = {
@@ -85,6 +117,14 @@ const ja: typeof en = {
   hide: "認証情報を隠す",
   oauthOnly:
     "ChatGPT では OAuth を選び、この同意キーを入力してください。ChatGPT はトークンを受け付けません。",
+  own: "独自",
+  internet:
+    "コネクタがインターネットに公開されます。アクセスできるのはコネクタのルートのみで、サインインが必要です。",
+  tailscaleNeeds: "Tailscale のインストールとサインイン、Funnel の許可が必要です。",
+  cloudflareNeeds: "cloudflared のインストールが必要です。無料アドレスは再起動のたびに変わります。",
+  notReady: "準備できていません: {{reason}}",
+  connecting: "接続中…",
+  tunnelFailed: "トンネルに失敗しました: {{reason}}",
 };
 
 const ko: typeof en = {
@@ -102,6 +142,13 @@ const ko: typeof en = {
   hide: "자격 증명 숨기기",
   oauthOnly:
     "ChatGPT에서 OAuth를 선택하고 이 동의 키를 입력하세요. ChatGPT는 토큰을 받지 않습니다.",
+  own: "내 주소",
+  internet: "커넥터가 인터넷에 공개됩니다. 커넥터 경로만 접근할 수 있으며 로그인이 필요합니다.",
+  tailscaleNeeds: "Tailscale을 설치하고 로그인한 뒤 Funnel을 허용해야 합니다.",
+  cloudflareNeeds: "cloudflared를 설치해야 합니다. 무료 주소는 다시 시작하면 바뀝니다.",
+  notReady: "준비되지 않음: {{reason}}",
+  connecting: "연결 중…",
+  tunnelFailed: "터널 실패: {{reason}}",
 };
 
 const ptBR: typeof en = {
@@ -120,6 +167,14 @@ const ptBR: typeof en = {
   hide: "Ocultar credenciais",
   oauthOnly:
     "No ChatGPT, escolha OAuth e digite esta chave de consentimento. O ChatGPT não aceita token.",
+  own: "Próprio",
+  internet:
+    "Isso coloca o conector na internet. Só as rotas do conector ficam acessíveis e exigem login.",
+  tailscaleNeeds: "Requer o Tailscale instalado, conectado e com o Funnel permitido.",
+  cloudflareNeeds: "Requer o cloudflared instalado. O endereço gratuito muda ao reiniciar.",
+  notReady: "Não está pronto: {{reason}}",
+  connecting: "Conectando…",
+  tunnelFailed: "Falha no túnel: {{reason}}",
 };
 
 const ru: typeof en = {
@@ -137,6 +192,14 @@ const ru: typeof en = {
   consentKey: "Ключ согласия OAuth: {{value}}",
   hide: "Скрыть учётные данные",
   oauthOnly: "В ChatGPT выберите OAuth и введите этот ключ согласия. ChatGPT не принимает токен.",
+  own: "Свой",
+  internet:
+    "Коннектор станет доступен из интернета. Открыты только его маршруты, и они требуют входа.",
+  tailscaleNeeds: "Нужен установленный Tailscale с выполненным входом и разрешённым Funnel.",
+  cloudflareNeeds: "Нужен установленный cloudflared. Бесплатный адрес меняется после перезапуска.",
+  notReady: "Не готово: {{reason}}",
+  connecting: "Подключение…",
+  tunnelFailed: "Ошибка туннеля: {{reason}}",
 };
 
 const uk: typeof en = {
@@ -154,6 +217,15 @@ const uk: typeof en = {
   consentKey: "Ключ згоди OAuth: {{value}}",
   hide: "Приховати облікові дані",
   oauthOnly: "У ChatGPT виберіть OAuth і введіть цей ключ згоди. ChatGPT не приймає токен.",
+  own: "Власна",
+  internet:
+    "Конектор стане доступним з інтернету. Відкриті лише його маршрути, і вони вимагають входу.",
+  tailscaleNeeds: "Потрібен встановлений Tailscale із виконаним входом і дозволеним Funnel.",
+  cloudflareNeeds:
+    "Потрібен встановлений cloudflared. Безкоштовна адреса змінюється після перезапуску.",
+  notReady: "Не готово: {{reason}}",
+  connecting: "Підключення…",
+  tunnelFailed: "Помилка тунелю: {{reason}}",
 };
 
 const zhCN: typeof en = {
@@ -170,6 +242,13 @@ const zhCN: typeof en = {
   consentKey: "OAuth 同意密钥：{{value}}",
   hide: "隐藏凭据",
   oauthOnly: "在 ChatGPT 中选择 OAuth 并输入此同意密钥。ChatGPT 不接受令牌。",
+  own: "自有地址",
+  internet: "这会将连接器公开到互联网。只能访问连接器路由，且需要登录。",
+  tailscaleNeeds: "需要安装并登录 Tailscale，并允许 Funnel。",
+  cloudflareNeeds: "需要安装 cloudflared。免费地址会在重启后改变。",
+  notReady: "未就绪：{{reason}}",
+  connecting: "正在连接…",
+  tunnelFailed: "隧道失败：{{reason}}",
 };
 
 export const hostedConnector = {

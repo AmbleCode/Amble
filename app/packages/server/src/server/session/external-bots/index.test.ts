@@ -10,7 +10,9 @@ afterEach(async () => {
   while (cleanups.length) await cleanups.pop()!();
 });
 
-async function handler(options: { withService?: boolean; current?: () => boolean } = {}) {
+async function handler(
+  options: { withService?: boolean; current?: () => boolean; tunnels?: boolean } = {},
+) {
   let service: ExternalConnectorService | undefined;
   if (options.withService !== false) {
     const directory = await createTempDir("amble-external-session-", { cleanup: "manual" });
@@ -22,6 +24,7 @@ async function handler(options: { withService?: boolean; current?: () => boolean
   const emitted: SessionOutboundMessage[] = [];
   let current = options.current ?? (() => true);
   const dispatch = createExternalBotsSessionHandler({
+    canManageTunnels: () => options.tunnels ?? true,
     ...(service ? { service } : {}),
     emit: (message) => emitted.push(message),
     active: () => true,
@@ -140,4 +143,15 @@ test("handler returns stable errors, drops stale management emits, and ignores o
     type: "external-bots.response",
     payload: { requestId: "r3", result: null, error: "EXTERNAL_BOTS_NOT_FOUND" },
   });
+});
+
+test("putting the connector on the internet needs the network permission", async () => {
+  const { dispatch, emitted, service } = await handler({ tunnels: false });
+  await dispatch({
+    type: "external-bots.request",
+    requestId: "tunnel",
+    request: { action: "configure", enabled: true, tunnelProviderId: "cloudflared" },
+  });
+  expect(emitted[0]).toMatchObject({ payload: { error: "EXTERNAL_BOTS_DENIED" } });
+  expect((await service!.status()).enabled).toBe(false);
 });

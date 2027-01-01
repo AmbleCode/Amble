@@ -50,6 +50,8 @@ export const ExternalBotsRequestSchema = z.discriminatedUnion("action", [
     action: z.literal("configure"),
     enabled: z.boolean(),
     publicBaseUrl: z.string().max(2048).nullable().optional(),
+    // COMPAT(connectorTunnels): added in Amble 0.2.10; null means the owner's own address.
+    tunnelProviderId: z.string().min(1).max(256).nullable().optional(),
   }),
   z.object({ action: z.literal("list_bots") }),
   z.object({

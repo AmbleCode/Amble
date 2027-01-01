@@ -88,12 +88,21 @@ opens `http://127.0.0.1:6775` (another free port if taken) serving the routes ab
 and closes it when the connector is turned off. Loopback `Host` values are accepted there, for tunnels
 that rewrite `Host`.
 
+**Built-in tunnels (owner-approved for Amble 0.2.10).** The dialog offers Tailscale, Cloudflare or
+the owner's own address. Source (ADR-0419): the MCP Server tunnel, `server/mcp-server/` and its
+tunnel providers, from getpaseo/paseo (Apache-2.0). Nothing opens until the owner picks one and
+turns the Connector on; that needs `daemon.manage` and `tunnel.manage`. The provider gets its own
+loopback listener with the routes above only, never the daemon port, and every call signs in as
+before. While a tunnel is picked its address replaces the saved one. Tailscale needs to be installed
+and signed in with Funnel allowed; Cloudflare needs `cloudflared`, and its free address changes on
+restart, so vendor apps must be pointed at the new one.
+
 **Owner steps.** In Settings > Providers > Add provider, choose Hosted agent. Existing connector
 records and earlier assignments appear automatically. New chat offers active hosted providers
 and recent hosted chats.
 
-1. Enter the public HTTPS origin of your own proxy or tunnel and enable the connector. Limit
-   ingress to the connector and its OAuth routes under `/api/external-bots`.
+1. Pick a built-in tunnel, or enter the public HTTPS origin of your own proxy or tunnel, and
+   enable the connector. Limit your own ingress to the connector and its OAuth routes.
 2. Add the hosted provider. The settings sheet displays its connector URL and one-time
    credentials. Add the URL as a custom MCP connector in the vendor app and configure the static
    bearer token or complete OAuth with the consent key.

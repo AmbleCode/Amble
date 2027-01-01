@@ -8,10 +8,12 @@ import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { SettingsCard, SettingsRow } from "@/components/settings";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import {
   hostedError,
   hostedProviderHint,
   hostedVendorName,
+  useConnectorTunnelProviders,
   useHostedAction,
   useHostedQuery,
   vendors,
@@ -81,13 +83,119 @@ export function useHostedProviderSettings(serverId: string) {
   };
 }
 
+const OWN_ADDRESS = "own";
+const TUNNELS = [
+  { value: "tailscale-funnel", label: "Tailscale", needs: "hostedConnector.tailscaleNeeds" },
+  { value: "cloudflared", label: "Cloudflare", needs: "hostedConnector.cloudflareNeeds" },
+] as const;
+
+/** What a built-in tunnel needs and how it is doing. Choosing one starts nothing by itself. */
+function TunnelChoiceNotes({
+  serverId,
+  status,
+  choice,
+}: {
+  serverId: string;
+  status: HostedStatus;
+  choice: (typeof TUNNELS)[number];
+}) {
+  const { t } = useTranslation();
+  const providers = useConnectorTunnelProviders(serverId, true);
+  const availability = providers?.find((item) => item.id === choice.value)?.availability;
+  const tunnel = status.tunnel?.providerId === choice.value ? status.tunnel : null;
+  return (
+    <>
+      <Text style={styles.meta}>{t("hostedConnector.internet")}</Text>
+      <Text style={styles.meta}>{t(choice.needs)}</Text>
+      {availability?.status === "unavailable" ? (
+        <Text style={styles.warning}>
+          {t("hostedConnector.notReady", {
+            reason: [availability.reason, availability.fixHint].filter(Boolean).join(" "),
+          })}
+        </Text>
+      ) : null}
+      {tunnel?.state === "connecting" || tunnel?.state === "reconnecting" ? (
+        <Text style={styles.meta}>{t("hostedConnector.connecting")}</Text>
+      ) : null}
+      {tunnel?.state === "error" ? (
+        <Text style={styles.warning}>
+          {t("hostedConnector.tunnelFailed", { reason: tunnel.error ?? "" })}
+        </Text>
+      ) : null}
+    </>
+  );
+}
+
+/** Save, turn on and turn off. A chosen tunnel starts only from "Turn on". */
+function ConnectorActions({
+  status,
+  origin,
+  tunnelId,
+  switching,
+  pending,
+  apply,
+}: {
+  status: HostedStatus;
+  origin: string;
+  tunnelId: string | null;
+  switching: boolean;
+  pending: boolean;
+  apply: (request: ExternalBotsRequest) => void;
+}) {
+  const { t } = useTranslation();
+  const canTurnOn = tunnelId
+    ? !status.enabled || switching || status.tunnel?.state === "error"
+    : !status.enabled;
+  return (
+    <View style={styles.actions}>
+      {tunnelId ? null : (
+        <Button
+          variant="outline"
+          disabled={!origin || pending}
+          onPress={() =>
+            apply({ action: "configure", enabled: status.enabled, publicBaseUrl: origin })
+          }
+        >
+          {t("hostedConnector.save")}
+        </Button>
+      )}
+      {canTurnOn ? (
+        <Button
+          variant="outline"
+          disabled={(!tunnelId && !origin) || pending}
+          onPress={() =>
+            apply({
+              action: "configure",
+              enabled: true,
+              ...(tunnelId ? { tunnelProviderId: tunnelId } : { publicBaseUrl: origin }),
+            })
+          }
+        >
+          {t("hostedConnector.turnOn")}
+        </Button>
+      ) : null}
+      {status.enabled ? (
+        <Button
+          variant="outline"
+          disabled={pending}
+          onPress={() => apply({ action: "configure", enabled: false })}
+        >
+          {t("hostedConnector.turnOff")}
+        </Button>
+      ) : null}
+    </View>
+  );
+}
+
 function ConnectorAddressCard({
+  serverId,
   status,
   origin,
   setOrigin,
   pending,
   apply,
 }: {
+  serverId: string;
   status: HostedStatus;
   origin: string;
   setOrigin: (value: string) => void;
@@ -95,52 +203,56 @@ function ConnectorAddressCard({
   apply: (request: ExternalBotsRequest) => void;
 }) {
   const { t } = useTranslation();
+  const applied = status.tunnelProviderId ?? OWN_ADDRESS;
+  const [selected, setSelected] = useState<string>(applied);
+  const tunnel = TUNNELS.find((item) => item.value === selected);
+  // The tunnel reports its address after the request returns.
+  useHostedQuery<HostedStatus>(
+    serverId,
+    { action: "status" },
+    status.enabled && Boolean(status.tunnelProviderId) && status.tunnel?.state !== "ready",
+    2_000,
+  );
+  const options = [...TUNNELS, { value: OWN_ADDRESS, label: t("hostedConnector.own") }];
   return (
     <SettingsCard>
       <View style={styles.fields}>
-        <Field label={t("hostedConnector.address")} hint={t("hostedConnector.addressHint")}>
-          <FormTextInput
-            initialValue={origin}
-            onChangeText={setOrigin}
-            accessibilityLabel={t("hostedConnector.address")}
-            autoCapitalize="none"
-            autoCorrect={false}
+        {status.tunnelChoices ? (
+          <SegmentedControl
+            options={options}
+            value={selected}
+            onValueChange={setSelected}
+            wrap
+            testID="connector-address-choice"
           />
-        </Field>
-        <View style={styles.actions}>
-          <Button
-            variant="outline"
-            disabled={!origin.trim() || pending}
-            onPress={() =>
-              apply({
-                action: "configure",
-                enabled: status.enabled,
-                publicBaseUrl: origin.trim(),
-              })
-            }
-          >
-            {t("hostedConnector.save")}
-          </Button>
-          <Button
-            variant="outline"
-            disabled={(!status.enabled && !origin.trim()) || pending}
-            onPress={() =>
-              apply({
-                action: "configure",
-                enabled: !status.enabled,
-                ...(status.enabled ? {} : { publicBaseUrl: origin.trim() }),
-              })
-            }
-          >
-            {t(status.enabled ? "hostedConnector.turnOff" : "hostedConnector.turnOn")}
-          </Button>
-        </View>
-        {status.localUrl ? (
+        ) : null}
+        {tunnel ? (
+          <TunnelChoiceNotes serverId={serverId} status={status} choice={tunnel} />
+        ) : (
+          <Field label={t("hostedConnector.address")} hint={t("hostedConnector.addressHint")}>
+            <FormTextInput
+              initialValue={origin}
+              onChangeText={setOrigin}
+              accessibilityLabel={t("hostedConnector.address")}
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+          </Field>
+        )}
+        <ConnectorActions
+          status={status}
+          origin={origin.trim()}
+          tunnelId={tunnel?.value ?? null}
+          switching={selected !== applied}
+          pending={pending}
+          apply={apply}
+        />
+        {!tunnel && status.localUrl ? (
           <Text selectable style={styles.meta}>
             {t("hostedConnector.tunnelTarget", { url: status.localUrl })}
           </Text>
         ) : null}
-        {status.connectorUrl ? (
+        {status.connectorUrl && selected === applied ? (
           <Text selectable style={styles.meta}>
             {status.connectorUrl}
           </Text>
@@ -433,6 +545,7 @@ function HostedSettingsForm({
   return (
     <View style={styles.form}>
       <ConnectorAddressCard
+        serverId={serverId}
         status={status}
         origin={origin}
         setOrigin={setOrigin}
@@ -482,4 +595,5 @@ const styles = StyleSheet.create((theme) => ({
     fontWeight: "600",
   },
   meta: { color: theme.colors.foregroundMuted, fontSize: 13, lineHeight: 18 },
+  warning: { color: theme.colors.destructive, fontSize: 13, lineHeight: 18 },
 }));

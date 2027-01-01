@@ -28,6 +28,30 @@ export interface ConnectorLocalAccess {
   close(): Promise<void>;
 }
 
+/** An app that answers the Connector routes and nothing else, for a listener of its own. */
+export function createConnectorListenerApp(service: () => ExternalConnectorService | undefined) {
+  const app = express();
+  app.disable("x-powered-by");
+  app.use((req, res, next) => {
+    if (!isPublicConnectorPath(req.path)) {
+      res.status(404).json({ error: "Not found" });
+      return;
+    }
+    // A web page can point its own name at 127.0.0.1. A tunnel sends either the saved public
+    // hostname or, when it rewrites Host, the local address.
+    const publicHostname = service()?.publicHostname();
+    const allowed = ["127.0.0.1", "localhost", ...(publicHostname ? [publicHostname] : [])];
+    if (!allowed.some((hostname) => isSameHostname(req.headers.host, hostname))) {
+      res.status(403).json({ error: "Invalid Host header" });
+      return;
+    }
+    next();
+  });
+  app.use(createExternalConnectorWellKnownRoutes(service));
+  app.use("/api/external-bots", createExternalConnectorRoutes(service));
+  return app;
+}
+
 export function createConnectorLocalAccess(options: {
   service: () => ExternalConnectorService | undefined;
   /** The daemon's own TCP address, when it has one. */
@@ -41,25 +65,7 @@ export function createConnectorLocalAccess(options: {
   let closed = false;
   let applying: Promise<void> = Promise.resolve();
 
-  const app = express();
-  app.disable("x-powered-by");
-  app.use((req, res, next) => {
-    if (!isPublicConnectorPath(req.path)) {
-      res.status(404).json({ error: "Not found" });
-      return;
-    }
-    // A web page can point its own name at 127.0.0.1. A tunnel sends either the saved public
-    // hostname or, when it rewrites Host, the local address.
-    const publicHostname = options.service()?.publicHostname();
-    const allowed = ["127.0.0.1", "localhost", ...(publicHostname ? [publicHostname] : [])];
-    if (!allowed.some((hostname) => isSameHostname(req.headers.host, hostname))) {
-      res.status(403).json({ error: "Invalid Host header" });
-      return;
-    }
-    next();
-  });
-  app.use(createExternalConnectorWellKnownRoutes(options.service));
-  app.use("/api/external-bots", createExternalConnectorRoutes(options.service));
+  const app = createConnectorListenerApp(options.service);
 
   async function apply(wanted: boolean): Promise<void> {
     if (!wanted || options.getDaemonAddress()) {
