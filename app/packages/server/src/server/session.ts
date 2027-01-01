@@ -11140,6 +11140,8 @@ export class Session {
       }
       this.validatePublicAgentWorkspaceIntent(msg);
       this.botsCreation.assertChat(msg);
+      // Saved projects are not added again, so a new chat is when Amble next opens them.
+      await renameEarlierProjectNames(requestedCwd, { logger: this.sessionLogger });
       const trimmedPrompt = initialPrompt?.trim();
       // Reject attachments before provisioning a workspace or worktree.
       const resolvedPrompt =
@@ -15451,6 +15453,7 @@ export class Session {
     }
 
     try {
+      await renameEarlierProjectNames(cwd, { logger: this.sessionLogger });
       const projectsBefore = new Map<string, PersistedProjectRecord>();
       for (const project of await this.projectRegistry.list()) {
         projectsBefore.set(project.projectId, project);
