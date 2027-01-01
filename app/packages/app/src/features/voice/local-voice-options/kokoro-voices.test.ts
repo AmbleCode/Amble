@@ -73,6 +73,22 @@ describe("kokoro voices", () => {
     expect(kokoroVoicesFor("kokoro-multi-lang-v1_0").filter(isSpokenByHost)).toHaveLength(41);
   });
 
+  it("offers each Piper voice as the one voice of its model, with a sample in its language", () => {
+    for (const [modelId, name, language] of [
+      ["piper-en_GB-alba-medium", "Alba", "british"],
+      ["piper-de_DE-thorsten-medium", "Thorsten", "german"],
+      ["piper-fr_FR-siwis-medium", "Siwis", "french"],
+      ["piper-es_ES-davefx-medium", "davefx", "spanish"],
+    ] as const) {
+      const voices = kokoroVoicesFor(modelId);
+      expect(voices).toHaveLength(1);
+      expect(voices[0]).toMatchObject({ speakerId: 0, name, language });
+      expect(voices[0].piper?.sample).toBeTruthy();
+      expect(isSpokenByHost(voices[0])).toBe(true);
+      expect(selectedSpeakerFor(modelId, null, 7)).toBe(0);
+    }
+  });
+
   it("snaps a saved speed to an offered one", () => {
     expect(nearestSpeed(undefined)).toBe(1);
     expect(nearestSpeed(1.2)).toBe(1.25);

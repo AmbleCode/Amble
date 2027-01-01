@@ -44,6 +44,17 @@ describe("planVoicePreview", () => {
     });
   });
 
+  it("previews a Piper voice with a sentence in its own language", () => {
+    const german = local({
+      modelId: "piper-de_DE-thorsten-medium",
+      hostModelId: "piper-de_DE-thorsten-medium",
+      speakerId: 0,
+    });
+    expect(planVoicePreview(german, true)).toMatchObject({
+      request: { text: expect.stringContaining("Hallo") },
+    });
+  });
+
   it("sends the unsaved OpenAI voice", () => {
     expect(planVoicePreview({ engine: "openai", voice: "nova", needsSave: false }, true)).toEqual({
       kind: "ready",

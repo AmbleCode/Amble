@@ -4959,6 +4959,29 @@ Contains work by Silent Hacks in the terminal appearance settings and the conver
 changed by Amble. The Apache License 2.0 text is reproduced elsewhere in this document.
 
 ==============================================================================
+PIPER VOICES, CC BY 4.0 AND CC0 1.0 (downloaded on demand)
+Source: https://huggingface.co/rhasspy/piper-voices at commit
+8d2c956a41f53fda9e69322732b123196795ab29. Each download includes the voice's MODEL_CARD.
+The models are used unchanged. Naming a speaker or dataset implies no endorsement.
+
+- Alba (en_GB-alba-medium): trained on the "Alba speech corpus", University of Edinburgh,
+  CC BY 4.0, https://datashare.ed.ac.uk/handle/10283/3270
+- Siwis (fr_FR-siwis-medium): trained on the "SIWIS French Speech Synthesis Database",
+  University of Edinburgh, CC BY 4.0, https://datashare.ed.ac.uk/handle/10283/2353
+- Alba and Siwis are fine-tuned from the hifi_tts_92 base voice, trained on Cori Samuel's
+  readings in the "Hi-Fi Multi-Speaker English TTS Dataset" (NVIDIA Corporation), CC BY 4.0,
+  https://www.openslr.org/109/
+- Thorsten (de_DE-thorsten-medium): Thorsten-Voice dataset by Thorsten Müller, CC0 1.0,
+  https://github.com/thorstenMueller/Thorsten-Voice
+- davefx (es_ES-davefx-medium): OHF-Voice voice-datasets, CC0 1.0,
+  https://github.com/OHF-Voice/voice-datasets
+- Thorsten and davefx are fine-tuned from the rdh base voice, CC0 1.0,
+  https://github.com/r-dh/dutch-vl-tts
+
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/legalcode
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+==============================================================================
 MISAKI, Apache-2.0
 Source: https://github.com/hexgrad/misaki
 The rewrite of eSpeak phonemes to Kokoro symbols follows misaki's EspeakG2P. The Apache

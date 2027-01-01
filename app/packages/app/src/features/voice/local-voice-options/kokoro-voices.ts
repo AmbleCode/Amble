@@ -17,7 +17,8 @@ export type KokoroVoiceLanguage =
   | "italian"
   | "japanese"
   | "portuguese"
-  | "chinese";
+  | "chinese"
+  | "german";
 
 export interface KokoroVoice {
   speakerId: number;
@@ -27,6 +28,8 @@ export interface KokoroVoice {
   gender: "female" | "male";
   /** A Chinese voice of the model that has a Mandarin frontend on the host. */
   mandarin?: true;
+  /** A Piper voice: a model of its own, which only installs together with the add-on. */
+  piper?: { sample: string };
 }
 
 function voice(
@@ -136,12 +139,50 @@ const V1_1_VOICES: readonly KokoroVoice[] = [
     }),
 );
 
+function piperVoice(
+  name: string,
+  language: KokoroVoiceLanguage,
+  gender: KokoroVoice["gender"],
+  sample: string,
+): readonly KokoroVoice[] {
+  return [Object.assign(voice(0, name, language, gender), { piper: { sample } })];
+}
+
+// Piper voices speak one language each, so the preview uses a sentence in it.
+const PIPER_VOICES: Record<string, readonly KokoroVoice[]> = {
+  "piper-en_GB-alba-medium": piperVoice(
+    "Alba",
+    "british",
+    "female",
+    "Hi, this is how I sound when I read replies aloud in Amble.",
+  ),
+  "piper-de_DE-thorsten-medium": piperVoice(
+    "Thorsten",
+    "german",
+    "male",
+    "Hallo, so klinge ich, wenn ich Antworten in Amble vorlese.",
+  ),
+  "piper-fr_FR-siwis-medium": piperVoice(
+    "Siwis",
+    "french",
+    "female",
+    "Bonjour, voici ma voix quand je lis les réponses dans Amble.",
+  ),
+  "piper-es_ES-davefx-medium": piperVoice(
+    "davefx",
+    "spanish",
+    "male",
+    "Hola, así sueno cuando leo las respuestas en voz alta en Amble.",
+  ),
+};
+
 // The int8 downloads are quantized graphs with the same voice table as their full-size model.
 const KOKORO_VOICES: Record<string, readonly KokoroVoice[]> = {
   ...BASE_VOICES,
   "kokoro-int8-en-v0_19": BASE_VOICES["kokoro-en-v0_19"],
   "kokoro-int8-multi-lang-v1_0": BASE_VOICES["kokoro-multi-lang-v1_0"],
   [V1_1_MODEL_ID]: V1_1_VOICES,
+  ...PIPER_VOICES,
 };
 
 /** True for the American and British voices, which the host's English frontend can speak. */
@@ -162,7 +203,12 @@ export function needsPronunciationAddon(entry: KokoroVoice): boolean {
 
 /** True when the host reads this voice's own language, possibly with the add-on. */
 export function isSpokenByHost(entry: KokoroVoice): boolean {
-  return isEnglishVoice(entry) || needsPronunciationAddon(entry) || entry.mandarin === true;
+  return (
+    isEnglishVoice(entry) ||
+    needsPronunciationAddon(entry) ||
+    entry.mandarin === true ||
+    entry.piper !== undefined
+  );
 }
 
 /** The host's default read-aloud model, used while none is saved (`DEFAULT_LOCAL_TTS_MODEL`). */

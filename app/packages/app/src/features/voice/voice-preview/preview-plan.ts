@@ -78,14 +78,16 @@ export function planVoicePreview(
   }
   // The computer would read another model's speaker number from its current model.
   if (selection.modelId !== selection.hostModelId) return blocked("saveModel");
-  const mandarin = kokoroVoicesFor(selection.modelId).some(
-    (voice) => voice.speakerId === selection.speakerId && voice.mandarin,
+  const picked = kokoroVoicesFor(selection.modelId).find(
+    (voice) => voice.speakerId === selection.speakerId,
   );
+  // A voice that does not read English well gets a sentence in its own language.
+  const sample = picked?.mandarin ? VOICE_PREVIEW_SAMPLE_MANDARIN : picked?.piper?.sample;
   return {
     kind: "ready",
     request: {
       // A message the person wrote is spoken as it is.
-      text: mandarin && text === VOICE_PREVIEW_SAMPLE ? VOICE_PREVIEW_SAMPLE_MANDARIN : text,
+      text: sample && text === VOICE_PREVIEW_SAMPLE ? sample : text,
       ...(selection.speakerId !== undefined ? { speakerId: selection.speakerId } : {}),
       speed: selection.speed,
     },

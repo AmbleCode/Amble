@@ -95,3 +95,11 @@ rewrites its IPA to Kokoro symbols as hexgrad/misaki (Apache-2.0) does. eSpeak i
 never linked, bundled or added to core code, and the add-on is built and released from its own
 repository (`AmbleCode/amble-espeak-ng-addon`), not this one. Japanese and Chinese have no route. To test the real program,
 set `ESPEAK_NG_TEST_DIR` to a directory that contains `espeak-ng` and `espeak-ng-data`.
+
+## Piper voices
+
+`piper/` speaks four voices, one model each (Alba, Thorsten, Siwis, davefx), with ONNX Runtime and the
+eSpeak NG add-on. They are the retrained files in `rhasspy/piper-voices`, pinned to one commit. Do not
+swap in the older files of the same names: those are fine-tuned from research-only recordings.
+Downloading a voice installs the add-on first, and the voices are listed only where
+`PRONUNCIATION_ADDON_RELEASES` has an entry for the computer.

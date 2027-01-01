@@ -23,7 +23,7 @@ const OPENAI_VOICES = [
 ] as const;
 
 /**
- * Speaking voices on the computer a bot runs on, for the read-aloud picker: local Kokoro, plus
+ * Speaking voices on the computer a bot runs on, for the read-aloud picker: local Kokoro or Piper, plus
  * the OpenAI-compatible voices when Voice settings there use such a server with a saved key. Empty while the
  * host is unreachable or too old to synthesize. Voices whose script the host cannot pronounce
  * (Hindi, Japanese, and Chinese outside the Chinese model) are left out.
@@ -69,7 +69,7 @@ export function useHostKokoroVoices(serverId: string | null | undefined): Device
     .filter(isSpokenByHost)
     .map((voice) => ({
       id: encodeHostVoice({ engine: "local", speakerId: voice.speakerId }),
-      label: `${voice.name} (Kokoro)`,
+      label: `${voice.name} (${voice.piper ? "Piper" : "Kokoro"})`,
       language: voice.language,
     }));
   if (!engines.openai) return kokoro;
