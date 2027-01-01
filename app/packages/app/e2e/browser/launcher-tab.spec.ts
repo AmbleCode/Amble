@@ -25,7 +25,10 @@ import {
 } from "../support/helpers/new-workspace-launch";
 import { gotoAppShell } from "../support/helpers/app";
 import { runCommandCenterItem } from "../support/helpers/command-center";
-import { waitForSidebarHydration } from "../support/helpers/workspace-ui";
+import {
+  switchWorkspaceViaSidebar,
+  waitForSidebarHydration,
+} from "../support/helpers/workspace-ui";
 import { getServerId } from "../support/helpers/server-id";
 import { expectTerminalSurfaceVisible } from "../support/helpers/terminal-perf";
 
@@ -229,11 +232,23 @@ test.describe("Tab creation", () => {
 
   test("the Terminal menu creates a terminal within the visual budget", async ({ page }) => {
     test.setTimeout(45_000);
-    // Its own workspace: a terminal left by an earlier test would satisfy the surface locator.
+    // Its own workspaces: a terminal left by an earlier test would satisfy the surface locator.
+    const warmupWorkspace = await seedWorkspace({ repoPrefix: "launcher-terminal-warmup-e2e-" });
     const terminalWorkspace = await seedWorkspace({ repoPrefix: "launcher-terminal-e2e-" });
 
     try {
-      await gotoWorkspace(page, terminalWorkspace.workspaceId);
+      // The terminal pane loads on first use, and the development server compiles it then.
+      // Open one terminal first so the budget times the app, then switch without reloading.
+      await gotoWorkspace(page, warmupWorkspace.workspaceId);
+      await (await openNewTerminalMenuItem(page)).click();
+      await expectTerminalSurfaceVisible(page);
+      await switchWorkspaceViaSidebar({
+        page,
+        serverId: getServerId(),
+        workspaceId: terminalWorkspace.workspaceId,
+      });
+      await expect(page.getByTestId("terminal-surface").filter({ visible: true })).toHaveCount(0);
+
       const terminalItem = await openNewTerminalMenuItem(page);
 
       const elapsed = await measureTileTransition(
@@ -248,6 +263,7 @@ test.describe("Tab creation", () => {
       expect(tabsAfter.filter((id) => id.includes("terminal"))).toHaveLength(1);
     } finally {
       await terminalWorkspace.cleanup();
+      await warmupWorkspace.cleanup();
     }
   });
 
