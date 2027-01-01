@@ -74,6 +74,13 @@ function Session({ id, target }: { id: string; target: DictationTarget }) {
     return () => void lease.release();
   }, [isRecording, muteWhileDictating]);
 
+  // With nowhere for a transcript to go, stop the microphone and keep the recording.
+  const { keepDictation } = result;
+  const stranded = !attached?.count && (isRecording || isProcessing);
+  useEffect(() => {
+    if (stranded && !hasDictationDestination(id)) keepDictation();
+  }, [stranded, keepDictation, id]);
+
   const busy = isRecording || isProcessing || isRestoring || status.kind !== "idle";
   useEffect(() => {
     if (busy || attached?.count) return;

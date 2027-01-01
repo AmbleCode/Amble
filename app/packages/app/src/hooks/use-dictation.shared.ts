@@ -49,6 +49,8 @@ export interface UseDictationResult {
   discardFailedDictation: () => void;
   canSaveRecording: boolean;
   saveRecording: () => Promise<void>;
+  /** Stops recording or transcribing and keeps the recording for a later decision. */
+  keepDictation: () => void;
   /** This device's copy of an unfinished recording is still being read back. */
   isRestoring: boolean;
   reset: () => void;

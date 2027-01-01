@@ -413,6 +413,21 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
     audioStopRef.current = audio.stop;
   }, [audio.stop]);
 
+  /** Whether a press may record now. A computer's refusal is explained. */
+  const mayStart = useCallback(() => {
+    if (captureAllowed() || offlineStartAllowed()) return true;
+    const refusal = voiceAccessRefusal(optionsRef.current);
+    if (refusal) reportError(new Error(refusal), "Dictation blocked by voice access");
+    return false;
+  }, [captureAllowed, offlineStartAllowed, reportError]);
+  const beginRecordingCopy = useCallback(() => {
+    recordingRef.current?.release();
+    recordingRef.current =
+      serverId && recordingKey
+        ? createRecording({ serverId, chatKey: recordingKey }, reportStorageError)
+        : null;
+  }, [recordingKey, reportStorageError, serverId]);
+
   const startDictation = useCallback(async () => {
     const keptAudio = () => !!keptKey && !!senderRef.current?.hasSegments();
     if (blocksNewRecording(status, keptAudio()) || isActionPending(actionGateRef.current)) {
@@ -421,11 +436,7 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
     if (isRecordingRef.current || isProcessingRef.current) {
       return;
     }
-    if (!captureAllowed() && !offlineStartAllowed()) {
-      const refusal = voiceAccessRefusal(optionsRef.current);
-      if (refusal) reportError(new Error(refusal), "Dictation blocked by voice access");
-      return;
-    }
+    if (!mayStart()) return;
 
     actionGateRef.current.starting = true;
     // A recording still being read back from this device must not be recorded over.
@@ -442,10 +453,7 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
     setStatus({ kind: "recording" });
     keptTailRef.current = null;
     clearStreamingState();
-    recordingRef.current?.release();
-    recordingRef.current = keptKey
-      ? createRecording({ serverId: serverId!, chatKey: recordingKey! }, reportStorageError)
-      : null;
+    beginRecordingCopy();
     const attempt = attemptGuardRef.current.next();
     audioOwnerRef.current = { client, serverId: optionsRef.current.serverId };
 
@@ -489,18 +497,15 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
   }, [
     status,
     audio,
+    beginRecordingCopy,
     bufferingAllowed,
     captureAllowed,
     clearStreamingState,
     client,
     enableDuration,
     keptKey,
-    offlineStartAllowed,
-    recordingKey,
-    removeRecording,
+    mayStart,
     reportError,
-    reportStorageError,
-    serverId,
     startDurationTracking,
     startNewStream,
     stopDurationTracking,
@@ -538,7 +543,14 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
       removeRecording();
       actionGateRef.current.cancelling = false;
     }
-  }, [audio, clearStreamingState, removeRecording, reportError, stopDurationTracking, wakeDelivery]);
+  }, [
+    audio,
+    clearStreamingState,
+    removeRecording,
+    reportError,
+    stopDurationTracking,
+    wakeDelivery,
+  ]);
 
   const confirmDictation = useCallback(async () => {
     if (actionGateRef.current.confirming) {
@@ -705,7 +717,6 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
     const sender = senderRef.current;
     const audioStop = audioStopRef;
     const pendingAudioStops = pendingAudioStopsRef;
-    const actionGate = actionGateRef.current;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let disconnectedInfo: unknown;
     reconnectPendingRef.current = false;
@@ -840,7 +851,6 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
     keepActiveRecording,
     recordingKey,
     reportStorageError,
-    serverId,
   ]);
 
   useEffect(() => {
@@ -874,6 +884,7 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
     discardFailedDictation,
     canSaveRecording,
     saveRecording,
+    keepDictation: keepActiveRecording,
     isRestoring,
     reset,
   };

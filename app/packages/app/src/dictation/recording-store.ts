@@ -43,16 +43,18 @@ export function flushRecordings(): Promise<unknown> {
 
 const lockName = (id: string) => `amble-dictation:${id}`;
 
-function hold(id: string): () => void {
+/** The returned function resolves once the lock is really gone, so the id can be opened again. */
+function hold(id: string): () => Promise<unknown> {
   held.add(id);
   let unlock = () => {};
   const released = new Promise<void>((resolve) => {
     unlock = resolve;
   });
-  void globalThis.navigator?.locks?.request(lockName(id), () => released);
+  const request = globalThis.navigator?.locks?.request(lockName(id), () => released);
   return () => {
     held.delete(id);
     unlock();
+    return Promise.resolve(request);
   };
 }
 
@@ -88,7 +90,7 @@ function handle(
         .finally(unlock);
     },
     release() {
-      void queue.then(unlock);
+      void enqueue(unlock);
     },
   };
 }

@@ -252,6 +252,38 @@ function SaveRecordingButton({ onSave }: { onSave: (() => void) | undefined }) {
   );
 }
 
+function RetryRecordingButton({ onRetry }: { onRetry: (() => void) | undefined }) {
+  const { theme } = useUnistyles();
+  const { t } = useTranslation();
+  if (!onRetry) return null;
+  return (
+    <Pressable
+      onPress={onRetry}
+      accessibilityRole="button"
+      accessibilityLabel={t("message.dictation.retry")}
+      style={overlayStyles.confirmButton}
+    >
+      <RefreshCcw size={theme.iconSize.md} color={theme.colors.accentForeground} />
+    </Pressable>
+  );
+}
+
+function SendRecordingButton({ onSend }: { onSend: (() => void) | undefined }) {
+  const { theme } = useUnistyles();
+  const { t } = useTranslation();
+  if (!onSend) return null;
+  return (
+    <Pressable
+      onPress={onSend}
+      accessibilityRole="button"
+      accessibilityLabel={t("message.dictation.insertAndSend")}
+      style={overlayStyles.confirmButton}
+    >
+      <ArrowUp size={theme.iconSize.md} color={theme.colors.accentForeground} />
+    </Pressable>
+  );
+}
+
 /**
  * Recording controls for the composer. They take the place of the composer's toolbar row, so the
  * draft (and the words recognised so far) stays readable above them.
@@ -330,15 +362,8 @@ export function DictationOverlay({
             <LoadingSpinner size="small" color={theme.colors.foregroundMuted} />
           </View>
         ) : null}
-        {!actionsDisabled && isFailed && canRetry && onRetry ? (
-          <Pressable
-            onPress={onRetry}
-            accessibilityRole="button"
-            accessibilityLabel={t("message.dictation.retry")}
-            style={overlayStyles.confirmButton}
-          >
-            <RefreshCcw size={theme.iconSize.md} color={theme.colors.accentForeground} />
-          </Pressable>
+        {!actionsDisabled && isFailed && canRetry ? (
+          <RetryRecordingButton onRetry={onRetry} />
         ) : null}
         {!actionsDisabled && !isFailed ? (
           <>
@@ -350,16 +375,7 @@ export function DictationOverlay({
             >
               <Pencil size={theme.iconSize.md} color={theme.colors.foregroundMuted} />
             </Pressable>
-            {onAcceptAndSend ? (
-              <Pressable
-                onPress={onAcceptAndSend}
-                accessibilityRole="button"
-                accessibilityLabel={t("message.dictation.insertAndSend")}
-                style={overlayStyles.confirmButton}
-              >
-                <ArrowUp size={theme.iconSize.md} color={theme.colors.accentForeground} />
-              </Pressable>
-            ) : null}
+            <SendRecordingButton onSend={onAcceptAndSend} />
           </>
         ) : null}
       </View>

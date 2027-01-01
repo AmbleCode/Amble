@@ -1,6 +1,5 @@
-import "fake-indexeddb/auto";
 import React, { act } from "react";
-import { IDBFactory } from "fake-indexeddb";
+import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 import { createRoot } from "react-dom/client";
 import { JSDOM } from "jsdom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -183,7 +182,8 @@ beforeEach(() => {
   transcript = vi.fn();
   client = makeClient();
   root = null;
-  globalThis.indexedDB = new IDBFactory();
+  vi.stubGlobal("indexedDB", new IDBFactory());
+  vi.stubGlobal("IDBKeyRange", IDBKeyRange);
   reload();
 });
 afterEach(async () => {

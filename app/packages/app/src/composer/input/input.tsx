@@ -76,6 +76,7 @@ import {
   isDictationRecordingElsewhere,
   useComposerDictation,
 } from "@/dictation/sessions";
+import { mergeIntoDraft } from "@/composer/input/live-dictation-draft";
 import {
   takeLeftLiveDraft,
   useLiveDictationDraft,
@@ -1526,6 +1527,37 @@ function useSaveRecordingAction(canSave: boolean, save: () => Promise<void>) {
   return useMemo(() => (canSave ? () => void save() : undefined), [canSave, save]);
 }
 
+/** False while the chat is switched away from or covered, though it stays mounted. */
+function useComposerOnScreen(isCovered: boolean): boolean {
+  const isPanelActive = useRetainedPanelActive();
+  return isPanelActive && !isCovered;
+}
+
+function chatDictationKey(serverId: string | undefined, chatKey: string | undefined) {
+  return serverId && chatKey ? dictationKey({ serverId, chatKey }) : null;
+}
+
+/**
+ * Puts a transcript in the draft after its composer is gone, without sending it. Only an existing
+ * chat keeps its draft; anything else gets no writer, so its recording is kept instead.
+ */
+function useDetachedDraftWriter(target: {
+  serverId: string | undefined;
+  chatKey: string | undefined;
+  readDraft: (() => string) | undefined;
+  draftRef: { readonly current: string };
+  writeDraft: (text: string) => void;
+}): ((text: string) => void) | undefined {
+  const { serverId, chatKey, draftRef, writeDraft } = target;
+  const readDraft = target.readDraft ?? (() => draftRef.current);
+  const isChat = useSessionStore((state) =>
+    Boolean(serverId && chatKey && state.sessions?.[serverId]?.agents?.has(chatKey)),
+  );
+  if (!isChat) return undefined;
+  const key = `${serverId}\n${chatKey}`;
+  return (text) => writeDraft(mergeIntoDraft(takeLeftLiveDraft(key, readDraft()), text));
+}
+
 export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
   function MessageInput(props, ref) {
     const {
@@ -1767,8 +1799,7 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       getNativeElement: () => (isWeb ? getTextInputNativeElement(textInputRef.current) : null),
     }));
     const sendAfterTranscriptRef = useRef(false);
-    const isPanelActive = useRetainedPanelActive();
-    const onScreen = isPanelActive && !isCovered;
+    const onScreen = useComposerOnScreen(isCovered);
     const onScreenRef = useRef(onScreen);
     onScreenRef.current = onScreen;
     const serverInfo = useSessionStore(
@@ -1881,6 +1912,14 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       disabled,
     );
 
+    const draftWriter = useDetachedDraftWriter({
+      serverId: voiceServerId,
+      chatKey: voiceAgentId,
+      readDraft,
+      draftRef: valueRef,
+      writeDraft: onChangeText,
+    });
+
     const {
       isRecording: isDictating,
       isRecordingActive: isDictationActive,
@@ -1906,22 +1945,7 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       receiveError: handleDictationError,
       canStart: canStartDictation,
       canConfirm: canConfirmDictation,
-      writeToDraft: (text) => {
-        const key = `${voiceServerId}\n${voiceAgentId}`;
-        const draft = takeLeftLiveDraft(key, readDraft?.() ?? valueRef.current);
-        applyDictationTranscript(text, {
-          value: draft,
-          isSubmitDisabled: true,
-          defaultSendBehavior,
-          isAgentRunning,
-          onQueue: undefined,
-          onSubmit,
-          replaceText: onChangeText,
-          attachments,
-          cwd,
-          autoSend: false,
-        });
-      },
+      writeToDraft: draftWriter,
     });
 
     const liveMessages = useMemo(
@@ -1941,10 +1965,7 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       isProcessing: isDictationProcessing,
       status: dictationStatus.kind,
       messages: liveMessages,
-      resumeKey:
-        voiceServerId && voiceAgentId
-          ? dictationKey({ serverId: voiceServerId, chatKey: voiceAgentId })
-          : null,
+      resumeKey: chatDictationKey(voiceServerId, voiceAgentId),
     });
     liveDraftRef.current = liveDraft;
     // Cancelling puts the draft back exactly as it was before recording.

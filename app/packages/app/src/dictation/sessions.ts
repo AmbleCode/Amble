@@ -24,8 +24,11 @@ export interface DictationComposer {
   receiveError: (error: Error) => void;
   canStart: () => boolean;
   canConfirm: () => boolean;
-  /** Writes a transcript into the draft after this composer is gone. */
-  writeToDraft: (text: string) => void;
+  /**
+   * Writes a transcript into the draft after this composer is gone. Absent when the draft goes
+   * with the composer, as in a chat that does not exist yet.
+   */
+  writeToDraft: ((text: string) => void) | undefined;
 }
 
 interface SessionState {
@@ -41,7 +44,9 @@ export const useDictationSessions = create<SessionState>(() => ({
   attached: {},
 }));
 
-type ComposerRef = { readonly current: DictationComposer };
+interface ComposerRef {
+  readonly current: DictationComposer;
+}
 const composers = new Map<string, ComposerRef[]>();
 const draftWriters = new Map<string, (text: string) => void>();
 const starting = new Set<string>();
@@ -122,6 +127,7 @@ const IDLE: UseDictationResult = {
   discardFailedDictation: () => {},
   canSaveRecording: false,
   saveRecording: ignore,
+  keepDictation: () => {},
   isRestoring: false,
   reset: () => {},
 };
@@ -146,7 +152,8 @@ export function useComposerDictation(
     composers.set(id, [...(composers.get(id) ?? []), composerRef]);
     publishAttached(id);
     return () => {
-      draftWriters.set(id, composerRef.current.writeToDraft);
+      const { writeToDraft } = composerRef.current;
+      if (writeToDraft) draftWriters.set(id, writeToDraft);
       composers.set(
         id,
         (composers.get(id) ?? []).filter((item) => item !== composerRef),

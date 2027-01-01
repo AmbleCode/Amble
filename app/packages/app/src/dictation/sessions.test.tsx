@@ -1,7 +1,6 @@
-import "fake-indexeddb/auto";
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
-import { IDBFactory } from "fake-indexeddb";
+import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 import { JSDOM } from "jsdom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createRecordingBackend } from "@/dictation/recording-backend";
@@ -178,7 +177,8 @@ beforeEach(() => {
   fixture.release.mockReset().mockResolvedValue(undefined);
   fixture.acquire.mockReset().mockReturnValue({ release: fixture.release });
   fixture.overlay = null;
-  globalThis.indexedDB = new IDBFactory();
+  vi.stubGlobal("indexedDB", new IDBFactory());
+  vi.stubGlobal("IDBKeyRange", IDBKeyRange);
   setRecordingBackend(createRecordingBackend());
   useDictationSessions.setState({ targets: {}, results: {}, attached: {} });
   const container = document.body.appendChild(document.createElement("div"));
@@ -202,13 +202,25 @@ describe("dictation sessions", () => {
     expect(fixture.stop).not.toHaveBeenCalled();
     expect(overlayShown()).toBe(true);
     expect(fixture.overlay?.onAcceptAndSend).toBeUndefined();
-    await act(async () => (fixture.overlay?.onAccept as () => void)());
+    const accept = fixture.overlay!.onAccept as () => void;
+    await act(async () => accept());
     await settle();
     expect(client.chunks).toEqual(["AAAA", "BBBB"]);
     expect(chat.writeToDraft).toHaveBeenCalledWith("kept words");
     expect(chat.receiveTranscript).not.toHaveBeenCalled();
     expect(await createRecordingBackend().list()).toEqual([]);
     expect(overlayShown()).toBe(false);
+  });
+
+  it("stops and keeps the recording when its chat goes away with its draft", async () => {
+    await render(["d", composer({ writeToDraft: undefined })]);
+    await record("d", "AAAA");
+    await render();
+    await settle();
+    expect(fixture.stop).toHaveBeenCalled();
+    expect(fixture.overlay?.status).toEqual({ kind: "failed", kept: true });
+    expect(fixture.overlay?.onRetry).toBeUndefined();
+    expect(await createRecordingBackend().list()).toHaveLength(1);
   });
 
   it("keeps recording on a chat switch, muted, and refuses a second microphone", async () => {
@@ -230,11 +242,7 @@ describe("dictation sessions", () => {
 
   it("offers a recording from before a reload, with no composer open, and never sends it", async () => {
     const backend = createRecordingBackend();
-    await backend.append(
-      { id: "1", serverId: "host", chatKey: "c", createdAt: 1 },
-      0,
-      "AAAA",
-    );
+    await backend.append({ id: "1", serverId: "host", chatKey: "c", createdAt: 1 }, 0, "AAAA");
     await render();
     expect(overlayShown()).toBe(true);
     expect(fixture.overlay?.status).toEqual({ kind: "failed", kept: true });

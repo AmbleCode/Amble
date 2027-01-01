@@ -7,16 +7,16 @@ const CHUNKS = "chunks";
 
 function settle<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
+    request.addEventListener("success", () => resolve(request.result));
+    request.addEventListener("error", () => reject(request.error));
   });
 }
 
 function committed(transaction: IDBTransaction): Promise<void> {
   return new Promise((resolve, reject) => {
-    transaction.oncomplete = () => resolve();
-    transaction.onerror = () => reject(transaction.error);
-    transaction.onabort = () => reject(transaction.error);
+    transaction.addEventListener("complete", () => resolve());
+    transaction.addEventListener("error", () => reject(transaction.error));
+    transaction.addEventListener("abort", () => reject(transaction.error));
   });
 }
 
@@ -28,12 +28,12 @@ export function createRecordingBackend(): RecordingBackend {
   function open(): Promise<IDBDatabase> {
     database ??= new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open(DATABASE, 1);
-      request.onupgradeneeded = () => {
+      request.addEventListener("upgradeneeded", () => {
         request.result.createObjectStore(RECORDINGS, { keyPath: "id" });
         request.result.createObjectStore(CHUNKS);
-      };
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
+      });
+      request.addEventListener("success", () => resolve(request.result));
+      request.addEventListener("error", () => reject(request.error));
       // Asks the browser not to evict the recordings when the disk runs low.
       void globalThis.navigator?.storage?.persist?.().catch(() => false);
     }).catch((error: unknown) => {
