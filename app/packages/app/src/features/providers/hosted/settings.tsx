@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ExternalBotsRequest, HostedProviderVendor } from "@getpaseo/protocol/external-bots";
@@ -93,17 +94,15 @@ function ConnectorAddressCard({
   pending: boolean;
   apply: (request: ExternalBotsRequest) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <SettingsCard>
       <View style={styles.fields}>
-        <Field
-          label="Public HTTPS origin"
-          hint="Use your own HTTPS proxy or tunnel. Forward only the Amble Connector routes."
-        >
+        <Field label={t("hostedConnector.address")} hint={t("hostedConnector.addressHint")}>
           <FormTextInput
             initialValue={origin}
             onChangeText={setOrigin}
-            accessibilityLabel="Public HTTPS origin"
+            accessibilityLabel={t("hostedConnector.address")}
             autoCapitalize="none"
             autoCorrect={false}
           />
@@ -120,7 +119,7 @@ function ConnectorAddressCard({
               })
             }
           >
-            Save address
+            {t("hostedConnector.save")}
           </Button>
           <Button
             variant="outline"
@@ -133,7 +132,7 @@ function ConnectorAddressCard({
               })
             }
           >
-            {status.enabled ? "Turn off connector" : "Turn on connector"}
+            {t(status.enabled ? "hostedConnector.turnOff" : "hostedConnector.turnOn")}
           </Button>
         </View>
         {status.connectorUrl ? (
@@ -372,21 +371,28 @@ function CredentialsCard({
   credentials: HostedCredentials;
   onHide: () => void;
 }) {
+  const { t } = useTranslation();
+  // ChatGPT signs in with OAuth only; a token there would send the person down a dead end.
+  const oauthOnly = credentials.bot.vendor === "chatgpt";
   return (
     <SettingsCard>
       <View style={styles.fields}>
-        <Text style={styles.cardTitle}>Pair {credentials.bot.name}</Text>
-        <Text style={styles.meta}>
-          Add the connector URL in the vendor app. Copy these credentials now. They are shown once.
+        <Text style={styles.cardTitle}>
+          {t("hostedConnector.pair", { name: credentials.bot.name })}
         </Text>
+        <Text style={styles.meta}>{t("hostedConnector.pairHint")}</Text>
+        {oauthOnly ? (
+          <Text style={styles.meta}>{t("hostedConnector.oauthOnly")}</Text>
+        ) : (
+          <Text selectable style={styles.meta}>
+            {t("hostedConnector.bearer", { value: credentials.token })}
+          </Text>
+        )}
         <Text selectable style={styles.meta}>
-          Bearer token: {credentials.token}
-        </Text>
-        <Text selectable style={styles.meta}>
-          OAuth consent key: {credentials.consentKey}
+          {t("hostedConnector.consentKey", { value: credentials.consentKey })}
         </Text>
         <Button variant="outline" onPress={onHide}>
-          Hide credentials
+          {t("hostedConnector.hide")}
         </Button>
       </View>
     </SettingsCard>

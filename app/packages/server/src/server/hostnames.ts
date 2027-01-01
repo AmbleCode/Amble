@@ -73,6 +73,12 @@ export function isHostnameAllowed(
   return false;
 }
 
+/** Exact match of a raw Host header against one hostname: no patterns and no defaults. */
+export function isSameHostname(hostHeader: string | undefined, hostname: string): boolean {
+  const requested = hostHeader ? parseHostnameFromHostHeader(hostHeader) : null;
+  return requested !== null && requested === normalizeHostname(hostname);
+}
+
 export function mergeHostnames(values: Array<HostnamesConfig>): HostnamesConfig {
   let merged: string[] = [];
   for (const value of values) {

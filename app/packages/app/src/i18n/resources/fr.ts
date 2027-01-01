@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { heldQueueResources } from "./held-queue";
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { pluginSettings } from "./plugin-settings";
@@ -4378,6 +4379,7 @@ export const fr: TranslationResources = {
     noProviders: "Aucun fournisseur de tunnel disponible.",
     retry: "Réessayer",
   },
+  hostedConnector: hostedConnector.fr,
   mcpServer: mcpServer.fr,
 
   publicLinks: publicLinkResources["fr"],

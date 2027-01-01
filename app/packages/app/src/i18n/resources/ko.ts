@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { heldQueueResources } from "./held-queue";
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { pluginSettings } from "./plugin-settings";
@@ -4312,6 +4313,7 @@ export const ko: TranslationResources = {
     noProviders: "사용 가능한 터널 공급자가 없습니다.",
     retry: "다시 시도",
   },
+  hostedConnector: hostedConnector.ko,
   mcpServer: mcpServer.ko,
 
   publicLinks: publicLinkResources["ko"],

@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { heldQueueResources } from "./held-queue";
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { pluginSettings } from "./plugin-settings";
@@ -4290,6 +4291,7 @@ export const ar: TranslationResources = {
     noProviders: "لا يوجد مزوّدو أنفاق متاحون.",
     retry: "إعادة المحاولة",
   },
+  hostedConnector: hostedConnector.ar,
   mcpServer: mcpServer.ar,
 
   publicLinks: publicLinkResources["ar"],
