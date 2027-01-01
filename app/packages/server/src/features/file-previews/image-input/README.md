@@ -92,8 +92,9 @@ recovery. This protects against other ordinary accounts, not administrators or
 arbitrary code running as the same host user. Mac's separate `ImageInputFiles`
 helper checks descriptor-relative no-follow paths, owner/mode and explicit ACLs,
 exclusive publication and exact PID/start-time recovery under a root lock. Its
-real-filesystem coverage is `darwin-staging-files.posix.test.ts`. Linux private
-staging remains unavailable. No POSIX protection is inferred from Windows checks.
+real-filesystem coverage is `darwin-staging-files.posix.test.ts`. Linux has no private
+staging helper: there Codex writes the picture with Paseo's `materializeProviderImage` (a 0600 file in
+the 0700 `<home>/paseo-attachments` folder, kept as Paseo keeps it). No POSIX protection is inferred from Windows checks.
 
 Pi/OMP user-message echoes and replay replace only generated private input hints
 matching the exact owner/request nonce and hash filename shape with `[Image attached]`.
