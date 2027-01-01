@@ -530,8 +530,13 @@ async function sampleFramesDuring(
       return match;
     };
     const findOverviewCard = (tabsEl: Element | null): Element | null => {
-      // The tabs sit in a horizontal scroller, so the column is above its content and frame.
-      const container = tabsEl?.parentElement?.parentElement?.parentElement;
+      // The tabs sit in a horizontal scroller, so the column is the scroller's parent. Count from
+      // the scroller: the segmented control adds its own wrappers around the tabs.
+      let scroller = tabsEl?.parentElement ?? null;
+      while (scroller && !["auto", "scroll"].includes(getComputedStyle(scroller).overflowX)) {
+        scroller = scroller.parentElement;
+      }
+      const container = scroller?.parentElement;
       if (!container) return null;
       const visibleChildren = Array.from(container.children).filter(isVisible);
       return visibleChildren[visibleChildren.length - 1] ?? null;

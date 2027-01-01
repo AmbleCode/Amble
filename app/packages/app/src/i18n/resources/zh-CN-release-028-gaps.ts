@@ -1010,14 +1010,15 @@ export const zhCNRelease028Gaps = {
         },
         restart: {
           confirmMessage: "这会重启 Daemon。其上运行的智能体会继续运行；应用会自动重新连接。",
-          unavailableTitle: "主机不可用",
-          unavailableMessage: "此主机尚未连接。请等待它上线后再重启。",
-          offlineTitle: "主机离线",
-          offlineMessage: "此主机已离线。Amble 会自动重连，请等它恢复在线后再重启。",
-          requestFailedMessage: "发送重启请求失败。Amble 会自动重连，请在主机显示在线后重试。",
+          unavailableTitle: "守护进程不可用",
+          unavailableMessage: "此守护进程尚未连接。请等待它上线后再重启。",
+          offlineTitle: "守护进程离线",
+          offlineMessage: "此守护进程已离线。Amble 会自动重连，请等它恢复在线后再重启。",
+          requestFailedMessage: "发送重启请求失败。Amble 会自动重连，请在守护进程显示在线后重试。",
         },
         update: {
-          desktopManagedHint: "此 Daemon 由 Amble Desktop 管理。请在主机上更新 Amble Desktop。",
+          desktopManagedHint:
+            "此守护进程由 Amble Desktop 管理。请在那台计算机上更新 Amble Desktop。",
         },
         remove: {
           title: "移除主机",
