@@ -37,6 +37,7 @@ import {
   viewerFromDeveloper,
   VIEWER_STORED_PERMISSIONS,
 } from "./viewer-conversion.js";
+import { invitationPermissions } from "@getpaseo/protocol/invitation-permissions";
 import { assertVerifiedOwnerAccount, type VerifiedOwnerAccount } from "./owner-account.js";
 import {
   isReviewerPrincipal,
@@ -368,7 +369,8 @@ export class RemoteAccess {
       pairedBy,
       expires: Date.now() + 300000,
     });
-    return { code, permissions };
+    // The invitation keeps what the owner approved; the code names what every app can read.
+    return { code, permissions: invitationPermissions(permissions) };
   }
   /**
    * Dispatcher for the shared `lyre.owner.enroll` endpoint. Six-digit codes are Owner
@@ -425,7 +427,7 @@ export class RemoteAccess {
     return {
       principalId: principal.id,
       label: principal.label,
-      permissions: invitation.permissions,
+      permissions: invitationPermissions(invitation.permissions),
       credential,
     };
   }
@@ -465,7 +467,7 @@ export class RemoteAccess {
     return {
       principalId: principal.id,
       label: principal.label,
-      permissions: principal.permissions,
+      permissions: invitationPermissions(principal.permissions),
       credential,
     };
   }

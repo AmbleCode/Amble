@@ -3,7 +3,7 @@ import { canonicalAmbleLinkScheme } from "./amble-link-scheme.js";
 import { OWNER_LAN_ENROLLMENT_KINDS } from "./lyre-wire-names.js";
 import {
   RemoteOfferSchema,
-  RemotePermissionsSchema,
+  ReceivedPermissionsSchema,
   OwnerInvitationSchema,
   OwnerOverlayOfferSchema,
 } from "./remote-access.js";
@@ -29,7 +29,7 @@ export const OwnerLanInvitationSchema = z
     kind: z.enum(OWNER_LAN_ENROLLMENT_KINDS),
     code: z.string().regex(/^\d{6}$/),
     offer: OwnerLanOfferSchema,
-    permissions: RemotePermissionsSchema,
+    permissions: ReceivedPermissionsSchema,
   })
   .strict();
 export const OwnerEnrollmentInvitationSchema = z.union([

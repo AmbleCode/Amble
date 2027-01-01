@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { DaemonHelloRejection } from "@getpaseo/client/internal/daemon-client";
 import { parseConnectionOfferFromUrl } from "@getpaseo/protocol/connection-offer";
+import { pairingErrorMessage } from "@/utils/pairing-error";
 import type { ConnectionLinkImport, PasswordRequiredPairing } from "@/runtime/host-runtime";
 import { parseRelayConnectionUri } from "@/utils/daemon-endpoints";
 import { getConnectionHelloRejection } from "@/utils/test-daemon-connection";
@@ -74,7 +75,7 @@ export function openPairScan(deps: PairScanDependencies): PairScanModel {
       const helloRejection = getConnectionHelloRejection(error);
       publish({
         status: "stopped",
-        error: error instanceof Error ? error.message : String(error),
+        error: pairingErrorMessage(error, "Pairing failed. Try a new code."),
         helloRejection,
         hostName: hostNameFromLink(link),
       });

@@ -66,3 +66,57 @@ export type DaemonPermission = z.infer<typeof DaemonPermissionSchema>;
 export const FULL_ACCESS_PERMISSIONS: readonly DaemonPermission[] = DAEMON_PERMISSIONS.filter(
   (permission) => permission !== "app.share",
 );
+
+const KNOWN_PERMISSIONS = new Set<string>(DAEMON_PERMISSIONS);
+
+/**
+ * For permission lists received from another Amble, which may be newer: drops names this version
+ * does not know instead of refusing the whole message. Never use it on a request that grants
+ * access.
+ */
+export function receivedPermissions<T extends z.ZodType>(list: T) {
+  return z.preprocess(
+    (value) =>
+      Array.isArray(value)
+        ? value.filter((item) => typeof item !== "string" || KNOWN_PERMISSIONS.has(item))
+        : value,
+    list,
+  );
+}
+
+/** Messages whose `permissions` lists are daemon permissions. */
+const PERMISSION_LIST_MESSAGES =
+  /^(status|paired\.devices|daemon\.clients|hosts?|mcp_server|hub)\b/;
+const PERMISSION_NAME = /^[a-z]+\.[a-z]+$/;
+
+function dropUnknown(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(dropUnknown);
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(
+    Object.entries(value).map(([key, item]) => [
+      key,
+      (key === "permissions" || key === "defaultPermissions") && Array.isArray(item)
+        ? item
+            .map(dropUnknown)
+            .filter(
+              (name) =>
+                typeof name !== "string" ||
+                KNOWN_PERMISSIONS.has(name) ||
+                !PERMISSION_NAME.test(name),
+            )
+        : dropUnknown(item),
+    ]),
+  );
+}
+
+/**
+ * Drops permission names a newer computer sent before the message is validated, so one new name
+ * cannot make this client discard `server_info` or a device list. WebSocket message schemas stay
+ * pure (docs/protocol-validation.md), so this runs on the received JSON.
+ */
+export function withoutUnknownPermissions(envelope: unknown): unknown {
+  const message = (envelope as { message?: { type?: unknown } } | null)?.message;
+  if (typeof message?.type !== "string" || !PERMISSION_LIST_MESSAGES.test(message.type))
+    return envelope;
+  return { ...(envelope as object), message: dropUnknown(message) };
+}
