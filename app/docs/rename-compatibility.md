@@ -21,7 +21,7 @@ for a key it had already copied.
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Wire                 | Handshake prologue, subprotocols, headers, message types, `paseo://` and `lyre://` links, relay bindings. The `protocol`, `relay` and `client` packages are not rewritten.                    |
 | Environment          | `AMBLE_*`, `LYRE_*` and `PASEO_*` are all read, including the password and allowed hosts. Agents and worktree scripts still receive all three.                                                |
-| Data home            | `~/.lyre-foundation` is used when it is the only one.                                                                                                                                         |
+| Data home            | 0.2.10 copies `~/.lyre-foundation` to `~/.amble`; see below.                                                                                                                                  |
 | Plugins and projects | `paseo-plugin.json`, `@getpaseo/plugin`, `paseo.json`, `.paseo/`.                                                                                                                             |
 | History and git      | Saved tool names, stash names and refs.                                                                                                                                                       |
 | Command line         | The `amble`, `amble-foundation` and `paseo` commands.                                                                                                                                         |
@@ -30,6 +30,17 @@ for a key it had already copied.
 | Stores and signing   | Application, App Group and signing identifiers.                                                                                                                                               |
 | Licences             | Licence and attribution text.                                                                                                                                                                 |
 | File names           | Source files keep their names, so upstream changes still apply.                                                                                                                               |
+
+## 0.2.10: the data home moves
+
+Before a daemon starts, and only when no `*_HOME` variable is set, `~/.lyre-foundation` is copied to
+`~/.amble.migrating`, every file is compared, and one rename makes it `~/.amble`. The old folder is
+not changed. Worktrees, chat folders, plugins, add-ons and provider accounts are recorded by
+absolute path, so they stay where they are; `amble-migration.json` in the new home says where.
+A running earlier daemon, a full disk or a mismatch leaves the old home in use.
+
+`scripts/old-names.json` lists the earlier names still in application code. No name may be added,
+and the ones people, devices or scripts can see must be gone 30 days after 0.2.10 ships.
 
 ## Checks
 

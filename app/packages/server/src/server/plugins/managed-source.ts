@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { resolveHomeFolder } from "../home-folder.js";
 import {
   PluginRegistryIdentitySchema,
   parsePluginRegistryReference,
@@ -78,7 +79,7 @@ export class ManagedPluginSources {
     paseoHome: string,
     private readonly registryOptions: RegistryOptions = {},
   ) {
-    this.root = path.resolve(paseoHome, "plugins");
+    this.root = path.resolve(resolveHomeFolder(paseoHome, "plugins"));
     this.metadataPath = path.join(this.root, "sources.json");
     this.records = existsSync(this.metadataPath)
       ? z

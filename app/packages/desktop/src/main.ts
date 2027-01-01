@@ -1787,6 +1787,9 @@ async function bootstrap(): Promise<void> {
   // seeded into the process environment so the spawned daemon inherits it too.
   features.account.ensureHostDirectoryEnvironment();
 
+  // Before anything reads a path under the daemon home. An earlier daemon that is still
+  // running defers this to the next daemon start.
+  await features.daemonControl.migrateDefaultHome({ log: (message) => log.info(message) });
   const appDistDir = getAppDistDir();
   const pluginFolder = (id: string) =>
     configuredPluginFolder(features.daemonControl.resolvePaseoHome(process.env), id);
@@ -1797,7 +1800,10 @@ async function bootstrap(): Promise<void> {
       mainDirectory: __dirname,
     }),
     // Add-ons no longer ship with the app; their official downloads live in the daemon's home.
-    downloadsDirectory: path.join(features.daemonControl.resolvePaseoHome(process.env), "addons"),
+    downloadsDirectory: features.daemonControl.resolveHomeFolder(
+      features.daemonControl.resolvePaseoHome(process.env),
+      "addons",
+    ),
     pluginFolder,
   });
   addonWebProfiles = createAddonWebProfiles({
@@ -1835,7 +1841,10 @@ async function bootstrap(): Promise<void> {
       resourcesPath: process.resourcesPath,
       mainDirectory: __dirname,
     }),
-    downloadsDirectory: path.join(features.daemonControl.resolvePaseoHome(process.env), "addons"),
+    downloadsDirectory: features.daemonControl.resolveHomeFolder(
+      features.daemonControl.resolvePaseoHome(process.env),
+      "addons",
+    ),
     pluginFolder,
     ancestors: app.isPackaged ? [`${APP_SCHEME}:`] : [new URL(DEV_SERVER_URL).origin],
   });

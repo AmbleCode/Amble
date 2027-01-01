@@ -1,3 +1,4 @@
+import { resolveHomeFolder } from "../../../server/home-folder.js";
 import path from "node:path";
 import type {
   PoolConnectionSummary,
@@ -322,7 +323,7 @@ export class CredentialPoolRuntime implements PoolConnectionBridge {
         known.add(connectionId);
         const home =
           this.providerCopies().get(connectionId)?.home ??
-          path.join(this.options.paseoHome, `${native}-accounts`, connectionId);
+          path.join(resolveHomeFolder(this.options.paseoHome, `${native}-accounts`), connectionId);
         targets.push({ connectionId, provider, home });
       }
     }

@@ -1,4 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+export { resolveHomeFolder } from "./home-folder.js";
+export { migrateDefaultHome } from "./home-rename-migration.js";
 import { chatDrainBudgetMs } from "../features/conversations/chat-drain/index.js";
 import { spawn } from "node:child_process";
 import { readFile } from "node:fs/promises";

@@ -10,6 +10,7 @@ import {
   startPidLockHeartbeat,
   updatePidLock,
 } from "../src/server/pid-lock.js";
+import { migrateDefaultHome } from "../src/server/home-rename-migration.js";
 import { resolvePaseoHome } from "../src/server/paseo-home.js";
 import { daemonLogPath } from "../src/server/daemon-instance.js";
 import { PRIVATE_FILE_MODE } from "../src/server/private-files.js";
@@ -117,6 +118,8 @@ async function main(): Promise<void> {
       ? resolvePackagedNodeEntrypointRunnerPath(fileURLToPath(import.meta.url))
       : null;
 
+  // A launcher that chose a home passes it in the environment, which makes this a no-op.
+  await migrateDefaultHome({ env: workerEnv });
   const paseoHome = resolvePaseoHome(workerEnv);
   // The supervisor usually reads first, so it creates a new desktop home's config.
   const persistedConfig = loadPersistedConfig(paseoHome, undefined, {

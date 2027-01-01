@@ -1,3 +1,4 @@
+import { resolveHomeFolder } from "../../home-folder.js";
 import { existsSync, readdirSync } from "node:fs";
 import { readFile, rm } from "node:fs/promises";
 import path from "node:path";
@@ -146,7 +147,7 @@ const RELEASE_FOLDER_SUFFIX = /^-[0-9a-f]{8}$/u;
  */
 export function releaseInstallVersion(sourcePath: string, home: string, id: string): string | null {
   const resolved = path.resolve(sourcePath);
-  if (path.dirname(resolved) !== path.resolve(home, "addons")) return null;
+  if (path.dirname(resolved) !== path.resolve(resolveHomeFolder(home, "addons"))) return null;
   const folder = path.basename(resolved);
   if (!folder.startsWith(`${id}-`)) return null;
   const rest = folder.slice(id.length + 1);
