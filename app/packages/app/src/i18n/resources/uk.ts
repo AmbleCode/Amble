@@ -117,6 +117,7 @@ import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
 import { agentDesktopPreviewResources } from "./agent-desktop-preview";
+import { agentAppPreviewResources } from "./agent-app-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
@@ -319,6 +320,7 @@ const ukBase = {
   botsTeach: botsTeachResources["uk"],
   agentBrowserPreview: agentBrowserPreviewResources["uk"],
   agentDesktopPreview: agentDesktopPreviewResources["uk"],
+  agentAppPreview: agentAppPreviewResources["uk"],
   browserAgentAccess: browserAgentAccessResources["uk"],
   browserPressGuard: browserPressGuardResources["uk"],
   browserPage: browserPageResources["uk"],

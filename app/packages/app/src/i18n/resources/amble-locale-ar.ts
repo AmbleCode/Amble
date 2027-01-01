@@ -59,6 +59,7 @@ import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
 import { agentDesktopPreviewResources } from "./agent-desktop-preview";
+import { agentAppPreviewResources } from "./agent-app-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
@@ -142,6 +143,7 @@ export const arLocalePorted = {
   botsTeach: botsTeachResources["ar"],
   agentBrowserPreview: agentBrowserPreviewResources["ar"],
   agentDesktopPreview: agentDesktopPreviewResources["ar"],
+  agentAppPreview: agentAppPreviewResources["ar"],
   browserAgentAccess: browserAgentAccessResources["ar"],
   browserPressGuard: browserPressGuardResources["ar"],
   browserPage: browserPageResources["ar"],

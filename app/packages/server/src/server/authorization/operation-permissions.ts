@@ -90,6 +90,8 @@ const INBOUND_PERMISSION = {
   // The screen's pixels: the same authority as Remote Desktop, checked again with its live
   // conditions before every answer.
   "computer.control.preview.request": "daemon.manage",
+  // The agent's own screenshot of the preview it drives: the same authority as the desktop picture.
+  "agent.preview_activity.request": "daemon.manage",
   "agent.timeline.list_prompts.request": "workspace.read",
   "agent.prompts.history.request": "workspace.read",
   "agent.timeline.append.request": "workspace.write",
@@ -776,6 +778,7 @@ const OUTBOUND_PERMISSION = {
   "computer.control.get.response": "workspace.read",
   "computer.control.stop.response": "workspace.write",
   "computer.control.preview.response": "daemon.manage",
+  "agent.preview_activity.response": "daemon.manage",
   "agent.timeline.list_prompts.response": "workspace.read",
   "agent.prompts.history.response": "workspace.read",
   "agent.timeline.append.response": "workspace.write",

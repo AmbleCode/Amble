@@ -216,6 +216,10 @@ import {
   ComputerControlStopResponseSchema,
 } from "./computer-control.js";
 import {
+  AgentPreviewActivityRequestSchema,
+  AgentPreviewActivityResponseSchema,
+} from "./agent-preview-activity.js";
+import {
   MessageReactionsChangedSchema,
   MessageReactionsGetRequestSchema,
   MessageReactionsGetResponseSchema,
@@ -6515,6 +6519,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   ComputerControlGetRequestSchema,
   ComputerControlStopRequestSchema,
   ComputerControlPreviewRequestSchema,
+  AgentPreviewActivityRequestSchema,
   MessageReactionsGetRequestSchema,
   MessageReactionsSetRequestSchema,
   AgentFormDraftGetRequestSchema,
@@ -7696,6 +7701,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(computerControlStop, ADR-0401): added in Amble 0.2.3, remove gate once the host
         // floor includes it. The host answers computer.control.* requests.
         computerControlStop: z.boolean().optional(),
+        // COMPAT(agentPreviewActivity): added in Amble 0.2.10, remove gate once the host floor
+        // includes it. The host answers agent.preview_activity.request.
+        agentPreviewActivity: z.boolean().optional(),
         // COMPAT(computerDesktopPreview): added in Amble 0.2.6, remove gate once the host floor
         // includes it. The host answers computer.control.preview.request.
         computerDesktopPreview: z.boolean().optional(),
@@ -12798,6 +12806,7 @@ type SessionOutboundMessageOptions = [
   typeof ComputerControlGetResponseSchema,
   typeof ComputerControlStopResponseSchema,
   typeof ComputerControlPreviewResponseSchema,
+  typeof AgentPreviewActivityResponseSchema,
   typeof MessageReactionsGetResponseSchema,
   typeof MessageReactionsSetResponseSchema,
   typeof AgentFormDraftGetResponseSchema,
@@ -13516,6 +13525,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   ComputerControlGetResponseSchema,
   ComputerControlStopResponseSchema,
   ComputerControlPreviewResponseSchema,
+  AgentPreviewActivityResponseSchema,
   MessageReactionsGetResponseSchema,
   MessageReactionsSetResponseSchema,
   AgentFormDraftGetResponseSchema,
