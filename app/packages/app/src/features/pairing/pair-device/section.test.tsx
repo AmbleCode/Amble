@@ -684,3 +684,21 @@ it("shows Full Access as Local and Remote, and makes no local code until asked",
   expect(fixture.owner.approve).not.toHaveBeenCalled();
   Reflect.deleteProperty(fixture.owner, "prepareNearby");
 });
+
+it("drops the load error once a later load succeeds", async () => {
+  fixture.owner.hostState.mockRejectedValueOnce(new Error("OWNER_CONNECTION_UNAVAILABLE"));
+  const view = render(<PairDeviceAccessSection serverId="host" />);
+  expect(await view.findByText(/built-in host isn't reachable/)).toBeTruthy();
+
+  // The host's features arrive after the first try, which loads the list again.
+  act(() => {
+    useSessionStore.setState((state) => ({
+      sessions: {
+        ...state.sessions,
+        host: { serverInfo: { features: { localPublish: true } } } as never,
+      },
+    }));
+  });
+
+  await waitFor(() => expect(view.queryByText(/built-in host isn't reachable/)).toBeNull());
+});
