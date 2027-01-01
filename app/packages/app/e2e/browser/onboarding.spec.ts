@@ -41,7 +41,7 @@ import {
   saveSkillSelection,
 } from "../support/helpers/agent-skills";
 import { installDaemonWebSocketGate } from "../support/helpers/daemon-websocket-gate";
-import { enableRelayAndExpectOffer } from "../support/helpers/pair-device";
+import { expectRelayOffer } from "../support/helpers/pair-device";
 import { seedWorkspace } from "../support/helpers/seed-client";
 import {
   expectProviderInstalledInSettings,
@@ -426,8 +426,8 @@ test("setup choices carry over to Settings and the phone step pairs over relay",
       await page.screenshot({ path: testInfo.outputPath("5-phone.png") });
       await expectNoTailscaleSwitch(page);
       const pairing = await openRelayPairingFromSetup(page);
-      await expect(pairing.getByText("Enable relay?", { exact: true })).toBeVisible();
-      await enableRelayAndExpectOffer(page);
+      // Choosing Relay turns the relay on, so the offer follows with nothing else to press.
+      await expectRelayOffer(page);
       await page.screenshot({ path: testInfo.outputPath("6-phone-qr.png") });
       await closeRelayPairing(pairing);
     });
