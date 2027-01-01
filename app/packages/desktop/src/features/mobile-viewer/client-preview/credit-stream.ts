@@ -1,3 +1,4 @@
+import { fromAmbleWire } from "@getpaseo/protocol/amble-wire-names";
 import { Duplex } from "node:stream";
 import {
   PREVIEW_CREDIT_WINDOW,
@@ -84,7 +85,7 @@ export function createPreviewStream(
         }
         if (credit && data.length <= 256) {
           try {
-            const value = PreviewCreditSchema.parse(JSON.parse(data));
+            const value = PreviewCreditSchema.parse(fromAmbleWire(JSON.parse(data)));
             if (value.bytes > outgoing) throw new Error();
             outgoing -= value.bytes;
             const resume = wake;

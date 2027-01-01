@@ -1,3 +1,4 @@
+import { fromAmbleWire } from "@getpaseo/protocol/amble-wire-names";
 import { WSTunnelHandshakeResponseSchema } from "@getpaseo/protocol/messages";
 import {
   decodeNetworkTunnelFrame,
@@ -89,7 +90,7 @@ function failure(code: string): TunnelHandshakeError {
 function readHandshake(text: string) {
   let parsed: unknown;
   try {
-    parsed = JSON.parse(text);
+    parsed = fromAmbleWire(JSON.parse(text));
   } catch {
     throw failure("TUNNEL_REPLY_INVALID");
   }

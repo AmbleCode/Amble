@@ -482,7 +482,8 @@ test("a paired owner with the host account manages this host, while another acco
     approving.emit(
       "message",
       JSON.stringify({
-        type: "lyre.owner.manage",
+        // A later release writes the Amble spelling; this host reads both.
+        type: "amble.owner.manage",
         action: "approve",
         credential: manual.credential,
         accessToken: TOKEN,

@@ -1,3 +1,4 @@
+import { fromAmbleWire } from "@getpaseo/protocol/amble-wire-names";
 import {
   NativeVideoResponseSchema,
   type NativeVideoResponse,
@@ -57,7 +58,7 @@ export function createNativeVideoControl(input: {
     if (typeof data !== "string" || data.length > 16384) return;
     let response: NativeVideoResponse;
     try {
-      response = NativeVideoResponseSchema.parse(JSON.parse(data));
+      response = NativeVideoResponseSchema.parse(fromAmbleWire(JSON.parse(data)));
     } catch {
       return;
     }

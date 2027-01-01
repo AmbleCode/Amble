@@ -1,3 +1,4 @@
+import { fromAmbleWire } from "@getpaseo/protocol/amble-wire-names";
 import {
   PREVIEW_CREDIT_WINDOW,
   PREVIEW_FRAME_BYTES,
@@ -388,7 +389,7 @@ export async function serveHostedWebSocket(
       if (finished) return;
       if (typeof data === "string") {
         try {
-          const credit = PreviewCreditSchema.parse(JSON.parse(data));
+          const credit = PreviewCreditSchema.parse(fromAmbleWire(JSON.parse(data)));
           if (credit.bytes > outgoing) throw new Error("PREVIEW_CREDIT_DENIED");
           outgoing -= credit.bytes;
           wakeCredit?.();

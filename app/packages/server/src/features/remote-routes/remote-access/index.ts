@@ -1,3 +1,4 @@
+import { fromAmbleWire } from "@getpaseo/protocol/amble-wire-names";
 import { TEAM_MEMBER_FRAME_PREFIX } from "@getpaseo/protocol/team-member";
 import { OWNER_V1_EMIT } from "@getpaseo/protocol/lyre-wire-names";
 import { invitationPermissions } from "@getpaseo/protocol/invitation-permissions";
@@ -228,7 +229,7 @@ function ownerPreviewResponse(
 }
 function parseAdmissionFrame(raw: unknown, managerPeerAdmissionMaxBytes = 10240) {
   if (typeof raw !== "string" || Buffer.byteLength(raw) > 10240) throw new Error("PAIR_REQUIRED");
-  const parsed = JSON.parse(raw);
+  const parsed = fromAmbleWire(JSON.parse(raw));
   const managerPeerFrame =
     typeof parsed?.type === "string" && parsed.type.startsWith("lyre.manager-peer.");
   const limit = managerPeerFrame

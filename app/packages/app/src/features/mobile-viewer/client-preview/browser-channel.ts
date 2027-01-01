@@ -1,3 +1,4 @@
+import { fromAmbleWire } from "@getpaseo/protocol/amble-wire-names";
 import {
   createHostedPreviewTransport,
   type HostedPreviewPorts,
@@ -544,7 +545,7 @@ export function createAppStreamClient(
               if (typeof data !== "string" || data.length > 300000) return;
               let parsed: unknown;
               try {
-                parsed = JSON.parse(data);
+                parsed = fromAmbleWire(JSON.parse(data));
               } catch {
                 return;
               }
