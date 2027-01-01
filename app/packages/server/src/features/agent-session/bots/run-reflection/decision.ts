@@ -127,7 +127,7 @@ export function buildReflectionPrompt(
     `Tool summary: ${summary || "unknown"}`,
     "",
     "If this run produced a reusable procedure worth keeping, you may call propose_bot_learning once, citing only your real research captures. Unknown values stay unknown.",
-    "You cannot approve, publish or install a proposal; its returned status says whether it still waits for the owner. If nothing is worth saving, reply briefly and stop. Do not start further runs.",
+    "A proposal is not yours to decide: you cannot approve, publish or install it. Its returned status says whether it still waits for the owner. If nothing is worth saving, reply briefly and stop. Do not start further runs.",
   ].join("\n");
   return text.length <= maxChars ? text : `${text.slice(0, maxChars - 3)}...`;
 }
