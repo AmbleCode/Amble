@@ -752,6 +752,7 @@ import { folderRequestAllowed, togglesAllowOutbound } from "./authorization/devi
 import { mayEnterKeys, noteMessageSender } from "../features/safety/secure-key-entry/index.js";
 import {
   ambleGatesOff,
+  ambleKnownOutside,
   isAmbleOwnAgent,
   outsideSteeringFor,
   asOutsideWork,
@@ -11242,6 +11243,9 @@ export class Session {
             : {}),
           onAgentReady: async (agent) => {
             createdAgentId = agent.id;
+            // A chat started from somebody else's, as by the command line, stays theirs.
+            if (msg.callerAgentId && (await ambleKnownOutside(msg.callerAgentId)))
+              outsideSteeringFor(this.agentManager)?.mark(agent.id);
             await botsCreation.admit(agent.id);
             const principalId = this.principalId;
             if (
@@ -17952,10 +17956,14 @@ export class Session {
 
   /** A blocker for a new turn once this calendar month's reported API cost reaches the cap. */
   private isLimitedSender(): boolean {
-    return (
+    if (
       this.authorization.deviceToggles() !== null ||
       !this.authorization.allowsInbound({ type: "terminal_input" })
-    );
+    )
+      return true;
+    // A paired device with wide permissions is still somebody else's unless it is the owner's.
+    const device = this.pairedDeviceStamp();
+    return !!device && this.agentManager.isOwnerHeld?.(device) === false;
   }
 
   /** A limited device can steer a chat with a message or an answer; the switch then skips it. */

@@ -1,6 +1,7 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
+import type { AgentOwner } from "../../../server/agent/agent-owner.js";
 
 /**
  * Whether Amble adds its own approval cards and checks to the owner's agents on a computer where
@@ -60,15 +61,36 @@ export async function ambleGatesOff(agentId: string | null | undefined): Promise
   }
 }
 
-let launchOff: (agentId: string) => boolean = () => false;
+/** What is known of an agent whose session is being opened, before it is live. */
+export interface LaunchingAgent {
+  owner?: AgentOwner;
+  labels?: Record<string, string>;
+}
 
-/** Set once by the daemon: the switch, for a session being launched before its agent is live. */
-export function setAmbleOffAtLaunch(resolver: (agentId: string) => boolean): void {
-  launchOff = resolver;
+type LaunchCheck = (agentId: string, agent: LaunchingAgent) => boolean;
+let launchCheck: LaunchCheck = () => false;
+const openLaunches = new Set<string>();
+
+/** Set once by the daemon: the switch and the whole ownership check, for a session being opened. */
+export function setAmbleLaunchCheck(check: LaunchCheck): void {
+  launchCheck = check;
+}
+
+/** Whether a session opened now would leave Amble's checks out. */
+export function ambleMayLaunchOpen(agentId: string, agent: LaunchingAgent): boolean {
+  return launchCheck(agentId, agent);
+}
+
+/** Taken once as a session is opened; its provider then reads the same answer. */
+export function decideAmbleLaunch(agentId: string, agent: LaunchingAgent): boolean {
+  const open = launchCheck(agentId, agent);
+  if (open) openLaunches.add(agentId);
+  else openLaunches.delete(agentId);
+  return open;
 }
 
 export function ambleOffAtLaunch(agentId: string | null | undefined): boolean {
-  return !!agentId && launchOff(agentId);
+  return !!agentId && openLaunches.has(agentId);
 }
 
 let switchOff: () => boolean = () => false;
@@ -96,6 +118,21 @@ export async function isAmbleOwnAgent(agentId: string): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+let knownOutside: GatesOff | null = null;
+
+/** Set once by the daemon: whether an agent is known to act on somebody else's words. */
+export function setAmbleKnownOutside(resolver: GatesOff | null): void {
+  knownOutside = resolver;
+}
+
+/**
+ * For words that arrive after their author stopped: a saved mark, a shared chat or a live chat that
+ * is not the owner's. An unloaded chat with none of these counts as the owner's.
+ */
+export async function ambleKnownOutside(agentId: string): Promise<boolean> {
+  return (await knownOutside?.(agentId)) === true;
 }
 
 /**

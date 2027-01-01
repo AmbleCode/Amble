@@ -1402,6 +1402,25 @@ function createToolCatalog(
     ["get_agent_activity", "getActivity"],
     ["list_agents", "listAgents"],
   ] as const satisfies ReadonlyArray<readonly [string, keyof HostOperations]>);
+  /** The host tools that start or steer work on the computer they are sent to. */
+  const STARTS_WORK = new Set([
+    "create_agent",
+    "create_workspace",
+    "update_workspace",
+    "send_agent_prompt",
+  ]);
+  /**
+   * Another computer judges what arrives by itself and cannot see that somebody else wrote into the
+   * calling chat, so such a chat reaches none, whatever Amble permissions says.
+   */
+  const mayReachOtherComputers = async () =>
+    !callerAgentId || (await isAmbleOwnAgent(callerAgentId));
+  async function assertOwnersChatReachesOut(): Promise<void> {
+    if (!(await mayReachOtherComputers()))
+      throw new Error(
+        "CROSS_HOST_OWNER_CHAT_REQUIRED: someone else has written into this chat, so it cannot start work on another computer",
+      );
+  }
   const hostResolver = createHostResolver({
     serverId: options.serverId ?? "self",
     callerAgentId,
@@ -1503,6 +1522,8 @@ function createToolCatalog(
               }
             : context;
         try {
+          if (destination !== options.serverId && STARTS_WORK.has(name))
+            await assertOwnersChatReachesOut();
           const response = await hostResolver.use(serverId, (host) =>
             host[operation](input, operationContext),
           );
@@ -2419,7 +2440,10 @@ function createToolCatalog(
       broker: options.workOnThisComputerBroker,
       ...(callerAgentId ? { callerAgentId } : {}),
       // A session with no calling chat is the owner's own tool connection.
-      ownerAgent: () => !callerAgentId || isOwnersOwnAgent(ownerAgentFacts, callerAgentId),
+      // Somebody else's words in the chat make that computer ask, like a guest's turn.
+      ownerAgent: async () =>
+        !callerAgentId ||
+        (isOwnersOwnAgent(ownerAgentFacts, callerAgentId) && (await mayReachOtherComputers())),
     });
   }
   if (options.browserToolsEnabled && options.browserToolsBroker) {
@@ -6585,6 +6609,7 @@ function createToolCatalog(
         ? {
             peers: {
               ownServerId: options.serverId,
+              allowed: mayReachOtherComputers,
               use: (serverId, action, signal) => hosts().use(serverId, action, signal),
             },
           }

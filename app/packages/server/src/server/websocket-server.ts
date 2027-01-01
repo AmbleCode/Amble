@@ -58,6 +58,10 @@ import { runQueuedProviderSwitch } from "./agent/provider-switch-turn.js";
 import { ensureUnarchivedAgentLoaded, loadAgentHistory } from "./agent/agent-loading.js";
 import { createQueuedModeActorVerifier } from "../features/agent-session/agent-mode-guard/index.js";
 import { createToolHosts } from "./agent/host-operations/index.js";
+import {
+  ambleKnownOutside,
+  outsideSteeringFor,
+} from "../features/safety/amble-permissions/index.js";
 import type { PaseoMcpServer } from "./mcp-server/index.js";
 import { botsWireToCurrent } from "@getpaseo/protocol/bots-compat-aliases";
 import { DaemonLinkEndpoint, VirtualHostSocket } from "./connected-hosts/index.js";
@@ -1483,6 +1487,10 @@ export class VoiceAssistantWebSocketServer {
       onStop: (notify) => agentManager.onStop(notify),
       onFollowUpCleared: (agentId) => agentManager.releasePendingTurnClaim(agentId),
       dispatch: async (batch) => {
+        // The owner may have spoken since these words were queued, so their author is judged now.
+        for (const source of batch.sourceAgentIds ?? [])
+          if (await ambleKnownOutside(source))
+            outsideSteeringFor(agentManager)?.mark(batch.recipientId);
         const send = {
           agentManager,
           agentStorage,

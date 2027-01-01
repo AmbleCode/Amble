@@ -20,13 +20,20 @@ interface Principal {
   permissions: readonly string[];
 }
 
+const STARTS_WORK = new Set(["create", "create_workspace", "send", "respond"]);
+
 /** Only host-managed agent provenance and live pairing records supply authority. */
 export function createCrossHostAgentCallerAuthority(dependencies: {
   serverId: string;
   agent(agentId: string): Agent | null;
   requirePrincipal(principalId: string): Principal;
+  /** Whether nobody but the owner has written into the calling chat. */
+  ownersChat(agentId: string): Promise<boolean>;
 }): CrossHostAgentCallerAuthority {
   return async (caller, request) => {
+    // Another computer cannot see who wrote into this chat, so work starts there only for the owner's.
+    if (STARTS_WORK.has(request.operation) && !(await dependencies.ownersChat(caller.agentId)))
+      return null;
     const agent = dependencies.agent(caller.agentId);
     if (!agent || agent.workspaceId !== caller.workspaceId) return null;
     if (!agent.owner) return "owner"; // Managed local agents have no device owner.

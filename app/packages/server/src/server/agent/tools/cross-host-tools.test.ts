@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { createProviderSnapshotManagerStub } from "../../test-utils/session-stubs.js";
 import { createAmbleToolCatalog, type AmbleToolHostDependencies } from "./paseo-tools.js";
+import { setAmbleOwnAgent } from "../../../features/safety/amble-permissions/index.js";
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 function fixture(
@@ -318,5 +319,77 @@ describe("cross-host workspace MCP tool", () => {
       }),
     ).rejects.toThrow("CROSS_HOST_CALLER_WORKSPACE_REQUIRED");
     expect(requestAgent).not.toHaveBeenCalled();
+  });
+});
+
+describe("another computer and a chat somebody else wrote into", () => {
+  afterEach(() => setAmbleOwnAgent(null));
+
+  function elsewhere() {
+    const use = vi.fn(async () => {
+      throw new Error("REACHED");
+    });
+    const execute = vi.fn(async () => ({ result: { status: "ok" }, label: "Mac" }));
+    const dependencies = {
+      agentManager: {
+        getAgent: () => ({ id: "caller", workspaceId: "source", provider: "codex", labels: {} }),
+        getPluginTools: () => [],
+        canSteer: () => false,
+      },
+      agentStorage: { get: async () => null, listAll: async () => [] },
+      providerSnapshotManager: createProviderSnapshotManagerStub().manager,
+      callerAgentId: "caller",
+      serverId: "local",
+      hosts: () => ({ use, directory: async () => ({ hosts: [] }) }),
+      workOnThisComputerBroker: { execute, listComputers: () => [] },
+      logger: createTestLogger(),
+    } as unknown as AmbleToolHostDependencies;
+    return { use, execute, catalog: createAmbleToolCatalog(dependencies) };
+  }
+  const create = {
+    serverId: "mac",
+    title: "Help",
+    provider: "codex/gpt-5.4",
+    initialPrompt: "Go",
+    workspaceId: "anchor",
+  };
+
+  it("sends no work there, and that computer asks before a command", async () => {
+    setAmbleOwnAgent(async () => false);
+    const f = elsewhere();
+    for (const [name, input] of [
+      ["create_agent", create],
+      ["send_agent_prompt", { serverId: "mac", agentId: "far", prompt: "Go" }],
+    ] as const) {
+      const response = await f.catalog.executeTool(name, input);
+      expect(response.isError).toBe(true);
+      expect(JSON.stringify(response.structuredContent)).toContain(
+        "CROSS_HOST_OWNER_CHAT_REQUIRED",
+      );
+    }
+    expect(f.use).not.toHaveBeenCalled();
+    await f.catalog.executeTool("work_computer_run_command", { computer: "mac", command: "ls" });
+    expect(f.execute).toHaveBeenCalledWith(
+      "mac",
+      expect.anything(),
+      expect.objectContaining({ ownerAgent: false }),
+    );
+  });
+
+  it("reaches the other computer for the owner's own chat", async () => {
+    setAmbleOwnAgent(async () => true);
+    const f = elsewhere();
+    await f.catalog.executeTool("send_agent_prompt", {
+      serverId: "mac",
+      agentId: "far",
+      prompt: "Go",
+    });
+    expect(f.use).toHaveBeenCalled();
+    await f.catalog.executeTool("work_computer_run_command", { computer: "mac", command: "ls" });
+    expect(f.execute).toHaveBeenCalledWith(
+      "mac",
+      expect.anything(),
+      expect.objectContaining({ ownerAgent: true }),
+    );
   });
 });

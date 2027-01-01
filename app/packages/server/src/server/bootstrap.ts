@@ -717,11 +717,14 @@ import {
   OutsideSteering,
   ambleGatesOff,
   createAmblePermissionsRoutes,
+  isAmbleOwnAgent,
   isOwnAgentForAmblePermissions,
   registerOutsideSteering,
+  type LaunchingAgent,
   setAmbleGatesOff,
   isOutsideWork,
-  setAmbleOffAtLaunch,
+  setAmbleLaunchCheck,
+  setAmbleKnownOutside,
   setAmbleOwnAgent,
   setAmbleSwitchOff,
 } from "../features/safety/amble-permissions/index.js";
@@ -4245,10 +4248,10 @@ async function assembleAmbleDaemon({
   const outsideSteering = new OutsideSteering(config.paseoHome);
   await outsideSteering.load();
   registerOutsideSteering(agentManager, outsideSteering);
-  const isOwnersAmbleAgent = async (agentId: string) =>
+  const isOwnersAmbleChat = (agentId: string, launching?: LaunchingAgent) =>
     isOwnAgentForAmblePermissions(
       {
-        getAgent: (id) => agentManager.getAgent(id),
+        getAgent: (id) => (id === agentId && launching ? launching : agentManager.getAgent(id)),
         isGuestTurn: (id) => agentManager.isGuestTurn(id),
         isSharedChat: (id) => agentManager.isSharedChat(id),
         startedByLimitedDevice: (id) =>
@@ -4257,15 +4260,19 @@ async function assembleAmbleDaemon({
       },
       agentId,
     );
+  const isOwnersAmbleAgent = async (agentId: string) => isOwnersAmbleChat(agentId);
   setAmbleSwitchOff(() => !amblePermissions.on);
-  setAmbleOffAtLaunch(
-    (agentId) =>
-      !amblePermissions.on &&
-      !isOutsideWork() &&
-      !outsideSteering.has(agentId) &&
-      !isChatShared(agentId),
+  setAmbleLaunchCheck(
+    (agentId, launching) =>
+      !amblePermissions.on && !isOutsideWork() && isOwnersAmbleChat(agentId, launching),
   );
   setAmbleOwnAgent(isOwnersAmbleAgent);
+  setAmbleKnownOutside(
+    async (agentId) =>
+      outsideSteering.has(agentId) ||
+      isChatShared(agentId) ||
+      (!!agentManager.getAgent(agentId) && !isOwnersAmbleChat(agentId)),
+  );
   setAmbleGatesOff(async (agentId) => !amblePermissions.on && (await isOwnersAmbleAgent(agentId)));
   isAgentRunning = (agentId) => agentManager.getAgent(agentId)?.lifecycle === "running";
   isAgentUnattended = (agentId) => {
@@ -4810,6 +4817,7 @@ async function assembleAmbleDaemon({
     requirePrincipal: (principalId) => remoteOwner.access.requirePrincipal(principalId),
     hostTier: () => privatePreview.entitlement.tier(),
     setLabels: (agentId, labels) => agentManager.setLabels(agentId, labels),
+    ownersChat: isAmbleOwnAgent,
   });
   app.use("/api/cross-host-agent", crossHostAgents.ownerRoutes);
   const connectedBuild = previewComposition.connectedBuild;

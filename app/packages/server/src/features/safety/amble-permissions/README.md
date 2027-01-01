@@ -27,8 +27,14 @@ Off sets aside, per gate:
 Not set aside, because it limits what someone else can do: shared chats, limited devices, team
 members, and any chat such a sender, a chat app or a connected service has written into
 (`outside-steering.ts`, kept on disk until the owner writes to that chat while it is idle). The mark
-follows what such a chat or device creates, schedules, queues or hands over (`outside-work.ts`).
-A chat app Bot profile keeps its isolation.
+follows what such a chat or device creates, schedules, queues, reports back or hands over
+(`outside-work.ts`). A chat app Bot profile keeps its isolation. A paired device that is not the
+owner's counts as a limited one here, whatever it may do.
+
+Such a chat also starts and steers nothing on another of the owner's computers, which could not see
+the mark: the host tools with a `serverId`, `cross_host_agent`, remote desktop are refused, and a
+`work_computer_*` call makes that computer ask. A session is opened without Amble's limits only after
+the same ownership check, and is reopened closed before a turn once the check stops passing.
 
 Also unchanged: masking in logs, diagnostics, audit rows, exports, shared chats, chat apps, push
 notifications and cloud uploads; stored keys, which agents use without seeing; cards that are how a

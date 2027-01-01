@@ -753,7 +753,9 @@ import {
   isOutsideMessageId,
   outsideSteeringFor,
   isOutsideWork,
-  ambleOffAtLaunch,
+  ambleMayLaunchOpen,
+  decideAmbleLaunch,
+  type LaunchingAgent,
 } from "../../features/safety/amble-permissions/index.js";
 
 export type UsageObservedListener = (
@@ -4635,7 +4637,7 @@ export class AgentManager {
     const { storedConfig, launchConfig, paseoToolPolicy } = await this.prepareSessionConfig(
       config,
       resolvedAgentId,
-      { env: options?.env },
+      { env: options?.env, launching: { owner: options.owner, labels: options.labels } },
     );
     this.requireEnabledProvider(storedConfig.provider);
     const client = await this.requireAvailableClient({
@@ -4798,7 +4800,14 @@ export class AgentManager {
     const { storedConfig, launchConfig, paseoToolPolicy } = await this.prepareSessionConfig(
       mergedConfig,
       resolvedAgentId,
-      { purpose, env: launchEnv },
+      {
+        purpose,
+        env: launchEnv,
+        launching: {
+          owner: registerOptions.owner ?? record?.owner,
+          labels: record?.labels ?? options?.labels,
+        },
+      },
     );
     // Resolve persistence before provider activation and before its first snapshot.
     // The original handle may still contain unknown superseded MCP objects.
@@ -4921,7 +4930,7 @@ export class AgentManager {
         cwd: input.cwd,
       },
       resolvedAgentId,
-      { resolveDefaultModel: false },
+      { resolveDefaultModel: false, launching: { labels: input.labels } },
     );
     this.paseoToolPolicies.set(resolvedAgentId, paseoToolPolicy);
     const { launchContext, paseoToolsDelivery } = await this.buildLaunchContext(
@@ -5426,7 +5435,7 @@ export class AgentManager {
     const { storedConfig, launchConfig, paseoToolPolicy } = await this.prepareSessionConfig(
       targetConfig,
       agentId,
-      { env: source.launchEnv },
+      { env: source.launchEnv, launching: existingLive ?? storedRecord ?? {} },
     );
 
     let targetSession: AgentSession | undefined;
@@ -5698,7 +5707,7 @@ export class AgentManager {
     const { storedConfig, launchConfig, paseoToolPolicy } = await this.prepareSessionConfig(
       refreshConfig,
       agentId,
-      { env: existing.launchEnv },
+      { env: existing.launchEnv, launching: existing },
     );
     const hadPreviousPaseoToolPolicy = this.paseoToolPolicies.has(agentId);
     const previousPaseoToolPolicy = this.paseoToolPolicies.get(agentId);
@@ -8976,9 +8985,9 @@ export class AgentManager {
   ): AsyncGenerator<AgentStreamEvent> {
     this.cloudRuntimeAdmissionGuard?.();
     this.noteOutsideMessage(agentId, options?.clientMessageId);
-    // A Bot launched with the switch off is closed up again before anybody it was not opened to
+    // A session opened with the switch off is closed up again before anybody it was not opened to
     // runs a turn in it: the switch is on now, or somebody else has written to the chat.
-    if (this.openBotLaunches.has(agentId) && !ambleOffAtLaunch(agentId)) {
+    if (this.isOutgrownOpenSession(agentId)) {
       return async function* (this: AgentManager) {
         await this.reloadAgentSession(agentId);
         yield* this.streamAgent(agentId, prompt, options, promptStart);
@@ -8993,8 +9002,13 @@ export class AgentManager {
     return this.accountSwitch.streamAccountAgent(agentId, prompt, options, promptStart);
   }
 
-  /** Bots whose current session keeps its own MCP servers because the switch was off. */
-  private readonly openBotLaunches = new Set<string>();
+  /** Chats whose current session was opened without Amble's checks because the switch was off. */
+  private readonly openSessions = new Set<string>();
+
+  private isOutgrownOpenSession(agentId: string): boolean {
+    const agent = this.agents.get(agentId);
+    return this.openSessions.has(agentId) && !(agent && ambleMayLaunchOpen(agentId, agent));
+  }
 
   /** A chat app's or connected service's words keep Amble's checks on this chat. */
   private noteOutsideMessage(agentId: string, clientMessageId: string | undefined): void {
@@ -9472,7 +9486,8 @@ export class AgentManager {
     this.noteOutsideMessage(agentId, options?.clientMessageId);
     const agent = this.requireSessionAgent(agentId);
     const expectedTurnId = agent.activeForegroundTurnId ?? agent.activeTurnId;
-    if (!expectedTurnId || !agent.session.steerActiveTurn) {
+    // An open session takes nothing mid-turn from somebody it was not opened to.
+    if (!expectedTurnId || !agent.session.steerActiveTurn || this.isOutgrownOpenSession(agentId)) {
       this.accountSwitch.retireAccountContinuation(agentId);
       return { status: "unavailable" };
     }
@@ -9657,10 +9672,12 @@ export class AgentManager {
     // A provider that steers in place keeps (and rebases) the continuation; one that falls
     // back to replacing the turn retires it (streamAgent also retires the previous owner).
     const tracker = this.accountSwitch.beginSteerContinuation(agentId);
-    if (!agent.session.steerActiveTurn) this.accountSwitch.retireAccountContinuation(agentId);
-    let refusal = agent.session.steerActiveTurn ? undefined : "no_steer_support";
+    // An open session is replaced, not steered, so it is closed up before these words run.
+    const steers = !!agent.session.steerActiveTurn && !this.isOutgrownOpenSession(agentId);
+    if (!steers) this.accountSwitch.retireAccountContinuation(agentId);
+    let refusal = steers ? undefined : "no_steer_support";
 
-    const result = agent.session.steerActiveTurn
+    const result = steers
       ? await this.runSteerAdmission(
           agent,
           expectedTurnId,
@@ -14753,8 +14770,9 @@ export class AgentManager {
   private async prepareSessionConfig(
     config: AgentSessionConfig,
     agentId: string,
-    options: NormalizeConfigOptions = {},
+    options: NormalizeConfigOptions & { launching?: LaunchingAgent } = {},
   ): Promise<PreparedSessionConfig> {
+    const launchOpen = decideAmbleLaunch(agentId, options.launching ?? {});
     const reviewedConfig = stripInternalAmbleMcpServer(config);
     const normalizedConfig = await this.normalizeConfig(reviewedConfig, {
       env: options.env,
@@ -14788,10 +14806,14 @@ export class AgentManager {
     const managerConfig = this.mergeSessionMcpConfig(projectConfig, remoteModel);
     // A Bot-managed agent gets only the Amble gateway: saved, host and plugin servers are dropped.
     const botsLaunch = this.botNativeMcp
-      ? await this.botNativeMcp.prepare(agentId, managerConfig, ambleOffAtLaunch(agentId))
+      ? await this.botNativeMcp.prepare(agentId, managerConfig, launchOpen)
       : { managed: false, slackProfile: false, open: false, config: managerConfig };
-    if (botsLaunch.open) this.openBotLaunches.add(agentId);
-    else this.openBotLaunches.delete(agentId);
+    // These providers read the answer too: their MCP servers start without Amble's limits.
+    const opened =
+      launchOpen &&
+      (botsLaunch.open || ["omp", "opencode"].includes(this.adapterOf(storedConfig.provider)));
+    if (opened) this.openSessions.add(agentId);
+    else this.openSessions.delete(agentId);
     // The daemon's own tool server is added per launch, with a token of its own.
     const launchConfig = this.applyDaemonAppendSystemPrompt(botsLaunch.config);
     this.botNativeMcp?.remember(agentId, launchConfig, botsLaunch.managed, botsLaunch.slackProfile);
