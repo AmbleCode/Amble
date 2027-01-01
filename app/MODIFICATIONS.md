@@ -2114,6 +2114,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/cli/src/commands/agent/reload.ts`
 - `packages/cli/src/commands/agent/run.test.ts`
 - `packages/cli/src/commands/agent/run.ts`
+- `packages/cli/src/commands/agent/send.test.ts`
 - `packages/cli/src/commands/agent/send.ts`
 - `packages/cli/src/commands/agent/stop.ts`
 - `packages/cli/src/commands/agent/update.ts`
