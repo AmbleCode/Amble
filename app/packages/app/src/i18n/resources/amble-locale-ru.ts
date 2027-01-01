@@ -71,6 +71,7 @@ import { workspaceCleanupResources } from "./workspace-cleanup";
 import { cloudUntranslated } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
+import { welcomeInstallResources } from "./welcome-install";
 import { botsActionsResources } from "./bots-actions";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the ru catalog, kept apart from the base resource
@@ -130,6 +131,7 @@ export const ruLocalePorted = {
   botImport: botsHermesResources["ru"].import,
   scheduleRunOn: scheduleRunOnResources["ru"],
   setupWalkthrough: setupWalkthroughResources["ru"],
+  welcomeInstall: welcomeInstallResources["ru"],
   botsActions: botsActionsResources["ru"],
   publicLinks: publicLinkResources["ru"],
   agUiSettings: agUiSettingsResources["ru"],
@@ -481,7 +483,7 @@ export const ruLocalePorted = {
         steps: [
           "Откройте Bots и выберите «Воспоминания и исследования» в нижней панели. Отдельной страницы «Память» в настройках нет.",
           "Найдите раздел «Память» для каждого компьютера и включите только нужное: «Заметки агента», «О вас», «Спрашивать перед сохранением», «Просматривать чаты» и «Искать по прошлым чатам».",
-          "Для Bots откройте «Воспоминания и исследования» конкретного бота, чтобы читать, добавлять, изменять, закреплять или удалять воспоминания. Память бота отдельна, и предложения сохраняются только после вашего одобрения.",
+          "Для Bots откройте «Воспоминания и исследования» конкретного бота, чтобы читать, добавлять, изменять, закреплять или удалять воспоминания. Память бота отдельна. Если разрешения Amble включены, его предложения сохраняются только после вашего одобрения.",
           "Выключите переключатель, чтобы остановить использование; сохранённые воспоминания остаются до удаления, а включение памяти позже не захватывает прошлые чаты.",
         ],
         recovery:

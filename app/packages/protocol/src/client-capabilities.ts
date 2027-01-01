@@ -21,6 +21,9 @@ export const CLIENT_CAPS = {
   botHandoffNote: "bot_handoff_note_v1",
   // COMPAT(botCallRules): older clients reject a bot carrying `callRules`; hosts project it away.
   botCallRules: "bot_call_rules_v1",
+  // COMPAT(botReset): older clients strict-parse `features`, so the flag is sent only to a client
+  // that can reset a Bot.
+  botReset: "bot_reset_v1",
   // COMPAT(botExtrasSync): older clients strict-parse `features`, so the flag is sent only to a
   // client that keeps playbooks and the other Bot extras on the computer. Added in 0.2.10.
   botExtrasSync: "bot_extras_sync_v1",

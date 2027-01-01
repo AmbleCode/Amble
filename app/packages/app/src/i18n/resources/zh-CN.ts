@@ -536,6 +536,13 @@ export const zhCN: TranslationResources = {
         noTranscript: "未返回转写文本。点按重试。",
       },
 
+      kept: "录音已保留。",
+
+      saveRecording: "保存录音",
+      microphoneBusy: "麦克风正在录音。",
+      notSaved: "录音未保存到此设备。",
+      muteOtherSound: "听写时静音其他声音",
+
       liveStarted: "正在听写。识别出的文字会实时出现在消息中。",
       liveDone: "听写已添加 {{count}} 个词。",
       liveDone_one: "听写已添加 {{count}} 个词。",
@@ -1233,6 +1240,8 @@ export const zhCN: TranslationResources = {
           reasonWithDiffStat: "{{reason}}（{{diffStat}}）",
           folderItemDeleted: "文件夹中的 {{count}} 个项目将被永久删除",
           folderItemsDeleted: "文件夹中的 {{count}} 个项目将被永久删除",
+          unpushedSubmoduleCommit: "子模块中的 {{count}} 个未推送提交将被永久删除",
+          unpushedSubmoduleCommits: "子模块中的 {{count}} 个未推送提交将被永久删除",
           checkFailed: "无法检查此工作区：{{message}}",
           pluginWarning: "{{plugin}}：{{warning}}",
         },

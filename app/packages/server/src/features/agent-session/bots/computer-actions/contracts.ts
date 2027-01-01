@@ -136,6 +136,8 @@ export interface BotsComputerPorts {
   hostBrowser?: BotsHostBrowserPort;
   /** COMPAT(botComputerPolicy): added in 0.2.0. */
   policy?: BotsComputerPolicyPort;
+  /** The owner's Payments choice for the browser. Read only with Amble permissions off. */
+  asksPayments?(): boolean;
   /** COMPAT(botApprovalOrder, ADR-0160): the fixed floor keeps these loopback ports closed. */
   protectedPorts?: readonly number[];
   /**

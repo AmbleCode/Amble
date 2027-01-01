@@ -486,7 +486,7 @@ Providers that can accept native tool definitions should set `supportsNativePase
 
 ## Storage
 
-`$PASEO_HOME` defaults to `~/.paseo`. The most important files:
+The data home defaults to `~/.amble`. `AMBLE_HOME` overrides it, and `LYRE_HOME` and `PASEO_HOME` are still read. An install whose data stayed in `~/.lyre-foundation` keeps using it. See [rename compatibility](rename-compatibility.md). Paths below write it as `$PASEO_HOME`. The most important files:
 
 ```
 $PASEO_HOME/

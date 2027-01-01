@@ -373,6 +373,23 @@ describe("sending", () => {
     await expect(guest.prompt("later")).resolves.toBeUndefined();
   });
 
+  it("counts a teammate's messages by person, even after they reopen the chat", async () => {
+    const open = async (limitKey: string) => {
+      const made = await f.service.openMember(AGENT, { mode: "send", name: "Sam", limitKey });
+      const { guest } = await f.enter(parseWorkspaceShareLink(made.invitation));
+      return { guest, shareId: made.shareId };
+    };
+    const first = await open("account-sam");
+    for (let turn = 0; turn < 10; turn += 1) await first.guest.prompt(`message ${turn}`);
+    await f.service.closeMember(first.shareId);
+    const again = await open("account-sam");
+    await expect(again.guest.prompt("too fast")).rejects.toThrow("WORKSPACE_SHARE_RATE_LIMITED");
+    const other = await open("account-kim");
+    await expect(other.guest.prompt("my own allowance")).resolves.toBeUndefined();
+    f.clock.now += 60_001;
+    await expect(again.guest.prompt("later")).resolves.toBeUndefined();
+  });
+
   it.each(["", "   ", "x".repeat(20_001)])(
     "refuses an empty or oversized message",
     async (text) => {

@@ -172,6 +172,8 @@ const en = {
   contentRowHint: "Live apps, builds and videos",
   joinedRow: "Chats shared with you",
   joinedRowHint: "Join or reopen a shared chat",
+  teamRow: "Share with your team",
+  teamRowHint: "Viewer or Collaborator, by project",
   endsAt: "Ends {{time}}",
 };
 

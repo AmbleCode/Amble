@@ -21,6 +21,8 @@ import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-d
 
 const org = randomUUID();
 const account = randomUUID();
+const ownerId = randomUUID();
+const memberRef = randomUUID();
 const proof = "a".repeat(64);
 let f: ShareFixture;
 let home: string;
@@ -41,6 +43,7 @@ beforeEach(async () => {
     verify: async (context) => ({
       ...context,
       accountId: account,
+      memberRef,
       expiresAt: new Date(Date.now() + 60_000).toISOString(),
       member,
       entitled: true,
@@ -69,10 +72,11 @@ afterEach(async () => {
 });
 
 async function share(level: "off" | "read" | "send" = "read") {
-  await access.owner.run({ kind: "link", orgId: org });
+  await access.owner.run({ kind: "link", orgId: org, ownerId });
   return access.owner.run({
     kind: "set",
     accountId: account,
+    memberRef,
     label: "Sam",
     revision: null,
     chats: { level, projectIds: ["p1"], chatIds: [] },
@@ -178,6 +182,22 @@ describe("a teammate's connection", () => {
           .catch(() => null)
       )?.chats,
     ).toBeUndefined();
+  });
+
+  it("keeps one person to three connections and counts their opens together", async () => {
+    await share("send");
+    const connections = [connect(), connect(), connect()];
+    for (const connection of connections) await connection.enter();
+    const fourth = connect();
+    await fourth.enter();
+    expect(connections[0]!.isClosed()).toBe(true);
+    expect(connections[1]!.isClosed()).toBe(false);
+    for (let count = 0; count < 20; count += 1) {
+      fourth.say({ type: "amble.team-member.open", chatId: "missing" });
+      await fourth.next("amble.team-member.refused");
+    }
+    connections[1]!.say({ type: "amble.team-member.open", chatId: "missing" });
+    await settled(() => connections[1]!.isClosed());
   });
 
   it("closes the chat when the teammate's connection goes", async () => {
@@ -297,7 +317,9 @@ describe("the owner's requests", () => {
 describe("with Team switched off", () => {
   it("gives nothing: no linking, no grant, no computer link", async () => {
     switchOn = false;
-    await expect(access.owner.run({ kind: "link", orgId: org })).rejects.toThrow("TEAM_ACCESS_OFF");
+    await expect(access.owner.run({ kind: "link", orgId: org, ownerId })).rejects.toThrow(
+      "TEAM_ACCESS_OFF",
+    );
     await expect(share()).rejects.toThrow("TEAM_ACCESS_OFF");
     expect((await access.owner.run({ kind: "get" })).computerLink).toBeNull();
   });

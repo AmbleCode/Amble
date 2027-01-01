@@ -16,6 +16,8 @@ import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-d
 
 const org = randomUUID();
 const member = randomUUID();
+const ownerId = randomUUID();
+const memberRef = randomUUID();
 const proof = "a".repeat(64);
 const chat: TeamOperation = { kind: "chat", action: "read", chatId: "c1", projectId: "p1" };
 const send: TeamOperation = { ...chat, action: "send" };
@@ -43,6 +45,7 @@ function setup() {
       return {
         ...context,
         accountId: service.account,
+        memberRef,
         expiresAt: new Date(clock.time + 3_600_000).toISOString(),
         member: true,
         entitled: true,
@@ -53,8 +56,8 @@ function setup() {
   const enter = (context: TeamProofContext = admission.challenge()) =>
     admission.admit(context, proof, new AbortController().signal);
   const share = (switches = teamPreset("viewer", { projectIds: ["p1"] })) => {
-    store.link(org);
-    return store.setGrant({ accountId: member, label: "Sam", switches, revision: null });
+    store.link(org, ownerId);
+    return store.setGrant({ accountId: member, memberRef, label: "Sam", switches, revision: null });
   };
   return { home, clock, store, service, admission, enter, share };
 }
@@ -64,6 +67,7 @@ describe("switches", () => {
     id: randomUUID(),
     orgId: org,
     accountId: member,
+    memberRef,
     label: "Sam",
     isolation: "none",
     switches,
@@ -127,29 +131,37 @@ describe("store", () => {
     const { store } = setup();
     const switches = teamPreset("viewer", {});
     expect(
-      store.setGrant({ accountId: member, label: "Sam", switches, revision: null }),
+      store.setGrant({ accountId: member, memberRef, label: "Sam", switches, revision: null }),
     ).toBeNull();
-    store.link(org);
+    store.link(org, ownerId);
     expect(store.grantFor(member)).toBeNull();
     expect(
-      store.setGrant({ accountId: member, label: "Sam", switches, revision: null })?.revision,
+      store.setGrant({ accountId: member, memberRef, label: "Sam", switches, revision: null })
+        ?.revision,
     ).toBe(1);
     expect(
-      store.setGrant({ accountId: member, label: "Sam", switches, revision: null }),
+      store.setGrant({ accountId: member, memberRef, label: "Sam", switches, revision: null }),
     ).toBeNull();
     expect(
-      store.setGrant({ accountId: member, label: "Sam", switches, revision: 1 })?.revision,
+      store.setGrant({ accountId: member, memberRef, label: "Sam", switches, revision: 1 })
+        ?.revision,
     ).toBe(2);
   });
 
   it("drops every grant when the computer is shared with another team or unshared", () => {
     const { store, share } = setup();
     share();
-    store.link(randomUUID());
+    store.link(randomUUID(), ownerId);
     expect(store.grantFor(member)).toBeNull();
-    store.link(org);
+    store.link(org, ownerId);
     expect(store.grantFor(member)).toBeNull();
-    store.setGrant({ accountId: member, label: "Sam", switches: noTeamSwitches(), revision: null });
+    store.setGrant({
+      accountId: member,
+      memberRef,
+      label: "Sam",
+      switches: noTeamSwitches(),
+      revision: null,
+    });
     store.unlink();
     expect(store.linkedOrg()).toBeNull();
     expect(store.grantFor(member)).toBeNull();
@@ -212,7 +224,7 @@ describe("admission", () => {
   it("gives no challenge for an unshared computer and refuses a member without a grant", async () => {
     const { store, admission, enter } = setup();
     expect(() => admission.challenge()).toThrow("TEAM_ACCESS_DENIED");
-    store.link(org);
+    store.link(org, ownerId);
     await expect(enter()).rejects.toThrow("TEAM_ACCESS_DENIED");
   });
 
@@ -254,10 +266,17 @@ describe("admission", () => {
     for (const change of [
       (s: TeamAccessStore) => s.revoke(member),
       (s: TeamAccessStore) =>
-        s.setGrant({ accountId: member, label: "Sam", switches: noTeamSwitches(), revision: 1 }),
+        s.setGrant({
+          accountId: member,
+          memberRef,
+          label: "Sam",
+          switches: noTeamSwitches(),
+          revision: 1,
+        }),
       (s: TeamAccessStore) =>
         s.setGrant({
           accountId: member,
+          memberRef,
           label: "Sam",
           switches: teamPreset("developer", {}),
           revision: 1,
@@ -284,6 +303,16 @@ describe("admission", () => {
     clock.time += 1;
     expect(session.allows(chat)).toBe(false);
     expect(await session.renew(admission.challenge(), proof)).toBe(false);
+  });
+
+  it("needs access again after the person leaves the team and rejoins", async () => {
+    const { service, admission, share, enter } = setup();
+    share();
+    const session = await enter();
+    service.answer = { memberRef: randomUUID() };
+    await expect(enter()).rejects.toThrow("TEAM_ACCESS_DENIED");
+    expect(await session.renew(admission.challenge(), proof)).toBe(false);
+    expect(session.signal.aborted).toBe(true);
   });
 
   it("ends a removed member and refuses to renew as somebody else", async () => {
@@ -313,6 +342,7 @@ describe("when the account service cannot be reached", () => {
         return {
           ...context,
           accountId: member,
+          memberRef,
           // The proof itself is short-lived; the lease it earns is not tied to that.
           expiresAt: new Date(f.clock.time + 90_000).toISOString(),
           member: true,

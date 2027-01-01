@@ -71,6 +71,7 @@ import { workspaceCleanupResources } from "./workspace-cleanup";
 import { cloudUntranslated } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
+import { welcomeInstallResources } from "./welcome-install";
 import { botsActionsResources } from "./bots-actions";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the zh-CN catalog, kept apart from the base resource
@@ -130,6 +131,7 @@ export const zhCNLocalePorted = {
   botImport: botsHermesResources["zh-CN"].import,
   scheduleRunOn: scheduleRunOnResources["zh-CN"],
   setupWalkthrough: setupWalkthroughResources["zh-CN"],
+  welcomeInstall: welcomeInstallResources["zh-CN"],
   botsActions: botsActionsResources["zh-CN"],
   publicLinks: publicLinkResources["zh-CN"],
   agUiSettings: agUiSettingsResources["zh-CN"],
@@ -478,7 +480,7 @@ export const zhCNLocalePorted = {
         steps: [
           "打开 Bots，并选择页脚中的记忆与研究。没有单独的记忆设置页面。",
           "在每台电脑的记忆部分，只开启你想要的开关：智能体笔记、关于你、保存前先询问、回顾对话和搜索过往对话。",
-          "对于 Bots，打开某个 Bot 的记忆与研究，即可查看、添加、编辑、固定或移除它的记忆。Bot 的记忆是独立的，提议在保存之前需要你批准。",
+          "对于 Bots，打开某个 Bot 的记忆与研究，即可查看、添加、编辑、固定或移除它的记忆。Bot 的记忆是独立的。开启 Amble 权限时，它的提议在保存之前需要你批准。",
           "关闭某个开关即可停止该用途；已保存的记忆会保留到你移除为止，之后再开启记忆也不会捕获过往的聊天。",
         ],
         recovery:

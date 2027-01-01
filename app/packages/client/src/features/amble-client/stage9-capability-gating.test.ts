@@ -10,6 +10,7 @@ function fakeClient(features: Features, response?: { error: string | null; resul
   const send = vi.fn(async () => response ?? { error: null, result: null });
   const self = {
     getLastServerInfoMessage: () => (features === undefined ? null : { features }),
+    hostFeatures: () => features,
     sendNamespacedCorrelatedSessionRequest: send,
   };
   return { self, send };

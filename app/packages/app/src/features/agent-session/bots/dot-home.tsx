@@ -909,6 +909,7 @@ export function DotSettings({
         <PaneSurfaceProvider>
           <BotSettingsPages
             dot={dot}
+            face={actions.renderPersona?.(dot)}
             page={settingsPage}
             onPage={navigateSettings}
             deleteBot={handlers.remove}

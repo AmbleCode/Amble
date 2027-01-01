@@ -14,7 +14,7 @@ import type {
 } from "../client-identity/index.js";
 import { TeamGrantSchema, TeamSwitchesSchema, type TeamGrant, type TeamSwitches } from "./grant.js";
 
-const LINK = "amble_team_link_v1";
+const LINK = "amble_team_link_v2";
 const GRANTS = "amble_team_grants_v1";
 const ACTIVITY = "amble_team_activity_v1";
 const MAX_GRANTS = 256;
@@ -40,14 +40,20 @@ function parseActivity(record: string): TeamActivity | null {
 }
 
 function hasTables(sql: PairingMetadataReader): boolean {
-  return !!sql.get("SELECT name FROM sqlite_master WHERE type='table' AND name=?", ACTIVITY);
+  return !!sql.get("SELECT name FROM sqlite_master WHERE type='table' AND name=?", LINK);
 }
 
 function initialize(sql: PairingMetadataTransaction) {
   if (hasTables(sql)) return;
-  sql.run(`CREATE TABLE ${LINK}(id INTEGER PRIMARY KEY CHECK(id=1), org_id TEXT NOT NULL)`);
-  sql.run(`CREATE TABLE ${GRANTS}(account_id TEXT PRIMARY KEY, record TEXT NOT NULL)`);
-  sql.run(`CREATE TABLE ${ACTIVITY}(seq INTEGER PRIMARY KEY AUTOINCREMENT, record TEXT NOT NULL)`);
+  sql.run(
+    `CREATE TABLE ${LINK}(id INTEGER PRIMARY KEY CHECK(id=1), org_id TEXT NOT NULL, owner_id TEXT NOT NULL)`,
+  );
+  sql.run(
+    `CREATE TABLE IF NOT EXISTS ${GRANTS}(account_id TEXT PRIMARY KEY, record TEXT NOT NULL)`,
+  );
+  sql.run(
+    `CREATE TABLE IF NOT EXISTS ${ACTIVITY}(seq INTEGER PRIMARY KEY AUTOINCREMENT, record TEXT NOT NULL)`,
+  );
 }
 
 function append(sql: PairingMetadataTransaction, entry: TeamActivity) {
@@ -95,15 +101,25 @@ export class TeamAccessStore {
     });
   }
 
-  /** Shares this computer with one team. Changing the team removes every grant. */
-  link(orgId: string): void {
+  /** The account that shared this computer, or null when it is not shared. */
+  linkedOwner(): string | null {
+    return this.pairing.readMetadata((sql) => {
+      if (!hasTables(sql)) return null;
+      const row = sql.get(`SELECT owner_id FROM ${LINK} WHERE id=1`);
+      return typeof row?.owner_id === "string" ? row.owner_id : null;
+    });
+  }
+
+  /** Shares this computer with one team. Changing the team or the owner removes every grant. */
+  link(orgId: string, ownerId: string): void {
     z.string().uuid().parse(orgId);
+    z.string().uuid().parse(ownerId);
     const changed = this.pairing.transaction((_state, sql) => {
       initialize(sql);
-      const current = sql.get(`SELECT org_id FROM ${LINK} WHERE id=1`)?.org_id;
-      if (current === orgId) return false;
+      const current = sql.get(`SELECT org_id,owner_id FROM ${LINK} WHERE id=1`);
+      if (current?.org_id === orgId && current.owner_id === ownerId) return false;
       sql.run(`DELETE FROM ${GRANTS}`);
-      sql.run(`INSERT OR REPLACE INTO ${LINK}(id,org_id) VALUES(1,?)`, orgId);
+      sql.run(`INSERT OR REPLACE INTO ${LINK}(id,org_id,owner_id) VALUES(1,?,?)`, orgId, ownerId);
       append(sql, { at: this.now(), accountId: null, action: "linked", resource: orgId });
       return true;
     });
@@ -137,6 +153,7 @@ export class TeamAccessStore {
   /** Creates or replaces one person's switches. Returns null when refused. */
   setGrant(input: {
     accountId: string;
+    memberRef: string;
     label: string;
     switches: TeamSwitches;
     /** The revision the owner was looking at; null for a new person. */
@@ -145,7 +162,9 @@ export class TeamAccessStore {
     const accountId = z.string().uuid().safeParse(input.accountId);
     const switches = TeamSwitchesSchema.safeParse(input.switches);
     const label = TeamGrantSchema.shape.label.safeParse(input.label);
-    if (!accountId.success || !switches.success || !label.success) return null;
+    const memberRef = TeamGrantSchema.shape.memberRef.safeParse(input.memberRef);
+    if (!accountId.success || !switches.success || !label.success || !memberRef.success)
+      return null;
     const saved = this.pairing.transaction((_state, sql) => {
       if (!hasTables(sql)) return null;
       const orgId = sql.get(`SELECT org_id FROM ${LINK} WHERE id=1`)?.org_id;
@@ -162,6 +181,7 @@ export class TeamAccessStore {
         id: existing?.id ?? randomUUID(),
         orgId,
         accountId: accountId.data,
+        memberRef: memberRef.data,
         label: label.data,
         isolation: "none",
         switches: switches.data,

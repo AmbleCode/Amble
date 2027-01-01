@@ -53,6 +53,10 @@ export function redirectSystemPath({ path }: { path: string; initial: boolean })
   if (/^(?:lyre|amble)(?:-foundation)?:\/\/pair\/?(?:[?#]|$)/i.test(path)) return "/";
   // The local QR, opened by the phone camera, is handled by the same listener.
   if (/^(?:lyre|amble):\/\/owner-lan\/?#/i.test(path)) return "/";
+  // A team invite opens the invitation page. The router drops a custom scheme's fragment, so
+  // hand it over as a relative path.
+  if (/^(?:lyre|amble)(?:-foundation)?:\/\/team#member=[A-Za-z0-9_-]{1,8000}$/i.test(path))
+    return `/join${path.slice(path.indexOf("#"))}`;
   if (!/^(?:lyre|amble)(?:-foundation)?:\/\/preview(?:[/?#]|$)/i.test(path)) return path;
   try {
     if (path.length > 8192) return "/preview";

@@ -40,6 +40,8 @@ export interface PressCard {
   detail?: string;
   /** The page could not say what is about to be pressed. */
   unread: boolean;
+  /** No parent agent may allow it: the payment card Amble permissions off keeps. */
+  ownerOnly?: boolean;
 }
 
 export interface PressQuestion {
@@ -184,6 +186,11 @@ export class PressPrompts {
     return this.open.has(`${agentId}\u001f${requestId}`);
   }
 
+  /** Whether only the owner may allow this open card. */
+  ownerOnly(agentId: string, requestId: string): boolean {
+    return this.open.get(`${agentId}\u001f${requestId}`)?.card.ownerOnly === true;
+  }
+
   /**
    * Answers an open card for an agent the owner lets answer; the caller checks who may. Never
    * "always". Null when the card is gone or does not offer the choice.
@@ -196,8 +203,8 @@ export class PressPrompts {
     const open = this.open.get(`${agentId}\u001f${requestId}`);
     if (!open || (choice !== "deny" && !open.choices.includes(choice))) return null;
     // Password and code cards are the owner's alone to allow.
-    const { kind } = open.card;
-    if (choice !== "deny" && (kind === "password" || kind === "code")) return null;
+    const { kind, ownerOnly } = open.card;
+    if (choice !== "deny" && (ownerOnly || kind === "password" || kind === "code")) return null;
     open.settle(choice);
     const { card } = open;
     return { title: cardTitle(card), site: card.probe.site, kind: card.kind };

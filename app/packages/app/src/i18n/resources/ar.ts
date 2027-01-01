@@ -543,6 +543,13 @@ export const ar: TranslationResources = {
         noTranscript: "لم يتم إرجاع نص. اضغط على إعادة المحاولة.",
       },
 
+      kept: "تم الاحتفاظ بالتسجيل.",
+
+      saveRecording: "حفظ التسجيل",
+      microphoneBusy: "الميكروفون يسجّل بالفعل.",
+      notSaved: "لم يُحفظ التسجيل على هذا الجهاز.",
+      muteOtherSound: "كتم الأصوات الأخرى أثناء الإملاء",
+
       liveStarted: "Dictating. Words appear in the message as they are recognised.",
       liveDone: "Dictation added {{count}} words.",
       liveDone_one: "Dictation added {{count}} word.",
@@ -1251,6 +1258,9 @@ export const ar: TranslationResources = {
           reasonWithDiffStat: "{{reason}} ({{diffStat}})",
           folderItemDeleted: "سيتم حذف {{count}} عنصر في المجلد نهائيًا",
           folderItemsDeleted: "سيتم حذف {{count}} عناصر في المجلد نهائيًا",
+          unpushedSubmoduleCommit: "سيتم حذف {{count}} إيداع غير مدفوع في وحدة فرعية نهائيًا",
+          unpushedSubmoduleCommits:
+            "سيتم حذف {{count}} إيداعات غير مدفوعة في الوحدات الفرعية نهائيًا",
           checkFailed: "تعذّر فحص مساحة العمل هذه: {{message}}",
           pluginWarning: "{{plugin}}: {{warning}}",
         },

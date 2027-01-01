@@ -5,13 +5,22 @@
 // as well as drawn as an image. The text colour comes from Amble's theme, as in the iOS app, so
 // the case that reads Desktop's theme.css is left out.
 import { describe, expect, it } from "vitest";
-import { splitMermaidFences } from "../mermaid/segments";
+import { createElement } from "react";
+import { createCodeFenceRegistry } from "../registry";
+import { splitCodeFences } from "../split";
 import { svgPicture, SVG_MAX_BYTES } from "./picture-source";
+import { createSvgCodeFenceRenderer } from "./renderer";
 
 const good =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="red"/></svg>';
 const fence = (svg: string, lang = "svg") => "```" + lang + "\n" + svg + "\n```";
-const drawn = (text: string) => splitMermaidFences(text).some((part) => part.kind === "svg");
+const registry = createCodeFenceRegistry([
+  createSvgCodeFenceRenderer((code) => createElement("svg", { code })),
+]);
+const drawn = (text: string) =>
+  splitCodeFences(text, { registry, streaming: false, messagePhase: "complete" }).some(
+    (part) => part.kind === "fence",
+  );
 const decoded = (svg: string) => {
   const uri = svgPicture(svg)!.uri;
   return decodeURIComponent(uri.slice(uri.indexOf(",") + 1));

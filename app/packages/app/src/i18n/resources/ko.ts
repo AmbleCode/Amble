@@ -536,6 +536,13 @@ export const ko: TranslationResources = {
         noTranscript: "전사 결과가 없습니다. 다시 시도하려면 누르세요.",
       },
 
+      kept: "녹음이 보관되었습니다.",
+
+      saveRecording: "녹음 저장",
+      microphoneBusy: "마이크가 이미 녹음 중입니다.",
+      notSaved: "녹음을 이 기기에 저장하지 못했습니다.",
+      muteOtherSound: "받아쓰기 중 다른 소리 끄기",
+
       liveStarted: "Dictating. Words appear in the message as they are recognised.",
       liveDone: "Dictation added {{count}} words.",
       liveDone_one: "Dictation added {{count}} word.",
@@ -1250,6 +1257,10 @@ export const ko: TranslationResources = {
           reasonWithDiffStat: "{{reason}} ({{diffStat}})",
           folderItemDeleted: "폴더의 항목 {{count}}개가 영구적으로 삭제됩니다",
           folderItemsDeleted: "폴더의 항목 {{count}}개가 영구적으로 삭제됩니다",
+          unpushedSubmoduleCommit:
+            "서브모듈의 푸시되지 않은 커밋 {{count}}개가 영구적으로 삭제됩니다",
+          unpushedSubmoduleCommits:
+            "서브모듈의 푸시되지 않은 커밋 {{count}}개가 영구적으로 삭제됩니다",
           checkFailed: "이 워크스페이스를 확인하지 못했습니다: {{message}}",
           pluginWarning: "{{plugin}}: {{warning}}",
         },

@@ -21,6 +21,7 @@ struct CarPlayBrowseHandlers {
   var callBot: (String) -> Void = { _ in }
   var openJob: (AmbleCarPlaySnapshot.Job) -> Void = { _ in }
   var runShortcut: (String) -> Void = { _ in }
+  var openRoutine: (AmbleCarPlaySnapshot.Routine) -> Void = { _ in }
   var selectHost: (String) -> Void = { _ in }
   var showVoices: () -> Void = {}
 }
@@ -29,6 +30,7 @@ enum CarPlayHomeTab: Int, CaseIterable, Equatable {
   case bots
   case chats
   case jobs
+  case routines
   case voice
 
   var title: String {
@@ -36,6 +38,7 @@ enum CarPlayHomeTab: Int, CaseIterable, Equatable {
     case .bots: return "Bots"
     case .chats: return "Chats"
     case .jobs: return "Inbox"
+    case .routines: return "Routines"
     case .voice: return "Voice"
     }
   }
@@ -45,6 +48,7 @@ enum CarPlayHomeTab: Int, CaseIterable, Equatable {
     case .bots: return "person.2.fill"
     case .chats: return "bubble.left.and.bubble.right.fill"
     case .jobs: return "tray.fill"
+    case .routines: return "clock.arrow.circlepath"
     case .voice: return "waveform.circle.fill"
     }
   }
@@ -75,12 +79,16 @@ struct CarPlayHome {
   var showsBotGrid = false
   let chats: CPListTemplate
   let jobs: CPListTemplate
+  let routines: CPListTemplate
   let voice: CPListTemplate
 
   /// CarPlay opens a tab bar made root on its first tab, so with Choose a chat first on, Chats
   /// leads and Browse/End land on it without showing Talk first.
   static func order(chatsFirst: Bool) -> [CarPlayHomeTab] {
-    chatsFirst ? [.chats, .bots, .jobs, .voice] : CarPlayHomeTab.allCases
+    let all: [CarPlayHomeTab] =
+      chatsFirst ? [.chats, .bots, .jobs, .routines, .voice] : CarPlayHomeTab.allCases
+    // A car with room for only four tabs keeps the ones that call.
+    return CPTabBarTemplate.maximumTabCount < all.count ? all.filter { $0 != .routines } : all
   }
 
   func templates(chatsFirst: Bool) -> [CPTemplate] {
@@ -92,6 +100,7 @@ struct CarPlayHome {
     case .bots: return showsBotGrid ? botGrid : noBots
     case .chats: return chats
     case .jobs: return jobs
+    case .routines: return routines
     case .voice: return voice
     }
   }
@@ -127,6 +136,8 @@ enum CarPlayBrowseTemplateFactory {
     let jobs = jobsTemplate(handlers: CarPlayBrowseHandlers())
     jobs.tabTitle = CarPlayHomeTab.jobs.title
     jobs.tabImage = tabImage(.jobs)
+    let routines = tab(.routines)
+    routines.emptyViewTitleVariants = ["No routines"]
     let voice = tab(.voice)
     // With nothing paired the Voice tab has no rows; say so, as Jobs and Chats do, instead of
     // showing a blank screen (seen in the iOS 27.2 simulator, 2026-12-22).
@@ -136,12 +147,14 @@ enum CarPlayBrowseTemplateFactory {
       case .bots: return noBots
       case .chats: return chats
       case .jobs: return jobs
+      case .routines: return routines
       case .voice: return voice
       }
     }
     let tabBar = CPTabBarTemplate(templates: tabs)
     return CarPlayHome(
-      tabBar: tabBar, botGrid: botGrid, noBots: noBots, chats: chats, jobs: jobs, voice: voice)
+      tabBar: tabBar, botGrid: botGrid, noBots: noBots, chats: chats, jobs: jobs,
+      routines: routines, voice: voice)
   }
 
   /// The tab bar draws and tints its own icons, so it takes the plain symbol.
@@ -353,6 +366,18 @@ enum CarPlayBrowseTemplateFactory {
         job.title, detail: job.detail,
         image: symbolImage(job.needsYou ? "exclamationmark.circle.fill" : quiet)
       ) { handlers.openJob(job) }
+    }
+    return items.isEmpty ? [] : [CPListSection(items: items)]
+  }
+
+  /// Bots' schedules, soonest first. A tap asks before it runs one.
+  static func routineSections(
+    routines: [AmbleCarPlaySnapshot.Routine], handlers: CarPlayBrowseHandlers
+  ) -> [CPListSection] {
+    let items = routines.prefix(drivingItemCap).map { routine in
+      row(routine.title, detail: routine.detail, image: symbolImage("clock.arrow.circlepath")) {
+        handlers.openRoutine(routine)
+      }
     }
     return items.isEmpty ? [] : [CPListSection(items: items)]
   }

@@ -56,10 +56,20 @@ describe("settings writes go through the endpoint-key guard", () => {
       path.join(import.meta.dirname, "../../../server/session.ts"),
       "utf8",
     );
-    const handler = session.slice(session.indexOf('case "set_daemon_config_request"'));
-    const body = handler.slice(0, handler.indexOf('case "read_project_config_request"'));
-    expect(body).toMatch(/patchDaemonConfigFromSettings\(\s*\{/);
-    expect(body).not.toMatch(/(?:return|\?|:)\s*this\.daemonConfigStore\.patch\(/);
+    const between = (from: string, to: string) => {
+      const start = session.indexOf(from);
+      return session.slice(start, session.indexOf(to, start));
+    };
+    const handler = between(
+      'case "set_daemon_config_request"',
+      'case "read_project_config_request"',
+    );
+    const write = between("private patchDaemonConfig(", "private dispatchDaemonMessage(");
+    expect(handler).toMatch(/this\.patchDaemonConfig\(msg\.config\)/);
+    expect(write).toMatch(/patchDaemonConfigFromSettings\(\s*\{/);
+    // The store is written in one place only, inside the guard's own write callback.
+    expect(session.match(/daemonConfigStore\.patch\(/g)).toHaveLength(1);
+    expect(write).toMatch(/patch: \(patch\) =>\s*this\.daemonConfigStore\.patch\(/);
   });
 });
 

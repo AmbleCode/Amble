@@ -45,6 +45,16 @@ describe("describing a host's archive warning", () => {
     ).toBe("12 items in the folder will be permanently deleted");
   });
 
+  it("localizes commits that only exist in a submodule", () => {
+    expect(
+      describeWorkspaceArchiveWarning({
+        code: "worktree.unpushed_submodule_commits",
+        params: { count: 2 },
+        message: "2 unpushed commits in submodules will be deleted.",
+      }),
+    ).toBe("2 unpushed commits in submodules will be permanently deleted");
+  });
+
   it("localizes a failed check around the host's reason", () => {
     expect(
       describeWorkspaceArchiveWarning({ code: "check_failed", message: "git status timed out" }),

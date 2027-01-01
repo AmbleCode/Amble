@@ -56,7 +56,8 @@ export const PeopleTaskSchema = z.strictObject({
 export const PeopleTeamSummarySchema = z.strictObject({ id, name, ownerId: id });
 export const PeopleBoardSchema = PeopleTeamSummarySchema.extend({
   revision: z.number().int().nonnegative().max(2147483647),
-  members: z.array(PeopleMemberSchema).max(20),
+  // A Team can be larger than the plugin's own teams were.
+  members: z.array(PeopleMemberSchema).max(1000),
   tasks: z.array(PeopleTaskSchema).max(100),
 });
 export const PeopleResponseSchema = z.strictObject({

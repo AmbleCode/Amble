@@ -40,6 +40,8 @@ export const TeamGrantSchema = z.strictObject({
   id: z.string().uuid(),
   orgId: z.string().uuid(),
   accountId: z.string().uuid(),
+  /** The membership the owner gave access to. A rejoined person needs access again. */
+  memberRef: z.string().uuid(),
   /** The name the owner saw when adding this person; shown beside their messages. */
   label: z.string().min(1).max(160),
   /** How teammate work is contained. A value this build does not know refuses the grant. */

@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { createContext, useCallback, useMemo } from "react";
 import { Text, View } from "react-native";
 import { useBotsStrings } from "../kit/strings";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
@@ -28,6 +28,9 @@ export interface ProjectHeadingActions {
   /** The project's own settings, where it is renamed or removed. */
   editProject(projectId: string): void;
 }
+
+/** The same actions for a project's row in a list that has no headings. */
+export const ProjectRowActions = createContext<ProjectHeadingActions | null>(null);
 
 export function ProjectHeadingRow({
   heading,

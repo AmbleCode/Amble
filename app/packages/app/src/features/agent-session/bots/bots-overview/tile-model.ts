@@ -45,3 +45,12 @@ export function tileAt(
   }
   return null;
 }
+
+/** Where a tile in hand is let go on another: on it, or beside it to move it there. */
+export type DropPlace = "on" | "before" | "after";
+
+/** The outer quarter of each side of a tile is "beside"; the middle half is "on". */
+export function dropPlace(rect: TileRect, x: number): DropPlace {
+  if (x < rect.x + rect.width / 4) return "before";
+  return x > rect.x + (rect.width * 3) / 4 ? "after" : "on";
+}

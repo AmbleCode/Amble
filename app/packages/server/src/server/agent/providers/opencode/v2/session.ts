@@ -218,12 +218,14 @@ export class OpenCodeV2Session implements AgentSession {
           "OpenCode turn reconciliation failed; retrying",
         ),
       clearPermissions: async () => {
-        for (const request of this.permissions.list())
+        for (const request of this.permissions.list()) {
+          if (this.permissions.isQuestionOwnedBy(request.id, info.id)) continue;
           await this.permissions.respondToPermission(request.id, {
             behavior: "deny",
             message:
               "The user answered with a message instead of approving. Their message follows.",
           });
+        }
       },
       prepareDispatch: async () => {
         await this.safety?.preflight();
@@ -236,6 +238,7 @@ export class OpenCodeV2Session implements AgentSession {
           });
       },
       dispatchError: (error) => (this.safety?.service ? openCodeAccountRuntimeError(error) : error),
+      hasPendingQuestion: () => this.permissions.hasPendingQuestionForSession(info.id),
     });
     this.usage = new SessionUsage({
       client: () => this.client,

@@ -8,6 +8,8 @@ import {
 export interface PeopleIdentity {
   userId: string;
   generation: number;
+  /** Set when the account's Team owns the member list. */
+  membership?: "team";
 }
 
 /** Thrown by `read` when it knows why the account cannot be used. */
@@ -52,6 +54,7 @@ export function createPeopleSession(deps: {
       phase,
       reason,
       userId: captured?.userId ?? null,
+      ...(captured?.membership ? { membership: captured.membership } : {}),
       scope: captured ? `${captured.userId}:${captured.generation}` : null,
       createId: deps.createId,
       async exchange(command) {

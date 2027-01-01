@@ -10,7 +10,6 @@ import log from "electron-log/main";
 import { loadFeatures, loadManagerPeerEnrollment, type Features } from "./lazy-features.js";
 import { applyRemotePlayoutDelay } from "./features/remote-desktop/stream-relay/playout-delay.js";
 import type { ManagerPeerEnrollmentHandle } from "./features/manager-suite/manager-peer-enrollment/index.js";
-log.transports.console.level = "info";
 
 import { inheritLoginShellEnv } from "./login-shell-env.js";
 import {
@@ -194,6 +193,10 @@ import {
   registerExternalQuitSignals,
   stopDesktopManagedDaemonOnQuitIfNeeded,
 } from "./daemon/quit-lifecycle.js";
+import {
+  createSystemOutputMuteController,
+  registerOutputMuteWindow,
+} from "./features/output-mute/index.js";
 import { runDesktopStartup } from "./desktop-startup.js";
 import { BrowserKeyboard } from "./features/browser-access/browser-keyboard/index.js";
 import {
@@ -222,6 +225,16 @@ import { APP_PRIVILEGED_SCHEME, APP_SCHEME, createAppProtocolHandler } from "./a
 
 // Amble: AMBLE_*/LYRE_* daemon settings map onto the PASEO_* names the rest of this file reads.
 applyProductEnvAliases();
+// A launch that asks the window for something is never CLI passthrough.
+const passthroughCliArgs =
+  parseOpenProjectPathFromArgv({ argv: process.argv, isDefaultApp: process.defaultApp }) ||
+  parseInternalLinkFromArgv(process.argv) ||
+  parseInvitationDeepLinkFromArgv(process.argv) ||
+  hasAccountReturnDeepLink(process.argv)
+    ? null
+    : parsePassthroughCliArgsFromArgv(process.argv);
+// Electron console logs can write to stdout, which belongs to the CLI in passthrough mode.
+log.transports.console.level = passthroughCliArgs === null ? "info" : false;
 const hostDistribution = desktopHostDistribution();
 const isMacStoreHost = hostDistribution.edition === "mac-app-store-host";
 const resolvedIdentity = resolveDesktopProductIdentity({
@@ -292,6 +305,7 @@ const UPDATE_QUIT_DEADLINE_MS = 5_000;
 const pendingBrowserWindowOpenRequests = new PendingBrowserWindowOpenRequests();
 const internalNavigationInbox = new InternalNavigationInbox<PaseoInternalLinkTarget>();
 const desktopAttachments = createDesktopAttachmentManager();
+const outputMute = createSystemOutputMuteController({ platform: process.platform });
 
 // A second-instance launch can arrive before the packaged protocol handler,
 // IPC handlers, and first window exist. Wait for full bootstrap, not just
@@ -1300,6 +1314,7 @@ async function createWindow(
   const untrackWindow = trackAppWindow(mainWindow, Boolean(options.detachedTabToken));
   ownedDesktopWindows.add(mainWindow);
   desktopAttachments.registerWindow(webContentsId);
+  registerOutputMuteWindow(mainWindow.webContents, outputMute);
   features.localTransport.registerTransportWindow(mainWindow.webContents);
   try {
     options.onCreated?.(webContentsId);
@@ -1669,13 +1684,12 @@ function setupSingleInstanceLock(): boolean {
 }
 
 async function runCliPassthroughIfRequested(): Promise<boolean> {
-  const cliArgs = parsePassthroughCliArgsFromArgv(process.argv);
-  if (!cliArgs) {
+  if (!passthroughCliArgs) {
     return false;
   }
 
   try {
-    const exitCode = await runPassthroughCli(cliArgs);
+    const exitCode = await runPassthroughCli(passthroughCliArgs);
     app.exit(exitCode);
   } catch (error) {
     const message = error instanceof Error ? (error.stack ?? error.message) : String(error);
@@ -1910,6 +1924,7 @@ async function bootstrap(): Promise<void> {
   });
   features.daemonManager.registerDaemonManager(isTrustedAppRequest, {
     attachments: desktopAttachments,
+    outputMute,
   });
   // The pet, the live card and other app windows reach the daemon too, not only main windows.
   app.on("browser-window-created", (_event, win) =>
@@ -2286,6 +2301,8 @@ const quitLifecycle = createQuitLifecycle({
     });
   },
   stopDesktopManagedDaemonIfNeeded: async () => {
+    // Quitting mid-dictation must not leave the computer muted.
+    await outputMute.restoreAll();
     let confirmed = false;
     try {
       await ensureFeatures();

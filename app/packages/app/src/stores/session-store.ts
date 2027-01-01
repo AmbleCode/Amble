@@ -522,7 +522,7 @@ export interface AgentTimelineRewind {
 
 export type AgentTimelineState =
   | { status: "cold" }
-  | { status: "painted"; items: StreamItem[] }
+  | { status: "painted"; items: StreamItem[]; older: "available" | "none" }
   | {
       status: "synced";
       items: StreamItem[];
@@ -568,16 +568,17 @@ export function selectAgentTimelineState(
 ): AgentTimelineState {
   if (!session) return { status: "cold" };
   const items = session.agentStreamTail.get(agentId) ?? [];
+  const older = session.agentTimelineHasOlder.get(agentId) === true ? "available" : "none";
   if (session.agentAuthoritativeHistoryApplied.get(agentId) === true) {
     return {
       status: "synced",
       items,
       range: session.agentTimelineCursor.get(agentId) ?? null,
-      older: session.agentTimelineHasOlder.get(agentId) === true ? "available" : "none",
+      older,
       newer: session.agentTimelineHasNewer.get(agentId) === true ? "available" : "none",
     };
   }
-  return items.length > 0 ? { status: "painted", items } : { status: "cold" };
+  return items.length > 0 ? { status: "painted", items, older } : { status: "cold" };
 }
 
 /** Text of the loaded user messages, newest first, with back-to-back repeats collapsed. */

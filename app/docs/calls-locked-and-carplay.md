@@ -86,6 +86,11 @@ production `app.config.js` also declares the CarPlay entitlement directly for it
     path. An optional CarPlay-only call
     ends when the car disconnects and the phone screen is not in the foreground.
 
+- **CarPlay routines.** The Routines tab lists the schedules of the listed Bots, soonest first. A
+  tap asks before Run now. It is the watch's routine source (`features/carplay/use-routines.ts`),
+  so a running routine is not started twice and nothing is made or changed from the car. A car
+  that allows only four tabs leaves this one out.
+
 ## Copied and adapted from Hermes Conduit (MIT)
 
 Hermes Conduit is MIT licensed; the notice is reproduced in `legal/third-party-notices.txt`

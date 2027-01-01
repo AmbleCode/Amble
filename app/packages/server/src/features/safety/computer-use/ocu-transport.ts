@@ -1,5 +1,4 @@
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import * as fs from "node:fs";
 import { createRequire } from "node:module";
 import * as nodePath from "node:path";
@@ -247,13 +246,16 @@ export function createStdioOcuTransport(launch: OcuLaunch): OcuTransport {
 
   const ensureConnected = async (): Promise<Client> => {
     if (client) return client;
+    // The MCP SDK loads with the first connection, not with the daemon.
+    const { Client: McpSdkClient } = await import("@modelcontextprotocol/sdk/client/index.js");
+    const { StdioClientTransport } = await import("@modelcontextprotocol/sdk/client/stdio.js");
     const transport = new StdioClientTransport({
       command: launch.command,
       args: launch.args,
       env: helperEnvironment(process.env, process.platform),
       stderr: "pipe",
     });
-    const created = new Client(
+    const created = new McpSdkClient(
       { name: "amble-computer-use", version: "1.0.0" },
       { capabilities: {} },
     );

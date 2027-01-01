@@ -10,6 +10,7 @@ import { useSessionStore } from "@/stores/session-store";
 import { resolveFilePreviewReadTarget } from "@/file-explorer/preview-target";
 import type { WorkspaceFileLocation } from "@/workspace/file-open";
 import { useLiveFile } from "../live-file/hook";
+import { describeFileReadError } from "../read-error";
 import { FilePanelBar } from "../bar";
 import { FilePdfPreview, PdfLoading } from "./preview";
 import { PDF_MAX_BYTES } from "./formats/index";
@@ -81,11 +82,7 @@ export function PdfFilePane({
   } else if (live.error) {
     content = (
       <View style={styles.state}>
-        <Text style={styles.message}>
-          {live.error === "File is too large to display"
-            ? t("panels.file.tooLargeToDisplay")
-            : live.error}
-        </Text>
+        <Text style={styles.message}>{describeFileReadError(live.error, t)}</Text>
         <Button variant="outline" size="sm" onPress={live.refresh} loading={live.isRetrying}>
           {t("common.actions.retry")}
         </Button>

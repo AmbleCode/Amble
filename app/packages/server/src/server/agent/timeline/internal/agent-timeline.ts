@@ -3,6 +3,7 @@ import { TimelineDeliveryHistory, type TimelineDelivery } from "../../timeline-d
 import { randomUUID } from "node:crypto";
 import type {
   AgentMetric,
+  HistoryReply,
   AgentPersistenceHandle,
   AgentTimelineItem,
   ConversationRewindCut,
@@ -29,7 +30,7 @@ import type {
 } from "./backend.js";
 import { UnknownTimelineError } from "./backend.js";
 import { MemoryTimelineBackend } from "./memory-backend.js";
-import { planProviderHistory } from "./provider-history.js";
+import { planProviderHistory, type ProviderHistoryPlan } from "./provider-history.js";
 
 export type {
   TimelineChild,
@@ -271,20 +272,25 @@ export class AgentTimeline {
   reconcileProviderHistory(
     scope: TimelineScope,
     entries: readonly TimelineEntry[],
-    options?: { publish?: (commits: TimelineCommit[]) => void },
+    options?: ReconcileOptions,
   ): Promise<TimelineReconcileResult> {
     return this.run(scope, async () => {
       const head = await this.requireHead(scope);
       if (head.rewind) return { kind: "rewind_open" };
       if (head.providerSwitch) return { kind: "provider_switch_open" };
+      const rows = await this.backendFor(scope).readRows(scope);
       const plan = planProviderHistory({
-        rows: await this.backendFor(scope).readRows(scope),
+        rows,
         prompts: await this.prompts(scope),
         provider: entries.map(providerHistoryEntry),
         activeSegmentStartSeq: head.activeSegmentStartSeq,
       });
-      if (plan.kind !== "append") return plan;
-      const commits = await this.commit(scope, plan.entries);
+      const gap = plan.kind === "check_reply" ? head.seq - plan.promptSeq : 0;
+      const last = rows.at(-1)?.item;
+      const resolved =
+        plan.kind === "check_reply" ? resolveReply(plan, entries, gap, last, options) : plan;
+      if (resolved.kind !== "append") return resolved;
+      const commits = await this.commit(scope, resolved.entries);
       const failure = publishCommitted(options?.publish, commits);
       return failure
         ? { kind: "unpublished", commits, error: failure.error }
@@ -813,6 +819,79 @@ function providerHistoryEntry(entry: TimelineEntry): TimelineEntry {
     entry.providerMessageId ??
     (item.type === "user_message" && item.clientMessageId ? item.messageId : undefined);
   return boundEntry({ ...entry, ...(providerMessageId ? { providerMessageId } : {}) });
+}
+
+interface ReconcileOptions extends TimelineAppendOptions {
+  replies?: readonly HistoryReply[];
+  canRecoverReply?: () => boolean;
+}
+
+type ReplyPlan = Extract<ProviderHistoryPlan, { kind: "check_reply" }>;
+
+// Only unique provider message IDs can tie a replay outcome to a candidate.
+// Check the in-memory replay, never scan the owned transcript.
+function replyStatus(
+  item: AgentTimelineItem,
+  entries: readonly TimelineEntry[],
+  replies?: readonly HistoryReply[],
+): HistoryReply["status"] | undefined {
+  if (item.type !== "assistant_message" || !item.messageId?.trim()) return undefined;
+  const matches = replies?.filter((reply) => reply.messageId === item.messageId);
+  if (matches?.length !== 1) return undefined;
+  let seen = false;
+  for (const entry of entries) {
+    if (entry.item.type !== "assistant_message" || entry.item.messageId !== item.messageId)
+      continue;
+    if (seen) return undefined;
+    seen = true;
+  }
+  return matches[0].status;
+}
+
+function replyAction(
+  plan: ReplyPlan,
+  entries: readonly TimelineEntry[],
+  replies?: readonly HistoryReply[],
+): "recover" | "skip" | "retry" {
+  const status = replyStatus(plan.reply.item, entries, replies);
+  if (!plan.continuation) return status === "completed" ? "recover" : "retry";
+  const newer = plan.continuation[1];
+  if (newer) {
+    const nextStatus = replyStatus(newer.item, entries, replies);
+    if (!nextStatus) return "retry";
+    if (nextStatus !== "completed" || status === "non_final") return "skip";
+  }
+  // A prompt alone cannot establish that an earlier commentary was the final answer.
+  if (status === "unsuccessful") return "skip";
+  return status === "completed" ? "recover" : "retry";
+}
+
+function resolveReply(
+  plan: ReplyPlan,
+  entries: readonly TimelineEntry[],
+  gap: number,
+  last: AgentTimelineItem | null | undefined,
+  options?: ReconcileOptions,
+):
+  | { kind: "append"; entries: TimelineEntry[] }
+  | Extract<TimelineReconcileResult, { kind: "diverged" | "unchanged" }> {
+  // A disconnect may leave one notification. Never repair across other output.
+  if (gap > 1 || (gap === 1 && last?.type !== "notification")) {
+    return plan.continuation
+      ? { kind: "append", entries: plan.continuation }
+      : { kind: "unchanged" };
+  }
+  const action = replyAction(plan, entries, options?.replies);
+  if (action === "retry" || options?.canRecoverReply?.() === false) {
+    return {
+      kind: "diverged",
+      reason: "The provider has a reply whose completion could not be verified",
+    };
+  }
+  if (plan.continuation && action === "skip") {
+    return { kind: "append", entries: plan.continuation };
+  }
+  return { kind: "append", entries: [plan.reply, ...(plan.continuation ?? [])] };
 }
 
 interface PublishFailure {

@@ -703,6 +703,8 @@ merging. New files remain paseo.json for older hosts. Existing config RPCs, fiel
 revisions and schemas stay unchanged in both old/new client directions. Old hosts
 ignore amble.json; keep paseo.json for repositories used by those hosts. With both
 files, old hosts use paseo.json and new hosts use amble.json, so edits can diverge.
+Since 0.2.10 a new file is amble.json, and opening a project renames paseo.json to
+amble.json (see [rename compatibility](../../../../../../docs/rename-compatibility.md)).
 The v0.2.0 default flip and read support through at least 2027-06-30 are proposed
 pending owner approval. Installed mixed-release acceptance remains a release gate.
 See [ADR-0059](../../docs/adr/0059-amble-json-project-config.md).

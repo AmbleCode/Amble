@@ -58,6 +58,7 @@ describe("what the owner chose to be asked about", () => {
   let prompts: PressPrompts;
   let guard: BrowserPressGuard;
   let shared: boolean;
+  let off: boolean;
   let looks: number;
   let seen: BrowserAutomationPressProbe;
 
@@ -96,6 +97,7 @@ describe("what the owner chose to be asked about", () => {
     cards = [];
     notes = [];
     shared = false;
+    off = false;
     looks = 0;
     seen = probe();
     prompts = new PressPrompts({
@@ -111,6 +113,7 @@ describe("what the owner chose to be asked about", () => {
       isLive: () => true,
       waitMs: 2_000,
       isSharedChat: () => shared,
+      ambleOff: async () => off,
       note: async (_agentId, message) => {
         notes.push(message);
       },
@@ -119,6 +122,40 @@ describe("what the owner chose to be asked about", () => {
 
   afterEach(async () => {
     await removeTempDir(directory);
+  });
+
+  it("keeps only the payment press held with Amble permissions off", async () => {
+    off = true;
+    // Nothing else is held: not a script, an upload, typing into a card field, or a send.
+    seen = probe({ pays: true, secret: "card", secrets: ["card"] });
+    for (const command of [script, upload, fill]) await expectNoCard(command);
+    expect(looks).toBe(0);
+    seen = probe({ label: "Send", control: "button" });
+    await expectNoCard(click);
+
+    seen = probe({ label: "Place order", control: "button" });
+    const held = check(click);
+    await expect.poll(() => cards.length, { timeout: 10_000 }).toBe(1);
+    const card = cards.shift()!;
+    expect(prompts.answerForParent(AGENT, card.id, "once")).toBeNull();
+    prompts.respond(AGENT, card.id, { behavior: "deny" }, { owner: true });
+    expect(await held).toMatchObject({ ok: false });
+    // A saved card was filled in: the press on the checkout is held whatever it says.
+    seen = probe({ label: "Continue", control: "button", pays: true });
+    await expectCard(click);
+
+    for (const label of ["Submit order", "Submit payment", "Send payment", "Submit donation"]) {
+      seen = probe({ label, control: "button" });
+      await expectCard(click);
+    }
+    // A button on a page that takes a payment, even one that reads as sending.
+    seen = probe({ label: "Send", control: "button", pays: true });
+    await expectCard(click);
+    seen = probe({ label: "Remove item", control: "button", pays: true });
+    await expectNoCard(click);
+
+    await book.setPayments("off");
+    await expectNoCard(click);
   });
 
   it("changes nothing on a new or upgraded install", async () => {

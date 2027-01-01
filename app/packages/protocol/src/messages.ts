@@ -7185,6 +7185,8 @@ export const ServerInfoStatusPayloadSchema = z
         // and reminds the Bot of them each turn.
         botCallRules: z.boolean().optional(),
         botReportDelete: z.boolean().optional(),
+        // COMPAT(botReset): added in 0.2.10; the host can reset one Bot, moving what it holds aside.
+        botReset: z.boolean().optional(),
         // COMPAT(permissionsManage): the host knows `permissions.manage`. Added in v0.2.7.
         permissionsManage: z.boolean().optional(),
         // COMPAT(desktopControl): the host knows `desktop.control`, so Remote Desktop viewing and

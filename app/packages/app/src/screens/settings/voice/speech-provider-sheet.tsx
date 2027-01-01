@@ -282,7 +282,11 @@ function OpenAiFields({ state, model, site, serverId, visible }: FormProps & Pre
     site.provider !== "openai" ||
     state.apiKey.trim().length > 0 ||
     state.baseUrl.trim() !== (site.baseUrl ?? "") ||
-    state.openAiModel !== resolveOpenAiModel(state.kind, site.model);
+    state.openAiModel !==
+      resolveOpenAiModel(state.kind, site.model, {
+        baseUrl: site.baseUrl,
+        setByEnv: state.fields.baseUrl.envVar !== null,
+      });
   const previewSelection = useMemo<VoicePreviewSelection>(
     () => ({ engine: "openai", voice: state.voice, needsSave }),
     [needsSave, state.voice],

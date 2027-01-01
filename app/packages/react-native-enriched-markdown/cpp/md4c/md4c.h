@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 /*
  * MD4C: Markdown parser for C
  * (https://github.com/mity/md4c)
@@ -318,6 +319,7 @@ typedef struct MD_BLOCK_CODE_DETAIL {
   MD_ATTRIBUTE info;
   MD_ATTRIBUTE lang;
   MD_CHAR fence_char; /* The character used for fenced code block; or zero for indented code block. */
+  int is_closed;      /* Non-zero if the fenced code block has its closing fence. */
 } MD_BLOCK_CODE_DETAIL;
 
 /* Detailed info for MD_BLOCK_TABLE. */

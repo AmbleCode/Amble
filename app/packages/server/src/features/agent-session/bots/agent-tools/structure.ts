@@ -333,7 +333,7 @@ export function registerChordsStructureTools(options: {
     {
       title: "Add or remove Bots in a project",
       description:
-        "Add or remove Bots in one existing Bots project. Membership groups bots and grants no Space, model, browser, connection or host access; use assign_bot for a Space grant, which still needs the owner's approval. An owner agent may change any project. A Bot may change a project it belongs to, and may add or remove only Bots it can already access. Removing a Bot from a project leaves the Bot, its conversation and its history intact.",
+        "Add or remove Bots in one existing Bots project. Membership groups bots and grants no Space, model, browser, connection or host access; use assign_bot for a Space grant, which needs the owner's approval while Amble permissions are on. An owner agent may change any project. A Bot may change a project it belongs to, and may add or remove only Bots it can already access. Removing a Bot from a project leaves the Bot, its conversation and its history intact.",
       inputSchema: ChordsProjectMembersInputSchema,
     },
     async (raw) => {
