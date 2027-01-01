@@ -562,9 +562,6 @@ export const enPorted = {
         localHint: "This computer and direct connections. Default: 2 hours.",
         relay: "Relay idle time limit",
         relayHint: "Connections through Relay. Default: 30 minutes.",
-        compatibility: "Viewer compatibility",
-        olderViewers:
-          "Older viewers may keep their own shorter viewing limit. Host cleanup uses these settings; existing pairings are preserved.",
         never: "Never",
         minutes: "{{count}} minutes",
         hours_one: "{{count}} hour",
@@ -1162,9 +1159,6 @@ export const arPorted = {
         localHint: "This computer and direct connections. Default: 2 hours.",
         relay: "Relay idle time limit",
         relayHint: "Connections through Relay. Default: 30 minutes.",
-        compatibility: "Viewer compatibility",
-        olderViewers:
-          "Older viewers may keep their own shorter viewing limit. Host cleanup uses these settings; existing pairings are preserved.",
         never: "Never",
         minutes: "{{count}} minutes",
         hours_one: "{{count}} hour",
@@ -1772,9 +1766,6 @@ export const esPorted = {
         localHint: "This computer and direct connections. Default: 2 hours.",
         relay: "Relay idle time limit",
         relayHint: "Connections through Relay. Default: 30 minutes.",
-        compatibility: "Viewer compatibility",
-        olderViewers:
-          "Older viewers may keep their own shorter viewing limit. Host cleanup uses these settings; existing pairings are preserved.",
         never: "Never",
         minutes: "{{count}} minutes",
         hours_one: "{{count}} hour",
@@ -2384,9 +2375,6 @@ export const frPorted = {
         localHint: "This computer and direct connections. Default: 2 hours.",
         relay: "Relay idle time limit",
         relayHint: "Connections through Relay. Default: 30 minutes.",
-        compatibility: "Viewer compatibility",
-        olderViewers:
-          "Older viewers may keep their own shorter viewing limit. Host cleanup uses these settings; existing pairings are preserved.",
         never: "Never",
         minutes: "{{count}} minutes",
         hours_one: "{{count}} hour",
@@ -2994,9 +2982,6 @@ export const jaPorted = {
         localHint: "This computer and direct connections. Default: 2 hours.",
         relay: "Relay idle time limit",
         relayHint: "Connections through Relay. Default: 30 minutes.",
-        compatibility: "Viewer compatibility",
-        olderViewers:
-          "Older viewers may keep their own shorter viewing limit. Host cleanup uses these settings; existing pairings are preserved.",
         never: "Never",
         minutes: "{{count}} minutes",
         hours_one: "{{count}} hour",
@@ -3599,9 +3584,6 @@ export const koPorted = {
         localHint: "This computer and direct connections. Default: 2 hours.",
         relay: "Relay idle time limit",
         relayHint: "Connections through Relay. Default: 30 minutes.",
-        compatibility: "Viewer compatibility",
-        olderViewers:
-          "Older viewers may keep their own shorter viewing limit. Host cleanup uses these settings; existing pairings are preserved.",
         never: "Never",
         minutes: "{{count}} minutes",
         hours_one: "{{count}} hour",
@@ -4209,9 +4191,6 @@ export const ptBRPorted = {
         localHint: "This computer and direct connections. Default: 2 hours.",
         relay: "Relay idle time limit",
         relayHint: "Connections through Relay. Default: 30 minutes.",
-        compatibility: "Viewer compatibility",
-        olderViewers:
-          "Older viewers may keep their own shorter viewing limit. Host cleanup uses these settings; existing pairings are preserved.",
         never: "Never",
         minutes: "{{count}} minutes",
         hours_one: "{{count}} hour",
@@ -4818,9 +4797,6 @@ export const ruPorted = {
         localHint: "This computer and direct connections. Default: 2 hours.",
         relay: "Relay idle time limit",
         relayHint: "Connections through Relay. Default: 30 minutes.",
-        compatibility: "Viewer compatibility",
-        olderViewers:
-          "Older viewers may keep their own shorter viewing limit. Host cleanup uses these settings; existing pairings are preserved.",
         never: "Never",
         minutes: "{{count}} minutes",
         hours_one: "{{count}} hour",
@@ -5409,9 +5385,6 @@ export const zhCNPorted = {
         localHint: "适用于这台电脑和直接连接。默认：2 小时。",
         relay: "中继空闲时间上限",
         relayHint: "适用于通过中继的连接。默认：30 分钟。",
-        compatibility: "查看器兼容性",
-        olderViewers:
-          "较旧的查看器可能保留各自更短的查看时限。主机清理使用这些设置；现有配对会被保留。",
         never: "从不",
         minutes: "{{count}} 分钟",
         hours_one: "{{count}} 小时",
