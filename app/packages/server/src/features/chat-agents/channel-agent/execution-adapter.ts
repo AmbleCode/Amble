@@ -12,6 +12,7 @@ import { safeChannelText } from "./service.js";
 import type { AgentManager } from "../../../server/agent/agent-manager.js";
 import type { AgentPromptInput } from "../../../server/agent/agent-sdk-types.js";
 import { buildAgentPrompt } from "../../../server/agent/prompt-attachments.js";
+import { writeUploadedFile } from "../../../server/file-upload/index.js";
 import type { ProjectRegistry, WorkspaceRegistry } from "../../../server/workspace-registry.js";
 import type { WorkspaceProvisioningService } from "../../../server/session/workspace-provisioning/workspace-provisioning-service.js";
 import {
@@ -44,9 +45,52 @@ export interface ChannelAgentAdapterDependencies {
   /** Saved provider provenance; omitted means every native provider is treated as a subscription. */
   providerDefinition?: (provider: string) => ProviderAccountSharingMetadata | undefined;
 }
-/** Text alone stays a string; with pictures the manager gets blocks and validates each image. */
-function promptFor(message: ChannelInboundMessage): AgentPromptInput {
-  return message.images?.length ? buildAgentPrompt(message.text, message.images) : message.text;
+const INLINE_FILE_LIMIT = 60_000;
+/** A UTF-8 text file's content; undefined for anything binary. */
+function readableText(data: string): string | undefined {
+  try {
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(Buffer.from(data, "base64"));
+    return text.includes("\u0000") ? undefined : text;
+  } catch {
+    return undefined;
+  }
+}
+/**
+ * General chat has no tools, so a text file is put in the prompt and any other file is named as
+ * unreadable. Project work gets the saved file, which the agent reads under its usual permissions.
+ */
+async function promptFor(
+  connection: ChannelConnection,
+  message: ChannelInboundMessage,
+  paseoHome: string,
+): Promise<AgentPromptInput> {
+  const files = message.files ?? [];
+  if (!files.length)
+    return message.images?.length ? buildAgentPrompt(message.text, message.images) : message.text;
+  if (connection.mode === "project") {
+    const attachments = await Promise.all(
+      files.map((file) =>
+        writeUploadedFile({
+          paseoHome,
+          fileName: file.name,
+          mimeType: file.mimeType,
+          bytes: Buffer.from(file.data, "base64"),
+        }),
+      ),
+    );
+    return buildAgentPrompt(message.text, message.images, attachments);
+  }
+  let room = INLINE_FILE_LIMIT;
+  const parts = files.map((file) => {
+    const content = readableText(file.data);
+    if (content === undefined)
+      return `[Attached file ${file.name} is not text and cannot be read in General chat.]`;
+    const shown = content.slice(0, room);
+    room -= shown.length;
+    const cut = shown.length < content.length ? "\n[File cut here.]" : "";
+    return `[Attached file ${file.name}]\n${shown}${cut}\n[End of ${file.name}]`;
+  });
+  return buildAgentPrompt([message.text, ...parts].join("\n\n"), message.images);
 }
 const digest = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 export function channelPrivatePrincipal(
@@ -237,7 +281,7 @@ export function createChannelAgentExecutionAdapter(
       }
       return conversation;
     },
-    async run(connection, message, conversation, signal, assertLive, interaction) {
+    async run(connection, message, conversation, signal, assertLive, interaction, onText) {
       assertLive();
       if (!(await adapter.authorize(connection, message, conversation)))
         throw new Error("CHANNEL_CONVERSATION_DENIED");
@@ -301,7 +345,9 @@ export function createChannelAgentExecutionAdapter(
         complete = false,
         truncated = false;
       try {
-        const events = deps.agentManager.streamAgent(conversation.agentId, promptFor(message), {
+        const prompt = await promptFor(connection, message, deps.paseoHome);
+        assertLive();
+        const events = deps.agentManager.streamAgent(conversation.agentId, prompt, {
           clientMessageId: `channel-${message.eventId}`,
           assertCanRun: () => {
             assertLive();
@@ -320,6 +366,8 @@ export function createChannelAgentExecutionAdapter(
           if (event.type === "timeline" && event.item.type === "assistant_message") {
             truncated ||= text.length + event.item.text.length > 30_000;
             text = (text + event.item.text).slice(0, 30_000);
+            // Project answers never reach the chat, so they are not streamed to it either.
+            if (connection.mode === "chat") onText?.(text);
           }
           if (event.type === "permission_requested") {
             const outcome = await approveInChat(event.request);
