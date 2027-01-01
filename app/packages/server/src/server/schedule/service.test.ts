@@ -347,6 +347,11 @@ function runWithId(runs: ScheduleRun[], id: string | undefined): ScheduleRun | u
   return runs.find((run) => run.id === id);
 }
 
+import {
+  asOutsideWork,
+  OutsideSteering,
+  registerOutsideSteering,
+} from "../../features/safety/amble-permissions/index.js";
 describe("ScheduleService", () => {
   let tempDir: string;
   let agentStorage: AgentStorage;
@@ -5798,6 +5803,48 @@ describe("stalled scheduler", () => {
     expect(service.stalledSince(active)).toBe("2026-12-30T10:00:00.000Z");
     await service.tick();
     expect(service.stalledSince(active)).toBeNull();
+    removeTempDirSync(dir);
+  });
+});
+
+const CHAT = "11111111-1111-4111-8111-111111111111";
+describe("schedules somebody other than the owner wrote", () => {
+  test("mark the chat each time they run in it", async () => {
+    const dir = createTempDirSync("schedule-outside-", { cleanup: "manual" });
+    const agentManager = {
+      getAgent: () => null,
+      listAgents: () => [],
+      hasInFlightRun: () => false,
+      setDaemonBackgroundWork: () => undefined,
+      removeDaemonBackgroundWork: () => undefined,
+    } as unknown as AgentManager;
+    const steering = new OutsideSteering(dir);
+    registerOutsideSteering(agentManager, steering);
+    const service = new ScheduleService({
+      paseoHome: dir,
+      logger: createTestLogger(),
+      agentManager,
+      agentStorage: { get: async () => null, list: async () => [] } as unknown as AgentStorage,
+      runner: async () => ({ agentId: CHAT, workspaceId: null, output: null }),
+    } as unknown as ScheduleServiceOptions);
+    const input = {
+      prompt: "later",
+      cadence: { type: "every" as const, everyMs: 3_600_000 },
+      target: { type: "agent" as const, agentId: CHAT },
+      runOnCreate: false,
+    };
+    const own = await service.create(input);
+    await service.runOnce(own.id);
+    expect(steering.has(CHAT)).toBe(false);
+    const other = await asOutsideWork(() => service.create(input));
+    await service.runOnce(other.id);
+    expect(steering.has(CHAT)).toBe(true);
+    // The owner writes to the idle chat; the next run marks it again.
+    steering.ownerSpoke(CHAT, false);
+    await service.runOnce(other.id);
+    expect(steering.has(CHAT)).toBe(true);
+    await steering.saved();
+    await service.stop();
     removeTempDirSync(dir);
   });
 });

@@ -135,6 +135,7 @@ export async function discoverBotsHttpSources(
   check: () => void,
   signal: AbortSignal,
   authorize?: BotsMcpAuthorize,
+  network?: McpNetworkPolicy,
 ) {
   return withBotsHttpClient(
     config,
@@ -178,6 +179,7 @@ export async function discoverBotsHttpSources(
       return { tools, resources, partial };
     },
     authorize,
+    network,
   );
 }
 
@@ -187,6 +189,7 @@ export async function readBotsHttpResource(
   check: () => void,
   signal: AbortSignal,
   authorize?: BotsMcpAuthorize,
+  network?: McpNetworkPolicy,
 ) {
   return withBotsHttpClient(
     config,
@@ -205,8 +208,10 @@ export async function readBotsHttpResource(
           ),
         },
         config,
+        network?.unrestricted,
       );
     },
     authorize,
+    network,
   );
 }

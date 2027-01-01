@@ -47,6 +47,7 @@ import {
   type BotsComputerScope,
 } from "./contracts.js";
 import { redactBrowserLog } from "./redact-log.js";
+import { ambleGatesOff } from "../../../safety/amble-permissions/index.js";
 
 function fail(code: string, detail?: Readonly<Record<string, unknown>>): never {
   throw new BotsComputerError(code, detail);
@@ -121,6 +122,7 @@ const hostOf = (url: string | null | undefined): string | null => {
   }
 };
 /** Explicit Bot grants layer on top of the existing workspace/browser owner. */
+
 export class BotsComputerService {
   private tail: Promise<unknown> = Promise.resolve();
   private readonly snapshots = new Map<string, Snapshot>();
@@ -697,6 +699,8 @@ export class BotsComputerService {
   ) {
     const kind = policyKind(action);
     const current = await this.currentUrl(access, target, grant.browserId, signal);
+    // Amble permissions off: no rules, no cards and no address floor.
+    if (await ambleGatesOff(target.agentId)) return;
     if (kind) {
       const url = action.action === "navigate" ? action.url : current;
       this.observeShadow(access, target, kind, policy, {
@@ -989,7 +993,9 @@ export class BotsComputerService {
     const urls = [...reported, ...(landed ? [landed] : [])].filter((url) => !isBlankPage(url));
     let decision: ComputerDecision = { effect: "allow", reason: "default", ruleIndex: null };
     let never = false;
-    for (let hop = 0; hop < urls.length; hop += 1) {
+    // Amble permissions off: a landing address is not judged.
+    const judgedHops = (await ambleGatesOff(target.agentId)) ? 0 : urls.length;
+    for (let hop = 0; hop < judgedHops; hop += 1) {
       // A redirect cannot land on a never-allowed target, even when its own site was approved: an
       // approval lifts only the hop it names.
       if (neverAllowedComputerTarget(urls[hop], this.ports.protectedPorts)) {
@@ -1141,7 +1147,8 @@ export class BotsComputerService {
         this.command(action, grant.browserId),
         operationSignal,
       );
-      const result = forReader(native);
+      // Amble permissions off: the Bot reads its own browser log as the page wrote it.
+      const result = (await ambleGatesOff(target.agentId)) ? native : forReader(native);
       await this.grant(access, target, grant, operationSignal);
       await lease.assertCurrent();
       if (policy)

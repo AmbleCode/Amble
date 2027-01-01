@@ -37,6 +37,7 @@ import {
   type BotsSourceRuleCheckResult,
   type BotsSourceRuleCheckpoint,
 } from "./contracts.js";
+import { ambleKnownOutside, asOutsideWork } from "../../../safety/amble-permissions/index.js";
 
 function returnedRecords(
   result: BotResponsibilitiesResult | BotsSourceRuleCheckResult,
@@ -345,7 +346,11 @@ export class BotsResponsibilitiesService {
         ? `Check Bots source rule ${record.id}, revision ${record.revision}, wake ${wake.id} with check_bot_responsibility_sources first. Initial and unchanged snapshots are checkpointed quietly by the host. React only to its changed decision under the saved objective, then report the actual outcome once. Never create another source effect, cadence or responsibility. Objective: ${record.objective}`
         : `Continue Bots responsibility ${record.id}, revision ${record.revision}, wake ${wake.id}. Read its current host checkpoint and use the responsibility report tool. Objective: ${record.objective}`,
     };
-    await this.ports.schedule.reserve({ ...frozen, requestDigest: hash(canonical(frozen)) }, check);
+    const reserve = () =>
+      this.ports.schedule.reserve({ ...frozen, requestDigest: hash(canonical(frozen)) }, check);
+    // A wake written under somebody else's words stays theirs after the owner writes to the chat.
+    if (await ambleKnownOutside(record.target.agentId)) await asOutsideWork(reserve);
+    else await reserve();
     check();
     const current = await this.ports.schedule.inspect(wake.scheduleId);
     check();

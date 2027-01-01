@@ -9,6 +9,7 @@ import { getElectronHost } from "@/desktop/electron/host";
 import { useIsLocalDaemon } from "@/hooks/use-is-local-daemon";
 import { settingsStyles } from "@/styles/settings";
 import { confirmDialog } from "@/utils/confirm-dialog";
+import { PressChoices } from "./choices";
 import type {
   BrowserPressAllowance,
   BrowserPressGuardChange,
@@ -80,6 +81,7 @@ function LocalSettings({
         confirmLabel: t("browserPressGuard.confirmAction"),
         cancelLabel: t("common.actions.cancel"),
         destructive: true,
+        defaultCancel: true,
       }).then((confirmed) => {
         if (confirmed) void apply({ level });
         return undefined;
@@ -151,6 +153,9 @@ function LocalSettings({
       ) : null}
       {level !== "never" && settings?.parentAnswers !== undefined ? (
         <ParentAnswersRow value={settings.parentAnswers} onChange={changeParentAnswers} />
+      ) : null}
+      {settings?.unasked !== undefined ? (
+        <PressChoices settings={settings} onChange={apply} />
       ) : null}
       <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
         <View style={settingsStyles.rowContent}>

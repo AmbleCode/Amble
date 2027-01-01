@@ -23,6 +23,7 @@ import {
   type SlackInboundJob,
   type SlackChatToolAdmission,
 } from "./types.js";
+import { asOutsideWork } from "../../safety/amble-permissions/index.js";
 export interface SlackAgentAdapterDependencies {
   agentManager: Pick<
     AgentManager,
@@ -232,20 +233,26 @@ export function createSlackAgentExecutionAdapter(
       }
       const tools = job.mode === "chat" ? await deps.chatTools?.prepare(preparation) : null;
       if (signal.aborted) throw new SlackHostError("SLACK_GRANT_REVOKED");
-      const agent = await deps.agentManager.createAgent(
-        {
-          provider: connection.provider,
-          cwd: workspace.cwd,
-          model: tools?.model ?? connection.model,
-          ...(job.mode === "chat" ? { remoteInference: !tools } : {}),
-        },
-        id,
-        {
-          workspaceId: workspace.workspaceId,
-          owner: { kind: "device", principalId: principal(connection) },
-          labels: { "lyre.slack.connection": connection.connectionId, "lyre.slack.mode": job.mode },
-          initialTitle: "Slack conversation",
-        },
+      // Somebody in the chat app will write here, so the chat is marked before it is opened.
+      const agent = await asOutsideWork(() =>
+        deps.agentManager.createAgent(
+          {
+            provider: connection.provider,
+            cwd: workspace.cwd,
+            model: tools?.model ?? connection.model,
+            ...(job.mode === "chat" ? { remoteInference: !tools } : {}),
+          },
+          id,
+          {
+            workspaceId: workspace.workspaceId,
+            owner: { kind: "device", principalId: principal(connection) },
+            labels: {
+              "lyre.slack.connection": connection.connectionId,
+              "lyre.slack.mode": job.mode,
+            },
+            initialTitle: "Slack conversation",
+          },
+        ),
       );
       const conversation = { agentId: agent.id, workspaceId: workspace.workspaceId };
       const profileCurrent = createdProfileCurrent(job.mode, agent.config, tools);

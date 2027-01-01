@@ -10,6 +10,7 @@ interface AskOptions {
   okLabel?: string;
   cancelLabel?: string;
   kind?: "info" | "warning" | "error";
+  defaultCancel?: boolean;
   /** A message to read, with one button instead of a choice. */
   acknowledge?: boolean;
 }
@@ -98,7 +99,7 @@ export function registerDialogHandlers(
         ? { buttons: [options.okLabel ?? "OK"], defaultId: 0, cancelId: 0 }
         : {
             buttons: [options?.cancelLabel ?? "Cancel", options?.okLabel ?? "OK"],
-            defaultId: 1,
+            defaultId: options?.defaultCancel ? 0 : 1,
             cancelId: 0,
           }),
     });

@@ -25,6 +25,7 @@ import {
   actorForToolCaller,
   assertActorMayCreateWith,
 } from "../../agent-session/agent-mode-guard/index.js";
+import { ambleGatesOff } from "../amble-permissions/index.js";
 
 type Labels = Record<string, string>;
 
@@ -84,6 +85,11 @@ export function createAgentProtectionGate(input: AgentProtectionGateInput) {
   const on = (key: keyof AgentProtections): boolean =>
     Boolean(callerAgentId) && (input.protections?.() ?? DEFAULT_AGENT_PROTECTIONS)[key];
 
+  /** The switches Paseo has no counterpart for, which "Amble permissions" off sets aside. */
+  const applies = async (
+    key: "limitHelperFreedom" | "manageOwnAgentsOnly" | "protectOwnerSchedules",
+  ): Promise<boolean> => on(key) && !(await ambleGatesOff(callerAgentId));
+
   const lookupLabels = async (address: AgentAddress) =>
     input.lookupRemoteLabels?.(address).catch(() => undefined);
 
@@ -111,12 +117,13 @@ export function createAgentProtectionGate(input: AgentProtectionGateInput) {
     target: CeilingTarget,
     ownerSelectedMode?: string,
   ): Promise<void> {
-    if (on("limitHelperFreedom")) await policy.assertWithinCeiling(target, ownerSelectedMode);
+    if (await applies("limitHelperFreedom"))
+      await policy.assertWithinCeiling(target, ownerSelectedMode);
     else if ("agentId" in target) await policy.assertSelfWithinCeiling(target);
   }
 
   async function assertMayManage(agentId: string, action: string): Promise<void> {
-    if (on("manageOwnAgentsOnly"))
+    if (await applies("manageOwnAgentsOnly"))
       await policy.assertLineage({ agentId, lookupLabels }, "self-or-descendant", action);
   }
 
@@ -156,7 +163,8 @@ export function createAgentProtectionGate(input: AgentProtectionGateInput) {
       "descendant",
       "respond to permissions for",
     );
-    if (response.behavior !== "allow") return;
+    // Paseo checks lineage only; the limit on what an approval may grant is Amble's.
+    if (response.behavior !== "allow" || (await ambleGatesOff(callerAgentId))) return;
     const agent = agentManager.getAgent(agentId);
     const modeId = modeGrantedBy(
       agent?.pendingPermissions.get(requestId),
@@ -176,7 +184,7 @@ export function createAgentProtectionGate(input: AgentProtectionGateInput) {
 
   /** Editing, resuming or running a schedule must not run work more freely than the caller. */
   async function assertMayRunSchedule(target: StoredSchedule["target"]): Promise<void> {
-    if (!on("protectOwnerSchedules")) return;
+    if (!(await applies("protectOwnerSchedules"))) return;
     if (target.type === "new-agent") {
       const { config } = target;
       await policy.assertWithinCeiling({
@@ -210,16 +218,16 @@ export function createAgentProtectionGate(input: AgentProtectionGateInput) {
   const callerPolicy = {
     assertMutableLabels: assertLabels,
     async assertLineage(...args: Parameters<AgentCallerPolicy["assertLineage"]>): Promise<void> {
-      if (on("manageOwnAgentsOnly")) await policy.assertLineage(...args);
+      if (await applies("manageOwnAgentsOnly")) await policy.assertLineage(...args);
     },
     assertWithinCeiling: assertHelperFreedom,
     /** The guard's own refusal of settings that grant permissions, as a local create applies it. */
-    assertRemoteSettings(request: {
+    async assertRemoteSettings(request: {
       provider: AgentProvider;
       modeId?: string;
       features?: Record<string, unknown>;
-    }): void {
-      if (!on("limitHelperFreedom")) return;
+    }): Promise<void> {
+      if (!(await applies("limitHelperFreedom"))) return;
       assertActorMayCreateWith({
         actor: actorForToolCaller(callerAgentId),
         lookup: agentManager,
@@ -295,6 +303,7 @@ export function createAgentProtectionGate(input: AgentProtectionGateInput) {
     if (
       request.response?.behavior === "allow" &&
       request.response.selectedActionId !== undefined &&
+      !(await ambleGatesOff(callerAgentId)) &&
       !(await callerIsUnattended())
     )
       throw new PaseoToolInputError(

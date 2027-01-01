@@ -718,6 +718,23 @@ import { ManagedPluginSources } from "./plugins/managed-source.js";
 import { AMBLE_PLUGINS_REGISTRY_URL } from "./plugins/managed-source/registry.js";
 import { ProjectIconStore } from "../utils/project-custom-icon.js";
 import { initOperatorPolicy } from "../features/operator-policy/index.js";
+import {
+  AmblePermissionsStore,
+  OutsideSteering,
+  ambleGatesOff,
+  createAmblePermissionsRoutes,
+  isAmbleOwnAgent,
+  isOwnAgentForAmblePermissions,
+  registerOutsideSteering,
+  type LaunchingAgent,
+  setAmbleGatesOff,
+  isOutsideWork,
+  setAmbleLaunchCheck,
+  setAmbleKnownOutside,
+  setAmbleOwnAgent,
+  setAmbleSwitchOff,
+} from "../features/safety/amble-permissions/index.js";
+import { startedByLimitedDevice } from "../features/safety/secure-key-entry/host.js";
 
 const MCP_DEBUG_BATCH_LIMIT = 10;
 const MCP_DEBUG_SECRET = "[redacted]";
@@ -1558,6 +1575,9 @@ async function assembleAmbleDaemon({
   // client can patch; only the host owner's local route changes it.
   const browserAccess = new BrowserAccessStore(path.join(config.paseoHome, "browser-access"));
   await browserAccess.load();
+  // "Amble permissions": beside the other browser choices, out of reach of paired clients.
+  const amblePermissions = new AmblePermissionsStore(config.paseoHome);
+  await amblePermissions.load();
   const pressGuardBook = new PressGuardBook(path.join(config.paseoHome, "browser-access"));
   await pressGuardBook.load();
   // Asks in the agent's chat before its browser press buys, sends or deletes. The chat lives in the
@@ -1565,6 +1585,8 @@ async function assembleAmbleDaemon({
   let pressPrompts: PressPrompts | null = null;
   let isAgentRunning: (agentId: string) => boolean = () => false;
   let isAgentUnattended: (agentId: string) => boolean = () => false;
+  let isChatShared: (agentId: string) => boolean = () => true;
+  let noteInChat: ((agentId: string, message: string) => Promise<unknown>) | null = null;
   // Filled once the agent manager exists. Until then a held press always asks.
   let requestTrust: HostRequestTrust | null = null;
   const browserPressGuard = new BrowserPressGuard({
@@ -1572,6 +1594,9 @@ async function assembleAmbleDaemon({
     prompts: { ask: async (agentId, card) => pressPrompts?.ask(agentId, card) ?? null },
     isLive: (agentId) => isAgentRunning(agentId),
     skipsPrompts: (agentId) => isAgentUnattended(agentId),
+    ambleOff: ambleGatesOff,
+    isSharedChat: (agentId) => isChatShared(agentId),
+    note: async (agentId, message) => noteInChat?.(agentId, message),
     trust: {
       check: async (input) => {
         if (!requestTrust) return false;
@@ -1724,6 +1749,7 @@ async function assembleAmbleDaemon({
     emitAccessEvent: () => emitAppAccessEvent,
     isBotManaged: () => isBotsManagedAgent,
     isBotSwitchedOn: (agentId) => botComputerAccess.allows(agentId),
+    ambleOff: ambleGatesOff,
     agentRecords: () => ({ live: agentManager, saved: agentStorage }),
     // Amble's own app-access cards are counted by the service itself.
     hasPendingOwnerApproval: () =>
@@ -2294,11 +2320,18 @@ async function assembleAmbleDaemon({
   );
   // Before the other local-owner routes: an agent driving Amble may not click its way into them.
   app.use(
-    ["/api/web-access", "/api/browser-access", "/api/browser-press-guard", "/api/remote-access"],
+    [
+      "/api/web-access",
+      "/api/browser-access",
+      "/api/browser-press-guard",
+      "/api/amble-permissions",
+      "/api/remote-access",
+    ],
     refuseOwnerWritesWhileAmbleControlled(computerUse),
   );
   app.use("/api/web-access", createWebAccessRoutes({ service: webAccess }));
   app.use("/api/browser-access", createBrowserAccessRoutes({ store: browserAccess }));
+  app.use("/api/amble-permissions", createAmblePermissionsRoutes({ store: amblePermissions }));
   app.use("/api/browser-press-guard", createBrowserPressGuardRoutes({ book: pressGuardBook }));
   app.use(
     "/api/computer-use",
@@ -2595,9 +2628,9 @@ async function assembleAmbleDaemon({
   const planIncludesConnections = () => planRecord.included();
   const agentManager: AgentManager = new AgentManager({
     connectionsPlanCheck: planIncludesConnections,
-    spendRefusal: () => {
+    spendRefusal: async (agentId) => {
       const limitUsd = daemonConfigStore.get().monthlyApiLimitUsd;
-      if (typeof limitUsd !== "number") return null;
+      if (typeof limitUsd !== "number" || (await ambleGatesOff(agentId))) return null;
       return monthlySpendRefusal({
         home: config.paseoHome,
         limitUsd,
@@ -4131,6 +4164,7 @@ async function assembleAmbleDaemon({
   const publishSetup = {
     service: createPublishSetupService({
       approvals: publishSetupApprovals,
+      skipApproval: ambleGatesOff,
       environment: createStoreReleaseEnvironment(),
       turn: (agentId) => agentManager.getTurnMarker(agentId),
       attendance: async (agentId) =>
@@ -4215,6 +4249,49 @@ async function assembleAmbleDaemon({
     logger,
   });
   hostPromptAccess = parentAnswers.access;
+  // A subagent of a shared chat acts on what its guests say too.
+  isChatShared = (agentId) => {
+    const seen = new Set<string>();
+    for (let id: string | null = agentId; id && !seen.has(id); ) {
+      if (agentManager.isSharedChat(id)) return true;
+      seen.add(id);
+      id = getParentAgentIdFromLabels(agentManager.getAgent(id)?.labels);
+    }
+    return false;
+  };
+  noteInChat = (agentId, message) =>
+    agentManager.appendTimelineItem(agentId, { type: "notification", level: "info", message });
+  // Off reaches only the owner's own agents: never a shared chat, a limited device's request or a
+  // team member's chat, nor anything started from one.
+  const outsideSteering = new OutsideSteering(config.paseoHome);
+  await outsideSteering.load();
+  registerOutsideSteering(agentManager, outsideSteering);
+  const isOwnersAmbleChat = (agentId: string, launching?: LaunchingAgent) =>
+    isOwnAgentForAmblePermissions(
+      {
+        getAgent: (id) => (id === agentId && launching ? launching : agentManager.getAgent(id)),
+        isGuestTurn: (id) => agentManager.isGuestTurn(id),
+        isSharedChat: (id) => agentManager.isSharedChat(id),
+        startedByLimitedDevice: (id) =>
+          startedByLimitedDevice(agentManager, id) || outsideSteering.has(id),
+        isOwnerHeld: (owner) => agentManager.isOwnerHeld(owner),
+      },
+      agentId,
+    );
+  const isOwnersAmbleAgent = async (agentId: string) => isOwnersAmbleChat(agentId);
+  setAmbleSwitchOff(() => !amblePermissions.on);
+  setAmbleLaunchCheck(
+    (agentId, launching) =>
+      !amblePermissions.on && !isOutsideWork() && isOwnersAmbleChat(agentId, launching),
+  );
+  setAmbleOwnAgent(isOwnersAmbleAgent);
+  setAmbleKnownOutside(
+    async (agentId) =>
+      outsideSteering.has(agentId) ||
+      isChatShared(agentId) ||
+      (!!agentManager.getAgent(agentId) && !isOwnersAmbleChat(agentId)),
+  );
+  setAmbleGatesOff(async (agentId) => !amblePermissions.on && (await isOwnersAmbleAgent(agentId)));
   isAgentRunning = (agentId) => agentManager.getAgent(agentId)?.lifecycle === "running";
   isAgentUnattended = (agentId) => {
     const agent = agentManager.getAgent(agentId);
@@ -4408,6 +4485,7 @@ async function assembleAmbleDaemon({
   const serviceConnectionTools = createServiceConnectionToolPort({
     paseoHome: config.paseoHome,
     connectionsIncluded: planIncludesConnections,
+    amblePermissionsOff: ambleGatesOff,
     isConnectorDisabledForAgent: (agentId, connectorId) =>
       isConnectorDisabledForAgent(config.paseoHome, agentId, connectorId),
     getAgent: (id) => {
@@ -4762,6 +4840,7 @@ async function assembleAmbleDaemon({
     requirePrincipal: (principalId) => remoteOwner.access.requirePrincipal(principalId),
     hostTier: () => privatePreview.entitlement.tier(),
     setLabels: (agentId, labels) => agentManager.setLabels(agentId, labels),
+    ownersChat: isAmbleOwnAgent,
   });
   app.use("/api/cross-host-agent", crossHostAgents.ownerRoutes);
   const connectedBuild = previewComposition.connectedBuild;

@@ -75,6 +75,8 @@ test("a queued child report and completion reach the recipient in one prompt aft
   clock.advance(1);
   await receipt.dispatched;
   await delivery.close();
+  // The host judges these authors when the batch runs, not only when it was queued.
+  expect(sent).toMatchObject([{ sourceAgentIds: ["worker", "worker"] }]);
   expect(
     sent.map((batch) => ({
       recipientId: batch.recipientId,

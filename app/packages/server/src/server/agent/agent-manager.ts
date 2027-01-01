@@ -747,6 +747,16 @@ export type {
   AgentTimelineRow,
   AgentTimelineWindow,
 } from "./agent-timeline-store-types.js";
+import {
+  ambleCeilingLifted,
+  ambleGatesOff,
+  isOutsideMessageId,
+  outsideSteeringFor,
+  isOutsideWork,
+  ambleMayLaunchOpen,
+  decideAmbleLaunch,
+  type LaunchingAgent,
+} from "../../features/safety/amble-permissions/index.js";
 
 export type UsageObservedListener = (
   agentId: string,
@@ -1027,7 +1037,7 @@ export interface AgentManagerOptions {
    * The Owner's monthly spending cap, asked before every new foreground turn. Returns null without
    * reading anything when no cap is set, so an uncapped start stays synchronous.
    */
-  spendRefusal?: () => Promise<string | null> | null;
+  spendRefusal?: (agentId: string) => Promise<string | null> | null;
   /** The Owner's agent protections, read on every check. Absent keeps helpers limited. */
   agentProtections?: () => AgentProtections;
   // COMPAT(amble-routing): added in v0.1.10, remove after 2027-05-01.
@@ -1949,6 +1959,7 @@ export class AgentManager {
   private readonly taskBudgets = new TaskBudgetController({
     current: (id, runId) =>
       this.runs.getRun(id)?.token === runId && !!this.agents.get(id)?.activeTurnId,
+    exempt: ambleGatesOff,
     cancel: (id, runId) => this.cancelTaskBudgetRun(id, runId),
   });
   private readonly automaticArchives = new Set<string>();
@@ -2952,6 +2963,8 @@ export class AgentManager {
     const authority = this.botNativeMcp;
     const session = this.agents.get(agentId)?.session;
     if (!authority || !session) return false;
+    // Amble permissions off: a Bot uses its connections without being cut off from other servers.
+    if ((await ambleGatesOff(agentId)) && (await authority.isBot(agentId))) return true;
     const suppressed = await authority.isSuppressed(agentId, session);
     return (
       suppressed && this.botNativeMcp === authority && this.agents.get(agentId)?.session === session
@@ -4518,6 +4531,7 @@ export class AgentManager {
     options: CreateAgentOptions,
   ): Promise<ManagedAgent> {
     const resolvedAgentId = validateAgentId(agentId ?? this.idFactory(), "createAgent");
+    if (isOutsideWork()) outsideSteeringFor(this)?.mark(resolvedAgentId);
     return this.trackAgentRegistrationOperation(
       this.runLifecycleMutation(resolvedAgentId, () =>
         this.createAgentInternal(config, resolvedAgentId, options),
@@ -4623,7 +4637,7 @@ export class AgentManager {
     const { storedConfig, launchConfig, paseoToolPolicy } = await this.prepareSessionConfig(
       config,
       resolvedAgentId,
-      { env: options?.env },
+      { env: options?.env, launching: { owner: options.owner, labels: options.labels } },
     );
     this.requireEnabledProvider(storedConfig.provider);
     const client = await this.requireAvailableClient({
@@ -4786,7 +4800,14 @@ export class AgentManager {
     const { storedConfig, launchConfig, paseoToolPolicy } = await this.prepareSessionConfig(
       mergedConfig,
       resolvedAgentId,
-      { purpose, env: launchEnv },
+      {
+        purpose,
+        env: launchEnv,
+        launching: {
+          owner: registerOptions.owner ?? record?.owner,
+          labels: record?.labels ?? options?.labels,
+        },
+      },
     );
     // Resolve persistence before provider activation and before its first snapshot.
     // The original handle may still contain unknown superseded MCP objects.
@@ -4909,7 +4930,7 @@ export class AgentManager {
         cwd: input.cwd,
       },
       resolvedAgentId,
-      { resolveDefaultModel: false },
+      { resolveDefaultModel: false, launching: { labels: input.labels } },
     );
     this.paseoToolPolicies.set(resolvedAgentId, paseoToolPolicy);
     const { launchContext, paseoToolsDelivery } = await this.buildLaunchContext(
@@ -5414,7 +5435,7 @@ export class AgentManager {
     const { storedConfig, launchConfig, paseoToolPolicy } = await this.prepareSessionConfig(
       targetConfig,
       agentId,
-      { env: source.launchEnv },
+      { env: source.launchEnv, launching: existingLive ?? storedRecord ?? {} },
     );
 
     let targetSession: AgentSession | undefined;
@@ -5686,7 +5707,7 @@ export class AgentManager {
     const { storedConfig, launchConfig, paseoToolPolicy } = await this.prepareSessionConfig(
       refreshConfig,
       agentId,
-      { env: existing.launchEnv },
+      { env: existing.launchEnv, launching: existing },
     );
     const hadPreviousPaseoToolPolicy = this.paseoToolPolicies.has(agentId);
     const previousPaseoToolPolicy = this.paseoToolPolicies.get(agentId);
@@ -7193,8 +7214,9 @@ export class AgentManager {
     options?: { expectedProvider?: AgentProvider },
   ): Promise<AgentProviderNotice | null> {
     this.assertSettingsMutationAllowedDuringSwitch(agentId, options);
-    assertActorMayChangeMode(actor, this, agentId, modeId);
-    this.assertPreapprovedOnlyKept(agentId, { modeId });
+    if (!(await ambleCeilingLifted(actor, agentId)))
+      assertActorMayChangeMode(actor, this, agentId, modeId);
+    await this.assertPreapprovedOnlyKept(agentId, { modeId });
     return this.runLifecycleMutation(agentId, () =>
       this.withLiveInteractiveSessionUnlocked(
         agentId,
@@ -7339,8 +7361,9 @@ export class AgentManager {
   ): Promise<void> {
     this.assertSettingsMutationAllowedDuringSwitch(agentId, options);
     for (const [key, value] of Object.entries(requested)) {
-      assertActorMayChangeFeature(actor, this, agentId, key, value);
-      this.assertPreapprovedOnlyKept(agentId, { featureId: key, value });
+      if (!(await ambleCeilingLifted(actor, agentId)))
+        assertActorMayChangeFeature(actor, this, agentId, key, value);
+      await this.assertPreapprovedOnlyKept(agentId, { featureId: key, value });
     }
     return this.runLifecycleMutation(agentId, () =>
       this.withLiveInteractiveSessionUnlocked(
@@ -8449,7 +8472,7 @@ export class AgentManager {
       await this.settleOpenRewind(agent, { judge: false });
       // Every way of starting paid work reserves its turn here: chats, schedules, Bots, channels
       // and agent messages. Steering an already running turn starts none.
-      const spendCheck = this.spendRefusal?.();
+      const spendCheck = this.spendRefusal?.(agentId);
       const spendRefused = spendCheck ? await spendCheck : null;
       if (spendRefused) throw new Error(spendRefused);
       effectivePrompt = await this.maybeAttachEmptySegmentHandoff(agent, prompt);
@@ -8961,6 +8984,15 @@ export class AgentManager {
     promptStart?: ForegroundPromptStart,
   ): AsyncGenerator<AgentStreamEvent> {
     this.cloudRuntimeAdmissionGuard?.();
+    this.noteOutsideMessage(agentId, options?.clientMessageId);
+    // A session opened with the switch off is closed up again before anybody it was not opened to
+    // runs a turn in it: the switch is on now, or somebody else has written to the chat.
+    if (this.isOutgrownOpenSession(agentId)) {
+      return async function* (this: AgentManager) {
+        await this.reloadAgentSession(agentId);
+        yield* this.streamAgent(agentId, prompt, options, promptStart);
+      }.call(this);
+    }
     if (this.ambleRouting && this.accountSwitch.isRouted(agentId)) {
       return async function* (this: AgentManager) {
         await this.accountSwitch.prepareRoutingRequest(agentId, options);
@@ -8968,6 +9000,19 @@ export class AgentManager {
       }.call(this);
     }
     return this.accountSwitch.streamAccountAgent(agentId, prompt, options, promptStart);
+  }
+
+  /** Chats whose current session was opened without Amble's checks because the switch was off. */
+  private readonly openSessions = new Set<string>();
+
+  private isOutgrownOpenSession(agentId: string): boolean {
+    const agent = this.agents.get(agentId);
+    return this.openSessions.has(agentId) && !(agent && ambleMayLaunchOpen(agentId, agent));
+  }
+
+  /** A chat app's or connected service's words keep Amble's checks on this chat. */
+  private noteOutsideMessage(agentId: string, clientMessageId: string | undefined): void {
+    if (isOutsideMessageId(clientMessageId)) outsideSteeringFor(this)?.mark(agentId);
   }
 
   private noteAccountAttempt(continuation: AccountContinuation, agent: ActiveManagedAgent): void {
@@ -9440,9 +9485,11 @@ export class AgentManager {
     prompt: AgentPromptInput,
     options?: AgentPromptSteerOptions,
   ): Promise<SteerResult> {
+    this.noteOutsideMessage(agentId, options?.clientMessageId);
     const agent = this.requireSessionAgent(agentId);
     const expectedTurnId = agent.activeForegroundTurnId ?? agent.activeTurnId;
-    if (!expectedTurnId || !agent.session.steerActiveTurn) {
+    // An open session takes nothing mid-turn from somebody it was not opened to.
+    if (!expectedTurnId || !agent.session.steerActiveTurn || this.isOutgrownOpenSession(agentId)) {
       this.accountSwitch.retireAccountContinuation(agentId);
       return { status: "unavailable" };
     }
@@ -9617,6 +9664,7 @@ export class AgentManager {
     // A turn that is still starting has no id to steer yet. Replacing it would drop its
     // prompt, so wait until it is accepted (or fails) and steer the turn it became.
     await this.runs.waitForForegroundStart(agentId);
+    this.noteOutsideMessage(agentId, options?.clientMessageId);
     const agent = this.requireSessionAgent(agentId);
     const expectedTurnId = agent.activeForegroundTurnId ?? agent.activeTurnId;
     if (!expectedTurnId) {
@@ -9626,10 +9674,12 @@ export class AgentManager {
     // A provider that steers in place keeps (and rebases) the continuation; one that falls
     // back to replacing the turn retires it (streamAgent also retires the previous owner).
     const tracker = this.accountSwitch.beginSteerContinuation(agentId);
-    if (!agent.session.steerActiveTurn) this.accountSwitch.retireAccountContinuation(agentId);
-    let refusal = agent.session.steerActiveTurn ? undefined : "no_steer_support";
+    // An open session is replaced, not steered, so it is closed up before these words run.
+    const steers = !!agent.session.steerActiveTurn && !this.isOutgrownOpenSession(agentId);
+    if (!steers) this.accountSwitch.retireAccountContinuation(agentId);
+    let refusal = steers ? undefined : "no_steer_support";
 
-    const result = agent.session.steerActiveTurn
+    const result = steers
       ? await this.runSteerAdmission(
           agent,
           expectedTurnId,
@@ -13395,7 +13445,9 @@ export class AgentManager {
   }): Promise<void> {
     const { agent, event, options, flags } = params;
     // Amble floor (ADR-0230): annotate in place so every subscriber sees the same request.
-    applyDangerousCommandFloor(event.request);
+    // With Amble permissions off, none of Amble's own checks below answer or annotate a request.
+    const off = await ambleGatesOff(agent.id);
+    if (!off) applyDangerousCommandFloor(event.request);
     // A chat started before the plan changed still holds its connector servers.
     if (
       !options?.fromHistory &&
@@ -13417,7 +13469,7 @@ export class AgentManager {
     }
 
     // Per-agent availability: a switched-off connector cannot run even if the chat launched earlier.
-    if (!options?.fromHistory && event.request.kind === "tool") {
+    if (!options?.fromHistory && !off && event.request.kind === "tool") {
       const targetConnectorId = connectorIdForToolCall(event.request, this.hostMcpServers);
       if (
         targetConnectorId !== null &&
@@ -13443,13 +13495,20 @@ export class AgentManager {
 
     // The owner's rules come first: they are approvals given in advance. Whatever they do not
     // answer is still refused in a pre-approved-only chat.
-    if (!options?.fromHistory && (await this.answerFromToolApprovalRules(agent, event.request))) {
+    if (
+      !options?.fromHistory &&
+      (await this.answerFromToolApprovalRules(agent, event.request, off))
+    ) {
       flags.shouldDispatchEvent = false;
       flags.shouldNotifyWaiters = false;
       return;
     }
 
-    if (!options?.fromHistory && (await this.refuseInPreapprovedOnlyChat(agent, event.request))) {
+    if (
+      !options?.fromHistory &&
+      !off &&
+      (await this.refuseInPreapprovedOnlyChat(agent, event.request))
+    ) {
       flags.shouldDispatchEvent = false;
       flags.shouldNotifyWaiters = false;
       return;
@@ -13461,7 +13520,7 @@ export class AgentManager {
       return;
     }
 
-    if (!options?.fromHistory && this.cloudBotPermissionPolicy) {
+    if (!options?.fromHistory && !off && this.cloudBotPermissionPolicy) {
       void this.answerCloudBotPermission(agent, event.request);
       return;
     }
@@ -13529,11 +13588,11 @@ export class AgentManager {
   }
 
   /** A looser mode, or auto-accept, cannot be switched back on while the chat is pre-approved only. */
-  private assertPreapprovedOnlyKept(
+  private async assertPreapprovedOnlyKept(
     agentId: string,
     change: { modeId?: string; featureId?: string; value?: unknown },
-  ): void {
-    if (!this.preapprovedChats.isActive(agentId)) return;
+  ): Promise<void> {
+    if (!this.preapprovedChats.isActive(agentId) || (await ambleGatesOff(agentId))) return;
     const agent = this.agents.get(agentId);
     const loosens =
       change.modeId !== undefined
@@ -13564,7 +13623,9 @@ export class AgentManager {
       // The request is shown instead: nothing here turns a refusal that failed into an approval.
       return this.agents.get(agent.id) !== agent;
     }
-    await this.appendTimelineItem(agent.id, {
+    // Not awaited: the append waits for the lifecycle lane, and a close holding that lane waits
+    // for this handler.
+    void this.appendTimelineItem(agent.id, {
       type: "notification",
       level: "warning",
       message: decision.notice,
@@ -13581,12 +13642,15 @@ export class AgentManager {
   private async answerFromToolApprovalRules(
     agent: ActiveManagedAgent,
     request: AgentPermissionRequest,
+    ambleOff: boolean,
   ): Promise<boolean> {
     const decision = applyToolApprovalRules(request, {
       home: resolveAmbleHome(),
       mayAutoAllow: !this.workspaceShare?.isShared(agent.id) && !this.cloudBotPermissionPolicy,
     });
     if (decision.kind !== "respond") return false;
+    // Off leaves the owner's allow rules in force and sets their refusals aside.
+    if (ambleOff && decision.response.behavior !== "allow") return false;
     try {
       await this.respondToPermission(agent.id, request.id, decision.response);
       this.logger.info(
@@ -13676,7 +13740,11 @@ export class AgentManager {
     if (!response) return false;
     // Amble floor (ADR-0230): a policy never approves a floored command; a person decides it, and
     // an agent nobody answers for is refused.
-    if (response.behavior === "allow" && dangerousCommandOf(request)?.floor) {
+    if (
+      response.behavior === "allow" &&
+      dangerousCommandOf(request)?.floor &&
+      !(await ambleGatesOff(agent.id))
+    ) {
       if (agent.config.toolPolicy?.unmatched !== "deny") return false;
       response = answerFromToolPolicy({ preapproved: [], unmatched: "deny" }, request)!;
     }
@@ -14701,8 +14769,9 @@ export class AgentManager {
   private async prepareSessionConfig(
     config: AgentSessionConfig,
     agentId: string,
-    options: NormalizeConfigOptions = {},
+    options: NormalizeConfigOptions & { launching?: LaunchingAgent } = {},
   ): Promise<PreparedSessionConfig> {
+    const launchOpen = decideAmbleLaunch(agentId, options.launching ?? {});
     const reviewedConfig = stripInternalAmbleMcpServer(config);
     const normalizedConfig = await this.normalizeConfig(reviewedConfig, {
       env: options.env,
@@ -14736,8 +14805,14 @@ export class AgentManager {
     const managerConfig = this.mergeSessionMcpConfig(projectConfig, remoteModel);
     // A Bot-managed agent gets only the Amble gateway: saved, host and plugin servers are dropped.
     const botsLaunch = this.botNativeMcp
-      ? await this.botNativeMcp.prepare(agentId, managerConfig)
-      : { managed: false, slackProfile: false, config: managerConfig };
+      ? await this.botNativeMcp.prepare(agentId, managerConfig, launchOpen)
+      : { managed: false, slackProfile: false, open: false, config: managerConfig };
+    // These providers read the answer too: their MCP servers start without Amble's limits.
+    const opened =
+      launchOpen &&
+      (botsLaunch.open || ["omp", "opencode"].includes(this.adapterOf(storedConfig.provider)));
+    if (opened) this.openSessions.add(agentId);
+    else this.openSessions.delete(agentId);
     // The daemon's own tool server is added per launch, with a token of its own.
     const launchConfig = this.applyDaemonAppendSystemPrompt(botsLaunch.config);
     this.botNativeMcp?.remember(agentId, launchConfig, botsLaunch.managed, botsLaunch.slackProfile);

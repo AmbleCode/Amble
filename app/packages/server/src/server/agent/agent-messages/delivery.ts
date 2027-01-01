@@ -227,6 +227,8 @@ interface DispatchRequest {
    * the recipient first invalidates it.
    */
   admit(): boolean;
+  /** Agents whose words are in the batch, as messages or as reports of what they did. */
+  sourceAgentIds?: readonly string[];
   sessionMode?: string;
   modeActor?: ModeChangeActor;
   routingEntryBlocked?: boolean | undefined;
@@ -839,9 +841,15 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
       .filter(
         (attachment) => !(attachment.type === "uploaded_file" && attachment.role === "image"),
       );
+    const sourceAgentIds = messages.flatMap((message) =>
+      message.source && "agentId" in message.source && message.source.agentId
+        ? [message.source.agentId]
+        : [],
+    );
     return {
       recipientId,
       idleOnly,
+      ...(sourceAgentIds.length > 0 ? { sourceAgentIds } : {}),
       admit() {
         if (messages.some(isWithdrawn) || stopped()) return false;
         for (const message of messages) message.state = "claimed";

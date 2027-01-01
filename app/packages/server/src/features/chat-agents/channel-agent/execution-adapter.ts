@@ -26,6 +26,7 @@ import type {
   ChannelExecution,
   ChannelInboundMessage,
 } from "./contracts.js";
+import { asOutsideWork } from "../../safety/amble-permissions/index.js";
 
 export interface ChannelAgentAdapterDependencies {
   agentManager: Pick<
@@ -234,48 +235,51 @@ export function createChannelAgentExecutionAdapter(
       )
         throw new Error("CHANNEL_WORKSPACE_DENIED");
       if (signal.aborted) throw new Error("CHANNEL_GRANT_REVOKED");
-      const agent = await deps.agentManager.createAgent(
-        {
-          provider: connection.provider,
-          cwd: workspace.cwd,
-          ...(connection.mode === "chat" ? { remoteInference: true } : {}),
-        },
-        id,
-        {
-          workspaceId: workspace.workspaceId,
-          owner: { kind: "device", principalId: channelPrivatePrincipal(connection, message) },
-          labels: {
-            "lyre.channel.connection": connection.connectionId,
-            "lyre.channel.mode": connection.mode,
-            "lyre.channel.platform": connection.platform,
+      // Somebody in the chat app will write here, so the chat is marked before it is opened.
+      const agent = await asOutsideWork(() =>
+        deps.agentManager.createAgent(
+          {
+            provider: connection.provider,
+            cwd: workspace.cwd,
+            ...(connection.mode === "chat" ? { remoteInference: true } : {}),
           },
-          initialTitle: `${
-            {
-              "microsoft-teams": "Teams",
-              discord: "Discord",
-              telegram: "Telegram",
-              matrix: "Matrix",
-              mattermost: "Mattermost",
-              "google-chat": "Google Chat",
-              "whatsapp-cloud": "WhatsApp",
-              email: "Email",
-              sms: "SMS",
-              line: "LINE",
-              webex: "Webex",
-              zulip: "Zulip",
-              rocketchat: "Rocket.Chat",
-              feishu: "Feishu / Lark",
-              dingtalk: "DingTalk",
-              wecom: "WeCom",
-              qq: "QQ",
-              irc: "IRC",
-              "nextcloud-talk": "Nextcloud Talk",
-              "synology-chat": "Synology Chat",
-              imessage: "iMessage",
-              a2a: "A2A",
-            }[connection.platform] ?? connection.platform
-          } conversation`,
-        },
+          id,
+          {
+            workspaceId: workspace.workspaceId,
+            owner: { kind: "device", principalId: channelPrivatePrincipal(connection, message) },
+            labels: {
+              "lyre.channel.connection": connection.connectionId,
+              "lyre.channel.mode": connection.mode,
+              "lyre.channel.platform": connection.platform,
+            },
+            initialTitle: `${
+              {
+                "microsoft-teams": "Teams",
+                discord: "Discord",
+                telegram: "Telegram",
+                matrix: "Matrix",
+                mattermost: "Mattermost",
+                "google-chat": "Google Chat",
+                "whatsapp-cloud": "WhatsApp",
+                email: "Email",
+                sms: "SMS",
+                line: "LINE",
+                webex: "Webex",
+                zulip: "Zulip",
+                rocketchat: "Rocket.Chat",
+                feishu: "Feishu / Lark",
+                dingtalk: "DingTalk",
+                wecom: "WeCom",
+                qq: "QQ",
+                irc: "IRC",
+                "nextcloud-talk": "Nextcloud Talk",
+                "synology-chat": "Synology Chat",
+                imessage: "iMessage",
+                a2a: "A2A",
+              }[connection.platform] ?? connection.platform
+            } conversation`,
+          },
+        ),
       );
       const conversation = { agentId: agent.id, workspaceId: workspace.workspaceId };
       if (signal.aborted || !(await adapter.authorize(connection, message, conversation))) {

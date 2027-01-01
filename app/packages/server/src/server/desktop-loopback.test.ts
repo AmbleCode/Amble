@@ -138,8 +138,9 @@ describe("the loopback port beside a desktop host's pipe", () => {
         "sec-websocket-version": "13",
         "sec-websocket-key": randomBytes(16).toString("base64"),
       };
-      // Owner routes stay on the private endpoint.
+      // Owner routes stay on the private endpoint, the Amble permissions switch among them.
       expect(await get(port, "/api/remote-access/status", authorization)).toBe(403);
+      expect(await get(port, "/api/amble-permissions", authorization)).toBe(403);
       // DNS rebinding and foreign pages are refused, with or without the password.
       const foreignHost = { ...authorization, host: "evil.example" };
       expect(await get(port, "/api/status", foreignHost)).toBe(403);

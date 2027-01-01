@@ -275,6 +275,8 @@ const desktopBridge = {
     webAccess: (input?: unknown) => ipcRenderer.invoke("lyre:remote-owner:webAccess", input),
     browserAccess: (input?: unknown) =>
       ipcRenderer.invoke("lyre:remote-owner:browserAccess", input),
+    amblePermissions: (input?: unknown) =>
+      ipcRenderer.invoke("lyre:remote-owner:amblePermissions", input),
     browserPressGuard: (input?: unknown) =>
       ipcRenderer.invoke("lyre:remote-owner:browserPressGuard", input),
     computerUse: (input?: unknown) => ipcRenderer.invoke("lyre:remote-owner:computerUse", input),

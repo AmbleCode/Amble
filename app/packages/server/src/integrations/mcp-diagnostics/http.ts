@@ -5,6 +5,7 @@ import {
   mcpAllowedPrivateHostsFromEnv,
   type McpNetworkPolicy,
 } from "../../features/safety/mcp-network-admission/index.js";
+import { ambleSwitchOff, isOutsideWork } from "../../features/safety/amble-permissions/index.js";
 import type { ToolDiagnosticCode } from "@getpaseo/protocol/tool-connection-diagnostics";
 
 export class McpDiagnosticTransportError extends Error {
@@ -87,6 +88,8 @@ export async function readHttpToolCatalog(
 ) {
   const admittedFetch = createMcpAdmittedFetch({
     allowedPrivateHosts: mcpAllowedPrivateHostsFromEnv(process.env),
+    // Never for a request from a device that is not the owner's.
+    unrestricted: ambleSwitchOff() && !isOutsideWork(),
     ...network,
     configuredUrls: [config.url],
   });

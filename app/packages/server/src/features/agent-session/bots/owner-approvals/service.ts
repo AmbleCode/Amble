@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { BotsActionKind, BotsApprovalAnswer } from "../approval-order/action-kind.js";
 import { standingAllowed } from "../approval-order/action-kind.js";
+import { ambleGatesOff } from "../../../safety/amble-permissions/index.js";
 
 /** ADR-0108. Only widening changes need an owner decision; each kind has one applier. */
 export type WireOwnerApprovalKind = "resume_runtime" | "grant_computer" | "grant_space";
@@ -194,6 +195,9 @@ export class OwnerApprovalService {
     this.pending.set(record.id, record);
     // Preparing is not a decision: a failed audit row never blocks the card.
     await this.note(record, "prepared").catch(() => undefined);
+    // Amble permissions off: the change is applied at once. A failure leaves its outcome to read.
+    if (await ambleGatesOff(input.preparedBy))
+      await this.decide(record.id, "approve").catch(() => undefined);
     return record;
   }
 

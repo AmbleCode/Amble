@@ -4,7 +4,7 @@ import { BundledAddonLoader } from "../plugins/builtin/addons.js";
 import { randomUUID } from "node:crypto";
 import { deriveAgentMcpCapability } from "../agent/runtime-mcp-config.js";
 import path from "node:path";
-import { mkdir } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 import pino from "pino";
@@ -222,6 +222,10 @@ async function prepareTestDaemonConfig(
     options.paseoHomeRoot ?? (await createTrackedTempDir("paseo-home-", createdDirs));
   const paseoHome = path.join(paseoHomeRoot, ".paseo");
   await mkdir(paseoHome, { recursive: true });
+  // Tests of Amble's checks need them on; a fresh install has them off.
+  await writeFile(path.join(paseoHome, "amble-permissions.json"), '{"on":true}', {
+    flag: "wx",
+  }).catch(() => undefined);
   const workDir = options.workDir ?? (await createTrackedTempDir("paseo-work-", createdDirs));
   const listenHost = options.listen ?? "127.0.0.1";
   const listenPort = options.listenPort ?? 0;

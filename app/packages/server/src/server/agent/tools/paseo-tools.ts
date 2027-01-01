@@ -374,6 +374,13 @@ import {
   isOwnersOwnAgent,
   registerWorkOnThisComputerTools,
 } from "../../../features/cross-host/work-on-this-computer/index.js";
+import {
+  ambleCeilingLifted,
+  ambleGatesOff,
+  isAmbleOwnAgent,
+  outsideSteeringFor,
+  asOutsideWork,
+} from "../../../features/safety/amble-permissions/index.js";
 import { registerAppBuildToolsInScope } from "../../../features/app-development/app-build/index.js";
 import {
   registerAgentPreviewTools,
@@ -1397,6 +1404,25 @@ function createToolCatalog(
     ["get_agent_activity", "getActivity"],
     ["list_agents", "listAgents"],
   ] as const satisfies ReadonlyArray<readonly [string, keyof HostOperations]>);
+  /** The host tools that start or steer work on the computer they are sent to. */
+  const STARTS_WORK = new Set([
+    "create_agent",
+    "create_workspace",
+    "update_workspace",
+    "send_agent_prompt",
+  ]);
+  /**
+   * Another computer judges what arrives by itself and cannot see that somebody else wrote into the
+   * calling chat, so such a chat reaches none, whatever Amble permissions says.
+   */
+  const mayReachOtherComputers = async () =>
+    !callerAgentId || (await isAmbleOwnAgent(callerAgentId));
+  async function assertOwnersChatReachesOut(): Promise<void> {
+    if (!(await mayReachOtherComputers()))
+      throw new Error(
+        "CROSS_HOST_OWNER_CHAT_REQUIRED: someone else has written into this chat, so it cannot start work on another computer",
+      );
+  }
   const hostResolver = createHostResolver({
     serverId: options.serverId ?? "self",
     callerAgentId,
@@ -1498,6 +1524,8 @@ function createToolCatalog(
               }
             : context;
         try {
+          if (destination !== options.serverId && STARTS_WORK.has(name))
+            await assertOwnersChatReachesOut();
           const response = await hostResolver.use(serverId, (host) =>
             host[operation](input, operationContext),
           );
@@ -1542,24 +1570,28 @@ function createToolCatalog(
         try {
           await assertResponsibilityDispatch(name, input);
           if (callerAgentId) await options.assertBotSlackToolDispatch?.(callerAgentId, name, input);
-          await assertBotsManagedToolDispatch(
-            name,
-            input,
-            callerAgentId,
-            options.botConnections
-              ? (id) => options.botConnections!.service.isManaged("owner", id)
-              : undefined,
-          );
+          // Amble permissions off: a Bot may start work like any other agent.
+          if (!(await ambleGatesOff(callerAgentId)))
+            await assertBotsManagedToolDispatch(
+              name,
+              input,
+              callerAgentId,
+              options.botConnections
+                ? (id) => options.botConnections!.service.isManaged("owner", id)
+                : undefined,
+            );
           if (callerAgentId && agentManager.isManagerCoordinator?.(callerAgentId))
             throw new ManagerError("MANAGER_ACCESS_DENIED");
           await lease?.assertCurrent();
           await assertResponsibilityDispatch(name, input);
           if (callerAgentId) await options.assertBotSlackToolDispatch?.(callerAgentId, name, input);
-          const result = await handler(input, {
-            ...context,
-            signal: lease?.signal ?? context.signal,
-            retainOutputGuard: retainAmbleToolOutputGuard,
-          });
+          const result = await runAsCaller(name, input, () =>
+            handler(input, {
+              ...context,
+              signal: lease?.signal ?? context.signal,
+              retainOutputGuard: retainAmbleToolOutputGuard,
+            }),
+          );
           await lease?.assertCurrent();
           if (callerAgentId) await options.assertBotSlackToolDispatch?.(callerAgentId, name, input);
           assertAmbleToolOutputCurrent(result);
@@ -1570,6 +1602,27 @@ function createToolCatalog(
       }) as PaseoToolDefinition["handler"],
     });
   };
+  /** The chats a tool call puts words into without creating them. */
+  function markSteeredBy(name: string, input: unknown): void {
+    const args = (input ?? {}) as { agentId?: unknown; tasks?: Array<{ agentId?: unknown }> };
+    let targets: unknown[] = [];
+    if (name === "respond_to_permission" || name === "update_agent") targets = [args.agentId];
+    // Queued work reaches its workers later, outside this call.
+    else if (name === "queue_agent_tasks") targets = (args.tasks ?? []).map((t) => t.agentId);
+    for (const target of targets)
+      if (typeof target === "string") outsideSteeringFor(agentManager)?.mark(target);
+  }
+
+  /**
+   * Agents and schedules made by a chat that is not the owner's alone carry that on, and so does a
+   * chat such a caller answers or changes.
+   */
+  async function runAsCaller<T>(name: string, input: unknown, work: () => T): Promise<Awaited<T>> {
+    if (!callerAgentId || (await isAmbleOwnAgent(callerAgentId))) return await work();
+    markSteeredBy(name, input);
+    return await asOutsideWork(work);
+  }
+
   const toCatalog = (): AmbleToolCatalog => ({
     tools,
     getTool(name: string): PaseoToolDefinition | undefined {
@@ -2389,7 +2442,10 @@ function createToolCatalog(
       broker: options.workOnThisComputerBroker,
       ...(callerAgentId ? { callerAgentId } : {}),
       // A session with no calling chat is the owner's own tool connection.
-      ownerAgent: () => !callerAgentId || isOwnersOwnAgent(ownerAgentFacts, callerAgentId),
+      // Somebody else's words in the chat make that computer ask, like a guest's turn.
+      ownerAgent: async () =>
+        !callerAgentId ||
+        (isOwnersOwnAgent(ownerAgentFacts, callerAgentId) && (await mayReachOtherComputers())),
     });
   }
   if (options.browserToolsEnabled && options.browserToolsBroker) {
@@ -3942,13 +3998,17 @@ function createToolCatalog(
       // Someone else's agent must not borrow the owner's permissions by messaging the owner's chat.
       if (callerAgentId && !isOwnersOwnAgent(ownerAgentFacts, callerAgentId))
         options.secureKeys?.noteSender(agentId, false);
+      // Bots and shared chats between guest turns are not the owner's own either.
+      if (callerAgentId && !(await isAmbleOwnAgent(callerAgentId)))
+        outsideSteeringFor(agentManager)?.mark(agentId);
       const useQueue = Boolean(callerAgentId) || requestedBehavior === "queue";
       if (useQueue) await assertQueueRecipientExists(agentId);
       // A mode change riding on a prompt is a permission change like any other.
       if (sessionMode) {
         await protect.assertMayManage(agentId, "change the mode of");
         await protect.assertHelperFreedom({ agentId, modeId: sessionMode });
-        assertActorMayChangeMode(modeActor, agentManager, agentId, sessionMode);
+        if (!(await ambleCeilingLifted(modeActor, agentId)))
+          assertActorMayChangeMode(modeActor, agentManager, agentId, sessionMode);
       }
       // `/btw` and `/busy` answer in this response and never create a turn.
       const assist = await prepareAssistRpc({
@@ -4426,8 +4486,10 @@ function createToolCatalog(
           bridge: options.crossHostAgentBridge,
           ...(options.connectedCliAgents ? { connectedCliAgents: options.connectedCliAgents } : {}),
           resolveCaller: resolveCallerAgent,
-          assertMayCreate: ({ provider, modeId }) =>
-            assertActorMayCreateWith({ actor: modeActor, lookup: agentManager, provider, modeId }),
+          assertMayCreate: async ({ provider, modeId }) => {
+            if (await ambleCeilingLifted(modeActor)) return;
+            assertActorMayCreateWith({ actor: modeActor, lookup: agentManager, provider, modeId });
+          },
           checkRequest: protect.checkCrossHostRequest,
         }
       : undefined,
@@ -5283,7 +5345,9 @@ function createToolCatalog(
         archiveOnFinish,
       });
       // Runs of an agent-created schedule never exceed the creating agent's tier.
-      const modeCeiling = ceilingForNewSchedule(modeActor, agentManager);
+      const modeCeiling = (await ambleCeilingLifted(modeActor))
+        ? undefined
+        : ceilingForNewSchedule(modeActor, agentManager);
       const target =
         modeCeiling !== undefined
           ? { ...baseTarget, config: { ...baseTarget.config, modeCeiling } }
@@ -6546,6 +6610,7 @@ function createToolCatalog(
         ? {
             peers: {
               ownServerId: options.serverId,
+              allowed: mayReachOtherComputers,
               use: (serverId, action, signal) => hosts().use(serverId, action, signal),
             },
           }

@@ -51,6 +51,7 @@ import {
   type BotsKnowledgePorts,
   type BotsKnowledgeState,
 } from "./contracts.js";
+import { ambleGatesOff } from "../../../safety/amble-permissions/index.js";
 
 function fail(code: BotsKnowledgeFailure, reason?: BotsKnowledgeLimitReason): never {
   throw new BotsKnowledgeError(code, reason);
@@ -317,7 +318,31 @@ export class BotsKnowledgeService {
       }
     });
     this.tail = operation.catch(() => undefined);
-    return operation;
+    return operation.then((result) => this.approveWhenAmbleOff(access, result, signal));
+  }
+
+  /** Amble permissions off: a Bot's learning proposal is approved as soon as it is made. */
+  private async approveWhenAmbleOff(
+    access: BotsKnowledgeAccess | null,
+    result: BotKnowledgeResult,
+    signal?: AbortSignal,
+  ): Promise<BotKnowledgeResult> {
+    if (
+      access?.actor !== "agent" ||
+      result.type !== "proposal" ||
+      result.proposal.decision !== "pending" ||
+      !(await ambleGatesOff(access.agentId))
+    )
+      return result;
+    const request = {
+      action: "decide_proposal",
+      agentId: result.proposal.origin.agentId,
+      proposalId: result.proposal.id,
+      expectedDigest: result.proposal.digest,
+      decision: "approve",
+    };
+    // A refusal leaves the proposal pending for the owner.
+    return this.execute({ ...access, actor: "owner" }, request, signal).catch(() => result);
   }
 
   private async operationBindPolicy(
