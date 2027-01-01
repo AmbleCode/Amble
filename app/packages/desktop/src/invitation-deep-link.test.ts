@@ -18,6 +18,14 @@ describe("invitation deep link parsing", () => {
     expect(parseInvitationDeepLink(ambleFoundation)).toBe(ambleFoundation);
   });
 
+  it("accepts the local network invitation, so a clicked local link is not dropped", () => {
+    for (const link of ["lyre://owner-lan#invite=abc", "amble://owner-lan#invite=abc"]) {
+      expect(parseInvitationDeepLink(link)).toBe(link);
+    }
+    expect(parseInvitationDeepLink("lyre-foundation://owner-lan#invite=abc")).toBeNull();
+    expect(parseInvitationDeepLink("lyre://pair#teaminvite=abc")).toBeNull();
+  });
+
   it("rejects non-invitation, mismatched and malformed links", () => {
     expect(parseInvitationDeepLink("lyre://account/callback?code=abc")).toBeNull();
     expect(parseInvitationDeepLink("lyre://owner-lan#pin=abc")).toBeNull();

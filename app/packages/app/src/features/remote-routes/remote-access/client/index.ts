@@ -121,6 +121,10 @@ const openSavedBrowserChannel = (record: SavedOwnerRoute, captured?: EnrollmentR
 
 const browserClient = createOwnerEnrollmentClient({
   async request(offer, input, maxResponseChars) {
+    // A browser can use a local route a paired computer has, but cannot pair over one. Say so,
+    // instead of reporting the missing saved pairing as damage.
+    if ("kind" in offer && (input as { type?: unknown } | null)?.type === "lyre.owner.enroll")
+      throw new Error("OWNER_NATIVE_CLIENT_REQUIRED");
     if (
       input &&
       typeof input === "object" &&
