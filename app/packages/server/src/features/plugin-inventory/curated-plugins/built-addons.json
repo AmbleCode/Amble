@@ -856,9 +856,9 @@
     "demoUnavailable": "No demo available yet",
     "id": "craft-anything",
     "name": "Amble Craft Anything",
-    "version": "0.2.11",
+    "version": "0.2.12",
     "directory": "extensions/craft-anything",
-    "releaseTag": "craft-anything-v0.2.11",
+    "releaseTag": "craft-anything-v0.2.12",
     "summary": "Study how a website, app or game works with real inspection tools, then have your connected agent build your own version.",
     "overview": [
       "Study how a website, app or game works, then have your connected agent build your own version. A native Amble panel covers projects, the Study, Build, Check and Ready stages, approvals and questions, pinned builds, game files and the inspection workbench.",
