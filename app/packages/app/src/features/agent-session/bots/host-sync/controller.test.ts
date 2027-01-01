@@ -395,7 +395,7 @@ test("a reset keeps the Bot and drops only its conversation links on this device
   );
   await f.controller.start();
   await expect(f.controller.resetPlan("a")).resolves.toEqual(resetCounts);
-  await f.controller.resetBot("a");
+  await expect(f.controller.resetBot("a")).resolves.toContain("reset");
   const data = f.repository.getSnapshot().data;
   expect(data.dots.map((row) => row.id)).toEqual(["a", "b"]);
   expect(data.chats.map((row) => row.draftId)).toEqual(["b1"]);

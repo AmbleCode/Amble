@@ -294,6 +294,10 @@ export const botSettingsSentenceResources: Record<SupportedLocale, Record<string
     "Connect every computer this Bot is on, and update Amble there, to reset it.":
       "Connect every computer this Bot is on, and update Amble there, to reset it.",
     "The reset didn't finish. Try again.": "The reset didn't finish. Try again.",
+    "Files and pictures you sent in those chats are removed 5 days after they are archived.":
+      "Files and pictures you sent in those chats are removed 5 days after they are archived.",
+    "What was moved aside, including notes, is in {{path}}":
+      "What was moved aside, including notes, is in {{path}}",
     conversation: "conversation",
     conversations: "conversations",
     "copied app memory": "copied app memory",
@@ -602,6 +606,10 @@ export const botSettingsSentenceResources: Record<SupportedLocale, Record<string
     "Connect every computer this Bot is on, and update Amble there, to reset it.":
       "لإعادة ضبطه، صِل كل كمبيوتر يوجد عليه هذا Bot وحدّث Amble عليه.",
     "The reset didn't finish. Try again.": "لم تكتمل إعادة الضبط. حاول مرة أخرى.",
+    "Files and pictures you sent in those chats are removed 5 days after they are archived.":
+      "تُزال الملفات والصور التي أرسلتها في تلك المحادثات بعد 5 أيام من أرشفتها.",
+    "What was moved aside, including notes, is in {{path}}":
+      "ما نُقل جانبًا، بما في ذلك الملاحظات، موجود في {{path}}",
     conversation: "محادثة",
     conversations: "محادثات",
     "copied app memory": "ذاكرة تطبيق منسوخة",
@@ -914,6 +922,10 @@ export const botSettingsSentenceResources: Record<SupportedLocale, Record<string
     "Connect every computer this Bot is on, and update Amble there, to reset it.":
       "Conecta todos los equipos en los que está este Bot y actualiza Amble en ellos para restablecerlo.",
     "The reset didn't finish. Try again.": "El restablecimiento no terminó. Inténtalo de nuevo.",
+    "Files and pictures you sent in those chats are removed 5 days after they are archived.":
+      "Los archivos e imágenes que enviaste en esos chats se eliminan 5 días después de archivarlos.",
+    "What was moved aside, including notes, is in {{path}}":
+      "Lo que se apartó, incluidas las notas, está en {{path}}",
     conversation: "conversación",
     conversations: "conversaciones",
     "copied app memory": "memoria copiada de una app",
@@ -1229,6 +1241,10 @@ export const botSettingsSentenceResources: Record<SupportedLocale, Record<string
     "Connect every computer this Bot is on, and update Amble there, to reset it.":
       "Pour le réinitialiser, connectez chaque ordinateur où se trouve ce Bot et mettez-y Amble à jour.",
     "The reset didn't finish. Try again.": "La réinitialisation n'a pas abouti. Réessayez.",
+    "Files and pictures you sent in those chats are removed 5 days after they are archived.":
+      "Les fichiers et images envoyés dans ces discussions sont supprimés 5 jours après leur archivage.",
+    "What was moved aside, including notes, is in {{path}}":
+      "Ce qui a été mis de côté, notes comprises, se trouve dans {{path}}",
     conversation: "conversation",
     conversations: "conversations",
     "copied app memory": "mémoire d'application copiée",
@@ -1540,6 +1556,10 @@ export const botSettingsSentenceResources: Record<SupportedLocale, Record<string
     "Connect every computer this Bot is on, and update Amble there, to reset it.":
       "リセットするには、このBotがあるすべてのコンピューターを接続し、Ambleを更新してください。",
     "The reset didn't finish. Try again.": "リセットは完了しませんでした。もう一度お試しください。",
+    "Files and pictures you sent in those chats are removed 5 days after they are archived.":
+      "それらのチャットで送信したファイルと画像は、アーカイブの5日後に削除されます。",
+    "What was moved aside, including notes, is in {{path}}":
+      "メモを含め、退避したものは次の場所にあります: {{path}}",
     conversation: "件の会話",
     conversations: "件の会話",
     "copied app memory": "件のコピーしたアプリメモリ",
@@ -1846,6 +1866,10 @@ export const botSettingsSentenceResources: Record<SupportedLocale, Record<string
     "Connect every computer this Bot is on, and update Amble there, to reset it.":
       "재설정하려면 이 Bot이 있는 모든 컴퓨터를 연결하고 Amble을 업데이트하세요.",
     "The reset didn't finish. Try again.": "재설정을 마치지 못했습니다. 다시 시도하세요.",
+    "Files and pictures you sent in those chats are removed 5 days after they are archived.":
+      "해당 채팅에서 보낸 파일과 사진은 보관 후 5일이 지나면 삭제됩니다.",
+    "What was moved aside, including notes, is in {{path}}":
+      "메모를 포함해 따로 옮긴 항목의 위치: {{path}}",
     conversation: "개의 대화",
     conversations: "개의 대화",
     "copied app memory": "개의 복사한 앱 메모리",
@@ -2154,6 +2178,10 @@ export const botSettingsSentenceResources: Record<SupportedLocale, Record<string
     "Connect every computer this Bot is on, and update Amble there, to reset it.":
       "Para redefini-lo, conecte todos os computadores em que este Bot está e atualize o Amble neles.",
     "The reset didn't finish. Try again.": "A redefinição não terminou. Tente novamente.",
+    "Files and pictures you sent in those chats are removed 5 days after they are archived.":
+      "Os arquivos e imagens que você enviou nessas conversas são removidos 5 dias após o arquivamento.",
+    "What was moved aside, including notes, is in {{path}}":
+      "O que foi separado, incluindo as notas, está em {{path}}",
     conversation: "conversa",
     conversations: "conversas",
     "copied app memory": "memória copiada de app",
@@ -2462,6 +2490,10 @@ export const botSettingsSentenceResources: Record<SupportedLocale, Record<string
     "Connect every computer this Bot is on, and update Amble there, to reset it.":
       "Чтобы сбросить Bot, подключите все компьютеры, на которых он есть, и обновите на них Amble.",
     "The reset didn't finish. Try again.": "Сброс не завершён. Повторите попытку.",
+    "Files and pictures you sent in those chats are removed 5 days after they are archived.":
+      "Файлы и изображения, отправленные в этих чатах, удаляются через 5 дней после архивации.",
+    "What was moved aside, including notes, is in {{path}}":
+      "Отложенное, включая заметки, находится в {{path}}",
     conversation: "разговор",
     conversations: "разговоров",
     "copied app memory": "скопированная память приложения",
@@ -2771,6 +2803,10 @@ export const botSettingsSentenceResources: Record<SupportedLocale, Record<string
     "Connect every computer this Bot is on, and update Amble there, to reset it.":
       "Щоб скинути Bot, під’єднайте всі комп’ютери, на яких він є, і оновіть на них Amble.",
     "The reset didn't finish. Try again.": "Скидання не завершено. Спробуйте ще раз.",
+    "Files and pictures you sent in those chats are removed 5 days after they are archived.":
+      "Файли й зображення, надіслані в цих чатах, видаляються через 5 днів після архівації.",
+    "What was moved aside, including notes, is in {{path}}":
+      "Відкладене, зокрема нотатки, міститься в {{path}}",
     conversation: "розмова",
     conversations: "розмов",
     "copied app memory": "скопійована пам’ять застосунку",
@@ -3070,6 +3106,9 @@ export const botSettingsSentenceResources: Record<SupportedLocale, Record<string
     "Connect every computer this Bot is on, and update Amble there, to reset it.":
       "要重置此 Bot，请连接它所在的每台电脑并在其上更新 Amble。",
     "The reset didn't finish. Try again.": "重置未完成。请重试。",
+    "Files and pictures you sent in those chats are removed 5 days after they are archived.":
+      "你在这些对话中发送的文件和图片会在归档 5 天后删除。",
+    "What was moved aside, including notes, is in {{path}}": "移出的内容（包括笔记）位于 {{path}}",
     conversation: "个对话",
     conversations: "个对话",
     "copied app memory": "条复制的应用记忆",

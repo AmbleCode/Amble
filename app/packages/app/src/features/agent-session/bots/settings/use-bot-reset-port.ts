@@ -49,6 +49,21 @@ export async function planBotReset(
   return total;
 }
 
+/** Resets on each computer in turn, reporting its folder as soon as that computer has answered. */
+export async function applyBotReset(
+  botId: string,
+  controllers: readonly HostSyncController[],
+  names: readonly string[],
+  moved: (savedTo: string) => void,
+): Promise<void> {
+  for (const [index, controller] of controllers.entries()) {
+    // A computer without this Bot has nothing to reset.
+    if (!(await controller.resetPlan(botId))) continue;
+    const savedTo = await controller.resetBot(botId);
+    moved(controllers.length > 1 ? `${names[index]}: ${savedTo}` : savedTo);
+  }
+}
+
 export function useBotResetPort(
   botId: string,
   serverIds: readonly string[],
@@ -59,12 +74,16 @@ export function useBotResetPort(
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const [savedTo, setSavedTo] = useState<readonly string[]>([]);
+  const addSavedTo = useCallback((path: string) => setSavedTo((all) => [...all, path]), []);
   const busy = useRef(false);
   useEffect(() => {
     setPlan(null);
     setFailure(null);
     setDone(false);
   }, [botId, key]);
+  // A reset drops chats, which can change the computers listed; where its files went stays shown.
+  useEffect(() => setSavedTo([]), [botId]);
 
   const run = useCallback(
     async (work: (controllers: HostSyncController[]) => Promise<void>) => {
@@ -99,18 +118,20 @@ export function useBotResetPort(
   const reset = useCallback(
     () =>
       void run(async (controllers) => {
-        for (const controller of controllers) {
-          // A computer without this Bot has nothing to reset.
-          if (await controller.resetPlan(botId)) await controller.resetBot(botId);
-        }
+        const { sessions } = useSessionStore.getState();
+        const names = (JSON.parse(key) as string[]).map(
+          (id) => sessions[id]?.serverInfo?.hostname ?? id,
+        );
+        setSavedTo([]);
+        await applyBotReset(botId, controllers, names, addSavedTo);
         setPlan(null);
         setDone(true);
       }),
-    [botId, run],
+    [addSavedTo, botId, key, run],
   );
   const offered = serverIds.length > 0;
   return useMemo(
-    () => (offered ? { plan, pending, failure, done, loadPlan, reset } : undefined),
-    [offered, plan, pending, failure, done, loadPlan, reset],
+    () => (offered ? { plan, pending, failure, done, savedTo, loadPlan, reset } : undefined),
+    [offered, plan, pending, failure, done, savedTo, loadPlan, reset],
   );
 }

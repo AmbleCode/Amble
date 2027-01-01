@@ -26,6 +26,8 @@ export interface BotResetPorts {
   /** Where each reset keeps what it moved aside. */
   directory: string;
   now?(): Date;
+  /** Records why a reset failed on this computer. */
+  warn?(error: unknown, botId: string): void;
   listAgents(): Promise<readonly BotResetAgent[]>;
   /** Stops the run, if any, and archives the conversation. It stays in History. */
   archiveAgent(agentId: string): Promise<void>;
@@ -108,6 +110,9 @@ export function createBotReset(ports: BotResetPorts): BotsResetPort {
   }
 
   return {
+    failed(botId, error) {
+      ports.warn?.(error, botId);
+    },
     async plan(botId, document) {
       return (await read(botId, document)).counts;
     },
