@@ -106,7 +106,9 @@ export function createGrantComputerApplier(computer: ChordsComputerControl): Own
 const SetRuntimePausedInput = z.strictObject({
   paused: z
     .boolean()
-    .describe("true pauses Bots now. false only prepares a resume for the owner to approve."),
+    .describe(
+      "true pauses Bots now. false prepares a resume, which waits for the owner while Amble permissions are on.",
+    ),
 });
 const ApprovalStatusInput = z.strictObject({
   approvalId: z.string().min(1).max(120).describe("Returned by a tool that prepared a change."),
@@ -118,7 +120,9 @@ const BotTargetInput = z.strictObject({
 const SetComputerGrantInput = BotTargetInput.extend({
   enabled: z
     .boolean()
-    .describe("false revokes the bot's computer use now. true only prepares a grant for approval."),
+    .describe(
+      "false revokes the bot's computer use now. true prepares a grant, which waits for the owner while Amble permissions are on.",
+    ),
 });
 
 const SetComputerPolicyInput = BotTargetInput.extend({
@@ -166,7 +170,7 @@ export function registerChordsControlTools(input: {
     {
       title: "Pause or prepare resume of Bots",
       description:
-        "paused:true pauses Bots immediately and stops their active work. paused:false does not resume anything: it prepares a request and returns awaiting_owner_approval with an approvalId. The owner must approve it in Bots settings each time, and it expires after 10 minutes. Poll nothing; check with get_bots_approval when asked. Not available to Bots.",
+        "paused:true pauses Bots immediately and stops their active work. paused:false prepares a resume request and returns awaiting_owner_approval with an approvalId. With Amble permissions on, the owner must approve it in Bots settings each time, and it expires after 10 minutes. With them off it is approved at once. Poll nothing; check the outcome with get_bots_approval. Not available to Bots.",
       inputSchema: SetRuntimePausedInput,
     },
     async (raw) => {
@@ -259,7 +263,7 @@ export function registerChordsControlTools(input: {
     {
       title: "Revoke or prepare a Bot's computer grant",
       description:
-        "enabled:false revokes the bot's browser access immediately. enabled:true grants nothing: it prepares a request and returns awaiting_owner_approval with an approvalId. The owner must approve it in Bots settings each time, and it expires after 10 minutes. Check with get_bots_approval when asked. Not available to Bots.",
+        "enabled:false revokes the bot's browser access immediately. enabled:true prepares a request and returns awaiting_owner_approval with an approvalId. With Amble permissions on, the owner must approve it in Bots settings each time, and it expires after 10 minutes. With them off it is approved at once. Check the outcome with get_bots_approval. Not available to Bots.",
       inputSchema: SetComputerGrantInput,
     },
     async (raw) => {
@@ -323,7 +327,7 @@ export function registerChordsControlTools(input: {
     {
       title: "Set a Bot's computer rules",
       description:
-        "Replace a Bot's computer rules. Rules are ordered {effect, kinds, pattern}; deny wins over allow, and with defaultEffect omitted unmatched actions stay allowed. Patterns are hosts (example.com, *.example.com, example.com:8443, example.com/path/*) or * for everything. Only navigate and interact are enforced on the Bots browser today. Tightening (more deny rules, preview on) applies immediately; anything that loosens it only prepares a request and returns awaiting_owner_approval, which the owner must approve in Bots settings (10 minute expiry). Not available to Bots.",
+        "Replace a Bot's computer rules. Rules are ordered {effect, kinds, pattern}; deny wins over allow, and with defaultEffect omitted unmatched actions stay allowed. Patterns are hosts (example.com, *.example.com, example.com:8443, example.com/path/*) or * for everything. Only navigate and interact are enforced on the Bots browser today. Tightening (more deny rules, preview on) applies immediately; anything that loosens it prepares a request and returns awaiting_owner_approval. With Amble permissions on, the owner must approve it in Bots settings (10 minute expiry); with them off it is approved at once, so check get_bots_approval. Not available to Bots.",
       inputSchema: SetComputerPolicyInput,
     },
     async (raw) => {

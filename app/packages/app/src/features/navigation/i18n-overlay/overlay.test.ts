@@ -231,15 +231,17 @@ import { mergeResources } from "./merge";
 // phoneAudit.invite.notInstalled strings changed, in every locale.
 // Re-pinned after the account removal change (#1162), compared key by key: only
 // settings.providers.instance.removeMessage changed, in every locale.
+// Re-pinned when the Bot memory help said the approval depends on Amble permissions: only
+// helpCenter.articles.memory.steps changed.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "f24abee4276ab235a7f2f85cbb8b0e2fa1d30cd26e074e52cc22333e2ecca35c",
-  en: "ba37c99ec9130f32da5c99d7aac45ffa039d254ec158250ec12b82d17faca025",
-  es: "b39cdf763ceb0dcae593b151110aa99744fbb3036233a8963daebd92839fb41a",
-  fr: "a72c0f3a92512ec197b8b1759891660670c556b75d9729bf69691e524b56e02a",
-  ja: "5e6daa2a2f5e62808eb9cd22853d09e78537e1b7a41ae7de3d7de73461cfa772",
-  ko: "dcfb69995a9478fdedb53aab6f111d7ccbbf610673b6cf5d4423fabcb2f2bd49",
-  "pt-BR": "929d836a746aa9333ea84b97d617bca0e05035fa5f427a1736f9917a8660beeb",
-  ru: "30ef6c4d6a368b14e5187409bcc2ba07b00f74b5a37bb28deb2147713462e2b6",
+  ar: "4bf08f1b9e5b5c68d6497862f6808fa3c67777973035b1f604391857363d5e5b",
+  en: "13686a54b9e52689d06e9903ba9eefe714d4af25258c15cdbed1e937122c25e6",
+  es: "b50240b3e656b611657a8acc68e4cdb2df211126b1ebaa4c08dee56a55c06852",
+  fr: "075f5cd47e9da01ca5e090ed5fdba0a73e791ebc036296103c796f805a208333",
+  ja: "abb7107f626f6861c0e10330e5f4e621fc8e572b6de847a2d56bc4e0aa938259",
+  ko: "15485ea866d5f726cf36fd78a7518bf33fa569046a61cd45f8fd1d56df7366da",
+  "pt-BR": "b09754e8caf89eb3ef3887e01693aa865edd71e2c4aec6f467c4039d7f5032cc",
+  ru: "ab5f35ae75d7b77ddc29d9dee9a2bee8c2d93a10ad7a14adf1ac225fb7544738",
   "zh-CN": "de7e3a0a023fe273fd6d005511336c2a5658ecc07aaae3853789807a8d3d3f41",
   uk: "f4265a16da49871cc9f5166fd429bb680c85d0782919f99cae44c86c55dc3493",
 };
