@@ -4332,7 +4332,7 @@ export const ptBR: TranslationResources = {
       },
       pairDevice: {
         title: "Parear dispositivo",
-        description: "Conecte seu celular a este daemon",
+        description: "Conecte seu celular a este computador",
       },
     },
   },

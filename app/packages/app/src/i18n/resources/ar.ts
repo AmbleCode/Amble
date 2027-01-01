@@ -4337,7 +4337,7 @@ export const ar: TranslationResources = {
       },
       pairDevice: {
         title: "إقران الجهاز",
-        description: "قم بتوصيل هاتفك بهذا البرنامج الخفي",
+        description: "قم بتوصيل هاتفك بهذا الكمبيوتر",
       },
     },
   },

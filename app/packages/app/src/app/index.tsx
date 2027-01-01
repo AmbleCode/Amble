@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Redirect, useLocalSearchParams, usePathname } from "expo-router";
 import { StartupSplashScreen } from "@/screens/startup-splash-screen";
 import { useEarliestOnlineHostServerId, useHostRuntimeBootstrapState } from "@/app/_layout";
@@ -7,6 +7,7 @@ import {
   resolveStartupRoute,
   resolveWorkspaceSelectionStatus,
 } from "@/navigation/host-runtime-bootstrap";
+import { useStartProjects } from "@/features/navigation/start-screen";
 import {
   parseRelayLinkParam,
   readRelayFragment,
@@ -21,6 +22,10 @@ import {
 import { shouldUseDesktopDaemon } from "@/desktop/daemon/desktop-daemon";
 
 const isDesktop = shouldUseDesktopDaemon();
+
+// How long the splash waits for the computers to list their projects. A slow one keeps the
+// usual start page.
+const START_PROJECTS_WAIT_TIMEOUT_MS = 3_000;
 
 export default function Index() {
   const pathname = usePathname();
@@ -38,6 +43,19 @@ export default function Index() {
     workspaceSelectionServerId,
     workspaceSelectionWorkspaceId,
   );
+
+  const startProjects = useStartProjects();
+  const [hasGivenUpOnProjects, setHasGivenUpOnProjects] = useState(false);
+  const isWaitingForProjects =
+    startProjects === "pending" &&
+    hosts.length > 0 &&
+    hostRegistryStatus === "ready" &&
+    bootstrapState.startupBlocker.kind === "none";
+  useEffect(() => {
+    if (!isWaitingForProjects) return;
+    const handle = setTimeout(() => setHasGivenUpOnProjects(true), START_PROJECTS_WAIT_TIMEOUT_MS);
+    return () => clearTimeout(handle);
+  }, [isWaitingForProjects]);
 
   // An invitation is a person's explicit destination: the daemon and CLI pairing QR put the
   // offer at the origin root, so a link can first reach this route. Resolve it before the host
@@ -65,6 +83,7 @@ export default function Index() {
     isWorkspaceSelectionLoaded,
     isWaitingForHost: bootstrapState.isWaitingForHost,
     isWaitingForSetup: bootstrapState.isWaitingForSetup,
+    startProjects: hasGivenUpOnProjects ? "other" : startProjects,
   });
 
   const splash = <StartupSplashScreen bootstrapState={isDesktop ? bootstrapState : undefined} />;

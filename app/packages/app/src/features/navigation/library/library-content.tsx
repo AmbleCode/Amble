@@ -89,6 +89,8 @@ export interface LibraryContentProps {
   chatComposer?: ReactNode;
   /** Expand the retained embedded editor while preserving Library state. */
   chatComposerFullscreen?: boolean;
+  /** Shown instead of the empty list and setup shortcuts while there are no projects. */
+  startTiles?: ReactNode;
   /** Existing platform-specific options that do not require a connected computer. */
   noComputerActions?: ReactNode;
   onSetupProviders: () => void;
@@ -283,6 +285,7 @@ export function LibraryContent({
   onCreateProject,
   chatComposer,
   chatComposerFullscreen = false,
+  startTiles,
   noComputerActions,
   onSetupProviders,
   onPairDevice,
@@ -358,23 +361,25 @@ export function LibraryContent({
         </View>
         <View style={layout.content}>
           <View style={layout.siblings}>
-            <LibraryBody
-              isCompact={isCompact}
-              projects={projects}
-              totalProjectCount={totalProjectCount}
-              filter={filter}
-              isLoading={isLoading}
-              hasHosts={hasHosts}
-              onAddComputer={onAddComputer}
-              iconDataByViewKey={iconDataByViewKey}
-              hostNamesByServerId={hostNamesByServerId}
-              onCreateProject={onCreateProject}
-              noComputerActions={noComputerActions}
-              onOpenProject={onOpenProject}
-              onOpenProjectDetails={onOpenProjectDetails}
-              onRefresh={onRefresh}
-              renderProjectActions={renderProjectActions}
-            />
+            {startTiles ?? (
+              <LibraryBody
+                isCompact={isCompact}
+                projects={projects}
+                totalProjectCount={totalProjectCount}
+                filter={filter}
+                isLoading={isLoading}
+                hasHosts={hasHosts}
+                onAddComputer={onAddComputer}
+                iconDataByViewKey={iconDataByViewKey}
+                hostNamesByServerId={hostNamesByServerId}
+                onCreateProject={onCreateProject}
+                noComputerActions={noComputerActions}
+                onOpenProject={onOpenProject}
+                onOpenProjectDetails={onOpenProjectDetails}
+                onRefresh={onRefresh}
+                renderProjectActions={renderProjectActions}
+              />
+            )}
           </View>
           <LibraryConversation composer={chatComposer} fullscreen={chatComposerFullscreen} />
           <View style={layout.siblings}>
@@ -383,7 +388,7 @@ export function LibraryContent({
             the app-only viewer route, never a workspace. */}
             <SharedWithYouSection />
 
-            {hasHosts ? (
+            {hasHosts && !startTiles ? (
               <SetupShortcuts
                 isCompact={isCompact}
                 showAddProject={totalProjectCount > 0}

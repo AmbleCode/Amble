@@ -3123,7 +3123,7 @@ export const ruLocalePorted = {
       },
       pairDevice: {
         title: "Подключить устройство",
-        description: "Подключите свой телефон к этому демону",
+        description: "Подключите свой телефон к этому компьютеру",
       },
     },
   },

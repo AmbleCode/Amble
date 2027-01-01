@@ -4427,7 +4427,7 @@ export const fr: TranslationResources = {
       },
       pairDevice: {
         title: "Associer un appareil",
-        description: "Connectez votre téléphone à ce daemon",
+        description: "Connectez votre téléphone à cet ordinateur",
       },
     },
   },

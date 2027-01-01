@@ -4453,7 +4453,7 @@ export const en = {
       },
       pairDevice: {
         title: "Pair device",
-        description: "Connect your phone to this daemon",
+        description: "Connect your phone to this computer",
       },
     },
   },

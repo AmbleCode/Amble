@@ -4361,7 +4361,7 @@ export const ko: TranslationResources = {
       },
       pairDevice: {
         title: "기기 페어링",
-        description: "휴대폰을 이 데몬에 연결합니다",
+        description: "휴대폰을 이 컴퓨터에 연결합니다",
       },
     },
   },
