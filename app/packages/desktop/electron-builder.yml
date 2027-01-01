@@ -360,6 +360,9 @@ win:
       to: bin/paseo.cmd
     - from: bin/amble.cmd
       to: bin/amble.cmd
+    # The tray and window icon are read from resources; without it there is no tray icon.
+    - from: assets/icon.ico
+      to: icon.ico
   target:
     - target: nsis
       arch:
