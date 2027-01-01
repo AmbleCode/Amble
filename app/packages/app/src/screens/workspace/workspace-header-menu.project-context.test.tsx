@@ -1,9 +1,9 @@
 /** @vitest-environment jsdom */
 import React, { type ReactNode } from "react";
-import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { cleanup, screen } from "@testing-library/react";
 import { renderWithRegistries as render } from "@/core-actions/render-with-registries";
 import { afterEach, expect, it, vi } from "vitest";
-import { WorkspaceHeaderMenuDesktop, WorkspaceHeaderMenuMobile } from "./workspace-header-menu";
+import { WorkspaceHeaderMenuDesktop } from "./workspace-header-menu";
 
 const Passthrough = vi.hoisted(
   () =>
@@ -110,41 +110,4 @@ it("offers no Review result, Project context, Workspace tools or Publish entry",
   expect(screen.queryByTestId("workspace-header-project-context")).toBeNull();
   expect(screen.queryByTestId("workspace-header-workspace-tools")).toBeNull();
   expect(screen.queryByTestId("workspace-header-publish")).toBeNull();
-});
-
-it("offers Previews only when the workspace hands it an opener", () => {
-  const onOpenPreviews = vi.fn();
-  const props = {
-    workspace: { serverId: "host", workspaceId: "workspace", key: "host:workspace" },
-  } as unknown as React.ComponentProps<typeof WorkspaceHeaderMenuDesktop>;
-  const view = render(<WorkspaceHeaderMenuDesktop {...props} />);
-  expect(screen.queryByTestId("workspace-header-previews")).toBeNull();
-  view.rerender(<WorkspaceHeaderMenuDesktop {...props} onOpenPreviews={onOpenPreviews} />);
-  fireEvent.click(screen.getByTestId("workspace-header-previews"));
-  expect(onOpenPreviews).toHaveBeenCalledOnce();
-});
-
-it("offers Previews in the phone header menu when the workspace has scripts", () => {
-  const onOpenPreviews = vi.fn();
-  const props = {
-    workspace: { serverId: "host", workspaceId: "workspace", key: "host:workspace" },
-    workspaceDirectory: null,
-    scripts: {},
-    showCreateBrowserTab: false,
-    createTerminalDisabled: false,
-    onCreateTerminalWithProfile: () => {},
-    onCreateBrowser: () => {},
-    currentBranchName: null,
-    showWorkspaceSetup: false,
-    importAgentDisabled: false,
-    copyPathDisabled: false,
-    onOpenImportSheet: () => {},
-    onOpenCopyWorkspacePath: () => {},
-    onOpenCopyBranchName: () => {},
-    onOpenSetupTab: () => {},
-    onOpenPreviews,
-  } as unknown as React.ComponentProps<typeof WorkspaceHeaderMenuMobile>;
-  render(<WorkspaceHeaderMenuMobile {...props} />);
-  fireEvent.click(screen.getByTestId("workspace-header-previews"));
-  expect(onOpenPreviews).toHaveBeenCalledOnce();
 });

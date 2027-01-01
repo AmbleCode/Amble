@@ -31,6 +31,8 @@ interface TestAmbleDaemonOptions {
   hostnames?: PaseoDaemonConfig["hostnames"];
   listen?: string;
   listenPort?: number;
+  /** Listen only on this pipe or Unix socket, as a desktop-managed host does; `port` is then 0. */
+  listenPath?: string;
   getTailscaleNetwork?: () => TailscaleNetwork;
   /** Tests that exercise the shared listener mechanics opt in; production stays main-only. */
   logger?: Parameters<typeof createPaseoDaemon>[1];
@@ -151,7 +153,7 @@ export async function createTestPaseoDaemon(
     try {
       await startDaemonWithTimeout(daemon, TEST_DAEMON_START_TIMEOUT_MS);
       const listenTarget = daemon.getListenTarget();
-      if (!listenTarget || listenTarget.type !== "tcp") {
+      if (!listenTarget || (listenTarget.type !== "tcp" && !options.listenPath)) {
         throw new Error("Test daemon did not expose a bound TCP listen target");
       }
 
@@ -170,7 +172,7 @@ export async function createTestPaseoDaemon(
         ownerMcpAuthorization: `Bearer ${agentMcpAuthToken}`,
         config,
         daemon,
-        port: listenTarget.port,
+        port: listenTarget.type === "tcp" ? listenTarget.port : 0,
         ownerEndpoint: daemon.getOwnerEndpoint(),
         paseoHome,
         workDir,
@@ -228,7 +230,7 @@ async function prepareTestDaemonConfig(
   const listenHost = options.listen ?? "127.0.0.1";
   const listenPort = options.listenPort ?? 0;
   const config: PaseoDaemonConfig = {
-    listen: `${listenHost}:${listenPort}`,
+    listen: options.listenPath ?? `${listenHost}:${listenPort}`,
     paseoHome,
     daemonVersion: options.daemonVersion,
     foundationVersion: options.foundationVersion,

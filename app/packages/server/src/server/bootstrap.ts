@@ -73,6 +73,7 @@ import {
   createExternalConnectorWellKnownRoutes,
   isPublicConnectorRequest,
 } from "../features/agent-session/bots/external-connector/http.js";
+import { createConnectorLocalAccess } from "../features/agent-session/bots/external-connector/local-listener.js";
 import {
   ExternalConnectorService,
   type ExternalConnectorService as ExternalConnectorServiceType,
@@ -3457,6 +3458,11 @@ async function assembleAmbleDaemon({
   externalBotsService = new ExternalConnectorService({
     directory: path.join(config.paseoHome, "external-bots"),
     logger,
+    localAccess: createConnectorLocalAccess({
+      service: () => externalBotsService,
+      getDaemonAddress: () => (boundListenTarget?.type === "tcp" ? boundListenTarget : null),
+      logger,
+    }),
     onQuestion: (question) =>
       logger.info(
         { questionId: question.id, botId: question.botId },

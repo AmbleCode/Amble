@@ -50,6 +50,7 @@ import { ConnectedDevicesView } from "@/devices";
 import { useActiveRefusalHost } from "@/hosts/host-refusal-sheet-state";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useIsLocalDaemon, useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
+import { replaceLocalAddresses } from "@/hosts/local-address";
 import { describeActiveConnection, type HostConnectionDisplay } from "@/hosts/connection-display";
 import { HostWakeSection } from "./host-wake-section";
 import { PublicLinkMigrationNotice } from "@/features/remote-routes/public-links";
@@ -238,6 +239,7 @@ function HostStatusBadges({ serverId }: { serverId: string }) {
 }
 
 export function HostConnectionError({ serverId }: { serverId: string }) {
+  const { t } = useTranslation();
   const isFocused = useIsFocused();
   useActiveRefusalHost(serverId, isFocused);
   const snapshot = useHostRuntimeSnapshot(serverId);
@@ -264,7 +266,9 @@ export function HostConnectionError({ serverId }: { serverId: string }) {
       <InlineAlert
         size="sm"
         variant="error"
-        title={connectionError}
+        title={replaceLocalAddresses(connectionError, (kind) =>
+          t(`settings.host.connectionKinds.${kind}`),
+        )}
         testID="host-connection-error"
       />
     </View>

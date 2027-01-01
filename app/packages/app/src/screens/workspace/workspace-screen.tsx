@@ -8,7 +8,6 @@ import {
   openStudioPreview,
   useExplorerSidebarSide,
 } from "@/features/app-development/app-preview";
-import { useWorkspacePreviewPicker } from "./use-workspace-preview-picker";
 import { createNativePreviewTabTarget } from "@/features/app-development/app-preview/native/index";
 import { useTerminalAutoOpenFilter } from "@/features/navigation/detached-window-tabs";
 import { useGithubPanelAvailability } from "@/git/repository-panel";
@@ -673,7 +672,6 @@ interface WorkspaceHeaderTitleBarProps {
   copyPathDisabled: boolean;
   onOpenImportSheet: () => void;
   onOpenProjectContext?: () => void;
-  onOpenPreviews?: () => void;
   onCopyWorkspacePath: () => void;
   onCopyBranchName: () => void;
   onOpenSetupTab: () => void;
@@ -691,7 +689,6 @@ function WorkspaceHeaderTitleBar({
   copyPathDisabled,
   onOpenImportSheet,
   onOpenProjectContext,
-  onOpenPreviews,
   onCopyWorkspacePath,
   onCopyBranchName,
   onOpenSetupTab,
@@ -749,7 +746,6 @@ function WorkspaceHeaderTitleBar({
             copyPathDisabled={copyPathDisabled}
             onOpenImportSheet={onOpenImportSheet}
             onOpenProjectContext={onOpenProjectContext}
-            onOpenPreviews={onOpenPreviews}
             onCopyWorkspacePath={onCopyWorkspacePath}
             onCopyBranchName={onCopyBranchName}
             onOpenSetupTab={onOpenSetupTab}
@@ -3281,13 +3277,6 @@ function WorkspaceScreenContent({
     side: explorerSide,
     onToggle: handleToggleExplorerSidebar,
   });
-  const previewPicker = useWorkspacePreviewPicker({
-    serverId: normalizedServerId,
-    workspaceId: normalizedWorkspaceId,
-    active: isRouteFocused,
-    scriptCount: workspaceScripts.length,
-    onServiceStarted: handleScriptTerminalStarted,
-  });
   const headerRight = useMemo(
     () => (
       <View
@@ -3408,7 +3397,6 @@ function WorkspaceScreenContent({
                 copyPathDisabled={!workspaceDirectory}
                 onOpenImportSheet={openImportSheet}
                 onOpenProjectContext={workspaceDirectory ? openProjectContext : undefined}
-                onOpenPreviews={previewPicker.open}
                 onCopyWorkspacePath={handleCopyWorkspacePath}
                 onCopyBranchName={handleCopyBranchName}
                 onOpenSetupTab={handleOpenSetupTab}
@@ -3419,7 +3407,6 @@ function WorkspaceScreenContent({
         />
       ) : null,
     [
-      previewPicker.open,
       canOpenImportSheet,
       currentBranchName,
       handleCopyBranchName,
@@ -3544,7 +3531,6 @@ function WorkspaceScreenContent({
             onCreateBrowser={handleCreateBrowserTab}
             onOpenImportSheet={openImportSheet}
             onOpenProjectContext={workspaceDirectory ? openProjectContext : undefined}
-            onOpenPreviews={previewPicker.open}
             onOpenShareApp={openShareApp}
             onCopyWorkspacePath={handleCopyWorkspacePath}
             onCopyBranchName={handleCopyBranchName}
@@ -3580,7 +3566,6 @@ function WorkspaceScreenContent({
       openImportSheet,
       openProjectContext,
       openShareApp,
-      previewPicker.open,
       showCreateBrowserTab,
       showWorkspaceSetup,
       workspaceDirectory,
@@ -3994,7 +3979,6 @@ function WorkspaceScreenContent({
           excerptTargetAgentId={focusedPaneAgentId}
         />
         {contextToolsSheets}
-        {previewPicker.sheet}
         {isMobile ? shareApp.sheet : null}
         {headerShare.sheet}
         {mobileWorkspaceTools}

@@ -3740,6 +3740,12 @@ export const ko: TranslationResources = {
         ssh: "SSH",
         direct: "직접 연결",
         routed: "경유",
+        localOwner: "로컬 소유자 링크",
+        localApp: "로컬 앱 링크",
+      },
+      connectionHints: {
+        localOwner: "내 사용자 계정 전용",
+        localApp: "Amble 기본 로컬 연결",
       },
       connections: {
         title: "연결",

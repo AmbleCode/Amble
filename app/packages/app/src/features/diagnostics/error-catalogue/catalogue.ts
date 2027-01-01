@@ -1,6 +1,8 @@
 import { describeConnectionFailure } from "@/utils/connection-failure";
 import { diagnosticCodeFor } from "@/utils/diagnostic-codes";
-import type { ErrorAction, ErrorSeverity } from "./types";
+
+export type ErrorSeverity = "info" | "warning" | "error" | "fatal";
+export type ErrorAction = "retry" | "regrant" | "restart" | "copy";
 
 export interface ErrorCatalogueEntry {
   severity: ErrorSeverity;
@@ -21,7 +23,7 @@ const RESTART_COPY: readonly ErrorAction[] = ["restart", "copy"];
 const RESTART_RETRY_COPY: readonly ErrorAction[] = ["retry", "restart", "copy"];
 const COPY_ONLY: readonly ErrorAction[] = ["copy"];
 
-export const ERROR_HISTORY_FALLBACK_MESSAGE =
+export const ERROR_CATALOGUE_FALLBACK_MESSAGE =
   "Something went wrong. Review the details in Diagnostics, then try again.";
 
 const TRANSPORT_CODES = [
@@ -66,7 +68,7 @@ const TRANSPORT_CODES = [
   "CONNECTION_FAILED",
 ] as const;
 
-export const ERROR_HISTORY_NETWORK_CODES = [
+export const ERROR_CATALOGUE_NETWORK_CODES = [
   "NET_CONNECTION_INTERRUPTED",
   "NET_DESKTOP_OFFLINE",
   "NET_DISCOVERY_BLOCKED",
@@ -74,7 +76,7 @@ export const ERROR_HISTORY_NETWORK_CODES = [
   "NET_TLS_FINGERPRINT_MISMATCH",
 ] as const;
 
-export const ERROR_HISTORY_PAIRING_CODES = [
+export const ERROR_CATALOGUE_PAIRING_CODES = [
   "PAIR_DEVICE_FAILED",
   "PAIR_DEVICE_HOST_REQUIRED",
   "PAIR_DEVICE_HOST_UNAVAILABLE",
@@ -92,7 +94,7 @@ export const ERROR_HISTORY_PAIRING_CODES = [
   "PAIRING_RUNTIME_UPDATE_REQUIRED",
 ] as const;
 
-export const ERROR_HISTORY_OWNER_TRANSPORT_CODES = [
+export const ERROR_CATALOGUE_OWNER_TRANSPORT_CODES = [
   "OWNER_TRANSPORT_CLOSED",
   "OWNER_TRANSPORT_FAILED",
   "OWNER_TRANSPORT_UNAVAILABLE",
@@ -323,14 +325,14 @@ function buildCatalogue(): Record<string, ErrorCatalogueEntry> {
       allowedActions: actionsForTransport(failure.code),
     };
   }
-  for (const code of [...ERROR_HISTORY_NETWORK_CODES, ...ERROR_HISTORY_OWNER_TRANSPORT_CODES]) {
+  for (const code of [...ERROR_CATALOGUE_NETWORK_CODES, ...ERROR_CATALOGUE_OWNER_TRANSPORT_CODES]) {
     catalogue[code] = {
       severity: severityForTransport(code),
       userMessage: networkMessage(code),
       allowedActions: RETRY_COPY,
     };
   }
-  for (const code of ERROR_HISTORY_PAIRING_CODES) {
+  for (const code of ERROR_CATALOGUE_PAIRING_CODES) {
     catalogue[code] = {
       severity: severityForTransport(code),
       userMessage: pairingMessage(code),
@@ -340,16 +342,15 @@ function buildCatalogue(): Record<string, ErrorCatalogueEntry> {
   return catalogue;
 }
 
-export const ERROR_HISTORY_CATALOGUE: Readonly<Record<string, ErrorCatalogueEntry>> =
-  buildCatalogue();
+export const ERROR_CATALOGUE: Readonly<Record<string, ErrorCatalogueEntry>> = buildCatalogue();
 
-export const ERROR_HISTORY_CODES: readonly string[] = Object.freeze(
-  Object.keys(ERROR_HISTORY_CATALOGUE).sort(),
+export const ERROR_CATALOGUE_CODES: readonly string[] = Object.freeze(
+  Object.keys(ERROR_CATALOGUE).sort(),
 );
 
 export function describeErrorCode(rawCode: string): DescribedErrorCode {
   const normalized = diagnosticCodeFor((rawCode ?? "").trim());
-  const entry = ERROR_HISTORY_CATALOGUE[normalized];
+  const entry = ERROR_CATALOGUE[normalized];
   if (entry) {
     return {
       code: normalized,
@@ -370,7 +371,7 @@ export function describeErrorCode(rawCode: string): DescribedErrorCode {
   return {
     code: normalized || "UNKNOWN_ERROR",
     severity: "error",
-    userMessage: ERROR_HISTORY_FALLBACK_MESSAGE,
+    userMessage: ERROR_CATALOGUE_FALLBACK_MESSAGE,
     allowedActions: COPY_ONLY,
   };
 }
