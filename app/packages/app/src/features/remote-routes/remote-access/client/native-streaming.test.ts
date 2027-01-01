@@ -50,6 +50,11 @@ const channel = () => ({
   message: vi.fn(() => vi.fn()),
   closed: vi.fn(() => vi.fn()),
 });
+// Compiled once here, outside any test's time limit. A cold import that outlives the limit leaves
+// its test running, and that attempt then dials during the next one.
+await import("./transport.native");
+await import("./native-discovery");
+
 function emit(hosts: unknown) {
   expect(fixture.listeners.size).toBe(1);
   for (const listener of fixture.listeners) listener({ hosts });

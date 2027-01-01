@@ -223,19 +223,23 @@ import { mergeResources } from "./merge";
 // GitHub panel are excluded below. Only the built-in tools strings changed.
 // Merged with the current release: the only difference from its tree is again the seven connector
 // tunnel strings in hostedConnector.
-// Merged with #1120: the only change is browserPressGuard, 31 strings added and 2 reworded in
-// every locale for the Amble permissions control.
+// Re-pinned 2027-01-01 for all ten locales, compared key by key with the tree of the previous pins.
+// Merged since then without a re-pin: the browserPressGuard strings (two hints reworded) and
+// deviceList.connect.ways and waysOff. Connector tunnels: Cloudflare is greyed out, so
+// hostedConnector.cloudflareNeeds gave way to cloudflareOff, and localOnly was added.
+// Re-pinned after the pairing message fixes, compared key by key: only the two
+// phoneAudit.invite.notInstalled strings changed, in every locale.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "e2b5ec14b1acbdfa06c7b1d52a098b60cd2110994bc7ea795fffb56942ed4b77",
-  en: "0a2f6123e847acd51a8846c32efe090621e6d781ebd74846cfb4d6045b9fca90",
-  es: "6b0678c179cb92bb5f3dc56e4a75b4c694655a2aa1b541a78eed4f9ec550dbc7",
-  fr: "5fdfb220561915bf02ab9430cb1b02203161bf242d2b18ac258db9d7bd087d40",
-  ja: "89cee664cd9bc72bbd562402f9c501a20f548539f653355ce8e4b46302201e41",
-  ko: "8460ee9daec31ad5aabfef6a934a2df03a2b456e8b61a97130aab79e8efbbd66",
-  "pt-BR": "a624edec006bc3d2eef27ccf994e03ab371741f44277318707a43c7a944b2212",
-  ru: "c761e4cabced178e4345aa42cd603f7d62d12fe1eb74fc83cb564d5ff1a8f5c7",
-  "zh-CN": "b88b5f4d421504af360a6f393d869ff9e47a7b7f9917a7aacd565c02120db160",
-  uk: "8b2974b882db1ade96ea85a2c582158075456e99154b2cbcd299898cf61917be",
+  ar: "047bec7218e6761b387cdf86cc689e6df84b95466411432b62af3158323b56b0",
+  en: "5da2abc9486661edc6b067341840f653d8c776e1fae02ceb1170505be4ec9abb",
+  es: "1bdc67d513222843ebc9cd5b52ddc82cc2470cc9d25d10d2d04311af33c7ab40",
+  fr: "e81777b4f5c99cab8b04d19b7ff4aaec5ca18f2e456f9dfc0f8c6d0f2f5f9ef8",
+  ja: "a272c2106f33b114f09f8ae1fda97b65762936ff08a8e8666c96b946454cdd78",
+  ko: "2fa4b6263d7b805992260680ec399e3a8a6422cc60eb145234dc66a6237c7733",
+  "pt-BR": "22ef2779d90e9badd1bfe91081ed38a31fe163f79a18ae9cba18a8df519ec3c5",
+  ru: "43f64c8bbeba1a3b7c72ccfa89196e463d849caecd3eb0692ab9198e47ea2225",
+  "zh-CN": "5ae6a1a7fc47a193aa2b3a893a444ce04a6fa6137eb3fe7633a3eabb9d14ddc7",
+  uk: "c7d4565c22d6b0930f59c312fa4e11b3175bfb7a1544eef93b85ebcc474e1ff3",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
