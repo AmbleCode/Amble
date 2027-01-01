@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
@@ -98,5 +98,34 @@ describe("renameEarlierProjectNames", () => {
 
     expect(await read("paseo.json")).toBe("{}");
     expect(logger.warn).toHaveBeenCalled();
+  });
+});
+
+describe("what renaming must never do", () => {
+  test("leaves the home folder alone however it is spelled", async () => {
+    await put(".paseo/config.json", "{}");
+    const linked = `${root}-linked`;
+    await symlink(root, linked, process.platform === "win32" ? "junction" : "dir");
+    const spellings = [linked];
+    if (process.platform !== "linux") spellings.push(root.toUpperCase());
+    for (const userHome of spellings) {
+      expect(await renameEarlierProjectNames(root, { logger, userHome })).toEqual([]);
+    }
+    expect(has(".paseo/config.json")).toBe(true);
+    await rm(linked, { force: true, recursive: true });
+  });
+
+  test("keeps files deep inside a folder ignored, and files written later", async () => {
+    await put(".gitignore", ".lyre/store/*.json\n");
+    await put(".lyre/store/token.json", "secret");
+    await put(".lyre/notes.md");
+
+    await run();
+
+    await put(".amble/store/later.json", "secret");
+    const untracked = git("ls-files", "--others", "--exclude-standard");
+    expect(untracked).not.toContain("token.json");
+    expect(untracked).not.toContain("later.json");
+    expect(untracked).toContain(".amble/notes.md");
   });
 });

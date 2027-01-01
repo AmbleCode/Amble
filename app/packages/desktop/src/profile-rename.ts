@@ -17,9 +17,12 @@ import {
   mkdirSync,
   openSync,
   readdirSync,
+  readlinkSync,
   readSync,
   renameSync,
   rmSync,
+  statSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
@@ -28,7 +31,8 @@ export const PROFILE_MIGRATION_RECORD = "amble-migration.json";
 
 const STAGING_SUFFIX = ".migrating-";
 
-// Rebuilt on demand, or meaningful only to the process that wrote them.
+// Rebuilt on demand, or meaningful only to the process that wrote them. Skipped only where
+// Chromium puts them: an extension may keep a person's files in a folder with such a name.
 const NOT_COPIED =
   /^(Cache|Code Cache|GPUCache|GrShaderCache|ShaderCache|DawnGraphiteCache|DawnWebGPUCache|Crashpad|logs|blob_storage|real-browser-profile|lockfile|Singleton(Lock|Cookie|Socket))$/;
 
@@ -56,15 +60,33 @@ function fileDigest(file: string): string {
   return hash.digest("hex");
 }
 
-function copyVerified(source: string, target: string, onFile: (file: string) => void): number {
+/** The profile itself, or one of the browser profiles under `Partitions`. */
+function holdsChromiumFolders(relative: string): boolean {
+  return /^(Partitions[\\/][^\\/]+)?$/.test(relative);
+}
+
+function copyVerified(
+  source: string,
+  target: string,
+  onFile: (file: string) => void,
+  relative = "",
+): number {
   mkdirSync(target, { recursive: true });
   let files = 0;
   for (const entry of readdirSync(source, { withFileTypes: true })) {
-    if (NOT_COPIED.test(entry.name)) continue;
+    if (holdsChromiumFolders(relative) && NOT_COPIED.test(entry.name)) continue;
     const from = path.join(source, entry.name);
     const to = path.join(target, entry.name);
     if (entry.isDirectory()) {
-      files += copyVerified(from, to, onFile);
+      files += copyVerified(from, to, onFile, path.join(relative, entry.name));
+    } else if (entry.isSymbolicLink()) {
+      // Bundled applications are full of relative links, which point within the copy.
+      const destination = readlinkSync(from);
+      symlinkSync(
+        destination,
+        to,
+        statSync(from, { throwIfNoEntry: false })?.isDirectory() ? "junction" : "file",
+      );
     } else if (entry.isFile()) {
       copyFileSync(from, to);
       onFile(to);

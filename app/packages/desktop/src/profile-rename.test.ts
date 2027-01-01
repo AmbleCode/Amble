@@ -78,6 +78,15 @@ describe("desktop profile move", () => {
     expect(existsSync(target)).toBe(false);
   });
 
+  test("copies a person's folder that only shares a cache's name", () => {
+    signedInProfile();
+    write(previous, "extensions/vscodium/data/logs/notes", "mine");
+    expect(moveDesktopProfile(previous, target)).toMatchObject({ outcome: "migrated" });
+    expect(readFileSync(path.join(target, "extensions/vscodium/data/logs/notes"), "utf8")).toBe(
+      "mine",
+    );
+  });
+
   test("does not replace a folder it did not make", () => {
     signedInProfile();
     write(target, "other", "x");
