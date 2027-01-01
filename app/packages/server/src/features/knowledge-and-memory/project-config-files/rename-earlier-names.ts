@@ -31,6 +31,20 @@ const FOLDER_RENAMES = [
 ] as const;
 // The Hub reads its resources by their `.paseo/` path, so that folder stays until it reads both.
 const HUB_RESOURCES = ["hub.yml", "hub.toml", "triggers", "workflows"];
+// A folder holding any of these is, or was, a computer's data home, whatever it is called: a
+// custom AMBLE_HOME, or another Amble or Paseo install's, can sit inside an opened folder.
+const DATA_HOME_FILES = new Set([
+  "daemon-keypair.json",
+  "server-id",
+  "local-credential",
+  "hub-relationship.json",
+  "lyre.pid",
+  "amble.pid",
+  "paseo.pid",
+  "amble-migration.json",
+]);
+// A home can also sit a few folders down, as in `<project>/.paseo/dev/home`.
+const DATA_HOME_DEPTH = 3;
 
 export interface ProjectRename {
   from: string;
@@ -113,6 +127,7 @@ async function renameFolder(root: string, from: string, to: string): Promise<Pro
   const source = path.join(root, from);
   const target = path.join(root, to);
   if ((await kind(source)) !== "folder") return [];
+  if ((await holdsDataHome(source)) || (await holdsDataHome(target))) return [];
   if (from === ".paseo") {
     for (const name of HUB_RESOURCES) {
       if (await kind(path.join(source, name))) return [];
@@ -136,6 +151,19 @@ async function renameFolder(root: string, from: string, to: string): Promise<Pro
   }
   await rmdir(source).catch(() => {});
   return moved;
+}
+
+/** Whether moving `folder` would move a data home: itself, or one below it. */
+async function holdsDataHome(folder: string, depth = DATA_HOME_DEPTH): Promise<boolean> {
+  if ((await kind(folder)) !== "folder") return false;
+  const entries = await readdir(folder, { withFileTypes: true });
+  if (entries.some((entry) => DATA_HOME_FILES.has(entry.name))) return true;
+  if (depth === 0) return false;
+  for (const entry of entries) {
+    if (entry.isDirectory() && (await holdsDataHome(path.join(folder, entry.name), depth - 1)))
+      return true;
+  }
+  return false;
 }
 
 /** Which of these paths git ignores. */

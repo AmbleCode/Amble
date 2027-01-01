@@ -102,6 +102,43 @@ describe("renameEarlierProjectNames", () => {
 });
 
 describe("what renaming must never do", () => {
+  // A data home can sit inside a project, as with AMBLE_HOME=<project>/.paseo. Renaming it takes
+  // the running computer's keypair, chats and Hub connection with it.
+  test.each([
+    [".paseo", "daemon-keypair.json"],
+    [".paseo", "server-id"],
+    [".lyre", "daemon-keypair.json"],
+    [".paseo", "local-credential"],
+    [".paseo", "hub-relationship.json"],
+    [".paseo", "paseo.pid"],
+    [".lyre", "lyre.pid"],
+  ])("leaves a data home at %s holding %s where it is", async (folder, marker) => {
+    await put(`${folder}/${marker}`);
+    await put(`${folder}/config.json`);
+
+    expect(await run()).toEqual([]);
+    expect(has(`${folder}/${marker}`)).toBe(true);
+    expect(has(".amble")).toBe(false);
+  });
+
+  test("leaves a folder with a data home further down where it is", async () => {
+    await put(".paseo/dev/home/server-id");
+    await put(".paseo/plans/next.md");
+
+    expect(await run()).toEqual([]);
+    expect(has(".paseo/dev/home/server-id")).toBe(true);
+    expect(has(".amble")).toBe(false);
+  });
+
+  test("does not move project files into a data home", async () => {
+    await put(".amble/server-id");
+    await put(".paseo/plans/next.md");
+
+    expect(await run()).toEqual([]);
+    expect(has(".paseo/plans/next.md")).toBe(true);
+    expect(has(".amble/plans")).toBe(false);
+  });
+
   test("leaves the home folder alone however it is spelled", async () => {
     await put(".paseo/config.json", "{}");
     const linked = `${root}-linked`;
