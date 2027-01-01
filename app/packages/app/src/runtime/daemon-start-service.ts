@@ -83,7 +83,6 @@ export async function upsertDesktopDaemonConnection(
   if (existing && !listenAddress) {
     return { ok: true };
   }
-  }
   if (!listenAddress) {
     return { ok: false, error: "Desktop daemon did not return a listen address." };
   }

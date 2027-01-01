@@ -893,7 +893,6 @@ function resolveReply(
   }
   return { kind: "append", entries: [plan.reply, ...(plan.continuation ?? [])] };
 }
-}
 
 interface PublishFailure {
   error: unknown;
