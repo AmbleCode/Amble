@@ -13,6 +13,12 @@ function fixture(t) {
   return appOutDir;
 }
 
+test("the earlier launcher and binary paths still lead to the new ones", (t) => {
+  const appOutDir = fixture(t);
+  assert.equal(fs.readlinkSync(path.join(appOutDir, "lyre")), "amble-desktop");
+  assert.equal(fs.readlinkSync(path.join(appOutDir, "lyre.bin")), "amble-desktop.bin");
+});
+
 test("Linux builder handler targets preserved binary with exact fuse config and launcher identity", async (t) => {
   const appOutDir = fixture(t);
   const seen = [];

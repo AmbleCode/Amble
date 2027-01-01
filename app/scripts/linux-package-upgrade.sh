@@ -11,7 +11,7 @@ echo keys >"$HOME/.lyre-foundation/daemon-keypair.json"
 if [ "$kind" = deb ]; then
   apt-get update -qq
   apt-get install -y -qq "$old" >/dev/null
-  test -x /opt/Amble/lyre
+  test -x /opt/Amble/lyre.bin
   # What the released updater runs.
   dpkg -i "$new" || apt-get install -f -y -qq
   installed() { dpkg-query -W -f='${db:Status-Status}' "$1" 2>/dev/null | grep -qx installed; }
@@ -31,6 +31,9 @@ test -x /opt/Amble/amble-desktop
 test -x /usr/bin/amble-desktop
 # Autostart entries and scripts name the earlier path.
 test "$(readlink -f /opt/Amble/lyre)" = /opt/Amble/amble-desktop
+# An update started inside the earlier app restarts this binary.
+test "$(readlink -f /opt/Amble/lyre.bin)" = /opt/Amble/amble-desktop.bin
+test -x /opt/Amble/lyre.bin
 test -f /usr/share/applications/amble-desktop.desktop
 # "amble" is the command line tool's name; the desktop package must not take it.
 test ! -e /usr/bin/amble

@@ -40,7 +40,10 @@ exports.installLinuxLauncher = function installLinuxLauncher(appOutDir) {
   }
   fs.copyFileSync(path.join(__dirname, "launcher.sh"), launcher);
   fs.chmodSync(launcher, 0o755);
-  const previous = path.join(appOutDir, PREVIOUS_EXECUTABLE);
-  fs.rmSync(previous, { force: true });
-  fs.symlinkSync(LINUX_EXECUTABLE, previous);
+  // The binary too: an update restarts the running app by the path it was started from.
+  for (const suffix of ["", ".bin"]) {
+    const previous = path.join(appOutDir, `${PREVIOUS_EXECUTABLE}${suffix}`);
+    fs.rmSync(previous, { force: true });
+    fs.symlinkSync(`${LINUX_EXECUTABLE}${suffix}`, previous);
+  }
 };
