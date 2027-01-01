@@ -1,16 +1,16 @@
 /**
- * Independent experimental switches for the two watch previews (ADR-0080, ADR-0081).
+ * Switches for the two watch previews (ADR-0080, ADR-0081).
  *
- * `LYRE_NATIVE_WATCH_PREVIEW` predates the Wear OS preview and enabled both. It keeps that
- * meaning when the Wear-specific switch is absent, so an existing Mac setup does not change.
- * `LYRE_NATIVE_WEAR_PREVIEW` controls only Wear OS; set it to anything other than "1" (for
- * example "0") to keep Wear off while Apple Watch stays on.
+ * Apple Watch is on unless `LYRE_NATIVE_WATCH_PREVIEW` turns it off: a new install has no way to
+ * set a variable. Wear OS stays opt-in. `LYRE_NATIVE_WATCH_PREVIEW=1` predates the Wear preview
+ * and enabled both, and keeps that meaning when `LYRE_NATIVE_WEAR_PREVIEW` is absent.
  */
 export function watchPreviewEnabled(environment: NodeJS.ProcessEnv): boolean {
-  return environment.LYRE_NATIVE_WATCH_PREVIEW === "1";
+  const watch = environment.LYRE_NATIVE_WATCH_PREVIEW;
+  return watch === undefined || watch === "1";
 }
 
 export function wearPreviewEnabled(environment: NodeJS.ProcessEnv): boolean {
   const wear = environment.LYRE_NATIVE_WEAR_PREVIEW;
-  return wear === "1" || (wear === undefined && watchPreviewEnabled(environment));
+  return wear === "1" || (wear === undefined && environment.LYRE_NATIVE_WATCH_PREVIEW === "1");
 }

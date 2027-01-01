@@ -164,7 +164,13 @@ export interface NativeWorkspaceDriver {
   }): Promise<
     Pick<
       NativePreviewResolvedTarget,
-      "viewport" | "capture" | "input" | "leaseSignal" | "startEncodedVideo" | "liveVideo"
+      | "viewport"
+      | "capture"
+      | "input"
+      | "leaseSignal"
+      | "startEncodedVideo"
+      | "liveVideo"
+      | "scaledVideo"
     > & {
       viewOnly?: boolean;
       restartPackager?(signal: AbortSignal): Promise<void>;

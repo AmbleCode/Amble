@@ -4,6 +4,8 @@ import { createSystemAndroidPreviewDriver } from "./android-driver.js";
 import { createSystemIosPreviewDriver } from "./ios-driver.js";
 import { createCarPlayScreen, resolveBaguette } from "./carplay.js";
 import { createServeSim, resolveServeSim } from "./serve-sim.js";
+import { resolveDuoHelper } from "./duo.js";
+import { createSimulatorControl } from "./simulator-control.js";
 import { legacyInputShadowed } from "./live-touch.js";
 import { createXCTestBuildFactory } from "./xctest-build.js";
 import { createXCTestInputBridgeFactory } from "./xctest-helper.js";
@@ -21,6 +23,8 @@ import { watchPreviewEnabled, wearPreviewEnabled } from "./experimental-flags.js
 export function createSystemNativePreviewDriver(options: {
   managedRoot: string;
   environment: NodeJS.ProcessEnv;
+  /** The person's choice to let Amble take a preview Simulator's input. On when not said. */
+  controlsSimulator?(): boolean;
   commandLineToolsRoot?: () => Promise<string | undefined>;
   managedAndroidSdkRoot?: () => Promise<string | undefined>;
   managedJavaHome?: () => Promise<string | undefined>;
@@ -45,9 +49,18 @@ export function createSystemNativePreviewDriver(options: {
   });
   const serveSimAddon = resolveServeSim(options.environment);
   // The desktop app sets the directory only when the packaged addon is present.
+  const simulatorControl = createSimulatorControl({
+    enabled: options.controlsSimulator ?? (() => true),
+    environment: nativeToolEnvironment(options.environment),
+    cwd: "/",
+  });
+  const duoHelper = resolveDuoHelper(options.environment);
   const serveSim = serveSimAddon
     ? createServeSim({
         addonPath: serveSimAddon,
+        orientation: (simulatorId, signal, screen) =>
+          simulatorControl.orientation(simulatorId, signal, screen),
+        ...(duoHelper ? { duoHelper } : {}),
         inputShadowed: (simulatorId, signal) =>
           legacyInputShadowed({
             simulatorId,
@@ -65,7 +78,7 @@ export function createSystemNativePreviewDriver(options: {
     watchEnabled: watchPreviewEnabled(options.environment),
     managedRoot: path.join(options.managedRoot, "ios-v1"),
     inputBridge,
-    ...(serveSim ? { serveSim } : {}),
+    ...(serveSim ? { serveSim, simulatorControl } : {}),
     ...(baguette
       ? {
           carPlay: createCarPlayScreen({
@@ -185,7 +198,9 @@ export function composeNativePreviewDrivers(
         return Promise.reject(new Error("NATIVE_TARGET_DENIED"));
       if (input.expo?.androidApp || /^(?:android|wearos)_[a-f0-9]{24}$/u.test(input.targetId))
         return android.launch(input);
-      if (/^(?:ios|watchos)_[a-f0-9]{24}$/u.test(input.targetId)) return ios.launch(input);
+      // A CarPlay entry is an iPhone target with its own suffix.
+      if (/^(?:ios|watchos)_[a-f0-9]{24}(?:_carplay)?$/u.test(input.targetId))
+        return ios.launch(input);
       return Promise.reject(new Error("NATIVE_TARGET_DENIED"));
     },
   };

@@ -594,6 +594,7 @@ export const PersistedConfigSchema = z
         agentProfiles: z.array(AgentProfileSchema).optional(),
         remoteDesktop: RemoteDesktopConfigSchema.optional(),
         previewIdle: PreviewIdleSettingsSchema.optional(),
+        previewSimulatorControl: z.boolean().optional(),
         cors: z
           .object({
             allowedOrigins: z.array(z.string()).optional(),

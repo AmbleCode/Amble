@@ -162,6 +162,15 @@ test("offers every phone size class before filling up with newer phones", () => 
   ]);
 });
 
+test("a folding phone is offered but never leads the list", () => {
+  const offered = offeredPhones(
+    ["iPhone-Duo", "iPhone-18-Pro", "iPhone-18-Pro-Max"].map((name) => ({
+      deviceType: `com.apple.CoreSimulator.SimDeviceType.${name}`,
+    })),
+  ).map((item) => item.deviceType.split(".").at(-1));
+  expect(offered).toEqual(["iPhone-18-Pro", "iPhone-Duo", "iPhone-18-Pro-Max"]);
+});
+
 test("offers a device whose runtime is named for its hardware", () => {
   const duo = {
     identifier: "com.apple.CoreSimulator.SimDeviceType.iPhone-Duo",

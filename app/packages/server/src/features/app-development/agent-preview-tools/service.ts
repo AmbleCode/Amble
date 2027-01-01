@@ -120,6 +120,22 @@ const LEASE_IDLE_MS = 5 * 60_000;
 const MAX_AGENT_PREVIEWS = 4;
 const ACTIVE_PHASES_DONE = new Set<NativePreviewState["phase"]>(["stopped", "failed"]);
 
+const REFUSED: Record<string, string> = {
+  "text-unsupported": "This preview cannot type that text.",
+  "text-too-long": "The text is too long to type at once.",
+  "text-no-field": "No text field has focus. Tap one first.",
+};
+
+/** An input the preview refused is acknowledged, not thrown, so it has to be read. */
+function assertAccepted(replies: readonly unknown[] | void): void {
+  for (const reply of replies ?? []) {
+    if (typeof reply !== "string") continue;
+    const { refused } = JSON.parse(reply) as { refused?: string };
+    if (refused)
+      throw new AgentPreviewError("preview_unsupported", REFUSED[refused] ?? "Input refused.");
+  }
+}
+
 const REASONS: Record<string, string> = {
   NATIVE_TARGET_DENIED: "The host refused this target for this workspace.",
   NATIVE_PREVIEW_BUSY:
@@ -800,11 +816,20 @@ export function createAgentPreviewService(deps: AgentPreviewServiceDependencies)
     ): Promise<void> {
       const admitted = await admit(caller, command);
       try {
-        const { held } = await lease(admitted, preview, "control");
+        const { held, entry } = await lease(admitted, preview, "control");
+        // A car's screen ignores everything else, which would read as success.
+        if (
+          entry.running?.targetId.endsWith("_carplay") &&
+          inputs.some((input) => input.kind !== "touch" && input.kind !== "swipe")
+        )
+          throw new AgentPreviewError(
+            "preview_unsupported",
+            "A CarPlay screen takes taps and swipes only.",
+          );
         for (const input of inputs) {
           if (caller.signal?.aborted || !admitted.current())
             throw new AgentPreviewError("preview_denied", "The input was cancelled or revoked.");
-          await held.channel.message({
+          const replies = await held.channel.message({
             lease: held.lease,
             raw: JSON.stringify({
               type: "lyre.native.input",
@@ -815,6 +840,7 @@ export function createAgentPreviewService(deps: AgentPreviewServiceDependencies)
               input,
             }),
           });
+          assertAccepted(replies);
         }
       } catch (error) {
         // A refused channel message only says it was denied; keep what actually went wrong.

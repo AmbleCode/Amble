@@ -1001,6 +1001,8 @@ export const MutableDaemonConfigSchema = z
     remoteDesktop: RemoteDesktopConfigSchema.optional(),
     // Optional presence advertises host-owned configurable preview inactivity.
     previewIdle: PreviewIdleSettingsSchema.optional(),
+    // Optional presence advertises that the host can take a preview Simulator's input.
+    previewSimulatorControl: z.boolean().optional(),
     skills: z.object({ selection: AgentSkillSelectionSchema.optional() }).optional(),
     orchestration: MutableOrchestrationConfigSchema.optional(),
     pluginsEnabled: z.boolean().optional(),
@@ -1083,6 +1085,7 @@ export const MutableDaemonConfigPatchSchema = z
     agentProfiles: z.array(AgentProfileSchema).optional(),
     remoteDesktop: RemoteDesktopConfigPatchSchema.optional(),
     previewIdle: PreviewIdleSettingsSchema.partial().optional(),
+    previewSimulatorControl: z.boolean().optional(),
     orchestration: OrchestrationConfigPatchSchema.optional(),
     pluginsEnabled: z.boolean().optional(),
     plugins: z.record(PluginIdSchema, PluginSourceSchema).optional(),
@@ -6882,6 +6885,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(nativePreviewDeviceInput): added 2026-12-10. The host accepts hardware
         // button and watch crown input; remove the gate after 2027-12-10.
         nativePreviewDeviceInput: z.boolean().optional(),
+        // COMPAT(nativePreviewFold): added 2026-12-30. The host can fold and unfold an iPhone Duo
+        // Simulator; remove the gate after 2027-12-30.
+        nativePreviewFold: z.boolean().optional(),
         nativePreviewIdle: z.boolean().optional(),
         nativePreviewLiveUpdates: z.boolean().optional(),
         // COMPAT(nativePreviewTabs): added 2026-10-01; retain legacy control until 2027-10-01.

@@ -413,3 +413,24 @@ describe("managed iOS simulator target", () => {
     expect(invoked).toBe(false);
   });
 });
+
+describe("a Simulator removed by something else", () => {
+  it("counts as deleted", async () => {
+    const f = fixture({
+      run: async (_e, args) => {
+        if (args[1] === "create") return { exitCode: 0, stdout: `${id}\n`, stderr: "" };
+        if (args[1] === "list")
+          return { exitCode: 0, stdout: JSON.stringify({ devices: {} }), stderr: "" };
+        return { exitCode: 164, stdout: "", stderr: "Invalid device" };
+      },
+    });
+    const target = await createSystemIosSimulatorTarget({
+      runtime: "com.apple.CoreSimulator.SimRuntime.iOS-27-0",
+      deviceType: "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+      cwd: "/tmp",
+      platform: "darwin",
+      run: f.run,
+    });
+    await expect(target.dispose()).resolves.toBeUndefined();
+  });
+});

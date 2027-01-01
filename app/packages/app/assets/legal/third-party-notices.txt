@@ -93,9 +93,11 @@ the code it adapts from idb is kept beside that component.
 
 EVANBACON/SERVE-SIM — Apache License 2.0
 Source: https://github.com/EvanBacon/serve-sim (revision 828d087752954df74aebd40adbf7f5132c19ce87)
-The Apple silicon Mac desktop app carries the native addon compiled, unmodified, from that
-revision to stream an iOS, watchOS or CarPlay Simulator screen as video and to send it touch.
-Only the addon is used; serve-sim's command line, web server and viewer are not shipped. The
+The Apple silicon Mac desktop app carries the native addon and the iPhone Duo guest helper
+(serve-sim-duo-hid) compiled, unmodified, from that revision. The addon streams an iOS, watchOS
+or CarPlay Simulator screen as video and sends it touch; the helper folds and turns an iPhone
+Duo Simulator. The copy of the helper that is made launchable is adapted from serve-sim's
+launchable-helper.ts. serve-sim's command line, web server and viewer are not shipped. The
 package's LICENSE file holds the Apache License 2.0 text.
 
 GET-BB/BB — MIT License
