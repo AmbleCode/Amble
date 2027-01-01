@@ -1354,6 +1354,7 @@ test("advertises client capabilities in hello", async () => {
     clientType: "cli",
     protocolVersion: 1,
     capabilities: {
+      amble_wire_names_v1: true,
       bots_wire_names_v1: true,
       usage_not_fetched_v1: true,
       // COMPAT(botsWireNames): a 0.2.3 host only recognizes the former ids, so both are advertised.
