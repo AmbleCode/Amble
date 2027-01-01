@@ -67,3 +67,9 @@ describe("pairing errors", () => {
     }
   });
 });
+
+it("offers Nearby when relay links need Premium", () => {
+  expect(pairingErrorMessage(new Error("RELAY_PLAN_REQUIRED"), "fallback")).toBe(
+    "This computer needs Premium for relay links. On the same Wi-Fi, use Nearby.",
+  );
+});

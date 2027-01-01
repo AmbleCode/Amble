@@ -241,7 +241,7 @@ export const ukRelease028Gaps = {
     },
     incorrectPassword: {
       title: "Неправильний пароль",
-      description: "Хост відхилив збережений пароль.",
+      description: "Неправильний пароль. Перевірте його та спробуйте ще раз.",
     },
     updateRequired: {
       title: "Оновіть Amble, щоб під’єднатися",

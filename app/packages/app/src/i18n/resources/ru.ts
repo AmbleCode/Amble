@@ -2470,7 +2470,7 @@ export const ru: TranslationResources = {
     },
     incorrectPassword: {
       title: "Неверный пароль",
-      description: "Сохранённый пароль был отклонён этим хостом.",
+      description: "Неверный пароль. Проверьте его и повторите попытку.",
     },
     updateRequired: {
       title: "Обновите Amble для подключения",

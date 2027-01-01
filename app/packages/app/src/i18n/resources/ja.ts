@@ -2441,7 +2441,7 @@ export const ja: TranslationResources = {
     },
     incorrectPassword: {
       title: "パスワードが正しくありません",
-      description: "保存されたパスワードがこのホストによって拒否されました。",
+      description: "パスワードが違います。確認してもう一度お試しください。",
     },
     updateRequired: {
       title: "接続するにはAmbleを更新してください",

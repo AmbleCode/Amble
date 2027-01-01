@@ -2443,7 +2443,7 @@ export const en = {
     },
     incorrectPassword: {
       title: "Incorrect password",
-      description: "The saved password was rejected by this host.",
+      description: "The password is wrong. Check it and try again.",
     },
     updateRequired: {
       title: "Update Amble to connect",

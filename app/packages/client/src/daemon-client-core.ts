@@ -9715,6 +9715,9 @@ export class DaemonClientCore extends AmbleClientHost {
       this.endTraceSection(parseTraceOpen);
     }
 
+    // Owner routing reads this admission refusal itself; it is not a session message.
+    if ((parsedJson as { type?: unknown } | null)?.type === "lyre.identity.denied") return;
+
     const validationTrace = this.beginTraceSection("paseo.ws.validate");
     let parsed: OutboundValidationResult;
     try {

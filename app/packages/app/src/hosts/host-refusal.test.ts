@@ -67,7 +67,7 @@ describe("resolveHostRefusal", () => {
     });
     expect(incorrectPassword).toEqual({
       title: "Incorrect password",
-      description: "The saved password was rejected by this host.",
+      description: "The password is wrong. Check it and try again.",
       hostMessage: null,
       shortStatus: "Password required",
       primaryAction: { kind: "enter_password" },

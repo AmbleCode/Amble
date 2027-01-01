@@ -2468,7 +2468,7 @@ export const es: TranslationResources = {
     },
     incorrectPassword: {
       title: "Contraseña incorrecta",
-      description: "Este host rechazó la contraseña guardada.",
+      description: "La contraseña es incorrecta. Compruébala e inténtalo de nuevo.",
     },
     updateRequired: {
       title: "Actualiza Amble para conectar",
