@@ -44,8 +44,6 @@ export class OwnerLanSettings {
       save(input: Selection): void;
       withdraw(): Promise<void>;
       available(): boolean;
-      /** The operating system firewall would stop a listener (windows-firewall.ts). */
-      blocked?(): boolean;
       environment: NodeJS.ProcessEnv;
       interfaces?: typeof networkInterfaces;
       /** Overlay reconnect listener state; absent means the feature is off. */
@@ -116,19 +114,10 @@ export class OwnerLanSettings {
       ...(effective ? [effective.interfaceName] : []),
     ];
   }
-  /**
-   * The selection a listener may bind now. Throws while the firewall holds it back, so the
-   * rearm loop keeps waiting and binds as soon as a rule appears.
-   */
-  bindableSelection(): OwnerLanSelection | null {
-    const selection = this.selection();
-    if (selection && this.deps.blocked?.()) throw new Error("OWNER_LAN_FIREWALL");
-    return selection;
-  }
   async start<T extends { close(): Promise<void> }>(
     bind: (selection: OwnerLanSelection) => Promise<T>,
   ): Promise<T | null> {
-    const selection = this.bindableSelection();
+    const selection = this.selection();
     if (!selection) return null;
     const listener = await bind(selection);
     try {
@@ -139,11 +128,6 @@ export class OwnerLanSettings {
     }
     await listener.close();
     return null;
-  }
-  /** Why a selected listener is not running. A restart does not help against the firewall. */
-  private inactive(selected: unknown, active: boolean): "firewall" | "restart" | null {
-    if (!selected || active) return null;
-    return this.deps.blocked?.() ? "firewall" : "restart";
   }
   private interfaces() {
     return (this.deps.interfaces ?? networkInterfaces)();
@@ -189,9 +173,7 @@ export class OwnerLanSettings {
     defaulted: boolean;
     active: boolean;
     selectionError: boolean;
-    inactive: "firewall" | "restart" | null;
   }): string | undefined {
-    if (input.inactive === "firewall") return "OWNER_LAN_FIREWALL";
     if (input.selectionError) return "OWNER_LAN_UNAVAILABLE";
     if (input.effective) {
       return input.active ? undefined : (this.unavailableCode ?? "OWNER_LAN_UNAVAILABLE");
@@ -222,7 +204,6 @@ export class OwnerLanSettings {
       ? selectionToConfig(lockedSelection)
       : (stored ?? selectionToConfig(effective));
     const active = !this.withdrawn && this.deps.available();
-    const inactive = this.inactive(effective, active);
     return {
       saved,
       // A saved selection carries `enabled`; the strict wire state allows only these fields, and a
@@ -238,12 +219,12 @@ export class OwnerLanSettings {
       active,
       restartRequired:
         this.withdrawn ||
-        inactive === "restart" ||
+        Boolean(effective && !active) ||
         (!this.locked && JSON.stringify(stored) !== JSON.stringify(this.initial)) ||
         Boolean(overlay && overlay.applied !== undefined && overlay.applied !== overlay.enabled) ||
         this.deps.adapters?.restartRequired() === true,
       defaulted,
-      code: this.resolveCode({ effective, stored, defaulted, active, selectionError, inactive }),
+      code: this.resolveCode({ effective, stored, defaulted, active, selectionError }),
     };
   }
   validate(input: unknown) {

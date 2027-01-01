@@ -353,9 +353,6 @@ win:
       to: bin/paseo.cmd
     - from: bin/amble.cmd
       to: bin/amble.cmd
-    # The pairing screen offers the same firewall rule the installer adds.
-    - from: scripts/nsis/apply-firewall.ps1
-      to: firewall/apply-firewall.ps1
   target:
     - target: nsis
       arch:

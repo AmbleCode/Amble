@@ -2033,12 +2033,6 @@ export const ko: TranslationResources = {
     body: "앱을 다시 로드해 보세요. 이런 일이 계속 발생하면 신고할 때 아래 세부정보를 포함하세요.",
     details: "세부",
   },
-  phoneAccess: {
-    explain: "Windows 방화벽이 직접 연결을 차단합니다. 개인 네트워크에서 Amble을 허용할까요?",
-    failed: "여전히 차단됩니다. 페어링은 릴레이를 통해 가능합니다.",
-    allow: "허용",
-    notNow: "나중에",
-  },
   startup: {
     errorTitle: "문제가 발생했습니다",
     errorDescription:

@@ -44,7 +44,6 @@ import { useDevicePermissionSupport } from "./access-editor";
 import { DEVICE_TOGGLES, type DeviceToggle } from "@getpaseo/protocol/remote-access";
 import type { DaemonPermission } from "@getpaseo/protocol/daemon-permissions";
 import { RefreshDevicesAndApps, updateSavedPairings } from "@/features/pairing/client-identity/ui";
-import { PhoneAccessNotice } from "./phone-access-notice";
 import { RemotePairDeviceAccessSection } from "./remote-management";
 import { usePairDeviceServices } from "./services";
 import { usePanelVisible } from "@/components/settings/panel-visibility";
@@ -714,7 +713,6 @@ export function LocalPairDeviceAccessSection({
         testID="pair-device-add-sheet"
       >
         <View style={hostStyle}>
-          <PhoneAccessNotice />
           <Text style={styles.heading}>{t("deviceList.add.stepAccess")}</Text>
           <PairingPermissions
             available={availablePermissions}

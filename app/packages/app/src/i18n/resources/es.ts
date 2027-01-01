@@ -2056,13 +2056,6 @@ export const es: TranslationResources = {
     body: "Vuelve a intentarlo para recargar la app. Si sigue ocurriendo, incluye los detalles de abajo al reportarlo.",
     details: "Detalles",
   },
-  phoneAccess: {
-    explain:
-      "El Firewall de Windows bloquea las conexiones directas. ¿Permitir Amble en redes privadas?",
-    failed: "Sigue bloqueado. La vinculación funciona por relay.",
-    allow: "Permitir",
-    notNow: "Ahora no",
-  },
   startup: {
     errorTitle: "algo salió mal",
     errorDescription:

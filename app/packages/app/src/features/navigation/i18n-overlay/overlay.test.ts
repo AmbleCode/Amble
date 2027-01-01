@@ -258,8 +258,6 @@ const UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY = [
 
 // Amble namespaces added after the snapshot was taken. They are removed before hashing too.
 const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
-  // The Windows Firewall line in Add a device.
-  "phoneAccess",
   "settings.general.bangCommands",
   // The Shared page inventory was added after the snapshot, with English fallback.
   "sharedInventory",

@@ -2033,12 +2033,6 @@ export const en = {
     body: "Try again to reload the app. If this keeps happening, include the details below when you report it.",
     details: "Details",
   },
-  phoneAccess: {
-    explain: "Windows Firewall blocks direct connections. Allow Amble on private networks?",
-    failed: "Still blocked. Pairing works over the relay.",
-    allow: "Allow",
-    notNow: "Not now",
-  },
   startup: {
     errorTitle: "Something went wrong",
     errorDescription:

@@ -30,8 +30,6 @@ export class PreviewLanSettings {
       save(input: Selection): void;
       withdraw(): Promise<void>;
       available(): boolean;
-      /** The operating system firewall would stop a listener. */
-      blocked?(): boolean;
       environment: NodeJS.ProcessEnv;
       interfaces?: typeof networkInterfaces;
     },
@@ -57,7 +55,7 @@ export class PreviewLanSettings {
     bind: (selection: PreviewLanSelection) => Promise<T>,
   ): Promise<T | null> {
     const selection = this.selection();
-    if (!selection || this.deps.blocked?.()) return null;
+    if (!selection) return null;
     const listener = await bind(selection);
     try {
       if (this.selection()) return listener;
@@ -67,11 +65,6 @@ export class PreviewLanSettings {
     }
     await listener.close();
     return null;
-  }
-  /** Why a selected listener is not running. A restart does not help against the firewall. */
-  private inactive(selected: unknown, active: boolean): "firewall" | "restart" | null {
-    if (!selected || active) return null;
-    return this.deps.blocked?.() ? "firewall" : "restart";
   }
   private interfaces() {
     return (this.deps.interfaces ?? networkInterfaces)();
@@ -104,8 +97,7 @@ export class PreviewLanSettings {
         ? { enabled: true as const, ...effective, port: effective.port ?? 6791 }
         : { enabled: false as const });
     const active = !this.withdrawn && this.deps.available();
-    const inactive = this.inactive(effective, active);
-    if (inactive) code = "PREVIEW_ACCESS_UNAVAILABLE";
+    if (effective && !active) code = "PREVIEW_ACCESS_UNAVAILABLE";
     return {
       saved,
       // A saved selection carries `enabled`; the strict wire state allows only these fields, and a
@@ -120,7 +112,7 @@ export class PreviewLanSettings {
       active,
       restartRequired:
         this.withdrawn ||
-        inactive === "restart" ||
+        Boolean(effective && !active) ||
         (!this.locked &&
           rawSaved !== undefined &&
           JSON.stringify(saved) !== JSON.stringify(this.initial)),

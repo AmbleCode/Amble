@@ -2070,13 +2070,6 @@ export const fr: TranslationResources = {
     body: "Réessayez pour recharger l’application. Si le problème persiste, joignez les détails ci-dessous à votre signalement.",
     details: "Détails",
   },
-  phoneAccess: {
-    explain:
-      "Le pare-feu Windows bloque les connexions directes. Autoriser Amble sur les réseaux privés ?",
-    failed: "Toujours bloqué. L’association fonctionne via le relais.",
-    allow: "Autoriser",
-    notNow: "Pas maintenant",
-  },
   startup: {
     errorTitle: "Une erreur s’est produite",
     errorDescription:

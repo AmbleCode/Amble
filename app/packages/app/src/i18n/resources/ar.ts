@@ -2033,12 +2033,6 @@ export const ar: TranslationResources = {
     body: "جرّب مرة أخرى لإعادة تحميل التطبيق. إذا استمر حدوث ذلك، فأرفق التفاصيل أدناه عند الإبلاغ عنه.",
     details: "التفاصيل",
   },
-  phoneAccess: {
-    explain: "يحظر جدار حماية Windows الاتصالات المباشرة. هل تسمح لـ Amble على الشبكات الخاصة؟",
-    failed: "لا يزال محظورًا. الإقران يعمل عبر المُرحِّل.",
-    allow: "السماح",
-    notNow: "ليس الآن",
-  },
   startup: {
     errorTitle: "حدث خطأ ما",
     errorDescription:
