@@ -1901,7 +1901,7 @@ export class PiRpcAgentSession implements AgentSession {
 
   tryHandleOutOfBand(
     prompt: AgentPromptInput,
-  ): { run(ctx: { emit: (event: AgentStreamEvent) => void }): Promise<void> } | null {
+  ): ReturnType<NonNullable<AgentSession["tryHandleOutOfBand"]>> {
     if (typeof prompt !== "string") {
       return null;
     }
@@ -1912,6 +1912,7 @@ export class PiRpcAgentSession implements AgentSession {
     const commandName = parsed.commandName.toLowerCase();
     if (commandName === "compact") {
       return {
+        settlesOnReturn: true,
         run: async ({ emit }) => {
           await this.executeCompactCommand(parsed.args, emit);
         },

@@ -4828,6 +4828,8 @@ export class Session {
           return;
         }
 
+        if (event.type === "out_of_band_completed") return;
+
         const serializedEvent = serializeAgentStreamEvent(event.event);
         if (!serializedEvent) {
           return;
