@@ -91,6 +91,8 @@ interface Admitted extends QueuedContent {
   /** True when explicitly released by Send now (`promote`) and allowed to replace a non-steering turn. */
   promoted: boolean;
   outOfBandDeclined: boolean;
+  /** The last reason logged for this steer waiting, so polling does not repeat it. */
+  deferredFor?: string;
   /** Settles once the store holds it. Nothing dispatches it before that. */
   saved: Promise<void>;
   /** True once the record exists in the store (for ordering concurrent lazy saves). */
@@ -254,6 +256,11 @@ interface Dependencies {
    * waiting for turn end when the running turn cannot take it yet. Read at each attempt.
    */
   keepsSteering?: (recipientId: string, source: AgentPromptSource | null) => boolean;
+  /**
+   * A steer could not join the running turn yet. Called for a message's first refusal and again
+   * only when the reason changes.
+   */
+  onSteerDeferred?: (input: { recipientId: string; messageId: string; reason: string }) => void;
   /** Notify when recipient state changes; admission still checks whether it is idle. */
   subscribe?: (listener: (recipientId: string) => void) => () => void;
   /** Notify before a recipient's turn is stopped with no prompt replacing it. */
@@ -1004,6 +1011,18 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
     inbox.cancelTimer = schedule(QUIET_MS, () => attempt(recipientId));
   }
 
+  function noteDeferred(messages: readonly Admitted[], reason: string): void {
+    for (const message of messages) {
+      if (message.deferredFor === reason) continue;
+      message.deferredFor = reason;
+      dependencies.onSteerDeferred?.({
+        recipientId: message.recipientId,
+        messageId: message.id,
+        reason,
+      });
+    }
+  }
+
   async function clearUrgency(recipientId: string, messages: Admitted[]): Promise<void> {
     if (!messages.length) return;
     for (const message of messages) {
@@ -1029,6 +1048,7 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
       return "done";
     }
     // A withdrawal invalidated this exact prompt, or a steer's turn ended first: try again.
+    if (error instanceof AgentTurnChangedError) noteDeferred(messages, "turn_changed");
     if (messages.some(isWithdrawn) || error instanceof AgentTurnChangedError) {
       await handBack(recipientId, messages);
       return "retry";
@@ -1051,6 +1071,7 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
       // waits for turn end rather than spinning immediately. One that keeps steering stays
       // urgent, in its place, and the queue's poll offers it again.
       if (!request.idleOnly && !request.replaceRunning && request.activeTurnBehavior === "steer") {
+        noteDeferred(messages.filter(isUrgent), error.reason ?? "turn_busy");
         await clearUrgency(
           recipientId,
           messages.filter((message) => !keepsSteering(message)),
@@ -1221,6 +1242,7 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
     if (running && dependencies.hasPendingPermission?.(recipientId)) {
       const reports = prefix.filter(isInterruptingReport);
       if (reports.length) {
+        noteDeferred(reports, "pending_permission");
         await clearUrgency(recipientId, reports);
         return release(recipientId, ahead, stopped);
       }
@@ -1237,6 +1259,7 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
     // A non-steering provider keeps agent/finish steer messages queued until turn end rather
     // than interrupting it. Human promotions ("Send now") and interrupts still replace it.
     if (running && behavior === "steer" && !replaceActiveTurn && !canSteer(recipientId)) {
+      noteDeferred(released.filter(isUrgent), "no_steer_support");
       await clearUrgency(recipientId, released);
       return false;
     }
@@ -1337,6 +1360,14 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
     inbox.phase = "waiting";
     const running = isRunning(recipientId);
     if (running) inbox.cancelTimer = schedule(QUIET_MS, () => attempt(recipientId));
+    if (running && !canSteer(recipientId)) {
+      noteDeferred(
+        inbox.messages.filter(
+          (message) => isUrgent(message) && !canInterruptOrDirectSteer(message),
+        ),
+        "no_steer_support",
+      );
+    }
     const hasSteerableUrgent = inbox.messages.some(
       (message) =>
         canInterruptOrDirectSteer(message) || (isUrgent(message) && canSteer(recipientId)),

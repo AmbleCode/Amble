@@ -4730,3 +4730,47 @@ test("a kept steer a Stop held joins the turn that reopens the queue", async () 
   await vi.waitFor(() => expect(taken).toEqual(["notice"]));
   await delivery.close();
 });
+
+test("a refused steer reports its reason once, and again only when it changes", async () => {
+  const clock = createClock();
+  let reason = "provider_unavailable:no_live_stream";
+  let attempts = 0;
+  const deferred: Array<{ recipientId: string; messageId: string; reason: string }> = [];
+  const delivery = createAgentMessageDelivery({
+    store: createMemoryAgentMessageQueueStore(),
+    schedule: clock.schedule,
+    isRunning: () => true,
+    canSteer: () => true,
+    keepsSteering: () => true,
+    onSteerDeferred: (input) => deferred.push(input),
+    dispatch: async () => {
+      attempts++;
+      throw new AgentTurnBusyError("busy", reason);
+    },
+    onError: (error) => {
+      throw error;
+    },
+  });
+  await delivery.enqueue({
+    recipientId: "parent",
+    messageId: "notice",
+    text: "Worker finished",
+    source: { kind: "agent-notification", agentId: "worker", event: "finished" },
+    activeTurnBehavior: "steer",
+  });
+  const retry = async (count: number) =>
+    vi.waitFor(() => {
+      clock.advance(2000);
+      expect(attempts).toBeGreaterThanOrEqual(count);
+    });
+  await retry(3);
+  expect(deferred).toEqual([{ recipientId: "parent", messageId: "notice", reason }]);
+
+  reason = "turn_busy";
+  await retry(attempts + 2);
+  expect(deferred.map((entry) => entry.reason)).toEqual([
+    "provider_unavailable:no_live_stream",
+    "turn_busy",
+  ]);
+  await delivery.close();
+});
