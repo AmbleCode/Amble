@@ -2908,6 +2908,7 @@ export class Session {
     this.workspaceRecovery = createWorkspaceRecoveryService({
       paseoHome: this.paseoHome,
       worktreesRoot: this.worktreesRoot,
+      lifecycle: this.pluginRuntime,
       worktreeManagers: this.pluginRuntime,
       getWorkspace: (workspaceId) => this.workspaceRegistry.get(workspaceId),
       getProject: (projectId) => this.projectRegistry.get(projectId),
@@ -15290,7 +15291,6 @@ export class Session {
       branchName: source.branchName,
       checkoutSource: source.checkoutSource,
       githubPrNumber: source.githubPrNumber,
-      allowLowDisk: source.allowLowDisk,
       firstAgentContext: request.firstAgentContext,
       firstAgentSelection: request.agent?.config,
       title: request.title,

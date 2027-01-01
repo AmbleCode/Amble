@@ -1,7 +1,7 @@
 # Worktree bootstrap
 
 Public entry: `features/workspaces/worktree-bootstrap/index.ts` exposes
-`prepareWorktreeBootstrap(options)`, `parseWorktreeIncludeEntries(content)` and
+`prepareWorktreeBootstrap(options)` and
 `readWorktreeBootstrapConfig(projectConfig)`. The caller supplies the primary checkout
 and the newly created worktree **after** the existing creation authorization has
 admitted the project. This feature makes no authorization or routing decision. The caller does
@@ -16,48 +16,16 @@ to `bootstrap_failed`. This prevents preparation from continuing after the works
 was archived or a session was revoked, while still allowing the coordinator's create
 path to clean up the partial worktree.
 
-The module copies repo-root `.worktreeinclude` paths into a new worktree and shares or
+The module shares or
 copies the reviewed `worktree.sharedDirectories` dependency/cache directories. It is
 declarative preparation, not a second worktree lifecycle: creation, locking, metadata,
 setup/teardown commands and cleanup stay with `utils/worktree.ts` and its existing
 callers.
 
+Repo-root `.worktreeinclude` files are handled by the bundled `worktree-include` plugin
+(`app/plugins/worktree-include`), not by this module.
+
 ## Conventions
-
-### `.worktreeinclude` (copies)
-
-A regular UTF-8 file at the repository root, one repo-relative path per line. Blank
-lines and `#` comments are ignored. Copying is opt-in per declared path: listing `.env`
-is the explicit choice to copy that file; the file is not copied implicitly. Contents
-are never logged or returned in the report.
-
-```text
-# local configuration and editor state
-.env
-.env.local
-.vscode
-```
-
-Accepted today:
-
-- literal files and directories, anchored at the repository root (`./` and trailing `/`
-  are normalized; `\` is normalized to `/`);
-- duplicates collapse to the first occurrence.
-
-Rejected with an explicit reason:
-
-| Input                                                              | Reason             |
-| ------------------------------------------------------------------ | ------------------ |
-| `/etc/passwd`, `C:\Windows\win.ini`, `\\server\share`              | `unsafe_path`      |
-| `../../secret`, `a/../../b`, empty or `.` segments                 | `unsafe_path`      |
-| any `.git` segment, including nested ones discovered while walking | `unsafe_path`      |
-| `*`, `?`, `[...]`, `{...}`, leading `!`                            | `unsupported_glob` |
-
-Only paths that exist in the primary checkout **and** are gitignored are copied.
-Tracked files are already checkout material and copying them would create spurious
-diffs; untracked-but-unignored files are not copied for the same reason. Both are
-reported (`tracked_source`, `not_ignored`). A missing listed path is reported as
-`missing_source` and does not fail creation.
 
 ### `worktree.sharedDirectories` (shares)
 
@@ -72,8 +40,8 @@ Reviewed project configuration, read from the existing `amble.json`/`paseo.json`
 }
 ```
 
-- Entries are literal repo-relative directories, using the same path rules as
-  `.worktreeinclude`.
+- Entries are literal repo-relative directories. Absolute paths, parent traversal,
+  `.git` segments, globs and negation are rejected.
 - Only existing directories that are gitignored are shared. Tracked or unignored
   directories are refused (`tracked_source`, `not_ignored`).
 - `sharedDirectoryMode` is `"link"` by default. A link is a directory symlink on
@@ -87,8 +55,7 @@ Reviewed project configuration, read from the existing `amble.json`/`paseo.json`
   different semantics for mutable dependency state; the person can choose `"copy"`
   deliberately.
 
-`sharedDirectories` is capped at 100 entries, `.worktreeinclude` at 1000 entries and
-256 KiB, and one copied tree at 50,000 entries. Exceeding a bound produces a warning
+`sharedDirectories` is capped at 100 entries and one copied tree at 50,000 entries. Exceeding a bound produces a warning
 and skips the excess; it does not fail creation.
 
 ## Report
@@ -97,7 +64,6 @@ and skips the excess; it does not fail creation.
 
 ```ts
 {
-  includeFile: { present, declaredEntries },
   entries: [{
     path,                  // repo-relative, forward slashes
     operation: "copy" | "share",
@@ -156,10 +122,6 @@ absolute source path.
 
 Includes MIT-licensed work, Copyright (c) 2026 Lovecast Inc.:
 
-- `src/main/git/worktree-include-file.ts`: `.worktreeinclude` convention, literal-only
-  subset, ignored-only contract, path normalization and bounds. Amble reimplemented the
-  parsing and resolution in `include-file.ts`/`paths.ts`/`git-paths.ts` with typed
-  rejection reasons instead of console warnings.
 - `src/main/git/worktree-shared-directories.ts`: `sharedDirectories` convention, existing
   directory + gitignored-only contract, and the rule that a link must not be confused
   with a copy. Amble reads the list from its existing project config, uses junction on
@@ -172,7 +134,7 @@ hand-edit generated notice output.
 ## Tests
 
 `worktree-bootstrap.test.ts` uses real temporary Git repositories and worktrees. It
-covers accepted/rejected declarations, ignored vs tracked vs missing vs unignored
+covers rejected configuration, ignored vs tracked vs missing vs unignored
 sources, stale destinations, destination-ancestor refusal, nested and top-level
 symlink escapes, simulated Windows link refusal, partial-copy rollback, link vs copy
 semantics, configuration validation, and current-authority revocation before and

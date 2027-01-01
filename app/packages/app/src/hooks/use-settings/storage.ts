@@ -126,6 +126,8 @@ export interface AppSettings {
   pluginThemeSnapshot: PluginThemeSnapshot | null;
   language: AppLanguage;
   sendBehavior: SendBehavior;
+  /** A message starting "!" offers to run on the computer. Off: it is an ordinary message. */
+  bangCommands: boolean;
   serviceUrlBehavior: ServiceUrlBehavior;
   terminalScrollbackLines: number;
   /** Device-local sparse overrides; missing values follow the theme and mono font. */
@@ -236,6 +238,7 @@ export const DEFAULT_CLIENT_SETTINGS: AppSettings = {
   pluginThemeSnapshot: null,
   language: "system",
   sendBehavior: "steer",
+  bangCommands: false,
   serviceUrlBehavior: "ask",
   terminalScrollbackLines: DEFAULT_TERMINAL_SCROLLBACK_LINES,
   terminalAppearance: {},
@@ -371,6 +374,7 @@ const StoredAppSettingsSchema = z
       .enum(["system", "ar", "en", "es", "fr", "ja", "ko", "pt-BR", "ru", "uk", "zh-CN"])
       .catch("system"),
     sendBehavior: z.enum(["interrupt", "steer", "queue"]).catch("steer"),
+    bangCommands: z.boolean().catch(false),
     serviceUrlBehavior: z.enum(["ask", "in-app", "external"]).catch("ask"),
     terminalScrollbackLines: clampedNumber(
       MIN_TERMINAL_SCROLLBACK_LINES,

@@ -298,7 +298,6 @@ export const ja: TranslationResources = {
     attachments: {
       addImage: "画像を追加",
       pasteImage: "画像を貼り付け",
-      showPastedText: "テキスト欄に表示",
       addFile: "ファイルをアップロード",
       addIssueOrPr: "イシューまたはPRを追加",
       addIssueOrPr_mr: "イシューまたはMRを追加",
@@ -3294,6 +3293,10 @@ export const ja: TranslationResources = {
           steer: "指示",
           queue: "キュー",
         },
+      },
+      bangCommands: {
+        label: "! コマンドを実行",
+        hint: "! で始まるメッセージを送信せず、コンピューターで実行するか確認します。",
       },
       sendShortcut: {
         label: "送信ショートカット",

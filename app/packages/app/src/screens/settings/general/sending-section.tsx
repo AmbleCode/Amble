@@ -1,6 +1,11 @@
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { SettingsCard, SettingsSection, SettingsSelect } from "@/components/settings";
+import {
+  SettingsCard,
+  SettingsSection,
+  SettingsSelect,
+  SettingsSwitch,
+} from "@/components/settings";
 import { useAppSettings, type SendShortcut, type SendBehavior } from "@/hooks/use-settings";
 import { useHardwareKeyboardPresent, supportsConfigurableComposerSendKeys } from "@/keyboard";
 import { getShortcutOs } from "@/utils/shortcut-platform";
@@ -22,6 +27,10 @@ export function SendingSection() {
   );
   const change = useCallback(
     (sendBehavior: SendBehavior) => void updateSettings({ sendBehavior }),
+    [updateSettings],
+  );
+  const changeBangCommands = useCallback(
+    (bangCommands: boolean) => void updateSettings({ bangCommands }),
     [updateSettings],
   );
   const shortcutOptions = useMemo(
@@ -58,6 +67,13 @@ export function SendingSection() {
           value={settings.sendBehavior}
           options={options}
           onValueChange={change}
+        />
+        <SettingsSwitch
+          testID="settings-bang-commands"
+          label={t("settings.general.bangCommands.label")}
+          hint={t("settings.general.bangCommands.hint")}
+          value={settings.bangCommands}
+          onValueChange={changeBangCommands}
         />
       </SettingsCard>
     </SettingsSection>
