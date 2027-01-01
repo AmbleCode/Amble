@@ -156,6 +156,38 @@ export class HostMemory {
     return memory;
   }
 
+  /** Bot reset: how many notes there are to move aside. */
+  async noteCount(): Promise<number> {
+    return (await this.entries("memory")).length + (await this.entries("user")).length;
+  }
+
+  /** Bot reset: moves the notes and their history into `destination`. The switches stay. */
+  moveNotesAside(destination: string): Promise<void> {
+    return this.serialize(async () => {
+      await fs.mkdir(destination, { recursive: true, mode: 0o700 });
+      for (const name of [FILES.memory, FILES.user, "history.json", "pending.json"])
+        try {
+          await fs.rename(path.join(this.directory, name), path.join(destination, name));
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+        }
+    });
+  }
+
+  /** Conversations from before a reset. Search of past chats leaves them out. */
+  async forgottenChats(): Promise<string[]> {
+    const raw = await readText(path.join(this.directory, "forgotten-chats.json"));
+    return raw ? z.string().array().parse(JSON.parse(raw)) : [];
+  }
+
+  forgetChats(agentIds: readonly string[]): Promise<void> {
+    return this.serialize(async () => {
+      const all = [...new Set([...(await this.forgottenChats()), ...agentIds])];
+      await fs.mkdir(this.directory, { recursive: true, mode: 0o700 });
+      await writeJsonFileAtomic(path.join(this.directory, "forgotten-chats.json"), all);
+    });
+  }
+
   private async sharedChats(): Promise<string[]> {
     const raw = await readText(path.join(this.settingsDirectory, "shared-chats.json"));
     return raw ? z.string().array().parse(JSON.parse(raw)) : [];

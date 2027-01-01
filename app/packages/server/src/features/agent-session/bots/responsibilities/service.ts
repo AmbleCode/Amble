@@ -422,6 +422,33 @@ export class BotsResponsibilitiesService {
     state.receipts.push(receipt);
     return receipt;
   }
+  /** Bot reset: the unfinished goals kept for these conversations. Owner only. */
+  async openForAgents(access: BotsResponsibilityAccess | null, agentIds: ReadonlySet<string>) {
+    const current = await this.authorize(access, true);
+    const state = await this.serial(current.ownerId, () => this.load(current.ownerId));
+    return structuredClone(
+      state.records.filter(
+        (record) => agentIds.has(record.target.agentId) && record.desiredState !== "complete",
+      ),
+    );
+  }
+  /** Bot reset: finishes those goals through the ordinary owner action. The records stay. */
+  async completeForAgents(
+    access: BotsResponsibilityAccess | null,
+    agentIds: ReadonlySet<string>,
+  ): Promise<number> {
+    const open = await this.openForAgents(access, agentIds);
+    for (const record of open) {
+      const state = await this.load(access!.ownerId);
+      await this.execute(access, {
+        action: "complete",
+        requestId: this.nextRequestId(state),
+        id: record.id,
+        expectedRevision: record.revision,
+      });
+    }
+    return open.length;
+  }
   async execute(
     access: BotsResponsibilityAccess | null,
     raw: unknown,

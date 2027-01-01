@@ -1,12 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { DotChat } from "../model";
+import { useBotResetPort } from "../settings/use-bot-reset-port";
 import type { BotNotifyLevel, BotSettingsHostPort } from "../settings/bot-settings-host";
 import { useBotNotifyStore } from "./notify-store";
 import { useBotPauseStore } from "./store";
 
 /** The computers that hold this Bot: its own, and each one with a chat of it. */
-function botServerIds(dotId: string, chats: readonly DotChat[], own: string | null): string[] {
+export function botServerIds(
+  dotId: string,
+  chats: readonly DotChat[],
+  own: string | null,
+): string[] {
   const ids = chats.flatMap((chat) =>
     chat.dotId === dotId && chat.serverId ? [chat.serverId] : [],
   );
@@ -128,5 +133,9 @@ export function useBotSettingsHost(
 ): BotSettingsHostPort {
   const pause = useBotPause(dotId, chats, serverId);
   const notifications = useBotNotifications(dotId, chats, serverId);
-  return useMemo(() => ({ pause, notifications, ...given }), [pause, notifications, given]);
+  const reset = useBotResetPort(dotId, botServerIds(dotId, chats, serverId));
+  return useMemo(
+    () => ({ pause, notifications, reset, ...given }),
+    [pause, notifications, reset, given],
+  );
 }

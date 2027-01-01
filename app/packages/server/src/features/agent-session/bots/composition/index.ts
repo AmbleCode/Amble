@@ -104,6 +104,9 @@ import {
 } from "../agent-tools/index.js";
 import { createBotsLiveBrowserWiring } from "../live-browser/index.js";
 import { createBotsScheduleRemoval } from "../removal/index.js";
+import { createBotReset } from "../reset/index.js";
+import { archiveAgentCommand } from "../../../../server/agent/lifecycle-command.js";
+import type { HostMemory } from "../../../agent-tools/host-memory/store.js";
 import { OwnerApprovalService, createBotsOwnerApprovalsRpc } from "../owner-approvals/index.js";
 import type { ProactiveNudges } from "../../../work-tracking/proactive-nudges/index.js";
 import { createSpaceGrantHold } from "../bot-sync/space-grant-hold.js";
@@ -293,6 +296,8 @@ export interface BotsCompositionInput {
   providerSnapshotManager: ProviderSnapshotManager;
   agentHistoryCache: AgentHistoryCache;
   agentManager: AgentManager;
+  /** This computer's memory; a Bot reset moves that Bot's notes aside. */
+  hostMemory: HostMemory;
   terminalManager: TerminalManager;
   emitWorkspaceUpdatesExternal: (workspaceIds: Iterable<string>) => Promise<void>;
   scheduleService: ScheduleService;
@@ -1537,6 +1542,9 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       store: daemonConfigStore,
     }),
   });
+  const botsConnectionStanding = new BotsStandingAnswers(
+    new FileBotsStandingPersistence(path.join(config.paseoHome, "bot", "connections-standing")),
+  );
   const botsComputerStanding = new BotsComputerStandingAnswers(
     new FileBotsComputerStandingPersistence(path.join(config.paseoHome, "bot", "computer-policy")),
   );
@@ -1674,9 +1682,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     nativeMcpSuppressed: (agentId) => agentManager.isBotNativeMcpSuppressed(agentId),
     cancelAgentRun: (agentId) => cancelBotsAgentRun(agentManager, agentId),
     audit: chordsHardening.audit,
-    standing: new BotsStandingAnswers(
-      new FileBotsStandingPersistence(path.join(config.paseoHome, "bot", "connections-standing")),
-    ),
+    standing: botsConnectionStanding,
     reviewer: botsAutoReview,
   });
   invalidateBotsBinding = async (agentId) => {
@@ -1819,6 +1825,44 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   const botsCostHistory = createBotCostHistoryStore(
     path.join(config.paseoHome, "reply-costs", "bots"),
   );
+  const botsReset = createBotReset({
+    serverId,
+    directory: path.join(config.paseoHome, "bot", "reset-archive"),
+    listAgents: () => agentStorage.listAll(),
+    archiveAgent: async (agentId) => {
+      await archiveAgentCommand({ agentManager, agentStorage, logger }, agentId);
+    },
+    listSchedules: () => scheduleService.list(),
+    deleteSchedules: (agentId) => scheduleService.deleteForAgent(agentId),
+    goals: botsResponsibilitiesReady.goals,
+    standing: {
+      list: async (botId, agentIds) => {
+        const rows = new Map<string, { id: string }>();
+        // "Always allow" on a connection is the Bot's, with or without a conversation.
+        for (const agentId of ["", ...agentIds])
+          for (const row of await botsConnectionStanding.list({ dotId: botId, agentId }))
+            rows.set(row.id, row);
+        for (const agentId of agentIds)
+          for (const row of await botsComputerStanding.list(agentId)) rows.set(row.id, row);
+        return [...rows.values()];
+      },
+      revoke: async (botId, agentIds) => {
+        for (const agentId of ["", ...agentIds]) {
+          const owner = { dotId: botId, agentId };
+          for (const row of await botsConnectionStanding.list(owner))
+            await botsConnectionStanding.revoke(row.id, owner);
+        }
+        for (const agentId of agentIds)
+          for (const row of await botsComputerStanding.list(agentId))
+            await botsComputerStanding.revoke(row.id, agentId);
+      },
+    },
+    notes: (botId) => input.hostMemory.forBot(botId),
+    memorySources: {
+      list: (botId) => botsMemorySource.listDot(botId),
+      remove: (botId) => botsMemorySource.removeDot(botId),
+    },
+  });
   const botsBotsService = new BotsService(
     new FileBotsPersistence(path.join(config.paseoHome, "bot", "bots")),
     {
@@ -1843,6 +1887,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       await botSpaceAccess.afterOwnerSave(previous.document, next.document);
       await botCapabilities.afterOwnerSave(previous.document, next.document);
     },
+    botsReset,
   );
   const botsCapabilityDefaults = new BotCapabilityDefaultsService(
     new FileBotCapabilityDefaultsStore(path.join(config.paseoHome, "bot", "bots")),
@@ -1889,6 +1934,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         { action: "save", expectedGeneration, document },
       );
       if (result.type === "conflict") return { type: "conflict", generation: result.generation };
+      if (result.type !== "document") throw new Error("CHORDS_BOT_ASSIGNMENT_UNAVAILABLE");
       return { type: "saved", generation: result.generation, document: result.document };
     },
   };

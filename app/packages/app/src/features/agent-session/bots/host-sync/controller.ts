@@ -1,5 +1,6 @@
 import equal from "fast-deep-equal/es6";
 import {
+  type BotResetCounts,
   BotDocumentSchema,
   type BotDocument,
   type BotsRequest,
@@ -470,6 +471,44 @@ export function createHostSyncController(ports: {
         remember();
       }
       if (device && current()) await sync();
+    },
+    /** Bot reset: what the computer would move aside. Null when it has no such Bot. */
+    async resetPlan(dotId: string): Promise<BotResetCounts | null> {
+      if (!current() || state.phase !== "ready") throw new Error("DOTS_HOST_UNAVAILABLE");
+      try {
+        const result = await ports.request({ action: "reset_plan", botId: dotId });
+        if (result.type !== "reset_plan") throw new Error("DOTS_BOT_RESET_FAILED");
+        return result.counts;
+      } catch (error) {
+        if (error instanceof Error && error.message.includes("BOTS_NOT_SYNCED")) return null;
+        throw error;
+      }
+    },
+    /**
+     * Bot reset. The computer moves the Bot's data aside and drops its conversation links; this
+     * device then takes that document the way it takes any other change made there.
+     */
+    async resetBot(dotId: string): Promise<void> {
+      if (!current() || busy || state.phase !== "ready") throw new Error("DOTS_HOST_UNAVAILABLE");
+      const snapshot = ports.repository.getSnapshot();
+      if (!snapshot.ready || snapshot.status !== "saved") throw new Error("DOTS_SAVE_REQUIRED");
+      busy = true;
+      try {
+        const send = (expectedGeneration: number) =>
+          ports.request({ action: "reset", expectedGeneration, botId: dotId });
+        let result = await send(cache.generation);
+        if (result.type === "conflict") {
+          const remote = await ports.request({ action: "get" });
+          if (!current() || remote.type !== "document") throw new Error("DOTS_HOST_CONFLICT");
+          await applyRemote(remote.generation, remote.document);
+          result = await send(remote.generation);
+        }
+        if (result.type !== "reset") throw new Error("DOTS_BOT_RESET_FAILED");
+        await applyRemote(result.generation, result.document);
+      } finally {
+        busy = false;
+        if (current() && state.phase === "ready") schedule();
+      }
     },
     /**
      * Explicit removal only. The host deletes the Bot's schedules before it saves the document

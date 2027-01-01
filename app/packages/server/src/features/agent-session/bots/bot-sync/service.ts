@@ -3,6 +3,7 @@ import {
   BotDocumentSchema,
   BotsRequestSchema,
   BotsResultSchema,
+  type BotResetCounts,
   type BotsResult,
 } from "@getpaseo/protocol/bots";
 import {
@@ -12,7 +13,19 @@ import {
 
 export const BOTS_MAX_BYTES = 4 * 1024 * 1024;
 /** This service owns the document pair only; the global look has its own service and action. */
-export type BotsDocumentResult = Extract<BotsResult, { type: "document" | "conflict" | "removed" }>;
+export type BotsDocumentResult = Extract<
+  BotsResult,
+  { type: "document" | "conflict" | "removed" | "reset_plan" | "reset" }
+>;
+/** Moves what this computer holds between the owner and one Bot aside. The Bot row stays. */
+export interface BotsResetPort {
+  plan(botId: string, document: BotsState["document"]): Promise<BotResetCounts>;
+  apply(
+    botId: string,
+    document: BotsState["document"],
+    assertCurrent: () => void,
+  ): Promise<{ counts: BotResetCounts; savedTo: string; removedChats: string[] }>;
+}
 /** Real removal hook: delete the removed Bot's schedules before the document change is saved. */
 export interface BotsScheduleRemovalPort {
   deleteForDot(dotId: string): Promise<{ deleted: number }>;
@@ -37,7 +50,8 @@ export class BotsError extends Error {
     | "BOTS_LIMIT"
     | "BOTS_UNAVAILABLE"
     | "BOTS_NOT_SYNCED"
-    | "BOTS_REMOVAL_FAILED";
+    | "BOTS_REMOVAL_FAILED"
+    | "BOTS_RESET_FAILED";
   constructor(
     code:
       | "BOTS_DENIED"
@@ -45,7 +59,8 @@ export class BotsError extends Error {
       | "BOTS_LIMIT"
       | "BOTS_UNAVAILABLE"
       | "BOTS_NOT_SYNCED"
-      | "BOTS_REMOVAL_FAILED",
+      | "BOTS_REMOVAL_FAILED"
+      | "BOTS_RESET_FAILED",
   ) {
     super(code);
     this.code = code;
@@ -63,6 +78,7 @@ export class BotsService {
      * the new document no longer grants away from the Bot's conversations; it cannot undo the save.
      */
     private readonly onSaved?: (previous: BotsState, next: BotsState) => Promise<void>,
+    private readonly reset?: BotsResetPort,
   ) {}
 
   /**
@@ -168,6 +184,51 @@ export class BotsService {
     }) as BotsDocumentResult;
   }
 
+  private async resetBot(
+    current: BotsState,
+    request:
+      | { action: "reset_plan"; botId: string }
+      | { action: "reset"; botId: string; expectedGeneration: number },
+    assertCurrent: () => void,
+  ): Promise<BotsDocumentResult> {
+    if (!this.reset) throw new BotsError("BOTS_UNAVAILABLE");
+    if (request.action === "reset" && request.expectedGeneration !== current.generation)
+      return { type: "conflict", generation: current.generation };
+    if (!current.document.bots.some((bot) => bot.id === request.botId))
+      throw new BotsError("BOTS_NOT_SYNCED");
+    if (request.action === "reset" && current.generation === Number.MAX_SAFE_INTEGER)
+      throw new BotsError("BOTS_LIMIT");
+    try {
+      if (request.action === "reset_plan") {
+        const counts = await this.reset.plan(request.botId, current.document);
+        assertCurrent();
+        return { type: "reset_plan", botId: request.botId, counts };
+      }
+      const done = await this.reset.apply(request.botId, current.document, assertCurrent);
+      const removed = new Set(done.removedChats);
+      const state = {
+        generation: current.generation + 1,
+        document: {
+          ...current.document,
+          chats: current.document.chats.filter((chat) => !removed.has(chat.draftId)),
+        },
+      };
+      assertCurrent();
+      await this.persistence.save(state, assertCurrent);
+      assertCurrent();
+      return BotsResultSchema.parse({
+        type: "reset",
+        ...state,
+        counts: done.counts,
+        savedTo: done.savedTo,
+      }) as BotsDocumentResult;
+    } catch (error) {
+      // The document keeps its links, so the reset can be run again.
+      if (error instanceof BotsError) throw error;
+      throw new BotsError("BOTS_RESET_FAILED");
+    }
+  }
+
   execute(
     access: BotsAccess | null,
     input: unknown,
@@ -225,6 +286,8 @@ export class BotsService {
           await this.persistence.save(state, assertCurrent);
           changed = { previous, next: state };
           assertCurrent();
+        } else if (request.action === "reset_plan" || request.action === "reset") {
+          return await this.resetBot(state, request, assertCurrent);
         } else if (request.action === "remove") {
           return await this.removeBot(state, request, assertCurrent, (change) => {
             changed = change;
