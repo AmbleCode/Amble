@@ -166,13 +166,16 @@ describe("Connector on a host without a TCP address", () => {
     const daemon = await createTestPaseoDaemon({ listenPath, paseoHomeRoot: root, cleanup: false });
     let url: string | undefined;
     try {
-      // The port is 6775, or another free one when this computer already uses it.
+      // The port is 6775, or another free one when this computer already uses it. Only loopback
+      // listeners are asked: the daemon's nearby access listens on the network address alone.
       const ports = (process as unknown as { _getActiveHandles(): unknown[] })
         ._getActiveHandles()
         .flatMap((handle) => {
           const server = handle as { listening?: boolean; address?: () => unknown };
           const address = server.listening ? server.address?.() : null;
-          return address && typeof address === "object" ? [(address as { port: number }).port] : [];
+          if (!address || typeof address !== "object") return [];
+          const bound = address as { address: string; port: number };
+          return bound.address === "127.0.0.1" ? [bound.port] : [];
         });
       for (const port of ports) {
         const base = `http://127.0.0.1:${port}`;

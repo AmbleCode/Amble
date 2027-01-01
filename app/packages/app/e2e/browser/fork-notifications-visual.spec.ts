@@ -113,12 +113,7 @@ for (const { width, theme } of [
     await expect(page.getByText("Group finished work", { exact: true })).toBeVisible();
     await expect(page.getByText("Send summary every", { exact: true })).toBeVisible();
     await expect(page.getByText("Every 15 minutes", { exact: true })).toBeVisible();
-    await expect(
-      page.getByText(
-        "Choose what interrupts you on this device. Your other devices keep their own settings.",
-        { exact: true },
-      ),
-    ).toBeVisible();
+    await expect(page.getByText(/Your other devices keep their own settings/)).toHaveCount(0);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,

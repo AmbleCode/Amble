@@ -230,10 +230,10 @@ async function withToolbarPlugin(
           page.setViewportSize({ width, height: 800 })),
       expectToolbarWidthBetween: (min, max) =>
         test.step(`the toolbar is between ${min} and ${max} wide`, async () => {
-          await expect
-            .poll(async () => (await toolbar(page).boundingBox())?.width ?? 0)
-            .toBeGreaterThanOrEqual(min);
-          expect((await toolbar(page).boundingBox())?.width ?? 0).toBeLessThanOrEqual(max);
+          // The toolbar passes through other widths while a resize settles, so wait for both bounds.
+          const width = async () => (await toolbar(page).boundingBox())?.width ?? 0;
+          await expect.poll(width).toBeGreaterThanOrEqual(min);
+          await expect.poll(width).toBeLessThanOrEqual(max);
         }),
       expectToggleInlineAtFullDensity: () =>
         test.step("the toggle is inline and the toolbar keeps its labels", async () => {

@@ -18,6 +18,7 @@ export const protocolValidationNativeFiles = [
   "agent-memory.js",
   "agent-message.js",
   "agent-notifications.js",
+  "agent-preview-activity.js",
   "agent-profile.js",
   "agent-protections.js",
   "agent-setup-import.js",
