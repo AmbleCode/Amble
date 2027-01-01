@@ -269,8 +269,8 @@ export const BotsRequestSchema = z.discriminatedUnion("action", [
   // COMPAT(botReset): added in 0.2.10. `reset_plan` only counts; `reset` moves what this computer
   // holds between the owner and one Bot aside. The Bot itself stays. An older host rejects the
   // unknown actions, so the app asks only after `features.botReset`.
-  z.strictObject({ action: z.literal("reset_plan"), botId: id }),
-  z.strictObject({ action: z.literal("reset"), expectedGeneration: generation, botId: id }),
+  z.object({ action: z.literal("reset_plan"), botId: id }),
+  z.object({ action: z.literal("reset"), expectedGeneration: generation, botId: id }),
   // COMPAT(botLook): read and write the computer's global Bot look. An older host rejects
   // the unknown action, so the app asks only after `features.botLook`.
   z.strictObject({ action: z.literal("look") }),
