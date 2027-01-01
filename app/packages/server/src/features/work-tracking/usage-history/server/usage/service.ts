@@ -15,6 +15,7 @@ import { UsageAggregator } from "./aggregate.js";
 import { attribute, countSessions, type AttributionSession } from "./attribution.js";
 import { createAntigravityReader, type DatabaseEntry } from "./antigravity.js";
 import { ANTIGRAVITY_CACHE_FILE_NAME, ANTIGRAVITY_CODEC } from "./antigravityCache.js";
+import { resolveHomeFolder } from "../../../../../server/home-folder.js";
 import { paseoHome } from "../paseoHome.js";
 import { CacheFile, sameEntries, type CacheCodec } from "./cacheFile.js";
 import { claudeUsageFormat } from "./claude.js";
@@ -163,7 +164,10 @@ function projectConventions(
   home: string,
 ): ProjectConventions {
   return {
-    paseoWorktrees: NodePath.join(paseoHome(environment as NodeJS.ProcessEnv, home), "worktrees"),
+    paseoWorktrees: resolveHomeFolder(
+      paseoHome(environment as NodeJS.ProcessEnv, home),
+      "worktrees",
+    ),
     t3Home: NodePath.join(home, ".t3"),
   };
 }

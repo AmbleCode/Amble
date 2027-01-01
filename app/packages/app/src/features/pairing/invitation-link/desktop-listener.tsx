@@ -14,7 +14,8 @@ import { showMessage } from "@/utils/show-message";
 import { dispatchInvitationUrl } from "./dispatch";
 import { relayLandingHref } from "./relay-link";
 
-const TEAM_FRAGMENT = "#teaminvite=";
+/** Invitations the person checks on the invitation page before anything happens. */
+const REVIEWED_FRAGMENTS = ["#teaminvite=", "#member="];
 
 function previewBridge() {
   try {
@@ -32,9 +33,9 @@ export function DesktopInvitationLinkListener() {
   const router = useRouter();
   const open = useStableEvent((url: string, isActive: () => boolean) => {
     // A team invitation is accepted on the invitation page, where the person can check it first.
-    const team = url.indexOf(TEAM_FRAGMENT);
-    if (team >= 0) {
-      router.replace(relayLandingHref(url.slice(team + 1)));
+    const reviewed = REVIEWED_FRAGMENTS.find((candidate) => url.includes(candidate));
+    if (reviewed) {
+      router.replace(relayLandingHref(url.slice(url.indexOf(reviewed) + 1)));
       return;
     }
     dispatchInvitationUrl({

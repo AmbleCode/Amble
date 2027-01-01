@@ -3773,9 +3773,9 @@ async function assembleAmbleDaemon({
   remoteOwner.setTeamMemberDoor(teamAccess.door);
   const retireAccountOwners = accountOwnerChange.current;
   accountOwnerChange.current = (accountId) => {
-    // Signing out of this computer stops sharing it with a Team.
+    // Signing out of this computer, or into another account, stops sharing it with a Team.
     try {
-      if (accountId === null) teamAccess.owner.unlink();
+      teamAccess.owner.accountChanged(accountId);
     } finally {
       retireAccountOwners?.(accountId);
     }

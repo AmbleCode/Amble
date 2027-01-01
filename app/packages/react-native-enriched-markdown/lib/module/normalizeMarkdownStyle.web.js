@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 "use strict";
 
 import { isStyleEqual, mergeSubStyle } from "./styleUtils.js";
@@ -255,8 +256,6 @@ export const normalizeMarkdownStyle = style => {
     const userValue = style[key];
     result[key] = mergeSubStyle(DEFAULT_NORMALIZED_STYLE[key], userValue);
   });
-
-  // Normalize variants longest-pattern-first so specific patterns win.
   const linkBase = result.link;
   result.linkVariants = normalizeLinkVariantEntries(style.linkVariants).map(([pattern, override]) => {
     return {

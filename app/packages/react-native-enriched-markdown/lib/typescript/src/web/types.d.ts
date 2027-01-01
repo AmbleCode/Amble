@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { MarkdownRenderers } from '../types/MarkdownRenderers';
 import type { ComponentType, ReactNode } from 'react';
 import type { MarkdownStyleInternal } from '../types/MarkdownStyleInternal';
@@ -14,6 +15,8 @@ export interface NodeAttributes {
     title?: string;
     language?: string;
     fenceChar?: string;
+    /** "true" or "false". Only fenced code blocks have it. */
+    fenceClosed?: string;
     isTask?: string;
     taskChecked?: string;
     /** Stamped by indexTaskItems() — not present in the raw WASM output. */
@@ -58,6 +61,8 @@ export interface RendererProps {
     parentType?: NodeType;
     /** Position among the parent node's children. */
     index?: number;
+    /** Nothing follows the node in the document. */
+    endsDocument: boolean;
     callbacks: RendererCallbacks;
     capabilities: RenderCapabilities;
     renderChildren: (node: ASTNode) => ReactNode;

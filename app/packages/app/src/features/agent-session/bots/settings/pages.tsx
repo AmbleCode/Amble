@@ -45,8 +45,11 @@ export function BotSettingsPages({
   contentRef,
   pages: content,
   summaries,
+  face,
 }: {
   dot: Dot;
+  /** The Bot's live face; without one it is drawn still. */
+  face?: ReactNode;
   page: BotSettingsPage | null;
   onPage(page: BotSettingsPage): void;
   deleteBot(): void;
@@ -63,7 +66,7 @@ export function BotSettingsPages({
     <View ref={contentRef} collapsable={false}>
       <RetainedPanel active={page === null} style={styles.body}>
         <View style={styles.identity}>
-          <DotMascot identity={dot.id} choice={dot.mascot} size={36} />
+          {face ?? <DotMascot identity={dot.id} choice={dot.mascot} size={36} />}
           <View style={styles.nameBlock}>
             <Text style={styles.name}>{dot.name.trim() || t("Specialist")}</Text>
             {!!dot.identity?.trim() && <Text style={styles.summary}>{dot.identity}</Text>}

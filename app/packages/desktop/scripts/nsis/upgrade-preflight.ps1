@@ -220,13 +220,16 @@ try {
     }
   }
 
-  $daemonHome = Join-Path $env:USERPROFILE '.amble'
-  $lockPath = Join-Path $daemonHome 'lyre.pid'
-  if (-not (Test-Path -LiteralPath $lockPath)) {
-    $lockPath = Join-Path $daemonHome 'paseo.pid'
-  }
-  if (Test-Path -LiteralPath $lockPath) {
-    $lock = Get-Content -LiteralPath $lockPath -Raw | ConvertFrom-Json
+  # The daemon runs from ~/.amble, or from ~/.lyre-foundation where an upgrade kept that home.
+  foreach ($homeName in @('.amble', '.lyre-foundation')) {
+    $daemonHome = Join-Path $env:USERPROFILE $homeName
+    $lockPath = Join-Path $daemonHome 'lyre.pid'
+    if (-not (Test-Path -LiteralPath $lockPath)) {
+      $lockPath = Join-Path $daemonHome 'paseo.pid'
+    }
+    if (-not (Test-Path -LiteralPath $lockPath)) { continue }
+    # A stale, unreadable lock in one home must not hide the other.
+    try { $lock = Get-Content -LiteralPath $lockPath -Raw | ConvertFrom-Json } catch { continue }
     $supervisor = @($running | Where-Object {
       $_.ProcessId -eq $lock.pid -and
       $_.CommandLine -match 'supervisor-entrypoint\.js'
@@ -237,6 +240,7 @@ try {
         Fail 'HOST_CLI_MISSING'
       }
       Stop-MatchingDaemon -Cli $cli -DaemonHome $daemonHome
+      break
     }
   }
 

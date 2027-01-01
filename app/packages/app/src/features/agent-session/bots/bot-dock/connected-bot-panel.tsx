@@ -215,7 +215,12 @@ function usePanelSwitch(input: { sources: BotPanelSources; chat: DotChat | null 
 }
 
 /** Backups, settings rows, capabilities and the earlier-conversation list. */
-export function usePanelSections(props: BotPanelContainerProps) {
+export function usePanelSections(
+  props: Pick<
+    BotPanelContainerProps,
+    "sources" | "dot" | "data" | "chat" | "hostLabel" | "titleFor"
+  > & { actions: Pick<BotPanelActions, "openChat" | "deleteChat"> },
+) {
   const t = useTranslate();
   const { sources, dot, data, chat, actions, hostLabel, titleFor } = props;
   const { routing, agent } = sources;

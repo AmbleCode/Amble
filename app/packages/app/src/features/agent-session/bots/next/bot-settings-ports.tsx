@@ -7,7 +7,9 @@ import { useCallback, useMemo, useState } from "react";
 import { generateDraftId } from "@/stores/draft-keys";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import { getHostRuntimeStore, isHostRuntimeConnected } from "@/runtime/host-runtime";
+import { useDotsAccess } from "../access";
 import { moveBotToComputer } from "../actions";
+import { BotsDotPersona } from "../persona";
 import { ConnectedBotPaneSections, conversationBotPanel } from "../bot-dock";
 import { currentChat, taskListChat } from "../bot-dock/data";
 import { archiveBotsChat } from "../chat-archive";
@@ -135,9 +137,25 @@ export function useFrameBotSettings(input: FrameBotSettingsInput): {
       }),
     [chatGone, notify],
   );
+  // The persona draws nothing without Bots access, so the still face stays then.
+  const animated = useDotsAccess() === "allowed";
+  const renderPersona = useCallback(
+    (shown: Dot) => (
+      <BotsDotPersona
+        data={data}
+        dot={shown}
+        active={active}
+        compact
+        showStatus={false}
+        mascotSize={36}
+      />
+    ),
+    [data, active],
+  );
   const actions = useMemo<DotsWorkspaceActions>(
     () => ({
       ...pageActions,
+      ...(animated ? { renderPersona } : {}),
       change: repository.change,
       createId: generateDraftId,
       confirm: confirmDialog,
@@ -164,6 +182,8 @@ export function useFrameBotSettings(input: FrameBotSettingsInput): {
       save: () => void repository.flush(),
     }),
     [
+      animated,
+      renderPersona,
       archiveChat,
       deleteChat,
       knownHosts,

@@ -19,6 +19,7 @@ import {
   resolveMarkdownPreviewImageSource,
   type MarkdownRemoteImages,
 } from "./image-source";
+import type { MarkdownMatcherPattern } from "@/markdown-matchers/pattern";
 import { prepareMarkdownSource, type MarkdownDestinations } from "./source";
 import { decodeMarkdownImage, getMarkdownImageStatus } from "./image-decoding";
 import { useMarkdownOccurrenceContext } from "./occurrence-context";
@@ -74,6 +75,8 @@ export function useMarkdownSource(
     commandNames?: ReadonlySet<string>;
     forgeReferencePattern?: string;
     destinations?: MarkdownDestinations;
+    /** Pass a stable array; a new one prepares the text again. */
+    matcherPatterns?: readonly MarkdownMatcherPattern[];
   } = {},
   /** Identity of this occurrence's image acquisitions. Defaults to context or one per call site. */
   occurrence?: string,
@@ -93,7 +96,7 @@ export function useMarkdownSource(
     [isEphemeral, occurrenceKey],
   );
   const itemTimestampMs = context.itemTimestampMs ?? occurrenceContext.itemTimestampMs;
-  const { commandNames, forgeReferencePattern, destinations = "host" } = links;
+  const { commandNames, forgeReferencePattern, destinations = "host", matcherPatterns } = links;
   const httpsOnly = destinations === "https";
   const workspaceRoot = httpsOnly ? undefined : context.workspaceRoot;
   const prepared = useMemo(
@@ -103,8 +106,9 @@ export function useMarkdownSource(
         commandNames,
         forgeReferencePattern,
         destinations,
+        matcherPatterns,
       }),
-    [text, workspaceRoot, commandNames, forgeReferencePattern, destinations],
+    [text, workspaceRoot, commandNames, forgeReferencePattern, destinations, matcherPatterns],
   );
   const sources = [...new Set(prepared.images.map((image) => image.source))];
   const blockRemote = context.remoteImages === "block";
@@ -245,6 +249,8 @@ export function useMarkdownSource(
     blockedRemoteImageCount: blockedSources.size,
     linkRecognition: prepared.linkRecognition,
     linkSource: prepared.linkSource,
+    isBuiltInLink: prepared.isBuiltInLink,
+    builtInLinkPattern: prepared.builtInLinkPattern,
     imageSources: Object.fromEntries([...resolved].map(([source, url]) => [url, source])),
   };
 }

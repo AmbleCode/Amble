@@ -14,6 +14,7 @@ import {
   scopePluginSidebarFooterGroup,
   selectPluginSidebarTarget,
 } from "./sidebar-groups";
+import { emptyPluginContributions } from "./empty-contributions";
 
 function installed(
   serverId: string,
@@ -22,6 +23,7 @@ function installed(
   pluginId = "example",
 ): InstalledPlugin {
   return {
+    ...emptyPluginContributions(),
     id: pluginId,
     cleanup: () => undefined,
     serverId,
@@ -35,31 +37,12 @@ function installed(
     subscribe: () => {
       throw new Error("Subscriptions are not used here");
     },
-    settingsScreens: [],
     surfaces: [{ id: "surface", title: "Surface", Component: () => null }],
-    sidebarViews: [],
     sidebarItems: {
       header: [{ id: contributionId, title: "Example", Component: () => null }],
       footer: [{ id: "status", title: "Status", Component: () => null }],
     },
     legacySidebarItems,
-    workspaceRowBadgeItems: [],
-    filePanels: [],
-    composerItems: [],
-    composerPillItems: [],
-    newWorkspaceItems: [],
-    workspacePanels: [],
-    actions: [],
-    keybindings: [],
-    commandCenterItems: [],
-    clientSlashCommands: [],
-    attachmentSources: [],
-    themes: [],
-    timelineTransformers: [],
-    timelineRenderers: [],
-    notificationOpenHandlers: [],
-    chatFooterItems: [],
-    changesMenuItems: [],
   };
 }
 

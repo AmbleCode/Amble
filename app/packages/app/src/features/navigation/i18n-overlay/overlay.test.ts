@@ -424,6 +424,11 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "settings.general.pluginExecutionBypass",
   // Added with live dictation, the pills position setting and the dependency alert reasons.
   "dependencyAlerts",
+  "message.dictation.kept",
+  "message.dictation.saveRecording",
+  "message.dictation.microphoneBusy",
+  "message.dictation.notSaved",
+  "message.dictation.muteOtherSound",
   "message.dictation.liveStarted",
   "message.dictation.liveDone",
   "message.dictation.liveDone_one",
@@ -667,6 +672,9 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   // Added with the VPN row in Ways to connect.
   "phoneAudit.connect.ownVpn",
   "phoneAudit.connect.ownVpnHint",
+  // The Team invite link page, present in all ten locales.
+  "phoneAudit.invite.memberHeading",
+  "phoneAudit.invite.memberBody",
   // Added with Search messages in Amble history, present in all ten locales.
   "transcriptSearch",
   // Added with the taken-over Bot browser and its take-over switch, present in all ten locales.

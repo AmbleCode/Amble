@@ -169,6 +169,8 @@ export const ar: SharedChatCopy = {
   contentRowHint: "التطبيقات المباشرة والإصدارات ومقاطع الفيديو",
   joinedRow: "محادثات تمت مشاركتها معك",
   joinedRowHint: "انضم إلى محادثة مشتركة أو أعد فتحها",
+  teamRow: "المشاركة مع فريقك",
+  teamRowHint: "مُطّلع أو متعاون، حسب المشروع",
   endsAt: "تنتهي في {{time}}",
 };
 
@@ -343,6 +345,8 @@ export const ja: SharedChatCopy = {
   contentRowHint: "ライブアプリ、ビルド、動画",
   joinedRow: "あなたと共有されたチャット",
   joinedRowHint: "共有チャットに参加する、または開き直す",
+  teamRow: "チームと共有",
+  teamRowHint: "プロジェクトごとに閲覧者または共同作業者",
   endsAt: "{{time}} に終了",
 };
 
@@ -514,6 +518,8 @@ export const ko: SharedChatCopy = {
   contentRowHint: "라이브 앱, 빌드, 동영상",
   joinedRow: "나와 공유된 채팅",
   joinedRowHint: "공유 채팅에 참여하거나 다시 열기",
+  teamRow: "팀과 공유",
+  teamRowHint: "프로젝트별 뷰어 또는 공동 작업자",
   endsAt: "{{time}}에 종료",
 };
 
@@ -674,5 +680,7 @@ export const zhCN: SharedChatCopy = {
   contentRowHint: "实时应用、构建和视频",
   joinedRow: "与你共享的聊天",
   joinedRowHint: "加入或重新打开共享聊天",
+  teamRow: "与团队共享",
+  teamRowHint: "按项目设为查看者或协作者",
   endsAt: "{{time}} 结束",
 };

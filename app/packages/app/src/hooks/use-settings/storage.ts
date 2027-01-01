@@ -162,6 +162,8 @@ export interface AppSettings {
   autoExpandReasoning: boolean;
   /** Device-local: a light tick when the phone sidebar opens or closes (iOS). */
   sidebarHaptics: boolean;
+  /** Device-local: silence this computer's sound while it records a dictation (desktop). */
+  muteAudioWhileDictating: boolean;
   /** Device-local: a row of Quick Access apps in the Remote Desktop viewer. null follows the default: on only when there are Quick Access apps. */
   remoteDesktopAppRow: boolean | null;
   /** Device-local: type on the Remote Desktop keyboard and slide across its keys to move the pointer. Off by default. */
@@ -266,6 +268,7 @@ export const DEFAULT_CLIENT_SETTINGS: AppSettings = {
   showThinking: true,
   autoExpandReasoning: false,
   sidebarHaptics: true,
+  muteAudioWhileDictating: true,
   remoteDesktopAppRow: null,
   remoteDesktopOneSurfaceKeyboard: false,
   remoteDesktopPointerAcceleration: false,
@@ -432,6 +435,7 @@ const StoredAppSettingsSchema = z
     showThinking: z.boolean().catch(true),
     autoExpandReasoning: z.boolean().catch(false),
     sidebarHaptics: z.boolean().catch(true),
+    muteAudioWhileDictating: z.boolean().catch(true),
     remoteDesktopAppRow: z.boolean().nullable().catch(null),
     remoteDesktopOneSurfaceKeyboard: z.boolean().catch(false),
     remoteDesktopPointerAcceleration: z.boolean().catch(false),

@@ -62,6 +62,14 @@ struct AmbleCarPlaySnapshot: Codable {
     let title: String
   }
 
+  /// A Bot's schedule. The car shows its name and next run, and may run it now.
+  struct Routine: Codable {
+    let id: String
+    let botId: String
+    let title: String
+    let detail: String
+  }
+
   struct VoicePicker: Codable, Equatable {
     struct Choice: Codable, Equatable {
       let id: String
@@ -101,6 +109,7 @@ struct AmbleCarPlaySnapshot: Codable {
   let botsPlaceholder: String?
   let jobs: [Job]?
   let shortcuts: [Shortcut]?
+  let routines: [Routine]?
   let voicePicker: VoicePicker?
   var voice: Voice
 
@@ -116,6 +125,7 @@ struct AmbleCarPlaySnapshot: Codable {
     botsPlaceholder: nil,
     jobs: nil,
     shortcuts: nil,
+    routines: nil,
     voicePicker: nil,
     voice: Voice(
       state: "ready", muted: false, canStopReply: false, active: false, activeBotName: nil, chatTitle: nil,
@@ -221,6 +231,12 @@ struct AmbleCarPlaySnapshot: Codable {
         let title = clean(shortcut.title)
         return title.isEmpty ? nil : Shortcut(id: id, title: title)
       }.prefix(8).map { $0 },
+      routines: (raw.routines ?? []).compactMap { routine -> Routine? in
+        guard let id = validId(routine.id), let botId = validId(routine.botId) else { return nil }
+        let title = clean(routine.title)
+        return title.isEmpty
+          ? nil : Routine(id: id, botId: botId, title: title, detail: clean(routine.detail))
+      }.prefix(12).map { $0 },
       voicePicker: raw.voicePicker.flatMap { picker in
         guard let botId = validId(picker.botId), botId == raw.selectedBotId,
           bots.contains(where: { $0.id == botId })

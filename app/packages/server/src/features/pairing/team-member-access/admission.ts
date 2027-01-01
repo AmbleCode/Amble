@@ -21,6 +21,7 @@ export const TEAM_UNAVAILABLE = "TEAM_ACCESS_UNAVAILABLE";
 /** The account service's answer. Anything else, including an extra field, refuses. */
 export const TeamProofVerifiedSchema = TeamProofContextSchema.extend({
   accountId: z.string().uuid(),
+  memberRef: z.string().uuid(),
   expiresAt: z.string().datetime({ offset: true }),
   member: z.literal(true),
   entitled: z.literal(true),
@@ -31,6 +32,8 @@ export type TeamProofVerifier = (
   context: TeamProofContext,
   proof: string,
   signal: AbortSignal,
+  /** The account sharing this computer. The service refuses unless it is still a member too. */
+  ownerId: string,
 ) => Promise<unknown>;
 
 export interface TeamMemberSession {
@@ -108,9 +111,11 @@ export function createTeamAdmission(deps: {
         ([key, expected]) => value[key as keyof TeamProofContext] === expected,
       );
     if (!issued || issued.deadline <= monotonic() || !matches(parsed.data)) throw denied();
+    const ownerId = deps.store.linkedOwner();
+    if (!ownerId) throw denied();
     let answer: unknown;
     try {
-      answer = await deps.verify(issued.context, proof, signal);
+      answer = await deps.verify(issued.context, proof, signal, ownerId);
     } catch (error) {
       const unreachable = error instanceof Error && error.message === TEAM_UNAVAILABLE;
       throw new Error(unreachable ? TEAM_UNAVAILABLE : "TEAM_ACCESS_DENIED", { cause: error });
@@ -120,7 +125,8 @@ export function createTeamAdmission(deps: {
     // `expiresAt` bounds redeeming the proof; the lease it earns is this computer's own.
     const redeemable = Date.parse(verified.data.expiresAt) > now();
     if (!redeemable || deps.store.linkedOrg() !== verified.data.orgId) throw denied();
-    return { accountId: verified.data.accountId, duration: TEAM_LEASE_MS };
+    const { accountId, memberRef } = verified.data;
+    return { accountId, memberRef, duration: TEAM_LEASE_MS };
   }
 
   async function admit(
@@ -131,7 +137,7 @@ export function createTeamAdmission(deps: {
     const first = await redeem(context, proof, signal);
     const { accountId } = first;
     const grant = deps.store.grantFor(accountId);
-    if (!grant) {
+    if (!grant || grant.memberRef !== first.memberRef) {
       deps.store.record({ accountId, action: "refused", resource: "admission" });
       throw denied();
     }
@@ -197,7 +203,9 @@ export function createTeamAdmission(deps: {
         if (!current()) return false;
         try {
           const renewed = await redeem(next, nextProof, lifetime.signal);
-          if (renewed.accountId !== accountId || !current()) throw denied();
+          if (renewed.accountId !== accountId || renewed.memberRef !== first.memberRef)
+            throw denied();
+          if (!current()) throw denied();
           leaseEnds = monotonic() + renewed.duration;
           wallEnds = now() + renewed.duration;
           arm(renewed.duration);

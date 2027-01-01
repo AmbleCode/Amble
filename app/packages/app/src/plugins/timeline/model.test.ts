@@ -4,12 +4,14 @@ import { QueryClient } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
 import type { InstalledPlugin } from "../types";
 import { transformTimelineItem } from "./model";
+import { emptyPluginContributions } from "../empty-contributions";
 
 function plugin(input: {
   id: string;
   transform: InstalledPlugin["timelineTransformers"][number]["transform"];
 }): InstalledPlugin {
   return {
+    ...emptyPluginContributions(),
     id: input.id,
     serverId: "host-1",
     clientBundle: "bundle",
@@ -23,23 +25,6 @@ function plugin(input: {
       throw new Error("Subscriptions are not used here");
     },
     cleanup: () => {},
-    settingsScreens: [],
-    surfaces: [],
-    sidebarViews: [],
-    sidebarItems: { header: [], footer: [] },
-    legacySidebarItems: [],
-    workspaceRowBadgeItems: [],
-    filePanels: [],
-    composerItems: [],
-    composerPillItems: [],
-    newWorkspaceItems: [],
-    workspacePanels: [],
-    actions: [],
-    keybindings: [],
-    commandCenterItems: [],
-    clientSlashCommands: [],
-    attachmentSources: [],
-    themes: [],
     timelineTransformers: [
       {
         id: "report",
@@ -50,10 +35,6 @@ function plugin(input: {
         >["transform"],
       },
     ],
-    timelineRenderers: [],
-    notificationOpenHandlers: [],
-    chatFooterItems: [],
-    changesMenuItems: [],
   };
 }
 
