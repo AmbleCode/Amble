@@ -674,6 +674,7 @@ function resolveStaticLoadConfigSettings(
     browserToolsEnabled: tools.groups.browser,
     autoArchiveAfterMerge: persisted.daemon?.autoArchiveAfterMerge ?? false,
     appendSystemPrompt: resolveAppendSystemPrompt(persisted),
+    defaultSystemPrompt: persisted.daemon?.defaultSystemPrompt === true,
     ...resolveProfileLists(persisted),
     hostnames: mergeHostnames([
       persisted.daemon?.hostnames,
@@ -708,6 +709,7 @@ export type ResolvedDaemonSettings = Pick<
   | "enableTerminalAgentHooks"
   | "terminalSurvival"
   | "appendSystemPrompt"
+  | "defaultSystemPrompt"
   | "terminalProfiles"
   | "agentProfiles"
   | "remoteDesktop"

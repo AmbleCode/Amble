@@ -1265,10 +1265,8 @@ bd303850142e167cafc861f7df9e91fc6f0a93a7c21636ca4c29564c15d370d3  app/packages/a
 c776a4a6fe6cfe7475b6734f343fdd2b0130341555bba282881c2a93a9b769d4  app/packages/app/src/notification-open/source.electron.ts
 1552f9dc5829c2e3a43c3aaab7c1bd32873e48776bedb22d54a371243e7c3af2  app/packages/app/src/notification-open/source.web.ts
 1ce8bcffa329dbdba93688fa4d0628061fb806377207d4747e75e7d4bd3058fd  app/packages/app/src/onboarding/internal/onboarding-instance.ts
-a434382e1b5c2256fbbc2806f93a35cabfd657ceb0f78eb7ed90d8314d453179  app/packages/app/src/onboarding/internal/orchestration-setup.ts
 e5804ac25fbc75d0f26f8b7f4d6e51756449faa9f1536a69339503d1400e761e  app/packages/app/src/onboarding/internal/setup-card.ts
 c78d48440e7a86e3d5db8c76183c4a132132e3a93dbb65c69edc6b23ac4bcb5e  app/packages/app/src/onboarding/internal/steps/appearance-step.tsx
-57a41b36bb60716c817dfa25caffa84c3f873f23d38779174a4c94c72c2d4265  app/packages/app/src/onboarding/internal/steps/orchestration-step.tsx
 f8b6b453db42d906488976afee396676f2ccd2add2f2f20db961103de3f36e5d  app/packages/app/src/onboarding/internal/use-setup-host.ts
 ca23633519a4ce620b372d751bf99efd4898c35920060410c6b636714b58e379  app/packages/app/src/onboarding/onboarding-host.tsx
 eeb4aca3a69d877ea0634522e5e733ab026fea0352b8b148d687791497adbef1  app/packages/app/src/onboarding/use-open-onboarding.ts
@@ -3404,7 +3402,6 @@ b29db9983f3bcdae5525c9c8b96431ed7990206bbe38bcb460d0133de26898ee  app/packages/s
 e5b4484cfa657808e9b8f1376e54c70718be88362ad57742efb7a28771663d8d  app/packages/server/src/server/agent/structured-generation-providers.test.ts
 9d178d8aee869870988376971279abe7dab0dd33a282b9a80dc726d565f0a7c3  app/packages/server/src/server/agent/structured-generation-providers.ts
 3d733348a9ceeecdd33e05ef9725da12c65489c7fd98c91f280ff09060b86a2d  app/packages/server/src/server/agent/stt-debug.ts
-045cd2d6edbd738b8086173db6f225391ece01a85176454f9b9cad347d038415  app/packages/server/src/server/agent/system-prompt.ts
 355d8d325335069dea9b097303f53a51f0c9a7c1416755e33f11f73916b4222b  app/packages/server/src/server/agent/test-utils/plugin-stream-memory.ts
 24b559a580f42bba6acf7ee782cc65e215ac458df99774d52363e1bbd4834f8d  app/packages/server/src/server/agent/test-utils/timeline-page-reference.ts
 e68cc7e245d087deecd3e271cb816310a3c3a305bf5b8c50afda96f20f1735e5  app/packages/server/src/server/agent/test-utils/timeline-responsiveness.ts

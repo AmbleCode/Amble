@@ -1407,7 +1407,9 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/onboarding/internal/model.test.ts`
 - `packages/app/src/onboarding/internal/model.ts`
 - `packages/app/src/onboarding/internal/onboarding-modal.tsx`
+- `packages/app/src/onboarding/internal/orchestration-setup.ts`
 - `packages/app/src/onboarding/internal/steps/index.tsx`
+- `packages/app/src/onboarding/internal/steps/orchestration-step.tsx`
 - `packages/app/src/onboarding/internal/steps/phone-step.tsx`
 - `packages/app/src/onboarding/internal/steps/projects-step.tsx`
 - `packages/app/src/onboarding/internal/steps/providers-step.tsx`
@@ -2920,6 +2922,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/runtime-mcp-config.ts`
 - `packages/server/src/server/agent/stt-manager.test.ts`
 - `packages/server/src/server/agent/stt-manager.ts`
+- `packages/server/src/server/agent/system-prompt.ts`
 - `packages/server/src/server/agent/timeline-projection.test.ts`
 - `packages/server/src/server/agent/timeline-projection.ts`
 - `packages/server/src/server/agent/timeline/agent-timeline.test.ts`

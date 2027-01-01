@@ -3797,6 +3797,10 @@ export const ru: TranslationResources = {
           accessibilityLabel: "Включить инструменты",
           updateFailed: "Не удалось обновить инструменты.",
         },
+        defaultSystemPrompt: {
+          title: "Системный промпт по умолчанию",
+          hint: "Сообщает агентам, что они работают в Amble и какие функции Amble включены",
+        },
         systemPrompt: {
           title: "Системный промпт",
           hint: "Добавляет системный промпт всем агентам",
