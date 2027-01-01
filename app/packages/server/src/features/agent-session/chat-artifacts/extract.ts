@@ -1,7 +1,8 @@
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import MarkdownIt from "markdown-it";
+import { createRequire } from "node:module";
+import type MarkdownIt from "markdown-it";
 import type { AgentTimelineItem } from "../../../server/agent/agent-sdk-types.js";
 
 /** What one stored timeline item says the chat made or shared. */
@@ -73,12 +74,23 @@ export function describeFile(filePath: string): { mimeType: string; deliverable:
   };
 }
 
-const parser = new MarkdownIt({ linkify: true });
-const defaultValidateLink = parser.validateLink.bind(parser);
-parser.validateLink = (url: string) =>
-  url.trim().toLowerCase().startsWith("file://") || defaultValidateLink(url);
+const require = createRequire(import.meta.url);
+let parser: MarkdownIt | undefined;
 
-type Token = ReturnType<typeof parser.parse>[number];
+/** markdown-it loads with the first message to scan, not with the daemon. */
+function loadParser(): MarkdownIt {
+  if (!parser) {
+    const Parser = require("markdown-it") as typeof MarkdownIt;
+    const created = new Parser({ linkify: true });
+    const defaultValidateLink = created.validateLink.bind(created);
+    created.validateLink = (url: string) =>
+      url.trim().toLowerCase().startsWith("file://") || defaultValidateLink(url);
+    parser = created;
+  }
+  return parser;
+}
+
+type Token = ReturnType<MarkdownIt["parse"]>[number];
 
 function linkedReferences(tokens: readonly Token[]): { value: string; encoded: boolean }[] {
   const found: { value: string; encoded: boolean }[] = [];
@@ -168,7 +180,7 @@ function fileMention(
 
 export function extractMentions(item: AgentTimelineItem): ArtifactMention[] {
   if (item.type === "assistant_message") {
-    return linkedReferences(parser.parse(item.text, {})).flatMap(({ value, encoded }) =>
+    return linkedReferences(loadParser().parse(item.text, {})).flatMap(({ value, encoded }) =>
       fileMention(value, encoded, { requireDeliverable: true }),
     );
   }

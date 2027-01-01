@@ -580,4 +580,45 @@ describe("live daemon password management and session eviction", () => {
     releaseFirst();
     await ws1Close;
   }, 20_000);
+
+  test("paces wrong current passwords across sessions, so a new session earns no fresh guesses", async () => {
+    const delays: number[] = [];
+    const correct = ["correct", "secret"].join("-");
+    const passwordStore = new DaemonPasswordStore({
+      initialHash: hashDaemonPassword(correct),
+      limiter: new PasswordAttemptLimiter({
+        freeFailures: 0,
+        sleep: async (ms) => {
+          delays.push(ms);
+        },
+      }),
+    });
+    const testDaemon = await createTestPaseoDaemon({
+      relayEnabled: false,
+      lazyTerminalWorker: true,
+      auth: {
+        password: passwordStore.getPasswordHash(),
+        passwordStore,
+        getPasswordHash: () => passwordStore.getPasswordHash(),
+        verifyPassword: (candidate) => passwordStore.verify(candidate),
+      },
+    });
+    daemons.push(testDaemon);
+
+    for (const clientId of ["guesser-first", "guesser-second"]) {
+      const client = new DaemonClient({
+        url: `ws://127.0.0.1:${testDaemon.port}/ws`,
+        clientId,
+        password: correct,
+        reconnect: { enabled: false },
+      });
+      await client.connect();
+      await expect(
+        client.setDaemonPassword({ password: "another-password", currentPassword: "wrong" }),
+      ).rejects.toMatchObject({ code: "incorrect_password" });
+      await client.close();
+    }
+
+    expect(delays).toHaveLength(1);
+  }, 20_000);
 });

@@ -131,8 +131,8 @@ describe("resolveSpeechConfig", () => {
     });
     expect(result.openai?.stt?.apiKey).toBe("persisted-key");
     // The shared key does not follow a speech-only address.
-    expect(result.openai?.tts?.apiKey).toBe("no-key");
-    expect(result.openai?.stt?.model).toBe("gpt-4o-transcribe");
+    expect(result.openai?.tts?.apiKey).toBeUndefined();
+    expect(result.openai?.stt?.model).toBe("gpt-transcribe");
   });
 
   test.each(["local", "openai"])(

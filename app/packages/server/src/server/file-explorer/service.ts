@@ -38,6 +38,11 @@ export interface ReadFileParams {
   relativePath: string;
   /** Optional byte ceiling, enforced on the opened file rather than a prior path stat. */
   maxBytes?: number;
+  /**
+   * For a read whose content goes to a viewer in one message: a larger file is refused with
+   * "File is too large to display". Callers that need the whole file leave it out.
+   */
+  maxInlineBytes?: number;
 }
 
 /**
@@ -254,6 +259,7 @@ const DEFAULT_TEXT_MIME_TYPE = "text/plain";
 const FILE_TYPE_SAMPLE_BYTES = 8192;
 export const FILE_EXPLORER_STREAM_CHUNK_BYTES = 256 * 1024;
 export const MAX_EDITABLE_FILE_BYTES = 1024 * 1024;
+export const MAX_EXPLORER_INLINE_FILE_BYTES = 10 * 1024 * 1024;
 const READ_FILE_OPEN_FLAGS =
   process.platform === "win32" ? constants.O_RDONLY : constants.O_RDONLY | constants.O_NOFOLLOW;
 const ACCESS_OUTSIDE_WORKSPACE_MESSAGE = "Access outside of workspace is not allowed";
@@ -368,8 +374,9 @@ export async function readExplorerFile({
   root,
   relativePath,
   maxBytes,
+  maxInlineBytes,
 }: ReadFileParams): Promise<FileExplorerFile> {
-  const file = await readExplorerFileBytes({ root, relativePath, maxBytes });
+  const file = await readExplorerFileBytes({ root, relativePath, maxBytes, maxInlineBytes });
 
   if (file.kind === "image") {
     return {
@@ -412,6 +419,7 @@ export async function readExplorerFileBytes({
   root,
   relativePath,
   maxBytes,
+  maxInlineBytes,
 }: ReadFileParams): Promise<FileExplorerFileBytes> {
   const filePath = await resolveScopedPath({ root, relativePath });
   const handle = await openFileForRead(filePath.resolvedPath);
@@ -431,6 +439,9 @@ export async function readExplorerFileBytes({
       revision: fileRevision(stats),
     };
 
+    if (maxInlineBytes !== undefined && basePayload.size > maxInlineBytes) {
+      throw new Error("File is too large to display");
+    }
     const buffer =
       maxBytes === undefined
         ? await handle.readFile()

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, type Page } from "@playwright/test";
 import type { installDaemonWebSocketGate } from "./daemon-websocket-gate";
 import { seedMockAgentWorkspace, type MockAgentWorkspace } from "./mock-agent";
@@ -434,25 +435,6 @@ export async function expectCleanLoadingSurfaces(
     gate.getTimelineRequestCount("after", before.agentId) - before.after,
     "initial tail load must not trigger a redundant after catch-up",
   ).toBe(0);
-}
-
-/** Waits until the persisted replica cache drops coverage to a display-only snapshot. */
-export async function waitForDisplayOnlyTimelineCache(
-  page: Page,
-  agent: LongTimelineAgent,
-): Promise<void> {
-  await expect
-    .poll(
-      async () => {
-        const cache = await readReplicaCache(page);
-        const timeline = cache?.hosts
-          ?.flatMap((host) => host.timelines)
-          .find((entry) => entry.agentId === agent.agentId);
-        return timeline?.items ? { items: timeline.items.length, range: timeline.range } : null;
-      },
-      { timeout: 15_000 },
-    )
-    .toMatchObject({ range: null });
 }
 
 export async function expectPromptAndWholeReply(

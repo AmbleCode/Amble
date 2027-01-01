@@ -5,7 +5,7 @@ import { AmbleClientSettingsBotRpc } from "./rpc-settings-bot-tools.js";
 
 export abstract class AmbleClientChatExtrasRpc extends AmbleClientSettingsBotRpc {
   private requireMessageReactions(): void {
-    if (this.lastServerInfoMessage?.features?.messageReactions !== true) {
+    if (this.hostFeatures()?.messageReactions !== true) {
       throw new Error("MESSAGE_REACTION_UNAVAILABLE");
     }
   }
@@ -27,7 +27,7 @@ export abstract class AmbleClientChatExtrasRpc extends AmbleClientSettingsBotRpc
   }
 
   private requireAgentFormDrafts(): void {
-    if (this.lastServerInfoMessage?.features?.agentFormDrafts !== true) {
+    if (this.hostFeatures()?.agentFormDrafts !== true) {
       throw new Error("AGENT_FORM_DRAFT_UNAVAILABLE");
     }
   }
@@ -50,7 +50,7 @@ export abstract class AmbleClientChatExtrasRpc extends AmbleClientSettingsBotRpc
 
   /** Runs `command` in the chat's folder on the host. Needs the host's terminal permission. */
   async runChatShellCommand(agentId: string, command: string) {
-    if (this.lastServerInfoMessage?.features?.chatShell !== true) {
+    if (this.hostFeatures()?.chatShell !== true) {
       throw new Error("CHAT_SHELL_UNAVAILABLE");
     }
     return this.sendNamespacedCorrelatedSessionRequest<"agent.shell.run.response">({
@@ -61,7 +61,7 @@ export abstract class AmbleClientChatExtrasRpc extends AmbleClientSettingsBotRpc
   }
 
   private requireAgentMemory(): void {
-    if (this.lastServerInfoMessage?.features?.agentMemory !== true) {
+    if (this.hostFeatures()?.agentMemory !== true) {
       throw new Error("AGENT_MEMORY_UNAVAILABLE");
     }
   }
@@ -83,7 +83,7 @@ export abstract class AmbleClientChatExtrasRpc extends AmbleClientSettingsBotRpc
   }
 
   private requireChatArtifacts(): void {
-    if (this.lastServerInfoMessage?.features?.chatArtifacts !== true) {
+    if (this.hostFeatures()?.chatArtifacts !== true) {
       throw new Error("CHAT_ARTIFACTS_UNAVAILABLE");
     }
   }
@@ -109,7 +109,7 @@ export abstract class AmbleClientChatExtrasRpc extends AmbleClientSettingsBotRpc
   }
 
   private requireComputerControl(): void {
-    if (this.lastServerInfoMessage?.features?.computerControlStop !== true) {
+    if (this.hostFeatures()?.computerControlStop !== true) {
       throw new Error("COMPUTER_CONTROL_UNAVAILABLE");
     }
   }
@@ -122,7 +122,7 @@ export abstract class AmbleClientChatExtrasRpc extends AmbleClientSettingsBotRpc
   }
 
   async getComputerDesktopPreview(agentId: string) {
-    if (this.lastServerInfoMessage?.features?.computerDesktopPreview !== true) {
+    if (this.hostFeatures()?.computerDesktopPreview !== true) {
       throw new Error("COMPUTER_CONTROL_UNAVAILABLE");
     }
     return this.sendNamespacedCorrelatedSessionRequest<"computer.control.preview.response">({

@@ -270,18 +270,18 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   async cloudCheckpoint(
     requestInput: CloudCheckpointHostRequest,
   ): Promise<CloudCheckpointSessionResult> {
-    if (this.getLastServerInfoMessage()?.features?.cloudCheckpoints !== true)
+    if (this.hostFeatures()?.cloudCheckpoints !== true)
       throw new Error("CLOUD_CHECKPOINT_UNAVAILABLE");
     // COMPAT(cloudCheckpointSafeReturn): added 2026-11-07; retain through 2027-11-07.
     if (
       (requestInput.action === "latest" || requestInput.action === "return.sync") &&
-      this.getLastServerInfoMessage()?.features?.cloudCheckpointSafeReturn !== true
+      this.hostFeatures()?.cloudCheckpointSafeReturn !== true
     )
       throw new Error("CLOUD_CHECKPOINT_UNAVAILABLE");
     // COMPAT(cloudProjectSync): added 2026-11-07; retain through 2027-11-07.
     if (
       (requestInput.action === "sync.status" || requestInput.action === "sync.control") &&
-      this.getLastServerInfoMessage()?.features?.cloudProjectSync !== true
+      this.hostFeatures()?.cloudProjectSync !== true
     )
       throw new Error("CLOUD_CHECKPOINT_UNAVAILABLE");
     const request = CloudCheckpointHostRequestSchema.parse(requestInput);
@@ -328,7 +328,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   async getNtfySettings(): Promise<
     import("@getpaseo/protocol/ntfy-notifications").NtfySettingsSnapshot
   > {
-    if (this.lastServerInfoMessage?.features?.ntfyNotifications !== true) {
+    if (this.hostFeatures()?.ntfyNotifications !== true) {
       throw new Error("ntfy_notifications_unavailable");
     }
     return this.sendCorrelatedSessionRequest({
@@ -341,7 +341,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   async updateNtfySettings(
     settings: import("@getpaseo/protocol/ntfy-notifications").NtfySettingsUpdate,
   ): Promise<import("@getpaseo/protocol/ntfy-notifications").NtfySettingsSnapshot> {
-    if (this.lastServerInfoMessage?.features?.ntfyNotifications !== true) {
+    if (this.hostFeatures()?.ntfyNotifications !== true) {
       throw new Error("ntfy_notifications_unavailable");
     }
     return this.sendCorrelatedSessionRequest({
@@ -352,7 +352,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   protected requireSpeechSettings(): void {
-    if (this.lastServerInfoMessage?.features?.speechSettings !== true) {
+    if (this.hostFeatures()?.speechSettings !== true) {
       throw new Error("speech_settings_unavailable");
     }
   }
@@ -382,7 +382,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     voice?: string;
   }) {
     assertHostAnswered(this.lastServerInfoMessage);
-    if (this.lastServerInfoMessage?.features?.speechSynthesize !== true) {
+    if (this.hostFeatures()?.speechSynthesize !== true) {
       throw new Error("speech_synthesize_unavailable");
     }
     return this.sendNamespacedCorrelatedSessionRequest<"speech.synthesize.response">({
@@ -391,7 +391,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   private requireWatchLiveRuntime(): void {
-    if (this.lastServerInfoMessage?.features?.watchLiveRuntime !== true) {
+    if (this.hostFeatures()?.watchLiveRuntime !== true) {
       throw new Error("watch_live_runtime_unavailable");
     }
   }
@@ -502,8 +502,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     seed?: SidebarSyncEntries,
     lists?: boolean,
   ): Promise<CorrelatedResponsePayload<"sidebar.sync.exchange.response">> {
-    if (this.getLastServerInfoMessage()?.features?.sidebarSync !== true)
-      throw new Error("SIDEBAR_SYNC_UNAVAILABLE");
+    if (this.hostFeatures()?.sidebarSync !== true) throw new Error("SIDEBAR_SYNC_UNAVAILABLE");
     return this.sendNamespacedCorrelatedSessionRequest<"sidebar.sync.exchange.response">({
       message: {
         type: "sidebar.sync.exchange.request",
@@ -525,8 +524,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     projectId: string,
     options?: { applicationOnly?: true },
   ): Promise<{ sourceId: string }> {
-    if (this.getLastServerInfoMessage()?.features?.projectToolDiscovery !== true)
-      throw new Error("STREAM_UNAVAILABLE");
+    if (this.hostFeatures()?.projectToolDiscovery !== true) throw new Error("STREAM_UNAVAILABLE");
     const response =
       await this.sendNamespacedCorrelatedSessionRequest<"project.tools.register.response">({
         message: {
@@ -587,7 +585,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     requestId?: string;
   }): Promise<CorrelatedResponsePayload<"password_managers.manage.response">> {
     // COMPAT(passwordManagers): added with ADR-0127; older hosts do not answer.
-    if (this.getLastServerInfoMessage()?.features?.passwordManagers !== true) {
+    if (this.hostFeatures()?.passwordManagers !== true) {
       throw new Error("PASSWORD_MANAGERS_UNAVAILABLE: Update the host to use password managers.");
     }
     const { requestId, ...fields } = input;
@@ -604,7 +602,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     > & { requestId?: string },
   ): Promise<CorrelatedResponsePayload<"api_keys.manage.response">> {
     // COMPAT(apiKeys): added with ADR-0425; older hosts do not answer.
-    if (this.getLastServerInfoMessage()?.features?.apiKeys !== true) {
+    if (this.hostFeatures()?.apiKeys !== true) {
       throw new Error("API_KEYS_UNAVAILABLE: Update the host to use API keys.");
     }
     const { requestId, ...fields } = input;
@@ -616,7 +614,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
 
   protected requireSiteLoginsSupport(): void {
     // COMPAT(siteLogins): added in v0.1.11; retain through 2027-10-31.
-    if (this.getLastServerInfoMessage()?.features?.siteLogins !== true) {
+    if (this.hostFeatures()?.siteLogins !== true) {
       throw new Error("SITE_LOGINS_UNAVAILABLE: Update the host to manage saved sign-ins.");
     }
   }
@@ -772,7 +770,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }) {
     if (
       input.holdForEditing !== undefined &&
-      this.getLastServerInfoMessage()?.features?.sharedPendingQueueComposerEdit !== true
+      this.hostFeatures()?.sharedPendingQueueComposerEdit !== true
     )
       throw new Error("SHARED_QUEUE_COMPOSER_EDIT_UNSUPPORTED");
     return this.sendCorrelatedSessionRequest({
@@ -790,7 +788,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }) {
     if (
       input.activeTurnBehavior !== undefined &&
-      this.getLastServerInfoMessage()?.features?.sharedPendingQueueComposerEdit !== true
+      this.hostFeatures()?.sharedPendingQueueComposerEdit !== true
     )
       throw new Error("SHARED_QUEUE_COMPOSER_EDIT_UNSUPPORTED");
     return this.sendCorrelatedSessionRequest({
@@ -1140,8 +1138,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     request: import("@getpaseo/protocol/bots").BotsRequest,
   ): Promise<import("@getpaseo/protocol/bots").BotsResult> {
     // COMPAT(botSync): absent/false hosts keep device-local Bot through 2027-10-31.
-    if (this.getLastServerInfoMessage()?.features?.botSync !== true)
-      throw new Error("BOTS_UNAVAILABLE");
+    if (this.hostFeatures()?.botSync !== true) throw new Error("BOTS_UNAVAILABLE");
     const {
       BotsRequestSchema,
       BotsResultSchema,
@@ -1153,7 +1150,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     const features = this.getLastServerInfoMessage()?.features;
     // An older host refuses these actions, so they are never sent to one.
     const needed = botsActionFeature(request.action);
-    if (needed && features?.[needed] !== true) throw new Error("BOTS_UNAVAILABLE");
+    if (needed && this.hostFeatures()?.[needed] !== true) throw new Error("BOTS_UNAVAILABLE");
     // COMPAT(botHostBrowser): a host without the flag would reject the whole document.
     // COMPAT(botPetLibrary): likewise for a bot carrying `mascot`.
     // COMPAT(botHandoffNote): likewise for a bot carrying the note; it stays on this device.
@@ -1181,8 +1178,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     request: import("@getpaseo/protocol/bot-pets").BotPetsRequest,
   ): Promise<import("@getpaseo/protocol/bot-pets").BotPetsResult> {
     // COMPAT(botPetLibrary): absent/false hosts keep imported pets on the importing device.
-    if (this.getLastServerInfoMessage()?.features?.botPetLibrary !== true)
-      throw new Error("BOT_PETS_UNAVAILABLE");
+    if (this.hostFeatures()?.botPetLibrary !== true) throw new Error("BOT_PETS_UNAVAILABLE");
     const { BotPetsRequestSchema, BotPetsResultSchema } =
       await import("@getpaseo/protocol/bot-pets");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.pets.response">({
@@ -1197,8 +1193,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     request: import("@getpaseo/protocol/bot-tracking").BotTrackingRequest,
   ): Promise<import("@getpaseo/protocol/bot-tracking").BotTrackingResult> {
     // COMPAT(botTracking, ADR-0179): absent/false hosts keep no page Trackings.
-    if (this.getLastServerInfoMessage()?.features?.botTracking !== true)
-      throw new Error("BOT_TRACKING_UNAVAILABLE");
+    if (this.hostFeatures()?.botTracking !== true) throw new Error("BOT_TRACKING_UNAVAILABLE");
     const { BotTrackingRequestSchema, BotTrackingResultsSchema } =
       await import("@getpaseo/protocol/bot-tracking");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.tracking.response">({
@@ -1217,8 +1212,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     request: import("@getpaseo/protocol/ag-ui-providers").AgUiProvidersRequest,
   ): Promise<import("@getpaseo/protocol/ag-ui-providers").AgUiProvidersResult> {
     // COMPAT(agUiProviders, ADR-0183): absent/false hosts keep no AG-UI endpoints to manage.
-    if (this.getLastServerInfoMessage()?.features?.agUiProviders !== true)
-      throw new Error("AGUI_UNAVAILABLE");
+    if (this.hostFeatures()?.agUiProviders !== true) throw new Error("AGUI_UNAVAILABLE");
     const { AgUiProvidersRequestSchema, AgUiProvidersResultSchema } =
       await import("@getpaseo/protocol/ag-ui-providers");
     const response =
@@ -1239,7 +1233,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     request: import("@getpaseo/protocol/bot-room-transcript").BotRoomTranscriptRequest,
   ): Promise<import("@getpaseo/protocol/bot-room-transcript").BotRoomTranscriptResult> {
     // COMPAT(botRoomTranscript, ADR-0186): absent/false hosts keep no room transcript to read.
-    if (this.getLastServerInfoMessage()?.features?.botRoomTranscript !== true)
+    if (this.hostFeatures()?.botRoomTranscript !== true)
       throw new Error("BOT_ROOM_TRANSCRIPT_UNAVAILABLE");
     const { BotRoomTranscriptRequestSchema, BotRoomTranscriptResultSchema } =
       await import("@getpaseo/protocol/bot-room-transcript");
@@ -1260,8 +1254,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     request: import("@getpaseo/protocol/bot-room").BotRoomRequest,
   ): Promise<import("@getpaseo/protocol/bot-room").BotRoomResult> {
     // COMPAT(botRoom): absent/false hosts keep no shared room.
-    if (this.getLastServerInfoMessage()?.features?.botRoom !== true)
-      throw new Error("BOT_ROOM_UNAVAILABLE");
+    if (this.hostFeatures()?.botRoom !== true) throw new Error("BOT_ROOM_UNAVAILABLE");
     const { BotRoomRequestSchema, BotRoomResultSchema } =
       await import("@getpaseo/protocol/bot-room");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.room.response">({
@@ -1280,7 +1273,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     request: import("@getpaseo/protocol/bot-handoff-recovery").BotHandoffRecoveryRequest,
   ): Promise<import("@getpaseo/protocol/bot-handoff-recovery").BotHandoffRecoveryResult> {
     // COMPAT(botHandoffRecovery): absent/false hosts keep no Owner handoff recovery view.
-    if (this.getLastServerInfoMessage()?.features?.botHandoffRecovery !== true)
+    if (this.hostFeatures()?.botHandoffRecovery !== true)
       throw new Error("BOT_HANDOFF_RECOVERY_UNAVAILABLE");
     const { BotHandoffRecoveryRequestSchema, BotHandoffRecoveryResultSchema } =
       await import("@getpaseo/protocol/bot-handoff-recovery");
@@ -1302,8 +1295,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   ): Promise<import("@getpaseo/protocol/event-triggers").EventTriggersResult> {
     // COMPAT(eventTriggers, ADR-0184): absent/false hosts keep no event triggers to manage; the
     // trigger picker keeps its hand-off to Tasks there. Nothing is sent.
-    if (this.getLastServerInfoMessage()?.features?.eventTriggers !== true)
-      throw new Error("EVENT_TRIGGER_UNAVAILABLE");
+    if (this.hostFeatures()?.eventTriggers !== true) throw new Error("EVENT_TRIGGER_UNAVAILABLE");
     // COMPAT(eventTriggerSenders): added in 0.2.6. Never send a sender limit to a host that would
     // not enforce it.
     const limitsSenders =
@@ -1311,7 +1303,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
         request.source.kind === "vendor" &&
         request.source.senders !== undefined) ||
       (request.action === "update" && request.senders !== undefined);
-    if (limitsSenders && this.getLastServerInfoMessage()?.features?.eventTriggerSenders !== true)
+    if (limitsSenders && this.hostFeatures()?.eventTriggerSenders !== true)
       throw new Error("EVENT_TRIGGER_UNAVAILABLE");
     const { EventTriggersRequestSchema, EventTriggersResultSchema } =
       await import("@getpaseo/protocol/event-triggers");
@@ -1332,11 +1324,10 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     request: import("@getpaseo/protocol/bot-run-audit").BotRunAuditRequest,
   ): Promise<import("@getpaseo/protocol/bot-run-audit").BotRunAuditResult> {
     // COMPAT(botRunAudit): hosts without the flag keep no readable run audit.
-    if (this.getLastServerInfoMessage()?.features?.botRunAudit !== true)
-      throw new Error("BOT_RUN_AUDIT_UNAVAILABLE");
+    if (this.hostFeatures()?.botRunAudit !== true) throw new Error("BOT_RUN_AUDIT_UNAVAILABLE");
     // COMPAT(botRunAuditAsk, ADR-0348): an older host would reject the question as invalid.
     const asking = request.action === "ask" || request.action === "ask_models";
-    if (asking && this.getLastServerInfoMessage()?.features?.botRunAuditAsk !== true)
+    if (asking && this.hostFeatures()?.botRunAuditAsk !== true)
       throw new Error("BOT_RUN_AUDIT_UNAVAILABLE");
     const { BotRunAuditRequestSchema, BotRunAuditResultSchema } =
       await import("@getpaseo/protocol/bot-run-audit");
@@ -1356,7 +1347,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     request: import("@getpaseo/protocol/bot-run-reflection").BotRunReflectionRequest,
   ): Promise<import("@getpaseo/protocol/bot-run-reflection").BotRunReflectionResult> {
     // COMPAT(botRunReflection): hosts without the flag have no reflection setting to read or write.
-    if (this.getLastServerInfoMessage()?.features?.botRunReflection !== true)
+    if (this.hostFeatures()?.botRunReflection !== true)
       throw new Error("BOT_RUN_REFLECTION_UNAVAILABLE");
     const { BotRunReflectionRequestSchema, BotRunReflectionResultSchema } =
       await import("@getpaseo/protocol/bot-run-reflection");
@@ -1376,7 +1367,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     request: import("@getpaseo/protocol/bot-corrections").BotCorrectionsRequest,
   ): Promise<import("@getpaseo/protocol/bot-corrections").BotCorrectionsResult> {
     // COMPAT(botCorrections): older hosts have nothing to suggest.
-    if (this.getLastServerInfoMessage()?.features?.botCorrections !== true)
+    if (this.hostFeatures()?.botCorrections !== true)
       throw new Error("BOT_CORRECTIONS_UNAVAILABLE");
     const { BotCorrectionsRequestSchema, BotCorrectionsResultSchema } =
       await import("@getpaseo/protocol/bot-corrections");
@@ -1395,7 +1386,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     request: import("@getpaseo/protocol/bot-skill-compare").BotSkillCompareRequest,
   ): Promise<import("@getpaseo/protocol/bot-skill-compare").BotSkillCompareResult> {
     // COMPAT(botSkillCompare): older hosts cannot try a skill before approval.
-    if (this.getLastServerInfoMessage()?.features?.botSkillCompare !== true)
+    if (this.hostFeatures()?.botSkillCompare !== true)
       throw new Error("BOT_SKILL_COMPARE_UNAVAILABLE");
     const { BotSkillCompareRequestSchema, BotSkillCompareResultSchema } =
       await import("@getpaseo/protocol/bot-skill-compare");
@@ -1434,7 +1425,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     request: import("@getpaseo/protocol/bot-proactivity").BotProactivityRequest,
   ): Promise<import("@getpaseo/protocol/bot-proactivity").BotProactivitySettings> {
     // Hosts without the flag have no proactivity setting to read or write.
-    if (this.getLastServerInfoMessage()?.features?.botProactivity !== true)
+    if (this.hostFeatures()?.botProactivity !== true)
       throw new Error("BOT_PROACTIVITY_UNAVAILABLE");
     const { BotProactivityRequestSchema, BotProactivitySettingsSchema } =
       await import("@getpaseo/protocol/bot-proactivity");
@@ -1453,7 +1444,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     request: import("@getpaseo/protocol/bot-checkpoints").BotCheckpointsRequest,
   ): Promise<import("@getpaseo/protocol/bot-checkpoints").BotCheckpointsResult> {
     // COMPAT(botCheckpoints, ADR-0319): absent hosts keep no Bot file checkpoints.
-    if (this.getLastServerInfoMessage()?.features?.botCheckpoints !== true)
+    if (this.hostFeatures()?.botCheckpoints !== true)
       throw new Error("BOT_CHECKPOINTS_UNAVAILABLE");
     const { BotCheckpointsRequestSchema, BotCheckpointsResultSchema } =
       await import("@getpaseo/protocol/bot-checkpoints");
@@ -1473,7 +1464,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     request: import("@getpaseo/protocol/bot-cost-history").BotCostHistoryRequest,
   ): Promise<import("@getpaseo/protocol/bot-cost-history").BotCostHistory> {
     // COMPAT(botCostHistory): absent hosts keep no per-Bot cost history.
-    if (this.getLastServerInfoMessage()?.features?.botCostHistory !== true)
+    if (this.hostFeatures()?.botCostHistory !== true)
       throw new Error("BOT_COST_HISTORY_UNAVAILABLE");
     const { BotCostHistoryRequestSchema, BotCostHistorySchema } =
       await import("@getpaseo/protocol/bot-cost-history");
@@ -1494,7 +1485,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     request: import("@getpaseo/protocol/bot-memory-source").BotMemorySourceRequest,
   ): Promise<import("@getpaseo/protocol/bot-memory-source").BotMemorySourceResult> {
     // COMPAT(botMemorySource, ADR-0349): absent hosts keep no memory from apps.
-    if (this.getLastServerInfoMessage()?.features?.botMemorySource !== true)
+    if (this.hostFeatures()?.botMemorySource !== true)
       throw new Error("BOT_MEMORY_SOURCE_UNAVAILABLE");
     const { BotMemorySourceRequestSchema, BotMemorySourceResultSchema } =
       await import("@getpaseo/protocol/bot-memory-source");
@@ -1515,8 +1506,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     request: import("@getpaseo/protocol/bot-curator").BotCuratorRequest,
   ): Promise<import("@getpaseo/protocol/bot-curator").BotCuratorResult> {
     // COMPAT(botCurator, ADR-0319): absent hosts offer no Bot skill curator.
-    if (this.getLastServerInfoMessage()?.features?.botCurator !== true)
-      throw new Error("BOT_CURATOR_UNAVAILABLE");
+    if (this.hostFeatures()?.botCurator !== true) throw new Error("BOT_CURATOR_UNAVAILABLE");
     const { BotCuratorRequestSchema, BotCuratorResultSchema } =
       await import("@getpaseo/protocol/bot-curator");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.bot-curator.response">({
@@ -1534,8 +1524,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     request: import("@getpaseo/protocol/bot-import").BotImportRequest,
   ): Promise<import("@getpaseo/protocol/bot-import").BotImportResult> {
     // COMPAT(botImport, ADR-0319): absent hosts cannot preview a Bot package.
-    if (this.getLastServerInfoMessage()?.features?.botImport !== true)
-      throw new Error("BOT_IMPORT_UNAVAILABLE");
+    if (this.hostFeatures()?.botImport !== true) throw new Error("BOT_IMPORT_UNAVAILABLE");
     const { BotImportRequestSchema, BotImportResultSchema } =
       await import("@getpaseo/protocol/bot-import");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.bot-import.response">({
@@ -1550,8 +1539,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async botPages(request: BotPagesRequest): Promise<BotPagesResult> {
-    if (this.getLastServerInfoMessage()?.features?.botPages !== true)
-      throw new Error("BOT_PAGES_UNAVAILABLE");
+    if (this.hostFeatures()?.botPages !== true) throw new Error("BOT_PAGES_UNAVAILABLE");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.pages.response">({
       message: { type: "bot.pages.request", request: BotPagesRequestSchema.parse(request) },
       timeout: 30000,
@@ -1560,7 +1548,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async botSpecialists(request: BotSpecialistsRequest): Promise<BotSpecialistsResult> {
-    if (this.getLastServerInfoMessage()?.features?.botSpecialists !== true)
+    if (this.hostFeatures()?.botSpecialists !== true)
       throw new Error("BOT_SPECIALISTS_UNAVAILABLE");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.specialists.response">({
       message: {
@@ -1574,7 +1562,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async botAccountSpecialists(userId: string, request: BotSpecialistsRequest) {
-    if (this.getLastServerInfoMessage()?.features?.botAccountSpecialists !== true)
+    if (this.hostFeatures()?.botAccountSpecialists !== true)
       throw new Error("BOT_SPECIALISTS_UNAVAILABLE");
     const response =
       await this.sendNamespacedCorrelatedSessionRequest<"bot.account-specialists.response">({
@@ -1591,8 +1579,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async botKnowledge(request: BotKnowledgeAnyRequest): Promise<BotKnowledgeResult> {
-    if (this.getLastServerInfoMessage()?.features?.botKnowledge !== true)
-      throw new Error("BOT_KNOWLEDGE_UNAVAILABLE");
+    if (this.hostFeatures()?.botKnowledge !== true) throw new Error("BOT_KNOWLEDGE_UNAVAILABLE");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.knowledge.response">({
       message: {
         type: "bot.knowledge.request",
@@ -1607,12 +1594,12 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   async botResponsibilities(
     request: import("@getpaseo/protocol/bot-responsibilities").BotResponsibilitiesRequest,
   ): Promise<import("@getpaseo/protocol/bot-responsibilities").BotResponsibilitiesResult> {
-    if (this.getLastServerInfoMessage()?.features?.botResponsibilities !== true)
+    if (this.hostFeatures()?.botResponsibilities !== true)
       throw new Error("BOT_RESPONSIBILITY_UNSUPPORTED");
     if (
       (request.action === "create" || request.action === "edit") &&
       request.sourceRule &&
-      this.getLastServerInfoMessage()?.features?.botSourceRules !== true
+      this.hostFeatures()?.botSourceRules !== true
     )
       throw new Error("BOT_RESPONSIBILITY_UNSUPPORTED");
     const { BotResponsibilitiesRequestSchema, BotResponsibilitiesResultSchema } =
@@ -1653,8 +1640,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async botRuntime(request: BotRuntimeRequest): Promise<BotRuntimeResult> {
-    if (this.getLastServerInfoMessage()?.features?.botRuntime !== true)
-      throw new Error("BOT_RUNTIME_UNAVAILABLE");
+    if (this.hostFeatures()?.botRuntime !== true) throw new Error("BOT_RUNTIME_UNAVAILABLE");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.runtime.response">({
       message: { type: "bot.runtime.request", request: BotRuntimeRequestSchema.parse(request) },
       timeout: 30000,
@@ -1664,8 +1650,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async botResearch(request: BotResearchRequest): Promise<BotResearchResult> {
-    if (this.getLastServerInfoMessage()?.features?.botResearch !== true)
-      throw new Error("BOT_RESEARCH_UNAVAILABLE");
+    if (this.hostFeatures()?.botResearch !== true) throw new Error("BOT_RESEARCH_UNAVAILABLE");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.research.response">({
       message: { type: "bot.research.request", request: BotResearchRequestSchema.parse(request) },
       timeout: request.action === "run" ? 210000 : 30000,
@@ -1675,8 +1660,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async botLearning(request: BotLearningRequest): Promise<BotLearningResult> {
-    if (this.getLastServerInfoMessage()?.features?.botLearning !== true)
-      throw new Error("BOT_LEARNING_UNAVAILABLE");
+    if (this.hostFeatures()?.botLearning !== true) throw new Error("BOT_LEARNING_UNAVAILABLE");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.learning.response">({
       message: { type: "bot.learning.request", request: BotLearningRequestSchema.parse(request) },
       timeout: 30000,
@@ -1686,8 +1670,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async botSlackTools(request: BotSlackToolsRequest): Promise<BotSlackToolsResult> {
-    if (this.getLastServerInfoMessage()?.features?.botSlackTools !== true)
-      throw new Error("BOT_SLACK_TOOLS_UNAVAILABLE");
+    if (this.hostFeatures()?.botSlackTools !== true) throw new Error("BOT_SLACK_TOOLS_UNAVAILABLE");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.slack-tools.response">({
       message: {
         type: "bot.slack-tools.request",
@@ -1700,7 +1683,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async botComputer(request: BotComputerRequest): Promise<BotComputerStatus> {
-    if (this.getLastServerInfoMessage()?.features?.botComputerActions !== true)
+    if (this.hostFeatures()?.botComputerActions !== true)
       throw new Error("BOT_COMPUTER_UNAVAILABLE");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.computer.response">({
       message: { type: "bot.computer.request", request: BotComputerRequestSchema.parse(request) },
@@ -1747,8 +1730,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     serverId: string;
     dotId: string;
   }): Promise<BotComputerEraseResult> {
-    if (this.getLastServerInfoMessage()?.features?.botComputerErase !== true)
-      throw new Error("BOT_COMPUTER_UNAVAILABLE");
+    if (this.hostFeatures()?.botComputerErase !== true) throw new Error("BOT_COMPUTER_UNAVAILABLE");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.computer.response">({
       message: {
         type: "bot.computer.request",
@@ -1766,7 +1748,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
    * An older host answers a policy action with its own "unknown request" failure, which rejects here.
    */
   async botComputerPolicy(request: BotComputerPolicyRequest): Promise<BotComputerPolicyResult> {
-    if (this.getLastServerInfoMessage()?.features?.botComputerActions !== true)
+    if (this.hostFeatures()?.botComputerActions !== true)
       throw new Error("BOT_COMPUTER_UNAVAILABLE");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.computer.response">({
       message: {
@@ -1787,7 +1769,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   async botComputerAutoReview(
     request: BotComputerAutoReviewRequest,
   ): Promise<BotComputerAutoReviewResult | BotComputerLegacyAutoReviewResult> {
-    if (this.getLastServerInfoMessage()?.features?.botComputerActions !== true)
+    if (this.hostFeatures()?.botComputerActions !== true)
       throw new Error("BOT_COMPUTER_UNAVAILABLE");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.computer.response">({
       message: {
@@ -1805,7 +1787,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   async botHostBrowserStatus(
     target: Omit<Extract<BotComputerRequest, { action: "host_browser_status" }>, "action">,
   ): Promise<BotComputerHostBrowserStatus> {
-    if (this.getLastServerInfoMessage()?.features?.botHostBrowser !== true)
+    if (this.hostFeatures()?.botHostBrowser !== true)
       throw new Error("BOT_COMPUTER_HOST_BROWSER_UNAVAILABLE");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.computer.response">({
       message: {
@@ -1821,7 +1803,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   async botGrantHostBrowser(
     target: Omit<Extract<BotComputerRequest, { action: "grant_host_browser" }>, "action">,
   ): Promise<BotComputerStatus> {
-    if (this.getLastServerInfoMessage()?.features?.botHostBrowser !== true)
+    if (this.hostFeatures()?.botHostBrowser !== true)
       throw new Error("BOT_COMPUTER_HOST_BROWSER_UNAVAILABLE");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.computer.response">({
       message: {
@@ -1840,8 +1822,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     const takeoverSwitch =
       request.action === "takeover_access" || request.action === "set_takeover_access";
     const feature = takeoverSwitch ? "botRemoteTakeover" : "botLiveBrowser";
-    if (this.getLastServerInfoMessage()?.features?.[feature] !== true)
-      throw new Error("BOT_LIVE_UNAVAILABLE");
+    if (this.hostFeatures()?.[feature] !== true) throw new Error("BOT_LIVE_UNAVAILABLE");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.live-browser.response">(
       {
         message: {
@@ -1862,8 +1843,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
 
   // COMPAT(botCloudDesktop): sent only to hosts advertising features.botCloudDesktop.
   async botDesktop(request: BotDesktopRequest): Promise<BotDesktopResult> {
-    if (this.getLastServerInfoMessage()?.features?.botCloudDesktop !== true)
-      throw new Error("BOT_DESKTOP_UNAVAILABLE");
+    if (this.hostFeatures()?.botCloudDesktop !== true) throw new Error("BOT_DESKTOP_UNAVAILABLE");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.bot-desktop.response">({
       message: {
         type: "bot.bot-desktop.request",
@@ -1876,7 +1856,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async botOwnerApprovals(request: BotOwnerApprovalsRequest): Promise<BotOwnerApprovalsResult> {
-    if (this.getLastServerInfoMessage()?.features?.botOwnerApprovals !== true)
+    if (this.hostFeatures()?.botOwnerApprovals !== true)
       throw new Error("BOT_OWNER_APPROVAL_UNAVAILABLE");
     const response =
       await this.sendNamespacedCorrelatedSessionRequest<"bot.owner-approvals.response">({
@@ -1891,8 +1871,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async botWorkflows(request: BotWorkflowsRequest): Promise<BotWorkflowsResult> {
-    if (this.getLastServerInfoMessage()?.features?.botWorkflows !== true)
-      throw new Error("BOT_WORKFLOW_UNAVAILABLE");
+    if (this.hostFeatures()?.botWorkflows !== true) throw new Error("BOT_WORKFLOW_UNAVAILABLE");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.workflows.response">({
       message: {
         type: "bot.workflows.request",
@@ -1904,12 +1883,12 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async botConnections(request: BotConnectionsRequest): Promise<BotConnectionsResult> {
-    if (this.getLastServerInfoMessage()?.features?.botConnections !== true)
+    if (this.hostFeatures()?.botConnections !== true)
       throw new Error("BOT_CONNECTIONS_UNAVAILABLE");
     if (
       (["capture_monitor_source", "set_resource", "prepare_resource"].includes(request.action) ||
         (request.action === "prepare_action" && request.effectSequence !== undefined)) &&
-      this.getLastServerInfoMessage()?.features?.botConnectionsV2 !== true
+      this.hostFeatures()?.botConnectionsV2 !== true
     )
       throw new Error("BOT_CONNECTIONS_UNSUPPORTED");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.connections.response">({
@@ -1928,7 +1907,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   async botAskKinds(
     request: Extract<BotAccessRequest, { action: "access_read_kinds" | "access_set_kind" }>,
   ): Promise<BotAskKindsResult> {
-    if (this.getLastServerInfoMessage()?.features?.botApprovalDefaults !== true)
+    if (this.hostFeatures()?.botApprovalDefaults !== true)
       throw new Error("BOT_CONNECTIONS_UNSUPPORTED");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.connections.response">({
       message: {
@@ -1942,8 +1921,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async botAccess(request: BotAccessRequest): Promise<BotAccessResult> {
-    if (this.getLastServerInfoMessage()?.features?.botAccess !== true)
-      throw new Error("BOT_CONNECTIONS_UNSUPPORTED");
+    if (this.hostFeatures()?.botAccess !== true) throw new Error("BOT_CONNECTIONS_UNSUPPORTED");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.connections.response">({
       message: {
         type: "bot.connections.request",
@@ -1964,7 +1942,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     draft?: import("@getpaseo/protocol/configuration-preflight").SelectedConfigurationDraft;
     projectId?: string;
   }) {
-    if (this.getLastServerInfoMessage()?.features?.configurationPreflight !== true)
+    if (this.hostFeatures()?.configurationPreflight !== true)
       throw new Error("CONFIGURATION_PREFLIGHT_UNAVAILABLE");
     const expected = {
       projectId: input.projectId,
@@ -1990,8 +1968,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     cwd: string;
     input: import("@getpaseo/protocol/project-review").ProjectReviewInput;
   }): Promise<import("@getpaseo/protocol/project-review").ProjectReviewResult> {
-    if (this.getLastServerInfoMessage()?.features?.projectReview !== true)
-      throw new Error("PROJECT_REVIEW_UNAVAILABLE");
+    if (this.hostFeatures()?.projectReview !== true) throw new Error("PROJECT_REVIEW_UNAVAILABLE");
     const response =
       await this.sendNamespacedCorrelatedSessionRequest<"workspace.project_review.response">({
         message: { type: "workspace.project_review.request", ...input },
@@ -2008,7 +1985,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     cwd: string;
     input: import("@getpaseo/protocol/semantic-search").SemanticSearchInput;
   }): Promise<import("@getpaseo/protocol/semantic-search").SemanticSearchResult> {
-    if (this.getLastServerInfoMessage()?.features?.semanticSearch !== true)
+    if (this.hostFeatures()?.semanticSearch !== true)
       throw new Error("SEMANTIC_SEARCH_UNAVAILABLE");
     if (input.input.action === "search" && input.input.mode && !this.supportsSemanticSearchHybrid())
       throw new Error("SEMANTIC_SEARCH_HYBRID_UNSUPPORTED");
@@ -2030,7 +2007,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     input: import("@getpaseo/protocol/prompt-refinement").PromptRefinementInput,
     options?: { signal?: AbortSignal },
   ): Promise<string> {
-    if (this.getLastServerInfoMessage()?.features?.promptRefinement !== true)
+    if (this.hostFeatures()?.promptRefinement !== true)
       throw new Error("PROMPT_REFINEMENT_UNAVAILABLE");
     if (options?.signal?.aborted) throw new Error("PROMPT_REFINEMENT_CANCELLED");
     if (this.connectionState.status !== "connected")
@@ -2156,7 +2133,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   protected assertWorkspaceCleanup(): void {
-    if (this.getLastServerInfoMessage()?.features?.workspaceCleanup !== true)
+    if (this.hostFeatures()?.workspaceCleanup !== true)
       throw Object.assign(new Error("Workspace cleanup requires an updated host."), {
         code: "WORKSPACE_CLEANUP_UNAVAILABLE",
       });
@@ -2165,7 +2142,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   async workspaceBoard(
     request: import("@getpaseo/protocol/workspace-board").WorkspaceBoardRequest,
   ): Promise<import("@getpaseo/protocol/workspace-board").WorkspaceBoardResult> {
-    if (this.getLastServerInfoMessage()?.features?.workspaceBoard !== true)
+    if (this.hostFeatures()?.workspaceBoard !== true)
       throw new Error("WORKSPACE_BOARD_UNAVAILABLE");
     return this.sendRequest({
       requestId: request.requestId,
@@ -2183,8 +2160,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   async artifacts(
     request: import("@getpaseo/protocol/messages").ArtifactsRequestMessage,
   ): Promise<import("@getpaseo/protocol/artifacts").ArtifactsResult> {
-    if (this.getLastServerInfoMessage()?.features?.artifacts !== true)
-      throw new Error("ARTIFACTS_UNAVAILABLE");
+    if (this.hostFeatures()?.artifacts !== true) throw new Error("ARTIFACTS_UNAVAILABLE");
     return this.sendRequest({
       requestId: request.requestId,
       message: SessionInboundMessageSchema.parse(request),
@@ -2200,7 +2176,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   async worktreeRelationships(
     request: import("@getpaseo/protocol/worktree-relationships").WorktreeRelationshipsRequest,
   ): Promise<import("@getpaseo/protocol/worktree-relationships").WorktreeRelationshipsResult> {
-    if (this.getLastServerInfoMessage()?.features?.worktreeRelationships !== true)
+    if (this.hostFeatures()?.worktreeRelationships !== true)
       throw new Error("WORKTREE_RELATIONSHIPS_UNAVAILABLE");
     return this.sendRequest({
       requestId: request.requestId,
@@ -2219,7 +2195,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     scope: import("@getpaseo/protocol/workspace-environments").EnvironmentScope,
     command: import("@getpaseo/protocol/workspace-environments").WorkspaceEnvironmentsRequest["command"],
   ): Promise<import("@getpaseo/protocol/workspace-environments").EnvironmentData> {
-    if (this.getLastServerInfoMessage()?.features?.workspaceEnvironments !== true) {
+    if (this.hostFeatures()?.workspaceEnvironments !== true) {
       throw Object.assign(new Error("Environment tools require an updated host."), {
         code: "ENVIRONMENT_UNAVAILABLE",
       });
@@ -2294,7 +2270,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     workflow: EventWorkflowAction,
   ): Promise<EventResponsibilitySnapshot> {
     this.assertEventResponsibilities();
-    if (this.getLastServerInfoMessage()?.features?.eventWorkflows !== true) {
+    if (this.hostFeatures()?.eventWorkflows !== true) {
       throw new Error("event_workflow_unavailable");
     }
     const response =
@@ -2335,7 +2311,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   protected assertEventResponsibilities(): void {
-    if (this.getLastServerInfoMessage()?.features?.eventResponsibilities !== true) {
+    if (this.hostFeatures()?.eventResponsibilities !== true) {
       throw new Error("event_responsibility_unavailable");
     }
   }
@@ -2434,7 +2410,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     signal: AbortSignal | undefined,
     read: () => Promise<T>,
   ): Promise<T> {
-    if (this.getLastServerInfoMessage()?.features?.toolConnectionDiagnostics !== true) {
+    if (this.hostFeatures()?.toolConnectionDiagnostics !== true) {
       throw new Error("TOOL_DIAGNOSTICS_UNSUPPORTED");
     }
     if (signal?.aborted) throw new Error("TOOL_DIAGNOSTICS_DENIED");
@@ -2486,7 +2462,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     signal: AbortSignal | undefined,
     read: () => Promise<T>,
   ): Promise<T> {
-    if (this.getLastServerInfoMessage()?.features?.mcpAppsReadOnly !== true) {
+    if (this.hostFeatures()?.mcpAppsReadOnly !== true) {
       throw new Error("MCP_APPS_UNSUPPORTED");
     }
     if (signal?.aborted) throw new Error("MCP_APPS_DENIED");
@@ -2515,8 +2491,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     >,
   ) {
     // COMPAT(mcpOauth): hosts without the flag ignore this request; remove after 2027-11-17.
-    if (this.getLastServerInfoMessage()?.features?.mcpOauth !== true)
-      throw new Error("MCP_OAUTH_UNAVAILABLE");
+    if (this.hostFeatures()?.mcpOauth !== true) throw new Error("MCP_OAUTH_UNAVAILABLE");
     return this.sendNamespacedCorrelatedSessionRequest<"mcp.oauth.manage.response">({
       message: { type: "mcp.oauth.manage.request", ...input },
       timeout: 30000,
@@ -2536,8 +2511,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   /** Owner-only connector catalogue (ADR-0161). Gate on `server_info.features.connectors`. */
   async listConnectors() {
     // COMPAT(connectors): remove after 2027-11-25.
-    if (this.getLastServerInfoMessage()?.features?.connectors !== true)
-      throw new Error("CONNECTOR_UNAVAILABLE");
+    if (this.hostFeatures()?.connectors !== true) throw new Error("CONNECTOR_UNAVAILABLE");
     return this.sendNamespacedCorrelatedSessionRequest<"connectors.catalog.response">({
       message: { type: "connectors.catalog.request", extended: true },
       timeout: 15000,
@@ -2550,8 +2524,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
    */
   async listConnectorAgentApps(agentId: string) {
     // COMPAT(connectorAgentApps): remove after 2027-11-26.
-    if (this.getLastServerInfoMessage()?.features?.connectorAgentApps !== true)
-      throw new Error("CONNECTOR_UNAVAILABLE");
+    if (this.hostFeatures()?.connectorAgentApps !== true) throw new Error("CONNECTOR_UNAVAILABLE");
     return this.sendNamespacedCorrelatedSessionRequest<"connectors.agent_apps.list.response">({
       message: { type: "connectors.agent_apps.list.request", agentId },
       timeout: 15000,
@@ -2564,8 +2537,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
    */
   async listConnectorTools(connectorId: string, accountId?: string) {
     // COMPAT(connectorTools): remove after 2027-11-26.
-    if (this.getLastServerInfoMessage()?.features?.connectorTools !== true)
-      throw new Error("CONNECTOR_UNAVAILABLE");
+    if (this.hostFeatures()?.connectorTools !== true) throw new Error("CONNECTOR_UNAVAILABLE");
     return this.sendNamespacedCorrelatedSessionRequest<"connectors.tools.list.response">({
       message: {
         type: "connectors.tools.list.request",
@@ -2612,8 +2584,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     >,
   ) {
     // COMPAT(connectors): remove after 2027-11-25.
-    if (this.getLastServerInfoMessage()?.features?.connectors !== true)
-      throw new Error("CONNECTOR_UNAVAILABLE");
+    if (this.hostFeatures()?.connectors !== true) throw new Error("CONNECTOR_UNAVAILABLE");
     return this.sendNamespacedCorrelatedSessionRequest<"connectors.account.response">({
       message: { type: "connectors.account.request", ...input },
       timeout: 180000,
@@ -2704,13 +2675,13 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   protected assertSetupImport(): void {
-    if (this.getLastServerInfoMessage()?.features?.setupImport !== true) {
+    if (this.hostFeatures()?.setupImport !== true) {
       throw new Error("SETUP_IMPORT_UNSUPPORTED");
     }
   }
 
   protected assertAgentSetupImport(): void {
-    if (this.getLastServerInfoMessage()?.features?.agentSetupImport !== true) {
+    if (this.hostFeatures()?.agentSetupImport !== true) {
       throw new Error("AGENT_SETUP_UNSUPPORTED");
     }
   }
@@ -2983,8 +2954,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   /** Owner only: who in a Team may reach this computer. */
   async teamMemberAccess(command: TeamMemberAccessCommand) {
     // COMPAT(teamMemberAccess): added 2026-12-09, remove after 2027-06-09.
-    if (this.lastServerInfoMessage?.features?.teamMemberAccess !== true)
-      throw new Error("TEAM_ACCESS_UNSUPPORTED");
+    if (this.hostFeatures()?.teamMemberAccess !== true) throw new Error("TEAM_ACCESS_UNSUPPORTED");
     const payload =
       await this.sendNamespacedCorrelatedSessionRequest<"team.member_access.response">({
         message: { type: "team.member_access.request", command },
@@ -3029,7 +2999,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   protected assertWorkspaceShare(): void {
-    if (this.lastServerInfoMessage?.features?.workspaceShare !== true)
+    if (this.hostFeatures()?.workspaceShare !== true)
       throw new Error("WORKSPACE_SHARE_UNAVAILABLE");
   }
 
@@ -3051,7 +3021,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     projectId: string;
     request: import("@getpaseo/protocol/skill-effectiveness").SkillEffectivenessInput;
   }): Promise<import("@getpaseo/protocol/skill-effectiveness").SkillEffectivenessResult> {
-    if (this.getLastServerInfoMessage()?.features?.skillEffectiveness !== true)
+    if (this.hostFeatures()?.skillEffectiveness !== true)
       throw new Error("SKILL_EFFECTIVENESS_UNAVAILABLE");
     const projectId = input.projectId;
     const request = SkillEffectivenessInputSchema.parse(input.request);
@@ -3073,7 +3043,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     cwd: string;
     input: import("@getpaseo/protocol/agent-engineering").AgentEngineeringInput;
   }): Promise<import("@getpaseo/protocol/agent-engineering").AgentEngineeringResult> {
-    if (this.getLastServerInfoMessage()?.features?.agentEngineering !== true)
+    if (this.hostFeatures()?.agentEngineering !== true)
       throw new Error("AGENT_ENGINEERING_UNAVAILABLE");
     const expectedComputerId = this.getLastServerInfoMessage()?.serverId;
     const request = AgentEngineeringInputSchema.parse(input.input);
@@ -3104,7 +3074,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async getTaskBudget(agentId: string): Promise<TaskBudgetSnapshot> {
-    if (this.getLastServerInfoMessage()?.features?.taskBudgets !== true) {
+    if (this.hostFeatures()?.taskBudgets !== true) {
       throw new Error("task_budget_unavailable");
     }
     const response =
@@ -3117,7 +3087,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async getHarnessExperiment(projectId: string): Promise<HarnessExperimentSnapshot> {
-    if (this.getLastServerInfoMessage()?.features?.harnessExperiments !== true)
+    if (this.hostFeatures()?.harnessExperiments !== true)
       throw new Error("HARNESS_EXPERIMENT_UNAVAILABLE");
     const response = await this.sendCorrelatedSessionRequest({
       message: { type: "harness_experiment_get_request", projectId },
@@ -3133,7 +3103,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     projectId: string,
     input: HarnessExperimentSetInput,
   ): Promise<HarnessExperimentSnapshot> {
-    if (this.getLastServerInfoMessage()?.features?.harnessExperiments !== true)
+    if (this.hostFeatures()?.harnessExperiments !== true)
       throw new Error("HARNESS_EXPERIMENT_UNAVAILABLE");
     const patch = HarnessExperimentSetInputSchema.parse(input);
     const response = await this.sendCorrelatedSessionRequest({
@@ -3149,7 +3119,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   async getHarnessExperimentSelection(
     projectId: string,
   ): Promise<HarnessExperimentSelectionSnapshot> {
-    if (this.getLastServerInfoMessage()?.features?.harnessExperimentSelection !== true)
+    if (this.hostFeatures()?.harnessExperimentSelection !== true)
       throw new Error("HARNESS_EXPERIMENT_UNAVAILABLE");
     const response = await this.sendCorrelatedSessionRequest({
       message: { type: "harness_experiment_get_request", projectId, selectionVersion: 2 },
@@ -3165,7 +3135,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     projectId: string,
     input: HarnessExperimentSelectionSetInput,
   ): Promise<HarnessExperimentSelectionSnapshot> {
-    if (this.getLastServerInfoMessage()?.features?.harnessExperimentSelection !== true)
+    if (this.hostFeatures()?.harnessExperimentSelection !== true)
       throw new Error("HARNESS_EXPERIMENT_UNAVAILABLE");
     const patch = HarnessExperimentSelectionSetInputSchema.parse(input);
     const response = await this.sendCorrelatedSessionRequest({
@@ -3179,7 +3149,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async setTaskBudget(agentId: string, limits: TaskBudgetLimits): Promise<TaskBudgetSnapshot> {
-    if (this.getLastServerInfoMessage()?.features?.taskBudgets !== true) {
+    if (this.hostFeatures()?.taskBudgets !== true) {
       throw new Error("task_budget_unavailable");
     }
     const response =

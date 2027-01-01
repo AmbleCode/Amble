@@ -1258,6 +1258,9 @@ export const ar: TranslationResources = {
           reasonWithDiffStat: "{{reason}} ({{diffStat}})",
           folderItemDeleted: "سيتم حذف {{count}} عنصر في المجلد نهائيًا",
           folderItemsDeleted: "سيتم حذف {{count}} عناصر في المجلد نهائيًا",
+          unpushedSubmoduleCommit: "سيتم حذف {{count}} إيداع غير مدفوع في وحدة فرعية نهائيًا",
+          unpushedSubmoduleCommits:
+            "سيتم حذف {{count}} إيداعات غير مدفوعة في الوحدات الفرعية نهائيًا",
           checkFailed: "تعذّر فحص مساحة العمل هذه: {{message}}",
           pluginWarning: "{{plugin}}: {{warning}}",
         },

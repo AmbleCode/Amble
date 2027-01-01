@@ -1278,6 +1278,10 @@ export const fr: TranslationResources = {
           reasonWithDiffStat: "{{reason}} ({{diffStat}})",
           folderItemDeleted: "{{count}} élément du dossier sera définitivement supprimé",
           folderItemsDeleted: "{{count}} éléments du dossier seront définitivement supprimés",
+          unpushedSubmoduleCommit:
+            "{{count}} commit non poussé d'un sous-module sera définitivement supprimé",
+          unpushedSubmoduleCommits:
+            "{{count}} commits non poussés de sous-modules seront définitivement supprimés",
           checkFailed: "Impossible de vérifier cet espace de travail : {{message}}",
           pluginWarning: "{{plugin}} : {{warning}}",
         },

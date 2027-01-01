@@ -3,7 +3,7 @@ import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import { createdCrossHostAgents } from "./cross-host-children";
 import { crossHostDirectoryAgents, crossHostDirectoryState } from "./cross-host-model";
-import { toSubagentRow, type SubagentRow } from "./select";
+import { hasBusyDescendant, toSubagentRow, type SubagentRow } from "./select";
 import { compareSubagentRows, indexChildAgents } from "./waiting";
 
 /** Row identity across computers: provider rows are scoped to the chat's own computer. */
@@ -78,7 +78,8 @@ export function useSubagentRowsWithCrossHost(
       const state = crossHostDirectoryState(hostId, session, runtime.getSnapshot(hostId));
       const childrenByParent = indexChildAgents(session?.agents ?? new Map());
       for (const agent of crossHostDirectoryAgents(state, session, childIds)) {
-        const row = toSubagentRow(agent, childrenByParent);
+        const busy = hasBusyDescendant({ sessions }, agent);
+        const row = toSubagentRow(agent, childrenByParent, busy);
         const key = subagentRowKey(row, serverId);
         if (seen.has(key)) continue;
         seen.add(key);

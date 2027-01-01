@@ -10,6 +10,7 @@ import { useSessionStore } from "@/stores/session-store";
 import { useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { resolveFilePreviewReadTarget } from "@/file-explorer/preview-target";
 import { useLiveFile } from "@/file-pane/live-file/hook";
+import { describeFileReadError } from "@/file-pane/read-error";
 import {
   formatReaderSize,
   ReaderChromeProvider,
@@ -61,7 +62,7 @@ function FileReaderState({
     return (
       <ReaderStatusView
         kind="failed"
-        message={error}
+        message={describeFileReadError(error, t)}
         allowDownload={false}
         onRetry={retry}
         retrying={retrying}

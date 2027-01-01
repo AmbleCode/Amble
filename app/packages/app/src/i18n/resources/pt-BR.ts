@@ -1275,6 +1275,10 @@ export const ptBR: TranslationResources = {
           reasonWithDiffStat: "{{reason}} ({{diffStat}})",
           folderItemDeleted: "{{count}} item da pasta será excluído permanentemente",
           folderItemsDeleted: "{{count}} itens da pasta serão excluídos permanentemente",
+          unpushedSubmoduleCommit:
+            "{{count}} commit não enviado em um submódulo será excluído permanentemente",
+          unpushedSubmoduleCommits:
+            "{{count}} commits não enviados em submódulos serão excluídos permanentemente",
           checkFailed: "Não foi possível verificar este workspace: {{message}}",
           pluginWarning: "{{plugin}}: {{warning}}",
         },

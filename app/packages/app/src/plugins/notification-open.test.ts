@@ -86,7 +86,6 @@ function makeInstalledPlugin(input: {
       Component: () => null,
     })),
     notificationOpenHandlers: input.handlers ?? [],
-    changesMenuItems: [],
   };
 }
 

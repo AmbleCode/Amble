@@ -1,5 +1,4 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -10,7 +9,7 @@ import { useAgentUsageDetails } from "./queries";
 import type { UsageReportEntry } from "./types";
 
 /**
- * The usage of the account an agent runs under, for its context window details: one card per
+ * The usage of the account an agent runs under, for its context window details: one card per enabled
  * report in the user's card order, without pins. Nothing on hosts that cannot report usage, or for an
  * agent with no account to report.
  */
@@ -67,8 +66,7 @@ function AgentUsageCards({
   tracking?: ComposerUsageTracking;
 }) {
   const { display } = useUsageDisplay(reports);
-  const arranged = useMemo(() => display.arrange(reports), [display, reports]);
-  return arranged.map((entry) => (
+  return reports.map((entry) => (
     <UsageCard
       key={entry.id}
       serverId={serverId}

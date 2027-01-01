@@ -151,7 +151,11 @@ function failurePageProps(service: DaemonStartService) {
 
 function renderFailurePage(register = vi.fn(async () => undefined as never)) {
   const service = new DaemonStartService({
-    store: { getHosts: () => [], upsertConnectionFromListen: register },
+    store: {
+      getHosts: () => [],
+      upsertConnectionFromListen: register,
+      probeNowIfUnconnected: async () => {},
+    },
   });
   const props = failurePageProps(service);
   const view = render(<StartupSplashScreen bootstrapState={props} />);

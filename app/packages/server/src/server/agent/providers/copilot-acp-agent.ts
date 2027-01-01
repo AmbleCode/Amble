@@ -23,6 +23,7 @@ import type {
 import type { CopilotContinuationResolver } from "./copilot/index.js";
 import {
   checkProviderLaunchAvailable,
+  createProviderEnv,
   resolveProviderLaunch,
   type ProviderRuntimeSettings,
 } from "../provider-launch-config.js";
@@ -31,6 +32,7 @@ import {
   type ACPAgentSession,
   type ACPConfigFeatureOption,
   type ACPBeforeModeWriteResult,
+  type ACPProcessSpawner,
   type ACPProviderModeWriteResult,
   type ACPProviderModeWriterContext,
   type ACPToolSnapshot,
@@ -110,6 +112,7 @@ export interface CopilotACPAgentClientOptions {
   /** Host-owned native account home. Auth/environment overrides are applied last. */
   selectedAccountHome?: string;
   continuationResolver?: CopilotContinuationResolver;
+  spawnProcess?: ACPProcessSpawner;
 }
 
 /** `copilot --version` prints `GitHub Copilot CLI <version>.` and a hint; report the version. */
@@ -150,6 +153,7 @@ export class CopilotACPAgentClient extends ACPAgentClient {
       selectInitialModelExplicitly: true,
       beforeModeWriter: beforeCopilotModeWriter,
       capabilities: COPILOT_CAPABILITIES,
+      spawnProcess: options.spawnProcess,
     });
     this.accountRuntime = new CopilotAccountRuntime({
       provider: "copilot",
@@ -208,7 +212,10 @@ export class CopilotACPAgentClient extends ACPAgentClient {
         commandConfig: this.runtimeSettings?.command,
         defaultBinary: "copilot",
       });
-      const availability = await checkProviderLaunchAvailable(launch);
+      const availability = await checkProviderLaunchAvailable({
+        ...launch,
+        env: createProviderEnv({ runtimeSettings: this.runtimeSettings }),
+      });
 
       const accountDiagnostic = this.accountRuntime.diagnosticForAvailability(
         availability.available,
@@ -220,7 +227,9 @@ export class CopilotACPAgentClient extends ACPAgentClient {
           ...(await buildCommandResolutionDiagnosticRows(launch, {
             knownBinaryNames: ["copilot"],
           })),
-          ...(await buildBinaryDiagnosticRows(launch, availability)),
+          ...(await buildBinaryDiagnosticRows(launch, availability, {
+            versionEnv: this.runtimeSettings?.env,
+          })),
         ]),
       };
     } catch (error) {

@@ -16,7 +16,10 @@ export interface StartDaemonIfEnabledInput {
   shouldStart: DaemonStartCondition;
 }
 
-type DaemonConnectionStore = Pick<HostRuntimeStore, "getHosts" | "upsertConnectionFromListen">;
+type DaemonConnectionStore = Pick<
+  HostRuntimeStore,
+  "getHosts" | "upsertConnectionFromListen" | "probeNowIfUnconnected"
+>;
 
 export interface DaemonStartServiceDeps {
   store: DaemonConnectionStore;
@@ -91,6 +94,9 @@ export async function upsertDesktopDaemonConnection(
     };
   }
   if (existing && keepsSavedRoute(existing, daemon, connection)) {
+    // Nothing to save, so nothing else would probe. Not awaited: a slow route on the same host
+    // must not hold the startup UI.
+    void store.probeNowIfUnconnected(serverId);
     return { ok: true };
   }
   // Restored hosts can retain an old TCP port or yesterday's pipe/socket.

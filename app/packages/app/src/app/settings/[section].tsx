@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Redirect, useLocalSearchParams } from "expo-router";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { useHostRuntimeBootstrapState } from "@/app/_layout";
 import { HostRouteBootstrapBoundary } from "@/components/host-route-bootstrap-boundary";
 import { useLocalDaemonServerIdState } from "@/hooks/use-is-local-daemon";
@@ -98,7 +98,6 @@ export default function SettingsSectionRoute() {
   const normalized = normalizeSettingsSectionSlug(rawSection);
   const section: SettingsSectionSlug = normalized ?? "general";
   const view = useMemo(() => ({ kind: "section" as const, section }), [section]);
-  const bootstrapState = useHostRuntimeBootstrapState();
 
   // Shared Content and Shared chats are one page.
   if (rawSection === "shared-apps" || rawSection === "shared-chats")
@@ -129,13 +128,13 @@ export default function SettingsSectionRoute() {
     );
   }
 
-  if (normalized && !isSettingsSectionSlug(rawSection)) {
-    return <Redirect href={buildSettingsSectionRoute(normalized)} />;
-  }
+  const content: ReactNode =
+    normalized && !isSettingsSectionSlug(rawSection) ? (
+      <Redirect href={buildSettingsSectionRoute(normalized)} />
+    ) : (
+      <LazySettingsScreen view={view} openAddHostIntent={openAddHostIntent} />
+    );
 
-  // The built-in host is still starting: keep this section's address and show the splash.
-  if (bootstrapState.storeReady === false)
-    return <StartupSplashScreen bootstrapState={bootstrapState} />;
-
-  return <LazySettingsScreen view={view} openAddHostIntent={openAddHostIntent} />;
+  // While the built-in host is still starting, the boundary keeps this address and shows the splash.
+  return <HostRouteBootstrapBoundary allowDaemonError>{content}</HostRouteBootstrapBoundary>;
 }

@@ -1275,6 +1275,10 @@ export const ru: TranslationResources = {
           reasonWithDiffStat: "{{reason}} ({{diffStat}})",
           folderItemDeleted: "Будет безвозвратно удалено элементов в папке: {{count}}",
           folderItemsDeleted: "Будет безвозвратно удалено элементов в папке: {{count}}",
+          unpushedSubmoduleCommit:
+            "Будет безвозвратно удалено неотправленных коммитов в подмодулях: {{count}}",
+          unpushedSubmoduleCommits:
+            "Будет безвозвратно удалено неотправленных коммитов в подмодулях: {{count}}",
           checkFailed: "Не удалось проверить рабочее пространство: {{message}}",
           pluginWarning: "{{plugin}}: {{warning}}",
         },

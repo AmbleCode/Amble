@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "vitest";
 import { createTerminalActions } from "./index.js";
 
@@ -8,13 +9,7 @@ test("an older host rejects terminal operations before sending requests", async 
   const terminals = createTerminalActions(
     {
       ensureConnected: () => {},
-      getLastServerInfoMessage: () => ({
-        status: "server_info",
-        serverId: "older-host",
-        hostname: null,
-        version: null,
-        features: {},
-      }),
+      hostFeatures: () => ({}),
       createTerminal: unexpectedRequest,
       listTerminals: unexpectedRequest,
       sendTerminalInput: unexpectedRequest,

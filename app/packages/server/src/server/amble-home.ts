@@ -69,7 +69,8 @@ export function resolveDefaultHome(userHome: string = os.homedir()): string {
 export function resolveAmbleHomePath(env: Readonly<NodeJS.ProcessEnv> = process.env): string {
   // COMPAT(ambleHomeEnv): AMBLE_HOME is the daemon home override. LYRE_HOME and PASEO_HOME
   // remain fallbacks for existing scripts and installs; remove them after 2027-03-20.
-  const raw = env.AMBLE_HOME ?? env.LYRE_HOME ?? env.PASEO_HOME;
+  // A blank value counts as unset: path.resolve("") is the working directory.
+  const raw = [env.AMBLE_HOME, env.LYRE_HOME, env.PASEO_HOME].find((value) => value?.trim());
   return raw === undefined ? resolveDefaultHome() : path.resolve(expandHomeDir(raw));
 }
 

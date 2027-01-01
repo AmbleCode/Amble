@@ -71,6 +71,7 @@ import { workspaceCleanupResources } from "./workspace-cleanup";
 import { cloudUntranslated } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
+import { welcomeInstallResources } from "./welcome-install";
 import { botsActionsResources } from "./bots-actions";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the ru catalog, kept apart from the base resource
@@ -130,6 +131,7 @@ export const ruLocalePorted = {
   botImport: botsHermesResources["ru"].import,
   scheduleRunOn: scheduleRunOnResources["ru"],
   setupWalkthrough: setupWalkthroughResources["ru"],
+  welcomeInstall: welcomeInstallResources["ru"],
   botsActions: botsActionsResources["ru"],
   publicLinks: publicLinkResources["ru"],
   agUiSettings: agUiSettingsResources["ru"],

@@ -3,7 +3,7 @@ import { LYRE_WEBSITE_URL } from "@/features/navigation/branding";
 import { useAddHost } from "@/hosts/add-host";
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, Text, View, ScrollView } from "react-native";
+import { Pressable, Text, View, ScrollView, useWindowDimensions } from "react-native";
 import { useRouter } from "expo-router";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import QrCode from "lucide-react-native/icons/qr-code";
@@ -23,6 +23,8 @@ import { buildNewWorkspaceRoute } from "@/utils/host-routes";
 import { AmbleLogo } from "@/features/navigation/branding/logo";
 import { openExternalUrl } from "@/utils/open-external-url";
 import { isNative } from "@/constants/platform";
+import { useIsCompactFormFactor } from "@/constants/layout";
+import { InstallGuide } from "@/components/welcome-install/install-guide";
 import { canScanQr, canSearchLocalNetwork } from "@/hosts/add-host";
 import { isElectronRuntime } from "@/desktop/host";
 
@@ -40,6 +42,10 @@ interface WelcomeAction {
   icon: typeof QrCode;
   onPress: () => void;
 }
+
+const COLUMN_WIDTH = 420;
+// On a short phone the logo gives up its room to the install steps.
+const SHORT_WINDOW_HEIGHT = 700;
 
 const styles = StyleSheet.create((theme) => ({
   root: {
@@ -75,14 +81,40 @@ const styles = StyleSheet.create((theme) => ({
   copyBlock: {
     alignItems: "center",
     gap: theme.spacing[2],
-    marginBottom: theme.spacing[12],
+    marginBottom: theme.spacing[8],
   },
+  installGuide: {
+    width: "100%",
+    maxWidth: COLUMN_WIDTH,
+  },
+  divider: {
+    width: "100%",
+    maxWidth: COLUMN_WIDTH,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing[3],
+    marginVertical: theme.spacing[6],
+  },
+  dividerLine: {
+    flex: 1,
+    height: theme.borderWidth[1],
+    backgroundColor: theme.colors.border,
+  },
+  dividerText: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.sm,
+  },
+  // Buttons share a row while their labels fit and stack when they do not.
   actions: {
     width: "100%",
-    maxWidth: 420,
+    maxWidth: COLUMN_WIDTH,
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: theme.spacing[3],
   },
   actionButton: {
+    flexGrow: 1,
+    paddingHorizontal: theme.spacing[4],
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -94,6 +126,7 @@ const styles = StyleSheet.create((theme) => ({
     borderColor: theme.colors.border,
   },
   actionButtonPrimary: {
+    flexBasis: "100%",
     backgroundColor: theme.colors.accent,
     borderColor: theme.colors.accent,
   },
@@ -171,6 +204,9 @@ export function WelcomeScreen() {
   const { theme } = useUnistyles();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const isCompact = useIsCompactFormFactor();
+  const { height } = useWindowDimensions();
+  const logoSize = isCompact && height < SHORT_WINDOW_HEIGHT ? 48 : 72;
   const router = useRouter();
   const appVersion = resolveAppVersion();
   const appVersionText = formatVersionWithPrefix(appVersion);
@@ -280,8 +316,14 @@ export function WelcomeScreen() {
   }
 
   const scrollContentContainerStyle = useMemo(
-    () => [styles.container, { paddingBottom: theme.spacing[6] + insets.bottom }],
-    [theme.spacing, insets.bottom],
+    () => [
+      styles.container,
+      {
+        paddingTop: theme.spacing[6] + insets.top,
+        paddingBottom: theme.spacing[6] + insets.bottom,
+      },
+    ],
+    [theme.spacing, insets.top, insets.bottom],
   );
 
   return (
@@ -293,7 +335,7 @@ export function WelcomeScreen() {
         testID="welcome-screen"
       >
         <View style={styles.content}>
-          <AmbleLogo size={96} />
+          <AmbleLogo size={logoSize} />
           <View style={styles.copyBlock}>
             <Text style={styles.title}>{t("onboarding.title")}</Text>
             <Text style={styles.subtitle}>{t("onboarding.subtitle")}</Text>
@@ -303,6 +345,15 @@ export function WelcomeScreen() {
                 <ExternalLink size={14} color={theme.colors.accent} />
               </Pressable>
             ) : null}
+          </View>
+
+          <View style={styles.installGuide}>
+            <InstallGuide />
+          </View>
+          <View style={styles.divider}>
+            <View style={styles.dividerLine} />
+            <Text style={styles.dividerText}>{t("welcomeInstall.alreadyRunning")}</Text>
+            <View style={styles.dividerLine} />
           </View>
 
           <View style={styles.actions}>

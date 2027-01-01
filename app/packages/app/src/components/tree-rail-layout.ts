@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { MIN_TREE_RAIL_WIDTH } from "@/stores/panel-store";
 
 const MIN_CONTENT_WIDTH = 240;
@@ -5,10 +6,14 @@ const MIN_CONTENT_WIDTH = 240;
 export function resolveVisibleTreeRailWidth(
   requestedWidth: number,
   containerWidth: number,
-  minimumWidth = MIN_TREE_RAIL_WIDTH,
+  minimumWidth?: number,
 ): number {
-  const maximumVisibleWidth = Math.max(minimumWidth, containerWidth - MIN_CONTENT_WIDTH);
-  return Math.min(Math.max(minimumWidth, Math.min(600, requestedWidth)), maximumVisibleWidth);
+  "worklet";
+  // Not a parameter default: a worklet binds the values it captures inside its body, after
+  // defaults have been evaluated, so on the UI thread the constant would not exist yet.
+  const floor = minimumWidth ?? MIN_TREE_RAIL_WIDTH;
+  const maximumVisibleWidth = Math.max(floor, containerWidth - MIN_CONTENT_WIDTH);
+  return Math.min(Math.max(floor, Math.min(600, requestedWidth)), maximumVisibleWidth);
 }
 
 export function acceptTreeRailContainerMeasurement(

@@ -131,14 +131,13 @@ export class VoiceSessions {
       // Every input queued behind the first source waits for the same admission.
       // Stop/cancel operations remain immediate while admission is pending.
       if (needsInputAdmission(message) && active.preparation) {
-        if (!(await active.preparation)) {
+        if (!(await active.preparation) && !active.closing) {
           this.deny(message);
           return undefined;
         }
       }
-      return active.closing || this.deny(message)
-        ? undefined
-        : this.dispatch(active.voice, message);
+      if (active.closing) return this.emitClosingDictationError(message);
+      return this.deny(message) ? undefined : this.dispatch(active.voice, message);
     });
     active.pending.add(pending);
     const finished = () => {
@@ -189,6 +188,35 @@ export class VoiceSessions {
       .catch((error) =>
         this.options.logger.error({ err: error }, "Failed to release voice source"),
       );
+  }
+
+  private async emitClosingDictationError(message: VoiceMessage): Promise<void> {
+    if (
+      message.type !== "dictation_stream_start" &&
+      message.type !== "dictation_stream_chunk" &&
+      message.type !== "dictation_stream_finish"
+    ) {
+      return;
+    }
+    let owner: OwnedOperation;
+    try {
+      owner = this.delivery.operation(isVoiceOutput, () => {});
+    } catch {
+      // Socket is already detached/closed; nothing can be delivered.
+      return;
+    }
+    try {
+      owner.emit({
+        type: "dictation_stream_error",
+        payload: {
+          dictationId: message.dictationId,
+          error: "Voice session is closing",
+          retryable: true,
+        },
+      });
+    } finally {
+      await owner.release();
+    }
   }
 
   private async dispatch(voice: VoiceSession, message: VoiceMessage): Promise<void> {

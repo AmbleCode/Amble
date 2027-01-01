@@ -45,9 +45,9 @@ beforeEach(() => {
 });
 test("an Add computer link hands its intent id to Settings", () => {
   fixture.params = { section: "general", addHost: "42" };
-  expect(SettingsSectionRoute().props.openAddHostIntent).toBe("42");
+  expect(SettingsSectionRoute().props.children.props.openAddHostIntent).toBe("42");
   fixture.params = { section: "general" };
-  expect(SettingsSectionRoute().props.openAddHostIntent).toBeNull();
+  expect(SettingsSectionRoute().props.children.props.openAddHostIntent).toBeNull();
 });
 
 test("the old Shared apps link opens the viewer", () => {
@@ -69,7 +69,7 @@ test.each([
   ["diagnostics", "/settings/about"],
 ])("the old %s settings link redirects to its grouped destination", (section, href) => {
   fixture.params = { section };
-  expect(SettingsSectionRoute().props.href).toBe(href);
+  expect(SettingsSectionRoute().props.children.props.href).toBe(href);
 });
 
 test.each([
@@ -117,15 +117,15 @@ test("an old Integrations link waits for local host discovery", () => {
 test("a native deep link to Amble Cloud opens the section that shows what the account has", () => {
   fixture.isWeb = false;
   fixture.params = { section: "amble-cloud" };
-  const route = SettingsSectionRoute();
-  expect(route.props.view).toEqual({ kind: "section", section: "amble-cloud" });
-  expect(route.props.href).toBeUndefined();
+  const content = SettingsSectionRoute().props.children;
+  expect(content.props.view).toEqual({ kind: "section", section: "amble-cloud" });
+  expect(content.props.href).toBeUndefined();
 });
 
 test("the browser and desktop apps still open Amble Cloud", () => {
   fixture.isWeb = true;
   fixture.params = { section: "amble-cloud" };
-  const route = SettingsSectionRoute();
-  expect(route.props.view).toEqual({ kind: "section", section: "amble-cloud" });
-  expect(route.props.href).toBeUndefined();
+  const content = SettingsSectionRoute().props.children;
+  expect(content.props.view).toEqual({ kind: "section", section: "amble-cloud" });
+  expect(content.props.href).toBeUndefined();
 });

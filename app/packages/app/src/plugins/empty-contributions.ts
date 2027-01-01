@@ -26,6 +26,5 @@ export function emptyPluginContributions(): Omit<EvaluatedPlugin, "id" | "cleanu
     timelineTransformers: [],
     timelineRenderers: [],
     notificationOpenHandlers: [],
-    changesMenuItems: [],
   };
 }

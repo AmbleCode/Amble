@@ -1,6 +1,14 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { spawn } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  rmSync,
+  statSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,6 +16,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { createCli, createCliForArgv } from "./cli";
 import { createCliParseArgv } from "./run";
 import { CLI_NAME } from "./product";
+import { runPaseoCli } from "../tests/helpers/test-daemon.js";
 
 const runModuleUrl = new URL("./run.ts", import.meta.url).href;
 
@@ -191,6 +200,42 @@ describe("runCli", () => {
       rmSync(home, { recursive: true, force: true });
     }
   }, 30_000);
+
+  it.each([
+    ["empty", ""],
+    ["whitespace", "   "],
+  ])(
+    "leaves the working directory alone when the home variable is %s",
+    async (_label, blank) => {
+      const root = mkdtempSync(path.join(tmpdir(), "amble-cli-blank-home-"));
+      const userHome = path.join(root, "user");
+      const workingDirectory = path.join(root, "project");
+      mkdirSync(userHome);
+      mkdirSync(workingDirectory);
+      chmodSync(workingDirectory, 0o755);
+
+      try {
+        // The client ID is written before the connection attempt, so no daemon is needed.
+        // The helper also uses `paseoHome` as the child's HOME.
+        const result = await runPaseoCli(
+          { paseoHome: userHome, workDir: workingDirectory },
+          ["ls", "--host", "127.0.0.1:1"],
+          { env: { PASEO_HOME: blank }, timeout: 25_000 },
+        );
+
+        expect(existsSync(path.join(userHome, ".amble", "cli-client-id")), result.stderr).toBe(
+          true,
+        );
+        expect(readdirSync(workingDirectory)).toEqual([]);
+        if (process.platform !== "win32") {
+          expect(statSync(workingDirectory).mode & 0o777).toBe(0o755);
+        }
+      } finally {
+        rmSync(root, { recursive: true, force: true });
+      }
+    },
+    30_000,
+  );
 
   it("classifies existing unknown directories as open-project invocations", () => {
     const root = mkdtempSync(path.join(tmpdir(), "paseo-cli-run-"));
