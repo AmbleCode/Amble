@@ -30,6 +30,7 @@ import { useSessionStore } from "@/stores/session-store";
 import { useProvidersSnapshot } from "@/hooks/use-providers-snapshot";
 import { useProviderInstallation } from "@/components/provider-installation";
 import {
+  readRemovalCopy,
   AddProviderModal,
   ProviderCopiesSection,
   readRowSummary,
@@ -981,11 +982,13 @@ function HostAgentSoftwareSection({ serverId, sheetFrame }: AgentSoftwareSection
       removingProviderIdRef.current = providerId;
       setRemovingProviderId(providerId);
       try {
+        // The warning says what the host deletes, which for a copy is its folder.
+        const configured = config?.providers?.[providerId];
         const confirmed = await confirmDialog({
           title: t("settings.providers.remove.confirmTitle", {
             name: providerLabel,
           }),
-          message: t("settings.providers.remove.confirmMessage"),
+          message: t(readRemovalCopy(configured ?? {}, configured).message),
           confirmLabel: t("settings.providers.remove.confirm"),
           destructive: true,
         });
@@ -1006,7 +1009,7 @@ function HostAgentSoftwareSection({ serverId, sheetFrame }: AgentSoftwareSection
         setRemovingProviderId((current) => (current === providerId ? null : current));
       }
     },
-    [patchConfig, t],
+    [config, patchConfig, t],
   );
 
   const handleInstall = useCallback(

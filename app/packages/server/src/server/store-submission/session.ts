@@ -14,6 +14,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../messages.js";
+import { resolveAmbleHomePath } from "../amble-home.js";
 import type { PhoneAppState } from "@getpaseo/protocol/phone-app";
 import {
   FASTLANE_ACTIONS_REGISTRY_VERSION,
@@ -85,6 +86,8 @@ export interface StoreSubmissionSessionOptions {
   allowed?(): boolean;
   /** Amble's own folder for phone notification keys and subscriptions. */
   phoneAppHome?: string;
+  /** The running daemon's data home; native build exports are kept in it. */
+  daemonHome?: string;
   host: StoreSubmissionSessionHost;
   logger: pino.Logger;
   environment?: StoreReleaseEnvironment;
@@ -256,6 +259,7 @@ export class StoreSubmissionSession {
   private readonly canUseCliAccounts: () => boolean;
   private readonly canExport: () => boolean;
   private readonly phoneAppHome?: string;
+  private readonly daemonHome?: string;
   private readonly ownerScripts?: OwnerPublishScripts;
   private readonly projectCodeConsent?: ProjectCodeConsent;
 
@@ -264,6 +268,7 @@ export class StoreSubmissionSession {
     this.projectCodeConsent = options.projectCodeConsent;
     this.host = options.host;
     this.phoneAppHome = options.phoneAppHome;
+    this.daemonHome = options.daemonHome;
     this.logger = options.logger;
     this.canExport = () => options.allowed?.() !== false;
     const environment = options.environment ?? createEnvironment();
@@ -382,7 +387,7 @@ export class StoreSubmissionSession {
           (await createConfiguredNativeArtifactExportStorage({
             directory:
               binding.directory ??
-              defaultNativeExportDirectory(this.environment.homeDir ?? homedir()),
+              defaultNativeExportDirectory(this.environment.homeDir ?? homedir(), this.daemonHome),
             homeDir: this.environment.homeDir ?? homedir(),
             check: async (executable, args, context) => {
               const result = await runOwned({
@@ -1384,9 +1389,15 @@ export class StoreSubmissionSession {
   }
 }
 
-/** `.amble/native-exports`, or the `.paseo` folder an earlier build already used for them. */
-function defaultNativeExportDirectory(home: string): string {
+/**
+ * `native-exports` in the daemon home, or the `.paseo` folder an earlier build already used for
+ * them. Never a folder that would create the default home beside the one in use.
+ */
+export function defaultNativeExportDirectory(
+  home: string,
+  daemonHome: string = resolveAmbleHomePath(),
+): string {
   // COMPAT(amble-project-folder): remove the `.paseo` fallback after 2027-06-30.
   const legacy = join(home, ".paseo", "native-exports");
-  return existsSync(legacy) ? legacy : join(home, ".amble", "native-exports");
+  return existsSync(legacy) ? legacy : join(daemonHome, "native-exports");
 }

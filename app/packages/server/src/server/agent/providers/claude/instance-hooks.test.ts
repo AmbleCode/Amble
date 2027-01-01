@@ -8,6 +8,7 @@ import {
   createInstanceFixture,
   launch,
 } from "../../../test-utils/provider-instance.js";
+import { keepCopyFolders } from "../../../../features/providers/provider-copies/removal.js";
 import { createClaudeInstanceHooks, type ClaudeInstanceHookOptions } from "./instance-hooks.js";
 
 // File symlinks need a privilege on Windows that a test host may not have.
@@ -180,6 +181,18 @@ describe("Claude instance hooks", () => {
 
     // The same name the Claude usage plugin's tests expect for this directory.
     expect(calls).toEqual([["delete-generic-password", "-s", "Claude Code-credentials-4f13ce40"]]);
+  });
+
+  test("a copy whose folder is kept keeps its Keychain sign-in", async () => {
+    const { calls, runSecurity } = keychain(0);
+    const port = instance({ instanceDir: true }, { platform: "darwin", runSecurity });
+    await port.resolveRuntime();
+    const { home, id } = fixture;
+    await keepCopyFolders(home, { [id]: { extends: "claude", instanceDir: true } }, [id]);
+
+    await port.cleanup();
+
+    expect(calls).toEqual([]);
   });
 
   test("an instance that never signed in is removed without complaint", async () => {

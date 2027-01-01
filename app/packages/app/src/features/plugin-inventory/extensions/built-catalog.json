@@ -167,9 +167,9 @@
     "id": "research-marimo",
     "category": "plugin",
     "name": "marimo Notebooks",
-    "version": "0.1.6",
+    "version": "0.1.7",
     "directory": "plugin-examples/research-marimo",
-    "releaseTag": "research-marimo-v0.1.6",
+    "releaseTag": "research-marimo-v0.1.7",
     "license": "Apache-2.0",
     "summary": "Find reactive Python notebooks and open the marimo editor on the host desktop.",
     "overview": [
@@ -185,7 +185,7 @@
       "Includes inherited foundation material under Apache-2.0, Copyright (c) 2025-present Mohamed Boudra; the licence text is kept in LICENSE-PASEO.txt. The Amble integration code is covered by the Amble licence."
     ],
     "status": "source",
-    "reason": "Release 0.1.6 is published from AmbleCode/amble-research-marimo. Finding, starting, opening and stopping a local notebook were checked on an isolated Amble 0.2.9 daemon. The editor is limited to the same computer's desktop.",
+    "reason": "Release 0.1.7 is published from AmbleCode/amble-research-marimo. Finding, starting, opening and stopping a local notebook were checked with 0.1.6 on an isolated Amble 0.2.9 daemon. Fetching its Python and marimo runtime during installation has not been tried in Amble. The editor is limited to the same computer's desktop.",
     "requirements": [
       "Requires foundation >=0.11.2 <1.0.0, the public workspace-files API and Owner access.",
       "Install a compatible Python and marimo on the host yourself. The plugin neither installs them nor changes PATH. Paired phones can control notebooks but cannot open this editor."
@@ -201,9 +201,9 @@
     "id": "video-editor",
     "category": "addon",
     "name": "Video editor",
-    "version": "0.2.4",
+    "version": "0.2.6",
     "directory": "extensions/video-editor",
-    "releaseTag": "video-editor-v0.2.4",
+    "releaseTag": "video-editor-v0.2.6",
     "license": "Apache-2.0",
     "summary": "Edit imported footage in the workspace panel, with Amble agents operating the same project.",
     "overview": [
@@ -220,7 +220,7 @@
       "Local auto-captions use Transformers.js (Hugging Face, Apache-2.0), ONNX Runtime Web (Microsoft, MIT) and OpenAI Whisper converted by Xenova (Apache-2.0): Whisper tiny in the full desktop editor, Whisper tiny English in the previous one. The package's notice files carry the licences."
     ],
     "status": "source",
-    "reason": "Release 0.2.3 is published from AmbleCode/amble-video-editor on OpenReel 2.0.5. Creating a project, importing audio, adding a clip and undoing it were checked on an isolated Amble 0.2.9 daemon; the editor panel was not. Agents cannot export MP3, and their AAC, FLAC and OGG exports contain WAV data, so use WAV. The full editor needs a desktop app that serves add-on interfaces; older apps keep the previous editor.",
+    "reason": "Release 0.2.6 is published from AmbleCode/amble-video-editor on OpenReel 2.0.5; its packaged desktop tests pass on Linux, Windows and macOS, including agent audio export and re-import. Creating a project, importing audio, adding a clip and undoing it were checked with 0.2.3 on an isolated Amble 0.2.9 daemon; the editor panel was not. Fetching its caption model during installation has not been tried in Amble. The full editor needs a desktop app that serves add-on interfaces; older apps keep the previous editor.",
     "requirements": [
       "Requires foundation >=0.11.2 <1.0.0 and Amble >=0.2.4 <1.0.0. The full editor interface needs a desktop app that serves add-on interfaces; browsers, phones and older desktop apps keep the previous editor.",
       "Owner access to the selected computer is required to install, enable and use it. The add-on carries its caption and segmentation models (about 102 MB download, 150 MB archive limit)."
@@ -383,9 +383,9 @@
     "id": "amble-design",
     "category": "addon",
     "name": "Amble Design",
-    "version": "0.2.4",
+    "version": "0.2.6",
     "directory": "extensions/amble-design",
-    "releaseTag": "amble-design-v0.2.4",
+    "releaseTag": "amble-design-v0.2.6",
     "license": "Apache-2.0",
     "summary": "Turn a brief into an editable HTML design in the workspace panel while Amble agents edit the same artifacts.",
     "overview": [
@@ -401,7 +401,7 @@
       "Bundled design systems, craft rulebooks, templates, skills and scaffolds come from OpenDesign (Apache-2.0) and Open CoDesign (MIT) at pinned commits, plus templates converted from Amble Marketplace listings. Full notices and licence texts are in the package."
     ],
     "status": "source",
-    "reason": "Release 0.2.3 is published from AmbleCode/amble-design on Open CoDesign v0.5.1; its desktop tests pass on Linux, Windows and macOS. Creating, rereading, updating and undoing a design were checked on an isolated Amble 0.2.9 daemon; the panel and exports were not. Motion and token overlays, child pages, animated PowerPoint and the token report have not been checked in the desktop app.",
+    "reason": "Release 0.2.6 is published from AmbleCode/amble-design on Open CoDesign v0.5.1; its desktop tests pass on Linux, Windows and macOS. Creating, rereading, updating and undoing a design were checked with 0.2.3 on an isolated Amble 0.2.9 daemon; the panel and exports were not. Fetching its export browser during installation has not been tried in Amble. Motion and token overlays, child pages, animated PowerPoint and the token report have not been checked in the desktop app.",
     "requirements": [
       "Requires foundation >=0.11.2 <1.0.0 and Amble >=0.2.4 <1.0.0. Agent tools require a host advertising Amble extension tools.",
       "Owner access to the selected computer is required to install, enable and use it. The live preview runs in Amble desktop or a browser; phones show an availability state. The desktop app's isolated preview frame is needed for design scripts in previews."
@@ -856,9 +856,9 @@
     "demoUnavailable": "No demo available yet",
     "id": "craft-anything",
     "name": "Amble Craft Anything",
-    "version": "0.2.11",
+    "version": "0.2.12",
     "directory": "extensions/craft-anything",
-    "releaseTag": "craft-anything-v0.2.11",
+    "releaseTag": "craft-anything-v0.2.12",
     "summary": "Study how a website, app or game works with real inspection tools, then have your connected agent build your own version.",
     "overview": [
       "Study how a website, app or game works, then have your connected agent build your own version. A native Amble panel covers projects, the Study, Build, Check and Ready stages, approvals and questions, pinned builds, game files and the inspection workbench.",
@@ -871,7 +871,7 @@
     "credits": [
       "Built on Craft Anything (storytold/craft-anything, Copyright (c) 2026 ArtCraft Team and the Craft Anything contributors; MIT or Apache-2.0). The downloaded panel program is built from a pinned upstream commit with Amble's changes, listed in the add-on's NOTICE.md, and embeds fonts under the SIL Open Font License. The ArtCraft name and logos are trademarks of the ArtCraft Team."
     ],
-    "reason": "Release 0.2.11 is published from AmbleCode/amble-craft-anything. Installing its pinned panel and listing projects were checked on an isolated Amble 0.2.9 daemon; the panel view and an agent build were not.",
+    "reason": "Release 0.2.12 is published from AmbleCode/amble-craft-anything; its builds pass. Installing its pinned panel and listing projects were checked with 0.2.11 on an isolated Amble 0.2.9 daemon; the panel view and an agent build were not. Delivering the panel during installation has not been tried in Amble.",
     "requirements": [
       "Requires foundation >=0.11.2 and a host advertising Amble extension tools.",
       "Owner access to the selected host is required. The add-on downloads the pinned panel for this computer and checks its SHA-256 only when you ask to install."

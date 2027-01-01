@@ -204,7 +204,11 @@ test.describe("Settings sidebar scroll position", () => {
       await openSettingsHostSection(page, getServerId(), "ai");
       await expect(page.getByTestId("host-page-providers-card")).toBeVisible();
       await openSettingsHostSection(page, getServerId(), "terminals");
-      const sidebarOffset = await scrollSettingsSidebarToEnd(page);
+      // At the end of the list the AI & Agents row is clipped, and a click would scroll it into
+      // view, so measure a little above the end.
+      const sidebarOffset = (await scrollSettingsSidebarToEnd(page)) - 60;
+      await scrollSettingsSidebarUp(page, 60);
+      await expectSettingsSidebarScrollOffset(page, sidebarOffset);
       await openSettingsHostSection(page, getServerId(), "ai");
       await expect(page.getByTestId("host-page-providers-card")).toBeVisible();
       const detailOffset = await scrollSettingsDetailDown(page);
@@ -216,8 +220,7 @@ test.describe("Settings sidebar scroll position", () => {
     });
 
     await test.step("keeps the sidebar position after rapid consecutive selections", async () => {
-      // At the end of the list the AI & Agents row is clipped, and a click would scroll it into
-      // view. Scroll up first so the clicks leave the list alone.
+      // Scroll up from the end first, so the clicks leave the list alone.
       const end = await scrollSettingsSidebarToEnd(page);
       await scrollSettingsSidebarUp(page, 60);
       const scrollTop = end - 60;
