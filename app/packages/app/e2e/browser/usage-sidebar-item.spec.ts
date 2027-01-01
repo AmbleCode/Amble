@@ -10,6 +10,7 @@ import {
   openProjectViaDaemon,
 } from "../support/helpers/new-workspace";
 import { getServerId } from "../support/helpers/server-id";
+import { seedWorkspace } from "../support/helpers/seed-client";
 import { openCompactSettings, openSettingsHostSection } from "../support/helpers/settings";
 import {
   expectFooterItemSetting,
@@ -216,17 +217,23 @@ test.describe("Usage item", () => {
     await page.clock.install();
     await page.setViewportSize(COMPACT);
     await seedSidebarFooterPreferences(page, [{ key: "usage", visible: true }]);
-    await gotoAppShell(page);
-    await openCompactSettings(page, buildNewWorkspaceRoute({ serverId: getServerId() }));
-    await openSettingsHostSection(page, getServerId(), "usage");
-    await openUsageAccounts(page.getByTestId("usage-card"));
-    await expect(page.getByTestId("usage-card").getByText("31% used")).toBeVisible();
-    await expect(usageItem(page)).toHaveCount(0);
-    const requestsBeforeWaiting = usage.listRequests();
+    // A computer with no projects starts on Projects, so this one needs its own.
+    const project = await seedWorkspace({ repoPrefix: "usage-inactive-sidebar-" });
+    try {
+      await gotoAppShell(page);
+      await openCompactSettings(page, buildNewWorkspaceRoute({ serverId: getServerId() }));
+      await openSettingsHostSection(page, getServerId(), "usage");
+      await openUsageAccounts(page.getByTestId("usage-card"));
+      await expect(page.getByTestId("usage-card").getByText("31% used")).toBeVisible();
+      await expect(usageItem(page)).toHaveCount(0);
+      const requestsBeforeWaiting = usage.listRequests();
 
-    await fastForwardUsageClock(page, usage, 5 * 60_000);
-    expect(usage.listRequests()).toEqual(requestsBeforeWaiting);
-    await expect(page.getByTestId("usage-card").getByText("31% used")).toBeVisible();
+      await fastForwardUsageClock(page, usage, 5 * 60_000);
+      expect(usage.listRequests()).toEqual(requestsBeforeWaiting);
+      await expect(page.getByTestId("usage-card").getByText("31% used")).toBeVisible();
+    } finally {
+      await project.cleanup();
+    }
   });
 
   test("the phone's More sheet opens Usage as a sheet", async ({ page }) => {
