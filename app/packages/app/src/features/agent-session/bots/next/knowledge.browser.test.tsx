@@ -134,6 +134,7 @@ vi.mock("@/runtime/host-runtime", () => ({
     getSnapshot: () => ({}),
   }),
   isHostRuntimeConnected: () => true,
+  useHostRuntimeActiveConnection: () => null,
   isHostRuntimeDirectoryLoading: () => false,
   shouldShowHostRuntimeConnectionWarning: () => false,
   hasConfiguredLocalDaemonOverride: () => false,
