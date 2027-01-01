@@ -117,14 +117,14 @@ it("preserves the device-name draft and retires an invitation when its host chan
   const view = render(<RemotePairDeviceAccessSection serverId="remote-pc" />);
   await view.findByText("No devices paired yet");
   act(() => requestAddDevice());
-  fireEvent.change(view.getByRole("textbox", { name: "Full Access device name" }), {
+  fireEvent.change(view.getByRole("textbox", { name: "Device name" }), {
     target: { value: "My phone" },
   });
   fireEvent.click(view.getByRole("button", { name: "Close sheet" }));
   act(() => requestAddDevice());
-  expect(
-    (view.getByRole("textbox", { name: "Full Access device name" }) as HTMLInputElement).value,
-  ).toBe("My phone");
+  expect((view.getByRole("textbox", { name: "Device name" }) as HTMLInputElement).value).toBe(
+    "My phone",
+  );
   fireEvent.click(view.getByRole("button", { name: "Create pairing link" }));
   await waitFor(() => expect(finishApprove).toBeTypeOf("function"));
   view.rerender(<RemotePairDeviceAccessSection serverId="other-pc" />);
@@ -144,9 +144,7 @@ it("preserves the device-name draft and retires an invitation when its host chan
   );
   expect(view.queryByText(/OLD-CODE/)).toBeNull();
   act(() => requestAddDevice());
-  expect(
-    (view.getByRole("textbox", { name: "Full Access device name" }) as HTMLInputElement).value,
-  ).toBe("");
+  expect((view.getByRole("textbox", { name: "Device name" }) as HTMLInputElement).value).toBe("");
 });
 
 it("keeps the modern selection and review while protecting the current device", async () => {
@@ -296,10 +294,10 @@ it("loads the selected PC, issues its pairing code and removes one device after 
   });
   const view = render(<RemotePairDeviceAccessSection serverId="remote-pc" />);
   await view.findByTestId("access-row-owner:p1");
-  expect(view.queryByRole("textbox", { name: "Full Access device name" })).toBeNull();
+  expect(view.queryByRole("textbox", { name: "Device name" })).toBeNull();
   act(() => requestAddDevice());
   expect(manage).not.toHaveBeenCalledWith(expect.objectContaining({ action: "approve" }));
-  fireEvent.change(view.getByRole("textbox", { name: "Full Access device name" }), {
+  fireEvent.change(view.getByRole("textbox", { name: "Device name" }), {
     target: { value: "Phone" },
   });
   fireEvent.click(view.getByRole("button", { name: "Create pairing link" }));
@@ -380,7 +378,7 @@ it("lets an updated host list the permissions it can grant and receive the chose
     await waitFor(() => expect(view.getByTestId("permission-unknown")).toBeTruthy());
     expect(view.getByTestId("permission-unknown").textContent).toContain("future.thing");
     fireEvent.click(view.getByTestId("permission-workspace-view"));
-    fireEvent.change(view.getByRole("textbox", { name: "Full Access device name" }), {
+    fireEvent.change(view.getByRole("textbox", { name: "Device name" }), {
       target: { value: "Laptop" },
     });
     fireEvent.click(view.getByRole("button", { name: "Create pairing link" }));

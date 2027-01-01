@@ -52,6 +52,14 @@ const WarningIcon = withUnistyles(ShieldAlert, (theme: Theme) => ({
   color: theme.colors.statusWarning,
 }));
 
+/** A kind of access that is not a set of permissions, such as sharing only apps. */
+export interface OtherAccessChoice {
+  value: string;
+  label: string;
+  hint: string;
+  testID: string;
+}
+
 export interface PermissionPickerProps {
   held: readonly string[];
   /** Absent for a read-only view of what the device holds. */
@@ -62,6 +70,10 @@ export interface PermissionPickerProps {
   onAccountsChange?: (value: boolean) => void;
   /** What the computer can grant. Levels it cannot grant are shown off, and never saved. */
   available?: readonly string[];
+  /** Offered beside the presets. While one is active, the permission list is not shown. */
+  others?: readonly OtherAccessChoice[];
+  activeOther?: string | null;
+  onOther?: (value: string) => void;
 }
 
 export function PermissionPicker({
@@ -71,6 +83,9 @@ export function PermissionPicker({
   disabled = false,
   accounts,
   onAccountsChange,
+  others = NO_OTHERS,
+  activeOther = null,
+  onOther,
 }: PermissionPickerProps) {
   const { t } = useTranslation();
   const onChange = useMemo(
@@ -82,41 +97,98 @@ export function PermissionPicker({
   );
   const editing = onChange !== undefined;
   const preset = presetOf(held);
-  const presetOptions = useMemo(
-    () =>
-      (["viewer", "collaborator", "full", "custom"] as const).map((id) => ({
-        value: id,
+  const other = others.find((item) => item.value === activeOther);
+  const custom = preset === "custom";
+  const options = useMemo(
+    () => [
+      ...(["viewer", "collaborator", "full"] as const).map((id) => ({
+        value: id as string,
         label: t(`deviceAccess.preset.${id}`),
         testID: `permission-preset-${id}`,
+        disabled,
       })),
-    [t],
+      ...others.map(({ value, label, testID }) => ({ value, label, testID, disabled })),
+      // Only the name of what is already ticked below, so it never looks like a dead button.
+      ...(custom && !other
+        ? [
+            {
+              value: "custom",
+              label: t("deviceAccess.preset.custom"),
+              testID: "permission-preset-custom",
+              disabled,
+            },
+          ]
+        : []),
+    ],
+    [t, others, custom, other, disabled],
   );
-  const choosePreset = useCallback(
-    (id: PresetId) => {
+  const choose = useCallback(
+    (id: string) => {
       const chosen = PRESETS.find((item) => item.id === id);
-      if (chosen && onChange)
-        onChange(FULL_ACCESS_PERMISSIONS.filter((p) => chosen.permissions.includes(p)));
+      if (!chosen) {
+        if (id !== "custom") onOther?.(id);
+        return;
+      }
+      onChange?.(FULL_ACCESS_PERMISSIONS.filter((p) => chosen.permissions.includes(p)));
     },
-    [onChange],
+    [onChange, onOther],
   );
+  const heading = (
+    <Text style={styles.heading} accessibilityRole="header">
+      {t("deviceAccess.heading")}
+    </Text>
+  );
+  const selector = editing ? (
+    <View style={styles.presets}>
+      <SegmentedControl
+        options={options}
+        value={other?.value ?? preset}
+        onValueChange={choose}
+        variant="grouped"
+        wrap
+        testID="permission-presets"
+      />
+      <Text style={styles.hint}>{other?.hint ?? t(`deviceAccess.preset.${preset}Hint`)}</Text>
+    </View>
+  ) : null;
   return (
     <View style={styles.root} testID="permission-picker">
-      <Text style={styles.heading} accessibilityRole="header">
-        {t("deviceAccess.heading")}
-      </Text>
-      {editing ? (
-        <View style={styles.presets}>
-          <SegmentedControl
-            options={presetOptions}
-            value={preset}
-            onValueChange={choosePreset}
-            variant="grouped"
-            wrap
-            testID="permission-presets"
-          />
-          <Text style={styles.hint}>{t(`deviceAccess.preset.${preset}Hint`)}</Text>
-        </View>
-      ) : null}
+      {heading}
+      {selector}
+      {other ? null : (
+        <PermissionDetails
+          held={held}
+          onChange={onChange}
+          available={available}
+          disabled={disabled}
+          accounts={accounts}
+          onAccountsChange={onAccountsChange}
+        />
+      )}
+    </View>
+  );
+}
+
+const NO_OTHERS: readonly OtherAccessChoice[] = [];
+
+/** What the chosen permissions come to: a summary, the warning and every row. */
+function PermissionDetails({
+  held,
+  onChange,
+  available,
+  disabled,
+  accounts,
+  onAccountsChange,
+}: Pick<
+  PermissionPickerProps,
+  "held" | "onChange" | "available" | "accounts" | "onAccountsChange"
+> & {
+  disabled: boolean;
+}) {
+  const { t } = useTranslation();
+  const editing = onChange !== undefined;
+  return (
+    <>
       <Summary held={held} />
       {hasDangerousGrant(held) ? (
         <View style={styles.danger} testID="permission-danger">
@@ -178,7 +250,7 @@ export function PermissionPicker({
           </View>
         </View>
       ) : null}
-    </View>
+    </>
   );
 }
 

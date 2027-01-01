@@ -156,14 +156,11 @@ it("guides user invitations without claiming enrollment", async () => {
   expect(view.queryByRole("button", { name: "Invite a user" })).toBeNull();
   expect(view.queryByRole("button", { name: "Add a device" })).toBeNull();
   act(() => requestAddDevice());
-  expect(view.getByRole("button", { name: "Viewer — shared apps only" })).toBeTruthy();
-  expect(view.getByText("They can: Open and interact with the apps you select")).toBeTruthy();
-  expect(
-    view.getByText("They can't: Access agents, files, terminals or computer settings"),
-  ).toBeTruthy();
   expect(fixture.owner.approve).not.toHaveBeenCalled();
   expect(fixture.preview.approve).not.toHaveBeenCalled();
-  fireEvent.click(view.getByRole("button", { name: "Viewer — shared apps only" }));
+  fireEvent.click(view.getByTestId("pair-device-type-viewer"));
+  expect(view.getByText(i18n.t("deviceAccess.preset.appsHint"))).toBeTruthy();
+  expect(view.queryByTestId("permission-row-workspace")).toBeNull();
   expect(view.queryByText(/tester/i)).toBeNull();
   fireEvent.change(view.getByLabelText("Viewer device name"), { target: { value: "Alex phone" } });
   fireEvent.click(view.getByRole("checkbox", { name: "Field Notes" }));
@@ -457,17 +454,16 @@ it("prevents duplicate bulk submissions and retires queued revocations on host c
   expect(view.queryByText(/Requests finished/)).toBeNull();
 });
 
-it("offers owner, then user", async () => {
+it("starts at Full access, with Custom shown only once something is changed", async () => {
   const view = render(<PairDeviceAccessSection serverId="host" />);
   await waitFor(() => expect(fixture.owner.hostState).toHaveBeenCalledOnce());
   act(() => requestAddDevice());
-  const accessChoices = ["Full Access", "Viewer — shared apps only"];
-  // The chooser reads top to bottom, so the rendered order is the offer order.
-  const renderedOrder = view
-    .getAllByRole("button")
-    .map((button) => button.getAttribute("aria-label"))
-    .filter((label) => accessChoices.includes(label ?? ""));
-  expect(renderedOrder).toEqual(accessChoices);
+  expect(view.getByText(i18n.t("deviceAccess.preset.fullHint"))).toBeTruthy();
+  expect(view.queryByTestId("permission-preset-custom")).toBeNull();
+  fireEvent.click(view.getByTestId("permission-preset-viewer"));
+  expect(view.queryByTestId("permission-preset-custom")).toBeNull();
+  fireEvent.click(view.getByTestId("permission-workspace-manage"));
+  expect(view.getByTestId("permission-preset-custom")).toBeTruthy();
 });
 
 it("keeps an explicit owner invitation with the full-access warning", async () => {
@@ -486,9 +482,8 @@ it("keeps an explicit owner invitation with the full-access warning", async () =
   const view = render(<PairDeviceAccessSection serverId="host" />);
   await waitFor(() => expect(fixture.owner.hostState).toHaveBeenCalledOnce());
   act(() => requestAddDevice());
-  fireEvent.click(view.getByRole("button", { name: "Full Access" }));
   expect(view.getByText(/Owners can use every project/)).toBeTruthy();
-  fireEvent.change(view.getByLabelText("Full Access device name"), {
+  fireEvent.change(view.getByLabelText("Device name"), {
     target: { value: "Studio MacBook" },
   });
   fireEvent.click(view.getByRole("button", { name: "Create pairing link" }));
@@ -519,13 +514,12 @@ it("lets the owner choose a new device's permissions, starting from all of them"
   const view = render(<PairDeviceAccessSection serverId="host" />);
   await waitFor(() => expect(fixture.owner.hostState).toHaveBeenCalledOnce());
   act(() => requestAddDevice());
-  fireEvent.click(view.getByRole("button", { name: "Full Access" }));
   // Every permission the computer offers is listed and ticked; a newer name stays too.
   for (const row of PERMISSION_ROWS)
     expect(view.getByTestId(`permission-row-${row.id}`)).toBeTruthy();
   expect(view.getByTestId("permission-unknown").textContent).toContain("future.thing");
   fireEvent.click(view.getByRole("switch", { name: "Publishing" }));
-  fireEvent.change(view.getByLabelText("Full Access device name"), {
+  fireEvent.change(view.getByLabelText("Device name"), {
     target: { value: "Studio MacBook" },
   });
   fireEvent.click(view.getByRole("button", { name: "Create pairing link" }));
@@ -540,7 +534,6 @@ it("needs at least one permission before creating a pairing link", async () => {
   const view = render(<PairDeviceAccessSection serverId="host" />);
   await waitFor(() => expect(fixture.owner.hostState).toHaveBeenCalledOnce());
   act(() => requestAddDevice());
-  fireEvent.click(view.getByRole("button", { name: "Full Access" }));
   fireEvent.click(view.getByTestId("permission-preset-viewer"));
   fireEvent.click(view.getByTestId("permission-workspace-none"));
   fireEvent.click(view.getByTestId("permission-settings-none"));
@@ -560,7 +553,7 @@ it("shows a user QR code per app invitation encoding the same link as the copy f
   const view = render(<PairDeviceAccessSection serverId="host" />);
   await waitFor(() => expect(fixture.preview.hostState).toHaveBeenCalledOnce());
   act(() => requestAddDevice());
-  fireEvent.click(view.getByRole("button", { name: "Viewer — shared apps only" }));
+  fireEvent.click(view.getByTestId("pair-device-type-viewer"));
   expect(fixture.viewerQr).not.toHaveBeenCalled();
   fireEvent.change(view.getByLabelText("Viewer device name"), { target: { value: "Alex phone" } });
   fireEvent.click(view.getByRole("checkbox", { name: "Field Notes" }));
@@ -601,8 +594,7 @@ it("explains disabled web connections before showing or copying an owner invitat
   const view = render(<PairDeviceAccessSection serverId="host" />);
   await waitFor(() => expect(fixture.owner.hostState).toHaveBeenCalledOnce());
   act(() => requestAddDevice());
-  fireEvent.click(view.getByRole("button", { name: "Full Access" }));
-  fireEvent.change(view.getByLabelText("Full Access device name"), {
+  fireEvent.change(view.getByLabelText("Device name"), {
     target: { value: "Other PC" },
   });
   fireEvent.click(view.getByRole("button", { name: "Create pairing link" }));
@@ -636,10 +628,9 @@ it("shows only the relay link and the self-hosted option, with no second same-ne
   const view = render(<PairDeviceAccessSection serverId="host" />);
   await waitFor(() => expect(fixture.owner.hostState).toHaveBeenCalledOnce());
   act(() => requestAddDevice());
-  fireEvent.click(view.getByRole("button", { name: "Full Access" }));
   expect(view.queryByRole("button", { name: "Pair on this network" })).toBeNull();
   expect(view.queryByTestId("pair-device-self-hosted-link")).toBeNull();
-  fireEvent.change(view.getByLabelText("Full Access device name"), { target: { value: "Phone" } });
+  fireEvent.change(view.getByLabelText("Device name"), { target: { value: "Phone" } });
   fireEvent.click(view.getByRole("button", { name: "Create pairing link" }));
   const selfHosted = await view.findByTestId("pair-device-self-hosted-link");
   expect(within(selfHosted).getByRole("link").textContent).toContain("Set up your own connection");
@@ -659,8 +650,6 @@ it.each([
   try {
     const view = render(<PairDeviceAccessSection serverId="host" />);
     act(() => requestAddDevice());
-    expect(view.queryByText(/This link needs Premium/)).toBeNull();
-    fireEvent.click(view.getByTestId("pair-device-type-owner"));
     expect(view.queryByText(/This link needs Premium/) !== null).toBe(shown);
   } finally {
     useSessionStore.getState().clearSession("host");
@@ -672,7 +661,6 @@ it("shows Full Access as Local and Remote, and makes no local code until asked",
   fixture.localServerId = "host";
   const view = render(<PairDeviceAccessSection serverId="host" />);
   act(() => requestAddDevice("host"));
-  fireEvent.click(await view.findByTestId("pair-device-type-owner"));
 
   const local = within(view.getByTestId("pair-device-local"));
   expect(view.getByTestId("pair-device-remote")).toBeTruthy();
@@ -682,6 +670,12 @@ it("shows Full Access as Local and Remote, and makes no local code until asked",
   fireEvent.click(local.getByText(i18n.t("deviceList.connect.showLocalQr")));
   expect(local.getByTestId("same-network-pairing")).toBeTruthy();
   expect(fixture.owner.approve).not.toHaveBeenCalled();
+
+  // The local QR grants full access, so a narrower choice takes it away.
+  fireEvent.click(view.getByTestId("permission-preset-collaborator"));
+  expect(view.queryByTestId("same-network-pairing")).toBeNull();
+  expect(view.queryByTestId("pair-device-show-local-qr")).toBeNull();
+  expect(local.getByText(i18n.t("deviceList.connect.localNeedsFull"))).toBeTruthy();
   Reflect.deleteProperty(fixture.owner, "prepareNearby");
 });
 

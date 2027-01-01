@@ -3,13 +3,16 @@
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
-import { PermissionPicker } from "./permission-picker";
+import { PermissionPicker, type OtherAccessChoice } from "./permission-picker";
 
 export function PairingPermissions({
   available,
   selected,
   disabled,
   onChange,
+  others,
+  activeOther = null,
+  onOther,
 }: {
   /** Every permission the host can grant for a new device. */
   available: readonly string[];
@@ -17,18 +20,23 @@ export function PairingPermissions({
   selected: readonly string[];
   disabled: boolean;
   onChange: (next: string[]) => void;
+  others?: readonly OtherAccessChoice[];
+  activeOther?: string | null;
+  onOther?: (value: string) => void;
 }) {
   const { t } = useTranslation();
   return (
     <View style={styles.stack}>
-      <Text style={styles.hint}>{t("deviceList.pairingPermissions.hint")}</Text>
       <PermissionPicker
         held={selected}
         available={available}
         onChange={onChange}
         disabled={disabled}
+        others={others}
+        activeOther={activeOther}
+        onOther={onOther}
       />
-      {!selected.length ? (
+      {!selected.length && !activeOther ? (
         <Text style={styles.hint} accessibilityLiveRegion="polite">
           {t("deviceList.pairingPermissions.none")}
         </Text>

@@ -27,6 +27,10 @@ export const deviceAccessResources = {
       fullHint: "Everything on this computer, except sharing apps.",
       custom: "Custom",
       customHint: "Your own mix of the choices below.",
+      apps: "Apps only",
+      appsHint: "Only the apps you pick. No agents, files, terminals or computer settings.",
+      limited: "Limited",
+      limitedHint: "Switch on single things. No devices or computer settings.",
     },
     group: {
       projects: "Projects and chats",
@@ -140,6 +144,10 @@ export const deviceAccessResources = {
       fullHint: "كل شيء على هذا الكمبيوتر باستثناء مشاركة التطبيقات.",
       custom: "مخصص",
       customHint: "مزيجك الخاص من الخيارات أدناه.",
+      apps: "التطبيقات فقط",
+      appsHint: "التطبيقات التي تختارها فقط. بلا وكلاء أو ملفات أو طرفيات أو إعدادات الكمبيوتر.",
+      limited: "محدود",
+      limitedHint: "فعّل أشياء منفردة. بلا أجهزة أو إعدادات الكمبيوتر.",
     },
     group: {
       projects: "المشاريع والمحادثات",
@@ -253,6 +261,11 @@ export const deviceAccessResources = {
       fullHint: "Todo en este equipo, salvo compartir apps.",
       custom: "Personalizado",
       customHint: "Tu propia combinación de las opciones de abajo.",
+      apps: "Solo apps",
+      appsHint:
+        "Solo las apps que elijas. Sin agentes, archivos, terminales ni ajustes del equipo.",
+      limited: "Limitado",
+      limitedHint: "Activa cosas sueltas. Sin dispositivos ni ajustes del equipo.",
     },
     group: {
       projects: "Proyectos y chats",
@@ -366,6 +379,10 @@ export const deviceAccessResources = {
       fullHint: "Tout sur cet ordinateur, sauf le partage d'apps.",
       custom: "Personnalisé",
       customHint: "Votre propre combinaison des choix ci-dessous.",
+      apps: "Apps seules",
+      appsHint: "Uniquement les apps choisies. Ni agents, ni fichiers, ni terminaux, ni réglages.",
+      limited: "Limité",
+      limitedHint: "Activez des éléments un par un. Ni appareils, ni réglages de l’ordinateur.",
     },
     group: {
       projects: "Projets et discussions",
@@ -479,6 +496,11 @@ export const deviceAccessResources = {
       fullHint: "アプリの共有以外、このコンピューターのすべて。",
       custom: "カスタム",
       customHint: "下の項目を自由に組み合わせます。",
+      apps: "アプリのみ",
+      appsHint:
+        "選んだアプリだけ。エージェント、ファイル、ターミナル、コンピュータ設定は使えません。",
+      limited: "制限付き",
+      limitedHint: "項目を個別にオンにします。デバイスやコンピュータ設定は変更できません。",
     },
     group: {
       projects: "プロジェクトとチャット",
@@ -592,6 +614,10 @@ export const deviceAccessResources = {
       fullHint: "앱 공유를 제외한 이 컴퓨터의 모든 것.",
       custom: "사용자 지정",
       customHint: "아래 항목을 직접 조합합니다.",
+      apps: "앱만",
+      appsHint: "선택한 앱만 사용합니다. 에이전트, 파일, 터미널, 컴퓨터 설정은 사용할 수 없습니다.",
+      limited: "제한",
+      limitedHint: "항목을 하나씩 켭니다. 기기와 컴퓨터 설정은 사용할 수 없습니다.",
     },
     group: {
       projects: "프로젝트와 채팅",
@@ -705,6 +731,10 @@ export const deviceAccessResources = {
       fullHint: "Tudo neste computador, exceto compartilhar apps.",
       custom: "Personalizado",
       customHint: "Sua própria combinação das opções abaixo.",
+      apps: "Só apps",
+      appsHint: "Apenas os apps escolhidos. Sem agentes, arquivos, terminais ou configurações.",
+      limited: "Limitado",
+      limitedHint: "Ative itens um a um. Sem dispositivos ou configurações do computador.",
     },
     group: {
       projects: "Projetos e conversas",
@@ -818,6 +848,11 @@ export const deviceAccessResources = {
       fullHint: "Всё на этом компьютере, кроме обмена приложениями.",
       custom: "Свой набор",
       customHint: "Ваше сочетание вариантов ниже.",
+      apps: "Только приложения",
+      appsHint:
+        "Только выбранные приложения. Без агентов, файлов, терминалов и настроек компьютера.",
+      limited: "Ограниченный",
+      limitedHint: "Включайте по отдельности. Без устройств и настроек компьютера.",
     },
     group: {
       projects: "Проекты и чаты",
@@ -931,6 +966,11 @@ export const deviceAccessResources = {
       fullHint: "Усе на цьому комп'ютері, крім обміну застосунками.",
       custom: "Власний набір",
       customHint: "Ваше поєднання варіантів нижче.",
+      apps: "Лише застосунки",
+      appsHint:
+        "Тільки вибрані застосунки. Без агентів, файлів, терміналів і налаштувань комп’ютера.",
+      limited: "Обмежений",
+      limitedHint: "Вмикайте окремо. Без пристроїв і налаштувань комп’ютера.",
     },
     group: {
       projects: "Проєкти й чати",
@@ -1044,6 +1084,10 @@ export const deviceAccessResources = {
       fullHint: "除分享应用外，这台电脑上的一切。",
       custom: "自定义",
       customHint: "按下方选项自由组合。",
+      apps: "仅应用",
+      appsHint: "只能使用你选择的应用。不能访问智能体、文件、终端或电脑设置。",
+      limited: "受限",
+      limitedHint: "逐项开启。不能管理设备或电脑设置。",
     },
     group: {
       projects: "项目和聊天",

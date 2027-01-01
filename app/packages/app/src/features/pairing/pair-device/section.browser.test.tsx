@@ -265,25 +265,13 @@ test.each([320, 390, 1100])(
         page.getByRole("button", { name: "Invite a user", exact: true }).elements(),
       ).toHaveLength(0);
       await act(async () => requestAddDevice());
-      await expect
-        .element(page.getByRole("button", { name: "Full Access", exact: true }))
-        .toBeVisible();
-      await expect
-        .element(page.getByRole("button", { name: "Viewer — shared apps only", exact: true }))
-        .toBeVisible();
-      const accessOrder = ["Full Access", "Viewer — shared apps only"]
-        .map(
-          (name) =>
-            page.getByRole("button", { name, exact: true }).element().getBoundingClientRect().top,
-        )
-        .filter((top) => top > 0);
-      expect(accessOrder).toHaveLength(2);
-      expect([...accessOrder].sort((a, b) => a - b)).toEqual(accessOrder);
+      await expect.element(page.getByTestId("permission-preset-full")).toBeVisible();
+      await expect.element(page.getByTestId("pair-device-type-viewer")).toBeVisible();
       await page.screenshot({
         path: `../../../../.vitest-screenshots/add-device-${width}.png`,
         element: container,
       });
-      await page.getByRole("button", { name: "Viewer — shared apps only", exact: true }).click();
+      await page.getByTestId("pair-device-type-viewer").click();
       await expect
         .element(page.getByRole("checkbox", { name: "Stockroom", exact: true }))
         .toBeVisible();
@@ -506,7 +494,7 @@ test.each([320, 1100])(
           root.render(<PairDeviceAccessSection key={mode} serverId="local-host" />),
         );
         await act(async () => requestAddDevice());
-        await page.getByRole("button", { name: "Viewer — shared apps only", exact: true }).click();
+        await page.getByTestId("pair-device-type-viewer").click();
         const choice = page.getByRole("checkbox", { name: title, exact: true });
         await expect.element(choice).toBeVisible();
         await expect
@@ -597,7 +585,7 @@ test.each([390, 1100])(
       await shot("limited-list");
 
       await act(async () => requestAddDevice());
-      await page.getByRole("button", { name: "Choose what it can do", exact: true }).click();
+      await page.getByTestId("pair-device-type-limited").click();
       const toggle = (name: string) => page.getByRole("switch", { name, exact: true });
       expect(container.textContent).not.toContain("Full control of this computer");
       // Sending needs reading, so it comes on with it, and the warning appears.
