@@ -6,7 +6,6 @@ import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import type { AgentAttachment } from "@getpaseo/protocol/messages";
 import { getAgentAttachmentPillContent } from "@/attachments/attachment-pill-content";
 import { isChatHistoryAttachment, type ChatHistoryOpenRequest } from "@/chat-history/model";
-import { AttachmentLightbox, type ImageLightboxSource } from "@/components/attachment-lightbox";
 import { useSentUploadViewer } from "@/features/agent-session/agent-artifacts";
 import { SentAttachmentSheet } from "@/features/conversations/attachment-reader/sent-attachment-reader";
 import { getSentWorkspaceFileSubtitle } from "@/attachments/workspace-file";
@@ -51,8 +50,6 @@ export function CompactMessageAttachments({
   const { t } = useTranslation();
   const uploads = useMemo(() => images.filter(isDaemonUpload), [images]);
   const downloaded = useDaemonUploadedImages({ images: uploads, client, serverId });
-  const [viewedSource, setViewedSource] = useState<ImageLightboxSource | null>(null);
-  const closeViewer = useCallback(() => setViewedSource(null), []);
   const [read, setRead] = useState<AgentAttachment | null>(null);
   const closeReader = useCallback(() => setRead(null), []);
   const upload = useSentUploadViewer({ serverId, onOpenWorkspaceFile });
@@ -83,7 +80,7 @@ export function CompactMessageAttachments({
         title: untitled,
         type: image.mimeType.split("/")[1]?.toUpperCase() ?? "",
         kind: { type: "image" },
-        open: { type: "call", run: () => setViewedSource({ type: "uri", uri }) },
+        open: { type: "image-uri", uri },
         openLabel,
         onRemove: null,
         removeLabel: "",
@@ -133,7 +130,6 @@ export function CompactMessageAttachments({
   return (
     <>
       <CompactAttachments entries={entries} availableWidth={availableWidth} />
-      <AttachmentLightbox source={viewedSource} onClose={closeViewer} />
       {read ? <SentAttachmentSheet attachment={read} onClose={closeReader} /> : null}
       {upload.sheet}
     </>

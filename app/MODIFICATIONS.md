@@ -929,7 +929,10 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/worktree-setup-callout-policy.ts`
 - `packages/app/src/components/zoomable-viewport/image-size.ts`
 - `packages/app/src/components/zoomable-viewport/image.tsx`
+- `packages/app/src/components/zoomable-viewport/index.tsx`
+- `packages/app/src/components/zoomable-viewport/index.web.tsx`
 - `packages/app/src/components/zoomable-viewport/toolbar.tsx`
+- `packages/app/src/components/zoomable-viewport/types.ts`
 - `packages/app/src/composer/actions.test.ts`
 - `packages/app/src/composer/actions.ts`
 - `packages/app/src/composer/agent-controls/agent-settings-drawer.tsx`
