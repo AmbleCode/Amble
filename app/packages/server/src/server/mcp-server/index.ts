@@ -1,4 +1,4 @@
-import { createServer, type IncomingMessage, type Server } from "node:http";
+import type { IncomingMessage } from "node:http";
 import { isIP } from "node:net";
 import { networkInterfaces } from "node:os";
 import type express from "express";
@@ -28,6 +28,11 @@ import {
 import { OAuthServer } from "./internal/oauth.js";
 import { isHttpsOrLoopback, knownOrigins, resolveRequestOrigin } from "./internal/origins.js";
 import { loadSigningKey, SigningKeyError } from "./internal/signing-key.js";
+import {
+  closeListener,
+  listenOnLoopback,
+  type LoopbackListenerState,
+} from "../loopback-listener.js";
 
 export { mcpServerSchema } from "./internal/schema.js";
 
@@ -90,34 +95,6 @@ export interface McpServerOptions {
   now?: () => Date;
   /** Preferred port of the local listener used when the daemon has no TCP address. */
   localPort?: number;
-}
-
-type ListenerState = { kind: "stopped" } | { kind: "listening"; server: Server; port: number };
-
-async function listenOnLoopback(
-  app: express.Express,
-  port: number,
-): Promise<Extract<ListenerState, { kind: "listening" }>> {
-  const server = createServer(app);
-  await new Promise<void>((resolve, reject) => {
-    server.once("error", reject);
-    server.listen(port, "127.0.0.1", () => {
-      server.off("error", reject);
-      resolve();
-    });
-  });
-  const address = server.address();
-  if (!address || typeof address === "string") {
-    await closeListener({ kind: "listening", server, port });
-    throw new Error("MCP Server listener did not expose a TCP port");
-  }
-  return { kind: "listening", server, port: address.port };
-}
-
-async function closeListener(listener: ListenerState): Promise<void> {
-  if (listener.kind !== "listening") return;
-  listener.server.closeAllConnections();
-  await new Promise<void>((resolve) => listener.server.close(() => resolve()));
 }
 
 function firstHeader(req: IncomingMessage, name: string): string | undefined {
@@ -290,8 +267,8 @@ export class PaseoMcpServer {
   private active = false;
   /** The auth settings requests use. `reconcile` updates them once removed tunnels are closed. */
   private auth: McpServerAuth;
-  private tunnelListener: ListenerState = { kind: "stopped" };
-  private localListener: ListenerState = { kind: "stopped" };
+  private tunnelListener: LoopbackListenerState = { kind: "stopped" };
+  private localListener: LoopbackListenerState = { kind: "stopped" };
   private tunnel: McpServerTunnelStatus | null = null;
   private readonly statusListeners = new Set<(status: McpServerStatus) => void>();
   private readonly accessListeners = new Set<(access: McpServerAccess) => void>();

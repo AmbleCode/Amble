@@ -135,6 +135,11 @@ function ConnectorAddressCard({
             {t(status.enabled ? "hostedConnector.turnOff" : "hostedConnector.turnOn")}
           </Button>
         </View>
+        {status.localUrl ? (
+          <Text selectable style={styles.meta}>
+            {t("hostedConnector.tunnelTarget", { url: status.localUrl })}
+          </Text>
+        ) : null}
         {status.connectorUrl ? (
           <Text selectable style={styles.meta}>
             {status.connectorUrl}

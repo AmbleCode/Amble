@@ -26,6 +26,8 @@ export interface HostedStatus {
   enabled: boolean;
   publicBaseUrl: string | null;
   connectorUrl: string | null;
+  /** Where a tunnel on the host computer forwards to. Absent on older hosts. */
+  localUrl?: string | null;
   bots: HostedProvider[];
 }
 
