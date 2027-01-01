@@ -3,6 +3,8 @@ export const deviceConnectResources = {
   en: {
     local: "Local",
     remote: "Remote",
+    ways: "Ways to connect",
+    waysOff: "Off",
     address: "Address",
     windowsNetwork: "Pairing not working? Set this network to Private in Windows.",
     openNetworkSettings: "Open network settings",
@@ -42,6 +44,8 @@ export const deviceConnectResources = {
   ar: {
     local: "محلي",
     remote: "عن بُعد",
+    ways: "طرق الاتصال",
+    waysOff: "متوقف",
     address: "العنوان",
     windowsNetwork: "لا يعمل الاقتران؟ اضبط هذه الشبكة على «خاصة» في Windows.",
     openNetworkSettings: "فتح إعدادات الشبكة",
@@ -80,6 +84,8 @@ export const deviceConnectResources = {
   es: {
     local: "Local",
     remote: "Remoto",
+    ways: "Formas de conectarse",
+    waysOff: "Desactivado",
     address: "Dirección",
     windowsNetwork: "¿No se empareja? Configura esta red como Privada en Windows.",
     openNetworkSettings: "Abrir configuración de red",
@@ -122,6 +128,8 @@ export const deviceConnectResources = {
   fr: {
     local: "Local",
     remote: "À distance",
+    ways: "Moyens de connexion",
+    waysOff: "Désactivé",
     address: "Adresse",
     windowsNetwork:
       "L’association ne fonctionne pas ? Définissez ce réseau comme privé dans Windows.",
@@ -166,6 +174,8 @@ export const deviceConnectResources = {
   ja: {
     local: "ローカル",
     remote: "リモート",
+    ways: "接続方法",
+    waysOff: "オフ",
     address: "アドレス",
     windowsNetwork:
       "ペアリングできませんか？Windows でこのネットワークを「プライベート」に設定してください。",
@@ -208,6 +218,8 @@ export const deviceConnectResources = {
   ko: {
     local: "로컬",
     remote: "원격",
+    ways: "연결 방법",
+    waysOff: "꺼짐",
     address: "주소",
     windowsNetwork: "페어링이 안 되나요? Windows에서 이 네트워크를 개인 네트워크로 설정하세요.",
     openNetworkSettings: "네트워크 설정 열기",
@@ -246,6 +258,8 @@ export const deviceConnectResources = {
   "pt-BR": {
     local: "Local",
     remote: "Remoto",
+    ways: "Formas de conexão",
+    waysOff: "Desativado",
     address: "Endereço",
     windowsNetwork: "O pareamento não funciona? Defina esta rede como Privada no Windows.",
     openNetworkSettings: "Abrir configurações de rede",
@@ -286,6 +300,8 @@ export const deviceConnectResources = {
   ru: {
     local: "Локально",
     remote: "Удалённо",
+    ways: "Способы подключения",
+    waysOff: "Выкл.",
     address: "Адрес",
     windowsNetwork: "Не удаётся подключить? Сделайте эту сеть частной в Windows.",
     openNetworkSettings: "Открыть параметры сети",
@@ -327,6 +343,8 @@ export const deviceConnectResources = {
   uk: {
     local: "Локально",
     remote: "Віддалено",
+    ways: "Способи підключення",
+    waysOff: "Вимк.",
     address: "Адреса",
     windowsNetwork: "Не вдається підключити? Зробіть цю мережу приватною у Windows.",
     openNetworkSettings: "Відкрити параметри мережі",
@@ -367,6 +385,8 @@ export const deviceConnectResources = {
   "zh-CN": {
     local: "本地",
     remote: "远程",
+    ways: "连接方式",
+    waysOff: "关闭",
     address: "地址",
     windowsNetwork: "无法配对？请在 Windows 中将此网络设为“专用”。",
     openNetworkSettings: "打开网络设置",

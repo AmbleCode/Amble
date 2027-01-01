@@ -26,3 +26,11 @@ export { BrowserAccountComputers } from "./browser-account-computers";
 export { RemoteAppAccessSection } from "./remote-app-access";
 export { RemotePairDeviceAccessSection } from "./remote-management";
 export { requestAddDevice } from "./add-device-request";
+export { HostNetwork, useHostNetworkScope, type HostNetworkScope } from "./host-network";
+export {
+  LocalNetworkRows,
+  OverlayNetworkRows,
+  RefreshNetworkButton,
+  type ConnectionSettingsModel,
+} from "./connection-settings";
+export { SelfHostedRemoteLink } from "./self-hosted-link";

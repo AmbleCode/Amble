@@ -23,7 +23,6 @@ import { formatTeamInviteExpiry } from "@/features/mobile-viewer/client-preview/
 import { shareableInvitationLink } from "@/features/pairing/invitation-link/relay-link";
 import { useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
 import { ProjectAccessChoice } from "./project-choice";
-import { ConnectionSettingsPanel } from "./connection-settings";
 import { usePairDeviceAccessAvailable } from "./availability";
 import { AccessManagement, type RunAccessAction } from "./access-management";
 import { OwnerDeviceInvitationForm } from "./access-overview";
@@ -845,9 +844,6 @@ export function LocalPairDeviceAccessSection({
         deleteTeam={deleteTeam}
         createTeamLink={linkExistingTeam}
       />
-      <View style={styles.connectionSettings}>
-        <ConnectionSettingsPanel />
-      </View>
     </View>
   );
 }
@@ -970,13 +966,6 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: theme.borderRadius.xl,
   },
   qrWrap: { alignItems: "center" },
-  connectionSettings: {
-    marginTop: theme.spacing[4],
-    paddingTop: theme.spacing[4],
-    borderTopWidth: 1,
-    borderColor: theme.colors.border,
-    gap: theme.spacing[3],
-  },
   text: { color: theme.colors.foreground },
   heading: {
     color: theme.colors.foreground,
