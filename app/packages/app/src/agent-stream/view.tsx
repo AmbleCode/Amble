@@ -129,7 +129,7 @@ import {
 import { navigateToWorkspace } from "@/stores/navigation-active-workspace-store";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import { useForkAgent, type ForkAgentBoundary } from "@/hooks/use-fork-agent";
-import { useForkAllowed } from "@/hooks/fork-chat-destination";
+import { useForkAllowed, useForkMove } from "@/hooks/fork-chat-destination";
 import {
   readSideChatSourceAgentId,
   SideChatSelectionSurface,
@@ -524,6 +524,8 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
     const forkAgent = useForkAgent({ serverId: resolvedServerId, toast, readOnly });
     // Read-only panes and one-chat surfaces (a Bot's chat) never offer Fork.
     const forkAllowed = useForkAllowed(readOnly);
+    // A chat that can move keeps the menu where forking itself is hidden.
+    const forkMenuShown = useForkMove() !== null && !readOnly ? true : forkAllowed;
     const sideChatSourceAgentId = useSessionStore((state) => {
       const session = state.sessions[resolvedServerId];
       const agent = session?.agents?.get(agentId) ?? session?.agentDetails?.get(agentId);
@@ -1313,12 +1315,13 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
           turnIndent: getTurnIndent(layoutItem),
           strategy: streamRenderStrategy,
           supportsTimelineCursor: supportsAgentForkContextCursor,
-          onForkAssistantTurn: forkAllowed ? handleForkAssistantTurn : undefined,
+          onForkAssistantTurn: forkMenuShown ? handleForkAssistantTurn : undefined,
           onSideChatAssistantTurn: forkAllowed ? handleSideChatAssistantTurn : undefined,
           onSendToMainChat: sendToMainChat,
         });
       },
       [
+        forkMenuShown,
         getTurnIndent,
         handleForkAssistantTurn,
         handleSideChatAssistantTurn,
@@ -1356,14 +1359,15 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
             host={bottomTurnFooterHost}
             strategy={streamRenderStrategy}
             supportsTimelineCursor={supportsAgentForkContextCursor}
-            onForkAssistantTurn={forkAllowed ? handleForkAssistantTurn : undefined}
-            onForkInFlightTurn={forkAllowed ? handleForkInFlightTurn : undefined}
+            onForkAssistantTurn={forkMenuShown ? handleForkAssistantTurn : undefined}
+            onForkInFlightTurn={forkMenuShown ? handleForkInFlightTurn : undefined}
             onSideChatAssistantTurn={forkAllowed ? handleSideChatAssistantTurn : undefined}
             onSideChatInFlightTurn={forkAllowed ? handleSideChatInFlightTurn : undefined}
             onSendToMainChat={sendToMainChat}
           />
         ) : null,
       [
+        forkMenuShown,
         handleForkAssistantTurn,
         handleForkInFlightTurn,
         handleSideChatAssistantTurn,

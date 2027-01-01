@@ -36,6 +36,7 @@ import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
 import { botsEraseComputerResources } from "./bots-erase-computer";
+import { botsMoveChatResources } from "./bots-move-chat";
 import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
@@ -97,6 +98,7 @@ export const enPorted = {
   workOnThisComputer: workOnThisComputerResources["en"],
   botsRoomTranscript: botsRoomTranscriptResources["en"],
   botsHandoffRecovery: botsHandoffRecoveryResources["en"],
+  botsMoveChat: botsMoveChatResources.en,
   botsMoveData: botsMoveDataResources["en"],
   botsEraseComputer: botsEraseComputerResources["en"],
   botsLiveVoice: botsLiveVoiceResources["en"],

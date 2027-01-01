@@ -37,6 +37,7 @@ import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
 import { botsEraseComputerResources } from "./bots-erase-computer";
+import { botsMoveChatResources } from "./bots-move-chat";
 import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
@@ -102,6 +103,7 @@ export const frLocalePorted = {
   workOnThisComputer: workOnThisComputerResources["fr"],
   botsRoomTranscript: botsRoomTranscriptResources["fr"],
   botsHandoffRecovery: botsHandoffRecoveryResources["fr"],
+  botsMoveChat: botsMoveChatResources["fr"],
   botsMoveData: botsMoveDataResources["fr"],
   botsEraseComputer: botsEraseComputerResources["fr"],
   botsLiveVoice: botsLiveVoiceResources["fr"],

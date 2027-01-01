@@ -101,6 +101,8 @@ async function mount(input: { data?: DotsData; dot?: Dot } = {}) {
             hostId={null}
             size="wide"
             showBotPanel={vi.fn()}
+            openBot={vi.fn()}
+            openBotChat={vi.fn()}
           />
         </SharedScreenTheme>
       </QueryClientProvider>,

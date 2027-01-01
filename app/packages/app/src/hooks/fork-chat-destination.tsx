@@ -28,6 +28,23 @@ export function useForkHidden(): boolean {
   return useContext(ForkHiddenContext);
 }
 
+/**
+ * A surface whose chat can be handed to someone else (a Bot's chat moving to another Bot) provides
+ * this, and the Fork menu offers it, also where forking into a second chat is hidden.
+ */
+export interface ForkMoveAction {
+  label: string;
+  onMove(): void;
+}
+
+const ForkMoveContext = createContext<ForkMoveAction | null>(null);
+
+export const ForkMoveProvider = ForkMoveContext.Provider;
+
+export function useForkMove(): ForkMoveAction | null {
+  return useContext(ForkMoveContext);
+}
+
 /** Fork is offered unless the pane is read-only or the surface keeps one running chat. */
 export function useForkAllowed(readOnly: boolean): boolean {
   const hidden = useForkHidden();
