@@ -22,7 +22,7 @@ for a key it had already copied.
 | Wire                 | Handshake prologue, subprotocols, headers, message types, `paseo://` and `lyre://` links, relay bindings. The `protocol`, `relay` and `client` packages are not rewritten.                    |
 | Environment          | `AMBLE_*`, `LYRE_*` and `PASEO_*` are all read, including the password and allowed hosts. Agents and worktree scripts still receive all three.                                                |
 | Data home            | 0.2.10 copies `~/.lyre-foundation` to `~/.amble`; see below.                                                                                                                                  |
-| Plugins and projects | `paseo-plugin.json`, `@getpaseo/plugin`, `paseo.json`, `.paseo/`.                                                                                                                             |
+| Plugins and projects | `paseo-plugin.json`, `@getpaseo/plugin`. `paseo.json` and `.paseo/` are renamed from 0.2.10; see below.                                                                                       |
 | History and git      | Saved tool names, stash names and refs.                                                                                                                                                       |
 | Command line         | The `amble`, `amble-foundation` and `paseo` commands.                                                                                                                                         |
 | Packages             | Workspace names stay `@getpaseo/*`. Publishing renames them to `@amblecode/*`, so no package depends on a scope Amble does not own.                                                           |

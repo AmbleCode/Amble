@@ -38,7 +38,7 @@ checkout from `mainRepoRoot`, then restores the relative path from `worktreeRoot
 
 Amble persists most stores as JSON files, and agent timelines and agent message queues in the [daemon database](#daemon-database). JSON data is validated at runtime with Zod schemas. Most JSON stores write atomically (write to temp file, then rename); a few still use plain `writeFile` — see each section. JSON stores have no schema-versioning/migration framework — schemas rely on optional fields with defaults for forward compatibility, with a small amount of inline normalization in `persisted-config.ts` for legacy provider/speech entries.
 
-All server-side stores live under `$PASEO_HOME` (defaults to `~/.paseo`).
+All server-side stores live under the data home, written `$PASEO_HOME` below. The data home defaults to `~/.amble`. `AMBLE_HOME` overrides it, and `LYRE_HOME` and `PASEO_HOME` are still read. An install whose data stayed in `~/.lyre-foundation` keeps using it. See [rename compatibility](rename-compatibility.md).
 
 ## Store Surface Rules
 
