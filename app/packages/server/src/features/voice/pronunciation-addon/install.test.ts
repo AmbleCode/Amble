@@ -63,11 +63,12 @@ beforeEach(async () => {
 afterEach(() => removeTempDir(modelsDir));
 
 describe("pronunciation add-on install", () => {
-  it("has no published release yet, so installing is unavailable", async () => {
-    expect(Object.keys(PRONUNCIATION_ADDON_RELEASES)).toEqual([]);
-    expect(pronunciationAddonInstallable("win32-x64")).toBe(false);
+  it("offers the published package on Windows x64 only", async () => {
+    expect(Object.keys(PRONUNCIATION_ADDON_RELEASES)).toEqual(["win32-x64"]);
+    expect(pronunciationAddonInstallable("win32-x64")).toBe(true);
+    expect(pronunciationAddonInstallable("darwin-arm64")).toBe(false);
     await expect(
-      installPronunciationAddon({ modelsDir, platform: "win32-x64" }),
+      installPronunciationAddon({ modelsDir, platform: "darwin-arm64" }),
     ).rejects.toMatchObject({ code: "PRONUNCIATION_ADDON_UNAVAILABLE" });
   });
 

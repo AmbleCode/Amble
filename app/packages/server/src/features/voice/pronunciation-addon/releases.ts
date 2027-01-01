@@ -19,10 +19,18 @@ export interface PronunciationAddonRelease {
 }
 
 /**
- * Published add-on packages, by platform. Empty until a package is built, reviewed (ADR-0177 release
- * gate) and published: with no entry, installing reports the add-on as unavailable.
+ * Published add-on packages, by platform. Only Windows x64 has one; on a computer with no entry,
+ * installing reports the add-on as unavailable.
  */
-export const PRONUNCIATION_ADDON_RELEASES: Readonly<Record<string, PronunciationAddonRelease>> = {};
+export const PRONUNCIATION_ADDON_RELEASES: Readonly<Record<string, PronunciationAddonRelease>> = {
+  "win32-x64": {
+    platform: "win32-x64",
+    version: "1.52.0-2",
+    url: `${RELEASE_BASE}v1.52.0-2/amble-espeak-ng-win32-x64-1.52.0-2.zip`,
+    sha256: "0a096fc61afe723f0b459f298bbc9581901b7673eca07f7c4d7357e9b1fda1eb",
+    bytes: 12_466_193,
+  },
+};
 
 export function validRelease(release: PronunciationAddonRelease): boolean {
   const asset = `amble-espeak-ng-${release.platform}-${release.version}.zip`;
