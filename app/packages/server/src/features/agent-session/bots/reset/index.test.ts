@@ -60,7 +60,9 @@ async function setup(options: { failArchive?: boolean; unlinked?: boolean; cross
   const archived: string[] = [];
   const schedulesDeleted: string[] = [];
   const revoked: string[] = [];
+  const warnings: string[] = [];
   const reset = createBotReset({
+    warn: (error, botId) => warnings.push(`${botId}: ${(error as Error).message}`),
     serverId: "here",
     directory: path.join(root, "reset-archive"),
     listAgents: async () => [
@@ -95,7 +97,16 @@ async function setup(options: { failArchive?: boolean; unlinked?: boolean; cross
     undefined,
     reset,
   );
-  return { root, memory, service, archived, schedulesDeleted, revoked, state: () => saved };
+  return {
+    root,
+    memory,
+    service,
+    archived,
+    schedulesDeleted,
+    revoked,
+    warnings,
+    state: () => saved,
+  };
 }
 
 const owner = { actor: "owner", current: () => true };
@@ -170,5 +181,6 @@ describe("Bot reset", () => {
     ).rejects.toThrow("BOTS_RESET_FAILED");
     expect(t.state().document.chats).toHaveLength(3);
     expect(await t.memory.forBot("a").noteCount()).toBe(1);
+    expect(t.warnings).toEqual(["a: busy"]);
   });
 });

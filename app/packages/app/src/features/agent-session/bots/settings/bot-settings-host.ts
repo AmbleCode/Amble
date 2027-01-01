@@ -96,6 +96,8 @@ export interface BotSettingsHostPort {
     failure: string | null;
     /** The last reset finished. */
     done?: boolean;
+    /** Where each computer reset so far keeps what it moved aside. */
+    savedTo?: readonly string[];
     loadPlan(): void;
     reset(): void;
   };

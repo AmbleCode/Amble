@@ -25,6 +25,8 @@ export interface BotsResetPort {
     document: BotsState["document"],
     assertCurrent: () => void,
   ): Promise<{ counts: BotResetCounts; savedTo: string; removedChats: string[] }>;
+  /** The caller is only told that the reset failed; the host records why. */
+  failed?(botId: string, error: unknown): void;
 }
 /** Real removal hook: delete the removed Bot's schedules before the document change is saved. */
 export interface BotsScheduleRemovalPort {
@@ -225,6 +227,7 @@ export class BotsService {
     } catch (error) {
       // The document keeps its links, so the reset can be run again.
       if (error instanceof BotsError) throw error;
+      this.reset.failed?.(request.botId, error);
       throw new BotsError("BOTS_RESET_FAILED");
     }
   }

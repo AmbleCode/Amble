@@ -1826,6 +1826,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     path.join(config.paseoHome, "reply-costs", "bots"),
   );
   const botsReset = createBotReset({
+    warn: (error, botId) => logger.warn({ err: error, botId }, "Could not reset Bot"),
     serverId,
     directory: path.join(config.paseoHome, "bot", "reset-archive"),
     listAgents: () => agentStorage.listAll(),

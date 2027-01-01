@@ -74,6 +74,7 @@ export function BotManageSection({
         t(
           "Chats are archived and stay in History. The Bot's notes, including ones you typed, and a record of the rest are kept in a reset folder on the computer. Routines, goals and permissions don't come back by themselves.",
         ),
+        t("Files and pictures you sent in those chats are removed 5 days after they are archived."),
         t(
           "Kept: the Bot, its instructions, model, access, files, knowledge and learned skills, your sign-ins, what Amble knows about you, and every other Bot.",
         ),
@@ -139,6 +140,7 @@ export function BotManageSection({
         <Button variant="outline" disabled={reset.pending} onPress={review}>
           {reset.plan ? t("Reset") : t("Review what it resets")}
         </Button>
+        <ResetFolders paths={reset.savedTo} />
         {reset.plan?.conversationsKept ? (
           <Text style={settingsStyles.rowHint}>
             {t("{{count}} shared conversations are kept.", {
@@ -164,6 +166,16 @@ export function BotManageSection({
       {rows}
     </SettingsDisclosureRow>
   );
+}
+
+/** Where each computer keeps what a reset moved aside, selectable so it can be copied. */
+function ResetFolders({ paths }: { paths: readonly string[] | undefined }) {
+  const { t } = useTranslation();
+  return paths?.map((path) => (
+    <Text key={path} selectable style={settingsStyles.rowHint}>
+      {t("What was moved aside, including notes, is in {{path}}", { path })}
+    </Text>
+  ));
 }
 
 function describePlan(

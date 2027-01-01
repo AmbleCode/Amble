@@ -486,9 +486,10 @@ export function createHostSyncController(ports: {
     },
     /**
      * Bot reset. The computer moves the Bot's data aside and drops its conversation links; this
-     * device then takes that document the way it takes any other change made there.
+     * device then takes that document the way it takes any other change made there. Returns the
+     * folder on that computer holding what was moved aside.
      */
-    async resetBot(dotId: string): Promise<void> {
+    async resetBot(dotId: string): Promise<string> {
       if (!current() || busy || state.phase !== "ready") throw new Error("DOTS_HOST_UNAVAILABLE");
       const snapshot = ports.repository.getSnapshot();
       if (!snapshot.ready || snapshot.status !== "saved") throw new Error("DOTS_SAVE_REQUIRED");
@@ -505,6 +506,7 @@ export function createHostSyncController(ports: {
         }
         if (result.type !== "reset") throw new Error("DOTS_BOT_RESET_FAILED");
         await applyRemote(result.generation, result.document);
+        return result.savedTo;
       } finally {
         busy = false;
         if (current() && state.phase === "ready") schedule();
