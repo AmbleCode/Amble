@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { tileAt, tileSignal } from "./tile-model";
+import { dropPlace, tileAt, tileSignal } from "./tile-model";
 
 describe("a tile's dot", () => {
   const item = (reason: "approval" | "failed" | "working" | "idle", note?: string) => ({
@@ -39,5 +39,13 @@ describe("the tile under the Bot in hand", () => {
 
   it("is never the Bot in hand itself", () => {
     expect(tileAt(rects, { x: 10, y: 10 }, "a")).toBeNull();
+  });
+});
+
+describe("where a tile is let go on another", () => {
+  const rect = { id: "b", x: 80, y: 0, width: 80, height: 100 };
+
+  it("is beside it at the edges and on it in the middle", () => {
+    expect([90, 120, 150].map((x) => dropPlace(rect, x))).toEqual(["before", "on", "after"]);
   });
 });

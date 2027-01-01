@@ -22,6 +22,7 @@ import type { DotsData } from "../model";
 import type { BotsNavigationTools } from "../navigation";
 import { moveBotsProject } from "../project-headings/model";
 import { useNeedsYouCount } from "./answer-in-chat";
+import { moveBotBeside } from "./bot-order";
 import { HiddenBots } from "./hidden-bots";
 import { chooseReportsHost } from "./host-binding";
 import { useDeviceRoster } from "./selector";
@@ -110,6 +111,11 @@ export function BotsHomePage({
     [],
   );
   const startGroupChat = useStartGroupChat(data, openRoom, notify);
+  const moveBot = useCallback(
+    (shown: readonly string[], source: string, target: string, place: "before" | "after") =>
+      void repository.change((current) => moveBotBeside(current, shown, source, target, place)),
+    [],
+  );
   const mergeBots = useCallback(
     (source: string, target: string) => {
       const nameOf = (id: string) =>
@@ -171,6 +177,7 @@ export function BotsHomePage({
           listBeside={!alone}
           startGroup={startGroupChat}
           mergeBots={mergeBots}
+          moveBot={moveBot}
         />
       </BotMentionProvider>
     </ScrollView>

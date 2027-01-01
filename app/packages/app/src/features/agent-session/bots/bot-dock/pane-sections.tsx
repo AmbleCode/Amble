@@ -8,6 +8,7 @@ import type { Dot, DotChat } from "../model";
 import type { BotPanelActions } from "./connected-bot-panel";
 import type { ConversationBotPanel } from "./conversation-slot";
 import { ChatListSection } from "./chat-list";
+import { ConnectedBotBackups } from "./pane-backups";
 import { botChatRows, type BotChatRow } from "./data";
 import { CheckInsSection, useCheckIns } from "../check-ins";
 import { MorningBriefSection } from "../morning-brief";
@@ -150,6 +151,20 @@ export function ConnectedBotPaneSections({
         active={active}
         compact={compact}
       />
+      {chat ? (
+        <ConnectedBotBackups
+          key={agentId}
+          dot={dot}
+          data={data}
+          chat={chat}
+          hostLabel={hostLabel}
+          actions={actions}
+          serverId={serverId}
+          agentId={agentId}
+          active={active}
+          compact={compact}
+        />
+      ) : null}
       {chat && chat.workspaceId ? (
         <RunFrequencyControls
           chat={chat}
