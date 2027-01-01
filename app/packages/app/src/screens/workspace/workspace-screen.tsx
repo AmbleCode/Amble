@@ -155,7 +155,10 @@ import {
   getHostRuntimeStore,
   useHostRuntimeClient,
   useHostRuntimeIsConnected,
-  useHostRuntimeSnapshot,
+  useHostRuntimeActiveConnection,
+  useHostRuntimeConnectionStatus,
+  useHostRuntimeHelloRejection,
+  useHostRuntimeLastError,
   useHosts,
 } from "@/runtime/host-runtime";
 import { prefetchProvidersSnapshot } from "@/hooks/use-providers-snapshot";
@@ -985,7 +988,9 @@ function useResolvedWorkspaceRouteState(input: {
   recovery: WorkspaceRecoveryModel;
   isLookingUpArchive: boolean;
 }): WorkspaceRouteState {
-  const hostSnapshot = useHostRuntimeSnapshot(input.serverId);
+  const connectionStatus = useHostRuntimeConnectionStatus(input.serverId);
+  const lastError = useHostRuntimeLastError(input.serverId);
+  const helloRejection = useHostRuntimeHelloRejection(input.serverId);
   const hasRestoredCachedDirectory = useSessionStore(
     (state) => state.sessions[input.serverId]?.hasRestoredCachedDirectory ?? false,
   );
@@ -993,9 +998,9 @@ function useResolvedWorkspaceRouteState(input: {
     () =>
       resolveWorkspaceRouteState({
         hostName: input.hostName,
-        connectionStatus: hostSnapshot?.connectionStatus ?? "connecting",
-        lastError: hostSnapshot?.lastError ?? null,
-        helloRejection: hostSnapshot?.helloRejection ?? null,
+        connectionStatus,
+        lastError,
+        helloRejection,
         workspace: input.workspace,
         hasHydratedWorkspaces: input.hasHydratedWorkspaces,
         hasRestoredCachedDirectory,
@@ -1004,9 +1009,9 @@ function useResolvedWorkspaceRouteState(input: {
       }),
     [
       input.hostName,
-      hostSnapshot?.connectionStatus,
-      hostSnapshot?.lastError,
-      hostSnapshot?.helloRejection,
+      connectionStatus,
+      lastError,
+      helloRejection,
       input.workspace,
       input.hasHydratedWorkspaces,
       hasRestoredCachedDirectory,
@@ -1538,8 +1543,7 @@ function WorkspaceScreenContent({
   // Starting a service script (one that serves an app) also opens its App Preview; plain scripts
   // only run. launchWorkspacePreview starts the service, shows the loading preview and loads the
   // app once it is healthy.
-  const previewActiveConnection =
-    useHostRuntimeSnapshot(normalizedServerId)?.activeConnection ?? null;
+  const previewActiveConnection = useHostRuntimeActiveConnection(normalizedServerId);
   const previewPerClientInstancesSupported = useHostFeature(
     normalizedServerId,
     "previewPerClientInstances",

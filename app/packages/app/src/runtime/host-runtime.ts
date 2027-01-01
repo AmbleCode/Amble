@@ -4816,6 +4816,19 @@ export function useHostRuntimeClient(serverId: string): DaemonClient | null {
   );
 }
 
+/** The route in use, without the re-render every latency probe causes on the whole snapshot. */
+export function useHostRuntimeActiveConnection(
+  serverId: string,
+): HostRuntimeSnapshot["activeConnection"] {
+  const store = useHostRuntimeStore();
+  const read = () => store.getSnapshot(serverId)?.activeConnection ?? null;
+  return useSyncExternalStore(
+    (onStoreChange) => store.subscribe(serverId, onStoreChange),
+    read,
+    read,
+  );
+}
+
 export function useHostRuntimeIsConnected(serverId: string): boolean {
   const store = useHostRuntimeStore();
   return useSyncExternalStore(
