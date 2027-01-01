@@ -251,6 +251,7 @@ import { composeSystemPromptParts } from "../../system-prompt.js";
 import { createAmbleMcpServer } from "../../mcp-server.js";
 import { AMBLE_MCP_SERVER_NAME } from "@getpaseo/protocol/tool-name-normalization";
 import type { AmbleToolCatalog } from "../../tools/types.js";
+import { unlessAmbleOff } from "../../../../features/safety/amble-permissions/index.js";
 
 const fsPromises = promises;
 const CLAUDE_SETTING_SOURCES: NonNullable<ClaudeOptions["settingSources"]> = [
@@ -7509,8 +7510,8 @@ class ClaudeAgentSession implements AgentSession {
     return {
       PreToolUse: [
         { hooks: [observe] },
-        { matcher: "Bash", hooks: [floorHook] },
-        { hooks: [fenceHook] },
+        { matcher: "Bash", hooks: [unlessAmbleOff(() => this.agentId, floorHook)] },
+        { hooks: [unlessAmbleOff(() => this.agentId, fenceHook)] },
         { hooks: [toolRulesHook] },
       ],
       PostToolUse: [{ hooks: [observe] }],

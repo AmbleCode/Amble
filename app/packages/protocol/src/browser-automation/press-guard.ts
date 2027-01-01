@@ -12,7 +12,8 @@ import { z } from "zod";
  * tab is.
  */
 export const BrowserAutomationPressInputSchema = z.object({
-  kind: z.enum(["click", "key", "drop", "select", "page"]),
+  /** `type`: text is about to go into a field. The text itself is never sent to the probe. */
+  kind: z.enum(["click", "key", "drop", "select", "page", "type"]),
   ref: z.string().min(1).optional(),
   /** For `key`: the key as the agent named it, for example "Enter" or "Control+Enter". */
   key: z.string().max(64).optional(),
@@ -36,6 +37,10 @@ export const BrowserAutomationPressProbeSchema = z.object({
   site: z.string().max(253),
   url: z.string().max(2048),
   title: z.string().max(200),
+  /** For `type`: the field written into takes a password, a verification code or card details. */
+  secret: z.enum(["password", "code", "card"]).optional(),
+  /** For `page`: which secret fields the page holds. Left out when it could not look everywhere. */
+  secrets: z.array(z.enum(["password", "code", "card"])).optional(),
   /** A key pressed outside any field, which a page may treat as a command. */
   shortcut: z.enum(["delete", "key"]).optional(),
 });
@@ -73,12 +78,24 @@ const SECRET_KIND = `function (el) {
   return '';
 }`;
 
+const FIELD_SECRET = `function (el) {
+  if (!el || el.tagName !== 'INPUT') { return ''; }
+  var auto = ' ' + (el.getAttribute('autocomplete') || '').toLowerCase() + ' ';
+  if ((el.getAttribute('type') || '').toLowerCase() === 'password' || / (current-password|new-password) /.test(auto)) { return 'password'; }
+  if (auto.indexOf(' one-time-code ') >= 0) { return 'code'; }
+  var hint = [el.getAttribute('name'), el.id, el.getAttribute('aria-label'), el.getAttribute('placeholder')].join(' ').toLowerCase();
+  if (/passw(or)?d|\\bpwd\\b/.test(hint)) { return 'password'; }
+  if (/\\botp\\b|one.?time|verification.?code|auth(entication)?.?code|sms.?code|totp|\\b2fa\\b|\\bmfa\\b/.test(hint)) { return 'code'; }
+  return '';
+}`;
+
 /**
  * `function (el, input)`, read in the page before the input goes in. `el` is the element aimed at,
  * or null for where the keys are. Answers `{ outcome, press? }`.
  */
 const PRESS_PROBE = `function (el, input) {
   var secretKind = ${SECRET_KIND};
+  var fieldSecret = ${FIELD_SECRET};
   var PAYMENT_FRAME = ${PAYMENT_FRAME};
   var UNKNOWN = { outcome: 'unknown' };
   var NOTHING = { outcome: 'nothing' };
@@ -132,8 +149,32 @@ const PRESS_PROBE = `function (el, input) {
     return false;
   })();
   var done = function () { return { outcome: 'press', press: out }; };
-  if (input.kind === 'page') { return done(); }
+  if (input.kind === 'page') {
+    // What a script on this page could read or fill: its fields, open shadow roots and own frames.
+    var found = {};
+    var roots = [document];
+    var looked = 0;
+    while (roots.length && looked <= 20000) {
+      var nodes = roots.pop().querySelectorAll('*');
+      for (var n = 0; n < nodes.length && looked <= 20000; n++, looked++) {
+        var node = nodes[n];
+        var holds = secretKind(node) === 'card' ? 'card' : fieldSecret(node);
+        if (holds) { found[holds] = true; }
+        if (node.shadowRoot) { roots.push(node.shadowRoot); }
+        if (node.tagName === 'IFRAME' || node.tagName === 'FRAME') {
+          try { if (node.contentDocument) { roots.push(node.contentDocument); } } catch (err) { /* another origin: a script cannot read it either */ }
+        }
+      }
+    }
+    if (looked <= 20000) { out.secrets = Object.keys(found); }
+    return done();
+  }
   if (!el || !el.tagName) { return UNKNOWN; }
+  if (input.kind === 'type') {
+    var secret = secretKind(el) === 'card' ? 'card' : fieldSecret(el);
+    if (secret) { out.secret = secret; }
+    return done();
+  }
   // A click lands on what is drawn at the element's middle, which may be a control inside it.
   if ((input.kind === 'click' || input.kind === 'drop') && el.getBoundingClientRect) {
     if (el.scrollIntoView) { el.scrollIntoView({ block: 'center', inline: 'center' }); }

@@ -61,6 +61,7 @@ export interface DesktopDialogAskOptions {
   okLabel?: string;
   cancelLabel?: string;
   kind?: "info" | "warning" | "error";
+  defaultCancel?: boolean;
 }
 
 export interface DesktopDialogOpenOptions {
@@ -1158,6 +1159,8 @@ export interface DesktopHostBridge {
       mode: "all" | "listed";
       grants: Array<{ kind: "agent" | "workspace"; id: string }>;
     }>;
+    /** Whether Amble adds its own checks to the owner's agents; host-local route only. */
+    amblePermissions?(input?: { on: boolean }): Promise<{ on: boolean }>;
     /** How much the browser asks before an agent's press; host-local route only. */
     browserPressGuard?(
       input?: import("@/features/browser-access/browser-press-guard/model").BrowserPressGuardChange,

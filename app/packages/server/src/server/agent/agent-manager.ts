@@ -747,6 +747,7 @@ export type {
   AgentTimelineRow,
   AgentTimelineWindow,
 } from "./agent-timeline-store-types.js";
+import { ambleGatesOff } from "../../features/safety/amble-permissions/index.js";
 
 export type UsageObservedListener = (
   agentId: string,
@@ -13399,7 +13400,7 @@ export class AgentManager {
   }): Promise<void> {
     const { agent, event, options, flags } = params;
     // Amble floor (ADR-0230): annotate in place so every subscriber sees the same request.
-    applyDangerousCommandFloor(event.request);
+    if (!(await ambleGatesOff(agent.id))) applyDangerousCommandFloor(event.request);
     // A chat started before the plan changed still holds its connector servers.
     if (
       !options?.fromHistory &&

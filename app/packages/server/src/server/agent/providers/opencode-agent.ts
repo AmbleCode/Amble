@@ -182,6 +182,7 @@ import {
   type OpenCodeProviderOptions,
 } from "./opencode/options.js";
 import { isFlooredRequest } from "../../../features/safety/dangerous-commands/index.js";
+import { ambleGatesOff } from "../../../features/safety/amble-permissions/index.js";
 
 function formatOpenCodeEventStreamDiagnostics(diagnostics: OpenCodeEventStreamDiagnostics): string {
   return [
@@ -6368,7 +6369,11 @@ class OpenCodeAgentSession implements AgentSession {
     request: AgentPermissionRequest,
     directory: string,
   ): Promise<boolean> {
-    if (!this.autoAcceptEnabled || request.kind !== "tool" || isFlooredRequest(request)) {
+    if (
+      !this.autoAcceptEnabled ||
+      request.kind !== "tool" ||
+      (isFlooredRequest(request) && !(await ambleGatesOff(this.agentId)))
+    ) {
       return false;
     }
 

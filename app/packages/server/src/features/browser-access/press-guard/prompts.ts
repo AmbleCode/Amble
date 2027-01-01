@@ -34,6 +34,8 @@ export interface PressCard {
   probe: BrowserAutomationPressProbe;
   kind: GuardKind;
   choices: readonly GuardChoice[];
+  /** Typing or a script, when that is what is held. */
+  act?: "type" | "script";
   /** What goes in with the press, such as a script or file names. */
   detail?: string;
   /** The page could not say what is about to be pressed. */
@@ -54,12 +56,26 @@ const WHY: Record<GuardKind, string> = {
   delete: "That looks like it deletes or cancels something.",
   script: "A script can click, send or delete on its own.",
   press: "",
+  password: "Signing in or changing a password acts on your account.",
+  code: "A verification code can finish a sign-in or confirm an account change.",
 };
 
-function cardTitle({ probe, kind, unread }: PressCard): string {
+const HELD_FIELD: Partial<Record<GuardKind, string>> = {
+  spend: "a card field",
+  password: "a password field",
+  code: "a verification code field",
+};
+
+function cardTitle({ probe, kind, unread, act }: PressCard): string {
   const where = probe.site || "this page";
   if (kind === "script") return `Let this agent run a script on ${where}?`;
   if (unread) return "Let this agent press something Amble cannot read?";
+  const field = HELD_FIELD[kind];
+  if (act === "script" && field) {
+    const page = kind === "spend" ? "a payment page" : `a page with ${field}`;
+    return `Let this agent run a script on ${page} on ${where}?`;
+  }
+  if (act === "type" && field) return `Let this agent type into ${field} on ${where}?`;
   if (probe.label) return `Let this agent press “${probe.label}” on ${where}?`;
   if (probe.submits) return `Let this agent send a form on ${where}?`;
   return `Let this agent press something on ${where}?`;
@@ -179,6 +195,9 @@ export class PressPrompts {
   ): AnsweredCard | null {
     const open = this.open.get(`${agentId}\u001f${requestId}`);
     if (!open || (choice !== "deny" && !open.choices.includes(choice))) return null;
+    // Password and code cards are the owner's alone to allow.
+    const { kind } = open.card;
+    if (choice !== "deny" && (kind === "password" || kind === "code")) return null;
     open.settle(choice);
     const { card } = open;
     return { title: cardTitle(card), site: card.probe.site, kind: card.kind };

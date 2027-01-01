@@ -710,6 +710,14 @@ import { ManagedPluginSources } from "./plugins/managed-source.js";
 import { AMBLE_PLUGINS_REGISTRY_URL } from "./plugins/managed-source/registry.js";
 import { ProjectIconStore } from "../utils/project-custom-icon.js";
 import { initOperatorPolicy } from "../features/operator-policy/index.js";
+import {
+  AmblePermissionsStore,
+  ambleGatesOff,
+  createAmblePermissionsRoutes,
+  isOwnAgentForAmblePermissions,
+  setAmbleGatesOff,
+} from "../features/safety/amble-permissions/index.js";
+import { startedByLimitedDevice } from "../features/safety/secure-key-entry/host.js";
 
 const MCP_DEBUG_BATCH_LIMIT = 10;
 const MCP_DEBUG_SECRET = "[redacted]";
@@ -1548,6 +1556,9 @@ async function assembleAmbleDaemon({
   // client can patch; only the host owner's local route changes it.
   const browserAccess = new BrowserAccessStore(path.join(config.paseoHome, "browser-access"));
   await browserAccess.load();
+  // "Amble permissions": beside the other browser choices, out of reach of paired clients.
+  const amblePermissions = new AmblePermissionsStore(config.paseoHome);
+  await amblePermissions.load();
   const pressGuardBook = new PressGuardBook(path.join(config.paseoHome, "browser-access"));
   await pressGuardBook.load();
   // Asks in the agent's chat before its browser press buys, sends or deletes. The chat lives in the
@@ -1555,6 +1566,8 @@ async function assembleAmbleDaemon({
   let pressPrompts: PressPrompts | null = null;
   let isAgentRunning: (agentId: string) => boolean = () => false;
   let isAgentUnattended: (agentId: string) => boolean = () => false;
+  let isChatShared: (agentId: string) => boolean = () => true;
+  let noteInChat: ((agentId: string, message: string) => Promise<unknown>) | null = null;
   // Filled once the agent manager exists. Until then a held press always asks.
   let requestTrust: HostRequestTrust | null = null;
   const browserPressGuard = new BrowserPressGuard({
@@ -1562,6 +1575,9 @@ async function assembleAmbleDaemon({
     prompts: { ask: async (agentId, card) => pressPrompts?.ask(agentId, card) ?? null },
     isLive: (agentId) => isAgentRunning(agentId),
     skipsPrompts: (agentId) => isAgentUnattended(agentId),
+    ambleOff: ambleGatesOff,
+    isSharedChat: (agentId) => isChatShared(agentId),
+    note: async (agentId, message) => noteInChat?.(agentId, message),
     trust: {
       check: async (input) => {
         if (!requestTrust) return false;
@@ -2270,11 +2286,18 @@ async function assembleAmbleDaemon({
   );
   // Before the other local-owner routes: an agent driving Amble may not click its way into them.
   app.use(
-    ["/api/web-access", "/api/browser-access", "/api/browser-press-guard", "/api/remote-access"],
+    [
+      "/api/web-access",
+      "/api/browser-access",
+      "/api/browser-press-guard",
+      "/api/amble-permissions",
+      "/api/remote-access",
+    ],
     refuseOwnerWritesWhileAmbleControlled(computerUse),
   );
   app.use("/api/web-access", createWebAccessRoutes({ service: webAccess }));
   app.use("/api/browser-access", createBrowserAccessRoutes({ store: browserAccess }));
+  app.use("/api/amble-permissions", createAmblePermissionsRoutes({ store: amblePermissions }));
   app.use("/api/browser-press-guard", createBrowserPressGuardRoutes({ book: pressGuardBook }));
   app.use(
     "/api/computer-use",
@@ -4102,6 +4125,7 @@ async function assembleAmbleDaemon({
   const publishSetup = {
     service: createPublishSetupService({
       approvals: publishSetupApprovals,
+      skipApproval: ambleGatesOff,
       environment: createStoreReleaseEnvironment(),
       turn: (agentId) => agentManager.getTurnMarker(agentId),
       attendance: async (agentId) =>
@@ -4186,6 +4210,37 @@ async function assembleAmbleDaemon({
     logger,
   });
   hostPromptAccess = parentAnswers.access;
+  // A subagent of a shared chat acts on what its guests say too.
+  isChatShared = (agentId) => {
+    const seen = new Set<string>();
+    for (let id: string | null = agentId; id && !seen.has(id); ) {
+      if (agentManager.isSharedChat(id)) return true;
+      seen.add(id);
+      id = getParentAgentIdFromLabels(agentManager.getAgent(id)?.labels);
+    }
+    return false;
+  };
+  noteInChat = (agentId, message) =>
+    agentManager.appendTimelineItem(agentId, { type: "notification", level: "info", message });
+  // Off reaches only the owner's own agents: never a Bot, a shared chat, a limited device's
+  // request or a team member's chat, nor anything started from one.
+  setAmbleGatesOff(
+    async (agentId) =>
+      !amblePermissions.on &&
+      isOwnAgentForAmblePermissions(
+        {
+          getAgent: (id) => agentManager.getAgent(id),
+          isGuestTurn: (id) => agentManager.isGuestTurn(id),
+          isSharedChat: (id) => agentManager.isSharedChat(id),
+          startedByLimitedDevice: (id) => startedByLimitedDevice(agentManager, id),
+          isOwnerHeld: (owner) => agentManager.isOwnerHeld(owner),
+          isBot: async (id) =>
+            Boolean(botsRuntime.enrolledDotId(id)) ||
+            (await agentManager.isHostMetadataProtectedAgent(id)),
+        },
+        agentId,
+      ),
+  );
   isAgentRunning = (agentId) => agentManager.getAgent(agentId)?.lifecycle === "running";
   isAgentUnattended = (agentId) => {
     const agent = agentManager.getAgent(agentId);

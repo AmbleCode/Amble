@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { RetainedPanelActivity } from "@/components/retained-panel";
 import { SettingsCard, SettingsDetailRow, SettingsSection } from "@/components/settings";
 import { usePanelVisible } from "@/components/settings/panel-visibility";
+import { AmblePermissionsSettingsSection } from "@/features/safety/amble-permissions";
 import { AgentProtectionsSettingsSection } from "@/features/safety/agent-protections";
 import { ComputerUseSettingsSection } from "@/features/safety/computer-use";
 import { ToolApprovalRulesSettingsSection } from "@/features/safety/tool-approval-rules";
@@ -38,6 +39,7 @@ export function HostPermissionsPage({ serverId }: { serverId: string }) {
   return (
     <RetainedPanelActivity active={visible}>
       <View key={serverId} testID="host-permissions-page">
+        <AmblePermissionsSettingsSection serverId={serverId} />
         <HostPermissionOptionsCard serverId={serverId} />
         {config?.codeWarnings !== undefined ? (
           <View style={settingsStyles.section}>

@@ -132,6 +132,8 @@ describe("the hold", () => {
       skipsPrompts: () => skips,
       waitMs: 2_000,
     });
+    // Buying still asks in that mode; the other cards are skipped.
+    seen = probe({ label: "Delete" });
     expect(await check()).toBeNull();
     expect(cards).toHaveLength(0);
 

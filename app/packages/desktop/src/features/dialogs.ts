@@ -10,6 +10,7 @@ interface AskOptions {
   okLabel?: string;
   cancelLabel?: string;
   kind?: "info" | "warning" | "error";
+  defaultCancel?: boolean;
 }
 
 interface AskWithCheckboxOptions extends AskOptions {
@@ -93,7 +94,7 @@ export function registerDialogHandlers(
       title: options?.title ?? "Confirm",
       message,
       buttons: [options?.cancelLabel ?? "Cancel", options?.okLabel ?? "OK"],
-      defaultId: 1,
+      defaultId: options?.defaultCancel ? 0 : 1,
       cancelId: 0,
     });
     return result.response === 1;
