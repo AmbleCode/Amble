@@ -586,8 +586,6 @@ export const enDelta = {
       watch: "Apple Watch",
     },
     notifications: {
-      scopeHint:
-        "Choose what interrupts you on this device. Your other devices keep their own settings.",
       info: "A conversation's alerts stay quiet while it is visible and focused. System notification permissions still apply.",
       permissionsLink: "Open Permissions",
       mode: {
@@ -636,8 +634,6 @@ export const enDelta = {
       },
       digest: {
         title: "Finish summaries",
-        scopeHint:
-          "Routine finished work is grouped on this device. Your other devices keep their own settings.",
         enabled: {
           label: "Group finished work",
           hint: "Combines finished-agent alerts into one summary. Permission requests, failures and terminal attention always arrive immediately.",

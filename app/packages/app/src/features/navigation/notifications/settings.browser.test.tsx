@@ -25,11 +25,7 @@ const TRANSLATIONS: Record<string, string> = {
     "All prompts alert you, plus terminals needing attention and apps that fail to start. Choose which events below.",
   "settings.notifications.mode.off.description":
     "Turns off activity alerts on this device. Updates, errors and permission requests stay visible in Amble.",
-  "settings.notifications.scopeHint":
-    "Choose what interrupts you on this device. Your other devices keep their own settings.",
   "settings.notifications.digest.title": "Finish summaries",
-  "settings.notifications.digest.scopeHint":
-    "Routine finished work is grouped on this device. Your other devices keep their own settings.",
   "settings.notifications.digest.enabled.label": "Group finished work",
   "settings.notifications.digest.enabled.hint":
     "Combines finished-agent alerts into one summary. Permission requests, failures and terminal attention always arrive immediately.",
