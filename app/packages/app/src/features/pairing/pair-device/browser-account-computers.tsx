@@ -86,17 +86,21 @@ function needsPairing(
   );
 }
 
-const NOT_CONNECTED_MESSAGE =
-  "Could not connect this computer. Check that Amble is running and try again.";
-
-/** The reason the computer or relay gave, when there is one to show. */
-function accountPairingError(error: unknown): string {
+/**
+ * The reason the computer or relay gave, when there is one to show. A computer already saved here
+ * may well be connected, so that failure is about pairing it, never about connecting it.
+ */
+function accountPairingError(error: unknown, alreadySaved: boolean): string {
+  const lead = alreadySaved
+    ? "Could not pair this computer."
+    : "Could not connect this computer.";
+  const generic = `${lead} Check that Amble is running and try again.`;
   if (error instanceof Error && error.name === "ZodError")
-    return pairingErrorMessage(error, NOT_CONNECTED_MESSAGE);
+    return pairingErrorMessage(error, generic);
   const { code } = describePairingFailure(error);
   return code === "PAIRING_REQUEST_FAILED"
-    ? NOT_CONNECTED_MESSAGE
-    : `Could not connect this computer. ${pairingErrorMessage(new Error(code), "")}`.trim();
+    ? generic
+    : `${lead} ${pairingErrorMessage(new Error(code), "")}`.trim();
 }
 
 const SIGNED_OUT_MESSAGE = "Sign in to see your computers, or scan a relay Full Access invitation.";
@@ -291,6 +295,7 @@ export function BrowserAccountComputers({
     admissionPending.current = true;
     setIsPairing(true);
     setError("");
+    let alreadySaved = false;
     try {
       const accessToken = await accountAdmissionToken();
       if (!isAccountSessionCurrent(userId, accountGeneration))
@@ -300,7 +305,8 @@ export function BrowserAccountComputers({
         if (!isCurrentAccountAdmission(operation, generation.current, userId, accountGeneration))
           return;
         const { serverId, daemonPublicKeyB64, relayEndpoint, relayUseTls } = entry.offer;
-        const admit = savedHosts.some((host) => host.serverId === serverId)
+        alreadySaved = savedHosts.some((host) => host.serverId === serverId);
+        const admit = alreadySaved
           ? repairAccountConnection
           : enrollAccountHost;
         const profile = await admit({
@@ -334,7 +340,7 @@ export function BrowserAccountComputers({
       }
     } catch (failure) {
       if (operation === generation.current && isAccountSessionCurrent(userId, accountGeneration))
-        setError(accountPairingError(failure));
+        setError(accountPairingError(failure, alreadySaved));
     } finally {
       admissionPending.current = false;
       setIsPairing(false);

@@ -3,7 +3,10 @@ export const desktopBackgroundResources = {
   en: {
     keepRunning: {
       label: "Keep running when the window is closed",
-      hint: "Amble stays in the tray or menu bar so notifications still arrive. Quit from its icon.",
+      hintAgentsStop:
+        "On: Amble stays in the tray or menu bar and agents keep working. Off: closing quits Amble and stops agents on this computer.",
+      hintAgentsStay:
+        "On: Amble stays in the tray or menu bar. Off: closing quits Amble. Agents keep running either way.",
     },
     keepAwakeWhileAgents: {
       label: "Keep awake while agents work",
@@ -41,7 +44,10 @@ export const desktopBackgroundResources = {
   ar: {
     keepRunning: {
       label: "الاستمرار في العمل بعد إغلاق النافذة",
-      hint: "يبقى Amble في علبة النظام أو شريط القوائم حتى تصل الإشعارات. للإنهاء استخدم أيقونته.",
+      hintAgentsStop:
+        "عند التشغيل: يبقى Amble في علبة النظام أو شريط القوائم ويستمر الوكلاء في العمل. عند الإيقاف: يؤدي الإغلاق إلى إنهاء Amble وإيقاف الوكلاء على هذا الكمبيوتر.",
+      hintAgentsStay:
+        "عند التشغيل: يبقى Amble في علبة النظام أو شريط القوائم. عند الإيقاف: يؤدي الإغلاق إلى إنهاء Amble. يستمر الوكلاء في العمل في الحالتين.",
     },
     keepAwakeWhileAgents: {
       label: "إبقاء الكمبيوتر مستيقظًا أثناء عمل الوكلاء",
@@ -79,7 +85,10 @@ export const desktopBackgroundResources = {
   es: {
     keepRunning: {
       label: "Seguir en ejecución al cerrar la ventana",
-      hint: "Amble permanece en la bandeja o en la barra de menús para que sigan llegando las notificaciones. Sal desde su icono.",
+      hintAgentsStop:
+        "Activado: Amble sigue en la bandeja o barra de menús y los agentes continúan. Desactivado: al cerrar se sale de Amble y se detienen los agentes de este equipo.",
+      hintAgentsStay:
+        "Activado: Amble sigue en la bandeja o barra de menús. Desactivado: al cerrar se sale de Amble. Los agentes continúan en ambos casos.",
     },
     keepAwakeWhileAgents: {
       label: "Mantener despierto mientras trabajan los agentes",
@@ -118,7 +127,10 @@ export const desktopBackgroundResources = {
   fr: {
     keepRunning: {
       label: "Continuer à fonctionner quand la fenêtre est fermée",
-      hint: "Amble reste dans la zone de notification ou la barre des menus pour que les notifications arrivent. Quittez depuis son icône.",
+      hintAgentsStop:
+        "Activé : Amble reste dans la zone de notification ou la barre des menus et les agents continuent. Désactivé : fermer quitte Amble et arrête les agents de cet ordinateur.",
+      hintAgentsStay:
+        "Activé : Amble reste dans la zone de notification ou la barre des menus. Désactivé : fermer quitte Amble. Les agents continuent dans les deux cas.",
     },
     keepAwakeWhileAgents: {
       label: "Garder éveillé pendant le travail des agents",
@@ -157,7 +169,10 @@ export const desktopBackgroundResources = {
   ja: {
     keepRunning: {
       label: "ウィンドウを閉じても実行を続ける",
-      hint: "Amble はトレイまたはメニューバーに残り、通知が届き続けます。終了はアイコンから行います。",
+      hintAgentsStop:
+        "オン：Amble はトレイまたはメニューバーに残り、エージェントは動作し続けます。オフ：閉じると Amble が終了し、このコンピューターのエージェントも停止します。",
+      hintAgentsStay:
+        "オン：Amble はトレイまたはメニューバーに残ります。オフ：閉じると Amble が終了します。どちらの場合もエージェントは動作し続けます。",
     },
     keepAwakeWhileAgents: {
       label: "エージェントの作業中はスリープしない",
@@ -196,7 +211,10 @@ export const desktopBackgroundResources = {
   ko: {
     keepRunning: {
       label: "창을 닫아도 계속 실행",
-      hint: "알림이 계속 오도록 Amble이 트레이나 메뉴 막대에 남습니다. 종료는 아이콘에서 하세요.",
+      hintAgentsStop:
+        "켬: Amble이 트레이 또는 메뉴 막대에 남고 에이전트가 계속 작업합니다. 끔: 닫으면 Amble이 종료되고 이 컴퓨터의 에이전트도 중지됩니다.",
+      hintAgentsStay:
+        "켬: Amble이 트레이 또는 메뉴 막대에 남습니다. 끔: 닫으면 Amble이 종료됩니다. 에이전트는 어느 경우에나 계속 실행됩니다.",
     },
     keepAwakeWhileAgents: {
       label: "에이전트가 작업하는 동안 절전 방지",
@@ -235,7 +253,10 @@ export const desktopBackgroundResources = {
   "pt-BR": {
     keepRunning: {
       label: "Continuar em execução com a janela fechada",
-      hint: "O Amble fica na bandeja ou na barra de menus para as notificações continuarem chegando. Saia pelo ícone.",
+      hintAgentsStop:
+        "Ativado: o Amble fica na bandeja ou barra de menus e os agentes continuam. Desativado: fechar encerra o Amble e para os agentes deste computador.",
+      hintAgentsStay:
+        "Ativado: o Amble fica na bandeja ou barra de menus. Desativado: fechar encerra o Amble. Os agentes continuam nos dois casos.",
     },
     keepAwakeWhileAgents: {
       label: "Manter ligado enquanto os agentes trabalham",
@@ -274,7 +295,10 @@ export const desktopBackgroundResources = {
   ru: {
     keepRunning: {
       label: "Продолжать работу после закрытия окна",
-      hint: "Amble остаётся в трее или строке меню, и уведомления продолжают приходить. Выйти можно через значок.",
+      hintAgentsStop:
+        "Вкл.: Amble остаётся в трее или строке меню, агенты продолжают работу. Выкл.: закрытие завершает Amble и останавливает агентов на этом компьютере.",
+      hintAgentsStay:
+        "Вкл.: Amble остаётся в трее или строке меню. Выкл.: закрытие завершает Amble. Агенты продолжают работу в обоих случаях.",
     },
     keepAwakeWhileAgents: {
       label: "Не давать компьютеру уснуть, пока работают агенты",
@@ -312,7 +336,10 @@ export const desktopBackgroundResources = {
   "zh-CN": {
     keepRunning: {
       label: "关闭窗口后继续运行",
-      hint: "Amble 会留在托盘或菜单栏中，通知照常送达。可从其图标退出。",
+      hintAgentsStop:
+        "开启：Amble 留在托盘或菜单栏，智能体继续工作。关闭：关闭窗口即退出 Amble，并停止此电脑上的智能体。",
+      hintAgentsStay:
+        "开启：Amble 留在托盘或菜单栏。关闭：关闭窗口即退出 Amble。两种情况下智能体都继续运行。",
     },
     keepAwakeWhileAgents: {
       label: "智能体工作时保持唤醒",
@@ -350,7 +377,10 @@ export const desktopBackgroundResources = {
   uk: {
     keepRunning: {
       label: "Працювати далі після закриття вікна",
-      hint: "Amble залишається в треї або рядку меню, і сповіщення надходять далі. Вийти можна через значок.",
+      hintAgentsStop:
+        "Увімкнено: Amble лишається в треї або рядку меню, агенти працюють далі. Вимкнено: закриття завершує Amble і зупиняє агентів на цьому комп’ютері.",
+      hintAgentsStay:
+        "Увімкнено: Amble лишається в треї або рядку меню. Вимкнено: закриття завершує Amble. Агенти працюють далі в обох випадках.",
     },
     keepAwakeWhileAgents: {
       label: "Не давати комп’ютеру заснути, поки працюють агенти",
