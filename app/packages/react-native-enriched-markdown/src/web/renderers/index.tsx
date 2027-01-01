@@ -14,12 +14,21 @@ import { inlineRenderers } from './InlineRenderers';
 import { listRenderers } from './ListRenderers';
 import { tableRenderers } from './TableRenderers';
 
-function nodeKey(node: ASTNode, index: number): string | number {
-  if (node.type === 'ListItem' && node.attributes?.isTask === 'true') {
-    const taskId = node.attributes.taskIndex ?? index;
-    return `task-${taskId}-${node.attributes.taskChecked}`;
-  }
-  return index;
+/**
+ * Keys siblings by their type and their place among siblings of that type, so a custom code block
+ * keeps its state when a block of another type is inserted above it.
+ */
+export function siblingKeys(nodes: readonly ASTNode[]): string[] {
+  const counts = new Map<NodeType, number>();
+  return nodes.map((node) => {
+    const place = counts.get(node.type) ?? 0;
+    counts.set(node.type, place + 1);
+    if (node.type === 'ListItem' && node.attributes?.isTask === 'true') {
+      const taskId = node.attributes.taskIndex ?? place;
+      return `task-${taskId}-${node.attributes.taskChecked}`;
+    }
+    return `${node.type}-${place}`;
+  });
 }
 
 const RENDERERS: RendererMap = {
@@ -29,7 +38,7 @@ const RENDERERS: RendererMap = {
   ...tableRenderers,
 };
 
-/** Styles for the nodes that end the document, whose trailing margins are zeroed. */
+/** The nodes that end the document, and the styles they render with. */
 export interface TrailingSpacing {
   nodes: ReadonlySet<ASTNode>;
   style: MarkdownStyleInternal;
@@ -40,7 +49,7 @@ export interface RenderNodeProps {
   node: ASTNode;
   style: MarkdownStyleInternal;
   styles: Styles;
-  trailing?: TrailingSpacing;
+  trailing: TrailingSpacing;
   callbacks: RendererCallbacks;
   capabilities: RenderCapabilities;
   parentType?: NodeType;
@@ -62,13 +71,16 @@ export function RenderNode({
 
   // Only the node's own margins are trimmed. Its descendants render with the regular styles, so a
   // quote's paragraphs keep the gaps they have wherever the quote sits in the document.
-  const ownStyle = trailing?.nodes.has(node) ? trailing.style : style;
-  const ownStyles = trailing?.nodes.has(node) ? trailing.styles : styles;
+  const endsDocument = trailing.nodes.has(node);
+  const ownStyle = endsDocument ? trailing.style : style;
+  const ownStyles = endsDocument ? trailing.styles : styles;
 
-  const renderChildren = (childNode: ASTNode): ReactNode =>
-    childNode.children?.map((child, childIndex) => (
+  const renderChildren = (childNode: ASTNode): ReactNode => {
+    if (!childNode.children) return null;
+    const keys = siblingKeys(childNode.children);
+    return childNode.children.map((child, childIndex) => (
       <RenderNode
-        key={nodeKey(child, childIndex)}
+        key={keys[childIndex]}
         node={child}
         style={style}
         styles={styles}
@@ -78,7 +90,8 @@ export function RenderNode({
         parentType={childNode.type}
         index={childIndex}
       />
-    )) ?? null;
+    ));
+  };
 
   return (
     <Renderer
@@ -87,6 +100,7 @@ export function RenderNode({
       styles={ownStyles}
       parentType={parentType}
       index={index}
+      endsDocument={endsDocument}
       callbacks={callbacks}
       capabilities={capabilities}
       renderChildren={renderChildren}

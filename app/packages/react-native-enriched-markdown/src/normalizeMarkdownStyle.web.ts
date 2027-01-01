@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { MarkdownStyle } from './types/MarkdownStyle';
 import type {
   BlockTextAlign,
@@ -278,7 +279,6 @@ export const normalizeMarkdownStyle = (
     );
   });
 
-  // Normalize variants longest-pattern-first so specific patterns win.
   const linkBase = result.link as MarkdownStyleInternal['link'];
   result.linkVariants = normalizeLinkVariantEntries(style.linkVariants).map(
     ([pattern, override]): LinkVariantEntryInternal => {

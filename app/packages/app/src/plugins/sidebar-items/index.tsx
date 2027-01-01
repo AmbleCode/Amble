@@ -47,6 +47,7 @@ import {
 } from "./frame";
 import { LegacyPluginSidebarRow } from "./legacy";
 import { resolvePluginPlatform } from "../platform";
+import { PluginOverlayLeaveProvider } from "../overlay-leave";
 
 export { SidebarRow, SidebarSeparator } from "./kit";
 
@@ -205,6 +206,7 @@ function SidebarItemPopoverHost({
   Popover,
   hostProps,
   close,
+  leave,
   openScreen,
 }: {
   plugin: PluginSidebarTarget["plugin"];
@@ -216,6 +218,8 @@ function SidebarItemPopoverHost({
   Popover: PopoverContent;
   hostProps: PluginHostProps;
   close: () => void;
+  /** Closes everything between the popover and the screen, the compact sidebar included. */
+  leave: () => void;
   openScreen: (screen: PluginOpenScreenInput) => void;
 }) {
   return (
@@ -227,7 +231,7 @@ function SidebarItemPopoverHost({
       <SurfaceErrorBoundary installation={plugin} Surface={Popover}>
         <PluginEnvironmentProvider environment={environment}>
           <MarkdownOccurrenceContext.Provider value={occurrenceContext}>
-            <PluginPopoverContent>
+            <PluginPopoverContent leave={leave}>
               <Popover {...hostProps} close={close} openScreen={openScreen} />
             </PluginPopoverContent>
           </MarkdownOccurrenceContext.Provider>
@@ -304,6 +308,11 @@ function SidebarItemContent({
     [anchorToFallback, fallbackAnchorRef, showPopover],
   );
   const close = useCallback(() => showPopover(null), [showPopover]);
+  // A link that goes elsewhere closes the popover and the compact sidebar under it.
+  const dismiss = useCallback(() => {
+    close();
+    onBeforeNavigate?.();
+  }, [close, onBeforeNavigate]);
   const activeFooterIconIdRef = useRef<string | null>(null);
   const claimFooterIcon = useCallback((instanceId: string) => {
     if (activeFooterIconIdRef.current !== null && activeFooterIconIdRef.current !== instanceId) {
@@ -373,14 +382,16 @@ function SidebarItemContent({
   return (
     <SidebarItemFrameContext.Provider value={frame}>
       <MarkdownOccurrenceContext.Provider value={occurrenceContext}>
-        {enclosingMenu ? (
-          // The popover root around this item is closed, and a closed menu ignores presses.
-          <MenuContextProvider value={enclosingMenu}>
+        <PluginOverlayLeaveProvider value={dismiss}>
+          {enclosingMenu ? (
+            // The popover root around this item is closed, and a closed menu ignores presses.
+            <MenuContextProvider value={enclosingMenu}>
+              <Item {...itemProps} />
+            </MenuContextProvider>
+          ) : (
             <Item {...itemProps} />
-          </MenuContextProvider>
-        ) : (
-          <Item {...itemProps} />
-        )}
+          )}
+        </PluginOverlayLeaveProvider>
         {Popover ? (
           <SidebarItemPopoverHost
             plugin={plugin}
@@ -392,6 +403,7 @@ function SidebarItemContent({
             Popover={Popover}
             hostProps={hostProps}
             close={close}
+            leave={dismiss}
             openScreen={openScreen}
           />
         ) : null}
