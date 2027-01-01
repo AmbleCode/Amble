@@ -1172,9 +1172,6 @@ export const koLocalePorted = {
     endingLabel: "Amble Cloud가 {{date}}에 종료됩니다",
     endingHint:
       "그때까지 이용할 수 있습니다. 이후에도 클라우드 컴퓨터와 데이터는 보존되지만 만들거나 시작하려면 Amble Cloud가 필요합니다.",
-    botsLabel: "클라우드의 봇",
-    botsHint:
-      "이 컴퓨터의 채팅에서 시작한 봇은 컴퓨터가 실행 중인 동안 여기서 실행됩니다. 중지된 컴퓨터에서는 예약된 작업이 실행되지 않습니다.",
   },
   executionLocation: {
     runningOn: "실행 위치: {{where}}",
@@ -3854,7 +3851,6 @@ export const koLocalePorted = {
       sentTitle: "테스트 알림을 보냈습니다",
       sentDescription: "Amble가 알림을 운영 체제에 전달했습니다.",
       sendFailedTitle: "테스트 알림을 보낼 수 없음",
-      scopeHint: "이 기기에서 무엇을 알릴지 선택하세요. 다른 기기는 각자의 설정을 유지합니다.",
       info: "대화가 표시되고 포커스된 동안에는 해당 대화의 알림이 조용히 유지됩니다. 시스템 알림 권한은 계속 적용됩니다.",
       permissionsLink: "권한 열기",
       mode: {
@@ -3903,8 +3899,6 @@ export const koLocalePorted = {
       },
       digest: {
         title: "Finish summaries",
-        scopeHint:
-          "Routine finished work is grouped on this device. Your other devices keep their own settings.",
         enabled: {
           label: "Group finished work",
           hint: "Combines finished-agent alerts into one summary. Permission requests, failures and terminal attention always arrive immediately.",
@@ -4804,24 +4798,24 @@ export const koLocalePorted = {
           unableToReconnectTitle: "다시 연결할 수 없습니다",
           unableToReconnectMessage:
             "{{name}}이(가) 다시 온라인 상태가 되지 않았습니다. 재시작되었는지 확인하세요.",
-          unavailableTitle: "호스트를 사용할 수 없습니다",
+          unavailableTitle: "데몬을 사용할 수 없습니다",
           unavailableMessage:
-            "이 호스트는 연결되어 있지 않습니다. 재시작하기 전에 온라인 상태가 될 때까지 기다리세요.",
-          offlineTitle: "호스트 오프라인",
+            "이 데몬은 연결되어 있지 않습니다. 온라인 상태가 될 때까지 기다린 후 재시작하세요.",
+          offlineTitle: "데몬 오프라인",
           offlineMessage:
-            "이 호스트는 오프라인입니다. Amble가 자동으로 다시 연결하므로 다시 온라인이 될 때까지 기다린 후 재시작하세요.",
+            "이 데몬은 오프라인입니다. Amble가 자동으로 다시 연결하므로 다시 온라인이 될 때까지 기다린 후 재시작하세요.",
           requestFailedTitle: "오류",
           requestFailedMessage:
-            "재시작 요청을 보내지 못했습니다. Amble가 자동으로 다시 연결하므로 호스트가 온라인으로 표시되면 다시 시도하세요.",
+            "재시작 요청을 보내지 못했습니다. Amble가 자동으로 다시 연결하므로 데몬이 온라인으로 표시되면 다시 시도하세요.",
           closeTerminals: "재시작하고 터미널 닫기",
-          closeTerminalsHint: "재시작하면서 이 호스트의 모든 터미널도 닫습니다.",
+          closeTerminalsHint: "데몬이 실행 중인 모든 터미널도 닫습니다.",
           closeTerminalsConfirmMessage:
             "데몬을 재시작하고 모든 터미널을 닫습니다. 터미널에서 실행 중인 프로그램은 종료됩니다. 앱은 자동으로 다시 연결됩니다.",
           dialogFailedMessage: "재시작 확인 대화 상자를 열 수 없습니다.",
         },
         update: {
           desktopManagedHint:
-            "이 데몬은 Amble Desktop에서 관리됩니다. 호스트에서 Amble 데스크톱을 업데이트합니다.",
+            "이 데몬은 Amble Desktop에서 관리합니다. 해당 컴퓨터에서 Amble Desktop을 업데이트하세요.",
           title: "데몬 업데이트",
           hint: "데몬을 최신 버전으로 업데이트하고 다시 시작하세요.",
           confirm: "업데이트",
@@ -4836,12 +4830,12 @@ export const koLocalePorted = {
           unableToReconnectTitle: "다시 연결할 수 없습니다.",
           unableToReconnectMessage:
             "업데이트 후 {{name}}가 다시 온라인 상태로 돌아오지 않았습니다. 데몬이 다시 시작되었는지 확인하세요.",
-          unavailableTitle: "호스트를 사용할 수 없습니다",
+          unavailableTitle: "데몬을 사용할 수 없습니다",
           unavailableMessage:
-            "이 호스트는 연결되어 있지 않습니다. 업데이트하기 전에 온라인 상태가 될 때까지 기다리십시오.",
-          offlineTitle: "호스트 오프라인",
+            "이 데몬은 연결되어 있지 않습니다. 온라인 상태가 될 때까지 기다린 후 업데이트하세요.",
+          offlineTitle: "데몬 오프라인",
           offlineMessage:
-            "이 호스트는 오프라인 상태입니다. 업데이트하기 전에 다시 온라인 상태가 될 때까지 기다리십시오.",
+            "이 데몬은 오프라인입니다. 다시 온라인이 될 때까지 기다린 후 업데이트하세요.",
           requestFailedTitle: "업데이트 실패",
           requestFailedMessage: "데몬 업데이트 실패: {{error}}",
           dialogFailedMessage: "업데이트 확인 대화 상자를 열 수 없습니다.",

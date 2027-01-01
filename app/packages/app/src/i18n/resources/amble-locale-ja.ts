@@ -1177,9 +1177,6 @@ export const jaLocalePorted = {
     endingLabel: "Amble Cloudは{{date}}に終了します",
     endingHint:
       "それまでは利用できます。その後もクラウドコンピューターとデータは保持されますが、作成や起動にはAmble Cloudが必要です。",
-    botsLabel: "クラウド上のボット",
-    botsHint:
-      "このコンピューターのチャットから開始したボットは、稼働中のあいだここで実行されます。停止中のコンピューターではスケジュールされた作業は実行されません。",
   },
   executionLocation: {
     runningOn: "実行場所: {{where}}",
@@ -3879,8 +3876,6 @@ export const jaLocalePorted = {
       sentTitle: "テスト通知を送信しました",
       sentDescription: "Amble が通知をオペレーティングシステムに渡しました。",
       sendFailedTitle: "テスト通知を送信できません",
-      scopeHint:
-        "このデバイスで何を通知するかを選択します。他のデバイスはそれぞれの設定を保持します。",
       info: "会話が表示されフォーカスされている間は、その会話の通知は静かなままです。システムの通知権限は引き続き適用されます。",
       permissionsLink: "権限を開く",
       mode: {
@@ -3929,8 +3924,6 @@ export const jaLocalePorted = {
       },
       digest: {
         title: "Finish summaries",
-        scopeHint:
-          "Routine finished work is grouped on this device. Your other devices keep their own settings.",
         enabled: {
           label: "Group finished work",
           hint: "Combines finished-agent alerts into one summary. Permission requests, failures and terminal attention always arrive immediately.",
@@ -4822,24 +4815,24 @@ export const jaLocalePorted = {
           unableToReconnectTitle: "再接続できません",
           unableToReconnectMessage:
             "{{name}}がオンラインに戻りませんでした。再起動されたことを確認してください。",
-          unavailableTitle: "ホストが利用できません",
+          unavailableTitle: "デーモンが利用できません",
           unavailableMessage:
-            "このホストは接続されていません。再起動する前にオンラインになるまでお待ちください。",
-          offlineTitle: "ホストオフライン",
+            "このデーモンは接続されていません。オンラインになるまで待ってから再起動してください。",
+          offlineTitle: "デーモンはオフラインです",
           offlineMessage:
-            "このホストはオフラインです。Ambleが自動再接続します。再起動は、ホストがオンラインに戻ってから行ってください。",
+            "このデーモンはオフラインです。Ambleは自動的に再接続します。オンラインに戻ってから再起動してください。",
           requestFailedTitle: "エラー",
           requestFailedMessage:
-            "再起動リクエストの送信に失敗しました。Ambleは自動的に再接続します。ホストがオンラインになったら再試行してください。",
+            "再起動リクエストを送信できませんでした。Ambleは自動的に再接続します。デーモンがオンラインになったら再試行してください。",
           closeTerminals: "再起動してターミナルを閉じる",
-          closeTerminalsHint: "再起動し、このホストのすべてのターミナルも閉じます。",
+          closeTerminalsHint: "デーモンが実行しているすべてのターミナルも閉じます。",
           closeTerminalsConfirmMessage:
             "デーモンを再起動し、すべてのターミナルを閉じます。ターミナルで実行中のプログラムは終了します。アプリは自動的に再接続します。",
           dialogFailedMessage: "再起動確認ダイアログを開けませんでした。",
         },
         update: {
           desktopManagedHint:
-            "このデーモンはAmble Desktopによって管理されています。ホスト上のAmble Desktopを更新してください。",
+            "このデーモンはAmble Desktopが管理しています。そのコンピューターでAmble Desktopを更新してください。",
           title: "デーモンを更新",
           hint: "デーモンを最新バージョンに更新して再起動します",
           confirm: "更新",
@@ -4854,12 +4847,11 @@ export const jaLocalePorted = {
           unableToReconnectTitle: "再接続できません",
           unableToReconnectMessage:
             "{{name}}が更新後にオンラインに戻りませんでした。デーモンが再起動されたことを確認してください。",
-          unavailableTitle: "ホストが利用できません",
+          unavailableTitle: "デーモンが利用できません",
           unavailableMessage:
-            "このホストは接続されていません。更新する前にオンラインになるまでお待ちください。",
-          offlineTitle: "ホストオフライン",
-          offlineMessage:
-            "このホストはオフラインです。オンラインに戻るまで待ってから更新してください。",
+            "このデーモンは接続されていません。オンラインになるまで待ってから更新してください。",
+          offlineTitle: "デーモンはオフラインです",
+          offlineMessage: "このデーモンはオフラインです。オンラインに戻ってから更新してください。",
           requestFailedTitle: "更新に失敗しました",
           requestFailedMessage: "デーモンの更新に失敗しました: {{error}}",
           dialogFailedMessage: "更新確認ダイアログを開けませんでした。",

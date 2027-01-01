@@ -1,6 +1,7 @@
 import { computerUseAmbleResources } from "./computer-use-amble";
 import { fileSearchResources } from "./file-search";
 import { heldQueueResources } from "./held-queue";
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
@@ -297,6 +298,7 @@ const ukBase = {
   setupWalkthrough: setupWalkthroughResources["uk"],
   botsActions: botsActionsResources["uk"],
   // Amble: Ukrainian MCP Server text is not translated yet; it shows the English text until it is.
+  hostedConnector: hostedConnector.uk,
   mcpServer: mcpServer.uk,
   tunnels: {
     unavailable: "Unavailable",
@@ -3379,7 +3381,7 @@ const ukBase = {
     waysToConnect: "Способи підключення",
     addDevice: {
       title: "Додати пристрій",
-      hint: "Виберіть повний доступ або лише спільні застосунки та надішліть запрошення.",
+      hint: "Виберіть, що йому можна, і надішліть запрошення.",
     },
     docs: "Документація",
     docsAccessibility: "Відкрити документацію про підключення",
@@ -5205,8 +5207,6 @@ const ukBase = {
             "Вимикає сповіщення про активність на цьому пристрої. Оновлення, помилки й запити дозволів залишаються видимими в Amble.",
         },
       },
-      scopeHint:
-        "Виберіть, що може відволікати вас на цьому пристрої. Інші пристрої зберігають власні налаштування.",
       info: "Сповіщення розмови не надходять, поки її відкрито й вона у фокусі. Дозволи системних сповіщень усе одно діють.",
       sound: {
         title: "Звук і перевірка",
@@ -5238,8 +5238,6 @@ const ukBase = {
       },
       digest: {
         title: "Підсумки завершення",
-        scopeHint:
-          "На цьому пристрої звичайні повідомлення про завершену роботу об’єднуються. Інші пристрої зберігають власні налаштування.",
         enabled: {
           label: "Групувати завершену роботу",
           hint: "Об’єднує сповіщення про завершення агентів в один підсумок. Запити дозволів, помилки й повідомлення терміналів, що потребують уваги, завжди надходять одразу.",
@@ -5376,9 +5374,6 @@ const ukBase = {
         localHint: "Цей комп’ютер і прямі з’єднання. Типово: 2 години.",
         relay: "Час бездіяльності через ретранслятор",
         relayHint: "З’єднання через ретранслятор. Типово: 30 хвилин.",
-        compatibility: "Сумісність пристроїв перегляду",
-        olderViewers:
-          "Старіші пристрої перегляду можуть мати коротший власний ліміт. Комп’ютер використовує ці налаштування для очищення; наявні сполучення зберігаються.",
         never: "Ніколи",
         minutes: "{{count}} хвилин",
         hours_one: "{{count}} година",
@@ -6276,19 +6271,20 @@ const ukBase = {
           unableToReconnectTitle: "Не вдалося під'єднатися знову",
           unableToReconnectMessage:
             "{{name}} не повернувся в мережу. Перевірте, чи він перезапустився.",
-          unavailableTitle: "Хост недоступний",
+          unavailableTitle: "Демон недоступний",
           unavailableMessage:
-            "Цей хост не під'єднано. Перш ніж перезапускати, дочекайтеся, поки він з'явиться в мережі.",
-          offlineTitle: "Хост не в мережі",
+            "Цей демон не під'єднано. Перш ніж перезапускати, дочекайтеся, поки він з'явиться в мережі.",
+          offlineTitle: "Демон не в мережі",
           offlineMessage:
-            "Цей хост не в мережі. Amble під'єднується автоматично — перш ніж перезапускати, дочекайтеся, поки хост знову з'явиться в мережі.",
+            "Цей демон не в мережі. Amble під'єднується автоматично — перш ніж перезапускати, дочекайтеся, поки він знову з'явиться в мережі.",
           requestFailedTitle: "Помилка",
           requestFailedMessage:
-            "Не вдалося надіслати запит на перезапуск. Amble під'єднується автоматично — спробуйте ще раз, коли хост з'явиться в мережі.",
+            "Не вдалося надіслати запит на перезапуск. Amble під'єднується автоматично — спробуйте ще раз, коли демон з'явиться в мережі.",
           dialogFailedMessage: "Не вдалося відкрити вікно підтвердження перезапуску.",
         },
         update: {
-          desktopManagedHint: "Цим демоном керує Amble Desktop. Оновіть Amble Desktop на хості.",
+          desktopManagedHint:
+            "Цим демоном керує Amble Desktop. Оновіть Amble Desktop на тому комп'ютері.",
           title: "Оновити демон",
           hint: "Оновити демон до останньої версії й перезапустити його",
           confirm: "Оновити",
@@ -6303,12 +6299,12 @@ const ukBase = {
           unableToReconnectTitle: "Не вдалося під'єднатися знову",
           unableToReconnectMessage:
             "{{name}} не повернувся в мережу після оновлення. Перевірте, чи демон перезапустився.",
-          unavailableTitle: "Хост недоступний",
+          unavailableTitle: "Демон недоступний",
           unavailableMessage:
-            "Цей хост не під'єднано. Перш ніж оновлювати, дочекайтеся, поки він з'явиться в мережі.",
-          offlineTitle: "Хост не в мережі",
+            "Цей демон не під'єднано. Перш ніж оновлювати, дочекайтеся, поки він з'явиться в мережі.",
+          offlineTitle: "Демон не в мережі",
           offlineMessage:
-            "Цей хост не в мережі. Перш ніж оновлювати, дочекайтеся, поки він знову з'явиться в мережі.",
+            "Цей демон не в мережі. Перш ніж оновлювати, дочекайтеся, поки він знову з'явиться в мережі.",
           requestFailedTitle: "Не вдалося оновити",
           requestFailedMessage: "Не вдалося оновити демон: {{error}}",
           dialogFailedMessage: "Не вдалося відкрити вікно підтвердження оновлення.",

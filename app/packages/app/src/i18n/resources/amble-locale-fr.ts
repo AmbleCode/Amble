@@ -1182,9 +1182,6 @@ export const frLocalePorted = {
     endingLabel: "Amble Cloud se termine le {{date}}",
     endingHint:
       "Vous gardez l’accès jusque-là. Ensuite, vos ordinateurs cloud et leurs données sont conservés, mais en créer ou en démarrer un nécessite Amble Cloud.",
-    botsLabel: "Bots dans le cloud",
-    botsHint:
-      "Les bots lancés depuis une conversation sur cet ordinateur s'exécutent ici tant qu'il est en marche. Un ordinateur arrêté n'exécute pas les tâches planifiées.",
   },
   executionLocation: {
     runningOn: "S’exécute sur {{where}}",
@@ -3278,8 +3275,6 @@ export const frLocalePorted = {
       sentTitle: "Notification de test envoyée",
       sentDescription: "Amble a transmis la notification au système d’exploitation.",
       sendFailedTitle: "Impossible d’envoyer la notification de test",
-      scopeHint:
-        "Choisissez ce qui vous interrompt sur cet appareil. Vos autres appareils conservent leurs propres réglages.",
       info: "Les alertes d’une conversation restent silencieuses tant qu’elle est visible et au premier plan. Les autorisations de notifications système s’appliquent toujours.",
       permissionsLink: "Ouvrir les autorisations",
       mode: {
@@ -3329,8 +3324,6 @@ export const frLocalePorted = {
       },
       digest: {
         title: "Finish summaries",
-        scopeHint:
-          "Routine finished work is grouped on this device. Your other devices keep their own settings.",
         enabled: {
           label: "Group finished work",
           hint: "Combines finished-agent alerts into one summary. Permission requests, failures and terminal attention always arrive immediately.",
@@ -4056,16 +4049,16 @@ export const frLocalePorted = {
           restarting: "Redémarrage…",
           unableToReconnectMessage:
             "{{name}} n’est pas revenu en ligne. Vérifiez qu’il a bien redémarré.",
-          unavailableTitle: "Hôte indisponible",
+          unavailableTitle: "Daemon indisponible",
           unavailableMessage:
-            "Cet hôte n’est pas connecté. Attendez qu’il soit en ligne avant de redémarrer.",
-          offlineTitle: "Hôte hors ligne",
+            "Ce daemon n’est pas connecté. Attendez qu’il soit en ligne avant de redémarrer.",
+          offlineTitle: "Daemon hors ligne",
           offlineMessage:
-            "Cet hôte est hors ligne. Amble se reconnecte automatiquement : attendez qu’il soit de nouveau en ligne avant de redémarrer.",
+            "Ce daemon est hors ligne. Amble se reconnecte automatiquement : attendez qu’il soit de nouveau en ligne avant de redémarrer.",
           requestFailedMessage:
-            "Impossible d’envoyer la demande de redémarrage. Amble se reconnecte automatiquement : réessayez quand l’hôte apparaît en ligne.",
+            "Impossible d’envoyer la demande de redémarrage. Amble se reconnecte automatiquement : réessayez quand le daemon apparaît en ligne.",
           closeTerminals: "Redémarrer et fermer les terminaux",
-          closeTerminalsHint: "Redémarre et ferme aussi tous les terminaux ouverts sur cet hôte.",
+          closeTerminalsHint: "Ferme aussi tous les terminaux que le daemon exécute.",
           closeTerminalsConfirmMessage:
             "Le daemon va redémarrer et fermer tous ses terminaux, ce qui arrêtera les programmes qui y tournent. L'app se reconnectera automatiquement.",
           dialogFailedMessage:
@@ -4073,7 +4066,7 @@ export const frLocalePorted = {
         },
         update: {
           desktopManagedHint:
-            "Ce daemon est géré par Amble Desktop. Mettez à jour Amble Desktop sur l’hôte.",
+            "Ce daemon est géré par Amble Desktop. Mettez à jour Amble Desktop sur cet ordinateur.",
           title: "Mettre à jour le daemon",
           hint: "Met à jour le daemon vers la dernière version puis le redémarre",
           confirm: "Mettre à jour",
@@ -4087,12 +4080,12 @@ export const frLocalePorted = {
           phaseComplete: "Mise à jour terminée, redémarrage…",
           unableToReconnectMessage:
             "{{name}} n’est pas revenu en ligne après la mise à jour. Vérifiez que le daemon a bien redémarré.",
-          unavailableTitle: "Hôte indisponible",
+          unavailableTitle: "Daemon indisponible",
           unavailableMessage:
-            "Cet hôte n’est pas connecté. Attendez qu’il soit en ligne avant de lancer la mise à jour.",
-          offlineTitle: "Hôte hors ligne",
+            "Ce daemon n’est pas connecté. Attendez qu’il soit en ligne avant de lancer la mise à jour.",
+          offlineTitle: "Daemon hors ligne",
           offlineMessage:
-            "Cet hôte est hors ligne. Attendez qu’il soit de nouveau en ligne avant de lancer la mise à jour.",
+            "Ce daemon est hors ligne. Attendez qu’il soit de nouveau en ligne avant de lancer la mise à jour.",
           requestFailedTitle: "Échec de la mise à jour",
           requestFailedMessage: "Impossible de mettre à jour le daemon : {{error}}",
           dialogFailedMessage:

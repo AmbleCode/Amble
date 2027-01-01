@@ -1182,9 +1182,6 @@ export const esLocalePorted = {
     endingLabel: "Amble Cloud termina el {{date}}",
     endingHint:
       "Mantienes el acceso hasta entonces. Después se conservan tus equipos en la nube y sus datos, pero crear o iniciar uno requiere Amble Cloud.",
-    botsLabel: "Bots en la nube",
-    botsHint:
-      "Los bots iniciados desde un chat en este equipo se ejecutan aquí mientras esté en marcha. Un equipo detenido no ejecuta tareas programadas.",
   },
   executionLocation: {
     runningOn: "Se ejecuta en {{where}}",
@@ -2736,8 +2733,6 @@ export const esLocalePorted = {
       sentTitle: "Notificación de prueba enviada",
       sentDescription: "Amble entregó la notificación al sistema operativo.",
       sendFailedTitle: "No se pudo enviar la notificación de prueba",
-      scopeHint:
-        "Elige qué te interrumpe en este dispositivo. Tus otros dispositivos conservan sus propios ajustes.",
       info: "Los avisos de una conversación permanecen silenciosos mientras está visible y en primer plano. Los permisos de notificaciones del sistema siguen aplicándose.",
       permissionsLink: "Abrir permisos",
       mode: {
@@ -2787,8 +2782,6 @@ export const esLocalePorted = {
       },
       digest: {
         title: "Finish summaries",
-        scopeHint:
-          "El trabajo rutinario finalizado se agrupa en este dispositivo. Tus otros dispositivos conservan sus propios ajustes.",
         enabled: {
           label: "Group finished work",
           hint: "Combina las alertas de agentes finalizados en un solo resumen. Las solicitudes de permisos, los fallos y la atención de terminales llegan siempre de inmediato.",
@@ -3367,14 +3360,13 @@ export const esLocalePorted = {
           unableToReconnectMessage:
             "{{name}} no volvió a conectarse. Por favor verifique que se haya reiniciado.",
           unavailableMessage:
-            "Este host no está conectado. Espere a que se conecte antes de reiniciar.",
-          offlineTitle: "Host fuera de línea",
+            "Este demonio no está conectado. Espera a que se conecte antes de reiniciar.",
+          offlineTitle: "Demonio sin conexión",
           offlineMessage:
-            "Este anfitrión está desconectado. Amble se vuelve a conectar automáticamente; espere hasta que vuelva a estar en línea antes de reiniciar.",
+            "Este demonio está sin conexión. Amble se reconecta automáticamente; espera a que vuelva a estar en línea antes de reiniciar.",
           requestFailedMessage:
-            "No se pudo enviar la solicitud de reinicio. Amble se vuelve a conectar automáticamente; inténtelo nuevamente una vez que el host se muestre en línea.",
-          closeTerminalsHint:
-            "Reinicia y además cierra todas las terminales abiertas en este host.",
+            "No se pudo enviar la solicitud de reinicio. Amble se reconecta automáticamente; inténtalo de nuevo cuando el demonio aparezca en línea.",
+          closeTerminalsHint: "También cierra todas las terminales que ejecuta el demonio.",
           closeTerminalsConfirmMessage:
             "Esto reiniciará el daemon y cerrará todas sus terminales, terminando los programas que se ejecutan en ellas. La app se reconectará automáticamente.",
           dialogFailedMessage:
@@ -3382,7 +3374,7 @@ export const esLocalePorted = {
         },
         update: {
           desktopManagedHint:
-            "Este daemon está administrado por Amble Desktop. Actualiza Amble Desktop en el host.",
+            "Amble Desktop administra este demonio. Actualiza Amble Desktop en ese equipo.",
         },
         remove: {
           confirmMessage: "¿Quitar {{name}}? Esto eliminará sus conexiones guardadas.",

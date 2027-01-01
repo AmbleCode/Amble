@@ -540,7 +540,11 @@ describe("live agent settings sheet (browser geometry & races)", () => {
       Math.round(lastPill.getBoundingClientRect().top),
     );
 
-    const horizontalScroller = track.parentElement?.parentElement;
+    // The control wraps its track to keep it as wide as its segments, so find the scroller by what it does.
+    let horizontalScroller = track.parentElement;
+    while (horizontalScroller && getComputedStyle(horizontalScroller).overflowX !== "auto") {
+      horizontalScroller = horizontalScroller.parentElement;
+    }
     expect(horizontalScroller).toBeTruthy();
     if (!horizontalScroller) throw new Error("Missing horizontal scroller around pills control");
     expect(horizontalScroller.scrollWidth).toBeGreaterThan(horizontalScroller.clientWidth);

@@ -1,6 +1,6 @@
 import { invalidImage } from "./errors.js";
 
-// Resource safeguards retained from accepted client/11A preparation, not plan quotas.
+// Bounds for the shared queue's stored pictures. Prompts sent to an agent are not checked here.
 export const MAX_IMAGE_BYTES = 6 * 1024 * 1024;
 export const MAX_IMAGE_PIXELS = 16 * 1024 * 1024;
 export const MAX_IMAGES_BYTES = 12 * 1024 * 1024;

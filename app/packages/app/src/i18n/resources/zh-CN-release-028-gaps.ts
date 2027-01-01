@@ -656,7 +656,6 @@ export const zhCNRelease028Gaps = {
     notifications: {
       digest: {
         title: "完成摘要",
-        scopeHint: "日常完成的工作会在此设备上合并。您的其他设备保留各自的设置。",
         enabled: {
           label: "合并已完成的工作",
           hint: "将智能体完成的提醒合并为一条摘要。权限请求、失败和终端关注事项始终会立即送达。",
@@ -759,9 +758,6 @@ export const zhCNRelease028Gaps = {
         localHint: "这台电脑和直接连接。默认：2 小时。",
         relay: "中继空闲时限",
         relayHint: "通过中继的连接。默认：30 分钟。",
-        compatibility: "查看器兼容性",
-        olderViewers:
-          "较旧的查看器可能保留各自较短的查看时限。主机清理使用这些设置；现有配对会被保留。",
         never: "从不",
         minutes: "{{count}} 分钟",
         hours_one: "{{count}} 小时",
@@ -1010,14 +1006,15 @@ export const zhCNRelease028Gaps = {
         },
         restart: {
           confirmMessage: "这会重启 Daemon。其上运行的智能体会继续运行；应用会自动重新连接。",
-          unavailableTitle: "主机不可用",
-          unavailableMessage: "此主机尚未连接。请等待它上线后再重启。",
-          offlineTitle: "主机离线",
-          offlineMessage: "此主机已离线。Amble 会自动重连，请等它恢复在线后再重启。",
-          requestFailedMessage: "发送重启请求失败。Amble 会自动重连，请在主机显示在线后重试。",
+          unavailableTitle: "守护进程不可用",
+          unavailableMessage: "此守护进程尚未连接。请等待它上线后再重启。",
+          offlineTitle: "守护进程离线",
+          offlineMessage: "此守护进程已离线。Amble 会自动重连，请等它恢复在线后再重启。",
+          requestFailedMessage: "发送重启请求失败。Amble 会自动重连，请在守护进程显示在线后重试。",
         },
         update: {
-          desktopManagedHint: "此 Daemon 由 Amble Desktop 管理。请在主机上更新 Amble Desktop。",
+          desktopManagedHint:
+            "此守护进程由 Amble Desktop 管理。请在那台计算机上更新 Amble Desktop。",
         },
         remove: {
           title: "移除主机",

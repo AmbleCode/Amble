@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { pluginGallery } from "./plugin-gallery";
 import { publicLinkResources } from "./public-links";
@@ -2247,7 +2248,7 @@ export const en = {
     waysToConnect: "Ways to connect",
     addDevice: {
       title: "Add a device",
-      hint: "Choose Full Access or shared apps only, then send an invitation.",
+      hint: "Choose what it can do, then send an invitation.",
     },
     docs: "Docs",
     docsAccessibility: "Open connectivity documentation",
@@ -4070,24 +4071,24 @@ export const en = {
           unableToReconnectTitle: "Unable to reconnect",
           unableToReconnectMessage:
             "{{name}} did not come back online. Please verify it restarted.",
-          unavailableTitle: "Host unavailable",
+          unavailableTitle: "Daemon unavailable",
           unavailableMessage:
-            "This host is not connected. Wait for it to come online before restarting.",
-          offlineTitle: "Host offline",
+            "This daemon is not connected. Wait for it to come online before restarting.",
+          offlineTitle: "Daemon offline",
           offlineMessage:
-            "This host is offline. Amble reconnects automatically-wait until it's back online before restarting.",
+            "This daemon is offline. Amble reconnects automatically; wait until it's back online before restarting.",
           requestFailedTitle: "Error",
           requestFailedMessage:
-            "Failed to send the restart request. Amble reconnects automatically-try again once the host shows as online.",
+            "Failed to send the restart request. Amble reconnects automatically; try again once the daemon shows as online.",
           closeTerminals: "Restart and close terminals",
-          closeTerminalsHint: "Restart and also close every terminal running on this host.",
+          closeTerminalsHint: "Also closes every terminal the daemon is running.",
           closeTerminalsConfirmMessage:
             "This will restart the daemon and close every terminal on it, ending the programs running in them. The app will reconnect automatically.",
           dialogFailedMessage: "Unable to open the restart confirmation dialog.",
         },
         update: {
           desktopManagedHint:
-            "This daemon is managed by Amble Desktop. Update Amble Desktop on the host.",
+            "This daemon is managed by Amble Desktop. Update Amble Desktop on that computer.",
           title: "Update daemon",
           hint: "Update the daemon to the latest version and restart it",
           confirm: "Update",
@@ -4102,11 +4103,11 @@ export const en = {
           unableToReconnectTitle: "Unable to reconnect",
           unableToReconnectMessage:
             "{{name}} did not come back online after updating. Please verify the daemon restarted.",
-          unavailableTitle: "Host unavailable",
+          unavailableTitle: "Daemon unavailable",
           unavailableMessage:
-            "This host is not connected. Wait for it to come online before updating.",
-          offlineTitle: "Host offline",
-          offlineMessage: "This host is offline. Wait until it is back online before updating.",
+            "This daemon is not connected. Wait for it to come online before updating.",
+          offlineTitle: "Daemon offline",
+          offlineMessage: "This daemon is offline. Wait until it is back online before updating.",
           requestFailedTitle: "Update failed",
           requestFailedMessage: "Failed to update the daemon: {{error}}",
           dialogFailedMessage: "Unable to open the update confirmation dialog.",
@@ -4404,6 +4405,7 @@ export const en = {
     noProviders: "No tunnel providers available.",
     retry: "Retry",
   },
+  hostedConnector: hostedConnector.en,
   mcpServer: mcpServer.en,
 
   publicLinks: publicLinkResources.en,

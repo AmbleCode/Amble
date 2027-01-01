@@ -1165,9 +1165,6 @@ export const arLocalePorted = {
     endingLabel: "ينتهي Amble Cloud في {{date}}",
     endingHint:
       "يبقى وصولك حتى ذلك الحين. بعده تُحفظ أجهزتك السحابية وبياناتها، لكن إنشاء جهاز أو تشغيله يتطلب Amble Cloud.",
-    botsLabel: "الروبوتات على السحابة",
-    botsHint:
-      "تعمل الروبوتات التي تبدأ من محادثة على هذا الكمبيوتر هنا ما دام يعمل. لا ينفّذ الكمبيوتر المتوقف أي عمل مجدول.",
   },
   executionLocation: {
     runningOn: "يعمل على {{where}}",
@@ -3852,7 +3849,6 @@ export const arLocalePorted = {
       sentTitle: "تم إرسال إشعار الاختبار",
       sentDescription: "سلّم Amble الإشعار إلى نظام التشغيل.",
       sendFailedTitle: "تعذر إرسال إشعار الاختبار",
-      scopeHint: "اختر ما يقاطعك على هذا الجهاز. تحتفظ أجهزتك الأخرى بإعداداتها الخاصة.",
       info: "تبقى تنبيهات المحادثة صامتة أثناء ظهورها وتركيزها. تظل أذونات إشعارات النظام سارية.",
       permissionsLink: "فتح الأذونات",
       mode: {
@@ -3901,8 +3897,6 @@ export const arLocalePorted = {
       },
       digest: {
         title: "Finish summaries",
-        scopeHint:
-          "Routine finished work is grouped on this device. Your other devices keep their own settings.",
         enabled: {
           label: "Group finished work",
           hint: "Combines finished-agent alerts into one summary. Permission requests, failures and terminal attention always arrive immediately.",
@@ -4751,24 +4745,23 @@ export const arLocalePorted = {
           restarting: "جارٍ إعادة التشغيل...",
           unableToReconnectTitle: "غير قادر على إعادة الاتصال",
           unableToReconnectMessage: "لم يعد{{name}}متصلاً بالإنترنت. يرجى التحقق من إعادة تشغيله.",
-          unavailableTitle: "Host غير متوفر",
-          unavailableMessage:
-            "هذا المضيف غير متصل. انتظر حتى يصبح متصلاً بالإنترنت قبل إعادة التشغيل.",
-          offlineTitle: "Host غير متصل",
+          unavailableTitle: "البرنامج الخفي غير متوفر",
+          unavailableMessage: "هذا البرنامج الخفي غير متصل. انتظر حتى يتصل قبل إعادة التشغيل.",
+          offlineTitle: "البرنامج الخفي غير متصل",
           offlineMessage:
-            "هذا المضيف غير متصل.  يقوم Amble بإعادة الاتصال تلقائيًا - انتظر حتى يتم الاتصال بالإنترنت مرة أخرى قبل إعادة التشغيل.",
+            "هذا البرنامج الخفي غير متصل. يعيد Amble الاتصال تلقائيًا؛ انتظر حتى يتصل مرة أخرى قبل إعادة التشغيل.",
           requestFailedTitle: "خطأ",
           requestFailedMessage:
-            "فشل في إرسال طلب إعادة التشغيل.  يقوم Amble بإعادة الاتصال تلقائيًا - حاول مرة أخرى بمجرد ظهور المضيف على أنه متصل بالإنترنت.",
+            "فشل إرسال طلب إعادة التشغيل. يعيد Amble الاتصال تلقائيًا؛ حاول مرة أخرى عندما يظهر البرنامج الخفي متصلًا.",
           closeTerminals: "إعادة التشغيل وإغلاق الطرفيات",
-          closeTerminalsHint: "يعيد التشغيل ويغلق أيضًا كل الطرفيات المفتوحة على هذا المضيف.",
+          closeTerminalsHint: "يغلق أيضًا كل الطرفيات التي يشغّلها البرنامج الخفي.",
           closeTerminalsConfirmMessage:
             "سيُعاد تشغيل الخدمة وتُغلق كل طرفياتها، مما ينهي البرامج التي تعمل فيها. سيعيد التطبيق الاتصال تلقائيًا.",
           dialogFailedMessage: "غير قادر على فتح مربع حوار تأكيد إعادة التشغيل.",
         },
         update: {
           desktopManagedHint:
-            "يدير Amble Desktop هذا البرنامج الخفي. حدّث Amble Desktop على المضيف.",
+            "يدير Amble Desktop هذا البرنامج الخفي. حدّث Amble Desktop على ذلك الكمبيوتر.",
         },
         dangerZone: "منطقة الخطر",
         remove: {

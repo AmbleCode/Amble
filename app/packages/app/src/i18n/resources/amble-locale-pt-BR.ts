@@ -1182,9 +1182,6 @@ export const ptBRLocalePorted = {
     endingLabel: "O Amble Cloud termina em {{date}}",
     endingHint:
       "Você mantém o acesso até lá. Depois, seus computadores na nuvem e dados são mantidos, mas criar ou iniciar um exige o Amble Cloud.",
-    botsLabel: "Bots na nuvem",
-    botsHint:
-      "Bots iniciados a partir de um chat neste computador são executados aqui enquanto ele estiver ligado. Um computador parado não executa tarefas agendadas.",
   },
   executionLocation: {
     runningOn: "Executando em {{where}}",
@@ -2751,8 +2748,6 @@ export const ptBRLocalePorted = {
       sentTitle: "Notificação de teste enviada",
       sentDescription: "O Amble entregou a notificação ao sistema operacional.",
       sendFailedTitle: "Não foi possível enviar a notificação de teste",
-      scopeHint:
-        "Escolha o que interrompe você neste dispositivo. Seus outros dispositivos mantêm as próprias configurações.",
       info: "Os alertas de uma conversa ficam silenciosos enquanto ela está visível e em foco. As permissões de notificação do sistema continuam valendo.",
       permissionsLink: "Abrir permissões",
       mode: {
@@ -2802,8 +2797,6 @@ export const ptBRLocalePorted = {
       },
       digest: {
         title: "Finish summaries",
-        scopeHint:
-          "Routine finished work is grouped on this device. Your other devices keep their own settings.",
         enabled: {
           label: "Group finished work",
           hint: "Combines finished-agent alerts into one summary. Permission requests, failures and terminal attention always arrive immediately.",
@@ -3385,21 +3378,21 @@ export const ptBRLocalePorted = {
           unableToReconnectTitle: "Não foi possível reconectar",
           unableToReconnectMessage:
             "{{name}} não voltou a ficar online. Verifique se ele reiniciou.",
-          unavailableTitle: "Host indisponível",
+          unavailableTitle: "Daemon indisponível",
           unavailableMessage:
-            "Este host não está conectado. Aguarde até ele ficar online antes de reiniciar.",
+            "Este daemon não está conectado. Aguarde até ele ficar online antes de reiniciar.",
           offlineMessage:
-            "Este host está offline. O Amble reconecta automaticamente. Aguarde ele voltar a ficar online antes de reiniciar.",
+            "Este daemon está offline. O Amble reconecta automaticamente; aguarde ele voltar a ficar online antes de reiniciar.",
           requestFailedMessage:
-            "Falha ao enviar a solicitação de reinício. O Amble reconecta automaticamente. Tente novamente quando o host aparecer como online.",
-          closeTerminalsHint: "Reinicia e também fecha todos os terminais abertos neste host.",
+            "Falha ao enviar a solicitação de reinício. O Amble reconecta automaticamente; tente novamente quando o daemon aparecer como online.",
+          closeTerminalsHint: "Também fecha todos os terminais que o daemon está executando.",
           closeTerminalsConfirmMessage:
             "Isso reiniciará o daemon e fechará todos os terminais dele, encerrando os programas que rodam neles. O app vai se reconectar automaticamente.",
           dialogFailedMessage: "Não foi possível abrir o diálogo de confirmação de reinício.",
         },
         update: {
           desktopManagedHint:
-            "Este daemon é gerenciado pelo Amble Desktop. Atualize o Amble Desktop no host.",
+            "Este daemon é gerenciado pelo Amble Desktop. Atualize o Amble Desktop nesse computador.",
           hint: "Atualiza o daemon para a versão mais recente e o reinicia",
           confirmMessage:
             "Isso vai atualizar o daemon para a versão mais recente e reiniciá-lo. Agentes em execução serão interrompidos brevemente.",
@@ -3408,11 +3401,11 @@ export const ptBRLocalePorted = {
           unableToReconnectTitle: "Não foi possível reconectar",
           unableToReconnectMessage:
             "{{name}} não voltou a ficar online após a atualização. Verifique se o daemon reiniciou.",
-          unavailableTitle: "Host indisponível",
+          unavailableTitle: "Daemon indisponível",
           unavailableMessage:
-            "Este host não está conectado. Aguarde até ele ficar online antes de atualizar.",
+            "Este daemon não está conectado. Aguarde até ele ficar online antes de atualizar.",
           offlineMessage:
-            "Este host está offline. Aguarde até ele voltar a ficar online antes de atualizar.",
+            "Este daemon está offline. Aguarde até ele voltar a ficar online antes de atualizar.",
           requestFailedTitle: "Falha na atualização",
           dialogFailedMessage: "Não foi possível abrir o diálogo de confirmação da atualização.",
         },

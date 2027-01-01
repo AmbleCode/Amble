@@ -188,18 +188,25 @@ import { mergeResources } from "./merge";
 // Re-pinned 2026-12-31: error codes were removed from six invitation and shared-app sentences in
 // phoneAudit, in all ten locales. No other served string changed.
 // Re-pinned 2026-12-31: the trigger chooser subtitle was shortened to one sentence in all ten locales.
+// Re-pinned 2026-12-31 after comparing all served catalogs key by key with 7d2bb1503d, which
+// reproduced every previous pin. Only the Daemon settings page wording (79319494c4: "host" now
+// says "daemon" or "computer" in the restart, update and update-when-idle text) and the skills card
+// title, now "Tools & prompts" (75b4bb9fd8), changed. The three added bar strings are listed below.
 // No other served string changed beyond the error codes above.
+// Re-pinned 2026-12-31 for all ten locales after the information-only settings text was removed
+// (owner request): the Preview viewer compatibility row, the Bots on Cloud note and the two
+// notification explanations. Only those six strings were deleted; nothing was added or changed.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "092a034fae48f23a8a640d89024b18d644e8ce7e70d1102c884655c0ede98bde",
-  en: "2c2d9a583fad7a455fe28b11465ad2b01429c913c2d3b20b832d464f36eaca4f",
-  es: "24d8fe965efc7a9262f309f8c657f8ac7890a463033a4949b79845874615edab",
-  fr: "cdb572fae20d8574fbd0f850bcc5c15501bd4638c29cce942bc47f6a4a304e28",
-  ja: "994804f5f8421c5c40965d3ea7cb7904860701f4c3e1b0acd80a3c63e5cd6446",
-  ko: "fd50956828056ebdde61330adfbb6cd8bca5772f6e2f5691715b16128ea9a839",
-  "pt-BR": "51f6aa8c4d757b7d9921ed65d918f19cf4df6d842f2a4e6aefc6216417500da3",
-  ru: "138a32ec5d1198a51281c59ceebcff54ca9dcc2d5af2d592d1eaae51c342a65a",
-  "zh-CN": "c29f3af99e7a3168ee3693d68bb03dc530503cc54c51f8e792f31b7f85fb0952",
-  uk: "a04c9458931e60aaabc496de8da1593d37bc04980a9b6bdde40c6df73e9cedf0",
+  ar: "1c0d63921c310e03bed56070bf8f78d9e3d790a4f0b6e0595540cea7840fc10e",
+  en: "611d5fd4805e969251aaa384c277126b250a849fb4e0c9769225e81a5f318ce9",
+  es: "b56b8274514f48e50967aafb34f53cd4dbcea26734aff233eb7987ee6d3b5c30",
+  fr: "84c454ae8f1f46a68e0cd717fff55d528a50d01bbe2ebb92e1300bcc206ce445",
+  ja: "a986583872de9441494e32a36345228f09220509a445e198dcbec1cc8ff8f7c1",
+  ko: "c04e9178c59d988b8858f940a7857a10a853f68610679c2339d9a15d1601e294",
+  "pt-BR": "d04b2a3d906271420d262868a9eff5e2ad75d1c5fac6a82a95eab50b6c4c7a93",
+  ru: "bf020d201cd7f6263ade926f0bffbb19becac2a1291a53f71571969d3414345a",
+  "zh-CN": "b16b85a264198b0130d6af7eb723956d1a5df36b6745e81c82b8221e67eb6ccc",
+  uk: "c1c02bc588c415d8354d18fae538614a53fd13d30a6e614fc74592ae578be53c",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -244,6 +251,10 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "remoteDesktopAgentVoice",
   // The button that reorders the sidebar's bottom icon row.
   "quickAccess.reorderIcons",
+  // Added with the choice of what stays on the sidebar bar, present in all ten locales.
+  "quickAccess.customizeBar",
+  "quickAccess.customizeBarHint",
+  "quickAccess.showOnBar",
   // Added with the late 0.2.9 changes: Bot correction rules and skill comparison, the context
   // handoff switch, the speech server fields and the commit-during-conflict reason.
   "botsCorrections",

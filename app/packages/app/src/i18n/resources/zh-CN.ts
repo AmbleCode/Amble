@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { pluginSettings } from "./plugin-settings";
 import { heldQueueResources } from "./held-queue";
@@ -2216,7 +2217,7 @@ export const zhCN: TranslationResources = {
     waysToConnect: "连接方式",
     addDevice: {
       title: "添加设备",
-      hint: "选择完全访问或仅共享应用，然后发送邀请。",
+      hint: "选择它能做什么，然后发送邀请。",
     },
     docs: "文档",
     docsAccessibility: "打开连接文档",
@@ -3917,20 +3918,21 @@ export const zhCN: TranslationResources = {
           restarting: "正在重启...",
           unableToReconnectTitle: "无法重新连接",
           unableToReconnectMessage: "{{name}} 没有重新上线。请确认它已重启。",
-          unavailableTitle: "主机不可用",
-          unavailableMessage: "这个主机尚未连接。请等待它上线后再重启。",
-          offlineTitle: "主机离线",
-          offlineMessage: "这个主机已离线。Amble 会自动重连，请等它恢复在线后再重启。",
+          unavailableTitle: "守护进程不可用",
+          unavailableMessage: "此守护进程尚未连接。请等待它上线后再重启。",
+          offlineTitle: "守护进程离线",
+          offlineMessage: "此守护进程已离线。Amble 会自动重连，请等它恢复在线后再重启。",
           requestFailedTitle: "错误",
-          requestFailedMessage: "发送重启请求失败。Amble 会自动重连，请在主机显示在线后重试。",
+          requestFailedMessage: "发送重启请求失败。Amble 会自动重连，请在守护进程显示在线后重试。",
           closeTerminals: "重启并关闭终端",
-          closeTerminalsHint: "重启的同时关闭此主机上的所有终端。",
+          closeTerminalsHint: "同时关闭守护进程正在运行的所有终端。",
           closeTerminalsConfirmMessage:
             "这将重启守护进程并关闭其所有终端，终端中运行的程序会被结束。应用会自动重新连接。",
           dialogFailedMessage: "无法打开重启确认对话框。",
         },
         update: {
-          desktopManagedHint: "此守护进程由 Amble Desktop 管理。请在主机上更新 Amble Desktop。",
+          desktopManagedHint:
+            "此守护进程由 Amble Desktop 管理。请在那台计算机上更新 Amble Desktop。",
           title: "更新守护进程",
           hint: "将守护进程更新至最新版本并重启",
           confirm: "更新",
@@ -3943,10 +3945,10 @@ export const zhCN: TranslationResources = {
           phaseComplete: "更新完成，正在重启...",
           unableToReconnectTitle: "无法重新连接",
           unableToReconnectMessage: "{{name}} 更新后未重新上线。请确认守护进程已重启。",
-          unavailableTitle: "主机不可用",
-          unavailableMessage: "此主机尚未连接。请等待它上线后再更新。",
-          offlineTitle: "主机离线",
-          offlineMessage: "此主机已离线。请等待它恢复在线后再更新。",
+          unavailableTitle: "守护进程不可用",
+          unavailableMessage: "此守护进程尚未连接。请等待它上线后再更新。",
+          offlineTitle: "守护进程离线",
+          offlineMessage: "此守护进程已离线。请等待它恢复在线后再更新。",
           requestFailedTitle: "更新失败",
           requestFailedMessage: "更新守护进程失败：{{error}}",
           dialogFailedMessage: "无法打开更新确认对话框。",
@@ -4240,6 +4242,7 @@ export const zhCN: TranslationResources = {
     noProviders: "没有可用的隧道提供程序。",
     retry: "重试",
   },
+  hostedConnector: hostedConnector["zh-CN"],
   mcpServer: mcpServer["zh-CN"],
 
   publicLinks: publicLinkResources["zh-CN"],

@@ -1146,9 +1146,6 @@ export const zhCNLocalePorted = {
     endingLabel: "Amble Cloud 将于 {{date}} 结束",
     endingHint:
       "在此之前您仍可使用。之后云电脑及其数据会保留，但创建或启动云电脑需要 Amble Cloud。",
-    botsLabel: "云端机器人",
-    botsHint:
-      "从这台电脑的聊天中启动的机器人会在其运行期间在此运行。已停止的电脑不会执行计划任务。",
   },
   executionLocation: {
     runningOn: "运行于 {{where}}",
@@ -3330,7 +3327,6 @@ export const zhCNLocalePorted = {
       sentTitle: "测试通知已发送",
       sentDescription: "Amble 已将通知交给操作系统。",
       sendFailedTitle: "无法发送测试通知",
-      scopeHint: "选择在此设备上打扰你的内容。你的其他设备保留各自的设置。",
       info: "对话在可见且处于焦点时，其提醒保持安静。系统通知权限仍然适用。",
       permissionsLink: "打开权限",
       mode: {
@@ -3376,7 +3372,6 @@ export const zhCNLocalePorted = {
       },
       digest: {
         title: "完成摘要",
-        scopeHint: "常规的已完成工作会在此设备上合并通知。你的其他设备保留各自的设置。",
         enabled: {
           label: "合并已完成的工作",
           hint: "将智能体完成的提醒合并为一条摘要。权限请求、失败和终端需要关注的情况始终会立即送达。",
@@ -4127,7 +4122,7 @@ export const zhCNLocalePorted = {
           unableToReconnectMessage: "{{name}} 没有重新上线。请确认它已重启。",
           requestFailedTitle: "错误",
           closeTerminals: "重启并关闭终端",
-          closeTerminalsHint: "重启的同时关闭此主机上的所有终端。",
+          closeTerminalsHint: "同时关闭守护进程正在运行的所有终端。",
           closeTerminalsConfirmMessage:
             "这将重启守护进程并关闭其所有终端，终端中运行的程序会被结束。应用会自动重新连接。",
           dialogFailedMessage: "无法打开重启确认对话框。",
