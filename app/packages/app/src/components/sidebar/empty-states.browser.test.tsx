@@ -10,6 +10,7 @@ import {
 import { i18n as testI18n } from "@/i18n/i18next";
 import { DEFAULT_SIDEBAR_WIDTH, MIN_SIDEBAR_WIDTH } from "@/stores/panel-store";
 import { useSidebarViewStore } from "@/stores/sidebar-view-store";
+import { sidebarMetrics } from "@/components/sidebar/sidebar-metrics";
 import { SidebarFilterEmptyState, SidebarProjectEmptyState } from "./empty-states";
 
 // App sources compile against the classic JSX runtime, which expects React on the global.
@@ -143,6 +144,9 @@ function expectRowsAlignedAndUnclipped(
   }
 }
 
+// The test theme's text is 16pt, above the web default, so the 21pt desktop lead scales with it.
+const SCALED_LEAD = 21 * sidebarMetrics(16).scale;
+
 const ALL_LOCALES = ["en", "de", "ru", "fr", "ja", "es", "pt-BR", "ar", "ko", "zh-CN"] as const;
 const SUPPORTED_WIDTHS = [
   MIN_SIDEBAR_WIDTH,
@@ -179,10 +183,11 @@ describe("SidebarProjectEmptyState", () => {
       '[data-testid="sidebar-workspaces-section-header-title"]',
     ) as HTMLElement;
     const firstIconSlot = rootEl.querySelector("[data-icon]")!.parentElement!;
-    // Icon is 16pt centered vertically inside the 20pt iconSlot -> +2pt from slot top.
-    const iconGlyphTop = firstIconSlot.getBoundingClientRect().top + 2;
+    // The 16pt icon is centered vertically inside the iconSlot, which grows with the text.
+    const slot = firstIconSlot.getBoundingClientRect();
+    const iconGlyphTop = slot.top + (slot.height - 16) / 2;
     const lead = iconGlyphTop - headerTitle.getBoundingClientRect().bottom;
-    expect(lead).toBeCloseTo(21, 0);
+    expect(Math.abs(lead - SCALED_LEAD)).toBeLessThanOrEqual(1);
   });
 
   it("invokes onAddProject and onImportSession on click", async () => {
@@ -236,9 +241,10 @@ describe("SidebarFilterEmptyState", () => {
       '[data-testid="sidebar-workspaces-section-header-title"]',
     ) as HTMLElement;
     const firstIconSlot = rootEl.querySelector("[data-icon]")!.parentElement!;
-    const iconGlyphTop = firstIconSlot.getBoundingClientRect().top + 2;
+    const slot = firstIconSlot.getBoundingClientRect();
+    const iconGlyphTop = slot.top + (slot.height - 16) / 2;
     const lead = iconGlyphTop - headerTitle.getBoundingClientRect().bottom;
-    expect(lead).toBeCloseTo(21, 0);
+    expect(Math.abs(lead - SCALED_LEAD)).toBeLessThanOrEqual(1);
   });
 
   it("clears both label and project filters when clicked", async () => {

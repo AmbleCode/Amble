@@ -113,10 +113,13 @@ function SheetProviders({ children }: { children: ReactNode }) {
   );
 }
 
+/** Renders into the test's one tree, so a second call updates the open dialog. */
 function mountSheet(node: ReactNode) {
-  container = document.createElement("div");
-  document.body.appendChild(container);
-  root = createRoot(container);
+  if (!root) {
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+  }
   act(() => {
     root?.render(
       <SheetProviders>
