@@ -39,7 +39,8 @@ export function runPaseoCli({ daemon, args, agentId, cwd }: CliOptions): Promise
           PASEO_HOME: daemon.paseoHome,
         },
         stdio: ["ignore", "pipe", "pipe"],
-        timeout: 20_000,
+        // The first CLI start on a cold runner compiles its sources and has taken over 20 seconds.
+        timeout: 60_000,
         killSignal: "SIGKILL",
       },
     );
