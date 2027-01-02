@@ -25,6 +25,17 @@ inline bool mayDismissLockCurtain(Level level, uint8_t caps, SessionLock lock, b
   return (effectiveCaps(level, caps) & kCapLockScreen) != 0 && lock == SessionLock::Locked && inputDesktopIsDefault;
 }
 
+// Before the first picture of a lock the password box is emptied with Escape, so what was
+// typed at the computer earlier is never pictured and cannot be revealed. The sign-in screen
+// is then left alone for a moment, so no picture is taken before Escape has taken effect.
+enum class BeforePicture { Empty, Wait, Show };
+constexpr uint64_t kEmptyingMs = 1500;
+constexpr BeforePicture beforePicture(uint32_t emptiedLock, uint32_t lock, uint64_t sinceEmptiedMs) {
+  return emptiedLock != lock ? BeforePicture::Empty
+         : sinceEmptiedMs < kEmptyingMs ? BeforePicture::Wait
+                                        : BeforePicture::Show;
+}
+
 // Whether the service passes one input event to its worker. An event made on a picture of
 // the lock screen names that picture's lock instance, which changes at every session change,
 // so typing queued for one lock screen never reaches another desktop. A release is always

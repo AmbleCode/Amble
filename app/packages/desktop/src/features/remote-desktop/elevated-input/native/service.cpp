@@ -666,12 +666,14 @@ void serveConnection(HANDLE pipeHandle, Context* context) {
           !mayForwardInput(parsed.lock, g_lockInstance.load(), isRelease(parsed), result.caps,
                            sessionLockState(clientSession)))
         continue;
+      // A request for a picture tells the worker which lock it is for.
+      if (parsed.kind == EventKind::Screen) parsed.lock = g_lockInstance.load();
       const std::vector<uint8_t> message =
           encodeWorkerMessage(static_cast<uint8_t>(result.level), result.caps, parsed);
       if (parsed.kind == EventKind::Screen) {
         Bytes jpeg;
         uint16_t width = 0, height = 0;
-        const uint32_t instance = g_lockInstance.load();
+        const uint32_t instance = parsed.lock;
         // Read again for the whole picture and each part of it: nothing more is sent after a
         // session change, a removed grant or a switch turned off.
         const auto stillAllowed = [&]() {
@@ -780,6 +782,8 @@ struct Injector {
   std::wstring systemDirectory;
   bool heldOnLockScreen = false;
   ULONGLONG curtainDismissed = 0;
+  uint32_t emptiedLock = 0;
+  ULONGLONG emptiedAt = 0;
 
   Injector() {
     wchar_t dir[MAX_PATH] = {};
@@ -1017,12 +1021,20 @@ struct Injector {
   }
 
   // One picture of the lock screen, or nothing. Never a picture of anything else.
-  bool screen(Level level, uint8_t caps, Bytes& jpeg, uint16_t& width, uint16_t& height) {
+  bool screen(Level level, uint8_t caps, uint32_t lock, Bytes& jpeg, uint16_t& width, uint16_t& height) {
     if (!attachInputDesktop()) return false;
     if (!onLockScreen(level, caps)) {
       dismissCurtain(level, caps);
       return false;  // the next request finds the sign-in screen
     }
+    const BeforePicture before = beforePicture(emptiedLock, lock, GetTickCount64() - emptiedAt);
+    if (before == BeforePicture::Empty) {
+      INPUT press[2] = {keyInput(VK_ESCAPE, false, true), keyInput(VK_ESCAPE, false, false)};
+      if (SendInput(2, press, sizeof(INPUT)) != 2) return false;
+      emptiedLock = lock;
+      emptiedAt = GetTickCount64();
+    }
+    if (before != BeforePicture::Show) return false;
     if (!captureScreenJpeg(jpeg, width, height)) return false;
     // Unlocked or switched away while capturing: the picture is discarded, not sent.
     if (!attachInputDesktop() || !onLockScreen(level, caps)) { jpeg.clear(); return false; }
@@ -1128,7 +1140,7 @@ int runWorker(const wchar_t* mappingName) {
     Bytes jpeg;
     uint16_t width = 0, height = 0;
     Bytes out;
-    if (injector.screen(levelFromByte(level), caps, jpeg, width, height)) {
+    if (injector.screen(levelFromByte(level), caps, event.lock, jpeg, width, height)) {
       out = {static_cast<uint8_t>(width), static_cast<uint8_t>(width >> 8),
              static_cast<uint8_t>(height), static_cast<uint8_t>(height >> 8)};
       out.insert(out.end(), jpeg.begin(), jpeg.end());
