@@ -359,7 +359,7 @@ export class LocalModelSession {
           "LOCAL_MODEL_UNAVAILABLE",
           "Local models aren't available on this host.",
         );
-      const result = this.recommendation.get(msg.refresh === true);
+      const result = await this.recommendation.get(msg.refresh === true);
       this.logger.info(
         {
           fallback: result.fallback,

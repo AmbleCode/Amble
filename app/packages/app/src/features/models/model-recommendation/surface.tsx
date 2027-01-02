@@ -2,7 +2,10 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { LocalModelDiagnostic } from "@getpaseo/protocol/local-model-catalog";
-import type { LocalModelRecommendationResult } from "@getpaseo/protocol/local-model-recommendation";
+import type {
+  LocalModelGraphics,
+  LocalModelRecommendationResult,
+} from "@getpaseo/protocol/local-model-recommendation";
 import { Button } from "@/components/ui/button";
 import { settingsStyles } from "@/styles/settings";
 import { useHostFeature } from "@/runtime/host-features";
@@ -33,6 +36,11 @@ function sectionStyle(compact: boolean) {
 
 function formatGigabytes(bytes: number): string {
   return `${(bytes / 1e9).toFixed(1)} GB`;
+}
+
+/** Card memory is sold in binary gigabytes. */
+function formatGraphicsMemory(bytes: number): string {
+  return `${Math.round((bytes / 1024 ** 3) * 10) / 10} GB`;
 }
 
 function modelLabel(fit: LocalModelRecommendationResult["recommendations"][number]): string {
@@ -106,17 +114,57 @@ export function ModelRecommendationSection({
       />
     );
   }
-  if (state.result.fallback === "remote" || state.result.recommendations.length === 0) {
-    return (
-      <RemoteFallback
-        result={state.result}
-        onOpenProviders={onOpenProviders}
-        onCheckAgain={checkAgain}
-        compact={compact}
-      />
-    );
-  }
-  return <LocalRecommendation result={state.result} compact={compact} />;
+  const remote = state.result.fallback === "remote" || state.result.recommendations.length === 0;
+  const recommendation = remote ? (
+    <RemoteFallback
+      result={state.result}
+      onOpenProviders={onOpenProviders}
+      onCheckAgain={checkAgain}
+      compact={compact}
+    />
+  ) : (
+    <LocalRecommendation result={state.result} compact={compact} />
+  );
+  const { graphics } = state.result;
+  if (!graphics) return recommendation;
+  return (
+    <View style={styles.section}>
+      {recommendation}
+      <GraphicsFit graphics={graphics} compact={compact} />
+    </View>
+  );
+}
+
+function GraphicsFit({ graphics, compact }: { graphics: LocalModelGraphics; compact: boolean }) {
+  const { gpus, memoryBytes, fits } = graphics;
+  // The largest card is the one the estimate is made against.
+  const card = gpus.find((gpu) => gpu.memoryBytes === memoryBytes) ?? gpus[0];
+  const fitting = fits.filter((fit) => fit.fits).map((fit) => fit.label);
+  const larger = fits.filter((fit) => !fit.fits).map((fit) => fit.label);
+  return (
+    <View style={sectionStyle(compact)} testID="model-recommendation-graphics">
+      <Text style={styles.heading}>Graphics card fit (estimate)</Text>
+      {memoryBytes && card ? (
+        <>
+          <Text style={styles.body}>
+            {card.name} · {formatGraphicsMemory(memoryBytes)} graphics memory
+          </Text>
+          <Text style={styles.muted}>
+            Fits: {fitting.length > 0 ? fitting.join(", ") : "none of the models checked"}
+          </Text>
+          {larger.length > 0 ? (
+            <Text style={styles.muted}>
+              Larger than graphics memory, so likely slower: {larger.join(", ")}
+            </Text>
+          ) : null}
+        </>
+      ) : (
+        <Text style={styles.body}>
+          {card ? `${card.name} · graphics memory unknown` : "Graphics memory unknown"}
+        </Text>
+      )}
+    </View>
+  );
 }
 
 function RecommendationError({

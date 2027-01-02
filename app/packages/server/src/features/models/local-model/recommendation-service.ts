@@ -2,9 +2,11 @@ import type { LocalModelRecommendationResult } from "@getpaseo/protocol/local-mo
 import type { ProviderOverride } from "@getpaseo/protocol/provider-config";
 import type { DaemonConfigStore } from "../../../server/daemon-config-store.js";
 import { parseSavedLocalModel } from "./catalog.js";
+import { readGraphicsCards } from "./graphics.js";
 import { readLocalModelHardware, type LocalModelHardwareEnvironment } from "./hardware.js";
 import {
   configuredRemoteProviders,
+  fitGraphicsMemory,
   recommendLocalModels,
   type InstalledLocalModel,
 } from "./recommendation.js";
@@ -20,6 +22,7 @@ function savedLocalModels(providers: Record<string, unknown>): InstalledLocalMod
     if (!saved) continue;
     models.push({
       modelId: saved.model.modelId,
+      location: saved.model.location,
       ...(saved.model.sizeBytes !== undefined ? { sizeBytes: saved.model.sizeBytes } : {}),
     });
   }
@@ -36,6 +39,7 @@ export const DEFAULT_RECOMMENDATION_TTL_MS = 5 * 60 * 1000;
 export interface LocalModelRecommendationDependencies {
   store: Pick<DaemonConfigStore, "get">;
   hardwareEnvironment?: LocalModelHardwareEnvironment;
+  readGraphics?: typeof readGraphicsCards;
   now?: () => number;
   ttlMs?: number;
 }
@@ -55,25 +59,37 @@ export class LocalModelRecommendationService {
     this.ttlMs = dependencies.ttlMs ?? DEFAULT_RECOMMENDATION_TTL_MS;
   }
 
-  get(force = false): LocalModelRecommendationResult {
+  async get(force = false): Promise<LocalModelRecommendationResult> {
     const now = this.now();
     if (!force && this.cached && now - this.cached.computedAt < this.ttlMs) {
       return this.cached.result;
     }
-    const result = this.compute(now);
+    const result = await this.compute(now);
     this.cached = { result, computedAt: now };
     return result;
   }
 
-  private compute(now: number): LocalModelRecommendationResult {
+  private async compute(now: number): Promise<LocalModelRecommendationResult> {
     const hardware = readLocalModelHardware(this.dependencies.hardwareEnvironment);
     const providers = this.dependencies.store.get().providers ?? {};
-    return recommendLocalModels({
+    const installedModels = savedLocalModels(providers);
+    const result = recommendLocalModels({
       hardware,
       remoteProviders: configuredRemoteProviders(providers),
-      installedModels: savedLocalModels(providers),
+      installedModels,
       generatedAt: new Date(now).toISOString(),
       expiresAt: new Date(now + this.ttlMs).toISOString(),
     });
+    // Apple Silicon's graphics memory is the shared pool the budget already measures.
+    if (hardware.unifiedMemory) return result;
+    const readGraphics = this.dependencies.readGraphics ?? readGraphicsCards;
+    const gpus = await readGraphics({ platform: hardware.platform });
+    return {
+      ...result,
+      graphics: fitGraphicsMemory(
+        gpus,
+        installedModels.filter((model) => model.location === "computer"),
+      ),
+    };
   }
 }
