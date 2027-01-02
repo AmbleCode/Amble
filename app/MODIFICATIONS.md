@@ -1233,6 +1233,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/git/diff-document/model.test.ts`
 - `packages/app/src/git/diff-document/model.ts`
 - `packages/app/src/git/diff-document/native-slabs.ts`
+- `packages/app/src/git/diff-document/paint.web.test.ts`
 - `packages/app/src/git/diff-document/paint.web.ts`
 - `packages/app/src/git/diff-document/palette.ts`
 - `packages/app/src/git/diff-document/surface.native.tsx`

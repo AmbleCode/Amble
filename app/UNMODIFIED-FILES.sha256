@@ -1075,7 +1075,6 @@ cc06c89936412dfef371b57280898a11cc32a5b6babcd76e2cddfbd522998051  app/packages/a
 bc79a54839f7bcc9a6ddce07f4bae4bba71acdd991da9f1445038c0dd713f1be  app/packages/app/src/git/diff-document/native-text-runs.ts
 136cffc04f6d667d5782684d982962ece3fbe7f8cbc152a02710ab0bcdfa4519  app/packages/app/src/git/diff-document/paint.native.test.ts
 29adc5c611aca82ebe15a1212052e5c0ac0ea1ae860e975c28500a9dff7512e7  app/packages/app/src/git/diff-document/paint.native.ts
-2c42cfb66fa205a63b55bdf5e4c4a1c815367b2d7f44047759eb5d2906bee304  app/packages/app/src/git/diff-document/paint.web.test.ts
 603d13f3be58f7a894ef362fe7711158860826935e667738fb626f3d50eae43c  app/packages/app/src/git/diff-document/palette.test.ts
 5cc321de79d7bb6cd883f4e4b3bb700ff42d410ef22d48c0b0e718bcd9db63ce  app/packages/app/src/git/diff-document/pointer-gesture.test.ts
 d0d436ae448e64906ca92c3b0309eca26632d2b55c8099865095b9ff31f9d5a4  app/packages/app/src/git/diff-document/pointer-gesture.ts
