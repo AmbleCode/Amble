@@ -3596,6 +3596,7 @@ afab69e8293c7ae5ab3473db9f083875c783def075375774b1c339e2d9905f49  app/packages/s
 e6061c244bd75c40219f8a2e2937959e8aec58f87f3e7b4fc6f3ff9f89f6e8b2  app/packages/server/src/server/test-fixtures/reconciliation-responsiveness.ts
 32c17877062db7960d38a42cdb4dad78d570d608151ce0f830c37ae91902fb60  app/packages/server/src/server/test-utils/class-mocks.ts
 efee586e90b042ba68d2d04ee138bfd5092c94dbdf5d03ae336858ffe37793cb  app/packages/server/src/server/test-utils/dictation-e2e.ts
+553a44e5a5c19b2a50929ad3a6a377233a46eb8f9895bc83795a823017e353d6  app/packages/server/src/server/test-utils/http-download-descriptors.ts
 43b572573e6ee7f6cb176180c5c2d5c1578fae47fd02e73879394e0b1181cd50  app/packages/server/src/server/test-utils/idle-runtime-sweep.ts
 8b8e25581f44c856e790a845dc8107f802f5c5e8eefaeebf1810313112989332  app/packages/server/src/server/test-utils/message-collector.ts
 52056d68172ea89ed56499c100f699db4a5b1dea58ce7ce73bebe7eda047cb8b  app/packages/server/src/server/test-utils/outdated-daemon-process.ts
