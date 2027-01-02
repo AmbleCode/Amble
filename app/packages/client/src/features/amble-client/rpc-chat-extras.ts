@@ -82,6 +82,28 @@ export abstract class AmbleClientChatExtrasRpc extends AmbleClientSettingsBotRpc
     });
   }
 
+  private requireLibraryBackup(): void {
+    if (this.hostFeatures()?.libraryBackup !== true) {
+      throw new Error("LIBRARY_BACKUP_UNAVAILABLE");
+    }
+  }
+
+  /** This computer's memory, presets and skills as one file's text. */
+  async exportLibraryBackup() {
+    this.requireLibraryBackup();
+    return this.sendNamespacedCorrelatedSessionRequest<"library_backup.export.response">({
+      message: { type: "library_backup.export.request" },
+    });
+  }
+
+  /** Previews a backup file, or with `apply` adds those items. Nothing is replaced. */
+  async restoreLibraryBackup(content: string, apply?: string[]) {
+    this.requireLibraryBackup();
+    return this.sendNamespacedCorrelatedSessionRequest<"library_backup.restore.response">({
+      message: { type: "library_backup.restore.request", content, ...(apply ? { apply } : {}) },
+    });
+  }
+
   private requireChatArtifacts(): void {
     if (this.hostFeatures()?.chatArtifacts !== true) {
       throw new Error("CHAT_ARTIFACTS_UNAVAILABLE");

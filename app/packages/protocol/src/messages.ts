@@ -500,6 +500,12 @@ import {
   AgentMemoryGetStateRequestSchema,
   AgentMemoryGetStateResponseSchema,
 } from "./agent-memory.js";
+import {
+  LibraryBackupExportRequestSchema,
+  LibraryBackupExportResponseSchema,
+  LibraryBackupRestoreRequestSchema,
+  LibraryBackupRestoreResponseSchema,
+} from "./library-backup.js";
 // COMPAT(botRunReflection): owner setting RPC for end-of-run reflection (2026-11-05 mount slice).
 import {
   BotRunReflectionCallRequestSchema,
@@ -6208,6 +6214,8 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   BotChordsMemoryCallRequestSchema,
   AgentMemoryGetStateRequestSchema,
   AgentMemoryApplyChangeRequestSchema,
+  LibraryBackupExportRequestSchema,
+  LibraryBackupRestoreRequestSchema,
   BotRunReflectionCallRequestSchema, // COMPAT(botRunReflection)
   BotCorrectionsCallRequestSchema, // COMPAT(botCorrections)
   BotSkillCompareCallRequestSchema, // COMPAT(botSkillCompare)
@@ -7287,6 +7295,8 @@ export const ServerInfoStatusPayloadSchema = z
         botChordsMemory: z.boolean().optional(),
         // COMPAT(agentMemory): added in v0.2.6, remove the gate after 2027-06-01.
         agentMemory: z.boolean().optional(),
+        // COMPAT(libraryBackup): added in 0.2.11, remove the gate after 2027-07-01.
+        libraryBackup: z.boolean().optional(),
         // COMPAT(botComputerErase): added in 0.2.9. The owner can erase one Bot's computer.
         botComputerErase: z.boolean().optional(),
         // COMPAT(botComputerBrowserLog): added in 0.2.10. A Bot browser's console and network log.
@@ -12491,6 +12501,8 @@ type SessionOutboundMessageOptions = [
   typeof BotChordsMemoryCallResponseSchema,
   typeof AgentMemoryGetStateResponseSchema,
   typeof AgentMemoryApplyChangeResponseSchema,
+  typeof LibraryBackupExportResponseSchema,
+  typeof LibraryBackupRestoreResponseSchema,
   typeof BotRunReflectionCallResponseSchema,
   typeof BotCorrectionsCallResponseSchema,
   typeof BotSkillCompareCallResponseSchema,
@@ -13209,6 +13221,8 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   BotChordsMemoryCallResponseSchema,
   AgentMemoryGetStateResponseSchema,
   AgentMemoryApplyChangeResponseSchema,
+  LibraryBackupExportResponseSchema,
+  LibraryBackupRestoreResponseSchema,
   BotRunReflectionCallResponseSchema, // COMPAT(botRunReflection)
   BotCorrectionsCallResponseSchema, // COMPAT(botCorrections)
   BotSkillCompareCallResponseSchema, // COMPAT(botSkillCompare)

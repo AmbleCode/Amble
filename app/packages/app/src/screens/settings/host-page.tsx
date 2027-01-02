@@ -25,6 +25,7 @@ import { TerminalProfileCliActions } from "@/features/providers/connected-cli-ag
 import { getTerminalProfileIcon } from "@/features/providers/cli-icons";
 import { TerminalProfileIcon } from "@/components/terminal-profile-icon";
 import { AgentProfilesPage, type AgentProfilesBeforeLeaveGuard } from "@/agent-profiles";
+import { LibraryBackupSection } from "@/features/knowledge-and-memory/library-backup";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { PageLayout } from "@/components/page-layout";
 import { SettingsBlock, SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
@@ -536,6 +537,8 @@ export function HostDaemonPage({ serverId }: { serverId: string }) {
       {!isLocalDaemon ? <UpdateDaemonCard key={`update-${host.serverId}`} host={host} /> : null}
 
       <UpdateWhenIdleCard serverId={serverId} />
+
+      <LibraryBackupSection key={`backup-${serverId}`} serverId={serverId} />
 
       <SettingsSection title={t("settings.host.daemon.dangerZone")}>
         <RestartDaemonCard host={host} />

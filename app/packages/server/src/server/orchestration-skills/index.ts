@@ -17,6 +17,10 @@ import type {
   SkillCatalogProject,
 } from "./internal/catalog.js";
 
+export { resolveSkillTargets };
+export { listFilesRecursive, readManagedFilesManifest } from "./internal/sync.js";
+export type { SkillTargets } from "./internal/operations.js";
+
 export interface OrchestrationSkills {
   getStatus(): Promise<SkillsSnapshot>;
   reconcile(): Promise<SkillsSnapshot>;

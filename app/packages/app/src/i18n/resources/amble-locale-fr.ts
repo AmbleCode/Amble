@@ -26,6 +26,7 @@ import { botsMorningBriefResources } from "./bots-morning-brief";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
+import { libraryBackupResources } from "./library-backup";
 import { quotesResources } from "./quotes";
 import { workspaceGroupsResources } from "./workspace-groups";
 import { languageServicesResources } from "./language-services";
@@ -104,6 +105,7 @@ export const frLocalePorted = {
   botsMorningBrief: botsMorningBriefResources["fr"],
   botsReviewDelegate: botsReviewDelegateResources["fr"],
   chatExport: chatExportResources["fr"],
+  libraryBackup: libraryBackupResources["fr"],
   quotes: quotesResources["fr"],
   workspaceGroups: workspaceGroupsResources["fr"],
   languageServices: languageServicesResources["fr"],

@@ -4341,6 +4341,8 @@ export class VoiceAssistantWebSocketServer {
         watchCalls: true,
         // COMPAT(agentMemory): added in v0.2.6, remove the gate after 2027-06-01.
         ...(this.hostMemory ? { agentMemory: true } : {}),
+        // COMPAT(libraryBackup): added in 0.2.11, remove the gate after 2027-07-01.
+        libraryBackup: true,
         // COMPAT(chatArtifacts): added in Amble 0.2.5.
         ...(this.chatArtifacts ? { chatArtifacts: true } : {}),
         // COMPAT(relayProtectedSecurity): added in v0.13.0, remove gate after 2027-04-21.

@@ -9,6 +9,10 @@ import {
 import { handleSidebarAndHistoryRequest } from "./session/sidebar-and-history.js";
 import { HostMemorySession } from "../features/agent-tools/host-memory/index.js";
 import {
+  LibraryBackupService,
+  LibraryBackupSession,
+} from "../features/knowledge-and-memory/library-backup/index.js";
+import {
   parseSideQuestion,
   savedDefaultForTyped,
 } from "../features/queueing/side-questions/index.js";
@@ -451,6 +455,7 @@ import {
   createSetupImportService,
   listCatalogProjects,
   resolveCatalogProject,
+  resolveSkillTargets,
 } from "./orchestration-skills/index.js";
 import { HarnessExperimentSession } from "./session/harness-experiment-session.js";
 import {
@@ -2340,6 +2345,7 @@ export class Session {
   private readonly watchCallsSession: WatchCallsSession;
   private readonly chatShellSession: ChatShellSession;
   private readonly hostMemorySession: HostMemorySession;
+  private readonly libraryBackupSession: LibraryBackupSession;
   private readonly chatArtifactsSession: ChatArtifactsSession;
   private readonly sidebarSync: SessionOptions["sidebarSync"];
   private readonly ownerAccountTransferHost?: OwnerAccountTransferHost;
@@ -2730,6 +2736,16 @@ export class Session {
       agentExists: (agentId) => !!agentManager.getAgent(agentId),
       preview: this.createDesktopPreviewSource(options.streamEngineRegistry),
       emitForSource: (message, source) => this.emitForSource(message, source),
+    });
+    this.libraryBackupSession = new LibraryBackupSession({
+      service: () =>
+        new LibraryBackupService({
+          memory: options.hostMemory,
+          config: this.daemonConfigStore,
+          skills: resolveSkillTargets(),
+        }),
+      allowed: () => this.allowsOwnerAccountTransfer(),
+      emit: (message, source) => this.emitForSource(message, source),
     });
     this.hostMemorySession = new HostMemorySession({
       memory: options.hostMemory,
@@ -6021,6 +6037,7 @@ export class Session {
       this.watchCallsSession.dispatch(msg, source) ??
       this.chatShellSession.dispatch(msg, source) ??
       this.hostMemorySession.dispatch(msg, source) ??
+      this.libraryBackupSession.dispatch(msg, source) ??
       this.chatArtifactsSession.dispatch(msg, source) ??
       this.computerControlSession.dispatch(msg, source) ??
       this.agentPreviewActivitySession.dispatch(msg, source) ??
