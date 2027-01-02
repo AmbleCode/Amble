@@ -326,7 +326,14 @@ const StoredAgentSchema = z.strictObject({
   lastActivityAt: IsoDateSchema,
 });
 
+// A saved chat is trusted only when this version wrote it. Earlier builds could save a chat with
+// rows missing, repeated or stuck in an old state, under a range the computer answers as current,
+// so it would never be corrected. Their copies have no version. A rejected chat is read from the
+// computer when it is next opened; no other row kind is touched.
+const TIMELINE_VERSION = 1 as const;
+
 const StoredTimelineSchema = z.strictObject({
+  version: z.literal(TIMELINE_VERSION),
   agentId: z.string(),
   attachmentCoverageVersion: z.literal(1).optional(),
   items: z.array(StoredTimelineItemSchema),
@@ -1020,6 +1027,7 @@ function encodeTimelineEnvelope(
   coverage: Pick<StoredTimeline, "range" | "hasOlder">,
 ) {
   const fields = {
+    version: TIMELINE_VERSION,
     agentId: timeline.agentId,
     attachmentCoverageVersion: 1 as const,
     ...coverage,

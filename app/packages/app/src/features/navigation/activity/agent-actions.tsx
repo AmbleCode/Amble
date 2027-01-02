@@ -95,16 +95,7 @@ export function useActivityAgentActions() {
         const client = requireClient(target);
         toast.show(t("workspace.tabs.toasts.reloadingAgent"), { durationMs: null });
         await client.refreshAgent(target.agentId);
-        const currentCursor = useSessionStore
-          .getState()
-          .sessions[target.serverId]?.agentTimelineCursor.get(target.agentId);
-        await getHostRuntimeStore().fetchAgentTimeline(target.serverId, target.agentId, {
-          direction: "tail",
-          projection: "projected",
-          ...(currentCursor
-            ? { cursor: { epoch: currentCursor.epoch, seq: currentCursor.endSeq } }
-            : {}),
-        });
+        await getHostRuntimeStore().replaceAgentTimeline(target.serverId, target.agentId);
         toast.show(t("workspace.tabs.toasts.reloadedAgent"), { variant: "success" });
       } catch {
         toast.error(t("workspace.tabs.toasts.failedToReloadAgent"));

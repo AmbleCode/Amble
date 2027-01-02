@@ -165,6 +165,7 @@ import {
   archiveProviderSubagentsOptimistic,
   type ArchiveProviderSubagentsOptimisticResult,
 } from "@/subagents/provider-store";
+import { planTimelineTailFetch } from "@/timeline/timeline-sync-plan";
 import {
   useSessionStore,
   toDaemonServerInfo,
@@ -208,7 +209,7 @@ import {
   createTimelineReplica,
   createViewedTimelineOwner,
   type TimelineReplica,
-  type TimelineResponseApplyOptions,
+  type TimelineFetchOptions,
   type TimelineSettledOutcome,
   type ViewedTimelineOwner,
   type ViewedTimelineOwnerPorts,
@@ -4681,7 +4682,7 @@ export class HostRuntimeStore {
     serverId: string,
     agentId: string,
     request: Parameters<DaemonClient["fetchAgentTimeline"]>[1],
-    options?: TimelineResponseApplyOptions,
+    options?: TimelineFetchOptions,
   ): Promise<{
     page: Awaited<ReturnType<DaemonClient["fetchAgentTimeline"]>>;
     outcome: TimelineSettledOutcome;
@@ -4695,7 +4696,7 @@ export class HostRuntimeStore {
     for (let attempt = 1; ; attempt += 1) {
       let page: Awaited<ReturnType<DaemonClient["fetchAgentTimeline"]>>;
       try {
-        page = await directory.fetchTimeline(agentId, request);
+        page = await directory.fetchTimeline(agentId, request, options);
       } catch (error) {
         // A live update for this chat landed while the page was in flight, so the page no longer
         // describes it. That is not a failure to load the chat: ask again for a current one.
@@ -4730,6 +4731,18 @@ export class HostRuntimeStore {
   ): Promise<Awaited<ReturnType<DaemonClient["fetchAgentTimeline"]>>> {
     const { page } = await this.fetchAgentTimelinePage(serverId, agentId, request);
     return page;
+  }
+
+  /** Reads the latest rows again and shows them in place of everything the chat has loaded. */
+  async replaceAgentTimeline(serverId: string, agentId: string): Promise<void> {
+    const { outcome } = await this.fetchAgentTimelinePage(
+      serverId,
+      agentId,
+      planTimelineTailFetch(),
+      { fresh: true, replaceLoaded: true },
+    );
+    // A chat that is not held in memory takes no page, so its saved copy goes instead.
+    if (outcome === "discarded") this.replicaCache.deleteTimeline(serverId, agentId);
   }
 
   createViewedTimelineOwner(
