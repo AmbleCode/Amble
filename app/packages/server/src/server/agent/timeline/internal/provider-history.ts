@@ -9,6 +9,7 @@ export type ProviderHistoryPlan =
       promptSeq: number;
       reply: TimelineEntry;
       continuation?: TimelineEntry[];
+      previous?: { promptSeq: number; reply: TimelineEntry };
     }
   | { kind: "append"; entries: TimelineEntry[] }
   | { kind: "diverged"; reason: string };
@@ -68,7 +69,7 @@ export function planProviderHistory(input: {
   const next = provider[owned.prompts.length];
   if (!next) {
     if (owned.trailingUndeliveredPrompt) return { kind: "unchanged" };
-    return planFinalReply(lastPromptRow, provider, input.provider);
+    return planMatchedTail(segmentRows, segmentPrompts, provider, input.provider);
   }
   if (owned.trailingUndeliveredPrompt) {
     return { kind: "diverged", reason: "A prompt the provider did not receive is last" };
@@ -90,6 +91,43 @@ export function planProviderHistory(input: {
     }
   }
   return { kind: "append", entries: continuation };
+}
+
+// A later answer can hide that the Codex reply before it never arrived. Offer that reply too, when
+// the last two prompts sit next to each other and both were delivered.
+function planMatchedTail(
+  rows: readonly ProjectedTimelineRow[],
+  owned: readonly TimelinePrompt[],
+  prompts: readonly ProviderPrompt[],
+  entries: readonly TimelineEntry[],
+): ProviderHistoryPlan {
+  const promptRows = rows.filter((row) => row.item.type === "user_message");
+  const last = promptRows.at(-1);
+  const plan = planFinalReply(last, prompts, entries);
+  const prior = promptRows.at(-2);
+  const priorPrompt = prior && owned.find((prompt) => prompt.seqStart === prior.seqStart);
+  if (
+    plan.kind !== "check_reply" ||
+    !prior ||
+    prior.provider !== "codex" ||
+    last?.provider !== "codex" ||
+    last.seqStart - prior.seqStart > 2 ||
+    !priorPrompt ||
+    isUndeliveredPrompt(priorPrompt) ||
+    !prompts.at(-2)?.id?.trim() ||
+    !prompts.at(-1)?.id?.trim() ||
+    entries.slice(-4).some((entry) => entry.provider !== "codex" || entry.rejected)
+  ) {
+    return plan;
+  }
+  const previous = planFinalReply(prior, prompts, entries, prompts.at(-1));
+  return previous.kind === "check_reply"
+    ? { ...plan, previous: { promptSeq: previous.promptSeq, reply: previous.reply } }
+    : plan;
+}
+
+function isUndeliveredPrompt(prompt: TimelinePrompt): boolean {
+  return prompt.submitted && !prompt.providerMessageId;
 }
 
 // Only a single, unambiguous reply to the final prompt can be restored append-only.
@@ -131,7 +169,7 @@ function ownedPrompts(
     if (row.item.type !== "user_message") continue;
     const prompt = promptsBySeq.get(row.seqStart);
     if (!prompt) continue;
-    trailingUndeliveredPrompt = prompt.submitted && !prompt.providerMessageId;
+    trailingUndeliveredPrompt = isUndeliveredPrompt(prompt);
     if (!trailingUndeliveredPrompt) {
       acknowledged.push({
         id: prompt.providerMessageId ?? prompt.messageId,
