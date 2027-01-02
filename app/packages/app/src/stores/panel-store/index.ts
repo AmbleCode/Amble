@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { persist, type StateStorage } from "zustand/middleware";
 import AsyncStorage from "@/storage/legacy-key-storage";
 import {
   clampTreeRailWidth,
@@ -144,183 +144,216 @@ function dockAgentListPatch(state: PanelState): Pick<PanelState, "desktop" | "mo
   };
 }
 
-export const usePanelStore = create<PanelState>()(
-  persist(
-    (set, get) => ({
-      // Mobile always starts at agent view
-      mobilePanel: { target: "agent", revision: 0 },
+const PERSISTED_KEYS = [
+  "desktop",
+  "expandedPathsByWorkspace",
+  "diffCollapsedFoldersByWorkspace",
+  "collapsedFilePathsByWorkspace",
+  "sidebarWidth",
+  "explorerSortOption",
+  "explorerShowHiddenFiles",
+  "treeRailWidth",
+  "fileTreeVisible",
+] as const;
 
-      // Desktop defaults based on platform
-      desktop: {
-        agentListOpen: DEFAULT_DESKTOP_OPEN,
-        focusModeEnabled: false,
-      },
+// Persist re-runs partialize after every set. Handing back the same projection while nothing
+// persisted changed lets storage skip the write before validating and serializing it.
+function createPersistedStateProjection() {
+  let previous: Pick<PanelState, (typeof PERSISTED_KEYS)[number]> | null = null;
+  return (source: PanelState) => {
+    const last = previous;
+    if (last && PERSISTED_KEYS.every((key) => last[key] === source[key])) return last;
+    previous = {
+      desktop: source.desktop,
+      expandedPathsByWorkspace: source.expandedPathsByWorkspace,
+      diffCollapsedFoldersByWorkspace: source.diffCollapsedFoldersByWorkspace,
+      collapsedFilePathsByWorkspace: source.collapsedFilePathsByWorkspace,
+      sidebarWidth: source.sidebarWidth,
+      explorerSortOption: source.explorerSortOption,
+      explorerShowHiddenFiles: source.explorerShowHiddenFiles,
+      treeRailWidth: source.treeRailWidth,
+      fileTreeVisible: source.fileTreeVisible,
+    };
+    return previous;
+  };
+}
 
-      // File explorer defaults
-      expandedPathsByWorkspace: {},
-      diffCollapsedFoldersByWorkspace: {},
-      collapsedFilePathsByWorkspace: {},
-      sidebarWidth: DEFAULT_SIDEBAR_WIDTH,
-      explorerSortOption: "name",
-      explorerShowHiddenFiles: true,
-      treeRailWidth: DEFAULT_TREE_RAIL_WIDTH,
-      fileTreeVisible: true,
+export function createPanelStore(storage: StateStorage = AsyncStorage) {
+  return create<PanelState>()(
+    persist(
+      (set, get) => ({
+        // Mobile always starts at agent view
+        mobilePanel: { target: "agent", revision: 0 },
 
-      toggleFocusMode: () =>
-        set((state) => ({
-          desktop: { ...state.desktop, focusModeEnabled: !state.desktop.focusModeEnabled },
-        })),
+        // Desktop defaults based on platform
+        desktop: {
+          agentListOpen: DEFAULT_DESKTOP_OPEN,
+          focusModeEnabled: false,
+        },
 
-      exitFocusMode: () =>
-        set((state) =>
-          state.desktop.focusModeEnabled
-            ? { desktop: { ...state.desktop, focusModeEnabled: false } }
-            : state,
-        ),
+        // File explorer defaults
+        expandedPathsByWorkspace: {},
+        diffCollapsedFoldersByWorkspace: {},
+        collapsedFilePathsByWorkspace: {},
+        sidebarWidth: DEFAULT_SIDEBAR_WIDTH,
+        explorerSortOption: "name",
+        explorerShowHiddenFiles: true,
+        treeRailWidth: DEFAULT_TREE_RAIL_WIDTH,
+        fileTreeVisible: true,
 
-      closeWorkspaceSidebar: () =>
-        set((state) => {
-          if (state.mobilePanel.target !== "agent-list") return state;
-          return {
-            mobilePanel: {
-              ...setMobilePanelTarget(state.mobilePanel, "agent"),
-              closingWorkspaceSidebar: true,
-            },
-          };
-        }),
-      finishWorkspaceClose: (revision) =>
-        set((state) => {
-          if (!state.mobilePanel.closingWorkspaceSidebar || state.mobilePanel.revision !== revision)
-            return state;
-          return { mobilePanel: { target: "agent", revision } };
-        }),
-      showMobileAgent: () => set((state) => setMobilePanelTargetPatch(state, "agent")),
+        toggleFocusMode: () =>
+          set((state) => ({
+            desktop: { ...state.desktop, focusModeEnabled: !state.desktop.focusModeEnabled },
+          })),
 
-      showMobileAgentList: () => set((state) => setMobilePanelTargetPatch(state, "agent-list")),
-      snapMobileAgentList: () =>
-        set((state) => setMobilePanelTargetPatch(state, "agent-list", { immediate: true })),
-      showMobileFileExplorer: () =>
-        set((state) => setMobilePanelTargetPatch(state, "file-explorer")),
-
-      toggleMobileAgentList: () =>
-        set((state) =>
-          setMobilePanelTargetPatch(
-            state,
-            state.mobilePanel.target === "agent-list" ? "agent" : "agent-list",
+        exitFocusMode: () =>
+          set((state) =>
+            state.desktop.focusModeEnabled
+              ? { desktop: { ...state.desktop, focusModeEnabled: false } }
+              : state,
           ),
-        ),
 
-      openDesktopAgentList: () =>
-        set((state) => (state.desktop.agentListOpen ? state : dockAgentListPatch(state))),
+        closeWorkspaceSidebar: () =>
+          set((state) => {
+            if (state.mobilePanel.target !== "agent-list") return state;
+            return {
+              mobilePanel: {
+                ...setMobilePanelTarget(state.mobilePanel, "agent"),
+                closingWorkspaceSidebar: true,
+              },
+            };
+          }),
+        finishWorkspaceClose: (revision) =>
+          set((state) => {
+            if (
+              !state.mobilePanel.closingWorkspaceSidebar ||
+              state.mobilePanel.revision !== revision
+            )
+              return state;
+            return { mobilePanel: { target: "agent", revision } };
+          }),
+        showMobileAgent: () => set((state) => setMobilePanelTargetPatch(state, "agent")),
 
-      closeDesktopAgentList: () =>
-        set((state) => {
-          if (!state.desktop.agentListOpen) {
-            return state;
-          }
-          return { desktop: { ...state.desktop, agentListOpen: false } };
-        }),
+        showMobileAgentList: () => set((state) => setMobilePanelTargetPatch(state, "agent-list")),
+        snapMobileAgentList: () =>
+          set((state) => setMobilePanelTargetPatch(state, "agent-list", { immediate: true })),
+        showMobileFileExplorer: () =>
+          set((state) => setMobilePanelTargetPatch(state, "file-explorer")),
 
-      toggleDesktopAgentList: () =>
-        set((state) =>
-          state.desktop.agentListOpen
-            ? { desktop: { ...state.desktop, agentListOpen: false } }
-            : dockAgentListPatch(state),
-        ),
-
-      openAgentListForLayout: ({ isCompact }) =>
-        set((state) => {
-          if (isCompact) {
-            return setMobilePanelTargetPatch(state, "agent-list");
-          }
-          return state.desktop.agentListOpen ? state : dockAgentListPatch(state);
-        }),
-
-      closeAgentListForLayout: ({ isCompact }) =>
-        set((state) => {
-          if (isCompact) {
-            return setMobilePanelTargetPatch(state, "agent");
-          }
-          return state.desktop.agentListOpen
-            ? { desktop: { ...state.desktop, agentListOpen: false } }
-            : state;
-        }),
-
-      toggleAgentListForLayout: ({ isCompact }) =>
-        set((state) => {
-          if (isCompact) {
-            return setMobilePanelTargetPatch(
+        toggleMobileAgentList: () =>
+          set((state) =>
+            setMobilePanelTargetPatch(
               state,
               state.mobilePanel.target === "agent-list" ? "agent" : "agent-list",
-            );
+            ),
+          ),
+
+        openDesktopAgentList: () =>
+          set((state) => (state.desktop.agentListOpen ? state : dockAgentListPatch(state))),
+
+        closeDesktopAgentList: () =>
+          set((state) => {
+            if (!state.desktop.agentListOpen) {
+              return state;
+            }
+            return { desktop: { ...state.desktop, agentListOpen: false } };
+          }),
+
+        toggleDesktopAgentList: () =>
+          set((state) =>
+            state.desktop.agentListOpen
+              ? { desktop: { ...state.desktop, agentListOpen: false } }
+              : dockAgentListPatch(state),
+          ),
+
+        openAgentListForLayout: ({ isCompact }) =>
+          set((state) => {
+            if (isCompact) {
+              return setMobilePanelTargetPatch(state, "agent-list");
+            }
+            return state.desktop.agentListOpen ? state : dockAgentListPatch(state);
+          }),
+
+        closeAgentListForLayout: ({ isCompact }) =>
+          set((state) => {
+            if (isCompact) {
+              return setMobilePanelTargetPatch(state, "agent");
+            }
+            return state.desktop.agentListOpen
+              ? { desktop: { ...state.desktop, agentListOpen: false } }
+              : state;
+          }),
+
+        toggleAgentListForLayout: ({ isCompact }) =>
+          set((state) => {
+            if (isCompact) {
+              return setMobilePanelTargetPatch(
+                state,
+                state.mobilePanel.target === "agent-list" ? "agent" : "agent-list",
+              );
+            }
+            return state.desktop.agentListOpen
+              ? { desktop: { ...state.desktop, agentListOpen: false } }
+              : dockAgentListPatch(state);
+          }),
+
+        reconcileOverlayTarget: (input) =>
+          set((state) => {
+            const next = reconcileOverlayTarget(state.mobilePanel, input);
+            return next === state.mobilePanel ? state : { mobilePanel: next };
+          }),
+
+        setExpandedPathsForWorkspace: (workspace, paths) => {
+          const state = get();
+          const catalog = state.expandedPathsByWorkspace;
+          const currentPaths = selectExpandedPathsForWorkspace(state, workspace) ?? ["."];
+          const nextPaths = typeof paths === "function" ? paths(currentPaths) : paths;
+          // COMPAT(workspaceExplorerStateKey): drop the legacy unscoped key once migrated on write;
+          // remove after 2027-06-15.
+          const legacyKey = legacyWorkspaceExpandedPathsKey(workspace.workspaceId);
+          const hasLegacyKey = legacyKey in catalog;
+          const updated = updatePanelPathCatalog(catalog, workspace.key, nextPaths);
+          if (!updated && !hasLegacyKey) return;
+          const expandedPathsByWorkspace = updated ?? { ...catalog };
+          if (hasLegacyKey) {
+            delete expandedPathsByWorkspace[legacyKey];
           }
-          return state.desktop.agentListOpen
-            ? { desktop: { ...state.desktop, agentListOpen: false } }
-            : dockAgentListPatch(state);
-        }),
-
-      reconcileOverlayTarget: (input) =>
-        set((state) => {
-          const next = reconcileOverlayTarget(state.mobilePanel, input);
-          return next === state.mobilePanel ? state : { mobilePanel: next };
-        }),
-
-      setExpandedPathsForWorkspace: (workspace, paths) => {
-        const state = get();
-        const catalog = state.expandedPathsByWorkspace;
-        const currentPaths = selectExpandedPathsForWorkspace(state, workspace) ?? ["."];
-        const nextPaths = typeof paths === "function" ? paths(currentPaths) : paths;
-        // COMPAT(workspaceExplorerStateKey): drop the legacy unscoped key once migrated on write;
-        // remove after 2027-06-15.
-        const legacyKey = legacyWorkspaceExpandedPathsKey(workspace.workspaceId);
-        const hasLegacyKey = legacyKey in catalog;
-        const updated = updatePanelPathCatalog(catalog, workspace.key, nextPaths);
-        if (!updated && !hasLegacyKey) return;
-        const expandedPathsByWorkspace = updated ?? { ...catalog };
-        if (hasLegacyKey) {
-          delete expandedPathsByWorkspace[legacyKey];
-        }
-        set({ expandedPathsByWorkspace });
-      },
-      setDiffCollapsedFoldersForWorkspace: (workspaceKey, dirPaths) => {
-        const diffCollapsedFoldersByWorkspace = updatePanelPathCatalog(
-          get().diffCollapsedFoldersByWorkspace,
-          workspaceKey,
-          dirPaths,
-        );
-        if (diffCollapsedFoldersByWorkspace) set({ diffCollapsedFoldersByWorkspace });
-      },
-      setCollapsedFilePathsForWorkspace: (workspaceKey, paths) => {
-        const collapsedFilePathsByWorkspace = updatePanelPathCatalog(
-          get().collapsedFilePathsByWorkspace,
-          workspaceKey,
-          paths,
-        );
-        if (collapsedFilePathsByWorkspace) set({ collapsedFilePathsByWorkspace });
-      },
-      setSidebarWidth: (width) => set({ sidebarWidth: clampSidebarWidth(width) }),
-      setExplorerSortOption: (option) => set({ explorerSortOption: option }),
-      toggleExplorerShowHiddenFiles: () =>
-        set((state) => ({ explorerShowHiddenFiles: !state.explorerShowHiddenFiles })),
-      setTreeRailWidth: (width) => set({ treeRailWidth: clampTreeRailWidth(width) }),
-      toggleFileTreeVisible: () => set((state) => ({ fileTreeVisible: !state.fileTreeVisible })),
-    }),
-    {
-      name: "panel-state",
-      version: 17,
-      storage: createValidatedPersistStorage(AsyncStorage, PanelPersistedStateSchema),
-      migrate: (persistedState, version) => migratePanelState(persistedState, version),
-      partialize: (state) => ({
-        desktop: state.desktop,
-        expandedPathsByWorkspace: state.expandedPathsByWorkspace,
-        diffCollapsedFoldersByWorkspace: state.diffCollapsedFoldersByWorkspace,
-        collapsedFilePathsByWorkspace: state.collapsedFilePathsByWorkspace,
-        sidebarWidth: state.sidebarWidth,
-        explorerSortOption: state.explorerSortOption,
-        explorerShowHiddenFiles: state.explorerShowHiddenFiles,
-        treeRailWidth: state.treeRailWidth,
-        fileTreeVisible: state.fileTreeVisible,
+          set({ expandedPathsByWorkspace });
+        },
+        setDiffCollapsedFoldersForWorkspace: (workspaceKey, dirPaths) => {
+          const diffCollapsedFoldersByWorkspace = updatePanelPathCatalog(
+            get().diffCollapsedFoldersByWorkspace,
+            workspaceKey,
+            dirPaths,
+          );
+          if (diffCollapsedFoldersByWorkspace) set({ diffCollapsedFoldersByWorkspace });
+        },
+        setCollapsedFilePathsForWorkspace: (workspaceKey, paths) => {
+          const collapsedFilePathsByWorkspace = updatePanelPathCatalog(
+            get().collapsedFilePathsByWorkspace,
+            workspaceKey,
+            paths,
+          );
+          if (collapsedFilePathsByWorkspace) set({ collapsedFilePathsByWorkspace });
+        },
+        setSidebarWidth: (width) => set({ sidebarWidth: clampSidebarWidth(width) }),
+        setExplorerSortOption: (option) => set({ explorerSortOption: option }),
+        toggleExplorerShowHiddenFiles: () =>
+          set((state) => ({ explorerShowHiddenFiles: !state.explorerShowHiddenFiles })),
+        setTreeRailWidth: (width) => set({ treeRailWidth: clampTreeRailWidth(width) }),
+        toggleFileTreeVisible: () => set((state) => ({ fileTreeVisible: !state.fileTreeVisible })),
       }),
-    },
-  ),
-);
+      {
+        name: "panel-state",
+        version: 17,
+        storage: createValidatedPersistStorage(storage, PanelPersistedStateSchema, {
+          skipUnchanged: true,
+        }),
+        migrate: (persistedState, version) => migratePanelState(persistedState, version),
+        partialize: createPersistedStateProjection(),
+      },
+    ),
+  );
+}
+
+export const usePanelStore = createPanelStore();
