@@ -46,8 +46,6 @@ import {
   startCompletionDigest,
 } from "@/features/navigation/notifications/digest";
 import { getIsAppVisible } from "@/utils/app-visibility";
-import {
-} from "@/utils/agent-initialization";
 import { derivePendingPermissionKey } from "@/utils/agent-snapshots";
 import { useToast } from "@/contexts/toast-context";
 import { useProviderAuthHealthToasts } from "@/features/providers/credential-pool/auth-health-toast";
