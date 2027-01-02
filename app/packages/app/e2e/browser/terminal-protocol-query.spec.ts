@@ -401,7 +401,7 @@ test.describe("Terminal protocol queries", () => {
     };
 
     const expectColorFgBgUnset = async (terminalId: string): Promise<void> => {
-      await visibleTerminal(page).click();
+      await terminalSurface(page).click();
       await runProbe("env COLORFGBG");
       await expectTerminalOutput(terminalId, "ENV_CHECK:COLORFGBG:UNSET");
     };

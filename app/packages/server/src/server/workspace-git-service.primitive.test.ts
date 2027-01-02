@@ -490,7 +490,7 @@ describe("WorkspaceGitServiceImpl primitive refresh entrypoint", () => {
       reason,
     );
 
-    expect(commandOutcome).toBe(reason);
+    expect(commandOutcome).toMatchObject({ code: "GIT_COMMAND_ABORTED" });
     service.dispose();
   });
 

@@ -296,7 +296,7 @@ describe("runGitCommand", () => {
     controller.abort(reason);
     first.resolve();
 
-    await expect(queued).rejects.toBe(reason);
+    await expect(queued).rejects.toMatchObject({ code: "GIT_COMMAND_ABORTED" });
     await expect(running).resolves.toMatchObject({ exitCode: 0 });
     expect(fakeSpawnController.processes).toHaveLength(1);
 

@@ -24,6 +24,11 @@ describe("terminal palette", () => {
       background: { red: 0xff, green: 0xff, blue: 0xff },
       cursor: { red: 0x1a, green: 0x1a, blue: 0x1e },
       colorScheme: "light",
+      oscResponses: new Map([
+        [10, "rgb:1a1a/1a1a/1e1e"],
+        [11, "rgb:ffff/ffff/ffff"],
+        [12, "rgb:1a1a/1a1a/1e1e"],
+      ]),
     });
   });
 

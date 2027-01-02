@@ -4,6 +4,7 @@ import { join, relative } from "node:path";
 import { createInstance } from "i18next";
 import { describe, expect, it } from "vitest";
 import type { SupportedLocale } from "./locales";
+import { enLocalized } from "@/features/navigation/i18n-overlay";
 import { ar } from "@/features/navigation/i18n-overlay/locales/ar";
 import { en } from "@/features/navigation/i18n-overlay/locales/en";
 import { es } from "@/features/navigation/i18n-overlay/locales/es";
@@ -225,7 +226,8 @@ function findUntranslatedConnectionErrors(): string[] {
 
 /** i18next renders an unknown key as the key itself, so a typo reaches the user as text. */
 function findUnknownTranslationKeys(): string[] {
-  const known = new Set(canonicalKeys(en));
+  // What the app serves: the English catalog with every overlay and namespace bundle applied.
+  const known = new Set(canonicalKeys(enLocalized));
   return readAppSources().flatMap(({ path, contents }) =>
     Array.from(contents.matchAll(/\bt\(\s*"([^"]+)"/g), ([, key]) => key)
       .filter((key) => !known.has(key))
