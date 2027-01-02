@@ -311,7 +311,12 @@ export {
 } from "./features/amble-client/agent-errors.js";
 export { isRelayQuotaReason } from "./features/amble-client/reconnect-policy.js";
 export { supportsUsageAgentScope } from "./features/amble-client/host.js";
-import { sendFileUpload, validateUploadSize, type FileUploadInput } from "./file-upload/index.js";
+import {
+  sendFileUpload,
+  validateUploadChunkSize,
+  validateUploadSize,
+  type FileUploadInput,
+} from "./file-upload/index.js";
 
 export interface Logger {
   debug(obj: object, msg?: string): void;
@@ -7626,9 +7631,7 @@ export class DaemonClientCore extends AmbleClientHost {
   }
 
   async uploadFile(input: FileUploadInput): Promise<FileUploadResult> {
-    const { chunkSize } = input;
-    if (chunkSize !== undefined && (!Number.isInteger(chunkSize) || chunkSize < 1))
-      throw new Error("Invalid chunkSize: expected a positive integer.");
+    validateUploadChunkSize(input.chunkSize);
     const bytes = input.bytes === undefined ? null : asUint8Array(input.bytes);
     const source =
       input.source ??
