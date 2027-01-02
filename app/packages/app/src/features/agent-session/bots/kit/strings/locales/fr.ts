@@ -176,6 +176,9 @@ export const fr: Readonly<Record<Source, string>> = {
   "Turn on Active to run it.": "Activez « Active » pour l'exécuter.",
   "Run history": "Historique des exécutions",
   "No runs yet.": "Aucune exécution pour l'instant.",
+  "Not in chat": "Absent de la discussion",
+  "Send to chat": "Envoyer à la discussion",
+  "The notice did not reach the chat.": "L'avis n'est pas arrivé dans la discussion.",
   "Delete routine": "Supprimer la routine",
   "Delete this routine?": "Supprimer cette routine ?",
   "It stops running and its history is removed.":

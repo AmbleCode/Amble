@@ -1084,6 +1084,10 @@ type ScheduleInspectPayload = Extract<
   SessionOutboundMessage,
   { type: "schedule/inspect/response" }
 >["payload"];
+type ScheduleResendNoticePayload = Extract<
+  SessionOutboundMessage,
+  { type: "schedule/resend_notice/response" }
+>["payload"];
 type ScheduleLogsPayload = Extract<
   SessionOutboundMessage,
   { type: "schedule/logs/response" }
@@ -9285,6 +9289,18 @@ export class DaemonClientCore extends AmbleClientHost {
       requestId: options.requestId,
       message: { type: "schedule/inspect", scheduleId: options.id },
       responseType: "schedule/inspect/response",
+    });
+  }
+
+  async scheduleResendNotice(options: {
+    id: string;
+    runId: string;
+    requestId?: string;
+  }): Promise<ScheduleResendNoticePayload> {
+    return this.sendCorrelatedSessionRequest({
+      requestId: options.requestId,
+      message: { type: "schedule/resend_notice", scheduleId: options.id, runId: options.runId },
+      responseType: "schedule/resend_notice/response",
     });
   }
 
