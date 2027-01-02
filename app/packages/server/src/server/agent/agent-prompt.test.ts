@@ -1,8 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test, vi } from "vitest";
 import { randomUUID } from "node:crypto";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { createTestLogger } from "../../test-utils/test-logger.js";
@@ -314,7 +312,7 @@ class ModeRefusalClient extends SlowStartAgentClient {
 }
 
 test("a blank session mode rejects with AgentModeUnavailableError", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-prompt-blank-mode-"));
+  const workdir = createTempDirSync("agent-prompt-blank-mode-", { cleanup: "manual" });
   const logger = createTestLogger();
   const agentManager = new AgentManager({
     clients: { pi: new ModeRefusalClient(async () => [], new Error("Should not call setMode")) },
@@ -341,12 +339,12 @@ test("a blank session mode rejects with AgentModeUnavailableError", async () => 
     );
   } finally {
     await agentManager.closeAgent(snapshot.id);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("a pre-setMode failure on a mode-less loaded session preserves the original error", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-prompt-modeless-registry-"));
+  const workdir = createTempDirSync("agent-prompt-modeless-registry-", { cleanup: "manual" });
   const logger = createTestLogger();
   const gateError = new Error("Saved agent read failed");
   const agentStorage = new AgentStorage(join(workdir, "agents"), logger);
@@ -379,12 +377,12 @@ test("a pre-setMode failure on a mode-less loaded session preserves the original
     ).rejects.toBe(gateError);
   } finally {
     await agentManager.closeAgent(snapshot.id);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("a mode-less loaded session converts a plain setMode Error into AgentModeUnavailableError with its message", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-prompt-modeless-"));
+  const workdir = createTempDirSync("agent-prompt-modeless-", { cleanup: "manual" });
   const logger = createTestLogger();
   const providerError = new Error("Pi does not expose selectable modes");
   const agentManager = new AgentManager({
@@ -416,12 +414,12 @@ test("a mode-less loaded session converts a plain setMode Error into AgentModeUn
     );
   } finally {
     await agentManager.closeAgent(snapshot.id);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
 test("a session whose available modes failed to load preserves a plain setMode Error", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-prompt-modes-unloaded-"));
+  const workdir = createTempDirSync("agent-prompt-modes-unloaded-", { cleanup: "manual" });
   const logger = createTestLogger();
   const transientError = new Error("Temporary RPC failure");
   const agentManager = new AgentManager({
@@ -451,7 +449,7 @@ test("a session whose available modes failed to load preserves a plain setMode E
     ).rejects.toBe(transientError);
   } finally {
     await agentManager.closeAgent(snapshot.id);
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
