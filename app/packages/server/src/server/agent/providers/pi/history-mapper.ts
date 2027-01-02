@@ -302,7 +302,7 @@ export class PiHistoryMapper {
           }),
           isError: Boolean(message.isError),
           detail,
-          errorText: extractTextFromToolResult(splitResult) ?? "Tool call failed",
+          errorText: mapping?.error ?? extractTextFromToolResult(splitResult) ?? "Tool call failed",
         }),
       },
       ...imageEvents,
