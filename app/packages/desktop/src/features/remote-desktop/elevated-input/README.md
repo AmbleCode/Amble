@@ -283,20 +283,20 @@ For the security reviewer:
   when the sign-in screen's eye button is used, and an approved device can click that button, so it
   can read what someone else typed at the computer. Amble changes no Windows setting. Before
   the first picture of a lock, and again when no picture was taken for 10 seconds, the service
-  presses Escape, which empties the box, so what was typed
-  earlier is not shown. What is typed at the computer while a device is watching can still be
-  read; pausing for the computer's own keyboard and mouse is planned for 0.2.11
-  (owner decision 2027-01-01).
-- The relay opens the pipe with Node, which does not limit impersonation, so a program that owns
-  the pipe name while the service is not running and holds the impersonate privilege could act as
-  the desktop user. It applies to all elevated input, not only the lock screen. Closing it needs a
-  native pipe opener; the review holds it as blocking.
-- Removing an Amble pairing does not remove the device's grant here. An administrator removes
-  that with `--remove` or `--drop-lock-screen`, or turns the computer's switch off.
+  presses Ctrl+A and Delete, which empties the focused box, so what was typed earlier is not
+  shown. (Escape does not empty a Windows 11 password box.) A box that no longer has the focus
+  (Tab was pressed at the computer) is not emptied; Windows then offers no eye button for that
+  text, also after the focus returns (seen on Windows 11). What is typed at the
+  computer while a device is watching can still be read; pausing for the computer's own keyboard
+  and mouse is planned for 0.2.11 (owner decision 2027-01-01).
+- The pipe is opened by the service program's `--relay` mode, which gives the server
+  identification only and refuses a server that is not the running service.
+- Removing an Amble pairing asks the service to drop that device's grant, and retries until the
+  service confirms. If the desktop app exits in the instant after the daemon hands the removal
+  over, it is lost; an administrator can remove the grant with `--remove`.
 - The daemon's check that the service program exists is not a check that the service runs or is
   the right version. The device's handshake with the pinned service is what decides.
-- The relay's pipe right includes creating another pipe instance; an impostor fails the service
-  key check and can only deny service.
+- The signed-in user cannot create another instance of the service pipe.
 
 Installed acceptance still has to show: the signed worker starts from session 0; capture and
 input reach the Winlogon desktop; nothing crosses into UAC, sign-out, fast user switching, RDP

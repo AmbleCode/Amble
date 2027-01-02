@@ -1021,6 +1021,16 @@ struct Injector {
     SendInput(2, press, sizeof(INPUT));
   }
 
+  // Select all, then delete. Escape leaves a Windows 11 password box as it is.
+  bool emptyPasswordBox() {
+    INPUT press[6] = {keyInput(VK_CONTROL, false, true), keyInput('A', false, true),
+                      keyInput('A', false, false),       keyInput(VK_CONTROL, false, false),
+                      keyInput(VK_DELETE, true, true),   keyInput(VK_DELETE, true, false)};
+    if (SendInput(6, press, sizeof(INPUT)) == 6) return true;
+    SendInput(1, &press[3], sizeof(INPUT));  // never leave Ctrl held
+    return false;
+  }
+
   // One picture of the lock screen, or nothing. Never a picture of anything else.
   bool screen(Level level, uint8_t caps, uint32_t lock, Bytes& jpeg, uint16_t& width, uint16_t& height) {
     if (!attachInputDesktop()) return false;
@@ -1031,8 +1041,7 @@ struct Injector {
     const ULONGLONG now = GetTickCount64();
     const BeforePicture before = beforePicture(emptiedLock, lock, now - emptiedAt, now - picturedAt);
     if (before == BeforePicture::Empty) {
-      INPUT press[2] = {keyInput(VK_ESCAPE, false, true), keyInput(VK_ESCAPE, false, false)};
-      if (SendInput(2, press, sizeof(INPUT)) != 2) return false;
+      if (!emptyPasswordBox()) return false;
       emptiedLock = lock;
       emptiedAt = picturedAt = GetTickCount64();
     }
