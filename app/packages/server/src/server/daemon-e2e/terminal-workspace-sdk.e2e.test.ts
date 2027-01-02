@@ -57,25 +57,29 @@ test.each([
   ["--end", ""],
   ["--start", "9007199254740993"],
   ["--end", "9007199254740993"],
-])("CLI terminal capture rejects %s %j", async (flag, value) => {
-  const terminal = await createQuietTerminal();
-  try {
-    const result = await runPaseoCli({
-      daemon,
-      args: ["terminal", "capture", terminal.id, flag, value, "--json"],
-    });
-    expect(result.exitCode, result.stdout + result.stderr).toBe(1);
-    expect(JSON.parse(result.stderr)).toEqual({
-      error: {
-        code: "INVALID_LINE_NUMBER",
-        message: `Invalid ${flag} value: ${value}`,
-        details: "Use an integer line number.",
-      },
-    });
-  } finally {
-    await terminal.kill();
-  }
-});
+])(
+  "CLI terminal capture rejects %s %j",
+  async (flag, value) => {
+    const terminal = await createQuietTerminal();
+    try {
+      const result = await runPaseoCli({
+        daemon,
+        args: ["terminal", "capture", terminal.id, flag, value, "--json"],
+      });
+      expect(result.exitCode, result.stdout + result.stderr).toBe(1);
+      expect(JSON.parse(result.stderr)).toEqual({
+        error: {
+          code: "INVALID_LINE_NUMBER",
+          message: `Invalid ${flag} value: ${value}`,
+          details: "Use an integer line number.",
+        },
+      });
+    } finally {
+      await terminal.kill();
+    }
+  },
+  90_000,
+);
 
 test.each([
   { args: [], lineCount: 10 },

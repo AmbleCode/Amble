@@ -4918,7 +4918,7 @@ describe("Codex app-server provider", () => {
         const initial = await codex.loadCloseAndReopen();
         state = "pending";
         expect(await manager.reconcileProviderHistory(agentId)).toMatchObject({ kind: "diverged" });
-        expect(await readAllAgentTimelineItems(manager, agentId)).toEqual(initial);
+        expect(await manager.getTimeline(agentId)).toEqual(initial);
         const methods = () =>
           codex
             .latestAppServer()
@@ -4932,7 +4932,7 @@ describe("Codex app-server provider", () => {
         expect(await manager.reconcileProviderHistory(agentId)).toMatchObject({
           kind: "unchanged",
         });
-        expect(await readAllAgentTimelineItems(manager, agentId)).toMatchObject([
+        expect(await manager.getTimeline(agentId)).toMatchObject([
           { text: "B?" },
           { text: "B." },
           { text: "C?" },
@@ -5020,16 +5020,16 @@ describe("Codex app-server provider", () => {
         const initial = await codex.loadCloseAndReopen();
         state = "partial";
         expect(await manager.reconcileProviderHistory(agentId)).toMatchObject({ kind: "diverged" });
-        expect(await readAllAgentTimelineItems(manager, agentId)).toEqual(initial);
+        expect(await manager.getTimeline(agentId)).toEqual(initial);
         state = "pending";
         expect(await manager.reconcileProviderHistory(agentId)).toMatchObject({ kind: "diverged" });
-        expect(await readAllAgentTimelineItems(manager, agentId)).toEqual(initial);
+        expect(await manager.getTimeline(agentId)).toEqual(initial);
         state = "settled";
         expect(await manager.reconcileProviderHistory(agentId)).toMatchObject({ kind: "appended" });
         expect(await manager.reconcileProviderHistory(agentId)).toMatchObject({
           kind: "unchanged",
         });
-        expect(await readAllAgentTimelineItems(manager, agentId)).toMatchObject([
+        expect(await manager.getTimeline(agentId)).toMatchObject([
           { text: "B?" },
           { text: "B." },
           { text: "C?" },
@@ -5061,13 +5061,13 @@ describe("Codex app-server provider", () => {
       }));
       turns.splice(0, 1, ...continued);
       expect(await manager.reconcileProviderHistory(agentId)).toMatchObject({ kind: "diverged" });
-      expect(await readAllAgentTimelineItems(manager, agentId)).toEqual(initial);
+      expect(await manager.getTimeline(agentId)).toEqual(initial);
       continued[0].status = "completed";
       if (outcome === "commentary") {
         Object.assign(continued[1].items[1], { phase: "commentary" });
         continued[1].status = "inProgress";
         expect(await manager.reconcileProviderHistory(agentId)).toMatchObject({ kind: "diverged" });
-        expect(await readAllAgentTimelineItems(manager, agentId)).toEqual(initial);
+        expect(await manager.getTimeline(agentId)).toEqual(initial);
         continued[1].status = "completed";
       } else {
         continued[target === "b" ? 0 : 1].status = outcome;
@@ -5107,13 +5107,13 @@ describe("Codex app-server provider", () => {
           next,
         );
         expect(await manager.reconcileProviderHistory(agentId)).toMatchObject({ kind: "diverged" });
-        expect(await readAllAgentTimelineItems(manager, agentId)).toEqual(initial);
+        expect(await manager.getTimeline(agentId)).toEqual(initial);
         next.items.push(codexAgentItem("c"));
         expect(await manager.reconcileProviderHistory(agentId)).toMatchObject({ kind: "appended" });
         expect(await manager.reconcileProviderHistory(agentId)).toMatchObject({
           kind: "unchanged",
         });
-        expect(await readAllAgentTimelineItems(manager, agentId)).toMatchObject([
+        expect(await manager.getTimeline(agentId)).toMatchObject([
           { text: "B" },
           { text: "C" },
           { text: "c" },
@@ -5136,7 +5136,7 @@ describe("Codex app-server provider", () => {
       await codex.loadCloseAndReopen();
       turns.push({ id: "c", items: [codexUserItem("c", "C?"), codexAgentItem("C.")] });
       expect(await manager.reconcileProviderHistory(agentId)).toMatchObject({ kind: "appended" });
-      expect(await readAllAgentTimelineItems(manager, agentId)).toMatchObject([
+      expect(await manager.getTimeline(agentId)).toMatchObject([
         { text: "B?" },
         { text: "B." },
         { text: "C?" },

@@ -47,7 +47,10 @@ vi.mock("./tool-call-details", () => ({
 vi.mock("./plan-card", () => ({ PlanCard: () => null }));
 vi.mock("@/components/markdown/assistant-block", () => ({ AssistantMarkdownBlock: () => null }));
 vi.mock("@/components/markdown/renderer", () => ({ MarkdownRenderer: () => null }));
-vi.mock("@/components/markdown/fence", () => ({ MarkdownFenceBlock: () => null }));
+vi.mock("@/components/markdown/fence", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/components/markdown/fence")>()),
+  MarkdownFenceBlock: () => null,
+}));
 // This fixture renders the real badge and mask, without mounting message Markdown.
 vi.mock("@/components/markdown-text", () => ({
   MarkdownParagraphView: () => {

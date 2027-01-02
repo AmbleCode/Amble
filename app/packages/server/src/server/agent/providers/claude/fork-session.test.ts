@@ -67,6 +67,11 @@ test("native SDK rewind forks in the original account home and rebinds cross-acc
       () =>
         ({
           close: vi.fn(),
+          // A live process keeps its stream open; one that ends at once is a failed start.
+          next: () => new Promise<never>(() => {}),
+          [Symbol.asyncIterator]() {
+            return this;
+          },
           return: vi.fn(async () => undefined),
         }) as unknown as ReturnType<ClaudeQueryFactory>,
     );
