@@ -28,7 +28,7 @@ import { emptyPluginContributions } from "./empty-contributions";
 /** The parts of a catalog entry the registry reads. */
 type CatalogPlugin = Pick<
   Awaited<ReturnType<DaemonClient["getPluginCatalog"]>>[number],
-  "id" | "clientBundle" | "clientBundleHash" | "requirements"
+  "id" | "clientBundle" | "clientBundleHash" | "requirements" | "ambleOwned"
 >;
 /** A running installation and the hash of the code it was admitted with. */
 type Installation = InstalledPlugin & Pick<CatalogPlugin, "clientBundleHash">;

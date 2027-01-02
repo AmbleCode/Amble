@@ -96,7 +96,9 @@ describe("PluginRegistry", () => {
         { id: "amble-addon", clientBundle: bundle("one"), ambleOwned: true },
         { id: "community", clientBundle: bundle("two") },
       ].map((entry) =>
-        Object.assign(entry, { requirements: { paseo: `>=${appPackage.version}` } }),
+        Object.assign(catalogFixture(entry), {
+          requirements: { paseo: `>=${appPackage.version}` },
+        }),
       ),
       { client: daemonClient, audio },
     );
@@ -108,12 +110,12 @@ describe("PluginRegistry", () => {
     registry.installCatalog(
       "host-a",
       [
-        {
+        catalogFixture({
           id: "amble-addon",
           clientBundle: bundle("one"),
           ambleOwned: true,
           requirements: { paseo: `>=${appPackage.version}` },
-        },
+        }),
       ],
       { client: daemonClient, audio },
     );

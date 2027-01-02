@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { catalogFixture } from "@/plugins/catalog-fixture";
 import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -147,7 +148,7 @@ function installPanelPlugin(context: "workspace" | "agent") {
   pluginRegistry.installCatalog(
     SERVER_ID,
     [
-      {
+      catalogFixture({
         id: PLUGIN_ID,
         requirements: { paseo: ">=0.8.0" },
         clientBundle: `(function(require) {
@@ -159,7 +160,7 @@ function installPanelPlugin(context: "workspace" | "agent") {
             return function() {};
           }};
         })`,
-      },
+      }),
     ],
     { client, audio: { play: async () => 0 } },
   );

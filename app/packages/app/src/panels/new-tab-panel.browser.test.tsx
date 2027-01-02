@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { catalogFixture } from "@/plugins/catalog-fixture";
 import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React, { act } from "react";
@@ -238,7 +239,7 @@ describe("NewTabPanel spacing and plugin panel grouping", () => {
     pluginRegistry.installCatalog(
       SERVER_ID,
       [
-        {
+        catalogFixture({
           id: "launcher-plugin",
           requirements: { paseo: ">=0.8.0" },
           clientBundle: `(function() {
@@ -253,7 +254,7 @@ describe("NewTabPanel spacing and plugin panel grouping", () => {
               return function() {};
             }};
           })`,
-        },
+        }),
       ],
       { client: fakeDaemon, audio: { play: async () => 0 } },
     );

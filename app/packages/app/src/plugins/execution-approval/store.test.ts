@@ -421,7 +421,7 @@ describe("PluginExecutionApprovals", () => {
   });
 });
 
-const APPROVALS_KEY = "@paseo:plugin-execution-approvals";
+const APPROVALS_KEY = "@amble:plugin-execution-approvals";
 
 async function loadApprovals(storage: MemoryStorage): Promise<PluginExecutionApprovals> {
   const approvals = new PluginExecutionApprovals(storage);
