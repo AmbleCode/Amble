@@ -3172,7 +3172,6 @@ cc71f61cd872cdc7a6cfb3d14e729f7e11ec0f46aac3f75f6525f6970500ea8d  app/packages/s
 120499877d68bd2f9ea2c41784c27c2edb747d2e0b2b297368557a240c916b43  app/packages/server/src/server/agent/providers/claude/agent.mode-catalog.test.ts
 5b8eab8f03d76460e92a3438c5775344e0e7a7124486e05bb686bc1a6f0bbc96  app/packages/server/src/server/agent/providers/claude/agent.runtime-info.test.ts
 109b078ac4c29591ddeeed4193f811824e72716db35acb520e0eba83333c66a0  app/packages/server/src/server/agent/providers/claude/agent.sub-agent-sidechain.test.ts
-71601d900acae344ec60a47bdd9d7dc975f5834cc6b8bed2c5d3fecde99cfbf6  app/packages/server/src/server/agent/providers/claude/agent.subagent-interrupt.test.ts
 093c4bf6c5ebeba3d3afa5095002a85afc7d288647d59bfed0ed28bdbcf78382  app/packages/server/src/server/agent/providers/claude/background-work.test.ts
 2afaf297fcb9f24c85c94f19e2916b9d351963d529853e421e2bf900a72e2d5e  app/packages/server/src/server/agent/providers/claude/background-work.ts
 7a567ac90f522b13f6212819a4538eefc2436a65cf741682330617d8ca2725fe  app/packages/server/src/server/agent/providers/claude/bypass-approval.ts

@@ -6,6 +6,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { asInternals } from "../../../test-utils/class-mocks.js";
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
 import { ClaudeAgentClient } from "./agent.js";
+import type { ClaudeMainSessionRuns } from "./main-session-runs.js";
 import { claudeProjectDirSync } from "./project-dir.js";
 import type { AgentSession } from "../../agent-sdk-types.js";
 import { wrapSessionProvider } from "../../provider-session-mapping.js";
@@ -189,19 +190,20 @@ test("Claude provider retains pending permissions, interruption, steers, compact
   const { session, query } = await fixture();
   const internals = asInternals<{
     pendingPermissions: Map<string, unknown>;
-    pendingInterruptAbort: boolean;
-    unstartedMessages: Map<string, "prompt" | "steer">;
+    runs: ClaudeMainSessionRuns;
     compactionMarkerOpen: boolean;
   }>(session);
   internals.pendingPermissions.set("request", {});
   expect(await session.getIdleRuntimeReleaseSafety?.()).toBe("busy");
   internals.pendingPermissions.clear();
-  internals.pendingInterruptAbort = true;
+  // Work that was stopped and that Claude has not confirmed yet.
+  internals.runs.resumeRun();
+  internals.runs.stop();
   expect(await session.getIdleRuntimeReleaseSafety?.()).toBe("busy");
-  internals.pendingInterruptAbort = false;
-  internals.unstartedMessages.set("steer", "steer");
+  internals.runs.reset();
+  internals.runs.addSteer("steer", { supersedesPermissions: false });
   expect(await session.getIdleRuntimeReleaseSafety?.()).toBe("busy");
-  internals.unstartedMessages.clear();
+  internals.runs.remove("steer");
   internals.compactionMarkerOpen = true;
   expect(await session.getIdleRuntimeReleaseSafety?.()).toBe("busy");
   internals.compactionMarkerOpen = false;

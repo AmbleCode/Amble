@@ -2895,6 +2895,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/claude/agent.spawn.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.sub-agent-replay.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.subagent-handback.real.e2e.test.ts`
+- `packages/server/src/server/agent/providers/claude/agent.subagent-interrupt.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.ts`
 - `packages/server/src/server/agent/providers/claude/agent.voice-history-regression.test.ts`
