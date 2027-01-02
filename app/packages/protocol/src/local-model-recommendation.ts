@@ -61,6 +61,30 @@ export const RemoteProviderSuggestionSchema = z.object({
   kind: z.enum(["remote-model", "managed"]),
 });
 
+export const LocalModelGpuSchema = z.object({
+  name: z.string().min(1).max(200),
+  vendor: z.string().max(40).optional(),
+  /** Dedicated graphics memory. Absent when the host cannot read it. */
+  memoryBytes: z.number().nonnegative().optional(),
+});
+
+export const LocalModelGraphicsFitSchema = z.object({
+  id: z.string().min(1).max(1100),
+  label: z.string().min(1).max(1100),
+  /** Estimate of the memory the model needs while running. */
+  estimatedBytes: z.number().nonnegative(),
+  fits: z.boolean(),
+});
+
+/** Graphics cards in the computer running the daemon, and an estimate of what fits on them. */
+export const LocalModelGraphicsSchema = z.object({
+  gpus: z.array(LocalModelGpuSchema).max(16),
+  /** Memory of the largest card. Absent means unknown, never zero. */
+  memoryBytes: z.number().positive().optional(),
+  /** Empty while `memoryBytes` is unknown. */
+  fits: z.array(LocalModelGraphicsFitSchema).max(100),
+});
+
 export const LocalModelRecommendationPayloadSchema = z.object({
   generatedAt: z.string(),
   expiresAt: z.string(),
@@ -73,6 +97,8 @@ export const LocalModelRecommendationPayloadSchema = z.object({
   catalogVersion: z.string().min(1).max(40),
   provisional: z.boolean(),
   diagnostic: LocalModelDiagnosticSchema.optional(),
+  /** Windows and Linux hosts only. Apple Silicon is covered by unified memory. */
+  graphics: LocalModelGraphicsSchema.optional(),
 });
 
 export const LocalModelRecommendationRequestSchema = z.object({
@@ -89,6 +115,9 @@ export const LocalModelRecommendationResponseSchema = z.object({
 
 export type LocalModelAccelerator = z.infer<typeof LocalModelAcceleratorSchema>;
 export type LocalModelHardware = z.infer<typeof LocalModelHardwareSchema>;
+export type LocalModelGpu = z.infer<typeof LocalModelGpuSchema>;
+export type LocalModelGraphics = z.infer<typeof LocalModelGraphicsSchema>;
+export type LocalModelGraphicsFit = z.infer<typeof LocalModelGraphicsFitSchema>;
 export type LocalModelMemoryBudget = z.infer<typeof LocalModelMemoryBudgetSchema>;
 export type ApprovedLocalModel = z.infer<typeof ApprovedLocalModelSchema>;
 export type LocalModelFit = z.infer<typeof LocalModelFitSchema>;

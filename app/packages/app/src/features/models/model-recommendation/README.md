@@ -17,6 +17,9 @@ diagnostic result never auto-retries into a loop. Closing the sheet disposes the
 and its timer. It never downloads a model or changes configuration: the recommended artifact
 is guidance, and the existing discovery/add path still owns installation and saving.
 
+When the host sends `graphics`, a second block names its largest card and lists the models that
+fit and those that are larger, labelled as an estimate, or says the graphics memory is unknown.
+
 A fit whose `installedModelId` is set shows the matched saved model. When no local model
 fits, the section names the configured remote provider and, if `onOpenProviders` is supplied,
 offers the existing provider setup.

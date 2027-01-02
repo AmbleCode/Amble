@@ -106,3 +106,25 @@ it("allows explicit retry and restores scheduling when the host returns a future
   await act(async () => vi.advanceTimersByTimeAsync(1000));
   expect(recommendLocalModel).toHaveBeenCalledTimes(5);
 });
+
+it("shows what fits the graphics card as an estimate", async () => {
+  const graphics = {
+    gpus: [{ name: "Test card", memoryBytes: 16 * 1024 ** 3 }],
+    memoryBytes: 16 * 1024 ** 3,
+    fits: [
+      { id: "a", label: "Small model", estimatedBytes: 1, fits: true },
+      { id: "b", label: "Big model", estimatedBytes: 2, fits: false },
+    ],
+  };
+  await mount({ recommendLocalModel: vi.fn().mockResolvedValue({ ...result, graphics }) });
+  expect(screen.queryByText("Graphics card fit (estimate)")).not.toBeNull();
+  expect(screen.queryByText(/Test card · 16 GB graphics memory/)).not.toBeNull();
+  expect(screen.queryByText("Fits: Small model")).not.toBeNull();
+  expect(screen.queryByText(/likely slower: Big model/)).not.toBeNull();
+});
+
+it("says unknown, with no number, when graphics memory cannot be read", async () => {
+  const graphics = { gpus: [{ name: "Intel graphics" }], fits: [] };
+  await mount({ recommendLocalModel: vi.fn().mockResolvedValue({ ...result, graphics }) });
+  expect(screen.queryByText("Intel graphics · graphics memory unknown")).not.toBeNull();
+});

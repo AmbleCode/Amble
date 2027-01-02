@@ -2,6 +2,9 @@ import type { ProviderOverride } from "@getpaseo/protocol/provider-config";
 import type {
   ApprovedLocalModel,
   LocalModelFit,
+  LocalModelGpu,
+  LocalModelGraphics,
+  LocalModelGraphicsFit,
   LocalModelHardware,
   LocalModelRecommendationResult,
   RemoteProviderSuggestion,
@@ -17,6 +20,8 @@ function formatGigabytes(bytes: number): string {
 export interface InstalledLocalModel {
   modelId: string;
   sizeBytes?: number;
+  /** Where the model runs; only "computer" is this host. */
+  location?: string;
 }
 
 function normalizeModelId(value: string): string {
@@ -80,6 +85,49 @@ export interface RecommendLocalModelsInput {
   installedModels?: readonly InstalledLocalModel[];
   generatedAt: string;
   expiresAt: string;
+}
+
+/** Graphics memory a model may use; the rest is left for the desktop and driver. */
+export const GRAPHICS_MEMORY_SHARE = 0.9;
+/** A saved model's size on disk plus context and runtime overhead, as for the approved table. */
+export const INSTALLED_MODEL_OVERHEAD = 1.25;
+
+/**
+ * Compare every approved artifact, and every saved model of known size, with the largest card.
+ * Nothing is filtered out: this informs the user and changes no recommendation.
+ */
+export function fitGraphicsMemory(
+  gpus: readonly LocalModelGpu[],
+  installed: readonly InstalledLocalModel[] = [],
+): LocalModelGraphics {
+  const memoryBytes = Math.max(0, ...gpus.map((card) => card.memoryBytes ?? 0));
+  if (memoryBytes <= 0) return { gpus: [...gpus], fits: [] };
+  const usable = memoryBytes * GRAPHICS_MEMORY_SHARE;
+  const entry = (id: string, label: string, estimatedBytes: number): LocalModelGraphicsFit => ({
+    id,
+    label,
+    estimatedBytes,
+    fits: estimatedBytes <= usable,
+  });
+  const approved = APPROVED_LOCAL_MODELS.map((model) =>
+    entry(
+      model.id,
+      `${model.family} ${model.tier} ${model.quantization}`,
+      model.estimatedWorkingSetBytes,
+    ),
+  );
+  const saved = installed.flatMap((model) =>
+    model.sizeBytes
+      ? [
+          entry(
+            `installed:${model.modelId}`,
+            model.modelId,
+            Math.round(model.sizeBytes * INSTALLED_MODEL_OVERHEAD),
+          ),
+        ]
+      : [],
+  );
+  return { gpus: [...gpus], memoryBytes, fits: [...saved, ...approved].slice(0, 100) };
 }
 
 /**

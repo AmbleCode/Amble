@@ -65,7 +65,18 @@ cannot run. The service also reads saved local profiles and marks a fit `install
 when a saved id names Granite, the tier and the quantization. That is a name heuristic, not
 provider equivalence, and the matched id is reported so the user can judge it.
 
-`LocalModelRecommendationService` caches the pure result for five minutes and recomputes on
+### Graphics memory (ADR-0495)
+
+On Windows and Linux hosts the result also carries `graphics`: the cards in the computer
+running the daemon and an estimate of which models fit the largest one. Windows reads the
+driver's 64-bit memory size from the registry for cards that are present. Linux reads amdgpu
+sysfs and, for NVIDIA, the driver's own `nvidia-smi`. Intel and nouveau on Linux publish no
+total. Anything unreadable is reported as unknown. A model fits when its estimated working set
+is at most 90% of the card; saved models on this computer are estimated at 1.25 times their
+size. Several cards are not added together. It only informs: no model is hidden or blocked and
+the RAM-based recommendation is unchanged.
+
+`LocalModelRecommendationService` caches the result for five minutes and recomputes on
 expiry or an explicit refresh. It never checks model channels, downloads, activates or rolls
 back; the recompute only re-reads local memory and existing provider configuration. Every
 result is `provisional` until the host runs its own representative benchmark (PRD §11).

@@ -337,7 +337,7 @@ test("refuses the legacy install request with a compatible response", async () =
 test("returns a hardware recommendation and forwards the force-refresh flag", async () => {
   const messages: SessionOutboundMessage[] = [];
   const logger = { info: vi.fn(), warn: vi.fn() } as unknown as pino.Logger;
-  const get = vi.fn(() => recommendation);
+  const get = vi.fn(async () => recommendation);
   const session = new LocalModelSession({
     host: { emit: (message) => messages.push(message) },
     logger,
