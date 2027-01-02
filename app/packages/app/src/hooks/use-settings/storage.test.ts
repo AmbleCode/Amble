@@ -1390,6 +1390,24 @@ describe("composer indicator mode", () => {
   });
 });
 
+describe("composer display switches", () => {
+  it("shows context usage and rewrites rich links until the person changes them", async () => {
+    const deps = makeDeps();
+    const queryClient = new QueryClient();
+    const initial = await loadAppSettingsFromStorage(deps);
+    expect(initial.showContextUsage).toBe(true);
+    expect(initial.plainTextComposer).toBe(false);
+    await saveAppSettings({
+      queryClient,
+      deps,
+      updates: { showContextUsage: false, plainTextComposer: true },
+    });
+    const saved = await loadAppSettingsFromStorage(deps);
+    expect(saved.showContextUsage).toBe(false);
+    expect(saved.plainTextComposer).toBe(true);
+  });
+});
+
 describe("composer pills position", () => {
   it("renders the pills at the bottom until the user moves them to the top", async () => {
     const deps = makeDeps();

@@ -3341,6 +3341,14 @@ export const ar: TranslationResources = {
         label: "تشغيل أوامر !",
         hint: "السؤال قبل تشغيل رسالة تبدأ بـ ! على الكمبيوتر بدلاً من إرسالها.",
       },
+      contextUsage: {
+        label: "إظهار استخدام السياق",
+        hint: "الحلقة بجوار زر الإرسال.",
+      },
+      plainTextComposer: {
+        label: "مؤلف نص عادي",
+        hint: "لصق النص كما هو، دون تحويل روابط الويب إلى Markdown.",
+      },
       sendShortcut: {
         label: "اختصار الإرسال",
         options: {

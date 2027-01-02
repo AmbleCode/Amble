@@ -3323,6 +3323,14 @@ export const ptBR: TranslationResources = {
         label: "Executar comandos !",
         hint: "Perguntar se deve executar no computador uma mensagem que começa com ! em vez de enviá-la.",
       },
+      contextUsage: {
+        label: "Mostrar uso do contexto",
+        hint: "O anel ao lado do botão de enviar.",
+      },
+      plainTextComposer: {
+        label: "Escrita em texto simples",
+        hint: "Colar o texto como está, sem transformar links da web em Markdown.",
+      },
       sendShortcut: {
         label: "Atalho de envio",
         options: {

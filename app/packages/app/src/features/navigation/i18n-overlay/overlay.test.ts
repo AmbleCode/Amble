@@ -271,6 +271,8 @@ const UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY = [
 // Amble namespaces added after the snapshot was taken. They are removed before hashing too.
 const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "settings.general.bangCommands",
+  "settings.general.contextUsage",
+  "settings.general.plainTextComposer",
   // The Shared page inventory was added after the snapshot, with English fallback.
   "sharedInventory",
   // The voice settings line that stands in for a variable with the old product name.

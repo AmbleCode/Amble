@@ -1,5 +1,6 @@
 import type { HostSectionSlug, SettingsSectionSlug } from "@/utils/host-routes";
 import type { SettingsSearchResultIcon } from "./settings-search";
+import { isWeb } from "@/constants/platform";
 
 /** Open location rows render on desktop only, so native search leaves them out. */
 const OPEN_LOCATION_ROW_KEYS = [
@@ -66,6 +67,8 @@ export const APP_SECTION_ROW_KEYS: Partial<Record<SettingsSectionSlug, readonly 
   chat: [
     "settings.files.title",
     "settings.general.defaultSend.label",
+    "settings.general.contextUsage.label",
+    ...(isWeb ? ["settings.general.plainTextComposer.label"] : []),
     ...OPEN_LOCATION_ROW_KEYS,
     ...DESKTOP_BROWSER_ROW_KEYS,
     "settings.editor.vimKeybindings",
