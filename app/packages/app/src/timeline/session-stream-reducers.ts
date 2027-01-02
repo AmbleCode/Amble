@@ -5,6 +5,7 @@ import { selectAgentTimelineState, useSessionStore } from "@/stores/session-stor
 import {
   advanceTimelinePosition,
   type AssistantMessageItem,
+  type StreamEventPosition,
   type StreamItem,
   type TimelinePosition,
   type TodoEntry,
@@ -1729,6 +1730,8 @@ export function processTimelineResponse(
 export interface ProcessAgentStreamEventInput {
   event: AgentStreamEventPayload | TimelineRewindEvent;
   seq: number | undefined;
+  /** Where the row this event updates starts. Absent when the host does not say. */
+  seqStart?: number;
   epoch: string | undefined;
   currentTail: StreamItem[];
   currentHead: StreamItem[];
@@ -1752,6 +1755,8 @@ export interface ProcessAgentStreamEventOutput {
 export interface AgentStreamReducerEvent {
   event: AgentStreamEventPayload | TimelineRewindEvent;
   seq: number | undefined;
+  /** Where the row this event updates starts. Absent when the host does not say. */
+  seqStart?: number;
   epoch: string | undefined;
   timestamp: Date;
 }
@@ -1931,6 +1936,21 @@ function processTimelineRewind(
   };
 }
 
+function isSeqLoaded(cursor: TimelineCursor | null | undefined, seq: number): boolean {
+  if (!cursor) return false;
+  return [cursor, ...(cursor.retainedRanges ?? [])].some(
+    (range) => range.startSeq <= seq && seq <= range.endSeq,
+  );
+}
+
+/** A start without a full position cannot be matched, so the row is inferred. */
+function readLivePosition(input: ProcessAgentStreamEventInput): StreamEventPosition {
+  const { event, seq, seqStart, epoch } = input;
+  if (event.type !== "timeline" || seq === undefined || epoch === undefined) return {};
+  if (seqStart === undefined) return { timelineCursor: { epoch, seq, anchorSeq: seq } };
+  return { timelineCursor: { epoch, seq, anchorSeq: seqStart }, anchored: true };
+}
+
 export function processAgentStreamEvent(
   input: ProcessAgentStreamEventInput,
 ): ProcessAgentStreamEventOutput {
@@ -1953,10 +1973,7 @@ export function processAgentStreamEvent(
     currentCursor,
     hasAuthoritativeBaseline,
   });
-  const timelineCursor =
-    event.type === "timeline" && seq !== undefined && epoch !== undefined
-      ? { epoch, seq, anchorSeq: seq }
-      : undefined;
+  const position = readLivePosition(input);
   // ------------------------------------------------------------------
   // Apply stream event to tail/head
   // ------------------------------------------------------------------
@@ -1976,7 +1993,7 @@ export function processAgentStreamEvent(
         event,
         timestamp,
         source: "live",
-        timelineCursor,
+        ...position,
         unmatchedUserMessageInsert: "head",
       });
     } else {
@@ -1984,7 +2001,7 @@ export function processAgentStreamEvent(
       // directly keeps consecutive reasoning chunks in the same row.
       const overlay = reduceStreamUpdate(currentHead, event, timestamp, {
         source: "live",
-        timelineCursor,
+        ...position,
       });
       streamResult = {
         tail: currentTail,
@@ -2000,8 +2017,10 @@ export function processAgentStreamEvent(
       event,
       timestamp,
       source: "live",
-      timelineCursor,
+      ...position,
       contiguousFromSeq: currentCursor?.startSeq,
+      isSeqLoaded: (anchorSeq) =>
+        currentCursor?.epoch !== epoch || isSeqLoaded(currentCursor, anchorSeq),
     });
   }
   const { tail, head, changedTail, changedHead } = streamResult;
@@ -2059,6 +2078,7 @@ export function processAgentStreamEvents(
     const result = processAgentStreamEvent({
       event: reducerEvent.event,
       seq: reducerEvent.seq,
+      seqStart: reducerEvent.seqStart,
       epoch: reducerEvent.epoch,
       currentTail: tail,
       currentHead: head,
