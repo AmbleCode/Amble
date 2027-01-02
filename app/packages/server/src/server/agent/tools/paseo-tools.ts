@@ -4943,7 +4943,10 @@ function createToolCatalog(
       return {
         content: [],
         structuredContent: ensureValidJson({
-          script: await workspaceScripts.launch({ workspaceId, scriptName }),
+          script: await workspaceScripts.launch({
+            workspaceId,
+            scriptName,
+          }),
         }),
       };
     },
