@@ -9,6 +9,8 @@ const runtime = vi.hoisted(() => ({ listAgentTimelinePrompts: vi.fn() }));
 vi.mock("@/constants/platform", () => ({ isWeb: true }));
 vi.mock("@/runtime/host-runtime", () => ({
   getHostRuntimeStore: () => ({ getClient: () => runtime }),
+  useHostRuntimeClient: () => runtime,
+  useHostRuntimeIsConnected: () => true,
 }));
 
 let root: Root | undefined;
