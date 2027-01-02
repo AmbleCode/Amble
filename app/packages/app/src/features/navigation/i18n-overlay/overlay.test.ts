@@ -245,7 +245,7 @@ const PRE_OVERLAY_HASH: Record<string, string> = {
   "pt-BR": "ad8bb35192aab7cb890c9fcd27b940f45e7e645c714a00c7fc2344ab9e0f26a7",
   ru: "2d8495b7aa7453de92fd0d27bb42a0c10702a829bf8bae70dcdd7266bdc8ee50",
   "zh-CN": "c47de1e288fd164a44a826f3c73a92bcab2001f010ea5583ac136ff8a8a8e579",
-  uk: "431487bad87f66dc27215c7ebbd8176ce1368a0c22f65ecfa36118a28b6e25dd",
+  uk: "7d7df4bc8c3e8248e9ccedd4b7bfe8c4bec8a286dc0159fe64e55aae6af2015e",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
