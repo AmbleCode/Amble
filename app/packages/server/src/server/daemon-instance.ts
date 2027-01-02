@@ -292,7 +292,8 @@ export async function waitForDaemonInstanceExit(
         "DAEMON_REPLACED",
         "The captured daemon instance was replaced.",
       );
-    if (!isPidLockOwnerRunning(instance)) return { action: "stopped", pid: instance.pid };
+    if (getPidLockOwnerState(instance) === "absent")
+      return { action: "stopped", pid: instance.pid };
     if (Date.now() >= deadline)
       throw new DaemonInstanceError("STOP_NOT_CONFIRMED", "The captured daemon has not exited.");
     await delay(100, undefined, { signal: options.signal });

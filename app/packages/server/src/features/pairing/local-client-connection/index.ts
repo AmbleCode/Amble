@@ -1,11 +1,11 @@
-import { getPidLockInfo, isPidLockOwnerRunning } from "../../../server/pid-lock.js";
+import { getPidLockInfo, getPidLockOwnerState } from "../../../server/pid-lock.js";
 
 export { resolvePaseoHome } from "../../../server/paseo-home.js";
 
 /** Read-only integration entry; starts no processes and preserves existing PID ownership. */
 export async function readDaemonInstance(home: string) {
   const lock = await getPidLockInfo(home);
-  return lock && isPidLockOwnerRunning(lock) ? lock : null;
+  return lock && getPidLockOwnerState(lock) !== "absent" ? lock : null;
 }
 
 /**

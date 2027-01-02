@@ -132,7 +132,7 @@ export function withWorkerOwnerEndpointSync(
     !record ||
     record.supervisorPid !== lock.pid ||
     record.serverId !== lock.serverId ||
-    !isStampedProcessRunning(record)
+    getStampedProcessState(record) === "absent"
   ) {
     return lock;
   }

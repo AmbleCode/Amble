@@ -396,6 +396,7 @@ import { z } from "zod";
 
 import {
   createDaemonListeners,
+  parseListenString,
   parseMainListenTarget,
   formatListenTarget,
   type ListenTarget,

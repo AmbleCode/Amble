@@ -48,15 +48,14 @@ it("keeps native-only Markdown props off the web DOM without React console error
   });
   expect(container.querySelector(".enrm-text")?.textContent).toBe("hello");
 
+  // Native-only handlers the library's types leave out; the web build must still drop them.
+  const nativeOnly: object = {
+    onImageContextMenu: noop,
+    onLinkContextMenu: noop,
+    onLinkHover: noop,
+  };
   flushSync(() => {
-    root.render(
-      <EnrichedMarkdownText
-        markdown="hello"
-        onImageContextMenu={noop}
-        onLinkContextMenu={noop}
-        onLinkHover={noop}
-      />,
-    );
+    root.render(<EnrichedMarkdownText markdown="hello" {...nativeOnly} />);
   });
   expect(container.querySelector(".enrm-text")?.textContent).toBe("hello");
 

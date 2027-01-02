@@ -760,11 +760,11 @@ function AppContainerLifetime({
 }) {
   return (
     <ComposerEditingSessionsProvider>
-        <MobileNavigationInsetScope enabled={navigationOwnsBottomInset}>
-          <MobileGestureWrapper chromeEnabled={sidebarGesturesEnabled}>
-            {children}
-          </MobileGestureWrapper>
-        </MobileNavigationInsetScope>
+      <MobileNavigationInsetScope enabled={navigationOwnsBottomInset}>
+        <MobileGestureWrapper chromeEnabled={sidebarGesturesEnabled}>
+          {children}
+        </MobileGestureWrapper>
+      </MobileNavigationInsetScope>
     </ComposerEditingSessionsProvider>
   );
 }

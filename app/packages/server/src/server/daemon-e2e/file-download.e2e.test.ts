@@ -151,6 +151,7 @@ describe("daemon E2E", () => {
               fileSize,
             );
             await expectFileDescriptorsClosed(filePath);
+          }
         } finally {
           removeTempDirSync(directory);
         }
