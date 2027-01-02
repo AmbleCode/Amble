@@ -110,7 +110,7 @@ describe("elevated device handshake", () => {
     });
     expect(result.status).toBe("ready");
     expect(shown).toBe(await enrollmentCodeFor(await store.getPublicKey(), service.serviceKey));
-    expect(shown).toMatch(/^[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}$/);
+    expect(shown).toMatch(/^[0-9A-Z]{4}(-[0-9A-Z]{4}){5}$/);
     expect(await pins.get("pc")).toEqual(service.serviceKey);
     expect(service.inbox.map((f) => f.type)).toEqual(["hello-device", "device-proof"]);
 
@@ -132,7 +132,7 @@ describe("elevated device handshake", () => {
     expect(result.code).toBe(
       await enrollmentCodeFor(await store.getPublicKey(), result.serviceKey),
     );
-    expect(result.code).toMatch(/^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){2}$/);
+    expect(result.code).toMatch(/^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){5}$/);
     expect(service.inbox.map((f) => f.type)).toEqual(["hello-device"]);
   });
 

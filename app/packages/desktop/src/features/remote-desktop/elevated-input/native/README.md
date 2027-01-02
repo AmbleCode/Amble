@@ -56,7 +56,10 @@ not used here.
 Administrators only. The service refuses to start if the directory (or `AmbleCode`) is not owned by
 SYSTEM or Administrators, is a reparse point, or the executable is not under Program Files.
 `service-key.txt` holds the identity scalar, `grants.txt` the levels, `pending.txt` recent requests;
-each is written to a temporary file with the same protected DACL and swapped in. The Amble daemon,
+each is written to a temporary file with the same protected DACL and swapped in. A standard user
+can create `AmbleCode` under `%ProgramData%` before setup ever runs. Setup, run by an
+administrator, renames such a folder to `<name>.untrusted-<number>` and makes its own; removal
+leaves it alone and still removes the program. The Amble daemon,
 running as the signed-in user, can read and write none of them.
 
 ## Injection

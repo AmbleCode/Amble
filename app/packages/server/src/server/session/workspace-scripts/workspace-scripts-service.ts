@@ -35,6 +35,8 @@ import { deriveProjectServiceSlug, deriveProjectSlug } from "../../workspace-git
 import type { ServiceProxySubsystem } from "../../service-proxy.js";
 import type { PaseoServicePortAllocation } from "@getpaseo/protocol/paseo-config-schema";
 import { getScriptConfigs, isServiceScript } from "../../../utils/worktree.js";
+import { commandRunHook } from "../../command-run-hook.js";
+import type { PluginLifecycle } from "../../plugins/lifecycle/index.js";
 
 type WorkspaceScriptsPayload = WorkspaceDescriptorPayload["scripts"];
 
@@ -60,11 +62,7 @@ export interface WorkspaceScriptsService {
     scriptName: string;
     executionId: string;
   }): Promise<WorkspaceScriptExecutionDetail>;
-  launch(input: {
-    workspaceId: string;
-    scriptName: string;
-    requireService?: boolean;
-  }): Promise<WorkspaceScriptPayload>;
+  launch(input: LaunchWorkspaceScriptInput): Promise<WorkspaceScriptPayload>;
   stop(input: {
     workspaceId: string;
     scriptName: string;
@@ -75,6 +73,13 @@ export interface WorkspaceScriptsService {
   openTunnel(input: OpenWorkspaceScriptTunnelInput): Promise<WorkspaceScriptPayload>;
   closeTunnel(input: { workspaceId: string; scriptName: string }): Promise<WorkspaceScriptPayload>;
   start(request: StartWorkspaceScriptRequest, options?: { requireService: boolean }): Promise<void>;
+}
+
+export interface LaunchWorkspaceScriptInput {
+  workspaceId: string;
+  scriptName: string;
+  /** Refuse anything that is not a configured service. */
+  requireService?: boolean;
 }
 
 export interface OpenWorkspaceScriptTunnelInput {
@@ -100,6 +105,8 @@ export function createWorkspaceScriptsService(deps: {
     | ((workspaceId: string, scriptName: string) => ScriptHealthState | null)
     | null;
   getGlobalServicePorts: () => Promise<PaseoServicePortAllocation | undefined>;
+  /** Plugins' lifecycle, for `command.run.before` on service port scripts. */
+  lifecycle: Pick<PluginLifecycle, "before"> | null;
   logger: pino.Logger;
   emit: (message: SessionOutboundMessage) => void;
   // Script status is daemon state, so it reaches every client, not only the requester.
@@ -128,6 +135,7 @@ export function createWorkspaceScriptsService(deps: {
     getDaemonTcpHost,
     resolveScriptHealth,
     getGlobalServicePorts,
+    lifecycle,
     logger,
     emit,
     publishStatusUpdate,
@@ -277,11 +285,7 @@ export function createWorkspaceScriptsService(deps: {
     return buildSnapshot(workspace, project);
   }
 
-  async function launchProcess(input: {
-    workspaceId: string;
-    scriptName: string;
-    requireService?: boolean;
-  }) {
+  async function launchProcess(input: LaunchWorkspaceScriptInput) {
     const available = requireAvailable();
     const bindActorRoute = deps.captureInactivityRoute?.();
     const globalServicePorts = await getGlobalServicePorts();
@@ -304,6 +308,11 @@ export function createWorkspaceScriptsService(deps: {
       tunnelManager,
       projectConfigStore,
       globalServicePorts,
+      prepareCommand: commandRunHook(lifecycle, {
+        workspaceId: workspace.workspaceId,
+        cwd: workspace.cwd,
+        purpose: "port",
+      }),
       logger,
       requireService: input.requireService,
       onLifecycleChanged: () => {
@@ -340,11 +349,7 @@ export function createWorkspaceScriptsService(deps: {
     return { workspace, project, terminalId: result.terminalId };
   }
 
-  async function launch(input: {
-    workspaceId: string;
-    scriptName: string;
-    requireService?: boolean;
-  }): Promise<WorkspaceScriptPayload> {
+  async function launch(input: LaunchWorkspaceScriptInput): Promise<WorkspaceScriptPayload> {
     try {
       const { workspace, project } = await launchProcess(input);
       const script = (await buildSnapshot(workspace, project)).find(

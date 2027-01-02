@@ -395,6 +395,19 @@ describe("elevated input relay", () => {
     expect(service.received).toEqual([]);
   });
 
+  test("revoking the control session also stops what the service sends", async () => {
+    const service = await contractService();
+    const live = new Set(["s1"]);
+    const relay = relayFor(service.path, { isControlSession: (id) => live.has(id) });
+    const v = viewer();
+    await relay.open({ deviceId: "d1", sessionId: "s1", channel: v.channel });
+    await vi.waitFor(() => expect(service.sockets.size).toBe(1));
+    live.delete("s1");
+    for (const socket of service.sockets) socket.write(Uint8Array.of(0, 0, 0, 1, 0));
+    await vi.waitFor(() => expect(v.ended).toEqual(["revoked"]));
+    expect(v.frames).toEqual([]);
+  });
+
   test("closeSession ends that session's relays only", async () => {
     const service = await contractService();
     const relay = relayFor(service.path);

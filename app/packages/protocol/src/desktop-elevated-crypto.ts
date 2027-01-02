@@ -9,8 +9,9 @@
  * - input frames: AES-256-GCM with the 12-byte nonce from `elevatedInputNonce`,
  *   direction and counter authenticated as associated data
  *
- * Nothing here is wired to input. It uses only standard WebCrypto, so a viewer
- * without it cannot take part, which is the intended failure.
+ * Nothing here is wired to input. It uses only standard WebCrypto calls. A viewer
+ * whose engine has no WebCrypto (a phone) supplies the same calls with
+ * `setElevatedSubtle`; without either it cannot take part.
  */
 import {
   acceptElevatedCounter,
@@ -22,8 +23,17 @@ import {
 
 const LABEL = "amble-elevated-input-v1\0key\0";
 const MAX_FRAME = 4096;
+let supplied: SubtleCrypto | null = null;
+/**
+ * For an engine without WebCrypto. The object must answer `importKey`, `verify`,
+ * `digest`, `deriveKey`, `encrypt` and `decrypt` as WebCrypto does for the
+ * algorithms above. Its keys never mix with WebCrypto keys.
+ */
+export function setElevatedSubtle(api: SubtleCrypto | null): void {
+  supplied = api;
+}
 const subtle = () => {
-  const api = globalThis.crypto?.subtle;
+  const api = supplied ?? globalThis.crypto?.subtle;
   if (!api) throw new Error("WebCrypto unavailable");
   return api;
 };
@@ -187,7 +197,10 @@ export async function openElevatedInput(
   }
 }
 
-/** The code both screens show: the first 60 bits of SHA-256 over the two identity keys. */
+/**
+ * The code both screens show: the first 120 bits of SHA-256 over the two identity keys. The
+ * relay is untrusted and may swap the service key, so the code must be too long to collide.
+ */
 export async function enrollmentCodeFor(
   deviceKey: Uint8Array,
   serviceKey: Uint8Array,

@@ -50,9 +50,10 @@ export function elevatedServiceMayInject(
 /**
  * Single actions an approved device may be granted beyond its level's targets.
  * A capability is granted at the computer (raising), saved per device, and only
- * ever meaningful together with a level above `standard`.
+ * ever meaningful together with a level above `standard`. `lock-screen` also
+ * needs the computer's own switch, and works only while Windows is locked.
  */
-export const DESKTOP_PERMISSION_CAPABILITIES = ["secure-attention"] as const;
+export const DESKTOP_PERMISSION_CAPABILITIES = ["secure-attention", "lock-screen"] as const;
 export type DesktopPermissionCapability = (typeof DESKTOP_PERMISSION_CAPABILITIES)[number];
 
 /** Bit for each capability in the READY frame's second byte, in table order. */

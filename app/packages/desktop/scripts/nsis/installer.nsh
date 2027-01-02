@@ -150,6 +150,15 @@ Var /GLOBAL LyreDesktopLinkExisted
       DetailPrint "Virtual display setup failed ($R0); ordinary Amble desktop sharing remains available."
     ${EndIf}
   ${EndIf}
+  ; Lock screen access is set up only from Settings. An update replaces the service's copy
+  ; where that was done, and changes nothing anywhere else.
+  ${If} $installMode == "all"
+  ${AndIf} ${FileExists} "$INSTDIR\resources\native-elevated-input\amble-elevated-input.exe"
+    ExecWait '"$INSTDIR\resources\native-elevated-input\amble-elevated-input.exe" --upgrade' $R0
+    ${If} $R0 != 0
+      DetailPrint "Lock screen access could not be updated ($R0). Set it up again from Settings."
+    ${EndIf}
+  ${EndIf}
 !macroend
 
 !ifndef BUILD_UNINSTALLER
@@ -205,6 +214,17 @@ Var /GLOBAL LyreDesktopLinkExisted
       ${If} $R0 == 0
         ExecShellWait "runas" "$SYSDIR\netsh.exe" 'advfirewall firewall delete rule name="${LYRE_FIREWALL_RULE}"' SW_HIDE
       ${EndIf}
+    ${EndIf}
+  ${EndIf}
+  ; A true uninstall removes the lock screen service.
+  ${If} $installMode == "all"
+  ${AndIfNot} ${isUpdated}
+  ${AndIf} ${FileExists} "$INSTDIR\resources\native-elevated-input\amble-elevated-input.exe"
+    ExecWait '"$INSTDIR\resources\native-elevated-input\amble-elevated-input.exe" --remove-all' $R0
+    ${If} $R0 != 0
+      DetailPrint "Lock screen access removal failed ($R0). Amble remains installed."
+      SetErrorLevel 2
+      Quit
     ${EndIf}
   ${EndIf}
   ; Upgrades preserve the service's configured Windows user. New deployment

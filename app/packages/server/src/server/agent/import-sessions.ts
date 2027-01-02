@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { normalizeImportSessionQuery } from "@getpaseo/plugin/internal/session-search";
 import type { z } from "zod";
 import type { Logger } from "pino";
 import { withoutHostOnlyLabels } from "./reserved-agent-labels.js";
@@ -203,11 +204,6 @@ export async function listImportableProviderSessions(
     filteredAlreadyImportedCount,
     providerErrors: listing.providerErrors,
   };
-}
-
-function normalizeImportSessionQuery(query: string | undefined): string | null {
-  const normalized = query?.trim().toLowerCase();
-  return normalized ? normalized : null;
 }
 
 export async function importProviderSession(

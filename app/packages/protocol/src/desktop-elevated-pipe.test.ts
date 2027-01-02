@@ -127,7 +127,7 @@ describe("elevated pipe codec", () => {
   test("rejects a capabilities byte that is zero, unknown or on standard", () => {
     for (const payload of [
       [1, 0],
-      [1, 2],
+      [1, 4],
       [1, 0x80],
       [0, 1],
       [1, 1, 1],
@@ -177,7 +177,7 @@ describe("elevated pipe codec", () => {
 
   test("rejects empty, unknown and wrong-size frames", () => {
     expect(code(() => new ElevatedPipeDecoder().push(new Uint8Array(5)))).toBe("empty");
-    for (const type of [0, 8, 255])
+    for (const type of [0, 9, 255])
       expect(code(() => new ElevatedPipeDecoder().push(Uint8Array.of(1, 0, 0, 0, type)))).toBe(
         "unknown-type",
       );

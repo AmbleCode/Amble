@@ -2509,6 +2509,12 @@ export const en = {
       relayLabel: "Relay",
       connect: "Connect",
       savedHostLabel: "Saved host",
+      replaceLogin: {
+        title: "Replace saved access?",
+        description:
+          "This link brings its own access for “{{label}}”. Using it replaces the access saved on this device, and you could lose access you have now.",
+        replace: "Replace access",
+      },
       keyChanged: {
         title: "Host identity changed",
         description:

@@ -1323,6 +1323,7 @@ export const OUTBOUND_INVENTORY = [
   "stream.engine.agent-input.request",
   "stream.engine.bitrate.request",
   "stream.engine.clipboard.request",
+  "stream.engine.forget_device",
   "stream.engine.input.lease",
   "stream.engine.input.request",
   "stream.engine.launch.request",

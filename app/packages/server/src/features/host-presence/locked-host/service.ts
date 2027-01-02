@@ -30,6 +30,8 @@ export interface LockedHostServiceDependencies {
   readEnabled: () => boolean;
   /** Only installed macOS hosts support native lock-screen control. */
   readDesktopEnabled?: () => boolean;
+  /** Windows can gain or lose the support while running; absent means it never changes. */
+  desktopSupported?: () => boolean;
   observation: BoundedLockObservation;
 }
 
@@ -57,8 +59,8 @@ export class LockedHostService {
   ownerState(): LockedHostState & { desktopEnabled?: boolean } {
     return {
       ...this.state(),
-      ...(this.dependencies.readDesktopEnabled
-        ? { desktopEnabled: this.dependencies.readDesktopEnabled() }
+      ...(this.supportsDesktop()
+        ? { desktopEnabled: this.dependencies.readDesktopEnabled!() }
         : {}),
     };
   }
@@ -73,10 +75,18 @@ export class LockedHostService {
     return (
       !isRemote ||
       !this.desktopLocked ||
-      (this.dependencies.readDesktopEnabled
-        ? this.allowsLockedDesktopControl()
-        : this.dependencies.readEnabled())
+      (this.supportsDesktop() ? this.allowsLockedDesktopControl() : this.dependencies.readEnabled())
     );
+  }
+
+  /** A lock was reported, whether or not it keeps anything from being shown. */
+  lockObserved(): boolean {
+    return this.desktopLocked;
+  }
+
+  /** A lock was reported and this host cannot show or control its screen while locked. */
+  lockBlocksDesktop(): boolean {
+    return this.desktopLocked && !this.allowsLockedDesktopControl();
   }
 
   allowsRemoteDesktopInput(isRemote: boolean): boolean {
@@ -84,7 +94,14 @@ export class LockedHostService {
   }
 
   allowsLockedDesktopControl(): boolean {
-    return this.dependencies.readDesktopEnabled?.() === true;
+    return this.supportsDesktop() && this.dependencies.readDesktopEnabled!() === true;
+  }
+
+  private supportsDesktop(): boolean {
+    return (
+      this.dependencies.readDesktopEnabled !== undefined &&
+      this.dependencies.desktopSupported?.() !== false
+    );
   }
 
   admitRemotePrompt(isRemote: boolean): LockedHostDecision {

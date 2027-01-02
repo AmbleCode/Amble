@@ -328,6 +328,7 @@ const desktopBridge = {
   // Mirrors features/remote-desktop/elevated-input/ipc.ts; presence only.
   elevatedInput: {
     available: () => ipcRenderer.invoke("lyre:elevated-input:available"),
+    setup: (action: unknown) => ipcRenderer.invoke("lyre:elevated-input:setup", action),
   },
   // Mirrors features/remote-desktop/elevated-input/viewer-ipc.ts; the private key never crosses.
   elevatedViewer: {
