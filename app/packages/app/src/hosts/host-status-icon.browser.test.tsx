@@ -12,10 +12,18 @@ import { HostStatusIcon } from "@/hosts/host-status-icon";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 
-// Vector drawing is stubbed in browser tests, so the test reads which icon was asked for.
-vi.mock("@/hosts/host-icon-glyph", () => ({
-  HostIconGlyph: ({ icon }: { icon?: string }) => <span data-testid="host-glyph">{icon}</span>,
-}));
+// Vector drawing is stubbed in browser tests, so the wrapper also names the icon that was asked for.
+vi.mock("@/hosts/host-icon-glyph", async (importOriginal) => {
+  const { HostIconGlyph: Glyph } = await importOriginal<typeof import("@/hosts/host-icon-glyph")>();
+  return {
+    HostIconGlyph: (props: React.ComponentProps<typeof Glyph>) => (
+      <span data-testid="host-glyph">
+        {props.icon}
+        <Glyph {...props} />
+      </span>
+    ),
+  };
+});
 
 interface Mounted {
   root: Root;

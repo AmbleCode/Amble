@@ -1644,6 +1644,66 @@ describe.each(TIMELINE_CONTRACT_BACKENDS)("provider history over a $name backend
     expect(await timeline.describe(scope)).toMatchObject({ epoch: "e", retirementCount: 0 });
   });
 
+  const codex = (entry: TimelineEntry): TimelineEntry => ({ ...entry, provider: "codex" });
+  const answer = (messageId: string, text: string): TimelineEntry =>
+    codex({ item: { type: "assistant_message", text, messageId } });
+  const completed = (messageId: string) => ({ messageId, status: "completed" as const });
+
+  async function twoPromptsOneReply(between: TimelineEntry[]) {
+    const { timeline } = await owned([
+      codex(submitted("b")),
+      ...between,
+      codex(submitted("c")),
+      answer("answer-c", "C"),
+    ]);
+    await timeline.attachProviderMessageId(scope, "b", "provider-b");
+    await timeline.attachProviderMessageId(scope, "c", "provider-c");
+    const replay = [
+      codex({ item: { ...promptText("provider-b", "b").item } }),
+      answer("answer-b", "B"),
+      codex({ item: { ...promptText("provider-c", "c").item } }),
+      answer("answer-c", "C"),
+    ];
+    return { timeline, replay };
+  }
+
+  const disconnect: TimelineEntry = {
+    item: { type: "notification", level: "warning", message: "Disconnected" },
+  };
+
+  it.each([
+    { label: "adjacent prompts", between: [] },
+    { label: "a disconnect notice", between: [disconnect] },
+  ])(
+    "reports a missing penultimate Codex reply without changing history ($label)",
+    async ({ between }) => {
+      const { timeline, replay } = await twoPromptsOneReply(between);
+      const before = await timeline.readRows(scope);
+
+      const result = await timeline.reconcileProviderHistory(scope, replay, {
+        replies: [completed("answer-b"), completed("answer-c")],
+      });
+
+      expect(result).toMatchObject({ kind: "diverged" });
+      expect(await timeline.readRows(scope)).toEqual(before);
+    },
+  );
+
+  it("needs completed evidence for both replies and an idle session to report one", async () => {
+    const { timeline, replay } = await twoPromptsOneReply([]);
+    const replies = [completed("answer-b"), completed("answer-c")];
+
+    for (const options of [
+      { replies: [completed("answer-c")] },
+      { replies: [completed("answer-b")] },
+      { replies, canRecoverReply: () => false },
+    ]) {
+      expect(await timeline.reconcileProviderHistory(scope, replay, options)).toEqual({
+        kind: "unchanged",
+      });
+    }
+  });
+
   function promptText(messageId: string, text: string): TimelineEntry {
     return { item: { type: "user_message", text, messageId } };
   }

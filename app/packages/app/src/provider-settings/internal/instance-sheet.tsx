@@ -39,7 +39,7 @@ export function useDuplicateForm({
   const { t } = useTranslation();
   const { entries } = useProvidersSnapshot(serverId);
   const { config } = useDaemonConfig(serverId);
-  const { addInstance, addingProviderId } = useProviderConfigActions(serverId);
+  const { addInstance, creating: adding } = useProviderConfigActions(serverId);
   const bases = useMemo(
     () =>
       config
@@ -52,7 +52,7 @@ export function useDuplicateForm({
   const baseIds = useMemo(() => bases.map((entry) => entry.provider), [bases]);
   const { opening, form, state, reopen } = useInstanceForm({
     bases: baseIds,
-    creating: addingProviderId !== null,
+    creating: adding,
     initialBaseId,
   });
   const { baseId, instanceDir, creating, canCreate } = state;

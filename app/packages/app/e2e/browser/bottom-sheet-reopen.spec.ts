@@ -110,9 +110,9 @@ async function openAndCloseModelSelectorTwice(page: Page) {
   await closeBottomSheetWithBackdrop(page);
 }
 
-async function scrollNewTerminalIntoView(page: Page) {
+async function scrollNewTabIntoView(page: Page) {
   await page
-    .getByRole("button", { name: "New terminal", exact: true })
+    .getByRole("button", { name: "New tab", exact: true })
     .evaluate((element) => element.scrollIntoView({ block: "start" }));
 }
 
@@ -126,7 +126,7 @@ test.describe("mobile bottom sheet reopen", () => {
 
       await test.step("scrolling a sheet control into view does not shift the sheet over its backdrop", async () => {
         await openTabSwitcher(page);
-        await scrollNewTerminalIntoView(page);
+        await scrollNewTabIntoView(page);
         await closeBottomSheetWithBackdrop(page);
       });
 

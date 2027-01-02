@@ -13,7 +13,8 @@ import type { MockAgentWorkspace } from "../support/helpers/mock-agent";
 import { seedWorkspace } from "../support/helpers/seed-client";
 import { parseWsJsonFrame } from "../support/helpers/ws-frames";
 import {
-  expectFoldedTurnAtReadingPosition,
+  expectFoldedTurnKeepsReadingPosition,
+  readReadingPosition,
   expectOldestLoadedTurnPartial,
   holdOlderHistoryPages,
   openAgentTimeline,
@@ -176,8 +177,10 @@ test("keeps the reader on the turn that folds when an older item page completes 
     await history.expectRequestedPages(1);
     const partialTurnPrompt = await expectOldestLoadedTurnPartial(page, prompts);
 
+    const reading = await readReadingPosition(page);
+
     history.releasePage(1);
-    await expectFoldedTurnAtReadingPosition(page, partialTurnPrompt);
+    await expectFoldedTurnKeepsReadingPosition(page, partialTurnPrompt, reading);
     await history.expectSettledWithRequestedPages(1);
   } finally {
     await published.close();
