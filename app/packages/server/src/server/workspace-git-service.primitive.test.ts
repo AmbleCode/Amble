@@ -486,7 +486,9 @@ describe("WorkspaceGitServiceImpl primitive refresh entrypoint", () => {
       },
     });
 
-    await expect(service.getCheckout(REPO_CWD, { spawnSignal: controller.signal })).rejects.toBe(reason);
+    await expect(service.getCheckout(REPO_CWD, { spawnSignal: controller.signal })).rejects.toBe(
+      reason,
+    );
 
     expect(commandOutcome).toBe(reason);
     service.dispose();
@@ -506,7 +508,9 @@ describe("WorkspaceGitServiceImpl primitive refresh entrypoint", () => {
     await service.getSnapshot(REPO_CWD, { includeForge: false });
     const readsBefore = getCheckoutSnapshotFacts.mock.calls.length;
 
-    await expect(service.getCheckout(REPO_CWD, { spawnSignal: controller.signal })).rejects.toBe(reason);
+    await expect(service.getCheckout(REPO_CWD, { spawnSignal: controller.signal })).rejects.toBe(
+      reason,
+    );
 
     expect(getCheckoutSnapshotFacts).toHaveBeenCalledTimes(readsBefore);
 
