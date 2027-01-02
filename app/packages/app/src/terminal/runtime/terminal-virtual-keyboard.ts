@@ -137,7 +137,7 @@ export function resolveTerminalKeyBarRows(input: {
   } else {
     // "/" sits before the keyboard toggle and More ends the second row, so the
     // arrows keep their inverted T.
-    const [top, bottom] = base;
+    const [top, bottom] = TERMINAL_VIRTUAL_KEYBOARD_ROWS;
     rows = [
       [...top.slice(0, -1), SLASH, ...top.slice(-1)],
       [...bottom, MORE],
