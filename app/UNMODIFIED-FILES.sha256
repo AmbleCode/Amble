@@ -224,7 +224,6 @@ c1357c0ecedec65bb85ca157c9f00e22e27227d6b01a0401c6806c678743694c  app/packages/a
 cd5bcf8869f0747292f98a9aa5b7572abece6ce087ae73a941c6bd5dfc2ff54f  app/packages/app/e2e/support/fixtures/recording.wav
 60f53cf9346e77b3329dc960cdf2e04d6080d36e6d838f4911e3aff01799bd94  app/packages/app/e2e/support/fixtures/recording.webm
 77a795436c566f1e637cb3f88f2394e7960f5ed21197c39814b779a837502215  app/packages/app/e2e/support/helpers/acp-streaming-markdown.ts
-ace40560e36865aa956f90279fe1a62886903612d08aad9815bf5ee1333a4625  app/packages/app/e2e/support/helpers/agent-stream.ts
 711c1423f3e2ba4f378f1236ef0d65b15fd622ed83f909201492c18766cfa4f3  app/packages/app/e2e/support/helpers/background-agents.ts
 10f1d49deda785c695082f6707c61ca30281f66b90d1db51ad2edc2b69f21ce6  app/packages/app/e2e/support/helpers/branch-switcher.ts
 08e0678f4d169616d1575d476462a8fb79290997e461dbcb7c5ff31430c38c07  app/packages/app/e2e/support/helpers/claude-workflow.ts
@@ -235,7 +234,6 @@ ace40560e36865aa956f90279fe1a62886903612d08aad9815bf5ee1333a4625  app/packages/a
 69073f5d3aeefdf9c8b916aea06fdbcf51622eb4882eb3c099b72760a0539d78  app/packages/app/e2e/support/helpers/daemon-lifecycle.ts
 c6fb4d4d593ecb63c0c76108ec057ab8cbe7f8d55fae865793b9af6d2ddf3077  app/packages/app/e2e/support/helpers/daemon-registry.ts
 a8548046f46fb000749b7db3fadff94b9e97897bfa54ca2bdb72150f33c7c48a  app/packages/app/e2e/support/helpers/file-callouts.ts
-f0eae584c68eca1586dcbf367d5a7b9ee37be78ce716c4d95f322462ce75ead4  app/packages/app/e2e/support/helpers/mock-agent.ts
 d4ef4197fd20ee6ef290f680c84ee59af89698f8d15096c5cedd2d0b39400ada  app/packages/app/e2e/support/helpers/new-workspace-navigation.ts
 6c1f469e211da7d7533a2dd18bbdd1eb7b820257607bfccd6448917a4a768e01  app/packages/app/e2e/support/helpers/no-truncation.ts
 d7a24828bb064a8d210a2b68cce009ddcecabfc058ff7ce6406b0c207f7b9239  app/packages/app/e2e/support/helpers/node-ws-factory.ts
@@ -1606,12 +1604,9 @@ e68e8b76f303650ca6543ea9d9b9ab13eb00037fdce348833392b374b01c66be  app/packages/a
 22a9f1d521a1cd8d51bd28c634ff87fd672e8e9aefc53157883fc98c89536238  app/packages/app/src/terminal/runtime/terminal-virtual-keyboard.ts
 916c86dfb8fdf4576d1992cf2bcbd7c4c4c5b4499ae316a4050d43210b6f2b5f  app/packages/app/src/test-utils/deferred.ts
 0e97ac0c038611e7b6d2ad640d594e5726191919db0359a09f987dc08b29d213  app/packages/app/src/test/window-local-storage.ts
-b5f97bd5b5c7d4dc8d418f953227330606aef01c3282dfb8fcfd149c8c3cc110  app/packages/app/src/timeline/fetch-agent-timeline-once.test.ts
-32bea9919fb182d175e84e221c834a52c6d5bb8547251d22539088d207463328  app/packages/app/src/timeline/fetch-agent-timeline-once.ts
 fe01d36179da4b0f2eeb534b186573b0dc5944504c74004fa1c1428126ee8000  app/packages/app/src/timeline/timeline-fetch-policy.ts
 a0531abe22976dc1879a4894a4e78239b9ef2020dacd9db383fa8e939fabec29  app/packages/app/src/timeline/timeline-replacement.test.ts
 660b0e7f17df9a9ea3e9aab60248cde1c972ca6c1731a85ccd5c8f62f75046d3  app/packages/app/src/timeline/timeline-replacement.ts
-1b628153222b86bde1e6621999bd1ef611b70fb11f9fab2a36233f7fb81bd8f9  app/packages/app/src/timeline/timeline-sync-plan.test.ts
 ea0c842dbf973ffdcc8e87745f133e342ab2fd1d6311e7baf729af424a471abc  app/packages/app/src/tool-calls/detail-level/overview/label.ts
 e4ea5430c1fc68be8dd53c445612f1747e7450462605886b7ca88afc5cd8522e  app/packages/app/src/tool-calls/detail-level/overview/model.ts
 507a00bc3d6e07b1de4a538fe4bcd6bd36ab8513e7e7e4a4503384ae5a58302f  app/packages/app/src/tool-calls/detail-level/projection.ts
@@ -1641,7 +1636,6 @@ dbe7f149d1fa601c6eccafe4ca22f320620b69c35d29f804c52695d6db51f535  app/packages/a
 cb8775bcff02ff8ef25282d36efadea2f5cbb618ba5599bc7839c73f47f26688  app/packages/app/src/utils/agent-directory-sync.ts
 c10b89bbaa459e8a44b84e6676c4fca9f982728a1a403cc4e325f747cff0088c  app/packages/app/src/utils/agent-directory-update-policy.ts
 483d12e902cee23dd8d70daf367b13e6ebe475eaedd118cf7b8a89a657eb29c5  app/packages/app/src/utils/agent-grouping.test.ts
-a4fe27bd1462890f8f0985a25a9d0470a1e0770a21335d6ed237b2fcdba8ab45  app/packages/app/src/utils/agent-initialization.ts
 66c91d56bb6c0ecf853b5e4956cc213cbbf5d623f9cdc89e850dbd057ecc198e  app/packages/app/src/utils/agent-snapshots.test.ts
 4ccbfccff2f939025c4b54003b35a372c76cc6f9ab8fefc2fe1ce0921485c0f9  app/packages/app/src/utils/agent-working-directory-suggestions.test.ts
 9ee0ffd2d086e9a891755e1e57fe7dd8993c98aee3010d1e1a6c168b8e3884e8  app/packages/app/src/utils/app-visibility.test.ts

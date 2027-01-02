@@ -9,7 +9,6 @@ import {
 import {
   createViewedTimelineSync,
   FRESHNESS_CHECK_QUIET_MS,
-  type TimelineResponsePayload,
   type TimelineFetchOptions,
   type TimelineSettledOutcome,
   type ViewedTimelineStatus,

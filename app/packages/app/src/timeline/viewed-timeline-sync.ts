@@ -175,8 +175,6 @@ class TimelineReplicaOwner implements TimelineReplica {
     this.restore(agentId, stored);
   }
 
-  }
-
   timelineUpdated(agentId: string): void {
     const session = useSessionStore.getState().sessions[this.serverId];
     const timeline = selectAgentTimelineState(session, agentId);
@@ -1042,8 +1040,7 @@ export function createViewedTimelineSync(ports: ViewedTimelineSyncPorts): Viewed
     canCatchUp(agentId) &&
     catchUps.get(agentId)?.status === "complete" &&
     !pendingCatchUps.has(agentId) &&
-    !freshnessChecks.has(agentId) &&
-    !owesReadAgain(agentId);
+    !freshnessChecks.has(agentId);
 
   const notifyListeners = () => {
     for (const listener of listeners) listener();
@@ -1148,6 +1145,28 @@ export function createViewedTimelineSync(ports: ViewedTimelineSyncPorts): Viewed
     if (!stillOwed) setVisibilityCatchUpReady(agentId);
   };
 
+  const failCatchUp = (
+    agentId: string,
+    generation: number,
+    request: CatchUpRequest,
+    error: unknown,
+  ): void => {
+    if (catchUps.get(agentId)?.generation !== generation) return;
+    // The parked follow-up belongs to the failed attempt. A retry owns the next request.
+    pendingCatchUps.delete(agentId);
+    catchUps.set(agentId, { generation, status: "error", request });
+    ports.reportError(error);
+    const rowsWait = ports.flushStreamAgent(agentId);
+    // Waiting rows show only after a read succeeds, so one failure is not the user's to fix. A
+    // read that failed with its connection is left to the reconnect, which reads again.
+    if (rowsWait && !automaticRetries.has(agentId) && !isDaemonConnectionLostError(error)) {
+      automaticRetries.add(agentId);
+      retryFailedCatchUp(agentId);
+      return;
+    }
+    setVisibilityCatchUpError([agentId], error);
+  };
+
   const fetchUntilCurrent = async (
     agentId: string,
     generation: number,
@@ -1205,21 +1224,7 @@ export function createViewedTimelineSync(ports: ViewedTimelineSyncPorts): Viewed
       }
       completeCatchUp(agentId, generation, isGapRead);
     } catch (error) {
-      if (catchUps.get(agentId)?.generation === generation) {
-        // The parked follow-up belongs to the failed attempt. A retry owns the next request.
-        pendingCatchUps.delete(agentId);
-        catchUps.set(agentId, { generation, status: "error", request });
-        ports.reportError(error);
-        const rowsWait = ports.flushStreamAgent(agentId);
-        // Waiting rows show only after a read succeeds, so one failure is not the user's to fix. A
-        // read that failed with its connection is left to the reconnect, which reads again.
-        if (rowsWait && !automaticRetries.has(agentId) && !isDaemonConnectionLostError(error)) {
-          automaticRetries.add(agentId);
-          retryFailedCatchUp(agentId);
-          return;
-        }
-        setVisibilityCatchUpError([agentId], error);
-      }
+      failCatchUp(agentId, generation, request, error);
     }
   };
 

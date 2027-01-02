@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { test } from "../support/fixtures";
 import { installDaemonWebSocketGate } from "../support/helpers/daemon-websocket-gate";
+import { openAgentChat } from "../support/helpers/mock-agent";
 import {
   expectTimelinePresentationUnchanged,
   expectTimelinePromptNotMounted,
@@ -23,6 +24,8 @@ import {
   hideTabAndReturn,
   rememberTimelineRequestCounts,
   releaseHeldCatchUp,
+  reloadFromSavedCopy,
+  reloadWithLiveRowsFirst,
   restoreUnchangedViewedTimeline,
   restoreViewedTimelineHoldingCatchUp,
   restoreViewedTimelineWithHeldResponse,
@@ -36,6 +39,7 @@ import {
   reopenAppWatchingForUpdatingToast,
   watchColdAndReloadLoadingSurfaces,
   watchForUpdatingToast,
+  watchReplyStart,
 } from "../support/helpers/timeline-resume";
 import { waitForDisplayOnlyTimelineCache } from "../support/helpers/replica-cache-storage";
 
@@ -175,6 +179,28 @@ test.describe("Agent timeline resume", () => {
       await expectPromptAndWholeReply(page, agent, reply);
 
       await page.reload();
+      await expectPromptAndWholeReply(page, agent, reply);
+    } finally {
+      gate.restore();
+      await agent.cleanup();
+    }
+  });
+
+  test("a chat reloaded mid-reply keeps the whole reply on screen and in its saved copy", async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    const gate = await installDaemonWebSocketGate(page);
+    const agent = await seedStreamingReplyAgent();
+    try {
+      await openAgentChat(page, agent);
+      await expectEmptyChatSynced(page, gate);
+      await watchReplyStart(page, agent);
+      await reloadWithLiveRowsFirst(page, gate, agent);
+      const reply = await stopStreamingReply(agent);
+      await expectPromptAndWholeReply(page, agent, reply);
+
+      await reloadFromSavedCopy(page, gate, agent, reply);
       await expectPromptAndWholeReply(page, agent, reply);
     } finally {
       gate.restore();

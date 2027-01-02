@@ -284,7 +284,6 @@ function SessionProviderInternal({ children, serverId, client }: SessionProvider
           },
         })
       : null;
-    const setAgentInitializing = createSetAgentInitializing(serverId, setInitializingAgents);
     const onStream = (message: SessionOutboundMessage) => {
       if (message.type !== "agent_stream") return;
       const { agentId, event, timestamp, seq, seqStart, epoch } = message.payload;

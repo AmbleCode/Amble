@@ -43,13 +43,7 @@ export type Start =
 /** Live rows reach the chat through a short queue: one at a time, or as one batch. */
 export type Batching = "one by one" | "batched";
 
-export type Move =
-  | "next event"
-  | "subscribe check"
-  | "subscribe answer"
-  | "page read"
-  | "page"
-  | "paint";
+export type Move = "next event" | "subscribe check" | "subscribe answer" | "page read" | "page";
 
 export type Choose = (moves: Move[]) => Move;
 
@@ -163,12 +157,9 @@ class Run {
   }
 
   /**
-   * Everything that can happen next. Once no event is left, order no longer changes anything. A
-   * scheduled paint comes first: all it does is let the app ask for its next page, and the answer
-   * to that page can already come at any later moment.
+   * Everything that can happen next. Once no event is left, order no longer changes anything.
    */
   moves(): Move[] {
-    if (this.app.awaitsPaint) return ["paint"];
     const answers = this.answers();
     if (this.eventCount === this.daemon.events.length) return answers.slice(0, 1);
     return ["next event", ...answers];
@@ -192,10 +183,6 @@ class Run {
         break;
       case "page":
         this.deliverPage();
-        break;
-      case "paint":
-        this.app.paint();
-        this.steps.push("The screen shows the first page.");
         break;
     }
     await appReacts();
@@ -233,7 +220,6 @@ class Run {
     else if (this.app.pageRequest) {
       answers.push(this.conditions.rowsOvertakePages ? "page read" : "page");
     }
-    if (this.app.awaitsPaint) answers.push("paint");
     return answers;
   }
 

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { selectAgentTimelineState, useSessionStore } from "@/stores/session-store";
 
 export type SetAgentInitializing = (agentId: string, initializing: boolean) => void;

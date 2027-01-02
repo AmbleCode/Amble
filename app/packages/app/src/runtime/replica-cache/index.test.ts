@@ -1307,7 +1307,10 @@ describe("ReplicaCache", () => {
     const row = requireTimelineRow(storage);
     const { version, ...unversioned } = JSON.parse(row.payload) as Record<string, unknown>;
     expect(version).toBeDefined();
-    storage.replace({ ...row, payload: JSON.stringify(unversioned) });
+    storage.rows.set(`${SERVER_ID}:timeline:agent-1`, {
+      ...row,
+      payload: JSON.stringify(unversioned),
+    });
     const otherRows = () => [...storage.rows.values()].filter(({ kind }) => kind !== "timeline");
     const before = otherRows();
 

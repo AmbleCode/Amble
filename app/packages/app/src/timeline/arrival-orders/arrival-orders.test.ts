@@ -11,7 +11,7 @@ const devices: Device[] = ["browser", "phone"];
 // One test runs thousands of orders: seconds of work, more on a loaded runner.
 const TIMEOUT_MS = 120_000;
 
-// The simulation decides when queued rows apply and when the screen paints. A real timer would
+// The simulation decides when queued rows apply. A real timer would
 // add its own moment on a slow run, such as the 48ms live-row flush.
 beforeAll(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });

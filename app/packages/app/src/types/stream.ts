@@ -2809,6 +2809,24 @@ function isRowMounted(items: readonly StreamItem[], { epoch, anchorSeq }: Timeli
 }
 
 /**
+ * The page that holds an unloaded row brings its current version. Shown now, the update would read
+ * as new work at the end of the chat.
+ */
+function updatesUnloadedRow(
+  position: StreamEventPosition,
+  mounted: [tail: StreamItem[], head: StreamItem[]],
+  isSeqLoaded: ((seq: number) => boolean) | undefined,
+): boolean {
+  if (!position.anchored) return false;
+  const { anchorSeq, seq } = position.timelineCursor;
+  return (
+    anchorSeq < seq &&
+    isSeqLoaded?.(anchorSeq) === false &&
+    !isRowMounted(mounted.flat(), position.timelineCursor)
+  );
+}
+
+/**
  * Apply a stream event using head/tail model.
  *
  * - Tail: committed history (rarely changes during streaming)
@@ -2838,14 +2856,7 @@ export function applyStreamEvent(
     ? { timelineCursor: params.timelineCursor, anchored: true }
     : { timelineCursor };
   const options: StreamUpdateOptions = { source, ...position };
-  // The page that holds an unloaded row brings its current version. Shown now, the update would
-  // read as new work at the end of the chat.
-  if (
-    position.anchored &&
-    position.timelineCursor.anchorSeq < position.timelineCursor.seq &&
-    params.isSeqLoaded?.(position.timelineCursor.anchorSeq) === false &&
-    !isRowMounted([...tail, ...head], position.timelineCursor)
-  ) {
+  if (updatesUnloadedRow(position, [tail, head], params.isSeqLoaded)) {
     return { tail, head, changedTail: false, changedHead: false };
   }
   const canonicalUserResult = applyCanonicalUserMessageEvent({

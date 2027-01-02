@@ -6,7 +6,6 @@ import {
   type ViewedTimelineOwnerPorts,
 } from "@/timeline/viewed-timeline-sync";
 import type { TurnLivenessTransition } from "@/timeline/turn-liveness";
-import { afterPaintScheduler } from "@/utils/after-paint-scheduler";
 
 interface TestTimelineOwnerOptions extends Partial<ViewedTimelineOwnerPorts> {
   serverId: string;
@@ -19,7 +18,6 @@ export function createTestTimelineOwner({
   serverId,
   storage,
   applyTurnLiveness = () => undefined,
-  afterPaint = afterPaintScheduler,
   canCheckFreshness = () => false,
   observe = () => ({ ready: Promise.resolve(), release: async () => undefined }),
   fetchPage = async () => ({ hasNewer: false, endCursor: null, outcome: "applied" }),
@@ -32,7 +30,6 @@ export function createTestTimelineOwner({
     replaceDemandedAgentIds: () => undefined,
     applyTurnLiveness,
     ports: {
-      afterPaint,
       canCheckFreshness,
       observe,
       fetchPage,

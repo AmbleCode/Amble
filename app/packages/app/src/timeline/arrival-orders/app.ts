@@ -1,7 +1,6 @@
 import { type DirectoryCheckpointStorage, DirectorySync } from "@/runtime/directory-sync";
 import type { CachedTimeline } from "@/runtime/replica-cache";
 import { selectAgentTimelineState, useSessionStore } from "@/stores/session-store";
-import { createManualAfterPaintScheduler } from "@/test/after-paint";
 import type { StreamItem } from "@/types/stream";
 import { getInitDeferred, getInitKey } from "@/utils/agent-initialization";
 import { normalizeAgentSnapshot } from "@/utils/agent-snapshots";
@@ -66,11 +65,10 @@ let launches = 0;
 /**
  * The app with one chat open: the real session store, chat cache owner, sync and agent directory,
  * wired the way `session-context.tsx` and `host-runtime.ts` wire them. Its three outside worlds
- * (the socket, the disk and the screen) are held here for the simulation to move.
+ * (the socket and the disk) are held here for the simulation to move.
  */
 export class SimulatedApp {
   private readonly serverId = `simulated-host-${(launches += 1)}`;
-  private readonly paints = createManualAfterPaintScheduler();
   private readonly directory: DirectorySync;
   private readonly owner: ViewedTimelineOwner;
   private readonly errors: unknown[] = [];
@@ -119,14 +117,6 @@ export class SimulatedApp {
 
   get pageRequest(): PageRequest | null {
     return this.pages[0] ?? null;
-  }
-
-  get awaitsPaint(): boolean {
-    return this.paints.scheduledCount() > 0;
-  }
-
-  paint(): void {
-    this.paints.run();
   }
 
   receive({ agentId, event, seq, epoch, timestamp }: LiveMessage): void {
@@ -219,7 +209,6 @@ export class SimulatedApp {
       applyTurnLiveness: (agentId, transitions) =>
         directory.applyAgentTurnLiveness(agentId, transitions),
       ports: {
-        afterPaint: this.paints,
         canCheckFreshness: () => true,
         observe: (agentIds, cursors) => this.subscribe(agentIds, cursors),
         fetchPage: async (_agentId, request, options) => {
