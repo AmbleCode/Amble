@@ -523,7 +523,13 @@ test.describe("Composer queue", () => {
   }) => {
     const workspace = await seedWorkspace({ repoPrefix: "queue-reading-" });
     try {
-      const agent = await createSettledMockAgent(workspace, "Queue reading position");
+      // The turn must outlast queueing and cancelling, or the queued message is sent instead.
+      const agent = await createSettledMockAgent(
+        workspace,
+        "Queue reading position",
+        undefined,
+        "one-minute-stream",
+      );
       await appendSettledTimelineTurns(workspace.client, agent, 10);
       await openAgentRoute(page, { workspaceId: agent.workspaceId, agentId: agent.id });
       await expectChatLoaded(page);
