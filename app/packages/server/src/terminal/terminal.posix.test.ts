@@ -174,26 +174,6 @@ process.stdin.on("data", (chunk) => {
 process.stdout.write(query);
 `;
 
-const OSC11_HELPER_SCRIPT = `process.stdin.setRawMode(true);
-process.stdin.resume();
-let buf = "";
-const timer = setTimeout(() => {
-  process.stdout.write("OSC11_TIMEOUT\\n");
-  process.exit(2);
-}, 2500);
-process.stdin.on("data", (chunk) => {
-  buf += chunk.toString("binary");
-  const match = buf.match(/\\x1b\\]11;rgb:[0-9a-f/]+\\x1b\\\\/);
-  if (!match) {
-    return;
-  }
-  clearTimeout(timer);
-  process.stdout.write("OSC11_OK:" + match[0].replace(/\\x1b/g, "ESC") + "\\n");
-  process.exit(0);
-});
-process.stdout.write("\\x1b]11;?\\x07");
-`;
-
 function writeDaHelper(prefix: string): string {
   const dir = createTempDirSync(prefix, { cleanup: "manual" });
   temporaryDirs.push(dir);
