@@ -1176,7 +1176,7 @@ setTimeout(() => process.exit(2), 5000);
         defaultColors: { foreground: "#1a1a1e", background: "#ffffff", cursor: "#1a1a1e" },
       });
       await runAtPrompt(session, `${process.execPath} ${oscHelper} 11`);
-      await waitForOutputLine(session, "OSC_COLOR_OK:11:ESC]11;rgb:ffff/ffff/ffff");
+      await waitForOutputLine(session, "OSC_COLOR_OK:11:ESC]11;rgb:ffff/ffff/ffffESC\\");
     });
 
     it("reports the terminal creation palette for OSC 10/11/12 queries without injecting COLORFGBG", async () => {
