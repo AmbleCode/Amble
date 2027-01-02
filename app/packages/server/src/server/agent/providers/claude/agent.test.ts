@@ -13,6 +13,14 @@ import type {
   SDKUserMessage,
 } from "@anthropic-ai/claude-agent-sdk";
 import type { ClaudeQueryFactory } from "./query.js";
+import { FakeClaude } from "./test-utils/fake-claude.js";
+import {
+  createAbortedResult,
+  createInitMessage,
+  createQueryFactoryForTurns,
+  createSuccessResult,
+  type QueryFactoryForTurnsOptions,
+} from "./test-utils/query-factory.js";
 import type { AmbleToolCatalog } from "../../tools/types.js";
 
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
@@ -962,17 +970,19 @@ describe("ClaudeAgentSession features", () => {
         });
       },
     });
-    return {
-      ...mock,
-      push(message: SDKMessage) {
-        if (pending) {
-          pending({ done: false, value: message });
-          pending = null;
-        } else {
-          messages.push(message);
-        }
-      },
+    const push = (message: SDKMessage) => {
+      if (pending) {
+        pending({ done: false, value: message });
+        pending = null;
+      } else {
+        messages.push(message);
+      }
     };
+    const interrupt = async () => {
+      push(createAbortedResult() as unknown as SDKMessage);
+    };
+    Object.assign(mock.queryMock, { interrupt });
+    return { ...mock, push };
   }
 
   async function startToolForClosure() {
@@ -1169,7 +1179,7 @@ describe("ClaudeAgentSession features", () => {
   });
 
   test("does not duplicate a resolution when interruption later aborts the SDK callback", async () => {
-    const { queryFactory } = createQueryMock();
+    const { queryFactory } = createStreamingQueryMock();
     const session = await new ClaudeAgentClient({
       logger,
       queryFactory,
@@ -1189,10 +1199,11 @@ describe("ClaudeAgentSession features", () => {
         { signal: abort.signal, toolUseID: "tool-interrupted" },
       );
 
+      const rejected = expect(permission).rejects.toThrow("Permission request canceled");
       await session.interrupt();
       abort.abort();
 
-      await expect(permission).rejects.toThrow("Permission request canceled");
+      await rejected;
       expect(events.filter(isPermissionResolvedEvent)).toEqual([
         expect.objectContaining({
           provider: "claude",
@@ -2480,33 +2491,17 @@ describe("ClaudeAgentSession features", () => {
   });
 
   test("a human steer supersedes blocking permissions until Claude reads it", async () => {
-    const { queryFactory } = createQueryMock();
-    const client = new ClaudeAgentClient({
+    const claude = new FakeClaude();
+    const session = await new ClaudeAgentClient({
       logger,
-      queryFactory,
+      queryFactory: claude.queryFactory,
       resolveBinary: async () => "/test/claude/bin",
-    });
-    const session = await client.createSession({ provider: "claude", cwd: process.cwd() });
-    const internal = session as unknown as {
-      handlePermissionRequest(
-        name: string,
-        input: Record<string, unknown>,
-        options: Record<string, unknown>,
-      ): Promise<PermissionResult>;
-      translateMessageToEvents(message: SDKMessage): Promise<AgentStreamEvent[]>;
-    };
+    }).createSession({ provider: "claude", cwd: process.cwd() });
 
     try {
       const { turnId } = await session.startTurn("first turn");
-      const input = queryFactory.mock.calls[0]?.[0].prompt as AsyncIterable<SDKUserMessage>;
-      const iterator = input[Symbol.asyncIterator]();
-      await iterator.next();
-
-      const firstPermission = internal.handlePermissionRequest(
-        "ExitPlanMode",
-        { plan: "First plan" },
-        { toolUseID: "tool-1" },
-      );
+      await claude.received("first turn");
+      const firstPermission = claude.askPermission("ExitPlanMode", { toolUseID: "tool-1" });
       expect(session.getPendingPermissions()).toHaveLength(1);
 
       await expect(
@@ -2520,29 +2515,15 @@ describe("ClaudeAgentSession features", () => {
         interrupt: undefined,
         message: expect.stringContaining("message instead of approving"),
       });
+      await expect(claude.askPermission("Write", { toolUseID: "tool-2" })).resolves.toMatchObject({
+        behavior: "deny",
+        interrupt: undefined,
+      });
 
-      const steer = await iterator.next();
-      const steerUuid = steer.value?.uuid;
-      expect(steerUuid).toEqual(expect.any(String));
-
-      await expect(
-        internal.handlePermissionRequest(
-          "Write",
-          { file_path: "SECOND.md" },
-          { toolUseID: "tool-2" },
-        ),
-      ).resolves.toMatchObject({ behavior: "deny", interrupt: undefined });
-
-      await internal.translateMessageToEvents({
-        type: "command_lifecycle",
-        command_uuid: steerUuid,
-        state: "started",
-      } as unknown as SDKMessage);
-      const laterPermission = internal.handlePermissionRequest(
-        "Write",
-        { file_path: "LATER.md" },
-        { toolUseID: "tool-3" },
-      );
+      await claude.received("review this instead");
+      claude.emit(claude.lifecycle("review this instead", "started"));
+      await claude.drained();
+      const laterPermission = claude.askPermission("Write", { toolUseID: "tool-3" });
       expect(session.getPendingPermissions()).toHaveLength(1);
       const requestId = session.getPendingPermissions()[0]!.id;
       await session.respondToPermission(requestId, { behavior: "deny", message: "test cleanup" });
@@ -4504,7 +4485,9 @@ describe("ClaudeAgentSession context window usage", () => {
           }
           return { done: false, value: queuedMessages.shift() };
         }),
-        interrupt: vi.fn(async () => undefined),
+        interrupt: vi.fn(async () => {
+          enqueue(createAbortedResult());
+        }),
         return: vi.fn(async () => {
           closedRef.value = true;
           wakeNextWaiter();
@@ -5945,7 +5928,7 @@ describe("ClaudeAgentSession context window usage", () => {
         createMessageStartEvent(),
         createCompactingStatus(),
       ],
-      [createCompactingStatus(), createSuccessResult()],
+      [createInitMessage(), createCompactingStatus(), createSuccessResult()],
     ]);
 
     try {
