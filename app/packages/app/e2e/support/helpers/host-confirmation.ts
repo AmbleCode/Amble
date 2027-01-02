@@ -173,6 +173,21 @@ export async function expectHostConfirmationFor(page: Page, host: LinkedHost): P
   await expect(sheet.getByTestId("host-confirmation-relay")).toHaveText(host.relayEndpoint);
 }
 
+/** The question an opened link asks when it would replace the access saved for a host. */
+export async function expectReplaceAccessQuestion(page: Page, host: LinkedHost): Promise<void> {
+  const sheet = hostConfirmation(page);
+  await expect(sheet.getByText("Replace saved access?", { exact: true })).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(sheet.getByTestId("host-confirmation-saved-host")).toContainText(host.serverId);
+  await expect(sheet.getByTestId("host-confirmation-relay")).toHaveText(host.relayEndpoint);
+}
+
+export async function replaceSavedAccess(page: Page): Promise<void> {
+  await hostConfirmation(page).getByRole("button", { name: "Replace access", exact: true }).click();
+  await expect(hostConfirmation(page)).toHaveCount(0);
+}
+
 /** The warning shown when a link names a saved host but carries a different daemon key. */
 export async function expectHostIdentityChangedWarning(
   page: Page,
