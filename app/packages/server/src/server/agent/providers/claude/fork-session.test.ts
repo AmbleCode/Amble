@@ -8,10 +8,7 @@ import { ClaudeAgentClient } from "./agent.js";
 import { createClaudeContinuationResolver } from "./continuation.js";
 import type { ClaudeQueryFactory } from "./query.js";
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
-import {
-  createTempDir,
-  removeTempDir,
-} from "../../../../test-utils/temp-dir.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 test("native SDK rewind forks in the original account home and rebinds cross-account history and query", async () => {
   const root = await createTempDir("amble-claude-fork-", { cleanup: "manual" });
@@ -64,7 +61,7 @@ test("native SDK rewind forks in the original account home and rebinds cross-acc
         },
       ]
         .map((row) => JSON.stringify(row))
-        .join("\n") + "\n"
+        .join("\n") + "\n",
     );
     const queryFactory = vi.fn<ClaudeQueryFactory>(
       () =>
@@ -76,15 +73,12 @@ test("native SDK rewind forks in the original account home and rebinds cross-acc
             return this;
           },
           return: vi.fn(async () => undefined),
-        } as unknown as ReturnType<ClaudeQueryFactory>)
+        }) as unknown as ReturnType<ClaudeQueryFactory>,
     );
     const client = new ClaudeAgentClient({
       logger: createTestLogger(),
       runtimeSettings: { env: { CLAUDE_CONFIG_DIR: selected } },
-      resolveContinuation: createClaudeContinuationResolver(() => [
-        home,
-        selected,
-      ]),
+      resolveContinuation: createClaudeContinuationResolver(() => [home, selected]),
       resolveBinary: async () => "fixture-claude",
       queryFactory,
     });
@@ -104,9 +98,7 @@ test("native SDK rewind forks in the original account home and rebinds cross-acc
       expect(fork).toContain("retain-original-marker");
       expect(fork).not.toContain("rewind-away-marker");
       expect(await readFile(filename, "utf8")).toContain("rewind-away-marker");
-      expect(session.describePersistence()?.metadata?.claudeHomeKey).toBe(
-        claudeHomeKey(home)
-      );
+      expect(session.describePersistence()?.metadata?.claudeHomeKey).toBe(claudeHomeKey(home));
       const history = [];
       for await (const event of session.streamHistory()) history.push(event);
       expect(JSON.stringify(history)).toContain("retain-original-marker");
@@ -115,9 +107,7 @@ test("native SDK rewind forks in the original account home and rebinds cross-acc
       await session.startTurn("explicit next message");
       await vi.waitFor(() => expect(queryFactory).toHaveBeenCalled());
       expect(queryFactory.mock.calls[0][0].options.resume).toBe(forkPath);
-      expect(queryFactory.mock.calls[0][0].options.env?.CLAUDE_CONFIG_DIR).toBe(
-        selected
-      );
+      expect(queryFactory.mock.calls[0][0].options.env?.CLAUDE_CONFIG_DIR).toBe(selected);
     } finally {
       await session.close();
     }

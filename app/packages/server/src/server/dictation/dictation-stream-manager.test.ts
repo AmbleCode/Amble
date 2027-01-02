@@ -17,15 +17,9 @@ import type {
   SpeechToTextProvider,
   StreamingTranscriptionSession,
 } from "../speech/speech-provider.js";
-import {
-  createTempDirSync,
-  removeTempDirSync,
-} from "../../test-utils/temp-dir.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
-class FakeRealtimeSession
-  extends EventEmitter
-  implements StreamingTranscriptionSession
-{
+class FakeRealtimeSession extends EventEmitter implements StreamingTranscriptionSession {
   connected = false;
   appended: Buffer[] = [];
   commitCalls = 0;
@@ -58,11 +52,7 @@ class FakeRealtimeSession
     this.emit("committed", { segmentId, previousSegmentId: null });
   }
 
-  emitTranscript(
-    segmentId: string,
-    transcript: string,
-    isFinal: boolean
-  ): void {
+  emitTranscript(segmentId: string, transcript: string, isFinal: boolean): void {
     this.emit("transcript", { segmentId, transcript, isFinal });
   }
 
@@ -77,7 +67,7 @@ class FakeSttProvider implements SpeechToTextProvider {
   public lastPrompt?: string;
   constructor(private readonly session: FakeRealtimeSession) {}
   createSession(
-    params: Parameters<SpeechToTextProvider["createSession"]>[0]
+    params: Parameters<SpeechToTextProvider["createSession"]>[0],
   ): StreamingTranscriptionSession {
     this.lastLanguage = params.language;
     this.lastPrompt = params.prompt;
@@ -145,16 +135,14 @@ describe("DictationStreamManager (finish buffer-too-small tolerance)", () => {
     await tick();
 
     session.emitError(
-      "Error committing input audio buffer: buffer too small. Expected at least 100ms of audio, but buffer only has 0.00ms of audio."
+      "Error committing input audio buffer: buffer too small. Expected at least 100ms of audio, but buffer only has 0.00ms of audio.",
     );
     await tick();
 
     const final = emitted.find((msg) => msg.type === "dictation_stream_final");
     const error = emitted.find((msg) => msg.type === "dictation_stream_error");
     expect(error).toBeUndefined();
-    expect((final?.payload as { text?: string } | undefined)?.text).toBe(
-      "hello world"
-    );
+    expect((final?.payload as { text?: string } | undefined)?.text).toBe("hello world");
     expect(session.closed).toBe(true);
   });
 });
@@ -319,9 +307,7 @@ describe("DictationStreamManager (provider-preferred auto-commit window)", () =>
 
     await manager.handleFinish("d-batch-120s", 0);
     expect(session.commitCalls).toBe(1);
-    const finishAccepted = emitted.find(
-      (msg) => msg.type === "dictation_stream_finish_accepted"
-    );
+    const finishAccepted = emitted.find((msg) => msg.type === "dictation_stream_finish_accepted");
     const timeoutMs =
       finishAccepted?.type === "dictation_stream_finish_accepted"
         ? finishAccepted.payload.timeoutMs
@@ -348,10 +334,7 @@ describe("DictationStreamManager (provider-agnostic provider)", () => {
   }): string | undefined {
     const home = createTempDirSync("stt-language-", { cleanup: "manual" });
     try {
-      writeFileSync(
-        path.join(home, "config.json"),
-        JSON.stringify(params.persisted ?? {})
-      );
+      writeFileSync(path.join(home, "config.json"), JSON.stringify(params.persisted ?? {}));
       const result = resolveSpeechConfig({
         paseoHome: home,
         env: params.env ?? {},
@@ -459,9 +442,7 @@ describe("DictationStreamManager (provider-agnostic provider)", () => {
       await manager.handleStart("d-local", "audio/pcm;rate=16000;bits=16");
 
       expect(session.connected).toBe(true);
-      expect(
-        emitted.find((msg) => msg.type === "dictation_stream_error")
-      ).toBeUndefined();
+      expect(emitted.find((msg) => msg.type === "dictation_stream_error")).toBeUndefined();
     } finally {
       if (original !== undefined) {
         process.env.OPENAI_API_KEY = original;
@@ -513,12 +494,8 @@ describe("DictationStreamManager (provider-agnostic provider)", () => {
       session.emitTranscript("seg-2", "world", true);
       await tick();
 
-      const final = emitted.find(
-        (msg) => msg.type === "dictation_stream_final"
-      );
-      expect((final?.payload as { text?: string } | undefined)?.text).toBe(
-        "hello world"
-      );
+      const final = emitted.find((msg) => msg.type === "dictation_stream_final");
+      expect((final?.payload as { text?: string } | undefined)?.text).toBe("hello world");
     } finally {
       if (originalDebug === undefined) {
         delete process.env.PASEO_DICTATION_DEBUG;
@@ -539,10 +516,7 @@ describe("DictationStreamManager (provider-agnostic provider)", () => {
       autoCommitSeconds: 1,
     });
 
-    await manager.handleStart(
-      "d-delayed-auto-commit",
-      "audio/pcm;rate=24000;bits=16"
-    );
+    await manager.handleStart("d-delayed-auto-commit", "audio/pcm;rate=24000;bits=16");
     await manager.handleChunk({
       dictationId: "d-delayed-auto-commit",
       seq: 0,
@@ -554,21 +528,15 @@ describe("DictationStreamManager (provider-agnostic provider)", () => {
     await manager.handleFinish("d-delayed-auto-commit", 0);
     await tick();
 
-    expect(
-      emitted.find((message) => message.type === "dictation_stream_final")
-    ).toBeUndefined();
+    expect(emitted.find((message) => message.type === "dictation_stream_final")).toBeUndefined();
     expect(session.closed).toBe(false);
 
     session.emitCommitted("seg-tail");
     session.emitTranscript("seg-tail", "the final words", true);
     await tick();
 
-    const final = emitted.find(
-      (message) => message.type === "dictation_stream_final"
-    );
-    expect((final?.payload as { text?: string } | undefined)?.text).toBe(
-      "the final words"
-    );
+    const final = emitted.find((message) => message.type === "dictation_stream_final");
+    expect((final?.payload as { text?: string } | undefined)?.text).toBe("the final words");
     expect(session.closed).toBe(true);
   });
 
@@ -583,10 +551,7 @@ describe("DictationStreamManager (provider-agnostic provider)", () => {
       autoCommitSeconds: 1,
     });
 
-    await manager.handleStart(
-      "d-tail-during-commit",
-      "audio/pcm;rate=24000;bits=16"
-    );
+    await manager.handleStart("d-tail-during-commit", "audio/pcm;rate=24000;bits=16");
     await manager.handleChunk({
       dictationId: "d-tail-during-commit",
       seq: 0,
@@ -610,11 +575,9 @@ describe("DictationStreamManager (provider-agnostic provider)", () => {
     session.emitTranscript("seg-tail", "the final words", true);
     await tick();
 
-    const final = emitted.find(
-      (message) => message.type === "dictation_stream_final"
-    );
+    const final = emitted.find((message) => message.type === "dictation_stream_final");
     expect((final?.payload as { text?: string } | undefined)?.text).toBe(
-      "the beginning the final words"
+      "the beginning the final words",
     );
   });
 
@@ -629,10 +592,7 @@ describe("DictationStreamManager (provider-agnostic provider)", () => {
       autoCommitSeconds: 1,
     });
 
-    await manager.handleStart(
-      "d-cleared-partial",
-      "audio/pcm;rate=24000;bits=16"
-    );
+    await manager.handleStart("d-cleared-partial", "audio/pcm;rate=24000;bits=16");
     await manager.handleChunk({
       dictationId: "d-cleared-partial",
       seq: 0,
@@ -662,11 +622,9 @@ describe("DictationStreamManager (provider-agnostic provider)", () => {
     session.emitTranscript("seg-final", "the final words", true);
     await tick();
 
-    const final = emitted.find(
-      (message) => message.type === "dictation_stream_final"
-    );
+    const final = emitted.find((message) => message.type === "dictation_stream_final");
     expect((final?.payload as { text?: string } | undefined)?.text).toBe(
-      "the beginning the final words"
+      "the beginning the final words",
     );
     expect(session.closed).toBe(true);
   });
@@ -695,12 +653,10 @@ describe("DictationStreamManager (provider-agnostic provider)", () => {
 
     await manager.handleFinish("d-timeout", 0);
 
-    const finishAccepted = emitted.find(
-      (msg) => msg.type === "dictation_stream_finish_accepted"
-    );
+    const finishAccepted = emitted.find((msg) => msg.type === "dictation_stream_finish_accepted");
     expect(finishAccepted).toBeDefined();
     expect(
-      (finishAccepted?.payload as { timeoutMs?: number } | undefined)?.timeoutMs
+      (finishAccepted?.payload as { timeoutMs?: number } | undefined)?.timeoutMs,
     ).toBeGreaterThan(5000);
   });
 
@@ -716,10 +672,7 @@ describe("DictationStreamManager (provider-agnostic provider)", () => {
       finalIdleTimeoutMs: 5000,
     });
 
-    await manager.handleStart(
-      "d-uncommitted-timeout",
-      "audio/pcm;rate=24000;bits=16"
-    );
+    await manager.handleStart("d-uncommitted-timeout", "audio/pcm;rate=24000;bits=16");
     await manager.handleChunk({
       dictationId: "d-uncommitted-timeout",
       seq: 0,
@@ -733,14 +686,10 @@ describe("DictationStreamManager (provider-agnostic provider)", () => {
 
     await manager.handleFinish("d-uncommitted-timeout", 0);
 
-    const finishAccepted = emitted.find(
-      (msg) => msg.type === "dictation_stream_finish_accepted"
-    );
+    const finishAccepted = emitted.find((msg) => msg.type === "dictation_stream_finish_accepted");
     expect(finishAccepted).toBeDefined();
     // 5000 base + 15000 (1 pending committed segment) + 1500 (0.1s rounded up to 1s)
-    expect(
-      (finishAccepted?.payload as { timeoutMs?: number } | undefined)?.timeoutMs
-    ).toBe(21_500);
+    expect((finishAccepted?.payload as { timeoutMs?: number } | undefined)?.timeoutMs).toBe(21_500);
   });
 
   it("drops dangling uncommitted non-final transcripts when finishing after silence tail clear", async () => {
@@ -783,17 +732,11 @@ describe("DictationStreamManager (provider-agnostic provider)", () => {
       await vi.advanceTimersByTimeAsync(5_100);
       await tick();
 
-      const final = emitted.find(
-        (msg) => msg.type === "dictation_stream_final"
-      );
-      const error = emitted.find(
-        (msg) => msg.type === "dictation_stream_error"
-      );
+      const final = emitted.find((msg) => msg.type === "dictation_stream_final");
+      const error = emitted.find((msg) => msg.type === "dictation_stream_error");
       expect(session.clearCalls).toBeGreaterThan(0);
       expect(error).toBeUndefined();
-      expect((final?.payload as { text?: string } | undefined)?.text).toBe(
-        "hello"
-      );
+      expect((final?.payload as { text?: string } | undefined)?.text).toBe("hello");
     } finally {
       process.env.PASEO_DICTATION_DEBUG = previousDebug;
       vi.useRealTimers();
@@ -824,18 +767,13 @@ describe("DictationStreamManager (provider-agnostic provider)", () => {
     await manager.handleFinish("d-sync-final", 0);
     await idle.promise;
 
-    const finals = emitted.filter(
-      (msg) => msg.type === "dictation_stream_final"
-    );
+    const finals = emitted.filter((msg) => msg.type === "dictation_stream_final");
     expect(finals).toHaveLength(1);
-    expect((finals[0]?.payload as { text?: string } | undefined)?.text).toBe(
-      "transcript 1"
-    );
+    expect((finals[0]?.payload as { text?: string } | undefined)?.text).toBe("transcript 1");
   });
 });
 
-const flushTurn = (): Promise<void> =>
-  new Promise((resolve) => setImmediate(resolve));
+const flushTurn = (): Promise<void> => new Promise((resolve) => setImmediate(resolve));
 
 class GatedRealtimeSession extends FakeRealtimeSession {
   readonly connectGate = Promise.withResolvers<void>();
@@ -846,7 +784,7 @@ class GatedRealtimeSession extends FakeRealtimeSession {
     private readonly options: {
       resolvedSampleRate?: number;
       connectError?: Error;
-    } = {}
+    } = {},
   ) {
     super();
     this.connectPromise = this.connectGate.promise.then(() => {
@@ -899,14 +837,8 @@ it("cancellation during STT bootstrap closes the producer and emits no late ack 
   await session.resolveAndFlush();
   expect(session.appended).toEqual([]);
   expect(messages).toEqual([
-    {
-      type: "dictation_stream_ack",
-      payload: { dictationId: "dictation", ackSeq: -1 },
-    },
-    {
-      type: "dictation_stream_ack",
-      payload: { dictationId: "dictation", ackSeq: -1 },
-    },
+    { type: "dictation_stream_ack", payload: { dictationId: "dictation", ackSeq: -1 } },
+    { type: "dictation_stream_ack", payload: { dictationId: "dictation", ackSeq: -1 } },
   ]);
   expect(session.closeCalls).toBe(1);
   manager.cleanupAll();
@@ -914,27 +846,20 @@ it("cancellation during STT bootstrap closes the producer and emits no late ack 
 
 function acksFrom(emitted: DictationStreamOutboundMessage[]): number[] {
   return emitted.flatMap((msg) =>
-    msg.type === "dictation_stream_ack" ? [msg.payload.ackSeq] : []
+    msg.type === "dictation_stream_ack" ? [msg.payload.ackSeq] : [],
   );
 }
 
 function finalsFrom(emitted: DictationStreamOutboundMessage[]): string[] {
   return emitted.flatMap((msg) =>
-    msg.type === "dictation_stream_final" ? [msg.payload.text] : []
+    msg.type === "dictation_stream_final" ? [msg.payload.text] : [],
   );
 }
 
 function errorsFrom(
-  emitted: DictationStreamOutboundMessage[]
-): Array<
-  Extract<
-    DictationStreamOutboundMessage,
-    { type: "dictation_stream_error" }
-  >["payload"]
-> {
-  return emitted.flatMap((msg) =>
-    msg.type === "dictation_stream_error" ? [msg.payload] : []
-  );
+  emitted: DictationStreamOutboundMessage[],
+): Array<Extract<DictationStreamOutboundMessage, { type: "dictation_stream_error" }>["payload"]> {
+  return emitted.flatMap((msg) => (msg.type === "dictation_stream_error" ? [msg.payload] : []));
 }
 
 describe("DictationStreamManager (non-blocking start)", () => {
@@ -977,8 +902,7 @@ describe("DictationStreamManager (non-blocking start)", () => {
         type: "dictation_stream_error",
         payload: {
           dictationId: "d-audio/pcm;rate=;bits=16",
-          error:
-            "Invalid dictation input rate in format: audio/pcm;rate=;bits=16",
+          error: "Invalid dictation input rate in format: audio/pcm;rate=;bits=16",
           retryable: false,
         },
       },
@@ -986,8 +910,7 @@ describe("DictationStreamManager (non-blocking start)", () => {
         type: "dictation_stream_error",
         payload: {
           dictationId: "d-audio/pcm;rate=0;bits=16",
-          error:
-            "Invalid dictation input rate in format: audio/pcm;rate=0;bits=16",
+          error: "Invalid dictation input rate in format: audio/pcm;rate=0;bits=16",
           retryable: false,
         },
       },
@@ -995,8 +918,7 @@ describe("DictationStreamManager (non-blocking start)", () => {
         type: "dictation_stream_error",
         payload: {
           dictationId: "d-audio/pcm;rate=-16000;bits=16",
-          error:
-            "Invalid dictation input rate in format: audio/pcm;rate=-16000;bits=16",
+          error: "Invalid dictation input rate in format: audio/pcm;rate=-16000;bits=16",
           retryable: false,
         },
       },
@@ -1004,8 +926,7 @@ describe("DictationStreamManager (non-blocking start)", () => {
         type: "dictation_stream_error",
         payload: {
           dictationId: "d-audio/pcm;rate=abc;bits=16",
-          error:
-            "Invalid dictation input rate in format: audio/pcm;rate=abc;bits=16",
+          error: "Invalid dictation input rate in format: audio/pcm;rate=abc;bits=16",
           retryable: false,
         },
       },
@@ -1037,10 +958,7 @@ describe("DictationStreamManager (non-blocking start)", () => {
     expect(session.connected).toBe(false);
     expect(manager.hasDemand).toBe(true);
     expect(emitted).toEqual([
-      {
-        type: "dictation_stream_ack",
-        payload: { dictationId: "d-slow", ackSeq: -1 },
-      },
+      { type: "dictation_stream_ack", payload: { dictationId: "d-slow", ackSeq: -1 } },
     ]);
 
     session.connectGate.resolve();
@@ -1048,9 +966,7 @@ describe("DictationStreamManager (non-blocking start)", () => {
       expect(session.connected).toBe(true);
     });
 
-    expect(
-      emitted.filter((msg) => msg.type === "dictation_stream_error")
-    ).toEqual([]);
+    expect(emitted.filter((msg) => msg.type === "dictation_stream_error")).toEqual([]);
     manager.cleanupAll();
   });
 
@@ -1097,9 +1013,7 @@ describe("DictationStreamManager (non-blocking start)", () => {
     });
 
     // Since inputRate (24000) matches resolved requiredSampleRate (24000), samples pass through unresampled in seq order.
-    expect(session.appended.map((buf) => buf.readInt16LE(0))).toEqual([
-      1000, 2000, 3000,
-    ]);
+    expect(session.appended.map((buf) => buf.readInt16LE(0))).toEqual([1000, 2000, 3000]);
 
     await manager.handleFinish("d-early", 2);
     expect(session.commitCalls).toBe(1);
@@ -1170,18 +1084,14 @@ describe("DictationStreamManager (non-blocking start)", () => {
     expect(finishSettled).toBe(false);
     expect(session.appended).toHaveLength(0);
     expect(session.commitCalls).toBe(0);
-    expect(
-      emitted.find((msg) => msg.type === "dictation_stream_finish_accepted")
-    ).toBeUndefined();
+    expect(emitted.find((msg) => msg.type === "dictation_stream_finish_accepted")).toBeUndefined();
 
     session.connectGate.resolve();
     await finishPromise;
 
     expect(session.appended).toHaveLength(1);
     expect(session.commitCalls).toBe(1);
-    expect(
-      emitted.find((msg) => msg.type === "dictation_stream_finish_accepted")
-    ).toBeDefined();
+    expect(emitted.find((msg) => msg.type === "dictation_stream_finish_accepted")).toBeDefined();
 
     session.emitCommitted("seg-1");
     session.emitTranscript("seg-1", "finished after connect", true);
@@ -1203,10 +1113,7 @@ describe("DictationStreamManager (non-blocking start)", () => {
       stt: new FakeSttProvider(session),
     });
 
-    await manager.handleStart(
-      "d-cancel-finish",
-      "audio/pcm;rate=24000;bits=16"
-    );
+    await manager.handleStart("d-cancel-finish", "audio/pcm;rate=24000;bits=16");
     await manager.handleChunk({
       dictationId: "d-cancel-finish",
       seq: 0,
@@ -1223,9 +1130,7 @@ describe("DictationStreamManager (non-blocking start)", () => {
     expect(session.appended).toEqual([]);
     expect(session.closeCalls).toBe(1);
     expect(session.commitCalls).toBe(0);
-    expect(
-      emitted.filter((msg) => msg.type !== "dictation_stream_ack")
-    ).toEqual([]);
+    expect(emitted.filter((msg) => msg.type !== "dictation_stream_ack")).toEqual([]);
     expect(manager.hasDemand).toBe(false);
   });
 
@@ -1295,9 +1200,7 @@ describe("DictationStreamManager (non-blocking start)", () => {
     expect(first.closeCalls).toBe(1);
     expect(second.closed).toBe(false);
     expect(manager.hasDemand).toBe(true);
-    expect(
-      emitted.filter((msg) => msg.type === "dictation_stream_error")
-    ).toEqual([]);
+    expect(emitted.filter((msg) => msg.type === "dictation_stream_error")).toEqual([]);
     manager.cleanupAll();
   });
 });
@@ -1338,11 +1241,8 @@ describe("DictationStreamManager (transcription prompt)", () => {
   });
 
   const startDictation = async (
-    options: { language?: string } = {}
-  ): Promise<{
-    provider: FakeSttProvider;
-    manager: DictationStreamManager;
-  }> => {
+    options: { language?: string } = {},
+  ): Promise<{ provider: FakeSttProvider; manager: DictationStreamManager }> => {
     const session = new FakeRealtimeSession();
     const provider = new FakeSttProvider(session);
     const manager = new DictationStreamManager({
@@ -1377,14 +1277,11 @@ describe("DictationStreamManager (transcription prompt)", () => {
     expect(provider.lastPrompt).toBe("Vocabulary: Paseo, Dokploy, Kubernetes.");
   });
 
-  it.each(["", "   "])(
-    "treats a blank override (%j) as no prompt",
-    async (value) => {
-      process.env.PASEO_DICTATION_TRANSCRIPTION_PROMPT = value;
-      const { provider } = await startDictation();
-      expect(provider.lastPrompt).toBeUndefined();
-    }
-  );
+  it.each(["", "   "])("treats a blank override (%j) as no prompt", async (value) => {
+    process.env.PASEO_DICTATION_TRANSCRIPTION_PROMPT = value;
+    const { provider } = await startDictation();
+    expect(provider.lastPrompt).toBeUndefined();
+  });
 });
 
 describe("DictationStreamManager (live dictation)", () => {
@@ -1460,9 +1357,7 @@ describe("DictationStreamManager (live dictation)", () => {
     await tick();
 
     expect(session.commitCalls).toBe(0);
-    const final = emitted.find(
-      (message) => message.type === "dictation_stream_final"
-    );
+    const final = emitted.find((message) => message.type === "dictation_stream_final");
     expect((final?.payload as { text?: string } | undefined)?.text).toBe("");
   });
 
@@ -1504,9 +1399,7 @@ describe("DictationStreamManager (live dictation)", () => {
     });
 
     session.emitTranscript("open-seg", "hello wor", false);
-    const partial = emitted.filter(
-      (msg) => msg.type === "dictation_stream_partial"
-    );
+    const partial = emitted.filter((msg) => msg.type === "dictation_stream_partial");
     expect(partial.at(-1)?.payload).toMatchObject({ text: "hello wor" });
 
     await manager.handleFinish("d-live", 0);
@@ -1515,9 +1408,7 @@ describe("DictationStreamManager (live dictation)", () => {
     await tick();
 
     const final = emitted.find((msg) => msg.type === "dictation_stream_final");
-    expect((final?.payload as { text?: string } | undefined)?.text).toBe(
-      "hello world"
-    );
+    expect((final?.payload as { text?: string } | undefined)?.text).toBe("hello world");
   });
 });
 
@@ -1577,9 +1468,7 @@ describe("DictationStreamManager (progress-resetting watchdog and debug audio ga
     await tick();
 
     expect(errorsFrom(emitted)).toEqual([]);
-    expect(finalsFrom(emitted)).toEqual([
-      "part1 part2 part3 part4 part5 part6 part7 part8",
-    ]);
+    expect(finalsFrom(emitted)).toEqual(["part1 part2 part3 part4 part5 part6 part7 part8"]);
     expect(session.closed).toBe(true);
   });
 
@@ -1733,10 +1622,7 @@ describe("DictationStreamManager (progress-resetting watchdog and debug audio ga
         autoCommitSeconds: 0,
       });
 
-      await managerDisabled.handleStart(
-        "d-off",
-        "audio/pcm;rate=24000;bits=16"
-      );
+      await managerDisabled.handleStart("d-off", "audio/pcm;rate=24000;bits=16");
       await managerDisabled.handleChunk({
         dictationId: "d-off",
         seq: 0,
@@ -1751,13 +1637,11 @@ describe("DictationStreamManager (progress-resetting watchdog and debug audio ga
       await vi.waitFor(() => {
         expect(finalsFrom(emittedDisabled)).toHaveLength(1);
       });
-      const finalDisabled = emittedDisabled.find(
-        (msg) => msg.type === "dictation_stream_final"
-      );
+      const finalDisabled = emittedDisabled.find((msg) => msg.type === "dictation_stream_final");
       expect(
         finalDisabled?.type === "dictation_stream_final"
           ? finalDisabled.payload.debugRecordingPath
-          : undefined
+          : undefined,
       ).toBeUndefined();
 
       // 2. Debug enabled during chunk ingestion: chunks ARE retained and persisted
@@ -1783,13 +1667,11 @@ describe("DictationStreamManager (progress-resetting watchdog and debug audio ga
       await vi.waitFor(() => {
         expect(finalsFrom(emittedEnabled)).toHaveLength(1);
       });
-      const finalEnabled = emittedEnabled.find(
-        (msg) => msg.type === "dictation_stream_final"
-      );
+      const finalEnabled = emittedEnabled.find((msg) => msg.type === "dictation_stream_final");
       expect(
         finalEnabled?.type === "dictation_stream_final"
           ? finalEnabled.payload.debugRecordingPath
-          : undefined
+          : undefined,
       ).toEqual(expect.stringMatching(/combined\.wav$/));
     } finally {
       removeTempDirSync(debugDir);
@@ -1839,14 +1721,7 @@ describe("DictationStreamManager (progress-resetting watchdog and debug audio ga
 
   it("advertises at least the server idle budget so the SDK does not abandon a valid 35-second final decode", async () => {
     vi.useFakeTimers({
-      toFake: [
-        "Date",
-        "setTimeout",
-        "clearTimeout",
-        "setInterval",
-        "clearInterval",
-        "performance",
-      ],
+      toFake: ["Date", "setTimeout", "clearTimeout", "setInterval", "clearInterval", "performance"],
     });
     process.env.PASEO_DICTATION_DEBUG = "false";
     const session = new FakeRealtimeSession();
@@ -1927,18 +1802,15 @@ describe("DictationStreamManager (progress-resetting watchdog and debug audio ga
               features: {},
             },
           },
-        })
+        }),
       );
       await connectPromise;
-      await client.startDictationStream(
-        "d-slow-decode",
-        "audio/pcm;rate=24000;bits=16"
-      );
+      await client.startDictationStream("d-slow-decode", "audio/pcm;rate=24000;bits=16");
       await client.sendDictationStreamChunk(
         "d-slow-decode",
         0,
         buildPcmBase64(8000, 2400),
-        "audio/pcm;rate=24000;bits=16"
+        "audio/pcm;rate=24000;bits=16",
       );
 
       const finishPromise = client.finishDictationStream("d-slow-decode", 0);
