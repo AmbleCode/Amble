@@ -750,4 +750,59 @@ export const uk: Readonly<Record<Source, string>> = {
   "Which questions are still unanswered?": "Які запитання досі без відповіді?",
   "What is overdue?": "Що прострочено?",
   "What do I owe people this week?": "Що я маю зробити для людей цього тижня?",
+  "Meeting Recap": "Підсумки зустрічі",
+  "Turns meeting notes into what was agreed, who owns each task and what is still open.":
+    "Перетворює нотатки із зустрічі на домовленості, відповідальних і відкриті питання.",
+  "Give it the notes or transcript, or the page or thread that holds them.":
+    "Дайте нотатки чи розшифровку або сторінку чи гілку, де вони є.",
+  "Recap this meeting.": "Підсумуй цю зустріч.",
+  "What did we agree, and who owns it?": "Про що ми домовилися і хто за це відповідає?",
+  "Design Critic": "Розбір дизайну",
+  "Finds where people might get stuck on a screen and checks whether the next design fixes it.":
+    "Знаходить, де люди можуть застрягти на екрані, і перевіряє, чи виправив це наступний варіант.",
+  "Give it a screenshot, a design file or a description, and what people should be able to do.":
+    "Дайте знімок екрана, файл дизайну чи опис і скажіть, що люди мають зуміти зробити.",
+  "Where would someone get stuck on this screen?": "Де людина застрягне на цьому екрані?",
+  "Did this version fix the problems?": "Ця версія виправила проблеми?",
+  "Product QA": "Перевірка продукту",
+  "Walks through a task on your test site and shows where it breaks, with steps to repeat it.":
+    "Проходить завдання на тестовому сайті й показує, де воно ламається, з кроками для повтору.",
+  "Give it a test site link and a browser. Use a test account, never a real one.":
+    "Дайте посилання на тестовий сайт і браузер. Використовуйте тестовий обліковий запис, не справжній.",
+  "Try signing up on the test site and tell me what breaks.":
+    "Спробуй зареєструватися на тестовому сайті й скажи, що ламається.",
+  "Run the saved checkout again and compare.": "Повтори збережену оплату й порівняй.",
+  "Pull Request Watch": "Нагляд за pull request",
+  "Finds the pull requests that need you and explains why a check failed.":
+    "Знаходить pull request, де потрібні ви, і пояснює, чому не пройшла перевірка.",
+  "Give it a repository: connect GitHub, or point it at the folder or a link.":
+    "Вкажіть репозиторій: підключіть GitHub або дайте папку чи посилання.",
+  "Which pull requests need me today?": "Яким pull request я потрібен сьогодні?",
+  "Why did the check fail on this one?": "Чому тут не пройшла перевірка?",
+  "Daily Newspaper": "Щоденна газета",
+  "A short, sourced edition of the news you care about.":
+    "Короткий випуск цікавих вам новин із джерелами.",
+  "Tell it your topics. Web access helps.":
+    "Назвіть свої теми. Доступ до інтернету стане в пригоді.",
+  "Make today's edition.": "Зроби сьогоднішній випуск.",
+  "More local news, please.": "Більше місцевих новин, будь ласка.",
+  "Decision Coach": "Помічник у рішеннях",
+  "Helps you weigh a choice and try a small experiment before you commit.":
+    "Допомагає зважити вибір і провести невеликий експеримент перед остаточним рішенням.",
+  "Tell it the choice you face.": "Розкажіть, який вибір перед вами.",
+  "Help me decide between these two options.": "Допоможи обрати між цими двома варіантами.",
+  "What could I try before committing?": "Що можна спробувати, перш ніж вирішити?",
+  "Study Coach": "Репетитор",
+  "Teaches one idea at a time, with practice at your pace.":
+    "Пояснює по одній ідеї за раз і дає практику у вашому темпі.",
+  "Tell it what you want to learn.": "Скажіть, що хочете вивчити.",
+  "Quiz me on this topic.": "Перевір мене з цієї теми.",
+  "Show me an example first.": "Спочатку покажи приклад.",
+  "Refund Tracker": "Облік повернень",
+  "Tracks returns and refunds, their deadlines and the next follow-up.":
+    "Стежить за поверненнями товарів і коштів, строками та наступним нагадуванням.",
+  "Tell it about the purchase. Cover payment details and addresses on anything you share.":
+    "Розкажіть про покупку. Закрийте платіжні дані й адреси в тому, чим ділитеся.",
+  "Where does my return stand?": "Що з моїм поверненням?",
+  "Draft a follow-up about my refund.": "Склади нагадування про повернення коштів.",
 };
