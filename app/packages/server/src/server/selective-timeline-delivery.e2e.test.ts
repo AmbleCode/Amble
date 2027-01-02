@@ -577,6 +577,12 @@ test("a rewind reaches each client in the shape it can apply", async () => {
   expect(
     legacyRows.map((message) => message.type === "agent_stream" && message.payload.epoch),
   ).toEqual(legacyRows.map(() => legacyEpoch));
+  // Each replayed row says where its stored row starts.
+  expect(
+    legacyRows.every(
+      (message) => message.type === "agent_stream" && typeof message.payload.seqStart === "number",
+    ),
+  ).toBe(true);
   expect(
     legacyRows.flatMap((message) =>
       message.type === "agent_stream" &&

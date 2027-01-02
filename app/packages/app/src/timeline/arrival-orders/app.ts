@@ -119,9 +119,15 @@ export class SimulatedApp {
     return this.pages[0] ?? null;
   }
 
-  receive({ agentId, event, seq, epoch, timestamp }: LiveMessage): void {
+  receive({ agentId, event, seq, seqStart, epoch, timestamp }: LiveMessage): void {
     if (seq !== undefined) this.receivedRows.add(seq);
-    this.owner.applyStreamEvent(agentId, { event, seq, epoch, timestamp: new Date(timestamp) });
+    this.owner.applyStreamEvent(agentId, {
+      event,
+      seq,
+      seqStart,
+      epoch,
+      timestamp: new Date(timestamp),
+    });
   }
 
   receiveAgent(agent: AgentSnapshotPayload): void {

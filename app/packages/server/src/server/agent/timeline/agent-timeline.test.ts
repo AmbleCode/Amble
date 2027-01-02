@@ -2232,5 +2232,118 @@ describe.each(TIMELINE_CONTRACT_BACKENDS)(
         kind: "unchanged",
       });
     });
+
+    it("reports the canonical stored row seqStart on every commit across folds and updates", async () => {
+      const timeline = new AgentTimeline(create());
+      const history = root("seq-start-commits");
+      await timeline.create(history, { epoch: "e-seq" });
+      const toolCall = (callId: string, status: "running" | "completed"): AgentTimelineItem => ({
+        type: "tool_call",
+        callId,
+        name: "shell",
+        status,
+        error: null,
+        detail: { type: "plain_text", label: callId },
+      });
+
+      const published: Array<{ seq: number; seqStart: number }> = [];
+      const ingestOne = async (
+        item: AgentTimelineItem,
+        turnId?: string,
+      ): Promise<{ seq: number; seqStart: number }> => {
+        const res = await timeline.ingest(
+          history,
+          { item, ...(turnId ? { turnId } : {}) },
+          {
+            publish: (commit) => {
+              published.push({ seq: commit.row.seq, seqStart: commit.seqStart });
+            },
+          },
+        );
+        if (res.kind !== "recorded") throw new Error(`unexpected ingest result ${res.kind}`);
+        return { seq: res.row.seq, seqStart: res.seqStart };
+      };
+
+      // seq 1: prompt (new row -> anchor 1)
+      expect(await ingestOne({ type: "user_message", text: "hi" }, "t1")).toEqual({
+        seq: 1,
+        seqStart: 1,
+      });
+      // seq 2: tool running (new row -> anchor 2)
+      expect(await ingestOne(toolCall("c1", "running"), "t1")).toEqual({ seq: 2, seqStart: 2 });
+      // seq 3: assistant chunk 1 (new row -> anchor 3)
+      expect(
+        await ingestOne({ type: "assistant_message", text: "Hel", messageId: "m1" }, "t1"),
+      ).toEqual({ seq: 3, seqStart: 3 });
+      // seq 4: assistant chunk 2 (adjacent merge -> anchor 3)
+      expect(
+        await ingestOne({ type: "assistant_message", text: "lo", messageId: "m1" }, "t1"),
+      ).toEqual({ seq: 4, seqStart: 3 });
+      // seq 5: notification interrupts stream (new row -> anchor 5)
+      expect(
+        await ingestOne({ type: "notification", level: "info", message: "note" }, "t1"),
+      ).toEqual({
+        seq: 5,
+        seqStart: 5,
+      });
+      // seq 6: assistant chunk 3 with same messageId continues across notification (-> anchor 3)
+      expect(
+        await ingestOne({ type: "assistant_message", text: "!", messageId: "m1" }, "t1"),
+      ).toEqual({ seq: 6, seqStart: 3 });
+      // seq 7: reasoning chunk 1 (new row -> anchor 7)
+      expect(await ingestOne({ type: "reasoning", text: "step 1" }, "t1")).toEqual({
+        seq: 7,
+        seqStart: 7,
+      });
+      // seq 8: reasoning chunk 2 (adjacent merge -> anchor 7)
+      expect(await ingestOne({ type: "reasoning", text: " step 2" }, "t1")).toEqual({
+        seq: 8,
+        seqStart: 7,
+      });
+      // seq 9: tool completed (identity fold -> anchor 2)
+      expect(await ingestOne(toolCall("c1", "completed"), "t1")).toEqual({ seq: 9, seqStart: 2 });
+      // seq 10: plugin card (new row -> anchor 10)
+      expect(
+        await ingestOne(
+          {
+            type: "plugin",
+            id: "card-1",
+            pluginId: "demo",
+            kind: "status",
+            version: 1,
+            data: { step: 1 },
+          },
+          "t1",
+        ),
+      ).toEqual({ seq: 10, seqStart: 10 });
+      // seq 11: plugin replacement in a later turn (identity fold -> anchor 10)
+      expect(
+        await ingestOne(
+          {
+            type: "plugin",
+            id: "card-1",
+            pluginId: "demo",
+            kind: "status",
+            version: 1,
+            data: { step: 2 },
+          },
+          "t2",
+        ),
+      ).toEqual({ seq: 11, seqStart: 10 });
+
+      expect(published).toEqual([
+        { seq: 1, seqStart: 1 },
+        { seq: 2, seqStart: 2 },
+        { seq: 3, seqStart: 3 },
+        { seq: 4, seqStart: 3 },
+        { seq: 5, seqStart: 5 },
+        { seq: 6, seqStart: 3 },
+        { seq: 7, seqStart: 7 },
+        { seq: 8, seqStart: 7 },
+        { seq: 9, seqStart: 2 },
+        { seq: 10, seqStart: 10 },
+        { seq: 11, seqStart: 10 },
+      ]);
+    });
   },
 );
