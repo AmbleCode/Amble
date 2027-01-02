@@ -66,7 +66,7 @@ import {
 } from "../features/safety/amble-permissions/index.js";
 import type { PaseoMcpServer } from "./mcp-server/index.js";
 import { botsWireToCurrent } from "@getpaseo/protocol/bots-compat-aliases";
-import { DaemonLinkEndpoint, VirtualHostSocket } from "./connected-hosts/index.js";
+import { DaemonLinkEndpoint } from "./connected-hosts/index.js";
 import { ConnectedHosts } from "./connected-hosts/index.js";
 import {
   buildConnectedClientsSnapshot,
@@ -3495,16 +3495,6 @@ export class VoiceAssistantWebSocketServer {
       mcpServer: this.mcpServer,
       getSourceLocalEndpoint: (source) => this.socketLocalEndpoints.get(source),
       isSourceOnRelay: (source) => this.isSourceOnRelay(source),
-      getConnectedHostBufferedAmount: () => {
-        let total = 0;
-        for (const socket of this.sessions.keys()) {
-          if (socket instanceof VirtualHostSocket) continue;
-          const buffered = this.socketBufferedAmount(socket);
-          if (buffered === null) return null;
-          total += buffered;
-        }
-        return total;
-      },
       sourceId: options.sourceId,
       computerCode: options.computerCode,
       browserToolsBroker: this.browserToolsBroker,

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { SidebarWorkspaceEntry } from "@/hooks/use-sidebar-workspaces-list";
 
 type WorkspaceScript = SidebarWorkspaceEntry["scripts"][number];
@@ -44,6 +45,6 @@ export function selectWorkspaceServiceSummary(
  */
 export function workspaceServiceLabelKey(summary: WorkspaceServiceSummary): string {
   return summary.health === "unhealthy"
-    ? "workspace.status.serviceUnhealthy"
-    : "workspace.status.serviceRunning";
+    ? "sidebar.workspace.status.serviceUnhealthy"
+    : "sidebar.workspace.status.serviceRunning";
 }

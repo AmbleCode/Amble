@@ -47,7 +47,8 @@ export interface TerminalEmulatorCallbacks {
 export interface TerminalEmulatorOptions {
   rows: number;
   cols: number;
-  palette: ResolvedTerminalPalette;
+  /** Omit until a client has reported its theme colors. */
+  palette?: ResolvedTerminalPalette;
   callbacks: TerminalEmulatorCallbacks;
   /** False on Windows ConPTY, which keeps its own screen buffer. libghostty-vt only. */
   resizePullScrollback?: boolean;
@@ -212,7 +213,7 @@ function createGhosttyEmulator(
       deliver();
     },
     setPalette(next) {
-      const schemeChanged = next.colorScheme !== palette.colorScheme;
+      const schemeChanged = next.colorScheme !== palette?.colorScheme;
       palette = next;
       terminal.setDefaultColors(next);
       deliver();
@@ -330,6 +331,7 @@ function createXtermEmulator(options: TerminalEmulatorOptions): TerminalEmulator
       return true;
     }
     if (params[0] === 996) {
+      if (!palette) return false;
       callbacks.onWritePty(formatColorSchemeReport(palette.colorScheme));
       return true;
     }
@@ -338,7 +340,7 @@ function createXtermEmulator(options: TerminalEmulatorOptions): TerminalEmulator
   for (const code of [10, 11, 12] as const) {
     terminal.parser.registerOscHandler(code, (data) => {
       if (data.trim() !== "?") return false;
-      const response = palette.oscResponses.get(code);
+      const response = palette?.oscResponses.get(code);
       if (!response) return false;
       callbacks.onWritePty(`\x1b]${code};${response}\x1b\\`);
       return true;
@@ -374,7 +376,7 @@ function createXtermEmulator(options: TerminalEmulatorOptions): TerminalEmulator
     },
     resize: (cols, rows) => terminal.resize(cols, rows),
     setPalette(next) {
-      const schemeChanged = next.colorScheme !== palette.colorScheme;
+      const schemeChanged = next.colorScheme !== palette?.colorScheme;
       palette = next;
       return schemeChanged && colorSchemeReportingEnabled
         ? { report: formatColorSchemeReport(next.colorScheme) }

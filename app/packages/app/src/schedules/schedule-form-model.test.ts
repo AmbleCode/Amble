@@ -7,7 +7,9 @@ import type {
 import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
 import type { FormPreferences } from "@/create-agent-preferences/preferences";
 import { describe, expect, it } from "vitest";
+import { buildProjects } from "@/utils/projects";
 import {
+  buildScheduleProjectTargets,
   buildProjectOptionId,
   type ScheduleProjectTarget,
   type ScheduleProjectWorkspace,
@@ -557,6 +559,38 @@ describe("schedule form model", () => {
       showArchiveOnFinishField: true,
       showAgentTargetField: true,
     });
+  });
+
+  it("offers isolation for a Git project before any workspace is opened", () => {
+    const { projects } = buildProjects({
+      hosts: [
+        {
+          serverId: "host-a",
+          serverName: "Host A",
+          isOnline: true,
+          projects: [
+            {
+              projectId: "repo",
+              projectKey: null,
+              projectDisplayName: "Repo",
+              projectCustomName: null,
+              projectRootPath: "/tmp/repo",
+              projectKind: "git",
+            },
+          ],
+          workspaces: [],
+        },
+      ],
+    });
+    const projectTargets = buildScheduleProjectTargets(projects);
+    const form = open({
+      mode: "create",
+      defaults: { serverId: "host-a", projectTargets, preferences: {} },
+    });
+    form.setProject(projectTargets[0]!.optionId, { label: "Repo" });
+    expect(form.getState().disclosure.showIsolationField).toBe(true);
+    form.setIsolation("worktree");
+    expect(form.getState().submitIsolation).toBe("worktree");
   });
 
   it("hides isolation unless the selected project can create a worktree", () => {

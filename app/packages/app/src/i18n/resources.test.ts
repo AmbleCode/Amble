@@ -201,16 +201,25 @@ function collectSourceFiles(directory: string): string[] {
   });
 }
 
+let appSources: { path: string; contents: string }[] | undefined;
+
+function readAppSources(): { path: string; contents: string }[] {
+  appSources ??= collectSourceFiles(appSourceRoot).map((path) => ({
+    path: relative(appSourceRoot, path),
+    contents: readFileSync(path, "utf8"),
+  }));
+  return appSources;
+}
+
 function findUntranslatedConnectionErrors(): string[] {
-  return collectSourceFiles(appSourceRoot).flatMap((path) => {
-    const contents = readFileSync(path, "utf8");
+  return readAppSources().flatMap(({ path, contents }) => {
     const matches = [...untranslatedConnectionErrors, ...untranslatedLocalFallbacks].filter(
       (text) => contents.includes(`"${text}"`) || contents.includes(`\`${text}`),
     );
     if (matches.length === 0) {
       return [];
     }
-    return [`${relative(appSourceRoot, path)}: ${matches.join(", ")}`];
+    return [`${path}: ${matches.join(", ")}`];
   });
 }
 
@@ -670,6 +679,16 @@ describe("translation resources", () => {
   it("keeps local connection fallback errors translated", () => {
     expect(findUntranslatedConnectionErrors()).toEqual([]);
   }, 30_000);
+
+  it("has the service and browser profile labels the app looks up", () => {
+    expect(canonicalKeys(en)).toEqual(
+      expect.arrayContaining([
+        "sidebar.workspace.status.serviceRunning",
+        "sidebar.workspace.status.serviceUnhealthy",
+        "workspace.browser.profiles.loadFailed",
+      ]),
+    );
+  });
 
   it("includes shared shell keys for the Batch 1 migration", () => {
     expect(en.common.actions.back).toBe("Back");

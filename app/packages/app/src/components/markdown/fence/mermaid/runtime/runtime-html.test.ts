@@ -21,6 +21,11 @@ describe("Mermaid runtime document", () => {
     expect(mermaidRuntimeHtml).toContain(`DOMPurify ${installedVersion("dompurify")}`);
   });
 
+  it("wraps a label measured a fraction off its capped width", () => {
+    // A display scaled to 175% measures a 200px label as 200.00003px.
+    expect(mermaidRuntimeHtml).toContain("return Math.abs(d.width-r)<.5&&(");
+  });
+
   it("ships a closed network policy", () => {
     expect(mermaidRuntimeHtml).toContain("default-src 'none'");
     expect(mermaidRuntimeHtml).toContain("connect-src 'none'");

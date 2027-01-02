@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { TerminalDefaultColors } from "@getpaseo/protocol/messages";
 import type { TerminalSession } from "./terminal.js";
 import { resolveTerminalPalette, terminalPalettesEqual } from "./terminal-palette.js";
@@ -23,11 +24,15 @@ export function applyTerminalPalette(
     return false;
   }
 
+  const nextPalette = resolveTerminalPalette(request.defaultColors);
+  if (!nextPalette) {
+    return false;
+  }
+
   if (intent === "claim") {
     terminalPaletteOwners.set(terminal, new WeakRef(owner));
   }
 
-  const nextPalette = resolveTerminalPalette(request.defaultColors);
   const currentColors = terminal.getDefaultColors?.();
   const currentPalette = resolveTerminalPalette(currentColors);
   if (!terminalPalettesEqual(currentPalette, nextPalette)) {

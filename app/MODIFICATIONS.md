@@ -856,6 +856,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/sidebar/workspace-meta-row/index.tsx`
 - `packages/app/src/components/sidebar/workspace-meta-row/meta-items.test.ts`
 - `packages/app/src/components/sidebar/workspace-meta-row/meta-items.ts`
+- `packages/app/src/components/sidebar/workspace-meta-row/service-summary.test.ts`
+- `packages/app/src/components/sidebar/workspace-meta-row/service-summary.ts`
 - `packages/app/src/components/sidebar/workspace-trailing/index.tsx`
 - `packages/app/src/components/split-container-focus.test.ts`
 - `packages/app/src/components/split-container-focus.ts`
@@ -1702,6 +1704,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/schedules/schedule-derivation.ts`
 - `packages/app/src/schedules/schedule-form-model.test.ts`
 - `packages/app/src/schedules/schedule-form-model.ts`
+- `packages/app/src/schedules/schedule-project-targets.test.ts`
 - `packages/app/src/schedules/schedule-project-targets.ts`
 - `packages/app/src/schedules/use-schedule-form-model.test.tsx`
 - `packages/app/src/screens/new-workspace-initial-context.ts`
@@ -2047,6 +2050,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/utils/split-markdown-blocks.ts`
 - `packages/app/src/utils/status-dot-color.ts`
 - `packages/app/src/utils/status-loader.ts`
+- `packages/app/src/utils/terminal-default-colors.ts`
 - `packages/app/src/utils/terminal-renderer-readiness.test.ts`
 - `packages/app/src/utils/terminal-renderer-readiness.ts`
 - `packages/app/src/utils/test-daemon-connection.test.ts`
@@ -3731,6 +3735,10 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/terminal/terminal-manager-factory.ts`
 - `packages/server/src/terminal/terminal-manager.test.ts`
 - `packages/server/src/terminal/terminal-manager.ts`
+- `packages/server/src/terminal/terminal-palette-ownership.test.ts`
+- `packages/server/src/terminal/terminal-palette-ownership.ts`
+- `packages/server/src/terminal/terminal-palette.test.ts`
+- `packages/server/src/terminal/terminal-palette.ts`
 - `packages/server/src/terminal/terminal-session-controller.test.ts`
 - `packages/server/src/terminal/terminal-session-controller.ts`
 - `packages/server/src/terminal/terminal-worker-client.test.ts`
@@ -3892,6 +3900,7 @@ Paths are relative to `app/`. Keep this list current with
 - `plugins/hermes-provider/server/provider.ts`
 - `plugins/hermes-provider/server/terminal-command.ts`
 - `plugins/kimi-usage-source/index.server.ts`
+- `plugins/kimi-usage-source/server/usage.test.ts`
 - `plugins/mistral-vibe-provider/server/health.ts`
 - `plugins/mistral-vibe-provider/server/provider.test.ts`
 - `plugins/muse-provider/server/catalog.ts`

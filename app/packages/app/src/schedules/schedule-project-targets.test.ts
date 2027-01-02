@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import type { ProjectSummary } from "@/utils/projects";
 import {
@@ -28,6 +29,7 @@ function makeHost(overrides: Partial<ProjectSummary["hosts"][number]>) {
     isOnline: true,
     repoRoot: "/tmp/project",
     workspaceCount: 0,
+    worktreeSupport: "supported" as const,
     workspaces: [],
     ...overrides,
   };
