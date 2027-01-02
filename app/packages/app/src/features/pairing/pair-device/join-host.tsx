@@ -164,7 +164,7 @@ export function JoinHostPairing({
   );
   const chooseAnother = useCallback(() => changeMethod("nearby"), [changeMethod]);
   const read = useCallback(
-    async (raw: string) => {
+    async (raw: string, source: "external" | "typed" = "typed") => {
       if (inFlight.current || finished.current) return;
       const operation = ++generation.current;
       const isCurrent = () => generation.current === operation;
@@ -188,7 +188,7 @@ export function JoinHostPairing({
             enroll: () => client.enroll(input.invitation),
           });
         } else {
-          profile = await upsertConnectionFromOfferUrl(input.value);
+          profile = await upsertConnectionFromOfferUrl(input.value, undefined, undefined, source);
         }
         if (isCurrent()) {
           await onPaired(profile.serverId, isCurrent);
@@ -212,7 +212,7 @@ export function JoinHostPairing({
   );
   const scan = useCallback(
     (result: BarcodeScanningResult) => {
-      if (activeMethod.current === "qr") void read(result.data);
+      if (activeMethod.current === "qr") void read(result.data, "external");
     },
     [read],
   );

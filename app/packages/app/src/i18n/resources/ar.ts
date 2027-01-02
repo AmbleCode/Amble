@@ -2507,6 +2507,12 @@ export const ar: TranslationResources = {
       relayLabel: "المُرحّل",
       connect: "اتصال",
       savedHostLabel: "المضيف المحفوظ",
+      replaceLogin: {
+        title: "هل تريد استبدال الوصول المحفوظ؟",
+        description:
+          "يحمل هذا الرابط وصولاً خاصاً به إلى “{{label}}”. استخدامه يستبدل الوصول المحفوظ على هذا الجهاز، وقد تفقد الصلاحيات التي لديك الآن.",
+        replace: "استبدال الوصول",
+      },
       keyChanged: {
         title: "تغيّرت هوية المضيف",
         description:

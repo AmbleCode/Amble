@@ -5759,7 +5759,7 @@ describe("HostRuntimeStore", () => {
     store.syncHosts([]);
   });
 
-  it("connects a saved host from a matching pairing link without asking", async () => {
+  it("asks before an opened link replaces access to a saved host, but not for a pasted one", async () => {
     const store = createPairingStore();
     const requests = answerHostConfirmations(store, true);
     const offerUrl = encodeOfferUrl(makeOffer());
@@ -5778,7 +5778,12 @@ describe("HostRuntimeStore", () => {
       status: "connected",
     });
 
-    expect(requests).toHaveLength(1);
+    // Only the two opened or scanned imports asked; the pasted submit after them did not.
+    expect(requests.map((request) => request.kind)).toEqual([
+      "newHost",
+      "replaceLogin",
+      "replaceLogin",
+    ]);
     expect(store.getHosts()).toHaveLength(1);
     store.syncHosts([]);
   });
@@ -5902,7 +5907,8 @@ describe("HostRuntimeStore", () => {
       store.importConnectionLink(encodeOfferUrl(makeOffer()), "openProject"),
     ).resolves.toEqual({ status: "connected", serverId: "srv_offer" });
 
-    expect(requests).toEqual([]);
+    // Asking about saved access, not about a new host, shows the saved hosts had loaded.
+    expect(requests.map((request) => request.kind)).toEqual(["replaceLogin"]);
     expect(store.getHosts().map((host) => host.serverId)).toEqual(["srv_offer"]);
     store.syncHosts([]);
   });
@@ -6823,7 +6829,10 @@ describe("HostRuntimeStore initial connection hint bootstrap", () => {
     expect(resetHosts).toEqual(["srv_rotated"]);
     resetHosts.length = 0;
 
-    await store.importConnectionLink(offerUrl("old-daemon-key"), "openProject");
+    const reopened = store.importConnectionLink(offerUrl("old-daemon-key"), "openProject");
+    await vi.waitFor(() => expect(store.getPendingHostConfirmation()?.kind).toBe("replaceLogin"));
+    store.answerHostConfirmation(store.getPendingHostConfirmation()!.id, true);
+    await reopened;
     expect(resetHosts).toEqual([]);
 
     const rotatedImport = store.importConnectionLink(offerUrl("new-daemon-key"), "openProject");

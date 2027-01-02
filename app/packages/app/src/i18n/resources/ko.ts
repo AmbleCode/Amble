@@ -2510,6 +2510,12 @@ export const ko: TranslationResources = {
       relayLabel: "릴레이",
       connect: "연결",
       savedHostLabel: "저장된 호스트",
+      replaceLogin: {
+        title: "저장된 액세스를 바꿀까요?",
+        description:
+          "이 링크에는 “{{label}}”에 대한 자체 액세스가 있습니다. 사용하면 이 기기에 저장된 액세스가 바뀌며, 지금 가진 액세스 권한을 잃을 수 있습니다.",
+        replace: "액세스 바꾸기",
+      },
       keyChanged: {
         title: "호스트 식별 정보가 변경되었습니다",
         description:
