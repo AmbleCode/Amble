@@ -14,6 +14,8 @@ const fixture = vi.hoisted(() => ({
   } | null,
 }));
 
+// The Windows setup rows are the desktop app's own and bring the whole settings screen with them.
+vi.mock("./lock-screen-setup-rows", () => ({ LockScreenSetupRows: () => null }));
 vi.mock("@/desktop/electron/host", () => ({
   getElectronHost: () => ({ remoteOwner: fixture.remoteOwner }),
 }));

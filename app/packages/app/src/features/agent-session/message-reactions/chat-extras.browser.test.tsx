@@ -138,3 +138,28 @@ test("a read-only chat and an older host offer no reaction", async () => {
   expect(container.querySelector('[data-testid="reply-react-trigger"]')).toBeNull();
   expect(fixture.client.getMessageReactions).not.toHaveBeenCalled();
 });
+
+test("the chat stays mounted when the host's features arrive", async () => {
+  fixture.client.getMessageReactions.mockResolvedValue({ reactions: [], error: null });
+  fixture.state.features = {};
+  const queries = new QueryClient();
+  const render = () =>
+    act(async () =>
+      root.render(
+        <QueryClientProvider client={queries}>
+          <ChatReactionsProvider serverId="host" agentId="a1" readOnly={false}>
+            <div data-testid="transcript" />
+          </ChatReactionsProvider>
+        </QueryClientProvider>,
+      ),
+    );
+  await render();
+  const transcript = container.querySelector('[data-testid="transcript"]');
+  expect(fixture.client.getMessageReactions).not.toHaveBeenCalled();
+
+  fixture.state.features = { messageReactions: true };
+  await render();
+
+  expect(container.querySelector('[data-testid="transcript"]')).toBe(transcript);
+  expect(fixture.client.getMessageReactions).toHaveBeenCalledWith("a1");
+});
