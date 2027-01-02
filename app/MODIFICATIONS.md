@@ -892,6 +892,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/ui/control-geometry.ts`
 - `packages/app/src/components/ui/control-sizing.ts`
 - `packages/app/src/components/ui/density-icon.tsx`
+- `packages/app/src/components/ui/dismiss-backdrop.tsx`
 - `packages/app/src/components/ui/dropdown-trigger.tsx`
 - `packages/app/src/components/ui/edge-fade.tsx`
 - `packages/app/src/components/ui/external-link.tsx`
@@ -1599,6 +1600,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/themes/index.ts`
 - `packages/app/src/plugins/timeline/model.test.ts`
 - `packages/app/src/plugins/timeline/model.ts`
+- `packages/app/src/plugins/timeline/projection.test.ts`
 - `packages/app/src/plugins/timeline/projection.ts`
 - `packages/app/src/plugins/timeline/view.test.tsx`
 - `packages/app/src/plugins/timeline/view.tsx`
@@ -2859,6 +2861,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/provider-subagents/store.ts`
 - `packages/server/src/server/agent/provider-switch-turn.ts`
 - `packages/server/src/server/agent/provider-switch/handoff-context.ts`
+- `packages/server/src/server/agent/provider-switch/index.ts`
 - `packages/server/src/server/agent/provider-switch/provider-switch.integration.test.ts`
 - `packages/server/src/server/agent/providers/acp-agent.mode-namespace.test.ts`
 - `packages/server/src/server/agent/providers/acp-agent.test.ts`
