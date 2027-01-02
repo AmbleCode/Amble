@@ -734,6 +734,7 @@ function createSessionForWorkspaceTests(
               })
             : null,
         upsert: async () => {},
+        archivedAgentUpdates: async () => [],
         ...options.agentStorage,
       }),
       projectIconStore:
@@ -8622,6 +8623,43 @@ test("buildWorkspaceDescriptorMap keeps a done workspace recent after its agents
   expect(second.get(workspace.workspaceId)).toMatchObject({
     status: "done",
     statusEnteredAt: doneEnteredAt,
+  });
+});
+
+test("buildWorkspaceDescriptorMap dates a done workspace from its archived agents after a restart", async () => {
+  const session = createSessionForWorkspaceTests();
+  const project = createPersistedProjectRecord({
+    projectId: "proj-restart-done",
+    rootPath: REPO_CWD,
+    kind: "git",
+    displayName: "repo",
+    createdAt: "2026-03-01T12:00:00.000Z",
+    updatedAt: "2026-03-01T12:00:00.000Z",
+  });
+  const workspace = createPersistedWorkspaceRecord({
+    workspaceId: "ws-restart-done",
+    projectId: project.projectId,
+    cwd: "/tmp/repo/restart-done",
+    kind: "worktree",
+    displayName: "feature",
+    createdAt: "2026-03-01T12:00:00.000Z",
+    updatedAt: "2026-03-01T12:00:00.000Z",
+  });
+  const archivedAt = "2026-05-12T09:45:00.000Z";
+  session.projectRegistry.list = async () => [project];
+  session.workspaceRegistry.listAll = session.workspaceRegistry.listActive = async () => [
+    workspace,
+  ];
+  session.listAgentPayloads = async () => [];
+  session.agentStorage.archivedAgentUpdates = async () => [
+    { workspaceId: workspace.workspaceId, provider: "codex", updatedAt: archivedAt },
+  ];
+
+  const descriptors = await session.buildWorkspaceDescriptorMap({ includeGitData: false });
+
+  expect(descriptors.get(workspace.workspaceId)).toMatchObject({
+    status: "done",
+    statusEnteredAt: archivedAt,
   });
 });
 

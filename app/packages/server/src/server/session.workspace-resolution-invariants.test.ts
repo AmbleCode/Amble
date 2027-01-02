@@ -126,6 +126,7 @@ function createHarness(input: {
       listActive: async () => [],
       listByWorkspaces: async () => [],
       lastUserMessageAtByWorkspace: async () => new Map<string, string>(),
+      archivedAgentUpdates: async () => [],
       get: async () => null,
     }),
     projectRegistry: createStub<SessionOptions["projectRegistry"]>({
