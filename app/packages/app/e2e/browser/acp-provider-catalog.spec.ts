@@ -7,9 +7,12 @@ import {
 import { expectComposerVisible, submitMessage } from "../support/helpers/composer";
 import { clickNewChat, gotoWorkspace } from "../support/helpers/launcher";
 import { seedWorkspace } from "../support/helpers/seed-client";
+import { execFile } from "node:child_process";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { promisify } from "node:util";
+import { ACP_PROVIDER_CATALOG } from "@/data/acp-provider-catalog";
 import { expect, test } from "../support/fixtures";
 import { gotoAppShell, openSettings } from "../support/helpers/app";
 import { connectDaemonClient } from "../support/helpers/daemon-client-loader";
@@ -29,6 +32,16 @@ const ACP_PROVIDER = {
   id: "minimax-code",
   name: "MiniMax Code",
 };
+
+/** Downloads the package npx would fetch on first use, which can outlast the app's 30 s check. */
+async function fetchProviderPackage(providerId: string): Promise<void> {
+  const command = ACP_PROVIDER_CATALOG.find((entry) => entry.id === providerId)?.command;
+  const packageName = command?.[command.indexOf("-p") + 1];
+  if (!packageName) throw new Error(`No npx package for ${providerId}`);
+  await promisify(execFile)("npx", ["-y", "-p", packageName, "node", "-e", ""], {
+    timeout: 180_000,
+  });
+}
 
 interface ProviderCatalogDaemonClient {
   getLastServerInfoMessage(): {
@@ -54,6 +67,8 @@ interface ProviderCatalogDaemonClient {
 
 test.describe("ACP provider catalog", () => {
   test("adds MiniMax Code from settings", async ({ page }) => {
+    test.setTimeout(300_000);
+    await fetchProviderPackage(ACP_PROVIDER.id);
     const client = await connectDaemonClient<ProviderCatalogDaemonClient>({
       clientIdPrefix: "provider-catalog-e2e",
     });
