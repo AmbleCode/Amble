@@ -737,12 +737,13 @@ test("a prompt prepared across a Codex exit cannot start on a reconnecting clien
     const start = session.startTurn([{ type: "image", mimeType: "image/png", data: "YWJj" }]);
     await preparing.promise;
     original.child.emit("exit", 17, null);
-    const commands = expect(session.listCommands()).rejects.toThrow("reconnect failed");
+    // Listing commands does not reconnect, so reconnect the way a reload does.
+    const reconnect = expect(session.connect()).rejects.toThrow("reconnect failed");
     await replacement.waitForRequest("model/list");
     resume.resolve();
     const [outcome] = await Promise.allSettled([start]);
     models.resolve();
-    await commands;
+    await reconnect;
     expect(outcome.status).toBe("rejected");
     expect(replacement.requests()).not.toContainEqual(
       expect.objectContaining({ method: "turn/start" }),

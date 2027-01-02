@@ -1785,6 +1785,9 @@ describe("DictationStreamManager (progress-resetting watchdog and debug audio ga
 
     try {
       const connectPromise = client.connect();
+      // The client loads its codec before it creates the transport.
+      await vi.dynamicImportSettled();
+      expect(triggerOpen).not.toBeNull();
       triggerOpen?.();
       onInboundMessage?.(
         JSON.stringify({

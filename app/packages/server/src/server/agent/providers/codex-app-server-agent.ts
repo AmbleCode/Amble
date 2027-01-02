@@ -6112,6 +6112,8 @@ export class CodexAppServerAgentSession implements AgentSession {
       );
       this.assertAccountRecoveryActive(recovery);
       this.currentThreadId = response.thread.id;
+      // The fork request subscribes this connection, so the next turn must not resume it again.
+      this.attachedThreadId = response.thread.id;
       // Codex writes a forked thread's rollout when it forks it, even before any turn.
       this.savedThreadId = response.thread.id;
       this.hydratedAccountForkThreadId = response.thread.id;

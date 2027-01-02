@@ -5,6 +5,7 @@ import type { Page } from "@playwright/test";
 import type { UsageReportEntry, ProviderUsage } from "@getpaseo/protocol/messages";
 import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
 import type { AmbleRoutingConnectionUsage } from "@getpaseo/protocol/amble-routing";
+import { fromAmbleWire } from "@getpaseo/protocol/amble-wire-names";
 import { daemonWsRoutePattern, wsRoutePatternForPort } from "./daemon-port";
 import { parseWsJsonFrame } from "./ws-frames";
 
@@ -95,7 +96,8 @@ function getSessionMessage(message: WebSocketMessage): Record<string, unknown> |
   if (!envelope || envelope.type !== "session" || typeof envelope.message !== "object") {
     return null;
   }
-  return envelope.message as Record<string, unknown>;
+  // A current daemon and app speak the Amble message names; the handlers match the earlier ones.
+  return fromAmbleWire(envelope.message) as Record<string, unknown>;
 }
 
 function withUsageSupportFeature(

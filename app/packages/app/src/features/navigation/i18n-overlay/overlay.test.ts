@@ -233,17 +233,19 @@ import { mergeResources } from "./merge";
 // settings.providers.instance.removeMessage changed, in every locale.
 // Re-pinned when the Bot memory help said the approval depends on Amble permissions: only
 // helpCenter.articles.memory.steps changed.
+// Re-pinned after the payment press and submodule archive changes, compared key by key: the two
+// browserPressGuard.master texts changed and two unpushedSubmoduleCommit strings were added.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "4bf08f1b9e5b5c68d6497862f6808fa3c67777973035b1f604391857363d5e5b",
-  en: "13686a54b9e52689d06e9903ba9eefe714d4af25258c15cdbed1e937122c25e6",
-  es: "b50240b3e656b611657a8acc68e4cdb2df211126b1ebaa4c08dee56a55c06852",
-  fr: "075f5cd47e9da01ca5e090ed5fdba0a73e791ebc036296103c796f805a208333",
-  ja: "abb7107f626f6861c0e10330e5f4e621fc8e572b6de847a2d56bc4e0aa938259",
-  ko: "15485ea866d5f726cf36fd78a7518bf33fa569046a61cd45f8fd1d56df7366da",
-  "pt-BR": "b09754e8caf89eb3ef3887e01693aa865edd71e2c4aec6f467c4039d7f5032cc",
-  ru: "ab5f35ae75d7b77ddc29d9dee9a2bee8c2d93a10ad7a14adf1ac225fb7544738",
-  "zh-CN": "de7e3a0a023fe273fd6d005511336c2a5658ecc07aaae3853789807a8d3d3f41",
-  uk: "f4265a16da49871cc9f5166fd429bb680c85d0782919f99cae44c86c55dc3493",
+  ar: "b0905bd80af599a299d420373096b3e02597e0d72349e9fd86b09a0a7ad752eb",
+  en: "698a41236a505d093e666ea9c2035437c69af5d3dcf79dd038e87c1ec3a8382e",
+  es: "e8496da5f0f999d262817367f61fe8cc4f7d40bae6cae29b6062e75145c90a95",
+  fr: "e8c8d2ac605832cdb5ac373ba356fb6345f664560f13ffe79f4b6159e3daab3d",
+  ja: "cbebcfa84ffc572bf9f93eb5e50c7abe7a6c3fa31257fc0ded9a1edce7e08431",
+  ko: "c77665cc4872b6d7c2430e521516aa0fdc87dafd75f49bd9f32d7c90f2b707fb",
+  "pt-BR": "6aa1e7b2b0c469dda60873c11791acbc79c62d16a83b97afa22a20a9b5216a27",
+  ru: "74f01a7144f4d0d94b40ba2fb49a5cc4fd63bb6412dd207c0e8e3ab441552b28",
+  "zh-CN": "9c3345afd26ac7fcaeca54c556686a32b95cae95cfd33ca1a00e818352a05eaf",
+  uk: "431487bad87f66dc27215c7ebbd8176ce1368a0c22f65ecfa36118a28b6e25dd",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.

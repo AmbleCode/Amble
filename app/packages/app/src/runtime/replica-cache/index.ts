@@ -6,6 +6,7 @@ import {
   AgentMetricSchema,
   AgentStatusSchema,
   AgentTimelineItemPayloadSchema,
+  WorkspaceScriptPayloadSchema,
   type WorkspaceDescriptorPayload,
   type WorkspaceProjectDescriptorPayload,
   type WorkspaceScriptPayload,
@@ -873,7 +874,7 @@ function isStoredWorkspaceState(raw: Record<string, unknown>): boolean {
     isNullableString(raw.archivingAt) &&
     isNullableDiffStat(raw.diffStat) &&
     Array.isArray(raw.scripts) &&
-    raw.scripts.every(isRecord)
+    raw.scripts.every((script) => WorkspaceScriptPayloadSchema.safeParse(script).success)
   );
 }
 

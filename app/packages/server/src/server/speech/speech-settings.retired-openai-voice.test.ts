@@ -51,6 +51,6 @@ describe("retired OpenAI speech output", () => {
     });
     const resolved = resolve(persisted);
     expect(resolved.speech.providers.dictationStt.provider).toBe("openai");
-    expect(resolved.openai?.dictationStt).toEqual({ apiKey: "k" });
+    expect(resolved.openai?.dictationStt).toEqual({ apiKey: "k", model: "gpt-transcribe" });
   });
 });

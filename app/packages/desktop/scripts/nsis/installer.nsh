@@ -345,11 +345,12 @@ Var /GLOBAL LyreDesktopLinkExisted
     ${EndIf}
   ${EndIf}
 
-  ; A silent update is started by Amble itself, just before it quits.
+  ; A silent update is started by Amble itself, just before it quits, and quitting can take
+  ; minutes on a slow computer. Any other silent run over a running app refuses at once.
   StrCpy $R3 "0"
   ${If} ${Silent}
   ${AndIf} ${isUpdated}
-    StrCpy $R3 "60000"
+    StrCpy $R3 "180000"
   ${EndIf}
 
   lyreCheckAgain:
