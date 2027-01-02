@@ -3,6 +3,7 @@ export {
   HANDOFF_TAIL_LIMIT,
   MAX_HANDOFF_CONTEXT_CHARS,
   prependHandoffAttachment,
+  readHandoffRows,
   promptHasChatHistoryAttachment,
   renderProviderPromptText,
   type ProviderSwitchHandoffResult,
