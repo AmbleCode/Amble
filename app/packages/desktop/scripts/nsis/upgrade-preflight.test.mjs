@@ -87,6 +87,21 @@ function readIfExists(file) {
   return existsSync(file) ? readFileSync(file, "utf8") : null;
 }
 
+// Windows close when asked; the processes outlive them for this many process reads.
+function closedRead(exitPolls, afterCloseValues, processValues) {
+  if (exitPolls === null) return `return @(${afterCloseValues})`;
+  return `if ($script:closedReads++ -ge ${exitPolls}) { return @(${afterCloseValues}) }\n    return @(${processValues})`;
+}
+
+function closeRequest(closeWindows, closeMarker) {
+  if (!closeWindows) return "$null = $ProcessId";
+  return `Set-Content -LiteralPath ${psLiteral(closeMarker)} -Value closed`;
+}
+
+function cliStopTimeout(cliHang) {
+  return cliHang ? 1000 : 20000;
+}
+
 function runFixture({
   processes,
   action = "inspect",
@@ -171,22 +186,13 @@ function runFixture({
     .join(",");
   const reportPath = path.join(root, "report", "update-blocked.log");
   const waiting = exitWait(wait, controller);
-  // Windows close when asked; the processes outlive them for this many process reads.
-  const exiting =
-    exitPolls === null
-      ? ""
-      : `if ($script:closedReads++ -ge ${exitPolls}) { return @(${afterCloseValues}) }\n    return @(${processValues})`;
   const mock = `$script:polls = 0\n$script:closedReads = 0\nfunction Get-CimInstance {\n  ${waiting.mock}if (${
     disappearAfterStop ? "Test-Path -LiteralPath " + psLiteral(marker) : "$false"
   }) { return @(${controller}) }\n  if (Test-Path -LiteralPath ${psLiteral(
     closeMarker,
-  )}) {\n    ${exiting || `return @(${afterCloseValues})`}\n  }\n  return @(${processValues})\n}\nfunction Test-DesktopWindows { param([int]$ProcessId)\n return @(${guiPids}) -contains $ProcessId\n}\nfunction Test-OpenDesktopWindows { param([int]$ProcessId)\n if (Test-Path -LiteralPath ${psLiteral(
+  )}) {\n    ${closedRead(exitPolls, afterCloseValues, processValues)}\n  }\n  return @(${processValues})\n}\nfunction Test-DesktopWindows { param([int]$ProcessId)\n return @(${guiPids}) -contains $ProcessId\n}\nfunction Test-OpenDesktopWindows { param([int]$ProcessId)\n if (Test-Path -LiteralPath ${psLiteral(
     closeMarker,
-  )}) { return $false }\n return @(${guiPids}) -contains $ProcessId\n}\nfunction Request-DesktopWindowClose { param([int]$ProcessId)\n ${
-    closeWindows
-      ? `Set-Content -LiteralPath ${psLiteral(closeMarker)} -Value closed`
-      : "$null = $ProcessId"
-  }\n return ${closeWindows ? 1 : 0}\n}\n`;
+  )}) { return $false }\n return @(${guiPids}) -contains $ProcessId\n}\nfunction Request-DesktopWindowClose { param([int]$ProcessId)\n ${closeRequest(closeWindows, closeMarker)}\n return ${closeWindows ? 1 : 0}\n}\n`;
   writeFileSync(
     harness,
     // Windows PowerShell reads a BOM-less script as ANSI, which corrupts non-ASCII paths.
@@ -194,9 +200,7 @@ function runFixture({
       chosen,
     )} -PreviousInstallDir ${psLiteral(
       previousDirectory(install, shortPrevious),
-    )} -Action ${action} -WindowCloseTimeoutMs 700 -CliStopTimeoutMs ${
-      cliHang ? 1000 : 20000
-    } -ProcessExitTimeoutMs ${exitTimeoutMs} -ExitWaitMs ${waiting.ms} -BlockedReportPath ${psLiteral(
+    )} -Action ${action} -WindowCloseTimeoutMs 700 -CliStopTimeoutMs ${cliStopTimeout(cliHang)} -ProcessExitTimeoutMs ${exitTimeoutMs} -ExitWaitMs ${waiting.ms} -BlockedReportPath ${psLiteral(
       reportPath,
     )}${callerArgs}\nexit $LASTEXITCODE\n`,
   );
