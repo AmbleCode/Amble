@@ -536,6 +536,9 @@ describe("current -> previous release", () => {
   // client subscribes to. agent.queue.update and agent.timeline.rewind answer a queue request or
   // a rewind the previous client never asks for.
   const NEW_OUTBOUND = [
+    // Sent to the desktop app acting as stream engine. An older app drops it at its own message
+    // check, and holds no lock screen grants.
+    "stream.engine.forget_device",
     // COMPAT(markdownReportExport): the menu shows only for a host with features.markdownReportExport.
     "fs.report.export.response",
     // COMPAT(connectorAgentAvailability): answers only the gated availability request.

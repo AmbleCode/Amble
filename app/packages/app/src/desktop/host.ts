@@ -515,8 +515,15 @@ export interface DesktopElevatedViewerBridge {
 }
 
 /** Presence of the optional Windows elevated input service on this computer. */
+export interface ElevatedSetupState {
+  state: "ready" | "started" | "declined" | "needs-all-users" | "unavailable";
+  installed: boolean;
+}
+
 export interface DesktopElevatedInputBridge {
   available(): Promise<{ available: boolean }>;
+  /** COMPAT(elevatedSetup): older desktop builds omit it. */
+  setup?(action: "status" | "setup" | "remove"): Promise<ElevatedSetupState>;
   /**
    * COMPAT(elevatedInputLevels): no build provides these yet. Settings shows
    * nothing unless both exist, so the service alone never adds a control that

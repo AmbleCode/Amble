@@ -64,8 +64,8 @@ describe("elevated input session encoding", () => {
 
   test("the enrollment code is short, readable and taken from a full digest", () => {
     const code = elevatedEnrollmentCode(new Uint8Array(32).fill(0xff));
-    // 60 bits, so a local program cannot grind a key that shows another device's code.
-    expect(code).toMatch(/^[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/);
+    // 120 bits, so a local program cannot grind a key that shows another device's code.
+    expect(code).toMatch(/^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){5}$/);
     expect(elevatedEnrollmentCode(new Uint8Array(32))).not.toBe(code);
     expect(() => elevatedEnrollmentCode(new Uint8Array(8))).toThrow();
   });

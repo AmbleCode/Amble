@@ -1207,6 +1207,7 @@ const OUTBOUND_PERMISSION = {
   "stream.engine.open.request": ["workspace.read", "workspace.write"],
   "stream.engine.bitrate.request": "access.manage",
   "stream.engine.stop": "workspace.write",
+  "stream.engine.forget_device": "access.manage",
   "stream.engine.input.request": "workspace.write",
   "stream.engine.input.lease": "workspace.write",
   "stream.engine.launch.request": "access.manage",

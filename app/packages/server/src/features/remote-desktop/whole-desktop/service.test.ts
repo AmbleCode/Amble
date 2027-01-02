@@ -352,6 +352,38 @@ describe("whole desktop authority and lifecycle", () => {
     expect(service.activeSessions).toBe(0);
   });
 
+  it("refuses and ends native sessions while capture cannot show the screen", async () => {
+    let locked = false;
+    const native = {
+      listDesktopScreens: () => [{ id: "one", label: "One", width: 1920, height: 1080 }],
+      openDesktopSession: vi.fn(() => ({
+        status: "opened",
+        session: { sessionId: "native-one", textInput: false, transport: "webrtc" },
+      })),
+      getSession: () => ({}),
+      bindViewer: vi.fn(() => () => {}),
+      closeSession: vi.fn(),
+    };
+    const f = fixture();
+    const service = new WholeDesktopService({
+      store: f.store,
+      native: native as unknown as NonNullable<
+        ConstructorParameters<typeof WholeDesktopService>[0]["native"]
+      >,
+    });
+    services.push(service);
+    const caller: DesktopCaller = { ...f.caller("owner"), captureLost: () => locked };
+    expect((await service.open(caller, { grant: "desktop-view" })).status).toBe("opened");
+    locked = true;
+    service.reconcileNativeAccess();
+    expect(caller.ended).toHaveBeenCalledWith("native-one", "STREAM_UNAVAILABLE");
+    expect(await service.open(caller, { grant: "desktop-view" })).toEqual({
+      status: "denied",
+      code: "STREAM_UNAVAILABLE",
+    });
+    expect(native.openDesktopSession).toHaveBeenCalledOnce();
+  });
+
   it.skip("does not apply the host screen lock gate to a saved external gateway", async () => {
     const f = fixture();
     const caller = { ...f.caller("owner"), nativeAllowed: () => false };

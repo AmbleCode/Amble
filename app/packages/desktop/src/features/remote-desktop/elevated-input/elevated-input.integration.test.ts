@@ -1,4 +1,7 @@
 import net, { createServer, type Server, type Socket } from "node:net";
+import { mkdtemp, rm } from "node:fs/promises";
+import os from "node:os";
+import nodePath from "node:path";
 import { randomBytes } from "node:crypto";
 import { afterEach, describe, expect, test } from "vitest";
 import {
@@ -49,6 +52,7 @@ import {
 import { EngineCommandSinkAdapter } from "../stream-relay/engine-command-sink.js";
 import { DesktopStreamEngine, type StreamCaptureStart } from "../stream-relay/engine.js";
 import { createElevatedHostForEngine, type ElevatedHostLink } from "./channel-bridge.js";
+import { createElevatedDeviceLinks, type ElevatedDeviceLinks } from "./device-links.js";
 import { testPipePath } from "./test-pipe.js";
 
 /**
@@ -128,6 +132,7 @@ async function startFakeService(options: {
   const badPlaintext: unknown[] = [];
   const requests: string[] = [];
   const closedByService: string[] = [];
+  const forgotten: string[] = [];
   let connections = 0;
   const sockets = new Set<Socket>();
 
@@ -159,6 +164,14 @@ async function startFakeService(options: {
 
     const onHello = async (frame: ElevatedPipeFrame) => {
       {
+        if (frame.type === "forget") {
+          forgotten.push(hex(frame.deviceKey));
+          options.grants.delete(hex(frame.deviceKey));
+          phase = "closed";
+          send({ type: "forget", deviceKey: frame.deviceKey });
+          socket.end();
+          return;
+        }
         if (frame.type !== "hello-device") return refuse("malformed", "not-hello");
         deviceKey = frame.deviceKey;
         requests.push(hex(deviceKey));
@@ -277,6 +290,7 @@ async function startFakeService(options: {
     badPlaintext,
     requests,
     closedByService,
+    forgotten,
     sockets,
     get connections() {
       return connections;
@@ -313,6 +327,8 @@ async function startHost(options: {
   grant?: "view" | "control";
   withElevated?: boolean;
   relay?: { handshakeTimeoutMs?: number; connectTimeoutMs?: number };
+  principalId?: string;
+  links?: ElevatedDeviceLinks;
 }): Promise<Host> {
   let time = 50_000;
   const applied: StreamInputEvent[] = [];
@@ -325,6 +341,8 @@ async function startHost(options: {
       ? undefined
       : createElevatedHostForEngine({
           authorized: (id) => engine.elevatedAuthorized(id),
+          deviceOf: (id) => engine.sessionOwner(id),
+          ...(options.links ? { links: options.links } : {}),
           relay: {
             path: options.pipe,
             connect: (target: string) => {
@@ -366,6 +384,7 @@ async function startHost(options: {
     sourceId: "display",
     grant: options.grant ?? "control",
     directInput: true,
+    ...(options.principalId ? { principalId: options.principalId } : {}),
   });
   await Promise.resolve();
   if (opened.status !== "opened") throw new Error("expected session");
@@ -507,6 +526,9 @@ async function world(
     noService?: boolean;
     withElevated?: boolean;
     relay?: { handshakeTimeoutMs?: number };
+    principalId?: string;
+    /** Where the host records which key each paired device used. */
+    linksFile?: string;
     viewer?: Parameters<typeof startViewer>[1];
     pinned?: boolean;
   } = {},
@@ -523,8 +545,13 @@ async function world(
   });
   cleanups.push(() => service.close());
   const pipe = options.noService ? testPipePath() : service.path;
+  const links = options.linksFile
+    ? createElevatedDeviceLinks({ file: options.linksFile, connect: () => net.connect(pipe) })
+    : undefined;
   const host = await startHost({
     pipe,
+    ...(options.principalId ? { principalId: options.principalId } : {}),
+    ...(links ? { links } : {}),
     ...(options.grant ? { grant: options.grant } : {}),
     ...(options.withElevated === false ? { withElevated: false } : {}),
     relay: { handshakeTimeoutMs: 400, connectTimeoutMs: 400, ...options.relay },
@@ -955,6 +982,22 @@ describe("elevated input: more than one display", () => {
   });
 });
 
+test("removing a paired device takes its key away from the service", async () => {
+  const folder = await mkdtemp(nodePath.join(os.tmpdir(), "elevated-revoke-"));
+  cleanups.push(() => rm(folder, { recursive: true, force: true }));
+  const { service, viewer, host, devicePublic } = await world("security-prompts", {
+    principalId: "paired-phone",
+    linksFile: nodePath.join(folder, "links.json"),
+  });
+  viewer.controller.setProtected(true);
+  viewer.offer(click(true));
+  await until(() => viewer.controller.status().phase === "ready", "ready");
+  // What the daemon's removal becomes on this side: the paired device's own id.
+  host.sink.forgetDevice("paired-phone");
+  await until(() => service.forgotten.length === 1, "the forget frame");
+  expect(service.forgotten).toEqual([hex(devicePublic)]);
+});
+
 describe("elevated input: enrollment end to end", () => {
   async function unknown(pinned = false) {
     const w = await world("none", {
@@ -963,6 +1006,14 @@ describe("elevated input: enrollment end to end", () => {
     });
     return w;
   }
+
+  test("confirming while the computer is locked asks the service again at once", async () => {
+    const { service, viewer } = await unknown();
+    viewer.controller.setLocked(true);
+    await until(() => viewer.controller.status().phase === "enrolling", "enrolling");
+    expect(await viewer.controller.confirmEnrollment()).toBe(true);
+    await until(() => service.connections === 2, "a second attempt");
+  });
 
   test("unknown device, pending, code shown, confirmed, admin grants, next attempt delivers the click", async () => {
     const { service, viewer, grants, devicePublic } = await unknown();
@@ -974,7 +1025,7 @@ describe("elevated input: enrollment end to end", () => {
     expect(service.closedByService).toEqual(["enroll-pending"]);
     const code = viewer.controller.status().code;
     expect(code).toBe(await enrollmentCodeFor(devicePublic, service.identity.publicKey));
-    expect(code).toMatch(/^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){2}$/);
+    expect(code).toMatch(/^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){5}$/);
     // Held input went back to ordinary input; nothing is pinned yet.
     expect(viewer.ordinary).toEqual([click(true)]);
     expect(await viewer.pins.get("computer")).toBeNull();

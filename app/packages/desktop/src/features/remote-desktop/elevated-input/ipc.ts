@@ -1,7 +1,9 @@
 import { ipcMain } from "electron";
 import { elevatedInputAvailable } from "./availability.js";
+import { runElevatedSetup, type ElevatedSetupAction } from "./setup.js";
 
 export const ELEVATED_INPUT_AVAILABLE_COMMAND = "lyre:elevated-input:available";
+export const ELEVATED_INPUT_SETUP_COMMAND = "lyre:elevated-input:setup";
 
 export interface RegisterElevatedInputIpcOptions {
   isTrustedRequest(event: Electron.IpcMainInvokeEvent): boolean;
@@ -19,5 +21,14 @@ export function registerElevatedInputIpc(options: RegisterElevatedInputIpcOption
     if (!options.isTrustedRequest(event)) throw new Error("ELEVATED_INPUT_UNTRUSTED_SENDER");
     return { available: await available().catch(() => false) };
   });
-  return () => ipcMain.removeHandler(ELEVATED_INPUT_AVAILABLE_COMMAND);
+  ipcMain.handle(ELEVATED_INPUT_SETUP_COMMAND, async (event, action: ElevatedSetupAction) => {
+    if (!options.isTrustedRequest(event)) throw new Error("ELEVATED_INPUT_UNTRUSTED_SENDER");
+    if (action !== "status" && action !== "setup" && action !== "remove")
+      throw new Error("ELEVATED_INPUT_BAD_ACTION");
+    return runElevatedSetup(action);
+  });
+  return () => {
+    ipcMain.removeHandler(ELEVATED_INPUT_AVAILABLE_COMMAND);
+    ipcMain.removeHandler(ELEVATED_INPUT_SETUP_COMMAND);
+  };
 }

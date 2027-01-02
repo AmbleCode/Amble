@@ -5,6 +5,7 @@ import {
   ElevatedPipeDecoder,
   elevatedProbeFrame,
 } from "@getpaseo/protocol/desktop-elevated-pipe";
+import { connectElevatedPipe } from "./pipe-connect.js";
 
 export interface ElevatedProbeOptions {
   path?: string;
@@ -13,7 +14,7 @@ export interface ElevatedProbeOptions {
   /** How long an answer is reused. The settings screen asks on every render. */
   cacheMs?: number;
   now?: () => number;
-  /** Test seam; production connects to the named pipe. */
+  /** Test seam; production connects through the installed service program. */
   connect?: (path: string) => Duplex;
 }
 
@@ -39,7 +40,10 @@ export function createElevatedInputProbe(
   const timeoutMs = options.timeoutMs ?? 1000;
   const cacheMs = options.cacheMs ?? 3000;
   const now = options.now ?? Date.now;
-  const connect = options.connect ?? ((target: string) => netConnect(target));
+  // A given path is a test's own pipe.
+  const connect =
+    options.connect ??
+    (options.path ? (target: string) => netConnect(target) : () => connectElevatedPipe());
   let cached: { at: number; value: boolean } | undefined;
   let inFlight: Promise<boolean> | undefined;
 

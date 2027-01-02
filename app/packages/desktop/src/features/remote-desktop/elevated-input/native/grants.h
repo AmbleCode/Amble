@@ -31,8 +31,19 @@ inline Level levelFromByte(uint8_t value) {
 // Single actions a grant may carry beyond its level. Saved as a trailing word on the
 // grant line; granting one is raising (approved at the computer), dropping one is lowering.
 constexpr uint8_t kCapSecureAttention = 1;  // Ctrl+Alt+Del, TS name "secure-attention"
-constexpr uint8_t kKnownCaps = kCapSecureAttention;
-inline const char* capName(uint8_t cap) { return cap == kCapSecureAttention ? "secure-attention" : ""; }
+constexpr uint8_t kCapLockScreen = 2;  // see and type on the lock screen, TS name "lock-screen"
+constexpr uint8_t kKnownCaps = kCapSecureAttention | kCapLockScreen;
+inline const char* capName(uint8_t cap) {
+  return cap == kCapSecureAttention ? "secure-attention" : cap == kCapLockScreen ? "lock-screen" : "";
+}
+
+// The trailing words of a grant line, in this order, each at most once.
+inline std::string capWords(uint8_t caps) {
+  std::string out;
+  for (uint8_t cap : {kCapSecureAttention, kCapLockScreen})
+    if (caps & cap) out += std::string(" ") + capName(cap);
+  return out;
+}
 
 // A capability is meaningful only on a level above standard; unknown bits are never kept.
 inline uint8_t effectiveCaps(Level level, uint8_t caps) {
@@ -78,9 +89,11 @@ inline bool parseGrants(const std::string& text, GrantList& out) {
     uint8_t caps = 0;
     const size_t second = levelText.find(' ');
     if (second != std::string::npos) {
-      // Only one optional word, exactly "secure-attention", and only above standard.
-      if (levelText.substr(second + 1) != capName(kCapSecureAttention)) { out.entries.clear(); return false; }
-      caps = kCapSecureAttention;
+      // Only the exact words formatGrants writes, and only above standard.
+      const std::string words = levelText.substr(second);
+      for (uint8_t candidate = 1; candidate <= kKnownCaps; ++candidate)
+        if (words == capWords(candidate)) caps = candidate;
+      if (caps == 0) { out.entries.clear(); return false; }
       levelText.resize(second);
     }
     if (!fromHex(line.substr(0, space), grant.deviceKey) || grant.deviceKey.size() != kPoint ||
@@ -101,10 +114,34 @@ inline std::string formatGrants(const GrantList& list) {
   std::string text = "# Amble elevated input grants. Edit only with amble-elevated-input.exe.\n";
   for (const Grant& g : list.entries) {
     text += toHex(g.deviceKey) + " " + levelName(g.level);
-    if (effectiveCaps(g.level, g.caps) & kCapSecureAttention) text += std::string(" ") + capName(kCapSecureAttention);
+    text += capWords(effectiveCaps(g.level, g.caps));
     text += "\n";
   }
   return text;
+}
+
+// Applies one approval made at the computer: exactly this device, level and capabilities,
+// leaving every other entry as it is now. False when the list is full.
+inline bool applyApproval(GrantList& list, const Bytes& deviceKey, Level level, uint8_t caps) {
+  for (Grant& g : list.entries) {
+    if (g.deviceKey != deviceKey) continue;
+    g.level = level;
+    g.caps = effectiveCaps(level, caps);
+    return true;
+  }
+  if (list.entries.size() >= kMaxGrants) return false;
+  list.entries.push_back({deviceKey, level, effectiveCaps(level, caps)});
+  return true;
+}
+
+// Removes one device's grant. False when it held none.
+inline bool removeGrant(GrantList& list, const Bytes& deviceKey) {
+  for (size_t i = 0; i < list.entries.size(); ++i) {
+    if (list.entries[i].deviceKey != deviceKey) continue;
+    list.entries.erase(list.entries.begin() + static_cast<ptrdiff_t>(i));
+    return true;
+  }
+  return false;
 }
 
 // Devices that have asked, newest information first. Only the service writes this file.

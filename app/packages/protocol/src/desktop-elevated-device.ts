@@ -10,6 +10,7 @@
 import {
   deriveElevatedSessionKeyFromSecret,
   enrollmentCodeFor,
+  openElevatedInput,
   sealElevatedInput,
   verifyElevatedTranscript,
 } from "./desktop-elevated-crypto.js";
@@ -67,6 +68,7 @@ export type ElevatedHandshakeResult =
 
 export class ElevatedDeviceSession {
   private counter = 0;
+  private received = 0;
   constructor(
     readonly level: DesktopPermissionLevel,
     private readonly key: CryptoKey,
@@ -80,6 +82,25 @@ export class ElevatedDeviceSession {
     const sealed = await sealElevatedInput(this.key, "to-service", counter, plaintext);
     this.counter = counter;
     return { type: "sealed-input", counter, sealed };
+  }
+
+  /**
+   * Opens one sealed frame from the service. Null when it was replayed,
+   * reordered or altered. Calls must be made one at a time, in arrival order.
+   */
+  async openFromService(frame: {
+    counter: number;
+    sealed: Uint8Array;
+  }): Promise<Uint8Array | null> {
+    const plaintext = await openElevatedInput(
+      this.key,
+      "to-device",
+      this.received,
+      frame.counter,
+      frame.sealed,
+    );
+    if (plaintext) this.received = frame.counter;
+    return plaintext;
   }
 }
 
