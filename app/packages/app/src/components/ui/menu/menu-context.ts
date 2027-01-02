@@ -187,6 +187,9 @@ export function useMenuState({
 
   const selectItem = useCallback(
     (onSelect: (() => void) | undefined, closeOnSelect: boolean) => {
+      console.log(
+        `MODALDBG selectItem mounted=${owner.current.mounted} active=${owner.current.active} open=${owner.current.open} dismissing=${dismissing.current}`,
+      );
       if (
         !owner.current.mounted ||
         !owner.current.active ||

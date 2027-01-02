@@ -557,12 +557,13 @@ export function ComposerTrackRow({
   const handlePointerEnter = useCallback(() => setHovered(true), []);
   const handlePointerLeave = useCallback(() => setHovered(false), []);
   const handleSelect = useCallback(() => {
+    console.log(`MODALDBG row-press ${testID}`);
     if (opensPage) {
       selectItem(() => openSub({ id: opensPage, depth }), false);
       return;
     }
     selectItem(onPress, closeOnSelect);
-  }, [closeOnSelect, depth, onPress, openSub, opensPage, selectItem]);
+  }, [closeOnSelect, depth, onPress, openSub, opensPage, selectItem, testID]);
 
   const itemDataSet = useMemo(
     () => ({ menuItem: "true", menuDisabled: disabled ? "true" : "false" }),

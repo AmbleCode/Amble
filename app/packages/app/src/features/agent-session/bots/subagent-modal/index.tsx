@@ -86,6 +86,7 @@ export function useBotsSubagentModal(input: ModalInput) {
   );
   const opener = useCallback<SubagentOpener>(
     (target) => {
+      console.log(`MODALDBG opener ${JSON.stringify(target)}`);
       if (target.kind === "agent") {
         if (target.serverId === serverId && target.agentId === agentId) {
           const wasOpen = hasModal.current;

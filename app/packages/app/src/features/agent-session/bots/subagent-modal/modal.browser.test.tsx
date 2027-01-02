@@ -390,7 +390,22 @@ async function shoot(file: string) {
 
 async function openRow(id: string) {
   await page.getByTestId("subagents-track-header").first().click();
-  await page.getByTestId(`subagents-track-row-${id}`).click();
+  const row = page.getByTestId(`subagents-track-row-${id}`);
+  const box = () => JSON.stringify(row.element().getBoundingClientRect());
+  console.log("MODALDBG before-click", id, box());
+  for (const type of ["pointerdown", "pointerup", "pointercancel", "click"]) {
+    document.addEventListener(
+      type,
+      (event) =>
+        console.log(
+          "MODALDBG dom",
+          type,
+          (event.target as Element).closest("[data-testid]")?.getAttribute("data-testid"),
+        ),
+      { capture: true, once: true },
+    );
+  }
+  await row.click();
   try {
     await expect.element(page.getByTestId("bots-subagent-modal")).toBeVisible();
   } catch (error) {
