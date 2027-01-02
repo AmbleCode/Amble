@@ -101,6 +101,7 @@ import { DesktopAppRow, useAppRowApps, useAppRowSwitch } from "./app-row";
 import { OneSurfaceKeyboard } from "./one-surface/keyboard";
 import type { TrackpadContact, TrackpadPhase } from "./trackpad-gesture";
 import { createDesktopInputMapper } from "./input-preferences";
+import { createDesktopElevatedKeyStore } from "../remote-app/desktop-elevated-key-store";
 import { createDesktopViewerElevated } from "./elevated-viewer";
 import { createDesktopViewerGamepad } from "./gamepad-viewer";
 import type { GamepadController } from "../remote-app/gamepad-controller";
@@ -1505,11 +1506,12 @@ function DesktopViewerForHost({
           fail("STREAM_UNAVAILABLE");
           return;
         }
-        // Browser and phone viewers never get this (no desktop key bridge). It stays
-        // dormant until the host reports a protected window.
+        // Browser viewers never get this (no desktop key bridge). It stays dormant
+        // until the host reports a protected window.
         let sendingFallback = false;
+        const elevatedBridge = getDesktopHost()?.elevatedViewer;
         const elevated = createDesktopViewerElevated({
-          bridge: getDesktopHost()?.elevatedViewer,
+          keys: elevatedBridge ? createDesktopElevatedKeyStore(elevatedBridge) : null,
           peer,
           directInput: session.directInput === true,
           computerId: serverId,

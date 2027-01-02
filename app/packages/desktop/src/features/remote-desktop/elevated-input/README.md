@@ -53,7 +53,8 @@ named pipe, `elevated-input.integration.test.ts`; not against the native service
   on REFUSED, a lowered level or an ended session, and never asks for a higher
   level. `createDesktopInputRoute` accepts an optional `elevated` hook and
   `RemotePeer` has optional `sendElevated` / `setElevatedHandler` (the browser
-  peer implements them; the phone WebView page does not).
+  peer implements them). The phone viewer uses this service for the lock screen
+  only, not for protected windows.
 
 - Desktop viewer signing path: `viewer-ipc.ts` (preload `elevatedViewer`) lets
   the Amble window use the `safeStorage` device key without the private key
@@ -65,8 +66,8 @@ named pipe, `elevated-input.integration.test.ts`; not against the native service
   (`remote-app/desktop-elevated-key-store.ts`) checks every answer's exact size.
 - `whole-desktop/viewer.web.tsx` builds the controller through
   `elevated-viewer.ts` only when the desktop key bridge exists, the session has
-  the direct channel, and the peer carries elevated messages. Browsers and the
-  phone viewer never get it (no bridge; browsers are not eligible). It is dormant
+  the direct channel, and the peer carries elevated messages. Browsers never get
+  it (they are not eligible); phones use `use-native-lock-screen.tsx`. It is dormant
   until the host reports a protected window, then sends `elevated-open`; any
   answer but `opened` leaves ordinary input exactly as it was.
 
@@ -116,7 +117,7 @@ Enrollment (TypeScript half; the service half is on the native branch):
 
 Not wired:
 
-- The phone viewer (WebView page and mobile key stores).
+- Protected Windows prompts on the phone viewer (it uses the lock screen only).
 - Settings: the native pipe has no read command. The device list and saved
   levels are in `grants.txt`, written only by administrators and read by the
   `--list` command; the pipe gives a device only its own level in `READY`.
@@ -261,7 +262,12 @@ The daemon keeps a Windows session open across a lock only when the owner turned
 remote desktop while locked", which is offered only where the service program is installed at
 `%ProgramFiles%\Amble\ElevatedInput`. That setting grants nothing by itself.
 
-Only desktop viewers can do this: phones have no elevated device key store yet.
+Desktop and phone viewers can do this. On a phone the WebView page only passes the sealed
+messages through (`native-peer.ts`); keys and encryption stay in the app
+(`elevated-phone-crypto.ts`, the same algorithms as WebCrypto, held to it by tests). The
+password field asks the keyboard for no suggestions, correction, learning or autofill, as far as
+iOS and Android allow. The phone shows the picture, taps as clicks, and types characters,
+Backspace, Enter, Tab and Esc; it offers no right click, drag, scroll or Ctrl+Alt+Del.
 
 Capture follows WebRTC's GDI capturer (`native/NOTICE.md`).
 
@@ -345,8 +351,9 @@ On a desktop viewer, other programs there can also drive the viewer window.
 - The desktop viewer key is `safeStorage`-encrypted (DPAPI on Windows) and held
   non-extractable in memory. That keeps it from other users and copied disks,
   not from a program running as the same user, and it is not TPM backed.
-  Mobile keys (Secure Enclave, Keystore) are separate native modules that
-  implement `ElevatedDeviceKeyStore`.
+- A phone's identity is a P-256 secret in the Keychain or in Keystore-encrypted storage
+  (`expo-secure-store`, this device only). The app process reads it to sign, so it is not
+  held inside secure hardware, and no biometric check guards it.
 - Wire, read against `native/wire.h` and `session.cpp` on the native branch
   (PR 642): the length counts the type byte and the payload, frame types 1 to 6
   and refusal codes 1 to 5 match, the sealed minimum is 25 on both sides, and

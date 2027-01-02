@@ -1,7 +1,9 @@
 import type { ElevatedScreenPicture } from "@getpaseo/protocol/desktop-elevated-screen";
+import type {
+  ElevatedDeviceKeyStore,
+  ElevatedServicePins,
+} from "@getpaseo/protocol/desktop-elevated-device";
 import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
-import type { DesktopElevatedViewerBridge } from "@/desktop/host";
-import { createDesktopElevatedKeyStore } from "../remote-app/desktop-elevated-key-store";
 import {
   createElevatedInputController,
   type ElevatedInputController,
@@ -32,15 +34,16 @@ export interface DesktopViewerElevated {
 
 /**
  * The controller for one desktop viewer session, or null when it cannot exist:
- * a browser or phone viewer (no desktop key bridge), a session without the
- * direct channel, or a peer that carries no elevated messages. In every such
+ * a browser viewer (no device key), a session without the direct channel, or a
+ * peer that carries no elevated messages. In every such
  * case nothing about input changes. When it does exist it asks the host nothing
  * until a protected window appears, and the host answering anything but
  * `opened` leaves ordinary input exactly as it was.
  */
 export function createDesktopViewerElevated(options: {
-  bridge: DesktopElevatedViewerBridge | undefined;
-  peer: RemotePeer;
+  /** This device's identity and approved computers; null where it has none. */
+  keys: { store: ElevatedDeviceKeyStore; pins: ElevatedServicePins } | null;
+  peer: Pick<RemotePeer, "sendElevated" | "setElevatedHandler">;
   directInput: boolean;
   computerId: string;
   /** True only for one display (the whole virtual screen); read per event. */
@@ -53,9 +56,9 @@ export function createDesktopViewerElevated(options: {
   onServiceLock?: (unlocked: boolean) => void;
 }): DesktopViewerElevated | null {
   const { peer } = options;
-  if (!options.bridge || !options.directInput || !peer.sendElevated || !peer.setElevatedHandler)
+  if (!options.keys || !options.directInput || !peer.sendElevated || !peer.setElevatedHandler)
     return null;
-  const { store, pins } = createDesktopElevatedKeyStore(options.bridge);
+  const { store, pins } = options.keys;
   const sendElevated = peer.sendElevated.bind(peer);
   const setHandler = peer.setElevatedHandler.bind(peer);
   const controller: ElevatedInputController = createElevatedInputController({
