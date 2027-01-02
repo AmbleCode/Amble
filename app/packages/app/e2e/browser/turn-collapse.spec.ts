@@ -239,18 +239,20 @@ export default function contribute(client) {
       await expect(page.getByTestId("assistant-message").last()).toHaveText(
         /\(end of synthetic stream\)$/,
       );
-      await expect.poll(() => rowsBetweenLatestSummaryAndReply(page)).toBe(0);
+      // A closing thought with no tool call stays in the chat, and whether the stream ends with
+      // one depends on its timing, so compare with what the folded turn shows.
       await expectSummaryLineSitsApartFromPrompt(page);
+      const folded = await rowsBetweenLatestSummaryAndReply(page);
 
       await summary.click();
-      await expect.poll(() => rowsBetweenLatestSummaryAndReply(page)).toBeGreaterThan(0);
+      await expect.poll(() => rowsBetweenLatestSummaryAndReply(page)).toBeGreaterThan(folded);
       await expect(summary).toBeInViewport();
       await summary.evaluate((element) => element.scrollIntoView({ block: "start" }));
       await page.screenshot({ path: "/tmp/turn-rail-aligned.png" });
       await expect.poll(() => groupedToolsInsideLatestTurn(page)).toEqual([]);
 
       await summary.click();
-      await expect.poll(() => rowsBetweenLatestSummaryAndReply(page)).toBe(0);
+      await expect.poll(() => rowsBetweenLatestSummaryAndReply(page)).toBe(folded);
     } finally {
       await agent.cleanup();
     }
@@ -753,11 +755,11 @@ test("reasoning follows Expand thinking when opening its turn", async ({ page })
         await expect(summaries.last()).toBeVisible();
         await expect(summaries.filter({ hasText: /thought/i })).toHaveCount(0);
         await expect(reasoning).toHaveCount(0);
-        await pressEveryTurnSummary(page);
+        await setEveryTurnStretch(page, true);
         await expect(reasoning).toHaveCount(autoExpandReasoning ? 1 : 0);
         await expect.poll(() => groupedToolsInsideLatestTurn(page)).toEqual([]);
         await openOneToolOutput(page);
-        await pressEveryTurnSummary(page);
+        await setEveryTurnStretch(page, false);
         await expect(reasoning).toHaveCount(0);
       });
     }
@@ -766,12 +768,26 @@ test("reasoning follows Expand thinking when opening its turn", async ({ page })
   }
 });
 
+/** An open stretch has its work between its line and the reply it sits before. */
+async function isStretchOpen(summary: Locator): Promise<boolean> {
+  return summary.evaluate((element) => {
+    const rows = [...document.querySelectorAll("[data-message-id]")];
+    const next = rows[rows.indexOf(element.closest("[data-message-id]")!) + 1];
+    return !!next && !next.querySelector('[data-testid="assistant-message"]');
+  });
+}
+
 /** Opens every folded stretch, or closes them all again. */
-async function pressEveryTurnSummary(page: Page) {
+async function setEveryTurnStretch(page: Page, open: boolean) {
   const summaries = page.getByTestId("turn-summary");
   const count = await summaries.count();
   for (let index = 0; index < count; index += 1) {
-    await summaries.nth(index).getByRole("button").click();
+    const summary = summaries.nth(index);
+    // The turn is still laying out as it opens, and a press during that is lost.
+    await expect(async () => {
+      if ((await isStretchOpen(summary)) !== open) await summary.getByRole("button").click();
+      await expect.poll(() => isStretchOpen(summary), { timeout: 2_000 }).toBe(open);
+    }).toPass({ timeout: 30_000 });
   }
 }
 
