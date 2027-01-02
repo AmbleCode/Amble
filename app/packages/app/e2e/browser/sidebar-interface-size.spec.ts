@@ -213,6 +213,8 @@ test("resizes the docked sidebar with large interface text", async ({ page }) =>
     await expect(workspaceRow(page, repo.workspaceId).row).toBeVisible({ timeout: 30_000 });
     // The narrowest full sidebar: dragging further folds it into the icon rail.
     const footer = (await page.getByTestId("sidebar-footer").boundingBox())!;
+    // A drag loses its first step to activation, so a second, shorter one lands on the minimum.
+    await resizeSidebarTo(page, footer.x + 180);
     await resizeSidebarTo(page, footer.x + 180);
     await expect
       .poll(async () => (await page.getByTestId("sidebar-footer").boundingBox())?.width, {
