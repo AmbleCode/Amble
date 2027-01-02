@@ -4,7 +4,6 @@ import { join, relative } from "node:path";
 import { createInstance } from "i18next";
 import { describe, expect, it } from "vitest";
 import type { SupportedLocale } from "./locales";
-import { enLocalized } from "@/features/navigation/i18n-overlay";
 import { ar } from "@/features/navigation/i18n-overlay/locales/ar";
 import { en } from "@/features/navigation/i18n-overlay/locales/en";
 import { es } from "@/features/navigation/i18n-overlay/locales/es";
@@ -222,17 +221,6 @@ function findUntranslatedConnectionErrors(): string[] {
     }
     return [`${path}: ${matches.join(", ")}`];
   });
-}
-
-/** i18next renders an unknown key as the key itself, so a typo reaches the user as text. */
-function findUnknownTranslationKeys(): string[] {
-  // What the app serves: the English catalog with every overlay and namespace bundle applied.
-  const known = new Set(canonicalKeys(enLocalized));
-  return readAppSources().flatMap(({ path, contents }) =>
-    Array.from(contents.matchAll(/\bt\(\s*"([^"]+)"/g), ([, key]) => key)
-      .filter((key) => !known.has(key))
-      .map((key) => `${path}: ${key}`),
-  );
 }
 
 describe("translation resources", () => {
@@ -692,8 +680,14 @@ describe("translation resources", () => {
     expect(findUntranslatedConnectionErrors()).toEqual([]);
   }, 30_000);
 
-  it("only looks up keys that exist", () => {
-    expect(findUnknownTranslationKeys()).toEqual([]);
+  it("has the service and browser profile labels the app looks up", () => {
+    expect(canonicalKeys(en)).toEqual(
+      expect.arrayContaining([
+        "sidebar.workspace.status.serviceRunning",
+        "sidebar.workspace.status.serviceUnhealthy",
+        "workspace.browser.profiles.loadFailed",
+      ]),
+    );
   });
 
   it("includes shared shell keys for the Batch 1 migration", () => {

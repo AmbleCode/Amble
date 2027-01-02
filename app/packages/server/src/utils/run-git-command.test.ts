@@ -290,7 +290,7 @@ describe("runGitCommand", () => {
     const first = Promise.withResolvers<void>();
     enqueueSpawnBehaviors({ finishWhen: first.promise });
 
-    const running = runGitCommand(["status"], { cwd: process.cwd(), signal: controller.signal });
+    const running = runGitCommand(["status"], { cwd: process.cwd() });
     const queued = runGitCommand(["status"], { cwd: process.cwd(), signal: controller.signal });
     await vi.waitFor(() => expect(fakeSpawnController.processes).toHaveLength(1));
     controller.abort(reason);
