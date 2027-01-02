@@ -162,7 +162,9 @@ async function createWorktreeAtRepositoryRoot(
   normalizedSlug = validateWorktreeSlug(transformed.slug);
   intent = creationIntentFromRequest(transformed, intent);
   const untrustedSource =
-    forgeUntrustedSource ?? (await resolveIntentRefUntrustedSource(repoRoot, intent));
+    forgeUntrustedSource ??
+    rewrittenHeadUntrustedSource(intent) ??
+    (await resolveIntentRefUntrustedSource(repoRoot, intent));
   intent = { ...intent, ...(untrustedSource ? { untrustedSource } : {}) };
 
   const { worktree: managedWorktree, preparedBranchOff } = await tryCreateWithWorktreeManager({
@@ -246,6 +248,19 @@ async function normalizeIntentBase(
   return intent.kind === "branch-off"
     ? { ...intent, baseBranch: await resolveBaseRefInput(repoRoot, intent.baseBranch) }
     : intent;
+}
+
+/** A head repository a before hook put on the request still gates the checkout. */
+function rewrittenHeadUntrustedSource(
+  intent: WorktreeCreationIntent,
+): UntrustedWorkspaceSource | undefined {
+  if (intent.kind !== "checkout-change-request" || !intent.headRepository) return undefined;
+  return {
+    kind: "change_request",
+    forge: intent.forge,
+    number: intent.changeRequestNumber,
+    headRepository: intent.headRepository,
+  };
 }
 
 async function resolveIntentRefUntrustedSource(
