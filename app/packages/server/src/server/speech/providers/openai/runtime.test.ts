@@ -386,7 +386,8 @@ describe("OpenAI speech wire protocol and header isolation", () => {
     expect(envOverrides["features.dictation.stt.baseUrl"]).toBe("OPENAI_STT_BASE_URL");
     expect(envOverrides["features.dictation.stt.apiKey"]).toBe("OPENAI_STT_API_KEY");
     expect(envOverrides["features.voiceMode.stt.apiKey"]).toBe("OPENAI_STT_API_KEY");
-    expect(envOverrides["features.voiceMode.tts.apiKey"]).toBe("OPENAI_TTS_API_KEY");
+    // OpenAI's own speech output is retired, so a TTS key there overrides nothing.
+    expect(envOverrides).not.toHaveProperty("features.voiceMode.tts.apiKey");
   });
 
   test("keyed custom baseUrl preserves gpt-4o-transcribe protocol and omits org/project headers", async () => {
