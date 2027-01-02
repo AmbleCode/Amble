@@ -1526,12 +1526,11 @@ test("an interrupt after Claude took the message but before it started stops it"
   await vi.waitFor(() => expect(claude.interrupt).toHaveBeenCalledTimes(1));
   expect(claude.cancelAsyncMessage).toHaveBeenCalledWith(claude.uuidOf("hello"));
 
-  // No replacement is admitted until the stopped prompt reports its result, which names no reason.
-  await expect(session.startTurn("replacement")).rejects.toThrow();
-  claude.emit(createAbortedResult({ errors: [] }));
-  await stopping;
+  // A replacement starts before the stopped prompt reports its result, which names no reason.
   const { turnId } = await session.startTurn("replacement");
   await claude.received("replacement");
+  claude.emit(createAbortedResult({ errors: [] }));
+  await stopping;
   claude.emit(claude.lifecycle("replacement", "started"), claudeTurnInit(), successResult());
   await claude.drained();
   expect(events.filter((event) => event.type === "turn_failed")).toEqual([]);
@@ -1554,7 +1553,7 @@ test("a prompt sent while a stopped prompt is being withdrawn is not withdrawn t
   const stopping = session.interrupt();
   await vi.waitFor(() => expect(claude.cancelAsyncMessage).toHaveBeenCalledTimes(1));
 
-  await expect(session.startTurn("second")).rejects.toThrow();
+  await session.startTurn("second");
   settleWithdrawal(false);
 
   await vi.waitFor(() => expect(claude.interrupt).toHaveBeenCalledTimes(1));
@@ -1610,12 +1609,11 @@ test("an interrupt during a main turn interrupts Claude once and drops the abort
   // Claude already started the message, so there is nothing to withdraw.
   expect(claude.cancelAsyncMessage).not.toHaveBeenCalled();
 
-  // No replacement is admitted until the stopped turn reports its result, which names no reason.
-  await expect(session.startTurn("replacement")).rejects.toThrow();
-  claude.emit(createAbortedResult({ errors: [] }));
-  await stopping;
+  // A replacement starts before the stopped turn reports its result, which names no reason.
   const { turnId } = await session.startTurn("replacement");
   await claude.received("replacement");
+  claude.emit(createAbortedResult({ errors: [] }));
+  await stopping;
   claude.emit(claude.lifecycle("replacement", "started"), claudeTurnInit(), successResult());
   await claude.drained();
   expect(events.filter((event) => event.type === "turn_failed")).toEqual([]);
