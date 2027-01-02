@@ -1,10 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { spawn, type ChildProcess } from "node:child_process";
 import { once } from "node:events";
-import { chmodSync, existsSync, realpathSync, writeFileSync } from "node:fs";
-import { mkdtemp, open, readFile, rm, writeFile } from "node:fs/promises";
+import { chmodSync, existsSync, realpathSync } from "node:fs";
+import { readFile, writeFile } from "node:fs/promises";
 import { syncBuiltinESMExports } from "node:module";
-import os, { tmpdir, uptime } from "node:os";
+import os, { uptime } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
@@ -111,7 +111,7 @@ describe("daemon instance identity when the system hides its boot time", () => {
   const readableUptime = os.uptime;
 
   beforeEach(async () => {
-    paseoHome = await mkdtemp(join(tmpdir(), "paseo-daemon-instance-hidden-boot-"));
+    paseoHome = await createTempDir("paseo-daemon-instance-hidden-boot-", { cleanup: "manual" });
     setUptime(() => {
       throw uptimeError("EPERM");
     });
@@ -121,7 +121,7 @@ describe("daemon instance identity when the system hides its boot time", () => {
     setUptime(readableUptime);
     bystander?.kill("SIGKILL");
     bystander = undefined;
-    await rm(paseoHome, { recursive: true, force: true });
+    await removeTempDir(paseoHome);
   });
 
   // Node names the refused call in the message and keeps the system's own code in `info`.

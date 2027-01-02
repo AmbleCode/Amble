@@ -444,6 +444,7 @@ function createSessionForTest(options: SessionForTestOptions = {}): Session {
     ...options.workspaceGitService,
   };
   const messages = options.messages ?? [];
+  const paseoHome = options.paseoHome ?? "/tmp/paseo-home";
 
   const sessionOptions: SessionOptions = {
     workspaceRuntimeStore: options.workspaceRuntimeStore ?? createWorkspaceRuntimeStore(),
@@ -460,10 +461,8 @@ function createSessionForTest(options: SessionForTestOptions = {}): Session {
     logger,
     downloadTokenStore: options.downloadTokenStore ?? asDownloadTokenStore(),
     pushNotifications: options.pushNotifications ?? asPushNotifications(),
-    paseoHome: options.paseoHome ?? "/tmp/paseo-home",
-    projectIconStore: new ProjectIconStore({
-      paseoHome: options.paseoHome ?? "/tmp/paseo-home",
-    }),
+    paseoHome,
+    projectIconStore: new ProjectIconStore({ paseoHome }),
     agentManager: asAgentManager({
       listAgents: vi.fn(() => []),
       listProviderAvailability: vi.fn(async () => []),

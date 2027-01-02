@@ -1,15 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFile, execFileSync } from "node:child_process";
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  realpathSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -2517,7 +2508,7 @@ describe("WorkspaceReconciliationService", () => {
   });
 
   test("keeps the event loop responsive during periodic reconciliation on a large registry", async () => {
-    const rootPath = realpathSync(mkdtempSync(path.join(tmpdir(), "reconcile-large-registry-")));
+    const rootPath = createTempDirSync("reconcile-large-registry-", { cleanup: "manual" });
     tempDirs.push(rootPath);
     const { stdout, stderr } = await promisify(execFile)(
       process.execPath,
@@ -2542,7 +2533,7 @@ describe("WorkspaceReconciliationService", () => {
   }, 30000);
 
   test("indexes watchers and checkouts by equivalent path spellings across case variants, trailing separators, and symlinks", async () => {
-    const tempRoot = realpathSync(mkdtempSync(path.join(tmpdir(), "reconcile-equiv-spellings-")));
+    const tempRoot = createTempDirSync("reconcile-equiv-spellings-", { cleanup: "manual" });
     tempDirs.push(tempRoot);
     const realDir = path.join(tempRoot, "RealRepo");
     const symlinkDir = path.join(tempRoot, "LinkRepo");

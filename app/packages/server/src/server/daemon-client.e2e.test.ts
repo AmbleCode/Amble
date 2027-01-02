@@ -1706,7 +1706,7 @@ test("returns home-scoped directory suggestions", async () => {
 }, 30000);
 
 test("returns flattened workspace files for an empty workspace query", async () => {
-  const cwd = mkdtempSync(path.join(tmpdir(), "paseo-workspace-empty-query-"));
+  const cwd = createTempDirSync("paseo-workspace-empty-query-", { cleanup: "manual" });
 
   try {
     mkdirSync(path.join(cwd, "skills", "tdd"), { recursive: true });
@@ -1731,7 +1731,7 @@ test("returns flattened workspace files for an empty workspace query", async () 
       { path: "skills/tdd/SKILL.md", kind: "file" },
     ]);
   } finally {
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }
 }, 30000);
 
