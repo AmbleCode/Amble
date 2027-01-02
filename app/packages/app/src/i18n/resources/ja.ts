@@ -2506,6 +2506,12 @@ export const ja: TranslationResources = {
       relayLabel: "リレー",
       connect: "接続",
       savedHostLabel: "保存済みのホスト",
+      replaceLogin: {
+        title: "保存されたアクセスを置き換えますか？",
+        description:
+          "このリンクには「{{label}}」への独自のアクセスが含まれています。使用するとこのデバイスに保存されたアクセスが置き換わり、現在のアクセス権を失う可能性があります。",
+        replace: "アクセスを置き換える",
+      },
       keyChanged: {
         title: "ホストの識別情報が変わりました",
         description:

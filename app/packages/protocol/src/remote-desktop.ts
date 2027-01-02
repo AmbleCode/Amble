@@ -665,6 +665,8 @@ export interface StreamSessionDescriptor {
 
 export interface StreamOpenOptions {
   deviceId: string;
+  /** The authenticated paired device, where `deviceId` is only a per-session handle. */
+  principalId?: string;
   /** Unpaired devices are denied before any source or grant check. */
   paired: boolean;
   sourceId: string;

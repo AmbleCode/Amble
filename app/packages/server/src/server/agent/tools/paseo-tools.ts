@@ -1512,12 +1512,25 @@ function createToolCatalog(
           .optional()
           .describe("Destination server ID from list_hosts; omit for this host."),
       };
+      const outputServerId = { serverId: z.string().optional() };
+      const originalOutput = config.outputSchema;
+      let outputSchema = originalOutput;
+      if (originalOutput instanceof z.ZodObject) {
+        outputSchema = originalOutput.extend(outputServerId);
+      } else if (originalOutput instanceof z.ZodType) {
+        throw new Error(
+          `Host tool "${name}" outputSchema must be a ZodRawShape or ZodObject to inject serverId`,
+        );
+      } else if (originalOutput !== undefined) {
+        outputSchema = { ...originalOutput, ...outputServerId };
+      }
       config = {
         ...config,
         inputSchema:
           original instanceof z.ZodObject
             ? original.extend(selector)
             : { ...(original as z.ZodRawShape), ...selector },
+        outputSchema,
       };
       handler = async ({ serverId, ...input }, context) => {
         const destination = serverId ?? options.serverId;
@@ -2780,6 +2793,7 @@ function createToolCatalog(
           includeBackground: true,
           includeAncestors: true,
         }),
+      archivedAgentUpdates: (ids) => agentStorage.archivedAgentUpdates(ids),
       workspaceLastUserMessageTimes: (workspaceIds) =>
         agentDirectory.workspaceLastUserMessageTimes(workspaceIds),
       listProviderSubagentActivity: async () =>
@@ -4943,7 +4957,10 @@ function createToolCatalog(
       return {
         content: [],
         structuredContent: ensureValidJson({
-          script: await workspaceScripts.launch({ workspaceId, scriptName }),
+          script: await workspaceScripts.launch({
+            workspaceId,
+            scriptName,
+          }),
         }),
       };
     },

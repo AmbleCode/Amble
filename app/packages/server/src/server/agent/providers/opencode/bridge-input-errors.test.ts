@@ -38,6 +38,7 @@ test("bridge preserves tool failure messages and classifies invalid requests as 
     runner: async () => ({ agentId: null, output: "done" }),
   });
   const workspaceScripts = createWorkspaceScriptsService({
+    lifecycle: null,
     scriptRuntimeStore: new WorkspaceScriptRuntimeStore(),
     terminalManager: createTerminalManager(),
     projectConfigStore: createTestProjectConfigStore(),

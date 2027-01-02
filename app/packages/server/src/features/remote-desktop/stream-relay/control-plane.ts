@@ -178,6 +178,7 @@ export class StreamControlPlane {
       return denied("STREAM_INPUT_DENIED");
     const outcome = this.dependencies.engine.openSession({
       deviceId,
+      principalId: deviceId,
       paired: true,
       sourceId: input.sourceId,
       grant: input.grant,

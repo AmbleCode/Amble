@@ -1,3 +1,5 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { piCodemode } from "./codemode/index.js";
 import { piAskUser } from "./pi-ask-user/index.js";
 import { piSubagents } from "./pi-subagents/index.js";
 import { edxethPiSubagents } from "./edxeth-pi-subagents/index.js";
@@ -16,6 +18,7 @@ export const piExtensions = [
   tintinwebPiSubagents,
   gotgenesPiSubagents,
   piMcpAdapter, // MCP tool identity and proxy names
+  piCodemode, // Script source, nested calls and output on one card
   rpivTodo,
   piExampleTodo,
   piGoalX,

@@ -1,6 +1,11 @@
 import { runInNewContext } from "node:vm";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { encodeNativePeerInput, nativePeerPage, parseNativePeerMessage } from "./native-peer";
+import {
+  encodeNativePeerElevated,
+  encodeNativePeerInput,
+  nativePeerPage,
+  parseNativePeerMessage,
+} from "./native-peer";
 import { createWebRtcPeer } from "./signals";
 
 const key = { kind: "key", key: "a", down: true } as const;
@@ -101,6 +106,16 @@ describe("viewer direct input channel", () => {
     expect(messages().at(-1)).toEqual({ type: "input-channel", open: true });
     runInNewContext(encodeNativePeerInput(key), context);
     expect(JSON.parse(channel.send.mock.calls[0]![0] as string)).toEqual(key);
+    // Elevated messages pass through unread, both ways.
+    runInNewContext(encodeNativePeerElevated('{"type":"elevated-open"}'), context);
+    expect(channel.send.mock.calls[1]![0]).toBe('{"type":"elevated-open"}');
+    const end = JSON.stringify({ type: "elevated-end", reason: "closed" });
+    channel.onmessage?.({ data: end });
+    expect(messages().at(-1)).toEqual({ type: "elevated", data: end });
+    const before = posted.length;
+    channel.onmessage?.({ data: `{"type":"elevated-${"x".repeat(9000)}` });
+    channel.onmessage?.({ data: JSON.stringify({ type: "x".repeat(200) }) });
+    expect(posted.length).toBe(before);
     channel.onmessage?.({ data: JSON.stringify({ type: "input-protected", protected: true }) });
     expect(messages().at(-1)).toEqual({ type: "input-protected", protected: true });
     channel.readyState = "closed";

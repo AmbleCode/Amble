@@ -20,6 +20,13 @@ export class DesktopSessionController {
       /** Whether this device holds the control grant right now, read again for every input. */
       controlPermitted?(): boolean;
       nativeAllowed?(): boolean;
+      /** True while the host's screen is locked and therefore cannot be shown. */
+      screenLocked?: () => boolean | Promise<boolean>;
+      /** True while the screen is locked but this host lets it be reached another way. */
+      lockedButAllowed?: () => boolean;
+      captureLost?: () => boolean;
+      /** Records why a desktop session was refused or ended. Codes only. */
+      note?: (event: "refused" | "ended", code: string, locked: boolean) => void;
       nativeInputAllowed?(): boolean;
       /** Whether this connection may send native input messages right now. */
       inputPermitted?(): boolean;
@@ -29,6 +36,8 @@ export class DesktopSessionController {
       canConfigure(): boolean;
       /** This connection's device id, recorded when an Owner decides an agent session. */
       deviceId?: string;
+      /** The authenticated paired device, so a removal reaches what this session enrolled. */
+      principalId?: string;
       reply(message: SessionOutboundMessage): void;
     },
   ) {}
@@ -204,6 +213,9 @@ export class DesktopSessionController {
     );
     if (availability.available && this.dependencies.controlAllowed?.() === false)
       availability.grant = "desktop-view";
+    // `allowed` was checked before dispatch, so only a connection that may view learns this.
+    if (await this.dependencies.screenLocked?.()) availability.hostScreen = "locked";
+    else if (this.dependencies.lockedButAllowed?.()) availability.hostScreen = "locked-allowed";
     this.dependencies.reply({
       type: "stream.desktop.status.response",
       payload: {
@@ -303,11 +315,13 @@ export class DesktopSessionController {
       {
         source,
         kind,
+        principalId: this.dependencies.principalId,
         remote: this.dependencies.isRemote?.(source) ?? true,
         allowed: () => allowed() && this.dependencies.relayAllowed?.(source) !== false,
         controlAllowed: this.dependencies.controlAllowed,
         controlPermitted: this.dependencies.controlPermitted,
         nativeAllowed: this.dependencies.nativeAllowed,
+        captureLost: this.dependencies.captureLost,
         nativeInputAllowed: this.dependencies.nativeInputAllowed,
         inputPermitted: this.dependencies.inputPermitted,
         nativeClipboardAllowed: this.dependencies.canConfigure,
@@ -317,6 +331,7 @@ export class DesktopSessionController {
         signalNative: (sessionId, signal) =>
           operation.emit({ type: "stream.desktop.signal", payload: { sessionId, signal } }),
         ended: (sessionId, code) => {
+          void this.note("ended", code);
           operation.emit({ type: "stream.desktop.ended", payload: { sessionId, code } });
           this.sessions.delete(sessionId);
           // Let source authorization deliver the final event before retiring its proof.
@@ -334,11 +349,18 @@ export class DesktopSessionController {
         return;
       }
       this.sessions.set(id, { source, operation });
-    } else await operation.release();
+    } else {
+      void this.note("refused", result.code);
+      await operation.release();
+    }
     reply({
       type: "stream.desktop.open.response",
       payload: { requestId: message.requestId, result },
     });
+  }
+
+  private async note(event: "refused" | "ended", code: string): Promise<void> {
+    this.dependencies.note?.(event, code, (await this.dependencies.screenLocked?.()) === true);
   }
 
   revoke() {

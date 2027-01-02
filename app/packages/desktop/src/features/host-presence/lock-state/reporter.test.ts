@@ -86,3 +86,28 @@ describe("createHostLockStateReporter", () => {
     expect(emitted).toEqual([{ locked: false, observedAt: 1000 }]);
   });
 });
+
+describe("createHostLockStateReporter on an already locked screen", () => {
+  it("reports the lock and clears it when the idle state stops reading locked", () => {
+    vi.useFakeTimers();
+    let idle = "locked";
+    const powerMonitor = { ...createFakePowerMonitor(), getSystemIdleState: () => idle };
+    const emitted: HostLockStatePayload[] = [];
+    const reporter = createHostLockStateReporter({
+      powerMonitor,
+      emit: (state) => emitted.push(state),
+      now: () => 1000,
+      recheckMs: 10,
+    });
+
+    reporter.start();
+    vi.advanceTimersByTime(30);
+    expect(reporter.getState().locked).toBe(true);
+    idle = "active";
+    vi.advanceTimersByTime(30);
+
+    expect(emitted.map((state) => state.locked)).toEqual([true, false]);
+    reporter.dispose();
+    vi.useRealTimers();
+  });
+});

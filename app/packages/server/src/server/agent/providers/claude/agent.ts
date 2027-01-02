@@ -143,6 +143,7 @@ import {
   loadClaudeQuery,
   probeClaudeLaunchVersion,
   type ClaudeLaunchVersionProbe,
+  type ClaudeSessionLaunch,
   type ClaudeOptions,
   type ClaudeQueryFactory,
 } from "./query.js";
@@ -4902,9 +4903,7 @@ class ClaudeAgentSession implements AgentSession {
         claudeQuery(
           { prompt: input.iterable, options: built.options },
           {
-            runtimeSettings: this.runtimeSettings,
-            launchEnv: this.launchEnv,
-            wrap: this.wrap,
+            ...this.sessionLaunch(),
             queryFactory,
             preparedProcess,
             onChildProcess: (child) => {
@@ -5347,6 +5346,14 @@ class ClaudeAgentSession implements AgentSession {
     );
   }
 
+  private sessionLaunch(): ClaudeSessionLaunch {
+    return {
+      runtimeSettings: this.runtimeSettings,
+      launchEnv: this.launchEnv,
+      wrap: this.wrap,
+    };
+  }
+
   private async resolveMcpServersForLaunch(params: {
     claudeBinary: string;
     sdkEnv: Record<string, string>;
@@ -5371,8 +5378,7 @@ class ClaudeAgentSession implements AgentSession {
           executable: params.claudeBinary,
           cwd: this.config.cwd,
           env: params.sdkEnv,
-          runtimeSettings: this.runtimeSettings,
-          launchEnv: this.launchEnv,
+          ...this.sessionLaunch(),
         });
         if (!supportsClaudeMcpServersViaInitialize(version)) {
           skipped = { version };

@@ -3,7 +3,6 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Alert } from "react-native";
-import type { MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
 import { useToast } from "@/contexts/toast-api-context";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import {
@@ -22,8 +21,9 @@ import {
   newCustomCommandConfig,
   newInstanceConfig,
   readRemovalCopy,
-  type NewInstance,
 } from "./instance";
+import type { AddInstance } from "./instance-form-model";
+import { readHeldProviderIds } from "./held-provider-ids";
 import { createProviderSettingsWriter, type ProviderSettingsWriter } from "./instance-settings";
 
 export type ProviderEntry = NonNullable<ReturnType<typeof useProvidersSnapshot>["entries"]>[number];
@@ -42,12 +42,17 @@ export interface ProviderConfigActions {
   removing: ProviderEntry | null;
   /** Asks first; resolves true once the provider is gone from config. */
   remove: (entry: ProviderEntry, providerLabel: string) => Promise<boolean>;
-  /** The catalog provider being written to config. */
+  /** A provider is being added. Until it lands, every other addition is refused. */
+  creating: boolean;
+  /** The catalog provider being added. */
   addingProviderId: string | null;
-  /** Writes a catalog provider to config and probes it; resolves true once it is listed. */
+  /**
+   * Writes a catalog provider to config and probes it; resolves true once it is listed. A provider
+   * the host already holds under that ID is left as it is.
+   */
   addFromCatalog: (entry: AcpProviderCatalogItem) => Promise<boolean>;
   /** Adds another instance of a registered provider under an ID no provider holds. */
-  addInstance: (instance: NewInstance) => { providerId: string; added: Promise<boolean> };
+  addInstance: AddInstance;
   /** Adds an ACP agent started by a command the user typed; resolves its ID, or null. */
   addCustomCommand: (name: string, command: string[]) => Promise<string | null>;
 }
@@ -62,8 +67,10 @@ export function useProviderConfigActions(serverId: string): ProviderConfigAction
   const [togglingProviderId, setTogglingProviderId] = useState<string | null>(null);
   const [removal, setRemoval] = useState<{ entry: ProviderEntry; done: boolean } | null>(null);
   const removingRef = useRef<string | null>(null);
-  const [addingProviderId, setAddingProviderId] = useState<string | null>(null);
-  const addingRef = useRef<string | null>(null);
+  const client = useHostRuntimeClient(serverId);
+  const queryClient = useQueryClient();
+  const [adding, setAdding] = useState<{ catalogId: string | null } | null>(null);
+  const addingRef = useRef(false);
 
   const setEnabled = useCallback(
     (providerId: string, enabled: boolean) => {
@@ -133,67 +140,75 @@ export function useProviderConfigActions(serverId: string): ProviderConfigAction
     setRemoval(null);
   }
 
+  // One addition at a time, from before its ID is chosen until it is listed.
   const add = useCallback(
-    async (providerId: string, buildPatch: () => MutableDaemonConfigPatch) => {
-      if (addingRef.current) return false;
-      addingRef.current = providerId;
-      setAddingProviderId(providerId);
+    async (catalogId: string | null, write: () => Promise<string>) => {
+      if (addingRef.current) return null;
+      addingRef.current = true;
+      setAdding({ catalogId });
       try {
-        await patchConfig(buildPatch());
+        const providerId = await write();
         await refresh([providerId]);
-        return true;
+        return providerId;
       } catch (error) {
         toast.error(error instanceof Error ? error.message : String(error));
-        return false;
+        return null;
       } finally {
-        if (addingRef.current === providerId) addingRef.current = null;
-        setAddingProviderId((current) => (current === providerId ? null : current));
+        addingRef.current = false;
+        setAdding(null);
       }
     },
-    [patchConfig, refresh, toast],
+    [refresh, toast],
   );
+
+  const readHeld = useCallback(async () => {
+    if (!client) throw new Error(t("workspace.terminal.hostDisconnected"));
+    return readHeldProviderIds({ client, queryClient, serverId });
+  }, [client, queryClient, serverId, t]);
 
   const addFromCatalog = useCallback(
-    (entry: AcpProviderCatalogItem) =>
-      add(entry.id, () =>
-        buildAcpProviderConfigPatch(entry, (feature) =>
-          selectHostFeature(useSessionStore.getState(), serverId, feature),
-        ),
-      ),
-    [add, serverId],
+    async (entry: AcpProviderCatalogItem) => {
+      const added = await add(entry.id, async () => {
+        const held = await readHeld();
+        // Another device may have added it since the list was drawn; its entry stays.
+        if (!held.has(entry.id)) {
+          await patchConfig(
+            buildAcpProviderConfigPatch(entry, (feature) =>
+              selectHostFeature(useSessionStore.getState(), serverId, feature),
+            ),
+          );
+        }
+        return entry.id;
+      });
+      return added !== null;
+    },
+    [add, patchConfig, readHeld, serverId],
   );
 
-  const addInstance = useCallback(
-    (instance: NewInstance) => {
-      const taken = new Set([
-        ...(entries ?? []).map((entry) => entry.provider),
-        ...Object.keys(config?.providers ?? {}),
-      ]);
-      const providerId = createInstanceId(instance.baseId, instance.name, taken);
-      const added = add(providerId, () => ({
-        providers: { [providerId]: newInstanceConfig(instance) },
-      }));
-      return { providerId, added };
-    },
-    [add, config, entries],
+  const addInstance = useCallback<AddInstance>(
+    (instance) =>
+      add(null, async () => {
+        const providerId = createInstanceId(instance.baseId, instance.name, await readHeld());
+        await patchConfig({ providers: { [providerId]: newInstanceConfig(instance) } });
+        return providerId;
+      }),
+    [add, patchConfig, readHeld],
   );
 
   const addCustomCommand = useCallback(
-    async (name: string, command: string[]) => {
-      const providerId = createCustomCommandId(
-        name,
-        [
-          ...(entries ?? []).map((entry) => entry.provider),
-          ...Object.keys(config?.providers ?? {}),
-        ],
-        getAcpProviderCatalog().map((entry) => entry.id),
-      );
-      const added = await add(providerId, () => ({
-        providers: { [providerId]: newCustomCommandConfig(name, command) },
-      }));
-      return added ? providerId : null;
-    },
-    [add, config, entries],
+    (name: string, command: string[]) =>
+      add(null, async () => {
+        const providerId = createCustomCommandId(
+          name,
+          [...(await readHeld())],
+          getAcpProviderCatalog().map((entry) => entry.id),
+        );
+        await patchConfig({
+          providers: { [providerId]: newCustomCommandConfig(name, command) },
+        });
+        return providerId;
+      }),
+    [add, patchConfig, readHeld],
   );
 
   return {
@@ -202,7 +217,8 @@ export function useProviderConfigActions(serverId: string): ProviderConfigAction
     canRemove,
     removing: removal?.entry ?? null,
     remove,
-    addingProviderId,
+    creating: adding !== null,
+    addingProviderId: adding?.catalogId ?? null,
     addFromCatalog,
     addInstance,
     addCustomCommand,

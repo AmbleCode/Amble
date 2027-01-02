@@ -195,6 +195,22 @@ capture immediately. With the setting on, screen video may continue while
 locked, but native remote input is denied. Electron independently checks its
 local lock reporter before forwarding screen input to the OS.
 
+## Locked screen reporting — 2026-12-30
+
+The status reply carries optional `hostScreen: "locked"` to a connection that may
+view this desktop, from the host's lock report (logind's `LockedHint` on Linux).
+On Windows, where ordinary capture cannot show a locked screen, open native
+sessions end and new ones are refused with `STREAM_UNAVAILABLE` until unlock.
+After a failure the viewer asks for status, shows `STREAM_HOST_LOCKED` and
+reconnects on unlock. UAC secure desktops are not detected, and a signed-out
+computer has no running host to report it. Older viewers ignore the field; an
+older host never sends it.
+
+With the elevated input service installed and "Allow remote desktop while locked" on, a
+Windows session stays open across a lock. A desktop viewer then shows and types into the lock
+screen through that service only; ordinary input stays refused. See
+`desktop/src/features/remote-desktop/elevated-input/README.md`.
+
 ## Native motion negotiation — 2026-10-05
 
 Native availability copies optional video preferences from the registered engine.
@@ -240,3 +256,11 @@ reference paths and evidence. Independent receiving review and affected combined
 checks remain required. No additional database, provider, install, publication or
 source application occurred. The earlier authorized additive Supabase migration
 is the only live backend change from this lane; host/site distribution is pending.
+
+## Display wake on a locked Mac — 2026-12-30
+
+A locked Mac usually has its display off, which leaves nothing to capture. A screen
+session the owner consented to run while locked (`allowLockedDesktop`) turns the
+display on and holds it on with macOS `caffeinate` until the session ends
+(`desktop/.../stream-relay/display-wake.ts`). Without consent nothing changes. It does
+not wake a sleeping computer. Not yet accepted on an installed Mac.

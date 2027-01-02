@@ -4,7 +4,7 @@ interface WorkspaceServicePortDeclaration {
   port?: number;
 }
 
-interface WorkspaceServicePortAllocationRequest {
+export interface WorkspaceServicePortAllocationRequest {
   scriptName: string;
   reservedPorts: ReadonlySet<number>;
 }

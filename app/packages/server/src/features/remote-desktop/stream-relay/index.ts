@@ -23,3 +23,4 @@ export type {
 } from "./device-lifecycle.js";
 export { PrivateStreamRelayHost, createStreamRelayAdmission, isStreamRelayFrame } from "./host.js";
 export type { StreamRelayHostDependencies } from "./host.js";
+export { createPendingForgetStore } from "./forget-store.js";

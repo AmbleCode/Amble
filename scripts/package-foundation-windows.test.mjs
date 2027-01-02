@@ -98,6 +98,11 @@ test('app-only packaging omits runtime production and retains mandatory preparat
           };
         if (name === './build-windows-vdd.cjs')
           return { buildWindowsVdd: (arch, output) => calls.push(['windows-vdd', arch, output]) };
+        if (name === './build-windows-elevated-input.cjs')
+          return {
+            buildWindowsElevatedInput: (arch, output) =>
+              calls.push(['windows-elevated-input', arch, output]),
+          };
         if (name === './development-tools/index.cjs')
           return { buildMacDevelopmentTools: () => calls.push('mac-development-tools') };
         if (name === './source-protection/file-filters.cjs')
@@ -150,6 +155,9 @@ test('app-only packaging omits runtime production and retains mandatory preparat
     assert.equal(vddCalls.length, 1);
     assert.equal(vddCalls[0][1], 'x64');
     assert.ok(vddCalls[0][2].replaceAll('\\', '/').endsWith('/dist/native-vdd-x64'));
+    const elevated = calls.find((call) => call[0] === 'windows-elevated-input');
+    assert.equal(elevated[1], 'x64');
+    assert.ok(elevated[2].replaceAll('\\', '/').endsWith('/dist/native-elevated-input-x64'));
     const commands = calls.filter(Array.isArray).map((args) => args[0]);
     assert.equal(commands.filter((file) => /omniroute/u.test(file)).length, 0);
     assert.ok(commands.some((file) => file.endsWith('build-account-public-config.cjs')));

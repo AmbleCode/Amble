@@ -25,10 +25,8 @@ export interface InstanceFormState {
   canCreate: boolean;
 }
 
-export type AddInstance = (instance: NewInstance) => {
-  providerId: string;
-  added: Promise<boolean>;
-};
+/** Adds the instance, and resolves with its ID, or null when nothing was added. */
+export type AddInstance = (instance: NewInstance) => Promise<string | null>;
 
 export interface InstanceFormModel {
   getState(): InstanceFormState;
@@ -95,8 +93,8 @@ export function openInstanceForm(seed: InstanceFormSeed): InstanceFormModel {
     async submit(addInstance) {
       const { baseId, name, instanceDir, canCreate } = state;
       if (!canCreate || baseId === null) return null;
-      const { providerId, added } = addInstance({ baseId, name, instanceDir });
-      return (await added) && !closed ? providerId : null;
+      const providerId = await addInstance({ baseId, name, instanceDir });
+      return closed ? null : providerId;
     },
     close() {
       closed = true;

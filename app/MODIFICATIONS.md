@@ -892,6 +892,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/ui/control-geometry.ts`
 - `packages/app/src/components/ui/control-sizing.ts`
 - `packages/app/src/components/ui/density-icon.tsx`
+- `packages/app/src/components/ui/dismiss-backdrop.tsx`
 - `packages/app/src/components/ui/dropdown-trigger.tsx`
 - `packages/app/src/components/ui/edge-fade.tsx`
 - `packages/app/src/components/ui/external-link.tsx`
@@ -1600,6 +1601,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/themes/index.ts`
 - `packages/app/src/plugins/timeline/model.test.ts`
 - `packages/app/src/plugins/timeline/model.ts`
+- `packages/app/src/plugins/timeline/projection.test.ts`
 - `packages/app/src/plugins/timeline/projection.ts`
 - `packages/app/src/plugins/timeline/view.test.tsx`
 - `packages/app/src/plugins/timeline/view.tsx`
@@ -2735,6 +2737,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/scripts/supervisor.readiness.test.ts`
 - `packages/server/scripts/supervisor.terminal-cleanup.test.ts`
 - `packages/server/scripts/supervisor.ts`
+- `packages/server/src/executable-resolution/executable-resolution.probe.test.ts`
 - `packages/server/src/executable-resolution/executable-resolution.test.ts`
 - `packages/server/src/executable-resolution/executable-resolution.ts`
 - `packages/server/src/executable-resolution/windows.ts`
@@ -2860,6 +2863,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/provider-subagents/store.ts`
 - `packages/server/src/server/agent/provider-switch-turn.ts`
 - `packages/server/src/server/agent/provider-switch/handoff-context.ts`
+- `packages/server/src/server/agent/provider-switch/index.ts`
 - `packages/server/src/server/agent/provider-switch/provider-switch.integration.test.ts`
 - `packages/server/src/server/agent/providers/acp-agent.mode-namespace.test.ts`
 - `packages/server/src/server/agent/providers/acp-agent.test.ts`
@@ -3062,11 +3066,18 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/pi/cli-runtime.ts`
 - `packages/server/src/server/agent/providers/pi/extensions/contract.ts`
 - `packages/server/src/server/agent/providers/pi/extensions/edxeth-pi-subagents/index.test.ts`
+- `packages/server/src/server/agent/providers/pi/extensions/gotgenes-pi-subagents/index.test.ts`
+- `packages/server/src/server/agent/providers/pi/extensions/host.ts`
 - `packages/server/src/server/agent/providers/pi/extensions/index.test.ts`
 - `packages/server/src/server/agent/providers/pi/extensions/pi-subagents/index.test.ts`
+- `packages/server/src/server/agent/providers/pi/extensions/registry.ts`
+- `packages/server/src/server/agent/providers/pi/extensions/subagent-fixture-test.ts`
+- `packages/server/src/server/agent/providers/pi/extensions/task-fixture-test.ts`
+- `packages/server/src/server/agent/providers/pi/extensions/tintinweb-pi-subagents/index.test.ts`
 - `packages/server/src/server/agent/providers/pi/history-mapper.test.ts`
 - `packages/server/src/server/agent/providers/pi/history-mapper.ts`
 - `packages/server/src/server/agent/providers/pi/metrics.test.ts`
+- `packages/server/src/server/agent/providers/pi/rpc-types.ts`
 - `packages/server/src/server/agent/providers/pi/session-descriptor.test.ts`
 - `packages/server/src/server/agent/providers/pi/session-descriptor.ts`
 - `packages/server/src/server/agent/providers/pi/tool-call-mapper.test.ts`
@@ -3146,6 +3157,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/cli-run-workspace-precedence.e2e.test.ts`
 - `packages/server/src/server/client-activity.e2e.test.ts`
 - `packages/server/src/server/clone-any-host.e2e.test.ts`
+- `packages/server/src/server/command-run-hook.ts`
 - `packages/server/src/server/config-auth.test.ts`
 - `packages/server/src/server/config-browser-tools.test.ts`
 - `packages/server/src/server/config-environment.ts`
@@ -3335,6 +3347,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/hub/relationship-remote.test.ts`
 - `packages/server/src/server/hub/relationship-remote.ts`
 - `packages/server/src/server/hub/test-utils/relationship-harness.ts`
+- `packages/server/src/server/json-utils.ts`
 - `packages/server/src/server/listeners.ts`
 - `packages/server/src/server/local-credential.ts`
 - `packages/server/src/server/logger.test.ts`

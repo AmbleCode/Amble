@@ -64,6 +64,18 @@ export function elevatedInputPlaintext(event: StreamInputEvent): Uint8Array | nu
 }
 
 /**
+ * Input made on a picture of the lock screen. It names that picture's lock
+ * instance, so the service can never deliver it anywhere else.
+ */
+export function elevatedLockInputPlaintext(
+  event: StreamInputEvent,
+  lock: number,
+): Uint8Array | null {
+  const command = elevatedInputCommand(event);
+  return command === null ? null : new TextEncoder().encode(JSON.stringify({ ...command, lock }));
+}
+
+/**
  * The secure attention sequence (Ctrl+Alt+Del) as its own sealed event. It is
  * never a key combination: the service reads this exact shape, allows it only
  * for a device holding the secure-attention capability, and ignores anything

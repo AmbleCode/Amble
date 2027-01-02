@@ -76,7 +76,7 @@ bool seal(const Bytes& key, Direction direction, uint64_t counter, const Bytes& 
 bool open(const Bytes& key, Direction direction, uint64_t counter, const Bytes& sealed,
           Bytes& plaintext);
 
-// First 60 bits of the digest as XXXX-XXXX-XXXX (alphabet 0-9 A-Z minus I L O U).
+// First 120 bits of the digest as six XXXX groups (alphabet 0-9 A-Z minus I L O U).
 std::string enrollmentCodeFromDigest(const Bytes& digest);
 std::string enrollmentCode(const Bytes& deviceKey, const Bytes& serviceKey);
 

@@ -506,6 +506,7 @@ import {
   publicSpeechConfig,
   type HostWake,
 } from "../features/host-presence/host-wake/index.js";
+import { readLinuxScreenLocked } from "../features/host-presence/locked-host/index.js";
 import type { LockedHostService } from "../features/host-presence/locked-host/index.js";
 import { allowsHostCapability } from "../features/remote-routes/remote-access/index.js";
 import {
@@ -3664,6 +3665,7 @@ export class Session {
       getDaemonTcpHost: this.getDaemonTcpHost,
       resolveScriptHealth: this.resolveScriptHealth,
       logger: this.sessionLogger,
+      lifecycle: this.commandLifecycle,
       emit: (message) => this.emit(message),
       publishStatusUpdate: (message) => {
         if (publishScriptStatusUpdate) publishScriptStatusUpdate(message);
@@ -3692,6 +3694,7 @@ export class Session {
       workspaceRegistry: this.workspaceRegistry,
       listAgentPayloads: (workspaceIds) =>
         this.listAgentPayloads({ workspaceIds, includeBackground: true, includeAncestors: true }),
+      archivedAgentUpdates: (ids) => this.agentStorage.archivedAgentUpdates(ids),
       workspaceLastUserMessageTimes: (workspaceIds) =>
         this.agentDirectory.workspaceLastUserMessageTimes(workspaceIds),
       listProviderSubagentActivity: async () => this.agentManager.listProviderSubagentActivity(),
@@ -5740,6 +5743,17 @@ export class Session {
           )),
       controlPermitted: () => this.desktopControlPermitted(),
       nativeAllowed: () => this.lockedHost?.allowsRemoteDesktop(this.isRemote) ?? true,
+      screenLocked: () =>
+        this.lockedHost?.lockBlocksDesktop() === true ||
+        (process.platform === "linux" && readLinuxScreenLocked()),
+      // Windows only: there the viewer must know about an allowed lock, to stop ordinary
+      // input and use the elevated service instead.
+      lockedButAllowed: () =>
+        process.platform === "win32" && this.lockedHost?.lockObserved() === true,
+      captureLost: () =>
+        process.platform === "win32" && this.lockedHost?.lockBlocksDesktop() === true,
+      note: (event, code, locked) =>
+        this.sessionLogger.info({ code, locked }, `remote desktop session ${event}`),
       nativeInputAllowed: () => this.lockedHost?.allowsRemoteDesktopInput(this.isRemote) ?? true,
       inputPermitted: () =>
         !this.isCleanedUp &&
@@ -5747,6 +5761,7 @@ export class Session {
       canConfigure: () =>
         !this.viewerDesktop && this.authorization.allowsPermission("daemon.manage"),
       deviceId: this.clientId,
+      principalId: this.principalId,
       reply: (message) => this.emit(message),
     });
   }
@@ -15927,7 +15942,10 @@ export class Session {
     request: WorkspaceScriptStartRequest,
   ): Promise<void> {
     try {
-      const script = await this.workspaceScripts.launch(request);
+      const script = await this.workspaceScripts.launch({
+        workspaceId: request.workspaceId,
+        scriptName: request.scriptName,
+      });
       this.emit({
         type: "workspace.script.start.response",
         payload: {

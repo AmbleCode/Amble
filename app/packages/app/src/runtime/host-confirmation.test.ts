@@ -26,7 +26,7 @@ const saved = {
 describe("host confirmation before enrollment", () => {
   it("asks about a new computer, including one pasted into the pairing form", async () => {
     const confirmations = new HostConfirmations();
-    const result = confirmations.confirmLink(offer, []);
+    const result = confirmations.confirmLink(offer, [], "typed");
     const pending = confirmations.getPending();
     expect(pending).toMatchObject({ serverId: "host", kind: "newHost" });
     confirmations.answer(pending!.id, true);
@@ -46,7 +46,7 @@ describe("host confirmation before enrollment", () => {
     "asks again for a saved connection that a link changes: %j",
     async (changed, kind) => {
       const confirmations = new HostConfirmations();
-      const result = confirmations.confirmLink(changed, [saved]);
+      const result = confirmations.confirmLink(changed, [saved], "typed");
       const pending = confirmations.getPending();
       expect(pending?.kind).toBe(kind);
       confirmations.answer(pending!.id, false);
@@ -56,24 +56,40 @@ describe("host confirmation before enrollment", () => {
 
   it("keeps exactly matching saved connections usable without a question", async () => {
     const confirmations = new HostConfirmations();
-    expect(await confirmations.confirmLink(offer, [saved])).toBe(true);
+    expect(await confirmations.confirmLink(offer, [saved], "typed")).toBe(true);
     expect(confirmations.getPending()).toBeNull();
+  });
+
+  // Every Amble offer link carries an enrollment, which replaces the saved credential.
+  it("asks before an opened or scanned link replaces the access saved for a computer", async () => {
+    const enrolling = { ...offer, enrollment: { code: "one-time" } } as unknown as ConnectionOffer;
+    const confirmations = new HostConfirmations();
+    const result = confirmations.confirmLink(enrolling, [saved], "external");
+    const pending = confirmations.getPending();
+    expect(pending).toMatchObject({ kind: "replaceLogin", savedLabel: "Studio" });
+    confirmations.answer(pending!.id, false);
+    expect(await result).toBe(false);
+    expect(await confirmations.confirmLink(enrolling, [saved], "typed")).toBe(true);
   });
 
   it("shows the whole key, so keys that share both ends are told apart", () => {
     const confirmations = new HostConfirmations();
-    void confirmations.confirmLink(offer, []);
+    void confirmations.confirmLink(offer, [], "typed");
     expect(confirmations.getPending()?.keyFingerprint).toBe("AAAA 1111 midd le22 22BB BB");
     const other = new HostConfirmations();
-    void other.confirmLink({ ...offer, daemonPublicKeyB64: "AAAA1111different2222BBBB" }, []);
+    void other.confirmLink(
+      { ...offer, daemonPublicKeyB64: "AAAA1111different2222BBBB" },
+      [],
+      "typed",
+    );
     expect(other.getPending()?.keyFingerprint).toBe("AAAA 1111 diff eren t222 2BBB B");
   });
 
   it("ignores an answer for a request that a newer one replaced", async () => {
     const confirmations = new HostConfirmations();
-    const first = confirmations.confirmLink(offer, []);
+    const first = confirmations.confirmLink(offer, [], "typed");
     const firstId = confirmations.getPending()!.id;
-    void confirmations.confirmLink({ ...offer, serverId: "other" }, []);
+    void confirmations.confirmLink({ ...offer, serverId: "other" }, [], "typed");
     expect(await first).toBe(false);
     confirmations.answer(firstId, true);
     expect(confirmations.getPending()?.serverId).toBe("other");
