@@ -42,6 +42,15 @@ import { readNativeBuildState } from "./native-build-diagnostics-model";
 import { NativeConnectedTargetTools } from "./native-connected-target-tools";
 import { createConnectedNativeSync, syncConnectedNativeTarget } from "./native-connected-sync";
 import { useConnectedNativeHosts, currentHostRuntime } from "./use-native-host-targets";
+import {
+  isNativeHostOffline,
+  nativeHostStatus,
+  nativeTargetOptions,
+  startableNativeEntry,
+  NativeTargetLeading,
+  renderNativeTargetOption,
+  type NativeTargetOption,
+} from "./native-target-host";
 import type { ConnectedBuildModel } from "@/features/native-builds/connected-build";
 import type { WorkspaceFileLocation } from "@/workspace/file-open";
 import { PreviewActionHint } from "./toolbar-layout";
@@ -547,7 +556,13 @@ export function NativePreviewStartPanel({
   useEffect(() => {
     if (checking) return;
     setSelected((current) =>
-      entries.some((entry) => entry.key === current) ? current : (entries[0]?.key ?? ""),
+      entries.some((entry) => entry.key === current)
+        ? current
+        : ((
+            entries.find(
+              (entry) => !isNativeHostOffline(currentHostRuntime(), entry.hostServerId),
+            ) ?? entries[0]
+          )?.key ?? ""),
     );
   }, [checking, entries]);
   const connectedModelsRef = useRef(new Map<string, ConnectedBuildModel>());
@@ -561,19 +576,32 @@ export function NativePreviewStartPanel({
     !selectedEntry?.remote &&
     supportsUpdateMode(liveUpdatesSupported, projectSetup, selectedTarget);
   useEffect(() => onTargetChange?.(selectedTarget), [selectedTarget, onTargetChange]);
+  // A computer's status changes without its device list changing, so it is part of the key.
+  const hostStatuses = [
+    ...entries.map((entry) => entry.hostServerId),
+    ...connected.offlineHosts.map((host) => host.serverId),
+  ]
+    .map((id) => nativeHostStatus(runtime, id) ?? "")
+    .join();
   const targetOptions = useMemo(
-    () => entries.map((entry) => ({ id: entry.key, value: entry.key, label: entry.target.label })),
-    [entries],
+    () => nativeTargetOptions(currentHostRuntime(), entries, connected.offlineHosts, hostStatuses),
+    [entries, connected.offlineHosts, hostStatuses],
   );
+  const selectedOffline = selectedEntry
+    ? isNativeHostOffline(runtime, selectedEntry.hostServerId)
+    : false;
   const selectedDisplay = useMemo(() => {
     if (!selectedEntry) return null;
     const lines = describeNativeTarget(selectedEntry.wireTarget.label, selectedEntry.hostLabel);
-    return { label: lines.title, description: lines.subtitle, spoken: selectedEntry.target.label };
-  }, [selectedEntry]);
+    const subtitle = selectedOffline ? `${lines.subtitle} · Offline` : lines.subtitle;
+    return { label: lines.title, description: subtitle, spoken: selectedEntry.target.label };
+  }, [selectedEntry, selectedOffline]);
   const targetIcon = useMemo(
     () =>
       selectedEntry ? (
-        <DeviceSizeIcon sizeClass={targetSizeClass(selectedEntry.wireTarget)} size={20} />
+        <NativeTargetLeading serverId={selectedEntry.hostServerId}>
+          <DeviceSizeIcon sizeClass={targetSizeClass(selectedEntry.wireTarget)} size={20} />
+        </NativeTargetLeading>
       ) : null,
     [selectedEntry],
   );
@@ -834,7 +862,7 @@ export function NativePreviewStartPanel({
 
   const start = useCallback(async () => {
     if (startBlocked(control, selected, available, running.current)) return;
-    const entry = entriesRef.current.find((item) => item.key === selected);
+    const entry = startableNativeEntry(currentHostRuntime(), entriesRef.current, selected);
     if (!entry) return;
     consumeAutoStart();
     const abort = new AbortController();
@@ -1111,6 +1139,7 @@ export function NativePreviewStartPanel({
         value={selected || null}
         selectedDisplay={selectedDisplay}
         options={targetOptions}
+        renderOption={renderNativeTargetOption}
         onChange={selectTarget}
         placeholder="Choose a simulator"
         emptyText="No native targets available"
@@ -1278,7 +1307,10 @@ export function NativePreviewStartPanel({
               observed={run.observed}
               startedAt={view.startedAt}
             />
-            <NativePreviewFailure diagnostic={view.pageFailure} />
+            <NativePreviewFailure
+              diagnostic={view.pageFailure}
+              issues={state?.buildDiagnostics?.issues}
+            />
             <NativePanelBuildDiagnostics
               workspaceId={selectedEntry?.workspaceId ?? workspaceId}
               state={state}
@@ -1303,7 +1335,7 @@ export function NativePreviewStartPanel({
             <NativeViewOnlyNote target={selectedTarget} />
             <NativePanelActions
               externalActionsProvided={Boolean(renderBuildActions)}
-              available={available && Boolean(selected)}
+              available={available && Boolean(selected) && !selectedOffline}
               inspecting={checking}
               starting={starting}
               active={monitoring || Boolean(viewer)}
@@ -1355,7 +1387,7 @@ export function NativePreviewStartPanel({
           externalActionsProvided={Boolean(renderBuildActions)}
           externalSlot
           connected={Boolean(connect)}
-          available={available && Boolean(selected)}
+          available={available && Boolean(selected) && !selectedOffline}
           inspecting={checking}
           starting={starting}
           active={monitoring || Boolean(viewer)}
@@ -1384,7 +1416,10 @@ export function NativePreviewStartPanel({
             ) : null}
           </View>
         ) : null}
-        <NativePreviewFailure diagnostic={view.viewerFailure} />
+        <NativePreviewFailure
+          diagnostic={view.viewerFailure}
+          issues={state?.buildDiagnostics?.issues}
+        />
         <NativeFlutterReloadActions
           target={selectedTarget}
           phase={phase}
@@ -1502,7 +1537,7 @@ function NativeRunObservations({
 }) {
   if (!visible) return null;
   return (
-    <View>
+    <View style={styles.observations}>
       {timelineEnabled ? <NativeBuildTimelineView snapshot={state?.buildTimeline} /> : null}
       {runtimeEnabled ? (
         <NativeRuntimeConsoleView snapshot={state?.runtimeConsole} onOpenSource={onOpenSource} />
@@ -1694,7 +1729,7 @@ function NativeTargetField({
   disabled,
   leading,
 }: {
-  options: { id: string; value: string; label: string }[];
+  options: NativeTargetOption[];
   value: string;
   selectedDisplay: { label: string; description?: string; spoken?: string } | null;
   onChange(value: string): void;
@@ -1709,6 +1744,7 @@ function NativeTargetField({
       value={value || null}
       selectedDisplay={selectedDisplay}
       options={options}
+      renderOption={renderNativeTargetOption}
       onChange={onChange}
       placeholder="Choose a simulator"
       emptyText="No native targets available"
@@ -1870,6 +1906,15 @@ const styles = StyleSheet.create((theme) => ({
   }),
   // A readable launch column on wide panes; full width in narrow panes and sheets.
   column: { width: "100%", maxWidth: 560, alignSelf: "center", gap: theme.spacing[4] },
+  // The timeline and console sit under the page, on the same centred column as its content.
+  observations: {
+    width: "100%",
+    maxWidth: 560,
+    alignSelf: "center",
+    paddingHorizontal: theme.spacing[4],
+    paddingBottom: theme.spacing[3],
+    gap: theme.spacing[2],
+  },
   actions: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: theme.spacing[2] },
   // Retain the field-height touch target while fitting the three short actions
   // inside the narrow sheet's content rail. Enlarged text can still wrap.
