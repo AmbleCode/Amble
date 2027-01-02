@@ -333,6 +333,7 @@ function buildAgentStorageSpies() {
     listActive: vi.fn().mockResolvedValue([]),
     listByWorkspaces: vi.fn().mockResolvedValue([]),
     lastUserMessageAtByWorkspace: async () => new Map<string, string>(),
+    archivedAgentUpdates: async () => [],
     remove: vi.fn(),
   };
 }
@@ -699,6 +700,9 @@ class BoundaryAgentStorageFake {
     return [];
   }
   async listByWorkspaces() {
+    return [];
+  }
+  async archivedAgentUpdates() {
     return [];
   }
   async lastUserMessageAtByWorkspace() {
