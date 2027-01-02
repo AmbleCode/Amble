@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 export {
   buildProviderSwitchHandoff,
   HANDOFF_TAIL_LIMIT,
