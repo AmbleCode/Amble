@@ -205,7 +205,7 @@ export async function expectChangedPluginCodePrompt(
   ).toBeVisible();
   await expect(
     page.getByText(
-      "The app code this host sends for this plugin is different from what you allowed. This happens when the plugin is updated, and sometimes when Paseo is updated on the host.",
+      "The app code this host sends for this plugin is different from what you allowed. This happens when the plugin is updated, and sometimes when Amble is updated on the host.",
       { exact: true },
     ),
   ).toBeVisible();
