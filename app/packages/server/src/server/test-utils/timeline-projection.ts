@@ -1,4 +1,3 @@
-import { selectTimelinePage } from "../agent/timeline/testing.js";
 import { TimelineProjection, type TimelineProjectionEntry } from "../agent/timeline-projection.js";
 import type { TimelineProjectionModule } from "./timeline-projection-contract.js";
 
@@ -18,7 +17,7 @@ export const createTestTimelineProjection: TimelineProjectionModule["createTestT
         projection.retire({ seq, retireFromSeq });
       },
       selectPage: ({ direction, limit, wholeTurns, cursorSeq, bounds }) => {
-        const page = selectTimelinePage(projection.pageSource(), {
+        const page = projection.selectPage({
           direction,
           limit,
           wholeTurns,
