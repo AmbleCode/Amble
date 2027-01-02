@@ -1,4 +1,4 @@
-import { useCallback, type ReactNode } from "react";
+import { useCallback, useEffect, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { SettingsRow } from "@/components/settings";
@@ -61,7 +61,16 @@ function LocalStartupSetting({ renderRows }: { renderRows: (rows: ReactNode) => 
     // A native write may have succeeded before readback failed. Refresh without retrying the write.
     onError: () => void query.refetch(),
   });
-  const pending = query.isFetching || mutation.isPending;
+  // The OS pages that change this setting are other windows: Amble is never hidden, so the query
+  // library sees no focus change. Window focus is the signal to read the setting again.
+  const { refetch } = query;
+  useEffect(() => {
+    const read = () => void refetch();
+    window.addEventListener("focus", read);
+    return () => window.removeEventListener("focus", read);
+  }, [refetch]);
+  // A background re-read keeps the switch usable, so the click that focuses Amble is not lost.
+  const pending = query.isPending || mutation.isPending;
   const change = useCallback(
     (enabled: boolean) => {
       if (!pending && query.data?.available) mutation.mutate(enabled);
@@ -92,7 +101,7 @@ function LocalStartupSetting({ renderRows }: { renderRows: (rows: ReactNode) => 
       testID="open-on-startup-setting"
     >
       {query.isError ? (
-        <Button variant="outline" size="sm" onPress={retry} disabled={pending}>
+        <Button variant="outline" size="sm" onPress={retry} disabled={query.isFetching}>
           {t("settings.hostSections.startup.retry")}
         </Button>
       ) : (
