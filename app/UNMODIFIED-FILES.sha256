@@ -1558,11 +1558,9 @@ e645c41149800614b97bd0c26eeff435cd232306f08356ea7733a3ee489ca014  app/packages/a
 439dd7682b024bd118f1781a815d2d0097f3b2772b5e45637c5488e7c82c5446  app/packages/app/src/terminal/find/index.tsx
 3f1eb7553f05fe66667df89109300a74f602de3a0f67756d469384caaa752f7a  app/packages/app/src/terminal/local-links/terminal-local-link-parsing.test.ts
 c7c97be50a3e993d80ad505e13b479f3df8644128c37c17af133a908c5602356  app/packages/app/src/terminal/local-links/terminal-local-link-parsing.ts
-9b20c484dc574eeb77e0715c75298699f6972a3f5fc29bff1ee0dab7a8d366b7  app/packages/app/src/terminal/native-renderer/colors.ts
 ba8caa677f18b294043e9b7d4a737b5d4be87665e8c2db55ab26c7804fe6faae  app/packages/app/src/terminal/native-renderer/headless-terminal-state.test.ts
 482553171442c4ce67d3956ec0e058bd6ca70acdb4d071ae47e957084524bacc  app/packages/app/src/terminal/native-renderer/headless-terminal-state.ts
 2534439e958fbd0883246df82980483339572b7e4c7e976c548e0bcca225c830  app/packages/app/src/terminal/native-renderer/native-terminal-benchmark-payload.ts
-7879bfe7a8b99b01eb70b5508bc5e52e2a6c0243cff17324252cb23d9b97cf92  app/packages/app/src/terminal/native-renderer/terminal-frame.test.ts
 fcc0f7d1b39d4f5df794993bf3c09b543a5e46e55597c61ccb5ea6ca912b9d1e  app/packages/app/src/terminal/native-renderer/terminal-frame.ts
 56a8fa8e27d46d2bc5094c0d5a4532edb758d679eb1e0c867f467e147f103fc5  app/packages/app/src/terminal/native-renderer/terminal-grid-metrics.test.ts
 63fae0d030feef51a32d6433b10e471241887e31c20c0677f191f76b9b75b147  app/packages/app/src/terminal/native-renderer/terminal-grid-metrics.ts

@@ -1899,9 +1899,11 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/sync/sync.test.tsx`
 - `packages/app/src/terminal/local-links/terminal-local-link-provider.test.ts`
 - `packages/app/src/terminal/local-links/terminal-local-link-provider.ts`
+- `packages/app/src/terminal/native-renderer/colors.ts`
 - `packages/app/src/terminal/native-renderer/font.native.ts`
 - `packages/app/src/terminal/native-renderer/headless-terminal-output-drain.test.ts`
 - `packages/app/src/terminal/native-renderer/headless-terminal-output-drain.ts`
+- `packages/app/src/terminal/native-renderer/terminal-frame.test.ts`
 - `packages/app/src/terminal/native-renderer/terminal-renderer-capability.test.ts`
 - `packages/app/src/terminal/native-renderer/terminal-renderer-capability.ts`
 - `packages/app/src/terminal/runtime/terminal-connection-status.ts`
