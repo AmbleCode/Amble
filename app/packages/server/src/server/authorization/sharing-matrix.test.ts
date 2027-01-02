@@ -148,6 +148,7 @@ const NEVER_FOR_A_VIEWER: In[] = [
   "workspace.script.start.request",
   "fs.file.write.request",
   "fs.file.import.request",
+  "fs.report.export.request",
   "fs.entry.delete.request",
   "fs.entry.create.request",
   "file.upload.request",
