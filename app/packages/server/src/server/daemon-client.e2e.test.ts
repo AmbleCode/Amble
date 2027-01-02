@@ -1705,6 +1705,36 @@ test("returns home-scoped directory suggestions", async () => {
   }
 }, 30000);
 
+test("returns flattened workspace files for an empty workspace query", async () => {
+  const cwd = mkdtempSync(path.join(tmpdir(), "paseo-workspace-empty-query-"));
+
+  try {
+    mkdirSync(path.join(cwd, "skills", "tdd"), { recursive: true });
+    mkdirSync(path.join(cwd, ".github", "workflows"), { recursive: true });
+    writeFileSync(path.join(cwd, "README.md"), "");
+    writeFileSync(path.join(cwd, "skills", "tdd", "SKILL.md"), "");
+    writeFileSync(path.join(cwd, ".github", "workflows", "ci.yml"), "");
+
+    const result = await ctx.client.getDirectorySuggestions({
+      cwd,
+      query: "",
+      includeFiles: true,
+      includeDirectories: false,
+      limit: 100,
+    });
+
+    expect(result.error).toBeNull();
+    expect(result.directories).toEqual([]);
+    expect(result.entries).toEqual([
+      { path: "README.md", kind: "file" },
+      { path: ".github/workflows/ci.yml", kind: "file" },
+      { path: "skills/tdd/SKILL.md", kind: "file" },
+    ]);
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+}, 30000);
+
 test("returns typed relative suggestions within a requested directory", async () => {
   const cwd = createTempDirSync("paseo-workspace-suggestion-", { cleanup: "manual" });
   const target = path.join(cwd, "src", "components", "message-renderer.tsx");
