@@ -481,15 +481,25 @@ function toSerializableAgentConfig(config: AgentSessionConfig): SerializableAgen
 }
 
 /** The session lists the modes it accepts. A mode it does not list can never succeed. */
-function assertModeListed(
-  agent: Pick<ManagedAgent, "provider" | "availableModes">,
-  modeId: string,
-): void {
-  if (agent.availableModes.length === 0) return;
+function assertModeListed(params: {
+  agent: Pick<ManagedAgent, "provider" | "availableModes" | "availableModesLoaded">;
+  modeId: string;
+  cause?: unknown;
+}): void {
+  const { agent, modeId, cause } = params;
+  if (!agent.availableModesLoaded) return;
+  if (agent.availableModes.length === 0) {
+    const message =
+      cause instanceof Error && cause.message
+        ? cause.message
+        : `${agent.provider} does not expose selectable modes`;
+    throw new AgentModeUnavailableError(message, cause !== undefined ? { cause } : undefined);
+  }
   if (agent.availableModes.some((mode) => mode.id === modeId)) return;
   const valid = agent.availableModes.map((mode) => mode.id).join(", ");
   throw new AgentModeUnavailableError(
     `Invalid mode "${modeId}" for ${agent.provider}. Valid modes are: ${valid}`,
+    cause !== undefined ? { cause } : undefined,
   );
 }
 
@@ -1283,6 +1293,8 @@ interface ManagedAgentBase {
   createdAt: Date;
   updatedAt: Date;
   availableModes: AgentMode[];
+  /** True once the session has reported its modes, so an empty list means it has none. */
+  availableModesLoaded?: boolean;
   controls?: AgentOptionControl[];
   /** `config.json` defaults deep-merged with `config.providerOptions`; refreshed on every state emit. */
   effectiveOptions?: ProviderOptions;
@@ -7233,12 +7245,6 @@ export class AgentManager {
     }
   }
 
-  /** Throws AgentModeUnavailableError when the loaded agent's session does not list the mode. */
-  assertModeAvailable(agentId: string, modeId: string): void {
-    const agent = this.getAgent(agentId);
-    if (agent) assertModeListed(agent, modeId);
-  }
-
   async setAgentMode(
     agentId: string,
     modeId: string,
@@ -7246,6 +7252,7 @@ export class AgentManager {
     options?: { expectedProvider?: AgentProvider },
   ): Promise<AgentProviderNotice | null> {
     this.assertSettingsMutationAllowedDuringSwitch(agentId, options);
+    if (!modeId.trim()) throw new AgentModeUnavailableError("Mode ID cannot be empty");
     if (!(await ambleCeilingLifted(actor, agentId)))
       assertActorMayChangeMode(actor, this, agentId, modeId);
     await this.assertPreapprovedOnlyKept(agentId, { modeId });
@@ -7253,7 +7260,16 @@ export class AgentManager {
       this.withLiveInteractiveSessionUnlocked(
         agentId,
         async (agent) => {
-          const notice = (await agent.session.setMode(modeId)) ?? null;
+          let notice: AgentProviderNotice | null;
+          try {
+            notice = (await agent.session.setMode(modeId)) ?? null;
+          } catch (error) {
+            // The provider refused the mode. A loaded session that has no such mode never will.
+            if (!isStaleProviderSessionError(error)) {
+              assertModeListed({ agent, modeId, cause: error });
+            }
+            throw error;
+          }
           await this.drainSessionEvents(agentId);
           const currentMode = (await agent.session.getCurrentMode()) ?? modeId;
           agent.config.modeId = currentMode ?? undefined;
@@ -12742,8 +12758,10 @@ export class AgentManager {
     try {
       const modes = await agent.session.getAvailableModes();
       agent.availableModes = modes;
+      agent.availableModesLoaded = true;
     } catch {
       agent.availableModes = [];
+      agent.availableModesLoaded = false;
     }
 
     try {
@@ -13228,6 +13246,7 @@ export class AgentManager {
       case "mode_changed":
         this.applyObservedMode(agent, event.currentModeId);
         agent.availableModes = event.availableModes;
+        agent.availableModesLoaded = true;
         if (agent.runtimeInfo) {
           agent.runtimeInfo = { ...agent.runtimeInfo, modeId: event.currentModeId };
         }
