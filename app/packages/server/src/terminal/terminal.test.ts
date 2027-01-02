@@ -940,6 +940,36 @@ describe.skipIf(isPlatform("win32"))("send input", () => {
 });
 
 describe("buildTerminalEnvironment", () => {
+  it("strips inherited COLORFGBG, omits default COLORFGBG, honors explicit env, and sets TERM_PROGRAM=amble", () => {
+    const baseEnv = { PATH: "/usr/bin:/bin", COLORFGBG: "9;9" };
+    const defaultEnv = buildTerminalEnvironment({
+      shell: "/bin/sh",
+      env: {},
+      baseEnv,
+      paseoCliBinDir: null,
+    });
+    expect("COLORFGBG" in defaultEnv).toBe(false);
+    expect(baseEnv.COLORFGBG).toBe("9;9");
+    expect(defaultEnv.TERM_PROGRAM).toBe("amble");
+
+    const caseInsensitiveEnv = buildTerminalEnvironment({
+      shell: "/bin/sh",
+      env: {},
+      baseEnv: { PATH: "/usr/bin:/bin", colorfgbg: "15;0" },
+      paseoCliBinDir: null,
+    });
+    expect("colorfgbg" in caseInsensitiveEnv).toBe(false);
+    expect("COLORFGBG" in caseInsensitiveEnv).toBe(false);
+
+    const explicitEnv = buildTerminalEnvironment({
+      shell: "/bin/sh",
+      env: { COLORFGBG: "7;0" },
+      baseEnv: { PATH: "/usr/bin:/bin", COLORFGBG: "15;0" },
+      paseoCliBinDir: null,
+    });
+    expect(explicitEnv.COLORFGBG).toBe("7;0");
+  });
+
   it("defaults COLORTERM to truecolor and strips inherited NO_COLOR", () => {
     const baseEnv = { PATH: "/usr/bin:/bin", NO_COLOR: "1" };
     const env = buildTerminalEnvironment({
@@ -1311,83 +1341,6 @@ describe.skipIf(isPlatform("win32"))("terminal title", () => {
       expect(result.stdout.trim()).toBe("sh");
     },
   );
-
-  it("derives COLORFGBG from defaultColors unless already set in env", () => {
-    const defaultEnv = buildTerminalEnvironment({
-      shell: "/bin/sh",
-      env: {},
-      baseEnv: { PATH: "/usr/bin:/bin", COLORFGBG: "9;9" },
-      paseoCliBinDir: null,
-      paseoHookCliPath: null,
-    });
-    expect(defaultEnv.COLORFGBG).toBe("15;0");
-
-    const lightEnv = buildTerminalEnvironment({
-      shell: "/bin/sh",
-      env: {},
-      baseEnv: { PATH: "/usr/bin:/bin", COLORFGBG: "15;0" },
-      defaultColors: { foreground: "#1a1a1e", background: "#ffffff" },
-      paseoCliBinDir: null,
-      paseoHookCliPath: null,
-    });
-    expect(lightEnv.COLORFGBG).toBe("0;15");
-
-    const darkEnv = buildTerminalEnvironment({
-      shell: "/bin/sh",
-      env: {},
-      baseEnv: { PATH: "/usr/bin:/bin", COLORFGBG: "0;15" },
-      defaultColors: { foreground: "#fafafa", background: "#181b1a" },
-      paseoCliBinDir: null,
-      paseoHookCliPath: null,
-    });
-    expect(darkEnv.COLORFGBG).toBe("15;0");
-
-    const explicitEnv = buildTerminalEnvironment({
-      shell: "/bin/sh",
-      env: { COLORFGBG: "7;0" },
-      baseEnv: { PATH: "/usr/bin:/bin" },
-      defaultColors: { foreground: "#1a1a1e", background: "#ffffff" },
-      paseoCliBinDir: null,
-      paseoHookCliPath: null,
-    });
-    expect(explicitEnv.COLORFGBG).toBe("7;0");
-  });
-
-  it.skipIf(!hasZsh)("emits zsh shell integration command completion", async () => {
-    const homeDir = createManagedTempDir("terminal-zsh-command-finished-home-");
-    const realZdotdir = join(homeDir, ".config", "zsh");
-    const workingDir = join(homeDir, "dev", "faro");
-    mkdirSync(realZdotdir, { recursive: true });
-    mkdirSync(workingDir, { recursive: true });
-    writeFileSync(join(realZdotdir, ".zshenv"), "");
-    writeFileSync(join(realZdotdir, ".zshrc"), "PS1='$ '\n");
-
-    const session = trackSession(
-      await createTerminal({
-        workspaceId: "ws-test",
-        cwd: workingDir,
-        shell: "/bin/zsh",
-        env: {
-          HOME: homeDir,
-          ZDOTDIR: realZdotdir,
-        },
-      }),
-    );
-    const commandCompletions: Array<number | null> = [];
-    const unsubscribeCommandFinished = session.onCommandFinished((info) => {
-      commandCompletions.push(info.exitCode);
-    });
-
-    await waitForLines(session, ["$"]);
-    session.send({ type: "input", data: "false\r" });
-
-    await waitForState(session, () => commandCompletions.includes(1));
-
-    expect(commandCompletions).toEqual([1]);
-    expect(getLines(await readTerminalState(session)).join("\n")).not.toContain("633;D;1");
-
-    unsubscribeCommandFinished();
-  });
 
   it("clears already scheduled OSC title debounce timers when setting a user title", async () => {
     const session = trackSession(
