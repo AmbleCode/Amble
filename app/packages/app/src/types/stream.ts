@@ -869,6 +869,63 @@ function reconcileReplacementHeadAgainstTail(
   };
 }
 
+/** Whether a prompt has text or images to show on its own. */
+export function hasUserMessageContent(item: UserMessageItem): boolean {
+  return (
+    /\S/.test(item.text) ||
+    Boolean(item.inlineImages?.length) ||
+    Boolean(item.attachments?.length) ||
+    Boolean(item.removedAttachmentCount)
+  );
+}
+
+/** Insertion index for a committed provider switch: directly above trailing unacknowledged prompts. */
+export function findProviderSwitchInsertionIndex(items: readonly StreamItem[]): number {
+  let insertAt = items.length;
+  while (insertAt > 0) {
+    const candidate = items[insertAt - 1];
+    if (candidate?.kind === "user_message" && isUnreconciledLocalUserMessage(candidate)) {
+      insertAt -= 1;
+      continue;
+    }
+    break;
+  }
+  return insertAt;
+}
+
+function hasConflictingProviderMessageId(
+  live: AssistantMessageItem,
+  canonical: AssistantMessageItem,
+): boolean {
+  return live.messageId !== undefined && live.messageId !== canonical.messageId;
+}
+
+function selectRetainedReplacementHead(
+  currentHead: StreamItem[],
+  canonicalTailAssistant: StreamItem | undefined,
+  preserveContinuity: boolean,
+  sendingClientMessageIds: ReadonlySet<string>,
+  canonicalCoverage: CanonicalStreamReplacementInput["canonicalCoverage"],
+): StreamItem[] {
+  if (!preserveContinuity) {
+    return currentHead.filter(
+      (item) =>
+        item.kind === "user_message" &&
+        item.clientMessageId !== undefined &&
+        sendingClientMessageIds.has(item.clientMessageId),
+    );
+  }
+  return currentHead.filter(
+    (item) =>
+      !item.timelineCursor ||
+      isAfterCanonicalCoverage(item.timelineCursor, canonicalCoverage) ||
+      (item.kind === "assistant_message" &&
+        canonicalTailAssistant?.kind === "assistant_message" &&
+        !hasConflictingProviderMessageId(item, canonicalTailAssistant) &&
+        item.text.startsWith(canonicalTailAssistant.text)),
+  );
+}
+
 function preserveReplacementHead(
   tail: StreamItem[],
   currentHead: StreamItem[],
@@ -876,37 +933,23 @@ function preserveReplacementHead(
   sendingClientMessageIds: ReadonlySet<string>,
   canonicalCoverage: CanonicalStreamReplacementInput["canonicalCoverage"],
 ): CanonicalStreamReplacementResult {
-  const canonicalTailAssistant = tail.at(-1);
-  const retainedHead = preserveContinuity
-    ? currentHead.filter(
-        (item) =>
-          !item.timelineCursor ||
-          isAfterCanonicalCoverage(item.timelineCursor, canonicalCoverage) ||
-          (item.kind === "assistant_message" &&
-            canonicalTailAssistant?.kind === "assistant_message" &&
-            item.text.startsWith(canonicalTailAssistant.text)),
-      )
-    : currentHead.filter(
-        (item) =>
-          item.kind === "user_message" &&
-          item.clientMessageId !== undefined &&
-          sendingClientMessageIds.has(item.clientMessageId),
-      );
+  const retainedHead = selectRetainedReplacementHead(
+    currentHead,
+    tail.at(-1),
+    preserveContinuity,
+    sendingClientMessageIds,
+    canonicalCoverage,
+  );
   const { tail: reconciledTail, head: unreconciledHead } = reconcileReplacementHeadAgainstTail(
     tail,
     retainedHead,
   );
-  const liveAssistantIndex = unreconciledHead[0]?.kind === "assistant_message" ? 0 : -1;
-  if (liveAssistantIndex < 0) {
-    return { tail: reconciledTail, head: unreconciledHead, acknowledgedClientMessageIds: [] };
-  }
-
-  const liveAssistant = unreconciledHead[liveAssistantIndex];
+  const liveAssistant = unreconciledHead[0];
   const tailAssistant = reconciledTail.at(-1);
   if (
-    liveAssistant.kind !== "assistant_message" ||
-    !tailAssistant ||
-    tailAssistant.kind !== "assistant_message"
+    liveAssistant?.kind !== "assistant_message" ||
+    tailAssistant?.kind !== "assistant_message" ||
+    hasConflictingProviderMessageId(liveAssistant, tailAssistant)
   ) {
     return { tail: reconciledTail, head: unreconciledHead, acknowledgedClientMessageIds: [] };
   }
@@ -929,13 +972,12 @@ function preserveReplacementHead(
       ? liveAssistant.text
       : `${tailAssistant.text}${liveAssistant.text}`;
     const head = [
-      ...unreconciledHead.slice(0, liveAssistantIndex),
       {
         ...liveAssistant,
         text,
         ...advanceTimelinePosition(tailAssistant.timelineCursor, liveAssistant.timelineCursor),
       },
-      ...unreconciledHead.slice(liveAssistantIndex + 1),
+      ...unreconciledHead.slice(1),
     ];
     return {
       tail: reconciledTail.slice(0, -1),
@@ -943,12 +985,11 @@ function preserveReplacementHead(
       acknowledgedClientMessageIds: [],
     };
   }
-  if (!liveAssistant.text.startsWith(tailAssistant.text)) {
+  if (hasNewerCursor || !liveAssistant.text.startsWith(tailAssistant.text)) {
     return { tail: reconciledTail, head: unreconciledHead, acknowledgedClientMessageIds: [] };
   }
 
   const head = [
-    ...unreconciledHead.slice(0, liveAssistantIndex),
     {
       ...liveAssistant,
       text: tailAssistant.text,
@@ -956,7 +997,7 @@ function preserveReplacementHead(
         ? advanceTimelinePosition(tailAssistant.timelineCursor, liveAssistant.timelineCursor)
         : {}),
     },
-    ...unreconciledHead.slice(liveAssistantIndex + 1),
+    ...unreconciledHead.slice(1),
   ];
   return {
     tail: reconciledTail.slice(0, -1),
@@ -998,7 +1039,7 @@ function insertBeforeFollowingActivity(
 }
 
 /** Whether `committed` is the daemon's record of the switch `existing` shows optimistically. */
-function isMatchingPendingProviderSwitch(
+export function isMatchingPendingProviderSwitch(
   existing: StreamItem,
   committed: Pick<ProviderSwitchItem, "fromProvider" | "toProvider">,
 ): existing is ProviderSwitchItem {
@@ -1100,7 +1141,7 @@ export function replaceWithCanonicalStream(
       continue;
     }
 
-    nextTail.push(item);
+    if (hasUserMessageContent(item)) nextTail.push(item);
   }
 
   const retainedTailMessages: UserMessageItem[] = [];
@@ -1417,7 +1458,7 @@ function appendUserMessage(
   state: StreamItem[],
   text: string,
   timestamp: Date,
-  _source: StreamUpdateSource,
+  keepEmpty: boolean,
   messageId?: string,
   clientMessageId?: string,
   timelineCursor?: TimelinePosition,
@@ -1430,7 +1471,8 @@ function appendUserMessage(
     images,
     messageId ?? clientMessageId ?? "timeline-image",
   );
-  if (!hasContent && !inlineImages?.length && !attachments?.length) {
+  const hasBody = hasContent || Boolean(inlineImages?.length) || Boolean(attachments?.length);
+  if (!hasBody && !(keepEmpty && clientMessageId)) {
     return state;
   }
 
@@ -1449,11 +1491,17 @@ function appendUserMessage(
   return upsertUserMessage(state, nextItem);
 }
 
+function anchoredRowKey(kind: StreamableKind, cursor: TimelinePosition): string {
+  return `${kind}:${cursor.epoch}:${cursor.anchorSeq}`;
+}
+
 function findAnchoredRowIndex(
   items: readonly StreamItem[],
   kind: StreamableKind,
   cursor: TimelinePosition,
+  history?: HistoryIndex,
 ): number {
+  if (history) return history.anchoredPositions.get(anchoredRowKey(kind, cursor)) ?? -1;
   return items.findLastIndex(
     (item) =>
       item.kind === kind &&
@@ -1486,9 +1534,10 @@ function findExtendableAssistantIndex(
   messageId: string | undefined,
   turnId: string | undefined,
   options: StreamUpdateOptions,
+  history?: HistoryIndex,
 ): number {
   if (options.anchored) {
-    return findAnchoredRowIndex(state, "assistant_message", options.timelineCursor);
+    return findAnchoredRowIndex(state, "assistant_message", options.timelineCursor, history);
   }
   const lastIndex = state.length - 1;
   const last = state[lastIndex];
@@ -1517,7 +1566,7 @@ function appendAssistantMessage(
     return state;
   }
 
-  const index = findExtendableAssistantIndex(state, messageId, turnId, options);
+  const index = findExtendableAssistantIndex(state, messageId, turnId, options, history);
   const previous = state[index];
   if (previous?.kind === "assistant_message") {
     const updated: AssistantMessageItem = {
@@ -1562,8 +1611,11 @@ function findExtendableThoughtIndex(
   state: StreamItem[],
   turnId: string | undefined,
   options: StreamUpdateOptions,
+  history?: HistoryIndex,
 ): number {
-  if (options.anchored) return findAnchoredRowIndex(state, "thought", options.timelineCursor);
+  if (options.anchored) {
+    return findAnchoredRowIndex(state, "thought", options.timelineCursor, history);
+  }
   const lastIndex = state.length - 1;
   return continuesThoughtChunk(state[lastIndex], turnId, options.timelineCursor) ? lastIndex : -1;
 }
@@ -1574,10 +1626,11 @@ function appendThought(
   timestamp: Date,
   turnId: string | undefined,
   options: StreamUpdateOptions,
+  history?: HistoryIndex,
 ): StreamItem[] {
   const { timelineCursor } = options;
   const { chunk, hasContent } = normalizeChunk(text);
-  const index = findExtendableThoughtIndex(state, turnId, options);
+  const index = findExtendableThoughtIndex(state, turnId, options, history);
   const previous = state[index];
   if (previous?.kind === "thought") {
     const next = [...state];
@@ -1802,16 +1855,26 @@ function isUnchangedAgentToolCall(existing: AgentToolCallItem, merged: AgentTool
 
 interface HistoryIndex {
   toolPositions: Map<string, number>;
+  anchoredPositions: Map<string, number>;
   ids?: Set<string>;
 }
 
+function registerAnchoredPosition(index: HistoryIndex, item: StreamItem, position: number): void {
+  if (isStreamableKind(item.kind) && item.timelineCursor) {
+    index.anchoredPositions.set(anchoredRowKey(item.kind, item.timelineCursor), position);
+  }
+}
+
 function createHistoryIndex(items: StreamItem[]): HistoryIndex {
-  const toolPositions = new Map<string, number>();
+  const index: HistoryIndex = { toolPositions: new Map(), anchoredPositions: new Map() };
   for (const [position, item] of items.entries()) {
     const identity = streamTimelineItemIdentity(item);
-    if (identity !== null && !toolPositions.has(identity)) toolPositions.set(identity, position);
+    if (identity !== null && !index.toolPositions.has(identity)) {
+      index.toolPositions.set(identity, position);
+    }
+    registerAnchoredPosition(index, item, position);
   }
-  return { toolPositions };
+  return index;
 }
 
 /** Returns the index if an event reduced through the ordinary reducer left its positions valid. */
@@ -1828,7 +1891,11 @@ function reuseHistoryIndex(
   if (event.item.type !== "reasoning" && !(event.item.type === "user_message" && appended)) {
     return null;
   }
-  if (appended) index.ids?.add(items[previousLength]!.id);
+  if (appended) {
+    const item = items[previousLength]!;
+    index.ids?.add(item.id);
+    registerAnchoredPosition(index, item, previousLength);
+  }
   return index;
 }
 
@@ -1894,6 +1961,7 @@ function writeTimelineRow(
     history.ids?.add(item.id);
     const identity = streamTimelineItemIdentity(item);
     if (identity !== null) history.toolPositions.set(identity, position);
+    registerAnchoredPosition(history, item, position);
   }
   next[position] = item;
   return next;
@@ -2220,15 +2288,7 @@ function reduceTimelineProviderSwitch(
 
   // Defense in depth: if an unanchored optimistic user message is already at the tail,
   // place the committed switch marker directly above it so the marker never paints below it.
-  let insertAt = state.length;
-  while (insertAt > 0) {
-    const candidate = state[insertAt - 1];
-    if (candidate?.kind === "user_message" && isUnreconciledLocalUserMessage(candidate)) {
-      insertAt -= 1;
-      continue;
-    }
-    break;
-  }
+  const insertAt = findProviderSwitchInsertionIndex(state);
   return [...state.slice(0, insertAt), marker, ...state.slice(insertAt)];
 }
 
@@ -2247,7 +2307,8 @@ function reduceTimelineEvent(
         state,
         item.text,
         timestamp,
-        source,
+        // A page row without content still says that the host recorded the submission.
+        source === "canonical",
         item.messageId,
         item.clientMessageId,
         timelineCursor,
@@ -2267,7 +2328,7 @@ function reduceTimelineEvent(
         index,
       );
     case "reasoning":
-      return appendThought(state, item.text, timestamp, event.turnId, options);
+      return appendThought(state, item.text, timestamp, event.turnId, options, index);
     case "tool_call":
       return reduceTimelineToolCall(state, event, item, timestamp, timelineCursor, index);
     case "todo": {
@@ -2411,24 +2472,48 @@ function applyTimelineTurnId(
   );
 }
 
+/** The loaded rows before a batch that reduction can continue or diff against. */
+function selectHydrationContext(
+  precedingHistory: readonly StreamItem[],
+  firstCursor: TimelinePosition | undefined,
+): StreamItem[] {
+  if (precedingHistory.length === 0 || !firstCursor) return [];
+  const isBeforeBatch = ({ timelineCursor: c }: StreamItem) =>
+    c?.epoch === firstCursor.epoch && c.seq < firstCursor.anchorSeq;
+  const last = precedingHistory.findLastIndex(isBeforeBatch);
+  const lastTodo = precedingHistory.findLastIndex(
+    (item) => item.kind === "todo_list" && isBeforeBatch(item),
+  );
+  return precedingHistory.filter((_, index) => index === last || index === lastTodo);
+}
+
 /**
  * Hydrate stream state from a batch of AgentManager stream events
  */
 export function hydrateStreamState(
-  events: Array<{
-    event: AgentStreamEventPayload;
-    timestamp: Date;
-    timelineCursor?: TimelinePosition;
-  }>,
-  options?: Pick<StreamUpdateOptions, "source" | "reservedItemIds">,
+  events: Array<StreamEventPosition & { event: AgentStreamEventPayload; timestamp: Date }>,
+  options: Pick<StreamUpdateOptions, "source" | "reservedItemIds"> & {
+    /** Loaded history before the batch that reduction may continue or diff against. */
+    precedingHistory?: readonly StreamItem[];
+  } = {},
 ): StreamItem[] {
+  const { precedingHistory = [], ...updateOptions } = options;
+  const context = selectHydrationContext(precedingHistory, events[0]?.timelineCursor);
+  const contextSeqs = context.map((item) => item.timelineCursor?.seq);
   const history = { index: null };
-  let hydrated: StreamItem[] = [];
-  for (const { event, timestamp, timelineCursor } of events) {
-    hydrated = reduceEvent(hydrated, event, timestamp, { ...options, timelineCursor }, history);
+  // The batch writes into its own array, never into the caller's rows.
+  let hydrated: StreamItem[] = [...context];
+  for (const { event, timestamp, ...position } of events) {
+    hydrated = reduceEvent(hydrated, event, timestamp, { ...updateOptions, ...position }, history);
   }
-
-  return finalizeActiveThoughts(hydrated);
+  const batchRows =
+    context.length === 0
+      ? hydrated
+      : hydrated.filter(
+          (item, index) =>
+            index >= context.length || item.timelineCursor?.seq !== contextSeqs[index],
+        );
+  return finalizeActiveThoughts(batchRows);
 }
 
 /**
@@ -2647,15 +2732,6 @@ function createCanonicalUserMessage(params: {
     removedAttachmentCount: item.removedAttachmentCount,
     ...(item.taskMode ? { taskMode: item.taskMode } : {}),
   });
-}
-
-function hasUserMessageContent(item: UserMessageItem): boolean {
-  return (
-    /\S/.test(item.text) ||
-    Boolean(item.inlineImages?.length) ||
-    Boolean(item.attachments?.length) ||
-    Boolean(item.removedAttachmentCount)
-  );
 }
 
 function applyCanonicalUserMessageEvent(params: {
