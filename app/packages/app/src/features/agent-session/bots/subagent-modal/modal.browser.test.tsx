@@ -391,7 +391,7 @@ async function shoot(file: string) {
 async function openRow(id: string) {
   await page.getByTestId("subagents-track-header").first().click();
   const row = page.getByTestId(`subagents-track-row-${id}`);
-  const box = () => JSON.stringify(row.element().getBoundingClientRect());
+  const box = () => JSON.stringify(row.query()?.getBoundingClientRect() ?? "not yet rendered");
   console.log("MODALDBG before-click", id, box());
   for (const type of ["pointerdown", "pointerup", "pointercancel", "click"]) {
     document.addEventListener(
