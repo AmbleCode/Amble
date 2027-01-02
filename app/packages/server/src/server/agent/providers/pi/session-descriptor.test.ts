@@ -1,6 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { appendFile, mkdir, mkdtemp, readFile, rm, symlink, utimes, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import {
+  appendFile,
+  mkdir,
+  readFile,
+  symlink,
+  utimes,
+  writeFile,
+} from "node:fs/promises";
 import path from "node:path";
 import { expect, onTestFinished, test } from "vitest";
 
@@ -539,8 +545,8 @@ test("Pi import reports an invalid transcript path instead of silently dropping 
 });
 
 test("Pi descriptor scanner handles small files, large files with giant toolResults, CRLF, and multi-byte UTF-8", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-pi-descriptor-equiv-"));
-  onTestFinished(() => rm(root, { recursive: true, force: true }));
+  const root = await createTempDir("paseo-pi-descriptor-equiv-");
+  onTestFinished(() => removeTempDir(root));
   const sessionsDir = path.join(root, "sessions");
   const cwd = path.join(root, "workspace");
   await mkdir(sessionsDir, { recursive: true });
@@ -712,8 +718,8 @@ test("Pi descriptor scanner handles small files, large files with giant toolResu
 });
 
 test("Pi descriptor scanner scratch buffer pool does not alias under concurrent calls", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-pi-descriptor-concurrent-"));
-  onTestFinished(() => rm(root, { recursive: true, force: true }));
+  const root = await createTempDir("paseo-pi-descriptor-concurrent-");
+  onTestFinished(() => removeTempDir(root));
   const sessionsDir = path.join(root, "sessions");
   const cwd = path.join(root, "workspace");
   await mkdir(sessionsDir, { recursive: true });
@@ -771,8 +777,8 @@ test("Pi descriptor scanner scratch buffer pool does not alias under concurrent 
 });
 
 test("Pi import decodes an escaped session_info type without a timestamp", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-pi-title-"));
-  onTestFinished(() => rm(root, { recursive: true, force: true }));
+  const root = await createTempDir("paseo-pi-title-");
+  onTestFinished(() => removeTempDir(root));
   const file = await writeSession(root, [
     { type: "session", version: 3, id: "escaped", cwd: root, timestamp: "2026-06-09T00:00:00Z" },
   ]);
