@@ -41,6 +41,8 @@ interface Run {
   openedBy: string | null;
   promptId: string | null;
   stopped: boolean;
+  /** Claude has answered in it. */
+  spoke?: boolean;
 }
 
 /**
@@ -323,6 +325,14 @@ export function isTurnOutput(message: SDKMessage): boolean {
     return false;
   }
   return !message.parent_tool_use_id;
+}
+
+/** Words of Claude's own. The text it reports an API error with is not an answer. */
+function isClaudeReply(message: SDKMessage): boolean {
+  if (message.type === "assistant" && (message.error || message.message?.model === "<synthetic>")) {
+    return false;
+  }
+  return isTurnOutput(message) && message.type !== "user" && message.type !== "result";
 }
 
 function isIdleState(message: SDKMessage): boolean {

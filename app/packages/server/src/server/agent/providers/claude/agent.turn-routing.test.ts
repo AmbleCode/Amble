@@ -171,6 +171,47 @@ describe("a send that races Claude waking up on its own", () => {
   });
 });
 
+describe("a prompt Claude refuses without starting it", () => {
+  // Claude reports a usage limit as a success that is an error.
+  const refusal = { ...success, is_error: true, result: "You've hit your limit" };
+  const apiErrorText = { ...says("You've hit your limit"), error: "rate_limit" };
+
+  test.each([
+    ["with no init", []],
+    ["after an init", [init]],
+    ["after an init and the error's own text", [init, apiErrorText]],
+  ])("fails the prompt's turn %s", async (_name, before) => {
+    const { claude, session, events } = await connectAfterAlpha();
+
+    const { turnId } = await session.startTurn("BETA");
+    await claude.received("BETA");
+    claude.emit(claude.lifecycle("BETA", "queued"), ...before, refusal);
+    await claude.drained();
+
+    expect(events).toContainEqual(expect.objectContaining({ type: "turn_failed", turnId }));
+    await expect(session.startTurn("GAMMA")).resolves.toHaveProperty("turnId");
+  });
+
+  test.each([
+    ["has said something", [init, says("WAKE")]],
+    [
+      "a command opened",
+      [{ type: "command_lifecycle", command_uuid: "wake-up", state: "started" }, init],
+    ],
+  ])("leaves the error to a wake-up that %s", async (_name, wakeUp) => {
+    const { claude, session, events } = await connectAfterAlpha();
+
+    const { turnId } = await session.startTurn("BETA");
+    await claude.received("BETA");
+    claude.emit(claude.lifecycle("BETA", "queued"), ...wakeUp, refusal);
+    await claude.drained();
+    claude.emit(claude.lifecycle("BETA", "started"), init, says("ANSWER"), success);
+    await claude.drained();
+
+    expect(recordedTurns(events).get(turnId)).toEqual(completed("ANSWER"));
+  });
+});
+
 test("a prompt an older Claude Code merges into a wake-up still ends", async () => {
   const claude = new FakeClaude();
   const { session, events } = await connect(claude);
