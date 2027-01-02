@@ -162,6 +162,7 @@ test("a queued message from another agent is admitted under the Owner connection
   const { run, context, replies } = fixture();
   const authorizeAgentMessage = vi.fn(async () => {});
   Object.assign(context, {
+    agentStorage: { get: async () => null },
     agentManager: {
       getAgent: () => ({ provider: "codex", workspaceId: "approved", config: { title: "Lead" } }),
       authorizeAgentMessage,

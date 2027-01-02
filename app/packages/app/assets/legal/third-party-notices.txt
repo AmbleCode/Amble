@@ -482,6 +482,18 @@ derived from OpenAI's Apache-2.0 hatch-pet skill. The MIT notice is reproduced b
 The Word and PDF export of a previewed Markdown report is adapted from
 apps/desktop/src/app/chat/right-rail/report-export-menu.tsx at 29c584e6 and changed.
 
+HERMES AGENT CATALOG, BOT TEMPLATES — MIT License
+Source: https://github.com/NousResearch/hermes-agent (agent-catalog/bundled/)
+Revision: 0e8d3a41d255aff305891db9d26bd09ff6d16b9e
+Copyright (c) 2025 Nous Research
+Copyright (c) 2026 Damon Gardenhire and Copyright (c) 2026 Nous Research (Daily Newspaper,
+Decision Coach, Study Coach and Refund Tracker)
+The Meeting Recap, Design Critic, Product QA, Pull Request Watch, Daily Newspaper, Decision
+Coach, Study Coach and Refund Tracker Bot templates
+(app/packages/app/src/features/agent-session/bots/next/bot-templates.ts) are adapted from
+these agents' instructions, shortened and changed for Amble. The MIT notice is reproduced
+in legal/licenses/hermes-agent-0e8d3a4-MIT.txt and below.
+
 HERMES AGENT IMESSAGE CHANNEL — MIT License
 Source: https://github.com/NousResearch/hermes-agent
 Revision: 29c584e6
