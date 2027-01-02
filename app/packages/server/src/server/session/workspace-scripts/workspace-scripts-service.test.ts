@@ -523,7 +523,6 @@ describe("start", () => {
     });
   });
 
-
   test("reports the launcher error when spawning fails", async () => {
     const { service, emitted } = buildService({ spawnThrows: "boom" });
     await service.start(request);
