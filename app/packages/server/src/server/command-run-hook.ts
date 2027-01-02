@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PrepareWorktreeLifecycleCommand } from "../utils/worktree.js";
 import type { PluginLifecycle, PluginWireBeforeRequests } from "./plugins/lifecycle/index.js";
 

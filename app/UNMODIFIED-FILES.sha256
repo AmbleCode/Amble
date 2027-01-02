@@ -3394,7 +3394,6 @@ c83e333eeb85c089a92b7d851c6e3cf77fb8a557af77dd6cac3b6aad03f077af  app/packages/s
 c40fbbcf0a2081139ffe9c06bc6b873e9572ee756cdcf34d53eb61ef73d5f834  app/packages/server/src/server/browser-tools/policy.ts
 902fb55ee63da29a878b835e7a0fe511c2ace079a0548e3e007ed009aee96a65  app/packages/server/src/server/client-message-id.test.ts
 da1899962dbcc8b63480f4239946027813602b7ec88ba1b4fc159a3bdc580433  app/packages/server/src/server/client-message-id.ts
-07326eb87a07a3b796efb8b53e403594bc62e90af6aeecef417486cd7a4d1b60  app/packages/server/src/server/command-run-hook.ts
 20718ca50e1bbfdb1e159ccc7b58daf7d5606b1002de4518450d8c0a2fe94289  app/packages/server/src/server/config-environment.test.ts
 49780d491cbf8a3f417b3259432bc617e6957cb1883f230db1da5f7141fd6bc1  app/packages/server/src/server/connected-hosts/flow-control.ts
 7ca5fd8b734c14d9720bb5e23cc7bd21e962792021c5a80b84e1636adea5e511  app/packages/server/src/server/connected-hosts/link.test.ts
