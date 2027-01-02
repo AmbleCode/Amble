@@ -14,6 +14,7 @@ import {
   startPidLockHeartbeat,
   updatePidLock,
 } from "../src/server/pid-lock.js";
+import { moveKeptFolders } from "../src/server/home-kept-folders.js";
 import { migrateDefaultHome } from "../src/server/home-rename-migration.js";
 import { resolvePaseoHome } from "../src/server/paseo-home.js";
 import { daemonLogPath } from "../src/server/daemon-instance.js";
@@ -124,8 +125,10 @@ async function main(): Promise<void> {
 
   for (const warning of earlierEnvNameWarnings(process.env)) process.stderr.write(`${warning}\n`);
   // A launcher that chose a home passes it in the environment, which makes this a no-op.
-  await migrateDefaultHome({ env: workerEnv });
+  const migration = await migrateDefaultHome({ env: workerEnv });
   const paseoHome = resolvePaseoHome(workerEnv);
+  // Not while an earlier daemon may still be using them.
+  if (migration.outcome !== "deferred-running") await moveKeptFolders(paseoHome);
   // The supervisor usually reads first, so it creates a new desktop home's config.
   const persistedConfig = loadPersistedConfig(paseoHome, undefined, {
     desktopManaged: readAmbleEnv(workerEnv, "DESKTOP_MANAGED") === "1",

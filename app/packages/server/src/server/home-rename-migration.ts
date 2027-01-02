@@ -40,7 +40,12 @@ export type HomeRenameResult =
   | { outcome: "deferred-running" }
   /** Nothing was switched; the previous home is still in use and the next start retries. */
   | { outcome: "failed"; reason: string }
-  | { outcome: "migrated"; files: number; bytes: number; keptInPlace: string[] };
+  | {
+      outcome: "migrated";
+      files: number;
+      bytes: number;
+      keptInPlace: string[];
+    };
 
 export interface HomeRenameOptions {
   env?: NodeJS.ProcessEnv;
@@ -93,7 +98,9 @@ export async function migrateDefaultHome(
   const recorded = await foldersRecordedByPath(source);
   if (recorded.length) {
     log(
-      `Amble home: staying in ${source}. Saved records point into ${recorded.join(", ")} by full path.`,
+      `Amble home: staying in ${source}. Saved records point into ${recorded.join(
+        ", ",
+      )} by full path.`,
     );
     return { outcome: "kept", folders: recorded };
   }
@@ -212,10 +219,15 @@ interface StagedHome {
   keptInPlace: Record<string, string>;
 }
 
-async function stageHome(
+export async function stageHome(
   source: string,
   staging: string,
   onFileStaged: HomeRenameOptions["onFileStaged"],
+  /**
+   * Set when `source` is one folder from inside a home, not a home. Everything in it is copied,
+   * and `relocate` says where each link's destination is after the move.
+   */
+  folder?: { relocate: (destination: string) => string },
 ): Promise<StagedHome> {
   const result: StagedHome = { files: [], bytes: 0, keptInPlace: {} };
   const visit = async (relative: string): Promise<void> => {
@@ -225,11 +237,11 @@ async function stageHome(
     const wanted = new Set<string>();
     for (const entry of entries) {
       const child = path.join(relative, entry.name);
-      if (!relative && entry.isDirectory() && isKeptInPlace(entry.name)) {
+      if (!folder && !relative && entry.isDirectory() && isKeptInPlace(entry.name)) {
         result.keptInPlace[entry.name] = path.join(source, entry.name);
         continue;
       }
-      if (NOT_COPIED.test(child)) continue;
+      if (!folder && NOT_COPIED.test(child)) continue;
       if (entry.isDirectory()) {
         wanted.add(entry.name);
         await removeUnlessDirectory(path.join(staging, child));
@@ -238,7 +250,7 @@ async function stageHome(
         await visit(child);
       } else if (entry.isSymbolicLink()) {
         wanted.add(entry.name);
-        await copyLink(path.join(source, child), path.join(staging, child));
+        await copyLink(path.join(source, child), path.join(staging, child), folder?.relocate);
       } else if (entry.isFile()) {
         wanted.add(entry.name);
         result.bytes += await stageFile(path.join(source, child), path.join(staging, child));
@@ -272,18 +284,29 @@ async function copyMode(from: string, to: string): Promise<void> {
   await chmod(to, (await lstat(from)).mode & 0o777);
 }
 
-async function copyLink(from: string, to: string): Promise<void> {
+async function copyLink(
+  from: string,
+  to: string,
+  relocate: (destination: string) => string = (destination) => destination,
+): Promise<void> {
   const destination = await readlink(from);
   await rm(to, { recursive: true, force: true });
+  const resolved = path.resolve(path.dirname(from), destination);
+  // A link whose target is gone is made a junction too: a file link needs rights people often lack.
   const type =
-    process.platform === "win32" &&
-    (await lstat(path.resolve(path.dirname(from), destination)).catch(() => null))?.isDirectory()
+    process.platform === "win32" && !(await lstat(resolved).catch(() => null))?.isFile()
       ? "junction"
       : "file";
-  await symlink(destination, to, type);
+  // A junction is always absolute, and Node would resolve a relative one against the staging
+  // folder, so resolve it against where it is now.
+  await symlink(relocate(type === "junction" ? resolved : destination), to, type);
 }
 
-async function verifyStagedFiles(source: string, staging: string, files: string[]): Promise<void> {
+export async function verifyStagedFiles(
+  source: string,
+  staging: string,
+  files: string[],
+): Promise<void> {
   for (const file of files) {
     if (!(await sameContent(path.join(source, file), path.join(staging, file)))) {
       throw Object.assign(new Error("Staged copy differs from its source"), {

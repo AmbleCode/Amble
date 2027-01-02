@@ -53,6 +53,11 @@ or a mismatch also leaves the old home in use. File access rules cover the old h
 and the ones people, devices or scripts can see must be gone 30 days after 0.2.10 is live in both
 phone stores (`storesLiveOn` in that file).
 
+After the move, and for homes moved earlier without them, `plugins` and `addons` are copied into
+the new home, compared, their paths in `config.json` repointed and their entry dropped from the
+record. The old copies are not changed, and any failure leaves them in use. A copy left by an
+attempt that did not finish is made again. Links inside these folders are pointed at the new place.
+
 ## 0.2.10: projects, links and messages
 
 - Opening a project renames `paseo.json` or `lyre.json` to `amble.json`, and `.paseo/` or `.lyre/`
@@ -83,7 +88,6 @@ phone stores (`storesLiveOn` in that file).
 | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `worktrees`, `chat-workspaces` inside an upgraded install's old home | Git records them by full path, and provider CLIs file conversation history by working folder. Moving them would break resuming. |
 | `*-accounts` inside the old home                                     | Provider sign-ins are tied to the folder path. Moving them would sign the person out.                                           |
-| `plugins`, `addons` inside the old home                              | Installed plugins are recorded by full path.                                                                                    |
 | macOS and Linux keychain entry (`Lyre Studio Safe Storage`)          | Renaming it makes saved passwords and browser sign-ins unreadable.                                                              |
 | Mac App Store build's profile folder                                 | Saved folder permissions point into it by full path.                                                                            |
 | Consent version strings                                              | The deployed account service compares them.                                                                                     |
@@ -129,7 +133,7 @@ The user-facing notes are in `release/notes/0.2.10.md`.
 
 - **Moved home.** 0.2.9 also prefers `~/.amble`, so it uses the moved data. It does not read where
   the kept folders are: worktrees in the old home are not its own, provider accounts may ask for
-  sign-in again, and plugins installed before the move cannot be updated.
+  sign-in again.
 - **Home not moved.** 0.2.9 uses `~/.lyre-foundation`, the same folder 0.2.10 used.
 - **Desktop profile.** 0.2.9 uses `Lyre Foundation` again. Changes and sign-ins made in 0.2.10 are
   not carried back.
