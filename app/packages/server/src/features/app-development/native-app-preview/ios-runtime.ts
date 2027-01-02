@@ -724,7 +724,14 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
                 simulatorId,
                 screen: options.carPlay ? "carplay" : "device",
                 viewport: { ...screen },
-                ...(quality ? { maxBitrate: quality.maxBitrate } : {}),
+                // A watch screen is small; the route's limit is far more than it needs.
+                ...(watch
+                  ? {
+                      maxBitrate: Math.min(quality?.maxBitrate ?? Infinity, WATCH_MAX_BITRATE),
+                    }
+                  : quality
+                    ? { maxBitrate: quality.maxBitrate }
+                    : {}),
                 signal: AbortSignal.any([signal, videoSignal, session.signal]),
                 deliver: async (unit, producerSignal) => {
                   assertAllowed(options, signal);
@@ -773,6 +780,8 @@ function watchForShutdown(
   timer.unref?.();
   signal.addEventListener("abort", () => clearInterval(timer), { once: true });
 }
+
+const WATCH_MAX_BITRATE = 1_500_000;
 
 /**
  * Live video is offered only where video and input have been seen to work. An iPhone Duo's two
