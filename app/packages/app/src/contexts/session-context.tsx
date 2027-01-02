@@ -11,10 +11,7 @@ import { useTranslation } from "react-i18next";
 import { useClientActivity } from "@/hooks/use-client-activity";
 import { useAppVisible } from "@/hooks/use-app-visible";
 import { startPushNotifications } from "@/push-notifications";
-import {
-  createSetAgentInitializing,
-  fetchWithAgentInitialization,
-} from "@/hooks/use-agent-initialization";
+import { rejectInitDeferredsForServer } from "@/utils/agent-initialization";
 import { planTimelineTailFetch } from "@/timeline/timeline-sync-plan";
 import { requestTimelineReplacement } from "@/timeline/timeline-replacement";
 import { type ViewedTimelineOwner } from "@/timeline/viewed-timeline-sync";
@@ -261,13 +258,14 @@ function SessionProviderInternal({ children, serverId, client }: SessionProvider
     voiceRuntime?.updateSessionConnection(serverId, isConnected);
   }, [isConnected, serverId, voiceRuntime]);
 
-  // If the client drops mid-initialization, clear pending flags
+  // If the client drops mid-initialization, clear pending flags and deferred timers
   useEffect(() => {
     if (!isConnected) {
       flushAgentLastActivity();
       setInitializingAgents(serverId, new Map());
+      rejectInitDeferredsForServer(serverId, new Error(t("workspace.terminal.hostDisconnected")));
     }
-  }, [flushAgentLastActivity, serverId, isConnected, setInitializingAgents]);
+  }, [flushAgentLastActivity, serverId, isConnected, setInitializingAgents, t]);
 
   useEffect(() => {
     const captions = voiceRuntime
@@ -348,27 +346,20 @@ function SessionProviderInternal({ children, serverId, client }: SessionProvider
         });
         return observation;
       },
-      fetchPage: (agentId, request, options) =>
-        fetchWithAgentInitialization({
+      fetchPage: async (agentId, request, options) => {
+        const { page, outcome } = await getHostRuntimeStore().fetchAgentTimelinePage(
           serverId,
           agentId,
-          direction: request.direction,
-          setAgentInitializing,
-          fetch: async () => {
-            const { page, outcome } = await getHostRuntimeStore().fetchAgentTimelinePage(
-              serverId,
-              agentId,
-              request,
-              options,
-            );
-            return {
-              hasNewer: page.hasNewer,
-              endCursor: page.endCursor,
-              cached: page.cached,
-              outcome,
-            };
-          },
-        }),
+          request,
+          options,
+        );
+        return {
+          hasNewer: page.hasNewer,
+          endCursor: page.endCursor,
+          cached: page.cached,
+          outcome,
+        };
+      },
       fetchLatestTail: async (agentId) => {
         await getHostRuntimeStore().fetchAgentTimeline(serverId, agentId, planTimelineTailFetch());
       },
@@ -394,7 +385,7 @@ function SessionProviderInternal({ children, serverId, client }: SessionProvider
       setViewedTimelineSync(serverId, null);
       sync.dispose();
     };
-  }, [client, serverId, setInitializingAgents, setViewedTimelineSync, voiceRuntime]);
+  }, [client, serverId, setViewedTimelineSync, voiceRuntime]);
 
   useEffect(() => {
     viewedTimelineSyncRef.current?.setConnected(isConnected);

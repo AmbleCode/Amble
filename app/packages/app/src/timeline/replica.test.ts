@@ -2162,9 +2162,11 @@ function openRestoringChat() {
 }
 
 interface PendingChatFetch {
+  agentId: string;
   request: ProjectedTimelineForwardFetchPlan;
   /** Delivers a page the way the host runtime does: queued live chunks first, then the page. */
   deliver(page: TimelineResponsePayload): TimelineResponseOutcome;
+  fail(error: Error): void;
 }
 
 function openChat(
@@ -2176,6 +2178,7 @@ function openChat(
   const fetches: PendingChatFetch[] = [];
   const errors: unknown[] = [];
   const fetch = (
+    agentId: string,
     request: ProjectedTimelineForwardFetchPlan,
     applyOptions?: TimelineResponseApplyOptions,
   ) =>
@@ -2183,11 +2186,12 @@ function openChat(
       hasNewer: boolean;
       endCursor: { epoch: string; seq: number } | null;
       outcome: TimelineSettledOutcome;
-    }>((resolve) => {
+    }>((resolve, reject) => {
       fetches.push({
+        agentId,
         request,
         deliver: (page) => {
-          owner.flushStreamAgent(AGENT_ID);
+          owner.flushStreamAgent(agentId);
           const outcome = owner.applyTimelineResponse(page, applyOptions);
           if (outcome === "stale") {
             throw new Error("Unexpected stale outcome in openChat test fixture");
@@ -2199,6 +2203,7 @@ function openChat(
           });
           return outcome;
         },
+        fail: (error) => reject(error),
       });
     });
   const replica = createTimelineReplica({
@@ -2215,9 +2220,9 @@ function openChat(
       canCheckFreshness: () => true,
       observe:
         options?.observe ?? (() => ({ ready: Promise.resolve(), release: async () => undefined })),
-      fetchPage: (_agentId, request, applyOptions) => fetch(request, applyOptions),
-      fetchLatestTail: async () => {
-        await fetch(planTimelineTailFetch());
+      fetchPage: (agentId, request, applyOptions) => fetch(agentId, request, applyOptions),
+      fetchLatestTail: async (agentId) => {
+        await fetch(agentId, planTimelineTailFetch());
       },
       reportError: (error) => errors.push(error),
     },
@@ -2550,6 +2555,8 @@ describe("overflow catch-up replacement", () => {
   }
 
   it("keeps the cached timeline untouched when an overflowing resume after-page is superseded by fetchLatestTail", async () => {
+    const initKey = getInitKey(SERVER_ID, AGENT_ID);
+    resolveInitDeferred(initKey);
     useSessionStore.getState().initializeSession(SERVER_ID, null);
     const commits: CachedTimeline[] = [];
     const chat = openChat(
@@ -2569,6 +2576,10 @@ describe("overflow catch-up replacement", () => {
       const afterFetch = await chat.nextFetch();
       expect(afterFetch.request.direction).toBe("after");
       expect(tailTexts()).toEqual(["Timeline A cached"]);
+      expect(useSessionStore.getState().sessions[SERVER_ID]?.initializingAgents.get(AGENT_ID)).toBe(
+        true,
+      );
+      expect(getInitDeferred(initKey)?.requestDirection).toBe("after");
 
       const overflowOutcome = afterFetch.deliver(
         assistantPage({
@@ -2586,6 +2597,7 @@ describe("overflow catch-up replacement", () => {
       expect(tailFetch.request.direction).toBe("tail");
       expect(tailTexts()).toEqual(["Timeline A cached"]);
       expect(commits).toEqual([]);
+      expect(getInitDeferred(initKey)).toBeDefined();
 
       const tailOutcome = tailFetch.deliver(
         assistantPage({
@@ -2603,12 +2615,19 @@ describe("overflow catch-up replacement", () => {
       expect(tailTexts()).toEqual(["Final authoritative GFM table"]);
       expect(commits.length).toBe(1);
       expect(commits[0]?.range?.endSeq).toBe(100);
+      expect(useSessionStore.getState().sessions[SERVER_ID]?.initializingAgents.get(AGENT_ID)).toBe(
+        false,
+      );
+      expect(getInitDeferred(initKey)).toBeUndefined();
     } finally {
+      resolveInitDeferred(initKey);
       chat.owner.dispose();
     }
   });
 
   it("still commits non-overflow after-pages and multi-page gap recovery", async () => {
+    const initKey = getInitKey(SERVER_ID, AGENT_ID);
+    resolveInitDeferred(initKey);
     useSessionStore.getState().initializeSession(SERVER_ID, null);
     const commits: CachedTimeline[] = [];
     const chat = openChat(
@@ -2628,6 +2647,10 @@ describe("overflow catch-up replacement", () => {
       // 1. Non-overflow resume after-page (hasNewer: false) commits normally.
       const resumeFetch = await chat.nextFetch();
       expect(resumeFetch.request.direction).toBe("after");
+      expect(useSessionStore.getState().sessions[SERVER_ID]?.initializingAgents.get(AGENT_ID)).toBe(
+        true,
+      );
+      expect(getInitDeferred(initKey)?.requestDirection).toBe("after");
       const resumeOutcome = resumeFetch.deliver(
         assistantPage({
           direction: "after",
@@ -2641,6 +2664,10 @@ describe("overflow catch-up replacement", () => {
       expect(resumeOutcome).toBe("applied");
       await expect.poll(() => chat.owner.getAgentTimelineStatus(AGENT_ID)).toBe("ready");
       expect(tailTexts()).toEqual(["Timeline A cached", "Incremental catch-up"]);
+      expect(useSessionStore.getState().sessions[SERVER_ID]?.initializingAgents.get(AGENT_ID)).toBe(
+        false,
+      );
+      expect(getInitDeferred(initKey)).toBeUndefined();
 
       // 2. Gap recovery with hasNewer: true walks every page without discarding or calling fetchLatestTail.
       chat.owner.recoverGap(AGENT_ID, { epoch: EPOCH, endSeq: 24 });
@@ -2762,6 +2789,233 @@ describe("overflow catch-up replacement", () => {
       expect(commits.at(-1)?.range?.endSeq).toBe(90);
     } finally {
       chat.owner.dispose();
+    }
+  });
+
+  it("clears initializing state when fetchLatestTail fails after overflow", async () => {
+    const initKey = getInitKey(SERVER_ID, AGENT_ID);
+    resolveInitDeferred(initKey);
+    useSessionStore.getState().clearSession(SERVER_ID);
+    useSessionStore.getState().initializeSession(SERVER_ID, null);
+
+    const chat = openChat(
+      { readTimeline: async () => cachedTimelineA(), commitTimeline: () => undefined },
+      {
+        observe: () => ({
+          ready: Promise.resolve({ timelines: { [AGENT_ID]: "behind" } }),
+          release: async () => undefined,
+        }),
+      },
+    );
+
+    try {
+      const afterFetch = await chat.nextFetch();
+      expect(
+        afterFetch.deliver(
+          assistantPage({
+            direction: "after",
+            startSeq: 17,
+            endSeq: 56,
+            maxSeq: 76,
+            hasNewer: true,
+            text: "Overflow intermediate page",
+          }),
+        ),
+      ).toBe("overflow");
+
+      const tailFetch = await chat.nextFetch();
+      tailFetch.fail(new Error("tail failed"));
+
+      await expect.poll(() => chat.owner.getAgentTimelineStatus(AGENT_ID)).toBe("error");
+      expect(useSessionStore.getState().sessions[SERVER_ID]?.initializingAgents.get(AGENT_ID)).toBe(
+        false,
+      );
+      expect(getInitDeferred(initKey)).toBeUndefined();
+    } finally {
+      resolveInitDeferred(initKey);
+      chat.owner.dispose();
+    }
+  });
+
+  it("clears initializing state when a catch-up is cancelled before an in-flight overflow settles", async () => {
+    const initKey = getInitKey(SERVER_ID, AGENT_ID);
+    resolveInitDeferred(initKey);
+    useSessionStore.getState().clearSession(SERVER_ID);
+    useSessionStore.getState().initializeSession(SERVER_ID, null);
+
+    const chat = openChat(
+      { readTimeline: async () => cachedTimelineA(), commitTimeline: () => undefined },
+      {
+        observe: () => ({
+          ready: Promise.resolve({ timelines: { [AGENT_ID]: "behind" } }),
+          release: async () => undefined,
+        }),
+      },
+    );
+
+    try {
+      const afterFetch = await chat.nextFetch();
+      expect(useSessionStore.getState().sessions[SERVER_ID]?.initializingAgents.get(AGENT_ID)).toBe(
+        true,
+      );
+      expect(getInitDeferred(initKey)?.requestDirection).toBe("after");
+
+      // Closing the tab cancels the catch-up while the chat stays resident in hidden retention.
+      chat.owner.replaceVisibleAgentIds("test", []);
+      chat.owner.replaceOpenTabAgentIds([]);
+
+      expect(useSessionStore.getState().sessions[SERVER_ID]?.initializingAgents.get(AGENT_ID)).toBe(
+        false,
+      );
+      expect(getInitDeferred(initKey)).toBeUndefined();
+
+      // The in-flight page landing as overflow must finish processing without starting a tail
+      // fallback or resurrecting an init deferred.
+      expect(
+        afterFetch.deliver(
+          assistantPage({
+            direction: "after",
+            startSeq: 17,
+            endSeq: 56,
+            maxSeq: 76,
+            hasNewer: true,
+            text: "Late overflow after cancel",
+          }),
+        ),
+      ).toBe("overflow");
+
+      // Driving an unrelated chat fetch forces the cancelled continuation to complete first.
+      chat.owner.replaceVisibleAgentIds("other", ["other-agent"]);
+      const otherFetch = await chat.nextFetch();
+      expect(otherFetch.agentId).toBe("other-agent");
+      expect(chat.fetches).toEqual([]);
+      expect(useSessionStore.getState().sessions[SERVER_ID]?.initializingAgents.get(AGENT_ID)).toBe(
+        false,
+      );
+      expect(getInitDeferred(initKey)).toBeUndefined();
+    } finally {
+      resolveInitDeferred(initKey);
+      chat.owner.dispose();
+    }
+  });
+
+  it("clears initializing state when an after page reports hasNewer without an endCursor", async () => {
+    const initKey = getInitKey(SERVER_ID, AGENT_ID);
+    resolveInitDeferred(initKey);
+    useSessionStore.getState().clearSession(SERVER_ID);
+    useSessionStore.getState().initializeSession(SERVER_ID, null);
+
+    const chat = openChat(
+      { readTimeline: async () => cachedTimelineA(), commitTimeline: () => undefined },
+      {
+        observe: () => ({
+          ready: Promise.resolve({ timelines: { [AGENT_ID]: "behind" } }),
+          release: async () => undefined,
+        }),
+      },
+    );
+
+    try {
+      const afterFetch = await chat.nextFetch();
+      expect(
+        afterFetch.deliver({
+          ...assistantPage({
+            direction: "after",
+            startSeq: 17,
+            endSeq: 26,
+            maxSeq: 76,
+            hasNewer: true,
+            text: "Cursorless overflow page",
+          }),
+          endCursor: null,
+        }),
+      ).toBe("applied");
+
+      await expect.poll(() => chat.owner.getAgentTimelineStatus(AGENT_ID)).toBe("error");
+      expect(useSessionStore.getState().sessions[SERVER_ID]?.initializingAgents.get(AGENT_ID)).toBe(
+        false,
+      );
+      expect(getInitDeferred(initKey)).toBeUndefined();
+    } finally {
+      resolveInitDeferred(initKey);
+      chat.owner.dispose();
+    }
+  });
+
+  it("clears initializing state on owner dispose without clobbering a replacement owner", async () => {
+    const initKey = getInitKey(SERVER_ID, AGENT_ID);
+    resolveInitDeferred(initKey);
+    useSessionStore.getState().clearSession(SERVER_ID);
+    useSessionStore.getState().initializeSession(SERVER_ID, null);
+
+    const first = openChat(
+      { readTimeline: async () => cachedTimelineA(), commitTimeline: () => undefined },
+      {
+        observe: () => ({
+          ready: Promise.resolve({ timelines: { [AGENT_ID]: "behind" } }),
+          release: async () => undefined,
+        }),
+      },
+    );
+    let second: ReturnType<typeof openChat> | undefined;
+
+    try {
+      const staleFetch = await first.nextFetch();
+      expect(getInitDeferred(initKey)?.requestDirection).toBe("after");
+
+      // Online client replacement disposes the old owner while isConnected stays true.
+      first.owner.dispose();
+      expect(useSessionStore.getState().sessions[SERVER_ID]?.initializingAgents.get(AGENT_ID)).toBe(
+        false,
+      );
+      expect(getInitDeferred(initKey)).toBeUndefined();
+
+      second = openChat(
+        { readTimeline: async () => cachedTimelineA(), commitTimeline: () => undefined },
+        {
+          observe: () => ({
+            ready: Promise.resolve({ timelines: { [AGENT_ID]: "behind" } }),
+            release: async () => undefined,
+          }),
+        },
+      );
+      const currentFetch = await second.nextFetch();
+      const currentDeferred = getInitDeferred(initKey);
+      expect(currentDeferred?.requestDirection).toBe("after");
+
+      // Reject the stale fetch and wait for an unrelated async read on the replacement owner so
+      // the stale catch handler finishes while currentFetch is still pending.
+      staleFetch.fail(new Error("stale client closed"));
+      second.owner.replaceVisibleAgentIds("other", ["other-agent"]);
+      const otherFetch = await second.nextFetch();
+      expect(otherFetch.agentId).toBe("other-agent");
+
+      expect(getInitDeferred(initKey)).toBe(currentDeferred);
+      expect(useSessionStore.getState().sessions[SERVER_ID]?.initializingAgents.get(AGENT_ID)).toBe(
+        true,
+      );
+
+      expect(
+        currentFetch.deliver(
+          assistantPage({
+            direction: "after",
+            startSeq: 17,
+            endSeq: 26,
+            maxSeq: 26,
+            hasNewer: false,
+            text: "Replacement owner synced",
+          }),
+        ),
+      ).toBe("applied");
+      await expect.poll(() => second!.owner.getAgentTimelineStatus(AGENT_ID)).toBe("ready");
+      expect(useSessionStore.getState().sessions[SERVER_ID]?.initializingAgents.get(AGENT_ID)).toBe(
+        false,
+      );
+      expect(getInitDeferred(initKey)).toBeUndefined();
+    } finally {
+      resolveInitDeferred(initKey);
+      first.owner.dispose();
+      second?.owner.dispose();
     }
   });
 });
