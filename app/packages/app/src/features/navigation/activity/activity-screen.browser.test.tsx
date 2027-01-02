@@ -177,7 +177,7 @@ vi.mock("@/runtime/host-runtime", async () => {
     whenAgentArchiveSettled: async (_serverId: string, agentId: string) => {
       await archives.get(agentId);
     },
-    fetchAgentTimeline: agentActions.timeline,
+    replaceAgentTimeline: agentActions.timeline,
     archiveAgentSnapshot: vi.fn(),
     restoreAgentSnapshot: vi.fn(),
     getPendingArchiveAgentKeys: () => noPendingArchives,
@@ -1335,7 +1335,6 @@ function seedActionAgent(serverId = "srv", agentId = "fail", provider = "codex")
             } as unknown as Agent,
           ],
         ]),
-        agentTimelineCursor: new Map([[agentId, { epoch: "old-epoch", endSeq: 42 } as never]]),
       },
     },
   }));
@@ -1429,17 +1428,13 @@ test("unsupported resume and clipboard errors show existing recovery feedback", 
   );
 });
 
-test("reload refreshes the exact host agent and fetches history with its current epoch", async () => {
+test("reload refreshes the exact host agent and replaces its loaded history", async () => {
   seedActionAgent();
   await mount();
   await openAgentMenu();
   await chooseAgentAction("Reload agent");
   await waitForAssertion(() =>
-    expect(agentActions.timeline).toHaveBeenCalledExactlyOnceWith("srv", "fail", {
-      direction: "tail",
-      projection: "projected",
-      cursor: { epoch: "old-epoch", seq: 42 },
-    }),
+    expect(agentActions.timeline).toHaveBeenCalledExactlyOnceWith("srv", "fail"),
   );
   expect(agentActions.refresh).toHaveBeenCalledExactlyOnceWith("fail");
   expect(attention.clear).not.toHaveBeenCalled();

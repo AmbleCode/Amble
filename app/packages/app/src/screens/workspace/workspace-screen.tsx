@@ -2454,7 +2454,7 @@ function WorkspaceScreenContent({
     workspaceRoot: workspaceDirectory ?? "",
   });
 
-  const { config: daemonConfig } = useDaemonConfig(normalizedServerId);
+  const { config: daemonConfig } = useDaemonConfig(normalizedServerId, ["providers"]);
 
   const handleCopyResumeCommand = useCallback(
     async (agentId: string) => {

@@ -33,7 +33,8 @@ export async function expectComposerVisible(
   options?: { timeout?: number },
 ): Promise<void> {
   await expect(composerInput(page)).toBeVisible({
-    timeout: options?.timeout ?? 15_000,
+    // The composer follows the chat's first load, which has taken over 15 s on a busy runner.
+    timeout: options?.timeout ?? 30_000,
   });
 }
 
