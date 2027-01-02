@@ -64,8 +64,7 @@ function useScheduleList(
   const connectionStatuses = useHostRuntimeConnectionStatuses(serverIds);
   // Connection state stays out of the cache key, so the last list stays up while a computer is away.
   const onlineKey = useMemo(
-    () =>
-      serverIds.filter((serverId) => connectionStatuses.get(serverId) === "online").join("|"),
+    () => serverIds.filter((serverId) => connectionStatuses.get(serverId) === "online").join("|"),
     [connectionStatuses, serverIds],
   );
 
