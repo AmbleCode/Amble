@@ -316,7 +316,7 @@ function describeCreationRequest(
     };
   if (intent.kind === "checkout-branch")
     return { ...placement, kind: intent.kind, branch: intent.branchName };
-  const { localBranchName, baseRefName, untrustedSource: _paseoOwned, ...facts } = intent;
+  const { localBranchName, baseRefName, untrustedSource: _omitted, ...facts } = intent;
   return {
     ...placement,
     ...facts,
