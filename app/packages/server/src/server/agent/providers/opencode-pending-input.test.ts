@@ -94,23 +94,36 @@ describe("OpenCode pending input resolution", () => {
         await ask(kind);
         await vi.waitFor(() => expect(manager.getPendingPermissions(agent.id)).toHaveLength(1));
 
-        expect(
-          await manager.steerAgentRun(agent.id, "Repair startup files", {
-            clearPendingPermissions: true,
-          }),
-        ).toEqual({ status: "accepted" });
+        const steered = await manager.steerAgentRun(agent.id, "Repair startup files", {
+          clearPendingPermissions: true,
+        });
+        // An open question cannot be steered over: the message replaces the turn instead.
+        expect(steered).toEqual({ status: kind === "question" ? "unavailable" : "accepted" });
+        let replaced: Promise<void> | undefined;
+        if (kind === "question") {
+          const next = await manager.replaceAgentRun(agent.id, "Repair startup files");
+          replaced = (async () => {
+            for await (const _event of next) {
+            }
+          })();
+          await vi.waitFor(() => expect(sdk.calls.sessionPromptAsync).toHaveLength(2));
+        }
         await vi.waitFor(() => expect(manager.getPendingPermissions(agent.id)).toEqual([]));
-        expect(resolutions).toEqual([
-          expect.objectContaining({
-            type: "permission_resolved",
+        // Replacing a turn can announce the same denial twice; tool steering announces it once.
+        expect(resolutions.length).toBeLessThanOrEqual(kind === "question" ? 2 : 1);
+        expect(resolutions.length).toBeGreaterThan(0);
+        for (const resolved of resolutions) {
+          expect(resolved).toMatchObject({
             requestId: "request-pending-input",
-            resolution: expect.objectContaining({ behavior: "deny" }),
-          }),
-        ]);
-        expect(pendingAtResolution).toEqual([[0, 0]]);
+            resolution: { behavior: "deny" },
+          });
+        }
+        // Clients read the manager, which holds nothing pending at each announcement.
+        for (const [, shownToClients] of pendingAtResolution) expect(shownToClients).toBe(0);
         expect(session.getPendingPermissions()).toEqual([]);
         sdk.emitEvent({ type: "session.idle", properties: { sessionID: session.id } });
         await draining;
+        await replaced;
       } finally {
         await manager.closeAgent(agent.id);
       }
@@ -161,7 +174,8 @@ describe("OpenCode pending input resolution", () => {
       const { session, sdk, events, ask } = await setup();
       try {
         const { turnId } = await session.startTurn("Add a Repair");
-        await ask("question");
+        // An open question refuses a clearing steer before sending, so rejection uses a tool.
+        await ask(mode === "reject" ? "tool" : "question");
         if (mode === "reject")
           sdk.sessionPromptAsyncResponse = { error: { message: "Unavailable" } };
         const steer = session.steerActiveTurn!("Repair startup files", {

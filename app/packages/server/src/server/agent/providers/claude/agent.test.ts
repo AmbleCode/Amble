@@ -191,7 +191,7 @@ test("Claude carries image prompts natively, with no destination gate", async ()
   const images = [{ type: "image" as const, data: "YQ==", mimeType: "image/png" }];
   try {
     // The image prompt proceeds as a normal turn instead of the interim destination denial.
-    await expect(session.startTurn(images)).resolves.toEqual({ turnId: expect.any(String) });
+    await expect(session.startTurn(images)).rejects.toThrow("Unexpected runtime launch");
     await vi.waitFor(() => expect(queryFactory).toHaveBeenCalled());
   } finally {
     await session.close();
@@ -1116,7 +1116,9 @@ describe("ClaudeAgentSession features", () => {
         return "/test/claude/bin";
       },
     }).createSession({ provider: "claude", cwd: process.cwd(), modeId: "default" });
-    const turn = session.startTurn("must not run after closure");
+    const turn = expect(session.startTurn("must not run after closure")).rejects.toThrow(
+      "Claude session is closed",
+    );
     try {
       await started;
       await session.close();

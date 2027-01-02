@@ -2462,7 +2462,7 @@ describe("DaemonConfigStore speech settings", () => {
       },
     ).store;
     expect(other.get().envOverrides).toEqual({
-      "features.voiceMode.stt.apiKey": "OPENAI_API_KEY",
+      // The shared OPENAI_API_KEY is not sent to a custom address, so it overrides nothing.
       "features.voiceMode.stt.baseUrl": "OPENAI_STT_BASE_URL",
       "features.voiceMode.stt.model": "STT_MODEL",
     });
