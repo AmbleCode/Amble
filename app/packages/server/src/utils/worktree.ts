@@ -2017,7 +2017,8 @@ async function countUnpushedCommits(gitDir: string): Promise<number> {
     : [];
   // Entries expire oldest first. While the clone is still there, no commit made since is missing,
   // so whatever was only moved to came from the remote.
-  if (headReflog.at(-1)?.action.startsWith("clone:")) {
+  const reflogIsComplete = headReflog.at(-1)?.action.startsWith("clone:") ?? false;
+  if (reflogIsComplete) {
     fetched.push(...reflog.map(({ commit }) => commit).filter((commit) => !madeHere.has(commit)));
   }
 
@@ -2027,7 +2028,8 @@ async function countUnpushedCommits(gitDir: string): Promise<number> {
     git(["rev-list", "--ignore-missing", "--stdin", "--not", "--remotes"], {
       input: lines(madeHere),
     }),
-    // Without a complete reflog, this finds the commits that a branch, a tag or the checkout still has.
+    // Fetched remote tags and local tags share refs/tags/*, so only include --tags once the
+    // reflog has expired; while it is complete, local commits are already in madeHere.
     git(
       [
         "rev-list",
@@ -2035,7 +2037,7 @@ async function countUnpushedCommits(gitDir: string): Promise<number> {
         "--stdin",
         ...head,
         "--branches",
-        "--tags",
+        ...(reflogIsComplete ? [] : ["--tags"]),
         "--not",
         "--remotes",
       ],
