@@ -11,8 +11,10 @@ function fakeHost() {
     settle: (added: boolean) => settlers.shift()?.(added),
     addInstance(instance: NewInstance) {
       requests.push(instance);
-      const added = new Promise<boolean>((resolve) => settlers.push(resolve));
-      return { providerId: `${instance.baseId}-${requests.length}`, added };
+      const providerId = `${instance.baseId}-${requests.length}`;
+      return new Promise<string | null>((resolve) =>
+        settlers.push((added) => resolve(added ? providerId : null)),
+      );
     },
   };
 }
