@@ -595,11 +595,14 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/attachments/gc-retention.ts`
 - `packages/app/src/attachments/local-file-attachment-store.test.ts`
 - `packages/app/src/attachments/local-file-attachment-store.ts`
+- `packages/app/src/attachments/native/native-file-attachment-store.ts`
 - `packages/app/src/attachments/selected-file.ts`
 - `packages/app/src/attachments/service.test.ts`
 - `packages/app/src/attachments/service.ts`
 - `packages/app/src/attachments/store.ts`
+- `packages/app/src/attachments/test-attachment-file-system.ts`
 - `packages/app/src/attachments/types.ts`
+- `packages/app/src/attachments/utils.test.ts`
 - `packages/app/src/attachments/utils.ts`
 - `packages/app/src/attachments/web/indexeddb-attachment-store.test.ts`
 - `packages/app/src/attachments/web/indexeddb-attachment-store.ts`

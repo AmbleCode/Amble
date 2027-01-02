@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AttachmentFileInfo, AttachmentFileSystem } from "./attachment-file-system";
 
 export interface TestAttachmentFileSystem extends AttachmentFileSystem {
