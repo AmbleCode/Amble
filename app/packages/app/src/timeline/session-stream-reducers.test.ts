@@ -4400,7 +4400,8 @@ describe("processTimelineResponse", () => {
       },
     });
 
-    expect(getAssistantTexts(result.tail)).toEqual(["m50", "m51", "m52", "m53", "m54"]);
+    // Adjacent replies without message ids join into one row; no cached row survives.
+    expect(getAssistantTexts(result.tail)).toEqual(["m50m51m52m53m54"]);
     expect(getUserTexts(result.tail)).toEqual(["unsent prompt"]);
     expect(result.cursor).toEqual({ epoch: "epoch-1", startSeq: 50, endSeq: 54 });
     expect(result.older).toBe("available");
