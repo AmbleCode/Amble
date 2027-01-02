@@ -194,6 +194,7 @@ import { useFaviconStatus } from "@/hooks/use-favicon-status";
 import { useNeedsYouWidget } from "@/features/navigation/needs-you-widget/sync";
 import { useAppIconBadge } from "@/features/navigation/app-badge";
 import { useOngoingChatsNotification } from "@/features/navigation/notifications/ongoing";
+import { useBackgroundAlerts } from "@/features/navigation/notifications/background/use-background-alerts";
 import { reportNativeUserActivity } from "@/hooks/native-user-activity";
 import { KeyboardShiftProvider } from "@/keyboard/shift";
 import { useCompactWebViewportZoomLock } from "@/hooks/use-compact-web-viewport-zoom-lock";
@@ -1047,6 +1048,7 @@ function FaviconStatusSync() {
   useAppIconBadge();
   useNeedsYouWidget();
   useOngoingChatsNotification();
+  useBackgroundAlerts();
   return null;
 }
 

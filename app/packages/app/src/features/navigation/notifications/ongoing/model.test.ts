@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { ActivityItem } from "@/features/navigation/activity/badge-source";
-import { buildOngoingChatsNotification, selectRunningChats } from "./model";
+import {
+  buildOngoingChatsNotification,
+  ongoingChatsNotificationKind,
+  selectRunningChats,
+} from "./model";
 
 function item(overrides: Partial<ActivityItem> = {}): ActivityItem {
   return {
@@ -90,5 +94,19 @@ describe("buildOngoingChatsNotification", () => {
       count: 3,
       data: { serverId: "srv-1", agentId: "a-1", reason: "ongoing" },
     });
+  });
+});
+
+describe("ongoingChatsNotificationKind", () => {
+  it("keeps the quiet notification while Live status is off", () => {
+    const off = { liveStatusSupported: true, liveStatus: false };
+    expect(ongoingChatsNotificationKind({ ...off, fdroid: false })).toBe("standard");
+    expect(ongoingChatsNotificationKind({ ...off, fdroid: true })).toBe("none");
+  });
+
+  it("uses a Live Update only where Android has one and the switch is on", () => {
+    const on = { liveStatus: true, fdroid: false };
+    expect(ongoingChatsNotificationKind({ ...on, liveStatusSupported: true })).toBe("live");
+    expect(ongoingChatsNotificationKind({ ...on, liveStatusSupported: false })).toBe("standard");
   });
 });

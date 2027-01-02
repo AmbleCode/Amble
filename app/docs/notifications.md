@@ -88,3 +88,26 @@ Existing foreign pins belong to the reconciliation fix in
 [#6900](https://github.com/getpaseo/paseo/issues/6900). Desktop main-process window
 selection is tracked separately in
 [#6875](https://github.com/getpaseo/paseo/issues/6875).
+
+## Android background alerts and Live status
+
+Two switches in Settings > Notifications, stored natively by `modules/amble-background-alerts`.
+
+**Background alerts** (off by default) runs a `remoteMessaging` foreground service so the
+existing host connections stay up off screen, including in the F-Droid build. A headless task
+keeps JavaScript timers running; no wake lock is taken and nothing restarts the service after
+Android ends the process or the phone restarts. It runs again when the app is opened.
+`notifications/background/delivery.native.ts` listens below the screens and alerts for events with
+`shouldNotify` or `pushPlanned`. `pushPlanned` means the daemon would push now, so presence, mute
+and once-per-unread-finish rules stay the daemon's. Hosts advertise it as
+`features.backgroundAlerts`; an older host still pushes.
+
+Where push also exists, `android-background-alerts/` records which of the two showed an alert.
+A push that arrives second replaces the live alert silently, keeping the push's actions.
+
+**Live status** (off by default) applies from Android 16: the running-chats notification asks to be
+a Live Update, and a finished or failed push takes its chat off. Switched off, and on earlier
+Android, the phone keeps the quiet notification it had (none in the F-Droid build).
+
+The `remoteMessaging` service type has to be declared in Play Console before a bundle with it can
+be released.

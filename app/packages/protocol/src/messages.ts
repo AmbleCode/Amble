@@ -7741,6 +7741,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(pushTokenRevocation): added in v0.3.2, remove gate after 2027-02-10.
         pushTokenRevocation: z.boolean().optional(),
         notificationPreferences: z.boolean().optional(),
+        // COMPAT(backgroundAlerts): added in 0.2.10, remove gate after 2027-07-01.
+        // Attention events say when a push is due, so a connected phone can alert itself.
+        backgroundAlerts: z.boolean().optional(),
         // COMPAT(notifyActiveClientFirst): added in 0.2.7, remove once the host floor includes it.
         // Host controls push delivery timing for the device in use first.
         notifyActiveClientFirst: z.boolean().optional(),
@@ -9597,6 +9600,9 @@ export const AgentAttentionRequiredMessageSchema = z.object({
     reason: z.enum(["finished", "error", "permission"]),
     timestamp: z.string(),
     shouldNotify: z.boolean(),
+    // Amble: nobody is present, so this client would be sent a push. A phone that keeps its
+    // own background connection shows the alert itself.
+    pushPlanned: z.boolean().optional(),
     isOwnPrompt: z.boolean().optional(),
     notification: z
       .object({
@@ -11788,6 +11794,7 @@ export const TerminalAttentionRequiredSchema = z.object({
     title: z.string(),
     body: z.string(),
     shouldNotify: z.boolean(),
+    pushPlanned: z.boolean().optional(),
   }),
 });
 

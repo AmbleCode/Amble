@@ -258,6 +258,7 @@ interface TerminalAttentionPayload {
   cwd: string;
   workspaceId?: string;
   shouldNotify: boolean;
+  pushPlanned?: boolean;
   reason: "finished" | "needs_input";
   title: string;
   body: string;
@@ -350,6 +351,8 @@ describe("VoiceAssistantWebSocketServer terminal attention notifications", () =>
     expect(payload.body).toBe("bash");
     // Client has no recent activity so it is not the in-app recipient.
     expect(payload.shouldNotify).toBe(false);
+    // Nobody is present, so a phone holding its own connection alerts itself.
+    expect(payload.pushPlanned).toBe(true);
   });
 
   it("forwards the terminal event workspaceId into the payload", async () => {

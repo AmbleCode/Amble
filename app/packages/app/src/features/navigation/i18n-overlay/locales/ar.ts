@@ -56,6 +56,7 @@ import { messageReactionsResources } from "@/i18n/resources/message-reactions";
 import { phoneActionsResources } from "@/i18n/resources/phone-actions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
+import { androidAlertsResources } from "@/i18n/resources/android-alerts";
 import { desktopBackgroundResources } from "@/i18n/resources/desktop-background";
 import { discordPresenceResources } from "@/i18n/resources/discord-presence";
 import { appBackgroundResources } from "@/i18n/resources/app-background";
@@ -106,6 +107,7 @@ export const arDelta = {
   computerControl: computerControlResources.ar,
   phone: phoneActionsResources.ar,
   appBadge: appBadgeResources.ar,
+  androidAlerts: androidAlertsResources.ar,
   desktopBackground: desktopBackgroundResources.ar,
   desktopKeyBar: desktopKeyBarResources.ar,
   remoteAudioQuality: remoteAudioQualityResources.ar,

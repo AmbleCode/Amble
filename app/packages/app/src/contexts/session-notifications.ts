@@ -135,6 +135,8 @@ export function deliverAgentAttentionOsNotification(input: {
   attentionNotified: Map<string, number>;
   preferences: NotificationPreferences;
   sendNotification: OsNotificationSender;
+  /** Amble: skip the finished-work summary, for a phone whose pushes arrive at once anyway. */
+  immediate?: boolean;
 }): boolean {
   const attentionFocusedAgentId = input.session?.focusedAgentId ?? null;
   const isActivelyVisible =
@@ -180,15 +182,20 @@ export function deliverAgentAttentionOsNotification(input: {
     return false;
   }
 
+  const payload = {
+    title: notification.title,
+    body: notification.body,
+    data: notification.data,
+    ...agentNotificationSender(input.session, input.params.agentId),
+  };
+  if (input.immediate) {
+    void input.sendNotification(payload);
+    return true;
+  }
   // A finished turn waits for the completion digest when this device asked for one.
   deliverAttentionNotification({
     reason: input.params.reason,
-    payload: {
-      title: notification.title,
-      body: notification.body,
-      data: notification.data,
-      ...agentNotificationSender(input.session, input.params.agentId),
-    },
+    payload,
     send: input.sendNotification,
   });
   return true;

@@ -4272,6 +4272,8 @@ export class VoiceAssistantWebSocketServer {
         crossHostComputer: Boolean(this.workOnThisComputerBroker),
         multitaskUnlimitedConcurrency: true,
         notificationPreferences: true,
+        // COMPAT(backgroundAlerts): attention events carry pushPlanned.
+        backgroundAlerts: true,
         // Host setting: push timing follows the device used in the last two minutes.
         notifyActiveClientFirst: true,
         // The Bots/Bot capability flags. Without them clients treat this computer as "Update
@@ -6246,6 +6248,7 @@ export class VoiceAssistantWebSocketServer {
         reason: params.reason,
         timestamp,
         shouldNotify,
+        ...pushPlannedFor(plan, notificationEntries, ws),
         notification,
       };
       const message = wrapSessionMessage(
@@ -6429,6 +6432,7 @@ export class VoiceAssistantWebSocketServer {
           title,
           body,
           shouldNotify,
+          ...pushPlannedFor(plan, notificationEntries, ws),
         },
       });
       if (message.type === "session" && this.sessions.get(ws)?.session.delivery.isModern(ws))
@@ -6527,6 +6531,17 @@ export class VoiceAssistantWebSocketServer {
       ? { status: "suppressed", reason: "focused" }
       : { status: "delivered" };
   }
+}
+
+/** Tells a connected client that it is one a push is meant for, so it can alert itself. */
+function pushPlannedFor(
+  plan: NotificationPlan,
+  recipients: ReadonlyArray<{ ws: WebSocketLike }>,
+  ws: WebSocketLike,
+): { pushPlanned?: true } {
+  return plan.shouldPush && recipients.some((entry) => entry.ws === ws)
+    ? { pushPlanned: true }
+    : {};
 }
 
 interface SocketRequestMetadata {
