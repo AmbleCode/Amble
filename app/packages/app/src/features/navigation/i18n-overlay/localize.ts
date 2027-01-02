@@ -6,6 +6,7 @@ import { connectionListsResources } from "@/i18n/resources/connection-lists";
 import { withContextTools } from "@/i18n/resources/context-tools";
 import { withPhoneAudit } from "@/i18n/resources/phone-audit";
 import { withPlanCard } from "@/i18n/resources/plan-card";
+import { reportReadSentenceResources } from "@/i18n/resources/report-read-sentences";
 import { sharedContentResources } from "@/i18n/resources/shared-content";
 import { withReaderChrome } from "@/i18n/resources/reader-chrome";
 import { withServiceConnections } from "@/i18n/resources/service-connections";
@@ -32,6 +33,7 @@ export function localizeResources<Resource extends object>(
                   {
                     ...brandResources(resource),
                     ...botSettingsSentenceResources[locale],
+                    ...reportReadSentenceResources[locale],
                     sharedContent: sharedContentResources[locale],
                     chatApps: chatAppsResources[locale],
                     connectionLists: connectionListsResources[locale],
