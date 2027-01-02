@@ -2,9 +2,8 @@
 import { existsSync } from "node:fs";
 import overviewCorpus from "../../../protocol/tests/fixtures/plugin-overview.json";
 import {
-  allowPluginExecution,
+  allowChangedPluginCode,
   approveClientPluginsInUi,
-  expectChangedPluginCodePrompt,
 } from "../support/helpers/plugin-execution-approval";
 import { pluginRequirements } from "../support/helpers/plugin-fixture";
 import { execFileSync } from "node:child_process";
@@ -255,12 +254,6 @@ async function openContributionFromSettings(
 ): Promise<void> {
   await leavePluginSettings(page);
   await openContribution(page, title, expectedBody);
-}
-
-/** The app asks again before it runs plugin code that differs from what was allowed. */
-async function allowChangedPluginCode(page: Page, pluginId: string): Promise<void> {
-  await expectChangedPluginCodePrompt(page, { pluginId });
-  await allowPluginExecution(page);
 }
 
 async function reloadActiveContribution(

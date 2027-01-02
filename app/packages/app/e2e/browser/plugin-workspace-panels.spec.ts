@@ -1,5 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { approveClientPluginsInUi } from "../support/helpers/plugin-execution-approval";
+import {
+  approveClientPluginsInUi,
+  allowChangedPluginCode,
+} from "../support/helpers/plugin-execution-approval";
 import { pluginRequirements } from "../support/helpers/plugin-fixture";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -457,6 +460,7 @@ test.describe("plugin workspace panels and Command Center", () => {
           remoteAgentId: secondaryAgent.id,
         });
         await primaryClient.reloadPlugin(PLUGIN_ID);
+        await allowChangedPluginCode(page, PLUGIN_ID);
 
         await runCommand(page, "Open direct collision surface");
         await page.getByRole("button", { name: "Open agent from plugin", exact: true }).click();

@@ -211,6 +211,12 @@ export async function expectChangedPluginCodePrompt(
   ).toBeVisible();
 }
 
+/** Answers the question the app asks before it runs plugin code that differs from what was allowed. */
+export async function allowChangedPluginCode(page: Page, pluginId: string): Promise<void> {
+  await expectChangedPluginCodePrompt(page, { pluginId });
+  await allowPluginExecution(page);
+}
+
 export async function allowPluginExecution(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Allow", exact: true }).click();
 }
