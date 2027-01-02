@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { isRecord } from "./record.js";
 import type { AgentMetric } from "../../agent-sdk-types.js";
 import {

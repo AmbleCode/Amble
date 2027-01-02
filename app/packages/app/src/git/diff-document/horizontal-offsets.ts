@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 export type DiffHorizontalOffsets = Record<string, number>;
 
 export function horizontalOffsetForPath(
