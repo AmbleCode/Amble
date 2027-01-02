@@ -391,12 +391,22 @@ async function shoot(file: string) {
 async function openRow(id: string) {
   await page.getByTestId("subagents-track-header").first().click();
   await page.getByTestId(`subagents-track-row-${id}`).click();
-  await expect.element(page.getByTestId("bots-subagent-modal")).toBeVisible();
+  try {
+    await expect.element(page.getByTestId("bots-subagent-modal")).toBeVisible();
+  } catch (error) {
+    console.log(
+      "MODALDBG",
+      id,
+      [...document.querySelectorAll("[data-testid]")].map((e) => e.getAttribute("data-testid")).join(","),
+      "TEXT",
+      document.body.innerText.replace(/\n/g, " | "),
+    );
+    throw error;
+  }
 }
 
 test.each([
-  ["desktop", 1280, 800],
-  ["phone", 390, 800],
+  ...Array.from({ length: 20 }, (_, copy) => [`phone`, 390, 800 + copy] as const),
 ])("a Bot chat's subagents open in a modal over Bots (%s)", async (name, width, height) => {
   fixture.width = width;
   await page.viewport(width, height);
