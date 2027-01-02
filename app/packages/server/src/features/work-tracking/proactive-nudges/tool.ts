@@ -24,6 +24,8 @@ const MESSAGES: Record<NudgeOutcome["status"], string> = {
     "This matter is already waiting for the person's reply. Do not repeat the nudge.",
   unchanged: "Nothing changed since the last nudge for this matter. Do not repeat it.",
   dismissed: "The person dismissed this matter. Do not nudge about it again.",
+  withheld:
+    "The second model held this nudge. The person sees it with the reason; do not send it again.",
   not_ready:
     "Nothing was sent. Provide the concrete need, fresh evidence and what you prepared first.",
   stale_evidence:

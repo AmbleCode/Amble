@@ -386,3 +386,34 @@ describe("reactions and chatting", () => {
     ]);
   });
 });
+
+describe("ProactiveNudges with the second check", () => {
+  const now = new Date(2026, 11, 18, 12, 0);
+
+  test("a held nudge is shown with the reason, once, and waits for no answer", async () => {
+    const h = setup(null, now);
+    const seen: string[] = [];
+    h.nudges.setCheck(async ({ message }) => {
+      seen.push(message);
+      return { status: "held", reason: "You muted invoices." };
+    });
+    await expect(h.nudges.consider(input(now))).resolves.toMatchObject({ status: "withheld" });
+    expect(h.notifications[0]?.body).toContain("Held by the second model: You muted invoices.");
+    await expect(h.nudges.consider(input(now))).resolves.toMatchObject({ status: "withheld" });
+    expect(seen).toHaveLength(1);
+    expect(h.notifications).toHaveLength(1);
+    await expect(
+      h.nudges.consider(input(now, { evidenceSummary: "A second invoice arrived." })),
+    ).resolves.toMatchObject({ status: "withheld" });
+    expect(seen).toHaveLength(2);
+  });
+
+  test("a check that fails sends the nudge marked as not checked", async () => {
+    const h = setup(null, now);
+    h.nudges.setCheck(async () => {
+      throw new Error("down");
+    });
+    await expect(h.nudges.consider(input(now))).resolves.toMatchObject({ status: "delivered" });
+    expect(h.notifications[0]?.body).toContain("Not checked by the second model.");
+  });
+});

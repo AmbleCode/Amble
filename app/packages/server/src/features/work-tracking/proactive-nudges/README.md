@@ -40,6 +40,10 @@ Prepared reminders and check-ins for one concrete open matter, adapted from
 - The quiet-hours range is read at call time from the push token store's active subscriber
   preferences, so changing them in Notifications applies to nudges without a restart.
 
+- **Second check:** with the Auto-review "Nudges" switch on, the Owner's chosen model sees each
+  nudge before it is shown (ADR-0492). A held one appears with the reason; no model, an error or a
+  timeout sends it marked as not checked.
+
 ## Boundaries
 
 - Nudges only appear inside the agent's own chat timeline; this feature does not send email,

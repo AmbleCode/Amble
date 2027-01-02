@@ -58,6 +58,8 @@ const MatterSchema = z.object({
   lastNudgedAt: z.string().datetime().optional(),
   lastNudgedFingerprint: z.string().optional(),
   heldUntil: z.string().datetime().optional(),
+  /** What the second check last held back, so the same nudge is not checked again. */
+  withheldFingerprint: z.string().optional(),
   /** Since when chatting has held it. */
   chatHeldSince: z.string().datetime().optional(),
   /** What happened to the latest shown nudge. */
@@ -78,9 +80,17 @@ export type NudgeOutcome =
   | { status: "awaiting_person"; matterId: string }
   | { status: "unchanged"; matterId: string }
   | { status: "dismissed"; matterId: string }
+  | { status: "withheld"; matterId: string; reason: string }
   | { status: "not_ready"; reason: string }
   | { status: "stale_evidence"; reason: string }
   | { status: "failed"; reason: string };
+
+/** The Owner's second check of a nudge before it is shown; see `bots/auto-review`. */
+export type NudgeCheck = (nudge: {
+  agentId: string;
+  message: string;
+  at: number;
+}) => Promise<{ status: "pass" } | { status: "held"; reason: string } | { status: "unchecked" }>;
 
 export interface ProactiveNudgePorts {
   home: string;
@@ -141,6 +151,9 @@ function alreadyHandled(
   if (existing.state === "dismissed") {
     return existing.mutedUntil ? null : { status: "dismissed", matterId };
   }
+  if (existing.withheldFingerprint === fingerprint) {
+    return { status: "withheld", matterId, reason: "already shown to the person as held" };
+  }
   if (existing.state === "answered" && existing.lastNudgedFingerprint === fingerprint) {
     return { status: "unchanged", matterId };
   }
@@ -163,6 +176,13 @@ export class ProactiveNudges {
   private sending = false;
   /** In memory only: after a restart nobody counts as chatting until they write. */
   private personSpokeAt = Number.NEGATIVE_INFINITY;
+
+  private check: NudgeCheck | null = null;
+
+  /** Set once the Bots side that owns the check is up; before that nothing is checked. */
+  setCheck(check: NudgeCheck): void {
+    this.check = check;
+  }
 
   constructor(private readonly ports: ProactiveNudgePorts) {
     this.directory = path.join(ports.home, "proactive-nudges");
@@ -361,15 +381,39 @@ export class ProactiveNudges {
   }
 
   private async deliver(record: ProactiveMatter, now: Date, note?: string): Promise<NudgeOutcome> {
+    const verdict = (await this.check?.({
+      agentId: record.agentId,
+      message: `${record.title}\n${record.evidenceSummary}\nPrepared: ${record.preparation}`,
+      // When the Bot wrote it, which for a held nudge is earlier than now.
+      at: Date.parse(record.updatedAt),
+    }).catch(() => ({ status: "unchecked" as const }))) ?? { status: "pass" as const };
+    const body = [
+      verdict.status === "held" ? `Held by the second model: ${verdict.reason}` : null,
+      record.evidenceSummary,
+      `Prepared: ${record.preparation}`,
+      note,
+      verdict.status === "unchecked" ? "Not checked by the second model." : null,
+    ]
+      .filter(Boolean)
+      .join("\n");
     try {
-      await this.ports.appendNotification(
-        record.agentId,
-        record.title,
-        `${record.evidenceSummary}\nPrepared: ${record.preparation}${note ? `\n${note}` : ""}`,
-        record.id,
-      );
+      await this.ports.appendNotification(record.agentId, record.title, body, record.id);
     } catch {
       return { status: "failed", reason: "the chat could not show the nudge" };
+    }
+    if (verdict.status === "held") {
+      // Shown as held, so it is not a nudge waiting for an answer.
+      this.upsert({
+        ...record,
+        state: "answered",
+        heldUntil: undefined,
+        chatHeldSince: undefined,
+        sendWhenDue: undefined,
+        withheldFingerprint: record.fingerprint,
+        updatedAt: now.toISOString(),
+      });
+      await this.save();
+      return { status: "withheld", matterId: record.id, reason: verdict.reason };
     }
     this.upsert({
       ...record,
@@ -377,6 +421,7 @@ export class ProactiveNudges {
       chatHeldSince: undefined,
       reaction: undefined,
       sendWhenDue: undefined,
+      withheldFingerprint: undefined,
       lastNudgedAt: now.toISOString(),
       lastNudgedFingerprint: record.fingerprint,
       updatedAt: now.toISOString(),
