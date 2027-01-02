@@ -333,6 +333,7 @@ import {
   AGENT_STREAM_COALESCE_DEFAULT_WINDOW_MS,
   AgentStreamCoalescer,
 } from "./agent-stream-coalescer.js";
+import { ReplyHolds, type HeldItem } from "./reply-hold.js";
 import {
   isCutImage,
   limitAgentTimelineItemContent,
@@ -2047,6 +2048,8 @@ export class AgentManager {
     { displayText: string; providerPromptText: string }
   >();
   private readonly agentStreamCoalescer: AgentStreamCoalescer;
+  /** Replies kept off the timeline until they are checked; see `reply-hold.ts`. */
+  readonly replyHolds = new ReplyHolds();
   private mcpBaseUrl: string | null;
   private voiceMcpBaseUrl: string | null = null;
   private mcpSocketPath: string | null;
@@ -12942,6 +12945,11 @@ export class AgentManager {
       this.agentStreamCoalescer.flushFor(agent.id);
       // A flushed chunk is committed and published before this event, e.g. a terminal status.
       await this.timeline.settled({ agentId: agent.id });
+      if (isTurnTerminalEvent(event))
+        await this.recordHeldItems(
+          agent.id,
+          await this.replyHolds.settle(agent.id, { canceled: event.type === "turn_canceled" }),
+        );
     }
 
     let terminalDisposition: ActiveTurnTerminalDisposition = "untracked";
@@ -13945,6 +13953,9 @@ export class AgentManager {
       delivery?: TimelineDelivery;
     },
   ): Promise<void> {
+    const reply = this.replyHolds.take(agentId, { item, provider, turnId });
+    if (reply?.held) return;
+    if (reply) await this.recordHeldItems(agentId, reply.released);
     const event: AgentStreamEvent = {
       type: "timeline",
       item,
@@ -13996,6 +14007,13 @@ export class AgentManager {
       this.rememberTurnRow(agentId, result.row);
       void this.publishTimelineSnapshot(agentId);
     }
+  }
+
+  private async recordHeldItems(agentId: string, items: HeldItem[]): Promise<void> {
+    for (const { item, provider, turnId } of items)
+      await this.recordAndDispatchTimelineItem(agentId, item, provider, turnId, {
+        notifyWaiters: true,
+      });
   }
 
   private publishTimelineEvent(agentId: string, event: AgentStreamEvent, commit: TimelineCommit) {
@@ -14556,6 +14574,8 @@ export class AgentManager {
 
   private async flushTasks(options: { includeAgentRegistrations: boolean }): Promise<void> {
     this.agentStreamCoalescer.flushAll();
+    for (const [agentId, items] of this.replyHolds.drain())
+      this.trackTimelineWrite(agentId, this.recordHeldItems(agentId, items));
     // Drain tasks, including tasks spawned while awaiting.
     while (
       this.backgroundTasks.size > 0 ||

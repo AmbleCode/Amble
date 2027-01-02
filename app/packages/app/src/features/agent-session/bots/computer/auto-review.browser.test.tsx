@@ -107,8 +107,15 @@ const status = (over: Partial<AutoReviewStatus> = {}): AutoReviewStatus => ({
 
 function fakePort(initial: AutoReviewStatus | Error) {
   const calls: string[] = [];
+  let targets = { actions: true, nudges: false, looks: false, sources: false };
   let current = initial;
   const port: BotAutoReviewPort = {
+    loadTargets: async () => targets,
+    saveTargets: async (next) => {
+      calls.push("saveTargets");
+      targets = next;
+      return targets;
+    },
     load: async () => {
       calls.push("load");
       if (current instanceof Error) throw current;

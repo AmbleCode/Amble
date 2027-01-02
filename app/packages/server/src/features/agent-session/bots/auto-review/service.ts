@@ -11,6 +11,7 @@ import {
   ReviewStoredRequestSchema,
   type BotsAutoReview,
   type BotsAutoReviewModel,
+  type MessageVerdict,
   type ReviewAnswer,
   type ReviewStoredRequest,
   type ReviewGuidance,
@@ -31,7 +32,9 @@ import {
   type GuidanceReading,
   type ParsedReviewReply,
 } from "./request.js";
+import { buildMessagePrompt, parseMessageReply, type MessageCheckInput } from "./message.js";
 import { FileReviewStore } from "./store.js";
+import type { BotAutoReviewTargets } from "@getpaseo/protocol/bot-computer";
 import { alwaysAsks, type BotsActionKind } from "../approval-order/action-kind.js";
 
 export interface BotsAutoReviewPorts {
@@ -87,6 +90,10 @@ export interface BotsAutoReviewService extends BotsAutoReview {
   checkGuidance(text: string): Promise<GuidanceReading>;
   saveGuidance(text: string): Promise<{ guidance: ReviewGuidance; reading: GuidanceReading }>;
   replay(limit?: number): Promise<ReviewReplay>;
+  targets(): Promise<BotAutoReviewTargets>;
+  saveTargets(targets: BotAutoReviewTargets): Promise<BotAutoReviewTargets>;
+  /** Asks the Owner's model about one message. Never throws; no model or no answer is `unchecked`. */
+  checkMessage(input: MessageCheckInput): Promise<MessageVerdict>;
 }
 
 /**
@@ -182,7 +189,8 @@ export function createBotsAutoReview(ports: BotsAutoReviewPorts): BotsAutoReview
     if (neverReviewable(input.kind))
       return escalate("This kind always asks the Owner.", "BOT_ACTION_KIND_ASK_REQUIRED");
     const setting = await store.setting();
-    if (!setting) return escalate("Auto-review is off.", "BOT_AUTOREVIEW_DISABLED");
+    if (!setting || !(await store.targets()).actions)
+      return escalate("Auto-review is off.", "BOT_AUTOREVIEW_DISABLED");
     const model = ports.model;
     if (!model) return escalate("No reviewer is configured.", "BOT_AUTOREVIEW_UNAVAILABLE");
     const chosen = setting;
@@ -535,8 +543,47 @@ export function createBotsAutoReview(ports: BotsAutoReviewPorts): BotsAutoReview
     };
   };
 
+  const checkMessage: BotsAutoReviewService["checkMessage"] = async (input) => {
+    const unchecked: MessageVerdict = { status: "unchecked" };
+    try {
+      const setting = await store.setting();
+      const model = ports.model;
+      if (!setting || !model) return unchecked;
+      const list = await models();
+      if (!list.some((row) => row.provider === setting.provider && row.model === setting.model))
+        return unchecked;
+      const prompt = buildMessagePrompt(input);
+      const controller = new AbortController();
+      const timeoutMs = ports.decideTimeoutMs ?? REVIEW_DECIDE_TIMEOUT_MS;
+      return await withTimeout<MessageVerdict>(
+        model
+          .complete({
+            provider: setting.provider,
+            model: setting.model,
+            system: prompt.system,
+            user: prompt.user,
+            signal: controller.signal,
+          })
+          .then(parseMessageReply),
+        unchecked,
+        () => controller.abort(),
+        timeoutMs,
+      );
+    } catch {
+      return unchecked;
+    }
+  };
+
+  const saveTargets: BotsAutoReviewService["saveTargets"] = async (targets) => {
+    await store.saveTargets(targets);
+    return store.targets();
+  };
+
   return {
     review,
+    targets: () => store.targets(),
+    saveTargets,
+    checkMessage,
     noteOwnerAnswer,
     status,
     enable,

@@ -17,3 +17,16 @@ MIT-licensed work, Copyright (c) 2025 Nous Research:
 The reviewer is consulted from `bots/computer-actions` and `bots/connections` only after layers 1
 to 3 of the approval order have already run. It is never consulted for an always-ask kind or a
 credential hand-off. A failure is an ordinary ask.
+
+## What it reviews (ADR-0492)
+
+`targets.json` holds four switches: Bot actions (on by default), nudges, background looks and
+check against sources (off by default). It is kept apart from `settings.json`, so turning
+auto-review off keeps the choices.
+
+`message.ts` checks a message against the person's "don't tell me" entries and muted topics, and
+with sources on, against the tool results the Bot read. It answers send or hold with a reason. No
+model, a failure, a timeout or an unclear answer sends the message marked as not checked.
+Nudges are checked in `work-tracking/proactive-nudges`; a look's reply is held off the timeline by
+`server/agent/reply-hold.ts`. Amble permissions (ADR-0487) does not affect these message checks.
+The idea is adapted from MrNutellaKeks/hermes-afterthought (MIT).

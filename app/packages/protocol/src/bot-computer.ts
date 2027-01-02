@@ -309,6 +309,29 @@ export const AUTOREVIEW_LIMIT_PER_HOUR_MAX = 20;
 export const AUTOREVIEW_LIMIT_PER_DAY_MAX = 200;
 
 const BotComputerAutoReviewTarget = BotComputerTargetSchema;
+/**
+ * COMPAT(botComputerAutoReviewTargets): added in 0.2.10. What the Owner's second model reviews.
+ * Separate actions and result, so older clients and hosts keep their exact shapes.
+ */
+export const BotAutoReviewTargetsSchema = z.strictObject({
+  /** Bot actions that would ask (the original auto-review). */
+  actions: z.boolean(),
+  /** Nudges, against "don't tell me" rules and muted topics. */
+  nudges: z.boolean(),
+  /** Background-look replies, the same check. */
+  looks: z.boolean(),
+  /** Also check the message's facts against what the Bot read. */
+  sources: z.boolean(),
+});
+export type BotAutoReviewTargets = z.infer<typeof BotAutoReviewTargetsSchema>;
+export const BotComputerAutoReviewTargetsResultSchema = z.strictObject({
+  type: z.literal("bot_computer_autoreview_targets"),
+  target: BotComputerTargetSchema,
+  targets: BotAutoReviewTargetsSchema,
+});
+export type BotComputerAutoReviewTargetsResult = z.infer<
+  typeof BotComputerAutoReviewTargetsResultSchema
+>;
 export const BotComputerAutoReviewRequestSchema = z.discriminatedUnion("action", [
   BotComputerAutoReviewTarget.extend({ action: z.literal("autoreview_read") }),
   BotComputerAutoReviewTarget.extend({
@@ -321,6 +344,11 @@ export const BotComputerAutoReviewRequestSchema = z.discriminatedUnion("action",
     /** COMPAT(botComputerAutoReview): previous-release fields. Ignored by this host. */
     maxPerHour: z.number().int().min(1).max(AUTOREVIEW_LIMIT_PER_HOUR_MAX).optional(),
     maxPerDay: z.number().int().min(1).max(AUTOREVIEW_LIMIT_PER_DAY_MAX).optional(),
+  }),
+  BotComputerAutoReviewTarget.extend({ action: z.literal("autoreview_targets_read") }),
+  BotComputerAutoReviewTarget.extend({
+    action: z.literal("autoreview_targets_save"),
+    targets: BotAutoReviewTargetsSchema,
   }),
   BotComputerAutoReviewTarget.extend({ action: z.literal("autoreview_disable") }),
   // The kill switch: turns auto-review off for every Bot on this computer at once.
@@ -348,7 +376,9 @@ export const isBotComputerAutoReviewRequest = (request: {
   request?.action === "autoreview_kill" ||
   request?.action === "autoreview_guidance_check" ||
   request?.action === "autoreview_guidance_save" ||
-  request?.action === "autoreview_replay";
+  request?.action === "autoreview_replay" ||
+  request?.action === "autoreview_targets_read" ||
+  request?.action === "autoreview_targets_save";
 const AutoReviewSettingSchema = z.strictObject({
   provider: z.string().min(1).max(200),
   model: z.string().min(1).max(500),
@@ -568,6 +598,7 @@ export const BotComputerCallResponseSchema = z.strictObject({
         BotComputerPolicyResultSchema,
         BotComputerAutoReviewResultSchema,
         BotComputerLegacyAutoReviewResultSchema,
+        BotComputerAutoReviewTargetsResultSchema,
         BotComputerEraseResultSchema,
         BotComputerBrowserLogSchema,
         BotComputerSignInsSchema,

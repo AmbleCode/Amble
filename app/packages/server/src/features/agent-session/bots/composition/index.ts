@@ -140,6 +140,8 @@ import {
   createBotsAutoReview,
   createBotsAutoReviewModel,
   createBotsAutoReviewRpc,
+  createMessageCheck,
+  type MessageCheck,
   listBotsAutoReviewModels,
 } from "../auto-review/index.js";
 import {
@@ -283,7 +285,13 @@ export interface BotsCompositionInput {
   /** Holds what the person muted and records what looks said. */
   proactiveNudges?: Pick<
     ProactiveNudges,
-    "dismiss" | "mutedTitles" | "noteLook" | "reactions" | "ignoring" | "personChatting"
+    | "dismiss"
+    | "mutedTitles"
+    | "noteLook"
+    | "reactions"
+    | "ignoring"
+    | "personChatting"
+    | "setCheck"
   >;
   /** The person's quiet hours from an active device, as nudges read them. */
   quietHours: () => QuietHours | null;
@@ -347,6 +355,13 @@ function logFlyUnavailable(
   message: string,
 ): void {
   if (!result.ok) logger.info({ code: result.reason, detail: result.detail }, message);
+}
+
+function bindNudgeCheck(
+  nudges: Pick<ProactiveNudges, "setCheck"> | undefined,
+  messageCheck: MessageCheck,
+): void {
+  nudges?.setCheck((nudge) => messageCheck.check({ ...nudge, kind: "nudge" }));
 }
 
 export async function createBotsComposition(input: BotsCompositionInput) {
@@ -2382,6 +2397,15 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   // ordinary, audited turn per slot asking what changed. Same admission and authority checks as a
   // reflection turn; nothing starts for a paused runtime, a busy Bot or an unauthorized one.
   const proactivitySettings = new ProactivitySettingsStore(config.paseoHome);
+  // The Owner's second model checks nudges and look replies before the person gets them, when those
+  // switches are on. This is not one of Amble's permission gates, so that switch leaves it alone.
+  const messageCheck = createMessageCheck({
+    reviewer: botsAutoReview,
+    doNotWantToHear: async () => (await proactivitySettings.get()).doNotWantToHear,
+    mutedTopics: async (agentId) => (await input.proactiveNudges?.mutedTitles(agentId)) ?? [],
+    timeline: (agentId) => agentManager.getTimelineRows(agentId),
+  });
+  bindNudgeCheck(input.proactiveNudges, messageCheck);
   const lookActivity = createLookActivity(agentManager, {
     now: () => Date.now(),
     said: (agentId, text, sourceId) =>
@@ -2438,6 +2462,11 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       audit: chordsHardening.audit,
       sendTurn: async ({ agentId, prompt, clientMessageId }) => {
         lookActivity.begin(agentId, clientMessageId);
+        if (await messageCheck.covers("look"))
+          agentManager.replyHolds.begin(agentId, clientMessageId, {
+            check: (message) =>
+              messageCheck.check({ agentId, kind: "look", message, at: Date.now() }),
+          });
         try {
           const result = await startAgentRun(agentManager, agentId, prompt, logger, {
             replaceRunning: false,
@@ -2447,6 +2476,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
             throw new Error("BOT_PROACTIVE_LOOK_TURN_NOT_STARTED");
         } catch (error) {
           lookActivity.abandon(agentId);
+          agentManager.replyHolds.abandon(agentId);
           throw error;
         }
       },

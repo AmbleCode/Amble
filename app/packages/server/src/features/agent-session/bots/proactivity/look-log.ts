@@ -31,7 +31,13 @@ export function lookFromTimeline(
     item.type === "tool_call" ? [item.name.slice(0, 120)] : [],
   );
   const said = after
-    .flatMap((item) => (item.type === "assistant_message" ? [item.text] : []))
+    .flatMap((item) => {
+      if (item.type === "assistant_message") return [item.text];
+      // A held reply was still something the Bot raised.
+      return item.type === "notification" && item.message.startsWith("Held message.")
+        ? [item.message]
+        : [];
+    })
     .join("")
     .trim();
   return { read: [...new Set(read)].slice(0, 20), said: said ? said.slice(0, 400) : null };

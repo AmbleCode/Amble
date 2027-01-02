@@ -72,6 +72,8 @@ import {
   BotComputerPolicyResultSchema,
   BotComputerAutoReviewRequestSchema,
   BotComputerAutoReviewResultSchema,
+  BotComputerAutoReviewTargetsResultSchema,
+  type BotComputerAutoReviewTargetsResult,
   BotComputerLegacyAutoReviewResultSchema,
   BotComputerEraseRequestSchema,
   BotComputerEraseResultSchema,
@@ -1768,7 +1770,11 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
    */
   async botComputerAutoReview(
     request: BotComputerAutoReviewRequest,
-  ): Promise<BotComputerAutoReviewResult | BotComputerLegacyAutoReviewResult> {
+  ): Promise<
+    | BotComputerAutoReviewResult
+    | BotComputerLegacyAutoReviewResult
+    | BotComputerAutoReviewTargetsResult
+  > {
     if (this.hostFeatures()?.botComputerActions !== true)
       throw new Error("BOT_COMPUTER_UNAVAILABLE");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.computer.response">({
@@ -1781,6 +1787,8 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     if (response.error) throw new Error(response.error);
     const current = BotComputerAutoReviewResultSchema.safeParse(response.result);
     if (current.success) return current.data;
+    const targets = BotComputerAutoReviewTargetsResultSchema.safeParse(response.result);
+    if (targets.success) return targets.data;
     return BotComputerLegacyAutoReviewResultSchema.parse(response.result);
   }
 
