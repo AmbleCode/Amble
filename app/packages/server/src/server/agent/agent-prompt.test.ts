@@ -281,27 +281,6 @@ class StrictModeClient extends SlowStartAgentClient {
   }
 }
 
-function createFailingGetRegistry(storage: AgentStorage, error: Error) {
-  let failing = false;
-  const registry = new Proxy(storage, {
-    get(target, prop) {
-      if (prop === "get" && failing) {
-        return async () => {
-          throw error;
-        };
-      }
-      const value = Reflect.get(target, prop, target);
-      return typeof value === "function" ? value.bind(target) : value;
-    },
-  });
-  return {
-    registry,
-    setFailing(next: boolean) {
-      failing = next;
-    },
-  };
-}
-
 class ModeRefusalSession extends SlowStartAgentSession {
   constructor(
     private readonly modesResult: () => Promise<AgentMode[]>,
@@ -369,12 +348,11 @@ test("a blank session mode rejects with AgentModeUnavailableError", async () => 
 test("a pre-setMode failure on a mode-less loaded session preserves the original error", async () => {
   const workdir = mkdtempSync(join(tmpdir(), "agent-prompt-modeless-registry-"));
   const logger = createTestLogger();
-  const registryError = new Error("Registry read failed");
+  const gateError = new Error("Saved agent read failed");
   const agentStorage = new AgentStorage(join(workdir, "agents"), logger);
-  const { registry, setFailing } = createFailingGetRegistry(agentStorage, registryError);
   const agentManager = new AgentManager({
     clients: { pi: new ModeRefusalClient(async () => [], new Error("Should not call setMode")) },
-    registry,
+    registry: agentStorage,
     logger,
   });
   const snapshot = await agentManager.createAgent({ provider: "pi", cwd: workdir }, undefined, {
@@ -383,7 +361,11 @@ test("a pre-setMode failure on a mode-less loaded session preserves the original
   try {
     expect(agentManager.getAgent(snapshot.id)?.availableModesLoaded).toBe(true);
     expect(agentManager.getAgent(snapshot.id)?.availableModes).toEqual([]);
-    setFailing(true);
+    // Fails a step that runs before the provider is asked to change the mode.
+    vi.spyOn(
+      agentManager as unknown as { assertPreapprovedOnlyKept(): Promise<void> },
+      "assertPreapprovedOnlyKept",
+    ).mockRejectedValue(gateError);
     await expect(
       sendPreparedPromptToAgent({
         agentManager,
@@ -394,9 +376,8 @@ test("a pre-setMode failure on a mode-less loaded session preserves the original
         modeActor: { kind: "owner-connection" },
         logger,
       }),
-    ).rejects.toBe(registryError);
+    ).rejects.toBe(gateError);
   } finally {
-    setFailing(false);
     await agentManager.closeAgent(snapshot.id);
     rmSync(workdir, { recursive: true, force: true });
   }
