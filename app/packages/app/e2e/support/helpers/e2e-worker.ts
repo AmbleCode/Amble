@@ -23,6 +23,8 @@ export interface E2EWorkerOptions {
   genuineEnrollment?: boolean;
   forkProviders?: string[];
   injectPaseoTools?: boolean;
+  /** A fresh install has Amble permissions off; specs of its approval cards turn them on. */
+  amblePermissions?: boolean;
   daemonConfig?: Record<string, unknown>;
   environment?: Record<string, string>;
   agentMcpRoot?: string;
@@ -222,6 +224,9 @@ export async function startE2EWorker(
     }
     if (options.injectPaseoTools) {
       await enableAmbleTools(paseoHome);
+    }
+    if (options.amblePermissions) {
+      await writeFile(path.join(paseoHome, "amble-permissions.json"), '{"on":true}');
     }
     const daemon = await startIsolatedHostDaemon(serverId, {
       workerMode,

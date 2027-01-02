@@ -5,6 +5,8 @@ export function desktopAppCandidates(input: {
   platform: string;
   home: string;
   localAppData?: string;
+  /** Windows machine-wide install roots, in search order. */
+  programFiles?: readonly (string | undefined)[];
   arch: string;
 }): string[] {
   const name = "Lyre Foundation";
@@ -31,19 +33,28 @@ export function desktopAppCandidates(input: {
       path.posix.join(input.home, "Applications", `Lyre-Foundation-${input.arch}.AppImage`),
     ];
   }
-  if (input.platform === "win32" && input.localAppData) {
-    // Fresh installs use Programs\Amble\Amble.exe. An upgraded install keeps its folder
+  if (input.platform === "win32") {
+    // Fresh installs use <root>\Amble\Amble.exe. An upgraded install keeps its folder
     // (Lyre or Lyre Foundation) and now holds Amble.exe; one that has not been upgraded yet
     // still holds Lyre.exe (ADR-0092) or, before that, Lyre Foundation.exe.
-    const programs = path.win32.join(input.localAppData, "Programs");
-    return [
-      path.win32.join(programs, "Amble", "Amble.exe"),
-      path.win32.join(programs, "Lyre", "Amble.exe"),
-      path.win32.join(programs, name, "Amble.exe"),
-      path.win32.join(programs, "Lyre", "Lyre.exe"),
-      path.win32.join(programs, name, "Lyre.exe"),
-      path.win32.join(programs, name, `${name}.exe`),
+    // The per-user root comes first, then any machine-wide Program Files install.
+    const roots = [
+      input.localAppData && path.win32.join(input.localAppData, "Programs"),
+      ...(input.programFiles ?? []),
     ];
+    const seen = new Set<string>();
+    return roots.flatMap((root) => {
+      if (!root || seen.has(root.toLowerCase())) return [];
+      seen.add(root.toLowerCase());
+      return [
+        path.win32.join(root, "Amble", "Amble.exe"),
+        path.win32.join(root, "Lyre", "Amble.exe"),
+        path.win32.join(root, name, "Amble.exe"),
+        path.win32.join(root, "Lyre", "Lyre.exe"),
+        path.win32.join(root, name, "Lyre.exe"),
+        path.win32.join(root, name, `${name}.exe`),
+      ];
+    });
   }
   return [];
 }

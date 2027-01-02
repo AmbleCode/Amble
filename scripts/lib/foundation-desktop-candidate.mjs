@@ -374,7 +374,7 @@ export function executeDesktopCandidate(
     for (const expected of [
       'appId: net.lyrestudio.lyre.desktop',
       '  executableName: Amble',
-      '  executableName: lyre',
+      '  executableName: amble-desktop',
       'publish: null',
       'afterPack: ./scripts/after-pack.js',
     ]) {

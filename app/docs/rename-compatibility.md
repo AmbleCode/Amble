@@ -22,7 +22,7 @@ for a key it had already copied.
 | Wire                 | Handshake prologue, subprotocols, headers, message types, `paseo://` and `lyre://` links, relay bindings. The `protocol`, `relay` and `client` packages are not rewritten.                    |
 | Environment          | `AMBLE_*`, `LYRE_*` and `PASEO_*` are all read, including the password and allowed hosts. Agents and worktree scripts still receive all three.                                                |
 | Data home            | 0.2.10 copies `~/.lyre-foundation` to `~/.amble`; see below.                                                                                                                                  |
-| Plugins and projects | `paseo-plugin.json`, `@getpaseo/plugin`, `paseo.json`, `.paseo/`.                                                                                                                             |
+| Plugins and projects | `paseo-plugin.json`, `@getpaseo/plugin`. `paseo.json` and `.paseo/` are renamed from 0.2.10; see below.                                                                                       |
 | History and git      | Saved tool names, stash names and refs.                                                                                                                                                       |
 | Command line         | The `amble`, `amble-foundation` and `paseo` commands.                                                                                                                                         |
 | Packages             | Workspace names stay `@getpaseo/*`. Publishing renames them to `@amblecode/*`, so no package depends on a scope Amble does not own.                                                           |
@@ -63,8 +63,9 @@ attempt that did not finish is made again. Links inside these folders are pointe
 - Opening a project renames `paseo.json` or `lyre.json` to `amble.json`, and `.paseo/` or `.lyre/`
   to `.amble/`. Nothing named Amble is replaced, nothing is committed, and a read-only project
   keeps working under its old names. The home folder, linked worktrees and `.paseo/` folders that
-  hold Hub resources are left alone, and so is any folder that is or holds a daemon data home
-  (yours, or another Amble or Paseo install's).
+  hold Hub resources are left alone, and so is your daemon data home. A folder that looks like
+  another Amble or Paseo install's data home is left alone too, but not one that is more than three
+  levels down, deeper inside a linked folder, or holds nothing that marks it (only logs, say).
 - Amble writes `amble://` links and still opens `lyre://` ones. The native preview sign-in keeps
   `lyre://`, which the released native module requires.
 - Session message types have an Amble spelling, used only when both sides announce it. Others

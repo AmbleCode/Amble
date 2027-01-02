@@ -12,6 +12,11 @@ function findDesktopApp(): string | null {
       platform: process.platform,
       home: homedir(),
       localAppData: process.env.LOCALAPPDATA,
+      programFiles: [
+        process.env.ProgramFiles,
+        process.env.ProgramW6432,
+        process.env["ProgramFiles(x86)"],
+      ],
       arch: process.arch,
     }).find(existsSync) ?? null
   );

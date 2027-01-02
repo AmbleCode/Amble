@@ -622,6 +622,7 @@ export function FileExplorerPane({
     revealDirectory,
     requestDirectoryListing,
     invalidateDirectoryListings,
+    reloadDirectoryBatch,
     createEntry,
     renameEntry,
     duplicateEntry,
@@ -1071,8 +1072,15 @@ export function FileExplorerPane({
         showHiddenFiles: usePanelStore.getState().explorerShowHiddenFiles,
         requestDirectoryListing,
         invalidateDirectoryListings,
+        reloadDirectoryBatch,
       }),
-    [invalidateDirectoryListings, expandedPaths, hasWorkspaceScope, requestDirectoryListing],
+    [
+      invalidateDirectoryListings,
+      expandedPaths,
+      hasWorkspaceScope,
+      requestDirectoryListing,
+      reloadDirectoryBatch,
+    ],
   );
   const { refetch: refetchExplorer, isFetching: isRefreshFetching } = useQuery({
     queryKey: ["fileExplorerRefresh", workspace.key],

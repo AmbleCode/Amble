@@ -11,6 +11,15 @@ const bot = (id: string, name = id) => ({
   instructions: "Private instructions",
   spaceId: null,
 });
+const resetCounts = {
+  conversations: 1,
+  memories: 0,
+  memoriesFormed: 0,
+  schedules: 0,
+  goals: 0,
+  standingApprovals: 0,
+  conversationsKept: 0,
+};
 function host(document = emptyHostDocument()) {
   let state = { type: "document" as const, generation: 1, document };
   const request = vi.fn(async (input: BotsRequest): Promise<BotsResult> => {
@@ -39,6 +48,24 @@ function host(document = emptyHostDocument()) {
         generation: state.generation,
         document: nextDocument,
         deletedSchedules: 1,
+      };
+    }
+    if (input.action === "reset_plan")
+      return { type: "reset_plan", botId: input.botId, counts: resetCounts };
+    if (input.action === "reset") {
+      if (input.expectedGeneration !== state.generation)
+        return { type: "conflict", generation: state.generation };
+      const nextDocument = {
+        ...structuredClone(state.document),
+        chats: state.document.chats.filter((row) => row.dotId !== input.botId),
+      };
+      state = { type: "document", generation: state.generation + 1, document: nextDocument };
+      return {
+        type: "reset",
+        generation: state.generation,
+        document: nextDocument,
+        counts: resetCounts,
+        savedTo: "reset-folder",
       };
     }
     return structuredClone(state);
@@ -346,6 +373,35 @@ test("an absent row is a leftover copy and deletes no schedules", async () => {
   expect(f.server.request.mock.calls.filter(([input]) => input.action === "remove")).toHaveLength(
     1,
   );
+});
+
+test("a reset keeps the Bot and drops only its conversation links on this device", async () => {
+  const link = (draftId: string, dotId: string) => ({
+    draftId,
+    dotId,
+    pageId: null,
+    title: draftId,
+    createdAt: 1,
+    serverId: "host",
+    workspaceId: null,
+    agentId: `agent-${draftId}`,
+  });
+  const f = await fixture(
+    host({
+      ...emptyHostDocument(),
+      bots: [bot("a"), bot("b")],
+      chats: [link("a1", "a"), link("b1", "b")],
+    }),
+  );
+  await f.controller.start();
+  await expect(f.controller.resetPlan("a")).resolves.toEqual(resetCounts);
+  await expect(f.controller.resetBot("a")).resolves.toContain("reset");
+  const data = f.repository.getSnapshot().data;
+  expect(data.dots.map((row) => row.id)).toEqual(["a", "b"]);
+  expect(data.chats.map((row) => row.draftId)).toEqual(["b1"]);
+  // The links are not sent back up afterwards.
+  await vi.advanceTimersByTimeAsync(2000);
+  expect(f.server.read().document.chats.map((row) => row.draftId)).toEqual(["b1"]);
 });
 
 const project = (id: string, name = id) => ({ id, name, spaceId: null, dotIds: [] });

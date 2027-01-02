@@ -59,6 +59,10 @@ separately.
   connect through a relay until they are updated. Setting `daemon.relay.requireProtectedSecurity` to `false` admits them in a
   legacy mode without that protection. See
   [relay endpoint security](app/docs/relay-endpoint-security.md).
+- **Amble permissions are off by default.** With them off, your own agents and Bots run without
+  Amble's approval cards or limits, saved deny rules, its sandbox or your spend limit, and their
+  browsers and tool servers can reach your computer and local network. Turn them on under
+  Settings > Permissions. A report that depends on a check they control should say they were on.
 - Agents, plugins, extensions and project scripts run code on your computer. Do not rely on Amble
   to sandbox them. Install and run only what you trust.
 - Operating system permissions apply to the Amble applications as a whole. Do not rely on Amble to

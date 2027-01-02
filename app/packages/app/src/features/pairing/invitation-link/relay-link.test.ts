@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { clientPreviewInvitationLink } from "@/features/mobile-viewer/client-preview/invitation";
+import { encodeTeamInvite } from "@getpaseo/protocol/team-member";
+import { redirectSystemPath } from "./native-intent";
+import { classifyScan } from "./scan-route";
 import { teamInvitationLink } from "@/features/mobile-viewer/client-preview/team-invitation";
 import { ownerInvitationLink } from "@/features/remote-routes/remote-access/owner-invitation";
 import {
@@ -241,5 +244,27 @@ describe("desktop download destination", () => {
     expect(RELAY_RELEASES_URL).toBe("https://github.com/AmbleCode/Amble/releases");
     expect(RELAY_RELEASES_URL).not.toBe(RELAY_DESKTOP_DOWNLOAD_URL);
     expect(RELAY_RELEASES_URL).not.toMatch(/\/download\//);
+  });
+});
+
+describe("team invite links", () => {
+  const value = encodeTeamInvite({ code: "11111111-1111-4111-8111-111111111111" });
+  const web = `${RELAY_LINK_URL}#member=${value}`;
+
+  it("is reviewed on the invitation page, never accepted on sight", () => {
+    expect(parseRelayInvitationLink(web).status).not.toBe("invalid");
+    expect(classifyScan(web)).toEqual({ kind: "landing", fragment: `member=${value}` });
+    expect(classifyScan(`lyre://team#member=${value}`)).toEqual({
+      kind: "landing",
+      fragment: `member=${value}`,
+    });
+    expect(redirectSystemPath({ path: `lyre://team#member=${value}`, initial: true })).toBe(
+      `/join#member=${value}`,
+    );
+  });
+
+  it("refuses a malformed one", () => {
+    expect(parseRelayInvitationLink(`${RELAY_LINK_URL}#member=nonsense`).status).toBe("invalid");
+    expect(classifyScan("lyre://team#member=nonsense")).toEqual({ kind: "unrecognized" });
   });
 });

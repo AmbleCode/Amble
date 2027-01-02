@@ -79,6 +79,7 @@ vi.mock("@/components/ui/form-field", async () => {
       initialValue?: string;
       defaultValue?: string;
       editable?: boolean;
+      autoFocus?: boolean;
       maxLength?: number;
       testID?: string;
       onChangeText?: (next: string) => void;
@@ -112,6 +113,7 @@ vi.mock("@/components/ui/form-field", async () => {
       ref: inputRef,
       defaultValue: p.initialValue ?? p.defaultValue ?? "",
       disabled: p.editable === false,
+      autoFocus: p.autoFocus,
       maxLength: p.maxLength,
       "data-testid": p.testID,
       onChange: (e: { target: { value: string } }) => p.onChangeText?.(e.target.value),
@@ -183,7 +185,6 @@ afterEach(() => {
   root = null;
   container = null;
   vi.unstubAllGlobals();
-  vi.useRealTimers();
 });
 
 interface RenderOptions {
@@ -271,16 +272,11 @@ async function flush(): Promise<void> {
 }
 
 describe("RenameModal", () => {
-  it("renders with the initial value pre-filled and selects it after open", async () => {
-    vi.useFakeTimers();
+  it("opens focused with the initial value pre-filled and selected", () => {
     renderModal({ initialValue: "main" });
     const input = queryInput();
     expect(input).not.toBeNull();
     expect(input?.value).toBe("main");
-
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(100);
-    });
 
     const focused = document.activeElement as HTMLInputElement | null;
     expect(focused).toBe(input);

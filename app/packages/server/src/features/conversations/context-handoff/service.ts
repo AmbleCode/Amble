@@ -115,6 +115,8 @@ export class ContextHandoffService {
   private readonly successors = new Map<string, Attempt>();
   private readonly pending = new Set<Promise<void>>();
   private readonly recovering = new Set<string>();
+  /** Chats whose handoff state is being saved. Their live labels still show the earlier state. */
+  private readonly marking = new Set<string>();
   private readonly unsubscribe: () => void;
   private closed = false;
 
@@ -256,6 +258,7 @@ export class ContextHandoffService {
       this.closed ||
       !current ||
       this.attempts.has(agentId) ||
+      this.marking.has(agentId) ||
       !["preparing", "creating"].includes(current.labels[HANDOFF_STATE] ?? "")
     )
       return;
@@ -312,6 +315,7 @@ export class ContextHandoffService {
     if (admission && event.event.type === "turn_started") {
       admission.admitted = true;
       admission.phase = "done";
+      this.marking.add(admission.source.id);
       this.attempts.delete(admission.source.id);
       this.successors.delete(event.agentId);
       this.launch(admission, () =>
@@ -573,14 +577,19 @@ export class ContextHandoffService {
     state: string,
     extra: Record<string, string> = {},
   ): Promise<void> {
-    // A failed rotation can leave a durable closed chat without a live runtime.
-    await this.dependencies.manager.updateAgentMetadata(attempt.source.id, {
-      labels: {
-        [HANDOFF_STATE]: state,
-        ...clearedSuggestionLabels(),
-        ...extra,
-      },
-    });
+    this.marking.add(attempt.source.id);
+    try {
+      // A failed rotation can leave a durable closed chat without a live runtime.
+      await this.dependencies.manager.updateAgentMetadata(attempt.source.id, {
+        labels: {
+          [HANDOFF_STATE]: state,
+          ...clearedSuggestionLabels(),
+          ...extra,
+        },
+      });
+    } finally {
+      this.marking.delete(attempt.source.id);
+    }
   }
 
   private options(attempt: Attempt, agent: ManagedAgent, continuation = false): AgentRunOptions {

@@ -552,6 +552,8 @@ describe("Codex goal controls and runtime UI state", () => {
   it("keeps a late goal mutation response out of a replacement native session", async () => {
     const f = fixture();
     await f.session.getRuntimeInfo();
+    // This connection already holds the thread, so the command does not resume it first.
+    (f.internals as unknown as { attachedThreadId: string }).attachedThreadId = "root";
     let resolve!: (result: unknown) => void;
     f.request.mockImplementation(async (method: string) => {
       if (method === "thread/loaded/list") return { data: ["root"] };

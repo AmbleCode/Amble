@@ -71,6 +71,7 @@ import { workspaceCleanupResources } from "./workspace-cleanup";
 import { cloudUntranslated } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
+import { welcomeInstallResources } from "./welcome-install";
 import { botsActionsResources } from "./bots-actions";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the pt-BR catalog, kept apart from the base resource
@@ -130,6 +131,7 @@ export const ptBRLocalePorted = {
   botImport: botsHermesResources["pt-BR"].import,
   scheduleRunOn: scheduleRunOnResources["pt-BR"],
   setupWalkthrough: setupWalkthroughResources["pt-BR"],
+  welcomeInstall: welcomeInstallResources["pt-BR"],
   botsActions: botsActionsResources["pt-BR"],
   publicLinks: publicLinkResources["pt-BR"],
   agUiSettings: agUiSettingsResources["pt-BR"],
@@ -480,7 +482,7 @@ export const ptBRLocalePorted = {
         steps: [
           "Open Bots and choose Memories & research in the footer. There is no separate Memory settings page.",
           "Find the Memory section for each computer and switch on only what you want: Agent notes, About you, Ask before saving, Review chats and Search past chats.",
-          "For Bots, open a Bot's Memories & research to read, add, edit, pin or remove its memories. A Bot's memory is separate and you approve proposals before they are saved.",
+          "For Bots, open a Bot's Memories & research to read, add, edit, pin or remove its memories. A Bot's memory is separate. With Amble permissions on, you approve its proposals before they are saved.",
           "Turn a switch off to stop that use; saved memories stay until you remove them, and turning memory on later does not capture past chats.",
         ],
         recovery:

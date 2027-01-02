@@ -3,6 +3,8 @@ import { pluginOverviewUrl } from "@getpaseo/protocol/plugin-overview";
 import { classifyAssistantFileLink } from "@/assistant-file-links";
 import { ASSISTANT_FILE_EXTENSIONS } from "@/assistant-file-links/extensions";
 import { CELL_LINE_BREAK, normalizeMarkdownHtml } from "./html";
+import { combineMarkdownPatterns, type MarkdownMatcherPattern } from "@/markdown-matchers/pattern";
+import { LRUCache } from "@/utils/lru-cache";
 import { adaptMarkdownMath, isOffsetInRanges } from "./math";
 import { gfmTable } from "micromark-extension-gfm-table";
 import { gfmTableFromMarkdown } from "mdast-util-gfm-table";
@@ -131,21 +133,41 @@ function httpsTextPattern(forgeReferencePattern?: string): RegExp {
 
 export type MarkdownDestinations = "host" | "https";
 
-function linkMetadata(inlineCodePaths: ReadonlySet<string>, forgeReferencePattern?: string) {
+// Keyed by the combined source; reuse keeps the engine's regex identity stable.
+const textPatternsWithMatchers = new LRUCache<string, RegExp>(32);
+/** Amble's own pattern is tried first, so matchers only get the prose it leaves. */
+function withMatcherPatterns(
+  own: RegExp,
+  matcherPatterns: readonly MarkdownMatcherPattern[] = [],
+): RegExp {
+  if (matcherPatterns.length === 0) return own;
+  const source = combineMarkdownPatterns(own.source, matcherPatterns);
+  let pattern = textPatternsWithMatchers.get(source);
+  if (!pattern) {
+    pattern = new RegExp(source, "g");
+    textPatternsWithMatchers.set(source, pattern);
+  }
+  return pattern;
+}
+
+/**
+ * Whether `builtInLinkPattern` covers all of a text. Built out here so a cached result does not
+ * keep the parsed tree alive.
+ */
+function createBuiltInLinkCheck(builtInLinkPattern: string) {
+  const pattern = new RegExp(builtInLinkPattern);
+  return (text: string): boolean => pattern.test(text);
+}
+
+function inlineCodePattern(inlineCodePaths: ReadonlySet<string>): RegExp {
   // The engine accepts regexes on both platforms. Classify complete code spans
   // first, then pass literal matches rather than maintaining a second path grammar.
   const alternatives = [...inlineCodePaths].map((path) =>
     path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
   );
-  return {
-    linkRecognition: {
-      text: textPattern(forgeReferencePattern),
-      inlineCode: new RegExp(
-        String.raw`^(?:https?://[^\s<>]+${alternatives.length ? `|${alternatives.join("|")}` : ""})$`,
-      ),
-    },
-    linkSource: markdownLinkSource,
-  };
+  return new RegExp(
+    String.raw`^(?:https?://[^\s<>]+${alternatives.length ? `|${alternatives.join("|")}` : ""})$`,
+  );
 }
 
 function collectInlineCodePaths(
@@ -241,6 +263,8 @@ export function prepareMarkdownSource(
      *   nothing is recognized as a local file path.
      */
     destinations?: MarkdownDestinations;
+    /** Extra links to recognize in prose, after Amble's own. Code spans are not matched. */
+    matcherPatterns?: readonly MarkdownMatcherPattern[];
   } = {},
 ) {
   source = normalizeMarkdownHtml(source);
@@ -254,18 +278,21 @@ export function prepareMarkdownSource(
       mdastExtensions: [gfmTableFromMarkdown()],
     }));
   const httpsOnly = options.destinations === "https";
-  const metadata = httpsOnly
-    ? {
-        linkRecognition: {
-          text: httpsTextPattern(options.forgeReferencePattern),
-          inlineCode: HTTPS_INLINE_CODE_PATTERN,
-        },
-        linkSource: markdownLinkSource,
-      }
-    : linkMetadata(
-        collectInlineCodePaths(source, workspaceRoot, options.commandNames),
-        options.forgeReferencePattern,
-      );
+  const ownTextPattern = httpsOnly
+    ? httpsTextPattern(options.forgeReferencePattern)
+    : textPattern(options.forgeReferencePattern);
+  const builtInLinkPattern = `^(?:${ownTextPattern.source})$`;
+  const metadata = {
+    linkRecognition: {
+      text: withMatcherPatterns(ownTextPattern, options.matcherPatterns),
+      inlineCode: httpsOnly
+        ? HTTPS_INLINE_CODE_PATTERN
+        : inlineCodePattern(collectInlineCodePaths(source, workspaceRoot, options.commandNames)),
+    },
+    linkSource: markdownLinkSource,
+    isBuiltInLink: createBuiltInLinkCheck(builtInLinkPattern),
+    builtInLinkPattern,
+  };
   const edits: { start: number; end: number; text: string }[] = [];
   if (
     !source.includes("![") &&

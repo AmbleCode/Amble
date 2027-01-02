@@ -43,7 +43,6 @@ import {
   type PluginButtonRegistration,
   type PluginActionContribution,
   type PluginKeybindingContribution,
-  type PluginSerializableIcon,
 } from "@getpaseo/plugin/client";
 import type {
   EvaluatedPlugin,
@@ -63,6 +62,7 @@ import type { ComponentType } from "react";
 import { parsePluginIcon, parseSerializablePluginIcon } from "./icons";
 import { evaluateWithNonce, rendererNonce } from "./evaluate-with-nonce";
 import { parsePluginThemeContribution } from "./themes/palette";
+import { parsePluginMarkdownMatcher } from "./markdown-matchers/contribution";
 import { evaluatePluginSource } from "./uncaught-errors";
 import { createPluginShortcutRuntime, requireBareId } from "./shortcuts";
 import { parseChordString } from "@/keyboard/shortcut-string";
@@ -71,6 +71,7 @@ import {
   defaultSidebarViewSelectionStore,
   type SidebarViewSelectionStore,
 } from "./sidebar-view/selection";
+import { emptyPluginContributions } from "./empty-contributions";
 
 const CONTRIBUTION_ID = /^[a-z][a-z0-9-]*$/;
 const PANEL_LOCATIONS = ["workspace", "explorer"] as const;
@@ -133,6 +134,22 @@ function isComponentType(value: unknown): boolean {
     typeof value === "function" ||
     (typeof value === "object" && value !== null && "$$typeof" in value)
   );
+}
+
+function isFenceLanguageName(name: unknown): name is string {
+  return typeof name === "string" && name.trim() !== "";
+}
+
+/** A copy of a code block renderer's fence languages. The fence registry decides what they match. */
+function requireFenceLanguages(rendererId: string, languages: unknown): string[] {
+  // `Array.from` also visits the holes of a sparse array.
+  const names: unknown[] = Array.isArray(languages) ? Array.from(languages) : [];
+  if (names.length === 0 || !names.every(isFenceLanguageName)) {
+    throw new Error(
+      `Code block renderer ${rendererId} needs languages: a non-empty array of fence language names`,
+    );
+  }
+  return names;
 }
 
 function normalizePluginText(text: import("@getpaseo/plugin/client").PluginText) {
@@ -212,30 +229,7 @@ export function runPluginClientBundle(
   signal?: AbortSignal,
 ): EvaluatedPlugin {
   const id = installation.pluginId;
-  const collector: Omit<EvaluatedPlugin, "id" | "cleanup"> = {
-    surfaces: [],
-    settingsScreens: [],
-    sidebarViews: [],
-    sidebarItems: { header: [], footer: [] },
-    legacySidebarItems: [],
-    workspaceRowBadgeItems: [],
-    filePanels: [],
-    composerItems: [],
-    composerPillItems: [],
-    newWorkspaceItems: [],
-    workspacePanels: [],
-    actions: [],
-    keybindings: [],
-    commandCenterItems: [],
-    clientSlashCommands: [],
-    attachmentSources: [],
-    themes: [],
-    chatFooterItems: [],
-    timelineTransformers: [],
-    timelineRenderers: [],
-    notificationOpenHandlers: [],
-    changesMenuItems: [],
-  };
+  const collector: Omit<EvaluatedPlugin, "id" | "cleanup"> = emptyPluginContributions();
   const surfaceIds = new Set<string>();
   const sidebarViewIds = new Set<string>();
   const settingsScreenIds = new Set<string>();
@@ -259,7 +253,7 @@ export function runPluginClientBundle(
   const chatFooterItemIds = new Set<string>();
   const timelineTransformerIds = new Set<string>();
   const timelineRendererIds = new Set<string>();
-  const changesMenuItemIds = new Set<string>();
+  const markdownMatcherIds = new Set<string>();
   const removals = new Set<PluginCleanup>();
   // Optional Bots (Chords) contribution bridge: owner-bound, disposed with the plugin.
   const chords = createChordsClientBridge(
@@ -345,7 +339,7 @@ export function runPluginClientBundle(
   const notifyChange = () => {
     if (setupComplete) onChange();
   };
-  function register<T>(items: T[], item: T, release: () => void): PluginCleanup {
+  function register<T>(items: T[], item: T, release?: () => void): PluginCleanup {
     items.push(item);
     notifyChange();
     let active = true;
@@ -354,7 +348,7 @@ export function runPluginClientBundle(
       active = false;
       const index = items.indexOf(item);
       if (index !== -1) items.splice(index, 1);
-      release();
+      release?.();
       removals.delete(remove);
       notifyChange();
     };
@@ -543,81 +537,6 @@ export function runPluginClientBundle(
       sidebarViewIds.add(normalizedId);
       return register(collector.sidebarViews, { ...contribution, id: normalizedId, title }, () =>
         sidebarViewIds.delete(normalizedId),
-      );
-    },
-    addChangesMenuItem(contribution) {
-      const noop = () => {};
-      if (stopped) {
-        console.warn(`[Plugins] Ignoring addChangesMenuItem after stop for ${id}`);
-        return noop;
-      }
-      if (typeof contribution !== "object" || contribution === null) {
-        console.warn(`[Plugins] Invalid changes menu item in ${id}: expected object`);
-        return noop;
-      }
-      let normalizedId: string;
-      try {
-        if (typeof contribution.id !== "string") {
-          throw new Error("missing id");
-        }
-        normalizedId = requireId(contribution.id, "changes menu item id");
-      } catch (error) {
-        console.warn(`[Plugins] Skipping invalid changes menu item in ${id}`, error);
-        return noop;
-      }
-      if (changesMenuItemIds.has(normalizedId)) {
-        console.warn(`[Plugins] Skipping duplicate changes menu item ${normalizedId} in ${id}`);
-        return noop;
-      }
-      let title: PluginText;
-      try {
-        title = normalizePluginText(contribution.title);
-        if (!title) throw new Error("empty title");
-      } catch (error) {
-        console.warn(
-          `[Plugins] Skipping changes menu item ${normalizedId} in ${id}: invalid title`,
-          error,
-        );
-        return noop;
-      }
-      let icon: PluginSerializableIcon | undefined;
-      if (contribution.icon !== undefined) {
-        try {
-          icon = parseSerializablePluginIcon(
-            `Changes menu item ${normalizedId}`,
-            contribution.icon,
-          );
-        } catch (error) {
-          console.warn(
-            `[Plugins] Skipping changes menu item ${normalizedId} in ${id}: invalid icon`,
-            error,
-          );
-          return noop;
-        }
-      }
-      if (contribution.when !== undefined && typeof contribution.when !== "function") {
-        console.warn(
-          `[Plugins] Skipping changes menu item ${normalizedId} in ${id}: when must be a function`,
-        );
-        return noop;
-      }
-      if (typeof contribution.onPress !== "function") {
-        console.warn(
-          `[Plugins] Skipping changes menu item ${normalizedId} in ${id}: onPress must be a function`,
-        );
-        return noop;
-      }
-      changesMenuItemIds.add(normalizedId);
-      return register(
-        collector.changesMenuItems,
-        {
-          id: normalizedId,
-          title,
-          ...(icon !== undefined ? { icon } : {}),
-          ...(contribution.when ? { when: contribution.when } : {}),
-          onPress: contribution.onPress,
-        },
-        () => changesMenuItemIds.delete(normalizedId),
       );
     },
     addSidebarHeaderItem(contribution: PluginSidebarItemContribution) {
@@ -986,6 +905,20 @@ export function runPluginClientBundle(
         () => attachmentSourceIds.delete(normalizedId),
       );
     },
+    addMarkdownMatcher(contribution) {
+      if (typeof contribution !== "object" || contribution === null) {
+        throw new Error("addMarkdownMatcher takes { id, pattern, onPress }");
+      }
+      const normalizedId = requireId(contribution.id, "Markdown matcher id");
+      if (markdownMatcherIds.has(normalizedId)) {
+        throw new Error(`Duplicate Markdown matcher: ${normalizedId}`);
+      }
+      const matcher = parsePluginMarkdownMatcher(normalizedId, contribution);
+      markdownMatcherIds.add(normalizedId);
+      return register(collector.markdownMatchers, matcher, () =>
+        markdownMatcherIds.delete(normalizedId),
+      );
+    },
     addTheme(contribution: PluginThemeContribution) {
       const normalizedId = requireId(contribution.id, "theme id");
       if (themeIds.has(normalizedId)) throw new Error(`Duplicate theme: ${normalizedId}`);
@@ -1011,6 +944,19 @@ export function runPluginClientBundle(
         { id: normalizedId, Component: contribution.Component },
         () => chatFooterItemIds.delete(normalizedId),
       );
+    },
+    addCodeBlockRenderer(contribution) {
+      const normalizedId = requireId(contribution.id, "code block renderer id");
+      if (collector.codeBlockRenderers.some((renderer) => renderer.id === normalizedId))
+        throw new Error(`Duplicate code block renderer: ${normalizedId}`);
+      const languages = requireFenceLanguages(normalizedId, contribution.languages);
+      if (typeof contribution.render !== "function")
+        throw new Error(`Code block renderer ${normalizedId} has no render function`);
+      return register(collector.codeBlockRenderers, {
+        id: normalizedId,
+        languages,
+        render: contribution.render,
+      });
     },
     addTimelineTransformer(contribution: PluginTimelineTransformerContribution) {
       const normalizedId = requireId(contribution.id, "timeline transformer id");
@@ -1195,9 +1141,10 @@ export function runPluginClientBundle(
     attachmentSources: collector.attachmentSources,
     themes: collector.themes,
     chatFooterItems: collector.chatFooterItems,
+    codeBlockRenderers: collector.codeBlockRenderers,
+    markdownMatchers: collector.markdownMatchers,
     timelineTransformers: collector.timelineTransformers,
     timelineRenderers: collector.timelineRenderers,
     notificationOpenHandlers: collector.notificationOpenHandlers,
-    changesMenuItems: collector.changesMenuItems,
   };
 }

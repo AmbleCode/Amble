@@ -749,4 +749,58 @@ export const es: Readonly<Record<Source, string>> = {
   "Which questions are still unanswered?": "¿Qué preguntas siguen sin respuesta?",
   "What is overdue?": "¿Qué está atrasado?",
   "What do I owe people this week?": "¿Qué le debo a otras personas esta semana?",
+  "Meeting Recap": "Resumen de reuniones",
+  "Turns meeting notes into what was agreed, who owns each task and what is still open.":
+    "Convierte las notas de una reunión en lo acordado, quién se encarga de cada tarea y qué sigue pendiente.",
+  "Give it the notes or transcript, or the page or thread that holds them.":
+    "Dale las notas o la transcripción, o la página o el hilo donde estén.",
+  "Recap this meeting.": "Resume esta reunión.",
+  "What did we agree, and who owns it?": "¿Qué acordamos y quién se encarga?",
+  "Design Critic": "Crítica de diseño",
+  "Finds where people might get stuck on a screen and checks whether the next design fixes it.":
+    "Encuentra dónde podría atascarse la gente en una pantalla y comprueba si el siguiente diseño lo corrige.",
+  "Give it a screenshot, a design file or a description, and what people should be able to do.":
+    "Dale una captura, un archivo de diseño o una descripción, y qué debería poder hacer la gente.",
+  "Where would someone get stuck on this screen?": "¿Dónde se atascaría alguien en esta pantalla?",
+  "Did this version fix the problems?": "¿Esta versión ha corregido los problemas?",
+  "Product QA": "Pruebas de producto",
+  "Walks through a task on your test site and shows where it breaks, with steps to repeat it.":
+    "Recorre una tarea en tu sitio de pruebas y muestra dónde falla, con los pasos para repetirlo.",
+  "Give it a test site link and a browser. Use a test account, never a real one.":
+    "Dale el enlace de un sitio de pruebas y un navegador. Usa una cuenta de prueba, nunca una real.",
+  "Try signing up on the test site and tell me what breaks.":
+    "Intenta registrarte en el sitio de pruebas y dime qué falla.",
+  "Run the saved checkout again and compare.": "Vuelve a ejecutar el pago guardado y compáralo.",
+  "Pull Request Watch": "Vigilancia de pull requests",
+  "Finds the pull requests that need you and explains why a check failed.":
+    "Encuentra las pull requests que te necesitan y explica por qué falló una comprobación.",
+  "Give it a repository: connect GitHub, or point it at the folder or a link.":
+    "Dale un repositorio: conecta GitHub o indícale la carpeta o un enlace.",
+  "Which pull requests need me today?": "¿Qué pull requests me necesitan hoy?",
+  "Why did the check fail on this one?": "¿Por qué falló la comprobación en esta?",
+  "Daily Newspaper": "Periódico diario",
+  "A short, sourced edition of the news you care about.":
+    "Una edición breve y con fuentes de las noticias que te importan.",
+  "Tell it your topics. Web access helps.": "Dile tus temas. El acceso a la web ayuda.",
+  "Make today's edition.": "Prepara la edición de hoy.",
+  "More local news, please.": "Más noticias locales, por favor.",
+  "Decision Coach": "Orientador de decisiones",
+  "Helps you weigh a choice and try a small experiment before you commit.":
+    "Te ayuda a sopesar una elección y a hacer un pequeño experimento antes de comprometerte.",
+  "Tell it the choice you face.": "Cuéntale la decisión que tienes delante.",
+  "Help me decide between these two options.": "Ayúdame a decidir entre estas dos opciones.",
+  "What could I try before committing?": "¿Qué podría probar antes de comprometerme?",
+  "Study Coach": "Tutor de estudio",
+  "Teaches one idea at a time, with practice at your pace.":
+    "Enseña una idea cada vez, con práctica a tu ritmo.",
+  "Tell it what you want to learn.": "Dile qué quieres aprender.",
+  "Quiz me on this topic.": "Hazme preguntas sobre este tema.",
+  "Show me an example first.": "Muéstrame primero un ejemplo.",
+  "Refund Tracker": "Seguimiento de reembolsos",
+  "Tracks returns and refunds, their deadlines and the next follow-up.":
+    "Sigue devoluciones y reembolsos, sus plazos y el próximo aviso.",
+  "Tell it about the purchase. Cover payment details and addresses on anything you share.":
+    "Cuéntale la compra. Tapa los datos de pago y las direcciones en lo que compartas.",
+  "Where does my return stand?": "¿Cómo va mi devolución?",
+  "Draft a follow-up about my refund.": "Redacta un recordatorio sobre mi reembolso.",
 };

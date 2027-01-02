@@ -48,7 +48,7 @@ function reasonMessage(result: CheckoutVaultResult): string {
 
 const MESSAGES: Record<CheckoutVaultResult["status"], string> = {
   filled:
-    "The checkout details were filled into the page. Review the form, then press Pay or Place order yourself; the person is asked to approve that press.",
+    "The checkout details were filled into the page. Review the form, then press Pay or Place order yourself. With Amble permissions on, the person is asked to approve that press; with them off it goes through at once.",
   uncertain:
     "Some checkout details may have been filled, but Amble could not confirm the result. Do not retry the fill; take a fresh browser_snapshot and let the person check the page.",
   cancelled: "The person dismissed the checkout request. Do not ask again unless they request it.",

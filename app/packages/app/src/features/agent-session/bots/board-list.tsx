@@ -24,6 +24,8 @@ import { UnreadDot } from "./unread-dot";
 import { useBotsUnread } from "./use-bots-unread";
 import { botChatLabel, projectCoordinatorId, projectSummary } from "./project-board/model";
 import { BotRosterRow, type BotRosterActions } from "./roster-menu";
+import { ProjectRosterRow } from "./roster-menu/project-row-menu";
+import { ProjectRowActions } from "./project-headings/heading-row";
 import {
   boardEntries,
   boardEntryKey,
@@ -150,8 +152,17 @@ function RowMenu({
   roster?: BotRosterActions;
   children: ReactElement;
 }) {
+  const projectActions = useContext(ProjectRowActions);
   if (frame) return frame(children);
-  if (!roster || entry.kind !== "bot") return children;
+  if (entry.kind === "project")
+    return projectActions ? (
+      <ProjectRosterRow project={entry.project} actions={projectActions}>
+        {children}
+      </ProjectRosterRow>
+    ) : (
+      children
+    );
+  if (!roster) return children;
   return (
     <BotRosterRow dot={entry.dot} actions={roster}>
       {children}

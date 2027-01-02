@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 /**
  * A workspace tab shown in a sheet. One pane — header, body, bottom inset, focus — behind every
  * sheet container: the workspace's sheet tabs, and pages of a menu that shows a sheet in place.
@@ -12,5 +13,6 @@ export {
   useSheetPaneHostIfAny,
   type SheetPaneHost,
 } from "./host";
-export { SheetPane, useLeaveSheet, type SheetPaneProps } from "./sheet-pane";
+export { useLeaveSheet } from "./exit";
+export { SheetPane, type SheetPaneProps } from "./sheet-pane";
 export { useSheetPanePage } from "./page";

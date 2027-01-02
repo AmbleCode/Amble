@@ -135,7 +135,7 @@ export function registerBotsKnowledgeToolsInScope(
         captureIds: z.array(id).min(1).max(12),
       }),
       description:
-        "Propose a reusable memory (max 4000 characters) or complete SKILL.md draft from this conversation's explicitly eligible research captures. Requires immutable enrollment and current learning permission. Returns a pending proposal only. At most 10 proposals may wait for owner review and at most 3 new ones are accepted per 30 minutes (BOT_KNOWLEDGE_LIMIT with a reason); a repeat of an existing proposal returns it unchanged. Stop and wait for owner review; never claim it is saved, published or installed. Reuse requestId unchanged on retry.",
+        "Propose a reusable memory (max 4000 characters) or complete SKILL.md draft from this conversation's explicitly eligible research captures. Requires immutable enrollment and current learning permission. The proposal is pending while Amble permissions are on; with them off it is approved at once. At most 10 proposals may wait for owner review and at most 3 new ones are accepted per 30 minutes (BOT_KNOWLEDGE_LIMIT with a reason); a repeat of an existing proposal returns it unchanged. Stop and wait for owner review; never claim it is saved, published or installed. Reuse requestId unchanged on retry.",
     },
   ] as const;
   for (const definition of definitions)

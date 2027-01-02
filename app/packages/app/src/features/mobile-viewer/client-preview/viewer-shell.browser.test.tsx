@@ -70,6 +70,7 @@ vi.mock("@/desktop/daemon/desktop-daemon-transport", () => ({
   buildDesktopDaemonTransportUrl: () => "paseo+desktop://viewerdesktop?connectionId=app",
 }));
 vi.mock("@getpaseo/client/internal/daemon-client", () => ({
+  DictationStreamError: class DictationStreamError extends Error {},
   DaemonRpcError: class DaemonRpcError extends Error {
     userMessage = "";
   },

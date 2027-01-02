@@ -1262,6 +1262,212 @@ reload path: that path disposes the plugin and would destroy open drafts after e
 `ready` or `invalid` state and `subscribe()` for successful saves, resets, and migrations. The
 subscription cleanup belongs in the plugin's contribution cleanup when it outlives the entry.
 
+## Code block renderers
+
+`client.addCodeBlockRenderer({ id, languages, render })` draws a fenced code block with your element in place of the normal code block. Use it for content that reads better drawn than as text, such as a table, a chart or a card. It returns a cleanup function.
+
+This plugin turns a `checklist` code block into rows the user can tick:
+
+```tsx
+// index.client.tsx
+import type { PluginClientContext } from "@getpaseo/plugin/client";
+import { useState } from "react";
+import { Pressable, Text, View } from "react-native";
+
+function Checklist({ items, color }: { items: string[]; color: string }) {
+  const [done, setDone] = useState<ReadonlySet<number>>(new Set());
+  const toggle = (index: number) => {
+    const next = new Set(done);
+    if (!next.delete(index)) next.add(index);
+    setDone(next);
+  };
+  return (
+    <View style={{ gap: 8 }}>
+      {items.map((item, index) => (
+        <Pressable
+          key={index}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: done.has(index) }}
+          onPress={() => toggle(index)}
+        >
+          <Text style={{ color }}>
+            {done.has(index) ? "☑" : "☐"} {item}
+          </Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+export default function contribute(client: PluginClientContext) {
+  if (!client.addCodeBlockRenderer) return () => {};
+  return client.addCodeBlockRenderer({
+    id: "checklist",
+    languages: ["checklist"],
+    render({ code, phase, theme }) {
+      if (phase === "streaming") return null;
+      const items = code.split("\n").filter((line) => line.trim() !== "");
+      if (items.length === 0) return null;
+      return <Checklist items={items} color={theme.colors.foreground} />;
+    },
+  });
+}
+```
+
+| Field       | Meaning                                                                                                             |
+| ----------- | ------------------------------------------------------------------------------------------------------------------- |
+| `id`        | Unique among your plugin's code block renderers. A lowercase letter, then letters, digits or hyphens.               |
+| `languages` | The fence languages to draw: the first word after the opening backticks or tildes. Case is ignored.                 |
+| `render`    | Returns the element to show, or `null` or `undefined` to leave the block alone. Runs synchronously, so not `async`. |
+
+`render` is a plain function, not a component. Do not call hooks in it. Return a component, such as `<Checklist />`, and call hooks there. Amble can call `render` many times for one block, so keep it fast and free of side effects.
+
+`render` receives `PluginCodeBlockRenderInput`:
+
+| Field                     | Meaning                                                                                                                   |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `code`                    | The text between the fence lines.                                                                                         |
+| `language`                | The block's language in lowercase. One renderer can handle several.                                                       |
+| `phase`                   | `"streaming"` while this block is still being written, otherwise `"complete"`.                                            |
+| `closed`                  | Whether the Markdown has the line that closes the fence.                                                                  |
+| `messagePhase`            | `"streaming"` until the message around the block has finished and its text has stopped appearing, otherwise `"complete"`. |
+| `context`                 | Where the Markdown is shown. See the next table.                                                                          |
+| `theme`, `host`, `layout` | As in `PluginScreenProps`.                                                                                                |
+
+`phase` and `closed` are about one block, and `messagePhase` is about the whole message:
+
+| The block                                          | `phase`       | `closed` | `messagePhase` |
+| -------------------------------------------------- | ------------- | -------- | -------------- |
+| Is still being written                             | `"streaming"` | `false`  | `"streaming"`  |
+| Is closed, and the agent is still writing below it | `"complete"`  | `true`   | `"streaming"`  |
+| Is closed in a finished message                    | `"complete"`  | `true`   | `"complete"`   |
+| Has no closing line in a finished message          | `"complete"`  | `false`  | `"complete"`   |
+
+Wait for `messagePhase` to be `"complete"` before you offer an action that should follow the whole reply, such as sending a form. Amble can shorten a very long message, and `messagePhase` is then `"complete"` without the rest on screen. Check `closed` before you act on a block that may have been cut off. In Markdown that does not stream, such as a file preview, `messagePhase` is always `"complete"`.
+
+`context` decides which IDs you get:
+
+| `context`     | IDs                      | Where the block is                                                                                  |
+| ------------- | ------------------------ | --------------------------------------------------------------------------------------------------- |
+| `"agent"`     | `workspaceId`, `agentId` | An agent's chat, including plans and questions, and agent panels and composer popovers.             |
+| `"workspace"` | `workspaceId`            | Other workspace content, such as file previews, pull request comments and read-only subagent chats. |
+| `"global"`    | None                     | Markdown outside a workspace, such as in one of your screens.                                       |
+
+Check `context` before you read an ID:
+
+```tsx
+render(input) {
+  if (input.context !== "agent") return null;
+  return <AgentCard agentId={input.agentId} source={input.code} />;
+}
+```
+
+A renderer applies to the Markdown of its plugin's host: chat, plan and question cards, file previews, pull request comments and `<Markdown>` in plugin UI. It does not apply to permission requests, plan approvals or questions waiting for an answer, which
+always show the text as sent, or to Amble's changelog or the READMEs in the plugin gallery.
+
+When several renderers name a language, Amble asks them in order of plugin ID and then registration, and uses the first element returned. A renderer for `mermaid` or `svg` comes before Amble's picture; return `null` to keep it. `math` blocks are always drawn as equations, so a renderer cannot claim them.
+
+Failures leave the user with the code:
+
+- If `render` returns `null` or `undefined`, or throws, Amble asks the next renderer and then shows the normal code block.
+- If your component throws while rendering, Amble shows the normal code block. It tries your element again when the block or its message's phase changes, or the plugin reloads.
+
+Your element fills the Markdown column with no padding or card around it. Copying a selection across it on web and desktop copies the original code block. On iOS and Android, a text selection stops at your element.
+
+Component state is not saved. Amble can remount a block while its reply is still being written and when the reply finishes, which resets the state.
+
+Apps older than this API have no `addCodeBlockRenderer`, so check for it as the example does. The [code block renderers example](../plugin-examples/code-block-renderers) draws `csv` and `tsv` blocks as sortable tables.
+
+## Markdown matchers
+
+Register a matcher to make text in Markdown pressable, such as `INC-4821` in an agent's reply.
+It applies to the Markdown of the host the plugin is installed on, except requests waiting for an
+answer: agent messages, Markdown file previews, the pull request panel, and your own
+`<Markdown>`. See the [Markdown matcher example](../plugin-examples/markdown-matcher).
+
+```ts
+client.addMarkdownMatcher({
+  id: "incident",
+  pattern: /\bINC-\d{3,8}\b/,
+  style: { color: "statusWarning", backgroundColor: "surface2" },
+  onPress({ match, context, openScreen }) {
+    openScreen({ screenId: "incident", params: { incident: match.text, from: context } });
+  },
+});
+```
+
+| Field     | Required | Meaning                                                                         |
+| --------- | -------- | ------------------------------------------------------------------------------- |
+| `id`      | Yes      | Unique within the plugin. Lowercase letters, digits, `-`; starts with a letter. |
+| `pattern` | Yes      | A `RegExp` within the [limits below](#matcher-patterns).                        |
+| `style`   | No       | `color`, `backgroundColor` and `underline`. Omit it to look like a link.        |
+| `onPress` | Yes      | Called with the press context. May return a promise.                            |
+
+`addMarkdownMatcher` returns a remover.
+
+### Where matches appear
+
+- A matcher reads prose only. It skips inline code, code blocks, links, images and math, and a
+  match cannot cross formatting such as `ENG-**12**`.
+- Amble's own links win, such as URLs, file paths and `#123` references.
+- When two matchers match the same text, the plugin that sorts first by plugin ID wins, then the
+  matcher registered first. Register the narrower pattern first.
+- The matched text alone decides which matcher owns a match, so lookarounds do not tell two
+  matchers apart. With `(?<=@)INC-\d+` registered before `INC-\d+`, the first also handles and
+  styles a plain `INC-1`.
+- A match at the end of a reply that is still streaming ignores presses until more text arrives.
+- Long-press and right-click open no link menu on a match.
+
+### Match style
+
+Without `style`, a match looks like a link. Any `style` removes the link color and underline:
+the match takes the surrounding text color, plus only what you set.
+
+`color` and `backgroundColor` take theme color names, such as `accent` or
+`statusWarning`, so they follow the user's theme. `underline` is a boolean.
+
+### Press context
+
+`onPress` receives `match.text` and the same context as a
+Command Center item, chosen by where the text is shown:
+
+| `context`     | Where the text is                                   | Adds                                    |
+| ------------- | --------------------------------------------------- | --------------------------------------- |
+| `"agent"`     | An agent's chat                                     | `workspace`, `agent`, `workspaceLayout` |
+| `"workspace"` | A workspace view, such as a file preview            | `workspace`, `workspaceLayout`          |
+| `"global"`    | A plugin screen or sidebar view outside a workspace | Nothing                                 |
+
+`openScreen` and `openSettings` first close the popover, modal, sheet or compact sidebar that the
+match is in.
+
+Check `context` before you read `workspace` or `agent`. To open a URL, call
+`openExternalUrl` directly in `onPress`. If `onPress`
+throws or rejects, Amble shows the error message in a toast.
+
+### Matcher patterns
+
+The same pattern runs on web, desktop, iOS and Android, so it can use only what they all read
+alike and can match quickly. Registration throws for anything else, and the message says what to
+change.
+
+|            | Supported                                                                                                              | Not supported                                                                |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Flags      | `i` for ASCII letters, `g` (ignored)                                                                                   | `m`, `s`, `u`, `v`, `y`, `d`                                                 |
+| Characters | Literals, `\d`, `\w`, classes such as `[A-Z0-9_-]`                                                                     | `.`, `\s`, `\D`, `\W`, `\S`, `[^…]`, `\p{…}`                                 |
+| Boundaries | `\b`, `\B`, and a lookahead or lookbehind of one character or class, such as `(?<![\w-])`                              | `^`, `$`, longer lookarounds                                                 |
+| Repeats    | `?`, `*`, `+` and `{n,m}` on a character or class, counts up to 64. `?`, `{n}` and `{n,m}` on a group, counts up to 16 | Lazy repeats, `*`, `+` or `{n,}` on a group, a repeated group inside another |
+| Groups     | `(…)` and `(?:…)`, with up to 32 alternatives in the pattern                                                           | Backreferences, empty alternatives, a pattern that can match empty text      |
+
+To keep matching fast:
+
+- Start with `\b`, a lookbehind or a fixed character: `\bENG-\d+`, not `\d+-ENG`.
+- Do not let an unlimited repeat run into text it can also match: `\b\w+\d+` is rejected.
+- After a leading `\b` or `\B`, start with something that is always a word character or never
+  one: `\b[A-Z]`, not `\b[A-Z.]`.
+
+Amble apps before 0.2.10 have no `addMarkdownMatcher`, so check `client.addMarkdownMatcher` before you
+call it. A version range cannot tell those apps apart.
+
 ## Contribute a theme
 
 `addTheme` takes a small light or dark palette and a display name. Amble expands it through the

@@ -56,12 +56,12 @@ function expandHomeDir(input: string): string {
   return input;
 }
 
-function resolveDefaultHome(): string {
-  const current = path.join(os.homedir(), DEFAULT_HOME_DIRECTORY);
+export function resolveDefaultHome(userHome: string = os.homedir()): string {
+  const current = path.join(userHome, DEFAULT_HOME_DIRECTORY);
   if (isDaemonHome(current)) return current;
   // An installation that predates the rename keeps using its data in place, also when something
   // else, such as an earlier build's native exports, has since created the new folder.
-  const previous = path.join(os.homedir(), PREVIOUS_HOME_DIRECTORY);
+  const previous = path.join(userHome, PREVIOUS_HOME_DIRECTORY);
   if (!existsSync(previous)) return current;
   return !existsSync(current) || isDaemonHome(previous) ? previous : current;
 }
@@ -69,7 +69,8 @@ function resolveDefaultHome(): string {
 export function resolveAmbleHomePath(env: Readonly<NodeJS.ProcessEnv> = process.env): string {
   // COMPAT(ambleHomeEnv): AMBLE_HOME is the daemon home override. LYRE_HOME and PASEO_HOME
   // remain fallbacks for existing scripts and installs; remove them after 2027-03-20.
-  const raw = env.AMBLE_HOME ?? env.LYRE_HOME ?? env.PASEO_HOME;
+  // A blank value counts as unset: path.resolve("") is the working directory.
+  const raw = [env.AMBLE_HOME, env.LYRE_HOME, env.PASEO_HOME].find((value) => value?.trim());
   return raw === undefined ? resolveDefaultHome() : path.resolve(expandHomeDir(raw));
 }
 

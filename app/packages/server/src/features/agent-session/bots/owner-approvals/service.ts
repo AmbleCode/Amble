@@ -112,6 +112,9 @@ export class OwnerApprovalService {
   private readonly pending = new Map<string, OwnerApprovalRecord>();
   private readonly settled: Settled[] = [];
 
+  /** Payment cards Amble permissions off left to the owner. */
+  private readonly keptPayments = new Set<string>();
+
   constructor(private readonly ports: OwnerApprovalPorts) {}
 
   private now() {
@@ -137,6 +140,7 @@ export class OwnerApprovalService {
 
   private settle(record: OwnerApprovalRecord, outcome: Settled["outcome"]) {
     this.pending.delete(record.id);
+    this.keptPayments.delete(record.id);
     this.settled.push({ id: record.id, preparedBy: record.preparedBy, outcome });
     if (this.settled.length > MAX_SETTLED) this.settled.shift();
   }
@@ -148,6 +152,17 @@ export class OwnerApprovalService {
       this.settle(record, "expired");
       await this.note(record, "expired").catch(() => undefined);
     }
+  }
+
+  /**
+   * True while a payment card Amble permissions off left to the owner waits: no agent may click in
+   * Amble meanwhile, to answer it. With them on, nothing here counts.
+   */
+  hasPendingPayment(): boolean {
+    const now = this.now();
+    return [...this.pending.values()].some(
+      (record) => this.keptPayments.has(record.id) && record.expiresAt > now,
+    );
   }
 
   /** Stage a change. Re-preparing the same change returns the existing request. */
@@ -195,9 +210,12 @@ export class OwnerApprovalService {
     this.pending.set(record.id, record);
     // Preparing is not a decision: a failed audit row never blocks the card.
     await this.note(record, "prepared").catch(() => undefined);
-    // Amble permissions off: the change is applied at once. A failure leaves its outcome to read.
-    if (await ambleGatesOff(input.preparedBy))
-      await this.decide(record.id, "approve").catch(() => undefined);
+    // Amble permissions off: the change is applied at once, except a payment, which stays the
+    // owner's to approve. A failure leaves its outcome to read.
+    if (await ambleGatesOff(input.preparedBy)) {
+      if (record.actionKind === "pay") this.keptPayments.add(record.id);
+      else await this.decide(record.id, "approve").catch(() => undefined);
+    }
     return record;
   }
 

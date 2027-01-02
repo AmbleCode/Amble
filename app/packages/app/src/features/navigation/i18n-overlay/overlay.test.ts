@@ -231,17 +231,21 @@ import { mergeResources } from "./merge";
 // phoneAudit.invite.notInstalled strings changed, in every locale.
 // Re-pinned after the account removal change (#1162), compared key by key: only
 // settings.providers.instance.removeMessage changed, in every locale.
+// Re-pinned when the Bot memory help said the approval depends on Amble permissions: only
+// helpCenter.articles.memory.steps changed.
+// Re-pinned after the payment press and submodule archive changes, compared key by key: the two
+// browserPressGuard.master texts changed and two unpushedSubmoduleCommit strings were added.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "f24abee4276ab235a7f2f85cbb8b0e2fa1d30cd26e074e52cc22333e2ecca35c",
-  en: "ba37c99ec9130f32da5c99d7aac45ffa039d254ec158250ec12b82d17faca025",
-  es: "b39cdf763ceb0dcae593b151110aa99744fbb3036233a8963daebd92839fb41a",
-  fr: "a72c0f3a92512ec197b8b1759891660670c556b75d9729bf69691e524b56e02a",
-  ja: "5e6daa2a2f5e62808eb9cd22853d09e78537e1b7a41ae7de3d7de73461cfa772",
-  ko: "dcfb69995a9478fdedb53aab6f111d7ccbbf610673b6cf5d4423fabcb2f2bd49",
-  "pt-BR": "929d836a746aa9333ea84b97d617bca0e05035fa5f427a1736f9917a8660beeb",
-  ru: "30ef6c4d6a368b14e5187409bcc2ba07b00f74b5a37bb28deb2147713462e2b6",
-  "zh-CN": "de7e3a0a023fe273fd6d005511336c2a5658ecc07aaae3853789807a8d3d3f41",
-  uk: "f4265a16da49871cc9f5166fd429bb680c85d0782919f99cae44c86c55dc3493",
+  ar: "b0905bd80af599a299d420373096b3e02597e0d72349e9fd86b09a0a7ad752eb",
+  en: "698a41236a505d093e666ea9c2035437c69af5d3dcf79dd038e87c1ec3a8382e",
+  es: "e8496da5f0f999d262817367f61fe8cc4f7d40bae6cae29b6062e75145c90a95",
+  fr: "e8c8d2ac605832cdb5ac373ba356fb6345f664560f13ffe79f4b6159e3daab3d",
+  ja: "cbebcfa84ffc572bf9f93eb5e50c7abe7a6c3fa31257fc0ded9a1edce7e08431",
+  ko: "c77665cc4872b6d7c2430e521516aa0fdc87dafd75f49bd9f32d7c90f2b707fb",
+  "pt-BR": "6aa1e7b2b0c469dda60873c11791acbc79c62d16a83b97afa22a20a9b5216a27",
+  ru: "74f01a7144f4d0d94b40ba2fb49a5cc4fd63bb6412dd207c0e8e3ab441552b28",
+  "zh-CN": "9c3345afd26ac7fcaeca54c556686a32b95cae95cfd33ca1a00e818352a05eaf",
+  uk: "431487bad87f66dc27215c7ebbd8176ce1368a0c22f65ecfa36118a28b6e25dd",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -347,6 +351,7 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "botsActions",
   "scheduleRunOn",
   "setupWalkthrough",
+  "welcomeInstall",
   "sharedContent",
   "deviceList",
   "botCheckpoints",
@@ -422,6 +427,11 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "settings.general.pluginExecutionBypass",
   // Added with live dictation, the pills position setting and the dependency alert reasons.
   "dependencyAlerts",
+  "message.dictation.kept",
+  "message.dictation.saveRecording",
+  "message.dictation.microphoneBusy",
+  "message.dictation.notSaved",
+  "message.dictation.muteOtherSound",
   "message.dictation.liveStarted",
   "message.dictation.liveDone",
   "message.dictation.liveDone_one",
@@ -665,6 +675,9 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   // Added with the VPN row in Ways to connect.
   "phoneAudit.connect.ownVpn",
   "phoneAudit.connect.ownVpnHint",
+  // The Team invite link page, present in all ten locales.
+  "phoneAudit.invite.memberHeading",
+  "phoneAudit.invite.memberBody",
   // Added with Search messages in Amble history, present in all ten locales.
   "transcriptSearch",
   // Added with the taken-over Bot browser and its take-over switch, present in all ten locales.

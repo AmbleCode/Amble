@@ -204,7 +204,7 @@ describe("server config", () => {
         "features.voiceMode.stt.apiKey",
         "features.voiceMode.stt.confidenceThreshold",
         "features.voiceMode.stt.model",
-        "features.voiceMode.tts.apiKey",
+        // No tts.apiKey: the shared OPENAI_API_KEY is not sent to the custom TTS address.
         "features.voiceMode.tts.model",
         "features.voiceMode.tts.voice",
       ],

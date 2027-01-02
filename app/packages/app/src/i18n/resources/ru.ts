@@ -543,6 +543,13 @@ export const ru: TranslationResources = {
         noTranscript: "Текст не получен. Нажмите «Повторить».",
       },
 
+      kept: "Запись сохранена.",
+
+      saveRecording: "Сохранить запись",
+      microphoneBusy: "Микрофон уже записывает.",
+      notSaved: "Запись не сохранена на этом устройстве.",
+      muteOtherSound: "Отключать другие звуки при диктовке",
+
       liveStarted: "Dictating. Words appear in the message as they are recognised.",
       liveDone: "Диктовка добавила {{count}} слова.",
       liveDone_one: "Диктовка добавила {{count}} слово.",
@@ -1268,6 +1275,10 @@ export const ru: TranslationResources = {
           reasonWithDiffStat: "{{reason}} ({{diffStat}})",
           folderItemDeleted: "Будет безвозвратно удалено элементов в папке: {{count}}",
           folderItemsDeleted: "Будет безвозвратно удалено элементов в папке: {{count}}",
+          unpushedSubmoduleCommit:
+            "Будет безвозвратно удалено неотправленных коммитов в подмодулях: {{count}}",
+          unpushedSubmoduleCommits:
+            "Будет безвозвратно удалено неотправленных коммитов в подмодулях: {{count}}",
           checkFailed: "Не удалось проверить рабочее пространство: {{message}}",
           pluginWarning: "{{plugin}}: {{warning}}",
         },

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Platform } from 'react-native';
 import type { MarkdownStyle } from './types/MarkdownStyle';
 import type {
@@ -320,7 +321,6 @@ export const normalizeMarkdownStyle = (
     );
   });
 
-  // Normalize variants longest-pattern-first so specific patterns win.
   const transparent = normalizeColor('transparent')!;
   const linkBase = result.link as MarkdownStyleInternal['link'];
   result.linkVariants = normalizeLinkVariantEntries(style.linkVariants).map(

@@ -94,10 +94,71 @@ describe("collapseTurns", () => {
     expect([...expanded.nestedItemIds]).toEqual(["acknowledgment", "call"]);
   });
 
-  it("folds intermediate plugin replies even without tool calls", () => {
-    const result = collapse([user("prompt"), pluginReply("intermediate"), pluginReply("final")]);
-    expect(ids(result.tail)).toEqual(["prompt", "turn-summary:prompt", "math/final/0"]);
-    expect(result.hostIdByFoldedMessageId.get("intermediate")).toBe("prompt");
+  it("never folds a stretch with no tool call", () => {
+    const tail = [user("prompt"), pluginReply("intermediate"), pluginReply("final")];
+    const result = collapse(tail);
+    expect(result.tail).toBe(tail);
+    expect(result.summaryRowsByHostId.size).toBe(0);
+  });
+
+  it("keeps a substantive reply visible when housekeeping follows it", () => {
+    const answer: StreamItem = {
+      kind: "assistant_message",
+      id: "answer",
+      text: "## Findings\n\n- first\n- second",
+      timestamp: at,
+    };
+    const result = collapse([user("u1"), shell("c1"), answer, shell("c2"), reply("done")]);
+    expect(ids(result.tail)).toEqual([
+      "u1",
+      "turn-summary:u1:answer",
+      "answer",
+      "turn-summary:u1",
+      "done",
+    ]);
+    expect(result.hostIdByHiddenRowId.get("c1")).toBe("u1");
+    expect(result.hostIdByHiddenRowId.get("c2")).toBe("turn-summary:u1");
+  });
+
+  it("keeps a reply that only a shorter addendum follows, with no work between", () => {
+    const tail = [user("u1"), shell("c1"), reply("the longer answer"), reply("addendum")];
+    expect(ids(collapse(tail).tail)).toEqual([
+      "u1",
+      "turn-summary:u1",
+      "the longer answer",
+      "addendum",
+    ]);
+  });
+
+  it("does not anchor on a blank reply or a tool image", () => {
+    const blank: StreamItem = { kind: "assistant_message", id: "blank", text: " ", timestamp: at };
+    const image: StreamItem = {
+      kind: "assistant_message",
+      id: "tool-image:c1:0",
+      text: "![Image](a.png)",
+      timestamp: at,
+    };
+    const result = collapse([user("u1"), shell("c1"), reply("final"), image, blank]);
+    expect(ids(result.tail)).toEqual([
+      "u1",
+      "turn-summary:u1",
+      "final",
+      "tool-image:c1:0",
+      "blank",
+    ]);
+  });
+
+  it("keeps failures in view inside folded work", () => {
+    const failure: StreamItem = {
+      kind: "notification",
+      sourceType: "error",
+      id: "failure",
+      level: "error",
+      message: "Failed",
+      timestamp: at,
+    };
+    const result = collapse([user("u1"), shell("c1"), failure, reply("final")]);
+    expect(ids(result.tail)).toEqual(["u1", "turn-summary:u1", "failure", "final"]);
   });
 
   it.each([undefined, thought("card"), shell("card")])(
@@ -185,11 +246,21 @@ describe("collapseTurns", () => {
       reply("done"),
     ].map((item) => Object.assign(item, { turnId: "same-run" }));
     const result = collapse(items);
-    expect(ids(result.tail)).toEqual(["u1", "turn-summary:u1", "finished", "compaction", "done"]);
+    // Work folds on each side of the steered notification, in order.
+    expect(ids(result.tail)).toEqual([
+      "u1",
+      "turn-summary:u1:finished",
+      "finished",
+      "compaction",
+      "turn-summary:u1",
+      "done",
+    ]);
+    expect(result.summaryRowsByHostId.get("u1:finished")?.tools).toMatchObject({
+      paseoActions: { "Created agent": 1 },
+    });
     expect(result.summaryRowsByHostId.get("u1")?.tools).toMatchObject({
       commandCount: 1,
       otherToolCount: 0,
-      paseoActions: { "Created agent": 1 },
     });
   });
 

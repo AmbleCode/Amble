@@ -117,6 +117,14 @@ it("context-only unsubscribes without unmounting the meter and rejects late repo
   await vi.waitFor(() => expect(detailIds()).toEqual(["codex:fresh"]));
 });
 
+it("leaves a disabled usage source out of the agent's details", async () => {
+  fixture.listUsageReports.mockResolvedValue({
+    reports: [report("codex:on"), { ...report("codex:off"), defaultEnabled: false }],
+  });
+  await mountDetails();
+  await vi.waitFor(() => expect(detailIds()).toEqual(["codex:on"]));
+});
+
 it("streams exact-session reports while open and never populates the host-wide list", async () => {
   let complete!: (value: { reports: UsageReportEntry[] }) => void;
   fixture.listUsageReports.mockReturnValueOnce(

@@ -23,6 +23,7 @@ import {
   isCarPlayConnected,
   microphoneDenied,
   setCarPlaySnapshot,
+  showCarPlayNotice,
   subscribeCallPlatform,
   type CarPlayAction,
 } from "@/native/call-platform";
@@ -41,6 +42,8 @@ import { usableShortcuts, useCarPlayShortcuts } from "./shortcuts";
 import { useCarChatActivity, useCarPinnedChatIds } from "./use-chat-activity";
 import { useCarPlayIdleMicrophone } from "./use-idle-microphone";
 import { useCarInbox } from "./use-inbox";
+import { carPlayRunMessage } from "./routines";
+import { useCarRoutines } from "./use-routines";
 import { waitForHost } from "./wait-for-host";
 import {
   applyCarPlayInterruption,
@@ -179,6 +182,11 @@ function ActiveCarPlayBridge() {
     [hostIds, statuses],
   );
   const inbox = useCarInbox({ hostNames, chats, onlineHostIds });
+  const routines = useCarRoutines({
+    enabled: syncForCar && !blocked,
+    bots,
+    online: [...onlineHostIds].join(" "),
+  });
   // Counts car starts, so End or a later tap drops a start still waiting for its computer.
   const startAttempt = useRef(0);
   const pinnedChatIds = useCarPinnedChatIds(savedChats);
@@ -257,6 +265,7 @@ function ActiveCarPlayBridge() {
         pinnedChatIds,
         shortcuts,
         jobs: inbox.jobs,
+        routines: routines.routines,
         connecting,
         selectedHostId,
         selectedBotId,
@@ -299,6 +308,7 @@ function ActiveCarPlayBridge() {
       inbox.jobs,
       interrupted,
       pinnedChatIds,
+      routines.routines,
       selectedBotId,
       selectedHostId,
       statuses,
@@ -569,6 +579,17 @@ function ActiveCarPlayBridge() {
     [snapshot.voicePicker, toast, voiceComputerId],
   );
 
+  const runRoutine = useCallback(
+    async (botId: string, routineId: string) => {
+      if (!admitted || blocked) return;
+      const result = await routines.run(botId, routineId, (late) =>
+        showCarPlayNotice(carPlayRunMessage(late)),
+      );
+      showCarPlayNotice(carPlayRunMessage(result));
+    },
+    [admitted, blocked, routines],
+  );
+
   const performAction = useCallback(
     async (action: CarPlayAction) => {
       switch (action.type) {
@@ -592,6 +613,9 @@ function ActiveCarPlayBridge() {
           return;
         case "shortcut":
           await runShortcut(action.shortcutId);
+          return;
+        case "runRoutine":
+          await runRoutine(action.botId, action.routineId);
           return;
         case "selectBot": {
           const bot = bots.find((row) => row.id === action.botId);
@@ -623,6 +647,7 @@ function ActiveCarPlayBridge() {
       bots,
       endCall,
       resolveTarget,
+      runRoutine,
       runShortcut,
       selectHost,
       selectVoice,

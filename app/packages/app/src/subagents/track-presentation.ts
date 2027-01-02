@@ -8,7 +8,7 @@ import {
 } from "@getpaseo/protocol/agent-state-bucket";
 import type { AgentLifecycleStatus } from "@getpaseo/protocol/agent-lifecycle";
 import { STATUS_BUCKET_ORDER } from "@/utils/sidebar-agent-state";
-import type { SubagentRow } from "./select";
+import type { AmbleSubagentRow, SubagentRow } from "./select";
 import { isFinishedSubagent } from "./archive-finished";
 import { providerSubagentLifecycleStatus } from "./provider-store";
 
@@ -27,12 +27,15 @@ function presentationStatus(row: SubagentRow) {
  */
 export function deriveSubagentStatusBucket(
   status: AgentLifecycleStatus,
-  activity?: Omit<AgentStateBucketInput, "status" | "requiresAttention">,
+  activity?: Omit<AgentStateBucketInput, "status" | "requiresAttention"> &
+    Partial<Pick<AmbleSubagentRow, "hasBusyDescendant">>,
 ): SidebarStateBucket {
   if (status === "error") return "failed";
   // Needs input, running, waiting and done come from the shared rule, so the track cannot disagree
   // with the sidebar about a child that is blocked or has background work still alive.
-  return deriveAgentStateBucket({ status, ...activity });
+  const { hasBusyDescendant, ...shared } = activity ?? {};
+  const bucket = deriveAgentStateBucket({ status, ...shared });
+  return bucket === "done" && hasBusyDescendant ? "waiting" : bucket;
 }
 
 export interface SubagentRowPresentationData {
@@ -71,6 +74,7 @@ export function buildSubagentRowPresentationData(row: SubagentRow): SubagentRowP
                 waitingOn: row.waitingOn,
                 pendingPermissionCount: row.pendingPermissionCount,
                 attentionReason: row.attentionReason,
+                hasBusyDescendant: row.hasBusyDescendant,
               }
             : undefined,
         ),

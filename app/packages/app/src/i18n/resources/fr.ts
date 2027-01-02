@@ -541,6 +541,13 @@ export const fr: TranslationResources = {
         noTranscript: "Aucune transcription reçue. Appuyez sur Réessayer.",
       },
 
+      kept: "Enregistrement conservé.",
+
+      saveRecording: "Enregistrer l’audio",
+      microphoneBusy: "Le micro enregistre déjà.",
+      notSaved: "Enregistrement non sauvegardé sur cet appareil.",
+      muteOtherSound: "Couper les autres sons pendant la dictée",
+
       liveStarted: "Dictating. Words appear in the message as they are recognised.",
       liveDone: "Dictation added {{count}} words.",
       liveDone_one: "Dictation added {{count}} word.",
@@ -1271,6 +1278,10 @@ export const fr: TranslationResources = {
           reasonWithDiffStat: "{{reason}} ({{diffStat}})",
           folderItemDeleted: "{{count}} élément du dossier sera définitivement supprimé",
           folderItemsDeleted: "{{count}} éléments du dossier seront définitivement supprimés",
+          unpushedSubmoduleCommit:
+            "{{count}} commit non poussé d'un sous-module sera définitivement supprimé",
+          unpushedSubmoduleCommits:
+            "{{count}} commits non poussés de sous-modules seront définitivement supprimés",
           checkFailed: "Impossible de vérifier cet espace de travail : {{message}}",
           pluginWarning: "{{plugin}} : {{warning}}",
         },

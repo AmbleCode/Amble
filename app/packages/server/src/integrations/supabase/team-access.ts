@@ -10,7 +10,7 @@ export function createTeamProofVerifier(
   config: { projectUrl: string; publishableKey: string },
   fetcher: typeof fetch = fetch,
 ) {
-  return async (context: TeamProofContext, proof: string, signal: AbortSignal) => {
+  return async (context: TeamProofContext, proof: string, signal: AbortSignal, ownerId: string) => {
     const request = fetcher(`${config.projectUrl}/functions/v1/amble-team-access/consume`, {
       method: "POST",
       redirect: "error",
@@ -18,6 +18,7 @@ export function createTeamProofVerifier(
       headers: {
         apikey: config.publishableKey,
         "x-amble-team-proof": proof,
+        "x-amble-team-owner": ownerId,
         "Content-Type": "application/json",
       },
       body: JSON.stringify(context),

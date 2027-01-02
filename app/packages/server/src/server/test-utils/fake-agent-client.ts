@@ -1383,7 +1383,7 @@ class FakeAgentClient implements AgentClient {
     _launchContext?: AgentLaunchContext,
   ): Promise<AgentSession> {
     await this.options.beforeCreateSession?.(config);
-    return new FakeAgentSession({
+    const session = new FakeAgentSession({
       providerName: this.provider,
       config: { ...config },
       supportsMcpServers: this.options.supportsMcpServers,
@@ -1397,6 +1397,8 @@ class FakeAgentClient implements AgentClient {
       historyEvents: this.options.historyEvents,
       onSession: this.options.onSession,
     });
+    this.options.onSession?.(session);
+    return session;
   }
 
   async resumeSession(

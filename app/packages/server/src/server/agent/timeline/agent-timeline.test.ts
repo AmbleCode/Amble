@@ -2111,3 +2111,66 @@ describe.each(TIMELINE_CONTRACT_BACKENDS)("turn metrics over a '$name' backend",
     ]);
   });
 });
+
+describe.each(TIMELINE_CONTRACT_BACKENDS)(
+  "missing final Codex reply over a $name backend",
+  ({ create }) => {
+    const scope = root("codex-reply");
+    const prompt: TimelineEntry = {
+      provider: "codex",
+      item: { type: "user_message", text: "b", messageId: "b" },
+    };
+    const reply: TimelineEntry = {
+      provider: "codex",
+      item: { type: "assistant_message", text: "B", messageId: "answer-b" },
+    };
+    const notice: TimelineEntry = {
+      item: { type: "notification", level: "warning", message: "Disconnected" },
+    };
+    const replies = [{ messageId: "answer-b", status: "completed" } as const];
+
+    async function owned(entries: TimelineEntry[]): Promise<AgentTimeline> {
+      const timeline = new AgentTimeline(create());
+      await timeline.create(scope, { epoch: "e" });
+      await timeline.append(scope, entries);
+      return timeline;
+    }
+
+    it("restores a verified final reply once, after a disconnect notice", async () => {
+      const timeline = await owned([prompt, notice]);
+
+      expect(
+        await timeline.reconcileProviderHistory(scope, [prompt, reply], { replies }),
+      ).toMatchObject({ kind: "appended" });
+      expect(await timeline.reconcileProviderHistory(scope, [prompt, reply], { replies })).toEqual({
+        kind: "unchanged",
+      });
+      expect((await timeline.readRows(scope)).map((row) => row.item.type)).toEqual([
+        "user_message",
+        "notification",
+        "assistant_message",
+      ]);
+    });
+
+    it("reports a missing reply without proof of completion", async () => {
+      const timeline = await owned([prompt]);
+
+      expect(await timeline.reconcileProviderHistory(scope, [prompt, reply])).toMatchObject({
+        kind: "diverged",
+      });
+      expect(await timeline.readRows(scope)).toHaveLength(1);
+    });
+
+    it("does not repair a turn that already has other output", async () => {
+      const timeline = await owned([
+        prompt,
+        { item: { type: "assistant_message", text: "partial" } },
+        notice,
+      ]);
+
+      expect(await timeline.reconcileProviderHistory(scope, [prompt, reply], { replies })).toEqual({
+        kind: "unchanged",
+      });
+    });
+  },
+);

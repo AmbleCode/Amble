@@ -7,7 +7,12 @@ import type { ModelInfo, Query, SDKUserMessage } from "@anthropic-ai/claude-agen
 import { raceProviderRefreshAbort } from "../../provider-refresh-deadline.js";
 import type { ProviderRuntimeSettings } from "../../provider-launch-config.js";
 import { terminateWithTreeKill } from "../../../../utils/tree-kill.js";
-import { claudeQuery, type ClaudeQueryInput, type ClaudeQueryContext } from "./query.js";
+import {
+  claudeQuery,
+  loadClaudeQuery,
+  type ClaudeQueryInput,
+  type ClaudeQueryContext,
+} from "./query.js";
 
 // New models come from this probe, and a cold start on a busy host takes several seconds.
 const DISCOVERY_WAIT_MS = 15_000;
@@ -70,6 +75,7 @@ export async function discoverClaudeModels(
     // Run discovery in a private temporary directory so Claude Code's startup
     // environment scrubbing does not create files such as a 0-byte package.json in homedir.
     discoveryCwd = await mkdtemp(path.join(os.tmpdir(), DISCOVERY_CWD_PREFIX));
+    const queryFactory = await loadClaudeQuery();
     signal.throwIfAborted();
     query = openQuery(
       {
@@ -89,6 +95,7 @@ export async function discoverClaudeModels(
         },
       },
       {
+        queryFactory,
         runtimeSettings: options.runtimeSettings,
         onChildProcess: (process) => {
           child = process;

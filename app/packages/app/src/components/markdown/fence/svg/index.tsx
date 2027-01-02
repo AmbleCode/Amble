@@ -10,6 +10,7 @@ import { HighlightedCodeBlock } from "@/components/highlighted-code-block";
 import type { Theme } from "@/styles/theme";
 import { SvgPictureView } from "./picture";
 import { svgPicture } from "./picture-source";
+import { createSvgCodeFenceRenderer } from "./renderer";
 import { rememberSvgView, svgView } from "./view-memory";
 
 const ThemedCodeBlock = withUnistyles(HighlightedCodeBlock);
@@ -73,6 +74,8 @@ const textColor = (theme: Theme) => ({ color: theme.colors.foreground });
 export function SvgFence({ code }: { code: string }) {
   return <ThemedBody code={code} uniProps={textColor} />;
 }
+
+export const svgCodeFenceRenderer = createSvgCodeFenceRenderer((code) => <SvgFence code={code} />);
 
 const styles = StyleSheet.create((theme) => ({
   row: { flexDirection: "row" },

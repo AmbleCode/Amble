@@ -67,20 +67,24 @@ export function openPluginScreen(input: {
   });
 }
 
-const PluginNavigateContext = createContext<((route: string) => void) | undefined>(undefined);
+export type PluginNavigationRoute = string | ReturnType<typeof buildPluginSettingsRoute>;
+
+const PluginNavigateContext = createContext<((route: PluginNavigationRoute) => void) | undefined>(
+  undefined,
+);
 
 /** Supplies a boundary navigation handler for tests or hosts outside the root router. */
 export function PluginNavigateProvider({
   navigate,
   children,
 }: {
-  navigate?: (route: string) => void;
+  navigate?: (route: PluginNavigationRoute) => void;
   children: ReactNode;
 }) {
   return createElement(PluginNavigateContext.Provider, { value: navigate }, children);
 }
 
-export function usePluginNavigate(): ((route: string) => void) | undefined {
+export function usePluginNavigate(): ((route: PluginNavigationRoute) => void) | undefined {
   return useContext(PluginNavigateContext);
 }
 
@@ -97,8 +101,6 @@ export function usePluginOpenScreen(
   );
 }
 
-export type PluginNavigationRoute = string | ReturnType<typeof buildPluginSettingsRoute>;
-
 export function createPluginNavigation(
   input: {
     serverId: string;
@@ -107,10 +109,13 @@ export function createPluginNavigation(
   deps?: {
     navigate?: (route: PluginNavigationRoute) => void;
     rememberHost?: (contributionId: string, serverId: string) => void;
+    /** Closes what covers the app. Runs once a destination is accepted, before going there. */
+    beforeNavigate?: () => void;
   },
 ): PluginNavigation {
   const { serverId, workspaceId } = input;
   const navigate = deps?.navigate;
+  const beforeNavigate = deps?.beforeNavigate;
   const rememberHost = deps?.rememberHost;
   function placement(location: PluginPanelLocation) {
     if (location !== "explorer") return undefined;
@@ -122,6 +127,7 @@ export function createPluginNavigation(
   }
   return {
     openSettings(pluginId, screenId) {
+      beforeNavigate?.();
       usePanelStore.getState().showMobileAgent();
       const route = buildPluginSettingsRoute(serverId, pluginId, screenId);
       if (navigate) {
@@ -131,6 +137,7 @@ export function createPluginNavigation(
       }
     },
     openSurface(pluginId, surfaceId, params) {
+      beforeNavigate?.();
       pushPluginScreenRoute({
         serverId,
         pluginId,
@@ -142,6 +149,7 @@ export function createPluginNavigation(
     },
     openWorkspacePanel(pluginId, panelId, location, resolved) {
       if (!workspaceId) throw new Error("No active workspace");
+      beforeNavigate?.();
       navigateToWorkspace({
         serverId,
         workspaceId,
@@ -158,6 +166,7 @@ export function createPluginNavigation(
     },
     openAgentPanel(pluginId, panelId, agentId, location, resolved) {
       if (!workspaceId) throw new Error("No active workspace");
+      beforeNavigate?.();
       navigateToWorkspace({
         serverId,
         workspaceId,

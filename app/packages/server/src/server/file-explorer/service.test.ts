@@ -6,6 +6,7 @@ import {
   mkdir,
   mkdtemp,
   readFile,
+  readdir,
   rm,
   stat,
   truncate,
@@ -23,6 +24,7 @@ import {
   getExplorerFileVersion,
   getDownloadableFileInfo,
   listDirectoryEntries,
+  MAX_EXPLORER_INLINE_FILE_BYTES,
   readExplorerFileBytes,
   readExplorerFile,
   renameExplorerEntry,
@@ -942,4 +944,82 @@ it("keeps text checkpoints and never presents binary bytes as checkpoint text", 
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+describe("file explorer inline reads and concurrent saves", () => {
+  const inlineLimit = MAX_EXPLORER_INLINE_FILE_BYTES;
+
+  it("rejects a file larger than the inline cap only for a read that asks for it", async () => {
+    const root = await createTempDir("amble-file-inline-cap-");
+    try {
+      const filePath = path.join(root, "huge.txt");
+      await writeFile(filePath, "");
+      // Sparse file one byte over the cap: no bulk allocation needed to create it.
+      await truncate(filePath, inlineLimit + 1);
+
+      const inline = { root, relativePath: "huge.txt", maxInlineBytes: inlineLimit };
+
+      await expect(readExplorerFileBytes(inline)).rejects.toThrow("File is too large to display");
+      await expect(readExplorerFile(inline)).rejects.toThrow("File is too large to display");
+      // Checkpoints, agent tools and other host callers still read the whole file.
+      const whole = await readExplorerFileBytes({ root, relativePath: "huge.txt" });
+      expect(whole.bytes.byteLength).toBe(inlineLimit + 1);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("reads a file exactly at the inline cap unchanged", async () => {
+    const root = await createTempDir("amble-file-inline-cap-exact-");
+    try {
+      const filePath = path.join(root, "exact.txt");
+      await writeFile(filePath, "");
+      await truncate(filePath, inlineLimit - 1);
+      await appendFile(filePath, Buffer.from([0x7f]));
+
+      const result = await readExplorerFileBytes({
+        root,
+        relativePath: "exact.txt",
+        maxInlineBytes: inlineLimit,
+      });
+
+      expect(result.size).toBe(inlineLimit);
+      expect(result.bytes.byteLength).toBe(inlineLimit);
+      expect(result.bytes[inlineLimit - 1]).toBe(0x7f);
+      // Sparse zeros classify as binary.
+      expect(result.kind).toBe("binary");
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("accepts only one concurrent save of the same revision", async () => {
+    const root = await createTempDir("amble-file-write-race-");
+    try {
+      const target = { root, relativePath: "notes.txt" };
+      const filePath = path.join(root, target.relativePath);
+      await writeFile(filePath, "before");
+      const current = await readExplorerFileBytes(target);
+      const edits = Array.from({ length: 16 }, (_, i) => `edit ${i}`);
+      const results = await Promise.all(
+        edits.map((content) =>
+          writeExplorerFile({
+            ...target,
+            content,
+            expectedModifiedAt: current.modifiedAt,
+            expectedRevision: current.revision,
+          }),
+        ),
+      );
+      expect(results.filter((result) => result.status === "written")).toHaveLength(1);
+      expect(results.filter((result) => result.status === "conflict")).toHaveLength(
+        edits.length - 1,
+      );
+      const winner = results.findIndex((result) => result.status === "written");
+      expect(await readFile(filePath, "utf8")).toBe(edits[winner]);
+      expect(await readdir(root)).toEqual([target.relativePath]);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
 });

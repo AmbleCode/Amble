@@ -20,7 +20,12 @@ const AGENTS: Record<string, { labels?: Record<string, string>; title?: string }
 };
 
 async function setup(
-  overrides: { enabled?: boolean; lineageProtected?: boolean; shared?: boolean } = {},
+  overrides: {
+    enabled?: boolean;
+    lineageProtected?: boolean;
+    shared?: boolean;
+    ownerOnly?: boolean;
+  } = {},
 ) {
   const requests: AgentPermissionRequest[] = [];
   const resolved: AgentPermissionResponse[] = [];
@@ -53,6 +58,7 @@ async function setup(
     kind: "script",
     choices: ["once", "session", "always", "deny"] satisfies GuardChoice[],
     unread: false,
+    ownerOnly: overrides.ownerOnly,
   });
   const requestId = requests[0]!.id;
   const answer = (
@@ -122,6 +128,14 @@ describe("parent answers for browser cards", () => {
       answer("parent", { behavior: "allow", selectedActionId: "always" }),
     ).rejects.toThrow("Only the owner can choose Always allow");
     expect(resolved).toEqual([]);
+  });
+
+  test("a payment card kept with Amble permissions off is the owner's alone to allow", async () => {
+    const { answers, answer, question, requestId } = await setup({ ownerOnly: true });
+    await expect(answers.access("parent", "child", requestId)).resolves.toBe("owner-only");
+    await expect(answer("parent")).rejects.toThrow(OWNER_ONLY_ANSWER);
+    await answer("parent", { behavior: "deny" });
+    await expect(question.answer).resolves.toBe("deny");
   });
 
   test("in a shared chat a parent can deny but not allow", async () => {

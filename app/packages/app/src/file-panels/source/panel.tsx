@@ -14,6 +14,7 @@ import type { BuiltinFilePanelProps } from "../panels";
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
+import { describeFileReadError } from "@/file-pane/read-error";
 import { RetainedPanel } from "@/components/retained-panel";
 import { Button } from "@/components/ui/button";
 import { isWeb } from "@/constants/platform";
@@ -226,7 +227,11 @@ function EditableTextFile({
   if (snapshot.status === "failed") {
     return (
       <View style={styles.centerState}>
-        <Text style={styles.errorText}>{snapshot.error ?? t("panels.file.failedToLoad")}</Text>
+        <Text style={styles.errorText}>
+          {snapshot.error
+            ? describeFileReadError(snapshot.error, t)
+            : t("panels.file.failedToLoad")}
+        </Text>
         <Button variant="outline" onPress={handleRetry}>
           {t("common.actions.retry")}
         </Button>

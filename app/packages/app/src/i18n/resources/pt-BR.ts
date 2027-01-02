@@ -540,6 +540,13 @@ export const ptBR: TranslationResources = {
         noTranscript: "Nenhuma transcrição foi retornada. Toque para tentar novamente.",
       },
 
+      kept: "Gravação mantida.",
+
+      saveRecording: "Salvar gravação",
+      microphoneBusy: "O microfone já está gravando.",
+      notSaved: "Gravação não salva neste dispositivo.",
+      muteOtherSound: "Silenciar outros sons ao ditar",
+
       liveStarted: "Dictating. Words appear in the message as they are recognised.",
       liveDone: "Dictation added {{count}} words.",
       liveDone_one: "Dictation added {{count}} word.",
@@ -1268,6 +1275,10 @@ export const ptBR: TranslationResources = {
           reasonWithDiffStat: "{{reason}} ({{diffStat}})",
           folderItemDeleted: "{{count}} item da pasta será excluído permanentemente",
           folderItemsDeleted: "{{count}} itens da pasta serão excluídos permanentemente",
+          unpushedSubmoduleCommit:
+            "{{count}} commit não enviado em um submódulo será excluído permanentemente",
+          unpushedSubmoduleCommits:
+            "{{count}} commits não enviados em submódulos serão excluídos permanentemente",
           checkFailed: "Não foi possível verificar este workspace: {{message}}",
           pluginWarning: "{{plugin}}: {{warning}}",
         },

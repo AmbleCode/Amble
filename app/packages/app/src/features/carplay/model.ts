@@ -38,6 +38,8 @@ export type CarPlaySetupIssue =
   | "turnFailed"
   | "generic";
 
+import type { CarPlayRoutine } from "./routines";
+
 export interface CarPlayHostInput {
   id: string;
   name: string;
@@ -144,6 +146,7 @@ export interface CarPlayBuildInput {
   jobs?: readonly CarPlayJob[];
   /** Saved prompts; the car lists their titles. */
   shortcuts?: readonly { id: string; title: string }[];
+  routines?: readonly CarPlayRoutine[];
   /** A call from the car is waiting for its computer to connect. */
   connecting?: boolean;
   voicePicker?: CarPlayVoicePicker | null;
@@ -163,6 +166,7 @@ export interface CarPlaySnapshot {
   voicePicker: CarPlayVoicePicker | null;
   jobs: CarPlayJob[];
   shortcuts: { id: string; title: string }[];
+  routines: CarPlayRoutine[];
   voice: {
     state: CarPlayVoiceState;
     muted: boolean;
@@ -481,6 +485,11 @@ export function buildCarPlaySnapshot(input: CarPlayBuildInput): CarPlaySnapshot 
     voicePicker: voicePickerFor(input, selectedBotId),
     jobs: (input.jobs ?? []).slice(0, CARPLAY_MAX_LIST_ITEMS),
     shortcuts: shortcutRows(input),
+    routines: (input.routines ?? [])
+      .slice(0, CARPLAY_MAX_LIST_ITEMS)
+      .map((row) =>
+        Object.assign({}, row, { title: cleanText(row.title), detail: cleanText(row.detail) }),
+      ),
     voice: {
       ...callProgress(input, voice.state),
       muted: input.voice.muted === true,

@@ -15,6 +15,7 @@ import type { InstalledPlugin } from "../types";
 import { buildPluginCommandCenterContributions } from "./contributions";
 
 import { entityRefs } from "../client-state/refs";
+import { emptyPluginContributions } from "../empty-contributions";
 const workspace: PluginWorkspaceSnapshot = {
   ref: entityRefs.workspace("host-1", "workspace-1"),
   hostId: "host-1",
@@ -81,6 +82,7 @@ type AgentCommandItem = Extract<PluginCommandCenterItemContribution, { context: 
 
 function plugin(onAgentSelect: AgentCommandItem["onSelect"]): InstalledPlugin {
   return {
+    ...emptyPluginContributions(),
     id: "review",
     serverId: "host-1",
     clientBundle: "bundle",
@@ -103,16 +105,7 @@ function plugin(onAgentSelect: AgentCommandItem["onSelect"]): InstalledPlugin {
     },
     queryClient: new QueryClient(),
     cleanup: () => {},
-    settingsScreens: [],
     surfaces: [{ id: "main", title: "Main", Component: () => null }],
-    sidebarViews: [],
-    sidebarItems: { header: [], footer: [] },
-    legacySidebarItems: [],
-    workspaceRowBadgeItems: [],
-    filePanels: [],
-    composerItems: [],
-    composerPillItems: [],
-    newWorkspaceItems: [],
     workspacePanels: [
       {
         id: "details",
@@ -124,7 +117,6 @@ function plugin(onAgentSelect: AgentCommandItem["onSelect"]): InstalledPlugin {
       },
     ],
     actions: [{ id: "open", title: "Open review", icon: "Scan", context: "workspace" }],
-    keybindings: [],
     commandCenterItems: [
       { id: "open-review", action: "open", keywords: ["inspect"] },
       {
@@ -149,14 +141,6 @@ function plugin(onAgentSelect: AgentCommandItem["onSelect"]): InstalledPlugin {
         onSelect: onAgentSelect,
       },
     ],
-    clientSlashCommands: [],
-    attachmentSources: [],
-    themes: [],
-    timelineTransformers: [],
-    timelineRenderers: [],
-    notificationOpenHandlers: [],
-    chatFooterItems: [],
-    changesMenuItems: [],
   };
 }
 

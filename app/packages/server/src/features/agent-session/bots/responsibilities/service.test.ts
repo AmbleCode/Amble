@@ -197,6 +197,17 @@ function fixture() {
     },
   };
 }
+test("a Bot reset finishes only that conversation's goals and keeps the records", async () => {
+  const f = fixture();
+  await f.service.execute(f.owner, f.create);
+  await expect(f.service.completeForAgents(f.owner, new Set(["someone-else"]))).resolves.toBe(0);
+  await expect(f.service.completeForAgents(f.owner, new Set([AGENT]))).resolves.toBe(1);
+  await expect(f.service.openForAgents(f.owner, new Set([AGENT]))).resolves.toEqual([]);
+  await expect(f.service.openForAgents(f.self, new Set([AGENT]))).rejects.toThrow(
+    "BOT_RESPONSIBILITY_DENIED",
+  );
+});
+
 test("due preflight defers without waiting for an owner pause holding the runtime lane", async () => {
   const f = fixture();
   const record = await f.save();

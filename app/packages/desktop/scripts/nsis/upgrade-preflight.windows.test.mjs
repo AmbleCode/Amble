@@ -90,7 +90,7 @@ public static class WindowFixture {
     );
     writeFileSync(
       probe,
-      `Add-Type -TypeDefinition @'\n${windowCloser}\n'@\n[LyreInstallerWindows]::HasDesktopWindows([uint32]$args[0])\n[LyreInstallerWindows]::CloseDesktopWindows([uint32]$args[0])\n`,
+      `Add-Type -TypeDefinition @'\n${windowCloser}\n'@\n[LyreInstallerWindows]::HasDesktopWindows([uint32]$args[0])\n[LyreInstallerWindows]::HasOpenDesktopWindows([uint32]$args[0])\n[LyreInstallerWindows]::CloseDesktopWindows([uint32]$args[0])\nStart-Sleep -Milliseconds 500\n[LyreInstallerWindows]::HasOpenDesktopWindows([uint32]$args[0])\n`,
     );
     const child = spawn(ps, ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", host], {
       windowsHide: true,
@@ -108,14 +108,14 @@ public static class WindowFixture {
         { encoding: "utf8", timeout: 10000, windowsHide: true },
       );
       assert.equal(wrong.status, 0, wrong.stderr);
-      assert.equal(wrong.stdout.trim().replaceAll("\r", ""), "False\n0");
+      assert.equal(wrong.stdout.trim().replaceAll("\r", ""), "False\nFalse\n0\nFalse");
       const right = spawnSync(
         ps,
         ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", probe, String(pid)],
         { encoding: "utf8", timeout: 10000, windowsHide: true },
       );
       assert.equal(right.status, 0, right.stderr);
-      assert.equal(right.stdout.trim().replaceAll("\r", ""), "True\n3");
+      assert.equal(right.stdout.trim().replaceAll("\r", ""), "True\nTrue\n3\nTrue");
       await new Promise((resolve) => setTimeout(resolve, 500));
       assert.deepEqual(readFileSync(closed, "utf8").trim().split(/\r?\n/).sort(), [
         "first",

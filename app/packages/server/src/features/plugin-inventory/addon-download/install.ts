@@ -33,6 +33,7 @@ const ADDON_REPOSITORIES: Readonly<Record<string, string>> = {
   "amble-organization": "https://github.com/AmbleCode/amble-organization",
   "research-marimo": "https://github.com/AmbleCode/amble-research-marimo",
   "amble-containers": "https://github.com/AmbleCode/amble-containers",
+  "amble-canvas": "https://github.com/AmbleCode/amble-openpencil",
 };
 const RELEASE_TAG = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/u;
 const PLUGIN_ID = /^[a-z0-9][a-z0-9-]{0,63}$/u;

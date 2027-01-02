@@ -34,6 +34,7 @@ export interface SegmentedControlOption<T extends string> {
 }
 
 export type SegmentedControlVariant = "track" | "pills" | "grouped";
+export type SegmentedControlFill = boolean | "content";
 
 interface SegmentedControlProps<T extends string> {
   options: SegmentedControlOption<T>[];
@@ -45,8 +46,12 @@ interface SegmentedControlProps<T extends string> {
   /** Let segments flow onto further lines instead of overflowing. */
   wrap?: boolean;
   hideLabels?: boolean;
-  /** Share the container's width equally between the segments, for a control that heads a surface. */
-  fill?: boolean;
+  /**
+   * Fill the container's width, for a control that heads a surface. `true` gives every segment an
+   * equal share. `"content"` shares only the room the labels leave, so a long label beside short
+   * ones stays whole on a narrow phone.
+   */
+  fill?: SegmentedControlFill;
   /**
    * Each segment takes presses across a full touch-target line centred on it, for a strip that
    * stands alone on a touch screen. The segments still draw at their size.
@@ -185,7 +190,7 @@ function SegmentItem<T extends string>({
   groupedSizeStyle: StyleProp<ViewStyle>;
   iconSize: number;
   hideLabels: boolean;
-  fill: boolean;
+  fill: SegmentedControlFill;
   hitSlop?: { top: number; bottom: number };
   segmentSizeStyle: StyleProp<ViewStyle>;
   labelSizeStyle: StyleProp<TextStyle>;
@@ -224,7 +229,8 @@ function SegmentItem<T extends string>({
       segmentSizeStyle,
       grouped && styles.groupedSegment,
       groupedSizeStyle,
-      fill && styles.segmentFill,
+      fill === true && styles.segmentFill,
+      fill === "content" && styles.segmentFillContent,
       isSelected && selectedStyle,
       Boolean(hovered) && !isSelected && styles.segmentHover,
       grouped && Boolean(hovered) && !isSelected && styles.groupedSegmentHover,
@@ -353,6 +359,14 @@ const styles = StyleSheet.create((theme) => {
       flexBasis: 0,
       flexShrink: 1,
       minWidth: 0,
+    },
+    segmentFillContent: {
+      flexGrow: 1,
+      flexBasis: "auto",
+      flexShrink: 1,
+      minWidth: 0,
+      // The least room beside a label; growing the segments adds the rest.
+      paddingHorizontal: theme.spacing[2],
     },
     segmentSelected: {
       backgroundColor: theme.colors.surfaceSegmentThumb,

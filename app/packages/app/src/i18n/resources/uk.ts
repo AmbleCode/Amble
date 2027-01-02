@@ -126,6 +126,7 @@ import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
+import { welcomeInstallResources } from "./welcome-install";
 import { botsActionsResources } from "./bots-actions";
 import { publicLinkResources } from "./public-links";
 import { credentialPoolResources } from "./credential-pool";
@@ -297,6 +298,7 @@ const ukBase = {
   botImport: botsHermesResources["uk"].import,
   scheduleRunOn: scheduleRunOnResources["uk"],
   setupWalkthrough: setupWalkthroughResources["uk"],
+  welcomeInstall: welcomeInstallResources["uk"],
   botsActions: botsActionsResources["uk"],
   // Amble: Ukrainian MCP Server text is not translated yet; it shows the English text until it is.
   hostedConnector: hostedConnector.uk,
@@ -1424,6 +1426,11 @@ const ukBase = {
       insertAndSend: "Вставити транскрипцію й надіслати",
       failed: "Помилка диктування: {{error}}",
       failedRetry: "Помилка диктування. Торкніться, щоб повторити.",
+      kept: "Запис збережено.",
+      saveRecording: "Зберегти запис",
+      microphoneBusy: "Мікрофон уже записує.",
+      notSaved: "Запис не збережено на цьому пристрої.",
+      muteOtherSound: "Вимикати інші звуки під час диктування",
       liveStarted: "Триває диктування. Слова з’являються в повідомленні в міру розпізнавання.",
       liveDone: "Диктування додало {{count}} слова.",
       liveDone_one: "Диктування додало {{count}} слово.",
