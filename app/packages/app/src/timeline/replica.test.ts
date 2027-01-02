@@ -1427,9 +1427,11 @@ describe("the turn footer changes together with its messages", () => {
   }
 
   it.each([
-    ["only the prompt cached", null, ["Done."]],
-    ["a partial reply cached", "Half", ["HalfDone."]],
-  ])("snapshot before messages, %s: running until messages land", async (_name, cached, final) => {
+    { name: "only the prompt cached", cached: null, reply: "Done.", replyFromSeq: 5 },
+    { name: "a partial reply cached", cached: "Half", reply: "HalfDone.", replyFromSeq: 4 },
+  ])("snapshot before messages, $name: running until messages land", async (scenario) => {
+    const { cached, reply, replyFromSeq } = scenario;
+    const final = [reply];
     const owner = createChat(cached);
     agentIsRunning();
     await connectAndCatchUp(owner);
@@ -1443,7 +1445,7 @@ describe("the turn footer changes together with its messages", () => {
     idleSnapshotArrives();
     expect(footer()).toBe("running");
 
-    owner.applyTimelineResponse(catchUpPage({ replyThroughSeq: 8, reply: "Done." }));
+    owner.applyTimelineResponse(catchUpPage({ replyThroughSeq: 8, reply, replyFromSeq }));
     recorder.stop();
 
     expect(footer()).toBe("settled");
