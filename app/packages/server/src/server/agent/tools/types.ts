@@ -34,11 +34,13 @@ export interface AmbleToolResult {
   isError?: boolean;
 }
 
+export type AmbleToolOutputSchema = z.ZodRawShape | z.ZodType<Record<string, unknown>>;
+
 export interface AmbleToolConfig {
   title?: string;
   description?: string;
   inputSchema?: z.ZodRawShape | z.ZodType;
-  outputSchema?: z.ZodRawShape;
+  outputSchema?: AmbleToolOutputSchema;
 }
 
 export interface PaseoToolDefinition extends AmbleToolConfig {

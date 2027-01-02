@@ -261,6 +261,27 @@ function isCodexAlreadyUnarchivedError(error: unknown, threadId: string): boolea
   return message === expected || message === `failed to unarchive thread: ${expected}`;
 }
 
+function isActiveCodexThreadStatus(response: unknown): boolean {
+  const status = toObjectRecord(toObjectRecord(toObjectRecord(response)?.thread)?.status);
+  return status?.type === "active";
+}
+
+function readActiveCodexTurnId(response: unknown): string | null {
+  const turns = toObjectRecord(toObjectRecord(response)?.thread)?.turns;
+  if (!Array.isArray(turns)) return null;
+  for (let i = turns.length - 1; i >= 0; i -= 1) {
+    const turn = toObjectRecord(turns[i]);
+    if (
+      (turn?.status === "inProgress" || turn?.status === "in_progress") &&
+      typeof turn.id === "string" &&
+      turn.id.length > 0
+    ) {
+      return turn.id;
+    }
+  }
+  return null;
+}
+
 const TURN_START_TIMEOUT_MS = 90 * 1000;
 const TURN_IDENTIFICATION_WAIT_MS = 2_000;
 // `turn/interrupt` ends a turn but leaves the shell commands it started running.
@@ -4209,6 +4230,7 @@ export class CodexAppServerAgentSession implements AgentSession {
   // events only to those connections, even when another one already loaded the thread.
   private attachedThreadId: string | null = null;
   private acceptedTurnId: string | null = null;
+  private foregroundSettlementCount = 0;
   private currentTurnId: string | null = null;
   private turnPromptOutcome: "unobserved" | "accepted" | { rejection: string } = "unobserved";
   private pendingForegroundTurnIdentification: {
@@ -5792,6 +5814,7 @@ export class CodexAppServerAgentSession implements AgentSession {
         params.modelProvider = provider;
         codexConfig.model_provider = provider;
       }
+      const settlements = this.foregroundSettlementCount;
       const response = await this.client.request(
         "thread/resume",
         params,
@@ -5804,6 +5827,12 @@ export class CodexAppServerAgentSession implements AgentSession {
       this.observeRuntimeThreadResponse(response, this.currentThreadId!);
       this.deferredMcpThreadResume = false;
       this.applyImportedThreadSettings(response);
+      await this.restoreActiveTurnFromResume(
+        this.client,
+        this.currentThreadId!,
+        response,
+        settlements,
+      );
     } catch (error) {
       const threadId = this.currentThreadId;
       if (origin)
@@ -6013,6 +6042,7 @@ export class CodexAppServerAgentSession implements AgentSession {
           originRevalidated = true;
           params.path = origin.path;
         }
+        const settlements = this.foregroundSettlementCount;
         const response = await this.client!.request(
           "thread/resume",
           params,
@@ -6025,6 +6055,7 @@ export class CodexAppServerAgentSession implements AgentSession {
         this.observeRuntimeThreadResponse(response, this.currentThreadId!);
         this.deferredMcpThreadResume = false;
         this.applyImportedThreadSettings(response);
+        await this.restoreActiveTurnFromResume(this.client!, threadId, response, settlements);
         this.logger.info({ threadId }, "Unarchived Codex thread to restore active Amble agent");
         return;
       } catch (resumeError) {
@@ -6358,6 +6389,52 @@ export class CodexAppServerAgentSession implements AgentSession {
     );
     const ids = Array.isArray(loaded?.data) ? loaded.data : [];
     return ids.includes(threadId) && this.attachedThreadId === threadId;
+  }
+
+  private async restoreActiveTurnFromResume(
+    client: CodexAppServerClient,
+    threadId: string,
+    resumeResponse: unknown,
+    settlements: number,
+  ): Promise<void> {
+    if (
+      this.closed ||
+      this.client !== client ||
+      this.currentTurnId !== null ||
+      this.activeForegroundTurnId !== null ||
+      this.pendingForegroundStart !== null
+    ) {
+      return;
+    }
+    let activeTurnId = readActiveCodexTurnId(resumeResponse);
+    if (!activeTurnId) {
+      if (!isActiveCodexThreadStatus(resumeResponse)) return;
+      let readResponse: unknown;
+      try {
+        readResponse = await client.request("thread/read", { threadId, includeTurns: true });
+      } catch (error) {
+        this.logger.debug(
+          { error, threadId },
+          "Failed to inspect active Codex thread turns after resume",
+        );
+        return;
+      }
+      if (
+        this.closed ||
+        this.client !== client ||
+        this.currentThreadId !== threadId ||
+        this.currentTurnId !== null ||
+        this.activeForegroundTurnId !== null ||
+        this.pendingForegroundStart !== null
+      ) {
+        return;
+      }
+      activeTurnId = readActiveCodexTurnId(readResponse);
+    }
+    if (!activeTurnId || settlements !== this.foregroundSettlementCount) return;
+    this.currentTurnId = activeTurnId;
+    this.activeForegroundTurnId = this.createTurnId();
+    this.emitEvent({ type: "turn_started", provider: CODEX_PROVIDER });
   }
 
   private rememberRestoredCollaborationMode(response: unknown): void {
@@ -10151,6 +10228,7 @@ export class CodexAppServerAgentSession implements AgentSession {
   }
 
   private clearForegroundTurnFields(): void {
+    this.foregroundSettlementCount++;
     this.activeForegroundTurnId = null;
     this.autonomousTurnId = null;
     this.pendingSubmissions = [];

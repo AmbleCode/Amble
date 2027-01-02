@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 export type PiThinkingLevel = "off" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max";
 
 export interface PiImageContent {
@@ -191,12 +192,15 @@ export type PiAgentSessionEvent =
       type: "tool_execution_start";
       toolCallId: string;
       toolName: string;
+      /** Set when another tool made this call. Pi never saves such calls as messages. */
+      parentToolCallId?: string;
       args: unknown;
     }
   | {
       type: "tool_execution_update";
       toolCallId: string;
       toolName: string;
+      parentToolCallId?: string;
       args?: unknown;
       partialResult: unknown;
     }
@@ -204,6 +208,7 @@ export type PiAgentSessionEvent =
       type: "tool_execution_end";
       toolCallId: string;
       toolName: string;
+      parentToolCallId?: string;
       result: unknown;
       isError?: boolean;
     }

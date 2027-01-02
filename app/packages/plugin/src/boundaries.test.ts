@@ -14,6 +14,7 @@ const entries = {
   "./server/provider": "server",
   "./server/usage": "server",
   "./server/acp": "server",
+  "./internal/session-search": "server",
   "./internal/lifecycle": "server",
   "./internal/process-backend": "server",
   "./internal/windows-command": "server",
