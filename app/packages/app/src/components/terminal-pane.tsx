@@ -10,7 +10,8 @@ import { resolveTerminalAppearance } from "@/features/workspaces/terminal-appear
 import * as Clipboard from "expo-clipboard";
 import { Text, View, type LayoutChangeEvent } from "react-native";
 import Animated, { runOnJS, useAnimatedReaction } from "react-native-reanimated";
-import { StyleSheet, useUnistyles } from "react-native-unistyles";
+import { StyleSheet, useUnistyles, withUnistyles } from "react-native-unistyles";
+import EllipsisIcon from "lucide-react-native/icons/ellipsis";
 import {
   DEFAULT_TERMINAL_INPUT_MODE_STATE,
   type TerminalInputModeState,
@@ -39,11 +40,11 @@ import {
 } from "@/terminal/runtime/terminal-key-dispatch";
 import {
   getTerminalVirtualKeyboardControlId,
-  resolveTerminalVirtualKeyboardRows,
+  resolveTerminalKeyBarRows,
   shouldShowTerminalVirtualKeyBar,
   shouldShowTerminalFloatingCopyAction,
   shouldShowTerminalPasteAction,
-  type TerminalVirtualKeyboardControl,
+  type TerminalKeyBarControl,
 } from "@/terminal/runtime/terminal-virtual-keyboard";
 import { encodeTerminalPaste, pasteTerminalClipboard } from "@/terminal/runtime/terminal-paste";
 import {
@@ -205,18 +206,52 @@ interface TerminalKeyButtonProps {
   keyValue: string;
   disabled: boolean;
   onSend: (key: string) => void;
+  /** Spoken name, where the drawn label is an abbreviation. */
+  name?: string;
+  /** Present on keys that repeat while held. */
+  onHoldKey?: (key: string) => () => void;
 }
 
-function TerminalKeyButton({ id, label, keyValue, disabled, onSend }: TerminalKeyButtonProps) {
+function TerminalKeyButton({
+  id,
+  label,
+  keyValue,
+  disabled,
+  onSend,
+  name,
+  onHoldKey,
+}: TerminalKeyButtonProps) {
   const handlePress = useCallback(() => onSend(keyValue), [onSend, keyValue]);
+  const handleHold = useMemo(
+    () => (onHoldKey ? () => onHoldKey(keyValue) : undefined),
+    [onHoldKey, keyValue],
+  );
   return (
     <VirtualKeyButton
       label={label}
-      accessibilityLabel={label}
+      accessibilityLabel={name ?? label}
+      onHold={handleHold}
       testID={`terminal-key-${id}`}
       disabled={disabled}
       onPress={handlePress}
     />
+  );
+}
+
+const ThemedMoreKeysIcon = withUnistyles(EllipsisIcon, (theme) => ({
+  color: theme.colors.foregroundMuted,
+}));
+
+function TerminalMoreKeysButton({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  return (
+    <VirtualKeyButton
+      accessibilityLabel="More keys"
+      testID="terminal-key-more"
+      selected={open}
+      onPress={onToggle}
+    >
+      <ThemedMoreKeysIcon size={16} />
+    </VirtualKeyButton>
   );
 }
 
@@ -306,9 +341,11 @@ export function TerminalPane({
     isCompact: isMobile,
   });
   const [keyBarWidth, setKeyBarWidth] = useState(0);
-  const virtualKeyboardRows = resolveTerminalVirtualKeyboardRows({
+  const [moreKeysOpen, setMoreKeysOpen] = useState(false);
+  const virtualKeyboardRows = resolveTerminalKeyBarRows({
     isCompact: isMobile,
     availableWidth: keyBarWidth,
+    moreOpen: moreKeysOpen,
   });
   const mobileView = usePanelStore(selectPresentedMobilePanel);
   const showMobileAgentList = usePanelStore((state) => state.showMobileAgentList);
@@ -1070,6 +1107,22 @@ export function TerminalPane({
     ],
   );
 
+  // A held key keeps the modifiers it started with, including a one-shot one.
+  const holdVirtualKey = useCallback(
+    (key: string) => {
+      const held = { key, ...modifiers, meta: false };
+      sendVirtualKey(key);
+      return () => sendTerminalKey(held);
+    },
+    [modifiers, sendTerminalKey, sendVirtualKey],
+  );
+
+  const toggleMoreKeys = useCallback(() => {
+    setMoreKeysOpen((open) => !open);
+    requestTerminalFocus();
+    requestTerminalReflow();
+  }, [requestTerminalFocus, requestTerminalReflow]);
+
   const containerStyle = useMemo(
     () => [styles.container, keyboardPaddingStyle],
     [keyboardPaddingStyle],
@@ -1097,7 +1150,7 @@ export function TerminalPane({
     hasSoftwareKeyboard,
   });
 
-  const renderVirtualKeyboardControl = (control: TerminalVirtualKeyboardControl) => {
+  const renderVirtualKeyboardControl = (control: TerminalKeyBarControl) => {
     const controlId = getTerminalVirtualKeyboardControlId(control);
     switch (control.type) {
       case "key":
@@ -1109,6 +1162,8 @@ export function TerminalPane({
             keyValue={control.button.key}
             disabled={!canType}
             onSend={sendVirtualKey}
+            name={"name" in control.button ? control.button.name : undefined}
+            onHoldKey={control.button.key.startsWith("Arrow") ? holdVirtualKey : undefined}
           />
         );
       case "modifier":
@@ -1139,6 +1194,10 @@ export function TerminalPane({
             hideLabel="Hide keyboard"
             testID="terminal-keyboard-toggle"
           />
+        );
+      case "more":
+        return (
+          <TerminalMoreKeysButton key={controlId} open={moreKeysOpen} onToggle={toggleMoreKeys} />
         );
     }
   };
