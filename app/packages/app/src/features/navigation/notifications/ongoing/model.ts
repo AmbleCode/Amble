@@ -80,3 +80,16 @@ export function buildOngoingChatsNotification(
   });
   return { title, body, count, data, signature };
 }
+
+/**
+ * Which running-chats notification Android gets. With Live status off, a phone has what it always
+ * had: the quiet notification, or nothing in an F-Droid build.
+ */
+export function ongoingChatsNotificationKind(input: {
+  liveStatusSupported: boolean;
+  liveStatus: boolean;
+  fdroid: boolean;
+}): "live" | "standard" | "none" {
+  if (input.liveStatusSupported && input.liveStatus) return "live";
+  return input.fdroid ? "none" : "standard";
+}

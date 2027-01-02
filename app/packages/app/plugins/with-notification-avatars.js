@@ -221,7 +221,7 @@ function applyAndroidReceiver(manifest) {
   receivers.push({
     $: { "android:name": ANDROID_RECEIVER, "android:enabled": "true", "android:exported": "false" },
     "intent-filter": [
-      { $: { "android:priority": "0" }, action: [{ $: { "android:name": NOTIFICATION_EVENT } }] },
+      { $: { "android:priority": "1" }, action: [{ $: { "android:name": NOTIFICATION_EVENT } }] },
     ],
   });
   application.receiver = receivers;

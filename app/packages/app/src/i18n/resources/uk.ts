@@ -59,6 +59,7 @@ import { messageReactionsResources } from "./message-reactions";
 import { phoneActionsResources } from "./phone-actions";
 import { computerControlResources } from "./computer-control";
 import { appBadgeResources } from "./app-badge";
+import { androidAlertsResources } from "./android-alerts";
 import { desktopBackgroundResources } from "./desktop-background";
 import { discordPresenceResources } from "./discord-presence";
 import { appBackgroundResources } from "./app-background";
@@ -8101,6 +8102,7 @@ const ukMerged = mergeResources(
       watchCompanion: watchCompanionResources.uk,
       voicePreview: voicePreviewResources.uk,
       appBadge: appBadgeResources.uk,
+      androidAlerts: androidAlertsResources.uk,
       desktopBackground: desktopBackgroundResources.uk,
       recoveredDatabase: recoveredDatabaseResources.uk,
       workspace: {

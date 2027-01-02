@@ -9,7 +9,7 @@ import android.content.Context
 import expo.modules.notifications.notifications.model.Notification
 import expo.modules.notifications.notifications.model.NotificationBehaviorRecord
 import expo.modules.notifications.service.NotificationsService
-import expo.modules.notifications.service.delegates.ExpoPresentationDelegate
+import net.lyrestudio.amble.backgroundalerts.AmbleAlertsPresentationDelegate
 import expo.modules.notifications.service.interfaces.PresentationDelegate
 
 class AmbleNotificationsService : NotificationsService() {
@@ -17,7 +17,7 @@ class AmbleNotificationsService : NotificationsService() {
     AmblePresentationDelegate(context)
 }
 
-class AmblePresentationDelegate(context: Context) : ExpoPresentationDelegate(context) {
+class AmblePresentationDelegate(context: Context) : AmbleAlertsPresentationDelegate(context) {
   override suspend fun createNotification(
     notification: Notification,
     notificationBehavior: NotificationBehaviorRecord?

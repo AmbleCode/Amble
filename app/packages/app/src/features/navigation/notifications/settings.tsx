@@ -26,6 +26,7 @@ import { useHostRuntimeConnectionStatuses, useHosts } from "@/runtime/host-runti
 import { useHostFeatureMap } from "@/runtime/host-features";
 import { hostDisplayName } from "@/types/host-connection";
 import { AppBadgeSettings } from "@/features/navigation/app-badge";
+import { AndroidAlertSettings } from "./background/settings";
 import { DesktopNotificationSoundPicker, WebNotificationSoundSection } from "./sound/picker";
 
 interface ModeOption {
@@ -227,6 +228,7 @@ export function NotificationSettings({ heading = true }: { heading?: boolean }) 
         </SettingsCard>
         <AppBadgeSettings />
       </SettingsSection>
+      <AndroidAlertSettings />
       <ActiveDeviceFirstSettings />
       {isDesktopApp ? (
         <SettingsSection

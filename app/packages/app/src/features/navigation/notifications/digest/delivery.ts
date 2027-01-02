@@ -163,7 +163,15 @@ export function flushCompletionDigest(): void {
     summaryCopy,
   );
   if (!summary) return;
-  void sendOsNotification({ title: summary.title, body: summary.body, data: summary.data });
+  const send = flushSender ?? sendOsNotification;
+  void send({ title: summary.title, body: summary.body, data: summary.data });
+}
+
+let flushSender: typeof sendOsNotification | null = null;
+
+/** Amble: Android's background connection shows summaries itself; `sendOsNotification` cannot. */
+export function setCompletionDigestSender(send: typeof sendOsNotification | null): void {
+  flushSender = send;
 }
 
 /** Drop queued completions without announcing them. Used when alerts go Off. */

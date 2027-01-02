@@ -25,6 +25,7 @@ const withWatchLaunch = require("./plugins/with-watch-launch");
 const withWearCompanion = require("./plugins/with-wear-companion");
 const withWidgets = require("./plugins/with-widgets");
 const withNotificationAvatars = require("./plugins/with-notification-avatars");
+const withBackgroundAlerts = require("./plugins/with-background-alerts");
 const withAndroidReleaseCompatibility = require("./plugins/with-android-release-compatibility");
 const withAndroidScroll = require("./modules/paseo-scroll/app.plugin");
 const withGoogleSignIn = require("./plugins/with-google-sign-in");
@@ -307,6 +308,8 @@ export default applyAmbleIdentity({
       withAndroidSplashWindowBackground,
       withAndroidTransparentNavigationBar,
       ...buildProfile.notificationPlugins,
+      // Keeps a push and a background-connection alert from both showing; needs expo-notifications.
+      ...(buildProfile.notificationPlugins.length > 0 ? [withBackgroundAlerts] : []),
       // Bot pictures on notifications (iOS extension + Android receiver); needs expo-notifications.
       ...(process.env.LYRE_NOTIFICATION_AVATARS === "1" &&
       buildProfile.notificationPlugins.length > 0
