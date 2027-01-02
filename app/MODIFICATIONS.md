@@ -313,6 +313,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/agent-message-gate.ts`
 - `packages/app/e2e/support/helpers/agent-profiles.ts`
 - `packages/app/e2e/support/helpers/agent-skills.ts`
+- `packages/app/e2e/support/helpers/agent-stream.ts`
 - `packages/app/e2e/support/helpers/agent-timeline-gate.ts`
 - `packages/app/e2e/support/helpers/app.ts`
 - `packages/app/e2e/support/helpers/archive-tab.ts`
@@ -353,6 +354,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/local-desktop-host.ts`
 - `packages/app/e2e/support/helpers/local-elixir-relay.ts`
 - `packages/app/e2e/support/helpers/markdown-file-panel-plugin.ts`
+- `packages/app/e2e/support/helpers/mock-agent.ts`
 - `packages/app/e2e/support/helpers/model-memory.ts`
 - `packages/app/e2e/support/helpers/new-workspace-launch.ts`
 - `packages/app/e2e/support/helpers/new-workspace.ts`
@@ -1917,10 +1919,13 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/test/agent-queue-daemon.ts`
 - `packages/app/src/test/seed-session.ts`
 - `packages/app/src/test/sync-host.ts`
+- `packages/app/src/timeline/fetch-agent-timeline-once.test.ts`
+- `packages/app/src/timeline/fetch-agent-timeline-once.ts`
 - `packages/app/src/timeline/replica.test.ts`
 - `packages/app/src/timeline/session-stream-reducers.test.ts`
 - `packages/app/src/timeline/session-stream-reducers.ts`
 - `packages/app/src/timeline/sync-status.tsx`
+- `packages/app/src/timeline/timeline-sync-plan.test.ts`
 - `packages/app/src/timeline/timeline-sync-plan.ts`
 - `packages/app/src/timeline/turn-liveness.test.ts`
 - `packages/app/src/timeline/turn-liveness.ts`
@@ -1980,6 +1985,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/utils/agent-directory-reconciliation.ts`
 - `packages/app/src/utils/agent-directory-sync.test.ts`
 - `packages/app/src/utils/agent-grouping.ts`
+- `packages/app/src/utils/agent-initialization.ts`
 - `packages/app/src/utils/agent-snapshots.ts`
 - `packages/app/src/utils/agent-working-directory-suggestions.ts`
 - `packages/app/src/utils/app-version.ts`

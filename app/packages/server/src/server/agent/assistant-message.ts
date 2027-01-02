@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { continuesAssistantReply } from "@getpaseo/protocol/timeline-turn";
 import type { AgentTimelineItem } from "./agent-sdk-types.js";
 import type { AgentTimelineRow } from "./agent-timeline-store-types.js";
 import { readsAsOneReplyWithFailure } from "../../features/agent-session/failed-reply/index.js";
@@ -6,13 +7,15 @@ import { readsAsOneReplyWithFailure } from "../../features/agent-session/failed-
 type MessageRow = Pick<AgentTimelineRow, "item" | "turnId">;
 type AssistantMessage = Extract<AgentTimelineItem, { type: "assistant_message" }>;
 
-/** A turn or message ID change starts a new reply, including in replayed history. */
+/** Applies to replayed history as well. */
 export function continuesAssistantMessage(previous: MessageRow, next: MessageRow): boolean {
   return (
     previous.item.type === "assistant_message" &&
     next.item.type === "assistant_message" &&
-    previous.turnId === next.turnId &&
-    (next.item.messageId === undefined || next.item.messageId === previous.item.messageId)
+    continuesAssistantReply(
+      { turnId: previous.turnId, messageId: previous.item.messageId },
+      { turnId: next.turnId, messageId: next.item.messageId },
+    )
   );
 }
 

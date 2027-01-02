@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import {
+  continuesAssistantReply,
   createProviderImageMessageId,
   isProviderImageMessageId,
   isTimelineTurnTrigger,
@@ -32,5 +33,24 @@ describe("provider image message IDs", () => {
     expect(createProviderImageMessageId("  ")).toBeUndefined();
     expect(isProviderImageMessageId("step-64")).toBe(false);
     expect(isProviderImageMessageId(undefined)).toBe(false);
+  });
+});
+
+describe("assistant reply boundaries", () => {
+  it.each([
+    ["the same message", "turn-1", "m1", true],
+    ["a chunk without a message ID", "turn-1", undefined, true],
+    ["another message", "turn-1", "m2", false],
+    ["the same message ID in another turn", "turn-2", "m1", false],
+    ["a chunk without IDs", undefined, undefined, false],
+  ])("after m1 of turn-1, %s", (_name, turnId, messageId, continues) => {
+    const previous = { turnId: "turn-1", messageId: "m1" };
+    expect(continuesAssistantReply(previous, { turnId, messageId })).toBe(continues);
+  });
+
+  it("a message ID starts a new reply after a chunk without one", () => {
+    expect(continuesAssistantReply({}, { messageId: "m1" })).toBe(false);
+    expect(continuesAssistantReply({}, {})).toBe(true);
+    expect(continuesAssistantReply({}, { turnId: "turn-1" })).toBe(false);
   });
 });

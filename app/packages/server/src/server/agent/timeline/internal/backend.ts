@@ -126,8 +126,14 @@ export type RetiredChildSelector = (
   children: readonly TimelineChild[],
 ) => readonly string[];
 
+export interface TimelineAppendedRow {
+  row: AgentTimelineRow;
+  /** Canonical stored row anchor (`timeline_rows.seq_start`) that absorbed `row`. */
+  seqStart: number;
+}
+
 export interface TimelineBackendAppendResult {
-  rows: AgentTimelineRow[];
+  committed: TimelineAppendedRow[];
   head: TimelineHead;
 }
 

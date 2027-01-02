@@ -4987,6 +4987,7 @@ export class Session {
       event: serializedEvent,
       timestamp: event.timestamp ?? new Date().toISOString(),
       ...(typeof event.seq === "number" ? { seq: event.seq } : {}),
+      ...(typeof event.seqStart === "number" ? { seqStart: event.seqStart } : {}),
       ...(typeof event.epoch === "string" ? { epoch: event.epoch } : {}),
     };
   }
@@ -12140,7 +12141,14 @@ export class Session {
       this.emitForSource(
         {
           type: "agent_stream",
-          payload: { agentId, event, timestamp: row.timestamp, seq: row.seq, epoch },
+          payload: {
+            agentId,
+            event,
+            timestamp: row.timestamp,
+            seq: row.seq,
+            seqStart: row.seqStart,
+            epoch,
+          },
         },
         source,
       );

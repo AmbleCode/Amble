@@ -63,6 +63,9 @@ import {
   type HostRuntimeControllerDeps,
   type HostRuntimeStorage,
 } from "./host-runtime";
+import { answerTimelineRead, createTestTimelineProjection } from "@/test/timeline-page";
+import { planTimelineTailFetch } from "@/timeline/timeline-sync-plan";
+import type { TimelineResponsePayload } from "@/timeline/viewed-timeline-sync";
 import { replicaPayloadBytes } from "./replica-cache/payload-bytes";
 import type { ReplicaRow, ReplicaRowSize, ReplicaRowStore } from "./replica-cache/row-store";
 
@@ -74,6 +77,8 @@ class FakeDaemonClient {
     return false;
   }
   relaySecurityFloor: "legacy" | "protected" | undefined = undefined;
+  public fetchAgentTimeline: DaemonClient["fetchAgentTimeline"] = () =>
+    Promise.reject(new Error("No timeline was expected to be read"));
   private state: ConnectionState = { status: "idle" };
   private listeners = new Set<(status: ConnectionState) => void>();
   private error: string | null = null;
@@ -5991,6 +5996,84 @@ describe("HostRuntimeStore", () => {
     expect(pairedHost?.label).toBe("Custom name");
 
     store.syncHosts([]);
+  });
+});
+
+describe("HostRuntimeStore reloading a chat", () => {
+  it("shows the host's rows, not the answer to a read sent before the reload", async () => {
+    // One route: the fake client is shared, so closing a spare route would close the live one.
+    const host = makeHost({ connections: makeHost().connections.slice(0, 1) });
+    const agentId = "agent-reloaded";
+    const client = new FakeDaemonClient();
+    const reads: ReturnType<typeof createDeferred<TimelineResponsePayload>>[] = [];
+    client.fetchAgentTimeline = () => {
+      const read = createDeferred<TimelineResponsePayload>();
+      reads.push(read);
+      return read.promise;
+    };
+    const page = (text: string): TimelineResponsePayload => {
+      const history = createTestTimelineProjection("claude");
+      const item = { type: "assistant_message" as const, text, messageId: "reply" };
+      history.append({ seq: 1, item, turnId: "turn", timestamp: "2026-12-27T10:00:00.000Z" });
+      const request = planTimelineTailFetch();
+      return answerTimelineRead({
+        history,
+        head: 1,
+        request,
+        limit: request.limit,
+        epoch: "epoch-1",
+        agentId,
+        agent: null,
+      });
+    };
+    const store = new HostRuntimeStore({
+      storage: createMemoryHostRuntimeStorage(),
+      deps: {
+        createClient: () => client as unknown as DaemonClient,
+        connectToDaemon: async () => {
+          client.setConnectionState({ status: "connected" });
+          return {
+            client: client as unknown as DaemonClient,
+            serverId: host.serverId,
+            hostname: null,
+          };
+        },
+        getClientId: async () => "cid_test_runtime",
+      },
+    });
+    onTestFinished(() => {
+      store.syncHosts([]);
+      useSessionStore.getState().clearSession(host.serverId);
+    });
+    store.syncHosts([host]);
+    await waitForHostOnline(store, host.serverId);
+    const owner = store.createViewedTimelineOwner(host.serverId, {
+      canCheckFreshness: () => false,
+      observe: () => ({ ready: new Promise(() => undefined), release: async () => undefined }),
+      fetchPage: () => new Promise(() => undefined),
+      fetchLatestTail: async () => undefined,
+      reportError: () => undefined,
+    });
+    onTestFinished(() => owner.dispose());
+    useSessionStore.getState().setViewedTimelineSync(host.serverId, owner);
+    owner.replaceVisibleAgentIds("test", [agentId]);
+    const shownText = () => {
+      const session = useSessionStore.getState().sessions[host.serverId];
+      return session?.agentStreamTail.get(agentId)?.map((item) => "text" in item && item.text);
+    };
+
+    const earlier = store.fetchAgentTimeline(host.serverId, agentId, planTimelineTailFetch());
+    const reload = store.replaceAgentTimeline(host.serverId, agentId);
+    expect(reads).toHaveLength(2);
+    reads[0].resolve(page("damaged"));
+    await earlier;
+    expect(shownText()).toEqual(["damaged"]);
+    reads[1].resolve(page("repaired"));
+    // The first page moved the chat on, so the app asks once more for a current one.
+    await expect.poll(() => reads).toHaveLength(3);
+    reads[2].resolve(page("repaired"));
+    await reload;
+    expect(shownText()).toEqual(["repaired"]);
   });
 });
 

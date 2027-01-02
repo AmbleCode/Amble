@@ -19,7 +19,6 @@ import {
   AdaptiveWorkspaceChrome,
   type WorkspaceCompactHeaderTabs,
 } from "./adaptive-workspace-chrome";
-import { planTimelineTailFetch } from "@/timeline/timeline-sync-plan";
 import { useHostFeature } from "@/runtime/host-features";
 import {
   AssistantFileLinkResolverProvider,
@@ -2500,17 +2499,7 @@ function WorkspaceScreenContent({
       toast.show(t("workspace.tabs.toasts.reloadingAgent"), { durationMs: null });
       try {
         const refreshed = await client.refreshAgent(agentId);
-        // Send the existing cursor: Reload agent keeps the history, so the server
-        // returns only the rows it added. When the history was imported again
-        // under a new epoch, the cursor reads as stale and the server resets.
-        const sessionState = useSessionStore.getState().sessions[normalizedServerId];
-        const currentCursor = sessionState?.agentTimelineCursor.get(agentId);
-        await getHostRuntimeStore().fetchAgentTimeline(normalizedServerId, agentId, {
-          ...planTimelineTailFetch(),
-          ...(currentCursor
-            ? { cursor: { epoch: currentCursor.epoch, seq: currentCursor.endSeq } }
-            : {}),
-        });
+        await getHostRuntimeStore().replaceAgentTimeline(normalizedServerId, agentId);
         if (refreshed.historyDiverged) {
           toast.show(t("workspace.tabs.toasts.reloadedAgentHistoryDiverged"), {
             variant: "warning",
