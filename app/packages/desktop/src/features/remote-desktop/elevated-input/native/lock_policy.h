@@ -26,12 +26,17 @@ inline bool mayDismissLockCurtain(Level level, uint8_t caps, SessionLock lock, b
 }
 
 // Before the first picture of a lock the password box is emptied with Escape, so what was
-// typed at the computer earlier is never pictured and cannot be revealed. The sign-in screen
-// is then left alone for a moment, so no picture is taken before Escape has taken effect.
+// typed at the computer earlier is never pictured and cannot be revealed. The same happens
+// when no picture has been taken for a while: a connected viewer that was paused has not
+// been watching. The sign-in screen is then left alone for a moment, so no picture is taken
+// before Escape has taken effect.
 enum class BeforePicture { Empty, Wait, Show };
 constexpr uint64_t kEmptyingMs = 1500;
-constexpr BeforePicture beforePicture(uint32_t emptiedLock, uint32_t lock, uint64_t sinceEmptiedMs) {
-  return emptiedLock != lock ? BeforePicture::Empty
+constexpr uint64_t kPausedMs = 10000;
+// `sincePictureMs` counts from the last picture, or from the Escape while none has followed it.
+constexpr BeforePicture beforePicture(uint32_t emptiedLock, uint32_t lock, uint64_t sinceEmptiedMs,
+                                      uint64_t sincePictureMs) {
+  return emptiedLock != lock || sincePictureMs >= kPausedMs ? BeforePicture::Empty
          : sinceEmptiedMs < kEmptyingMs ? BeforePicture::Wait
                                         : BeforePicture::Show;
 }

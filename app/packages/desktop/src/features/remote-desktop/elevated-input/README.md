@@ -282,9 +282,10 @@ For the security reviewer:
 - The pictures can show lock screen notifications. They can also show a password or PIN as text
   when the sign-in screen's eye button is used, and an approved device can click that button, so it
   can read what someone else typed at the computer. Amble changes no Windows setting. Before
-  the first picture of a lock the service presses Escape, which empties the box, so what was
-  typed earlier is not shown. What is typed at the computer while a device is watching can
-  still be read; pausing for the computer's own keyboard and mouse is planned for 0.2.11
+  the first picture of a lock, and again when no picture was taken for 10 seconds, the service
+  presses Escape, which empties the box, so what was typed
+  earlier is not shown. What is typed at the computer while a device is watching can still be
+  read; pausing for the computer's own keyboard and mouse is planned for 0.2.11
   (owner decision 2027-01-01).
 - The relay opens the pipe with Node, which does not limit impersonation, so a program that owns
   the pipe name while the service is not running and holds the impersonate privilege could act as

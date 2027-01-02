@@ -784,6 +784,7 @@ struct Injector {
   ULONGLONG curtainDismissed = 0;
   uint32_t emptiedLock = 0;
   ULONGLONG emptiedAt = 0;
+  ULONGLONG picturedAt = 0;
 
   Injector() {
     wchar_t dir[MAX_PATH] = {};
@@ -1027,17 +1028,19 @@ struct Injector {
       dismissCurtain(level, caps);
       return false;  // the next request finds the sign-in screen
     }
-    const BeforePicture before = beforePicture(emptiedLock, lock, GetTickCount64() - emptiedAt);
+    const ULONGLONG now = GetTickCount64();
+    const BeforePicture before = beforePicture(emptiedLock, lock, now - emptiedAt, now - picturedAt);
     if (before == BeforePicture::Empty) {
       INPUT press[2] = {keyInput(VK_ESCAPE, false, true), keyInput(VK_ESCAPE, false, false)};
       if (SendInput(2, press, sizeof(INPUT)) != 2) return false;
       emptiedLock = lock;
-      emptiedAt = GetTickCount64();
+      emptiedAt = picturedAt = GetTickCount64();
     }
     if (before != BeforePicture::Show) return false;
     if (!captureScreenJpeg(jpeg, width, height)) return false;
     // Unlocked or switched away while capturing: the picture is discarded, not sent.
     if (!attachInputDesktop() || !onLockScreen(level, caps)) { jpeg.clear(); return false; }
+    picturedAt = GetTickCount64();
     return true;
   }
 

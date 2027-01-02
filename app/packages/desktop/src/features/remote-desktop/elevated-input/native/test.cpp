@@ -810,11 +810,14 @@ int main(int argc, char** argv) {
     CHECK(!removeGrant(list, b) && list.entries.size() == 1);
     CHECK(removeGrant(list, a) && list.entries.empty());
     // No picture until the password box has been emptied for this lock, and had time to be.
-    CHECK(beforePicture(0, 1, 100000) == BeforePicture::Empty);
-    CHECK(beforePicture(1, 2, 100000) == BeforePicture::Empty);
-    CHECK(beforePicture(2, 2, 0) == BeforePicture::Wait);
-    CHECK(beforePicture(2, 2, kEmptyingMs - 1) == BeforePicture::Wait);
-    CHECK(beforePicture(2, 2, kEmptyingMs) == BeforePicture::Show);
+    CHECK(beforePicture(0, 1, 100000, 100000) == BeforePicture::Empty);
+    CHECK(beforePicture(1, 2, 100000, 0) == BeforePicture::Empty);
+    CHECK(beforePicture(2, 2, 0, 0) == BeforePicture::Wait);
+    CHECK(beforePicture(2, 2, kEmptyingMs - 1, kEmptyingMs - 1) == BeforePicture::Wait);
+    CHECK(beforePicture(2, 2, kEmptyingMs, kEmptyingMs) == BeforePicture::Show);
+    // A viewer that was paused gets an emptied box again.
+    CHECK(beforePicture(2, 2, 100000, kPausedMs - 1) == BeforePicture::Show);
+    CHECK(beforePicture(2, 2, 100000, kPausedMs) == BeforePicture::Empty);
   }
 
   if (argc == 2 && std::strcmp(argv[1], "--interop") == 0) return emitInterop();
