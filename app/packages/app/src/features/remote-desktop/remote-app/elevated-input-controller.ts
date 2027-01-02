@@ -359,14 +359,21 @@ export function createElevatedInputController(
     flushHeldToOrdinary();
     retryAt = now() + retryAfterMs;
     set({ phase: wasReady ? "ended" : "unavailable", reason });
-    // Nothing on a lock screen asks again by itself, so the controller does.
-    if (lockedNow) {
-      screenTimer = setTimeout(() => {
-        screenTimer = undefined;
-        retryAt = 0;
-        if (lockedNow && mayStart()) void start();
-      }, retryAfterMs);
-    }
+    askAgainWhileLocked();
+  };
+
+  /**
+   * Nothing on a lock screen asks again by itself, so the controller does, however the
+   * session ended. Called after `teardown`, which drops the timers of the old session.
+   */
+  const askAgainWhileLocked = () => {
+    if (!lockedNow) return;
+    if (screenTimer) clearTimeout(screenTimer);
+    screenTimer = setTimeout(() => {
+      screenTimer = undefined;
+      retryAt = 0;
+      if (lockedNow && mayStart()) void start();
+    }, retryAfterMs);
   };
 
   const onHostMessage = (message: ElevatedHostMessage) => {
@@ -389,6 +396,7 @@ export function createElevatedInputController(
       teardown(true);
       flushHeldToOrdinary();
       set({ phase: "ended", reason: "malformed" });
+      askAgainWhileLocked();
       return;
     }
     if (frame.type === "refused") sawRefusal = frame.code;
@@ -450,6 +458,7 @@ export function createElevatedInputController(
         if (mine !== generation) return;
         teardown(true);
         set({ phase: "ended", reason: "send-failed" });
+        askAgainWhileLocked();
       })
       .finally(() => {
         if (mine === generation) queued -= 1;
@@ -484,6 +493,7 @@ export function createElevatedInputController(
     if (unopened >= MAX_UNOPENED_FRAMES) {
       teardown(true);
       set({ phase: "ended", reason: "overload" });
+      askAgainWhileLocked();
       return;
     }
     unopened += 1;
@@ -514,6 +524,7 @@ export function createElevatedInputController(
       teardown(true);
       retryAt = now() + retryAfterMs;
       set({ phase: "ended", reason: "malformed" });
+      askAgainWhileLocked();
     }
   };
 
@@ -538,6 +549,7 @@ export function createElevatedInputController(
       flushHeldToOrdinary();
       retryAt = now() + retryAfterMs;
       set({ phase: "unavailable", reason: status });
+      if (!hostLacksElevated) askAgainWhileLocked();
       return;
     }
     set({ phase: "handshaking" });
@@ -576,6 +588,7 @@ export function createElevatedInputController(
       // A different service key than the pin is a hard failure: never retried, never re-pinned.
       retryAt = result.reason === "service-key-mismatch" ? Infinity : now() + retryAfterMs;
       set({ phase: "unavailable", reason: result.reason });
+      if (retryAt !== Infinity) askAgainWhileLocked();
       return;
     }
     if (result.session.level === "standard") {
@@ -677,6 +690,7 @@ export function createElevatedInputController(
     if (queued >= maxQueued) {
       teardown(true);
       set({ phase: "ended", reason: "overload" });
+      askAgainWhileLocked();
       return;
     }
     if (item?.down) {
@@ -799,6 +813,7 @@ export function createElevatedInputController(
         // Never reorder or silently drop sealed input: give up on this session.
         teardown(true);
         set({ phase: "ended", reason: "overload" });
+        askAgainWhileLocked();
         return false;
       }
       sealAndSend(session, generation, plaintext);

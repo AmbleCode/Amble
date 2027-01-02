@@ -154,6 +154,7 @@ async function rig(options: { capabilities?: DesktopPermissionCapability[]; pinn
     now: () => clock,
     screenIntervalMs: 10,
     screenTimeoutMs: 150,
+    retryAfterMs: 50,
     onScreen: (picture) => pictures.push(picture),
     onServiceLock: (unlocked) => serviceLock.push(unlocked),
     fallback: (events) => fallback.push(...events),
@@ -165,6 +166,9 @@ async function rig(options: { capabilities?: DesktopPermissionCapability[]; pinn
     serviceLock,
     fallback,
     opens: () => opens,
+    /** A picture frame that does not open. */
+    garble: () =>
+      reply({ type: "sealed-input", counter: sentToDevice + 1, sealed: new Uint8Array(40) }),
     silence: () => {
       answering = false;
     },
@@ -218,6 +222,15 @@ describe("the lock screen through the controller", () => {
     await wait(40);
     expect(f.opened.filter((event) => event.includes('"text"'))).toHaveLength(before);
     expect(f.fallback).toEqual([]);
+  });
+
+  test("a session the viewer ends itself is opened again while locked", async () => {
+    const f = await rig({ capabilities: ["lock-screen"] });
+    f.controller.setLocked(true);
+    await vi.waitFor(() => expect(f.pictures).toHaveLength(1), { timeout: 5000 });
+    f.garble();
+    await vi.waitFor(() => expect(f.opens()).toBe(2), { timeout: 5000 });
+    f.controller.stop();
   });
 
   test("without the capability nothing is asked for and typed text goes nowhere", async () => {
