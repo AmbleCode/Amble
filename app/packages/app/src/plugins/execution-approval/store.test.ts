@@ -526,7 +526,7 @@ describe("PluginExecutionApprovals bound to plugin code", () => {
     expect(await savedBy(approvals, storage)).toEqual({ "host-a": { alpha: "declined" } });
   });
 
-  it("asks about changed code and blocks the plugin if that prompt is dismissed", async () => {
+  it("leaves changed code unanswered when the prompts are dismissed", async () => {
     const storage = storageWith({ "host-a": { alpha: boundTo("hash-1") } });
     const approvals = await loadApprovals(storage);
 
@@ -538,8 +538,20 @@ describe("PluginExecutionApprovals bound to plugin code", () => {
     });
     approvals.dismissQueue();
     expect(await savedBy(approvals, storage)).toEqual({
-      "host-a": { alpha: "declined", beta: "declined" },
+      "host-a": { alpha: boundTo("hash-1"), beta: "declined" },
     });
+    expect(approvals.admitCode("host-a", "alpha", "hash-2")).toBe("changed");
+
+    // The host's catalog is reconciled again right after the dismissal.
+    approvals.reconcileHostPlugins("host-a", [code("alpha", "hash-2"), code("beta", "hash-3")]);
+    expect(approvals.getQueueState().current).toBeNull();
+
+    approvals.reconcileHostPlugins("host-a", [code("alpha", "hash-4")]);
+    expect(approvals.getQueueState().current).toMatchObject({ clientBundleHash: "hash-4" });
+
+    const restarted = await loadApprovals(storage);
+    restarted.reconcileHostPlugins("host-a", [code("alpha", "hash-2")]);
+    expect(restarted.getQueueState().current).toMatchObject({ reason: "changed" });
   });
 
   it("queues which code is being asked about and whether it is a first run", async () => {

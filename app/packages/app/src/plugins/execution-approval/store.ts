@@ -61,6 +61,8 @@ function pluginKey(serverId: string, pluginId: string): string {
 export class PluginExecutionApprovals {
   private readonly approvals = new Map<string, Map<string, StoredPluginExecutionApproval>>();
   private readonly queue: PluginExecutionApprovalRequest[] = [];
+  /** Changed code whose prompt was dismissed: the hash not to ask about again until restart. */
+  private readonly dismissedChanges = new Map<string, string>();
   private readonly listeners = new Set<() => void>();
   private queueState: PluginExecutionApprovalQueueState = IDLE_QUEUE_STATE;
   private nextRequestId = 1;
@@ -226,6 +228,11 @@ export class PluginExecutionApprovals {
         changed = this.prunePrompt(serverId, pluginId) || changed;
       } else {
         const reason = verdict === "changed" ? "changed" : "first_run";
+        const dismissed = this.dismissedChanges.get(pluginKey(serverId, pluginId));
+        if (reason === "changed" && dismissed === clientBundleHash) {
+          changed = this.prunePrompt(serverId, pluginId) || changed;
+          continue;
+        }
         changed = this.enqueuePrompt({ serverId, pluginId, reason, clientBundleHash }) || changed;
       }
     }
@@ -255,15 +262,21 @@ export class PluginExecutionApprovals {
   }
 
   /**
-   * Declines every remaining queued prompt and empties the queue so dismissing the
-   * modal or bottom sheet always closes cleanly on every platform.
+   * Empties the queue so dismissing the modal or bottom sheet always closes cleanly on every
+   * platform. First runs are declined. Changed code of an allowed plugin is left unanswered: it
+   * does not run, the earlier approval is kept, and it is asked about again after a restart.
    */
   dismissQueue(): void {
     if (this.queue.length === 0) return;
     const remaining = this.queue.splice(0);
     this.completedInBatch = 0;
     for (const item of remaining) {
-      this.recordApproval(item.serverId, item.pluginId, "declined");
+      if (item.reason === "changed") {
+        const key = pluginKey(item.serverId, item.pluginId);
+        this.dismissedChanges.set(key, item.clientBundleHash);
+      } else {
+        this.recordApproval(item.serverId, item.pluginId, "declined");
+      }
     }
     this.schedulePersist();
     this.publish();
