@@ -119,7 +119,12 @@ export async function readHandoffRows(
     const eligible = page.rows.filter((row) => HANDOFF_CONTEXT_KINDS.includes(row.item.type));
     // A reset page is the newest history again, not the page before the cursor.
     rows = page.reset ? eligible : [...eligible, ...rows];
-    if (rows.length > HANDOFF_TAIL_LIMIT || page.reset || !page.hasOlder || page.startSeq === null) {
+    if (
+      rows.length > HANDOFF_TAIL_LIMIT ||
+      page.reset ||
+      !page.hasOlder ||
+      page.startSeq === null
+    ) {
       return { rows, hasOlder: page.hasOlder };
     }
     cursor = { epoch: page.epoch, seq: page.startSeq };
