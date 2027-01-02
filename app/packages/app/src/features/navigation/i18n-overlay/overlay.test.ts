@@ -236,15 +236,15 @@ import { mergeResources } from "./merge";
 // Re-pinned after the payment press and submodule archive changes, compared key by key: the two
 // browserPressGuard.master texts changed and two unpushedSubmoduleCommit strings were added.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "b0905bd80af599a299d420373096b3e02597e0d72349e9fd86b09a0a7ad752eb",
-  en: "698a41236a505d093e666ea9c2035437c69af5d3dcf79dd038e87c1ec3a8382e",
-  es: "e8496da5f0f999d262817367f61fe8cc4f7d40bae6cae29b6062e75145c90a95",
-  fr: "e8c8d2ac605832cdb5ac373ba356fb6345f664560f13ffe79f4b6159e3daab3d",
-  ja: "cbebcfa84ffc572bf9f93eb5e50c7abe7a6c3fa31257fc0ded9a1edce7e08431",
-  ko: "c77665cc4872b6d7c2430e521516aa0fdc87dafd75f49bd9f32d7c90f2b707fb",
-  "pt-BR": "6aa1e7b2b0c469dda60873c11791acbc79c62d16a83b97afa22a20a9b5216a27",
-  ru: "74f01a7144f4d0d94b40ba2fb49a5cc4fd63bb6412dd207c0e8e3ab441552b28",
-  "zh-CN": "9c3345afd26ac7fcaeca54c556686a32b95cae95cfd33ca1a00e818352a05eaf",
+  ar: "283f582a476324bcf15bd6907cea39b61a1589a72e41c4b893c323b7137978a1",
+  en: "2a187b16cbbc0ddcfd4eaadf062abacb1e971237a910b22d9f3aa1f380623847",
+  es: "7c62e76f97ffc39b974b3273932e4adfa1645f0f95e26eb04707a9fe1af33ed9",
+  fr: "26808fa89f46da6367d8ac24060fd8418206f56ff79481a895b313cb47f8a62a",
+  ja: "caa21877cfeb0757ca404df5c99f32b77f9a2288a46c7cdfd679a1b43c9b29c6",
+  ko: "722430f82ac517d0cfa75c6e371bffcd290b722aec2db3f0b3b31ec80e5e6c7c",
+  "pt-BR": "ad8bb35192aab7cb890c9fcd27b940f45e7e645c714a00c7fc2344ab9e0f26a7",
+  ru: "2d8495b7aa7453de92fd0d27bb42a0c10702a829bf8bae70dcdd7266bdc8ee50",
+  "zh-CN": "c47de1e288fd164a44a826f3c73a92bcab2001f010ea5583ac136ff8a8a8e579",
   uk: "431487bad87f66dc27215c7ebbd8176ce1368a0c22f65ecfa36118a28b6e25dd",
 };
 
