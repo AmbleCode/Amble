@@ -1616,7 +1616,8 @@ int setup() {
   pause(L"Press Enter to continue, or close this window to change nothing. ");
   if (!std::cin) return 1;
   Storage storage;
-  if (!installService() || !prepareStorage(storage, true) || !setLockScreen(storage, true)) {
+  // Storage first: the service refuses to start while someone else's folder is in the way.
+  if (!prepareStorage(storage, true) || !installService() || !setLockScreen(storage, true)) {
     std::wcerr << L"Setup did not finish.\n";
     pause(L"Press Enter to close. ");
     return 1;
