@@ -469,8 +469,8 @@ e440fa49c0c1e50cd337a577ef8da54d499d10118f6041d31f4ddd56ef2044aa  app/packages/a
 f27a6c059533432432a2a9d94d913c2a5833d30f41737e7d6fa4e12124756dce  app/packages/app/src/agent-stream/initial-draw-distance.ts
 d43bac90a91cf119ae00e58c443b0814d9e9997e0492d0f62be0d941fe842f1a  app/packages/app/src/agent-stream/model-retention.test.ts
 18a09f9bd776a8fa9b9dbff37a315e880e18e5e668797c796139a124235a062d  app/packages/app/src/agent-stream/model.ts
-5129021da208b3f58e7662788e85850dd0a499cf5e1a6d08d14bcdecf0926d4d  app/packages/app/src/agent-stream/native-disclosure-hold.test.ts
-bc308698c70531e003914a3016378bed873ac467a64f2f238b4fda4be0ede920  app/packages/app/src/agent-stream/native-disclosure-hold.ts
+c79a281d359abe0c41989c46c739ef03fa928d76943f2b4495dc034a6f59be62  app/packages/app/src/agent-stream/native-disclosure-hold.test.ts
+0e6ceaf6e012acf3c95e738365f6b573679311f9e0bde267a8954400ccb4287e  app/packages/app/src/agent-stream/native-disclosure-hold.ts
 e1ba5907a3b8fbfa33bd737aed9517c69e59a3f5cae373873ee5071330e63e08  app/packages/app/src/agent-stream/native-end-pin.tsx
 d6badca83be35387b7e42a1e4e7cc75d75e0e6ba740e4d7bd0c6a3fa996176eb  app/packages/app/src/agent-stream/native-history-start-geometry.ts
 1a8a216b719e841b2eeccc6da1e2825d68a79975dfc85ddb1557d90e74208fb7  app/packages/app/src/agent-stream/native-scroll-animation.test.ts
