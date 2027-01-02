@@ -4485,8 +4485,8 @@ describe("processTimelineResponse", () => {
       },
     });
 
-    // Adjacent replies without message ids join into one row; no cached row survives.
-    expect(getAssistantTexts(result.tail)).toEqual(["m50m51m52m53m54"]);
+    // Each row of the page is its own row; no cached row survives.
+    expect(getAssistantTexts(result.tail)).toEqual(["m50", "m51", "m52", "m53", "m54"]);
     expect(getUserTexts(result.tail)).toEqual(["unsent prompt"]);
     expect(result.cursor).toEqual({ epoch: "epoch-1", startSeq: 50, endSeq: 54 });
     expect(result.older).toBe("available");

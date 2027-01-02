@@ -296,7 +296,8 @@ describe("viewed timeline persistence", () => {
         observe: () => ({ ready: Promise.resolve(), release: async () => undefined }),
         fetchPage: async (_agentId, request) => {
           fetches.push(request);
-          if (request.direction !== "after") {
+          // The chat is current until the rewind.
+          if (fetches.length === 1) {
             return { hasNewer: false, endCursor: null, outcome: "applied" };
           }
           // A cursor from the pre-rewind epoch makes the daemon reset to its current tail.
@@ -343,9 +344,9 @@ describe("viewed timeline persistence", () => {
         event: {
           type: "timeline",
           provider: "codex",
-          item: { type: "assistant_message", text: "new prompt reply" },
+          item: { type: "assistant_message", text: "after rewind" },
         } as AgentStreamEventPayload,
-        seq: 6,
+        seq: 2,
         epoch: "epoch-2",
         timestamp: new Date("2026-08-26T10:06:00.000Z"),
       });
@@ -519,7 +520,12 @@ describe("viewed timeline persistence", () => {
       .poll(() =>
         selectAgentTimelineState(useSessionStore.getState().sessions[SERVER_ID], AGENT_ID),
       )
-      .toEqual({ status: "painted", items: cachedTimeline().items, older: "available" });
+      .toEqual({
+        status: "painted",
+        items: cachedTimeline().items,
+        range: cachedTimeline().range,
+        older: "available",
+      });
     owner.dispose();
   });
 
@@ -616,7 +622,7 @@ describe("viewed timeline persistence", () => {
     owner.dispose();
   });
 
-  it("reopens painted live mutations without persisting authoritative coverage", async () => {
+  it("saves live rows that follow painted history with the range they extend", async () => {
     useSessionStore.getState().initializeSession(SERVER_ID, null);
     let durable: CachedTimeline | undefined = cachedTimeline();
     let pending: CachedTimeline | undefined;
@@ -646,7 +652,10 @@ describe("viewed timeline persistence", () => {
     });
     first.flushStreamAgent(AGENT_ID);
 
-    expect(pending).toMatchObject({ range: null, hasOlder: true });
+    expect(pending).toMatchObject({
+      range: { epoch: "epoch-1", startSeq: 1, endSeq: 5 },
+      hasOlder: true,
+    });
     expect(pending?.items.map((entry) => entry.id)).toEqual(["cached", expect.any(String)]);
     durable = pending;
     first.dispose();
@@ -717,7 +726,12 @@ describe("viewed timeline persistence", () => {
     expect(loadedEnd()).toEqual({ epoch: "epoch-1", endSeq: 4 });
     expect(
       selectAgentTimelineState(useSessionStore.getState().sessions[SERVER_ID], AGENT_ID),
-    ).toEqual({ status: "painted", items: cachedTimeline().items, older: "available" });
+    ).toEqual({
+      status: "painted",
+      items: cachedTimeline().items,
+      range: cachedTimeline().range,
+      older: "available",
+    });
     expect(useSessionStore.getState().sessions[SERVER_ID]?.agentStreamHead.get(AGENT_ID)).toEqual([
       item("live", "live", 5),
     ]);
@@ -1102,7 +1116,8 @@ describe("conversation rewind through the owner", () => {
       direction: "tail",
       window: { minSeq: 1, maxSeq: 4, nextSeq: 5 },
     });
-    expect(viewed()).toEqual(["C"]);
+    // C waits for the history it follows.
+    expect(viewed()).toEqual([]);
     expect(outcome).toBe("stale");
 
     owner.applyTimelineResponse({
@@ -1364,7 +1379,10 @@ describe("the turn footer changes together with its messages", () => {
   function catchUpPage(input: {
     replyThroughSeq: number | null;
     reply?: string;
+    /** Where the reply starts. The page carries it whole, including a part already cached. */
+    replyFromSeq?: number;
   }): TimelineResponsePayload {
+    const start = input.replyFromSeq ?? 5;
     const end = input.replyThroughSeq ?? 4;
     return {
       requestId: "catch-up",
@@ -1383,9 +1401,9 @@ describe("the turn footer changes together with its messages", () => {
               provider: "mock",
               item: { type: "assistant_message", text: input.reply },
               timestamp: "2026-08-26T10:00:02.000Z",
-              seqStart: 5,
+              seqStart: start,
               seqEnd: end,
-              sourceSeqRanges: [{ startSeq: 5, endSeq: end }],
+              sourceSeqRanges: [{ startSeq: start, endSeq: end }],
               collapsed: [],
             },
           ]
@@ -1487,7 +1505,9 @@ describe("the turn footer changes together with its messages", () => {
     owner.setConnected(false);
     owner.setConnected(true);
 
-    owner.applyTimelineResponse(catchUpPage({ replyThroughSeq: 8, reply: "Done." }));
+    owner.applyTimelineResponse(
+      catchUpPage({ replyThroughSeq: 8, reply: "HalfDone.", replyFromSeq: 4 }),
+    );
     expect(replies()).toEqual(["HalfDone."]);
     expect(footer()).toBe("running");
 
@@ -1780,7 +1800,9 @@ describe("the turn footer changes together with its messages", () => {
     expect(footer()).toBe("running");
 
     const recorder = recordCommits();
-    chat.owner.applyTimelineResponse(catchUpPage({ replyThroughSeq: 8, reply: "Done." }));
+    chat.owner.applyTimelineResponse(
+      catchUpPage({ replyThroughSeq: 8, reply: "HalfDone.", replyFromSeq: 4 }),
+    );
     recorder.stop();
 
     expect(footer()).toBe("settled");

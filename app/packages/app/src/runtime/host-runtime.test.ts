@@ -5995,7 +5995,8 @@ describe("HostRuntimeStore", () => {
 
 describe("HostRuntimeStore reloading a chat", () => {
   it("shows the host's rows, not the answer to a read sent before the reload", async () => {
-    const host = makeHost();
+    // One route: the fake client is shared, so closing a spare route would close the live one.
+    const host = makeHost({ connections: makeHost().connections.slice(0, 1) });
     const agentId = "agent-reloaded";
     const client = new FakeDaemonClient();
     const reads: ReturnType<typeof createDeferred<TimelineResponsePayload>>[] = [];
@@ -6062,6 +6063,9 @@ describe("HostRuntimeStore reloading a chat", () => {
     await earlier;
     expect(shownText()).toEqual(["damaged"]);
     reads[1].resolve(page("repaired"));
+    // The first page moved the chat on, so the app asks once more for a current one.
+    await expect.poll(() => reads).toHaveLength(3);
+    reads[2].resolve(page("repaired"));
     await reload;
     expect(shownText()).toEqual(["repaired"]);
   });
