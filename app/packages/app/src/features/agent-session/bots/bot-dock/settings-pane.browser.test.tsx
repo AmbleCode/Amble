@@ -1,4 +1,5 @@
-import React, { act } from "react";
+import React, { act, type ReactElement } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -118,7 +119,13 @@ const actions = {
 };
 const hostLabel = () => "Studio Mac";
 
-test("Bot settings shows a flat chat list and run frequency, not Backups or Activity", async () => {
+// The backup list reads the computer's providers, so the pane needs the app's query client.
+function withQueries(pane: ReactElement) {
+  const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return <QueryClientProvider client={queries}>{pane}</QueryClientProvider>;
+}
+
+test("Bot settings shows a flat chat list and run frequency, not Activity", async () => {
   client.scheduleList.mockResolvedValue({ schedules: [schedule], error: null });
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   await page.viewport(1200, 900);
@@ -128,22 +135,25 @@ test("Bot settings shows a flat chat list and run frequency, not Backups or Acti
   try {
     await act(async () =>
       root.render(
-        <ConnectedBotPaneSections
-          dot={dot}
-          data={data}
-          chat={current}
-          hostLabel={hostLabel}
-          actions={actions}
-          serverId="host"
-          agentId="agent-current"
-          active
-          compact={false}
-        />,
+        withQueries(
+          <ConnectedBotPaneSections
+            dot={dot}
+            data={data}
+            chat={current}
+            hostLabel={hostLabel}
+            actions={actions}
+            serverId="host"
+            agentId="agent-current"
+            active
+            compact={false}
+          />,
+        ),
       ),
     );
     await expect.element(page.getByTestId("bot-settings-chats")).toBeVisible();
     await expect.element(page.getByText("feat/cloud-environments", { exact: true })).toBeVisible();
     expect(page.getByTestId("bot-settings-schedules").query()).toBeNull();
+    // No session holds this chat's agent, so there is no backup list to show.
     expect(page.getByTestId("bot-settings-backups").query()).toBeNull();
     await expect
       .element(page.getByTestId("bot-settings-run-frequency-trigger"))
@@ -182,17 +192,19 @@ test("a check-in on the same chat does not turn Run frequency into Manage schedu
   try {
     await act(async () =>
       root.render(
-        <ConnectedBotPaneSections
-          dot={dot}
-          data={data}
-          chat={current}
-          hostLabel={hostLabel}
-          actions={actions}
-          serverId="host"
-          agentId="agent-current"
-          active
-          compact={false}
-        />,
+        withQueries(
+          <ConnectedBotPaneSections
+            dot={dot}
+            data={data}
+            chat={current}
+            hostLabel={hostLabel}
+            actions={actions}
+            serverId="host"
+            agentId="agent-current"
+            active
+            compact={false}
+          />,
+        ),
       ),
     );
     await expect

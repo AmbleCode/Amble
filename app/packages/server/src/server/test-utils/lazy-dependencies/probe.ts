@@ -92,7 +92,7 @@ await firstUse("claude", async () => {
   ]);
   return {
     command: commands.some((command) => command.name === "fake-command"),
-    models: discovery.models.map((model) => model.value),
+    models: discovery.map((model) => model.value),
   };
 });
 await claudeSession.close();

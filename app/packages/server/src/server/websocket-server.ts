@@ -3450,6 +3450,7 @@ export class VoiceAssistantWebSocketServer {
         admission.principalId,
         clientId,
         admission.authMethod ?? "paired",
+        this.sessionStanding(ws, admission),
       ),
       clientId,
       clientType,
@@ -3469,6 +3470,14 @@ export class VoiceAssistantWebSocketServer {
         : { ...base, lifecycle: "reconnectable", externalDisconnectCleanupTimeout: null };
     session.updateClientCapabilities(clientCapabilities, ws, appVersion);
     return connection;
+  }
+
+  /** What a session fixes from its first connection, so only a matching one may resume it. */
+  private sessionStanding(ws: WebSocketLike, admission: SessionAdmission): SessionStanding {
+    return {
+      isRemote: this.isRemoteAdmission(ws, admission),
+      viewerDesktop: admission.viewerDesktop === true,
+    };
   }
 
   /** Paired/external sockets are remote; only loopback and local IPC owner traffic is not. */
@@ -3864,6 +3873,7 @@ export class VoiceAssistantWebSocketServer {
       admitted.principalId,
       clientId,
       admitted.authMethod ?? "paired",
+      this.sessionStanding(ws, admitted),
     );
     const existing = pluginId ? undefined : this.externalSessionsByKey.get(sessionKey);
     if (existing) {
@@ -6599,16 +6609,22 @@ function applySessionPermissionCeiling(
   };
 }
 
+interface SessionStanding {
+  isRemote: boolean;
+  viewerDesktop: boolean;
+}
+
 function sessionConnectionKey(
   principalId: string,
   clientId: string,
   authMethod: SessionAuthMethod,
+  standing: SessionStanding,
 ): string {
   const scope =
     authMethod === "local_credential" || authMethod === "hub" || authMethod === "paired"
       ? authMethod
       : "remote";
-  return JSON.stringify([principalId, scope, clientId]);
+  return JSON.stringify([principalId, scope, clientId, standing.isRemote, standing.viewerDesktop]);
 }
 
 function toConnectionLogFields(identity: WebSocketConnectionIdentity): Record<string, string> {

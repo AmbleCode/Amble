@@ -750,4 +750,59 @@ export const ja: Readonly<Record<Source, string>> = {
   "Which questions are still unanswered?": "まだ回答のない質問は？",
   "What is overdue?": "期限を過ぎているものは？",
   "What do I owe people this week?": "今週、人に返すべきことは？",
+  "Meeting Recap": "会議のまとめ",
+  "Turns meeting notes into what was agreed, who owns each task and what is still open.":
+    "会議メモを、決まったこと、各タスクの担当者、未解決の点に整理します。",
+  "Give it the notes or transcript, or the page or thread that holds them.":
+    "メモや文字起こし、またはそれが載っているページやスレッドを渡してください。",
+  "Recap this meeting.": "この会議をまとめて。",
+  "What did we agree, and who owns it?": "何が決まって、誰が担当する？",
+  "Design Critic": "デザインレビュー",
+  "Finds where people might get stuck on a screen and checks whether the next design fixes it.":
+    "画面でユーザーがつまずきそうな箇所を見つけ、次の案で直ったかを確認します。",
+  "Give it a screenshot, a design file or a description, and what people should be able to do.":
+    "スクリーンショット、デザインファイル、または説明と、ユーザーにできてほしいことを伝えてください。",
+  "Where would someone get stuck on this screen?": "この画面で人がつまずくのはどこ？",
+  "Did this version fix the problems?": "この版で問題は直った？",
+  "Product QA": "製品QA",
+  "Walks through a task on your test site and shows where it breaks, with steps to repeat it.":
+    "テストサイトで操作を順にたどり、壊れる箇所を再現手順つきで示します。",
+  "Give it a test site link and a browser. Use a test account, never a real one.":
+    "テストサイトのリンクとブラウザーを渡してください。本物ではなくテスト用アカウントを使ってください。",
+  "Try signing up on the test site and tell me what breaks.":
+    "テストサイトで登録を試して、壊れる所を教えて。",
+  "Run the saved checkout again and compare.": "保存した購入手順をもう一度実行して比べて。",
+  "Pull Request Watch": "プルリクエストの見守り",
+  "Finds the pull requests that need you and explains why a check failed.":
+    "あなたの対応が必要なプルリクエストを見つけ、チェックが失敗した理由を説明します。",
+  "Give it a repository: connect GitHub, or point it at the folder or a link.":
+    "リポジトリを指定してください。GitHubを接続するか、フォルダーかリンクを示します。",
+  "Which pull requests need me today?": "今日、対応が必要なプルリクエストは？",
+  "Why did the check fail on this one?": "これのチェックが失敗したのはなぜ？",
+  "Daily Newspaper": "デイリー新聞",
+  "A short, sourced edition of the news you care about.":
+    "関心のあるニュースを、出典つきの短い紙面にします。",
+  "Tell it your topics. Web access helps.":
+    "関心のある話題を伝えてください。ウェブにアクセスできると役立ちます。",
+  "Make today's edition.": "今日の版を作って。",
+  "More local news, please.": "地元のニュースをもっと増やして。",
+  "Decision Coach": "意思決定コーチ",
+  "Helps you weigh a choice and try a small experiment before you commit.":
+    "選択肢を比べ、決める前に小さな実験をする手助けをします。",
+  "Tell it the choice you face.": "迷っている選択を伝えてください。",
+  "Help me decide between these two options.": "この2つの案のどちらにするか手伝って。",
+  "What could I try before committing?": "決める前に何を試せる？",
+  "Study Coach": "学習コーチ",
+  "Teaches one idea at a time, with practice at your pace.":
+    "一度に一つずつ、自分のペースの練習を交えて教えます。",
+  "Tell it what you want to learn.": "学びたいことを伝えてください。",
+  "Quiz me on this topic.": "このテーマでクイズを出して。",
+  "Show me an example first.": "まず例を見せて。",
+  "Refund Tracker": "返金トラッカー",
+  "Tracks returns and refunds, their deadlines and the next follow-up.":
+    "返品と返金、その期限、次の問い合わせを管理します。",
+  "Tell it about the purchase. Cover payment details and addresses on anything you share.":
+    "購入内容を伝えてください。共有するものでは支払い情報と住所を隠してください。",
+  "Where does my return stand?": "返品はどうなっている？",
+  "Draft a follow-up about my refund.": "返金についての問い合わせ文を下書きして。",
 };

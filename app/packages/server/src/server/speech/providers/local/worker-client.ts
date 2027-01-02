@@ -698,7 +698,7 @@ export class LocalSpeechWorkerClient {
     }
     this.intentionalWorkerCloses.add(worker);
     try {
-      worker.disconnect();
+      if (worker.connected) worker.disconnect();
     } catch {
       // ignore
     }
