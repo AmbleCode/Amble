@@ -3731,6 +3731,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/test-utils/isolated-paseo-home.ts`
 - `packages/server/src/test-utils/vitest-setup.ts`
 - `packages/server/src/utils/build-metadata-prompt.ts`
+- `packages/server/src/utils/change-request-checkout.ts`
 - `packages/server/src/utils/checkout-git-batching.test.ts`
 - `packages/server/src/utils/checkout-git-identity.test.ts`
 - `packages/server/src/utils/checkout-git-ref-derived.test.ts`
