@@ -233,7 +233,7 @@ bool parseInputEvent(const uint8_t* data, size_t size, InputEvent& out) {
       Value keyValue;
       if (!parseString(r, keyValue) || keyValue.text.empty() && !keyValue.units.empty()) return false;
       static const char* allowed[] = {"kind", "key", "code", "down", "vk", "sessionId", "action",
-                                      "x", "y", "button", "normalized", "dx", "dy", "text", "units"};
+                                      "x", "y", "button", "normalized", "dx", "dy", "text", "units", "lock"};
       bool known = false;
       for (const char* name : allowed) if (keyValue.text == name) known = true;
       if (!known || fields.count(keyValue.text) || fields.size() >= 16) return false;
@@ -275,11 +275,18 @@ bool parseInputEvent(const uint8_t* data, size_t size, InputEvent& out) {
   auto units = fields.find("units");
   if (units != fields.end() && units->second.type != Type::NumberArray) return false;
 
-  if (kind->text == "sas") {
-    // Exactly {"kind":"sas"}: any other field, even an ignored one, is rejected.
+  if (kind->text == "sas" || kind->text == "screen") {
+    // Exactly {"kind":...}: any other field, even an ignored one, is rejected.
     if (fields.size() != 1) return false;
-    out.kind = EventKind::Sas;
+    out.kind = kind->text == "sas" ? EventKind::Sas : EventKind::Screen;
     return true;
+  }
+  const Value* lock;
+  if (!num("lock", lock)) return false;
+  if (lock) {
+    int32_t instance;
+    if (!whole(lock->number, 1, 0x7fffffff, instance) || instance != lock->number) return false;
+    out.lock = static_cast<uint32_t>(instance);
   }
   if (kind->text == "key") {
     if (x || y || action || button || normalized || dx || dy || text) return false;
@@ -356,10 +363,11 @@ int32_t get32(const uint8_t* p) {
 }
 }  // namespace
 
-std::vector<uint8_t> encodeWorkerMessage(uint8_t level, const InputEvent& e) {
+std::vector<uint8_t> encodeWorkerMessage(uint8_t level, uint8_t caps, const InputEvent& e) {
   if (e.kind == EventKind::Sas) return {};  // the worker is never told about it
   std::vector<uint8_t> body;
   body.push_back(level);
+  body.push_back(caps);
   body.push_back(static_cast<uint8_t>(e.kind));
   body.push_back(e.down ? 1 : 0);
   body.push_back(e.extended ? 1 : 0);
@@ -367,6 +375,7 @@ std::vector<uint8_t> encodeWorkerMessage(uint8_t level, const InputEvent& e) {
   body.push_back(e.normalized ? 1 : 0);
   put16(body, e.vk);
   put32(body, e.x); put32(body, e.y); put32(body, e.dx); put32(body, e.dy);
+  put32(body, static_cast<int32_t>(e.lock));
   put16(body, static_cast<uint32_t>(e.text.size()));
   for (uint16_t u : e.text) put16(body, u);
   std::vector<uint8_t> out;
@@ -375,11 +384,15 @@ std::vector<uint8_t> encodeWorkerMessage(uint8_t level, const InputEvent& e) {
   return out;
 }
 
-bool decodeWorkerBody(const uint8_t* d, size_t size, uint8_t& level, InputEvent& e) {
+bool decodeWorkerBody(const uint8_t* d, size_t size, uint8_t& level, uint8_t& caps, InputEvent& e) {
   e = InputEvent{};
-  if (!d || size < 26 || size > kMaxWorkerBody) return false;
+  if (!d || size < 31 || size > kMaxWorkerBody) return false;
   level = d[0];
-  if (level > 3 || d[1] > static_cast<uint8_t>(EventKind::Text) || d[2] > 1 || d[3] > 1 || d[4] > 2 || d[5] > 1)
+  caps = d[1];
+  d += 1;  // the offsets below are those of the fields after level and capabilities
+  --size;
+  if (level > 3 || d[1] > static_cast<uint8_t>(EventKind::Screen) ||
+      d[1] == static_cast<uint8_t>(EventKind::Sas) || d[2] > 1 || d[3] > 1 || d[4] > 2 || d[5] > 1)
     return false;
   e.kind = static_cast<EventKind>(d[1]);
   e.down = d[2] != 0;
@@ -388,10 +401,11 @@ bool decodeWorkerBody(const uint8_t* d, size_t size, uint8_t& level, InputEvent&
   e.normalized = d[5] != 0;
   e.vk = static_cast<uint16_t>(d[6] | d[7] << 8);
   e.x = get32(d + 8); e.y = get32(d + 12); e.dx = get32(d + 16); e.dy = get32(d + 20);
-  const size_t count = static_cast<size_t>(d[24] | d[25] << 8);
-  if (size != 26 + 2 * count || count > kMaxTextUnits) return false;
+  e.lock = static_cast<uint32_t>(get32(d + 24));
+  const size_t count = static_cast<size_t>(d[28] | d[29] << 8);
+  if (size != 30 + 2 * count || count > kMaxTextUnits) return false;
   if ((e.kind == EventKind::Text) != (count > 0)) return false;
-  for (size_t i = 0; i < count; ++i) e.text.push_back(static_cast<uint16_t>(d[26 + 2 * i] | d[27 + 2 * i] << 8));
+  for (size_t i = 0; i < count; ++i) e.text.push_back(static_cast<uint16_t>(d[30 + 2 * i] | d[31 + 2 * i] << 8));
   if (e.kind == EventKind::Key && (e.vk == 0 || e.vk > 254)) return false;
   if (e.kind == EventKind::Wheel &&
       (e.dx < -kMaxWheelNotches || e.dx > kMaxWheelNotches || e.dy < -kMaxWheelNotches || e.dy > kMaxWheelNotches))

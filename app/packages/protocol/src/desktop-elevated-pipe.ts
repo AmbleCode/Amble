@@ -15,6 +15,8 @@
  *   7 ENROLL_PENDING serviceKey65 (service to device only; the answer to an
  *                    unknown device: its request is recorded, nothing is signed
  *                    or derived, and the connection then closes)
+ *   8 FORGET         deviceKey65 (host to service: the pairing was removed, so its
+ *                    grant is dropped; the connection then closes)
  */
 import {
   DESKTOP_PERMISSION_CAPABILITIES,
@@ -43,6 +45,7 @@ export const ELEVATED_FRAME_TYPE = {
   refused: 5,
   sealedInput: 6,
   enrollPending: 7,
+  forget: 8,
 } as const;
 
 export const ELEVATED_REFUSALS = [
@@ -72,7 +75,8 @@ export type ElevatedPipeFrame =
     }
   | { type: "refused"; code: ElevatedRefusal }
   | { type: "sealed-input"; counter: number; sealed: Uint8Array }
-  | { type: "enroll-pending"; serviceKey: Uint8Array };
+  | { type: "enroll-pending"; serviceKey: Uint8Array }
+  | { type: "forget"; deviceKey: Uint8Array };
 
 export type ElevatedPipeErrorCode = "oversize" | "empty" | "unknown-type" | "malformed";
 
@@ -83,7 +87,7 @@ export class ElevatedPipeError extends Error {
   }
 }
 
-const isType = (value: number): boolean => value >= 1 && value <= 7;
+const isType = (value: number): boolean => value >= 1 && value <= 8;
 
 /** The payload sizes a type may have, checked before the payload is allocated. */
 function payloadAllowed(type: number, length: number): boolean {
@@ -99,6 +103,7 @@ function payloadAllowed(type: number, length: number): boolean {
     case ELEVATED_FRAME_TYPE.refused:
       return length === 1;
     case ELEVATED_FRAME_TYPE.enrollPending:
+    case ELEVATED_FRAME_TYPE.forget:
       return length === POINT;
     case ELEVATED_FRAME_TYPE.sealedInput:
       // At least one plaintext byte, as the native service requires (counter + tag + 1).
@@ -157,6 +162,8 @@ function parse(type: number, payload: Uint8Array): ElevatedPipeFrame {
     case ELEVATED_FRAME_TYPE.enrollPending:
       if (payload[0] !== 4) throw new ElevatedPipeError("malformed");
       return { type: "enroll-pending", serviceKey: payload.slice() };
+    case ELEVATED_FRAME_TYPE.forget:
+      return { type: "forget", deviceKey: payload.slice() };
     default: {
       const view = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
       const counter = view.getBigUint64(0);
@@ -239,6 +246,8 @@ export function encodeElevatedPipeFrame(frame: ElevatedPipeFrame): Uint8Array {
         ELEVATED_FRAME_TYPE.enrollPending,
         fixed(frame.serviceKey, POINT),
       );
+    case "forget":
+      return encodeRawElevatedPipeFrame(ELEVATED_FRAME_TYPE.forget, fixed(frame.deviceKey, POINT));
     case "sealed-input": {
       if (
         !Number.isSafeInteger(frame.counter) ||

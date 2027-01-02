@@ -2468,6 +2468,12 @@ export const zhCN: TranslationResources = {
       relayLabel: "中继",
       connect: "连接",
       savedHostLabel: "已保存的主机",
+      replaceLogin: {
+        title: "要替换已保存的访问权限吗？",
+        description:
+          "此链接带有它自己对“{{label}}”的访问权限。使用它会替换此设备上保存的访问权限，您可能会失去现有的权限。",
+        replace: "替换访问权限",
+      },
       keyChanged: {
         title: "主机身份已更改",
         description:

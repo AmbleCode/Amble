@@ -2549,6 +2549,12 @@ export const fr: TranslationResources = {
       relayLabel: "Relais",
       connect: "Se connecter",
       savedHostLabel: "Hôte enregistré",
+      replaceLogin: {
+        title: "Remplacer l’accès enregistré ?",
+        description:
+          "Ce lien apporte son propre accès à « {{label}} ». L’utiliser remplace l’accès enregistré sur cet appareil, et vous pourriez perdre celui que vous avez.",
+        replace: "Remplacer l’accès",
+      },
       keyChanged: {
         title: "L’identité de l’hôte a changé",
         description:

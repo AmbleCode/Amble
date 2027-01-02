@@ -54,7 +54,7 @@ describe("remote desktop permission levels", () => {
   });
 
   test("secure attention is a capability, not a level, and never rides on standard", () => {
-    expect(DESKTOP_PERMISSION_CAPABILITIES).toEqual(["secure-attention"]);
+    expect(DESKTOP_PERMISSION_CAPABILITIES).toEqual(["secure-attention", "lock-screen"]);
     expect(
       elevatedCapabilityAllowed("security-prompts", ["secure-attention"], "secure-attention"),
     ).toBe(true);

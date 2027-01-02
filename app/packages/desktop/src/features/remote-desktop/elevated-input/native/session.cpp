@@ -28,6 +28,20 @@ bool Session::lookup(Level& level, uint8_t& caps) const {
   return true;
 }
 
+bool Session::sealToDevice(const Bytes& plaintext, Bytes& frame) {
+  if (state_ != State::Ready || plaintext.empty() || plaintext.size() > kMaxPlaintext || sentCounter_ >= kMaxCounter)
+    return false;
+  const uint64_t counter = sentCounter_ + 1;
+  Bytes sealed;
+  if (!seal(sessionKey_, Direction::ToDevice, counter, plaintext, sealed)) return false;
+  sentCounter_ = counter;
+  Bytes body;
+  for (int shift = 56; shift >= 0; shift -= 8) body.push_back(static_cast<uint8_t>(counter >> shift));
+  body.insert(body.end(), sealed.begin(), sealed.end());
+  frame = encodeFrame(kSealedInput, body);
+  return true;
+}
+
 Session::Result Session::refuse(RefusalCode code) {
   Result r;
   r.replies.push_back(encodeFrame(kRefused, Bytes{static_cast<uint8_t>(code)}));

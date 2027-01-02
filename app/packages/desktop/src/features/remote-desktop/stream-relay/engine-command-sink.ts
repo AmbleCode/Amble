@@ -35,6 +35,7 @@ export class EngineCommandSinkAdapter implements EngineCommandSink {
   open(input: StreamEngineOpenRequest): Promise<StreamSessionOpenResult> {
     const outcome = this.engine.openSession({
       deviceId: BRIDGE_DEVICE_ID,
+      ...(input.principalId ? { principalId: input.principalId } : {}),
       paired: true,
       sourceId: input.sourceId,
       grant: input.grant,
@@ -65,6 +66,10 @@ export class EngineCommandSinkAdapter implements EngineCommandSink {
     const localSessionId = this.localSessionIds.get(sessionId);
     if (localSessionId === undefined) return false;
     return this.engine.getSession(localSessionId)?.grant === "control";
+  }
+
+  forgetDevice(deviceId: string): void {
+    this.engine.forgetDevice(deviceId);
   }
 
   stop(sessionId: string): void {

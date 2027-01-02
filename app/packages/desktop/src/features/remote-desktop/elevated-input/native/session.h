@@ -49,6 +49,14 @@ class Session {
   // Largest frame length the next frame may declare. Used before any buffer is sized.
   uint32_t nextLimit() const;
   Result onFrame(uint8_t type, const Bytes& payload);
+  // One sealed frame for the viewing device, already framed. False before READY. Counters
+  // for this direction are separate, only go up, and use their own nonce space.
+  bool sealToDevice(const Bytes& plaintext, Bytes& frame);
+
+  // The device's level and capabilities as saved now; false unless READY and still granted.
+  bool currentGrant(Level& level, uint8_t& caps) const {
+    return state_ == State::Ready && lookup(level, caps);
+  }
 
   bool ready() const { return state_ == State::Ready; }
   Level level() const { return level_; }
@@ -65,6 +73,7 @@ class Session {
   KeyPair serviceEphemeral_;
   Bytes sessionKey_;
   uint64_t lastCounter_ = 0;
+  uint64_t sentCounter_ = 0;
   Level level_ = Level::Standard;
   bool holdsSlot_ = false;
 };

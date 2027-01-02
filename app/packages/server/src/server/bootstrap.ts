@@ -160,6 +160,7 @@ import {
   StreamControlPlane,
   StreamEngineRegistry,
   StreamGrants,
+  createPendingForgetStore,
   createStreamRelayAdmission,
   syncAppOnlyStreamGrants,
   syncPairedDeviceViewGrants,
@@ -1710,7 +1711,7 @@ async function assembleAmbleDaemon({
   // Host-owned locked-host remote-session opt-in. Observation is reported by the
   // host desktop (powerMonitor) over a local-owner session; the daemon does not
   // read the OS lock itself. Default OFF; stale observations read as not locked.
-  const lockedHost = createBootstrapLockedHost(daemonConfigStore);
+  const lockedHost = await createBootstrapLockedHost(daemonConfigStore);
   // Remote-desktop owners are created once the preview host exists (they share its pairing
   // authority); the revocation and locked-host callbacks below read the live values.
   let streamRelayHost: PrivateStreamRelayHost | undefined;
@@ -4546,6 +4547,7 @@ async function assembleAmbleDaemon({
     assertAutomationAllowed: (workspaceId) =>
       assertWorkspaceAutomationAllowedForWorkspace(workspaceRegistry, workspaceId),
     getGlobalServicePorts: () => daemonConfigStore.readServicePorts(),
+    lifecycle: pluginRuntime,
   });
   // The owner-LAN direct preview listener is the first candidate in the owner offer.
   let lanPreviewDirect: Awaited<ReturnType<typeof startDirectPreviewListener>> | undefined;
@@ -4770,7 +4772,9 @@ async function assembleAmbleDaemon({
   // local owner session; the local owner is granted control of each configured stream app and
   // paired owners likewise, while project-scoped developers receive view.
   const streamGrants = new StreamGrants();
-  const streamEngineRegistry = new StreamEngineRegistry();
+  const streamEngineRegistry = new StreamEngineRegistry(
+    await createPendingForgetStore(path.join(config.paseoHome, "stream-forget-devices.json")),
+  );
   // `streamRemoteApp` and the remote-desktop add-on in `server_info` follow the engine, which
   // registers after clients connect; without this they stay stale until the next reconnect.
   streamEngineRegistry.onChange(() => wsServer?.refreshServerInfo());
@@ -5086,6 +5090,7 @@ async function assembleAmbleDaemon({
       assertAutomationAllowed: (workspaceId) =>
         assertWorkspaceAutomationAllowedForWorkspace(workspaceRegistry, workspaceId),
       getGlobalServicePorts: () => daemonConfigStore.readServicePorts(),
+      lifecycle: pluginRuntime,
     }),
     markWorkspaceArchiving,
     clearWorkspaceArchiving,

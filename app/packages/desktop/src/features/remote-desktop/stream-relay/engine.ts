@@ -151,6 +151,13 @@ export interface DesktopStreamEngineOptions {
   gamepad?: GamepadHostLink;
   /** Final local OS lock check before any input reaches a capture handle. */
   inputAllowed?: (sourceId: string, allowLockedDesktop: boolean) => boolean;
+  /**
+   * True while sealed elevated frames may pass although ordinary input may not: a locked
+   * Windows computer whose owner allowed it. The elevated service decides the rest.
+   */
+  lockScreenAllowed?: (sourceId: string, allowLockedDesktop: boolean) => boolean;
+  /** While true, only `lockScreenAllowed` lets an elevated frame pass. */
+  hostLocked?: () => boolean;
   resizeAllowed?: () => boolean;
   bitrateAllowed?: (sourceId: string, allowLockedDesktop: boolean) => boolean;
   clipboard?: {
@@ -205,6 +212,7 @@ interface EngineSession {
   motionBudget?: { startedAtMs: number; count: number };
   readonly sessionId: string;
   readonly deviceId: string;
+  readonly principalId?: string;
   readonly sourceId: string;
   readonly grant: "view" | "control";
   readonly windowResize: boolean;
@@ -381,6 +389,7 @@ export class DesktopStreamEngine implements StreamEngineHost {
       textInput: options.grant === "control" && this.options.capabilities.textInput === true,
       sessionId,
       deviceId: options.deviceId,
+      ...(options.principalId ? { principalId: options.principalId } : {}),
       sourceId: options.sourceId,
       grant: options.grant,
       windowResize:
@@ -425,6 +434,16 @@ export class DesktopStreamEngine implements StreamEngineHost {
    * session, an ended or revoked session, or a stalled daemon reaches nothing.
    */
   elevatedAuthorized(sessionId: string): boolean {
+    const session = this.liveControlSession(sessionId);
+    if (!session) return false;
+    if (this.options.hostLocked?.() === true)
+      return (
+        this.options.lockScreenAllowed?.(session.sourceId, session.allowLockedDesktop) === true
+      );
+    return this.options.inputAllowed?.(session.sourceId, session.allowLockedDesktop) !== false;
+  }
+
+  private liveControlSession(sessionId: string) {
     const session = this.sessions.get(sessionId);
     if (
       !session ||
@@ -434,13 +453,15 @@ export class DesktopStreamEngine implements StreamEngineHost {
       this.revokedDevices.has(session.deviceId) ||
       session.directInput?.leased() !== true
     )
-      return false;
-    return this.options.inputAllowed?.(session.sourceId, session.allowLockedDesktop) !== false;
+      return null;
+    return session;
   }
 
-  /** The same live-control test the elevated relay uses, asked for every gamepad state. */
+  /** Live control that may type now, asked for every gamepad state. Never on a Windows lock. */
   gamepadAuthorized(sessionId: string): boolean {
-    return this.elevatedAuthorized(sessionId);
+    const session = this.liveControlSession(sessionId);
+    if (!session) return false;
+    return this.options.inputAllowed?.(session.sourceId, session.allowLockedDesktop) !== false;
   }
 
   private handleGamepad(session: EngineSession, message: GamepadViewerMessage): void {
@@ -498,6 +519,11 @@ export class DesktopStreamEngine implements StreamEngineHost {
     }
   }
 
+  /** The pairing was removed on this computer: drop its lock screen grant. */
+  forgetDevice(deviceId: string): void {
+    this.options.elevated?.forget?.(deviceId);
+  }
+
   revokeSession(sessionId: string): void {
     this.stopSession(sessionId);
   }
@@ -508,7 +534,8 @@ export class DesktopStreamEngine implements StreamEngineHost {
   }
 
   sessionOwner(sessionId: string): string | null {
-    return this.sessions.get(sessionId)?.deviceId ?? null;
+    const session = this.sessions.get(sessionId);
+    return session ? (session.principalId ?? session.deviceId) : null;
   }
 
   sendInput(

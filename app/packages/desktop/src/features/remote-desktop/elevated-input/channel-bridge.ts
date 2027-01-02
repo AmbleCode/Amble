@@ -9,6 +9,7 @@ import {
   type ElevatedInputRelay,
   type ElevatedInputRelayOptions,
 } from "./relay.js";
+import type { ElevatedDeviceLinks } from "./device-links.js";
 
 /**
  * The host's end of the elevated messages on a session's direct input channel.
@@ -27,6 +28,8 @@ export interface ElevatedHostLink {
   message(sessionId: string, message: ElevatedViewerMessage, send: (text: string) => void): void;
   /** The session ended, lost control or lost its peer: nothing outlives it. */
   end(sessionId: string): void;
+  /** The pairing was removed: drop what this computer granted that device. */
+  forget?(deviceId: string): void;
   close(): void;
 }
 
@@ -121,8 +124,22 @@ export function createElevatedHostLink(relay: ElevatedInputRelay | null): Elevat
 export function createElevatedHostForEngine(options: {
   authorized(sessionId: string): boolean;
   relay?: Omit<ElevatedInputRelayOptions, "isControlSession">;
+  /** The paired device that owns a session. */
+  deviceOf?: (sessionId: string) => string | null;
+  links?: ElevatedDeviceLinks;
 }): ElevatedHostLink {
-  return createElevatedHostLink(
-    createElevatedInputRelay({ ...options.relay, isControlSession: options.authorized }),
+  const { deviceOf, links } = options;
+  const link = createElevatedHostLink(
+    createElevatedInputRelay({
+      ...options.relay,
+      isControlSession: options.authorized,
+      onDeviceKey: (sessionId, key) => {
+        const deviceId = deviceOf?.(sessionId);
+        if (deviceId) void links?.remember(deviceId, key);
+      },
+    }),
   );
+  if (!links) return link;
+  void links.flush();
+  return { ...link, forget: (deviceId) => void links.forget(deviceId) };
 }

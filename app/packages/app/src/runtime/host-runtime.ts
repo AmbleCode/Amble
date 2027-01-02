@@ -132,6 +132,7 @@ import {
   HostConfirmations,
   isHostLinkCancelled,
   type HostConfirmationRequest,
+  type LinkSource,
 } from "./host-confirmation";
 import { useWorkspaceLayoutStore } from "@/stores/workspace-layout-store";
 import { useBrowserStore } from "@/desktop/browser/store";
@@ -3263,12 +3264,16 @@ export class HostRuntimeStore {
    * therefore driven only by the authenticated account directory
    * (`enrollAccountHost`), never by an untrusted offer.
    */
-  async upsertConnectionFromOffer(offer: ConnectionOffer, label?: string): Promise<HostProfile> {
+  async upsertConnectionFromOffer(
+    offer: ConnectionOffer,
+    label?: string,
+    source: LinkSource = "external",
+  ): Promise<HostProfile> {
     const ownerClient = getOwnerEnrollmentClient();
     if (!ownerClient) throw new Error("OWNER_CLIENT_UPDATE_REQUIRED");
     const invitation = ownerInvitationFromConnectionOffer(offer);
     await this.ensureRegistryLoaded();
-    if (!(await this.hostConfirmations.confirmLink(offer, this.hosts))) {
+    if (!(await this.hostConfirmations.confirmLink(offer, this.hosts, source))) {
       throw new Error("PAIRING_CANCELLED");
     }
     const profile = await this.enrollHost({
@@ -3634,11 +3639,12 @@ export class HostRuntimeStore {
     offerUrlOrFragment: string,
     label?: string,
     _password?: string,
+    source: LinkSource = "external",
   ): Promise<HostProfile> {
     if (isLocalPairingLink(offerUrlOrFragment))
       return this.enrollFromLocalLink(offerUrlOrFragment, label);
     const parsed = parseOfferConnectionUrl(offerUrlOrFragment);
-    return this.upsertConnectionFromOffer(parsed.offer, label);
+    return this.upsertConnectionFromOffer(parsed.offer, label, source);
   }
 
   /** The local QR, from a scanner, the phone camera or a pasted link. */
@@ -3672,19 +3678,25 @@ export class HostRuntimeStore {
   async probeAndUpsertConnectionFromOfferUrl(
     offerUrlOrFragment: string,
     _password?: string,
+    source: LinkSource = "external",
   ): Promise<{ profile: HostProfile; serverId: string; hostname: string | null }> {
     // Link admission remains owned by Amble enrollment. A raw upstream password
     // probe must not contact an untrusted relay or bypass device-bound authority.
-    const profile = await this.upsertConnectionFromOfferUrl(offerUrlOrFragment);
+    const profile = await this.upsertConnectionFromOfferUrl(
+      offerUrlOrFragment,
+      undefined,
+      undefined,
+      source,
+    );
     return { profile, serverId: profile.serverId, hostname: profile.hostname ?? null };
   }
 
   /** Pairing flow for a modal: each submit shows the host confirmation, then enrolls. */
-  beginLinkPairing(): LinkPairing {
+  beginLinkPairing(source: LinkSource = "typed"): LinkPairing {
     return {
       submit: async (link) => {
         try {
-          const result = await this.probeAndUpsertConnectionFromOfferUrl(link);
+          const result = await this.probeAndUpsertConnectionFromOfferUrl(link, undefined, source);
           return { status: "connected", ...result };
         } catch (error) {
           if (isHostLinkCancelled(error)) return { status: "cancelled" };
@@ -3702,7 +3714,7 @@ export class HostRuntimeStore {
       const profile = await this.upsertConnectionFromOfferUrl(url);
       return { status: "connected", serverId: profile.serverId };
     }
-    const pairing = this.beginLinkPairing();
+    const pairing = this.beginLinkPairing("external");
     try {
       const result = await pairing.submit(url);
       if (result.status === "cancelled") return result;
@@ -5118,6 +5130,7 @@ export interface HostMutations {
     offerUrlOrFragment: string,
     label?: string,
     password?: string,
+    source?: LinkSource,
   ) => Promise<HostProfile>;
   probeAndUpsertConnectionFromOfferUrl: (
     offerUrlOrFragment: string,
@@ -5146,8 +5159,8 @@ export function useHostMutations(): HostMutations {
       probeAndUpsertRemoteSshConnection: (input) => store.probeAndUpsertRemoteSshConnection(input),
       upsertRelayConnection: (input) => store.upsertRelayConnection(input),
       upsertConnectionFromOffer: (offer, label) => store.upsertConnectionFromOffer(offer, label),
-      upsertConnectionFromOfferUrl: (url, label, password) =>
-        store.upsertConnectionFromOfferUrl(url, label, password),
+      upsertConnectionFromOfferUrl: (url, label, password, source) =>
+        store.upsertConnectionFromOfferUrl(url, label, password, source),
       probeAndUpsertConnectionFromOfferUrl: (url, password) =>
         store.probeAndUpsertConnectionFromOfferUrl(url, password),
       renameHost: (serverId, label) => store.renameHost(serverId, label),

@@ -271,6 +271,7 @@ export class PrivateStreamRelayHost {
     const iceServers = parsedIce.success ? parsedIce.data : [];
     const outcome = this.dependencies.engine.openSession({
       deviceId: deviceId,
+      principalId: deviceId,
       paired: true,
       sourceId: input.sourceId,
       grant: input.grant,
