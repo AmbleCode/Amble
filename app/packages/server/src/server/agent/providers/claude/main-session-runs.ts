@@ -96,13 +96,18 @@ export class ClaudeMainSessionRuns {
 
   /** A turn was already under way when this session took over its Claude process. */
   resumeRun(): void {
-    this.run ??= { openedBy: null, promptId: null, stopped: false };
+    this.run ??= { openedBy: null, promptId: null, stopped: false, spoke: true };
   }
 
-  /** Claude refused a prompt it was sent without ever starting it: the next result is its own. */
+  /**
+   * Gives an error to a prompt Claude was sent and never started. It is not the prompt's while a
+   * stopped message is still out, or beside a run that is someone's: one a message opened, or one
+   * that has said something. An init alone can be the refused prompt's own.
+   */
   claimRefused(messageId: string): boolean {
     const message = this.waiting.get(messageId);
-    if (message?.kind !== "prompt" || !message.sent || message.stopped) return false;
+    if (message?.kind !== "prompt" || !message.sent || this.hasStoppedWork) return false;
+    if (this.run && (this.run.openedBy !== null || this.run.spoke)) return false;
     this.waiting.delete(messageId);
     this.run = { openedBy: messageId, promptId: messageId, stopped: false };
     return true;
@@ -229,6 +234,7 @@ export class ClaudeMainSessionRuns {
     const isInit = isClaudeTurnInit(message);
     if (isInit) this.run ??= { openedBy: null, promptId: null, stopped: false };
     const owner = this.owner;
+    if (this.run && isClaudeReply(message)) this.run.spoke = true;
     if (message.type === "result") this.closeRun();
     // Only the main session's own init opens a turn. Everything a background subagent emits (its
     // task frames, its own background jobs' notifications, rate limit events) arrives outside one,

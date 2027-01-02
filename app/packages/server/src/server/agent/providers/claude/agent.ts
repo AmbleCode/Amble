@@ -6091,9 +6091,10 @@ class ClaudeAgentSession implements AgentSession {
   }
 
   private async routeSdkMessage(message: SDKMessage): Promise<void> {
-    // A usage limit can refuse a prompt Claude never reports as started. Its failure is the
-    // prompt's, or the automatic account switch never hears of it.
-    if (message.type === "result" && message.subtype !== "success" && this.rejectedRateLimit) {
+    // Claude can refuse a prompt it never reports as started (a usage limit, say). An error no
+    // other run owns is that prompt's, or its turn hangs and no account switch follows. Claude
+    // reports such an error as a `success` with `is_error`, too.
+    if (message.type === "result" && (message.subtype !== "success" || message.is_error)) {
       const waitingPrompt = this.foregroundPrompt?.messageId;
       if (waitingPrompt && this.runs.claimRefused(waitingPrompt)) this.completeAutonomousTurn();
     }
