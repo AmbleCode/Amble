@@ -556,15 +556,12 @@ c150264f519cc53a45195fcdfe5519b69d395839cee52ccc8a9ef0ad1a6eb386  app/packages/a
 d1a56fbedbbe405b1dfd59c4eddefb62ff6c5969fa03cb2458a009bf48e00a41  app/packages/app/src/attachments/attachment-pill-content.test.tsx
 a53832d2086eaeaf7ad821e57dee0a65e19e1eb9f29ce1b56cba0b7f6e3922f2  app/packages/app/src/attachments/file-types.test.ts
 57e45228bc896d9d0e78eb14980e21649412485d3f7d256b3aa6284ebf73fbc9  app/packages/app/src/attachments/gc-retention.test.ts
-ee7921c2c8b07a21d229fe6ac5a9d49888c5c197ac96048800b51df3aff7b877  app/packages/app/src/attachments/native/native-file-attachment-store.ts
 3794855c34aa02adbf2db522aed7ca150af85248ece1ed4255121eed89485d5a  app/packages/app/src/attachments/store.test.ts
-d71421f447e873ff06dbbd205418199782a0f824261cf7f0193a36393b595fd9  app/packages/app/src/attachments/test-attachment-file-system.ts
 eaed0cb78ed409799375065c0048d8a1fa6f8b2ee4e14bbbd108fa68832d2273  app/packages/app/src/attachments/upload-limit.ts
 c9fc62f278f6c9b643b381fbe883b9c64124b02f94e859618ff96ac43b13f58c  app/packages/app/src/attachments/use-attachment-preview-url.browser.test.tsx
 3ab969bf8a3cf920db61c9d9c2e87fe81d4fe7946b173756bb1309a8e8bf7c17  app/packages/app/src/attachments/use-attachment-preview-url.ts
 ddeb7500c163de0d8adf3bd03f60dc489611a7ddd3ec5bb8481dcca7801ff8fb  app/packages/app/src/attachments/use-workspace-file-drag-source.ts
 449e8bf0d0e664050ba9d3baf8afb436658b34264a6c2bdc39342bd54ccf0110  app/packages/app/src/attachments/use-workspace-file-drag-source.web.ts
-e40056b52b418703bc911d48b524e5f26fe904f79d350dab66c11ff9b2a6b0f3  app/packages/app/src/attachments/utils.test.ts
 805b0e162872b83e6fd573cfebeaf2cfb6f250f95f812faad64261d155c03428  app/packages/app/src/attachments/workspace-attachment-utils.test.ts
 1278c2287803be48906cd75c8fee4e856e50c3d1be801d0637bc5ee7ad3b9458  app/packages/app/src/attachments/workspace-attachments-store.test.ts
 10b261567dfad8ff0aeadf1b914358a4641f00283a1e083c4b1f4728a999d8c5  app/packages/app/src/attachments/workspace-attachments-store.ts
