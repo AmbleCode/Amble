@@ -79,6 +79,7 @@ import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import { COORDINATOR_DOT_PREFIX, coordinatorHandoffScope } from "../bot-escalation/index.js";
 import { createBotCostHistoryStore } from "../../../work-tracking/reply-costs/bot-history.js";
 import { startBotCostHistory } from "../../../work-tracking/reply-costs/bot-history-recorder.js";
+import { replyFrom } from "../../../work-tracking/reply-costs/reply.js";
 import { createCoordinatorHost } from "../coordinator/index.js";
 import { createBotChatCheck } from "../chat-membership/index.js";
 import {
@@ -238,6 +239,7 @@ import {
 } from "../../../chat-agents/bot-target/index.js";
 import {
   createBotsProactivityRpc,
+  createLookLog,
   createProactiveLooks,
   ProactivitySettingsStore,
 } from "../proactivity/index.js";
@@ -2245,8 +2247,33 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   // ordinary, audited turn per slot asking what changed. Same admission and authority checks as a
   // reflection turn; nothing starts for a paused runtime, a busy Bot or an unauthorized one.
   const proactivitySettings = new ProactivitySettingsStore(config.paseoHome);
+  const lookLog = createLookLog(config.paseoHome, async (agentId) =>
+    (await agentManager.getTimelineRows(agentId)).map((row) => row.item),
+  );
+  const stopLookLog = agentManager.subscribe(
+    (event) => {
+      if (event.type !== "agent_stream") return;
+      const type = event.event.type;
+      if (type !== "turn_completed" && type !== "turn_failed" && type !== "turn_canceled") return;
+      const agent = agentManager.getAgent(event.agentId);
+      if (!agent) return;
+      const reply = replyFrom(
+        event.event,
+        { id: agent.id, title: null, provider: agent.provider },
+        new Date().toISOString(),
+      );
+      void lookLog
+        .finished(agent.id, {
+          failed: type !== "turn_completed",
+          costUsd: reply?.costUsd ?? null,
+        })
+        .catch((error: unknown) => logger.warn({ err: error }, "Could not record a Bot's look"));
+    },
+    { replayState: false },
+  );
   const proactiveLooks = createProactiveLooks(
     {
+      log: lookLog,
       readSettings: () => proactivitySettings.get(),
       listBotIds: async () =>
         (await agentStorage.listAll())
@@ -2492,7 +2519,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     ...chordsReflection.services,
     botCorrections,
     skillCompare,
-    proactivity: createBotsProactivityRpc(proactivitySettings),
+    proactivity: createBotsProactivityRpc(proactivitySettings, lookLog),
     responsibilities: botsResponsibilitiesReady,
     accountSpecialists: new BotsAccountSpecialistsService({
       ownerAccountId: () => accountAccessStore?.ownerAccountId() ?? null,
@@ -2591,6 +2618,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     stopReplyHandoff();
     stopHandoffTargetWatch();
     stopBotCostHistory();
+    stopLookLog();
     stopChordsIsolationSweeper();
     chordsMemoryLifetime.abort();
     chordsMemory?.dispose();

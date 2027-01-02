@@ -142,6 +142,8 @@ export function botsSessionFeatureFlags(session: {
     // COMPAT(botRunReflection): true only while the reflection service is mounted on this host.
     botRunReflection: session.allowsBotCapability("runReflection"),
     botProactivity: session.allowsBotCapability("proactivity"),
+    // COMPAT(botRecentLooks): added in 0.2.10.
+    botRecentLooks: session.allowsBotCapability("proactivity"),
     // COMPAT(botCorrections): this host can suggest rules from the owner's corrections.
     botCorrections: session.allowsBotCapability("botCorrections"),
     // COMPAT(botSkillCompare): this host can try a skill change before it is approved.
