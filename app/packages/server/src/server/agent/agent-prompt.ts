@@ -795,13 +795,7 @@ export async function sendPreparedPromptToAgent(
   if (params.sessionMode) {
     // Fails closed: a prompt that changes the mode must say who is asking.
     if (!params.modeActor) throw new AgentModeEscalationError(params.sessionMode);
-    try {
-      await params.agentManager.setAgentMode(params.agentId, params.sessionMode, params.modeActor);
-    } catch (error) {
-      // The provider refused the mode. If the session does not list it, no retry can succeed.
-      params.agentManager.assertModeAvailable(params.agentId, params.sessionMode);
-      throw error;
-    }
+    await params.agentManager.setAgentMode(params.agentId, params.sessionMode, params.modeActor);
   }
 
   await params.beforeDispatch?.();

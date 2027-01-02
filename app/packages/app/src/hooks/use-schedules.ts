@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFetchQuery } from "@/data/query";
 import { hostDisplayName } from "@/hosts/host-display-name";
 import {
@@ -62,17 +62,29 @@ function useScheduleList(
   );
   const serverIds = useMemo(() => hostInputs.map((host) => host.serverId), [hostInputs]);
   const connectionStatuses = useHostRuntimeConnectionStatuses(serverIds);
-  const connectionStatusKey = useMemo(
-    () => serverIds.map((serverId) => connectionStatuses.get(serverId) ?? "connecting").join("|"),
+  // Connection state stays out of the cache key, so the last list stays up while a computer is away.
+  const onlineKey = useMemo(
+    () => serverIds.filter((serverId) => connectionStatuses.get(serverId) === "online").join("|"),
     [connectionStatuses, serverIds],
   );
 
   const query = useFetchQuery({
-    queryKey: [...schedulesQueryKey(serverIds), connectionStatusKey],
+    queryKey: schedulesQueryKey(serverIds),
     queryFn: () => fetchAggregatedSchedules({ hosts: hostInputs, runtime }),
     dataShape: "list",
     ...freshness,
   });
+
+  // Read again when a computer comes online, or when a saved "connecting" answer is out of date.
+  const { refetch } = query;
+  const isWaiting = query.data?.status === "connecting";
+  const seenOnline = useRef(onlineKey);
+  useEffect(() => {
+    const before = new Set(seenOnline.current.split("|"));
+    seenOnline.current = onlineKey;
+    const online = onlineKey ? onlineKey.split("|") : [];
+    if (online.some((serverId) => isWaiting || !before.has(serverId))) void refetch();
+  }, [onlineKey, isWaiting, refetch]);
 
   let loadState: AggregateLoadState<AggregatedSchedule>;
   if (query.data?.status === "connecting") {

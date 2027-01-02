@@ -60,6 +60,7 @@ export interface EngineCommandSink {
   ): Promise<import("@getpaseo/protocol/remote-desktop").StreamBitrateResult>;
   open(input: StreamEngineOpenRequest): Promise<StreamEngineOpenResponse["payload"]["result"]>;
   stop(sessionId: string): void;
+  forgetDevice?(deviceId: string): void;
   clipboard?(
     input: import("@getpaseo/protocol/stream-engine").StreamEngineClipboardRequest,
   ): Promise<import("@getpaseo/protocol/whole-desktop").NativeClipboardResult>;
@@ -196,6 +197,8 @@ export class StreamEngineBridge {
   /** Handles the messages the engine takes for one session and never answers. */
   private forwardToSession(message: EngineBridgeInbound): boolean {
     if (message.type === "stream.engine.stop") this.engine.stop(message.payload.sessionId);
+    else if (message.type === "stream.engine.forget_device")
+      this.engine.forgetDevice?.(message.payload.deviceId);
     else if (message.type === "stream.engine.signal") this.engine.signal(message);
     else if (message.type === "stream.engine.input.lease") this.engine.inputLease?.(message);
     else return false;

@@ -30,6 +30,7 @@ import type { WorkspaceRuntimeStore } from "../../workspace-runtime-store/index.
 import { createTestProjectConfigStore } from "../../../test-utils/project-config-store.js";
 import { createWorkspaceScriptsService } from "./workspace-scripts-service.js";
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
+import type { PluginLifecycle } from "../../plugins/lifecycle/index.js";
 
 const logger = pino({ level: "silent" });
 
@@ -72,6 +73,7 @@ interface BuildOptions {
   runtimeStore?: Pick<WorkspaceRuntimeStore, "get">;
   automationError?: Error;
   getGlobalServicePorts?: () => Promise<PaseoServicePortAllocation | undefined>;
+  lifecycle?: Pick<PluginLifecycle, "before">;
 }
 
 function buildService(options: BuildOptions = {}) {
@@ -98,6 +100,7 @@ function buildService(options: BuildOptions = {}) {
     getDaemonTcpHost: () => "127.0.0.1",
     resolveScriptHealth: null,
     getGlobalServicePorts: options.getGlobalServicePorts ?? (async () => undefined),
+    lifecycle: options.lifecycle ?? null,
     logger,
     emit: (message) => emitted.push(message),
     publishStatusUpdate: (message) => published.push(message),

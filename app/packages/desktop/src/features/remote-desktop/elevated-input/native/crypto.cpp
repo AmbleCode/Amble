@@ -331,14 +331,14 @@ bool open(const Bytes& key, Direction direction, uint64_t counter, const Bytes& 
 std::string enrollmentCodeFromDigest(const Bytes& digest) {
   if (digest.size() != 32) return {};
   std::string code;
-  for (int i = 0; i < 12; ++i) {
+  for (int i = 0; i < 24; ++i) {
     const int bit = i * 5;
     const int byte = bit / 8;
     const int shift = bit % 8;
     // 5 bits starting `bit` from the top, spanning at most two bytes.
     const unsigned window = (digest[byte] << 8) | (byte + 1 < 32 ? digest[byte + 1] : 0);
     code += kCodeAlphabet[(window >> (11 - shift)) & 31];
-    if (i % 4 == 3 && i != 11) code += '-';
+    if (i % 4 == 3 && i != 23) code += '-';
   }
   return code;
 }

@@ -8,7 +8,7 @@ const POINT_LENGTH = 65;
 const CHALLENGE_LENGTH = 32;
 const DIGEST_LENGTH = 32;
 const CODE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
-const CODE_CHARACTERS = 12;
+const CODE_CHARACTERS = 24;
 
 export interface ElevatedSessionValues {
   /** Uncompressed P-256 points. */
@@ -69,7 +69,7 @@ export function acceptElevatedCounter(last: number, next: number): boolean {
 
 /**
  * The code a person compares at enrollment. `digest` is the SHA-256 of the two
- * identity keys; the code carries its first 60 bits.
+ * identity keys; the code carries its first 120 bits.
  */
 export function elevatedEnrollmentCode(digest: Uint8Array): string {
   if (digest.length !== DIGEST_LENGTH) throw new Error("invalid digest");

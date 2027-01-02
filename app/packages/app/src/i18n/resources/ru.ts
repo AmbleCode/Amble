@@ -2535,6 +2535,12 @@ export const ru: TranslationResources = {
       relayLabel: "Реле",
       connect: "Подключить",
       savedHostLabel: "Сохранённый хост",
+      replaceLogin: {
+        title: "Заменить сохранённый доступ?",
+        description:
+          "Эта ссылка содержит собственный доступ к «{{label}}». Если использовать её, доступ, сохранённый на этом устройстве, будет заменён, и вы можете лишиться нынешнего доступа.",
+        replace: "Заменить доступ",
+      },
       keyChanged: {
         title: "Идентификатор хоста изменился",
         description:

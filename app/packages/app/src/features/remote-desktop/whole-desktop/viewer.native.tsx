@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { areInAppSubscriptionsEnabled } from "@/features/account-billing/subscriptions/availability/index";
+import { HOST_LOCKED_CODE, useHostLocked } from "./use-host-locked";
+import { LockScreenOverlay } from "./lock-screen-overlay";
+import { NativeElevatedPrompt, useNativeLockScreen } from "./use-native-lock-screen";
 import { VirtualDisplaySettingsSheet } from "./virtual-display-settings";
 import type { ComponentType, Ref } from "react";
 import {
@@ -605,7 +608,28 @@ export function DesktopViewer({
     control,
     textInput,
   };
+  // The page holds the direct channel; this view admits each event before handing it over.
+  const directSession = useRef<{ id: string; open: boolean } | null>(null);
+  // Read per input event by elevated input: one display is the whole virtual screen.
+  const screensRef = useRef(screens);
+  screensRef.current = screens;
+  const lock = useNativeLockScreen({
+    client,
+    serverId,
+    enabled: control && hostPlatform === "windows" && active && foreground && connected,
+    live,
+    screensRef,
+    inject: (id, script) => {
+      const direct = directSession.current;
+      if (direct?.id !== id || !direct.open || !webViewRef.current) return false;
+      webViewRef.current.injectJavaScript(script);
+      return true;
+    },
+  });
+  const { lockMode, lockModeRef, open: openLock, close: closeLock, receive: receiveLock } = lock;
+  // The clipboard must not carry a password while the computer is locked.
   const clipboardAllowed =
+    !lockMode &&
     sessionOwner.current === pageOwner &&
     nativeClipboard &&
     live &&
@@ -680,7 +704,7 @@ export function DesktopViewer({
       generation: keyboardGeneration,
       connected,
       controlAllowed: control && controlAllowed,
-      ready: (keyBar.enabled || oneSurface) && pointerAllowed && !fullscreenActive,
+      ready: (keyBar.enabled || oneSurface) && pointerAllowed && !fullscreenActive && !lockMode,
     }),
     [
       keyboardGeneration,
@@ -691,6 +715,7 @@ export function DesktopViewer({
       oneSurface,
       pointerAllowed,
       fullscreenActive,
+      lockMode,
     ],
   );
   const keyboardAdmissionRef = useRef(keyboardAdmission);
@@ -710,12 +735,12 @@ export function DesktopViewer({
       ready: current.ready && text.ready && currentGeneration === current.generation,
     };
   }, []);
-  // The page holds the direct channel; this view admits each event before handing it over.
-  const directSession = useRef<{ id: string; open: boolean } | null>(null);
   const inputRoute = useRef<{ id: string; send: (event: StreamInputEvent) => void } | null>(null);
   const sendInput = useCallback(
     (id: string, event: StreamInputEvent) => {
       if (!client) throw new Error("STREAM_UNAVAILABLE");
+      // Locked: anything typed may be a password, so only releases still pass.
+      if (lockModeRef.current && !("down" in event && event.down === false)) return;
       if (inputRoute.current?.id !== id)
         inputRoute.current = {
           id,
@@ -732,7 +757,7 @@ export function DesktopViewer({
         };
       inputRoute.current.send(event);
     },
-    [client],
+    [client, lockModeRef],
   );
   const sendKeyboardKey = useMemo<KeyboardToolSender>(
     () => (event, generation) => {
@@ -1108,6 +1133,9 @@ export function DesktopViewer({
           case "input-protected":
             if (directSession.current?.id === currentId) setInputProtected(message.protected);
             break;
+          case "elevated":
+            if (directSession.current?.id === currentId) receiveLock(message.data);
+            break;
           case "input-unsent":
             // The channel closed under an admitted event: relay it, and stop using the channel.
             if (directSession.current?.id !== currentId) break;
@@ -1288,6 +1316,8 @@ export function DesktopViewer({
       setLiveBitrateSupported(descriptor.liveBitrateUpdate === true);
       sessionId.current = currentId;
       directSession.current = descriptor.directInput ? { id: currentId, open: false } : null;
+      if (control && hostPlatform === "windows")
+        openLock(currentId, descriptor.directInput === true);
       setInputProtected(false);
       onSessionOpen?.(currentId);
       iceServers = descriptor.iceServers ?? [];
@@ -1327,6 +1357,7 @@ export function DesktopViewer({
       textAdmission.current.ready = false;
       offSignal();
       offEnd();
+      closeLock();
       stopSession();
       sessionId.current = null;
       sessionOwner.current = null;
@@ -1358,7 +1389,15 @@ export function DesktopViewer({
     pageOwner,
     setZoom,
     sendInput,
+    hostPlatform,
+    openLock,
+    closeLock,
+    receiveLock,
   ]);
+  // Text composed for the ordinary path is dropped when the computer locks.
+  useEffect(() => {
+    if (lockMode) cancelText();
+  }, [lockMode, cancelText]);
 
   const onPageMessage = useCallback(
     (event: WebViewMessageEvent) => {
@@ -1403,6 +1442,11 @@ export function DesktopViewer({
     setError("");
     setAttempt((value) => value + 1);
   }, []);
+  const hostLocked = useHostLocked({
+    client,
+    failed: Boolean(error) && active && foreground && connected,
+    recover: reconnect,
+  });
   const startViewing = useCallback(() => {
     if (qualityReady && active && foreground) setConsented(true);
   }, [qualityReady, active, foreground]);
@@ -1582,6 +1626,15 @@ export function DesktopViewer({
             <DropdownMenuItem selected={keyBar.enabled} onSelect={toggleKeyboardTools}>
               Show keyboard tools
             </DropdownMenuItem>
+            {live &&
+            control &&
+            !lockMode &&
+            hostPlatform === "windows" &&
+            !lock.status?.capabilities?.includes("lock-screen") ? (
+              <DropdownMenuItem onSelect={lock.requestAccess}>
+                {t("elevatedInput.requestAccess")}
+              </DropdownMenuItem>
+            ) : null}
             {control && pointerMode === "trackpad" && (
               <TrackpadSensitivityControl
                 value={viewingPreference.trackpadSensitivity}
@@ -1894,7 +1947,9 @@ export function DesktopViewer({
             )}
             {error && (
               <Text style={nativeStyles.text} accessibilityRole="alert">
-                {error}
+                {hostLocked
+                  ? `${i18n.t("remoteDesktopSession.errors.hostLocked")} (${HOST_LOCKED_CODE})`
+                  : error}
               </Text>
             )}
             {!error && !live && (
@@ -1902,7 +1957,22 @@ export function DesktopViewer({
                 {i18n.t("remoteDesktopSession.phone.connectingDesktop")}
               </Text>
             )}
-            {live && inputProtected && (
+            {live && lockMode && (
+              <LockScreenOverlay
+                picture={lock.picture}
+                label={i18n.t("remoteDesktopSession.viewer.lockScreen")}
+                send={lock.send}
+                returnLabel={i18n.t("remoteDesktopSession.viewer.lockScreenReturn")}
+                onReturn={lock.canReturn ? lock.returnToScreen : undefined}
+                keyboardLabel={t("elevatedInput.lockKeyboard")}
+              />
+            )}
+            {live && lockMode && !lock.picture && (
+              <Text style={nativeStyles.stageText} accessibilityLiveRegion="polite">
+                {i18n.t("remoteDesktopSession.errors.hostLocked")}
+              </Text>
+            )}
+            {live && inputProtected && !lockMode && (
               <Text style={nativeStyles.stageText} accessibilityLiveRegion="polite">
                 Windows is protecting this window. Remote input can’t reach it; answer it at the
                 computer.
@@ -1920,6 +1990,14 @@ export function DesktopViewer({
               pickerAvailable
             />
           </View>
+          {live && (
+            <NativeElevatedPrompt
+              status={lock.status}
+              onConfirm={lock.confirm}
+              onCancel={lock.cancel}
+              textStyle={nativeStyles.text}
+            />
+          )}
           {live && !fullscreenActive && (
             <Text
               style={nativeStyles.liveStatus}
@@ -2049,7 +2127,8 @@ export function DesktopViewer({
               live &&
               active &&
               foreground &&
-              !fullscreenActive
+              !fullscreenActive &&
+              !lockMode
             }
             admission={keyboardAdmission}
             getAdmission={getKeyboardAdmission}

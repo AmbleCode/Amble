@@ -1,5 +1,6 @@
 import os from "node:os";
-import { clipboard, ClipboardItem, desktopCapturer, systemPreferences } from "electron";
+import path from "node:path";
+import { app, clipboard, ClipboardItem, desktopCapturer, systemPreferences } from "electron";
 import {
   createElectronSyncClipboard,
   type ElectronClipboardLike,
@@ -22,6 +23,7 @@ import { createElectronCaptureWindowFactory } from "./electron-capture-window.js
 import { createWindowsInputSink, windowsPointerModes } from "./input-windows.js";
 import { createWindowsWindowSizeController } from "./window-size-windows.js";
 import { createMacInputSink, MAC_POINTER_MODES } from "./input-macos.js";
+import { wakeForLockedSessions, wakeMacDisplay, type WakeDisplay } from "./display-wake.js";
 import type { StreamSourceRegistry } from "./source-registry.js";
 import type { EngineVirtualDisplayCommands } from "./engine-bridge.js";
 import type { StreamVirtualDisplayCapability } from "@getpaseo/protocol/whole-desktop";
@@ -30,6 +32,7 @@ import {
   createElevatedHostForEngine,
   type ElevatedHostLink,
 } from "../elevated-input/channel-bridge.js";
+import { createElevatedDeviceLinks } from "../elevated-input/device-links.js";
 import {
   closeGamepad,
   createGamepadHostForEngine,
@@ -67,6 +70,8 @@ export interface DesktopStreamHostOptions {
   portalPipeline?: StreamCapturePipeline;
   /** Injected in tests; the installed host reads the Electron lock reporter. */
   isHostLocked?: () => boolean;
+  /** Injected in tests; a Mac host runs `caffeinate`. */
+  wakeDisplay?: WakeDisplay;
   /** Platform test seam; OS permission checks remain with the input adapter. */
   platform?: NodeJS.Platform;
   /** Main composition withholds unqualified OS input in the Store edition. */
@@ -170,6 +175,49 @@ function applyPointerModes(
   else delete capabilities.pointerModes;
 }
 
+/** A locked Mac's display is usually off, which leaves nothing to capture. */
+function withMacDisplayWake(
+  platform: NodeJS.Platform,
+  pipeline: StreamCapturePipeline,
+  options: {
+    registry: { listDesktopScreens(): readonly { id: string }[] };
+    wakeDisplay?: WakeDisplay;
+  },
+): StreamCapturePipeline {
+  if (platform !== "darwin") return pipeline;
+  return wakeForLockedSessions(
+    pipeline,
+    (sourceId) => options.registry.listDesktopScreens().some((screen) => screen.id === sourceId),
+    options.wakeDisplay ?? wakeMacDisplay,
+  );
+}
+
+/**
+ * Windows ordinary input cannot reach a lock screen; only sealed frames for the elevated
+ * service pass there, and only for a screen session the owner allowed while locked.
+ */
+function lockScreenGate(
+  platform: NodeJS.Platform,
+  nativeInputAllowed: boolean,
+  registry: { listDesktopScreens(): readonly { id: string }[] },
+) {
+  return (sourceId: string, allowLockedDesktop: boolean) =>
+    platform === "win32" &&
+    nativeInputAllowed &&
+    allowLockedDesktop &&
+    registry.listDesktopScreens().some((screen) => screen.id === sourceId);
+}
+
+/** Where removed pairings are matched to lock screen grants; absent outside a real app. */
+function elevatedDeviceLinks() {
+  try {
+    const file = path.join(app.getPath("userData"), "elevated-device-links.json");
+    return createElevatedDeviceLinks({ file });
+  } catch {
+    return undefined;
+  }
+}
+
 export function createDesktopStreamHost(options: DesktopStreamHostOptions): DesktopStreamHost {
   const platform = options.platform ?? process.platform;
   const nativeInputAllowed = options.nativeInputAllowed !== false;
@@ -202,7 +250,7 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
     resolveSource: (sourceId) => options.registry.resolveTarget(sourceId),
     screenTopology: options.registry,
   });
-  const pipeline: StreamCapturePipeline = {
+  const sourcePipeline: StreamCapturePipeline = {
     supportsLiveBitrate: (sourceId) =>
       options.registry.resolveTarget(sourceId)?.portalLeaseId
         ? options.portalPipeline?.supportsLiveBitrate?.(sourceId) === true
@@ -217,6 +265,7 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
       return electronPipeline.start(request);
     },
   };
+  const pipeline = withMacDisplayWake(platform, sourcePipeline, options);
   // One relay per host. It is built only where the service can exist (Windows with native input)
   // and connects to the pipe only when a viewer asks, so a host with no service installed never
   // touches it and its input path is unchanged.
@@ -224,6 +273,8 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
     nativeInputAllowed && platform === "win32"
       ? createElevatedHostForEngine({
           authorized: (sessionId) => engine.elevatedAuthorized(sessionId),
+          deviceOf: (sessionId) => engine.sessionOwner(sessionId),
+          links: elevatedDeviceLinks(),
         })
       : undefined;
   // Gamepads: silent unless the ViGEmBus driver and a ViGEmClient.dll answer a viewer's probe.
@@ -301,6 +352,8 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
       (!isHostLocked() ||
         (platform === "darwin" && allowLockedDesktop) ||
         !options.registry.listDesktopScreens().some((screen) => screen.id === sourceId)),
+    lockScreenAllowed: lockScreenGate(platform, nativeInputAllowed, options.registry),
+    hostLocked: isHostLocked,
     ...(iceServers.length > 0 ? { iceServers } : {}),
     pipeline,
     onSessionRetired: (sessionId, reason) => {

@@ -103,7 +103,7 @@ describe("elevated input session cryptography", () => {
   test("the enrollment code is the same on both screens and changes with either key", async () => {
     const { values } = await handshake();
     const code = await enrollmentCodeFor(values.deviceKey, values.serviceKey);
-    expect(code).toMatch(/^[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}$/);
+    expect(code).toMatch(/^[0-9A-Z]{4}(-[0-9A-Z]{4}){5}$/);
     expect(await enrollmentCodeFor(values.deviceKey, values.serviceKey)).toBe(code);
     expect(await enrollmentCodeFor(values.serviceKey, values.deviceKey)).not.toBe(code);
   });
