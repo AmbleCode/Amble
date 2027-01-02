@@ -608,6 +608,25 @@ export function DesktopViewer({
     control,
     textInput,
   };
+  // The page holds the direct channel; this view admits each event before handing it over.
+  const directSession = useRef<{ id: string; open: boolean } | null>(null);
+  // Read per input event by elevated input: one display is the whole virtual screen.
+  const screensRef = useRef(screens);
+  screensRef.current = screens;
+  const lock = useNativeLockScreen({
+    client,
+    serverId,
+    enabled: control && hostPlatform === "windows" && active && foreground && connected,
+    live,
+    screensRef,
+    inject: (id, script) => {
+      const direct = directSession.current;
+      if (direct?.id !== id || !direct.open || !webViewRef.current) return false;
+      webViewRef.current.injectJavaScript(script);
+      return true;
+    },
+  });
+  const { lockMode, lockModeRef, open: openLock, close: closeLock, receive: receiveLock } = lock;
   // The clipboard must not carry a password while the computer is locked.
   const clipboardAllowed =
     !lockMode &&
@@ -716,25 +735,6 @@ export function DesktopViewer({
       ready: current.ready && text.ready && currentGeneration === current.generation,
     };
   }, []);
-  // The page holds the direct channel; this view admits each event before handing it over.
-  const directSession = useRef<{ id: string; open: boolean } | null>(null);
-  // Read per input event by elevated input: one display is the whole virtual screen.
-  const screensRef = useRef(screens);
-  screensRef.current = screens;
-  const lock = useNativeLockScreen({
-    client,
-    serverId,
-    enabled: control && hostPlatform === "windows" && active && foreground && connected,
-    live,
-    screensRef,
-    inject: (id, script) => {
-      const direct = directSession.current;
-      if (direct?.id !== id || !direct.open || !webViewRef.current) return false;
-      webViewRef.current.injectJavaScript(script);
-      return true;
-    },
-  });
-  const { lockMode, lockModeRef, open: openLock, close: closeLock, receive: receiveLock } = lock;
   const inputRoute = useRef<{ id: string; send: (event: StreamInputEvent) => void } | null>(null);
   const sendInput = useCallback(
     (id: string, event: StreamInputEvent) => {

@@ -174,7 +174,15 @@ export function LockScreenOverlay({
 }
 
 const styles = StyleSheet.create({
-  surface: { ...StyleSheet.absoluteFillObject, backgroundColor: "#000", zIndex: 2 },
+  surface: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: "#000",
+    zIndex: 2,
+  },
   screen: { flex: 1 },
   image: { width: "100%", height: "100%" },
   field: { position: "absolute", width: 1, height: 1, opacity: 0, overflow: "hidden" },
