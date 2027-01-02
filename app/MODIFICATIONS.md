@@ -3464,6 +3464,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/websocket/secure-relay-ingress.test.ts`
 - `packages/server/src/server/websocket/secure-relay-ingress.ts`
 - `packages/server/src/server/wire-compat.test.ts`
+- `packages/server/src/server/worker-owner-endpoint.ts`
 - `packages/server/src/server/workspace-archive-operations.test.ts`
 - `packages/server/src/server/workspace-archive-operations.ts`
 - `packages/server/src/server/workspace-archive-record-scoped.e2e.test.ts`
