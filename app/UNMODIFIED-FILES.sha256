@@ -688,7 +688,6 @@ b4c5ae45941bb136903bcca908f2c0a1b607bc2ef3b7d83ed508914eac999751  app/packages/a
 ff72553b9a6c02c77231b0894928f7eae9dd2feb44cf40b31875f618ec19e839  app/packages/app/src/components/indicator-motion/steps.ts
 fd30ab71b4c2197130e674bafca9363adf6fb4c4919d6e0d93c677237525bd06  app/packages/app/src/components/label-shimmer/measurements.ts
 f44c85c70153e55e84a0611868bfcd7a056902b71529bb883e551293dcaa2b18  app/packages/app/src/components/markdown/block-copy-button.browser.test.tsx
-f83c24d4b8e7b9341b77ea6dccee80add5c104a3b323191f64ccbaf9e4489584  app/packages/app/src/components/markdown/dom-props.browser.test.tsx
 922206513704541328619ce9e5ccc81215eb2be4d06e5679e3e84fdb6ddb096c  app/packages/app/src/components/markdown/fence/closing-lines.ts
 ec9ad18b7348838ecebfed4e0aae5b5ce9931bafab015224c0e74c5db6a8a7b3  app/packages/app/src/components/markdown/fence/mermaid/build-runtime.mjs
 56f7583a61084d10f3578580836aaeeab291992c8aec9b6b0f6cab3fb9c8e547  app/packages/app/src/components/markdown/fence/mermaid/fullscreen-viewer.browser.test.tsx
