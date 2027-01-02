@@ -293,7 +293,10 @@ For the security reviewer:
   identification only and refuses a server that is not the running service.
 - Removing an Amble pairing asks the service to drop that device's grant, and retries until the
   service confirms. If the desktop app exits in the instant after the daemon hands the removal
-  over, it is lost; an administrator can remove the grant with `--remove`.
+  over, it is lost, and that device can use its old grant again if it is paired again. An
+  administrator can remove the grant with `--remove`.
+- Removing lock screen access and setting it up again gives the service a new key. A viewer
+  that saved the old one stays at `service-key-mismatch`; there is no control yet for clearing it.
 - The daemon's check that the service program exists is not a check that the service runs or is
   the right version. The device's handshake with the pinned service is what decides.
 - The signed-in user cannot create another instance of the service pipe.

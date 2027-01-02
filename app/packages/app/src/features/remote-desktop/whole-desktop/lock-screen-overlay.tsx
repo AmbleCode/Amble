@@ -1,7 +1,7 @@
 import { encodeElevatedBase64 } from "@getpaseo/protocol/desktop-elevated-channel";
 import type { ElevatedScreenPicture } from "@getpaseo/protocol/desktop-elevated-screen";
 import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
-import React, { useCallback, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Image,
   Keyboard,
@@ -60,12 +60,19 @@ export function LockScreenOverlay({
     typed.current = "";
     field.current?.replaceText("");
   }, []);
+  // What was typed belongs to one lock screen; the next one starts with an empty box.
+  useEffect(empty, [madeOn, empty]);
   const onChangeText = useCallback(
     (text: string) => {
+      // With no picture nothing is taken, so it must not count as typed.
+      if (madeOn === undefined) {
+        empty();
+        return;
+      }
       sendAll(lockScreenTyping(typed.current, text));
       typed.current = text;
     },
-    [sendAll],
+    [sendAll, madeOn, empty],
   );
   const onKeyPress = useCallback(
     (event: { nativeEvent: { key: string } }) => {

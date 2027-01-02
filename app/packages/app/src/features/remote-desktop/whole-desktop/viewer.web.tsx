@@ -2068,7 +2068,8 @@ function DesktopViewerForHost({
   });
   // While it is, the lock screen covers the stream and takes all input, and the clipboard
   // is left alone: it must not carry a password either way.
-  const lockMode = control && hostPlatform === "windows" && lockScreen.covered;
+  // A panel that is not on screen stops looking, which frees the service for another viewer.
+  const lockMode = control && hostPlatform === "windows" && panelActive && lockScreen.covered;
   useEffect(() => {
     serviceLockRef.current = lockScreen.serviceReported;
     lockModeRef.current = lockMode;
