@@ -607,6 +607,7 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "elevatedInput.levels.administrator-windows",
   "elevatedInput.levels.security-prompts",
   "elevatedInput.levels.standard",
+  "elevatedInput.lockKeyboard",
   "elevatedInput.needsApproval",
   "elevatedInput.requestAccess",
   "elevatedInput.setupAdd",
@@ -723,6 +724,12 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "settings.host.tools.groups.remoteDesktop.hint",
   "settings.host.tools.groups.remoteDesktop.title",
   "watchCompanion.wearTitle",
+  // Asked before an opened pairing link replaces saved access, present in all ten locales.
+  "pairing.hostConfirmation.replaceLogin.title",
+  "pairing.hostConfirmation.replaceLogin.description",
+  "pairing.hostConfirmation.replaceLogin.replace",
+  // The Windows wording of the locked-screen remote desktop hint.
+  "settings.hostSections.lockedHost.desktopHintWindows",
 ];
 
 interface Node {
