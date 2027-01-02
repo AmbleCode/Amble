@@ -388,34 +388,38 @@ async function shoot(file: string) {
   await page.screenshot({ path: `${SHOTS}/${file}.png` });
 }
 
+// In memory and printed only on failure, so recording cannot change the timing.
+const trail: string[] = [];
+const at = () => Math.round(performance.now());
+function rowTops() {
+  return [...document.querySelectorAll('[data-testid^="subagents-track-row-"]')]
+    .map((e) => `${e.getAttribute("data-testid")}@${Math.round(e.getBoundingClientRect().top)}`)
+    .join(" ");
+}
+for (const type of ["pointerdown", "pointerup", "pointercancel", "click"]) {
+  document.addEventListener(
+    type,
+    (event) => {
+      const { clientX, clientY } = event as PointerEvent;
+      const target = (event.target as Element).closest("[data-testid]")?.getAttribute("data-testid");
+      trail.push(`${at()} ${type} ${target} ${Math.round(clientX)},${Math.round(clientY)} [${rowTops()}]`);
+    },
+    { capture: true },
+  );
+}
+
 async function openRow(id: string) {
+  trail.length = 0;
+  trail.push(`${at()} open ${id} [${rowTops()}]`);
   await page.getByTestId("subagents-track-header").first().click();
-  const row = page.getByTestId(`subagents-track-row-${id}`);
-  const box = () => JSON.stringify(row.query()?.getBoundingClientRect() ?? "not yet rendered");
-  console.log("MODALDBG before-click", id, box());
-  for (const type of ["pointerdown", "pointerup", "pointercancel", "click"]) {
-    document.addEventListener(
-      type,
-      (event) =>
-        console.log(
-          "MODALDBG dom",
-          type,
-          (event.target as Element).closest("[data-testid]")?.getAttribute("data-testid"),
-        ),
-      { capture: true, once: true },
-    );
-  }
-  await row.click();
+  trail.push(`${at()} header clicked [${rowTops()}]`);
+  await page.getByTestId(`subagents-track-row-${id}`).click();
+  trail.push(`${at()} row click returned [${rowTops()}]`);
   try {
     await expect.element(page.getByTestId("bots-subagent-modal")).toBeVisible();
   } catch (error) {
-    console.log(
-      "MODALDBG",
-      id,
-      [...document.querySelectorAll("[data-testid]")].map((e) => e.getAttribute("data-testid")).join(","),
-      "TEXT",
-      document.body.innerText.replace(/\n/g, " | "),
-    );
+    trail.push(`${at()} gave up [${rowTops()}]`);
+    for (const line of trail) console.log("MODALDBG", line);
     throw error;
   }
 }
