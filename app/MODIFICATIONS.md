@@ -779,6 +779,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/rewind/use-rewind-capabilities.ts`
 - `packages/app/src/components/root-error-boundary.test.tsx`
 - `packages/app/src/components/root-error-boundary.tsx`
+- `packages/app/src/components/root-overlay-providers.tsx`
 - `packages/app/src/components/schedules/cadence-editor.tsx`
 - `packages/app/src/components/schedules/schedule-form-sheet.tsx`
 - `packages/app/src/components/schedules/schedule-row.tsx`
