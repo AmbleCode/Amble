@@ -235,6 +235,7 @@ export class VoiceSession {
 
   private readonly managedInput: boolean;
   private voiceModeAgentId: string | null = null;
+  private voiceModeQueue: Promise<void> = Promise.resolve();
   private voiceModeBaseConfig: VoiceModeBaseConfig | null = null;
 
   constructor(options: VoiceSessionOptions) {
@@ -381,14 +382,31 @@ export class VoiceSession {
   }
 
   /**
-   * Handle voice mode toggle
+   * Handle voice mode toggle. Switches run one at a time, in request order: enabling reloads the
+   * agent and can take long enough for the next toggle to arrive first.
    */
-  async handleSetVoiceMode(
+  handleSetVoiceMode(
     enabled: boolean,
     agentId?: string,
     requestId?: string,
     voice?: BotLiveVoice,
   ): Promise<void> {
+    const run = this.voiceModeQueue.then(() =>
+      this.applyVoiceMode(enabled, agentId, requestId, voice),
+    );
+    this.voiceModeQueue = run.catch(() => {});
+    return run;
+  }
+
+  private async applyVoiceMode(
+    enabled: boolean,
+    agentId?: string,
+    requestId?: string,
+    voice?: BotLiveVoice,
+  ): Promise<void> {
+    if (enabled && this.closed) {
+      return;
+    }
     const startedAt = Date.now();
     try {
       this.sessionLogger.info(
