@@ -6,6 +6,7 @@ import {
 } from "../learning/index.js";
 import type { BotsKnowledgeToolPort } from "../knowledge/index.js";
 import type { BotsPagesService } from "../pages/index.js";
+import type { BotMissingPart } from "../parts-note/index.js";
 
 /** Internal owner lookup reveals no content and does not expand the agent's tools. */
 export function createBotsDeliveryPolicy(ports: {
@@ -93,7 +94,10 @@ export function createBotsTurnAdmission<Prompt>(ports: {
   grantedSkills?(
     agentId: string,
     firstMessage: string | null,
+    missed?: (skillId: string) => void,
   ): Promise<{ id: string; name: string; content: string }[]>;
+  /** Told when a turn goes on without skills. Must not block or fail the turn. */
+  missingParts?(agentId: string, parts: BotMissingPart[]): void;
   /** The Bot's "call me when" rules, already worded. Read fresh each turn; failures add nothing. */
   callRules?(agentId: string): Promise<string | null>;
   /** Called once, after a chat's first message is admitted. Must not block the turn. */
@@ -176,7 +180,14 @@ export function createBotsTurnAdmission<Prompt>(ports: {
           const first = skillsFirstTurnSeen.has(agentId)
             ? null
             : promptTextOf(prompt, ports.promptText);
-          const granted = await ports.grantedSkills(agentId, first).catch(() => []);
+          const missing: BotMissingPart[] = [];
+          const granted = await ports
+            .grantedSkills(agentId, first, (name) => missing.push({ kind: "skill", name }))
+            .catch(() => {
+              missing.push({ kind: "skills" });
+              return [];
+            });
+          if (missing.length) ports.missingParts?.(agentId, missing);
           const skillContext = botsGrantedSkillContext(granted);
           context = joinContext(context, skillContext);
         }

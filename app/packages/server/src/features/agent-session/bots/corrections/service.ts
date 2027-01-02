@@ -237,7 +237,7 @@ export function createBotCorrections(ports: BotCorrectionsPorts) {
     },
 
     /** The approved rules a Bot's turns carry. Null when it has none. */
-    async turnContext(dotId: string): Promise<string | null> {
+    async turnContext(dotId: string, missed?: () => void): Promise<string | null> {
       try {
         const rules = (await load()).items.filter(
           (item) => item.dotId === dotId && item.status === "approved",
@@ -249,6 +249,7 @@ export function createBotCorrections(ports: BotCorrectionsPorts) {
         ].join("\n");
       } catch {
         ports.diagnostic("BOT_CORRECTIONS_CONTEXT_FAILED");
+        missed?.();
         return null;
       }
     },
