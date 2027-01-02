@@ -1,6 +1,15 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readFileSync } from "node:fs";
-import { afterEach, beforeAll, describe, expect, expectTypeOf, test, vi, onTestFinished } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  expectTypeOf,
+  test,
+  vi,
+  onTestFinished,
+} from "vitest";
 import { z } from "zod";
 import {
   DaemonAuthenticationError,

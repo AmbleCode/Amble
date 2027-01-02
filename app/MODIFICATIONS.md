@@ -918,6 +918,9 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/ui/menu/menu-sub.tsx`
 - `packages/app/src/components/ui/menu/menu-surface.tsx`
 - `packages/app/src/components/ui/modal.tsx`
+- `packages/app/src/components/ui/overlay-scrollbar/dom-overlay-scrollbar.tsx`
+- `packages/app/src/components/ui/overlay-scrollbar/overlay-scrollbar.tsx`
+- `packages/app/src/components/ui/overlay-scrollbar/use-overlay-flat-list-scrollbar.web.tsx`
 - `packages/app/src/components/ui/pane-content-toolbar.tsx`
 - `packages/app/src/components/ui/press-highlight.browser.test.tsx`
 - `packages/app/src/components/ui/press-highlight.tsx`
@@ -2588,7 +2591,10 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/src/speech/rpc-schemas.ts`
 - `packages/protocol/src/ssh-transport.test.ts`
 - `packages/protocol/src/ssh-transport.ts`
+- `packages/protocol/src/sync/descriptor.ts`
 - `packages/protocol/src/sync/resources.ts`
+- `packages/protocol/src/sync/schemas.ts`
+- `packages/protocol/src/sync/sync.test.ts`
 - `packages/protocol/src/timeline-turn.test.ts`
 - `packages/protocol/src/timeline-turn.ts`
 - `packages/protocol/src/tool-call-display.test.ts`
@@ -3587,7 +3593,10 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/speech/speech-runtime.test.ts`
 - `packages/server/src/server/speech/speech-runtime.ts`
 - `packages/server/src/server/speech/speech-settings.ts`
+- `packages/server/src/server/sync/handler.ts`
+- `packages/server/src/server/sync/index.ts`
 - `packages/server/src/server/sync/sync.test.ts`
+- `packages/server/src/server/sync/test-utils/host.ts`
 - `packages/server/src/server/sync/versioned-collection.ts`
 - `packages/server/src/server/terminal-activity-route.test.ts`
 - `packages/server/src/server/test-utils/agent-messages.ts`

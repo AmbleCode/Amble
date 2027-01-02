@@ -817,12 +817,9 @@ b7e763d0a76243a58707a66dffc6bb77beae73c0caf301c3dd9654f75dbb393e  app/packages/a
 e6b6de074db839982408ac0b9208bdaa23d22b4791854fd956606002657a0258  app/packages/app/src/components/ui/normalize-display-chord.test.ts
 850b71250ac80893f8f76c37320a4d1cc288e726e0f33842cd0adc5273925138  app/packages/app/src/components/ui/normalize-display-chord.ts
 08a818989f4dd3c202ca6b38a829fad485294955e5f90ae398dfcd48acdcd449  app/packages/app/src/components/ui/overlay-dismissal.tsx
-37f50c83ca761e2ce5a4a77631a7aea420a86207f3109963cf7c5e3788024f00  app/packages/app/src/components/ui/overlay-scrollbar/dom-overlay-scrollbar.tsx
 11c000031c4af21b5577ce4e0aa09b83b0ae5163d385a5f76d55ab7518a82c0d  app/packages/app/src/components/ui/overlay-scrollbar/geometry.test.ts
 f59d8dfdf9a654cf250f461ca5bc73ba55025766577cad0363366a4818b4568d  app/packages/app/src/components/ui/overlay-scrollbar/geometry.ts
-2b47e17ff63398a5b9ff9d8dc5c8cdb8c99afb8fa9364c988a2546e8c4e6072f  app/packages/app/src/components/ui/overlay-scrollbar/overlay-scrollbar.tsx
 e254974ff74dd086cf15ad1669c107f328598fcffa2ca0a5f0912a0a9ac93e8e  app/packages/app/src/components/ui/overlay-scrollbar/use-overlay-flat-list-scrollbar.tsx
-b8df076a630e976a2d3b6f3a2b535d204b5a8a85b52f2dec638700cd1a5d1092  app/packages/app/src/components/ui/overlay-scrollbar/use-overlay-flat-list-scrollbar.web.tsx
 1d939b29ab6cd470c65c6c1d74126d497b4c40b0bb1af9c59092a5d66302a17f  app/packages/app/src/components/ui/pane-content-toolbar.test.ts
 8010b191e6bb60e531ac57ee3904ce2ab016b6dc1e525901ac64c45ed0f1b1a0  app/packages/app/src/components/ui/press-highlight.android.tsx
 1a5224302558fe908def114c588a87f4007d7d129cfecc1391f86aa033cd1c72  app/packages/app/src/components/ui/press-highlight.fill.ts
@@ -2191,9 +2188,6 @@ c4820898cfd3646a33aa9a4cc8d5ebe45a95f8455539bcc684ef6c2d6034abbd  app/packages/p
 839ce217c98432547d6ccfb8a45b2187ad5267ea94c597e4c5c7123f0eca7b26  app/packages/protocol/src/schedule/cadence.ts
 fe4fbef594b7ced2e3417898a7d7f6194165f9035cb9e1ff3239304fe6da59d5  app/packages/protocol/src/schedule/cron-expression.test.ts
 6c2edd1d9592549136874455f470c945abb9f93f0d2dee2c8f115f4c4ccc94d4  app/packages/protocol/src/schedule/cron-expression.ts
-4d844b695353a3380e86dcce04ae06bd548e075bba4d3e0d25780c667caaf071  app/packages/protocol/src/sync/descriptor.ts
-bdd881f07f3ea312d1047bb86fa266e20f2a8d3c17e97cc160f41a70504b0064  app/packages/protocol/src/sync/schemas.ts
-f6c34ea2fbac9a91879524c26b710437e65bc5de5c07c4d8eec00c7df7132141  app/packages/protocol/src/sync/sync.test.ts
 8b0dfb1b58ca62c2e2de79c15cf762b2d62e249ba8fef94f82c2c0d9806943ba  app/packages/protocol/src/terminal-activity.test.ts
 cf2191ad6e2b416bbc87836660076cd75bfdd54a3b012d8532fd27759217457b  app/packages/protocol/src/terminal-activity.ts
 62d671fa05d3555db1a1ad2d7be6af2260defc824faab512c51dfaefc047d762  app/packages/protocol/src/terminal-input-mode.test.ts
@@ -3485,11 +3479,8 @@ e7a96e68c2d22b79a723adbc08836797e6a69ef844aefc72929d7856914e171a  app/packages/s
 0ae4fe78573ef3ad388ea04fc17907e0248ee0f6fdebab83bcc320c91ff934d6  app/packages/server/src/server/speech/providers/openai/tts-playback.test.ts
 80c00a18e75c8b9c4c11857fc7150b29dd3b2b4b6c35c87c41bf2b92d561d201  app/packages/server/src/server/speech/speech-types.ts
 f0a65f5bfb42c41edc97ed12d202030063be38ee3ae4cb25672446d001ac2acb  app/packages/server/src/server/speech/turn-detection-provider.ts
-e327000f8ea13c5ee49767f8169a3503c922dafd41caf91489c5cf4700beb3f8  app/packages/server/src/server/sync/handler.ts
-f7ab366640c0a2568eaf6528f7a62da6f6914ce53215ca64f7670d238fff65e9  app/packages/server/src/server/sync/index.ts
 ed85817a8399936b2a364e4b66c312a7a6b2e8c637b1edc38d35035b9ee2efc6  app/packages/server/src/server/sync/memory-collection.ts
 d2f57d832878db804a70af6d3f390b029521e3c935051358203060eac58d7281  app/packages/server/src/server/sync/test-utils/directory.ts
-9dfc45fb54db4eb8c739c0fcf19b2ef5f80019b43a9a7d4e8d4c39f9e078a159  app/packages/server/src/server/sync/test-utils/host.ts
 6d727ed602d913bcdb1b7608fbe2458cbe17ac861305c59f269a23be4e5610dc  app/packages/server/src/server/sync/test-utils/sqlite-timeline.ts
 afab69e8293c7ae5ab3473db9f083875c783def075375774b1c339e2d9905f49  app/packages/server/src/server/sync/test-utils/timeline.ts
 358542d21bcbe902c36fb55a73bc7af0944ac573f5c67e369f39ff899eb6f2f8  app/packages/server/src/server/sync/versioned-collection.test.ts

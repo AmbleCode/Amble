@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { SyncRequest, SyncResource } from "@getpaseo/protocol/sync/descriptor";
 import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
 import { SessionDelivery } from "../../session/owned-subscriptions/index.js";

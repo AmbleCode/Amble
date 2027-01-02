@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import React, { useCallback, useLayoutEffect, type RefObject } from "react";
 import { OverlayScrollbar, useOverlayScrollbarMetrics } from "./overlay-scrollbar";
 
