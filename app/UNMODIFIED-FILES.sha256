@@ -3194,6 +3194,7 @@ e27f1e3acbc2e64d7c242dd709237ca3061772728eb322c4de287b836b4d2bf0  app/packages/s
 c879d771334b24466ff890329e89c4f60a3d6d0ab89c3a938f797fdb37be177c  app/packages/server/src/git-metadata/internal/global-config-signature.ts
 3ddb82e3b376067e858f3167d2d4d8ee31c321d075629cc9b65fb8b18d03b419  app/packages/server/src/git-metadata/internal/refs-cache.ts
 e4cd3ca18662c859e7f57b7645a095cbaf12f6877adeca4c1de054ae5060e685  app/packages/server/src/git-metadata/internal/refs-signature.ts
+1a1536d6fb90acd3eaa8630f28a98e8d238e82132b53b47516ac69d0ed69923c  app/packages/server/src/git-metadata/internal/system-config-discovery.ts
 2f17fdfd4a3c27cdebe1c7735ee96c50647ef6ab67e2fb14d6332f88998e53f6  app/packages/server/src/git-metadata/internal/topology-cache.ts
 7722718ee7f0156278052ad405a46acba4cf97a6857c9c5825ae9d6cd808d7c1  app/packages/server/src/process-launcher/internal/worker-source.ts
 71ca158f7d71ce9ad7016443a154c7bea5caa4c9eb1c25d7260ec4dbf4ac2c00  app/packages/server/src/process-launcher/process-launcher.crash.test.ts
