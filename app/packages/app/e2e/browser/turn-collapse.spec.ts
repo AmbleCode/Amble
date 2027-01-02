@@ -748,15 +748,16 @@ test("reasoning follows Expand thinking when opening its turn", async ({ page })
 
         await reloadWithThinkingDisplay(page, autoExpandReasoning, "collapseTurns");
         await expectComposerVisible(page);
-        const summary = page.getByTestId("turn-summary").last().getByRole("button");
-        await expect(summary).toBeVisible();
-        await expect(summary).not.toContainText(/thought/i);
+        // A turn folds each stretch of tool work under its own line, between the replies kept.
+        const summaries = page.getByTestId("turn-summary");
+        await expect(summaries.last()).toBeVisible();
+        await expect(summaries.filter({ hasText: /thought/i })).toHaveCount(0);
         await expect(reasoning).toHaveCount(0);
-        await summary.click();
+        await pressEveryTurnSummary(page);
         await expect(reasoning).toHaveCount(autoExpandReasoning ? 1 : 0);
         await expect.poll(() => groupedToolsInsideLatestTurn(page)).toEqual([]);
         await openOneToolOutput(page);
-        await summary.click();
+        await pressEveryTurnSummary(page);
         await expect(reasoning).toHaveCount(0);
       });
     }
@@ -764,6 +765,15 @@ test("reasoning follows Expand thinking when opening its turn", async ({ page })
     await agent.cleanup();
   }
 });
+
+/** Opens every folded stretch, or closes them all again. */
+async function pressEveryTurnSummary(page: Page) {
+  const summaries = page.getByTestId("turn-summary");
+  const count = await summaries.count();
+  for (let index = 0; index < count; index += 1) {
+    await summaries.nth(index).getByRole("button").click();
+  }
+}
 
 async function openOneToolOutput(page: Page) {
   const output = page.getByText(/\[burst\] tick 1 userIsAtBottom=true/).filter({ visible: true });
@@ -851,8 +861,11 @@ test("a scheduled heartbeat opens a separate turn without reopening the previous
     await openAgentRoute(page, agent);
     await expectComposerVisible(page);
     const summaries = page.getByTestId("turn-summary");
-    await expect(summaries).toHaveCount(1);
-    const previousSummary = await summaries.first().innerText();
+    await expect(page.getByRole("button", { name: /^Worked for/ })).toHaveCount(1);
+    const previousSummaries = await summaries.allInnerTexts();
+    expect(previousSummaries.length).toBeGreaterThan(0);
+    const previousTurnSummaries = async () =>
+      (await summaries.allInnerTexts()).slice(0, previousSummaries.length);
     const previousReplyId = await page
       .getByTestId("assistant-message")
       .last()
@@ -879,14 +892,14 @@ test("a scheduled heartbeat opens a separate turn without reopening the previous
     await expect(
       page.getByTestId("tool-call-badge").filter({ hasText: /^Heartbeat/ }),
     ).toBeVisible();
-    await expect(summaries.first()).toHaveText(previousSummary);
+    await expect.poll(previousTurnSummaries).toEqual(previousSummaries);
     const previousReply = page
       .locator(`[data-message-id="${previousReplyId}"]`)
       .getByTestId("assistant-message");
     await expect(previousReply).toBeVisible();
     await expect(previousReply).toContainText("(end of synthetic stream)");
     await agent.client.waitForFinish(agent.agentId, 30_000);
-    await expect(summaries).toHaveCount(2);
+    await expect.poll(() => summaries.count()).toBeGreaterThan(previousSummaries.length);
     await expect.poll(() => rowsBetweenLatestSummaryAndReply(page)).toBe(0);
     await expect(page.getByRole("button", { name: /^Worked for/ })).toHaveCount(2);
     await expect(running).toHaveCount(0);
