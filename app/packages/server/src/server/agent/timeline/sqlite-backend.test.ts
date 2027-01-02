@@ -210,6 +210,11 @@ function expectSameHistory(
   expect(sqlite.promptRows(target)).toEqual(memory.promptRows(target));
   expect(sqlite.lastItem(target)).toEqual(memory.lastItem(target));
   expect(sqlite.lastAssistantMessage(target)).toEqual(memory.lastAssistantMessage(target));
+  for (const turnId of new Set(memory.readRows(target).map((row) => row.turnId))) {
+    expect(sqlite.lastAssistantMessage(target, turnId)).toEqual(
+      memory.lastAssistantMessage(target, turnId),
+    );
+  }
   const maxSeq = memory.head(target)!.seq;
   for (const direction of ["tail", "before", "after"] as const) {
     for (const wholeTurns of [false, true]) {
@@ -481,6 +486,31 @@ describe("SQLite timeline reads", () => {
       database.rowsRead = 0;
       read();
       expect(database.rowsRead).toBeLessThan(20);
+    }
+    database.close();
+  });
+
+  it("finds a turn's newest active reply among overlapping and retired turns", () => {
+    const database = openTestTimelineDatabase();
+    const memory = new MemoryTimelineBackend();
+    const sqlite = new SqliteTimelineBackend(database);
+    for (const backend of [memory, sqlite]) {
+      backend.create(scope, { epoch: "e" });
+      backend.append(scope, [
+        entry({ type: "assistant_message", text: "a1" }, { turnId: "a" }),
+        entry(tool("b1", "completed"), { turnId: "b" }),
+        entry({ type: "assistant_message", text: "a2" }, { turnId: "a" }),
+        entry(tool("a3", "completed"), { turnId: "a" }),
+        entry({ type: "assistant_message", text: "c1" }, { turnId: "c" }),
+        entry(tool("b2", "completed"), { turnId: "b" }),
+        entry({ type: "user_message", text: "again", messageId: "m" }, { turnId: "d" }),
+        entry({ type: "assistant_message", text: "d1" }, { turnId: "d" }),
+      ]);
+      const replies = () =>
+        ["a", "b", "c", "d", "absent"].map((turn) => backend.lastAssistantMessage(scope, turn));
+      expect(replies()).toEqual(["a2", null, "c1", "d1", null]);
+      backend.retire(scope, { retireFromSeq: 7, selectChildren: () => [] });
+      expect(replies()).toEqual(["a2", null, "c1", null, null]);
     }
     database.close();
   });
