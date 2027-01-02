@@ -1022,6 +1022,8 @@ export interface AmbleDaemonDependencies {
   bundledAddons?: BundledAddonLoader;
   lazyTerminalWorker?: boolean;
   speechService?: SpeechService;
+  /** Where workspace reconciliation reads checkouts. Defaults to the daemon's Git service. */
+  reconciliationCheckouts?: Pick<WorkspaceGitServiceImpl, "getCheckout">;
   getTailscaleNetwork?: () => TailscaleNetwork;
   hubRelationshipRemote?: HubRelationshipRemote;
   hubRelationshipClock?: HubRelationshipClock;
@@ -2949,7 +2951,7 @@ async function assembleAmbleDaemon({
     projectRegistry,
     workspaceRegistry,
     logger,
-    workspaceGitService,
+    workspaceGitService: dependencies.reconciliationCheckouts ?? workspaceGitService,
     onProjectUpdate: (update) => wsServer?.publishProjectUpdate(update),
     onWorkspaceArchived: teardownArchivedWorkspaceRuntime,
     onWorkspacesChanged: async (workspaceIds) => {
@@ -2960,6 +2962,17 @@ async function assembleAmbleDaemon({
       });
     },
   });
+  // Its pass runs Git in project directories and writes the registries, so both teardown paths
+  // wait for it before they close the database and hand those directories back.
+  let reconciliationDisposal: Promise<void> | null = null;
+  const disposeWorkspaceReconciliation = () =>
+    (reconciliationDisposal ??= withTimeout({
+      promise: workspaceReconciliation.dispose(),
+      timeoutMs: AGENT_CLOSE_TIMEOUT_MS,
+      label: "finish workspace reconciliation",
+    }).catch((error) =>
+      logger.warn({ err: error }, "Workspace reconciliation did not finish before shutdown"),
+    ));
   await workspaceReconciliation.start();
   void workspaceReconciliation.reconcileNow().catch((error) => {
     logger.warn({ err: error }, "Initial workspace reconciliation failed");
@@ -6263,6 +6276,7 @@ async function assembleAmbleDaemon({
       runEvidenceAdmission.dispose();
       hostFolderAccess.close();
       await proactiveNudges.stop();
+      await disposeWorkspaceReconciliation();
       await scheduleService.stop().catch(() => undefined);
       agentMcpTokens.clear();
       await ownerListener?.close().catch(() => undefined);
@@ -6320,7 +6334,8 @@ async function assembleAmbleDaemon({
       .catch((error) => logger.warn({ err: error }, "Failed to stop MCP Server"));
     await hubRelationships.stop();
     workOnThisComputerBroker.close();
-    workspaceReconciliation.dispose();
+    // Starts no more Git work from here on; the pass under way is awaited below.
+    void disposeWorkspaceReconciliation();
     managerShutdownRequested = true;
     multitaskTaskQueue?.stop();
     agentRestartRecovery.stop();
@@ -6553,6 +6568,7 @@ async function assembleAmbleDaemon({
       projectConfigStore.dispose();
       workspaceFileObserver.dispose();
       languageServices.dispose();
+      await disposeWorkspaceReconciliation();
       try {
         await timeline.close();
         await closeTranscriptIndex(config.paseoHome);

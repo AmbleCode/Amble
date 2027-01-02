@@ -626,6 +626,8 @@ export interface WorkspaceGitCheckoutReadOptions {
   /** Git lane for the fresh checkout read; defaults to the caller's ambient lane. */
   priority?: GitProcessPriority;
   /** Cancels this caller's wait only; a shared read keeps running for the other waiters. */
+  /** Aborting it keeps the Git commands this read has not spawned yet from starting. */
+  spawnSignal?: AbortSignal;
   signal?: AbortSignal;
 }
 
@@ -1545,18 +1547,21 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
     // commands per window. Callers of the same lane share one walk, and a completed walk
     // answers for a second before it is repeated.
     const identity = await this.checkoutReads.read(
-      `${normalizedCwd}\u0000${options?.priority ?? "default"}`,
+      `${normalizedCwd}\u0000${options?.priority ?? "default"}${options?.spawnSignal ? "\u0000own" : ""}`,
       () =>
         this.deps.getCheckoutIdentity(normalizedCwd, {
           paseoHome: this.paseoHome,
           worktreesRoot: this.worktreesRoot,
           logger: this.logger,
           readSession: options?.readSession,
-          runGitCommand: runCheckoutReadGit,
+          runGitCommand: (args, commandOptions) =>
+            runCheckoutReadGit(args, { ...commandOptions, signal: options?.spawnSignal }),
           metadataReader: this.metadataReader,
         }),
       options?.signal ? { signal: options.signal } : {},
     );
+    // Cancelled commands can read as "not a repository", which must not trigger a refresh.
+    options?.spawnSignal?.throwIfAborted();
     const cached = this.getCachedSnapshot(normalizedCwd);
     if (cached && cached.git.isGit !== identity.isGit) {
       // A fresh checkout read discovered a repository transition. Keep the

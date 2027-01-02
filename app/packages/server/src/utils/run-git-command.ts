@@ -554,6 +554,11 @@ function submitGitCommand<Output>(
         settle(() => reject(processError));
       };
 
+      if (options.signal?.aborted) {
+        rejectSpawnFailure(options.signal.reason);
+        return;
+      }
+
       let child: ReturnType<typeof spawnProcess>;
       let owned: OwnedPipedProcess | undefined;
       if (options.signal?.aborted) {
