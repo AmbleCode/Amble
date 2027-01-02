@@ -687,6 +687,9 @@ Recording reactions to a nudge, slowing background looks after ignored ones and 
 an unprompted message while the person is chatting
 (app/packages/server/src/features/work-tracking/proactive-nudges/ and
 bots/proactivity/) are adapted from Afterthought's gate.py, rewritten in TypeScript.
+Checking an unprompted message with a second model before the person gets it
+(bots/auto-review/message.ts and server/agent/reply-hold.ts) follows Afterthought's
+design; that code is Amble's own.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
