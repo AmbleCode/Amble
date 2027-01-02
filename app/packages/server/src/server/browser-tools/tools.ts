@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { z } from "zod";
 import { registerViewFocusTools } from "../../features/agent-session/view-focus/index.js";
+import { labelPageText } from "../../features/browser-access/web-page-label/index.js";
 import { BrowserAutomationBrowserIdSchema } from "@getpaseo/protocol/browser-automation/rpc-schemas";
 import {
   BROWSER_DEVICE_NONE,
@@ -36,6 +37,8 @@ export interface RegisterBrowserToolsOptions {
   callerAgentId?: string;
   resolveCallerAgent: () => CallerAgentContext | null;
   getSessionToolNames?: () => readonly string[] | Promise<readonly string[]>;
+  /** The host's "label web page text" switch, read when each result comes back. */
+  labelsWebPageText?: () => boolean;
 }
 
 const HTTP_URL_ONLY_MESSAGE = "URL must use http/https only";
@@ -670,10 +673,29 @@ async function executeWorkspaceBrowserTool(
     ...(input.timeoutMs ? { timeoutMs: input.timeoutMs } : {}),
     command: input.command,
   });
-  return browserToolResult({
+  const result = browserToolResult({
     payload,
     context: input.browserId ? { ...context, browserId: input.browserId } : context,
   });
+  return options.labelsWebPageText?.() && carriesPageText(input.command.command, payload)
+    ? labelPageText(result)
+    : result;
+}
+
+// Titles, addresses, page content, console lines, script results and dialog messages are the page's.
+const PAGE_TEXT_COMMANDS = new Set([
+  "list_tabs",
+  "new_tab",
+  "snapshot",
+  "screenshot",
+  "logs",
+  "evaluate",
+]);
+
+function carriesPageText(command: string, payload: BrowserToolsResponsePayload): boolean {
+  if (payload.dialogs?.length) return true;
+  // A script that throws reports the page's own message.
+  return command === "evaluate" || (payload.ok && PAGE_TEXT_COMMANDS.has(command));
 }
 
 function resolveBrowserToolContext(options: RegisterBrowserToolsOptions): {

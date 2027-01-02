@@ -2447,12 +2447,14 @@ function createToolCatalog(
         (isOwnersOwnAgent(ownerAgentFacts, callerAgentId) && (await mayReachOtherComputers())),
     });
   }
+  const labelsWebPageText = () => daemonConfigStore?.get().labelPageText === true;
   if (options.browserToolsEnabled && options.browserToolsBroker) {
     registerBrowserTools({
       registerTool,
       broker: options.browserToolsBroker,
       callerAgentId,
       resolveCallerAgent,
+      labelsWebPageText,
     });
     if (options.siteLogins) {
       registerSiteLoginTool({
@@ -6433,7 +6435,12 @@ function createToolCatalog(
     registerTool,
   );
   registerBotsComputerToolsInScope(
-    { callerAgentId, agentSchemas: botsAgentSchemas, voiceOnly: options.voiceOnly },
+    {
+      callerAgentId,
+      agentSchemas: botsAgentSchemas,
+      voiceOnly: options.voiceOnly,
+      labelsWebPageText,
+    },
     options.botComputer,
     registerTool,
   );
