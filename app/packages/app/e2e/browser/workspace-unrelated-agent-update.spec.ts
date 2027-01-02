@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { test, expect } from "../support/fixtures";
 import { openAgentRoute } from "../support/helpers/mock-agent";
+import { watchTimelineResponse } from "../support/helpers/timeline-response";
 import {
   readReactRenders,
   readReactRenderReasons,
@@ -37,10 +38,14 @@ test.describe("Updates to agents in other workspaces", () => {
     const otherAgentId = await createMockAgent(other, "Other agent");
 
     await recordReactRenders(page, "WorkspaceScreenContent");
+    const openTimeline = watchTimelineResponse(page, openAgentId);
     await openAgentRoute(page, { workspaceId: open.workspaceId, agentId: openAgentId });
     await expect(
       page.getByTestId(`workspace-tab-agent_${openAgentId}`).filter({ visible: true }).first(),
     ).toBeVisible({ timeout: 60_000 });
+    // The chat's history can take longer than any quiet spell to arrive, and the screen renders again
+    // when it does.
+    await openTimeline;
     // The screen is still loading when its tab appears, and longer on a busy runner. Start counting
     // once it has gone two seconds without rendering.
     await expect(async () => {

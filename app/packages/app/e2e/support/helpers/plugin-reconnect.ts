@@ -75,6 +75,7 @@ async function createProbe(page: Page) {
     throw error;
   }
   return {
+    pluginId: PLUGIN_ID,
     async open() {
       await page.setViewportSize({ width: 1100, height: 800 });
       await gotoAppShell(page);

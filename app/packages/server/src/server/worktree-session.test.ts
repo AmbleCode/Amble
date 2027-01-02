@@ -169,6 +169,7 @@ function createGitHubServiceStub(): ForgeService {
       headRepositorySshUrl: null,
       headRepositoryUrl: null,
       isCrossRepository: false,
+      headTrust: { trusted: true },
     }),
     getCurrentPullRequestStatus: async () => null,
     createPullRequest: async () => ({
@@ -537,6 +538,7 @@ describe("create-agent worktree setup boundary", () => {
         headRepositoryUrl: forkRemoteDir,
         isCrossRepository: true,
         checkoutRefs: [{ remoteName: "origin", remoteRef: "refs/pull/526/head" }],
+        headTrust: { trusted: false, headRepository: "contributor/repo" },
       }),
     };
     const workspaceGitService = new WorkspaceGitServiceImpl({

@@ -1,7 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { existsSync } from "node:fs";
 import overviewCorpus from "../../../protocol/tests/fixtures/plugin-overview.json";
-import { approveClientPluginsInUi } from "../support/helpers/plugin-execution-approval";
+import {
+  allowChangedPluginCode,
+  approveClientPluginsInUi,
+} from "../support/helpers/plugin-execution-approval";
 import { pluginRequirements } from "../support/helpers/plugin-fixture";
 import { execFileSync } from "node:child_process";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
@@ -259,6 +262,7 @@ async function reloadActiveContribution(
   expectedBody: string,
 ): Promise<void> {
   await client.reloadPlugin("e2e-plugin");
+  await allowChangedPluginCode(page, "e2e-plugin");
   await expectContributionBody(page, expectedBody);
 }
 
@@ -590,6 +594,7 @@ async function reloadAndRecoverLocalPlugin(
   await writeFile(path.join(directory, "index.client.tsx"), pluginSource("Plugin v2"));
   await openPluginPageFromSettings(page, "e2e-plugin");
   await reloadPluginFromPage(page, "e2e-plugin");
+  await allowChangedPluginCode(page, "e2e-plugin");
   await openContributionFromSettings(page, "Plugin v2", "Plugin v2 cleanup 2");
   await expect(page.getByRole("button", { name: "Plugin v1", exact: true })).not.toBeVisible();
 
@@ -599,6 +604,7 @@ async function reloadAndRecoverLocalPlugin(
   );
   await openPluginPageFromSettings(page, "e2e-plugin");
   await reloadPluginFromPage(page, "e2e-plugin");
+  await allowChangedPluginCode(page, "e2e-plugin");
   await openContributionFromSettings(page, "Broken surface", "Plugin failed: render exploded");
   await openContribution(page, "Healthy surface", "Healthy contribution");
   await openContribution(page, "Broken surface", "Plugin failed: render exploded");
@@ -619,6 +625,7 @@ async function reloadAndRecoverLocalPlugin(
   await writeFile(path.join(directory, "index.client.tsx"), pluginSource("Plugin v3"));
   await openPluginPageFromSettings(page, "e2e-plugin");
   await reloadPluginFromPage(page, "e2e-plugin");
+  await allowChangedPluginCode(page, "e2e-plugin");
   await backToPlugins(page, "e2e-plugin");
   await expectPluginHealthy(page, "e2e-plugin");
   await openContributionFromSettings(page, "Plugin v3", "Plugin v3 cleanup 5");
@@ -713,6 +720,7 @@ async function updateGitPlugin(page: Page, repository: string) {
   await selectInstalledTab(page);
   await expectUpdateAvailable(page, "git-e2e-plugin");
   await updatePlugin(page, "git-e2e-plugin");
+  await allowChangedPluginCode(page, "git-e2e-plugin");
   await expectPluginOn(page, "git-e2e-plugin");
 }
 

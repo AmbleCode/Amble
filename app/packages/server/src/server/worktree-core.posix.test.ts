@@ -3047,7 +3047,7 @@ exit 1
       expect(checkout.worktree.branchName).toBe("pr-123");
       expect(checkout.untrustedSource).toEqual(expectedSource);
       expect(
-        (await readPaseoWorktreeMetadata(checkout.worktree.worktreePath))?.untrustedSource,
+        (await readAmbleWorktreeMetadata(checkout.worktree.worktreePath))?.untrustedSource,
       ).toEqual(expectedSource);
       const branchConfig = getGitConfigValue(repoDir, "branch.pr-123.paseoUntrustedSource");
       expect(branchConfig ? JSON.parse(branchConfig) : null).toEqual(expectedSource);
@@ -3091,7 +3091,7 @@ exit 1
       );
       expect(fromChangeRequest.untrustedSource).toEqual(expectedSource);
       expect(
-        (await readPaseoWorktreeMetadata(fromChangeRequest.worktree.worktreePath))?.untrustedSource,
+        (await readAmbleWorktreeMetadata(fromChangeRequest.worktree.worktreePath))?.untrustedSource,
       ).toEqual(expectedSource);
     });
 
@@ -3134,7 +3134,7 @@ exit 1
         headRepository: "owner/repo",
       });
       expect(
-        (await readPaseoWorktreeMetadata(result.worktree.worktreePath))?.untrustedSource,
+        (await readAmbleWorktreeMetadata(result.worktree.worktreePath))?.untrustedSource,
       ).toEqual(result.untrustedSource);
     });
 
