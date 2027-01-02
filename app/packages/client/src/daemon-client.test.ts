@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { afterEach, beforeAll, describe, expect, expectTypeOf, test, vi } from "vitest";
 import { z } from "zod";
@@ -2618,6 +2619,14 @@ test("gets a structured plugin log snapshot", async () => {
 });
 
 describe("plugin catalog", () => {
+  const sha256 = async (contents: string) => createHash("sha256").update(contents).digest("hex");
+  const bundleOf = async (id: string, clientBundle: string) => ({
+    id,
+    clientBundle,
+    clientBundleHash: await sha256(clientBundle),
+  });
+  const reference = ({ id, clientBundleHash }: PluginClientBundle) => ({ id, clientBundleHash });
+
   async function connectedClient(createStore?: (serverId: string) => PluginClientBundleStore) {
     const mock = createMockTransport();
     const client = new DaemonClient({
@@ -2654,30 +2663,18 @@ describe("plugin catalog", () => {
 
   test("reuses retained client bundles the daemon leaves out", async () => {
     const harness = await connectedClient();
-    const first = await fetchCatalog(harness, () => [
-      { id: "kept", clientBundle: "kept bundle", clientBundleHash: "hash-kept" },
-      { id: "changed", clientBundle: "old bundle", clientBundleHash: "hash-old" },
-    ]);
+    const kept = await bundleOf("kept", "kept bundle");
+    const old = await bundleOf("changed", "old bundle");
+    const changed = await bundleOf("changed", "new bundle");
+    const first = await fetchCatalog(harness, () => [kept, old]);
     expect(first.request).not.toHaveProperty("cachedClientBundles");
 
-    const second = await fetchCatalog(harness, () => [
-      { id: "kept", clientBundleHash: "hash-kept" },
-      { id: "changed", clientBundle: "new bundle", clientBundleHash: "hash-new" },
-    ]);
+    const second = await fetchCatalog(harness, () => [reference(kept), changed]);
 
-    expect(second.request.cachedClientBundles).toEqual([
-      { id: "kept", clientBundleHash: "hash-kept" },
-      { id: "changed", clientBundleHash: "hash-old" },
-    ]);
-    expect(second.plugins).toEqual([
-      { id: "kept", clientBundle: "kept bundle", clientBundleHash: "hash-kept" },
-      { id: "changed", clientBundle: "new bundle", clientBundleHash: "hash-new" },
-    ]);
+    expect(second.request.cachedClientBundles).toEqual([reference(kept), reference(old)]);
+    expect(second.plugins).toEqual([kept, changed]);
     const third = await fetchCatalog(harness, () => []);
-    expect(third.request.cachedClientBundles).toEqual([
-      { id: "kept", clientBundleHash: "hash-kept" },
-      { id: "changed", clientBundleHash: "hash-new" },
-    ]);
+    expect(third.request.cachedClientBundles).toEqual([reference(kept), reference(changed)]);
     const fourth = await fetchCatalog(harness, () => []);
     expect(fourth.request).not.toHaveProperty("cachedClientBundles");
   });
@@ -2690,13 +2687,14 @@ describe("plugin catalog", () => {
     const second = await fetchCatalog(harness, legacyCatalog);
 
     expect(second.request).not.toHaveProperty("cachedClientBundles");
-    expect(second.plugins).toEqual([{ id: "legacy", clientBundle: "legacy bundle" }]);
+    expect(second.plugins).toEqual([await bundleOf("legacy", "legacy bundle")]);
   });
 
   test("a fresh client advertises persisted bundles on its first fetch and expands omitted code", async () => {
     let persisted: PluginClientBundle[] = [];
     let loads = 0;
     const store: PluginClientBundleStore = {
+      sha256,
       async load() {
         loads++;
         return persisted;
@@ -2710,14 +2708,12 @@ describe("plugin catalog", () => {
       createdFor.push(serverId);
       return store;
     };
-    const bundle = { id: "kept", clientBundleHash: "hash-kept", clientBundle: "stored code" };
+    const bundle = await bundleOf("kept", "stored code");
     const warm = await connectedClient(createStore);
     await fetchCatalog(warm, () => [bundle]);
     const cold = await connectedClient(createStore);
-    const first = await fetchCatalog(cold, () => [{ id: "kept", clientBundleHash: "hash-kept" }]);
-    expect(first.request.cachedClientBundles).toEqual([
-      { id: "kept", clientBundleHash: "hash-kept" },
-    ]);
+    const first = await fetchCatalog(cold, () => [reference(bundle)]);
+    expect(first.request.cachedClientBundles).toEqual([reference(bundle)]);
     expect(first.plugins).toEqual([bundle]);
     expect(loads).toBe(2);
     await fetchCatalog(cold, () => []);
@@ -2733,13 +2729,14 @@ describe("plugin catalog", () => {
     "a %s persistent cache requests full bundles",
     async (state) => {
       const store: PluginClientBundleStore = {
+        sha256,
         async load() {
           if (state === "unreadable") throw new Error("Storage unavailable");
           return [];
         },
         async replace() {},
       };
-      const bundle = { id: "full", clientBundleHash: "hash-full", clientBundle: "full code" };
+      const bundle = await bundleOf("full", "full code");
       const result = await fetchCatalog(await connectedClient(() => store), () => [bundle]);
       expect(result.request).not.toHaveProperty("cachedClientBundles");
       expect(result.plugins).toEqual([bundle]);
@@ -2748,6 +2745,7 @@ describe("plugin catalog", () => {
 
   test("failed cache writes never fail plugin loading", async () => {
     const store: PluginClientBundleStore = {
+      sha256,
       async load() {
         return [];
       },
@@ -2755,7 +2753,7 @@ describe("plugin catalog", () => {
         throw new Error("Disk full");
       },
     };
-    const bundle = { id: "full", clientBundleHash: "hash-full", clientBundle: "full code" };
+    const bundle = await bundleOf("full", "full code");
     expect(
       (await fetchCatalog(await connectedClient(() => store), () => [bundle])).plugins,
     ).toEqual([bundle]);
@@ -2770,6 +2768,7 @@ describe("plugin catalog", () => {
         finishWrite = resolve;
       });
       const store: PluginClientBundleStore = {
+        sha256,
         async load() {
           return [];
         },
@@ -2782,8 +2781,8 @@ describe("plugin catalog", () => {
         },
       };
       const harness = await connectedClient(() => store);
-      const first = { id: "plugin", clientBundle: "old", clientBundleHash: "hash-old" };
-      const changed = { id: "plugin", clientBundle: "new", clientBundleHash: "hash-new" };
+      const first = await bundleOf("plugin", "old");
+      const changed = await bundleOf("plugin", "new");
       try {
         expect((await fetchCatalog(harness, () => [first])).plugins).toEqual([first]);
         await vi.waitFor(() => expect(writes).toEqual([[first]]));

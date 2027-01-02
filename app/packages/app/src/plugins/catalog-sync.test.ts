@@ -220,6 +220,7 @@ function probeCatalog(id: string): Catalog {
   return [
     {
       id,
+      clientBundleHash: id,
       requirements: { paseo: `>=${appPackage.version}` },
       clientBundle: `(function() { return { default: function(plugin) {
         plugin.addTimelineTransformer({
