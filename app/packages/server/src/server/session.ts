@@ -165,7 +165,7 @@ import {
   toQueuedAgentMessagePayload,
   type AgentQueueBackend,
 } from "./session/agent-queue-source.js";
-import { handleSyncRequest } from "./sync/index.js";
+import { handleSyncRequest, SyncRefusedError } from "./sync/index.js";
 import { legacyWireEpoch, readLegacyWireCursor } from "./session/legacy-rewind-epoch/index.js";
 import { v4 as uuidv4 } from "uuid";
 import { lstat, mkdtemp, realpath, rename, rm, stat } from "node:fs/promises";
@@ -17323,7 +17323,7 @@ export class Session {
       sourceSocket: source,
       authorize: async ({ agentId }) => {
         const target = await this.resolveVisibleAgent(agentId);
-        if ("error" in target) throw new Error(target.error);
+        if ("error" in target) throw new SyncRefusedError("not_found", target.error);
       },
     });
   }
@@ -17363,7 +17363,7 @@ export class Session {
       sourceSocket: source,
       authorize: async ({ workspaceId }) => {
         if (!(await this.workspaceRegistry.get(workspaceId))) {
-          throw new Error("Workspace not found");
+          throw new SyncRefusedError("not_found", "Workspace not found");
         }
       },
     });

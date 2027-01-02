@@ -2161,6 +2161,7 @@ export class DaemonClientCore extends AmbleClientHost {
             responseType: responseType as CorrelatedResponseType,
           }) as unknown as Promise<SyncResponse>,
         observe: (request) => this.observeSync(request),
+        namesRefusals: () => this.lastServerInfoMessage?.features?.syncErrorCodes === true,
       },
       persistence: config.syncPersistence,
       backoff: config.syncBackoff,
@@ -5449,6 +5450,10 @@ export class DaemonClientCore extends AmbleClientHost {
             !(error instanceof DaemonRpcError) &&
             !(error instanceof SyncRpcError) &&
             this.isConnected;
+          // The host's permission gate answers before its sync handler, so it names no sync code.
+          if (error instanceof DaemonRpcError && error.code === "access_denied") {
+            throw new SyncRpcError(error.userMessage, "forbidden", { cause: error });
+          }
           throw error;
         }
       },
