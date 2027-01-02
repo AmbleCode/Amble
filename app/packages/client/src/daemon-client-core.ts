@@ -10512,21 +10512,23 @@ export class DaemonClientCore extends AmbleClientHost {
     );
   }
 
-  private deliverSessionMessage(msg: SessionOutboundMessage): void {
-    let consumerMessage: SessionOutboundMessage;
+  /** Null when the message is malformed and has been discarded. */
+  private normalizeSessionMessage(msg: SessionOutboundMessage): SessionOutboundMessage | null {
     try {
-      consumerMessage = normalizeProviderSnapshotUpdateMessage(
-        msg,
-        this.config.providerSnapshots !== "wire",
-      );
+      return normalizeProviderSnapshotUpdateMessage(msg, this.config.providerSnapshots !== "wire");
     } catch (error) {
       // Snapshot normalization is pre-delivery mapping, guarded like toEvent below.
       // This also covers the synthesized emit path, which enters here directly.
       if (!this.discardMalformedSessionMessage(msg, error)) {
         throw error;
       }
-      return;
+      return null;
     }
+  }
+
+  private deliverSessionMessage(msg: SessionOutboundMessage): void {
+    const consumerMessage = this.normalizeSessionMessage(msg);
+    if (!consumerMessage) return;
 
     if (consumerMessage.type === "status") {
       const serverInfo = this.codec.parseServerInfo(consumerMessage.payload);
