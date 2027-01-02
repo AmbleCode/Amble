@@ -3628,7 +3628,8 @@ ab68cdf0fafe283173a82df6b74fddf3ca715b69eb121302fbbc930c5f81db1f  app/packages/s
 300756297c557307860230f6b65fff86dc28849b9079812d60f73b678679d7d1  app/packages/server/src/services/forge-registry.ts
 8531de42d78812ee96c8a1d46ac4c5a91bdc44ae1ad7623191375ac881673dff  app/packages/server/src/services/gitea-checks.ts
 40d51e8e9a0465a6b4332b5e1a30130ca1f46e02fbdd99229ba6b56c2bb684b2  app/packages/server/src/services/gitea-facts.ts
-1333431e75f15574019174b167ec507a412fdd459348ae00cd9807c14770c369  app/packages/server/src/services/github-change-requests.ts
+56e71fb3d031255954964b12c6efb460f91b1b059ab1d998da27021a6bef4698  app/packages/server/src/services/github-change-requests.test.ts
+c597eecef7a19085fd2a93f65def91c964f79791fcc450f68f74d3f8851422c0  app/packages/server/src/services/github-change-requests.ts
 baa4f2dd127e077279cfc31349f749157b72917d3241e93c88e9539caddbbc85  app/packages/server/src/services/github-facts.ts
 b93a899362f618b69a9cbdcb847392b184dbe4e92e6edd7f98f3450a18eff32c  app/packages/server/src/services/github-repository-search.test.ts
 940320be576b2577ba6e64c2fb616630c13ac1a5b850fe2c2ccffd2f3909564b  app/packages/server/src/services/gitlab-change-requests.test.ts
