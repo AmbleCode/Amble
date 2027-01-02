@@ -98,6 +98,34 @@ function fitHandoffEntries(
   };
 }
 
+/**
+ * The newest rows a handoff can carry, read page by page until the window holds one more than its
+ * limit or history runs out. Rows a handoff omits, such as reasoning, take no place in the window.
+ */
+export async function readHandoffRows(
+  fetchPage: (cursor: { epoch: string; seq: number } | undefined) => Promise<{
+    epoch: string;
+    reset: boolean;
+    hasOlder: boolean;
+    startSeq: number | null;
+    rows: ProjectedTimelineRow[];
+  }>,
+  before?: { epoch: string; seq: number },
+): Promise<{ rows: ProjectedTimelineRow[]; hasOlder: boolean }> {
+  let rows: ProjectedTimelineRow[] = [];
+  let cursor = before;
+  for (;;) {
+    const page = await fetchPage(cursor);
+    const eligible = page.rows.filter((row) => HANDOFF_CONTEXT_KINDS.includes(row.item.type));
+    // A reset page is the newest history again, not the page before the cursor.
+    rows = page.reset ? eligible : [...eligible, ...rows];
+    if (rows.length > HANDOFF_TAIL_LIMIT || page.reset || !page.hasOlder || page.startSeq === null) {
+      return { rows, hasOlder: page.hasOlder };
+    }
+    cursor = { epoch: page.epoch, seq: page.startSeq };
+  }
+}
+
 export function buildProviderSwitchHandoff(input: {
   rows: readonly ProjectedTimelineRow[];
   hasOlder: boolean;

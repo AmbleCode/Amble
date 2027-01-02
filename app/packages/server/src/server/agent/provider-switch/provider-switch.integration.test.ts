@@ -406,6 +406,28 @@ describe("AgentManager provider switching", () => {
     expect(foundForImport.map((r) => r.id)).toEqual([agentId]);
   });
 
+  it("carries earlier messages past rows a handoff leaves out", async () => {
+    const { cwd, manager, timeline } = createHarness();
+    const created = await manager.createAgent({ provider: "claude", cwd }, randomUUID(), {});
+    await runAndWaitIdle(manager, created.id, "Remember the launch code", "msg-1");
+    await timeline.append(
+      { agentId: created.id },
+      Array.from({ length: 90 }, (_, index) => ({
+        provider: "claude",
+        item: { type: "error" as const, message: `Retry ${index}` },
+      })),
+    );
+
+    const switched = await manager.switchAgentProvider(created.id, {
+      toProvider: "codex",
+      prompt: "Continue",
+      messageId: "msg-2",
+    });
+
+    expect(renderProviderPromptText(switched.handoffPrompt)).toContain("Remember the launch code");
+    expect(switched.context.truncated).toBe(false);
+  });
+
   it("archives and restores every native session the chat used, not only the current one", async () => {
     const { cwd, manager, claude, codex } = createHarness();
     const created = await manager.createAgent({ provider: "claude", cwd }, randomUUID(), {});
