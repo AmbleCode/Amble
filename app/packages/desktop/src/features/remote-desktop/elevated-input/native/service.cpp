@@ -153,7 +153,26 @@ bool secureDirectory(const std::wstring& path, bool applyDacl) {
                                nullptr, dacl, nullptr) == ERROR_SUCCESS;
 }
 
-bool prepareStorage(Storage& s) {
+// `claim` is for setup, run by an administrator: a folder someone else made first is moved
+// out of the way (a link is moved, never followed) so a fresh protected one can be made.
+bool claimDirectory(const std::wstring& path) {
+  if (GetFileAttributesW(path.c_str()) == INVALID_FILE_ATTRIBUTES) return true;
+  if (!pathIsReparse(path) && ownerIsTrusted(path)) return true;
+  const std::wstring aside = path + L".untrusted-" + std::to_wstring(GetTickCount64());
+  return MoveFileExW(path.c_str(), aside.c_str(), 0) != FALSE;
+}
+
+// True when the folder is not one this program made, so nothing of ours can be in it.
+bool storageIsForeign(const Storage& s) {
+  const std::wstring parent = s.dir.substr(0, s.dir.find_last_of(L'\\'));
+  for (const std::wstring& path : {parent, s.dir}) {
+    if (GetFileAttributesW(path.c_str()) == INVALID_FILE_ATTRIBUTES) return true;
+    if (pathIsReparse(path) || !ownerIsTrusted(path)) return true;
+  }
+  return false;
+}
+
+bool prepareStorage(Storage& s, bool claim = false) {
   const std::wstring data = knownFolder(FOLDERID_ProgramData);
   if (data.empty()) return false;
   const std::wstring parent = data + L"\\AmbleCode";
@@ -163,6 +182,7 @@ bool prepareStorage(Storage& s) {
   s.pending = s.dir + L"\\pending.txt";
   s.lockSwitch = s.dir + L"\\lock-screen.txt";
   s.revealPrevious = s.dir + L"\\reveal-previous.txt";
+  if (claim && !(claimDirectory(parent) && claimDirectory(s.dir))) return false;
   return secureDirectory(parent, false) && secureDirectory(s.dir, true);
 }
 
@@ -1590,12 +1610,13 @@ int setup() {
                 L"This lets a device you approve see this computer's lock screen and type into it.\n"
                 L"It will:\n"
                 L"  - install the Amble service, which runs with system rights\n"
+                L"  - let the devices you approve answer Windows security (administrator) prompts\n"
                 L"  - turn off the password reveal button in Windows for everyone on this computer,\n"
                 L"    so a typed password cannot be shown. Removing this feature puts it back.\n\n";
   pause(L"Press Enter to continue, or close this window to change nothing. ");
   if (!std::cin) return 1;
   Storage storage;
-  if (!installService() || !prepareStorage(storage) || !setLockScreen(storage, true)) {
+  if (!installService() || !prepareStorage(storage, true) || !setLockScreen(storage, true)) {
     std::wcerr << L"Setup did not finish.\n";
     pause(L"Press Enter to close. ");
     return 1;
@@ -1612,14 +1633,20 @@ int setup() {
 // Removes everything setup made, and puts the password reveal setting back.
 int removeAll() {
   Storage storage;
-  if (!stopService(true) || !prepareStorage(storage) || !setLockScreen(storage, false)) {
+  // Where someone else's folder is in the way, nothing was ever stored or changed, and it
+  // must not stop Amble from being uninstalled.
+  const bool stopped = stopService(true);
+  const bool prepared = stopped && prepareStorage(storage);
+  if (!stopped || (prepared ? !setLockScreen(storage, false) : !storageIsForeign(storage))) {
     std::wcerr << L"Lock screen access could not be removed completely.\n";
     return 1;
   }
-  for (const std::wstring& file : {storage.key, storage.grants, storage.pending, storage.lockSwitch,
-                                   storage.revealPrevious, storage.dir + L"\\grants.lock"})
-    DeleteFileW(file.c_str());
-  RemoveDirectoryW(storage.dir.c_str());
+  if (prepared) {
+    for (const std::wstring& file : {storage.key, storage.grants, storage.pending, storage.lockSwitch,
+                                     storage.revealPrevious, storage.dir + L"\\grants.lock"})
+      DeleteFileW(file.c_str());
+    RemoveDirectoryW(storage.dir.c_str());
+  }
   setAside(installedExe());
   RemoveDirectoryW(installFolder().c_str());
   return 0;

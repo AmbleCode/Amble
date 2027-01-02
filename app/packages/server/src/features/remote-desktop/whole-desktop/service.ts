@@ -50,6 +50,8 @@ export interface DesktopCaller {
   /** Physical transport source, not a reusable principal or client-supplied id. */
   source: object;
   kind: "owner" | "viewer";
+  /** The authenticated paired device behind this connection, when there is one. */
+  principalId?: string;
   allowed(): boolean;
   /** Independent live control consent, required in addition to viewing access. */
   controlAllowed?(): boolean;
@@ -121,10 +123,11 @@ function nativeOpenRequest(
   relayIce: StreamIceServer[],
   allowLockedDesktopControl?: () => boolean,
   capabilities?: StreamHostCapabilities,
-  callerKind?: DesktopCaller["kind"],
+  caller?: Pick<DesktopCaller, "kind" | "principalId">,
 ) {
   return {
     deviceId: randomUUID(),
+    ...(caller?.principalId ? { principalId: caller.principalId } : {}),
     paired: true as const,
     screenId,
     systemAudio: input.systemAudio === true,
@@ -142,7 +145,7 @@ function nativeOpenRequest(
     ...(relayIce.length ? { iceServers: relayIce } : {}),
     ...(allowLockedDesktopControl?.() === true ? { allowLockedDesktop: true } : {}),
     // Derived from the authenticated caller, never the open payload.
-    ...(callerKind === "owner" ? { allowSecureDesktop: true } : {}),
+    ...(caller?.kind === "owner" ? { allowSecureDesktop: true } : {}),
   };
 }
 
@@ -779,7 +782,7 @@ export class WholeDesktopService {
         relayIce,
         () => this.dependencies.allowLockedDesktopControl?.() === true,
         this.nativeCaptureCapabilities(),
-        caller.kind,
+        caller,
       ),
     );
     if (opened.status === "denied") return opened;

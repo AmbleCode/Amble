@@ -160,6 +160,7 @@ import {
   StreamControlPlane,
   StreamEngineRegistry,
   StreamGrants,
+  createPendingForgetStore,
   createStreamRelayAdmission,
   syncAppOnlyStreamGrants,
   syncPairedDeviceViewGrants,
@@ -4770,7 +4771,9 @@ async function assembleAmbleDaemon({
   // local owner session; the local owner is granted control of each configured stream app and
   // paired owners likewise, while project-scoped developers receive view.
   const streamGrants = new StreamGrants();
-  const streamEngineRegistry = new StreamEngineRegistry();
+  const streamEngineRegistry = new StreamEngineRegistry(
+    await createPendingForgetStore(path.join(config.paseoHome, "stream-forget-devices.json")),
+  );
   // `streamRemoteApp` and the remote-desktop add-on in `server_info` follow the engine, which
   // registers after clients connect; without this they stay stale until the next reconnect.
   streamEngineRegistry.onChange(() => wsServer?.refreshServerInfo());

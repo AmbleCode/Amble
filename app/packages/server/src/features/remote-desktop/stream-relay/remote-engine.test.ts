@@ -1,3 +1,6 @@
+import path from "node:path";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
+import { createPendingForgetStore } from "./forget-store.js";
 import { describe, expect, test, vi } from "vitest";
 import type { StreamSource } from "@getpaseo/protocol/remote-desktop";
 import { RemoteStreamEngine, StreamEngineRegistry } from "./remote-engine.js";
@@ -700,5 +703,52 @@ test("only desktop engine sessions receive host consent, freshly evaluated per e
     ).toMatchObject({ status: "denied" });
   } finally {
     engine.dispose();
+  }
+});
+
+test("a screen session names the paired device it is for", () => {
+  const sent: unknown[] = [];
+  const engine = new RemoteStreamEngine(
+    {
+      sources: [],
+      desktopScreens: [{ id: "screen", label: "Display", width: 1280, height: 720 }],
+      capabilities: { encoders: ["software"], softwareFallback: true },
+    },
+    { send: (message) => sent.push(message) },
+  );
+  try {
+    engine.openDesktopSession({
+      deviceId: "per-session",
+      principalId: "paired-phone",
+      paired: true,
+      screenId: "screen",
+      grant: "control",
+    });
+    expect(sent.at(-1)).toMatchObject({
+      type: "stream.engine.open.request",
+      principalId: "paired-phone",
+    });
+  } finally {
+    engine.dispose();
+  }
+});
+
+test("a removal waiting for a desktop app survives a daemon restart", async () => {
+  const folder = createTempDirSync("forget-store-");
+  try {
+    const file = path.join(folder, "forget.json");
+    const before = await createPendingForgetStore(file);
+    new StreamEngineRegistry(before).revokeDevice("paired-phone");
+    await before.settled();
+    const forgotten: string[] = [];
+    const { engine } = rig();
+    engine.forgetDevice = (deviceId) => void forgotten.push(deviceId);
+    const after = await createPendingForgetStore(file);
+    new StreamEngineRegistry(after).activate(engine);
+    expect(forgotten).toEqual(["paired-phone"]);
+    await after.settled();
+    expect((await createPendingForgetStore(file)).initial).toEqual([]);
+  } finally {
+    removeTempDirSync(folder);
   }
 });

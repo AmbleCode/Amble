@@ -61,7 +61,7 @@ describe("elevated device links", () => {
     expect(service.dropped).toHaveLength(1);
   });
 
-  test("an unknown device drops nothing, and pairing again cancels a waiting drop", async () => {
+  test("an unknown device drops nothing, and a new hello does not cancel a waiting removal", async () => {
     const { service, connect } = fakeService();
     const links = createElevatedDeviceLinks({ file: path.join(folder, "links.json"), connect });
     await links.forget("stranger");
@@ -71,6 +71,6 @@ describe("elevated device links", () => {
     await links.remember("phone-again", KEY);
     service.up = true;
     await links.flush();
-    expect(service.dropped).toEqual([]);
+    expect(service.dropped).toEqual([Buffer.from(KEY).toString("hex")]);
   });
 });

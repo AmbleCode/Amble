@@ -720,6 +720,7 @@ export class RemoteStreamEngine implements StreamEngineHost {
       sessionId: session.sessionId,
       sourceId: session.sourceId,
       grant: session.grant,
+      ...principalField(options),
       ...(options.systemAudio !== undefined ? { systemAudio: options.systemAudio === true } : {}),
       ...this.lockedDesktopConsent(session.sourceId, options.allowLockedDesktop),
       ...this.secureDesktopAuthority(session.sourceId, options.allowSecureDesktop),
@@ -946,10 +947,26 @@ export class RemoteStreamEngine implements StreamEngineHost {
  * the process lifetime; a registering desktop activates its engine and a
  * disconnect deactivates it. With no engine every method fails closed.
  */
+function principalField({ principalId }: { principalId?: string }): { principalId?: string } {
+  return principalId ? { principalId } : {};
+}
+
+/** Keeps removals that no desktop app has been told about yet. */
+export interface PendingForgetStore {
+  /** What was still waiting when the daemon started. */
+  initial: string[];
+  save(deviceIds: string[]): void;
+  settled(): Promise<void>;
+}
+
 export class StreamEngineRegistry implements StreamEngineHost {
   private engine: RemoteStreamEngine | null = null;
   /** Devices removed while no desktop app was registered; told to the next one. */
-  private readonly toForget = new Set<string>();
+  private readonly toForget: Set<string>;
+
+  constructor(private readonly pendingForget?: PendingForgetStore) {
+    this.toForget = new Set(pendingForget?.initial);
+  }
   /**
    * Viewer sinks keyed by stream session id. A viewer session binds itself
    * when it opens a stream; engine signals for that session route here and
@@ -986,8 +1003,11 @@ export class StreamEngineRegistry implements StreamEngineHost {
     const hadEngine = this.engine !== null;
     if (this.engine && this.engine !== engine) this.engine.dispose();
     this.engine = engine;
-    for (const deviceId of this.toForget) engine.forgetDevice(deviceId);
-    this.toForget.clear();
+    if (this.toForget.size > 0) {
+      for (const deviceId of this.toForget) engine.forgetDevice(deviceId);
+      this.toForget.clear();
+      this.pendingForget?.save([]);
+    }
     if (!hadEngine) this.notifyChange();
   }
 
@@ -1137,7 +1157,10 @@ export class StreamEngineRegistry implements StreamEngineHost {
 
   revokeDevice(deviceId: string): void {
     if (this.engine) this.engine.revokeDevice(deviceId);
-    else this.toForget.add(deviceId);
+    else {
+      this.toForget.add(deviceId);
+      this.pendingForget?.save([...this.toForget]);
+    }
   }
 
   getSession(sessionId: string): StreamSessionDescriptor | null {

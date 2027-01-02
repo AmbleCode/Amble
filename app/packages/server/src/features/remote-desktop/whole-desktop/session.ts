@@ -36,6 +36,8 @@ export class DesktopSessionController {
       canConfigure(): boolean;
       /** This connection's device id, recorded when an Owner decides an agent session. */
       deviceId?: string;
+      /** The authenticated paired device, so a removal reaches what this session enrolled. */
+      principalId?: string;
       reply(message: SessionOutboundMessage): void;
     },
   ) {}
@@ -313,6 +315,7 @@ export class DesktopSessionController {
       {
         source,
         kind,
+        principalId: this.dependencies.principalId,
         remote: this.dependencies.isRemote?.(source) ?? true,
         allowed: () => allowed() && this.dependencies.relayAllowed?.(source) !== false,
         controlAllowed: this.dependencies.controlAllowed,

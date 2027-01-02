@@ -35,6 +35,7 @@ export class EngineCommandSinkAdapter implements EngineCommandSink {
   open(input: StreamEngineOpenRequest): Promise<StreamSessionOpenResult> {
     const outcome = this.engine.openSession({
       deviceId: BRIDGE_DEVICE_ID,
+      ...(input.principalId ? { principalId: input.principalId } : {}),
       paired: true,
       sourceId: input.sourceId,
       grant: input.grant,

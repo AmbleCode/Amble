@@ -87,10 +87,12 @@ export function createElevatedDeviceLinks(options: {
         const saved = await load();
         const hex = Buffer.from(key).toString("hex");
         const keys = saved.links[deviceId] ?? [];
-        if (keys.includes(hex) && !saved.forget.includes(hex)) return;
-        saved.links[deviceId] = [...new Set([...keys, hex])];
-        saved.forget = saved.forget.filter((waiting) => waiting !== hex);
-        await save(saved);
+        if (!keys.includes(hex)) {
+          saved.links[deviceId] = [...keys, hex];
+          await save(saved);
+        }
+        // A hello proves nothing, so it never cancels a removal; it is a chance to finish one.
+        await flushNow();
       }),
     forget: (deviceId) =>
       serially(async () => {

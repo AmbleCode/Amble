@@ -82,6 +82,8 @@ export const StreamEngineOpenRequestSchema = z.object({
   /** Opaque source id; the engine resolves it host-side. Never a path. */
   sourceId: StreamSourceIdSchema,
   grant: StreamGrantSchema,
+  /** The authenticated paired device this session is for; a removal names the same id. */
+  principalId: z.string().min(1).max(200).optional(),
   /** Host-owned macOS lock-screen consent. Never supplied by a viewing client. */
   allowLockedDesktop: z.boolean().optional(),
   /** Host-derived owner authority for Windows UAC. Never supplied by a viewer. */

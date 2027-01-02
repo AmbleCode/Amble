@@ -212,6 +212,7 @@ interface EngineSession {
   motionBudget?: { startedAtMs: number; count: number };
   readonly sessionId: string;
   readonly deviceId: string;
+  readonly principalId?: string;
   readonly sourceId: string;
   readonly grant: "view" | "control";
   readonly windowResize: boolean;
@@ -388,6 +389,7 @@ export class DesktopStreamEngine implements StreamEngineHost {
       textInput: options.grant === "control" && this.options.capabilities.textInput === true,
       sessionId,
       deviceId: options.deviceId,
+      ...(options.principalId ? { principalId: options.principalId } : {}),
       sourceId: options.sourceId,
       grant: options.grant,
       windowResize:
@@ -532,7 +534,8 @@ export class DesktopStreamEngine implements StreamEngineHost {
   }
 
   sessionOwner(sessionId: string): string | null {
-    return this.sessions.get(sessionId)?.deviceId ?? null;
+    const session = this.sessions.get(sessionId);
+    return session ? (session.principalId ?? session.deviceId) : null;
   }
 
   sendInput(

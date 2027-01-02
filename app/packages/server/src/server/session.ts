@@ -5759,6 +5759,7 @@ export class Session {
       canConfigure: () =>
         !this.viewerDesktop && this.authorization.allowsPermission("daemon.manage"),
       deviceId: this.clientId,
+      principalId: this.principalId,
       reply: (message) => this.emit(message),
     });
   }
