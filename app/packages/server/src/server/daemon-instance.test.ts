@@ -160,7 +160,7 @@ describe("daemon instance identity when the system hides its boot time", () => {
 
     await expect(
       acquirePidLock(paseoHome, null, { ownerPid: process.pid + 10_000 }),
-    ).rejects.toThrow("Another Paseo daemon is already running");
+    ).rejects.toThrow("Another Amble daemon is already running");
 
     expect(await getPidLockInfo(paseoHome)).toEqual(lock);
   });

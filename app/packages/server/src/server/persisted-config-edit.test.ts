@@ -69,7 +69,7 @@ test("configuration paths edit fields inside speech provider variants", async ()
 });
 
 test("daemon.listen edits match the startup parser across valid, invalid, and repair flows", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "paseo-listen-"));
+  const home = await createTempDir("paseo-listen-", { cleanup: "manual" });
   try {
     for (const [valid, target] of [
       ["127.0.0.1:6799", { type: "tcp", host: "127.0.0.1", port: 6799 }],
@@ -112,6 +112,6 @@ test("daemon.listen edits match the startup parser across valid, invalid, and re
     editPersistedConfig(home, "daemon.listen", { value: "127.0.0.1:6799,192.168.0.106:6767" });
     expect(readPersistedConfig(home).daemon?.listen).toBe("127.0.0.1:6799,192.168.0.106:6767");
   } finally {
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });

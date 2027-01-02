@@ -8,6 +8,7 @@ import { windowsPathEntries } from "@getpaseo/plugin/internal/windows-command";
 import which from "which";
 import {
   buildExecutableCacheKey,
+  readEnvValue,
   getCachedOrInFlightExecutable,
   invalidateExecutableCache,
   isExecutableLaunchFailure,
@@ -48,7 +49,7 @@ function extractAbsolutePathDirs(rawPath: string | undefined): string[] {
 }
 
 async function enumerateCandidates(name: string, env?: ProcessEnvRecord): Promise<string[]> {
-  const rawPath = env?.PATH !== undefined ? env.PATH : process.env.PATH;
+  const rawPath = readEnvValue(env, "PATH") ?? process.env.PATH;
   const absolutePathDirs = extractAbsolutePathDirs(rawPath);
   if (absolutePathDirs.length === 0) {
     return [];
@@ -56,6 +57,7 @@ async function enumerateCandidates(name: string, env?: ProcessEnvRecord): Promis
   const filteredEnv: ProcessEnvRecord = {
     ...(env ?? process.env),
     PATH: absolutePathDirs.join(delimiter),
+    PATHEXT: readEnvValue(env, "PATHEXT") ?? process.env.PATHEXT,
   };
   if (process.platform === "win32") {
     // On Windows, `which` prepends process.cwd() and re-splits PATH on every semicolon

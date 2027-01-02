@@ -88,14 +88,39 @@ function resolveWindowsLocalAppData(env: ProcessEnvRecord | undefined): string {
   return process.env.LOCALAPPDATA ?? "";
 }
 
+// Windows environment names ignore case, but a copied environment object does not.
+export function readEnvValue(
+  env: ProcessEnvRecord | undefined,
+  key: string,
+  platform: NodeJS.Platform = process.platform,
+): string | undefined {
+  if (!env) {
+    return undefined;
+  }
+  if (env[key] !== undefined) {
+    return env[key];
+  }
+  if (platform !== "win32") {
+    return undefined;
+  }
+  const targetLower = key.toLowerCase();
+  let matched: string | undefined;
+  for (const [candidateKey, value] of Object.entries(env)) {
+    if (candidateKey.toLowerCase() === targetLower && value !== undefined) {
+      matched = value;
+    }
+  }
+  return matched;
+}
+
 export function buildExecutableCacheKey(
   trimmedName: string,
   env: ProcessEnvRecord | undefined,
   probe: boolean,
   fallbackDirs: readonly string[] = [],
 ): string {
-  const pathEnv = env?.PATH !== undefined ? env.PATH : (process.env.PATH ?? "");
-  const pathExtEnv = env?.PATHEXT !== undefined ? env.PATHEXT : (process.env.PATHEXT ?? "");
+  const pathEnv = readEnvValue(env, "PATH") ?? process.env.PATH ?? "";
+  const pathExtEnv = readEnvValue(env, "PATHEXT") ?? process.env.PATHEXT ?? "";
   const localAppData = resolveWindowsLocalAppData(env);
   const relativeCwd =
     hasPathSeparator(trimmedName) && !isAbsolute(trimmedName) ? process.cwd() : "";
