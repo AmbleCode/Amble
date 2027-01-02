@@ -26,8 +26,7 @@ export const elevatedInputResources = {
     enrollWaiting: "Waiting for approval on the computer",
     requestAccess: "Set up lock screen access",
     setupLabel: "Lock screen access on this computer",
-    setupHint:
-      "Opens an administrator window that explains each change and asks first.",
+    setupHint: "Opens an administrator window that explains each change and asks first.",
     setupAdd: "Set up or add a device",
     setupRemove: "Remove",
     setupNeedsAllUsers: "Install Amble for all users to use this.",
@@ -55,8 +54,7 @@ export const elevatedInputResources = {
     enrollWaiting: "في انتظار الموافقة على الكمبيوتر",
     requestAccess: "إعداد الوصول إلى شاشة القفل",
     setupLabel: "الوصول إلى شاشة القفل على هذا الكمبيوتر",
-    setupHint:
-      "يفتح نافذة مسؤول تشرح كل تغيير، وتطلب الموافقة أولاً.",
+    setupHint: "يفتح نافذة مسؤول تشرح كل تغيير، وتطلب الموافقة أولاً.",
     setupAdd: "إعداد أو إضافة جهاز",
     setupRemove: "إزالة",
     setupNeedsAllUsers: "ثبّت Amble لجميع المستخدمين لاستخدام هذا.",
@@ -84,8 +82,7 @@ export const elevatedInputResources = {
     enrollWaiting: "Esperando la aprobación en el equipo",
     requestAccess: "Configurar acceso a la pantalla de bloqueo",
     setupLabel: "Acceso a la pantalla de bloqueo de este equipo",
-    setupHint:
-      "Abre una ventana de administrador que explica cada cambio y pregunta antes.",
+    setupHint: "Abre una ventana de administrador que explica cada cambio y pregunta antes.",
     setupAdd: "Configurar o añadir dispositivo",
     setupRemove: "Quitar",
     setupNeedsAllUsers: "Instala Amble para todos los usuarios para usar esto.",
@@ -142,8 +139,7 @@ export const elevatedInputResources = {
     enrollWaiting: "コンピューターでの承認を待っています",
     requestAccess: "ロック画面へのアクセスを設定",
     setupLabel: "このコンピューターのロック画面へのアクセス",
-    setupHint:
-      "管理者ウィンドウを開きます。各変更を説明してから確認します。",
+    setupHint: "管理者ウィンドウを開きます。各変更を説明してから確認します。",
     setupAdd: "設定またはデバイスを追加",
     setupRemove: "削除",
     setupNeedsAllUsers:
@@ -172,8 +168,7 @@ export const elevatedInputResources = {
     enrollWaiting: "컴퓨터에서 승인을 기다리는 중",
     requestAccess: "잠금 화면 접근 설정",
     setupLabel: "이 컴퓨터의 잠금 화면 접근",
-    setupHint:
-      "관리자 창을 열어 각 변경 사항을 설명하고 먼저 확인합니다.",
+    setupHint: "관리자 창을 열어 각 변경 사항을 설명하고 먼저 확인합니다.",
     setupAdd: "설정 또는 기기 추가",
     setupRemove: "제거",
     setupNeedsAllUsers: "이 기능을 사용하려면 모든 사용자용으로 Amble을 설치하세요.",
@@ -201,8 +196,7 @@ export const elevatedInputResources = {
     enrollWaiting: "Aguardando aprovação no computador",
     requestAccess: "Configurar acesso à tela de bloqueio",
     setupLabel: "Acesso à tela de bloqueio deste computador",
-    setupHint:
-      "Abre uma janela de administrador que explica cada mudança e pergunta antes.",
+    setupHint: "Abre uma janela de administrador que explica cada mudança e pergunta antes.",
     setupAdd: "Configurar ou adicionar dispositivo",
     setupRemove: "Remover",
     setupNeedsAllUsers: "Instale o Amble para todos os usuários para usar isto.",
@@ -259,8 +253,7 @@ export const elevatedInputResources = {
     enrollWaiting: "Очікування схвалення на комп'ютері",
     requestAccess: "Налаштувати доступ до екрана блокування",
     setupLabel: "Доступ до екрана блокування цього комп’ютера",
-    setupHint:
-      "Відкриває вікно адміністратора, яке пояснює кожну зміну і спершу запитує.",
+    setupHint: "Відкриває вікно адміністратора, яке пояснює кожну зміну і спершу запитує.",
     setupAdd: "Налаштувати або додати пристрій",
     setupRemove: "Вилучити",
     setupNeedsAllUsers: "Щоб користуватися цим, установіть Amble для всіх користувачів.",
