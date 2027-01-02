@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readFileSync } from "node:fs";
-import { afterEach, beforeAll, describe, expect, expectTypeOf, test, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, expectTypeOf, test, vi, onTestFinished } from "vitest";
 import { z } from "zod";
 import {
   DaemonAuthenticationError,
@@ -12251,3 +12251,23 @@ test.each(["waiting for server_info", "after losing the connection"])(
     }
   },
 );
+
+test("parses a JSON text frame without encoding it to bytes", async () => {
+  const { client, mock } = await connectTestClient("clsk_unit_test");
+  const response = client.fetchAgents({ requestId: "text-frame", scope: "active" });
+  const frame = wrapSessionMessage({
+    type: "fetch_agents_response",
+    payload: {
+      requestId: "text-frame",
+      entries: [],
+      pageInfo: { nextCursor: "界🙂", prevCursor: null, hasMore: false },
+    },
+  });
+
+  const encode = vi.spyOn(TextEncoder.prototype, "encode");
+  onTestFinished(() => encode.mockRestore());
+  mock.triggerMessage(frame);
+
+  expect(encode.mock.calls.map(([input]) => input)).not.toContain(frame);
+  await expect(response).resolves.toMatchObject({ pageInfo: { nextCursor: "界🙂" } });
+});
