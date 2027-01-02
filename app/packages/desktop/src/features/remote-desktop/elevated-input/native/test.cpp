@@ -815,6 +815,9 @@ int main(int argc, char** argv) {
     CHECK(beforePicture(2, 2, 0) == BeforePicture::Wait);
     CHECK(beforePicture(2, 2, kEmptyingMs - 1) == BeforePicture::Wait);
     CHECK(beforePicture(2, 2, kEmptyingMs) == BeforePicture::Show);
+    // Someone at the computer pauses the device until a quiet moment has passed.
+    CHECK(someoneAtComputer(true, 0) && someoneAtComputer(true, kQuietMs - 1));
+    CHECK(!someoneAtComputer(true, kQuietMs) && !someoneAtComputer(false, 0));
   }
 
   if (argc == 2 && std::strcmp(argv[1], "--interop") == 0) return emitInterop();

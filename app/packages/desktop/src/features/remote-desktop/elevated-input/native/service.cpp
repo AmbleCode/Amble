@@ -784,6 +784,38 @@ struct Injector {
   ULONGLONG curtainDismissed = 0;
   uint32_t emptiedLock = 0;
   ULONGLONG emptiedAt = 0;
+  // Input this worker did not make: the tick of the newest input it knows about, and whether
+  // any arrived since the box was last emptied.
+  DWORD knownInput = 0;
+  bool otherInput = false;
+
+  static DWORD lastInputTick() {
+    LASTINPUTINFO last = {sizeof(last), 0};
+    return GetLastInputInfo(&last) ? last.dwTime : 0;
+  }
+
+  // True while someone else is using the keyboard or mouse. Once they stop, the next picture
+  // starts by emptying the box again.
+  bool paused() {
+    const DWORD seen = lastInputTick();
+    if (seen != knownInput) { knownInput = seen; otherInput = true; }
+    if (someoneAtComputer(otherInput, GetTickCount() - knownInput)) {
+      if (holding()) releaseAll();  // nothing of ours stays pressed under their fingers
+      return true;
+    }
+    if (otherInput) { otherInput = false; emptiedLock = 0; }
+    return false;
+  }
+
+  // Every key press and click this worker makes goes through here, so it is not taken for
+  // someone at the computer. What arrived from elsewhere just before is noted first.
+  UINT sendOwn(UINT count, INPUT* inputs) {
+    const DWORD before = lastInputTick();
+    if (before != knownInput) otherInput = true;
+    const UINT sent = SendInput(count, inputs, sizeof(INPUT));
+    knownInput = lastInputTick();
+    return sent;
+  }
 
   Injector() {
     wchar_t dir[MAX_PATH] = {};
@@ -1000,9 +1032,10 @@ struct Injector {
   bool handle(Level level, uint8_t caps, const InputEvent& e) {
     for (int attempt = 0; attempt < 2; ++attempt) {
       if (!attachInputDesktop()) return false;
+      if (e.lock != 0 && !isRelease(e) && paused()) return false;
       std::vector<INPUT> inputs;
       if (!plan(level, caps, e, inputs)) return false;
-      const UINT sent = SendInput(static_cast<UINT>(inputs.size()), inputs.data(), sizeof(INPUT));
+      const UINT sent = sendOwn(static_cast<UINT>(inputs.size()), inputs.data());
       if (sent == inputs.size()) { record(e); return true; }
       if (sent != 0) return false;  // a partial batch is never retried
     }
@@ -1017,12 +1050,12 @@ struct Injector {
       return;
     curtainDismissed = now;
     INPUT press[2] = {keyInput(VK_SPACE, false, true), keyInput(VK_SPACE, false, false)};
-    SendInput(2, press, sizeof(INPUT));
+    sendOwn(2, press);
   }
 
   // One picture of the lock screen, or nothing. Never a picture of anything else.
   bool screen(Level level, uint8_t caps, uint32_t lock, Bytes& jpeg, uint16_t& width, uint16_t& height) {
-    if (!attachInputDesktop()) return false;
+    if (!attachInputDesktop() || paused()) return false;
     if (!onLockScreen(level, caps)) {
       dismissCurtain(level, caps);
       return false;  // the next request finds the sign-in screen
@@ -1030,14 +1063,14 @@ struct Injector {
     const BeforePicture before = beforePicture(emptiedLock, lock, GetTickCount64() - emptiedAt);
     if (before == BeforePicture::Empty) {
       INPUT press[2] = {keyInput(VK_ESCAPE, false, true), keyInput(VK_ESCAPE, false, false)};
-      if (SendInput(2, press, sizeof(INPUT)) != 2) return false;
+      if (sendOwn(2, press) != 2) return false;
       emptiedLock = lock;
       emptiedAt = GetTickCount64();
     }
     if (before != BeforePicture::Show) return false;
     if (!captureScreenJpeg(jpeg, width, height)) return false;
     // Unlocked or switched away while capturing: the picture is discarded, not sent.
-    if (!attachInputDesktop() || !onLockScreen(level, caps)) { jpeg.clear(); return false; }
+    if (!attachInputDesktop() || !onLockScreen(level, caps) || paused()) { jpeg.clear(); return false; }
     return true;
   }
 
@@ -1045,13 +1078,13 @@ struct Injector {
     attachInputDesktop();
     for (const auto& k : keys) {
       INPUT in = keyInput(k.first, k.second, false);
-      SendInput(1, &in, sizeof(INPUT));
+      sendOwn(1, &in);
     }
     keys.clear();
     for (uint8_t b = 0; b < 3; ++b) {
       if (!buttons[b]) continue;
       INPUT in = mouseInput(buttonFlag(b, false));
-      SendInput(1, &in, sizeof(INPUT));
+      sendOwn(1, &in);
       buttons[b] = false;
     }
     heldOnLockScreen = false;
