@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, vi } from "vitest";
 import type { AgentStreamEvent } from "../../../agent-sdk-types.js";
 import { playPiEvents, replayPiMessages, type PiCapture } from "../test-utils/capture-playback.js";

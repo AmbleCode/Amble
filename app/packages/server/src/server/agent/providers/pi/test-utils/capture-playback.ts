@@ -53,7 +53,7 @@ export async function playPiEvents(
 ): Promise<AgentStreamEvent[]> {
   const pi = new FakePi();
   const client = new PiRpcAgentClient({ logger: pino({ level: "silent" }), runtime: pi });
-  const session = await client.createSession({ provider: "pi", cwd: "/tmp/paseo-pi-capture" });
+  const session = await client.createSession({ provider: "pi", cwd: "/tmp/amble-pi-capture" });
   onTestFinished(() => session.close());
   const live: AgentStreamEvent[] = [];
   const completed = new Promise<void>((resolve) => {

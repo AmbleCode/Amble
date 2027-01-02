@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect } from "vitest";
 import type { AgentStreamEvent } from "../../../agent-sdk-types.js";
 import type { PiAgentSessionEvent } from "../rpc-types.js";

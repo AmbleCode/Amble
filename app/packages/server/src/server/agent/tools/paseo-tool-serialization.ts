@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { z } from "zod";
 
-import type { PaseoToolDefinition, PaseoToolOutputSchema, AmbleToolResult } from "./types.js";
+import type { PaseoToolDefinition, AmbleToolOutputSchema, AmbleToolResult } from "./types.js";
 
 // Identity-owned host metadata only: result objects carry no authority properties.
 const outputGuards = new WeakMap<AmbleToolResult, () => void>();
@@ -90,7 +90,7 @@ export function serializeAmbleToolInputParameters(
 }
 
 export function toAmbleToolOutputZodSchema(
-  outputSchema: PaseoToolOutputSchema,
+  outputSchema: AmbleToolOutputSchema,
 ): z.ZodType<Record<string, unknown>> {
   return outputSchema instanceof z.ZodType ? outputSchema : z.object(outputSchema);
 }

@@ -16,4 +16,4 @@ assert.throws(
 
 assert.equal(await probeExecutable("/bin/sh"), true);
 assert.equal(await probeExecutable("/bin"), false);
-assert.equal(await probeExecutable("/bin/missing-paseo-test-cli"), false);
+assert.equal(await probeExecutable("/bin/missing-amble-test-cli"), false);
