@@ -23,7 +23,7 @@ export function refreshBackgroundAlertsState(): void {
 }
 
 bridge?.addListener("onTurnedOff", () => {
-  void bridge.stop().then(refreshBackgroundAlertsState);
+  void bridge?.stop().then(refreshBackgroundAlertsState);
 });
 
 /** Android 13 and later show nothing, the connection's own notification included, without this. */

@@ -9,3 +9,6 @@ android {
   }
   namespace "org.amble.backgroundalerts"
 }
+dependencies {
+  implementation 'com.facebook.react:react-android'
+}

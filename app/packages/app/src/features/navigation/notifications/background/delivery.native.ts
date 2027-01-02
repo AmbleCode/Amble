@@ -1,8 +1,6 @@
 import { AppRegistry, AppState } from "react-native";
-import {
-  isAgentNotificationMuted,
-  isWorkspaceNotificationMuted,
-} from "@getpaseo/protocol/notification-preferences";
+import { isAgentNotificationMuted } from "@getpaseo/protocol/agent-notifications";
+import { isWorkspaceNotificationMuted } from "@getpaseo/protocol/workspace-notifications";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import bridge from "../../../../../modules/amble-background-alerts/src/AmbleBackgroundAlertsModule";
 import { isFdroidBuild } from "@/constants/build-profile";
