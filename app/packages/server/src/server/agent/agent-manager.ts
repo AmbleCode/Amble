@@ -868,6 +868,20 @@ export type ImportablePersistedAgentQueryOptions = Omit<ListImportableSessionsOp
   providerFilter?: Set<string>;
 };
 
+interface ImportAgentSessionInput {
+  provider: AgentProvider;
+  providerHandleId: string;
+  cwd: string;
+  workspaceId: string;
+  assertWorkspaceActive: () => Promise<void>;
+  labels?: Record<string, string>;
+}
+
+interface ProviderImportRegistration {
+  history: readonly TimelineEntry[];
+  assertWorkspaceActive: ImportAgentSessionInput["assertWorkspaceActive"];
+}
+
 export interface ManagedImportableProviderSession extends ImportableProviderSession {
   provider: AgentProvider;
 }
@@ -4906,13 +4920,7 @@ export class AgentManager {
     return await this.settleStoredRewind(registered);
   }
 
-  importProviderSession(input: {
-    provider: AgentProvider;
-    providerHandleId: string;
-    cwd: string;
-    workspaceId: string;
-    labels?: Record<string, string>;
-  }): Promise<ManagedAgent> {
+  importProviderSession(input: ImportAgentSessionInput): Promise<ManagedAgent> {
     const resolvedAgentId = validateAgentId(this.idFactory(), "importProviderSession");
     return this.trackAgentRegistrationOperation(
       this.launchAgent(resolvedAgentId, () => this.importAgentSession(input, resolvedAgentId)),
@@ -4920,13 +4928,7 @@ export class AgentManager {
   }
 
   private async importAgentSession(
-    input: {
-      provider: AgentProvider;
-      providerHandleId: string;
-      cwd: string;
-      workspaceId: string;
-      labels?: Record<string, string>;
-    },
+    input: ImportAgentSessionInput,
     resolvedAgentId: string,
   ): Promise<ManagedAgent> {
     this.assertAcceptingAgentRegistrations();
@@ -4945,38 +4947,40 @@ export class AgentManager {
       resolvedAgentId,
       { resolveDefaultModel: false, launching: { labels: input.labels } },
     );
-    this.paseoToolPolicies.set(resolvedAgentId, paseoToolPolicy);
-    const { launchContext, paseoToolsDelivery } = await this.buildLaunchContext(
-      resolvedAgentId,
-      client,
-      storedConfig,
-      paseoToolPolicy,
-      undefined,
-      {
-        reason: "import",
-        purpose: "interactive",
-        workspaceId: input.workspaceId,
-        labels: input.labels ?? {},
-        approveProjectResources: true,
-      },
-    );
-    const providerLaunchConfig = this.resolveProviderLaunchConfig(
-      launchConfig,
-      launchContext,
-      paseoToolsDelivery,
-      undefined,
-    );
-    const launchedOptions = this.launchOptionsFor({ client, own: storedConfig.providerOptions });
-    const imported = await client.importSession(
-      {
-        providerHandleId: input.providerHandleId,
-        cwd: input.cwd,
-      },
-      { config: providerLaunchConfig, storedConfig, launchContext },
-    );
-    await this.requireExternalMcpSupport(imported.session, providerLaunchConfig, launchContext);
     let handedToRegistration = false;
+    let unregisteredSession: AgentSession | undefined;
+    this.paseoToolPolicies.set(resolvedAgentId, paseoToolPolicy);
     try {
+      const { launchContext, paseoToolsDelivery } = await this.buildLaunchContext(
+        resolvedAgentId,
+        client,
+        storedConfig,
+        paseoToolPolicy,
+        undefined,
+        {
+          reason: "import",
+          purpose: "interactive",
+          workspaceId: input.workspaceId,
+          labels: input.labels ?? {},
+          approveProjectResources: true,
+        },
+      );
+      const providerLaunchConfig = this.resolveProviderLaunchConfig(
+        launchConfig,
+        launchContext,
+        paseoToolsDelivery,
+        undefined,
+      );
+      const launchedOptions = this.launchOptionsFor({ client, own: storedConfig.providerOptions });
+      const imported = await client.importSession(
+        {
+          providerHandleId: input.providerHandleId,
+          cwd: input.cwd,
+        },
+        { config: providerLaunchConfig, storedConfig, launchContext },
+      );
+      await this.requireExternalMcpSupport(imported.session, providerLaunchConfig, launchContext);
+      unregisteredSession = imported.session;
       const runtimeInfo = await imported.session.getRuntimeInfo();
       const importedConfig = await this.normalizeConfig(
         stripInternalAmbleMcpServer({
@@ -4993,7 +4997,10 @@ export class AgentManager {
         launchedOptions,
         labels: input.labels,
         workspaceId: input.workspaceId,
-        providerHistory: importedEntries,
+        providerImport: {
+          history: importedEntries,
+          assertWorkspaceActive: input.assertWorkspaceActive,
+        },
         sessionMetrics: imported.sessionMetrics,
         persistence: imported.persistence,
         initialTitle,
@@ -5009,8 +5016,21 @@ export class AgentManager {
       return agent;
     } finally {
       if (!handedToRegistration) {
-        await this.closeUnregisteredSession(imported.session);
+        await this.discardUnregisteredImport(resolvedAgentId, { importedHistory: false });
+        if (unregisteredSession) await this.closeUnregisteredSession(unregisteredSession);
       }
+    }
+  }
+
+  private async discardUnregisteredImport(
+    agentId: string,
+    options: { importedHistory: boolean },
+  ): Promise<void> {
+    this.paseoToolPolicies.delete(agentId);
+    if (options.importedHistory) {
+      await this.timeline.delete({ agentId }).catch((err) => {
+        this.logger.warn({ err, agentId }, "Failed to clean up aborted import history");
+      });
     }
   }
 
@@ -11723,7 +11743,7 @@ export class AgentManager {
       lastUserMessageAt?: Date | null;
       labels?: Record<string, string>;
       metadata?: AgentMetadata;
-      providerHistory?: readonly TimelineEntry[];
+      providerImport?: ProviderImportRegistration;
       persistence?: AgentPersistenceHandle;
       /**
        * Without history in the timeline, import the provider's own history into it before the
@@ -11760,6 +11780,7 @@ export class AgentManager {
     },
   ): Promise<ManagedAgent> {
     let registered = false;
+    let importedHistory = false;
     const resolvedAgentId = validateAgentId(agentId, "registerSession");
     try {
       this.assertAcceptingAgentRegistrations();
@@ -11784,6 +11805,8 @@ export class AgentManager {
         inMemory: config.internal === true,
         options,
       });
+
+      importedHistory = timelineInit.kind === "imported";
 
       const replacement = this.buildManagedAgentForRegister({
         resolvedAgentId,
@@ -11817,6 +11840,11 @@ export class AgentManager {
       if (retainedGoal) Object.assign(managed, retainedGoal);
       else await this.restoreManagedGoalForRegister(managed, options);
 
+      // Archive enumerates live agents before marking the workspace archived.
+      // Check after history replay, immediately before the agent becomes visible.
+      if (options.providerImport) {
+        await options.providerImport.assertWorkspaceActive();
+      }
       this.assertAcceptingAgentRegistrations();
       this.runtimeCleanupIdentities.set(session, Object.freeze({ openedAt: Date.now() }));
       this.agents.set(resolvedAgentId, managed);
@@ -11881,6 +11909,9 @@ export class AgentManager {
             interrupted.restartRecovery = undefined;
             await this.persistSnapshot(interrupted).catch(() => undefined);
           }
+        }
+        if (options.providerImport) {
+          await this.discardUnregisteredImport(resolvedAgentId, { importedHistory });
         }
         await this.closeUnregisteredSession(session);
       }
@@ -12094,7 +12125,7 @@ export class AgentManager {
     inMemory: boolean;
     options:
       | {
-          providerHistory?: readonly TimelineEntry[];
+          providerImport?: ProviderImportRegistration;
           persistence?: AgentPersistenceHandle;
           importMissingHistory?: boolean;
           createdAt?: Date;
@@ -12108,8 +12139,8 @@ export class AgentManager {
   > {
     const { agentId, session, now, inMemory, options } = params;
     const scope: TimelineScope = { agentId };
-    if (options?.providerHistory) {
-      const result = await this.timeline.importHistory(scope, options.providerHistory, {
+    if (options?.providerImport) {
+      const result = await this.timeline.importHistory(scope, options.providerImport.history, {
         timestamp: (options.updatedAt ?? options.createdAt ?? now).toISOString(),
         inMemory,
       });
