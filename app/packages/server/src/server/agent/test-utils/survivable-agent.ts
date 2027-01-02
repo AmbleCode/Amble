@@ -67,7 +67,11 @@ export class SurvivableAgent {
 
   static async open(home: string, store: AgentProcessStore): Promise<SurvivableAgent> {
     const script = path.join(home, "agent.mjs");
-    await writeFile(script, AGENT_SOURCE);
+    // Written once: a process an earlier daemon left may still be loading it, and would exit on a
+    // truncated file.
+    await writeFile(script, AGENT_SOURCE, { flag: "wx" }).catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== "EEXIST") throw error;
+    });
     const host = store.host({
       agentId: SURVIVABLE_AGENT_ID,
       provider: "claude",
