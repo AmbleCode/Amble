@@ -28,8 +28,10 @@ import { emptyPluginContributions } from "./empty-contributions";
 /** The parts of a catalog entry the registry reads. */
 type CatalogPlugin = Pick<
   Awaited<ReturnType<DaemonClient["getPluginCatalog"]>>[number],
-  "id" | "clientBundle" | "requirements"
+  "id" | "clientBundle" | "clientBundleHash" | "requirements"
 >;
+/** A running installation and the hash of the code it was admitted with. */
+type Installation = InstalledPlugin & Pick<CatalogPlugin, "clientBundleHash">;
 export type PluginCatalogStatus = "loading" | "ready" | "error";
 
 function pluginEvaluationError(error: unknown): string {
@@ -64,7 +66,7 @@ function assertAppCompatibility(
 }
 
 export class PluginRegistry {
-  private readonly byHost = new Map<string, InstalledPlugin[]>();
+  private readonly byHost = new Map<string, Installation[]>();
   private readonly ambleOwned = new Map<string, Set<string>>();
   private readonly listeners = new Set<() => void>();
   private snapshot: InstalledPlugin[] = [];
@@ -85,11 +87,12 @@ export class PluginRegistry {
       now?: () => number;
       createRuntime: typeof createPluginClientRuntime;
       /**
-       * Checks whether `(serverId, pluginId)` is approved to evaluate client code.
+       * Whether this client bundle may run for `(serverId, pluginId)`. A yes may be recorded
+       * against the hash, so it is asked only for a bundle that runs when allowed.
        * Required so no caller can omit the gate; pass `null` only in unit tests that
        * exercise unrelated registry mechanics.
        */
-      isExecutionApproved: ((serverId: string, pluginId: string) => boolean) | null;
+      admitCode: ((serverId: string, pluginId: string, clientBundleHash: string) => boolean) | null;
       /** Whether this device blocked the plugin; a block also applies to Amble's own. */
       isExecutionBlocked?: (serverId: string, pluginId: string) => boolean;
     },
@@ -106,14 +109,17 @@ export class PluginRegistry {
     }
   }
 
-  private isAllowed(serverId: string, pluginId: string): boolean {
+  private isAllowed(
+    serverId: string,
+    { id, clientBundleHash }: Pick<CatalogPlugin, "id" | "clientBundleHash">,
+  ): boolean {
     // Amble's own plugins run without asking.
-    if (this.ambleOwned.get(serverId)?.has(pluginId)) {
-      return this.dependencies.isExecutionBlocked?.(serverId, pluginId) !== true;
+    if (this.ambleOwned.get(serverId)?.has(id)) {
+      return this.dependencies.isExecutionBlocked?.(serverId, id) !== true;
     }
-    return this.dependencies.isExecutionApproved === null
+    return this.dependencies.admitCode === null
       ? true
-      : this.dependencies.isExecutionApproved(serverId, pluginId);
+      : this.dependencies.admitCode(serverId, id, clientBundleHash);
   }
 
   subscribe = (listener: () => void): (() => void) => {
@@ -182,7 +188,6 @@ export class PluginRegistry {
       .filter((plugin) => plugin.timelineTransformers.length > 0)
       .map((plugin) => `${plugin.id}\0${plugin.clientBundle}`);
     const preserved = catalog.flatMap((entry) => {
-      if (!this.isAllowed(serverId, entry.id)) return [];
       const existing = previous.find(
         (plugin) =>
           plugin.id !== options.replacePluginId &&
@@ -190,7 +195,7 @@ export class PluginRegistry {
           plugin.clientBundle === entry.clientBundle &&
           JSON.stringify(plugin.requirements) === JSON.stringify(entry.requirements),
       );
-      return existing ? [existing] : [];
+      return existing && this.isAllowed(serverId, entry) ? [existing] : [];
     });
     const removed = previous.filter((plugin) => !preserved.includes(plugin));
     if (removed.length > 0) {
@@ -236,8 +241,8 @@ export class PluginRegistry {
   pruneDisallowed(serverId: string): void {
     const previous = this.byHost.get(serverId);
     if (!previous || previous.length === 0) return;
-    const kept = previous.filter((plugin) => this.isAllowed(serverId, plugin.id));
-    const removed = previous.filter((plugin) => !this.isAllowed(serverId, plugin.id));
+    const kept = previous.filter((plugin) => this.isAllowed(serverId, plugin));
+    const removed = previous.filter((plugin) => !kept.includes(plugin));
     if (removed.length === 0) return;
     for (const plugin of removed) {
       this.evaluationErrors.delete(`${serverId}/${plugin.id}`);
@@ -287,11 +292,11 @@ export class PluginRegistry {
   }: {
     serverId: string;
     entry: CatalogPlugin;
-    preserved: InstalledPlugin[];
+    preserved: Installation[];
     replacePluginId?: string;
     channel: ServerChannel;
     audio: Pick<AudioEngine, "play">;
-  }): InstalledPlugin[] {
+  }): Installation[] {
     const key = `${serverId}/${entry.id}`;
     // Catalogs do not carry a separate plugin version. Include the complete bundle,
     // requirements and both runtime versions in the local failure identity.
@@ -305,11 +310,11 @@ export class PluginRegistry {
     };
     if (replacePluginId === entry.id) this.evaluationFailures.delete(key);
     if (this.evaluationFailures.skip(key, identity)) return [];
-    let installation: InstalledPlugin | undefined;
+    let installation: Installation | undefined;
     try {
       if (!entry.clientBundle) return [];
       assertAppCompatibility(entry, this.dependencies);
-      if (!this.isAllowed(serverId, entry.id)) {
+      if (!this.isAllowed(serverId, entry)) {
         this.evaluationErrors.delete(key);
         return [];
       }
@@ -341,6 +346,7 @@ export class PluginRegistry {
         id: entry.id,
         serverId,
         clientBundle: entry.clientBundle,
+        clientBundleHash: entry.clientBundleHash,
         requirements: entry.requirements,
         queryClient: new QueryClient(),
         cleanup: () => undefined,
@@ -438,8 +444,8 @@ export const pluginRegistry = new PluginRegistry({
   version: foundationPackage.version,
   productVersion: resolveAppVersion(),
   createRuntime: createPluginClientRuntime,
-  isExecutionApproved: (serverId, pluginId) =>
-    pluginExecutionApprovals.isApproved(serverId, pluginId),
+  admitCode: (serverId, pluginId, clientBundleHash) =>
+    pluginExecutionApprovals.admitCode(serverId, pluginId, clientBundleHash) === "approved",
   isExecutionBlocked: (serverId, pluginId) =>
     pluginExecutionApprovals.getEffectiveDecision(serverId, pluginId) === "declined",
 });

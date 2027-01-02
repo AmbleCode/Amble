@@ -32,6 +32,7 @@ import { buildPluginCommandCenterContributions } from "../command-center/contrib
 import { pluginExecutionApprovals } from "../execution-approval";
 import { pluginRegistry } from "../registry";
 import { pluginWorkspaceLayoutSource } from "./index";
+import { catalogFixture } from "@/plugins/catalog-fixture";
 
 const SERVER_ID = "server-layout";
 const WORKSPACE_ID = "workspace-1";
@@ -91,7 +92,7 @@ function createFakeDaemon() {
 
 /** A plugin as the daemon catalog delivers it, registering panels the way an author does. */
 function bundle(id: string, register: string) {
-  return {
+  return catalogFixture({
     id,
     requirements: { paseo: ">=0.8.0" },
     clientBundle: `(function(require) { return { default: function(plugin) {
@@ -99,7 +100,7 @@ function bundle(id: string, register: string) {
       ${register}
       return function() {};
     } }; })`,
-  };
+  });
 }
 
 function workspacePanel(id: string, locations?: readonly string[]): string {
