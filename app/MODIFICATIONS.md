@@ -1508,6 +1508,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/catalog-sync-model.ts`
 - `packages/app/src/plugins/client-bundles/index.web.ts`
 - `packages/app/src/plugins/client-bundles/store.test.ts`
+- `packages/app/src/plugins/client-bundles/store.ts`
 - `packages/app/src/plugins/client-runtime.ts`
 - `packages/app/src/plugins/client-state/connected-hosts.ts`
 - `packages/app/src/plugins/client-state/fixtures.ts`

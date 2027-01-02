@@ -2,6 +2,7 @@
 /**
  * @vitest-environment jsdom
  */
+import { catalogFixture } from "@/plugins/catalog-fixture";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import React, { act, useMemo } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -99,11 +100,11 @@ function installPluginWithBundle(bundleCode: string) {
   pluginRegistry.installCatalog(
     SERVER_ID,
     [
-      {
+      catalogFixture({
         id: "test-plugin",
         requirements: { paseo: ">=0.8.0" },
         clientBundle: bundleCode,
-      },
+      }),
     ],
     { client: fakeDaemon, audio: { play: async () => 0 } },
   );
