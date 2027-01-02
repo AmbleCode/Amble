@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createHash } from "node:crypto";
 import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { createPluginClientBundleStore, type PluginBundleFiles } from "./store";
 
 const sha256 = async (contents: string) => createHash("sha256").update(contents).digest("hex");
@@ -113,6 +113,8 @@ async function connectClient({
   digest?: typeof sha256;
 }) {
   let open = () => {};
+  // Set once the client has attached its transport handlers.
+  let wired = false;
   let receive: (data: unknown, binary: boolean) => void = () => {};
   const requests: CatalogRequest[] = [];
   const reply = (message: object) => receive(JSON.stringify({ type: "session", message }), false);
@@ -141,6 +143,7 @@ async function connectClient({
       },
       onMessage(handler) {
         receive = handler;
+        wired = true;
         return () => {};
       },
       onClose() {
@@ -152,6 +155,7 @@ async function connectClient({
     }),
   });
   const connecting = client.connect();
+  await vi.waitFor(() => expect(wired).toBe(true));
   open();
   reply({
     type: "status",
