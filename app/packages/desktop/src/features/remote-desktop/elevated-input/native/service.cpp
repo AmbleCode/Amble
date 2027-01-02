@@ -27,7 +27,6 @@
 #include "lock_policy.h"
 #include "pipe_rights.h"
 #include "relay.h"
-#include "reveal_policy.h"
 #include "sas_policy.h"
 #include "screen_capture.h"
 #include "screen_chunks.h"
@@ -107,7 +106,7 @@ bool installedUnderProgramFiles() {
 // ---- protected storage --------------------------------------------------------------------
 
 struct Storage {
-  std::wstring dir, key, grants, pending, lockSwitch, revealPrevious;
+  std::wstring dir, key, grants, pending, lockSwitch;
 };
 
 bool pathIsReparse(const std::wstring& path) {
@@ -181,7 +180,6 @@ bool prepareStorage(Storage& s, bool claim = false) {
   s.grants = s.dir + L"\\grants.txt";
   s.pending = s.dir + L"\\pending.txt";
   s.lockSwitch = s.dir + L"\\lock-screen.txt";
-  s.revealPrevious = s.dir + L"\\reveal-previous.txt";
   if (claim && !(claimDirectory(parent) && claimDirectory(s.dir))) return false;
   return secureDirectory(parent, false) && secureDirectory(s.dir, true);
 }
@@ -256,73 +254,13 @@ bool loadOrCreateIdentity(const Storage& s, KeyPair& out, bool allowCreate) {
   return true;
 }
 
-// ---- the password reveal button -----------------------------------------------------------
-
-constexpr wchar_t kCredUiPolicy[] = L"SOFTWARE\\Policies\\Microsoft\\Windows\\CredUI";
-constexpr wchar_t kRevealValue[] = L"DisablePasswordReveal";
-
-bool readRevealPolicy(bool& present, DWORD& value) {
-  value = 0;
-  DWORD size = sizeof(value);
-  const LSTATUS status = RegGetValueW(HKEY_LOCAL_MACHINE, kCredUiPolicy, kRevealValue,
-                                      RRF_RT_REG_DWORD, nullptr, &value, &size);
-  present = status == ERROR_SUCCESS;
-  return present || status == ERROR_FILE_NOT_FOUND;
-}
-
-bool revealDisabled() {
-  bool present = false;
-  DWORD value = 0;
-  return readRevealPolicy(present, value) && present && value == 1;
-}
-
-bool writeRevealPolicy(bool present, DWORD value) {
-  HKEY key = nullptr;
-  if (RegCreateKeyExW(HKEY_LOCAL_MACHINE, kCredUiPolicy, 0, nullptr, 0, KEY_SET_VALUE | KEY_WOW64_64KEY,
-                      nullptr, &key, nullptr) != ERROR_SUCCESS) return false;
-  const LSTATUS status =
-      present ? RegSetValueExW(key, kRevealValue, 0, REG_DWORD, reinterpret_cast<const BYTE*>(&value),
-                               sizeof(value))
-              : RegDeleteValueW(key, kRevealValue);
-  RegCloseKey(key);
-  return status == ERROR_SUCCESS || (!present && status == ERROR_FILE_NOT_FOUND);
-}
-
-// The previous value is saved once: turning access on twice must not save our own.
-bool turnRevealOff(const Storage& s) {
-  std::string text;
-  bool exists = false;
-  if (!readBounded(s.revealPrevious, 16, text, exists)) return false;
-  if (!exists) {
-    bool present = false;
-    DWORD value = 0;
-    if (!readRevealPolicy(present, value) ||
-        !writeProtected(s.revealPrevious, formatPreviousReveal(present, value), false)) return false;
-  }
-  return writeRevealPolicy(true, 1);
-}
-
-bool restoreReveal(const Storage& s) {
-  std::string text;
-  bool exists = false;
-  if (!readBounded(s.revealPrevious, 16, text, exists)) return false;
-  if (!exists) return true;  // never changed by us
-  bool present = false;
-  unsigned value = 0;
-  // Changed by someone else since: their choice stays.
-  if (parsePreviousReveal(text, present, value) && revealDisabled() && !writeRevealPolicy(present, value))
-    return false;
-  return DeleteFileW(s.revealPrevious.c_str()) != 0;
-}
-
 // The computer's lock screen switch: off unless an administrator wrote "on". Read at every
 // use, so turning it off takes effect at once.
 bool lockSwitchOn(const Storage& s) {
   std::string text;
   bool exists = false;
-  // Without the reveal button turned off there is no lock screen access at all.
   return readBounded(s.lockSwitch, 16, text, exists) && exists && ownerIsTrusted(s.lockSwitch) &&
-         parseLockSwitch(text) && revealDisabled();
+         parseLockSwitch(text);
 }
 
 // ---- grants and pending requests --------------------------------------------------------
@@ -1313,16 +1251,8 @@ bool changeGrants(const Storage& s, const std::function<bool(GrantList&)>& chang
 }
 
 bool setLockScreen(const Storage& s, bool on) {
-  if (on && !turnRevealOff(s)) {
-    std::wcerr << L"Could not turn off the password reveal button. Lock screen access stays off.\n";
-    return false;
-  }
   if (!writeProtected(s.lockSwitch, on ? "on\n" : "off\n", true)) {
     std::wcerr << L"Could not save the switch.\n";
-    return false;
-  }
-  if (!on && !restoreReveal(s)) {
-    std::wcerr << L"Lock screen access is off, but the password reveal setting could not be restored.\n";
     return false;
   }
   return true;
@@ -1611,8 +1541,8 @@ int setup() {
                 L"It will:\n"
                 L"  - install the Amble service, which runs with system rights\n"
                 L"  - let the devices you approve answer Windows security (administrator) prompts\n"
-                L"  - turn off the password reveal button in Windows for everyone on this computer,\n"
-                L"    so a typed password cannot be shown. Removing this feature puts it back.\n\n";
+                L"  - show those devices the lock screen, including a password that is shown there with\n"
+                L"    the eye button\n\n";
   pause(L"Press Enter to continue, or close this window to change nothing. ");
   if (!std::cin) return 1;
   Storage storage;
@@ -1631,7 +1561,7 @@ int setup() {
   return result;
 }
 
-// Removes everything setup made, and puts the password reveal setting back.
+// Removes everything setup made.
 int removeAll() {
   Storage storage;
   // Where someone else's folder is in the way, nothing was ever stored or changed, and it
@@ -1644,7 +1574,7 @@ int removeAll() {
   }
   if (prepared) {
     for (const std::wstring& file : {storage.key, storage.grants, storage.pending, storage.lockSwitch,
-                                     storage.revealPrevious, storage.dir + L"\\grants.lock"})
+                                     storage.dir + L"\\grants.lock"})
       DeleteFileW(file.c_str());
     RemoveDirectoryW(storage.dir.c_str());
   }

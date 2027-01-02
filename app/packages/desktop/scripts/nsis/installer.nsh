@@ -216,7 +216,7 @@ Var /GLOBAL LyreDesktopLinkExisted
       ${EndIf}
     ${EndIf}
   ${EndIf}
-  ; A true uninstall removes the lock screen service and restores the password reveal button.
+  ; A true uninstall removes the lock screen service.
   ${If} $installMode == "all"
   ${AndIfNot} ${isUpdated}
   ${AndIf} ${FileExists} "$INSTDIR\resources\native-elevated-input\amble-elevated-input.exe"

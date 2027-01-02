@@ -273,10 +273,10 @@ For the security reviewer:
 - The worker is SYSTEM with privileges disabled. It encodes JPEG and hands bytes back to the
   service over a second anonymous pipe. Its two pipe ends are duplicated into it and named in a
   SYSTEM-only mapping, because handles cannot be inherited across sessions.
-- The pictures can show lock screen notifications, and the characters of a password if someone
-  uses the sign-in screen's reveal button. The service cannot tell which providers mask. The
-  review holds this as blocking a "the password is only ever typed" guarantee: turn off the reveal
-  button by Windows policy, or accept it, before enabling.
+- The pictures can show lock screen notifications. They can also show a password or PIN as text
+  when the sign-in screen's eye button is used, and an approved device can click that button, so it
+  can read what someone else typed at the computer and had not yet submitted. Amble changes no
+  Windows setting to prevent this (owner decision 2027-01-01).
 - The relay opens the pipe with Node, which does not limit impersonation, so a program that owns
   the pipe name while the service is not running and holds the impersonate privilege could act as
   the desktop user. It applies to all elevated input, not only the lock screen. Closing it needs a
