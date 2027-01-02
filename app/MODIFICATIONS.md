@@ -3156,6 +3156,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/cli-run-workspace-precedence.e2e.test.ts`
 - `packages/server/src/server/client-activity.e2e.test.ts`
 - `packages/server/src/server/clone-any-host.e2e.test.ts`
+- `packages/server/src/server/command-run-hook.ts`
 - `packages/server/src/server/config-auth.test.ts`
 - `packages/server/src/server/config-browser-tools.test.ts`
 - `packages/server/src/server/config-environment.ts`

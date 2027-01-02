@@ -4547,6 +4547,7 @@ async function assembleAmbleDaemon({
     assertAutomationAllowed: (workspaceId) =>
       assertWorkspaceAutomationAllowedForWorkspace(workspaceRegistry, workspaceId),
     getGlobalServicePorts: () => daemonConfigStore.readServicePorts(),
+    lifecycle: pluginRuntime,
   });
   // The owner-LAN direct preview listener is the first candidate in the owner offer.
   let lanPreviewDirect: Awaited<ReturnType<typeof startDirectPreviewListener>> | undefined;
@@ -5089,6 +5090,7 @@ async function assembleAmbleDaemon({
       assertAutomationAllowed: (workspaceId) =>
         assertWorkspaceAutomationAllowedForWorkspace(workspaceRegistry, workspaceId),
       getGlobalServicePorts: () => daemonConfigStore.readServicePorts(),
+      lifecycle: pluginRuntime,
     }),
     markWorkspaceArchiving,
     clearWorkspaceArchiving,

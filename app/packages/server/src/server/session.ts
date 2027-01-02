@@ -3665,6 +3665,7 @@ export class Session {
       getDaemonTcpHost: this.getDaemonTcpHost,
       resolveScriptHealth: this.resolveScriptHealth,
       logger: this.sessionLogger,
+      lifecycle: this.commandLifecycle,
       emit: (message) => this.emit(message),
       publishStatusUpdate: (message) => {
         if (publishScriptStatusUpdate) publishScriptStatusUpdate(message);
@@ -15941,7 +15942,10 @@ export class Session {
     request: WorkspaceScriptStartRequest,
   ): Promise<void> {
     try {
-      const script = await this.workspaceScripts.launch(request);
+      const script = await this.workspaceScripts.launch({
+        workspaceId: request.workspaceId,
+        scriptName: request.scriptName,
+      });
       this.emit({
         type: "workspace.script.start.response",
         payload: {
