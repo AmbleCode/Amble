@@ -2995,8 +2995,6 @@ class ClaudeAgentSession implements AgentSession {
   private turnState: TurnState = "idle";
   private readonly turnNamespace = randomUUID();
   private nextTurnOrdinal = 1;
-  /** One live control call must settle before a later foreground writer is admitted. */
-  private interruption: Promise<void> | null = null;
   private cachedRuntimeInfo: AgentRuntimeInfo | null = null;
   private readonly runtimeInspection: ReturnType<typeof openRuntimeInspection>;
   private inspectionLaunch: { settingSources: unknown; hookEvents: unknown } | undefined;
@@ -3214,7 +3212,6 @@ class ClaudeAgentSession implements AgentSession {
       throw new Error("Claude session is closed");
     }
     this.historyOnly = false;
-    if (this.interruption) throw new Error(LIFECYCLE_CODES.INTERRUPTION_UNCERTAIN);
     if (this.activeForegroundTurnId) {
       throw new Error("A foreground turn is already active");
     }
@@ -3337,7 +3334,7 @@ class ClaudeAgentSession implements AgentSession {
     const isRunning =
       this.autonomousTurn?.id === options.expectedTurnId ||
       (this.activeForegroundTurnId === options.expectedTurnId && this.isForegroundPromptSent);
-    if (this.interruption || !isRunning) {
+    if (!isRunning) {
       options.onUnavailable?.("interrupting_or_turn_changed");
       return { status: "unavailable" };
     }
@@ -3404,66 +3401,22 @@ class ClaudeAgentSession implements AgentSession {
   }
 
   async interrupt(): Promise<void> {
-    if (this.interruption) return this.interruption;
-    // Publish the fence before any native operation or synchronous stream callback runs.
-    const pending: Promise<void> = Promise.resolve()
-      .then(() => this.interruptOwnedWork())
-      .finally(() => {
-        if (this.interruption === pending) this.interruption = null;
-      });
-    this.interruption = pending;
-    // A prompt still held back never reached Claude. Cancel it now, before a finished startup can
-    // send it while the rest is being stopped.
-    if (this.foregroundPrompt && !this.isForegroundPromptSent) {
-      this.cancelForegroundTurn();
-    }
-    return pending;
-  }
-
-  /**
-   * Stops the turns that are open now. While Claude has not confirmed the stop they stay open, so
-   * no replacement or rewind can run beside work that may still be going.
-   */
-  private async interruptOwnedWork(): Promise<void> {
-    const turns = {
-      foreground: this.activeForegroundTurnId,
-      autonomous: this.autonomousTurn?.id ?? null,
-    };
+    // Stop Claude before announcing it: the announcement can bring the next prompt, which must run.
     const stopped = this.stopMainSession();
-    // Claude's own report that the work is over ends the turns at once, whether or not it has
-    // answered the control call yet, or ever will.
-    if (this.runs.hasStoppedWork) {
-      void this.runs.stoppedWorkSettled().then(() => this.finishStoppedTurns(turns));
-    }
-    try {
-      await stopped;
-    } catch (error) {
-      if (this.runs.hasStoppedWork) {
-        this.logger.warn({ err: error }, "Claude did not confirm the interruption");
-        throw new Error(LIFECYCLE_CODES.INTERRUPTION_UNCERTAIN, { cause: error });
-      }
-    }
-    this.finishStoppedTurns(turns);
-  }
-
-  private finishStoppedTurns(turns: {
-    foreground: string | null;
-    autonomous: string | null;
-  }): void {
-    if (this.closed) return;
-    if (turns.autonomous && this.autonomousTurn?.id === turns.autonomous) {
+    if (this.autonomousTurn) {
       this.flushPendingToolCalls();
       this.completeAutonomousTurn();
     }
-    if (turns.foreground && this.activeForegroundTurnId === turns.foreground) {
-      this.cancelForegroundTurn();
+    if (this.foregroundPrompt) {
+      this.foregroundPrompt.cancelStart();
+      this.rejectAllPendingPermissions(new Error("Permission request canceled"));
+      this.finishForegroundTurn({
+        type: "turn_canceled",
+        provider: "claude",
+        reason: "Interrupted",
+      });
     }
-  }
-
-  private cancelForegroundTurn(): void {
-    this.foregroundPrompt?.cancelStart();
-    this.rejectAllPendingPermissions(new Error("Permission request canceled"));
-    this.finishForegroundTurn({ type: "turn_canceled", provider: "claude", reason: "Interrupted" });
+    await stopped;
   }
 
   nativeMcpSession():
@@ -4008,7 +3961,6 @@ class ClaudeAgentSession implements AgentSession {
       this.turnState !== "idle" ||
       this.pendingPermissions.size ||
       !this.runs.isIdle ||
-      this.interruption ||
       this.compactionMarkerOpen ||
       this.queryRestartNeeded,
     );
@@ -4167,7 +4119,7 @@ class ClaudeAgentSession implements AgentSession {
   }
 
   async revertConversation(input: { messageId: string }): Promise<ConversationRewindCut> {
-    if (this.interruption || this.activeForegroundTurnId || this.autonomousTurn)
+    if (this.activeForegroundTurnId || this.autonomousTurn)
       throw RewindNotAppliedError.from(new Error(LIFECYCLE_CODES.INTERRUPTION_UNCERTAIN));
     let target: ClaudeConversationRewindTarget;
     try {
@@ -4756,8 +4708,7 @@ class ClaudeAgentSession implements AgentSession {
    * finishes.
    */
   private canUseQuery(query: Query): boolean {
-    const hasRunningTurn =
-      this.autonomousTurn !== null || this.isForegroundPromptSent || this.interruption !== null;
+    const hasRunningTurn = this.autonomousTurn !== null || this.isForegroundPromptSent;
     return this.query === query && (!this.queryRestartNeeded || hasRunningTurn);
   }
 
@@ -6342,19 +6293,17 @@ class ClaudeAgentSession implements AgentSession {
   private async stopMainSession(): Promise<void> {
     const messageIds = this.runs.stop();
     const query = this.query;
-    if (!this.runs.hasStoppedWork) return;
-    // A Claude that cannot be reached may still be working.
-    if (!query) throw new Error(LIFECYCLE_CODES.INTERRUPTION_UNCERTAIN);
-    await this.withdrawMessages(query, messageIds);
-    if (!this.runs.hasStoppedWork) {
-      if (this.query === query && this.runs.isIdle) this.runtimeSafety.notePromptWithdrawn();
-      return;
-    }
-    // The manager owns the bounded wait for the control call. Keep this exact one in flight until
-    // the SDK settles: timing it out here would let its late session-wide interrupt hit a later turn.
-    await query.interrupt();
+    if (!query || !this.runs.hasStoppedWork) return;
+    const stop = async (): Promise<void> => {
+      await this.withdrawMessages(query, messageIds);
+      if (!this.runs.hasStoppedWork) {
+        if (this.query === query && this.runs.isIdle) this.runtimeSafety.notePromptWithdrawn();
+        return;
+      }
+      await Promise.all([query.interrupt(), this.runs.stoppedWorkSettled()]);
+    };
     await withTimeout({
-      promise: this.runs.stoppedWorkSettled(),
+      promise: stop(),
       timeoutMs: STOP_SETTLEMENT_TIMEOUT_MS,
       label: "Claude finishing the interrupted turn",
     });

@@ -925,7 +925,6 @@ describe("ClaudeAgentSession features", () => {
     const queryMock = {
       close: vi.fn(),
       return: queryReturn,
-      // Production fails closed with AGENT_INTERRUPTION_UNCERTAIN when the SDK query cannot interrupt.
       interrupt: vi.fn(async () => undefined),
       applyFlagSettings: vi.fn(async () => undefined),
       setModel: vi.fn(async () => undefined),

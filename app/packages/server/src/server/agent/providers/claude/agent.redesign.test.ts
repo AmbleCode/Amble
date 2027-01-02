@@ -1659,214 +1659,43 @@ function createNativeInterruptGate() {
   return { promise, resolve, reject };
 }
 
-test.each([
-  "pending",
-  "rejected",
-  "naturally-completed",
-  "native-aborted",
-  "acknowledged",
-] as const)(
-  "F017 started native turn preserves interruption ownership: %s",
+test.each(["unanswered", "failed"] as const)(
+  "a Stop Claude has not confirmed ends the turn at once and admits the next prompt: %s",
   async (nativeOutcome) => {
     const queryMock = createInterruptibleQueryMock();
-    const enteredInterrupt = createNativeInterruptGate();
-    const nativeInterrupt = createNativeInterruptGate();
-    queryMock.interrupt.mockImplementationOnce(() => {
-      enteredInterrupt.resolve();
-      return nativeInterrupt.promise;
-    });
+    const native = createNativeInterruptGate();
+    queryMock.interrupt.mockImplementationOnce(() => native.promise);
     sdkQueryFactory.mockImplementation(() => queryMock);
     const session = await createSession();
     const internal: InterruptInternals = asInternals(session);
     const events: AgentStreamEvent[] = [];
-    const unsubscribe = session.subscribe((event) => events.push(event));
-    let cancellationState: "pending" | "resolved" | "rejected" = "pending";
-    let cancellation: Promise<void> | undefined;
-
+    session.subscribe((event) => events.push(event));
     try {
       const original = await session.startTurn("native turn A");
-      // Dequeue the actual submitted UUID and report native admission. This is not a queued
-      // prompt that cancelAsyncMessage could safely withdraw before Claude starts it.
       const uuid = await readFirstPromptUuid();
-      expect(uuid).toBeTruthy();
       await internal.routeSdkMessageFromPump(commandLifecycle(uuid!, "started"), queryMock);
       await internal.routeSdkMessageFromPump(claudeTurnInit(), queryMock);
-      expect(internal.activeForegroundTurnId).toBe(original.turnId);
 
-      cancellation = session.interrupt().then(
-        () => {
-          cancellationState = "resolved";
-          return undefined;
-        },
-        () => {
-          cancellationState = "rejected";
-          return undefined;
-        },
-      );
-      await enteredInterrupt.promise;
-      expect(queryMock.cancelAsyncMessage).not.toHaveBeenCalled();
+      const stop = session.interrupt();
+      const rejected = expect(stop).rejects.toThrow();
+      expect(internal.activeForegroundTurnId).toBeNull();
+      expect(
+        events.filter(
+          (event) => event.type === "turn_canceled" && event.turnId === original.turnId,
+        ),
+      ).toHaveLength(1);
+      if (nativeOutcome === "failed") native.reject(new Error("native interrupt failed"));
 
-      if (nativeOutcome === "naturally-completed") {
-        // A native terminal is independent settlement proof even if the interrupt later fails.
-        await internal.routeSdkMessageFromPump(successResult(), queryMock);
-      }
-      if (nativeOutcome === "native-aborted") {
-        await internal.routeSdkMessageFromPump(
-          { ...abortedResult(), errors: ["Request was aborted."] },
-          queryMock,
-        );
-      }
-      if (nativeOutcome === "acknowledged") {
-        nativeInterrupt.resolve();
-        // Claude reports the stopped turn's result after it acknowledges the interrupt.
-        await internal.routeSdkMessageFromPump(abortedResult(), queryMock);
-        await cancellation;
-      } else if (nativeOutcome !== "pending") {
-        nativeInterrupt.reject(new Error("native interrupt rejected without stopping turn A"));
-        await cancellation;
-      }
-
-      const originalOwnerBeforeReplacement = internal.activeForegroundTurnId;
-      const originalTerminals = events
-        .filter(
-          (event) =>
-            (event.type === "turn_canceled" ||
-              event.type === "turn_completed" ||
-              event.type === "turn_failed") &&
-            event.turnId === original.turnId,
-        )
-        .map((event) => event.type);
-      const replacement = await session.startTurn("replacement B").then(
-        () => "admitted" as const,
-        () => "refused" as const,
-      );
-
-      if (
-        nativeOutcome === "naturally-completed" ||
-        nativeOutcome === "native-aborted" ||
-        nativeOutcome === "acknowledged"
-      ) {
-        expect(cancellationState).toBe("resolved");
-        expect(replacement).toBe("admitted");
-        expect(originalTerminals).toHaveLength(1);
-        expect(queryMock.close).not.toHaveBeenCalled();
-        expect(queryMock.return).not.toHaveBeenCalled();
-      } else {
-        // Capture all observations before asserting, so a failure shows false settlement and
-        // replacement admission rather than stopping at the first cleared internal field.
-        expect({
-          cancellationState,
-          originalOwnerBeforeReplacement,
-          originalTerminals,
-          replacement,
-        }).toEqual({
-          cancellationState: nativeOutcome === "pending" ? "pending" : "rejected",
-          originalOwnerBeforeReplacement: original.turnId,
-          originalTerminals: [],
-          replacement: "refused",
-        });
-      }
+      await expect(session.startTurn("replacement B")).resolves.toHaveProperty("turnId");
+      await rejected;
+      expect(queryMock.close).not.toHaveBeenCalled();
+      expect(queryMock.return).not.toHaveBeenCalled();
     } finally {
-      // Release our own fake boundary even after an assertion failure; close uses the default
-      // resolved mock, so neither cleanup nor a later test inherits a held interrupt.
-      nativeInterrupt.resolve();
-      await nativeInterrupt.promise.catch(() => undefined);
-      await cancellation;
-      unsubscribe();
+      native.resolve();
       await session.close();
     }
   },
 );
-
-test("F017 failed native interrupt retains its cancellation owner for an acknowledged retry", async () => {
-  const queryMock = createInterruptibleQueryMock();
-  queryMock.interrupt.mockRejectedValueOnce(new Error("native interruption failed"));
-  sdkQueryFactory.mockImplementation(() => queryMock);
-  const session = await createSession();
-  const internal: InterruptInternals = asInternals(session);
-  try {
-    const original = await session.startTurn("already running A");
-    const uuid = await readFirstPromptUuid();
-    await internal.routeSdkMessageFromPump(commandLifecycle(uuid!, "started"), queryMock);
-    await internal.routeSdkMessageFromPump(claudeTurnInit(), queryMock);
-    await expect(session.interrupt()).rejects.toThrow("AGENT_INTERRUPTION_UNCERTAIN");
-    expect(internal.activeForegroundTurnId).toBe(original.turnId);
-    await expect(session.startTurn("B before retry")).rejects.toThrow();
-    const retry = session.interrupt();
-    await vi.waitFor(() => expect(queryMock.interrupt).toHaveBeenCalledTimes(2));
-    await internal.routeSdkMessageFromPump(abortedResult(), queryMock);
-    await retry;
-    expect(queryMock.interrupt).toHaveBeenCalledTimes(2);
-    expect(internal.activeForegroundTurnId).toBeNull();
-    await expect(session.startTurn("B after retry")).resolves.toHaveProperty("turnId");
-  } finally {
-    await session.close();
-  }
-});
-
-test("F017 missing native query rejects interruption without releasing the admitted turn", async () => {
-  const queryMock = createInterruptibleQueryMock();
-  sdkQueryFactory.mockImplementation(() => queryMock);
-  const session = await createSession();
-  const internal: InterruptInternals & { query: unknown } = asInternals(session);
-  let query: unknown;
-  try {
-    const original = await session.startTurn("already running A");
-    const uuid = await readFirstPromptUuid();
-    await internal.routeSdkMessageFromPump(commandLifecycle(uuid!, "started"), queryMock);
-    await internal.routeSdkMessageFromPump(claudeTurnInit(), queryMock);
-    query = internal.query;
-    internal.query = null;
-    await expect(session.interrupt()).rejects.toThrow("AGENT_INTERRUPTION_UNCERTAIN");
-    expect(internal.activeForegroundTurnId).toBe(original.turnId);
-    await expect(session.startTurn("B")).rejects.toThrow();
-    expect(queryMock.interrupt).not.toHaveBeenCalled();
-  } finally {
-    internal.query = query;
-    await session.close();
-  }
-});
-
-test("F017 native completion keeps B fenced until the in-flight interrupt settles", async () => {
-  const queryMock = createInterruptibleQueryMock();
-  const entered = createNativeInterruptGate();
-  const native = createNativeInterruptGate();
-  queryMock.interrupt.mockImplementationOnce(() => {
-    entered.resolve();
-    return native.promise;
-  });
-  sdkQueryFactory.mockImplementation(() => queryMock);
-  const session = await createSession();
-  const internal: InterruptInternals = asInternals(session);
-  const cancellations: Promise<void>[] = [];
-  try {
-    await session.startTurn("native A");
-    const uuid = await readFirstPromptUuid();
-    await internal.routeSdkMessageFromPump(commandLifecycle(uuid!, "started"), queryMock);
-    await internal.routeSdkMessageFromPump(claudeTurnInit(), queryMock);
-    cancellations.push(session.interrupt(), session.interrupt());
-    await entered.promise;
-    expect(queryMock.interrupt).toHaveBeenCalledTimes(1);
-    await internal.routeSdkMessageFromPump(successResult(), queryMock);
-    expect(internal.activeForegroundTurnId).toBeNull();
-    await expect(session.startTurn("B before control acknowledgement")).rejects.toThrow(
-      "AGENT_INTERRUPTION_UNCERTAIN",
-    );
-    await expect(session.revertConversation!({ messageId: uuid! })).rejects.toThrow(
-      "AGENT_INTERRUPTION_UNCERTAIN",
-    );
-    native.resolve();
-    await Promise.all(cancellations);
-    await expect(session.startTurn("B after acknowledgement")).resolves.toHaveProperty("turnId");
-    expect(sdkQueryFactory).toHaveBeenCalledTimes(1);
-    expect(queryMock.return).not.toHaveBeenCalled();
-    expect(queryMock.close).not.toHaveBeenCalled();
-  } finally {
-    native.resolve();
-    await Promise.all(cancellations);
-    await session.close();
-  }
-});
 
 test("a new turn clears an interrupt flag no result will consume", async () => {
   const session = await createSession();

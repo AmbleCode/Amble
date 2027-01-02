@@ -216,9 +216,8 @@ describe("Stop", () => {
     expect(order).toEqual(["Claude finished", "stopped"]);
   });
 
-  test("keeps the turn until Claude confirms, and its late output reaches no turn", async () => {
+  test("rejects when Claude does not finish in time, and its late output reaches no turn", async () => {
     const { claude, session, events } = await connectDuringAlpha();
-    const alpha = events.find((event) => event.type === "turn_started");
 
     vi.useFakeTimers();
     const outcome = session.interrupt().then(
@@ -228,28 +227,22 @@ describe("Stop", () => {
     await vi.advanceTimersByTimeAsync(3_000);
     expect(await outcome).toBe("rejected");
     vi.useRealTimers();
-
-    // No replacement or rewind may run beside work that may still be going.
-    await expect(session.startTurn("BETA")).rejects.toThrow("already active");
-    claude.emit(says("LATE"), createAbortedResult(), claude.lifecycle("ALPHA", "cancelled"));
-    await claude.drained();
+    events.length = 0;
 
     const { turnId } = await session.startTurn("BETA");
     await claude.received("BETA");
     claude.emit(
       claude.lifecycle("BETA", "queued"),
+      says("LATE"),
+      success,
+      claude.lifecycle("ALPHA", "cancelled"),
       claude.lifecycle("BETA", "started"),
       init,
       says("ANSWER"),
       success,
     );
     await claude.drained();
-    const turns = recordedTurns(events);
-    expect(turns.get(alpha?.type === "turn_started" ? alpha.turnId : undefined)).toEqual(
-      expect.objectContaining({ text: "WORKING", ends: ["turn_canceled"] }),
-    );
-    expect(turns.get(turnId)).toEqual(completed("ANSWER"));
-    expect([...turns.values()].map((turn) => turn.text).join()).not.toContain("LATE");
+    expect([...recordedTurns(events)]).toEqual([[turnId, completed("ANSWER")]]);
   });
 
   test("refuses what the stopped turn still asks for, and keeps a live helper's request", async () => {
@@ -259,6 +252,8 @@ describe("Stop", () => {
     await vi.advanceTimersByTimeAsync(3_000);
     await stopping;
     vi.useRealTimers();
+    await session.startTurn("BETA");
+    await claude.received("BETA");
     events.length = 0;
 
     const refused = await claude.askPermission("Bash", { toolUseID: "toolu_alpha" });
