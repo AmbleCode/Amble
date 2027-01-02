@@ -88,6 +88,8 @@ const HOST_PREFERENCE_DEFAULTS = {
   autoRestart: false,
   // Owner decision (2026-12-16): built in and on unless turned off.
   codeWarnings: true,
+  // Off unless turned on (owner, 2027-01-01).
+  labelPageText: false,
   notifyActiveClientFirst: false,
   // Owner decision (2026-12-30): chat recaps are off unless turned on.
   chatRecaps: false,
@@ -553,6 +555,7 @@ const RELOADABLE_PATHS = [
   "daemon.idleChatUnloadAfterMinutes",
   "daemon.autoRestart",
   "daemon.codeWarnings",
+  "daemon.labelPageText",
   "daemon.notifyActiveClientFirst",
   "daemon.chatRecaps",
   "daemon.autoCompactAtPercent",
@@ -627,6 +630,7 @@ const PERSISTED_TO_MUTABLE_PATH = new Map<string, string>([
   ["daemon.idleChatUnloadAfterMinutes", "idleChatUnloadAfterMinutes"],
   ["daemon.autoRestart", "autoRestart"],
   ["daemon.codeWarnings", "codeWarnings"],
+  ["daemon.labelPageText", "labelPageText"],
   ["daemon.notifyActiveClientFirst", "notifyActiveClientFirst"],
   ["daemon.chatRecaps", "chatRecaps"],
   ["daemon.autoCompactAtPercent", "autoCompactAtPercent"],
