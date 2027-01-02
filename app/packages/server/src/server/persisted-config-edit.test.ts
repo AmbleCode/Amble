@@ -9,6 +9,7 @@ import {
   readPersistedConfig,
 } from "./persisted-config.js";
 import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
+import { parseMainListenTarget } from "./listeners.js";
 
 test("configuration edits validate before writing and preserve unrelated settings", async () => {
   const root = await createTempDir("paseo-config-edit-", { cleanup: "manual" });
@@ -28,6 +29,12 @@ test("configuration edits validate before writing and preserve unrelated setting
     editPersistedConfig(home, "daemon.listen", { value: "127.0.0.1:12345" });
     editPersistedConfig(home, "features.webUi.enabled", { value: true });
     const before = await readFile(path.join(home, "config.json"), "utf8");
+    expect(() =>
+      editPersistedConfig(home, "daemon.listen", { value: "127.0.0.1:6799,192.168.0.106" }),
+    ).toThrow("Invalid listen string: 192.168.0.106");
+    expect(() => editPersistedConfig(home, "daemon", { value: { listen: "localhost" } })).toThrow(
+      "Invalid listen string: localhost",
+    );
     expect(() => editPersistedConfig(home, "features.webUi.enabled", { value: "true" })).toThrow();
     expect(() =>
       editPersistedConfig(home, "daemon", { value: { auth: { password: "plaintext" } } }),
@@ -58,5 +65,53 @@ test("configuration paths edit fields inside speech provider variants", async ()
     ).toBeUndefined();
   } finally {
     await removeTempDir(home);
+  }
+});
+
+test("daemon.listen edits match the startup parser across valid, invalid, and repair flows", async () => {
+  const home = await mkdtemp(path.join(tmpdir(), "paseo-listen-"));
+  try {
+    for (const [valid, target] of [
+      ["127.0.0.1:6799", { type: "tcp", host: "127.0.0.1", port: 6799 }],
+      ["127.0.0.1:6799,192.168.0.106:6767", { type: "tcp", host: "127.0.0.1", port: 6799 }],
+      ["[::1]:6767", { type: "tcp", host: "::1", port: 6767 }],
+      ["/tmp/paseo.sock", { type: "socket", path: "/tmp/paseo.sock" }],
+      ["unix:///tmp/paseo.sock", { type: "socket", path: "/tmp/paseo.sock" }],
+      ["localhost:80oops", { type: "tcp", host: "localhost", port: 80 }],
+    ] as const) {
+      editPersistedConfig(home, "daemon.listen", { value: valid });
+      expect(readPersistedConfig(home).daemon?.listen).toBe(valid);
+      expect(parseMainListenTarget(valid)).toEqual(target);
+    }
+
+    editPersistedConfig(home, "daemon.listen", { value: "127.0.0.1:6799" });
+    const before = await readFile(path.join(home, "config.json"), "utf8");
+    for (const [invalid, expectedError] of [
+      ["192.168.0.106", "Invalid listen string: 192.168.0.106"],
+      ["127.0.0.1:6799,192.168.0.106", "Invalid listen string: 192.168.0.106"],
+      ["127.0.0.1:6799,192.168.0.106:0", "Invalid extra TCP listen address: 192.168.0.106:0"],
+      [
+        "127.0.0.1:6799,192.168.0.106:65536",
+        "Invalid extra TCP listen address: 192.168.0.106:65536",
+      ],
+    ] as const) {
+      expect(() => parseMainListenTarget(invalid)).toThrow(expectedError);
+      expect(() => editPersistedConfig(home, "daemon.listen", { value: invalid })).toThrow(
+        expectedError,
+      );
+      expect(() => editPersistedConfig(home, "daemon", { value: { listen: invalid } })).toThrow(
+        expectedError,
+      );
+      expect(await readFile(path.join(home, "config.json"), "utf8")).toBe(before);
+    }
+
+    await writeFile(
+      path.join(home, "config.json"),
+      JSON.stringify({ daemon: { listen: "127.0.0.1:6799,192.168.0.106" } }),
+    );
+    editPersistedConfig(home, "daemon.listen", { value: "127.0.0.1:6799,192.168.0.106:6767" });
+    expect(readPersistedConfig(home).daemon?.listen).toBe("127.0.0.1:6799,192.168.0.106:6767");
+  } finally {
+    await rm(home, { recursive: true, force: true });
   }
 });
