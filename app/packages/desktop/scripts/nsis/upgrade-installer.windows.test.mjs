@@ -84,7 +84,7 @@ for (const shortTemp of [false, true])
     }`,
     {
       skip: process.platform !== "win32",
-      timeout: 360_000,
+      timeout: 540_000,
     },
     async (t) => {
       const shortArea = shortTemp ? shortTempDirectory() : null;
@@ -282,7 +282,7 @@ public static class Fixture {
         const gaveUp = await run(
           updatedInstaller,
           ["/S", "--updated", "--force-run", `/D=${install}`],
-          { env, timeout: 100_000 },
+          { env, timeout: 240_000 },
         );
         assert.equal(gaveUp.code, 2, gaveUp.stdout + gaveUp.stderr);
         await waitFor(() => existsSync(relaunched), "blocked update reopens the installed app");

@@ -93,6 +93,8 @@ function runFixture({
   lockPid = null,
   disappearAfterStop = false,
   closeWindows = true,
+  exitPolls = null,
+  exitTimeoutMs = 3000,
   cliExit = 0,
   cliHang = false,
   missingCli = false,
@@ -169,11 +171,18 @@ function runFixture({
     .join(",");
   const reportPath = path.join(root, "report", "update-blocked.log");
   const waiting = exitWait(wait, controller);
-  const mock = `$script:polls = 0\nfunction Get-CimInstance {\n  ${waiting.mock}if (${
+  // Windows close when asked; the processes outlive them for this many process reads.
+  const exiting =
+    exitPolls === null
+      ? ""
+      : `if ($script:closedReads++ -ge ${exitPolls}) { return @(${afterCloseValues}) }\n    return @(${processValues})`;
+  const mock = `$script:polls = 0\n$script:closedReads = 0\nfunction Get-CimInstance {\n  ${waiting.mock}if (${
     disappearAfterStop ? "Test-Path -LiteralPath " + psLiteral(marker) : "$false"
   }) { return @(${controller}) }\n  if (Test-Path -LiteralPath ${psLiteral(
     closeMarker,
-  )}) { return @(${afterCloseValues}) }\n  return @(${processValues})\n}\nfunction Test-DesktopWindows { param([int]$ProcessId)\n return @(${guiPids}) -contains $ProcessId\n}\nfunction Request-DesktopWindowClose { param([int]$ProcessId)\n ${
+  )}) {\n    ${exiting || `return @(${afterCloseValues})`}\n  }\n  return @(${processValues})\n}\nfunction Test-DesktopWindows { param([int]$ProcessId)\n return @(${guiPids}) -contains $ProcessId\n}\nfunction Test-OpenDesktopWindows { param([int]$ProcessId)\n if (Test-Path -LiteralPath ${psLiteral(
+    closeMarker,
+  )}) { return $false }\n return @(${guiPids}) -contains $ProcessId\n}\nfunction Request-DesktopWindowClose { param([int]$ProcessId)\n ${
     closeWindows
       ? `Set-Content -LiteralPath ${psLiteral(closeMarker)} -Value closed`
       : "$null = $ProcessId"
@@ -187,7 +196,7 @@ function runFixture({
       previousDirectory(install, shortPrevious),
     )} -Action ${action} -WindowCloseTimeoutMs 700 -CliStopTimeoutMs ${
       cliHang ? 1000 : 20000
-    } -ExitWaitMs ${waiting.ms} -BlockedReportPath ${psLiteral(
+    } -ProcessExitTimeoutMs ${exitTimeoutMs} -ExitWaitMs ${waiting.ms} -BlockedReportPath ${psLiteral(
       reportPath,
     )}${callerArgs}\nexit $LASTEXITCODE\n`,
   );
@@ -307,6 +316,30 @@ test("waits for the quitting app to exit before judging the installation busy", 
   assert.equal(result.code, 0, result.output);
   assert.equal(result.closed, false, "waiting must not close anything");
   assert.equal(result.report, null);
+});
+
+// The fixtures allow 700 ms for a window to close; six reads take at least three seconds.
+test("keeps waiting for a quitting app after its windows have closed", () => {
+  const result = runFixture({
+    processes: [{ pid: 101, gui: true, name: "Amble.exe", command: '"Amble.exe"' }],
+    action: "stop",
+    exitPolls: 6,
+    exitTimeoutMs: 20_000,
+  });
+  assert.equal(result.code, 0, result.output);
+  assert.equal(result.closed, true);
+});
+
+test("gives up on an app that never exits after closing its windows, without killing it", () => {
+  const result = runFixture({
+    processes: [{ pid: 101, gui: true, name: "Amble.exe", command: '"Amble.exe"' }, {}],
+    action: "stop",
+    lockPid: 91,
+    exitPolls: 1000,
+  });
+  assert.equal(result.code, 2);
+  assert.equal(result.output, "WINDOW_CLOSE_TIMEOUT");
+  assert.equal(result.stopped, false);
 });
 
 test("records what kept a silent update from installing, without command lines", () => {
@@ -486,4 +519,22 @@ test("does not infer a custom daemon home or stop an unregistered supervisor", (
   assert.equal(result.code, 2);
   assert.equal(result.output, "PROCESS_STILL_RUNNING");
   assert.equal(result.stopped, false);
+});
+
+// No mocks: compiles the Windows window declarations the installer uses.
+test("compiles its window checks and passes an installation nothing runs from", () => {
+  const install = mkdtempSync(path.join(os.tmpdir(), "lyre-upgrade-preflight-empty-"));
+  try {
+    const result = spawnSync(
+      ps,
+      ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, "-InstallDir", install].concat([
+        "-Action",
+        "stop",
+      ]),
+      { encoding: "utf8", timeout: 20_000 },
+    );
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+  } finally {
+    rmSync(install, { recursive: true, force: true });
+  }
 });
