@@ -131,7 +131,7 @@ export const androidAlertsResources = {
     },
   },
   "zh-CN": {
-    title: "Android",
+    title: "安卓",
     background: {
       label: "后台提醒",
       hint: "保持与电脑的连接，无需推送通知即可提醒你。开启期间 Android 会显示一条通知，耗电也会增加。",
