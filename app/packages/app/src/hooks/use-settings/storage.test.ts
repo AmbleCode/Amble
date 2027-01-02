@@ -19,6 +19,7 @@ import {
   resolveContentMaxWidth,
   sanitizeFontFamily,
   saveAppSettings,
+  resetAppSettings,
   type SettingsDeps,
 } from "./storage";
 import { createFakeDesktopBridge, createInMemoryKeyValueStorage } from "./fakes";
@@ -1562,5 +1563,33 @@ describe("the sidebar icon order", () => {
       updates: { sidebarIconOrder: moved },
     });
     expect((await loadAppSettingsFromStorage(deps)).sidebarIconOrder).toEqual(moved);
+  });
+});
+
+describe("overlapping settings changes", () => {
+  it("keeps both saves made before settings have loaded", async () => {
+    const deps = makeDeps();
+    const queryClient = new QueryClient();
+
+    await Promise.all([
+      saveAppSettings({ queryClient, deps, updates: { vimKeybindings: true } }),
+      saveAppSettings({ queryClient, deps, updates: { sendBehavior: "steer" } }),
+    ]);
+
+    const stored = await loadAppSettingsFromStorage(deps);
+    expect(stored.vimKeybindings).toBe(true);
+    expect(stored.sendBehavior).toBe("steer");
+  });
+
+  it("applies a reset after the save that was already running", async () => {
+    const deps = makeDeps();
+    const queryClient = new QueryClient();
+
+    await Promise.all([
+      saveAppSettings({ queryClient, deps, updates: { vimKeybindings: true } }),
+      resetAppSettings({ queryClient, deps }),
+    ]);
+
+    expect((await loadAppSettingsFromStorage(deps)).vimKeybindings).toBe(false);
   });
 });

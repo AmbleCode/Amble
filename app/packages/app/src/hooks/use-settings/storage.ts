@@ -569,26 +569,63 @@ export interface SettingsDeps {
   desktop: DesktopSettingsBridge;
 }
 
-export async function saveAppSettings(input: {
+const pendingMutationsByClient = new WeakMap<QueryClient, Promise<void>>();
+
+/**
+ * Runs settings saves and resets one at a time per `QueryClient`. Two that started before the
+ * first read finished would otherwise merge into the same stored value and drop one change.
+ */
+function enqueueSettingsMutation(
+  queryClient: QueryClient,
+  operation: () => Promise<void>,
+): Promise<void> {
+  const previous = pendingMutationsByClient.get(queryClient) ?? Promise.resolve();
+  const next = previous.then(operation, operation);
+  pendingMutationsByClient.set(queryClient, next);
+  return next;
+}
+
+function replaceAppSettingsCache(queryClient: QueryClient, next: AppSettings): void {
+  // A read still in flight must not put the older value back over this one.
+  if (queryClient.isFetching({ queryKey: APP_SETTINGS_QUERY_KEY }) > 0) {
+    void queryClient.cancelQueries({ queryKey: APP_SETTINGS_QUERY_KEY });
+  }
+  queryClient.setQueryData<AppSettings>(APP_SETTINGS_QUERY_KEY, next);
+}
+
+export function saveAppSettings(input: {
   queryClient: QueryClient;
   updates: AppSettingsUpdate;
   deps: SettingsDeps;
 }): Promise<void> {
-  const storedCurrent =
-    input.queryClient.getQueryData<AppSettings>(APP_SETTINGS_QUERY_KEY) ??
-    (await loadAppSettingsFromStorage(input.deps));
-  const current = normalizeAppSettings(storedCurrent);
-  const updates = typeof input.updates === "function" ? input.updates(current) : input.updates;
-  const merged = { ...current, ...updates };
-  const next =
-    merged.theme === PLUGIN_THEME_PREFERENCE ? merged : { ...merged, pluginThemeSnapshot: null };
-  input.queryClient.setQueryData<AppSettings>(APP_SETTINGS_QUERY_KEY, next);
-  await writeAppSettings(
-    input.deps.storage,
-    (await readSettingsObject(input.deps.storage, APP_SETTINGS_KEY)) ??
-      StoredAppSettingsSchema.parse({}),
-    next,
-  );
+  return enqueueSettingsMutation(input.queryClient, async () => {
+    const storedCurrent =
+      input.queryClient.getQueryData<AppSettings>(APP_SETTINGS_QUERY_KEY) ??
+      (await loadAppSettingsFromStorage(input.deps));
+    const current = normalizeAppSettings(storedCurrent);
+    const updates = typeof input.updates === "function" ? input.updates(current) : input.updates;
+    const merged = { ...current, ...updates };
+    const next =
+      merged.theme === PLUGIN_THEME_PREFERENCE ? merged : { ...merged, pluginThemeSnapshot: null };
+    replaceAppSettingsCache(input.queryClient, next);
+    await writeAppSettings(
+      input.deps.storage,
+      (await readSettingsObject(input.deps.storage, APP_SETTINGS_KEY)) ??
+        StoredAppSettingsSchema.parse({}),
+      next,
+    );
+  });
+}
+
+export function resetAppSettings(input: {
+  queryClient: QueryClient;
+  deps: SettingsDeps;
+}): Promise<void> {
+  return enqueueSettingsMutation(input.queryClient, async () => {
+    const next = { ...DEFAULT_CLIENT_SETTINGS };
+    replaceAppSettingsCache(input.queryClient, next);
+    await input.deps.storage.setItem(APP_SETTINGS_KEY, JSON.stringify(next));
+  });
 }
 
 export async function loadAppSettingsFromStorage(deps: SettingsDeps): Promise<AppSettings> {
