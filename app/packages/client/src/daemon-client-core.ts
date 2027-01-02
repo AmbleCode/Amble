@@ -2161,6 +2161,7 @@ export class DaemonClientCore extends AmbleClientHost {
             responseType: responseType as CorrelatedResponseType,
           }) as unknown as Promise<SyncResponse>,
         observe: (request) => this.observeSync(request),
+        namesRefusals: () => this.lastServerInfoMessage?.features?.syncErrorCodes === true,
       },
       persistence: config.syncPersistence,
       backoff: config.syncBackoff,
@@ -2493,10 +2494,9 @@ export class DaemonClientCore extends AmbleClientHost {
   /** A superseded transport's late message must not reach the new connection. */
   private handleAttemptMessage(transport: DaemonTransport, data: unknown): void {
     if (this.isClosingOrDisposed() || this.transport !== transport) return;
-    const bytes = asUint8Array(data);
+    const frame = typeof data === "string" ? data : asUint8Array(data);
     try {
-      if (typeof data === "string" || bytes)
-        this.frameTransport!.receive(typeof data === "string" ? data : bytes!);
+      if (frame !== null) this.frameTransport!.receive(frame);
       else this.handleTransportMessage(data);
     } catch (error) {
       if (!(error instanceof FrameTransportProtocolError)) throw error;
@@ -5450,6 +5450,10 @@ export class DaemonClientCore extends AmbleClientHost {
             !(error instanceof DaemonRpcError) &&
             !(error instanceof SyncRpcError) &&
             this.isConnected;
+          // The host's permission gate answers before its sync handler, so it names no sync code.
+          if (error instanceof DaemonRpcError && error.code === "access_denied") {
+            throw new SyncRpcError(error.userMessage, "forbidden", { cause: error });
+          }
           throw error;
         }
       },
@@ -9777,8 +9781,11 @@ export class DaemonClientCore extends AmbleClientHost {
       describeInboundTransportFrame(rawData),
     );
     try {
-      // Record arrival before conversion: encoding a large text frame is JS work too.
-      const rawBytes = asUint8Array(rawData);
+      // UTF-8 encoding a multi-megabyte message costs seconds on a JS fallback encoder. A JSON
+      // message starts with "{", which no binary opcode uses, so it needs no bytes. Other text can
+      // still be a binary frame: legacy relay peers deliver UTF-8-valid frames as strings.
+      const isJsonText = typeof rawData === "string" && rawData.startsWith("{");
+      const rawBytes = isJsonText ? null : asUint8Array(rawData);
       if (rawBytes && this.tryHandleBinaryFrame(rawBytes)) {
         return;
       }

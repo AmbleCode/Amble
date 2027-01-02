@@ -367,10 +367,12 @@ function paintCellText(
     input.viewportWidth / input.row.cells.length -
     input.model.files[input.row.fileIndex]!.gutterWidth -
     CODE_LEFT_PADDING;
+  // Fragments and token runs are both in source order, so one cursor serves the whole cell.
+  const cursor = { tokenIndex: 0 };
   for (const fragment of input.cell.fragments) {
     const baseline = input.y + fragment.baseline;
     const textX = input.x - offset;
-    for (const group of fragmentColorGroups(input.cell, fragment, input.palette)) {
+    for (const group of fragmentColorGroups(input.cell, fragment, input.palette, cursor)) {
       // The outer cell clip already excludes these bands. Keep the complete shaped
       // string for visible bands, but do not shape/draw it again for invisible ink.
       const visible = (band: ColorBand) =>
@@ -439,6 +441,7 @@ function fragmentColorGroups(
   cell: DiffCell,
   fragment: DiffCell["fragments"][number],
   palette: DiffPalette,
+  cursor: { tokenIndex: number },
 ): ColorClipGroup[] {
   const foreground = cellForeground(cell, palette);
   let fragments = colorBandCache.get(cell);
@@ -450,10 +453,10 @@ function fragmentColorGroups(
   }
   const ranges: Array<{ start: number; end: number; color: string }> = [];
   for (const grapheme of fragment.graphemes) {
-    const syntaxRun = cell.tokens.find(
-      (run) => run.start <= grapheme.start && grapheme.start < run.end,
-    );
-    const color = syntaxRun?.color ?? cellForeground(cell, palette);
+    // The model emits ordered, non-overlapping token runs in source offsets.
+    let token = cell.tokens[cursor.tokenIndex];
+    while (token && token.end <= grapheme.start) token = cell.tokens[++cursor.tokenIndex];
+    const color = token && token.start <= grapheme.start ? token.color : foreground;
     const previous = ranges.at(-1);
     if (previous?.color === color) previous.end = grapheme.end;
     else ranges.push({ start: grapheme.start, end: grapheme.end, color });

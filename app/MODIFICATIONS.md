@@ -918,6 +918,9 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/ui/menu/menu-sub.tsx`
 - `packages/app/src/components/ui/menu/menu-surface.tsx`
 - `packages/app/src/components/ui/modal.tsx`
+- `packages/app/src/components/ui/overlay-scrollbar/dom-overlay-scrollbar.tsx`
+- `packages/app/src/components/ui/overlay-scrollbar/overlay-scrollbar.tsx`
+- `packages/app/src/components/ui/overlay-scrollbar/use-overlay-flat-list-scrollbar.web.tsx`
 - `packages/app/src/components/ui/pane-content-toolbar.tsx`
 - `packages/app/src/components/ui/press-highlight.browser.test.tsx`
 - `packages/app/src/components/ui/press-highlight.tsx`
@@ -1228,7 +1231,12 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/git/diff-document/document-file-header.tsx`
 - `packages/app/src/git/diff-document/hit-testing.test.ts`
 - `packages/app/src/git/diff-document/hit-testing.ts`
+- `packages/app/src/git/diff-document/horizontal-offsets.ts`
 - `packages/app/src/git/diff-document/index.tsx`
+- `packages/app/src/git/diff-document/model.test.ts`
+- `packages/app/src/git/diff-document/model.ts`
+- `packages/app/src/git/diff-document/native-slabs.ts`
+- `packages/app/src/git/diff-document/paint.web.test.ts`
 - `packages/app/src/git/diff-document/paint.web.ts`
 - `packages/app/src/git/diff-document/palette.ts`
 - `packages/app/src/git/diff-document/surface.native.tsx`
@@ -1599,6 +1607,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/themes/index.ts`
 - `packages/app/src/plugins/timeline/model.test.ts`
 - `packages/app/src/plugins/timeline/model.ts`
+- `packages/app/src/plugins/timeline/projection.test.ts`
 - `packages/app/src/plugins/timeline/projection.ts`
 - `packages/app/src/plugins/timeline/view.test.tsx`
 - `packages/app/src/plugins/timeline/view.tsx`
@@ -2059,6 +2068,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/window-layout/window-safe-area.tsx`
 - `packages/app/src/workspace-labels/index.test.ts`
 - `packages/app/src/workspace-labels/index.ts`
+- `packages/app/src/workspace-labels/internal/workflow-model.ts`
 - `packages/app/src/workspace-labels/manager-modal.tsx`
 - `packages/app/src/workspace-labels/picker.tsx`
 - `packages/app/src/workspace-recovery/model.test.ts`
@@ -2549,6 +2559,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/src/messages.rename-entities.test.ts`
 - `packages/protocol/src/messages.stream-parsing.test.ts`
 - `packages/protocol/src/messages.test.ts`
+- `packages/protocol/src/messages.tool-call-schema.test.ts`
 - `packages/protocol/src/messages.ts`
 - `packages/protocol/src/messages.wire-compat.test.ts`
 - `packages/protocol/src/messages.workspaces.test.ts`
@@ -2580,7 +2591,10 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/src/speech/rpc-schemas.ts`
 - `packages/protocol/src/ssh-transport.test.ts`
 - `packages/protocol/src/ssh-transport.ts`
+- `packages/protocol/src/sync/descriptor.ts`
 - `packages/protocol/src/sync/resources.ts`
+- `packages/protocol/src/sync/schemas.ts`
+- `packages/protocol/src/sync/sync.test.ts`
 - `packages/protocol/src/timeline-turn.test.ts`
 - `packages/protocol/src/timeline-turn.ts`
 - `packages/protocol/src/tool-call-display.test.ts`
@@ -2862,6 +2876,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/provider-subagents/store.ts`
 - `packages/server/src/server/agent/provider-switch-turn.ts`
 - `packages/server/src/server/agent/provider-switch/handoff-context.ts`
+- `packages/server/src/server/agent/provider-switch/index.ts`
 - `packages/server/src/server/agent/provider-switch/provider-switch.integration.test.ts`
 - `packages/server/src/server/agent/providers/acp-agent.mode-namespace.test.ts`
 - `packages/server/src/server/agent/providers/acp-agent.test.ts`
@@ -3069,10 +3084,12 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/pi/history-mapper.test.ts`
 - `packages/server/src/server/agent/providers/pi/history-mapper.ts`
 - `packages/server/src/server/agent/providers/pi/metrics.test.ts`
+- `packages/server/src/server/agent/providers/pi/metrics.ts`
 - `packages/server/src/server/agent/providers/pi/session-descriptor.test.ts`
 - `packages/server/src/server/agent/providers/pi/session-descriptor.ts`
 - `packages/server/src/server/agent/providers/pi/tool-call-mapper.test.ts`
 - `packages/server/src/server/agent/providers/pi/tool-call-mapper.ts`
+- `packages/server/src/server/agent/providers/pi/transcript.ts`
 - `packages/server/src/server/agent/providers/provider-availability.posix.test.ts`
 - `packages/server/src/server/agent/providers/provider-availability.test.ts`
 - `packages/server/src/server/agent/providers/provider-image-output.posix.test.ts`
@@ -3311,6 +3328,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/file-observer/index.ts`
 - `packages/server/src/server/file-observer/internal/contracts.ts`
 - `packages/server/src/server/file-observer/internal/linux.test.ts`
+- `packages/server/src/server/file-observer/internal/linux.ts`
 - `packages/server/src/server/file-observer/internal/native-recursive.test.ts`
 - `packages/server/src/server/file-observer/internal/native-recursive.ts`
 - `packages/server/src/server/file-observer/internal/observation.test.ts`
@@ -3575,7 +3593,10 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/speech/speech-runtime.test.ts`
 - `packages/server/src/server/speech/speech-runtime.ts`
 - `packages/server/src/server/speech/speech-settings.ts`
+- `packages/server/src/server/sync/handler.ts`
+- `packages/server/src/server/sync/index.ts`
 - `packages/server/src/server/sync/sync.test.ts`
+- `packages/server/src/server/sync/test-utils/host.ts`
 - `packages/server/src/server/sync/versioned-collection.ts`
 - `packages/server/src/server/terminal-activity-route.test.ts`
 - `packages/server/src/server/test-utils/agent-messages.ts`

@@ -5,7 +5,7 @@ import {
   AgentBackgroundWorkSummarySchema,
   AgentMetricSchema,
   AgentStatusSchema,
-  AgentTimelineItemPayloadSchema,
+  ToolCallTimelineItemPayloadSchema,
   WorkspaceScriptPayloadSchema,
   type WorkspaceDescriptorPayload,
   type WorkspaceProjectDescriptorPayload,
@@ -206,7 +206,7 @@ const StoredTimelineItemSchema = z.discriminatedUnion("kind", [
     ...TimelineItemBaseShape,
     kind: z.literal("tool_call"),
     provider: AgentProviderSchema,
-    item: AgentTimelineItemPayloadSchema.refine((item) => item.type === "tool_call"),
+    item: ToolCallTimelineItemPayloadSchema,
   }),
   z.strictObject({
     ...TimelineItemBaseShape,
@@ -678,9 +678,6 @@ function deserializeAgentToolCall(
   stored: Extract<StoredTimelineItem, { kind: "tool_call" }>,
 ): AgentToolCallData {
   const tool = stored.item;
-  if (tool.type !== "tool_call") {
-    throw new Error("Stored tool call contains a non-tool timeline item");
-  }
   return {
     provider: stored.provider,
     callId: tool.callId,

@@ -1,6 +1,15 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readFileSync } from "node:fs";
-import { afterEach, beforeAll, describe, expect, expectTypeOf, test, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  expectTypeOf,
+  test,
+  vi,
+  onTestFinished,
+} from "vitest";
 import { z } from "zod";
 import {
   DaemonAuthenticationError,
@@ -11796,13 +11805,10 @@ describe("agent queue RPCs and observation", () => {
     );
     await expect(promoteMiss).resolves.toEqual({ promoted: false, reason: "not_found" });
 
-    // The store starts from what the list cached and asks only for what changed since.
+    // Listing left nothing behind: the store asks for its own snapshot.
     const store = client.agentQueue("agent-a");
     const unsubscribe = store.subscribe(() => {});
-    expect(store.getSnapshot()).toMatchObject({
-      status: "stale",
-      data: { items: [QUEUED_ITEM], meta: { held: true } },
-    });
+    expect(store.getSnapshot()).toMatchObject({ status: "loading", data: null });
     const subReq = await vi.waitFor(() => {
       const sent = parseSentFrame(transport.sent.at(-1));
       expect(sent).toEqual({
@@ -11810,7 +11816,6 @@ describe("agent queue RPCs and observation", () => {
         requestId: expect.any(String),
         args: { agentId: "agent-a" },
         subscribe: {},
-        sync: { epoch: "epoch-1", afterSeq: 2 },
       });
       return sent;
     });
@@ -11820,8 +11825,8 @@ describe("agent queue RPCs and observation", () => {
         payload: {
           requestId: subReq.requestId,
           subscriptionId: "sub-q",
-          sync: { mode: "changes", epoch: "epoch-1", headSeq: 3 },
-          delta: { upserts: [], removals: [{ id: "msg-1", seq: 3 }] },
+          sync: { mode: "snapshot", epoch: "epoch-1", headSeq: 3, reason: "no_cursor" },
+          snapshot: { items: [], meta: { held: true } },
           error: null,
         },
       }),
@@ -12251,3 +12256,23 @@ test.each(["waiting for server_info", "after losing the connection"])(
     }
   },
 );
+
+test("parses a JSON text frame without encoding it to bytes", async () => {
+  const { client, mock } = await connectTestClient("clsk_unit_test");
+  const response = client.fetchAgents({ requestId: "text-frame", scope: "active" });
+  const frame = wrapSessionMessage({
+    type: "fetch_agents_response",
+    payload: {
+      requestId: "text-frame",
+      entries: [],
+      pageInfo: { nextCursor: "界🙂", prevCursor: null, hasMore: false },
+    },
+  });
+
+  const encode = vi.spyOn(TextEncoder.prototype, "encode");
+  onTestFinished(() => encode.mockRestore());
+  mock.triggerMessage(frame);
+
+  expect(encode.mock.calls.map(([input]) => input)).not.toContain(frame);
+  await expect(response).resolves.toMatchObject({ pageInfo: { nextCursor: "界🙂" } });
+});

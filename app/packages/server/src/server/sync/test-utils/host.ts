@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { SyncRequest, SyncResource } from "@getpaseo/protocol/sync/descriptor";
 import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
 import { SessionDelivery } from "../../session/owned-subscriptions/index.js";
@@ -160,7 +161,7 @@ export function createSyncTestHost<TSession = undefined>(options: {
               serverId: "sync-test-host",
               hostname: null,
               version: null,
-              features: { ownedSubscriptions: true, ...options.features },
+              features: { ownedSubscriptions: true, syncErrorCodes: true, ...options.features },
             },
           } as SessionOutboundMessage);
         } else if (frame.type === "ping") {

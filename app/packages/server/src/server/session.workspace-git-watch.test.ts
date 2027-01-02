@@ -273,6 +273,7 @@ function createSessionForWorkspaceGitWatchTests(options?: {
       listActive: async () => [],
       listByWorkspaces: async () => [],
       lastUserMessageAtByWorkspace: async () => new Map<string, string>(),
+      archivedAgentUpdates: async () => [],
       get: async (agentId: string) => options?.storedAgents?.get(agentId) ?? null,
     }),
     projectRegistry: createStub<SessionOptions["projectRegistry"]>({

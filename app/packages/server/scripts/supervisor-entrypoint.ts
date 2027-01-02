@@ -17,6 +17,7 @@ import {
 import { migrateDefaultHome } from "../src/server/home-rename-migration.js";
 import { resolvePaseoHome } from "../src/server/paseo-home.js";
 import { daemonLogPath } from "../src/server/daemon-instance.js";
+import { withDefaultThreadpoolSize } from "../src/server/daemon-threadpool.js";
 import { PRIVATE_FILE_MODE } from "../src/server/private-files.js";
 import { loadPersistedConfig } from "../src/server/persisted-config.js";
 import { terminateAgentProcesses } from "../src/server/agent/agent-process/leftover-processes.js";
@@ -114,7 +115,7 @@ async function main(): Promise<void> {
   const workerEntry = config.devMode ? resolveDevWorkerEntry() : resolveWorkerEntry();
   const workerExecArgv = resolveWorkerExecArgv(workerEntry, config.devMode);
   const workerEnv: NodeJS.ProcessEnv = {
-    ...process.env,
+    ...withDefaultThreadpoolSize({ env: process.env }),
     [SUPERVISOR_KEEPS_AGENTS_ENV]: String(process.pid),
   };
   const packagedNodeEntrypointRunner =

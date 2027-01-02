@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { z } from "zod";
 import type {
   SyncCollectionDescriptor,
@@ -85,6 +86,8 @@ function buildSyncSchemas<
         snapshot: snapshot.optional(),
         delta: delta.optional(),
         error: z.string().nullable(),
+        // Open, so a code added later does not make an older client reject the response.
+        errorCode: z.string().optional(),
       }),
     }),
     update: z.object({

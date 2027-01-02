@@ -1,5 +1,7 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 export {
   handleSyncRequest,
+  SyncRefusedError,
   type HandleSyncRequestOptions,
   type SyncBackend,
   type SyncLiveFrame,

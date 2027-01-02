@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   normalizeWorkspaceLabelName,
   workspaceLabelKey,
@@ -41,6 +42,7 @@ export class WorkspaceLabelPickerModel extends ObservableModel {
   private online = false;
   private labels: readonly WorkspaceLabelDefinition[] = [];
   private assigned: readonly string[] = [];
+  private rows: readonly WorkspaceLabelPickerRow[] = [];
   private readonly pending = new Map<string, Promise<boolean>>();
   private currentSnapshot: WorkspaceLabelPickerModelSnapshot;
 
@@ -60,8 +62,11 @@ export class WorkspaceLabelPickerModel extends ObservableModel {
     assigned: readonly string[];
     online: boolean;
   }): void {
-    this.labels = input.labels;
-    this.assigned = input.assigned;
+    if (this.labels !== input.labels || this.assigned !== input.assigned) {
+      this.labels = input.labels;
+      this.assigned = input.assigned;
+      this.rows = buildWorkspaceLabelPickerRows(input);
+    }
     this.online = input.online;
     this.commit();
   }
@@ -94,7 +99,7 @@ export class WorkspaceLabelPickerModel extends ObservableModel {
 
   private buildSnapshot(): WorkspaceLabelPickerModelSnapshot {
     return {
-      rows: buildWorkspaceLabelPickerRows({ labels: this.labels, assigned: this.assigned }),
+      rows: this.rows,
       error: this.error,
       online: this.online,
       pendingNames: [...this.pending.keys()],

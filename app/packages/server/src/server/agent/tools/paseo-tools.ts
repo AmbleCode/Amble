@@ -2782,6 +2782,7 @@ function createToolCatalog(
           includeBackground: true,
           includeAncestors: true,
         }),
+      archivedAgentUpdates: (ids) => agentStorage.archivedAgentUpdates(ids),
       workspaceLastUserMessageTimes: (workspaceIds) =>
         agentDirectory.workspaceLastUserMessageTimes(workspaceIds),
       listProviderSubagentActivity: async () =>
