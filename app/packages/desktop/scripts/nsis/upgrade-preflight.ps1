@@ -5,9 +5,12 @@ param(
   [ValidateRange(0, 2147483647)][int]$InstallerProcessId = 0,
   [string]$InstallerPath = '',
   [ValidateRange(100, 30000)][int]$WindowCloseTimeoutMs = 30000,
+  # Quitting stops the background host first, which can take minutes on a slow computer.
+  # Once the windows have closed, wait this long for the processes. Nothing is force-killed.
+  [ValidateRange(100, 180000)][int]$ProcessExitTimeoutMs = 180000,
   [ValidateRange(100, 20000)][int]$CliStopTimeoutMs = 20000,
   # How long inspect waits for the installation to become free before refusing.
-  [ValidateRange(0, 120000)][int]$ExitWaitMs = 0,
+  [ValidateRange(0, 180000)][int]$ExitWaitMs = 0,
   [string]$BlockedReportPath = '',
   [Parameter(Mandatory = $true)][ValidateSet('inspect', 'stop')][string]$Action
 )
@@ -102,7 +105,8 @@ function Write-BlockedReport($Processes) {
 
 function Initialize-WindowCloser {
   if ((Get-Command Request-DesktopWindowClose -ErrorAction SilentlyContinue) -and
-      (Get-Command Test-DesktopWindows -ErrorAction SilentlyContinue)) { return }
+      (Get-Command Test-DesktopWindows -ErrorAction SilentlyContinue) -and
+      (Get-Command Test-OpenDesktopWindows -ErrorAction SilentlyContinue)) { return }
   Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
@@ -127,6 +131,30 @@ public static class LyreInstallerWindows {
     }, IntPtr.Zero);
     return found;
   }
+  [DllImport("user32.dll")] private static extern bool IsWindow(IntPtr handle);
+  [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr handle);
+  private static readonly System.Collections.Generic.Dictionary<IntPtr, uint> shown =
+    new System.Collections.Generic.Dictionary<IntPtr, uint>();
+  // Open means on screen, or seen on screen earlier and not destroyed since, as when
+  // a window hides to the tray. A quitting app has neither.
+  public static bool HasOpenDesktopWindows(uint targetPid) {
+    EnumWindows((handle, state) => {
+      uint owner;
+      GetWindowThreadProcessId(handle, out owner);
+      if (owner != targetPid || !IsWindowVisible(handle)) return true;
+      var name = new System.Text.StringBuilder(128);
+      GetClassName(handle, name, name.Capacity);
+      if (name.ToString() == "Chrome_WidgetWin_1") shown[handle] = owner;
+      return true;
+    }, IntPtr.Zero);
+    foreach (var window in shown) {
+      uint owner;
+      if (window.Value != targetPid || !IsWindow(window.Key)) continue;
+      GetWindowThreadProcessId(window.Key, out owner);
+      if (owner == targetPid) return true;
+    }
+    return false;
+  }
   public static int CloseDesktopWindows(uint targetPid) {
     int requested = 0;
     EnumWindows((handle, state) => {
@@ -147,6 +175,9 @@ public static class LyreInstallerWindows {
 '@
   function script:Test-DesktopWindows([int]$ProcessId) {
     [LyreInstallerWindows]::HasDesktopWindows([uint32]$ProcessId)
+  }
+  function script:Test-OpenDesktopWindows([int]$ProcessId) {
+    [LyreInstallerWindows]::HasOpenDesktopWindows([uint32]$ProcessId)
   }
   function script:Request-DesktopWindowClose([int]$ProcessId) {
     [LyreInstallerWindows]::CloseDesktopWindows([uint32]$ProcessId)
@@ -202,8 +233,12 @@ try {
     $DesktopExecutableNames -contains $_.Name -and (Test-DesktopWindows -ProcessId $_.ProcessId)
   } | ForEach-Object { $_.ProcessId })
   if ($desktopPids.Count -gt 0) {
-    $deadline = [DateTime]::UtcNow.AddMilliseconds($WindowCloseTimeoutMs)
+    $started = [DateTime]::UtcNow
+    $windowDeadline = $started.AddMilliseconds($WindowCloseTimeoutMs)
+    $exitDeadline = $started.AddMilliseconds($ProcessExitTimeoutMs)
     do {
+      # Look before asking, so a window that closes at once was still seen open.
+      foreach ($desktopPid in $desktopPids) { [void](Test-OpenDesktopWindows -ProcessId $desktopPid) }
       foreach ($main in @($running | Where-Object { $desktopPids -contains $_.ProcessId })) {
         [void](Request-DesktopWindowClose -ProcessId $main.ProcessId)
       }
@@ -214,6 +249,9 @@ try {
       } | ForEach-Object { $_.ProcessId })
       $desktopPids = @($desktopPids + $newDesktopPids | Select-Object -Unique)
       $desktopStillRunning = @($running | Where-Object { $desktopPids -contains $_.ProcessId })
+      # A window that stays open may hold a prompt or unsaved work: report it soon.
+      $open = @($desktopStillRunning | Where-Object { Test-OpenDesktopWindows -ProcessId $_.ProcessId })
+      $deadline = if ($open.Count -gt 0) { $windowDeadline } else { $exitDeadline }
     } while ($desktopStillRunning.Count -gt 0 -and [DateTime]::UtcNow -lt $deadline)
     if ($desktopStillRunning.Count -gt 0) {
       Fail 'WINDOW_CLOSE_TIMEOUT'
@@ -246,10 +284,11 @@ try {
 
   # Electron child processes and the CLI itself can linger briefly after the
   # supervisor exits. Never force-kill them or enter the old uninstaller busy.
-  for ($attempt = 0; $attempt -lt 20; $attempt++) {
+  $deadline = [DateTime]::UtcNow.AddMilliseconds($ProcessExitTimeoutMs)
+  do {
     if (@(Get-InstalledProcesses).Count -eq 0) { exit 0 }
     Start-Sleep -Milliseconds 500
-  }
+  } while ([DateTime]::UtcNow -lt $deadline)
   Fail 'PROCESS_STILL_RUNNING'
 } catch {
   Fail 'SHUTDOWN_CHECK_FAILED'
