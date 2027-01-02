@@ -1,7 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { beforeAll, describe, expect, it } from "vitest";
 import { WebSocketServer, type WebSocket } from "ws";
-import { KNOWN_HELLO_REJECTED_REASONS } from "@getpaseo/protocol/messages";
+import {
+  KNOWN_HELLO_REJECTED_REASONS,
+  SessionOutboundMessageSchema,
+} from "@getpaseo/protocol/messages";
 import {
   exportPublicKey,
   generateKeyPair,
@@ -244,7 +247,7 @@ describe("leanProtocolCodec", () => {
       }).success,
     ).toBe(true);
 
-    // The one session outbound type whose schema has no payload field at all.
+    // A session outbound type whose schema has no payload field at all.
     const request = {
       type: "session",
       message: {
@@ -258,6 +261,27 @@ describe("leanProtocolCodec", () => {
     };
     expect(strictProtocolCodec.validateOutbound(request).success).toBe(true);
     expect(leanProtocolCodec.validateOutbound(request).success).toBe(true);
+  });
+
+  it("accepts every outbound type whose schema has no payload field", () => {
+    interface SchemaNode {
+      options?: SchemaNode[];
+      shape?: { type: { value: string }; payload?: unknown };
+    }
+    const payloadless = (node: SchemaNode): string[] => {
+      if (node.options) return node.options.flatMap(payloadless);
+      return node.shape && !node.shape.payload ? [node.shape.type.value] : [];
+    };
+    const types = payloadless(SessionOutboundMessageSchema as unknown as SchemaNode);
+
+    expect(types).toContain("stream.engine.open.request");
+    for (const type of types) {
+      const frame = { type: "session", message: { type, requestId: "req_1" } };
+      expect({ type, success: leanProtocolCodec.validateOutbound(frame).success }).toEqual({
+        type,
+        success: true,
+      });
+    }
   });
 
   it("applies protocol schema defaults matching strictProtocolCodec on outbound responses", () => {
