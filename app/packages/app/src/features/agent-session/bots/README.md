@@ -387,12 +387,13 @@ them.
 
 ## Bot templates
 
-New Bot offers five starting templates in `next/bot-templates.ts`: Business Intelligence, Plan My
-Day, Meeting Briefing, Status Update and Deep Research. Choosing one fills the name, the line of
+New Bot offers starting templates from `next/bot-templates.ts`: analysis, planning, writing,
+research, mail, operations, review, testing, coaching and errand roles. Choosing one fills the name, the line of
 what the Bot does and its instructions; the person can edit them before Create, or pick Start from
 scratch to clear the template's own words. A template gives no Space, computer, profile, capability
-or other access: it only writes the same fields the form already has. Its copy is adapted from
-OpenBot's Bot Templates (MIT; see `legal/third-party-notices.txt`).
+or other access: it only writes the same fields the form already has. Their copy is adapted from
+OpenBot's Bot Templates, paseo-bots' roles and the Hermes Agent catalog (all MIT; see
+`legal/third-party-notices.txt`).
 
 ## Live call voice
 

@@ -166,8 +166,10 @@ it("shows one install method at a time above the connect buttons", async () => {
     .element(page.getByTestId("welcome-install-steps-docker"))
     .toHaveAttribute("aria-hidden", "true");
   await page.getByTestId("welcome-install-docker").click();
+  // The web renderer drops a false aria-hidden, so the shown panel is the one that can be seen.
+  await expect.element(page.getByTestId("welcome-install-steps-docker")).toBeVisible();
   await expect
-    .element(page.getByTestId("welcome-install-steps-docker"))
-    .toHaveAttribute("aria-hidden", "false");
+    .element(page.getByTestId("welcome-install-steps-npm"))
+    .toHaveAttribute("aria-hidden", "true");
   await expect.element(page.getByTestId("welcome-direct-connection")).toBeVisible();
 });

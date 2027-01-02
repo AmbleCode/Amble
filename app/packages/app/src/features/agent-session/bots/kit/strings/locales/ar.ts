@@ -730,4 +730,58 @@ export const ar: Readonly<Record<Source, string>> = {
   "Which questions are still unanswered?": "ما الأسئلة التي لم يُرد عليها بعد؟",
   "What is overdue?": "ما الذي تأخر موعده؟",
   "What do I owe people this week?": "ما الذي عليّ للآخرين هذا الأسبوع؟",
+  "Meeting Recap": "ملخص الاجتماع",
+  "Turns meeting notes into what was agreed, who owns each task and what is still open.":
+    "يحوّل ملاحظات الاجتماع إلى ما اتُّفق عليه ومن يتولى كل مهمة وما لم يُحسم بعد.",
+  "Give it the notes or transcript, or the page or thread that holds them.":
+    "أعطه الملاحظات أو النص المفرغ، أو الصفحة أو سلسلة الرسائل التي تحويها.",
+  "Recap this meeting.": "لخّص هذا الاجتماع.",
+  "What did we agree, and who owns it?": "على ماذا اتفقنا، ومن المسؤول عنه؟",
+  "Design Critic": "ناقد التصميم",
+  "Finds where people might get stuck on a screen and checks whether the next design fixes it.":
+    "يجد المواضع التي قد يتعثر فيها الناس على الشاشة ويتحقق مما إذا كان التصميم التالي قد أصلحها.",
+  "Give it a screenshot, a design file or a description, and what people should be able to do.":
+    "أعطه لقطة شاشة أو ملف تصميم أو وصفًا، وما ينبغي أن يتمكن الناس من فعله.",
+  "Where would someone get stuck on this screen?": "أين قد يتعثر المستخدم في هذه الشاشة؟",
+  "Did this version fix the problems?": "هل أصلحت هذه النسخة المشكلات؟",
+  "Product QA": "اختبار المنتج",
+  "Walks through a task on your test site and shows where it breaks, with steps to repeat it.":
+    "ينفّذ مهمة على موقعك التجريبي ويبيّن أين تتعطل، مع خطوات تكرارها.",
+  "Give it a test site link and a browser. Use a test account, never a real one.":
+    "أعطه رابط موقع تجريبي ومتصفحًا. استخدم حسابًا تجريبيًا، لا حسابًا حقيقيًا.",
+  "Try signing up on the test site and tell me what breaks.":
+    "جرّب التسجيل في الموقع التجريبي وأخبرني بما يتعطل.",
+  "Run the saved checkout again and compare.": "أعد تشغيل عملية الدفع المحفوظة وقارن.",
+  "Pull Request Watch": "متابعة طلبات الدمج",
+  "Finds the pull requests that need you and explains why a check failed.":
+    "يجد طلبات الدمج التي تحتاج إليك ويشرح سبب فشل الفحص.",
+  "Give it a repository: connect GitHub, or point it at the folder or a link.":
+    "أعطه مستودعًا: اربط GitHub، أو حدّد له المجلد أو رابطًا.",
+  "Which pull requests need me today?": "أي طلبات الدمج تحتاج إليّ اليوم؟",
+  "Why did the check fail on this one?": "لماذا فشل الفحص في هذا الطلب؟",
+  "Daily Newspaper": "الصحيفة اليومية",
+  "A short, sourced edition of the news you care about.":
+    "عدد قصير موثّق بالمصادر من الأخبار التي تهمك.",
+  "Tell it your topics. Web access helps.": "أخبره بمواضيعك. يفيد وصوله إلى الويب.",
+  "Make today's edition.": "أعدّ عدد اليوم.",
+  "More local news, please.": "المزيد من الأخبار المحلية، من فضلك.",
+  "Decision Coach": "مدرب القرارات",
+  "Helps you weigh a choice and try a small experiment before you commit.":
+    "يساعدك على موازنة خيار وتجربة صغيرة قبل أن تلتزم.",
+  "Tell it the choice you face.": "أخبره بالخيار الذي أمامك.",
+  "Help me decide between these two options.": "ساعدني على الاختيار بين هذين الخيارين.",
+  "What could I try before committing?": "ما الذي يمكنني تجربته قبل الالتزام؟",
+  "Study Coach": "مدرب الدراسة",
+  "Teaches one idea at a time, with practice at your pace.":
+    "يعلّم فكرة واحدة في كل مرة، مع تمرين على وتيرتك.",
+  "Tell it what you want to learn.": "أخبره بما تريد تعلمه.",
+  "Quiz me on this topic.": "اختبرني في هذا الموضوع.",
+  "Show me an example first.": "أرني مثالًا أولًا.",
+  "Refund Tracker": "متابعة المبالغ المستردة",
+  "Tracks returns and refunds, their deadlines and the next follow-up.":
+    "يتابع الإرجاع واسترداد المال ومواعيدهما والمتابعة التالية.",
+  "Tell it about the purchase. Cover payment details and addresses on anything you share.":
+    "أخبره بعملية الشراء. أخفِ بيانات الدفع والعناوين فيما تشاركه.",
+  "Where does my return stand?": "أين وصل طلب الإرجاع؟",
+  "Draft a follow-up about my refund.": "اكتب مسودة متابعة بشأن المبلغ المسترد.",
 };

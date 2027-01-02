@@ -715,4 +715,56 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "Which questions are still unanswered?": "哪些问题还没人回答？",
   "What is overdue?": "哪些已经逾期？",
   "What do I owe people this week?": "这周我还欠别人什么？",
+  "Meeting Recap": "会议纪要",
+  "Turns meeting notes into what was agreed, who owns each task and what is still open.":
+    "把会议记录整理成已达成的决定、各项任务负责人和待解决的问题。",
+  "Give it the notes or transcript, or the page or thread that holds them.":
+    "把记录或逐字稿，或包含它们的页面或讨论串交给它。",
+  "Recap this meeting.": "总结一下这次会议。",
+  "What did we agree, and who owns it?": "我们定了什么，谁负责？",
+  "Design Critic": "设计评审",
+  "Finds where people might get stuck on a screen and checks whether the next design fixes it.":
+    "找出用户在某个界面上可能卡住的地方，并检查下一版设计是否解决了问题。",
+  "Give it a screenshot, a design file or a description, and what people should be able to do.":
+    "给它截图、设计文件或描述，并说明用户应该能完成什么。",
+  "Where would someone get stuck on this screen?": "用户在这个界面上会卡在哪里？",
+  "Did this version fix the problems?": "这一版解决问题了吗？",
+  "Product QA": "产品测试",
+  "Walks through a task on your test site and shows where it breaks, with steps to repeat it.":
+    "在你的测试网站上走一遍任务流程，指出哪里出错，并给出复现步骤。",
+  "Give it a test site link and a browser. Use a test account, never a real one.":
+    "给它测试网站链接和浏览器。请使用测试账号，不要用真实账号。",
+  "Try signing up on the test site and tell me what breaks.":
+    "在测试网站上试着注册，告诉我哪里出错。",
+  "Run the saved checkout again and compare.": "重新运行保存的结账流程并对比。",
+  "Pull Request Watch": "拉取请求跟进",
+  "Finds the pull requests that need you and explains why a check failed.":
+    "找出需要你处理的拉取请求，并解释检查失败的原因。",
+  "Give it a repository: connect GitHub, or point it at the folder or a link.":
+    "给它一个代码仓库：连接 GitHub，或提供文件夹或链接。",
+  "Which pull requests need me today?": "今天哪些拉取请求需要我处理？",
+  "Why did the check fail on this one?": "这个的检查为什么失败了？",
+  "Daily Newspaper": "每日报纸",
+  "A short, sourced edition of the news you care about.": "为你关心的新闻做一份附来源的简短日报。",
+  "Tell it your topics. Web access helps.": "告诉它你关注的话题。能访问网页会更好。",
+  "Make today's edition.": "做一期今天的日报。",
+  "More local news, please.": "请多一些本地新闻。",
+  "Decision Coach": "决策教练",
+  "Helps you weigh a choice and try a small experiment before you commit.":
+    "帮你权衡一个选择，并在下决心前先做个小实验。",
+  "Tell it the choice you face.": "告诉它你面临的选择。",
+  "Help me decide between these two options.": "帮我在这两个方案之间做决定。",
+  "What could I try before committing?": "下决定之前我可以先试什么？",
+  "Study Coach": "学习教练",
+  "Teaches one idea at a time, with practice at your pace.": "一次讲一个知识点，按你的节奏练习。",
+  "Tell it what you want to learn.": "告诉它你想学什么。",
+  "Quiz me on this topic.": "就这个主题考考我。",
+  "Show me an example first.": "先给我看个例子。",
+  "Refund Tracker": "退款跟踪",
+  "Tracks returns and refunds, their deadlines and the next follow-up.":
+    "跟踪退货和退款、截止日期以及下一次跟进。",
+  "Tell it about the purchase. Cover payment details and addresses on anything you share.":
+    "告诉它这笔购买。分享内容时请遮住付款信息和地址。",
+  "Where does my return stand?": "我的退货现在到哪一步了？",
+  "Draft a follow-up about my refund.": "帮我起草一条催退款的消息。",
 };
