@@ -210,14 +210,6 @@ function writeDsrHelper(prefix: string): string {
   return path;
 }
 
-function writeOsc11Helper(prefix: string): string {
-  const dir = createTempDirSync(prefix, { cleanup: "manual" });
-  temporaryDirs.push(dir);
-  const path = join(dir, "helper.cjs");
-  writeFileSync(path, OSC11_HELPER_SCRIPT);
-  return path;
-}
-
 const OSC_COLOR_HELPER_SCRIPT = `process.stdin.setRawMode(true);
 process.stdin.resume();
 const code = process.argv[2];
@@ -331,20 +323,12 @@ function isDsrOkLine(line: string): boolean {
   return line.startsWith("DSR_OK:");
 }
 
-function isOsc11OkLine(line: string): boolean {
-  return line.startsWith("OSC11_OK:");
-}
-
 function hasDaOkLine(state: TerminalState): boolean {
   return getLines(state).some(isDaOkLine);
 }
 
 function hasDsrOkLine(state: TerminalState): boolean {
   return getLines(state).some(isDsrOkLine);
-}
-
-function hasOsc11OkLine(state: TerminalState): boolean {
-  return getLines(state).some(isOsc11OkLine);
 }
 
 function lastNonEmptyLineIsPrompt(state: TerminalState): boolean {

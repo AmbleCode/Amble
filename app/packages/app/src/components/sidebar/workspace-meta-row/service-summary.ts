@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { SidebarWorkspaceEntry } from "@/hooks/use-sidebar-workspaces-list";
 
 type WorkspaceScript = SidebarWorkspaceEntry["scripts"][number];

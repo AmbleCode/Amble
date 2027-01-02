@@ -1942,7 +1942,6 @@ test.each(["reject", "stall"] as const)(
       agentClients: { claude, codex: peers.codex },
       providerOverrides: { claude: { enabled: true } },
     });
-    let stopped = false;
     let run: Promise<unknown> | undefined;
     let peerRun: Promise<unknown> | undefined;
     try {

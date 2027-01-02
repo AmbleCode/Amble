@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { TerminalDefaultColors } from "@getpaseo/protocol/messages";
 
 export interface RgbColor {

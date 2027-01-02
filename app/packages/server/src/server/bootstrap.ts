@@ -1475,6 +1475,13 @@ async function prepareBootstrapCloud(config: PaseoDaemonConfig, logger: Logger) 
   return { cloudRuntimeConfig, cloudAdmission };
 }
 
+function reconciliationCheckoutsFor(
+  dependencies: AmbleDaemonDependencies,
+  workspaceGitService: WorkspaceGitServiceImpl,
+): Pick<WorkspaceGitServiceImpl, "getCheckout"> {
+  return dependencies.reconciliationCheckouts ?? workspaceGitService;
+}
+
 async function assembleAmbleDaemon({
   config,
   logger,
@@ -2951,7 +2958,7 @@ async function assembleAmbleDaemon({
     projectRegistry,
     workspaceRegistry,
     logger,
-    workspaceGitService: dependencies.reconciliationCheckouts ?? workspaceGitService,
+    workspaceGitService: reconciliationCheckoutsFor(dependencies, workspaceGitService),
     onProjectUpdate: (update) => wsServer?.publishProjectUpdate(update),
     onWorkspaceArchived: teardownArchivedWorkspaceRuntime,
     onWorkspacesChanged: async (workspaceIds) => {

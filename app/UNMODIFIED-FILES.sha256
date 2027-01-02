@@ -739,8 +739,6 @@ f5e25441cb7939704fee779c1b44c300d4a709fa835fbe3b604afd6067149292  app/packages/a
 41753f4e6cbed29bc72eaa6891d571a4cab3ee884eb5de027005323069faca58  app/packages/app/src/components/sidebar/use-open-kebab-menu-visibility.ts
 3d58139239c2c71362d882df913165e0923a4c0d6fc057b946857bbf32635d9b  app/packages/app/src/components/sidebar/workspace-meta-row/check-summary.test.ts
 56be7434389710ccace5bd7a57e0b011722111db3488cf162ce4eafb22bd5b99  app/packages/app/src/components/sidebar/workspace-meta-row/check-summary.ts
-0f48ead2debc10aa962ce7d0aceb92abcc5c3419cfeaa28da5a23ff928894610  app/packages/app/src/components/sidebar/workspace-meta-row/service-summary.test.ts
-74a3464a9e082af9e4716265742614576def218f18e6dfe92dcf39b6eb0a9aa3  app/packages/app/src/components/sidebar/workspace-meta-row/service-summary.ts
 e51d606bdf9e56f87f457644a1fc034e05ea34571b85e9a9c8ad48e13f9f9987  app/packages/app/src/components/sortable-inline-list.native.tsx
 15dcb3e1d1be0a8375e637085fbd71bac8e2c78a1dd2f4e5c739e6cb6d39c4ad  app/packages/app/src/components/sortable-inline-list.tsx
 a9c237d5d0e79ac9001f020f8fb2364bf8bd577f0579e821b807e3af616465e6  app/packages/app/src/components/sortable-inline-list.web.tsx
@@ -1446,7 +1444,6 @@ fc785bb0c98dedadb3ffb9f29208be5b2b6889210cac25e8f7a0dbb7433fa2a7  app/packages/a
 bd5ebc3be89a2c26c295b75f9f1ae49bb8ec07d1a50c54bc6bc19e941160016e  app/packages/app/src/runtime/websocket-factory.web.ts
 3c08591b911e92e2bd5b81e2521aa90740bdcdf6c5cf50a4bf0d69131dcbcc72  app/packages/app/src/runtime/websocket-test-global-setup.ts
 9f96e9c13c31b686bc8e421b4037e7c0ff600dec23d8a216f1f93e5aaed734d4  app/packages/app/src/runtime/websocket-transport.browser.test.ts
-42acdab0e747a9a2bb6a6feb54f209c73303a7a3ee434ad6ba045d32f1efb66c  app/packages/app/src/schedules/schedule-project-targets.test.ts
 98c15429fd17352a1ba6c1a8825d71ef6b86a6712603b02f0106c5ad7a69edb6  app/packages/app/src/schedules/use-schedule-form-model.ts
 4130cbc88160377a6541e8d3e1bbd5bfdbcc4268d40247893a8d05d591e31689  app/packages/app/src/schedules/use-schedule-form-provider-snapshot.ts
 207382123468d4a4e451ae4e4bddc065a19e33ba6a1ba615b02cf70b128ea6d5  app/packages/app/src/screens/agent/agent-ready-screen-bottom-anchor.ts
@@ -1731,7 +1728,6 @@ e4a3b1a17b114711197a7f739883b642078b0ddad20fa566c952a8fb39febc4c  app/packages/a
 5c75170b7e72693d4d26531b96a625e8d700597268afb65c231bb53e6f4b124b  app/packages/app/src/utils/split-navigation.ts
 6062ea0247a56cdefe6be49d66d8ba60601f6216c7e9a2dcb96982742e8a4b8a  app/packages/app/src/utils/status-indicator-geometry.ts
 6e124b3779bb70bcae347b8ab3ccadeb770b6b78eb2c290b07449410810354ad  app/packages/app/src/utils/status-loader.test.ts
-8260b74076b33a070d84bc232bbb0a925b2ae20fc9b8046b876d9f997c8dba41  app/packages/app/src/utils/terminal-default-colors.ts
 cee16f8ee2de45ceefd059bdfaa8d874fc60f9557830dde93a34b24e250f9312  app/packages/app/src/utils/terminal-keys.test.ts
 92c8ee0dc9759a6b6a73e7d8918baaa2c578650ef77124e0913d402c18e4ea42  app/packages/app/src/utils/terminal-keys.ts
 2ee857b88e2764c4d4d2ff777d4f7c26cbae5072da8a3f4cc538087b87348b02  app/packages/app/src/utils/terminal-list.test.ts
@@ -3567,10 +3563,6 @@ f4ebe910905980f7a1dee02168af7b6b8f4c0567f8e257883f3b465e31a435bb  app/packages/s
 684a28a0094933528082f04121eb824f41398da2dc2b165c05c14bb9fa9c3ff4  app/packages/server/src/terminal/terminal-create-hook.ts
 994b16a8e91e4d67310b6e15ce4aa50c33ee15ea36015ed91df12a86cab9d107  app/packages/server/src/terminal/terminal-output-coalescer.test.ts
 af961424e1832f0795522e963db53592afa037876757219cfb6eb20b3f45b45c  app/packages/server/src/terminal/terminal-output-coalescer.ts
-8ef7f048452d421cc958206680418f1c66218f275f33d139a73b7a271ef5373c  app/packages/server/src/terminal/terminal-palette-ownership.test.ts
-8ee8ccc9ff71cee37cc4b5a047fa4a3ece3955e5c149400e924bca54def41be1  app/packages/server/src/terminal/terminal-palette-ownership.ts
-1fa81897199844e2808d6ff578f62373e9f72a390e0b628f19e4860ac2c95003  app/packages/server/src/terminal/terminal-palette.test.ts
-655da1439062abeab90940bce9a7fe2ea53c939b67cbe9eb3f195e081444f504  app/packages/server/src/terminal/terminal-palette.ts
 73d32048a198a66ce5f1ef035ba1fdd21004f0a0c7ed4d57c432a823fdbf31da  app/packages/server/src/terminal/terminal-replay.ts
 3c8300ce6dbbad5f7307f684b8d4a6a9f91434922dc455f5708b7004b9eda116  app/packages/server/src/terminal/terminal-restore.test.ts
 5eefbde5e7f29680ef059a3380ad9eb4dc6df5bca719c0ad8d9115c550b820ca  app/packages/server/src/terminal/terminal-restore.ts
@@ -3817,7 +3809,6 @@ d145719d3e844adcfe3c12d6ed82a3ca7ada3db9667c0a53dc60284f1e4111b2  app/plugins/ho
 036ec2249fda344634346247b0be4f2ee79961d231f375b6f1c5ee10939d305b  app/plugins/hoplite-provider/server/run-phase.test.ts
 e86fc96fd61588ef34cf37d81db5dbdf4d980f606d3f40b0537267de82c43f40  app/plugins/hoplite-provider/server/run-phase.ts
 e3354675d761f2b27651dce3afda0fcf7351c174bc19ecffe6c907b7121165d5  app/plugins/kimi-usage-source/icon.svg
-1283cbfae080c39f16698076fe7dcb01f5065b473f6737544cdbb560a6a0f00a  app/plugins/kimi-usage-source/server/usage.test.ts
 7885f02f52c2af21e3d7594dc9e977cefdc595ce4df16a4763810d5de67c0660  app/plugins/kimi-usage-source/server/usage.ts
 717b091fa8f279c90221fef10a01e115cfdeaa71d5d542e0f17700f01453fa56  app/plugins/kimi-usage-source/shared/input.ts
 34076c67ce68d720812a98027193ba0bf778a41127c4a89ce368777b06f7fea0  app/plugins/minimax-usage-source/icon.svg
