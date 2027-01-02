@@ -1,4 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
+  TERMINAL_EXTRA_KEY_BUTTONS,
   TERMINAL_VIRTUAL_KEY_BUTTONS,
   type TerminalKeyModifierState,
 } from "./terminal-key-dispatch";
@@ -96,6 +98,63 @@ export function resolveTerminalVirtualKeyboardRows(input: {
     : TERMINAL_VIRTUAL_KEYBOARD_ROWS;
 }
 
+export type TerminalKeyBarControl =
+  | TerminalVirtualKeyboardControl
+  | {
+      type: "key";
+      button: (typeof TERMINAL_EXTRA_KEY_BUTTONS)[keyof typeof TERMINAL_EXTRA_KEY_BUTTONS];
+    }
+  | { type: "more" };
+
+const SLASH: TerminalKeyBarControl = { type: "key", button: TERMINAL_EXTRA_KEY_BUTTONS.slash };
+const MORE: TerminalKeyBarControl = { type: "more" };
+const HOME: TerminalKeyBarControl = { type: "key", button: TERMINAL_EXTRA_KEY_BUTTONS.home };
+const END: TerminalKeyBarControl = { type: "key", button: TERMINAL_EXTRA_KEY_BUTTONS.end };
+const PAGE_UP: TerminalKeyBarControl = { type: "key", button: TERMINAL_EXTRA_KEY_BUTTONS.pageUp };
+const PAGE_DOWN: TerminalKeyBarControl = {
+  type: "key",
+  button: TERMINAL_EXTRA_KEY_BUTTONS.pageDown,
+};
+
+/**
+ * The terminal's bar: the shared rows plus "/" and a More key. Home, End and the
+ * page keys stay behind More so a phone keeps two rows of full-size keys.
+ */
+export function resolveTerminalKeyBarRows(input: {
+  isCompact: boolean;
+  availableWidth: number;
+  moreOpen: boolean;
+}): readonly (readonly TerminalKeyBarControl[])[] {
+  const base = resolveTerminalVirtualKeyboardRows(input);
+  const narrow = base === TERMINAL_VIRTUAL_KEYBOARD_THREE_COLUMN_ROWS;
+  let rows: readonly (readonly TerminalKeyBarControl[])[];
+  if (narrow) {
+    rows = [...base, [SLASH, MORE]];
+  } else if (base === TERMINAL_VIRTUAL_KEYBOARD_WIDE_ROWS) {
+    // Beside the arrows, ahead of Paste.
+    const at = base[0].findIndex((control) => control.type === "paste");
+    rows = [[...base[0].slice(0, at), SLASH, MORE, ...base[0].slice(at)]];
+  } else {
+    // "/" sits before the keyboard toggle and More ends the second row, so the
+    // arrows keep their inverted T.
+    const [top, bottom] = base;
+    rows = [
+      [...top.slice(0, -1), SLASH, ...top.slice(-1)],
+      [...bottom, MORE],
+    ];
+  }
+  if (!input.moreOpen) {
+    return rows;
+  }
+  const extra = narrow
+    ? [
+        [HOME, END],
+        [PAGE_UP, PAGE_DOWN],
+      ]
+    : [[HOME, END, PAGE_UP, PAGE_DOWN]];
+  return [...extra, ...rows];
+}
+
 export function shouldShowTerminalVirtualKeyBar(input: {
   hasSoftwareKeyboard: boolean;
   isCompact: boolean;
@@ -103,9 +162,7 @@ export function shouldShowTerminalVirtualKeyBar(input: {
   return input.hasSoftwareKeyboard || input.isCompact;
 }
 
-export function getTerminalVirtualKeyboardControlId(
-  control: TerminalVirtualKeyboardControl,
-): string {
+export function getTerminalVirtualKeyboardControlId(control: TerminalKeyBarControl): string {
   switch (control.type) {
     case "key":
       return `terminal-key-${control.button.id}`;
@@ -115,6 +172,8 @@ export function getTerminalVirtualKeyboardControlId(
       return "terminal-paste";
     case "keyboardToggle":
       return "terminal-keyboard-toggle";
+    case "more":
+      return "terminal-key-more";
   }
 }
 

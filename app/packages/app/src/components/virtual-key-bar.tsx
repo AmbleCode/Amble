@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { Text, View, type LayoutChangeEvent } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { PressHighlight } from "@/components/ui/press-highlight";
@@ -10,6 +10,8 @@ import KeyboardOffIcon from "lucide-react-native/icons/keyboard-off";
  * reports presses; each owner decides what a press sends and which controls exist.
  */
 const KEY_BAR_MAX_WIDTH = 880;
+const KEY_HOLD_DELAY_MS = 400;
+const KEY_REPEAT_INTERVAL_MS = 60;
 
 export interface VirtualKeyButtonProps {
   /** Text drawn on the key; an icon key passes it as children instead. */
@@ -19,6 +21,11 @@ export interface VirtualKeyButtonProps {
   accessibilityHint?: string;
   testID: string;
   onPress: () => void;
+  /**
+   * Makes the key repeat while held. Called once the hold starts: it sends the
+   * first press and returns what each repeat sends. A held key skips `onPress`.
+   */
+  onHold?: () => () => void;
   /** A sticky modifier that applies to the next key. */
   selected?: boolean;
   disabled?: boolean;
@@ -31,9 +38,26 @@ export function VirtualKeyButton({
   accessibilityHint,
   testID,
   onPress,
+  onHold,
   selected,
   disabled = false,
 }: VirtualKeyButtonProps) {
+  const repeatTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const stopRepeat = useCallback(() => {
+    if (repeatTimer.current === null) return;
+    clearInterval(repeatTimer.current);
+    repeatTimer.current = null;
+  }, []);
+  const startRepeat = useCallback(() => {
+    if (!onHold) return;
+    stopRepeat();
+    repeatTimer.current = setInterval(onHold(), KEY_REPEAT_INTERVAL_MS);
+  }, [onHold, stopRepeat]);
+  // The release never arrives if the key is disabled or removed mid-hold.
+  useEffect(() => {
+    if (disabled) stopRepeat();
+    return stopRepeat;
+  }, [disabled, stopRepeat]);
   const style = useMemo(
     () => [
       styles.keyButton,
@@ -63,10 +87,19 @@ export function VirtualKeyButton({
       disabled={disabled}
       testID={testID}
       onPress={onPress}
+      onLongPress={onHold ? startRepeat : undefined}
+      delayLongPress={KEY_HOLD_DELAY_MS}
+      onPressOut={stopRepeat}
       style={style}
       highlightStyle={styles.keyButtonHovered}
     >
-      {label === undefined ? children : <Text style={textStyle}>{label}</Text>}
+      {label === undefined ? (
+        children
+      ) : (
+        <Text style={textStyle} numberOfLines={1} adjustsFontSizeToFit>
+          {label}
+        </Text>
+      )}
     </PressHighlight>
   );
 }
