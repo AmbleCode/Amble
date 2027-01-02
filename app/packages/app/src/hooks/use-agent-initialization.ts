@@ -112,6 +112,36 @@ export async function refreshAgent(input: RefreshAgentInput): Promise<void> {
   }
 }
 
+export async function fetchWithAgentInitialization<T>(input: {
+  serverId: string;
+  agentId: string;
+  direction: "tail" | "after";
+  setAgentInitializing: SetAgentInitializing;
+  fetch: () => Promise<T>;
+}): Promise<T> {
+  const { serverId, agentId, setAgentInitializing } = input;
+  const session = useSessionStore.getState().sessions[serverId];
+  if (selectAgentTimelineState(session, agentId).status === "synced") return input.fetch();
+
+  const key = getInitKey(serverId, agentId);
+  if (!getInitDeferred(key)) {
+    void createInitDeferred(key, input.direction).promise.catch(() => undefined);
+  }
+  refreshAgentInitializationTimeout({ key, agentId, setAgentInitializing });
+  setAgentInitializing(agentId, true);
+  try {
+    const result = await input.fetch();
+    if (getInitDeferred(key)) {
+      refreshAgentInitializationTimeout({ key, agentId, setAgentInitializing });
+    }
+    return result;
+  } catch (error) {
+    setAgentInitializing(agentId, false);
+    rejectInitDeferred(key, error instanceof Error ? error : new Error(String(error)));
+    throw error;
+  }
+}
+
 export function createSetAgentInitializing(
   serverId: string,
   setInitializingAgents: ReturnType<typeof useSessionStore.getState>["setInitializingAgents"],

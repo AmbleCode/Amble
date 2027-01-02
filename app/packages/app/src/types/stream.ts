@@ -11,6 +11,7 @@ import type {
   McpToolIdentity,
 } from "@getpaseo/protocol/agent-types";
 import { timelineItemIdentity } from "@getpaseo/protocol/timeline-identity";
+import { continuesAssistantReply } from "@getpaseo/protocol/timeline-turn";
 import type {
   AgentAttachment,
   AgentStreamEventPayload,
@@ -255,6 +256,16 @@ export function isUnreconciledLocalUserMessage(message: UserMessageItem): boolea
     message.clientMessageId !== undefined &&
     message.messageId === undefined &&
     message.timelineCursor === undefined
+  );
+}
+
+/** Shown ahead of the daemon: a sent prompt, or the provider switch that goes with it. */
+export function isAwaitingDaemonRow(item: StreamItem): boolean {
+  if (item.kind === "user_message") return isUnreconciledLocalUserMessage(item);
+  return (
+    item.kind === "provider_switch" &&
+    item.pendingClientMessageId !== undefined &&
+    item.timelineCursor === undefined
   );
 }
 
@@ -902,7 +913,6 @@ function hasConflictingProviderMessageId(
 
 function selectRetainedReplacementHead(
   currentHead: StreamItem[],
-  canonicalTailAssistant: StreamItem | undefined,
   preserveContinuity: boolean,
   sendingClientMessageIds: ReadonlySet<string>,
   canonicalCoverage: CanonicalStreamReplacementInput["canonicalCoverage"],
@@ -917,12 +927,7 @@ function selectRetainedReplacementHead(
   }
   return currentHead.filter(
     (item) =>
-      !item.timelineCursor ||
-      isAfterCanonicalCoverage(item.timelineCursor, canonicalCoverage) ||
-      (item.kind === "assistant_message" &&
-        canonicalTailAssistant?.kind === "assistant_message" &&
-        !hasConflictingProviderMessageId(item, canonicalTailAssistant) &&
-        item.text.startsWith(canonicalTailAssistant.text)),
+      !item.timelineCursor || isAfterCanonicalCoverage(item.timelineCursor, canonicalCoverage),
   );
 }
 
@@ -935,7 +940,6 @@ function preserveReplacementHead(
 ): CanonicalStreamReplacementResult {
   const retainedHead = selectRetainedReplacementHead(
     currentHead,
-    tail.at(-1),
     preserveContinuity,
     sendingClientMessageIds,
     canonicalCoverage,
@@ -1060,8 +1064,8 @@ function collectPendingProviderSwitches(
   for (const item of [...tail, ...head]) {
     if (
       item.kind === "provider_switch" &&
-      item.pendingClientMessageId !== undefined &&
-      item.timelineCursor === undefined
+      item.pendingClientMessageId &&
+      isAwaitingDaemonRow(item)
     ) {
       byClientId.set(item.pendingClientMessageId, item);
     }
@@ -1529,6 +1533,15 @@ function findContinuedAssistantIndex(
     : -1;
 }
 
+/** Whether a row belongs to the reply before it, by the rule the daemon merges its rows with. */
+function continuesReply(
+  last: StreamItem | undefined,
+  messageId: string | undefined,
+  turnId: string | undefined,
+): last is AssistantMessageItem {
+  return last?.kind === "assistant_message" && continuesAssistantReply(last, { turnId, messageId });
+}
+
 function findExtendableAssistantIndex(
   state: StreamItem[],
   messageId: string | undefined,
@@ -1540,13 +1553,7 @@ function findExtendableAssistantIndex(
     return findAnchoredRowIndex(state, "assistant_message", options.timelineCursor, history);
   }
   const lastIndex = state.length - 1;
-  const last = state[lastIndex];
-  if (
-    last?.kind === "assistant_message" &&
-    (messageId === undefined || last.messageId === messageId)
-  ) {
-    return lastIndex;
-  }
+  if (continuesReply(state[lastIndex], messageId, turnId)) return lastIndex;
   if (options.source === "canonical" || messageId === undefined) return -1;
   return findContinuedAssistantIndex(state, messageId, turnId);
 }
@@ -2690,9 +2697,8 @@ function shouldFlushHead(input: {
   if (incomingKind === "thought" && event.type === "timeline") {
     return lastStreamable.turnId !== event.turnId;
   }
-  if (incomingKind === "assistant_message" && lastStreamable.kind === "assistant_message") {
-    const incomingMessageId = getIncomingAssistantMessageId(event);
-    return incomingMessageId !== undefined && lastStreamable.messageId !== incomingMessageId;
+  if (incomingKind === "assistant_message" && event.type === "timeline") {
+    return !continuesReply(lastStreamable, getIncomingAssistantMessageId(event), event.turnId);
   }
 
   return false;

@@ -211,6 +211,13 @@ class TimelineWorld {
   readonly forcedTimelineTailReplacements = new Set<string>();
   readonly reportedCurrent: TimelineCurrentReport[] = [];
   cacheGate: Deferred<void> | null = null;
+<<<<<<< ours
+=======
+  readonly paint = createManualAfterPaintScheduler();
+  /** Chats a synchronous cache read proved to have no history. */
+  readonly withoutHistory = new Set<string>();
+  hasWaitingEvents = false;
+>>>>>>> theirs
   readonly sync = createViewedTimelineSync({
     replaceDemandedAgentIds: () => undefined,
     onCatchUpEnded: (agentId) => {
@@ -221,6 +228,7 @@ class TimelineWorld {
     },
     onCatchUpOwed: () => undefined,
     onCatchUpSettled: () => undefined,
+    flushStreamAgent: () => this.hasWaitingEvents,
     isArchived: () => false,
     isInUse: () => false,
     hiddenTimelineLimit: Number.POSITIVE_INFINITY,

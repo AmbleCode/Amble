@@ -9,12 +9,14 @@ import type { CachedTimeline } from "@/runtime/replica-cache";
 import {
   selectAgentTimelineState,
   selectAgentUnsettledTurn,
+  selectSyncedTimelineEnd,
   useSessionStore,
   type AgentTimelineCursorState,
   type AgentTimelineState,
   type SessionState,
 } from "@/stores/session-store";
 import { useCreateFlowStore } from "@/stores/create-flow-store";
+import { isDaemonConnectionLostError } from "@/utils/daemon-connection-error";
 import type { AgentSnapshotPayload, SessionOutboundMessage } from "@getpaseo/protocol/messages";
 import {
   getSendingClientMessageIds,
@@ -55,6 +57,8 @@ function applyCachedTimeline(input: {
   const currentTimeline = selectAgentTimelineState(session, input.agentId);
   const currentHead = session?.agentStreamHead.get(input.agentId);
   if (currentTimeline.status === "synced") return undefined;
+  // What the chat already loaded, live rows included, is at least as new as its saved copy.
+  if (currentTimeline.range) return input.stored;
   if (!input.stored.range) {
     if (input.beforeTimeline.status === "painted") {
       return currentTimeline.status === "painted" &&
@@ -122,7 +126,6 @@ async function prepareCachedTimeline(input: {
 export interface TimelineReplica {
   prepare(agentId: string): Promise<void>;
   readCursor(agentId: string): { epoch: string; endSeq: number } | undefined;
-  readRange(agentId: string): AgentTimelineCursorState | undefined;
   timelineUpdated(agentId: string): void;
   catchUpOwed(agentId: string): void;
   catchUpSettled(agentId: string): void;
@@ -218,10 +221,6 @@ class TimelineReplicaOwner implements TimelineReplica {
     return range ? { epoch: range.epoch, endSeq: range.endSeq } : undefined;
   }
 
-  readRange(agentId: string): AgentTimelineCursorState | undefined {
-    return this.cachedRanges.get(agentId);
-  }
-
   timelineUpdated(agentId: string): void {
     const session = useSessionStore.getState().sessions[this.serverId];
     const timeline = selectAgentTimelineState(session, agentId);
@@ -230,7 +229,7 @@ class TimelineReplicaOwner implements TimelineReplica {
     this.storage.commitTimeline(this.serverId, agentId, {
       agentId,
       items: [...timeline.items, ...(session?.agentStreamHead.get(agentId) ?? [])],
-      range: timeline.status === "synced" ? timeline.range : null,
+      range: timeline.range,
       hasOlder: timeline.older === "available",
       unsettledTurn: selectAgentUnsettledTurn(session, agentId),
     });
@@ -348,6 +347,7 @@ function commitProcessedTimeline(input: {
     });
   }
   store.markAgentHistorySynchronized(serverId, agentId);
+  if (synchronized) store.setAgentAuthoritativeHistoryApplied(serverId, agentId, true);
   if (synchronized) store.setAgentTimelineUnsettledTurn(serverId, agentId, null);
 }
 
@@ -411,7 +411,6 @@ function streamingTurnId(
 function applyAuthoritativeTimelineResponse(input: {
   serverId: string;
   payload: TimelineResponsePayload;
-  cachedCursor?: AgentTimelineCursorState;
   recoverGap: (agentId: string, cursor: { epoch: string; endSeq: number }) => void;
 }): boolean {
   const { serverId, payload } = input;
@@ -421,8 +420,7 @@ function applyAuthoritativeTimelineResponse(input: {
   const timeline = selectAgentTimelineState(session, agentId);
   if (payload.cached && timeline.status === "synced") return false;
   const activeInitDeferred = getInitDeferred(initKey);
-  const currentCursor =
-    timeline.status === "synced" ? (timeline.range ?? undefined) : input.cachedCursor;
+  const currentCursor = timeline.range ?? undefined;
   const result = processTimelineResponse({
     openTurnId: streamingTurnId(session, agentId),
     payload,
@@ -550,6 +548,8 @@ export interface ViewedTimelineSyncPorts {
   onCatchUpOwed(agentId: string): void;
   /** The owed catch-up reached current or failed. The chat can take the true turn status. */
   onCatchUpSettled(agentId: string): void;
+  /** Applies the live rows that follow the loaded ones. Returns whether any are left waiting. */
+  flushStreamAgent(agentId: string): boolean;
   reportError(error: unknown): void;
 }
 
@@ -617,6 +617,8 @@ export type ViewedTimelineOwnerPorts = Omit<
   | "onCatchUpEnded"
   | "onCatchUpOwed"
   | "onCatchUpSettled"
+  | "flushStreamAgent"
+  | "readCursor"
   | "applyCurrentTimeline"
 > & {
   /** Called after live stream content for an agent is committed to the timeline store. */
@@ -639,8 +641,9 @@ export interface ViewedTimelineOwner extends ViewedTimelineSync {
   ): TimelineResponseOutcome;
   /**
    * Accepts one live stream event. Content is coalesced to the next frame; a turn boundary
-   * commits the turn's queued content before its liveness changes, so the view never shows
-   * a finished turn without its final reply.
+   * commits the turn's queued content before its liveness changes, so a chat that is current
+   * never shows a finished turn without its final reply. In a chat that is behind, content can
+   * wait for a page after the turn has ended.
    */
   applyStreamEvent(agentId: string, event: AgentStreamReducerEvent): void;
   flushStreamAgent(agentId: string): void;
@@ -688,6 +691,9 @@ export function createViewedTimelineOwner(input: {
   const isArchived = (agentId: string) =>
     isAgentArchived(useSessionStore.getState().sessions[input.serverId], agentId);
   const retirements = createRetirementHighWater();
+  const readCursor = (agentId: string) =>
+    input.replica.readCursor(agentId) ??
+    selectSyncedTimelineEnd(useSessionStore.getState().sessions[input.serverId], agentId);
   const initialSession = useSessionStore.getState().sessions[input.serverId];
   const sync = createViewedTimelineSync({
     ...input.ports,
@@ -716,24 +722,27 @@ export function createViewedTimelineOwner(input: {
       await input.replica.prepare(agentId);
       // A cache read that lands after its chat was released paints a chat nobody keeps.
       releaseHiddenTimelines();
+      // Live rows waiting for the saved copy continue from the end it restored.
+      streamQueue.flushAgent(agentId);
     },
-    readCursor: (agentId) => input.replica.readCursor(agentId) ?? input.ports.readCursor(agentId),
+    readCursor,
     replaceDemandedAgentIds: input.replaceDemandedAgentIds,
     applyCurrentTimeline: (agentId) => {
-      const cursor = input.replica.readCursor(agentId) ?? input.ports.readCursor(agentId);
+      const cursor = readCursor(agentId);
       if (!cursor) return;
       const accepted = applyAuthoritativeTimelineResponse({
         serverId: input.serverId,
         payload: buildCurrentTimelinePage(agentId, cursor),
-        cachedCursor: input.replica.readRange(agentId),
         recoverGap: (id, gapCursor) => sync.recoverGap(id, gapCursor),
       });
       if (accepted) input.replica.timelineUpdated(agentId);
+      streamQueue.historyLoaded(agentId);
     },
     onCatchUpEnded: (agentId) =>
       useCreateFlowStore.getState().clearByAgent({ serverId: input.serverId, agentId }),
     onCatchUpOwed: (agentId) => input.replica.catchUpOwed(agentId),
     onCatchUpSettled: (agentId) => input.replica.catchUpSettled(agentId),
+    flushStreamAgent: (agentId) => streamQueue.flushAgent(agentId),
   });
   const streamQueue = createSessionAgentStreamReducerQueue({
     serverId: input.serverId,
@@ -748,9 +757,12 @@ export function createViewedTimelineOwner(input: {
   const releaseHiddenTimelines = () => {
     const session = useSessionStore.getState().sessions[input.serverId];
     if (!session) return;
-    for (const agentId of selectResidentTimelineAgentIds(session)) {
+    // A chat whose first rows all wait has nothing in the store yet.
+    const held = new Set([...selectResidentTimelineAgentIds(session), ...streamQueue.agentIds()]);
+    for (const agentId of held) {
       if (sync.isResident(agentId)) continue;
       streamQueue.flushAgent(agentId);
+      streamQueue.discardAgent(agentId);
       input.replica.release(agentId);
       useSessionStore.getState().releaseAgentTimeline(input.serverId, agentId);
     }
@@ -773,6 +785,8 @@ export function createViewedTimelineOwner(input: {
     applyTimelineResponse(receivedPayload, options) {
       // A read that answers after its chat was released must not bring it back.
       if (!sync.isResident(receivedPayload.agentId)) return "discarded";
+      // The page merges into what the chat shows, so rows that already arrived go first.
+      streamQueue.flushAgent(receivedPayload.agentId);
       if (retirements.servedBefore(receivedPayload)) return "stale";
       retirements.notePage(receivedPayload);
       // An overflowing resume after-page is immediately superseded by fetchLatestTail.
@@ -790,11 +804,13 @@ export function createViewedTimelineOwner(input: {
       const accepted = applyAuthoritativeTimelineResponse({
         serverId: input.serverId,
         payload,
-        cachedCursor: input.replica.readRange(payload.agentId),
         recoverGap: (agentId, cursor) => sync.recoverGap(agentId, cursor),
       });
       // The device keeps only history it can resume from, which a snapshot is not.
       if (accepted && !payload.cached) input.replica.timelineUpdated(payload.agentId);
+      if (payload.direction !== "before" && !payload.error && !payload.cached) {
+        streamQueue.historyLoaded(payload.agentId);
+      }
       return "applied";
     },
     applyStreamEvent(agentId, event) {
@@ -949,6 +965,8 @@ export function createViewedTimelineSync(ports: ViewedTimelineSyncPorts): Viewed
   const visibilityCatchUpErrors = new Map<string, string>();
   // A user-initiated retry owes a pending state until it settles.
   const manualRetries = new Set<string>();
+  /** Chats whose failed read was already repeated without the user. A successful read ends this. */
+  const automaticRetries = new Set<string>();
   const loadedCache = new Set<string>();
   const cacheLoads = new Map<string, Promise<void>>();
   // Chats whose freshness answer is outstanding. No catch-up starts for them until it arrives.
@@ -1152,6 +1170,7 @@ export function createViewedTimelineSync(ports: ViewedTimelineSyncPorts): Viewed
       if (page.outcome === "overflow") {
         await ports.fetchLatestTail(agentId);
         if (!ownsCatchUp(agentId, generation)) return;
+        automaticRetries.delete(agentId);
         catchUps.set(agentId, { generation, status: "complete" });
         setVisibilityCatchUpReady(agentId);
         return;
@@ -1161,6 +1180,7 @@ export function createViewedTimelineSync(ports: ViewedTimelineSyncPorts): Viewed
         return;
       }
       if (page.hasNewer && page.endCursor) {
+        automaticRetries.delete(agentId);
         await fetchUntilCurrent(
           agentId,
           generation,
@@ -1178,6 +1198,7 @@ export function createViewedTimelineSync(ports: ViewedTimelineSyncPorts): Viewed
       if (page.hasNewer) {
         throw new Error(`Timeline page for ${agentId} hasNewer without an end cursor`);
       }
+      automaticRetries.delete(agentId);
       catchUps.set(agentId, { generation, status: "complete" });
       if (!pendingCatchUps.has(agentId)) setVisibilityCatchUpReady(agentId);
     } catch (error) {
@@ -1185,8 +1206,16 @@ export function createViewedTimelineSync(ports: ViewedTimelineSyncPorts): Viewed
         // The parked follow-up belongs to the failed attempt. A retry owns the next request.
         pendingCatchUps.delete(agentId);
         catchUps.set(agentId, { generation, status: "error", request });
-        setVisibilityCatchUpError([agentId], error);
         ports.reportError(error);
+        const rowsWait = ports.flushStreamAgent(agentId);
+        // Waiting rows show only after a read succeeds, so one failure is not the user's to fix. A
+        // read that failed with its connection is left to the reconnect, which reads again.
+        if (rowsWait && !automaticRetries.has(agentId) && !isDaemonConnectionLostError(error)) {
+          automaticRetries.add(agentId);
+          retryFailedCatchUp(agentId);
+          return;
+        }
+        setVisibilityCatchUpError([agentId], error);
       }
     }
   };
@@ -1638,6 +1667,7 @@ export function createViewedTimelineSync(ports: ViewedTimelineSyncPorts): Viewed
       visibilityCatchUpPending.clear();
       visibilityCatchUpErrors.clear();
       manualRetries.clear();
+      automaticRetries.clear();
       endAllFreshnessChecks();
       endAllOpenCatchUpQuiet();
       notifyListeners();
