@@ -4,7 +4,6 @@
  */
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { WebSocket, WebSocketServer } from "ws";
-import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
 import { createTestPaseoDaemon } from "./test-utils/index.js";
 import { hashDaemonPassword } from "./auth.js";
 import { VoiceAssistantWebSocketServer } from "./websocket-server.js";
@@ -19,7 +18,7 @@ interface ServerInternals {
 
 interface Signed {
   ws: WebSocket;
-  botSync: boolean | undefined;
+  passwordManagers: boolean | undefined;
 }
 
 const cleanups: Array<() => Promise<void> | void> = [];
@@ -45,12 +44,12 @@ function signIn(ws: WebSocket, clientId: string): Promise<Signed> {
     const onMessage = (raw: WebSocket.RawData) => {
       const parsed = JSON.parse(raw.toString("utf8")) as {
         type: string;
-        message?: { type: string; payload?: { features?: { botSync?: boolean } } };
+        message?: { type: string; payload?: { features?: { passwordManagers?: boolean } } };
       };
       if (parsed.type !== "session" || parsed.message?.type !== "status") return;
       clearTimeout(timer);
       ws.off("message", onMessage);
-      resolve({ ws, botSync: parsed.message.payload?.features?.botSync });
+      resolve({ ws, passwordManagers: parsed.message.payload?.features?.passwordManagers });
     };
     ws.on("message", onMessage);
     ws.send(
@@ -60,7 +59,6 @@ function signIn(ws: WebSocket, clientId: string): Promise<Signed> {
         clientType: "browser",
         protocolVersion: 1,
         auth: { kind: "password", password: PASSWORD },
-        capabilities: { [CLIENT_CAPS.botsWireNames]: true },
       }),
     );
   });
@@ -118,21 +116,21 @@ describe("resuming a session", () => {
     const { fromThisComputer, fromTheNetwork } = await startDaemon();
 
     const local = await fromThisComputer("shared-client");
-    expect(local.botSync).toBe(true);
+    expect(local.passwordManagers).toBe(true);
     // Once while the local socket is still attached, and once while its session is only retained.
-    expect((await fromTheNetwork("shared-client")).botSync).toBe(false);
+    expect((await fromTheNetwork("shared-client")).passwordManagers).toBe(false);
     await drop(local);
-    expect((await fromTheNetwork("shared-client")).botSync).toBe(false);
-    expect((await fromThisComputer("shared-client")).botSync).toBe(true);
+    expect((await fromTheNetwork("shared-client")).passwordManagers).toBe(false);
+    expect((await fromThisComputer("shared-client")).passwordManagers).toBe(true);
   }, 30_000);
 
   test("a local connection does not inherit a network session's standing", async () => {
     const { fromThisComputer, fromTheNetwork } = await startDaemon();
 
     const network = await fromTheNetwork("shared-client");
-    expect(network.botSync).toBe(false);
-    expect((await fromThisComputer("shared-client")).botSync).toBe(true);
+    expect(network.passwordManagers).toBe(false);
+    expect((await fromThisComputer("shared-client")).passwordManagers).toBe(true);
     await drop(network);
-    expect((await fromTheNetwork("shared-client")).botSync).toBe(false);
+    expect((await fromTheNetwork("shared-client")).passwordManagers).toBe(false);
   }, 30_000);
 });

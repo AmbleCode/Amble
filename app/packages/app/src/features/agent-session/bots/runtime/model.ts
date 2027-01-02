@@ -6,6 +6,8 @@ export interface BotsRuntimeHost {
   name: string;
   online: boolean;
   supported: boolean;
+  /** Unsupported because this device's password connection is not given Bots. */
+  needsPairing?: boolean;
 }
 export interface BotsRuntimeHostState extends BotsRuntimeHost {
   status: "unknown" | "loading" | "confirmed" | "pending" | "unsupported" | "failed";

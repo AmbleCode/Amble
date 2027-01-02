@@ -383,6 +383,8 @@ export const ja: Readonly<Record<Source, string>> = {
     "Bot の上限に達しました。追加する前に Bot を 1 つ削除してください。",
   "{{computer}} is offline. These are the last-known Bots. Reconnect to update the list.":
     "{{computer}} はオフラインです。最後に確認された Bot を表示しています。再接続するとリストが更新されます。",
+  "To see Bots over a password connection, update {{computer}} or pair this device with it.":
+    "パスワード接続で Bot を表示するには、{{computer}} を更新するか、このデバイスをペアリングしてください。",
   "Connect a computer that keeps Bots to see them here.":
     "Bot を保持するコンピュータに接続すると、ここに表示されます。",
   "{{count}} need you": "{{count}}件があなたの対応待ち",

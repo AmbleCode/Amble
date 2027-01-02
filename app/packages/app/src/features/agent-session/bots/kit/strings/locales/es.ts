@@ -383,6 +383,8 @@ export const es: Readonly<Record<Source, string>> = {
     "Límite de Bots alcanzado. Elimina un Bot antes de añadir otro.",
   "{{computer}} is offline. These are the last-known Bots. Reconnect to update the list.":
     "{{computer}} está sin conexión. Estos son los últimos Bots conocidos. Vuelve a conectarte para actualizar la lista.",
+  "To see Bots over a password connection, update {{computer}} or pair this device with it.":
+    "Para ver los Bots con una conexión por contraseña, actualiza {{computer}} o vincula este dispositivo.",
   "Connect a computer that keeps Bots to see them here.":
     "Conecta una computadora que guarde Bots para verlos aquí.",
   "{{count}} need you": "{{count}} te necesitan",

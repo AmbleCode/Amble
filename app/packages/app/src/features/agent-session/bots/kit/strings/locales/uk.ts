@@ -385,6 +385,8 @@ export const uk: Readonly<Record<Source, string>> = {
     "Досягнуто ліміту ботів. Видаліть бота, перш ніж додавати нового.",
   "{{computer}} is offline. These are the last-known Bots. Reconnect to update the list.":
     "{{computer}} не в мережі. Це останній відомий список ботів. Підключіться знову, щоб оновити його.",
+  "To see Bots over a password connection, update {{computer}} or pair this device with it.":
+    "Щоб бачити Bots під час з’єднання за паролем, оновіть {{computer}} або створіть з ним пару.",
   "Connect a computer that keeps Bots to see them here.":
     "Підключіть комп'ютер, на якому зберігаються боти, щоб побачити їх тут.",
   "{{count}} need you": "Потребують вашої уваги: {{count}}",

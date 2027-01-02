@@ -98,6 +98,7 @@ vi.mock("@/runtime/host-runtime", async () => ({
     getClient: () => null,
     getSnapshot: () => null,
     subscribe: () => () => undefined,
+    subscribeAll: () => () => undefined,
   }),
   isHostRuntimeConnected: () => false,
 }));
@@ -132,6 +133,7 @@ vi.mock("@/stores/session-store", async (importOriginal) => {
   const useSessionStore = Object.assign((select: (value: unknown) => unknown) => select(state()), {
     getState: state,
     subscribe: () => () => undefined,
+    subscribeAll: () => () => undefined,
   });
   return { ...actual, useSessionStore, selectAgentTurnPresentation: () => null };
 });

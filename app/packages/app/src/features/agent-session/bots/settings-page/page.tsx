@@ -29,6 +29,7 @@ import { BotsPolicyControls, type BotsPolicyActions } from "../capability-contro
 import { HostBotLookProvider } from "../pets/look-store";
 import { RunAuditSection } from "../run-audit";
 import { BotsProactivitySection } from "../hermes";
+import { useBotsWithheldHosts } from "../bots-withheld";
 import { BotsRuntimeSettings } from "../runtime-settings";
 import { BotsStyleScope } from "../style-scope";
 import { BotsAdvancedSection } from "./advanced";
@@ -101,9 +102,18 @@ function ComputerBotsSettings({
     [serverId, hostName, connected],
   );
   const runtimeSupported = useHostFeatureMap(hostIds, "botRuntime").get(serverId) === true;
+  const needsPairing = useBotsWithheldHosts().has(serverId);
   const runtimeHosts = useMemo(
-    () => [{ hostId: serverId, name: hostName, online: connected, supported: runtimeSupported }],
-    [serverId, hostName, connected, runtimeSupported],
+    () => [
+      {
+        hostId: serverId,
+        name: hostName,
+        online: connected,
+        supported: runtimeSupported,
+        needsPairing,
+      },
+    ],
+    [serverId, hostName, connected, runtimeSupported, needsPairing],
   );
   // A link may name one Bot: /settings/hosts/<computer>/bots?bot=<id>.
   const params = useLocalSearchParams<{ bot?: string }>();
