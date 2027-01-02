@@ -2533,6 +2533,12 @@ export const es: TranslationResources = {
       relayLabel: "Relay",
       connect: "Conectar",
       savedHostLabel: "Host guardado",
+      replaceLogin: {
+        title: "¿Reemplazar el acceso guardado?",
+        description:
+          "Este enlace trae su propio acceso a “{{label}}”. Si lo usas, reemplaza el acceso guardado en este dispositivo y podrías perder el que tienes ahora.",
+        replace: "Reemplazar acceso",
+      },
       keyChanged: {
         title: "La identidad del host cambió",
         description:
