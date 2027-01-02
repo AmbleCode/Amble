@@ -6,6 +6,7 @@ import {
   hideBotBrowserToolsFromOrdinaryAgent,
   registerBotsComputerToolsInScope,
 } from "./tools.js";
+import { WEB_PAGE_TEXT_NOTICE } from "../../../browser-access/web-page-label/index.js";
 const target = { serverId: "host", agentId: "agent", dotId: "dot", workspaceId: "workspace" };
 const output: BotComputerActionResult = {
   type: "bot_computer_action",
@@ -152,4 +153,36 @@ it("reports only the tool names the caller can load", async () => {
     [undefined, "no-port"],
   ] as const)
     expect(await callableToolNames(names, port, caller)).toEqual(names);
+});
+
+it("marks Bot browser results as page text only while the switch is on", async () => {
+  let on = false;
+  const tools = new Map<string, PaseoToolDefinition["handler"]>();
+  const port = {
+    service: { action: async () => output } as never,
+    isSpecialist: async () => true,
+    resolve: async (agentId: string) => ({
+      access: { ownerId: "owner", actor: "agent" as const, agentId, authorize: async () => true },
+      target,
+    }),
+  };
+  registerBotsComputerToolsInScope(
+    { callerAgentId: "agent", labelsWebPageText: () => on },
+    port,
+    (name, _config, handler) => {
+      tools.set(name, handler);
+    },
+  );
+  const screenshot = () => tools.get("bot_browser_screenshot")!({}, {});
+
+  const plain = await screenshot();
+  on = true;
+  const labelled = await screenshot();
+
+  expect(plain.content[0]?.text).not.toContain(WEB_PAGE_TEXT_NOTICE);
+  expect(plain.structuredContent).toEqual(output);
+  expect(labelled.content[0]?.text?.startsWith(`${WEB_PAGE_TEXT_NOTICE}\n<untrusted-`)).toBe(true);
+  expect(labelled.content[0]?.text).toContain(plain.content[0]?.text);
+  expect(labelled.content[1]).toEqual(plain.content[1]);
+  expect(labelled.structuredContent).toEqual({ notice: WEB_PAGE_TEXT_NOTICE, ...output });
 });

@@ -30,6 +30,10 @@ export const LOOK_EVERY_MS: Record<LookEvery, number> = {
  */
 export const MAX_QUIET_MS = 3 * 60 * 60_000;
 const TICK_MS = 10 * 60_000;
+/** How often a Bot looks while the person ignores what it brings up. */
+const IGNORED_EVERY_MS = 24 * 60 * 60_000;
+/** The longest a look waits for the person to stop chatting. */
+const MAX_CHAT_WAIT_MS = 3 * 60 * 60_000;
 /** Bots woken per tick, so a host with many Bots spreads a slot over its window. */
 const PER_TICK = 3;
 /** The ledger entry counting the looks started today, as `<day>=<count>`. */
@@ -50,7 +54,11 @@ export function currentSlot(now: Date): LookSlot | null {
 const dayKey = (now: Date) =>
   `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 
-export function lookPrompt(when: LookSlot | "scheduled", muted: readonly string[] = []): string {
+export function lookPrompt(
+  when: LookSlot | "scheduled",
+  muted: readonly string[] = [],
+  reactions: readonly { title: string; reaction: string }[] = [],
+): string {
   return [
     `${LOOK_PREFIX} This is your ${when === "scheduled" ? "scheduled" : when} look. The person is not waiting on you.`,
     `Call ${PROACTIVITY_TOOL} (action "get") first and follow it.`,
@@ -61,6 +69,11 @@ export function lookPrompt(when: LookSlot | "scheduled", muted: readonly string[
     "If nothing earns a message, end your turn without writing anything.",
     ...(muted.length
       ? [`The person asked not to hear about these again for now: ${JSON.stringify(muted)}`]
+      : []),
+    ...(reactions.length
+      ? [
+          `What became of your recent notes, newest first. Learn from it: ${JSON.stringify(reactions)}`,
+        ]
       : []),
   ].join("\n");
 }
@@ -92,6 +105,12 @@ export interface ProactiveLooksPorts {
   mutedTopics?(botId: string): Promise<readonly string[]>;
   /** The record of recent looks; a failure to write it never stops a look. */
   log?: Pick<LookLog, "started" | "failed">;
+  /** What happened to this Bot's recent nudges and look notes. */
+  reactions?(botId: string): Promise<readonly { title: string; reaction: string }[]>;
+  /** True after several ignored in a row; the Bot then looks once a day at most. */
+  ignored?(botId: string): Promise<boolean>;
+  /** True while the person is chatting; looks wait. */
+  personChatting?(): boolean;
   now(): Date;
   diagnostic(code: string, detail?: Record<string, unknown>): void;
 }
@@ -148,6 +167,7 @@ export function createProactiveLooks(
   let timer: ReturnType<typeof setInterval> | undefined;
   let disposed = false;
   let running = false;
+  let waitingSince: number | null = null;
 
   async function load(): Promise<Record<string, string>> {
     if (ledger) return ledger;
@@ -178,6 +198,7 @@ export function createProactiveLooks(
         action: LOOK_AUDIT_ACTION,
       });
       const muted = (await ports.mutedTopics?.(botId)) ?? [];
+      const reactions = (await ports.reactions?.(botId)) ?? [];
       await ports.log
         ?.started({
           id: sourceId,
@@ -188,7 +209,7 @@ export function createProactiveLooks(
         .catch(() => undefined);
       await ports.sendTurn({
         agentId: botId,
-        prompt: lookPrompt(plan.slot ?? "scheduled", muted),
+        prompt: lookPrompt(plan.slot ?? "scheduled", muted, reactions),
         clientMessageId: sourceId,
       });
       return true;
@@ -220,6 +241,27 @@ export function createProactiveLooks(
     return !(await ports.hasOutsideSources(botId).catch(() => true));
   }
 
+  /**
+   * Waits while the person is chatting, without marking any Bot. Not past MAX_CHAT_WAIT_MS, nor
+   * past the end of a time-of-day window, so a look is put off and never lost.
+   */
+  function waitForQuietChat(plan: LookPlan, now: Date): boolean {
+    if (!ports.personChatting?.()) {
+      waitingSince = null;
+      return false;
+    }
+    waitingSince ??= now.getTime();
+    if (now.getTime() - waitingSince >= MAX_CHAT_WAIT_MS) return false;
+    return !plan.slot || currentSlot(new Date(now.getTime() + TICK_MS)) === plan.slot;
+  }
+
+  /** True while the person ignores this Bot and it already looked within the last day. */
+  async function slowedDown(botId: string, woke: string | undefined, now: Date): Promise<boolean> {
+    const since = Number(woke?.split("|")[0]);
+    if (!Number.isFinite(since) || now.getTime() - since >= IGNORED_EVERY_MS) return false;
+    return (await ports.ignored?.(botId)) ?? false;
+  }
+
   async function tick(): Promise<number> {
     if (disposed || running) return 0;
     running = true;
@@ -230,7 +272,7 @@ export function createProactiveLooks(
       if (quiet && isQuietHoursAt(quiet, now)) return 0;
       const settings = await ports.readSettings();
       const plan = planFor(settings, now);
-      if (!plan) return 0;
+      if (!plan || waitForQuietChat(plan, now)) return 0;
       await ports.assertRuntimeRunning();
       const marks = await load();
       const day = dayKey(now);
@@ -241,6 +283,7 @@ export function createProactiveLooks(
         if (!(await ports.authorize(botId)) || !(await ports.canAdmitTurn(botId))) continue;
         const signature = JSON.stringify(settings);
         const wokeKey = `woke:${botId}`;
+        if (await slowedDown(botId, marks[wokeKey], now)) continue;
         // A skipped Bot keeps its mark, so the next pass checks again.
         if (
           settings.skipQuietLooks !== false &&

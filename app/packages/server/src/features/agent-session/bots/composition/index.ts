@@ -281,7 +281,10 @@ export interface BotsCompositionInput {
   headlessBrowserHost: ReturnType<HeadlessBrowserSetup["start"]>;
   serverId: string;
   /** Holds what the person muted and records what looks said. */
-  proactiveNudges?: Pick<ProactiveNudges, "dismiss" | "mutedTitles" | "noteLook">;
+  proactiveNudges?: Pick<
+    ProactiveNudges,
+    "dismiss" | "mutedTitles" | "noteLook" | "reactions" | "ignoring" | "personChatting"
+  >;
   /** The person's quiet hours from an active device, as nudges read them. */
   quietHours: () => QuietHours | null;
   webAccess: WebAccessService;
@@ -2461,6 +2464,9 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         return !!status.grant?.enabled;
       },
       mutedTopics: async (botId) => (await input.proactiveNudges?.mutedTitles(botId)) ?? [],
+      reactions: async (botId) => (await input.proactiveNudges?.reactions(botId)) ?? [],
+      ignored: async (botId) => (await input.proactiveNudges?.ignoring(botId)) ?? false,
+      personChatting: () => input.proactiveNudges?.personChatting() ?? false,
       now: () => new Date(),
       diagnostic: (code, detail) => logger.debug({ code, ...detail }, "Bot proactive look"),
     },

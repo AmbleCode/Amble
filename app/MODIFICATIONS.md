@@ -1903,9 +1903,12 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/terminal/runtime/terminal-emulator-runtime.test.ts`
 - `packages/app/src/terminal/runtime/terminal-emulator-runtime.ts`
 - `packages/app/src/terminal/runtime/terminal-font.ts`
+- `packages/app/src/terminal/runtime/terminal-key-dispatch.ts`
 - `packages/app/src/terminal/runtime/terminal-resize-repro.browser.test.ts`
 - `packages/app/src/terminal/runtime/terminal-stream-controller.test.ts`
 - `packages/app/src/terminal/runtime/terminal-stream-controller.ts`
+- `packages/app/src/terminal/runtime/terminal-virtual-keyboard.test.ts`
+- `packages/app/src/terminal/runtime/terminal-virtual-keyboard.ts`
 - `packages/app/src/test/agent-queue-daemon.ts`
 - `packages/app/src/test/seed-session.ts`
 - `packages/app/src/test/sync-host.ts`

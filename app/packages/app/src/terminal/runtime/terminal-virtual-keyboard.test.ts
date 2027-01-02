@@ -1,7 +1,9 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 
 import {
   getTerminalVirtualKeyboardControlId,
+  resolveTerminalKeyBarRows,
   resolveTerminalVirtualKeyboardRows,
   shouldShowTerminalVirtualKeyBar,
   shouldShowTerminalFloatingCopyAction,
@@ -100,6 +102,57 @@ describe("terminal virtual keyboard policy", () => {
       "terminal-key-right",
       "terminal-key-enter",
     ]);
+  });
+
+  it("adds slash and More without moving the arrows", () => {
+    const rows = resolveTerminalKeyBarRows({
+      isCompact: true,
+      availableWidth: 344,
+      moreOpen: false,
+    });
+    expect(rows.map((row) => row.map(getTerminalVirtualKeyboardControlId))).toEqual([
+      [
+        "terminal-key-esc",
+        "terminal-key-tab",
+        "terminal-key-ctrl",
+        "terminal-key-up",
+        "terminal-key-shift",
+        "terminal-key-slash",
+        "terminal-keyboard-toggle",
+      ],
+      [
+        "terminal-key-alt",
+        "terminal-paste",
+        "terminal-key-left",
+        "terminal-key-down",
+        "terminal-key-right",
+        "terminal-key-enter",
+        "terminal-key-more",
+      ],
+    ]);
+  });
+
+  it("opens Home, End and the page keys above the bar in every layout", () => {
+    for (const input of [
+      { isCompact: true, availableWidth: 344 },
+      { isCompact: true, availableWidth: 240 },
+      { isCompact: false, availableWidth: 880 },
+    ]) {
+      const ids = (moreOpen: boolean) =>
+        resolveTerminalKeyBarRows({ ...input, moreOpen }).flatMap((row) =>
+          row.map(getTerminalVirtualKeyboardControlId),
+        );
+      const closed = ids(false);
+      expect(closed).toEqual(expect.arrayContaining([...controlIds(), "terminal-key-slash"]));
+      expect(closed).toHaveLength(controlIds().length + 2);
+      expect(ids(true)).toEqual([
+        "terminal-key-home",
+        "terminal-key-end",
+        "terminal-key-page-up",
+        "terminal-key-page-down",
+        ...closed,
+      ]);
+    }
   });
 
   it("keeps the arrows in an inverted-T cluster", () => {

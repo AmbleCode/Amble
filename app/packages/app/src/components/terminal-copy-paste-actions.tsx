@@ -94,7 +94,9 @@ function TerminalActionButton({
       onPress={handlePress}
       style={pressableStyle}
     >
-      <Text style={textStyle}>{label}</Text>
+      <Text style={textStyle} numberOfLines={1} adjustsFontSizeToFit={variant === "key"}>
+        {label}
+      </Text>
     </Pressable>
   );
 }

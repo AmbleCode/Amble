@@ -4,7 +4,7 @@ import type {
   AmbleToolExecutionContext,
   AmbleToolResult,
 } from "../../../server/agent/tools/types.js";
-import type { NudgeOutcome, ProactiveNudges } from "./service.js";
+import { NUDGE_REACTIONS, type NudgeOutcome, type ProactiveNudges } from "./service.js";
 
 export interface RegisterProactiveNudgeToolOptions {
   registerTool: (
@@ -13,13 +13,13 @@ export interface RegisterProactiveNudgeToolOptions {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Inputs are validated by the catalog.
     handler: (input: any, context: AmbleToolExecutionContext) => Promise<AmbleToolResult>,
   ) => void;
-  service: Pick<ProactiveNudges, "consider">;
+  service: Pick<ProactiveNudges, "consider" | "react">;
   resolveCallerAgent: () => { id: string } | null;
 }
 
 const MESSAGES: Record<NudgeOutcome["status"], string> = {
   delivered: "The nudge was shown in this chat. Wait for the person's reply; do not send it again.",
-  held: "Quiet hours are on, so the nudge is held. The host shows it by itself when quiet hours end; do not send it again.",
+  held: "The nudge is held because of quiet hours or because the person is chatting. The host shows it by itself later; do not send it again.",
   awaiting_person:
     "This matter is already waiting for the person's reply. Do not repeat the nudge.",
   unchanged: "Nothing changed since the last nudge for this matter. Do not repeat it.",
@@ -48,7 +48,7 @@ export function registerProactiveNudgeTool(options: RegisterProactiveNudgeToolOp
       description:
         "Show one prepared reminder or check-in in this chat after verifying a concrete open need. " +
         "Only call this when something actually needs the person and the evidence is fresh; do the private preparation first. " +
-        "The host enforces quiet hours, never repeats an unanswered nudge, and skips unchanged evidence. " +
+        "The host enforces quiet hours, waits while the person is chatting, never repeats an unanswered nudge, and skips unchanged evidence. " +
         "This is not a periodic status message and it never sends external messages, email or chat posts.",
       inputSchema: {
         title: z.string().trim().min(1).max(160).describe("One short matter title."),
@@ -97,6 +97,36 @@ export function registerProactiveNudgeTool(options: RegisterProactiveNudgeToolOp
         ...(input.urgent ? { urgent: true } : {}),
       });
       return text(outcome);
+    },
+  );
+  options.registerTool(
+    "record_nudge_reaction",
+    {
+      title: "Record a reaction to a nudge",
+      description:
+        "Record what the person made of a nudge or background-look note in this chat, once they " +
+        "have said or shown it: used (they acted on it or said yes), known (they already knew), " +
+        "outdated (no longer true), no (they do not want it). Never guess from silence.",
+      inputSchema: {
+        reaction: z.enum(NUDGE_REACTIONS),
+        title: z
+          .string()
+          .trim()
+          .min(1)
+          .max(160)
+          .optional()
+          .describe("The nudge's title. Leave out for the latest one in this chat."),
+      },
+    },
+    async (input) => {
+      const caller = options.resolveCallerAgent();
+      const ok = caller
+        ? await options.service.react(caller.id, input.reaction, input.title)
+        : false;
+      return {
+        content: [{ type: "text", text: ok ? "Recorded." : "No such nudge in this chat." }],
+        structuredContent: { ok },
+      };
     },
   );
 }

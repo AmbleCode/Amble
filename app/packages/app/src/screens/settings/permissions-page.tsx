@@ -15,6 +15,7 @@ import { useHosts } from "@/runtime/host-runtime";
 import { settingsStyles } from "@/styles/settings";
 import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
 import { CodeSafetyWarningsRow } from "./code-safety-warnings-row";
+import { WebPageTextLabelRow } from "./web-page-text-label-row";
 import { HostPermissionOptionsCard } from "./host-permission-options";
 import { useSettingsPermissions } from "./settings-access";
 import { allowsSettingsAction } from "./settings-destinations";
@@ -41,6 +42,13 @@ export function HostPermissionsPage({ serverId }: { serverId: string }) {
       <View key={serverId} testID="host-permissions-page">
         <AmblePermissionsSettingsSection serverId={serverId} />
         <HostPermissionOptionsCard serverId={serverId} />
+        {config?.labelPageText !== undefined ? (
+          <View style={settingsStyles.section}>
+            <SettingsCard>
+              <WebPageTextLabelRow serverId={serverId} />
+            </SettingsCard>
+          </View>
+        ) : null}
         {config?.codeWarnings !== undefined ? (
           <View style={settingsStyles.section}>
             <SettingsCard>

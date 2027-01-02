@@ -192,3 +192,37 @@ describe("skipping quiet looks", () => {
     expect(h.sent[0]!.prompt).toBe(lookPrompt("scheduled", ["Old invoice"]));
   });
 });
+
+describe("ignored notes and chatting", () => {
+  test("a Bot whose notes are ignored looks once a day and is told why", async () => {
+    const { looks, sent, state, ports } = setup({ lookEvery: "hourly" });
+    state.bots = ["a"];
+    const reactions = [{ title: "Old invoice", reaction: "ignored" }];
+    ports.reactions = async () => reactions;
+    ports.ignored = async () => true;
+    expect(await looks.tick()).toBe(1);
+    expect(sent[0]!.prompt).toBe(lookPrompt("scheduled", [], reactions));
+    state.now = new Date(2026, 11, 23, 12);
+    expect(await looks.tick()).toBe(0);
+    state.now = new Date(2026, 11, 24, 9);
+    expect(await looks.tick()).toBe(1);
+  });
+
+  test("a look waits while the person chats, for three hours at most", async () => {
+    const { looks, state, ports } = setup({ lookEvery: "hourly" });
+    state.bots = ["a"];
+    ports.personChatting = () => true;
+    expect(await looks.tick()).toBe(0);
+    state.now = new Date(2026, 11, 23, 12, 0);
+    expect(await looks.tick()).toBe(1);
+  });
+
+  test("a time-of-day look is not lost when chatting lasts to the end of its window", async () => {
+    const { looks, state, ports } = setup({}, new Date(2026, 11, 23, 11, 30));
+    state.bots = ["a"];
+    ports.personChatting = () => true;
+    expect(await looks.tick()).toBe(0);
+    state.now = new Date(2026, 11, 23, 11, 55);
+    expect(await looks.tick()).toBe(1);
+  });
+});
