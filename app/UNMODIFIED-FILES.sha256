@@ -1585,8 +1585,8 @@ e645c41149800614b97bd0c26eeff435cd232306f08356ea7733a3ee489ca014  app/packages/a
 95cd5c9551177158f6748f92155acbbc938db53409eae9d6e35f9c08c6399f75  app/packages/app/src/terminal/character-widths.ts
 8d651b474a8009f5cd7af719ee2cfe5594092720b79e39f8984190168ae616ea  app/packages/app/src/terminal/drop/terminal-file-drop.test.ts
 72a972feaf944e3eb99d79d922bb80e3f7cf87338a5fa8fc62eb7a1c1196c108  app/packages/app/src/terminal/drop/terminal-file-drop.ts
-7c9bdb506b63baba693b27ad02b1d61c04d70bb2dd05a3fb8f47c7118dec2035  app/packages/app/src/terminal/drop/terminal-path.test.ts
-693bac69b9bb0b1f6959fa663cc6aa40fc8011c8542417bc7b1f072fc09add78  app/packages/app/src/terminal/drop/terminal-path.ts
+309045601546357d70f327102a83f494a8c43b53cdb127f9740e94f5989d1ee6  app/packages/app/src/terminal/drop/terminal-path.test.ts
+92a8cf77ee41ce8ef3ad50a6c2e05b1a96c6a8de2e54fd6b07be2b574f1bdc28  app/packages/app/src/terminal/drop/terminal-path.ts
 4f022f0556bd2f953c4babba89b801ca4bb1967ca07d8e3c88e1dd80d3bcded0  app/packages/app/src/terminal/file-paste/index.test.ts
 92bb4d04826de723cf516fe80431511e1eb78a1f4d69c6d39820645f8d81994d  app/packages/app/src/terminal/file-paste/index.ts
 439dd7682b024bd118f1781a815d2d0097f3b2772b5e45637c5488e7c82c5446  app/packages/app/src/terminal/find/index.tsx
