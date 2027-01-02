@@ -10,6 +10,7 @@ import {
 import { useAppSettings, type SendShortcut, type SendBehavior } from "@/hooks/use-settings";
 import { useHardwareKeyboardPresent, supportsConfigurableComposerSendKeys } from "@/keyboard";
 import { getShortcutOs } from "@/utils/shortcut-platform";
+import { isWeb } from "@/constants/platform";
 
 const SEND_BEHAVIORS: readonly SendBehavior[] = ["interrupt", "steer", "queue"];
 
@@ -32,6 +33,14 @@ export function SendingSection() {
   );
   const changeBangCommands = useCallback(
     (bangCommands: boolean) => void updateSettings({ bangCommands }),
+    [updateSettings],
+  );
+  const changeShowContextUsage = useCallback(
+    (showContextUsage: boolean) => void updateSettings({ showContextUsage }),
+    [updateSettings],
+  );
+  const changePlainTextComposer = useCallback(
+    (plainTextComposer: boolean) => void updateSettings({ plainTextComposer }),
     [updateSettings],
   );
   const shortcutOptions = useMemo(
@@ -76,6 +85,23 @@ export function SendingSection() {
           value={settings.bangCommands}
           onValueChange={changeBangCommands}
         />
+        <SettingsSwitch
+          testID="settings-show-context-usage"
+          label={t("settings.general.contextUsage.label")}
+          hint={t("settings.general.contextUsage.hint")}
+          value={settings.showContextUsage}
+          onValueChange={changeShowContextUsage}
+        />
+        {/* Native inputs already paste plain text, so there is nothing to switch there. */}
+        {isWeb ? (
+          <SettingsSwitch
+            testID="settings-plain-text-composer"
+            label={t("settings.general.plainTextComposer.label")}
+            hint={t("settings.general.plainTextComposer.hint")}
+            value={settings.plainTextComposer}
+            onValueChange={changePlainTextComposer}
+          />
+        ) : null}
       </SettingsCard>
     </SettingsSection>
   );

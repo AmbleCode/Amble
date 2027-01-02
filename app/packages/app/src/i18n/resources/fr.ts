@@ -3405,6 +3405,14 @@ export const fr: TranslationResources = {
         label: "Exécuter les commandes !",
         hint: "Proposer d’exécuter sur l’ordinateur un message commençant par ! au lieu de l’envoyer.",
       },
+      contextUsage: {
+        label: "Afficher l’utilisation du contexte",
+        hint: "L’anneau près du bouton d’envoi.",
+      },
+      plainTextComposer: {
+        label: "Saisie en texte brut",
+        hint: "Coller le texte tel quel, sans transformer les liens web en Markdown.",
+      },
       sendShortcut: {
         label: "Raccourci d’envoi",
         options: {

@@ -3309,6 +3309,14 @@ export const ja: TranslationResources = {
         label: "! コマンドを実行",
         hint: "! で始まるメッセージを送信せず、コンピューターで実行するか確認します。",
       },
+      contextUsage: {
+        label: "コンテキスト使用量を表示",
+        hint: "送信ボタンの横のリングです。",
+      },
+      plainTextComposer: {
+        label: "プレーンテキスト入力",
+        hint: "ウェブリンクを Markdown に変換せず、そのまま貼り付けます。",
+      },
       sendShortcut: {
         label: "送信ショートカット",
         options: {

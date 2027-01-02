@@ -126,6 +126,10 @@ export interface AppSettings {
   pluginThemeSnapshot: PluginThemeSnapshot | null;
   language: AppLanguage;
   sendBehavior: SendBehavior;
+  /** The context window ring by the send button. */
+  showContextUsage: boolean;
+  /** Pasted text goes into a message as it is: rich web links are not rewritten as Markdown. */
+  plainTextComposer: boolean;
   /** A message starting "!" offers to run on the computer. Off: it is an ordinary message. */
   bangCommands: boolean;
   serviceUrlBehavior: ServiceUrlBehavior;
@@ -239,6 +243,8 @@ export const DEFAULT_CLIENT_SETTINGS: AppSettings = {
   pluginThemeSnapshot: null,
   language: "system",
   sendBehavior: "steer",
+  showContextUsage: true,
+  plainTextComposer: false,
   bangCommands: false,
   serviceUrlBehavior: "ask",
   terminalScrollbackLines: DEFAULT_TERMINAL_SCROLLBACK_LINES,
@@ -375,6 +381,8 @@ const StoredAppSettingsSchema = z
       .enum(["system", "ar", "en", "es", "fr", "ja", "ko", "pt-BR", "ru", "uk", "zh-CN"])
       .catch("system"),
     sendBehavior: z.enum(["interrupt", "steer", "queue"]).catch("steer"),
+    showContextUsage: z.boolean().catch(true),
+    plainTextComposer: z.boolean().catch(false),
     bangCommands: z.boolean().catch(false),
     serviceUrlBehavior: z.enum(["ask", "in-app", "external"]).catch("ask"),
     terminalScrollbackLines: clampedNumber(

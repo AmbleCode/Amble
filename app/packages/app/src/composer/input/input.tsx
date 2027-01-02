@@ -246,6 +246,8 @@ export interface MessageInputProps {
    *  lives only in DEFAULT_CLIENT_SETTINGS. */
   defaultSendBehavior: "interrupt" | "steer" | "queue";
   sendShortcut: SendShortcut;
+  /** Paste plain text as it is instead of rewriting rich web links as Markdown. */
+  plainTextPaste?: boolean;
   /** Callback for queue button when agent is running */
   onQueue?: (payload: MessagePayload) => void;
   /** Optional handler used when submit button is in loading state. */
@@ -588,6 +590,7 @@ interface PasteEffectArgs {
   isRealtimeVoiceForCurrentAgent: boolean;
   onAddImages: ((images: ImageAttachment[]) => void) | undefined;
   onPasteFiles: ((files: File[]) => void) | undefined;
+  plainTextPaste: boolean;
 }
 
 function usePasteEffect(args: PasteEffectArgs): void {
@@ -601,6 +604,12 @@ function usePasteEffect(args: PasteEffectArgs): void {
     onAddImages,
     onPasteFiles,
   } = args;
+
+  // Rewrites rich web links as Markdown, unless the person writes in plain text.
+  const pasteLinks = useEffectEvent(
+    (input: HTMLElement, clipboard: DataTransfer | null) =>
+      !args.plainTextPaste && pasteLinkedClipboardText(input, clipboard),
+  );
 
   const pasteFiles = useEffectEvent((clipboardData: DataTransfer | null) => {
     if (!isConnected || isSubmitLoading || !onPasteFiles || getIsElectron()) return false;
@@ -626,7 +635,7 @@ function usePasteEffect(args: PasteEffectArgs): void {
       if (didPasteFiles) event.preventDefault();
 
       if (imageFiles.length === 0) {
-        if (!didPasteFiles && pasteLinkedClipboardText(textarea, event.clipboardData)) {
+        if (!didPasteFiles && pasteLinks(textarea, event.clipboardData)) {
           event.preventDefault();
         }
         return;
@@ -1413,6 +1422,7 @@ interface ResolvedMessageInputProps {
   isAgentRunning: boolean;
   defaultSendBehavior: "interrupt" | "steer" | "queue";
   sendShortcut: SendShortcut;
+  plainTextPaste: boolean;
   onQueue: ((payload: MessagePayload) => void) | undefined;
   onSubmitLoadingPress: (() => void) | undefined;
   onKeyPressCallback: ((event: ComposerKeyPressEvent) => boolean) | undefined;
@@ -1468,6 +1478,7 @@ function resolveMessageInputProps(props: MessageInputProps): ResolvedMessageInpu
     isAgentRunning: props.isAgentRunning ?? false,
     defaultSendBehavior: props.defaultSendBehavior,
     sendShortcut: props.sendShortcut,
+    plainTextPaste: props.plainTextPaste ?? false,
     onQueue: props.onQueue,
     onSubmitLoadingPress: props.onSubmitLoadingPress,
     onKeyPressCallback: props.onKeyPress,
@@ -1600,6 +1611,7 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       isAgentRunning,
       defaultSendBehavior,
       sendShortcut,
+      plainTextPaste,
       onQueue,
       onSubmitLoadingPress,
       onKeyPressCallback,
@@ -2249,6 +2261,7 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       onAddImages,
       onPasteFiles,
       isSubmitLoading,
+      plainTextPaste,
     });
 
     const handleSelectionChange = useCallback(

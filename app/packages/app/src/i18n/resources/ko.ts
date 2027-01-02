@@ -3359,6 +3359,14 @@ export const ko: TranslationResources = {
         label: "! 명령 실행",
         hint: "!로 시작하는 메시지를 보내는 대신 컴퓨터에서 실행할지 묻습니다.",
       },
+      contextUsage: {
+        label: "컨텍스트 사용량 표시",
+        hint: "보내기 버튼 옆의 고리입니다.",
+      },
+      plainTextComposer: {
+        label: "일반 텍스트 작성",
+        hint: "웹 링크를 Markdown으로 바꾸지 않고 그대로 붙여넣습니다.",
+      },
       sendShortcut: {
         label: "전송 단축키",
         options: {

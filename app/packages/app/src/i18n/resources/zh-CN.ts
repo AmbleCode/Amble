@@ -3290,6 +3290,14 @@ export const zhCN: TranslationResources = {
         label: "运行 ! 命令",
         hint: "以 ! 开头的消息先询问是否在电脑上运行，而不是直接发送。",
       },
+      contextUsage: {
+        label: "显示上下文用量",
+        hint: "发送按钮旁的圆环。",
+      },
+      plainTextComposer: {
+        label: "纯文本输入",
+        hint: "按原样粘贴文本，不将网页链接转换为 Markdown。",
+      },
       sendShortcut: {
         label: "发送快捷键",
         options: {

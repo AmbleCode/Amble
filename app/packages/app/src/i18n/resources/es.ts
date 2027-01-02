@@ -3341,6 +3341,14 @@ export const es: TranslationResources = {
         label: "Ejecutar comandos !",
         hint: "Preguntar si ejecutar en el equipo un mensaje que empieza por ! en vez de enviarlo.",
       },
+      contextUsage: {
+        label: "Mostrar uso del contexto",
+        hint: "El anillo junto al botón de enviar.",
+      },
+      plainTextComposer: {
+        label: "Redacción en texto sin formato",
+        hint: "Pegar el texto tal cual, sin convertir los enlaces web en Markdown.",
+      },
       sendShortcut: {
         label: "Atajo de envío",
         options: {

@@ -2768,12 +2768,15 @@ function ComposerContentImpl({
               disabled={isSubmitLoading}
             />
           ) : null}
-          <View style={styles.contextWindowMeterRing}>
-            <UsageComposerPill serverId={serverId} agentId={agentId} context={usageContext} />
-          </View>
+          {appSettings.showContextUsage ? (
+            <View style={styles.contextWindowMeterRing}>
+              <UsageComposerPill serverId={serverId} agentId={agentId} context={usageContext} />
+            </View>
+          ) : null}
         </View>
       ) : null,
     [
+      appSettings.showContextUsage,
       hasAgent,
       hasText,
       offerSendLater,
@@ -3406,6 +3409,7 @@ function ComposerContentImpl({
         isAgentRunning={isAgentRunning}
         defaultSendBehavior={activeSendBehavior}
         sendShortcut={appSettings.sendShortcut}
+        plainTextPaste={appSettings.plainTextComposer}
         onQueue={handleQueue}
         onSubmitLoadingPress={submitLoadingPressHandler}
         onKeyPress={handleCommandKeyPress}

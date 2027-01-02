@@ -3441,6 +3441,14 @@ export const en = {
         label: "Run ! commands",
         hint: "Ask to run a message starting with ! on the computer instead of sending it.",
       },
+      contextUsage: {
+        label: "Show context usage",
+        hint: "The ring by the send button.",
+      },
+      plainTextComposer: {
+        label: "Plain text composer",
+        hint: "Paste text as it is, without turning web links into Markdown.",
+      },
       sendShortcut: {
         label: "Send shortcut",
         options: {
