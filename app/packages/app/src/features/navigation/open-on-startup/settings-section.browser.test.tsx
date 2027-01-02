@@ -1,10 +1,11 @@
 /* eslint-disable react-perf/jsx-no-new-function-as-prop -- Fixture render ports compose retained Overview rows. */
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { focusManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { page } from "vitest/browser";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { HostOptionsCard } from "@/screens/settings/host-options-card";
+import { queryClient } from "@/data/query-client";
 
 vi.mock("expo-router", () => {
   const router = { push: vi.fn(), replace: vi.fn() };
@@ -124,7 +125,8 @@ beforeEach(async () => {
     }
     return fixture.state;
   });
-  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  // The app's own defaults, which turn refetch-on-focus off.
+  client = new QueryClient({ defaultOptions: queryClient.getDefaultOptions() });
   container = document.createElement("div");
   container.style.cssText = "max-width:720px;margin:16px auto;padding:16px";
   document.body.style.margin = "0";
@@ -135,7 +137,6 @@ beforeEach(async () => {
 afterEach(() => {
   act(() => root.unmount());
   client.clear();
-  focusManager.setFocused(undefined);
   container.remove();
 });
 
@@ -174,9 +175,9 @@ test("refreshes Windows startup approval when the app returns to the foreground"
   await render();
   await expect.element(toggle()).toBeEnabled();
   await expect.element(toggle()).not.toBeChecked();
-  await act(async () => focusManager.setFocused(false));
   fixture.state = { available: true, enabled: true, status: "enabled" };
-  await act(async () => focusManager.setFocused(true));
+  // Coming back from Windows Settings focuses the window; it was never hidden.
+  await act(async () => void window.dispatchEvent(new Event("focus")));
   await expect.element(toggle()).toBeChecked();
   expect(container.textContent).not.toContain("Enable Amble in Windows Settings");
   expect(fixture.invoke.mock.calls.every(([command]) => command === "get_open_on_startup")).toBe(
