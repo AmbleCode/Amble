@@ -2817,7 +2817,10 @@ async function assembleAmbleDaemon({
         event.type === "agent_stream" &&
         event.event.type === "timeline" &&
         event.event.item.type === "user_message" &&
-        !/^\s*<(paseo|amble|lyre)-/.test(event.event.item.text)
+        // Host prompts are not the person: envelopes, background looks and restart notices.
+        !/^\s*(<(paseo|amble|lyre)-|\[PROACTIVE LOOK\]|\[System Error\])/.test(
+          event.event.item.text,
+        )
       )
         void proactiveNudges
           .personSpoke(event.agentId, event.event.item.text)
