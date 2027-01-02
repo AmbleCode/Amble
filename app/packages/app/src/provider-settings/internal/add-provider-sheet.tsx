@@ -41,7 +41,7 @@ export function AddProviderSheet({
   const { t } = useTranslation();
   const { entries: catalog } = useAcpProviderCatalog();
   const { entries: providers } = useProvidersSnapshot(serverId);
-  const { addFromCatalog, addingProviderId } = useProviderConfigActions(serverId);
+  const { addFromCatalog, addingProviderId, creating } = useProviderConfigActions(serverId);
   const [search, setSearch] = useState("");
   // Each opening starts from an empty search; the field clears when this changes.
   const [session, setSession] = useState(0);
@@ -118,7 +118,7 @@ export function AddProviderSheet({
               key={entry.id}
               entry={entry}
               adding={addingProviderId === entry.id}
-              disabled={addingProviderId !== null}
+              disabled={creating}
               onAdd={handleAdd}
             />
           ))

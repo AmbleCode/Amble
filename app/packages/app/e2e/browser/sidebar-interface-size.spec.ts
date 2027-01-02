@@ -211,7 +211,11 @@ test("resizes the docked sidebar with large interface text", async ({ page }) =>
     await page.setViewportSize({ width: 1280, height: 900 });
     await gotoAppShell(page);
     await expect(workspaceRow(page, repo.workspaceId).row).toBeVisible({ timeout: 30_000 });
-    await resizeSidebarTo(page, 10);
+    // The narrowest full sidebar: dragging further folds it into the icon rail.
+    const footer = (await page.getByTestId("sidebar-footer").boundingBox())!;
+    // A drag loses its first step to activation, so a second, shorter one lands on the minimum.
+    await resizeSidebarTo(page, footer.x + 180);
+    await resizeSidebarTo(page, footer.x + 180);
     await expect
       .poll(async () => (await page.getByTestId("sidebar-footer").boundingBox())?.width, {
         timeout: 15_000,
@@ -222,20 +226,19 @@ test("resizes the docked sidebar with large interface text", async ({ page }) =>
   }
 });
 
-test("grows the ruled Workspaces header when a workspace is pinned above", async ({ page }) => {
+test("grows the Pinned header with the interface text", async ({ page }) => {
   test.setTimeout(180_000);
-  const repo = await seedRepo("Ruled header");
+  const repo = await seedRepo("Pinned header");
   try {
     await repo.client.setWorkspacePinned(repo.workspaceId, true);
     await page.setViewportSize({ width: 1280, height: 900 });
     await gotoAppShell(page);
-    await selectSidebarGrouping(page, "status");
-    const header = page.getByTestId("sidebar-workspaces-section-header");
+    // The Projects bar stands in for the Workspaces header, so Pinned is the section bar to measure.
+    const header = page.getByTestId("sidebar-pinned-section-header");
     let previousHeight = 0;
     for (const size of [14, 17, 21]) {
       await setInterfaceSize(page, size);
-      await expect(page.getByTestId("sidebar-pinned-section")).toBeVisible({ timeout: 30000 });
-      await expect(header).toBeVisible();
+      await expect(header).toBeVisible({ timeout: 30_000 });
       const height = await header.evaluate((element) => element.getBoundingClientRect().height);
       expect(height).toBeGreaterThan(previousHeight);
       previousHeight = height;

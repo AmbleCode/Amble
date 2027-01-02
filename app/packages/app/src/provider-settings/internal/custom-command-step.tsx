@@ -18,11 +18,10 @@ export function useCustomCommandForm({
   onCreated: (providerId: string) => void;
 }) {
   const { t } = useTranslation();
-  const { addCustomCommand, addingProviderId } = useProviderConfigActions(serverId);
+  const { addCustomCommand, creating } = useProviderConfigActions(serverId);
   const [visit, setVisit] = useState(0);
   const [name, setName] = useState("");
   const [command, setCommand] = useState(() => typeCommand(""));
-  const creating = addingProviderId !== null;
   const canCreate = name.trim() !== "" && command.text.trim() !== "" && !creating;
   // Enter and the button can both land before the disabled state renders.
   const busy = useRef(false);

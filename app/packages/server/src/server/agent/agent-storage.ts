@@ -474,6 +474,19 @@ export class AgentStorage {
     return times;
   }
 
+  /** Each workspace's latest archived agent update per provider, for history after a restart. */
+  async archivedAgentUpdates(workspaceIds: readonly string[]) {
+    await this.load();
+    return workspaceIds.flatMap((workspaceId) =>
+      [...(this.idsByWorkspace.get(workspaceId) ?? [])].flatMap((id) => {
+        const record = this.cache.get(id)!;
+        return record.archivedAt && !record.internal && !record.background
+          ? [{ workspaceId, provider: record.provider, updatedAt: record.updatedAt }]
+          : [];
+      }),
+    );
+  }
+
   private indexWorkspace(record: StoredAgentRecord): void {
     const previous = this.workspaceById.get(record.id);
     if (previous) this.unindexWorkspaceMember(previous, record.id);

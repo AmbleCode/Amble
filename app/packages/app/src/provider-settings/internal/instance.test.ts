@@ -102,3 +102,9 @@ describe("a custom command provider", () => {
     });
   });
 });
+
+describe("a new provider's ID", () => {
+  it("never takes a built-in provider's ID, even while the host's list is empty", () => {
+    expect(createInstanceId("", "Claude", new Set())).toBe("claude-2");
+  });
+});

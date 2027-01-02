@@ -575,29 +575,50 @@ export async function expectOldestLoadedTurnPartial(
   return partialPrompt;
 }
 
-/** The reader stays with the turn they were reading once it folds behind its summary. */
-export async function expectFoldedTurnAtReadingPosition(page: Page, prompt: string): Promise<void> {
+/** The first message on screen, and how far it sits from the top of the chat. */
+export async function readReadingPosition(page: Page): Promise<{ id: string; offset: number }> {
+  await waitForTimelineGeometryToSettle(page);
+  const timeline = page.locator('[data-testid="agent-chat-scroll"]:visible').first();
+  return timeline.evaluate((element) => {
+    const top = element.getBoundingClientRect().y;
+    const row = Array.from(element.querySelectorAll("[data-history-row-id]")).find(
+      (candidate) =>
+        !/^(thought_|agent_tool_turn|turn-summary)/.test(
+          candidate.getAttribute("data-history-row-id")!,
+        ) && candidate.getBoundingClientRect().bottom > top,
+    )!;
+    return {
+      id: row.getAttribute("data-history-row-id")!,
+      offset: row.getBoundingClientRect().y - top,
+    };
+  });
+}
+
+/** The turn folds once its prompt loads, and what the reader was looking at does not move. */
+export async function expectFoldedTurnKeepsReadingPosition(
+  page: Page,
+  prompt: string,
+  reading: { id: string; offset: number },
+): Promise<void> {
   const timeline = page.locator('[data-testid="agent-chat-scroll"]:visible').first();
   const promptRow = timeline.locator("[data-history-row-id]").filter({ hasText: prompt });
-  await expect(promptRow).toBeVisible({ timeout: 15_000 });
-  // The folded turn's summary line is the row under its prompt.
+  await expect(promptRow).toBeAttached({ timeout: 15_000 });
+  // A turn folds each stretch of work under its own line, keyed by the prompt.
   const hostId = await promptRow.getAttribute("data-history-row-id");
-  const summaryRow = timeline.locator(`[data-history-row-id="turn-summary:${hostId}"]`);
-  await expect(summaryRow.getByTestId("turn-summary")).toBeVisible();
+  await expect(
+    timeline.locator(`[data-history-row-id^="turn-summary:${hostId}"]`).first(),
+  ).toBeAttached();
+  await waitForTimelineGeometryToSettle(page);
   await expect
     .poll(
-      async () => {
-        const [timelineBox, promptBox] = await Promise.all([
-          timeline.boundingBox(),
-          promptRow.boundingBox(),
-        ]);
-        if (!timelineBox || !promptBox) return false;
-        const offset = promptBox.y - timelineBox.y;
-        return offset >= 0 && offset <= timelineBox.height / 2;
-      },
-      { message: "folded turn sits in the upper half of the viewport" },
+      () =>
+        timeline.evaluate((element, id) => {
+          const row = element.querySelector(`[data-history-row-id="${CSS.escape(id)}"]`);
+          return row && row.getBoundingClientRect().y - element.getBoundingClientRect().y;
+        }, reading.id),
+      { message: "the message being read stays where it was" },
     )
-    .toBe(true);
+    .toBeCloseTo(reading.offset, -1);
 }
 
 export async function expectTimelineAtHistoryStart(page: Page): Promise<void> {
