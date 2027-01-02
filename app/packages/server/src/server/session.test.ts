@@ -399,6 +399,7 @@ interface SessionForTestOptions {
   messageReceipts?: SessionOptions["messageReceipts"];
   isRemote?: boolean;
   tunnelManager?: SessionOptions["tunnelManager"];
+  logger?: pino.Logger;
 }
 
 function createSourceMessageHandler(
@@ -412,7 +413,7 @@ function createSourceMessageHandler(
 }
 
 function createSessionForTest(options: SessionForTestOptions = {}): Session {
-  const logger = pino({ level: "silent" });
+  const logger = options.logger ?? pino({ level: "silent" });
   const github = options.github ?? {
     invalidate: vi.fn(),
     searchIssuesAndPrs: vi.fn(),
@@ -857,6 +858,38 @@ test("losing daemon.manage during a plugin RPC withholds its JSON and binary res
 
   expect(messages.filter((message) => message.type === "plugin.rpc.invoke.response")).toEqual([]);
   expect(binaryMessages).toEqual([]);
+});
+
+test("Error handling message logs requestType without plugin fields for non-RPC failures", async () => {
+  const entries: Array<Record<string, unknown>> = [];
+  const logger = pino(
+    { level: "error" },
+    {
+      write(line: string) {
+        const entry = JSON.parse(line) as Record<string, unknown>;
+        if (entry.msg === "Error handling message") entries.push(entry);
+      },
+    },
+  );
+  const session = createSessionForTest({ logger });
+  try {
+    await session.handleMessage({
+      type: "plugin.registry.list.request",
+      requestId: "r-reg",
+    });
+
+    expect(entries).toEqual([
+      expect.objectContaining({
+        requestType: "plugin.registry.list.request",
+        err: expect.objectContaining({ message: "Plugin service is unavailable" }),
+      }),
+    ]);
+    expect(entries[0]).not.toHaveProperty("pluginId");
+    expect(entries[0]).not.toHaveProperty("method");
+    expect(entries[0]).not.toHaveProperty("input");
+  } finally {
+    await session.cleanup();
+  }
 });
 
 test("leaves out the client bundles a catalog request already holds", async () => {
