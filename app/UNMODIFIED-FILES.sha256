@@ -1897,7 +1897,6 @@ f2df37a248a3ca05db24fde595ff64384ab1744b5dc37940cec9da7abae1b76b  app/packages/c
 0d39af4da3b045c0740742ba544e078e3845818e4fe3a3dcc30d70294e1a1a2b  app/packages/cli/src/commands/script/schema.ts
 b19662aa712080602e7a7cebf177197c51983bdab08f48b0d9041ffb2d96f114  app/packages/cli/src/commands/script/start.ts
 f281253328d0485b177db2e4f0c5ad9820b4e79c441adae1d76a1c299a6f803b  app/packages/cli/src/commands/script/stop.ts
-23c9544f852ebceacd5c5dc7268f6babaca316f595ee5ce494e7aa45244d84b6  app/packages/cli/src/commands/speech/index.ts
 c3b62a7678e90f4c804b6481ea138f57475d2147966e383feac1f0ec7b2a4b83  app/packages/cli/src/commands/terminal/index.ts
 362c6c8af044c4da80f9492c269ae52fb8bae3740781f7386cce2ca88a9b148e  app/packages/cli/src/commands/terminal/schema.ts
 633458270f90772b173f11218cf76b430a51825ce9a1da05cb8ec35cadb46fd2  app/packages/cli/src/commands/workspace/ls.ts
