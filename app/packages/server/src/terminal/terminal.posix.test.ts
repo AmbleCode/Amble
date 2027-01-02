@@ -174,6 +174,14 @@ process.stdin.on("data", (chunk) => {
 process.stdout.write(query);
 `;
 
+function writeHelper(prefix: string, script: string): string {
+  const dir = createTempDirSync(prefix, { cleanup: "manual" });
+  temporaryDirs.push(dir);
+  const path = join(dir, "helper.cjs");
+  writeFileSync(path, script);
+  return path;
+}
+
 function writeDaHelper(prefix: string): string {
   const dir = createTempDirSync(prefix, { cleanup: "manual" });
   temporaryDirs.push(dir);
