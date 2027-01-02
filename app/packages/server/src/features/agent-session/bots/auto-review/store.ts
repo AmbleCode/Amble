@@ -1,7 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { lstat, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import type { BotAutoReviewTargets } from "@getpaseo/protocol/bot-computer";
 import {
+  DEFAULT_REVIEW_TARGETS,
+  ReviewTargetsFileSchema,
   ReviewGuidanceFileSchema,
   ReviewSettingFileSchema,
   type ReviewGuidance,
@@ -85,6 +88,18 @@ export class FileReviewStore {
   /** Turn off. A corrupt file is replaced, so a broken store cannot stay enabled. */
   disable(): Promise<void> {
     return this.serial(() => rm(this.file("settings.json"), { force: true }));
+  }
+  /** Kept apart from `settings.json`, so turning auto-review off keeps these choices. */
+  targets(): Promise<BotAutoReviewTargets> {
+    return this.serial(async () => {
+      const parsed = ReviewTargetsFileSchema.safeParse(await this.readJson("targets.json"));
+      if (!parsed.success) return { ...DEFAULT_REVIEW_TARGETS };
+      const { actions, nudges, looks, sources } = parsed.data;
+      return { actions, nudges, looks, sources };
+    });
+  }
+  saveTargets(targets: BotAutoReviewTargets): Promise<void> {
+    return this.serial(() => this.writeAtomic("targets.json", { version: 1, ...targets }));
   }
   guidance(): Promise<ReviewGuidance | null> {
     return this.serial(async () => {

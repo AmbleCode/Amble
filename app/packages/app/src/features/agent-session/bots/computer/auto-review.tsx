@@ -10,6 +10,7 @@ import { useProvidersSnapshot } from "@/hooks/use-providers-snapshot";
 import { allowedModelProviders } from "./allowed-model-providers";
 import { SettingsCard, SettingsRow } from "@/components/settings";
 import { PaneText } from "../settings/pane-fields";
+import { BotAutoReviewTargetSwitches } from "./auto-review-targets";
 import { settingsStyles } from "@/styles/settings";
 import { styles } from "../styles";
 import {
@@ -218,6 +219,7 @@ export function BotAutoReview({ serverId, port, active }: Props) {
       <Text style={styles.warning} testID="auto-review-warning">
         {t("botsStanding.autoReview.warningGeneral")}
       </Text>
+      <BotAutoReviewTargetSwitches port={port} active={active} hasModel={status.enabled} />
       {!status.chainOk && (
         <Text accessibilityRole="alert" style={styles.error} testID="auto-review-chain">
           {t("botsStanding.autoReview.chainBad", { code: "BOT_AUTOREVIEW_UNAVAILABLE" })}

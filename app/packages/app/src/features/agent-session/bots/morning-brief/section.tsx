@@ -3,8 +3,8 @@ import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
-import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
+import { SelectField, type SelectFieldOption } from "@/components/ui/select-field";
 import { Switch } from "@/components/ui/switch";
 import { botsMorningBriefResources } from "@/i18n/resources/bots-morning-brief";
 import { useHostFeature } from "@/runtime/host-features";
@@ -257,6 +257,9 @@ function MorningBrief({ serverId, agentId, active, chat, dot, data }: Props) {
   );
 }
 
+/** The dropdown's value for no looks; every other value is a cron expression. */
+const LOOKS_OFF = "off";
+
 function LookChoices({
   look,
   disabled,
@@ -269,57 +272,42 @@ function LookChoices({
   const { t } = useTranslation();
   const cadence = look?.status === "active" ? look.cadence : null;
   const chosen = cadence?.type === "cron" ? cadence.expression : null;
-  return (
-    <>
-      <Text style={styles.name}>{tx(t, "looks")}</Text>
-      <View style={styles.choices}>
-        <LookChoice
-          label={tx(t, "lookOff")}
-          expression={null}
-          selected={!cadence}
-          disabled={disabled}
-          onChoose={onChoose}
-        />
-        {LOOK_CHOICES.map((choice) => (
-          <LookChoice
-            key={choice.key}
-            label={tx(t, choice.key)}
-            expression={choice.cron}
-            selected={chosen === choice.cron}
-            disabled={disabled}
-            onChoose={onChoose}
-          />
-        ))}
-      </View>
-    </>
+  const options = useMemo<SelectFieldOption<string>[]>(
+    () => [
+      { id: LOOKS_OFF, value: LOOKS_OFF, label: tx(t, "lookOff") },
+      ...LOOK_CHOICES.map((choice) => ({
+        id: choice.cron,
+        value: choice.cron,
+        label: tx(t, choice.key),
+      })),
+    ],
+    [t],
   );
-}
-
-function LookChoice({
-  label,
-  expression,
-  selected,
-  disabled,
-  onChoose,
-}: {
-  label: string;
-  expression: string | null;
-  selected: boolean;
-  disabled: boolean;
-  onChoose(expression: string | null): void;
-}) {
-  const press = useCallback(() => onChoose(expression), [expression, onChoose]);
-  const state = useMemo(() => ({ selected }), [selected]);
+  const value = cadence ? chosen : LOOKS_OFF;
+  // A schedule the list does not have shows as itself.
+  const selected = options.find((option) => option.value === value);
+  const display = useMemo(
+    () => ({ label: selected?.label ?? chosen ?? "" }),
+    [chosen, selected?.label],
+  );
+  const change = useCallback(
+    (next: string) => onChoose(next === LOOKS_OFF ? null : next),
+    [onChoose],
+  );
   return (
-    <Button
-      variant={selected ? "secondary" : "ghost"}
+    <SelectField
+      label={tx(t, "looks")}
       size="sm"
+      value={value}
+      selectedDisplay={display}
+      options={options}
+      onChange={change}
+      placeholder={tx(t, "lookOff")}
+      emptyText={tx(t, "lookOff")}
       disabled={disabled}
-      accessibilityState={state}
-      onPress={press}
-    >
-      {label}
-    </Button>
+      testID="bot-brief-looks"
+      triggerTestID="bot-brief-looks-button"
+    />
   );
 }
 
@@ -446,7 +434,6 @@ const styles = StyleSheet.create((theme) => ({
   plain: { gap: theme.spacing[2] },
   row: { flexDirection: "row", alignItems: "center", gap: theme.spacing[3] },
   hint: { flex: 1, color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
-  choices: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[1] },
   label: { flex: 1, gap: theme.spacing[1] },
   name: { color: theme.colors.foreground, fontSize: theme.fontSize.sm },
   note: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },

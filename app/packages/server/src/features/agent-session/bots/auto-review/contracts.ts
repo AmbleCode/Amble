@@ -1,3 +1,4 @@
+import type { BotAutoReviewTargets } from "@getpaseo/protocol/bot-computer";
 import { z } from "zod";
 import { BOTS_ACTION_KINDS, type BotsActionKind } from "../approval-order/action-kind.js";
 
@@ -205,6 +206,27 @@ export const ReviewSettingFileSchema = z.strictObject({
   enabledAt: z.number().int().min(0),
   acknowledgement: z.string().min(1).max(500),
 });
+/** What the Owner's model reviews. A missing file keeps the earlier behaviour: Bot actions only. */
+export const ReviewTargetsFileSchema = z.strictObject({
+  version: z.literal(1),
+  actions: z.boolean(),
+  nudges: z.boolean(),
+  looks: z.boolean(),
+  sources: z.boolean(),
+});
+export const DEFAULT_REVIEW_TARGETS: BotAutoReviewTargets = {
+  actions: true,
+  nudges: false,
+  looks: false,
+  sources: false,
+};
+
+/** A message about to reach the person. `unchecked` means it goes out, marked as not checked. */
+export type MessageVerdict =
+  | { status: "pass" }
+  | { status: "held"; reason: string }
+  | { status: "unchecked" };
+
 export const ReviewGuidanceFileSchema = z.strictObject({
   version: z.literal(1),
   text: z.string().max(GUIDANCE_MAX),

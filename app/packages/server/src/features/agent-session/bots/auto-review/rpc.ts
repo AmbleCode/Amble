@@ -2,6 +2,7 @@ import {
   BotComputerAutoReviewRequestSchema,
   type BotComputerAutoReviewRequest,
   type BotComputerAutoReviewResult,
+  type BotComputerAutoReviewTargetsResult,
   type BotComputerLegacyAutoReviewResult,
 } from "@getpaseo/protocol/bot-computer";
 import { BotsAutoReviewError } from "./contracts.js";
@@ -101,7 +102,11 @@ export function createBotsAutoReviewRpc(ports: BotsAutoReviewRpcPorts) {
       access: BotsAutoReviewRpcAccess,
       raw: BotComputerAutoReviewRequest,
       signal?: AbortSignal,
-    ): Promise<BotComputerAutoReviewResult | BotComputerLegacyAutoReviewResult> {
+    ): Promise<
+      | BotComputerAutoReviewResult
+      | BotComputerLegacyAutoReviewResult
+      | BotComputerAutoReviewTargetsResult
+    > {
       if (
         signal?.aborted ||
         access.actor !== "owner" ||
@@ -135,6 +140,16 @@ export function createBotsAutoReviewRpc(ports: BotsAutoReviewRpcPorts) {
             used: null,
             recent: [],
           } satisfies BotComputerLegacyAutoReviewResult;
+        }
+        if (
+          request.action === "autoreview_targets_read" ||
+          request.action === "autoreview_targets_save"
+        ) {
+          const targets =
+            request.action === "autoreview_targets_save"
+              ? await ports.service.saveTargets(request.targets)
+              : await ports.service.targets();
+          return { type: "bot_computer_autoreview_targets", target, targets };
         }
         const answer = await applyAction(ports.service, request);
         const status = await ports.service.status();

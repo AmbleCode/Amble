@@ -88,8 +88,11 @@ describe("ProactiveNudges", () => {
     expect((await h.nudges.list("agent-1"))[0]?.state).toBe("answered");
     // Same evidence stays quiet; changed evidence may nudge again.
     await expect(h.nudges.consider(input(now))).resolves.toMatchObject({ status: "unchanged" });
+    // Past the chat hold.
+    const later = new Date(2026, 11, 18, 12, 11);
+    h.setNow(later);
     await expect(
-      h.nudges.consider(input(now, { evidenceSummary: "A second invoice arrived." })),
+      h.nudges.consider(input(later, { evidenceSummary: "A second invoice arrived." })),
     ).resolves.toMatchObject({ status: "delivered" });
   });
 
@@ -322,5 +325,95 @@ describe("Don't bring this up again", () => {
     expect(rows).toHaveLength(1);
     expect(await nudges.dismiss("agent-1", rows[0]!)).toBe(true);
     expect(await nudges.mutedTitles("agent-1")).toEqual(["Your flight moved."]);
+  });
+});
+
+describe("reactions and chatting", () => {
+  const start = new Date(2026, 11, 18, 12, 0);
+  const after = (ms: number) => new Date(start.getTime() + ms);
+  const MINUTE = 60_000;
+  const DAY = 24 * 60 * MINUTE;
+
+  test("holds a nudge while the person chats and sends it when they stop", async () => {
+    const h = setup(null, start);
+    await h.nudges.personSpoke("agent-2", "working on something");
+    await expect(h.nudges.consider(input(start))).resolves.toMatchObject({ status: "held" });
+    await expect(
+      h.nudges.consider(input(start, { title: "Deadline", urgent: true })),
+    ).resolves.toMatchObject({ status: "delivered" });
+    h.setNow(after(11 * MINUTE));
+    await h.nudges.sendDue();
+    expect(h.notifications).toHaveLength(2);
+    expect(h.notifications[1]!.body).toContain("while you were chatting");
+  });
+
+  test("chatting holds a nudge for three hours at most", async () => {
+    const h = setup(null, start);
+    await h.nudges.personSpoke("agent-1", "hi");
+    await h.nudges.consider(input(start));
+    for (let minutes = 9; minutes <= 180; minutes += 9) {
+      h.setNow(after(minutes * MINUTE));
+      await h.nudges.personSpoke("agent-1", "still here");
+      await h.nudges.sendDue();
+    }
+    expect(h.notifications).toHaveLength(1);
+  });
+
+  test("records a reaction and counts silence as ignored", async () => {
+    const h = setup(null, start);
+    for (let index = 0; index < 5; index += 1) {
+      await h.nudges.consider(input(start, { title: `Matter ${index}`, evidenceKey: `k${index}` }));
+    }
+    await expect(h.nudges.reactions("agent-1")).resolves.toEqual([]);
+    h.setNow(after(DAY + MINUTE));
+    await expect(h.nudges.ignoring("agent-1")).resolves.toBe(true);
+    await expect(h.nudges.react("agent-1", "used", "matter 3")).resolves.toBe(true);
+    await expect(h.nudges.ignoring("agent-1")).resolves.toBe(false);
+    await expect(h.nudges.reactions("agent-1")).resolves.toContainEqual({
+      title: "Matter 3",
+      reaction: "used",
+    });
+    await expect(h.nudges.react("agent-2", "used")).resolves.toBe(false);
+  });
+
+  test("a message days later leaves the nudge ignored", async () => {
+    const h = setup(null, start);
+    await h.nudges.consider(input(start));
+    h.setNow(after(2 * DAY));
+    await h.nudges.personSpoke("agent-1", "unrelated");
+    await expect(h.nudges.reactions("agent-1")).resolves.toEqual([
+      { title: "Invoice needs approval", reaction: "ignored" },
+    ]);
+  });
+});
+
+describe("ProactiveNudges with the second check", () => {
+  const now = new Date(2026, 11, 18, 12, 0);
+
+  test("a held nudge is shown with the reason, once, and waits for no answer", async () => {
+    const h = setup(null, now);
+    const seen: string[] = [];
+    h.nudges.setCheck(async ({ message }) => {
+      seen.push(message);
+      return { status: "held", reason: "You muted invoices." };
+    });
+    await expect(h.nudges.consider(input(now))).resolves.toMatchObject({ status: "withheld" });
+    expect(h.notifications[0]?.body).toContain("Held by the second model: You muted invoices.");
+    await expect(h.nudges.consider(input(now))).resolves.toMatchObject({ status: "withheld" });
+    expect(seen).toHaveLength(1);
+    expect(h.notifications).toHaveLength(1);
+    await expect(
+      h.nudges.consider(input(now, { evidenceSummary: "A second invoice arrived." })),
+    ).resolves.toMatchObject({ status: "withheld" });
+    expect(seen).toHaveLength(2);
+  });
+
+  test("a check that fails sends the nudge marked as not checked", async () => {
+    const h = setup(null, now);
+    h.nudges.setCheck(async () => {
+      throw new Error("down");
+    });
+    await expect(h.nudges.consider(input(now))).resolves.toMatchObject({ status: "delivered" });
+    expect(h.notifications[0]?.body).toContain("Not checked by the second model.");
   });
 });

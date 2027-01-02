@@ -1,5 +1,7 @@
 import type {
+  BotAutoReviewTargets,
   BotComputerAutoReviewRequest,
+  BotComputerAutoReviewTargetsResult,
   BotComputerAutoReviewResult,
   BotComputerLegacyAutoReviewResult,
   BotComputerTarget,
@@ -30,6 +32,9 @@ export interface BotAutoReviewPort {
   checkGuidance(text: string): Promise<AutoReviewStatus>;
   saveGuidance(text: string): Promise<AutoReviewStatus>;
   replay(limit: number): Promise<AutoReviewStatus>;
+  /** What the second model reviews. Rejects on a host older than these switches. */
+  loadTargets(): Promise<BotAutoReviewTargets>;
+  saveTargets(targets: BotAutoReviewTargets): Promise<BotAutoReviewTargets>;
 }
 
 /** An older host answers an action it does not know with its own protocol failure; that hides the control. */
@@ -50,8 +55,22 @@ export function createBotAutoReviewPort(
   target: BotComputerTarget,
   request: (
     request: BotComputerAutoReviewRequest,
-  ) => Promise<BotComputerAutoReviewResult | BotComputerLegacyAutoReviewResult>,
+  ) => Promise<
+    | BotComputerAutoReviewResult
+    | BotComputerLegacyAutoReviewResult
+    | BotComputerAutoReviewTargetsResult
+  >,
 ): BotAutoReviewPort {
+  const targets = async (body: BotComputerAutoReviewRequest): Promise<BotAutoReviewTargets> => {
+    try {
+      const result = await request(body);
+      if (result.type !== "bot_computer_autoreview_targets")
+        throw new Error(AUTOREVIEW_UNSUPPORTED);
+      return result.targets;
+    } catch (error) {
+      throw failure(error);
+    }
+  };
   const send = async (body: BotComputerAutoReviewRequest): Promise<AutoReviewStatus> => {
     try {
       const result = await request(body);
@@ -77,5 +96,7 @@ export function createBotAutoReviewPort(
     checkGuidance: (text) => send({ action: "autoreview_guidance_check", ...target, text }),
     saveGuidance: (text) => send({ action: "autoreview_guidance_save", ...target, text }),
     replay: (limit) => send({ action: "autoreview_replay", ...target, limit }),
+    loadTargets: () => targets({ action: "autoreview_targets_read", ...target }),
+    saveTargets: (next) => targets({ action: "autoreview_targets_save", ...target, targets: next }),
   };
 }

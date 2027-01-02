@@ -8,6 +8,18 @@
 export const botsStandingResources = {
   en: {
     autoReview: {
+      targets: {
+        actions: "Bot actions",
+        actionsHint: "When an action would ask you.",
+        nudges: "Nudges",
+        nudgesHint: "Against what you asked not to hear.",
+        looks: "Background looks",
+        looksHint: "Replies are held until checked.",
+        sources: "Check against sources",
+        sourcesHint: "For nudges and looks. Sends what the Bot read to the model.",
+        noModel: "Turn on auto-review, or messages go unchecked.",
+        saveFailed: "Could not save.",
+      },
       title: "Auto-review",
       hint: "A model answers some approvals for all Bots. It is not a security boundary: whoever controls this account could rewrite it.",
       manual: "Manual",
@@ -142,6 +154,18 @@ export const botsStandingResources = {
   },
   ar: {
     autoReview: {
+      targets: {
+        actions: "إجراءات Bot",
+        actionsHint: "عندما يحتاج الإجراء إلى سؤالك.",
+        nudges: "التنبيهات",
+        nudgesHint: "مقارنةً بما طلبت ألا تسمعه.",
+        looks: "الفحوص في الخلفية",
+        looksHint: "تُحجز الردود حتى تُفحص.",
+        sources: "التحقق من المصادر",
+        sourcesHint: "للتنبيهات والفحوص. يرسل ما قرأه Bot إلى النموذج.",
+        noModel: "شغّل المراجعة التلقائية، وإلا تُرسل الرسائل دون فحص.",
+        saveFailed: "تعذّر الحفظ.",
+      },
       title: "المراجعة التلقائية",
       hint: "نموذج يجيب عن بعض الموافقات لكل Bots. ليس حداً أمنياً: يمكن لمن يتحكم في هذا الحساب تغييره.",
       manual: "Manual",
@@ -276,6 +300,18 @@ export const botsStandingResources = {
   },
   es: {
     autoReview: {
+      targets: {
+        actions: "Acciones de Bots",
+        actionsHint: "Cuando una acción te preguntaría.",
+        nudges: "Avisos",
+        nudgesHint: "Frente a lo que pediste no oír.",
+        looks: "Revisiones en segundo plano",
+        looksHint: "Las respuestas se retienen hasta revisarlas.",
+        sources: "Comprobar con las fuentes",
+        sourcesHint: "Para avisos y revisiones. Envía al modelo lo que leyó el Bot.",
+        noModel: "Activa la revisión automática o los mensajes saldrán sin revisar.",
+        saveFailed: "No se pudo guardar.",
+      },
       title: "Revisión automática",
       hint: "Un modelo responde algunas aprobaciones de todos los Bots. No es barrera de seguridad: quien controle esta cuenta puede alterarlo.",
       manual: "Manual",
@@ -415,6 +451,18 @@ export const botsStandingResources = {
   },
   fr: {
     autoReview: {
+      targets: {
+        actions: "Actions des Bots",
+        actionsHint: "Quand une action vous serait demandée.",
+        nudges: "Relances",
+        nudgesHint: "Selon ce que vous ne voulez pas entendre.",
+        looks: "Vérifications en arrière-plan",
+        looksHint: "Les réponses sont retenues jusqu'à vérification.",
+        sources: "Vérifier avec les sources",
+        sourcesHint: "Pour les relances et vérifications. Envoie au modèle ce que le Bot a lu.",
+        noModel: "Activez la révision automatique, sinon les messages partent sans vérification.",
+        saveFailed: "Enregistrement impossible.",
+      },
       title: "Révision automatique",
       hint: "Un modèle répond à certaines approbations pour tous les Bots. Pas une barrière de sécurité : ce compte peut tout réécrire.",
       manual: "Manual",
@@ -554,6 +602,18 @@ export const botsStandingResources = {
   },
   ja: {
     autoReview: {
+      targets: {
+        actions: "Botの操作",
+        actionsHint: "確認が必要な操作を判断します。",
+        nudges: "お知らせ",
+        nudgesHint: "聞きたくないことと照合します。",
+        looks: "バックグラウンド確認",
+        looksHint: "確認が終わるまで返信を保留します。",
+        sources: "情報源と照合",
+        sourcesHint: "お知らせと確認が対象。Botが読んだ内容をモデルに送ります。",
+        noModel: "自動レビューをオンにしないと、未確認のまま届きます。",
+        saveFailed: "保存できませんでした。",
+      },
       title: "自動レビュー",
       hint: "モデルが全Botの一部の承認に答えます。セキュリティ境界ではなく、このアカウントを操作できる人は書き換えられます。",
       manual: "Manual",
@@ -688,6 +748,18 @@ export const botsStandingResources = {
   },
   ko: {
     autoReview: {
+      targets: {
+        actions: "Bot 동작",
+        actionsHint: "확인이 필요한 동작일 때.",
+        nudges: "알림",
+        nudgesHint: "듣고 싶지 않다고 한 내용과 비교합니다.",
+        looks: "백그라운드 확인",
+        looksHint: "확인할 때까지 답변을 보류합니다.",
+        sources: "출처와 대조",
+        sourcesHint: "알림과 확인에 적용. Bot이 읽은 내용을 모델에 보냅니다.",
+        noModel: "자동 검토를 켜지 않으면 확인 없이 전송됩니다.",
+        saveFailed: "저장하지 못했습니다.",
+      },
       title: "자동 검토",
       hint: "모델이 모든 Bot의 일부 승인에 답합니다. 보안 경계가 아니며 이 계정을 제어하는 사람은 바꿀 수 있습니다.",
       manual: "Manual",
@@ -822,6 +894,18 @@ export const botsStandingResources = {
   },
   "pt-BR": {
     autoReview: {
+      targets: {
+        actions: "Ações de Bots",
+        actionsHint: "Quando uma ação perguntaria a você.",
+        nudges: "Lembretes",
+        nudgesHint: "Contra o que você pediu para não ouvir.",
+        looks: "Verificações em segundo plano",
+        looksHint: "As respostas ficam retidas até a checagem.",
+        sources: "Conferir com as fontes",
+        sourcesHint: "Para lembretes e verificações. Envia ao modelo o que o Bot leu.",
+        noModel: "Ative a revisão automática, ou as mensagens saem sem checagem.",
+        saveFailed: "Não foi possível salvar.",
+      },
       title: "Revisão automática",
       hint: "Um modelo responde algumas aprovações de todos os Bots. Não é barreira de segurança: quem controla esta conta pode alterar.",
       manual: "Manual",
@@ -961,6 +1045,18 @@ export const botsStandingResources = {
   },
   ru: {
     autoReview: {
+      targets: {
+        actions: "Действия Bot",
+        actionsHint: "Когда действие потребовало бы вашего ответа.",
+        nudges: "Напоминания",
+        nudgesHint: "Сверка с тем, о чём вы просили не сообщать.",
+        looks: "Фоновые проверки",
+        looksHint: "Ответы удерживаются до проверки.",
+        sources: "Сверять с источниками",
+        sourcesHint: "Для напоминаний и проверок. Прочитанное Bot отправляется модели.",
+        noModel: "Включите автопроверку, иначе сообщения уйдут без проверки.",
+        saveFailed: "Не удалось сохранить.",
+      },
       title: "Автоматическая проверка",
       hint: "Модель отвечает на часть запросов всех Bot. Это не защита: владелец учётной записи может всё переписать.",
       manual: "Manual",
@@ -1100,6 +1196,18 @@ export const botsStandingResources = {
   },
   uk: {
     autoReview: {
+      targets: {
+        actions: "Дії Bot",
+        actionsHint: "Коли дія потребувала б вашої відповіді.",
+        nudges: "Нагадування",
+        nudgesHint: "Звірка з тим, про що ви просили не казати.",
+        looks: "Фонові перевірки",
+        looksHint: "Відповіді затримуються до перевірки.",
+        sources: "Звіряти з джерелами",
+        sourcesHint: "Для нагадувань і перевірок. Прочитане Bot надсилається моделі.",
+        noModel: "Увімкніть автоперевірку, інакше повідомлення надійдуть без перевірки.",
+        saveFailed: "Не вдалося зберегти.",
+      },
       title: "Автоматичний перегляд",
       hint: "Модель відповідає на частину запитів усіх Bot. Це не захист: власник облікового запису може все переписати.",
       manual: "Manual",
@@ -1239,6 +1347,18 @@ export const botsStandingResources = {
   },
   "zh-CN": {
     autoReview: {
+      targets: {
+        actions: "Bot 操作",
+        actionsHint: "当操作需要询问你时。",
+        nudges: "提醒",
+        nudgesHint: "对照你不想听的内容。",
+        looks: "后台查看",
+        looksHint: "回复检查后才显示。",
+        sources: "对照来源核查",
+        sourcesHint: "适用于提醒和查看。会把 Bot 读到的内容发送给模型。",
+        noModel: "请开启自动审查，否则消息将未经检查发送。",
+        saveFailed: "无法保存。",
+      },
       title: "自动审核",
       hint: "模型代答所有 Bot 的部分批准。这不是安全边界：控制此账户的人可以改写。",
       manual: "手动",
