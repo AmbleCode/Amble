@@ -29,6 +29,9 @@ the person's own settings for it (`settings.ts`, `tool.ts`).
 - A look that says something gets a "From a background look." row with "Don't bring this up again".
   Muted titles are listed in later look prompts; for a look's own words the model is asked to
   follow that, while `send_nudge` enforces it in code.
+- A look is told what became of the Bot's recent notes. After several ignored in a row the Bot
+  looks at most once a day, and a look waits while the person is chatting (at most 3 hours, and
+  never past its time-of-day window). See `features/work-tracking/proactive-nudges`.
 - `rpc.ts` serves the owner-only `bot.proactivity.request` (`daemon.manage`), advertised as
   `server_info.features.botProactivity`; the app panel is `hermes/proactivity-panel.tsx`
   ("Proactive Bots" in Bot settings).
