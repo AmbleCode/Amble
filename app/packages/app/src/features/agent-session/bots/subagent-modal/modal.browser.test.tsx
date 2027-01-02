@@ -408,12 +408,31 @@ for (const type of ["pointerdown", "pointerup", "pointercancel", "click"]) {
   );
 }
 
+// A phone lists subagents in a sheet that slides in. A press aimed at a row that is still below the
+// window lands outside the page and does nothing, so wait until the row is in view and at rest.
+async function settled(row: ReturnType<typeof page.getByTestId>) {
+  let previous = Number.NaN;
+  await expect
+    .poll(
+      () => {
+        const box = row.query()?.getBoundingClientRect();
+        const rest = box !== undefined && box.bottom <= window.innerHeight && box.top === previous;
+        previous = box?.top ?? Number.NaN;
+        return rest;
+      },
+      { interval: 100, timeout: 10_000 },
+    )
+    .toBe(true);
+}
+
 async function openRow(id: string) {
   trail.length = 0;
   trail.push(`${at()} open ${id} [${rowTops()}]`);
   await page.getByTestId("subagents-track-header").first().click();
   trail.push(`${at()} header clicked [${rowTops()}]`);
-  await page.getByTestId(`subagents-track-row-${id}`).click();
+  const row = page.getByTestId(`subagents-track-row-${id}`);
+  await settled(row);
+  await row.click();
   trail.push(`${at()} row click returned [${rowTops()}]`);
   try {
     await expect.element(page.getByTestId("bots-subagent-modal")).toBeVisible();
