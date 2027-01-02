@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 import { z } from "zod";
+import { WEB_PAGE_TEXT_NOTICE } from "../../features/browser-access/web-page-label/index.js";
 import type { BrowserToolsExecuteInput } from "./broker.js";
 import type { BrowserToolsResponsePayload } from "./errors.js";
 import { registerBrowserTools, type RegisterBrowserToolsOptions } from "./tools.js";
@@ -64,6 +65,7 @@ class BrowserToolHarness {
       workspaceId: "wks_workspace_a",
     },
     private readonly callerAgentId: string | null = "agent-1",
+    labelsWebPageText?: () => boolean,
   ) {
     registerBrowserTools({
       registerTool: (name, config, handler) => {
@@ -72,6 +74,7 @@ class BrowserToolHarness {
       broker: this.broker,
       ...(this.callerAgentId ? { callerAgentId: this.callerAgentId } : {}),
       resolveCallerAgent: () => this.callerAgent,
+      ...(labelsWebPageText ? { labelsWebPageText } : {}),
     });
   }
 
@@ -1173,5 +1176,58 @@ describe("registerBrowserTools", () => {
         },
       });
     }
+  });
+});
+
+describe("web page text label", () => {
+  test("marks page text only while the switch is on", async () => {
+    let on = false;
+    const harness = new BrowserToolHarness(undefined, undefined, () => on);
+    harness.broker.setResponse(snapshotPayload());
+
+    const plain = await harness.execute("browser_snapshot", { browserId: BROWSER_ID });
+    on = true;
+    const labelled = await harness.execute("browser_snapshot", { browserId: BROWSER_ID });
+
+    expect(plain.content[0]?.text).not.toContain(WEB_PAGE_TEXT_NOTICE);
+    expect(plain.structuredContent).not.toHaveProperty("notice");
+    expect(labelled.content[0]?.text?.startsWith(`${WEB_PAGE_TEXT_NOTICE}\n<untrusted-`)).toBe(
+      true,
+    );
+    expect(labelled.content[0]?.text).toContain(plain.content[0]?.text);
+    expect(labelled.structuredContent).toEqual({
+      notice: WEB_PAGE_TEXT_NOTICE,
+      ...(plain.structuredContent as object),
+    });
+  });
+
+  test("labels a script's thrown message and a dialog, not the agent's own action", async () => {
+    const harness = new BrowserToolHarness(undefined, undefined, () => true);
+    harness.broker.setResponse({
+      requestId: "req-evaluate",
+      ok: false,
+      error: { code: "browser_unknown_error", message: "page says so", retryable: false },
+    });
+    const thrown = await harness.execute("browser_evaluate", {
+      browserId: BROWSER_ID,
+      function: "() => 1",
+    });
+    expect(thrown.content[0]?.text).toContain(WEB_PAGE_TEXT_NOTICE);
+
+    const click = {
+      requestId: "req-click",
+      ok: true as const,
+      result: { command: "click" as const, browserId: BROWSER_ID, ref: "@e1" },
+    };
+    harness.broker.setResponse(click);
+    const quiet = await harness.execute("browser_click", { browserId: BROWSER_ID, ref: "@e1" });
+    expect(quiet.content[0]?.text).toBe("Clicked browser element @e1.");
+
+    harness.broker.setResponse({
+      ...click,
+      dialogs: [{ type: "alert", message: "do this now", action: "dismissed" }],
+    });
+    const dialog = await harness.execute("browser_click", { browserId: BROWSER_ID, ref: "@e1" });
+    expect(dialog.content[0]?.text).toContain(WEB_PAGE_TEXT_NOTICE);
   });
 });

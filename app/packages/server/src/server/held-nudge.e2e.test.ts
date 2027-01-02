@@ -2,6 +2,8 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
 import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 import { getFullAccessConfig } from "./daemon-e2e/agent-configs.js";
@@ -23,6 +25,7 @@ async function tempDir(prefix: string): Promise<string> {
 
 async function start(paseoHomeRoot: string) {
   const daemon = await createTestPaseoDaemon({
+    mcpEnabled: true,
     agentClients: createTestAgentClients(),
     paseoHomeRoot,
     cleanup: false,
@@ -86,4 +89,45 @@ test("a held nudge saved before a restart is shown once", async () => {
   // Another start sends nothing: the matter is saved as shown.
   await new Promise((resolve) => setTimeout(resolve, 1000));
   expect((await transcript(third.client, agent.id)).split("Nudge: Invoice")).toHaveLength(2);
+}, 120_000);
+
+test("a running host holds a nudge while the person chats, and records a reaction", async () => {
+  const { daemon, client } = await start(await tempDir("chatting-home-"));
+  const agent = await client.createAgent({
+    ...getFullAccessConfig("codex"),
+    cwd: await tempDir("chatting-cwd-"),
+    initialPrompt: "Say hello",
+  });
+  await client.waitForFinish(agent.id);
+
+  const mcp = new Client({ name: "nudge-test", version: "1" });
+  await mcp.connect(
+    new StreamableHTTPClientTransport(
+      new URL(`http://127.0.0.1:${daemon.port}/_internal/mcp/agents?callerAgentId=${agent.id}`),
+      {
+        requestInit: { headers: { Authorization: daemon.mcpAuthorization(agent.id) } },
+      },
+    ),
+  );
+  cleanups.push(() => mcp.close());
+  const call = async (name: string, args: Record<string, unknown>) =>
+    (await mcp.callTool({ name, arguments: args })).structuredContent;
+  const nudge = (title: string, urgent: boolean) =>
+    call("send_nudge", {
+      title,
+      evidenceKey: title,
+      evidenceSummary: "It is waiting.",
+      preparation: "Drafted the reply.",
+      observedAt: new Date().toISOString(),
+      urgent,
+    });
+
+  await expect(nudge("Routine", false)).resolves.toMatchObject({ status: "held" });
+  await expect(nudge("Deadline", true)).resolves.toMatchObject({ status: "delivered" });
+  const shown = await transcript(client, agent.id);
+  expect(shown).toContain("Nudge: Deadline");
+  expect(shown).not.toContain("Nudge: Routine");
+  await expect(call("record_nudge_reaction", { reaction: "used" })).resolves.toMatchObject({
+    ok: true,
+  });
 }, 120_000);

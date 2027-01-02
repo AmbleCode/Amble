@@ -130,6 +130,7 @@ const NON_AUTHORITY_DAEMON_KEYS = [
   // Host housekeeping and advice preferences; none of them grants or restricts access.
   "cleanUpAgentScratchFiles",
   "codeWarnings",
+  "labelPageText",
   "notifyActiveClientFirst",
   "chatRecaps",
   "autoCompactAtPercent",

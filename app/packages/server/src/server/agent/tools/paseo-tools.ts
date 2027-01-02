@@ -488,7 +488,7 @@ export interface AmbleToolHostDependencies {
   /** Private checkout cards and delivery addresses for browser checkout forms. */
   checkoutVault?: Pick<CheckoutVault, "request"> | null;
   /** Prepared nudges shown only after the host's change, quiet-hours and dedupe checks. */
-  proactiveNudges?: Pick<ProactiveNudges, "consider"> | null;
+  proactiveNudges?: Pick<ProactiveNudges, "consider" | "react"> | null;
   /** What the person wants from proactive Bot work; read by Bots when a run starts. */
   proactivitySettings?: Pick<ProactivitySettingsStore, "get" | "update"> | null;
   /** Keys a person types into a private card, written to a dotenv file the agent names. */
@@ -2447,12 +2447,14 @@ function createToolCatalog(
         (isOwnersOwnAgent(ownerAgentFacts, callerAgentId) && (await mayReachOtherComputers())),
     });
   }
+  const labelsWebPageText = () => daemonConfigStore?.get().labelPageText === true;
   if (options.browserToolsEnabled && options.browserToolsBroker) {
     registerBrowserTools({
       registerTool,
       broker: options.browserToolsBroker,
       callerAgentId,
       resolveCallerAgent,
+      labelsWebPageText,
     });
     if (options.siteLogins) {
       registerSiteLoginTool({
@@ -6433,7 +6435,12 @@ function createToolCatalog(
     registerTool,
   );
   registerBotsComputerToolsInScope(
-    { callerAgentId, agentSchemas: botsAgentSchemas, voiceOnly: options.voiceOnly },
+    {
+      callerAgentId,
+      agentSchemas: botsAgentSchemas,
+      voiceOnly: options.voiceOnly,
+      labelsWebPageText,
+    },
     options.botComputer,
     registerTool,
   );

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   encodeTerminalKeyInput,
   type TerminalKeyInput,
@@ -27,6 +28,15 @@ export const TERMINAL_VIRTUAL_KEY_BUTTONS = {
   enter: { id: "enter", label: "Enter", key: "Enter" },
   backspace: { id: "backspace", label: "⌫", key: "Backspace" },
   space: { id: "space", label: "Space", key: " " },
+} as const;
+
+/** Terminal key bar only; Remote Desktop builds its bar from the buttons above. */
+export const TERMINAL_EXTRA_KEY_BUTTONS = {
+  slash: { id: "slash", label: "/", key: "/" },
+  home: { id: "home", label: "Home", key: "Home" },
+  end: { id: "end", label: "End", key: "End" },
+  pageUp: { id: "page-up", label: "PgUp", key: "PageUp", name: "Page Up" },
+  pageDown: { id: "page-down", label: "PgDn", key: "PageDown", name: "Page Down" },
 } as const;
 
 export function createTerminalKeyInput(input: {

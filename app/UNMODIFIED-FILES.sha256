@@ -1598,14 +1598,11 @@ f4d6e9ce3440f171dd53f627c786707579b68277c5e1b1c6d21d2612c777d575  app/packages/a
 dfd6dfa7c3ee9694fa2277edbfdfe709b36671c97303c8c99503ae5f9a928e78  app/packages/app/src/terminal/runtime/terminal-find.browser.test.ts
 100f8dfe922d55ed7cb6951955a721318b535e587cece00733b5bd0fdbbbf237  app/packages/app/src/terminal/runtime/terminal-glyph-rendering.browser.test.ts
 22cec3a67b5b65b27a93f81df14e5447688b98d344939e3f1eb73c80c18f1083  app/packages/app/src/terminal/runtime/terminal-key-dispatch.test.ts
-d025f51fe0bf89c81126d50819a80ac160cfe997ec84d12be438e5540ed45c43  app/packages/app/src/terminal/runtime/terminal-key-dispatch.ts
 564ccddcfb012fa55ba4c364857a3af2cf850e5cf2e9e3f31248969eb88ab3bd  app/packages/app/src/terminal/runtime/terminal-paste.test.ts
 63fa0091459433720d44e57f5e8fc00737ca7a9abe75e3ce9d44f189815f32d8  app/packages/app/src/terminal/runtime/terminal-paste.ts
 eedc2154dcd52fbfc93027d06a309c2ca009c28f793a10c2cc89c027a1a7e6b5  app/packages/app/src/terminal/runtime/terminal-restore-options.test.ts
 a80c3529f7494a078ef85773186eb02c327ba7500d572c1d646621b6c7077ef6  app/packages/app/src/terminal/runtime/terminal-restore-options.ts
 e68e8b76f303650ca6543ea9d9b9ab13eb00037fdce348833392b374b01c66be  app/packages/app/src/terminal/runtime/terminal-snapshot.test.ts
-2e5b2e83317460f9f9a6548ad59dc52ede967a22b4496297e513b2a571133f22  app/packages/app/src/terminal/runtime/terminal-virtual-keyboard.test.ts
-22a9f1d521a1cd8d51bd28c634ff87fd672e8e9aefc53157883fc98c89536238  app/packages/app/src/terminal/runtime/terminal-virtual-keyboard.ts
 916c86dfb8fdf4576d1992cf2bcbd7c4c4c5b4499ae316a4050d43210b6f2b5f  app/packages/app/src/test-utils/deferred.ts
 0e97ac0c038611e7b6d2ad640d594e5726191919db0359a09f987dc08b29d213  app/packages/app/src/test/window-local-storage.ts
 b5f97bd5b5c7d4dc8d418f953227330606aef01c3282dfb8fcfd149c8c3cc110  app/packages/app/src/timeline/fetch-agent-timeline-once.test.ts

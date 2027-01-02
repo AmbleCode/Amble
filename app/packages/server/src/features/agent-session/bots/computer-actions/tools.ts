@@ -1,3 +1,4 @@
+import { labelPageText } from "../../../browser-access/web-page-label/index.js";
 import {
   BotComputerActionSchema,
   type BotComputerActionResult,
@@ -69,7 +70,12 @@ export async function callableToolNames(
 }
 /** Tools compose canonical browser execution; they cannot grant themselves access. */
 export function registerBotsComputerToolsInScope(
-  scope: { callerAgentId?: string; agentSchemas?: boolean; voiceOnly?: boolean },
+  scope: {
+    callerAgentId?: string;
+    agentSchemas?: boolean;
+    voiceOnly?: boolean;
+    labelsWebPageText?: () => boolean;
+  },
   port: BotsComputerToolPort | undefined,
   register: (
     name: string,
@@ -110,10 +116,11 @@ export function registerBotsComputerToolsInScope(
             parsed.data,
             context.signal,
           );
-          return {
+          const result = {
             content: toolContent(structuredContent),
             structuredContent,
           };
+          return scope.labelsWebPageText?.() ? labelPageText(result) : result;
         } catch (error) {
           return failureResult(error);
         }

@@ -3,6 +3,11 @@
  * time) is adapted from core/ruby/cooldown.py in AtlasOmnia/ruby-for-hermes at 4c9c5d9,
  * Copyright (c) 2026 Ruby for Hermes contributors, MIT (legal/licenses/ruby-for-hermes-MIT.txt).
  */
+/*
+ * Reactions to a nudge, slowing down after ignored ones and waiting while the person is chatting
+ * are adapted from afterthought_core/gate.py in MrNutellaKeks/hermes-afterthought at 1d5e198,
+ * Copyright (c) 2026 MrNutellaKeks, MIT (legal/licenses/hermes-afterthought-MIT.txt).
+ */
 /**
  * Proactive nudges, adapted from n8n-io/nod (Apache-2.0): an agent may only nudge about one
  * concrete open matter, after preparing it, when its evidence is fresh, after quiet hours, and
@@ -22,6 +27,23 @@ const MAX_TITLE = 160;
 export const MUTE_MS = 14 * 24 * 60 * 60_000;
 /** Short, so a computer that slept or changed its clock still sends soon after quiet hours. */
 const HELD_CHECK_MS = 60_000;
+/** The person is chatting while their last message is younger than this. */
+export const CHATTING_MS = 10 * 60_000;
+/** Chatting never holds a message longer than this. */
+export const MAX_CHAT_HOLD_MS = 3 * 60 * 60_000;
+/** A nudge nobody answered for this long counts as ignored. */
+export const IGNORED_AFTER_MS = 24 * 60 * 60_000;
+/** This many ignored in a row slow a chat's background looks down. */
+export const IGNORED_IN_A_ROW = 5;
+const SHOWN_REACTIONS = 10;
+
+/** What the person can be recorded as saying about a nudge. */
+export const NUDGE_REACTIONS = ["used", "known", "outdated", "no"] as const;
+export type NudgeReaction = (typeof NUDGE_REACTIONS)[number];
+export interface ReactedNudge {
+  title: string;
+  reaction: NudgeReaction | "ignored" | "answered";
+}
 
 const MatterSchema = z.object({
   id: z.string().uuid(),
@@ -36,6 +58,10 @@ const MatterSchema = z.object({
   lastNudgedAt: z.string().datetime().optional(),
   lastNudgedFingerprint: z.string().optional(),
   heldUntil: z.string().datetime().optional(),
+  /** Since when chatting has held it. */
+  chatHeldSince: z.string().datetime().optional(),
+  /** What happened to the latest shown nudge. */
+  reaction: z.enum([...NUDGE_REACTIONS, "ignored"]).optional(),
   /** Set by the person. Until then this matter's title and evidence key stay quiet. */
   mutedUntil: z.string().datetime().optional(),
   /** Absent on matters held before the host sent them itself; those stay unsent. */
@@ -69,6 +95,14 @@ export interface ProactiveNudgePorts {
   chatGone?(agentId: string): Promise<boolean>;
   warn?(error: unknown, message: string): void;
   heldCheckMs?: number;
+}
+
+/** What happened to a shown nudge, or null while it is too early to say. */
+function reactionTo(matter: ProactiveMatter, now: number): ReactedNudge["reaction"] | null {
+  if (matter.reaction) return matter.reaction;
+  if (matter.state === "answered") return "answered";
+  const age = now - Date.parse(matter.lastNudgedAt!);
+  return matter.state === "open" && age > IGNORED_AFTER_MS ? "ignored" : null;
 }
 
 function fingerprintOf(evidenceKey: string, evidenceSummary: string, preparation: string): string {
@@ -127,6 +161,8 @@ export class ProactiveNudges {
   private turns: Promise<unknown> = Promise.resolve();
   private timer: ReturnType<typeof setTimeout> | null = null;
   private sending = false;
+  /** In memory only: after a restart nobody counts as chatting until they write. */
+  private personSpokeAt = Number.NEGATIVE_INFINITY;
 
   constructor(private readonly ports: ProactiveNudgePorts) {
     this.directory = path.join(ports.home, "proactive-nudges");
@@ -170,12 +206,31 @@ export class ProactiveNudges {
     );
   }
 
-  private holdUntil(urgent: boolean | undefined, now: Date): string | null {
-    const quiet = urgent ? null : (this.ports.quietHours?.() ?? null);
-    return quiet && isQuietHoursAt(quiet, now) ? endOfQuietHours(quiet, now).toISOString() : null;
+  /** True while the person is writing in any chat. */
+  personChatting(): boolean {
+    return this.now().getTime() - this.personSpokeAt < CHATTING_MS;
   }
 
-  /** Sends held nudges once their quiet hours end, including ones saved before a restart. */
+  /** When an unprompted message may be shown, if not now. Urgent ones are never held. */
+  private holdFor(
+    urgent: boolean | undefined,
+    now: Date,
+    chatHeldSince?: string,
+  ): { heldUntil: string; chatHeldSince?: string } | null {
+    if (urgent) return null;
+    const quiet = this.ports.quietHours?.() ?? null;
+    if (quiet && isQuietHoursAt(quiet, now)) {
+      return { heldUntil: endOfQuietHours(quiet, now).toISOString() };
+    }
+    if (!this.personChatting()) return null;
+    const since = chatHeldSince ?? now.toISOString();
+    const latest = Date.parse(since) + MAX_CHAT_HOLD_MS;
+    if (now.getTime() >= latest) return null;
+    const until = Math.min(this.personSpokeAt + CHATTING_MS, latest);
+    return { heldUntil: new Date(until).toISOString(), chatHeldSince: since };
+  }
+
+  /** Sends held nudges once they may be shown, including ones saved before a restart. */
   async start(): Promise<void> {
     await this.loaded;
     this.sending = true;
@@ -219,10 +274,10 @@ export class ProactiveNudges {
       for (const matter of this.pendingHeld()) {
         const now = this.now();
         if (Date.parse(matter.heldUntil!) > now.getTime()) continue;
-        // Quiet hours may have been moved or lengthened since it was held.
-        const heldUntil = this.holdUntil(false, now);
-        if (heldUntil) {
-          this.upsert({ ...matter, heldUntil });
+        // Quiet hours may have moved since it was held, or the person may be chatting now.
+        const hold = this.holdFor(false, now, matter.chatHeldSince);
+        if (hold) {
+          this.upsert({ ...matter, ...hold });
           await this.save();
           continue;
         }
@@ -230,7 +285,7 @@ export class ProactiveNudges {
         const outcome = await this.deliver(
           matter,
           now,
-          `Held during quiet hours; last checked ${checked}.`,
+          `Held ${matter.chatHeldSince ? "while you were chatting" : "during quiet hours"}; last checked ${checked}.`,
         );
         if (outcome.status === "failed" && (await this.ports.chatGone?.(matter.agentId))) {
           this.upsert({ ...matter, state: "dismissed", updatedAt: now.toISOString() });
@@ -274,7 +329,8 @@ export class ProactiveNudges {
     if (muted) return { status: "dismissed", matterId: muted.id };
     const handled = alreadyHandled(existing, fingerprint);
     if (handled) return handled;
-    const heldUntil = this.holdUntil(input.urgent, now);
+    const hold = this.holdFor(input.urgent, now, existing?.chatHeldSince);
+    const heldUntil = hold?.heldUntil;
     // The schema drops an unset heldUntil; earlier "last shown" fields carry over.
     const record: ProactiveMatter = MatterSchema.parse({
       ...existing,
@@ -288,7 +344,8 @@ export class ProactiveNudges {
       fingerprint,
       state: "open",
       mutedUntil: undefined,
-      heldUntil: heldUntil ?? undefined,
+      heldUntil,
+      chatHeldSince: hold?.chatHeldSince,
       sendWhenDue: heldUntil ? true : undefined,
       // A held nudge has not been shown, so a reply cannot answer it.
       lastNudgedAt: heldUntil ? undefined : existing?.lastNudgedAt,
@@ -317,6 +374,8 @@ export class ProactiveNudges {
     this.upsert({
       ...record,
       heldUntil: undefined,
+      chatHeldSince: undefined,
+      reaction: undefined,
       sendWhenDue: undefined,
       lastNudgedAt: now.toISOString(),
       lastNudgedFingerprint: record.fingerprint,
@@ -329,15 +388,70 @@ export class ProactiveNudges {
   /** Any real message from the person answers nudges that were actually shown to them. */
   async personSpoke(agentId: string, text: string): Promise<void> {
     if (!text.trim()) return;
+    this.personSpokeAt = this.now().getTime();
     await this.loaded;
     let changed = false;
     for (const matter of this.matters) {
       if (matter.agentId !== agentId || matter.state !== "open" || !matter.lastNudgedAt) continue;
+      // Answering days later is not a reaction; a recorded one still replaces this.
+      if (this.now().getTime() - Date.parse(matter.lastNudgedAt) > IGNORED_AFTER_MS) {
+        matter.reaction ??= "ignored";
+      }
       matter.state = "answered";
       matter.updatedAt = this.now().toISOString();
       changed = true;
     }
     if (changed) await this.save();
+  }
+
+  /**
+   * Records the person's reaction to a shown nudge of this chat: the one with this title, or the
+   * latest. False when there is none.
+   */
+  async react(agentId: string, reaction: NudgeReaction, title?: string): Promise<boolean> {
+    await this.loaded;
+    return this.exclusive(async () => {
+      const wanted = title?.trim().toLowerCase();
+      const matter = this.shown(agentId).find(
+        (entry) => !wanted || entry.title.toLowerCase() === wanted,
+      );
+      if (!matter) return false;
+      this.upsert({
+        ...matter,
+        reaction,
+        state: matter.state === "open" ? "answered" : matter.state,
+        updatedAt: this.now().toISOString(),
+      });
+      await this.save();
+      return true;
+    });
+  }
+
+  /** What happened to this chat's recent nudges, newest first. */
+  async reactions(agentId: string): Promise<ReactedNudge[]> {
+    await this.loaded;
+    const now = this.now().getTime();
+    return this.shown(agentId)
+      .flatMap((matter) => {
+        const reaction = reactionTo(matter, now);
+        return reaction ? [{ title: matter.title, reaction }] : [];
+      })
+      .slice(0, SHOWN_REACTIONS);
+  }
+
+  /** True after several ignored in a row; any other reaction ends it. */
+  async ignoring(agentId: string): Promise<boolean> {
+    const recent = (await this.reactions(agentId)).slice(0, IGNORED_IN_A_ROW);
+    return (
+      recent.length === IGNORED_IN_A_ROW && recent.every((entry) => entry.reaction === "ignored")
+    );
+  }
+
+  /** Matters that were shown in this chat, latest first. */
+  private shown(agentId: string): ProactiveMatter[] {
+    return this.matters
+      .filter((matter) => matter.agentId === agentId && matter.lastNudgedAt)
+      .toSorted((a, b) => Date.parse(b.lastNudgedAt!) - Date.parse(a.lastNudgedAt!));
   }
 
   async list(agentId?: string): Promise<ProactiveMatter[]> {
@@ -359,6 +473,7 @@ export class ProactiveNudges {
       this.upsert({
         ...matter,
         state: "dismissed",
+        reaction: "no",
         heldUntil: undefined,
         sendWhenDue: undefined,
         mutedUntil: new Date(now.getTime() + MUTE_MS).toISOString(),
@@ -402,6 +517,7 @@ export class ProactiveNudges {
         fingerprint: fingerprintOf(sourceId, title, ""),
         state: "open",
         lastNudgedAt: now.toISOString(),
+        reaction: undefined,
         createdAt: existing?.createdAt ?? now.toISOString(),
         updatedAt: now.toISOString(),
       });

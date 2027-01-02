@@ -29,6 +29,14 @@ Prepared reminders and check-ins for one concrete open matter, adapted from
   restart, once, with a note of when the evidence was last checked. It does not load or prompt the
   agent. A nudge for an archived or deleted chat is dropped. Matters held by an older version are
   not sent.
+- **Not while chatting:** a non-urgent nudge is held while the person wrote in any chat in the
+  last 10 minutes, for at most 3 hours, and is then sent the same way. Approval requests are not
+  nudges and are never held.
+- **Reactions:** `record_nudge_reaction` stores `used`, `known`, `outdated` or `no` on the
+  matter's latest nudge; "Don't bring this up again" stores `no`. A shown nudge with no answer for
+  24 hours counts as ignored. Background looks are told the Bot's last 10, and after 5 ignored in a
+  row that Bot looks at most once a day until the person reacts. Nudges themselves are not limited.
+- Both are adapted from hermes-afterthought (MIT, `legal/licenses/hermes-afterthought-MIT.txt`).
 - The quiet-hours range is read at call time from the push token store's active subscriber
   preferences, so changing them in Notifications applies to nudges without a restart.
 
