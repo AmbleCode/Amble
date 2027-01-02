@@ -353,6 +353,7 @@ export const SOURCES = [
   "This part is not in the new layout yet.",
   "Bot limit reached. Delete a bot before adding another.",
   "Connect a computer that keeps Bots to see them here.",
+  "To see Bots over a password connection, update {{computer}} or pair this device with it.",
   "{{computer}} is offline. These are the last-known Bots. Reconnect to update the list.",
   "{{count}} need you",
   "New project",

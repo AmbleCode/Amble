@@ -247,3 +247,30 @@ test("a change in flight disables the pause and resume button", async () => {
   await expect.element(toggle).toHaveTextContent("Pause Bots");
   expect(request.mock.calls.filter(([, query]) => query.action === "set_paused")).toHaveLength(1);
 });
+
+test("a computer that withholds Bots from a password connection says how to get them", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const model = createBotsRuntimeModel({
+    newId: () => "id",
+    storage: { load: async () => null, save: async () => {} },
+    request: vi.fn(),
+  });
+  await model.load();
+  model.setHosts([
+    { hostId: "lan", name: "Studio Mac", online: true, supported: false, needsPairing: true },
+  ]);
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  onTestFinished(async () => {
+    await act(async () => root.unmount());
+    container.remove();
+    model.dispose();
+  });
+  await act(async () => root.render(<BotsRuntimeControls model={model} />));
+  await expect
+    .element(
+      page.getByText("Update this computer or pair this device to pause Bots", { exact: true }),
+    )
+    .toBeVisible();
+});

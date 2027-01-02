@@ -1059,6 +1059,8 @@ export interface SessionOptions {
   previewInactivityRoute?: (source: object) => "local" | "relay" | "unknown";
   /** App-Only (viewer) session: desktop viewing is limited to the viewer grant. */
   viewerDesktop?: true;
+  /** Admitted by the daemon password, which gets Bots but no other paired-record right. */
+  passwordLogin?: true;
   /** Limited device (ADR-0426): what the owner currently lets it do. */
   deviceToggles?: () => ReadonlySet<DeviceToggle> | null;
   getClientPreviewDiagnostics?: () => ClientPreviewDiagnosticRecord[];
@@ -2359,6 +2361,7 @@ export class Session {
   private readonly remoteAccessTime: SessionOptions["remoteAccessTime"];
   /** Viewer signal sinks bound per stream session this client opened. */
   private readonly viewerDesktop: boolean;
+  private readonly passwordLogin: boolean;
   /** Retired Developer access policy; never set in this build, so it never grants authority. */
   private readonly developerPolicy: unknown = undefined;
   private readonly storeSubmissionSession: StoreSubmissionSession;
@@ -2822,6 +2825,7 @@ export class Session {
     this.remoteViewingRoute = options.remoteViewingRoute;
     this.remoteAccessTime = options.remoteAccessTime;
     this.viewerDesktop = options.viewerDesktop === true;
+    this.passwordLogin = options.passwordLogin === true;
     this.wholeDesktop = this.createWholeDesktopSession(options.wholeDesktop);
     this.appIdle = options.appIdle;
     this.principalId = options.principalId;
@@ -3319,8 +3323,7 @@ export class Session {
     this.botSession = createBotsSessionHandler({
       services: this.botCapabilities,
       supports: (feature) => this.supports(CLIENT_CAPS[feature]),
-      ownerAllowed: () =>
-        (!this.isRemote || !!this.principalId) && this.allowsOwnerAccountTransfer(),
+      ownerAllowed: () => (!this.isRemote || !!this.principalId) && this.allowsBots(),
       callerId: () => this.principalId ?? "local-owner",
       remoteDevice: () =>
         options.botTakeoverClient?.(this.delivery.currentSource)?.remote ?? this.isRemote,
@@ -3334,7 +3337,7 @@ export class Session {
         const current = () =>
           !this.isCleanedUp &&
           !this.viewerDesktop &&
-          this.allowsOwnerAccountTransfer() &&
+          this.allowsBots() &&
           (!this.isRemote || !!this.principalId);
         if (!current()) return null;
         return {
@@ -6578,8 +6581,22 @@ export class Session {
   }
 
   public allowsBotPages(): boolean {
+    return !!this.botPages && (!this.isRemote || !!this.principalId) && this.allowsBots();
+  }
+
+  /**
+   * Bots only (ADR-0432, owner 2027-01-01): a password login has no paired record to re-read, so it
+   * is admitted here and nowhere else that `allowsOwnerAccountTransfer` guards.
+   */
+  private allowsBots(): boolean {
+    if (this.allowsOwnerAccountTransfer()) return true;
     return (
-      !!this.botPages && (!this.isRemote || !!this.principalId) && this.allowsOwnerAccountTransfer()
+      this.passwordLogin &&
+      !this.isCleanedUp &&
+      !this.developerPolicy &&
+      !this.viewerDesktop &&
+      isLocalOwnerPrincipalId(this.principalId) &&
+      this.authorization.allowsPermission("daemon.manage")
     );
   }
 

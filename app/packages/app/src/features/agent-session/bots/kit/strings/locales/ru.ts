@@ -386,6 +386,8 @@ export const ru: Readonly<Record<Source, string>> = {
     "Достигнут предел числа ботов. Удалите бота, прежде чем добавлять нового.",
   "{{computer}} is offline. These are the last-known Bots. Reconnect to update the list.":
     "{{computer}} не в сети. Это последний известный список ботов. Подключитесь снова, чтобы обновить его.",
+  "To see Bots over a password connection, update {{computer}} or pair this device with it.":
+    "Чтобы видеть Bots при подключении по паролю, обновите {{computer}} или выполните сопряжение этого устройства с ним.",
   "Connect a computer that keeps Bots to see them here.":
     "Подключите компьютер, на котором хранятся боты, чтобы увидеть их здесь.",
   "{{count}} need you": "Требуют вашего внимания: {{count}}",

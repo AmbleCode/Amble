@@ -383,6 +383,8 @@ export const ptBR: Readonly<Record<Source, string>> = {
     "Limite de Bots atingido. Exclua um Bot antes de adicionar outro.",
   "{{computer}} is offline. These are the last-known Bots. Reconnect to update the list.":
     "{{computer}} está offline. Estes são os últimos Bots conhecidos. Reconecte para atualizar a lista.",
+  "To see Bots over a password connection, update {{computer}} or pair this device with it.":
+    "Para ver os Bots em uma conexão por senha, atualize {{computer}} ou pareie este dispositivo.",
   "Connect a computer that keeps Bots to see them here.":
     "Conecte um computador que guarde Bots para vê-los aqui.",
   "{{count}} need you": "{{count}} precisam de você",

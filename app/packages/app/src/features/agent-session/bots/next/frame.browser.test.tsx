@@ -10,7 +10,7 @@ import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { darkTheme, lightTheme, type Theme } from "@/styles/theme";
 import { router, sharedNavigation } from "../kit/compat/expo-router";
@@ -18,7 +18,12 @@ import { SharedScreenTheme } from "../kit/compat/uniwind";
 import { setBotsLocale, type BotsLocale } from "../kit/strings";
 import { botsColor } from "../kit/tokens";
 import { emptyDotsData, type DotsData } from "../model";
-import { useHostRuntimeConnectionStatuses, useHosts } from "@/runtime/host-runtime";
+import {
+  getHostRuntimeStore,
+  useHostRuntimeConnectionStatuses,
+  useHosts,
+} from "@/runtime/host-runtime";
+import { useSessionStore } from "@/stores/session-store";
 import { BotsFrame } from "./frame";
 import { BotsSafeArea } from "./safe-area";
 
@@ -26,7 +31,7 @@ vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/mod
 
 const appearance = vi.hoisted(() => ({ mode: "light" as "light" | "dark" }));
 const rosterHosts = vi.hoisted(() => ({
-  hosts: [] as Array<{ serverId: string; label: string }>,
+  hosts: [] as Array<{ serverId: string; label: string; connections?: object[] }>,
   statuses: new Map<string, string>(),
 }));
 
@@ -529,6 +534,47 @@ describe("the new Bots layout", () => {
       .element(page.getByText("Connect a computer that keeps Bots to see them here."))
       .toBeVisible();
     expect(page.getByText(/These are the last-known Bots/).query()).toBeNull();
+  });
+
+  it("says to pair when a password connection is not given Bots", async () => {
+    const sessions = useSessionStore.getState().sessions;
+    onTestFinished(() => useSessionStore.setState({ sessions }));
+    rosterHosts.hosts = [
+      {
+        serverId: "studio",
+        label: "Studio Mac",
+        connections: [
+          { id: "lan", type: "directTcp", endpoint: "192.0.2.10:6767", password: "typed" },
+        ],
+      },
+    ];
+    rosterHosts.statuses.set("studio", "online");
+    const snapshot = vi.spyOn(getHostRuntimeStore(), "getSnapshot");
+    onTestFinished(() => snapshot.mockRestore());
+    snapshot.mockReturnValue({
+      connectionStatus: "online",
+      activeConnectionId: "lan",
+    } as never);
+    useSessionStore.setState({
+      sessions: {
+        studio: {
+          agents: new Map(),
+          pendingPermissions: new Map(),
+          serverInfo: { permissions: ["daemon.manage"], features: { botSync: false } },
+        },
+      },
+    } as never);
+    await mount({}, 390);
+    await expect
+      .element(
+        page.getByText(
+          "To see Bots over a password connection, update Studio Mac or pair this device with it.",
+        ),
+      )
+      .toBeVisible();
+    expect(
+      page.getByText("Connect a computer that keeps Bots to see them here.").query(),
+    ).toBeNull();
   });
 
   it("a Bot's chat opens its panel here", async () => {

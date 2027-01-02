@@ -379,6 +379,8 @@ export const ko: Readonly<Record<Source, string>> = {
     "Bot 한도에 도달했습니다. 다른 Bot을 추가하기 전에 하나를 삭제하세요.",
   "{{computer}} is offline. These are the last-known Bots. Reconnect to update the list.":
     "{{computer}}이(가) 오프라인입니다. 마지막으로 확인된 Bot 목록입니다. 다시 연결하면 목록이 업데이트됩니다.",
+  "To see Bots over a password connection, update {{computer}} or pair this device with it.":
+    "비밀번호 연결에서 Bot을 보려면 {{computer}}를 업데이트하거나 이 기기를 페어링하세요.",
   "Connect a computer that keeps Bots to see them here.":
     "Bot을 보관하는 컴퓨터에 연결하면 여기에 표시됩니다.",
   "{{count}} need you": "{{count}}건이 응답을 기다림",

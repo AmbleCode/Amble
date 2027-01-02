@@ -389,6 +389,8 @@ export const fr: Readonly<Record<Source, string>> = {
     "Limite de Bots atteinte. Supprimez un Bot avant d'en ajouter un autre.",
   "{{computer}} is offline. These are the last-known Bots. Reconnect to update the list.":
     "{{computer}} est hors ligne. Voici les derniers Bots connus. Reconnectez-vous pour actualiser la liste.",
+  "To see Bots over a password connection, update {{computer}} or pair this device with it.":
+    "Pour voir les Bots avec une connexion par mot de passe, mettez {{computer}} à jour ou associez-y cet appareil.",
   "Connect a computer that keeps Bots to see them here.":
     "Connectez un ordinateur qui conserve des Bots pour les voir ici.",
   "{{count}} need you": "{{count}} ont besoin de vous",

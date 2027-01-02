@@ -370,6 +370,8 @@ export const zhCN: Readonly<Record<Source, string>> = {
     "已达到 Bot 数量上限。请先删除一个 Bot 再添加。",
   "{{computer}} is offline. These are the last-known Bots. Reconnect to update the list.":
     "{{computer}} 已离线。这里显示的是上次记录的 Bot。重新连接以更新列表。",
+  "To see Bots over a password connection, update {{computer}} or pair this device with it.":
+    "要通过密码连接查看 Bot，请更新 {{computer}} 或将此设备与它配对。",
   "Connect a computer that keeps Bots to see them here.": "连接保存 Bot 的电脑后即可在这里查看。",
   "{{count}} need you": "{{count}} 项需要你处理",
   "New project": "新建项目",

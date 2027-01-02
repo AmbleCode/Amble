@@ -886,6 +886,7 @@ interface SocketSessionOptions {
   hubRelationships?: HubRelationshipManagement;
   isRemote?: boolean;
   viewerDesktop?: true;
+  passwordLogin?: true;
   listConnectedClients?: SessionOptions["listConnectedClients"];
   observeConnectedClients?: SessionOptions["observeConnectedClients"];
   getSessionIdForTunnel?: () => string | undefined;
@@ -3364,6 +3365,7 @@ export class VoiceAssistantWebSocketServer {
       clientCapabilities,
       permissions: admission.permissions,
       isRemote: this.isRemoteAdmission(ws, admission),
+      ...(isPasswordLogin(admission) ? { passwordLogin: true as const } : {}),
       ...(admission.viewerDesktop ? { viewerDesktop: true as const } : {}),
       ...(admission.deviceToggles ? { deviceToggles: admission.deviceToggles } : {}),
       sourceId:
@@ -3477,6 +3479,7 @@ export class VoiceAssistantWebSocketServer {
     return {
       isRemote: this.isRemoteAdmission(ws, admission),
       viewerDesktop: admission.viewerDesktop === true,
+      passwordLogin: isPasswordLogin(admission),
     };
   }
 
@@ -3615,6 +3618,7 @@ export class VoiceAssistantWebSocketServer {
       streamEngineRegistry: this.streamEngineRegistry,
       previewRtc: this.previewRtc,
       viewerDesktop: options.viewerDesktop,
+      passwordLogin: options.passwordLogin,
       onGitToolsReadinessChanged: () => this.broadcastCapabilitiesUpdate(),
       gitToolsQualification: this.gitToolsQualification,
       trustedGitReplayRuntime: gitReplayRuntime
@@ -6612,6 +6616,12 @@ function applySessionPermissionCeiling(
 interface SessionStanding {
   isRemote: boolean;
   viewerDesktop: boolean;
+  passwordLogin: boolean;
+}
+
+/** Admitted by the daemon password, over a direct connection or the relay alike. */
+function isPasswordLogin(admission: SessionAdmission): boolean {
+  return admission.authMethod === "password" || admission.authMethod === "header_bearer";
 }
 
 function sessionConnectionKey(
@@ -6624,7 +6634,7 @@ function sessionConnectionKey(
     authMethod === "local_credential" || authMethod === "hub" || authMethod === "paired"
       ? authMethod
       : "remote";
-  return JSON.stringify([principalId, scope, clientId, standing.isRemote, standing.viewerDesktop]);
+  return JSON.stringify([principalId, scope, clientId, ...Object.values(standing)]);
 }
 
 function toConnectionLogFields(identity: WebSocketConnectionIdentity): Record<string, string> {

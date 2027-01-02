@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { hostDisplayName } from "@/hosts/host-display-name";
 import { useHostFeatureMap } from "@/runtime/host-features";
 import { useHostRuntimeConnectionStatuses, useHosts } from "@/runtime/host-runtime";
+import { useBotsWithheldHosts } from "../bots-withheld";
 import { resolveDotComputerServerId } from "../computer/resolve-computer";
 import { Notice } from "../kit/components";
 import { useBotsStrings } from "../kit/strings";
@@ -14,6 +15,7 @@ export function BotsRosterConnectionNotice({ data }: { data: DotsData }) {
   const ids = useMemo(() => hosts.map((host) => host.serverId), [hosts]);
   const connections = useHostRuntimeConnectionStatuses(ids);
   const keepsBots = useHostFeatureMap(ids, "botSync");
+  const withheld = useBotsWithheldHosts();
   const savedComputers = new Set(
     data.dots.map(
       (dot) =>
@@ -29,6 +31,18 @@ export function BotsRosterConnectionNotice({ data }: { data: DotsData }) {
         );
       })
     : [];
+  const unpaired = hosts.find((host) => withheld.has(host.serverId));
+  if (!offline.length && unpaired) {
+    return (
+      <Notice
+        tone="warning"
+        message={t(
+          "To see Bots over a password connection, update {{computer}} or pair this device with it.",
+          { computer: hostDisplayName(unpaired) },
+        )}
+      />
+    );
+  }
   return offline.length ? (
     <>
       {offline.map((host) => (

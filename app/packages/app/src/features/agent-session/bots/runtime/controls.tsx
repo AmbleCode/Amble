@@ -26,6 +26,7 @@ function persistedState(host: BotsRuntimeHostState): "Paused" | "Running" | null
 
 function hostStatus(host: BotsRuntimeHostState): string {
   if (!host.online) return "Offline · change not confirmed";
+  if (host.needsPairing) return "Update this computer or pair this device to pause Bots";
   if (!host.supported) return "Update this computer for Bots pause support";
   if (host.status === "loading") return "Checking…";
   const state = persistedState(host);
