@@ -175,6 +175,25 @@ export const ja: Readonly<Record<Source, string>> = {
   "Turn on Active to run it.": "実行するには「有効」をオンにしてください。",
   "Run history": "実行履歴",
   "No runs yet.": "実行履歴はまだありません。",
+  "Not in chat": "チャットにありません",
+  "Send to chat": "チャットに送る",
+  "The notice did not reach the chat.": "通知はチャットに届きませんでした。",
+  Notified: "通知しました",
+  "Not notified": "通知していません",
+  "Notification failed": "通知に失敗しました",
+  "May not have notified": "通知されていない可能性があります",
+  "Notifying…": "通知中…",
+  "Notifications off": "通知はオフです",
+  "No paired device": "ペアリングした端末がありません",
+  "Nothing to report": "報告することはありません",
+  "Chat on screen": "チャットを画面に表示中",
+  "Device settings": "端末の設定",
+  "Host unreachable": "ホストに接続できません",
+  "Timed out": "タイムアウトしました",
+  "Too many notifications waiting": "待機中の通知が多すぎます",
+  "Host stopped": "ホストが停止しました",
+  "Push service refused": "プッシュサービスが拒否しました",
+  "Could not send": "送信できませんでした",
   "Delete routine": "ルーティンを削除",
   "Delete this routine?": "このルーティンを削除しますか？",
   "It stops running and its history is removed.": "実行が止まり、履歴も削除されます。",
@@ -573,8 +592,6 @@ export const ja: Readonly<Record<Source, string>> = {
   "Nothing needs you right now": "今、対応が必要なものはありません",
   "Could not change {{name}}'s schedule. Nothing changed.":
     "{{name}} の予定を変更できませんでした。何も変更されていません。",
-  "Your bots will appear here.": "Bot はここに表示されます。",
-  "Create a bot to start.": "Bot を作成して始めましょう。",
   "Draft: {{text}}": "下書き：{{text}}",
   "Start a conversation": "会話を始める",
   "Open bot: {{name}}. {{status}}": "Bot を開く：{{name}}。{{status}}",
@@ -706,4 +723,86 @@ export const ja: Readonly<Record<Source, string>> = {
   "Start a group with {{first}} and {{second}}?":
     "{{first}} と {{second}} のグループを作成しますか？",
   "Start group": "グループを作成",
+  "Your presets": "保存したプリセット",
+  "Delete preset {{name}}": "プリセット{{name}}を削除",
+  "General Assistant": "汎用アシスタント",
+  "Inbox Triage": "受信トレイの仕分け",
+  "Community Monitor": "コミュニティの監視",
+  Operations: "運営",
+  "Answers questions, drafts text and takes on what you hand it.":
+    "質問に答え、文章を下書きし、任せた仕事を引き受けます。",
+  "Sorts your mail, flags what needs you and drafts replies for you to check.":
+    "メールを整理し、対応が必要なものを示し、確認用の返信を下書きします。",
+  "Reads your community channels and reports what matters.":
+    "コミュニティのチャンネルを読み、重要なことを報告します。",
+  "Keeps calendars, tasks and follow-ups moving before things slip.":
+    "抜け落ちる前に、予定・タスク・フォローアップを進めます。",
+  "Nothing to start. Give it files or apps as the work needs them.":
+    "始めるのに準備は不要です。必要に応じてファイルやアプリを渡してください。",
+  "Give it your mail.": "メールを渡してください。",
+  "Give it the channels or forums to watch.": "監視するチャンネルやフォーラムを指定してください。",
+  "Give it your calendar and task list.": "カレンダーとタスク一覧を渡してください。",
+  "Draft a reply to this message.": "このメッセージへの返信を下書きして。",
+  "Help me think this through.": "これを一緒に考えて。",
+  "What needs a reply today?": "今日返信が必要なものは？",
+  "Summarize my unread mail.": "未読メールを要約して。",
+  "What did I miss since yesterday?": "昨日から見逃したことは？",
+  "Which questions are still unanswered?": "まだ回答のない質問は？",
+  "What is overdue?": "期限を過ぎているものは？",
+  "What do I owe people this week?": "今週、人に返すべきことは？",
+  "Meeting Recap": "会議のまとめ",
+  "Turns meeting notes into what was agreed, who owns each task and what is still open.":
+    "会議メモを、決まったこと、各タスクの担当者、未解決の点に整理します。",
+  "Give it the notes or transcript, or the page or thread that holds them.":
+    "メモや文字起こし、またはそれが載っているページやスレッドを渡してください。",
+  "Recap this meeting.": "この会議をまとめて。",
+  "What did we agree, and who owns it?": "何が決まって、誰が担当する？",
+  "Design Critic": "デザインレビュー",
+  "Finds where people might get stuck on a screen and checks whether the next design fixes it.":
+    "画面でユーザーがつまずきそうな箇所を見つけ、次の案で直ったかを確認します。",
+  "Give it a screenshot, a design file or a description, and what people should be able to do.":
+    "スクリーンショット、デザインファイル、または説明と、ユーザーにできてほしいことを伝えてください。",
+  "Where would someone get stuck on this screen?": "この画面で人がつまずくのはどこ？",
+  "Did this version fix the problems?": "この版で問題は直った？",
+  "Product QA": "製品QA",
+  "Walks through a task on your test site and shows where it breaks, with steps to repeat it.":
+    "テストサイトで操作を順にたどり、壊れる箇所を再現手順つきで示します。",
+  "Give it a test site link and a browser. Use a test account, never a real one.":
+    "テストサイトのリンクとブラウザーを渡してください。本物ではなくテスト用アカウントを使ってください。",
+  "Try signing up on the test site and tell me what breaks.":
+    "テストサイトで登録を試して、壊れる所を教えて。",
+  "Run the saved checkout again and compare.": "保存した購入手順をもう一度実行して比べて。",
+  "Pull Request Watch": "プルリクエストの見守り",
+  "Finds the pull requests that need you and explains why a check failed.":
+    "あなたの対応が必要なプルリクエストを見つけ、チェックが失敗した理由を説明します。",
+  "Give it a repository: connect GitHub, or point it at the folder or a link.":
+    "リポジトリを指定してください。GitHubを接続するか、フォルダーかリンクを示します。",
+  "Which pull requests need me today?": "今日、対応が必要なプルリクエストは？",
+  "Why did the check fail on this one?": "これのチェックが失敗したのはなぜ？",
+  "Daily Newspaper": "デイリー新聞",
+  "A short, sourced edition of the news you care about.":
+    "関心のあるニュースを、出典つきの短い紙面にします。",
+  "Tell it your topics. Web access helps.":
+    "関心のある話題を伝えてください。ウェブにアクセスできると役立ちます。",
+  "Make today's edition.": "今日の版を作って。",
+  "More local news, please.": "地元のニュースをもっと増やして。",
+  "Decision Coach": "意思決定コーチ",
+  "Helps you weigh a choice and try a small experiment before you commit.":
+    "選択肢を比べ、決める前に小さな実験をする手助けをします。",
+  "Tell it the choice you face.": "迷っている選択を伝えてください。",
+  "Help me decide between these two options.": "この2つの案のどちらにするか手伝って。",
+  "What could I try before committing?": "決める前に何を試せる？",
+  "Study Coach": "学習コーチ",
+  "Teaches one idea at a time, with practice at your pace.":
+    "一度に一つずつ、自分のペースの練習を交えて教えます。",
+  "Tell it what you want to learn.": "学びたいことを伝えてください。",
+  "Quiz me on this topic.": "このテーマでクイズを出して。",
+  "Show me an example first.": "まず例を見せて。",
+  "Refund Tracker": "返金トラッカー",
+  "Tracks returns and refunds, their deadlines and the next follow-up.":
+    "返品と返金、その期限、次の問い合わせを管理します。",
+  "Tell it about the purchase. Cover payment details and addresses on anything you share.":
+    "購入内容を伝えてください。共有するものでは支払い情報と住所を隠してください。",
+  "Where does my return stand?": "返品はどうなっている？",
+  "Draft a follow-up about my refund.": "返金についての問い合わせ文を下書きして。",
 };

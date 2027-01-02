@@ -30,10 +30,6 @@ export const ambleToolsResources = {
               title: "Other computers",
               hint: "Work across connected computers and send files.",
             },
-            genui: {
-              title: "Cards and charts",
-              hint: "Show interactive cards, tables and charts in chat.",
-            },
             amble: {
               title: "Other Amble tools",
               hint: "Extensions, skills, search and other Amble tools.",
@@ -72,10 +68,6 @@ export const ambleToolsResources = {
             crossHost: {
               title: "أجهزة الكمبيوتر الأخرى",
               hint: "العمل عبر أجهزة الكمبيوتر المتصلة وإرسال الملفات.",
-            },
-            genui: {
-              title: "البطاقات والرسوم البيانية",
-              hint: "عرض بطاقات وجداول ورسوم تفاعلية في المحادثة.",
             },
             amble: {
               title: "أدوات Amble الأخرى",
@@ -117,10 +109,6 @@ export const ambleToolsResources = {
               title: "Otros equipos",
               hint: "Trabaja entre equipos conectados y envía archivos.",
             },
-            genui: {
-              title: "Tarjetas y gráficos",
-              hint: "Muestra tarjetas, tablas y gráficos interactivos en el chat.",
-            },
             amble: {
               title: "Otras herramientas de Amble",
               hint: "Extensiones, habilidades, búsqueda y otras herramientas de Amble.",
@@ -160,10 +148,6 @@ export const ambleToolsResources = {
             crossHost: {
               title: "Autres ordinateurs",
               hint: "Travaillez sur des ordinateurs connectés et envoyez des fichiers.",
-            },
-            genui: {
-              title: "Cartes et graphiques",
-              hint: "Affichez des cartes, tableaux et graphiques interactifs dans la discussion.",
             },
             amble: {
               title: "Autres outils Amble",
@@ -205,10 +189,6 @@ export const ambleToolsResources = {
               title: "他のコンピューター",
               hint: "接続されたコンピューターで作業し、ファイルを送信します。",
             },
-            genui: {
-              title: "カードとグラフ",
-              hint: "チャットに対話型のカード、表、グラフを表示します。",
-            },
             amble: {
               title: "その他の Amble ツール",
               hint: "拡張機能、スキル、検索などの Amble ツール。",
@@ -247,10 +227,6 @@ export const ambleToolsResources = {
             crossHost: {
               title: "다른 컴퓨터",
               hint: "연결된 컴퓨터에서 작업하고 파일을 보냅니다.",
-            },
-            genui: {
-              title: "카드와 차트",
-              hint: "채팅에 대화형 카드, 표와 차트를 표시합니다.",
             },
             amble: {
               title: "기타 Amble 도구",
@@ -293,10 +269,6 @@ export const ambleToolsResources = {
               title: "Outros computadores",
               hint: "Trabalhe entre computadores conectados e envie arquivos.",
             },
-            genui: {
-              title: "Cartões e gráficos",
-              hint: "Mostre cartões, tabelas e gráficos interativos na conversa.",
-            },
             amble: {
               title: "Outras ferramentas do Amble",
               hint: "Extensões, habilidades, pesquisa e outras ferramentas do Amble.",
@@ -335,10 +307,6 @@ export const ambleToolsResources = {
             crossHost: {
               title: "Другие компьютеры",
               hint: "Работа на подключённых компьютерах и отправка файлов.",
-            },
-            genui: {
-              title: "Карточки и диаграммы",
-              hint: "Интерактивные карточки, таблицы и диаграммы в чате.",
             },
             amble: {
               title: "Другие инструменты Amble",
@@ -380,10 +348,6 @@ export const ambleToolsResources = {
               title: "Інші комп’ютери",
               hint: "Робота на підключених комп’ютерах і надсилання файлів.",
             },
-            genui: {
-              title: "Картки й діаграми",
-              hint: "Інтерактивні картки, таблиці й діаграми в чаті.",
-            },
             amble: {
               title: "Інші інструменти Amble",
               hint: "Розширення, навички, пошук та інші інструменти Amble.",
@@ -422,10 +386,6 @@ export const ambleToolsResources = {
             crossHost: {
               title: "其他计算机",
               hint: "在已连接的计算机上工作并发送文件。",
-            },
-            genui: {
-              title: "卡片和图表",
-              hint: "在聊天中显示交互式卡片、表格和图表。",
             },
             amble: {
               title: "其他 Amble 工具",

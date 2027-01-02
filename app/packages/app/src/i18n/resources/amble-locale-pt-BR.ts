@@ -18,12 +18,17 @@ import { elevatedInputResources } from "./elevated-input";
 import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
+import { botsPauseResources } from "./bots-pause";
+import { botsLooksResources } from "./bots-looks";
 import { botsProactivityResources } from "./bots-proactivity";
+import { botExtrasResources } from "./bot-extras";
 import { botsMorningBriefResources } from "./bots-morning-brief";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
 import { quotesResources } from "./quotes";
+import { workspaceGroupsResources } from "./workspace-groups";
+import { languageServicesResources } from "./language-services";
 import { promptSuggestionsResources } from "./prompt-suggestions";
 import { restartRecoveryResources } from "./restart-recovery";
 import { turnWorkLogResources } from "./turn-work-log";
@@ -37,18 +42,24 @@ import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
 import { botsEraseComputerResources } from "./bots-erase-computer";
+import { botsBrowserLogResources } from "./bots-browser-log";
+import { botsSignInsResources } from "./bots-sign-ins";
+import { botsMoveChatResources } from "./bots-move-chat";
 import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
+import { whenChooserResources } from "./when-chooser";
 import { botsPresetsResources } from "./bots-presets";
 import { connectionCheckResources } from "./connection-check";
+import { transcriptSearchResources } from "./transcript-search";
 import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
 import { agentDesktopPreviewResources } from "./agent-desktop-preview";
+import { agentAppPreviewResources } from "./agent-app-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
@@ -60,6 +71,7 @@ import { workspaceCleanupResources } from "./workspace-cleanup";
 import { cloudUntranslated } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
+import { welcomeInstallResources } from "./welcome-install";
 import { botsActionsResources } from "./bots-actions";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the pt-BR catalog, kept apart from the base resource
@@ -85,11 +97,16 @@ export const ptBRLocalePorted = {
   attachmentReader: attachmentReaderResources["pt-BR"],
   botsPersonMemory: botsPersonMemoryResources["pt-BR"],
   botsCheckIns: botsCheckInsResources["pt-BR"],
+  botsPause: botsPauseResources["pt-BR"],
+  botsLooks: botsLooksResources["pt-BR"],
   botsProactivity: botsProactivityResources["pt-BR"],
+  botExtras: botExtrasResources["pt-BR"],
   botsMorningBrief: botsMorningBriefResources["pt-BR"],
   botsReviewDelegate: botsReviewDelegateResources["pt-BR"],
   chatExport: chatExportResources["pt-BR"],
   quotes: quotesResources["pt-BR"],
+  workspaceGroups: workspaceGroupsResources["pt-BR"],
+  languageServices: languageServicesResources["pt-BR"],
   promptSuggestions: promptSuggestionsResources["pt-BR"],
   restartRecovery: restartRecoveryResources["pt-BR"],
   turnWorkLog: turnWorkLogResources["pt-BR"],
@@ -102,8 +119,11 @@ export const ptBRLocalePorted = {
   workOnThisComputer: workOnThisComputerResources["pt-BR"],
   botsRoomTranscript: botsRoomTranscriptResources["pt-BR"],
   botsHandoffRecovery: botsHandoffRecoveryResources["pt-BR"],
+  botsMoveChat: botsMoveChatResources["pt-BR"],
   botsMoveData: botsMoveDataResources["pt-BR"],
   botsEraseComputer: botsEraseComputerResources["pt-BR"],
+  botsBrowserLog: botsBrowserLogResources["pt-BR"],
+  botsSignIns: botsSignInsResources["pt-BR"],
   botsLiveVoice: botsLiveVoiceResources["pt-BR"],
   botsTracking: botsTrackingResources["pt-BR"],
   botCheckpoints: botsHermesResources["pt-BR"].checkpoints,
@@ -111,17 +131,21 @@ export const ptBRLocalePorted = {
   botImport: botsHermesResources["pt-BR"].import,
   scheduleRunOn: scheduleRunOnResources["pt-BR"],
   setupWalkthrough: setupWalkthroughResources["pt-BR"],
+  welcomeInstall: welcomeInstallResources["pt-BR"],
   botsActions: botsActionsResources["pt-BR"],
   publicLinks: publicLinkResources["pt-BR"],
   agUiSettings: agUiSettingsResources["pt-BR"],
   eventTriggers: eventTriggersResources["pt-BR"],
+  whenChooser: whenChooserResources["pt-BR"],
   botsPresets: botsPresetsResources["pt-BR"],
   connectionCheck: connectionCheckResources["pt-BR"],
+  transcriptSearch: transcriptSearchResources["pt-BR"],
   connectors: connectorsResources["pt-BR"],
   botsLearning: botsLearningResources["pt-BR"],
   botsTeach: botsTeachResources["pt-BR"],
   agentBrowserPreview: agentBrowserPreviewResources["pt-BR"],
   agentDesktopPreview: agentDesktopPreviewResources["pt-BR"],
+  agentAppPreview: agentAppPreviewResources["pt-BR"],
   browserAgentAccess: browserAgentAccessResources["pt-BR"],
   browserPressGuard: browserPressGuardResources["pt-BR"],
   browserPage: browserPageResources["pt-BR"],
@@ -458,7 +482,7 @@ export const ptBRLocalePorted = {
         steps: [
           "Open Bots and choose Memories & research in the footer. There is no separate Memory settings page.",
           "Find the Memory section for each computer and switch on only what you want: Agent notes, About you, Ask before saving, Review chats and Search past chats.",
-          "For Bots, open a Bot's Memories & research to read, add, edit, pin or remove its memories. A Bot's memory is separate and you approve proposals before they are saved.",
+          "For Bots, open a Bot's Memories & research to read, add, edit, pin or remove its memories. A Bot's memory is separate. With Amble permissions on, you approve its proposals before they are saved.",
           "Turn a switch off to stop that use; saved memories stay until you remove them, and turning memory on later does not capture past chats.",
         ],
         recovery:
@@ -1162,9 +1186,6 @@ export const ptBRLocalePorted = {
     endingLabel: "O Amble Cloud termina em {{date}}",
     endingHint:
       "Você mantém o acesso até lá. Depois, seus computadores na nuvem e dados são mantidos, mas criar ou iniciar um exige o Amble Cloud.",
-    botsLabel: "Bots na nuvem",
-    botsHint:
-      "Bots iniciados a partir de um chat neste computador são executados aqui enquanto ele estiver ligado. Um computador parado não executa tarefas agendadas.",
   },
   executionLocation: {
     runningOn: "Executando em {{where}}",
@@ -2266,6 +2287,9 @@ export const ptBRLocalePorted = {
     },
   },
   startup: {
+    starting: "Iniciando o servidor local…",
+    stillStarting: "Ainda iniciando. A primeira execução pode levar alguns minutos.",
+    autoContinue: "O Amble continua verificando e prossegue quando o servidor estiver pronto.",
     logs: {
       unavailable: "Nenhum log do daemon disponível.",
       loadFailed: "Não foi possível carregar logs do daemon: {{message}}",
@@ -2600,6 +2624,7 @@ export const ptBRLocalePorted = {
           ebook: "E-book",
           archive: "Arquivo compactado",
           video: "Vídeo",
+          audio: "Áudio",
         },
       },
       directoryMissing: "Diretório do workspace não encontrado.",
@@ -2727,8 +2752,6 @@ export const ptBRLocalePorted = {
       sentTitle: "Notificação de teste enviada",
       sentDescription: "O Amble entregou a notificação ao sistema operacional.",
       sendFailedTitle: "Não foi possível enviar a notificação de teste",
-      scopeHint:
-        "Escolha o que interrompe você neste dispositivo. Seus outros dispositivos mantêm as próprias configurações.",
       info: "Os alertas de uma conversa ficam silenciosos enquanto ela está visível e em foco. As permissões de notificação do sistema continuam valendo.",
       permissionsLink: "Abrir permissões",
       mode: {
@@ -2767,9 +2790,8 @@ export const ptBRLocalePorted = {
         soft: "Suave",
       },
       activeDeviceFirst: {
-        title: "Notificar primeiro o dispositivo que você está usando",
-        label: "Notificar primeiro o dispositivo que você está usando",
-        hint: "O dispositivo usado nos últimos dois minutos é notificado na hora. Os outros esperam 90 segundos e só são avisados sobre conversas não lidas. Pedidos de permissão e perguntas vão para todos os dispositivos ao mesmo tempo.",
+        title: "Atrasar alertas de conclusão e falha nos outros dispositivos",
+        hint: "Em cada computador ativado, o dispositivo que você usou nos últimos 2 minutos é avisado primeiro. Os outros esperam 90 segundos e só são avisados se a conversa continuar não lida. Pedidos de permissão e perguntas nunca são atrasados.",
       },
       delivery: {
         title: "Status de entrega",
@@ -2779,8 +2801,6 @@ export const ptBRLocalePorted = {
       },
       digest: {
         title: "Finish summaries",
-        scopeHint:
-          "Routine finished work is grouped on this device. Your other devices keep their own settings.",
         enabled: {
           label: "Group finished work",
           hint: "Combines finished-agent alerts into one summary. Permission requests, failures and terminal attention always arrive immediately.",
@@ -2938,88 +2958,6 @@ export const ptBRLocalePorted = {
       title: "Diagnósticos",
       testAudio: "Testar áudio",
       playbackFailed: "Falha na reprodução: {{message}}",
-      errorHistory: {
-        quickUnresolvedCount: "Não resolvidas ({{count}})",
-        quickAllCount: "Todos os problemas ({{count}})",
-        title: "Error history",
-        rowTitle: "Per-device error history",
-        rowHint: "Failures from pairing, builds, previews, permissions and the app itself",
-        emptyHint: "No failures recorded yet. Problems appear here with their time and code.",
-        open: "View",
-        summary: "{{count}} recorded across {{devices}} devices",
-        latest: "Most recent: {{code}} at {{time}}",
-        deviceHint: "{{device}} · {{kind}} · {{count}} entries",
-        entryMeta: "{{severity}} · {{state}} · {{time}}",
-        copied: "Error details copied",
-        copiedAll: "Error history copied",
-        copyFailed: "Could not copy error history",
-        copyAll: "Copy redacted",
-        clearDeviceLabel: "Clear",
-        clearDevice: "Clear error history for {{device}}",
-        clearAll: "Clear error history",
-        filterAll: "All",
-        filterDevice: "Device",
-        filterCode: "Code",
-        filterResolution: "Status",
-        filterDate: "Date",
-        severity: {
-          info: "Info",
-          warning: "Warning",
-          error: "Error",
-          fatal: "Fatal",
-        },
-        resolution: {
-          all: "All",
-          open: "Open",
-          retrying: "Retrying",
-          resolved: "Resolved",
-          dismissed: "Dismissed",
-          superseded: "Superseded",
-        },
-        range: {
-          all: "Any time",
-          "24h": "Last 24 hours",
-          "7d": "Last 7 days",
-          "30d": "Last 30 days",
-        },
-        action: {
-          retry: "Retry",
-          regrant: "Re-grant",
-          restart: "Restart",
-          copy: "Copy",
-          resolve: "Mark resolved",
-          dismiss: "Dismiss",
-          reopen: "Reopen",
-        },
-        followUpRetry: "Retry the action that failed.",
-        followUpRegrant: "Grant access again in Devices & Access.",
-        followUpRestart: "Restart the app or service that failed.",
-        recentTitle: "Problemas recentes",
-        recentSubtitle: "Veja e resolva problemas de conexão e acesso.",
-        quickAll: "Todos os problemas",
-        quickUnresolved: "Não resolvidos",
-        localSource:
-          "Registrado neste dispositivo. O Amble não coleta logs de outros computadores.",
-        scopedSource: "Apenas problemas dos seus apps compartilhados são exibidos.",
-        whatToDoNext: "O que fazer a seguir",
-        technicalDetails: "Detalhes técnicos",
-        techCode: "Código",
-        techLocalTime: "Hora local",
-        techReview: "Revise estes detalhes antes de compartilhá-los.",
-        copyDetails: "Copiar detalhes editados",
-        filtersToggle: "Filtros",
-        showAll: "Mostrar todos os {{count}} problemas",
-        occurrences: "{{count}} ocorrências salvas",
-        historyTitle: "Histórico de ocorrências",
-        historyHint:
-          "Ocorrências salvas, da mais recente à mais antiga. Registros antigos podem não estar mais disponíveis.",
-        moreOccurrences: "Mostrar mais ocorrências",
-        techSession: "Sessão",
-        techTransport: "Conexão",
-        howRetry: "Como tentar novamente",
-        howRegrant: "Como reconectar",
-        howRestart: "Como reiniciar",
-      },
     },
     about: {
       appVersion: "Versão do app",
@@ -3225,7 +3163,7 @@ export const ptBRLocalePorted = {
       },
       skills: {
         sectionTitle: "Skills de orquestração",
-        title: "Skills de orquestração",
+        title: "Ferramentas e instruções",
         statusFailed: "Não foi possível verificar o status das skills de orquestração.",
         updateFailed: "Não foi possível atualizar as skills de orquestração.",
         uninstallFailed: "Não foi possível desinstalar as skills de orquestração.",
@@ -3305,6 +3243,11 @@ export const ptBRLocalePorted = {
         },
       },
       agents: {
+        keepRunning: {
+          title: "Manter agentes em execução ao reiniciar",
+          info: "Agentes do Claude que estão trabalhando continuam enquanto o host reinicia ou atualiza, ou após uma falha. Parar o host os encerra. Desativado por padrão.",
+          hint: "Somente Claude. Reiniciar não os interrompe.",
+        },
         resumeOnStartup: {
           title: "Retomar agentes após reiniciar",
           info: "Reabre os agentes que estavam trabalhando quando o host parou e envia a mensagem de retomada. Aplica-se após reinicializações normais e falhas.",
@@ -3357,21 +3300,21 @@ export const ptBRLocalePorted = {
           unableToReconnectTitle: "Não foi possível reconectar",
           unableToReconnectMessage:
             "{{name}} não voltou a ficar online. Verifique se ele reiniciou.",
-          unavailableTitle: "Host indisponível",
+          unavailableTitle: "Daemon indisponível",
           unavailableMessage:
-            "Este host não está conectado. Aguarde até ele ficar online antes de reiniciar.",
+            "Este daemon não está conectado. Aguarde até ele ficar online antes de reiniciar.",
           offlineMessage:
-            "Este host está offline. O Amble reconecta automaticamente. Aguarde ele voltar a ficar online antes de reiniciar.",
+            "Este daemon está offline. O Amble reconecta automaticamente; aguarde ele voltar a ficar online antes de reiniciar.",
           requestFailedMessage:
-            "Falha ao enviar a solicitação de reinício. O Amble reconecta automaticamente. Tente novamente quando o host aparecer como online.",
-          closeTerminalsHint: "Reinicia e também fecha todos os terminais abertos neste host.",
+            "Falha ao enviar a solicitação de reinício. O Amble reconecta automaticamente; tente novamente quando o daemon aparecer como online.",
+          closeTerminalsHint: "Também fecha todos os terminais que o daemon está executando.",
           closeTerminalsConfirmMessage:
             "Isso reiniciará o daemon e fechará todos os terminais dele, encerrando os programas que rodam neles. O app vai se reconectar automaticamente.",
           dialogFailedMessage: "Não foi possível abrir o diálogo de confirmação de reinício.",
         },
         update: {
           desktopManagedHint:
-            "Este daemon é gerenciado pelo Amble Desktop. Atualize o Amble Desktop no host.",
+            "Este daemon é gerenciado pelo Amble Desktop. Atualize o Amble Desktop nesse computador.",
           hint: "Atualiza o daemon para a versão mais recente e o reinicia",
           confirmMessage:
             "Isso vai atualizar o daemon para a versão mais recente e reiniciá-lo. Agentes em execução serão interrompidos brevemente.",
@@ -3380,11 +3323,11 @@ export const ptBRLocalePorted = {
           unableToReconnectTitle: "Não foi possível reconectar",
           unableToReconnectMessage:
             "{{name}} não voltou a ficar online após a atualização. Verifique se o daemon reiniciou.",
-          unavailableTitle: "Host indisponível",
+          unavailableTitle: "Daemon indisponível",
           unavailableMessage:
-            "Este host não está conectado. Aguarde até ele ficar online antes de atualizar.",
+            "Este daemon não está conectado. Aguarde até ele ficar online antes de atualizar.",
           offlineMessage:
-            "Este host está offline. Aguarde até ele voltar a ficar online antes de atualizar.",
+            "Este daemon está offline. Aguarde até ele voltar a ficar online antes de atualizar.",
           requestFailedTitle: "Falha na atualização",
           dialogFailedMessage: "Não foi possível abrir o diálogo de confirmação da atualização.",
         },

@@ -56,7 +56,7 @@ test("connects to a streamed pinned LAN host before the full scan finishes", asy
   expect(await pending).toBe(direct);
   expect(open).toHaveBeenCalledExactlyOnceWith(
     {
-      kind: "lyre-owner-lan-v1",
+      kind: "amble-owner-lan-v1",
       ...identity,
       endpoint: { address: host.address, port: host.port },
     },

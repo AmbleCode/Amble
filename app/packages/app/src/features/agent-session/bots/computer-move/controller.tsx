@@ -12,6 +12,7 @@ import { getHostRuntimeStore, isHostRuntimeConnected, useHosts } from "@/runtime
 import { generateDraftId } from "@/stores/draft-keys";
 import { useSessionStore } from "@/stores/session-store";
 import { moveBotToComputer } from "../actions";
+import { isBotMove } from "../bot-move/model";
 import { resolveDotComputerServerId } from "../computer/resolve-computer";
 import { dotsRepository as repository } from "../device-store";
 import type { Dot, DotChat, DotsData } from "../model";
@@ -199,7 +200,9 @@ export function useChatComputerMove(input: {
   );
 
   const composing = move && shownDraftId === move.continues ? move : null;
-  const pending = data.chats.find((chat) => chat.draftId === shownDraftId && chat.continues);
+  const pending = data.chats.find(
+    (chat) => chat.draftId === shownDraftId && chat.continues && !isBotMove(chat, data.chats),
+  );
   const moving = composing ?? pending ?? null;
   const original = moving
     ? (data.chats.find((chat) => chat.draftId === moving.continues) ?? null)

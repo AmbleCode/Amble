@@ -19,6 +19,8 @@ import { useProvidersSnapshot } from "@/hooks/use-providers-snapshot";
 import { pluginDisplayName, usePluginList } from "@/plugins/plugin-list";
 import { resolveProviderLabel } from "@/utils/provider-definitions";
 import { availableClientSlashCommands, type ClientSlashCommand } from "@/client-slash-commands";
+import { useComposerPurpose } from "@/composer/purpose";
+import { withLearnCommand } from "@/features/agent-session/bots/bot-extras/learn-command";
 import type { PluginClientSlashCommand } from "@/plugins/client-slash-commands";
 import { mergeSlashCommandSources } from "@/plugins/client-slash-commands/model";
 import {
@@ -622,6 +624,7 @@ function resolveCommandsEmptyText(args: {
 
 export function useAgentAutocomplete(input: UseAgentAutocompleteInput): AgentAutocompleteResult {
   const { t } = useTranslation();
+  const composerPurpose = useComposerPurpose();
   const {
     userInput,
     cursorIndex,
@@ -767,7 +770,10 @@ export function useAgentAutocomplete(input: UseAgentAutocompleteInput): AgentAut
       buildAutocompleteOptions({
         activeFileMention,
         commandFilterQuery,
-        commands: commandsQuery.commands,
+        commands:
+          composerPurpose === "assistant"
+            ? withLearnCommand(commandsQuery.commands, t("botExtras.learnCommand"))
+            : commandsQuery.commands,
         pluginCommands: pluginClientSlashCommands,
         pluginNames,
         activeSlashCommand,
@@ -802,6 +808,7 @@ export function useAgentAutocomplete(input: UseAgentAutocompleteInput): AgentAut
     commandFilterQuery,
     commandsEmptyText,
     commandsQuery.commands,
+    composerPurpose,
     commandsQuery.error,
     commandsState,
     fileSuggestionsQuery.data,

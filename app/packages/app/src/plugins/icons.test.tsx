@@ -22,6 +22,7 @@ import {
 } from "./icons";
 import { PluginInstallationProvider } from "./installation-provider";
 import type { InstalledPlugin } from "./types";
+import { emptyPluginContributions } from "./empty-contributions";
 
 const SVG = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h16v16H4z" /></svg>';
 const SVG_ICON = { svg: SVG };
@@ -36,6 +37,7 @@ afterEach(() => {
 
 function makePlugin(serverId: string): InstalledPlugin {
   return {
+    ...emptyPluginContributions(),
     id: "icons-test",
     serverId,
     clientBundle: "",
@@ -55,28 +57,6 @@ function makePlugin(serverId: string): InstalledPlugin {
     },
     queryClient: new QueryClient(),
     cleanup: () => undefined,
-    settingsScreens: [],
-    surfaces: [],
-    sidebarViews: [],
-    sidebarItems: { header: [], footer: [] },
-    legacySidebarItems: [],
-    workspaceRowBadgeItems: [],
-    filePanels: [],
-    composerItems: [],
-    composerPillItems: [],
-    newWorkspaceItems: [],
-    workspacePanels: [],
-    actions: [],
-    keybindings: [],
-    commandCenterItems: [],
-    clientSlashCommands: [],
-    attachmentSources: [],
-    themes: [],
-    chatFooterItems: [],
-    timelineTransformers: [],
-    timelineRenderers: [],
-    notificationOpenHandlers: [],
-    changesMenuItems: [],
   };
 }
 

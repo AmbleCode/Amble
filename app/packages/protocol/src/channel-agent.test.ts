@@ -625,3 +625,27 @@ describe("channel agent source", () => {
     expect(source).not.toMatch(/-{5}(?:BEGIN|END) /);
   });
 });
+
+describe("iMessage server address", () => {
+  const imessage = (serverUrl: string) =>
+    ChannelAgentConnectionConfigSchema.safeParse({
+      ...config,
+      platform: "imessage",
+      allowedUserIds: ["+15551234567"],
+      allowedChannelIds: [],
+      credentials: { platform: "imessage", serverUrl, password: "secret" },
+    }).success;
+  it.each([
+    "https://bluebubbles.example.com",
+    "http://localhost:1234",
+    "http://192.168.1.20:1234",
+    "http://100.101.102.103:1234",
+    "http://mac.local:1234",
+  ])("accepts %s", (url) => expect(imessage(url)).toBe(true));
+  it.each([
+    "http://bluebubbles.example.com",
+    "http://8.8.8.8:1234",
+    "https://user:pass@bluebubbles.example.com",
+    "https://bluebubbles.example.com?password=x",
+  ])("refuses %s", (url) => expect(imessage(url)).toBe(false));
+});

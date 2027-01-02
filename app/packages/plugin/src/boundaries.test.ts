@@ -14,6 +14,7 @@ const entries = {
   "./server/provider": "server",
   "./server/usage": "server",
   "./server/acp": "server",
+  "./internal/session-search": "server",
   "./internal/lifecycle": "server",
   "./internal/process-backend": "server",
   "./internal/windows-command": "server",
@@ -806,7 +807,8 @@ describe("lifecycle hook SDK types", () => {
         });
         server.addHook("command.run.before", async ({ request }) => {
           const workspace: string | null = request.workspaceId;
-          const purpose: "setup" | "teardown" = request.purpose;
+          const purpose: "setup" | "teardown" | "port" = request.purpose;
+          const runsPortScript: boolean = request.purpose === "port";
           // @ts-expect-error A command's purpose is read-only.
           request.purpose = "setup";
           // @ts-expect-error The configured command is read-only; return a wrap instead.
@@ -1807,7 +1809,7 @@ describe("plugin chat footer item SDK boundary", () => {
   });
 });
 
-describe("sidebarView controller and changes menu item SDK boundary", () => {
+describe("sidebarView controller SDK boundary", () => {
   it("types scoped client.sidebarView controller methods and cleanup", () => {
     expect(
       typeErrors(`
@@ -2083,79 +2085,166 @@ describe("sidebar footer icon SDK boundary", () => {
     ).toEqual([]);
   });
 });
-
-describe("changes menu item SDK boundary", () => {
-  it("types addChangesMenuItem with comparison endpoints, icon, when, and onPress", () => {
+describe("provider instance SDK boundary", () => {
+  it("lets an author declare settings and resolve an instance", () => {
     expect(
       typeErrors(`
-      import {
-        defineTranslations,
-        type PluginChangesComparison,
-        type PluginChangesEndpoint,
-        type PluginChangesMenuContext,
-        type PluginChangesMenuItemContribution,
-        type PluginClientContext,
-        type PluginText,
-      } from "@getpaseo/plugin/client";
+      import { z } from "zod";
+      import type { PluginServerContext } from "@getpaseo/plugin/server";
+      import type {
+        ProviderConfigField,
+        ProviderInstanceContext,
+        ProviderInstanceHooks,
+        ResolvedProviderInstance,
+      } from "@getpaseo/plugin/server/provider";
 
-      const messages = defineTranslations({ resources: { en: { title: "Review diff" } } });
+      const settings = z.object({ authMode: z.enum(["login", "api_key"]), baseUrl: z.string().optional() });
+      type Settings = z.infer<typeof settings>;
 
-      export default function contribute(client: PluginClientContext) {
-        const baseRev: PluginChangesEndpoint = { kind: "rev", rev: "origin/main" };
-        const emptyBase: PluginChangesEndpoint = { kind: "empty" };
-        const worktreeHead: PluginChangesEndpoint = { kind: "worktree" };
-        void [baseRev, emptyBase, worktreeHead];
+      const fields: ProviderConfigField[] = [
+        { type: "select", key: "authMode", label: "Sign-in", default: "login", options: [{ value: "login", label: "Login" }, { value: "api_key", label: "API key" }] },
+        { type: "text", key: "baseUrl", label: "Base URL", visibleWhen: { key: "authMode", equals: "api_key" } },
+        { type: "secret", key: "apiKey", label: "API key", required: true, visibleWhen: { key: "authMode", equals: ["api_key"] } },
+        { type: "toggle", key: "share", label: "Share", default: false },
+        // @ts-expect-error options belong to select fields
+        { type: "text", key: "bad", label: "Bad", options: [] },
+      ];
 
-        const comparison: PluginChangesComparison = {
-          mode: "all",
-          base: { kind: "rev", rev: "origin/main" },
-          head: { kind: "worktree" },
-          mergeBase: true,
-        };
-        void comparison;
+      const hooks: ProviderInstanceHooks<Settings> = {
+        instanceSettings: { fields, schema: settings },
+        resolveInstance(ctx: ProviderInstanceContext<Settings>): ResolvedProviderInstance {
+          const dir: string | undefined = ctx.instanceDir;
+          const key: string | undefined = ctx.secrets.apiKey;
+          // @ts-expect-error a secret may be missing
+          const unchecked: string = ctx.secrets.apiKey;
+          void unchecked;
+          // @ts-expect-error contexts are read-only
+          ctx.id = "other";
+          return {
+            env: { TOOL_HOME: dir ?? "", TOOL_KEY: key ?? "" },
+            unsetEnv: ["TOOL_TOKEN"],
+            args: ["--home", dir ?? ""],
+          };
+        },
+        async prepareInstance() {},
+        async cleanupInstance(_ctx, resolved: ResolvedProviderInstance) {
+          void resolved.env;
+        },
+        signInCommand: (ctx) => (ctx.instanceDir ? ["tool", "login"] : undefined),
+      };
 
-        const item: PluginChangesMenuItemContribution = {
-          id: "open-review",
-          title: "Open review",
-          icon: "GitCompare",
-          when: (ctx: PluginChangesMenuContext) => {
-            const ws: string = ctx.workspaceId;
-            const cwd: string = ctx.cwd;
-            const mergeBase: boolean = ctx.comparison.mergeBase;
-            if (ctx.comparison.base.kind === "rev") {
-              void ctx.comparison.base.rev;
-            }
-            if (ctx.comparison.head.kind === "worktree") {
-              void ctx.comparison.head.kind;
-            }
-            // @ts-expect-error base cannot be worktree
-            ctx.comparison.base.kind === "worktree";
-            // @ts-expect-error head cannot be empty
-            ctx.comparison.head.kind === "empty";
-            // @ts-expect-error context fields are readonly
-            ctx.workspaceId = "other";
-            return Boolean(ws && cwd && !mergeBase);
+      export default function contribute(server: PluginServerContext) {
+        server.registerProvider({
+          id: "tool",
+          label: "Tool",
+          command: ["tool"],
+          instance: hooks,
+          async connect() {
+            throw new Error("unused");
           },
-          async onPress(ctx) {
-            void ctx.comparison.mode;
+        });
+        // @ts-expect-error instances add arguments to the provider's command, so it needs one
+        server.registerProvider({
+          id: "no-command",
+          label: "No command",
+          instance: hooks,
+          async connect() {
+            throw new Error("unused");
           },
-        };
-        const translated: PluginChangesMenuItemContribution<PluginText> = {
-          id: "translated-review",
-          title: messages.message("title"),
-          icon: { svg: '<svg viewBox="0 0 24 24"><path d="M0 0h24v24H0z"/></svg>' },
-          onPress() {},
-        };
-        const removeFirst = client.addChangesMenuItem(item);
-        const removeSecond = client.addChangesMenuItem(translated);
-        // @ts-expect-error icon must be serializable (Lucide name or { svg }), not a component
-        client.addChangesMenuItem({ id: "bad-icon", title: "Bad", icon: () => null, onPress() {} });
-        return () => {
-          removeFirst();
-          removeSecond();
-        };
+        });
+        return () => {};
       }
     `),
     ).toEqual([]);
   });
+});
+
+describe("plugin Markdown matcher SDK boundary", () => {
+  it("accepts a matcher whose press narrows by context", () => {
+    expect(
+      typeErrors(`
+      import type { PluginCleanup } from "@getpaseo/plugin";
+      import { type PluginClientContext, type PluginMarkdownMatcherContribution, type PluginMarkdownMatcherPressContext, type PluginMarkdownMatcherStyle } from "@getpaseo/plugin/client";
+      const style: PluginMarkdownMatcherStyle = { color: "statusWarning", backgroundColor: "surface2", underline: true };
+      // @ts-expect-error colors are theme color names
+      const literal: PluginMarkdownMatcherStyle = { color: "#ff0000" };
+      function press(context: PluginMarkdownMatcherPressContext) {
+        const text: string = context.match.text;
+        context.openScreen({ screenId: "issue", params: { id: text } });
+        if (context.context === "global") {
+          // @ts-expect-error a global press has no workspace
+          context.workspace;
+          return;
+        }
+        context.workspaceLayout.open({ panelId: "issue" });
+        context.workspace.id.toUpperCase();
+        if (context.context === "agent") context.agent.id.toUpperCase();
+      }
+      export default function contribute(client: PluginClientContext) {
+        const contribution: PluginMarkdownMatcherContribution = { id: "issue", pattern: /\\bENG-\\d+\\b/, style, onPress: press };
+        const remove: PluginCleanup = client.addMarkdownMatcher(contribution);
+        client.addMarkdownMatcher({ id: "async", pattern: /\\bOPS-\\d+\\b/, async onPress() {} });
+        // @ts-expect-error a pattern is a RegExp
+        client.addMarkdownMatcher({ id: "text", pattern: "OPS", onPress: press });
+        // @ts-expect-error a matcher does something when pressed
+        client.addMarkdownMatcher({ id: "inert", pattern: /\\bOPS\\b/ });
+        return remove;
+      }
+    `),
+    ).toEqual([]);
+  });
+});
+
+describe("plugin code block renderer SDK boundary", () => {
+  it("narrows a renderer's input by where the Markdown is shown", () => {
+    expect(
+      typeErrors(`
+      import type { PluginCleanup } from "@getpaseo/plugin";
+      import type {
+        PluginClientContext,
+        PluginCodeBlockContext,
+        PluginCodeBlockRendererContribution,
+        PluginCodeBlockRenderInput,
+      } from "@getpaseo/plugin/client";
+      import { Text } from "react-native";
+
+      function describePlace(input: PluginCodeBlockRenderInput): string {
+        const fence: string = input.code + input.language;
+        const phase: "streaming" | "complete" = input.phase;
+        const closed: boolean = input.closed;
+        const messagePhase: "streaming" | "complete" = input.messagePhase;
+        const look: string = input.theme.colors.foreground + input.host.id + input.layout.platform;
+        if (input.context === "agent") return input.workspaceId.concat(input.agentId);
+        if (input.context === "workspace") {
+          // @ts-expect-error a workspace's Markdown names no agent
+          input.agentId;
+          return input.workspaceId.concat(fence, phase, String(closed), messagePhase, look);
+        }
+        // @ts-expect-error host-wide Markdown names no workspace
+        input.workspaceId;
+        const context: "global" = input.context;
+        return context;
+      }
+
+      export default function contribute(client: PluginClientContext) {
+        const renderer: PluginCodeBlockRendererContribution = {
+          id: "table",
+          languages: ["csv"] as const,
+          render: (input) =>
+            input.phase === "streaming" ? null : <Text>{describePlace(input)}</Text>,
+        };
+        const cleanup: PluginCleanup = client.addCodeBlockRenderer(renderer);
+        client.addCodeBlockRenderer({ id: "skip", languages: ["csv"], render: () => undefined });
+        // @ts-expect-error render returns an element, null or undefined
+        client.addCodeBlockRenderer({ id: "text", languages: ["csv"], render: () => "text" });
+        // @ts-expect-error render is synchronous
+        client.addCodeBlockRenderer({ id: "later", languages: ["csv"], render: async () => null });
+        const global: PluginCodeBlockContext = { context: "global" };
+        // @ts-expect-error an agent context names its workspace and agent
+        const unnamed: PluginCodeBlockContext = { context: "agent" };
+        return cleanup;
+      }
+    `),
+    ).toEqual([]);
+  }, 30_000);
 });

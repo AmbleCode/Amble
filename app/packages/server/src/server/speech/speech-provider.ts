@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type pino from "pino";
 import type { Readable } from "node:stream";
 
@@ -37,6 +38,12 @@ export interface StreamingTranscriptionSession {
    * Callers are responsible for resampling before appending.
    */
   requiredSampleRate: number;
+
+  /**
+   * Preferred interval (in seconds) between automatic segment commits while streaming.
+   * Defaults to 15s when omitted. Set to 0 to disable automatic commits.
+   */
+  preferredAutoCommitSeconds?: number;
 
   connect(): Promise<void>;
   appendPcm16(pcm16le: Buffer): void;

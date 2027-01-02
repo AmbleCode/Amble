@@ -20,6 +20,7 @@ export {
   type RelayInvitationKind,
   type RelayInvitationLink,
 } from "./relay-link";
+export { isLocalPairingLink } from "./local-link";
 export { dispatchInvitationUrl } from "./dispatch";
 export { DesktopInvitationLinkListener } from "./desktop-listener";
 export { classifyScan, shouldReportUnrecognized, type ScanRoute } from "./scan-route";

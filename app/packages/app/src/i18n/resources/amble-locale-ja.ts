@@ -18,12 +18,17 @@ import { elevatedInputResources } from "./elevated-input";
 import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
+import { botsPauseResources } from "./bots-pause";
+import { botsLooksResources } from "./bots-looks";
 import { botsProactivityResources } from "./bots-proactivity";
+import { botExtrasResources } from "./bot-extras";
 import { botsMorningBriefResources } from "./bots-morning-brief";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
 import { quotesResources } from "./quotes";
+import { workspaceGroupsResources } from "./workspace-groups";
+import { languageServicesResources } from "./language-services";
 import { promptSuggestionsResources } from "./prompt-suggestions";
 import { restartRecoveryResources } from "./restart-recovery";
 import { turnWorkLogResources } from "./turn-work-log";
@@ -37,18 +42,24 @@ import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
 import { botsEraseComputerResources } from "./bots-erase-computer";
+import { botsBrowserLogResources } from "./bots-browser-log";
+import { botsSignInsResources } from "./bots-sign-ins";
+import { botsMoveChatResources } from "./bots-move-chat";
 import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
+import { whenChooserResources } from "./when-chooser";
 import { botsPresetsResources } from "./bots-presets";
 import { connectionCheckResources } from "./connection-check";
+import { transcriptSearchResources } from "./transcript-search";
 import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
 import { agentDesktopPreviewResources } from "./agent-desktop-preview";
+import { agentAppPreviewResources } from "./agent-app-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
@@ -60,6 +71,7 @@ import { workspaceCleanupResources } from "./workspace-cleanup";
 import { cloudUntranslated } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
+import { welcomeInstallResources } from "./welcome-install";
 import { botsActionsResources } from "./bots-actions";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the ja catalog, kept apart from the base resource
@@ -85,11 +97,16 @@ export const jaLocalePorted = {
   attachmentReader: attachmentReaderResources["ja"],
   botsPersonMemory: botsPersonMemoryResources["ja"],
   botsCheckIns: botsCheckInsResources["ja"],
+  botsPause: botsPauseResources["ja"],
+  botsLooks: botsLooksResources["ja"],
   botsProactivity: botsProactivityResources["ja"],
+  botExtras: botExtrasResources["ja"],
   botsMorningBrief: botsMorningBriefResources["ja"],
   botsReviewDelegate: botsReviewDelegateResources["ja"],
   chatExport: chatExportResources["ja"],
   quotes: quotesResources["ja"],
+  workspaceGroups: workspaceGroupsResources["ja"],
+  languageServices: languageServicesResources["ja"],
   promptSuggestions: promptSuggestionsResources["ja"],
   restartRecovery: restartRecoveryResources["ja"],
   turnWorkLog: turnWorkLogResources["ja"],
@@ -102,8 +119,11 @@ export const jaLocalePorted = {
   workOnThisComputer: workOnThisComputerResources["ja"],
   botsRoomTranscript: botsRoomTranscriptResources["ja"],
   botsHandoffRecovery: botsHandoffRecoveryResources["ja"],
+  botsMoveChat: botsMoveChatResources["ja"],
   botsMoveData: botsMoveDataResources["ja"],
   botsEraseComputer: botsEraseComputerResources["ja"],
+  botsBrowserLog: botsBrowserLogResources["ja"],
+  botsSignIns: botsSignInsResources["ja"],
   botsLiveVoice: botsLiveVoiceResources["ja"],
   botsTracking: botsTrackingResources["ja"],
   botCheckpoints: botsHermesResources["ja"].checkpoints,
@@ -111,17 +131,21 @@ export const jaLocalePorted = {
   botImport: botsHermesResources["ja"].import,
   scheduleRunOn: scheduleRunOnResources["ja"],
   setupWalkthrough: setupWalkthroughResources["ja"],
+  welcomeInstall: welcomeInstallResources["ja"],
   botsActions: botsActionsResources["ja"],
   publicLinks: publicLinkResources["ja"],
   agUiSettings: agUiSettingsResources["ja"],
   eventTriggers: eventTriggersResources["ja"],
+  whenChooser: whenChooserResources["ja"],
   botsPresets: botsPresetsResources["ja"],
   connectionCheck: connectionCheckResources["ja"],
+  transcriptSearch: transcriptSearchResources["ja"],
   connectors: connectorsResources["ja"],
   botsLearning: botsLearningResources["ja"],
   botsTeach: botsTeachResources["ja"],
   agentBrowserPreview: agentBrowserPreviewResources["ja"],
   agentDesktopPreview: agentDesktopPreviewResources["ja"],
+  agentAppPreview: agentAppPreviewResources["ja"],
   browserAgentAccess: browserAgentAccessResources["ja"],
   browserPressGuard: browserPressGuardResources["ja"],
   browserPage: browserPageResources["ja"],
@@ -458,7 +482,7 @@ export const jaLocalePorted = {
         steps: [
           "Open Bots and choose Memories & research in the footer. There is no separate Memory settings page.",
           "Find the Memory section for each computer and switch on only what you want: Agent notes, About you, Ask before saving, Review chats and Search past chats.",
-          "For Bots, open a Bot's Memories & research to read, add, edit, pin or remove its memories. A Bot's memory is separate and you approve proposals before they are saved.",
+          "For Bots, open a Bot's Memories & research to read, add, edit, pin or remove its memories. A Bot's memory is separate. With Amble permissions on, you approve its proposals before they are saved.",
           "Turn a switch off to stop that use; saved memories stay until you remove them, and turning memory on later does not capture past chats.",
         ],
         recovery:
@@ -1157,9 +1181,6 @@ export const jaLocalePorted = {
     endingLabel: "Amble Cloudは{{date}}に終了します",
     endingHint:
       "それまでは利用できます。その後もクラウドコンピューターとデータは保持されますが、作成や起動にはAmble Cloudが必要です。",
-    botsLabel: "クラウド上のボット",
-    botsHint:
-      "このコンピューターのチャットから開始したボットは、稼働中のあいだここで実行されます。停止中のコンピューターではスケジュールされた作業は実行されません。",
   },
   executionLocation: {
     runningOn: "実行場所: {{where}}",
@@ -3011,6 +3032,9 @@ export const jaLocalePorted = {
     errorTitle: "問題が発生しました",
     errorDescription:
       "ローカルサーバーの起動に失敗しました。この問題が続く場合は、以下のログを添えてGitHubでIssueを作成してください。",
+    starting: "ローカルサーバーを起動中…",
+    stillStarting: "まだ起動中です。初回の起動は数分かかることがあります。",
+    autoContinue: "Amble は確認を続け、サーバーの準備ができたら自動で進みます。",
     logs: {
       loading: "デーモンログを読み込み中...",
       unavailable: "利用可能なデーモンログがありません。",
@@ -3070,7 +3094,7 @@ export const jaLocalePorted = {
       },
       pairDevice: {
         title: "デバイスをペアリング",
-        description: "このデーモンにスマートフォンを接続",
+        description: "このコンピューターにスマートフォンを接続",
       },
     },
   },
@@ -3538,6 +3562,7 @@ export const jaLocalePorted = {
     pillLabelMany: "サブエージェント {{count}} 件",
     pillLabelWorking: "{{count}} 件実行中",
     pillLabelFailed: "{{count}} 件失敗",
+    waitingForYou: "あなたの操作待ち",
     pillLabelNeedsInputOne: "1 件が入力待ち",
     pillLabelNeedsInputMany: "{{count}} 件が入力待ち",
     pillLabelReadyToReview: "{{count}} 件レビュー待ち",
@@ -3573,6 +3598,7 @@ export const jaLocalePorted = {
           archive: "アーカイブ",
           source: "ソース",
           video: "動画",
+          audio: "音声",
         },
       },
       directoryMissing: "ワークスペースディレクトリが見つかりません。",
@@ -3600,6 +3626,7 @@ export const jaLocalePorted = {
         preservedDescription: "開いているコピーは保持されています。",
         conflictDescription: "ローカルの内容は保持されています。残すバージョンを選択してください。",
         overwrite: "上書き",
+        keepBoth: "両方を保持",
         reload: "再読み込み",
         reloadTitle: "ディスクから再読み込みしますか？",
         reloadMessage: "ローカルの変更は失われます。",
@@ -3853,8 +3880,6 @@ export const jaLocalePorted = {
       sentTitle: "テスト通知を送信しました",
       sentDescription: "Amble が通知をオペレーティングシステムに渡しました。",
       sendFailedTitle: "テスト通知を送信できません",
-      scopeHint:
-        "このデバイスで何を通知するかを選択します。他のデバイスはそれぞれの設定を保持します。",
       info: "会話が表示されフォーカスされている間は、その会話の通知は静かなままです。システムの通知権限は引き続き適用されます。",
       permissionsLink: "権限を開く",
       mode: {
@@ -3893,9 +3918,8 @@ export const jaLocalePorted = {
         soft: "ソフト",
       },
       activeDeviceFirst: {
-        title: "使用中のデバイスに先に通知",
-        label: "使用中のデバイスに先に通知",
-        hint: "直近 2 分に使用したデバイスにはすぐに通知します。他のデバイスは 90 秒待ち、未読のチャットの場合のみ通知します。権限リクエストと質問はすべてのデバイスに同時に送られます。",
+        title: "他のデバイスへの完了・失敗の通知を遅らせる",
+        hint: "オンにしたコンピューターごとに、直近 2 分に使用したデバイスへ先に通知します。他のデバイスは 90 秒待ち、チャットが未読のままの場合のみ通知します。権限リクエストと質問は遅らせません。",
       },
       delivery: {
         title: "配信状態",
@@ -3904,8 +3928,6 @@ export const jaLocalePorted = {
       },
       digest: {
         title: "Finish summaries",
-        scopeHint:
-          "Routine finished work is grouped on this device. Your other devices keep their own settings.",
         enabled: {
           label: "Group finished work",
           hint: "Combines finished-agent alerts into one summary. Permission requests, failures and terminal attention always arrive immediately.",
@@ -4157,87 +4179,6 @@ export const jaLocalePorted = {
       playTest: "テスト再生",
       playing: "再生中...",
       playbackFailed: "再生に失敗しました: {{message}}",
-      errorHistory: {
-        quickUnresolvedCount: "未解決 ({{count}})",
-        quickAllCount: "すべての問題 ({{count}})",
-        title: "Error history",
-        rowTitle: "Per-device error history",
-        rowHint: "Failures from pairing, builds, previews, permissions and the app itself",
-        emptyHint: "No failures recorded yet. Problems appear here with their time and code.",
-        open: "View",
-        summary: "{{count}} recorded across {{devices}} devices",
-        latest: "Most recent: {{code}} at {{time}}",
-        deviceHint: "{{device}} · {{kind}} · {{count}} entries",
-        entryMeta: "{{severity}} · {{state}} · {{time}}",
-        copied: "Error details copied",
-        copiedAll: "Error history copied",
-        copyFailed: "Could not copy error history",
-        copyAll: "Copy redacted",
-        clearDeviceLabel: "Clear",
-        clearDevice: "Clear error history for {{device}}",
-        clearAll: "Clear error history",
-        filterAll: "All",
-        filterDevice: "Device",
-        filterCode: "Code",
-        filterResolution: "Status",
-        filterDate: "Date",
-        severity: {
-          info: "Info",
-          warning: "Warning",
-          error: "Error",
-          fatal: "Fatal",
-        },
-        resolution: {
-          all: "All",
-          open: "Open",
-          retrying: "Retrying",
-          resolved: "Resolved",
-          dismissed: "Dismissed",
-          superseded: "Superseded",
-        },
-        range: {
-          all: "Any time",
-          "24h": "Last 24 hours",
-          "7d": "Last 7 days",
-          "30d": "Last 30 days",
-        },
-        action: {
-          retry: "Retry",
-          regrant: "Re-grant",
-          restart: "Restart",
-          copy: "Copy",
-          resolve: "Mark resolved",
-          dismiss: "Dismiss",
-          reopen: "Reopen",
-        },
-        followUpRetry: "Retry the action that failed.",
-        followUpRegrant: "Grant access again in Devices & Access.",
-        followUpRestart: "Restart the app or service that failed.",
-        recentTitle: "最近の問題",
-        recentSubtitle: "接続とアクセスの問題を確認して解決します。",
-        quickAll: "すべての問題",
-        quickUnresolved: "未解決",
-        localSource: "このデバイスに記録されます。Amble は他のコンピューターのログを収集しません。",
-        scopedSource: "共有アプリの問題のみ表示されます。",
-        whatToDoNext: "次に行うこと",
-        technicalDetails: "技術的な詳細",
-        techCode: "コード",
-        techLocalTime: "現地時刻",
-        techReview: "共有する前にこれらの詳細を確認してください。",
-        copyDetails: "秘匿化した詳細をコピー",
-        filtersToggle: "フィルター",
-        showAll: "{{count}} 件すべて表示",
-        occurrences: "保存された発生履歴 {{count}} 件",
-        historyTitle: "発生履歴",
-        historyHint:
-          "保存された履歴を新しい順に表示します。古い記録は保持されていない場合があります。",
-        moreOccurrences: "履歴をさらに表示",
-        techSession: "セッション",
-        techTransport: "接続",
-        howRetry: "再試行する方法",
-        howRegrant: "再接続する方法",
-        howRestart: "再起動する方法",
-      },
     },
     about: {
       title: "アプリ情報",
@@ -4569,7 +4510,7 @@ export const jaLocalePorted = {
       },
       skills: {
         sectionTitle: "オーケストレーションスキル",
-        title: "オーケストレーションスキル",
+        title: "ツールとプロンプト",
         description: "エージェントに Amble ツールの使い方を教えます",
         statusFailed: "オーケストレーションスキルのステータスを確認できません。",
         updateFailed: "オーケストレーションスキルを更新できません。",
@@ -4683,6 +4624,11 @@ export const jaLocalePorted = {
       },
       agents: {
         unavailable: "エージェントを管理するにはこのホストに接続してください",
+        keepRunning: {
+          title: "再起動中もエージェントを実行し続ける",
+          info: "作業中の Claude エージェントは、ホストの再起動や更新中、またはクラッシュ後も動き続けます。ホストを停止すると終了します。初期設定はオフです。",
+          hint: "Claude のみ。再起動しても停止しません。",
+        },
         resumeOnStartup: {
           title: "再起動後にエージェントを再開",
           info: "ホストの停止時に作業中だったエージェントを開き直し、再開メッセージを送信します。通常の再起動とクラッシュの両方に適用されます。",
@@ -4792,24 +4738,24 @@ export const jaLocalePorted = {
           unableToReconnectTitle: "再接続できません",
           unableToReconnectMessage:
             "{{name}}がオンラインに戻りませんでした。再起動されたことを確認してください。",
-          unavailableTitle: "ホストが利用できません",
+          unavailableTitle: "デーモンが利用できません",
           unavailableMessage:
-            "このホストは接続されていません。再起動する前にオンラインになるまでお待ちください。",
-          offlineTitle: "ホストオフライン",
+            "このデーモンは接続されていません。オンラインになるまで待ってから再起動してください。",
+          offlineTitle: "デーモンはオフラインです",
           offlineMessage:
-            "このホストはオフラインです。Ambleが自動再接続します。再起動は、ホストがオンラインに戻ってから行ってください。",
+            "このデーモンはオフラインです。Ambleは自動的に再接続します。オンラインに戻ってから再起動してください。",
           requestFailedTitle: "エラー",
           requestFailedMessage:
-            "再起動リクエストの送信に失敗しました。Ambleは自動的に再接続します。ホストがオンラインになったら再試行してください。",
+            "再起動リクエストを送信できませんでした。Ambleは自動的に再接続します。デーモンがオンラインになったら再試行してください。",
           closeTerminals: "再起動してターミナルを閉じる",
-          closeTerminalsHint: "再起動し、このホストのすべてのターミナルも閉じます。",
+          closeTerminalsHint: "デーモンが実行しているすべてのターミナルも閉じます。",
           closeTerminalsConfirmMessage:
             "デーモンを再起動し、すべてのターミナルを閉じます。ターミナルで実行中のプログラムは終了します。アプリは自動的に再接続します。",
           dialogFailedMessage: "再起動確認ダイアログを開けませんでした。",
         },
         update: {
           desktopManagedHint:
-            "このデーモンはAmble Desktopによって管理されています。ホスト上のAmble Desktopを更新してください。",
+            "このデーモンはAmble Desktopが管理しています。そのコンピューターでAmble Desktopを更新してください。",
           title: "デーモンを更新",
           hint: "デーモンを最新バージョンに更新して再起動します",
           confirm: "更新",
@@ -4824,12 +4770,11 @@ export const jaLocalePorted = {
           unableToReconnectTitle: "再接続できません",
           unableToReconnectMessage:
             "{{name}}が更新後にオンラインに戻りませんでした。デーモンが再起動されたことを確認してください。",
-          unavailableTitle: "ホストが利用できません",
+          unavailableTitle: "デーモンが利用できません",
           unavailableMessage:
-            "このホストは接続されていません。更新する前にオンラインになるまでお待ちください。",
-          offlineTitle: "ホストオフライン",
-          offlineMessage:
-            "このホストはオフラインです。オンラインに戻るまで待ってから更新してください。",
+            "このデーモンは接続されていません。オンラインになるまで待ってから更新してください。",
+          offlineTitle: "デーモンはオフラインです",
+          offlineMessage: "このデーモンはオフラインです。オンラインに戻ってから更新してください。",
           requestFailedTitle: "更新に失敗しました",
           requestFailedMessage: "デーモンの更新に失敗しました: {{error}}",
           dialogFailedMessage: "更新確認ダイアログを開けませんでした。",

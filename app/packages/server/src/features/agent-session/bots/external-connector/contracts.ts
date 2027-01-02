@@ -282,6 +282,8 @@ export type ExternalDelivery = z.infer<typeof ExternalDeliverySchema>;
 export const ExternalConnectorSettingsSchema = z.strictObject({
   enabled: z.boolean(),
   publicBaseUrl: PublicBaseUrlSchema.nullable(),
+  /** Set while the owner uses a built-in tunnel instead of their own address. */
+  tunnelProviderId: z.string().min(1).max(256).optional(),
 });
 export type ExternalConnectorSettings = z.infer<typeof ExternalConnectorSettingsSchema>;
 

@@ -10,6 +10,7 @@
  */
 import { EventEmitter } from "node:events";
 import type pino from "pino";
+import { WebSocket } from "ws";
 import {
   openDaemonSecureChannel,
   SecureChannelRejectedError,
@@ -94,6 +95,9 @@ export async function admitSecuredRelaySocket(
       },
     });
     clearTimeout(handshakeTimeout);
+    // The host can leave its relay during the handshake. Admitting a closed socket now would
+    // leave a session behind that waits for a reconnect. 2 and 3 are CLOSING and CLOSED.
+    if (socket.readyState >= 2) return;
     const encryptedSocket = createEncryptedRelaySocket({
       channel,
       emitter,
@@ -132,6 +136,12 @@ function createRelayTransportAdapter(
   socket: RelayIngressSocket,
   logger: pino.Logger,
 ): RelayTransport {
+  // Sending to a peer that already left is an ordinary disconnect. The send still
+  // rejects so the channel tears down; only a failure on an open socket warns.
+  const logSendFailure = (err: Error) => {
+    const level = socket.readyState === WebSocket.OPEN ? "warn" : "debug";
+    logger[level]({ err }, "relay_socket_send_failed");
+  };
   const relayTransport: RelayTransport = {
     send: (data) =>
       new Promise<void>((resolve, reject) => {
@@ -141,12 +151,12 @@ function createRelayTransportAdapter(
               resolve();
               return;
             }
-            logger.warn({ err: error }, "relay_socket_send_failed");
+            logSendFailure(error);
             reject(error);
           });
         } catch (error) {
           const err = error instanceof Error ? error : new Error(String(error));
-          logger.warn({ err }, "relay_socket_send_failed");
+          logSendFailure(err);
           reject(err);
         }
       }),

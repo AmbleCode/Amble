@@ -174,6 +174,25 @@ export const uk: Readonly<Record<Source, string>> = {
   "Turn on Active to run it.": "Увімкніть «Активна», щоб запустити.",
   "Run history": "Історія запусків",
   "No runs yet.": "Запусків ще немає.",
+  "Not in chat": "Немає в чаті",
+  "Send to chat": "Надіслати в чат",
+  "The notice did not reach the chat.": "Сповіщення не дійшло до чату.",
+  Notified: "Сповіщення надіслано",
+  "Not notified": "Без сповіщення",
+  "Notification failed": "Не вдалося сповістити",
+  "May not have notified": "Сповіщення могло не дійти",
+  "Notifying…": "Надсилання сповіщення…",
+  "Notifications off": "Сповіщення вимкнено",
+  "No paired device": "Немає спареного пристрою",
+  "Nothing to report": "Немає про що повідомляти",
+  "Chat on screen": "Чат відкрито на екрані",
+  "Device settings": "Налаштування пристрою",
+  "Host unreachable": "Хост недоступний",
+  "Timed out": "Час очікування минув",
+  "Too many notifications waiting": "Забагато сповіщень у черзі",
+  "Host stopped": "Хост зупинено",
+  "Push service refused": "Служба push відхилила",
+  "Could not send": "Не вдалося надіслати",
   "Delete routine": "Видалити рутину",
   "Delete this routine?": "Видалити цю рутину?",
   "It stops running and its history is removed.":
@@ -576,8 +595,6 @@ export const uk: Readonly<Record<Source, string>> = {
   "Nothing needs you right now": "Зараз ніхто не чекає на вас",
   "Could not change {{name}}'s schedule. Nothing changed.":
     "Не вдалося змінити розклад {{name}}. Нічого не змінено.",
-  "Your bots will appear here.": "Тут з’являться ваші боти.",
-  "Create a bot to start.": "Створіть бота, щоб почати.",
   "Draft: {{text}}": "Чернетка: {{text}}",
   "Start a conversation": "Почати розмову",
   "Open bot: {{name}}. {{status}}": "Відкрити бота: {{name}}. {{status}}",
@@ -706,4 +723,86 @@ export const uk: Readonly<Record<Source, string>> = {
     "Не вдалося створити групу. Нічого не змінено. DOTS_GROUP_UNSAVED",
   "Start a group with {{first}} and {{second}}?": "Створити групу з {{first}} і {{second}}?",
   "Start group": "Створити групу",
+  "Your presets": "Ваші заготовки",
+  "Delete preset {{name}}": "Видалити заготовку {{name}}",
+  "General Assistant": "Універсальний помічник",
+  "Inbox Triage": "Розбір пошти",
+  "Community Monitor": "Спостереження за спільнотою",
+  Operations: "Операції",
+  "Answers questions, drafts text and takes on what you hand it.":
+    "Відповідає на запитання, складає тексти й береться за те, що ви доручите.",
+  "Sorts your mail, flags what needs you and drafts replies for you to check.":
+    "Сортує пошту, позначає те, що потребує вас, і готує відповіді на перевірку.",
+  "Reads your community channels and reports what matters.":
+    "Читає канали вашої спільноти й повідомляє про важливе.",
+  "Keeps calendars, tasks and follow-ups moving before things slip.":
+    "Стежить за календарями, завданнями й нагадуваннями, поки нічого не втрачено.",
+  "Nothing to start. Give it files or apps as the work needs them.":
+    "Для початку нічого не потрібно. Надавайте файли чи застосунки за потреби.",
+  "Give it your mail.": "Надайте йому вашу пошту.",
+  "Give it the channels or forums to watch.": "Вкажіть канали чи форуми для спостереження.",
+  "Give it your calendar and task list.": "Надайте йому календар і список завдань.",
+  "Draft a reply to this message.": "Склади відповідь на це повідомлення.",
+  "Help me think this through.": "Допоможи це обміркувати.",
+  "What needs a reply today?": "На що треба відповісти сьогодні?",
+  "Summarize my unread mail.": "Стисло перекажи непрочитані листи.",
+  "What did I miss since yesterday?": "Що я пропустив із учорашнього дня?",
+  "Which questions are still unanswered?": "Які запитання досі без відповіді?",
+  "What is overdue?": "Що прострочено?",
+  "What do I owe people this week?": "Що я маю зробити для людей цього тижня?",
+  "Meeting Recap": "Підсумки зустрічі",
+  "Turns meeting notes into what was agreed, who owns each task and what is still open.":
+    "Перетворює нотатки із зустрічі на домовленості, відповідальних і відкриті питання.",
+  "Give it the notes or transcript, or the page or thread that holds them.":
+    "Дайте нотатки чи розшифровку або сторінку чи гілку, де вони є.",
+  "Recap this meeting.": "Підсумуй цю зустріч.",
+  "What did we agree, and who owns it?": "Про що ми домовилися і хто за це відповідає?",
+  "Design Critic": "Розбір дизайну",
+  "Finds where people might get stuck on a screen and checks whether the next design fixes it.":
+    "Знаходить, де люди можуть застрягти на екрані, і перевіряє, чи виправив це наступний варіант.",
+  "Give it a screenshot, a design file or a description, and what people should be able to do.":
+    "Дайте знімок екрана, файл дизайну чи опис і скажіть, що люди мають зуміти зробити.",
+  "Where would someone get stuck on this screen?": "Де людина застрягне на цьому екрані?",
+  "Did this version fix the problems?": "Ця версія виправила проблеми?",
+  "Product QA": "Перевірка продукту",
+  "Walks through a task on your test site and shows where it breaks, with steps to repeat it.":
+    "Проходить завдання на тестовому сайті й показує, де воно ламається, з кроками для повтору.",
+  "Give it a test site link and a browser. Use a test account, never a real one.":
+    "Дайте посилання на тестовий сайт і браузер. Використовуйте тестовий обліковий запис, не справжній.",
+  "Try signing up on the test site and tell me what breaks.":
+    "Спробуй зареєструватися на тестовому сайті й скажи, що ламається.",
+  "Run the saved checkout again and compare.": "Повтори збережену оплату й порівняй.",
+  "Pull Request Watch": "Нагляд за pull request",
+  "Finds the pull requests that need you and explains why a check failed.":
+    "Знаходить pull request, де потрібні ви, і пояснює, чому не пройшла перевірка.",
+  "Give it a repository: connect GitHub, or point it at the folder or a link.":
+    "Вкажіть репозиторій: підключіть GitHub або дайте папку чи посилання.",
+  "Which pull requests need me today?": "Яким pull request я потрібен сьогодні?",
+  "Why did the check fail on this one?": "Чому тут не пройшла перевірка?",
+  "Daily Newspaper": "Щоденна газета",
+  "A short, sourced edition of the news you care about.":
+    "Короткий випуск цікавих вам новин із джерелами.",
+  "Tell it your topics. Web access helps.":
+    "Назвіть свої теми. Доступ до інтернету стане в пригоді.",
+  "Make today's edition.": "Зроби сьогоднішній випуск.",
+  "More local news, please.": "Більше місцевих новин, будь ласка.",
+  "Decision Coach": "Помічник у рішеннях",
+  "Helps you weigh a choice and try a small experiment before you commit.":
+    "Допомагає зважити вибір і провести невеликий експеримент перед остаточним рішенням.",
+  "Tell it the choice you face.": "Розкажіть, який вибір перед вами.",
+  "Help me decide between these two options.": "Допоможи обрати між цими двома варіантами.",
+  "What could I try before committing?": "Що можна спробувати, перш ніж вирішити?",
+  "Study Coach": "Репетитор",
+  "Teaches one idea at a time, with practice at your pace.":
+    "Пояснює по одній ідеї за раз і дає практику у вашому темпі.",
+  "Tell it what you want to learn.": "Скажіть, що хочете вивчити.",
+  "Quiz me on this topic.": "Перевір мене з цієї теми.",
+  "Show me an example first.": "Спочатку покажи приклад.",
+  "Refund Tracker": "Облік повернень",
+  "Tracks returns and refunds, their deadlines and the next follow-up.":
+    "Стежить за поверненнями товарів і коштів, строками та наступним нагадуванням.",
+  "Tell it about the purchase. Cover payment details and addresses on anything you share.":
+    "Розкажіть про покупку. Закрийте платіжні дані й адреси в тому, чим ділитеся.",
+  "Where does my return stand?": "Що з моїм поверненням?",
+  "Draft a follow-up about my refund.": "Склади нагадування про повернення коштів.",
 };

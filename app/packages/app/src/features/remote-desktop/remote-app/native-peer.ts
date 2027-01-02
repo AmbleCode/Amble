@@ -11,6 +11,7 @@ import { nativeFreshnessMonitorSource } from "./playback-freshness";
 import { NATIVE_VIEW_FRAME_SOURCE } from "./native-page-helpers.generated";
 import {
   DIRECT_INPUT_CHANNEL,
+  DIRECT_INPUT_MAX_MESSAGE_LENGTH,
   StreamIceServerSchema,
   StreamInputEventSchema,
   StreamSignalSchema,
@@ -92,6 +93,10 @@ export const NativePeerMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("input-channel"), open: z.boolean() }).strict(),
   z.object({ type: z.literal("input-unsent"), event: StreamInputEventSchema }).strict(),
   z.object({ type: z.literal("input-protected"), protected: z.boolean() }).strict(),
+  // An elevated input message from the host, passed on unread; the app parses it.
+  z
+    .object({ type: z.literal("elevated"), data: z.string().max(DIRECT_INPUT_MAX_MESSAGE_LENGTH) })
+    .strict(),
   z.object({ type: z.literal("ready") }).strict(),
   z.object({ type: z.literal("audio"), available: z.boolean() }).strict(),
   z.object({ type: z.literal("zoom"), scale: z.number().min(1).max(4) }).strict(),
@@ -136,6 +141,11 @@ export function encodeNativePeerSignal(signal: StreamSignal): string {
 /** Hands the page one admitted input event for the direct channel. */
 export function encodeNativePeerInput(event: StreamInputEvent): string {
   return `window.ambleSendDesktopInput(${JSON.stringify(event)}); true;`;
+}
+
+/** Hands the page one elevated input message for the direct channel. */
+export function encodeNativePeerElevated(text: string): string {
+  return `window.ambleSendElevated(${JSON.stringify(text)}); true;`;
 }
 
 /**
@@ -276,6 +286,11 @@ video{width:100%;height:100%;object-fit:${fit};background:#000;touch-action:none
     }
     post({ type: "input-unsent", event: event });
   };
+  // Never relayed another way: what cannot go on the direct channel is dropped.
+  window.ambleSendElevated = function (text) {
+    if (!inputChannel || inputChannel.readyState !== "open") return;
+    try { inputChannel.send(text); } catch (error) {}
+  };
   var mediaActive = true;
   var retired = false;
   var playback = null;
@@ -324,7 +339,12 @@ video{width:100%;height:100%;object-fit:${fit};background:#000;touch-action:none
       channel.onopen = function () { reportInputChannel(channel); };
       channel.onclose = function () { reportInputChannel(channel); };
       channel.onmessage = function (message) {
-        if (channel !== inputChannel || typeof message.data !== "string" || message.data.length > 128) return;
+        if (channel !== inputChannel || typeof message.data !== "string") return;
+        if (message.data.indexOf('{"type":"elevated-') === 0) {
+          if (message.data.length <= ${DIRECT_INPUT_MAX_MESSAGE_LENGTH}) post({ type: "elevated", data: message.data });
+          return;
+        }
+        if (message.data.length > 128) return;
         try {
           var notice = JSON.parse(message.data);
           if (notice && notice.type === "input-protected" && typeof notice.protected === "boolean")

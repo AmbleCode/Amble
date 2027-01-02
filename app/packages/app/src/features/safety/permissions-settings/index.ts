@@ -1,7 +1,7 @@
 export { HostPermissionsLink } from "./link";
 export {
   CROSS_COMPUTER_CAPABILITIES,
-  PERMISSIONS_SECTION,
+  ACCESS_SECTION,
   permissionAnchor,
   permissionDestination,
   type CrossComputerCapability,

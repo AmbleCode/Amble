@@ -7,8 +7,6 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { i18n } from "@/i18n/i18next";
 import { AppLibrary } from "./app-library";
 import { useAppLibraryPins, useAppLibraryRecents } from "./app-library-pins";
-import { ViewerErrorHistorySection } from "@/features/diagnostics/error-history";
-import { recordDeviceError, useErrorHistoryStore } from "@/features/diagnostics/error-history";
 vi.mock("@/features/account-billing/account", async () => ({
   ...(await import("../../../../test-stubs/account")),
   AccountSection: () => <div>Account sign-in</div>,
@@ -80,7 +78,6 @@ beforeEach(async () => {
   fixture.scale = 1;
   useAppLibraryPins.setState({ pinnedConnectionIds: [] });
   useAppLibraryRecents.setState({ lastOpenedAt: {} });
-  useErrorHistoryStore.getState().clearAll();
   await i18n.changeLanguage("en");
 });
 afterEach(async () => {
@@ -117,7 +114,6 @@ async function mount(width: number, count: number, error: string | null = null) 
           onRefresh={vi.fn()}
           onManage={vi.fn()}
         />
-        <ViewerErrorHistorySection connections={connections} maxWidth={960} />
       </View>,
     ),
   );
@@ -136,9 +132,6 @@ test.each([
   fixture.scale = scale;
   await mount(width, count);
   expect(container.querySelector('[data-testid="app-library-spotlight"]')).toBeNull();
-  const toggle = page.getByTestId("viewer-error-history-toggle");
-  await expect.element(toggle).toHaveAttribute("aria-expanded", "false");
-  await expect.element(page.getByTestId("viewer-error-history-details")).not.toBeVisible();
   if (count > 0) {
     await expect
       .element(page.getByRole("button", { name: `Open ${LONG_NAME}`, exact: true }))
@@ -152,45 +145,6 @@ test.each([
     await expect.element(page.getByTestId("shared-app-grid-0-menu")).toBeVisible();
   }
   await page.screenshot({ path: `${OUT}/grid-${width}-${mode}-${scale}-${count}.png` });
-});
-
-test("the issue disclosure preserves filters and reveals new authorized failures", async () => {
-  await mount(390, 1);
-  const toggle = page.getByTestId("viewer-error-history-toggle");
-  await toggle.click();
-  await page.getByTestId("error-history-filters-toggle").click();
-  const filters = page.getByTestId("error-history-advanced-filters");
-  await expect.element(filters).toBeVisible();
-  await toggle.click();
-  await expect.element(filters).not.toBeVisible();
-  await toggle.click();
-  await expect.element(filters).toBeVisible();
-  await toggle.click();
-  await act(async () =>
-    recordDeviceError({
-      code: "PREVIEW_CONNECTION_TIMEOUT",
-      deviceId: "private-other-app",
-      connectionId: "not-admitted",
-    }),
-  );
-  await expect.element(toggle).toHaveAttribute("aria-expanded", "false");
-  await expect
-    .element(page.getByTestId("viewer-error-history-count"))
-    .toHaveTextContent("All issues (0)");
-  expect(container.textContent).not.toContain("private-other-app");
-  await act(async () =>
-    recordDeviceError({
-      code: "PREVIEW_CONNECTION_TIMEOUT",
-      deviceId: "this-device",
-      connectionId: "grid-0",
-    }),
-  );
-  await expect.element(toggle).toHaveAttribute("aria-expanded", "true");
-  await expect
-    .element(page.getByTestId("viewer-error-history-count"))
-    .toHaveTextContent("Unresolved (1)");
-  expect(page.getByTestId("error-history-clear").query()).toBeNull();
-  await page.screenshot({ path: `${OUT}/issues-expanded-390.png` });
 });
 
 test("app connection failure remains readable and opening controls stay reachable", async () => {

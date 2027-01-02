@@ -7,6 +7,7 @@ import {
 import { MarkdownRenderer } from "@/components/markdown/renderer";
 import { isWeb } from "@/constants/platform";
 import type { Theme } from "@/styles/theme";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -27,7 +28,8 @@ interface PlanCardProps {
   itemTimestampMs?: number;
 }
 
-const ThemedChevron = withUnistyles(ChevronRight);
+const ThemedChevronRight = withUnistyles(ChevronRight);
+const ThemedChevronDown = withUnistyles(ChevronDown);
 const chevronColor = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
 
 export function PlanCard(props: PlanCardProps) {
@@ -79,10 +81,7 @@ function PlanCardContent({
     () => [styles.container, disableOuterSpacing && styles.containerCompact],
     [disableOuterSpacing],
   );
-  const chevronStyle = useMemo(
-    () => [styles.chevron, expanded && styles.chevronExpanded],
-    [expanded],
-  );
+  const Chevron = expanded ? ThemedChevronDown : ThemedChevronRight;
 
   return (
     <View testID={testID} style={containerStyle}>
@@ -94,8 +93,8 @@ function PlanCardContent({
         onPress={toggleExpanded}
         style={styles.header}
       >
-        <View style={chevronStyle}>
-          <ThemedChevron size={16} uniProps={chevronColor} />
+        <View>
+          <Chevron size={16} uniProps={chevronColor} />
         </View>
         <Text style={styles.title}>{resolvedTitle}</Text>
       </Pressable>
@@ -131,8 +130,6 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing[2],
     minHeight: 24,
   },
-  chevron: {},
-  chevronExpanded: { transform: [{ rotate: "90deg" }] },
   body: { gap: theme.spacing[2] },
   title: {
     color: theme.colors.foreground,

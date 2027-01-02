@@ -15,7 +15,7 @@ test("team link encodes code, team, expiry, and offer", () => {
     expiresAt: 1_700_086_400_000,
     offer: { ...offer },
   });
-  expect(link.startsWith("lyre://preview#teaminvite=")).toBe(true);
+  expect(link.startsWith("amble://preview#teaminvite=")).toBe(true);
   const encoded = link.slice(link.indexOf("#teaminvite=") + "#teaminvite=".length);
   const payload = JSON.parse(
     new TextDecoder().decode(
@@ -26,7 +26,7 @@ test("team link encodes code, team, expiry, and offer", () => {
   );
   expect(payload).toMatchObject({
     v: 1,
-    kind: "lyre-team-viewer-v1",
+    kind: "amble-team-viewer-v1",
     code: "team-code",
     teamId: "team-1",
     expiresAt: 1_700_086_400_000,

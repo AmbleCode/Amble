@@ -9,9 +9,8 @@ const en = {
     label: "Use sandboxed agent tools",
     hint: "Off by default. While this is off, nothing about how agents run changes.",
   },
-  covered:
-    "Contained: Amble AI and remote-model agents run their Amble file and shell tools in the container. Not contained: agents that run inside a provider’s own app, such as Claude and Codex, because they run their own tools.",
-  hint: "Run an agent’s Amble file and shell tools in a Docker or Podman container instead of directly on this computer. Tools that run inside a provider’s own app, such as Claude or Codex, are not contained.",
+  covered: "Not contained: agents inside a provider’s own app, such as Claude and Codex.",
+  hint: "Run agents’ Amble file and shell tools in a Docker or Podman container.",
   status: {
     loading: "Loading this computer’s setting…",
     engineDocker: "Docker is running on this computer.",
@@ -73,9 +72,8 @@ export const sandboxToolsResources: Record<SupportedLocale, Copy> = {
       label: "使用沙盒化智能体工具",
       hint: "默认关闭。关闭时，智能体的运行方式不会有任何变化。",
     },
-    covered:
-      "已隔离：Amble AI 和远程模型智能体的 Amble 文件和 shell 工具在容器中运行。未隔离：在提供商自带应用内运行的智能体（如 Claude 和 Codex），因为它们运行自己的工具。",
-    hint: "让智能体的 Amble 文件和 shell 工具在 Docker 或 Podman 容器中运行，而不是直接在这台电脑上运行。在提供商自带应用内运行的工具（如 Claude 或 Codex）不会被隔离。",
+    covered: "未隔离：在提供商自带应用内运行的智能体，如 Claude 和 Codex。",
+    hint: "让智能体的 Amble 文件和 shell 工具在 Docker 或 Podman 容器中运行。",
     status: {
       loading: "正在加载这台电脑的设置…",
       engineDocker: "Docker 正在这台电脑上运行。",

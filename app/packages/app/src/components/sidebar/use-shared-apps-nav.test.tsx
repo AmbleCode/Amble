@@ -24,8 +24,8 @@ vi.mock("expo-router", () => ({
 import { useSharedAppsNavState } from "./use-shared-apps-nav";
 
 function Probe() {
-  const { count, available } = useSharedAppsNavState();
-  return <div data-testid="probe" data-count={count} data-available={String(available)} />;
+  const { count } = useSharedAppsNavState();
+  return <div data-testid="probe" data-count={count} />;
 }
 
 function fixture(apps: Array<{ connectionId: string; label: string }>): ClientPreviewBridge {
@@ -46,36 +46,29 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-it("reports the saved count and availability from the local saved list", async () => {
+it("reports the saved count from the local saved list", async () => {
   state.bridge = fixture([
     { connectionId: "a", label: "Stockroom" },
     { connectionId: "b", label: "Daybook" },
   ]);
   const view = render(<Probe />);
-  await waitFor(() =>
-    expect(view.getByTestId("probe").getAttribute("data-available")).toBe("true"),
-  );
-  expect(view.getByTestId("probe").getAttribute("data-count")).toBe("2");
+  await waitFor(() => expect(view.getByTestId("probe").getAttribute("data-count")).toBe("2"));
 });
 
-it("hides the row when the saved list is empty", async () => {
+it("counts nothing when the saved list is empty", async () => {
   state.bridge = fixture([]);
   const view = render(<Probe />);
   await waitFor(() => expect(state.bridge?.connections).toHaveBeenCalled());
-  expect(view.getByTestId("probe").getAttribute("data-available")).toBe("false");
   expect(view.getByTestId("probe").getAttribute("data-count")).toBe("0");
 });
 
-it("hides the row when there is no client-preview bridge", async () => {
+it("counts nothing when there is no client-preview bridge", () => {
   state.bridge = undefined;
   const view = render(<Probe />);
-  await waitFor(() =>
-    expect(view.getByTestId("probe").getAttribute("data-available")).toBe("false"),
-  );
   expect(view.getByTestId("probe").getAttribute("data-count")).toBe("0");
 });
 
-it("never asks a host for state to decide whether to draw the row", async () => {
+it("never asks a host for state to count the saved apps", async () => {
   const bridge = fixture([{ connectionId: "a", label: "Stockroom" }]);
   state.bridge = bridge;
   render(<Probe />);
@@ -84,15 +77,14 @@ it("never asks a host for state to decide whether to draw the row", async () => 
   expect(bridge.state).not.toHaveBeenCalled();
 });
 
-it("hides the row when the saved read fails, and never reaches for a host instead", async () => {
+it("counts nothing when the saved read fails, and never reaches for a host instead", async () => {
   const bridge = fixture([]);
   bridge.connections = vi.fn(async () => {
     throw new Error("secure storage");
   });
   state.bridge = bridge;
   const view = render(<Probe />);
-  await waitFor(() =>
-    expect(view.getByTestId("probe").getAttribute("data-available")).toBe("false"),
-  );
+  await waitFor(() => expect(bridge.connections).toHaveBeenCalled());
+  expect(view.getByTestId("probe").getAttribute("data-count")).toBe("0");
   expect(bridge.hostState).not.toHaveBeenCalled();
 });

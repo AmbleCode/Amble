@@ -1,6 +1,7 @@
+import { fromAmbleWire } from "@getpaseo/protocol/amble-wire-names";
 import { TEAM_MEMBER_FRAME_PREFIX } from "@getpaseo/protocol/team-member";
 import { OWNER_V1_EMIT } from "@getpaseo/protocol/lyre-wire-names";
-import { withoutDesktopControl } from "@getpaseo/protocol/desktop-control-compat";
+import { invitationPermissions } from "@getpaseo/protocol/invitation-permissions";
 import { Router } from "express";
 import { z } from "zod";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
@@ -28,7 +29,7 @@ import {
 } from "@getpaseo/protocol/owner-preview";
 import type { PreviewOffer } from "@getpaseo/protocol/client-preview";
 import { WORKSPACE_SHARE_FRAME_PREFIX } from "@getpaseo/protocol/workspace-share";
-export { startOwnerLanListener } from "./owner-lan-listener.js";
+export { startOwnerLanListener, allowsPairedBrowser } from "./owner-lan-listener.js";
 export { OwnerLanSettings } from "./owner-lan-settings.js";
 export { createOwnerLanRearm, type OwnerLanRearm } from "./owner-lan-rearm.js";
 export {
@@ -228,7 +229,7 @@ function ownerPreviewResponse(
 }
 function parseAdmissionFrame(raw: unknown, managerPeerAdmissionMaxBytes = 10240) {
   if (typeof raw !== "string" || Buffer.byteLength(raw) > 10240) throw new Error("PAIR_REQUIRED");
-  const parsed = JSON.parse(raw);
+  const parsed = fromAmbleWire(JSON.parse(raw));
   const managerPeerFrame =
     typeof parsed?.type === "string" && parsed.type.startsWith("lyre.manager-peer.");
   const limit = managerPeerFrame
@@ -443,10 +444,7 @@ export class RemoteOwnerAdmission {
             permissions: input.permissions ?? OWNER_PERMISSIONS,
           });
       // The invitation keeps its old shape: the saved record, not the link, carries toggles.
-      // COMPAT(desktopControl): the link is read by the new device, which may be older and reject
-      // a name it does not know. The stored record, not the link, carries the grant.
-      const { code } = issued;
-      const { permissions } = withoutDesktopControl({ permissions: issued.permissions });
+      const { code, permissions } = issued;
       await socket.send(
         JSON.stringify({
           type: "lyre.owner.managed",
@@ -992,8 +990,7 @@ export function createRemoteOwnerRoutes(
       res.json({
         kind: OWNER_V1_EMIT,
         code,
-        // COMPAT(desktopControl): see the managed invitation above.
-        permissions: withoutDesktopControl({ permissions }).permissions,
+        permissions,
         offer: currentOffer,
       });
     } catch (error) {
@@ -1084,7 +1081,8 @@ export function createRemoteOwnerOfferRoute(offer: () => RemoteOffer) {
         relayEndpoint: current.relayEndpoint,
         relayUseTls: current.relayUseTls,
       },
-      permissions: OWNER_PERMISSIONS,
+      // A six-digit code typed by hand becomes an invitation from this list.
+      permissions: invitationPermissions(OWNER_PERMISSIONS),
     });
   };
 }

@@ -14,6 +14,7 @@ import {
 import { useShallow } from "zustand/shallow";
 import { useFetchQuery } from "@/data/query";
 import { useHostFeature } from "@/runtime/host-features";
+import { useAppSettings } from "@/hooks/use-settings";
 import {
   getHostRuntimeStore,
   useHostRuntimeClient,
@@ -41,6 +42,7 @@ import {
   type UsageRefresh,
   upsertReport,
 } from "./model";
+import { usageReportsOn } from "./preferences";
 import type { UsageReportEntry, UsageView } from "./types";
 
 // The daemon caches each report for five minutes, so re-reading it is cheap.
@@ -362,7 +364,12 @@ export function useAgentUsageDetails(
   });
   useLiveUsageReports(serverId, canReport);
   const { t } = useTranslation();
-  return resolveAgentUsageView({ canReport, query: toQueryState(query) }, t);
+  const { settings } = useAppSettings();
+  const data = useMemo(
+    () => (query.data ? usageReportsOn(query.data, settings.usage) : undefined),
+    [query.data, settings.usage],
+  );
+  return resolveAgentUsageView({ canReport, query: { ...toQueryState(query), data } }, t);
 }
 
 /** Whether a host is connected and reports usage, read without fetching anything. */

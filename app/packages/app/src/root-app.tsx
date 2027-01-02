@@ -4,12 +4,12 @@ import { useCallback, useState, type ComponentProps } from "react";
 import { ExpoRoot } from "expo-router";
 import Head from "expo-router/head";
 import { QueryClientProvider } from "@tanstack/react-query";
+import { rootSafeAreaMetrics } from "@/entry/root-safe-area";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { queryClient } from "@/data/query-client";
 import { I18nProvider } from "@/i18n/provider";
 import { installRouteLeavePopStateGuard } from "@/navigation/route-leave-guard";
 import { RootErrorBoundary } from "@/components/root-error-boundary";
-import { ChatMediaViewerHost } from "@/features/file-previews/chat-media-viewer";
 import { takeStudioBoot, type StudioBootWindow } from "@/features/app-development/vscode-studio";
 import {
   createStudioComposition,
@@ -58,7 +58,7 @@ export function RootRouter({ context: routes }: Pick<ComponentProps<typeof ExpoR
   return (
     <QueryClientProvider client={queryClient}>
       <I18nProvider>
-        <SafeAreaProvider>
+        <SafeAreaProvider initialMetrics={rootSafeAreaMetrics()}>
           <RootErrorBoundary key={generation} onReload={reload}>
             <Head.Provider>
               {/* Recreate the router at a safe destination before a failed route can mount. */}
@@ -68,8 +68,6 @@ export function RootRouter({ context: routes }: Pick<ComponentProps<typeof ExpoR
               />
             </Head.Provider>
           </RootErrorBoundary>
-          {/* Chat media opened from a link is a global overlay; it draws nothing until opened. */}
-          <ChatMediaViewerHost />
         </SafeAreaProvider>
       </I18nProvider>
     </QueryClientProvider>

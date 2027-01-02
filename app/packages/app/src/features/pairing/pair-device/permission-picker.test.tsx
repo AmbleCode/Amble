@@ -67,10 +67,8 @@ describe("PermissionPicker", () => {
       view.getByText("Nothing yet. Choose at least one thing this device may do."),
     ).toBeTruthy();
     fireEvent.click(view.getByTestId("permission-preset-collaborator"));
-    expect(view.getByTestId("permission-chip-workspace").textContent).toContain("Edit");
-    expect(
-      view.getByText("Work in projects and chats. No screen, no computer settings."),
-    ).toBeTruthy();
+    expect(view.getByTestId("permission-chip-workspace").textContent).toContain("View");
+    expect(view.getByText("Reads projects, chats and files. Changes nothing.")).toBeTruthy();
     fireEvent.click(view.getByTestId("permission-workspace-manage"));
     expect(view.getByText("Your own mix of the choices below.")).toBeTruthy();
   });
@@ -82,9 +80,18 @@ describe("PermissionPicker", () => {
     expect(within(view.getByTestId("permission-row-workspace")).getByText("View")).toBeTruthy();
   });
 
+  it("shows devices paired under the old names as their own mix", () => {
+    // The former Viewer and Collaborator grants keep their permissions.
+    expect(presetOf(["daemon.read", "workspace.read"])).toBe("custom");
+    expect(presetOf(["daemon.read", "workspace.read", "workspace.write"])).toBe("custom");
+  });
+
   it("names the presets by what they hold", () => {
-    expect(presetOf(["daemon.read", "workspace.read"])).toBe("viewer");
+    expect(presetOf(["workspace.read"])).toBe("collaborator");
     expect(presetOf([...FULL_ACCESS_PERMISSIONS])).toBe("full");
-    expect(presetOf(["workspace.read"])).toBe("custom");
+    // A computer that grants less still has a Full access.
+    expect(presetOf(["daemon.read", "workspace.read"], ["daemon.read", "workspace.read"])).toBe(
+      "full",
+    );
   });
 });

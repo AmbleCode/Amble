@@ -70,8 +70,17 @@ import {
   shouldCondenseVoiceControls,
   showsInlineVoiceMode,
 } from "@/composer/input/voice-controls-fit";
-import { awaitsDictationDecision, useDictation } from "@/hooks/use-dictation";
-import { useLiveDictationDraft } from "@/composer/input/use-live-dictation-draft";
+import { awaitsDictationDecision } from "@/hooks/use-dictation";
+import {
+  dictationKey,
+  isDictationRecordingElsewhere,
+  useComposerDictation,
+} from "@/dictation/sessions";
+import { mergeIntoDraft } from "@/composer/input/live-dictation-draft";
+import {
+  takeLeftLiveDraft,
+  useLiveDictationDraft,
+} from "@/composer/input/use-live-dictation-draft";
 import { hasFinePointer } from "@/hooks/pointer-capabilities";
 import { DictationOverlay } from "@/components/dictation-controls";
 import { RealtimeVoiceOverlay } from "@/components/realtime-voice-overlay";
@@ -85,6 +94,7 @@ import {
   collectImageFilesFromClipboardData,
   filesToImageAttachments,
 } from "@/utils/image-attachments-from-files";
+import { holdSavedAttachments } from "@/attachments/service";
 import { isRasterImageFile } from "@/attachments/file-types";
 import type { ComposerAttachment } from "@/attachments/types";
 import type { ImageAttachment, MessagePayload, TextReplacement } from "@/composer/types";
@@ -111,8 +121,7 @@ import { RenderProfile } from "@/utils/render-profiler";
 import { useComposerHeight } from "./height";
 import { ComposerInputPresentation } from "./presentation";
 import { resolveComposerInputMode, type ComposerInputMode } from "@/composer/input-mode";
-import { clipboardMessageText, pasteLinkedClipboardText } from "@/composer/pasted-text";
-import { isLongPaste } from "@/composer/long-paste";
+import { pasteLinkedClipboardText } from "@/composer/pasted-text";
 import type { NativePastedFile } from "@/composer/native-pasted-image";
 import {
   EditingTextInput,
@@ -184,6 +193,10 @@ export interface MessageInputProps {
   value: string;
   onChangeText: (text: string) => void;
   onSubmit: (payload: MessagePayload) => void;
+  /** The draft as stored, readable after this input is gone. */
+  readDraft?: () => string;
+  /** Settings or a panel covers the composer. */
+  isCovered?: boolean;
   /** When true, the submit button is enabled even without text or images (e.g. external attachment selected). */
   hasExternalContent?: boolean;
   /** When true, the submit button stays visible and can submit even with no content. */
@@ -203,8 +216,6 @@ export interface MessageInputProps {
   onAttachButtonRef?: (node: View | null) => void;
   onAddImages?: (images: ImageAttachment[]) => void;
   onPasteFiles?: (files: File[]) => void;
-  /** Takes a long paste as an attachment instead of typing it. */
-  onPasteLongText?: (text: string) => void;
   onPasteImages?: (files: readonly NativePastedFile[]) => void;
   client: DaemonClient | null;
   /** Dictation start gate from host runtime (socket connected + directory ready). */
@@ -577,7 +588,6 @@ interface PasteEffectArgs {
   isRealtimeVoiceForCurrentAgent: boolean;
   onAddImages: ((images: ImageAttachment[]) => void) | undefined;
   onPasteFiles: ((files: File[]) => void) | undefined;
-  onPasteLongText: ((text: string) => void) | undefined;
 }
 
 function usePasteEffect(args: PasteEffectArgs): void {
@@ -590,18 +600,7 @@ function usePasteEffect(args: PasteEffectArgs): void {
     isRealtimeVoiceForCurrentAgent,
     onAddImages,
     onPasteFiles,
-    onPasteLongText,
   } = args;
-
-  const pasteLongText = useEffectEvent((clipboardData: DataTransfer | null) => {
-    if (!isConnected || isSubmitLoading || !onPasteLongText) return false;
-
-    const text = clipboardMessageText(clipboardData);
-    if (!isLongPaste(text)) return false;
-
-    onPasteLongText(text);
-    return true;
-  });
 
   const pasteFiles = useEffectEvent((clipboardData: DataTransfer | null) => {
     if (!isConnected || isSubmitLoading || !onPasteFiles || getIsElectron()) return false;
@@ -627,10 +626,6 @@ function usePasteEffect(args: PasteEffectArgs): void {
       if (didPasteFiles) event.preventDefault();
 
       if (imageFiles.length === 0) {
-        if (!didPasteFiles && pasteLongText(event.clipboardData)) {
-          event.preventDefault();
-          return;
-        }
         if (!didPasteFiles && pasteLinkedClipboardText(textarea, event.clipboardData)) {
           event.preventDefault();
         }
@@ -640,15 +635,13 @@ function usePasteEffect(args: PasteEffectArgs): void {
 
       if (!event.clipboardData?.getData("text/plain")) event.preventDefault();
 
-      void filesToImageAttachments(imageFiles)
-        .then((pastedAttachments) => {
-          if (disposed || pastedAttachments.length === 0) return;
-          onAddImages(pastedAttachments);
-          return;
-        })
-        .catch((error) => {
-          console.error("[MessageInput] Failed to process pasted images:", error);
-        });
+      void holdSavedAttachments(async () => {
+        const pastedAttachments = await filesToImageAttachments(imageFiles);
+        if (disposed || pastedAttachments.length === 0) return;
+        onAddImages(pastedAttachments);
+      }).catch((error) => {
+        console.error("[MessageInput] Failed to process pasted images:", error);
+      });
     };
 
     textarea.addEventListener("paste", handlePaste);
@@ -715,6 +708,7 @@ function MessageInputOverlay({
   onAcceptAndSendRecording,
   onRetryFailedRecording,
   onDiscardFailedRecording,
+  onSaveRecording,
   onRealtimeVoiceStop,
 }: {
   showDictationOverlay: boolean;
@@ -738,6 +732,7 @@ function MessageInputOverlay({
   onAcceptAndSendRecording: () => Promise<void>;
   onRetryFailedRecording: () => void;
   onDiscardFailedRecording: () => void;
+  onSaveRecording: (() => void) | undefined;
   onRealtimeVoiceStop: () => void;
 }) {
   if (showDictationOverlay) {
@@ -755,6 +750,7 @@ function MessageInputOverlay({
         onAcceptAndSend={onAcceptAndSendRecording}
         onRetry={awaitsAcknowledgement ? onRetryFailedRecording : undefined}
         onDiscard={awaitsAcknowledgement ? onDiscardFailedRecording : undefined}
+        onSave={onSaveRecording}
       />
     );
   }
@@ -1303,6 +1299,15 @@ function computeShouldShowDictationOverlay(
   return isDictating || isDictationProcessing || awaitsDictationDecision(dictationStatus);
 }
 
+/** Offline, a chat can still record: the audio waits on this device. */
+function resolveDictationReady(
+  isReadyForDictation: boolean | undefined,
+  client: { isConnected: boolean } | null,
+  chat: string | undefined,
+): boolean | undefined {
+  return client && !client.isConnected && chat ? true : isReadyForDictation;
+}
+
 function computeIsDictationStartEnabled(
   isReadyForDictation: boolean | undefined,
   isConnected: boolean,
@@ -1369,6 +1374,8 @@ function computeSendButtonState(input: SendButtonStateInput): SendButtonStateOut
 }
 
 interface ResolvedMessageInputProps {
+  readDraft: (() => string) | undefined;
+  isCovered: boolean;
   value: string;
   onChangeText: (text: string) => void;
   onSubmit: (payload: MessagePayload) => void;
@@ -1386,7 +1393,6 @@ interface ResolvedMessageInputProps {
   onAttachButtonRef: ((node: View | null) => void) | undefined;
   onAddImages: ((images: ImageAttachment[]) => void) | undefined;
   onPasteFiles: ((files: File[]) => void) | undefined;
-  onPasteLongText: ((text: string) => void) | undefined;
   onPasteImages: ((files: readonly NativePastedFile[]) => void) | undefined;
   client: DaemonClient | null;
   isReadyForDictation: boolean | undefined;
@@ -1423,6 +1429,8 @@ interface ResolvedMessageInputProps {
 
 function resolveMessageInputProps(props: MessageInputProps): ResolvedMessageInputProps {
   return {
+    readDraft: props.readDraft,
+    isCovered: props.isCovered ?? false,
     value: props.value,
     onChangeText: props.onChangeText,
     onSubmit: props.onSubmit,
@@ -1440,7 +1448,6 @@ function resolveMessageInputProps(props: MessageInputProps): ResolvedMessageInpu
     onAttachButtonRef: props.onAttachButtonRef,
     onAddImages: props.onAddImages,
     onPasteFiles: props.onPasteFiles,
-    onPasteLongText: props.onPasteLongText,
     onPasteImages: props.onPasteImages,
     client: props.client,
     isReadyForDictation: props.isReadyForDictation,
@@ -1516,9 +1523,46 @@ function shouldShowFocusBorder(state: {
   return state.isInputFocused && !state.readOnly && !state.disabled;
 }
 
+function useSaveRecordingAction(canSave: boolean, save: () => Promise<void>) {
+  return useMemo(() => (canSave ? () => void save() : undefined), [canSave, save]);
+}
+
+/** False while the chat is switched away from or covered, though it stays mounted. */
+function useComposerOnScreen(isCovered: boolean): boolean {
+  const isPanelActive = useRetainedPanelActive();
+  return isPanelActive && !isCovered;
+}
+
+function chatDictationKey(serverId: string | undefined, chatKey: string | undefined) {
+  return serverId && chatKey ? dictationKey({ serverId, chatKey }) : null;
+}
+
+/**
+ * Puts a transcript in the draft after its composer is gone, without sending it. Only an existing
+ * chat keeps its draft; anything else gets no writer, so its recording is kept instead.
+ */
+function useDetachedDraftWriter(target: {
+  serverId: string | undefined;
+  chatKey: string | undefined;
+  readDraft: (() => string) | undefined;
+  draftRef: { readonly current: string };
+  writeDraft: (text: string) => void;
+}): ((text: string) => void) | undefined {
+  const { serverId, chatKey, draftRef, writeDraft } = target;
+  const readDraft = target.readDraft ?? (() => draftRef.current);
+  const isChat = useSessionStore((state) =>
+    Boolean(serverId && chatKey && state.sessions?.[serverId]?.agents?.has(chatKey)),
+  );
+  if (!isChat) return undefined;
+  const key = `${serverId}\n${chatKey}`;
+  return (text) => writeDraft(mergeIntoDraft(takeLeftLiveDraft(key, readDraft()), text));
+}
+
 export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
   function MessageInput(props, ref) {
     const {
+      readDraft,
+      isCovered,
       value,
       onChangeText,
       onSubmit,
@@ -1536,7 +1580,6 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       onAttachButtonRef,
       onAddImages,
       onPasteFiles,
-      onPasteLongText,
       onPasteImages,
       client,
       isReadyForDictation,
@@ -1756,6 +1799,9 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       getNativeElement: () => (isWeb ? getTextInputNativeElement(textInputRef.current) : null),
     }));
     const sendAfterTranscriptRef = useRef(false);
+    const onScreen = useComposerOnScreen(isCovered);
+    const onScreenRef = useRef(onScreen);
+    onScreenRef.current = onScreen;
     const serverInfo = useSessionStore(
       useCallback(
         (state) => {
@@ -1803,7 +1849,8 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
     );
     const handleDictationTranscript = useCallback(
       (text: string, _meta: { requestId: string }) => {
-        const autoSend = sendAfterTranscriptRef.current;
+        // Never send what the user has not had a chance to read.
+        const autoSend = sendAfterTranscriptRef.current && onScreenRef.current;
         sendAfterTranscriptRef.current = false;
         // Live text already sits in the draft; the final transcript replaces it, not follows it.
         const draft = liveDraftRef.current?.settle(text) ?? valueRef.current;
@@ -1852,17 +1899,26 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
           isReadyForDictation,
           disabled,
           dictationUnavailableMessage,
+          allowOffline: !!voiceAgentId,
         }),
-      [client, disabled, dictationUnavailableMessage, isReadyForDictation],
+      [client, disabled, dictationUnavailableMessage, isReadyForDictation, voiceAgentId],
     );
 
     const canConfirmDictation = useCallback(() => client?.isConnected ?? false, [client]);
     const isConnected = client?.isConnected ?? false;
     const isDictationStartEnabled = computeIsDictationStartEnabled(
-      isReadyForDictation,
+      resolveDictationReady(isReadyForDictation, client, voiceAgentId),
       isConnected,
       disabled,
     );
+
+    const draftWriter = useDetachedDraftWriter({
+      serverId: voiceServerId,
+      chatKey: voiceAgentId,
+      readDraft,
+      draftRef: valueRef,
+      writeDraft: onChangeText,
+    });
 
     const {
       isRecording: isDictating,
@@ -1880,15 +1936,16 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       confirmDictation,
       retryFailedDictation,
       discardFailedDictation: discardFailedRecordingAudio,
-    } = useDictation({
-      client,
-      serverId: voiceServerId,
-      onTranscript: handleDictationTranscript,
-      onPartialTranscript: whenVoiceShown(mode.showVoice, handlePartialTranscript),
-      onError: handleDictationError,
+      canSaveRecording,
+      saveRecording,
+    } = useComposerDictation(voiceServerId, voiceAgentId, {
+      onScreen,
+      receiveTranscript: (text) => handleDictationTranscript(text, { requestId: "" }),
+      receivePartial: whenVoiceShown(mode.showVoice, handlePartialTranscript),
+      receiveError: handleDictationError,
       canStart: canStartDictation,
       canConfirm: canConfirmDictation,
-      enableDuration: true,
+      writeToDraft: draftWriter,
     });
 
     const liveMessages = useMemo(
@@ -1908,6 +1965,7 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       isProcessing: isDictationProcessing,
       status: dictationStatus.kind,
       messages: liveMessages,
+      resumeKey: chatDictationKey(voiceServerId, voiceAgentId),
     });
     liveDraftRef.current = liveDraft;
     // Cancelling puts the draft back exactly as it was before recording.
@@ -1970,15 +2028,6 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       }
       sendAfterTranscriptRef.current = false;
     }, [dictationStatus, isDictating, isDictationProcessing]);
-
-    // A chat that is switched away from stays mounted, so its microphone would keep recording
-    // unseen. Finish there instead: the words stay in that chat's draft, unsent.
-    const isPanelActive = useRetainedPanelActive();
-    useEffect(() => {
-      if (isPanelActive || !isDictating) return;
-      sendAfterTranscriptRef.current = false;
-      void confirmDictation();
-    }, [isPanelActive, isDictating, confirmDictation]);
 
     useEffect(() => {
       if (showRealtimeOverlay) {
@@ -2044,6 +2093,8 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       discardFailedDictation();
     }, [discardFailedDictation]);
 
+    const handleSaveRecording = useSaveRecordingAction(canSaveRecording, saveRecording);
+
     const handleStopRealtimeVoice = useCallback(async () => {
       try {
         await stopRealtimeVoice({
@@ -2063,6 +2114,10 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
     }, [client, isAgentRunning, isRealtimeVoiceForCurrentAgent, toast, voice, voiceAgentId]);
 
     const handleToggleRealtimeVoiceShortcut = useCallback(() => {
+      if (isDictationRecordingElsewhere(null)) {
+        toast.error(t("message.dictation.microphoneBusy"));
+        return;
+      }
       toggleRealtimeVoiceImpl({
         voice,
         voiceServerId,
@@ -2193,7 +2248,6 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       isRealtimeVoiceForCurrentAgent,
       onAddImages,
       onPasteFiles,
-      onPasteLongText,
       isSubmitLoading,
     });
 
@@ -2750,6 +2804,7 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
             onAcceptAndSendRecording={handleAcceptAndSendRecording}
             onRetryFailedRecording={handleRetryFailedRecording}
             onDiscardFailedRecording={handleDiscardFailedRecording}
+            onSaveRecording={handleSaveRecording}
             onRealtimeVoiceStop={handleRealtimeVoiceStop}
           />
         </View>
@@ -2771,6 +2826,7 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
         handleAcceptAndSendRecording,
         handleRetryFailedRecording,
         handleDiscardFailedRecording,
+        handleSaveRecording,
         handleRealtimeVoiceStop,
       ],
     );

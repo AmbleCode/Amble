@@ -7,10 +7,9 @@ import {
   type ProjectedTimelineForwardFetchPlan,
 } from "./timeline-sync-plan";
 import {
-  consumeForcedTimelineTailReplacement,
   createViewedTimelineSync,
   FRESHNESS_CHECK_QUIET_MS,
-  type TimelineResponsePayload,
+  type TimelineFetchOptions,
   type TimelineSettledOutcome,
   type ViewedTimelineStatus,
   type ViewedTimelineSyncPorts,
@@ -57,6 +56,7 @@ interface TimelineFetch {
     outcome?: TimelineSettledOutcome;
   }): void;
   fail(message: string): void;
+  options?: TimelineFetchOptions;
 }
 
 test("split panes catch up together before hidden open chats start fetching", async () => {
@@ -206,11 +206,12 @@ class TimelineWorld {
   readonly errors: string[] = [];
   readonly appliedCurrent: string[] = [];
   readonly releasedMemberships: string[][] = [];
+  readonly answeredGaps: string[] = [];
   readonly cursors = new Map<string, { epoch: string; endSeq: number }>();
   readonly cacheRequests: string[] = [];
-  readonly forcedTimelineTailReplacements = new Set<string>();
   readonly reportedCurrent: TimelineCurrentReport[] = [];
   cacheGate: Deferred<void> | null = null;
+  hasWaitingEvents = false;
   readonly sync = createViewedTimelineSync({
     replaceDemandedAgentIds: () => undefined,
     onCatchUpEnded: (agentId) => {
@@ -221,7 +222,15 @@ class TimelineWorld {
     },
     onCatchUpOwed: () => undefined,
     onCatchUpSettled: () => undefined,
+    flushStreamAgent: () => this.hasWaitingEvents,
+    gapAnswered: (agentId) => {
+      this.answeredGaps.push(agentId);
+    },
     isArchived: () => false,
+    isInUse: () => false,
+    hiddenTimelineLimit: Number.POSITIVE_INFINITY,
+    residentAgentIds: [],
+    onMembershipPublished: () => undefined,
     prepare: async (agentId) => {
       this.cacheRequests.push(agentId);
       this.cacheRequestWaiters.shift()?.(agentId);
@@ -250,7 +259,7 @@ class TimelineWorld {
       };
     },
     readCursor: (agentId) => this.cursors.get(agentId),
-    fetchPage: async (agentId, request) => {
+    fetchPage: async (agentId, request, options) => {
       const result = deferred<{
         hasNewer: boolean;
         cached?: boolean;
@@ -260,6 +269,7 @@ class TimelineWorld {
       this.fetches.push({
         agentId,
         request,
+        options,
         respond: ({ hasNewer, cached, seq = 1, outcome = "applied" }) =>
           result.resolve({
             cached,
@@ -273,12 +283,7 @@ class TimelineWorld {
       return result.promise;
     },
     fetchLatestTail: async (agentId) => {
-      this.forcedTimelineTailReplacements.add(agentId);
-      try {
-        await this.fetchTimeline(agentId, planTimelineTailFetch());
-      } finally {
-        this.forcedTimelineTailReplacements.delete(agentId);
-      }
+      await this.fetchTimeline(agentId, planTimelineTailFetch());
     },
     reportError: (error) => {
       this.errors.push(error instanceof Error ? error.message : String(error));
@@ -308,10 +313,6 @@ class TimelineWorld {
   private readonly cacheRequestWaiters: Array<(agentId: string) => void> = [];
   get pendingFetchCount(): number {
     return this.fetches.length;
-  }
-
-  applyTimelineResponse(payload: TimelineResponsePayload): TimelineResponsePayload {
-    return consumeForcedTimelineTailReplacement(payload, this.forcedTimelineTailReplacements);
   }
 
   nextCacheRequest(): Promise<string> {
@@ -486,26 +487,6 @@ test("falls back to the latest tail when a restored cursor has more than one cat
     projection: "projected",
     wholeTurns: true,
   });
-  expect(
-    world.applyTimelineResponse({
-      requestId: "fallback-tail",
-      agentId: "agent-a",
-      agent: null,
-      direction: "tail",
-      projection: "projected",
-      epoch: "epoch-agent-a",
-      reset: false,
-      staleCursor: false,
-      gap: false,
-      window: { minSeq: 43, maxSeq: 82, nextSeq: 83 },
-      startCursor: { epoch: "epoch-agent-a", seq: 43 },
-      endCursor: { epoch: "epoch-agent-a", seq: 82 },
-      hasOlder: true,
-      hasNewer: false,
-      entries: [],
-      error: null,
-    }).reset,
-  ).toBe(true);
   fallback.respond({ hasNewer: false });
 });
 
@@ -1189,6 +1170,27 @@ test("repeated recovery for the same running gap reuses the in-flight fetch", as
 
   world.expectNoPendingFetch();
   gapPage.respond({ hasNewer: false });
+});
+
+test("only a gap read counts as answered, and it never shares an earlier read's answer", async () => {
+  const world = new TimelineWorld();
+  world.cursors.set("agent-a", { epoch: "epoch-agent-a", endSeq: 9 });
+  world.sync.setConnected(true);
+  world.show("pane", ["agent-a"]);
+  (await world.nextMembership()).succeed();
+  const resume = await world.nextFetch("agent-a");
+  expect(resume.options?.fresh).toBeUndefined();
+  resume.respond({ hasNewer: false, seq: 9 });
+  await vi.waitFor(() => expect(world.sync.isCaughtUp("agent-a")).toBe(true));
+  expect(world.answeredGaps).toEqual([]);
+
+  world.sync.recoverGap("agent-a", { epoch: "epoch-agent-a", endSeq: 9 });
+  const gap = await world.nextFetch("agent-a");
+  expect(gap.request).toEqual(resume.request);
+  expect(gap.options?.fresh).toBe(true);
+  gap.respond({ hasNewer: false, seq: 9 });
+  await vi.waitFor(() => expect(world.answeredGaps).toEqual(["agent-a"]));
+  world.sync.dispose();
 });
 
 test("failed membership does not schedule a retry", async () => {

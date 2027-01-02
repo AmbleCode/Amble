@@ -25,6 +25,12 @@ export interface FileUploadInput {
 
 const UNPACED_FLUSH_WINDOW_BYTES = 1024 * 1024;
 
+/** A caller's own chunk size; the default applies when there is none. */
+export function validateUploadChunkSize(chunkSize: number | undefined): void {
+  if (chunkSize !== undefined && (!Number.isInteger(chunkSize) || chunkSize < 1))
+    throw new Error("Invalid chunkSize: expected a positive integer.");
+}
+
 export function validateUploadSize(size: number): void {
   if (!Number.isSafeInteger(size) || size < 0 || size > MAX_FILE_UPLOAD_BYTES)
     throw new Error("FILE_UPLOAD_TOO_LARGE: Files must be 1 GiB or smaller.");

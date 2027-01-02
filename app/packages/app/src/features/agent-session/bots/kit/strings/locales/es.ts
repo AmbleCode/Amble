@@ -173,6 +173,25 @@ export const es: Readonly<Record<Source, string>> = {
   "Turn on Active to run it.": "Activa «Activa» para ejecutarla.",
   "Run history": "Historial de ejecuciones",
   "No runs yet.": "Aún no hay ejecuciones.",
+  "Not in chat": "No está en el chat",
+  "Send to chat": "Enviar al chat",
+  "The notice did not reach the chat.": "El aviso no llegó al chat.",
+  Notified: "Notificado",
+  "Not notified": "Sin notificar",
+  "Notification failed": "Falló la notificación",
+  "May not have notified": "Puede que no se haya notificado",
+  "Notifying…": "Notificando…",
+  "Notifications off": "Notificaciones desactivadas",
+  "No paired device": "No hay dispositivo vinculado",
+  "Nothing to report": "Nada que informar",
+  "Chat on screen": "Chat en pantalla",
+  "Device settings": "Ajustes del dispositivo",
+  "Host unreachable": "No se puede acceder al host",
+  "Timed out": "Se agotó el tiempo",
+  "Too many notifications waiting": "Demasiadas notificaciones en espera",
+  "Host stopped": "El host se detuvo",
+  "Push service refused": "El servicio push la rechazó",
+  "Could not send": "No se pudo enviar",
   "Delete routine": "Eliminar rutina",
   "Delete this routine?": "¿Eliminar esta rutina?",
   "It stops running and its history is removed.": "Deja de ejecutarse y se borra su historial.",
@@ -573,8 +592,6 @@ export const es: Readonly<Record<Source, string>> = {
   "Nothing needs you right now": "Nada necesita tu intervención ahora",
   "Could not change {{name}}'s schedule. Nothing changed.":
     "No se pudo cambiar la programación de {{name}}. No se cambió nada.",
-  "Your bots will appear here.": "Tus Bots aparecerán aquí.",
-  "Create a bot to start.": "Crea un Bot para empezar.",
   "Draft: {{text}}": "Borrador: {{text}}",
   "Start a conversation": "Inicia una conversación",
   "Open bot: {{name}}. {{status}}": "Abrir Bot: {{name}}. {{status}}",
@@ -705,4 +722,85 @@ export const es: Readonly<Record<Source, string>> = {
     "No se pudo iniciar este grupo. No cambió nada. DOTS_GROUP_UNSAVED",
   "Start a group with {{first}} and {{second}}?": "¿Iniciar un grupo con {{first}} y {{second}}?",
   "Start group": "Iniciar grupo",
+  "Your presets": "Tus ajustes guardados",
+  "Delete preset {{name}}": "Eliminar el ajuste {{name}}",
+  "General Assistant": "Asistente general",
+  "Inbox Triage": "Clasificación del correo",
+  "Community Monitor": "Seguimiento de la comunidad",
+  Operations: "Operaciones",
+  "Answers questions, drafts text and takes on what you hand it.":
+    "Responde preguntas, redacta textos y se ocupa de lo que le encargues.",
+  "Sorts your mail, flags what needs you and drafts replies for you to check.":
+    "Ordena tu correo, marca lo que te necesita y redacta respuestas para que las revises.",
+  "Reads your community channels and reports what matters.":
+    "Lee los canales de tu comunidad e informa de lo importante.",
+  "Keeps calendars, tasks and follow-ups moving before things slip.":
+    "Mantiene al día calendarios, tareas y seguimientos antes de que algo se escape.",
+  "Nothing to start. Give it files or apps as the work needs them.":
+    "No necesita nada para empezar. Dale archivos o aplicaciones según lo requiera el trabajo.",
+  "Give it your mail.": "Dale acceso a tu correo.",
+  "Give it the channels or forums to watch.": "Indícale los canales o foros que debe seguir.",
+  "Give it your calendar and task list.": "Dale tu calendario y tu lista de tareas.",
+  "Draft a reply to this message.": "Redacta una respuesta a este mensaje.",
+  "Help me think this through.": "Ayúdame a pensarlo bien.",
+  "What needs a reply today?": "¿Qué necesita respuesta hoy?",
+  "Summarize my unread mail.": "Resume mi correo sin leer.",
+  "What did I miss since yesterday?": "¿Qué me he perdido desde ayer?",
+  "Which questions are still unanswered?": "¿Qué preguntas siguen sin respuesta?",
+  "What is overdue?": "¿Qué está atrasado?",
+  "What do I owe people this week?": "¿Qué le debo a otras personas esta semana?",
+  "Meeting Recap": "Resumen de reuniones",
+  "Turns meeting notes into what was agreed, who owns each task and what is still open.":
+    "Convierte las notas de una reunión en lo acordado, quién se encarga de cada tarea y qué sigue pendiente.",
+  "Give it the notes or transcript, or the page or thread that holds them.":
+    "Dale las notas o la transcripción, o la página o el hilo donde estén.",
+  "Recap this meeting.": "Resume esta reunión.",
+  "What did we agree, and who owns it?": "¿Qué acordamos y quién se encarga?",
+  "Design Critic": "Crítica de diseño",
+  "Finds where people might get stuck on a screen and checks whether the next design fixes it.":
+    "Encuentra dónde podría atascarse la gente en una pantalla y comprueba si el siguiente diseño lo corrige.",
+  "Give it a screenshot, a design file or a description, and what people should be able to do.":
+    "Dale una captura, un archivo de diseño o una descripción, y qué debería poder hacer la gente.",
+  "Where would someone get stuck on this screen?": "¿Dónde se atascaría alguien en esta pantalla?",
+  "Did this version fix the problems?": "¿Esta versión ha corregido los problemas?",
+  "Product QA": "Pruebas de producto",
+  "Walks through a task on your test site and shows where it breaks, with steps to repeat it.":
+    "Recorre una tarea en tu sitio de pruebas y muestra dónde falla, con los pasos para repetirlo.",
+  "Give it a test site link and a browser. Use a test account, never a real one.":
+    "Dale el enlace de un sitio de pruebas y un navegador. Usa una cuenta de prueba, nunca una real.",
+  "Try signing up on the test site and tell me what breaks.":
+    "Intenta registrarte en el sitio de pruebas y dime qué falla.",
+  "Run the saved checkout again and compare.": "Vuelve a ejecutar el pago guardado y compáralo.",
+  "Pull Request Watch": "Vigilancia de pull requests",
+  "Finds the pull requests that need you and explains why a check failed.":
+    "Encuentra las pull requests que te necesitan y explica por qué falló una comprobación.",
+  "Give it a repository: connect GitHub, or point it at the folder or a link.":
+    "Dale un repositorio: conecta GitHub o indícale la carpeta o un enlace.",
+  "Which pull requests need me today?": "¿Qué pull requests me necesitan hoy?",
+  "Why did the check fail on this one?": "¿Por qué falló la comprobación en esta?",
+  "Daily Newspaper": "Periódico diario",
+  "A short, sourced edition of the news you care about.":
+    "Una edición breve y con fuentes de las noticias que te importan.",
+  "Tell it your topics. Web access helps.": "Dile tus temas. El acceso a la web ayuda.",
+  "Make today's edition.": "Prepara la edición de hoy.",
+  "More local news, please.": "Más noticias locales, por favor.",
+  "Decision Coach": "Orientador de decisiones",
+  "Helps you weigh a choice and try a small experiment before you commit.":
+    "Te ayuda a sopesar una elección y a hacer un pequeño experimento antes de comprometerte.",
+  "Tell it the choice you face.": "Cuéntale la decisión que tienes delante.",
+  "Help me decide between these two options.": "Ayúdame a decidir entre estas dos opciones.",
+  "What could I try before committing?": "¿Qué podría probar antes de comprometerme?",
+  "Study Coach": "Tutor de estudio",
+  "Teaches one idea at a time, with practice at your pace.":
+    "Enseña una idea cada vez, con práctica a tu ritmo.",
+  "Tell it what you want to learn.": "Dile qué quieres aprender.",
+  "Quiz me on this topic.": "Hazme preguntas sobre este tema.",
+  "Show me an example first.": "Muéstrame primero un ejemplo.",
+  "Refund Tracker": "Seguimiento de reembolsos",
+  "Tracks returns and refunds, their deadlines and the next follow-up.":
+    "Sigue devoluciones y reembolsos, sus plazos y el próximo aviso.",
+  "Tell it about the purchase. Cover payment details and addresses on anything you share.":
+    "Cuéntale la compra. Tapa los datos de pago y las direcciones en lo que compartas.",
+  "Where does my return stand?": "¿Cómo va mi devolución?",
+  "Draft a follow-up about my refund.": "Redacta un recordatorio sobre mi reembolso.",
 };

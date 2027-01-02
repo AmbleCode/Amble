@@ -202,18 +202,20 @@ function UrlBarChrome({ active = true }: { active?: boolean }) {
       handleBack={noop}
       handleForward={noop}
       handleRefresh={noop}
-      setDraftUrl={noop}
       handleUrlBarFocus={noop}
-      handleNavigateDraftUrl={noop}
+      navigate={noop}
       urlInputRef={urlInputRef}
       urlInputStyle={urlInputStyle}
-      draftUrl={urlBrowser.url}
+      urlBarText={urlBrowser.url}
       handleOpenDevTools={noop}
       handleToggleElementSelector={noop}
       handleToggleScreenshot={noop}
       handleAttachPage={noop}
       handleOpenVisualControls={noop}
       selectorMode={null}
+      handleOpenFind={noop}
+      pageZoom={100}
+      handleZoom={noop}
     />
   );
 }
@@ -242,18 +244,20 @@ function CompleteToolbar({ compact, custom = false }: { compact: boolean; custom
       handleBack={noop}
       handleForward={noop}
       handleRefresh={noop}
-      setDraftUrl={noop}
       handleUrlBarFocus={noop}
-      handleNavigateDraftUrl={noop}
+      navigate={noop}
       urlInputRef={urlInputRef}
       urlInputStyle={undefined}
-      draftUrl=""
+      urlBarText=""
       handleOpenDevTools={noop}
       handleToggleElementSelector={noop}
       handleToggleScreenshot={noop}
       handleAttachPage={noop}
       handleOpenVisualControls={noop}
       selectorMode={null}
+      handleOpenFind={noop}
+      pageZoom={100}
+      handleZoom={noop}
     />
   );
 }

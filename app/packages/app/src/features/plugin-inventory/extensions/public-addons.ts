@@ -14,8 +14,8 @@ import { registryFetch } from "./transport";
  * remain the install path, and an update installs only when the person confirms it.
  */
 export const PUBLIC_ADDONS_URL =
-  "https://raw.githubusercontent.com/AmbleCode/extensions/main/addons.json";
-const ARTIFACT_BASE = "https://github.com/AmbleCode/amble-releases/releases/download/";
+  "https://raw.githubusercontent.com/AmbleCode/amble-plugins/main/public-addons.json";
+const ARTIFACT_BASE = "https://github.com/AmbleCode/amble-plugins/releases/download/";
 const MAX_BYTES = 256 * 1024;
 const MAX_ARTIFACTS = 50;
 

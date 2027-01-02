@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type {
   PluginClientBundle,
   PluginClientBundleStore,
@@ -19,6 +20,7 @@ export function createPluginClientBundleStore(
   const filename = (bundle: PluginClientBundle) =>
     `${encodeURIComponent(bundle.id)}.${bundle.clientBundleHash}.js`;
   return {
+    sha256,
     async load() {
       const bundles: PluginClientBundle[] = [];
       for (const name of await files.list()) {

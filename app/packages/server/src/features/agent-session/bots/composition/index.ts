@@ -39,6 +39,8 @@ import { createBotsPagesHost } from "../pages-host/index.js";
 import { cancelBotsAgentRun } from "./cancel-run.js";
 import {
   BOTS_USAGE_HOLD_KIND,
+  FileBotPauseStore,
+  FileBotNotifyStore,
   FileBotsRuntimePersistence,
   FileBotsUsageHoldStore,
   BotsRuntimeService,
@@ -75,12 +77,15 @@ import {
 } from "../../../chat-agents/slack-agent/index.js";
 import type { ChannelPromptBroker } from "../../../chat-agents/channel-prompts/index.js";
 import { createSlackHostTransport } from "../../../../integrations/slack/index.js";
+import type { QuietHours } from "@getpaseo/protocol/notification-preferences";
 import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import { COORDINATOR_DOT_PREFIX, coordinatorHandoffScope } from "../bot-escalation/index.js";
 import { createBotCostHistoryStore } from "../../../work-tracking/reply-costs/bot-history.js";
 import { startBotCostHistory } from "../../../work-tracking/reply-costs/bot-history-recorder.js";
+import { replyFrom } from "../../../work-tracking/reply-costs/reply.js";
 import { createCoordinatorHost } from "../coordinator/index.js";
 import { createBotChatCheck } from "../chat-membership/index.js";
+import { botMissingPartsNote, type BotMissingPart } from "../parts-note/index.js";
 import {
   createChordsBotHardening,
   createGrantComputerApplier,
@@ -99,7 +104,11 @@ import {
 } from "../agent-tools/index.js";
 import { createBotsLiveBrowserWiring } from "../live-browser/index.js";
 import { createBotsScheduleRemoval } from "../removal/index.js";
+import { createBotReset } from "../reset/index.js";
+import { archiveAgentCommand } from "../../../../server/agent/lifecycle-command.js";
+import type { HostMemory } from "../../../agent-tools/host-memory/store.js";
 import { OwnerApprovalService, createBotsOwnerApprovalsRpc } from "../owner-approvals/index.js";
+import type { ProactiveNudges } from "../../../work-tracking/proactive-nudges/index.js";
 import { createSpaceGrantHold } from "../bot-sync/space-grant-hold.js";
 import { createBotsRunAuditAsk, createBotsRunAuditRpc } from "../run-audit/index.js";
 import {
@@ -158,6 +167,7 @@ import { BotsMemorySourceService, FileMemorySourcePersistence } from "../memory-
 import {
   createReplyHandoff,
   createRoomShared,
+  createRoomTailReader,
   createRoomTranscript,
   watchReplies,
 } from "../room/index.js";
@@ -176,6 +186,11 @@ import {
   createCapabilityFollow,
   FileBotCapabilityDefaultsStore,
 } from "../capability-defaults/index.js";
+import {
+  BotExtrasSyncService,
+  botRunExtrasContext,
+  FileBotExtrasStore,
+} from "../bot-extras-sync/index.js";
 import { BotRunScheduleService, FileBotRunScheduleStore } from "../bot-run-schedule/index.js";
 import {
   BotHandoffRuleService,
@@ -238,11 +253,21 @@ import {
 } from "../../../chat-agents/bot-target/index.js";
 import {
   createBotsProactivityRpc,
+  createLookActivity,
+  createLookLog,
   createProactiveLooks,
   ProactivitySettingsStore,
 } from "../proactivity/index.js";
+import {
+  ambleGatesOff,
+  ambleOffAtLaunch,
+  isAmbleOwnAgent,
+  outsideSteeringFor,
+} from "../../../safety/amble-permissions/index.js";
 
 export interface BotsCompositionInput {
+  /** The owner's Payments choice for the browser, which a Bot's payment click follows too. */
+  asksPayments?(): boolean;
   /** The owner's view of standing intents (list and cancel), when the host keeps the store. */
   standingIntents?: StandingIntentsOwnerService;
   config: PaseoDaemonConfig;
@@ -255,6 +280,10 @@ export interface BotsCompositionInput {
   browserToolsBroker: BrowserToolsBroker;
   headlessBrowserHost: ReturnType<HeadlessBrowserSetup["start"]>;
   serverId: string;
+  /** Holds what the person muted and records what looks said. */
+  proactiveNudges?: Pick<ProactiveNudges, "dismiss" | "mutedTitles" | "noteLook">;
+  /** The person's quiet hours from an active device, as nudges read them. */
+  quietHours: () => QuietHours | null;
   webAccess: WebAccessService;
   workspaceRegistry: FileBackedWorkspaceRegistry;
   /** Shared in-chat prompt broker (Slack code prompts register their turns here). */
@@ -269,6 +298,8 @@ export interface BotsCompositionInput {
   providerSnapshotManager: ProviderSnapshotManager;
   agentHistoryCache: AgentHistoryCache;
   agentManager: AgentManager;
+  /** This computer's memory; a Bot reset moves that Bot's notes aside. */
+  hostMemory: HostMemory;
   terminalManager: TerminalManager;
   emitWorkspaceUpdatesExternal: (workspaceIds: Iterable<string>) => Promise<void>;
   scheduleService: ScheduleService;
@@ -326,6 +357,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     browserToolsBroker,
     headlessBrowserHost,
     serverId,
+    quietHours,
     webAccess,
     workspaceRegistry,
     channelPromptBroker,
@@ -613,6 +645,8 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   const botsImport = new BotsImportService();
   const botsRuntime: BotsRuntimeService = new BotsRuntimeService({
     persistence: new FileBotsRuntimePersistence(path.join(config.paseoHome, "bot", "runtime")),
+    botPauses: new FileBotPauseStore(path.join(config.paseoHome, "bot", "runtime")),
+    botNotify: new FileBotNotifyStore(path.join(config.paseoHome, "bot", "runtime")),
     isBotAgent: async (ownerId, agentId): Promise<boolean> =>
       (await botsPageMembership(agentId)) || botsWorkflows.isBotAgent(ownerId, agentId),
     recordedDotIds: async (_ownerId, agentId) => {
@@ -763,6 +797,15 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         });
       },
       wake: async (agentId, text) => {
+        // A paused Bot is told in its chat and not woken.
+        if (await botsRuntime.isAgentPaused(agentId)) {
+          await agentManager.appendTimelineItem(agentId, {
+            type: "notification",
+            level: "info",
+            message: text,
+          });
+          return;
+        }
         // The event's words stay framed outside content; the Bot keeps its own tools,
         // permission mode and budgets. This never grants anything.
         const result = await startAgentRun(agentManager, agentId, text, logger, {
@@ -845,8 +888,24 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       botsBotsService.retitleChatForAgent({ actor: "owner", current: () => true }, change),
     logger,
   });
+  const botsExtras = new BotExtrasSyncService(
+    new FileBotExtrasStore(path.join(config.paseoHome, "bot", "bots")),
+  );
+  const botOfAgent = async (agentId: string) =>
+    readBotAgentDescriptor(agentManager.getAgent(agentId)?.labels ?? {})?.dotId ??
+    (await botsRuntime.enrolledDotId(agentId));
   // Turn admission leases a Bot operation before its prompt runs and releases it after a
   // bounded settle, so unload and pause checks observe the real turn.
+  /** Says in the chat which parts a turn goes on without. Never fails the turn. */
+  const noteMissingBotParts = (agentId: string, parts: BotMissingPart[]) => {
+    const message = botMissingPartsNote(parts);
+    if (!message) return;
+    void agentManager
+      .appendTimelineItem(agentId, { type: "notification", level: "info", message })
+      .catch((error: unknown) =>
+        logger.warn({ err: error }, "Could not note a Bot's missing parts"),
+      );
+  };
   const botsTurnAdmission = createBotsTurnAdmission<AgentPromptInput>({
     runtime: botsRuntime,
     knowledge: botsKnowledgeHost.tools,
@@ -856,7 +915,8 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       authorizeAgent: botsPagesHost.authorizeAgent,
     }),
     learning: botsLearning,
-    grantedSkills: async (agentId, firstMessage) => {
+    missingParts: (agentId, parts) => noteMissingBotParts(agentId, parts),
+    grantedSkills: async (agentId, firstMessage, missed) => {
       const authorize = () => botsPagesHost.authorizeAgent(agentId);
       return botsKnowledgeHost.service.readGrantedSkills(
         {
@@ -868,15 +928,30 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         agentId,
         undefined,
         firstMessage,
+        missed,
       );
     },
     callRules: async (agentId) => {
-      const dotId =
-        readBotAgentDescriptor(agentManager.getAgent(agentId)?.labels ?? {})?.dotId ??
-        (await botsRuntime.enrolledDotId(agentId));
+      const dotId = await botOfAgent(agentId);
       if (!dotId) return null;
       const { document } = await chordsBotAssignmentStore.read();
       return callRulesContext(document.bots.find((bot) => bot.id === dotId)?.callRules ?? []);
+    },
+    scheduledExtras: async (agentId, job) => {
+      const botId = await botOfAgent(agentId);
+      if (!botId) return null;
+      const agent = agentManager.getAgent(agentId);
+      const { document } = await chordsBotAssignmentStore.read();
+      return botRunExtrasContext({
+        items: await botsExtras.current(),
+        document,
+        botId,
+        job,
+        known: [
+          agent?.config.systemPrompt ?? "",
+          readBotAgentDescriptor(agent?.labels ?? {})?.instructions ?? "",
+        ].join("\n"),
+      });
     },
     firstMessage: botChatTitler,
     appendContext: (prompt, context) =>
@@ -1023,7 +1098,9 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   const botsHandoffRules = new BotHandoffRuleService(
     new FileBotHandoffRuleStore(path.join(config.paseoHome, "bot", "bots")),
   );
-  const handoffGate = (callerAgentId: string) => {
+  const handoffGate = async (callerAgentId: string) => {
+    // Amble permissions off: the owner's "can hand work to" rule is kept but not applied.
+    if (await ambleGatesOff(callerAgentId)) return null;
     // One document read per decision, however long the lineage.
     let documentRead: ReturnType<typeof chordsBotAssignmentStore.read> | undefined;
     return botHandoffGate(
@@ -1122,6 +1199,11 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     },
     currentRunId: (agentId) => agentManager.getAgent(agentId)?.activeForegroundTurnId ?? null,
     sendPrompt: async ({ askerAgentId, targetAgentId, prompt, attachments }) => {
+      // A paused Bot takes no hand-offs; the ledger records the failed delivery for a later retry.
+      if (await botsRuntime.isAgentPaused(targetAgentId)) throw new Error("BOT_PAUSED");
+      // A hand-off carries its asker's words, so it carries who steered them.
+      if (!(await isAmbleOwnAgent(askerAgentId)))
+        outsideSteeringFor(agentManager)?.mark(targetAgentId);
       const files = attachments ?? [];
       const resolved =
         files.length > 0
@@ -1372,7 +1454,9 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   const existingScheduleIds = (await scheduleService.list()).map((schedule) => schedule.id);
   scheduleService.setChordsGuard(
     createChordsScheduleGuard({
-      isChordsAgent: (agentId) => botsRuntime.isBotAgent(agentId),
+      // Amble permissions off sets the Bot schedule floor and cap aside.
+      isChordsAgent: async (agentId) =>
+        !(await ambleGatesOff(agentId)) && (await botsRuntime.isBotAgent(agentId)),
       store: createFileChordsScheduleGuardStore(
         path.join(config.paseoHome, "bot", "schedule-guard"),
       ),
@@ -1460,6 +1544,9 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       store: daemonConfigStore,
     }),
   });
+  const botsConnectionStanding = new BotsStandingAnswers(
+    new FileBotsStandingPersistence(path.join(config.paseoHome, "bot", "connections-standing")),
+  );
   const botsComputerStanding = new BotsComputerStandingAnswers(
     new FileBotsComputerStandingPersistence(path.join(config.paseoHome, "bot", "computer-policy")),
   );
@@ -1498,6 +1585,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   // the Owner chose. Every decision is recorded before it takes effect.
   const botsComputerHost = createBotsComputerHost({
     policy: botsComputerPolicy.port,
+    asksPayments: input.asksPayments,
     protectedPorts: listenPorts(config.listen),
     shadow: botsAutoReviewShadow.observer,
     autoReview: botsAutoReviewAct,
@@ -1570,7 +1658,10 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     agentCeiling: async (agentId) => (await botsSlackTools?.connectionsCeiling(agentId)) ?? null,
     prelaunchMcpQualified: async (agentId) => {
       const agent = await readMessageAgent(agentId);
-      return !!agent && agentManager.isBotNativeMcpProviderQualified(agent.provider);
+      return (
+        !!agent &&
+        (ambleOffAtLaunch(agentId) || agentManager.isBotNativeMcpProviderQualified(agent.provider))
+      );
     },
     monitorContext: async (agentId) => {
       if (!botsResponsibilitiesHost) throw new Error("BOT_RESPONSIBILITY_UNAVAILABLE");
@@ -1594,9 +1685,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     nativeMcpSuppressed: (agentId) => agentManager.isBotNativeMcpSuppressed(agentId),
     cancelAgentRun: (agentId) => cancelBotsAgentRun(agentManager, agentId),
     audit: chordsHardening.audit,
-    standing: new BotsStandingAnswers(
-      new FileBotsStandingPersistence(path.join(config.paseoHome, "bot", "connections-standing")),
-    ),
+    standing: botsConnectionStanding,
     reviewer: botsAutoReview,
   });
   invalidateBotsBinding = async (agentId) => {
@@ -1648,8 +1737,8 @@ export async function createBotsComposition(input: BotsCompositionInput) {
             principalId: slackToolPrincipalId(agent) ?? null,
             provider: agent.provider,
             model: agent.config?.model ?? null,
-            connectionId: agent.labels?.["lyre.slack.connection"] ?? null,
-            mode: agent.labels?.["lyre.slack.mode"] ?? null,
+            connectionId: agent.labels?.["amble.slack.connection"] ?? null,
+            mode: agent.labels?.["amble.slack.mode"] ?? null,
             active: !agent.internal && !("archivedAt" in agent && agent.archivedAt),
           }
         : null;
@@ -1739,6 +1828,45 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   const botsCostHistory = createBotCostHistoryStore(
     path.join(config.paseoHome, "reply-costs", "bots"),
   );
+  const botsReset = createBotReset({
+    warn: (error, botId) => logger.warn({ err: error, botId }, "Could not reset Bot"),
+    serverId,
+    directory: path.join(config.paseoHome, "bot", "reset-archive"),
+    listAgents: () => agentStorage.listAll(),
+    archiveAgent: async (agentId) => {
+      await archiveAgentCommand({ agentManager, agentStorage, logger }, agentId);
+    },
+    listSchedules: () => scheduleService.list(),
+    deleteSchedules: (agentId) => scheduleService.deleteForAgent(agentId),
+    goals: botsResponsibilitiesReady.goals,
+    standing: {
+      list: async (botId, agentIds) => {
+        const rows = new Map<string, { id: string }>();
+        // "Always allow" on a connection is the Bot's, with or without a conversation.
+        for (const agentId of ["", ...agentIds])
+          for (const row of await botsConnectionStanding.list({ dotId: botId, agentId }))
+            rows.set(row.id, row);
+        for (const agentId of agentIds)
+          for (const row of await botsComputerStanding.list(agentId)) rows.set(row.id, row);
+        return [...rows.values()];
+      },
+      revoke: async (botId, agentIds) => {
+        for (const agentId of ["", ...agentIds]) {
+          const owner = { dotId: botId, agentId };
+          for (const row of await botsConnectionStanding.list(owner))
+            await botsConnectionStanding.revoke(row.id, owner);
+        }
+        for (const agentId of agentIds)
+          for (const row of await botsComputerStanding.list(agentId))
+            await botsComputerStanding.revoke(row.id, agentId);
+      },
+    },
+    notes: (botId) => input.hostMemory.forBot(botId),
+    memorySources: {
+      list: (botId) => botsMemorySource.listDot(botId),
+      remove: (botId) => botsMemorySource.removeDot(botId),
+    },
+  });
   const botsBotsService = new BotsService(
     new FileBotsPersistence(path.join(config.paseoHome, "bot", "bots")),
     {
@@ -1763,6 +1891,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       await botSpaceAccess.afterOwnerSave(previous.document, next.document);
       await botCapabilities.afterOwnerSave(previous.document, next.document);
     },
+    botsReset,
   );
   const botsCapabilityDefaults = new BotCapabilityDefaultsService(
     new FileBotCapabilityDefaultsStore(path.join(config.paseoHome, "bot", "bots")),
@@ -1809,6 +1938,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         { action: "save", expectedGeneration, document },
       );
       if (result.type === "conflict") return { type: "conflict", generation: result.generation };
+      if (result.type !== "document") throw new Error("CHORDS_BOT_ASSIGNMENT_UNAVAILABLE");
       return { type: "saved", generation: result.generation, document: result.document };
     },
   };
@@ -2135,7 +2265,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
           if (result.disposition !== "turn_started")
             throw new Error("BOT_RUN_REFLECTION_TURN_NOT_STARTED");
         },
-        // The Bot's own `lyre.upkeep.model`, for this one turn; its chosen model is put back after.
+        // The Bot's own `amble.upkeep.model`, for this one turn; its chosen model is put back after.
         useUpkeepModel: createUpkeepModelPort({
           getAgent: (agentId) => agentManager.getAgent(agentId),
           listModels: (provider) => providerSnapshotManager.listModels({ provider, wait: false }),
@@ -2195,7 +2325,11 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     scanner: createSkillGuardScanner(),
     diagnostic: (code) => logger.warn({ code }, "Bot corrections"),
   });
-  agentManager.setBotCorrections({ ...botCorrections, botIdOf: learningBotId });
+  agentManager.setBotCorrections({
+    ...botCorrections,
+    botIdOf: learningBotId,
+    missed: (agentId) => noteMissingBotParts(agentId, [{ kind: "rules" }]),
+  });
   // Trying a skill change before approving it: owner-only, tool-free, runs only when asked.
   const skillCompare = createSkillCompare({
     // A chat that is not loaded keeps its provider and model in storage.
@@ -2245,8 +2379,40 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   // ordinary, audited turn per slot asking what changed. Same admission and authority checks as a
   // reflection turn; nothing starts for a paused runtime, a busy Bot or an unauthorized one.
   const proactivitySettings = new ProactivitySettingsStore(config.paseoHome);
+  const lookActivity = createLookActivity(agentManager, {
+    now: () => Date.now(),
+    said: (agentId, text, sourceId) =>
+      void input.proactiveNudges
+        ?.noteLook(agentId, text, sourceId)
+        .catch(() => logger.warn({ code: "BOT_PROACTIVE_LOOK_ROW_FAILED" }, "Look not recorded")),
+  });
+  const lookLog = createLookLog(config.paseoHome, async (agentId) =>
+    (await agentManager.getTimelineRows(agentId)).map((row) => row.item),
+  );
+  const stopLookLog = agentManager.subscribe(
+    (event) => {
+      if (event.type !== "agent_stream") return;
+      const type = event.event.type;
+      if (type !== "turn_completed" && type !== "turn_failed" && type !== "turn_canceled") return;
+      const agent = agentManager.getAgent(event.agentId);
+      if (!agent) return;
+      const reply = replyFrom(
+        event.event,
+        { id: agent.id, title: null, provider: agent.provider },
+        new Date().toISOString(),
+      );
+      void lookLog
+        .finished(agent.id, {
+          failed: type !== "turn_completed",
+          costUsd: reply?.costUsd ?? null,
+        })
+        .catch((error: unknown) => logger.warn({ err: error }, "Could not record a Bot's look"));
+    },
+    { replayState: false },
+  );
   const proactiveLooks = createProactiveLooks(
     {
+      log: lookLog,
       readSettings: () => proactivitySettings.get(),
       listBotIds: async () =>
         (await agentStorage.listAll())
@@ -2260,6 +2426,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
           return false;
         try {
           await botsTurnAdmission.admission.assertRunning(agentId);
+          if (await botsRuntime.isAgentPaused(agentId)) return false;
           return true;
         } catch {
           return false;
@@ -2267,13 +2434,33 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       },
       audit: chordsHardening.audit,
       sendTurn: async ({ agentId, prompt, clientMessageId }) => {
-        const result = await startAgentRun(agentManager, agentId, prompt, logger, {
-          replaceRunning: false,
-          runOptions: { goalUserRequest: false, clientMessageId },
-        });
-        if (result.disposition !== "turn_started")
-          throw new Error("BOT_PROACTIVE_LOOK_TURN_NOT_STARTED");
+        lookActivity.begin(agentId, clientMessageId);
+        try {
+          const result = await startAgentRun(agentManager, agentId, prompt, logger, {
+            replaceRunning: false,
+            runOptions: { goalUserRequest: false, clientMessageId },
+          });
+          if (result.disposition !== "turn_started")
+            throw new Error("BOT_PROACTIVE_LOOK_TURN_NOT_STARTED");
+        } catch (error) {
+          lookActivity.abandon(agentId);
+          throw error;
+        }
       },
+      quietHours,
+      lastActivityAt: lookActivity.lastAt,
+      hasOutsideSources: async (botId) => {
+        if (Object.keys(daemonConfigStore.get().mcp?.servers ?? {}).length > 0) return true;
+        if (await botsConnectionsHost.service.hasBindings("owner", botId)) return true;
+        const resolved = await botsComputerHost.tools.resolve(botId);
+        if (!resolved) return false;
+        const status = await botsComputerHost.service.request(
+          { ownerId: "owner", actor: "owner", authorize: async () => true },
+          { action: "status", ...resolved.target },
+        );
+        return !!status.grant?.enabled;
+      },
+      mutedTopics: async (botId) => (await input.proactiveNudges?.mutedTitles(botId)) ?? [],
       now: () => new Date(),
       diagnostic: (code, detail) => logger.debug({ code, ...detail }, "Bot proactive look"),
     },
@@ -2286,6 +2473,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   const botsTracking = createBotsTrackingHost({
     directory: path.join(config.paseoHome, "bot", "page-tracking"),
     authorizeBot: (botId) => botsPagesHost.authorizeAgent(botId),
+    held: (botId) => botsRuntime.isAgentPaused(botId),
     readPage: (url, options) => {
       if (!botsResearchTools.readPage) throw new Error("BOT_TRACKING_UNAVAILABLE");
       return botsResearchTools.readPage(url, options);
@@ -2330,17 +2518,11 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       labels: agent.labels,
       archived: !!agent.archivedAt,
     }));
-  // Never launches or resumes a provider. A loaded agent answers from memory. An unloaded one is
-  // read from the host's disposable history snapshot (the same one chat search reads, bound to the
-  // agent's current identity), then from the canonical store. With neither, the answer is
-  // "unavailable", never an empty conversation.
-  const readRoomTail = async (agentId: string, limit: number) => {
-    const live = agentManager.getAgent(agentId)
-      ? await agentManager.fetchTimeline(agentId, { direction: "tail", limit })
-      : null;
-    let page = live;
-    let unavailable = false;
-    if (!page) {
+  // Never launches or resumes a provider, and never reads a whole conversation: the host history
+  // snapshot (bound to the agent's current identity) or a bounded tail of the canonical store.
+  const readRoomTail = createRoomTailReader({
+    isLoaded: (agentId) => !!agentManager.getAgent(agentId),
+    readCachedPage: async (agentId) => {
       const cached = await readCachedAgentHistoryPage({
         agentId,
         cache: agentHistoryCache,
@@ -2349,23 +2531,10 @@ export async function createBotsComposition(input: BotsCompositionInput) {
           id ? ((await workspaceRegistry?.get(id))?.projectId ?? null) : null,
         isActive: () => true,
       }).catch(() => null);
-      if (cached?.isCurrent()) page = cached.snapshot;
-    }
-    if (!page) {
-      page = await agentManager.fetchTimeline(agentId, { direction: "tail", limit });
-      unavailable = page.rows.length === 0;
-    }
-    const rows = page.rows.slice(-limit);
-    return {
-      rows: rows.map((row) => ({
-        seq: row.seqEnd,
-        timestamp: row.timestamp,
-        item: row.item,
-      })),
-      hasOlder: page.hasOlder || page.rows.length > rows.length,
-      ...(unavailable ? { unavailable: true } : {}),
-    };
-  };
+      return cached?.isCurrent() ? cached.snapshot : null;
+    },
+    readStoredTail: (agentId, limit) => agentManager.fetchStoredTail(agentId, limit),
+  });
   const botsRoomTranscript = createRoomTranscript({
     readDocument: async () => (await chordsBotAssignmentStore.read()).document,
     agents: roomAgentRecords,
@@ -2390,6 +2559,9 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         !!agent?.pendingPermissions.size
       );
     },
+    needsYou: (agentId) => !!agentManager.getAgent(agentId)?.pendingPermissions.size,
+    activeRun: (agentId) => agentManager.getBotRunIdentity(agentId)?.runToken ?? null,
+    stopRun: (agentId) => cancelBotsAgentRun(agentManager, agentId),
     sendToAgent: async ({ agentId, prompt, messageId }) => {
       await sendPromptToAgent({
         agentMessages: agentMessages(),
@@ -2410,6 +2582,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   // audit). It reads the host's own agent events and adds no authority; a permission request raised
   // anywhere in the chain still waits for the Owner.
   const botsReplyHandoff = createReplyHandoff({
+    unlimited: ambleGatesOff,
     readDocument: async () => (await chordsBotAssignmentStore.read()).document,
     agents: roomAgentRecords,
     handoff: (callerAgentId, runId, request) =>
@@ -2435,6 +2608,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     }),
     botLook: botsBotLookService,
     botCapabilityDefaults: botsCapabilityDefaults,
+    botExtras: botsExtras,
     botRunSchedules: botsRunSchedules,
     botHandoffRules: botsHandoffRules,
     costHistory: {
@@ -2492,7 +2666,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     ...chordsReflection.services,
     botCorrections,
     skillCompare,
-    proactivity: createBotsProactivityRpc(proactivitySettings),
+    proactivity: createBotsProactivityRpc(proactivitySettings, input.proactiveNudges, lookLog),
     responsibilities: botsResponsibilitiesReady,
     accountSpecialists: new BotsAccountSpecialistsService({
       ownerAccountId: () => accountAccessStore?.ownerAccountId() ?? null,
@@ -2591,6 +2765,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     stopReplyHandoff();
     stopHandoffTargetWatch();
     stopBotCostHistory();
+    stopLookLog();
     stopChordsIsolationSweeper();
     chordsMemoryLifetime.abort();
     chordsMemory?.dispose();

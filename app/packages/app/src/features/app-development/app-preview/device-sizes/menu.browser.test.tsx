@@ -308,6 +308,12 @@ async function addSize() {
   await page.getByTestId("studio-saved-sizes").click();
   await page.getByTestId("studio-add-size").click();
 }
+/** A menu surface stays off-screen until it has been measured, and its items show before that. */
+async function waitUntilPlaced(testId: string) {
+  await expect
+    .poll(() => page.getByTestId(testId).element().getBoundingClientRect().left)
+    .toBeGreaterThanOrEqual(0);
+}
 function assertBounds(element: Element, width: number, height = 900) {
   const bounds = element.getBoundingClientRect();
   expect(bounds.left).toBeGreaterThanOrEqual(0);
@@ -389,6 +395,7 @@ for (const theme of ["dark", "light"])
       await page.screenshot({
         path: `../../../../../../../../output/preview-device-menu-20261011/${theme}-${width}-types.png`,
       });
+      await waitUntilPlaced("studio-type-phones");
       assertBounds(page.getByTestId("studio-type-phones").element(), width);
       await page.getByTestId("studio-type-phones").click();
       await expect.element(page.getByTestId("studio-brand-phones-Samsung")).toBeVisible();
@@ -397,6 +404,7 @@ for (const theme of ["dark", "light"])
       expect(
         page.getByTestId("studio-preset-galaxy-s20-ultra").element().querySelector("[data-icon]"),
       ).not.toBeNull();
+      await waitUntilPlaced("studio-preset-galaxy-s20-ultra");
       assertBounds(page.getByTestId("studio-preset-galaxy-s20-ultra").element(), width);
       await page.screenshot({
         path: `../../../../../../../../output/preview-device-menu-20261011/${theme}-${width}-samsung.png`,

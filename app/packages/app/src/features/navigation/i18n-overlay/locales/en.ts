@@ -29,6 +29,7 @@ import { ambleCloudResources } from "@/i18n/resources/amble-cloud";
 import { executionLocationResources } from "@/i18n/resources/execution-location";
 import { scheduleRunOnResources } from "@/i18n/resources/schedule-run-on";
 import { setupWalkthroughResources } from "@/i18n/resources/setup-walkthrough";
+import { welcomeInstallResources } from "@/i18n/resources/welcome-install";
 import { botsActionsResources } from "@/i18n/resources/bots-actions";
 import { helpCenterEnglish } from "@/i18n/resources/help-center";
 import { enPorted } from "@/i18n/resources/amble-ported";
@@ -40,16 +41,20 @@ import { enRepositoryPorted } from "@/i18n/resources/amble-repository-ported";
 import { en as ambleEn } from "@/i18n/resources/en";
 import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
+import { exploreResources } from "@/i18n/resources/explore";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
 import { contextHandoffSettingResources } from "@/i18n/resources/context-handoff-setting";
-import { generativeUiCardsResources } from "@/i18n/resources/generative-ui-cards";
+import { chatRecapCompactResources } from "@/i18n/resources/chat-recap-compact";
+import { previewSimulatorControlResources } from "@/i18n/resources/preview-simulator-control";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
 import { browserPushResources } from "@/i18n/resources/browser-push";
 import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
+import { chatPillsResources } from "@/i18n/resources/chat-pills";
 import { settingsTabsResources } from "@/i18n/resources/settings-tabs";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
+import { updateWhenIdleResources } from "@/i18n/resources/update-when-idle";
 import { connectorOutcomeResources } from "@/i18n/resources/connector-outcome";
 import { queueReceiptResources } from "@/i18n/resources/queue-receipt";
 import { simulatorsResources } from "@/i18n/resources/simulators";
@@ -69,6 +74,7 @@ import { phoneActionsResources } from "@/i18n/resources/phone-actions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
 import { desktopBackgroundResources } from "@/i18n/resources/desktop-background";
+import { discordPresenceResources } from "@/i18n/resources/discord-presence";
 import { appBackgroundResources } from "@/i18n/resources/app-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { remoteAudioQualityResources } from "@/i18n/resources/remote-audio-quality";
@@ -88,13 +94,16 @@ export const enDelta = {
   botsHeadings: botsHeadingsResources.en,
   replySpeed: replySpeedResources.en,
   contextHandoffSetting: contextHandoffSettingResources.en,
-  generativeUiCards: generativeUiCardsResources.en,
+  chatRecapCompact: chatRecapCompactResources.en,
+  previewSimulatorControl: previewSimulatorControlResources.en,
   failedReply: failedReplyResources.en,
   builtInTools: builtInToolsResources.en,
   botCostHistory: botCostHistoryResources["en"],
+  chatPills: chatPillsResources["en"],
   settingsTabs: settingsTabsResources.en,
   browserPush: browserPushResources["en"],
   agentLimit: agentLimitResources.en,
+  updateWhenIdle: updateWhenIdleResources.en,
   connectorOutcome: connectorOutcomeResources.en,
   queueReceipt: queueReceiptResources.en,
   simulators: simulatorsResources.en,
@@ -120,6 +129,7 @@ export const enDelta = {
   remoteDesktopSession: remoteDesktopSessionResources.en,
   remoteDesktopViewer: remoteDesktopViewerResources.en,
   appBackground: appBackgroundResources.en,
+  discordPresence: discordPresenceResources.en,
   recoveredDatabase: recoveredDatabaseResources.en,
   helpCenter: helpCenterEnglish,
   providerRestrictions: providerRestrictionsResources["en"],
@@ -141,6 +151,7 @@ export const enDelta = {
   executionLocation: executionLocationResources["en"],
   scheduleRunOn: scheduleRunOnResources["en"],
   setupWalkthrough: setupWalkthroughResources.en,
+  welcomeInstall: welcomeInstallResources.en,
   botsActions: botsActionsResources["en"],
   extensionDemo: extensionDemoResources["en"],
   chatShare: chatShareResources["en"],
@@ -569,6 +580,7 @@ export const enDelta = {
     },
   },
   settings: {
+    explore: exploreResources.en,
     sections: {
       marketplace: "Marketplace",
       account: "Account",
@@ -576,8 +588,6 @@ export const enDelta = {
       watch: "Apple Watch",
     },
     notifications: {
-      scopeHint:
-        "Choose what interrupts you on this device. Your other devices keep their own settings.",
       info: "A conversation's alerts stay quiet while it is visible and focused. System notification permissions still apply.",
       permissionsLink: "Open Permissions",
       mode: {
@@ -616,9 +626,8 @@ export const enDelta = {
         soft: "Soft",
       },
       activeDeviceFirst: {
-        title: "Notify the device you're using first",
-        label: "Notify the device you're using first",
-        hint: "The device used in the last two minutes is notified at once. Others wait 90 seconds and only hear about unread chats. Permission requests and questions go to all devices at once.",
+        title: "Delay finished and failed alerts on other devices",
+        hint: "For each computer turned on, the device you used in the last 2 minutes is alerted first. Others wait 90 seconds and are alerted only if the chat is still unread. Permission requests and questions are never delayed.",
       },
       delivery: {
         title: "Delivery status",
@@ -627,8 +636,6 @@ export const enDelta = {
       },
       digest: {
         title: "Finish summaries",
-        scopeHint:
-          "Routine finished work is grouped on this device. Your other devices keep their own settings.",
         enabled: {
           label: "Group finished work",
           hint: "Combines finished-agent alerts into one summary. Permission requests, failures and terminal attention always arrive immediately.",
@@ -707,6 +714,7 @@ export const enDelta = {
           japanese: "Japanese",
           portuguese: "Portuguese",
           chinese: "Chinese",
+          german: "German",
         },
         addonHint:
           "Sounds native with the pronunciation add-on. Without it, Amble reads Latin-script text with English pronunciation and cannot read Hindi script.",
@@ -731,88 +739,6 @@ export const enDelta = {
           "Request and show reasoning summaries where supported. Requests apply to new responses.",
       },
       syncSection: "Sync",
-    },
-    diagnostics: {
-      errorHistory: {
-        quickUnresolvedCount: "Unresolved ({{count}})",
-        quickAllCount: "All issues ({{count}})",
-        title: "Error history",
-        rowTitle: "Per-device error history",
-        rowHint: "Failures from pairing, builds, previews, permissions and the app itself",
-        emptyHint: "No failures recorded yet. Problems appear here with their time and code.",
-        open: "View",
-        summary: "{{count}} recorded across {{devices}} devices",
-        latest: "Most recent: {{code}} at {{time}}",
-        deviceHint: "{{device}} · {{kind}} · {{count}} entries",
-        entryMeta: "{{severity}} · {{state}} · {{time}}",
-        copied: "Error details copied",
-        copiedAll: "Error history copied",
-        copyFailed: "Could not copy error history",
-        copyAll: "Copy redacted",
-        clearDeviceLabel: "Clear",
-        clearDevice: "Clear error history for {{device}}",
-        clearAll: "Clear error history",
-        filterAll: "All",
-        filterDevice: "Device",
-        filterCode: "Code",
-        filterResolution: "Status",
-        filterDate: "Date",
-        severity: {
-          info: "Info",
-          warning: "Warning",
-          error: "Error",
-          fatal: "Fatal",
-        },
-        resolution: {
-          all: "All",
-          open: "Open",
-          retrying: "Retrying",
-          resolved: "Resolved",
-          dismissed: "Dismissed",
-          superseded: "Superseded",
-        },
-        range: {
-          all: "Any time",
-          "24h": "Last 24 hours",
-          "7d": "Last 7 days",
-          "30d": "Last 30 days",
-        },
-        action: {
-          retry: "Retry",
-          regrant: "Re-grant",
-          restart: "Restart",
-          copy: "Copy",
-          resolve: "Mark resolved",
-          dismiss: "Dismiss",
-          reopen: "Reopen",
-        },
-        followUpRetry: "Retry the action that failed.",
-        followUpRegrant: "Grant access again in Devices & Access.",
-        followUpRestart: "Restart the app or service that failed.",
-        recentTitle: "Recent issues",
-        recentSubtitle: "View and resolve connection and access issues.",
-        quickAll: "All issues",
-        quickUnresolved: "Unresolved",
-        localSource: "Recorded on this device. Amble does not collect logs from other computers.",
-        scopedSource: "Only issues from your shared apps are shown.",
-        whatToDoNext: "What to do next",
-        technicalDetails: "Technical details",
-        techCode: "Code",
-        techLocalTime: "Local time",
-        techReview: "Review these details before sharing them.",
-        copyDetails: "Copy redacted details",
-        filtersToggle: "Filters",
-        showAll: "Show all {{count}} issues",
-        occurrences: "{{count}} saved occurrences",
-        historyTitle: "Occurrence history",
-        historyHint: "Saved occurrences, newest first. Older records may no longer be retained.",
-        moreOccurrences: "Show more occurrences",
-        techSession: "Session",
-        techTransport: "Connection",
-        howRetry: "How to retry",
-        howRegrant: "How to reconnect",
-        howRestart: "How to restart",
-      },
     },
     appearance: {
       layout: {
@@ -920,14 +846,13 @@ export const enDelta = {
         uninstallMessage:
           "Removes all Amble orchestration skills from ~/.agents, ~/.claude, ~/.codex on this host.",
         library: {
-          title: "Skill library",
+          title: "Optional skills",
           intro: "Ready-made skills for your agents. None is on until you add it.",
           builtIn: "Built-in",
           optional: "Optional",
           add: "Add",
           view: "View",
           hide: "Hide",
-          needsHermes: "Needs Hermes Agent installed.",
           confirmTitle: "Add {{name}}?",
           confirmMessage:
             "Your agents on {{computer}} will be able to use this skill. Only its name and description are loaded until it is used.",

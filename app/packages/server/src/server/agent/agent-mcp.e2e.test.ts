@@ -1884,6 +1884,58 @@ describe("queued send_agent_prompt closure notifications", () => {
     };
   }
 
+  test("queued messages identify the renamed sender", async () => {
+    const env = await openQueuedDaemon({});
+    try {
+      const cwd = env.workDir;
+      const { workspace } = await env.wsClient.createWorkspace({
+        source: { kind: "directory", path: cwd },
+      });
+      const workspaceId = workspace!.id;
+      const sender = await env.daemon.agentManager.createAgent(
+        { provider: "codex", cwd, title: "Original sender" },
+        undefined,
+        { workspaceId },
+      );
+      const mcp = await env.connectAgentMcp(sender.id);
+      const renamed = await mcp.callTool({
+        name: "update_agent",
+        args: { agentId: sender.id, name: "Renamed sender" },
+      });
+      expect(renamed.isError).not.toBe(true);
+      const child = await mcp.callTool({
+        name: "create_agent",
+        args: {
+          title: "Child",
+          provider: "codex/gpt-5.4-mini",
+          workspaceId,
+          initialPrompt: "First task",
+        },
+      });
+      expect(child.isError).not.toBe(true);
+      const id = String(getStructuredContent(child)?.agentId);
+      const sourceFor = (text: string) =>
+        env.prompts
+          .flatMap((prompt) => parseAgentMessages(prompt) ?? [])
+          .find((message) => message.text === text)?.source;
+      const expectSender = async (text: string) => {
+        await expect
+          .poll(() => sourceFor(text), { timeout: 10000 })
+          .toMatchObject({ agentId: sender.id, title: "Renamed sender" });
+      };
+      await expectSender("First task");
+      await waitForAgentFinish({ client: mcp, agentId: id });
+      await env.queuePrompt(mcp, id, "Second task");
+      await expectSender("Second task");
+      await env.wsClient.sendAgentMessage(id, "Third task", {
+        sourceAgentId: sender.id,
+      });
+      await expectSender("Third task");
+    } finally {
+      await env.stop();
+    }
+  });
+
   test("live MCP archive/delete notifies subscribed queued callers (including active+queued) and preserves reopen and silence controls", async () => {
     const env = await openQueuedDaemon({
       holdPromptPredicate: (text) => text.includes("HOLD_TURN"),
@@ -2318,8 +2370,8 @@ describe("queued send_agent_prompt closure notifications", () => {
       });
       const attachedChildId = String(getStructuredContent(attachedRes)?.agentId);
       const attachedAgent = env.daemon.agentManager.getAgent(attachedChildId);
-      expect(attachedAgent?.labels["paseo.parent-agent-id"]).toBe(parent.id);
-      expect(attachedAgent?.labels["paseo.parent-server-id"]).toBe(env.serverId);
+      expect(attachedAgent?.labels["amble.parent-agent-id"]).toBe(parent.id);
+      expect(attachedAgent?.labels["amble.parent-server-id"]).toBe(env.serverId);
 
       // 2. Detached create_agent -> NO parent labels, defaults subscribe: false.
       const detachedRes = await parentMcp.callTool({
@@ -2339,8 +2391,8 @@ describe("queued send_agent_prompt closure notifications", () => {
       });
       const detachedChildId = String(getStructuredContent(detachedRes)?.agentId);
       const detachedAgent = env.daemon.agentManager.getAgent(detachedChildId);
-      expect(detachedAgent?.labels["paseo.parent-agent-id"]).toBeUndefined();
-      expect(detachedAgent?.labels["paseo.parent-server-id"]).toBeUndefined();
+      expect(detachedAgent?.labels["amble.parent-agent-id"]).toBeUndefined();
+      expect(detachedAgent?.labels["amble.parent-server-id"]).toBeUndefined();
 
       // 3. Detached + explicit subscribe: true -> NO parent labels, subscribed: true (boundToParent: false).
       const detachedSubRes = await parentMcp.callTool({
@@ -2361,7 +2413,7 @@ describe("queued send_agent_prompt closure notifications", () => {
       });
       const detachedWatchedId = String(getStructuredContent(detachedSubRes)?.agentId);
       expect(
-        env.daemon.agentManager.getAgent(detachedWatchedId)?.labels["paseo.parent-agent-id"],
+        env.daemon.agentManager.getAgent(detachedWatchedId)?.labels["amble.parent-agent-id"],
       ).toBeUndefined();
 
       // 4. send_agent_prompt never auto-subscribes peers and reports accurate subscribed + guidance.
@@ -2413,13 +2465,13 @@ describe("queued send_agent_prompt closure notifications", () => {
       // 6. Human detach clears parent-agent-id + parent-server-id + open-agent-tab.*, eagerly
       // deletes parent's boundToParent subscription, and preserves peer's explicit subscription!
       await env.daemon.agentManager.setLabels(attachedChildId, {
-        "paseo.open-agent-tab.client-1": "true",
+        "amble.open-agent-tab.client-1": "true",
       });
       await env.daemon.agentManager.detachAgent(attachedChildId);
       const afterDetach = env.daemon.agentManager.getAgent(attachedChildId);
-      expect(afterDetach?.labels["paseo.parent-agent-id"]).toBeUndefined();
-      expect(afterDetach?.labels["paseo.parent-server-id"]).toBeUndefined();
-      expect(afterDetach?.labels["paseo.open-agent-tab.client-1"]).toBeUndefined();
+      expect(afterDetach?.labels["amble.parent-agent-id"]).toBeUndefined();
+      expect(afterDetach?.labels["amble.parent-server-id"]).toBeUndefined();
+      expect(afterDetach?.labels["amble.open-agent-tab.client-1"]).toBeUndefined();
 
       const parentListAfterDetach = (
         getStructuredContent(

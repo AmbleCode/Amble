@@ -63,7 +63,6 @@ export const APP_SECTION_ROW_KEYS: Partial<Record<SettingsSectionSlug, readonly 
     "watchCompanion.runtime.title",
     "watchCompanion.log.title",
   ],
-  "shared-chats": ["sharedChat.sectionTitle", "sharedChat.empty", "sharedChat.joinOption"],
   chat: [
     "settings.files.title",
     "settings.general.defaultSend.label",
@@ -81,7 +80,6 @@ export const APP_SECTION_ROW_KEYS: Partial<Record<SettingsSectionSlug, readonly 
   ],
   appearance: [
     "settings.appearance.theme.title",
-    "generativeUiCards.title",
     "settings.appearance.composerIndicator.title",
     "settings.appearance.layout.contentWidth",
     "settings.appearance.fonts.interfaceFont",
@@ -94,10 +92,8 @@ export const APP_SECTION_ROW_KEYS: Partial<Record<SettingsSectionSlug, readonly 
   ],
   sidebar: [
     "settings.sections.sidebar",
-    "builtInTools.section",
     "builtInTools.computer.title",
     "builtInTools.replyCosts.title",
-    "builtInTools.gitHistory.title",
   ],
   shortcuts: ["settings.shortcuts.dialogTitle"],
   notifications: [
@@ -125,8 +121,6 @@ export const APP_SECTION_ROW_KEYS: Partial<Record<SettingsSectionSlug, readonly 
     "settings.about.updates.label",
     "changelog.title",
     "settings.diagnostics.testAudio",
-    "settings.diagnostics.errorHistory.rowTitle",
-    "settings.diagnostics.errorHistory.rowHint",
   ],
   "amble-cloud": [
     "ambleCloud.instances",
@@ -226,7 +220,6 @@ export const HOST_SECTION_ROW_KEYS: Partial<Record<HostSectionSlug, readonly str
     "settings.ambleTools.computerUse.label",
     "settings.ambleTools.computerUse.allowlistLabel",
     "agentRemoteDesktopSetting.label",
-    "botsComputerPane.settings.takeoverTitle",
   ],
   workspaces: [
     "settings.host.workspaces.archiveAfterMerge.label",
@@ -248,13 +241,14 @@ export const HOST_SECTION_ROW_KEYS: Partial<Record<HostSectionSlug, readonly str
     "settings.host.agents.idleRuntimeCleanup.title",
     "agentLimit.title",
   ],
-  devices: ["settings.sections.pairDevice"],
+  devices: ["settings.sections.pairDevice", "workOnThisComputer.title"],
   ai: ["settings.aiAgents.title", "settings.aiAgents.tabs.connections"],
   bots: [
     "botCostHistory.settingTitle",
     "botsSettings.activity",
     "botsSettings.botConnections",
     "botsSettings.computer",
+    "botsComputerPane.settings.takeoverTitle",
     "botsSettings.eachBot",
     "botsSettings.defaults",
   ],
@@ -293,7 +287,9 @@ export const HOST_SECTION_ROW_KEYS: Partial<Record<HostSectionSlug, readonly str
     "settings.containers.form.image",
     "settings.containers.form.ttl",
   ],
-  plugins: [
+  explore: [
+    "settings.sections.marketplace",
+    "settings.host.skills.docs",
     "settings.plugins.title",
     "settings.plugins.types.tool",
     "settings.plugins.types.interface",
@@ -301,5 +297,10 @@ export const HOST_SECTION_ROW_KEYS: Partial<Record<HostSectionSlug, readonly str
   ],
   addons: ["settings.hostSections.addons"],
   "remote-desktop": ["settings.hostSections.remoteDesktop"],
-  voice: ["settings.voice.modeLabel", "settings.voice.dictation.title", "settings.voice.testAudio"],
+  voice: [
+    "settings.voice.modeLabel",
+    "settings.voice.dictation.title",
+    "settings.voice.testAudio",
+    "talkControl.title",
+  ],
 };

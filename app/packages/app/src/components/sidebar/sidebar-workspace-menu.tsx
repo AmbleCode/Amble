@@ -12,6 +12,7 @@ import CheckSquare from "lucide-react-native/icons/square-check-big";
 import Circle from "lucide-react-native/icons/circle";
 import CircleCheck from "lucide-react-native/icons/circle-check";
 import Copy from "lucide-react-native/icons/copy";
+import Folder from "lucide-react-native/icons/folder";
 import MoreVertical from "lucide-react-native/icons/ellipsis-vertical";
 import Pencil from "lucide-react-native/icons/pencil";
 import Pin from "lucide-react-native/icons/pin";
@@ -60,6 +61,10 @@ import {
   WORKSPACE_LABEL_PAGE_ID,
   type WorkspaceLabelTarget,
 } from "@/workspace-labels/picker";
+import {
+  useWorkspaceGroupMenuPages,
+  WORKSPACE_GROUP_MENU_PAGE_ID,
+} from "@/components/sidebar/workspace-groups-menu";
 
 const foregroundColorMapping = (theme: Theme) => ({ color: theme.colors.foreground });
 const foregroundMutedColorMapping = (theme: Theme) => ({
@@ -72,6 +77,7 @@ const KEBAB_BOX = { touch: 32, pointer: 18 };
 /** Trimmed top slop prevents overlap with the touch project '+' button immediately above. */
 const KEBAB_HIT_SLOP = { top: 4, bottom: 8, left: 8, right: 8 } as const;
 const ThemedCopy = withUnistyles(Copy);
+const ThemedFolder = withUnistyles(Folder);
 const ThemedArchive = withUnistyles(Archive);
 const ThemedArchiveX = withUnistyles(ArchiveX);
 const ThemedCirclePlay = withUnistyles(CirclePlay);
@@ -91,6 +97,7 @@ const openBesideLeftLeadingIcon = (
 const openBesideRightLeadingIcon = (
   <ThemedPanelRight size={14} uniProps={foregroundMutedColorMapping} />
 );
+const groupLeadingIcon = <ThemedFolder size={14} uniProps={foregroundMutedColorMapping} />;
 const copyLeadingIcon = <ThemedCopy size={14} uniProps={foregroundMutedColorMapping} />;
 const renameLeadingIcon = <ThemedPencil size={14} uniProps={foregroundMutedColorMapping} />;
 const markAsReadLeadingIcon = (
@@ -154,6 +161,8 @@ export interface SidebarWorkspaceMenuProps {
   serverId?: string;
   workspaceId?: string;
   workspaceLabels?: readonly string[];
+  /** The project row this workspace sits under, which owns its groups. */
+  projectViewKey?: string | null;
   onCopyPath?: () => void;
   onCopyBranchName?: () => void;
   onRename?: () => void;
@@ -182,9 +191,11 @@ export interface SidebarWorkspaceMenuProps {
 
 interface SidebarWorkspaceMenuItemsProps extends Omit<
   SidebarWorkspaceMenuProps,
-  "onArchive" | "open" | "onOpenChange"
+  "onArchive" | "open" | "onOpenChange" | "projectViewKey"
 > {
   onArchive?: () => void;
+  /** Whether this menu has a `Move to group` page. */
+  canGroup?: boolean;
 }
 
 type MenuSurface = "context" | "dropdown";
@@ -194,7 +205,9 @@ function WorkspaceMenuItem({
   children,
   ...props
 }: PropsWithChildren<
-  Omit<ComponentProps<typeof DropdownMenuItem>, "children"> & { surface: MenuSurface }
+  Omit<ComponentProps<typeof DropdownMenuItem>, "children"> & {
+    surface: MenuSurface;
+  }
 >) {
   if (surface === "context") {
     return <ContextMenuItem {...props}>{children}</ContextMenuItem>;
@@ -290,6 +303,7 @@ function SidebarWorkspaceMenuItems({
   isPinned,
   onTogglePin,
   openInFileManagerPath,
+  canGroup,
 }: SidebarWorkspaceMenuItemsProps & { surface: MenuSurface }): ReactNode {
   const { t } = useTranslation();
   const archiveTrailing = useMemo(
@@ -380,6 +394,15 @@ function SidebarWorkspaceMenuItems({
           {t("workspaceLabels.title")}
         </DropdownMenuSubTrigger>
       ) : null}
+      {canGroup ? (
+        <DropdownMenuSubTrigger
+          id={WORKSPACE_GROUP_MENU_PAGE_ID}
+          leading={groupLeadingIcon}
+          testID={`sidebar-workspace-menu-group-${workspaceKey}`}
+        >
+          {t("workspaceGroups.moveToGroup")}
+        </DropdownMenuSubTrigger>
+      ) : null}
       {serverId && workspaceId ? (
         <WorkspaceNotificationMenuTrigger serverId={serverId} workspaceId={workspaceId} />
       ) : null}
@@ -439,6 +462,7 @@ export function SidebarWorkspaceMenu({
   serverId,
   workspaceId,
   workspaceLabels,
+  projectViewKey = null,
   onCopyPath,
   onCopyBranchName,
   onRename,
@@ -468,9 +492,10 @@ export function SidebarWorkspaceMenu({
   );
   const labelPages = useWorkspaceLabelMenuPages(workspaceTarget);
   const notificationPages = useWorkspaceNotificationMenuPages(workspaceTarget);
+  const groupPages = useWorkspaceGroupMenuPages(projectViewKey, workspaceKey);
   const pages = useMemo(
-    () => [...labelPages, ...notificationPages],
-    [labelPages, notificationPages],
+    () => [...labelPages, ...groupPages, ...notificationPages],
+    [groupPages, labelPages, notificationPages],
   );
   return (
     <DropdownMenu compactMode="sheet" open={open} onOpenChange={onOpenChange}>
@@ -491,6 +516,7 @@ export function SidebarWorkspaceMenu({
       >
         <SidebarWorkspaceMenuItems
           surface="dropdown"
+          canGroup={groupPages.length > 0}
           workspaceKey={workspaceKey}
           serverId={serverId}
           workspaceId={workspaceId}
@@ -604,9 +630,13 @@ export function SidebarWorkspaceContextMenu({
   );
   const labelPages = useWorkspaceLabelMenuPages(workspaceTarget);
   const notificationPages = useWorkspaceNotificationMenuPages(workspaceTarget);
+  const groupPages = useWorkspaceGroupMenuPages(
+    hasContextMenu ? workspace.projectViewKey : null,
+    workspaceKey,
+  );
   const pages = useMemo(
-    () => [...labelPages, ...notificationPages],
-    [labelPages, notificationPages],
+    () => [...labelPages, ...groupPages, ...notificationPages],
+    [groupPages, labelPages, notificationPages],
   );
   const checkboxSpaceKeyProps = useMemo(() => {
     if (!isWeb || triggerProps.accessibilityRole !== "checkbox" || !triggerProps.onPress) {
@@ -657,6 +687,7 @@ export function SidebarWorkspaceContextMenu({
         >
           <SidebarWorkspaceMenuItems
             surface="context"
+            canGroup={groupPages.length > 0}
             workspaceKey={workspaceKey}
             serverId={workspace.serverId}
             workspaceId={workspace.workspaceId}
@@ -703,8 +734,6 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 4,
-    // Center the touch box on the 20px title line it is anchored to.
-    marginTop: bySizing({ touch: -6, pointer: 0 }),
     // The padded hit box grows out from the dots, which sit on the trailing glyph rail.
     marginRight: trailingRailMargin(KEBAB_BOX),
   },

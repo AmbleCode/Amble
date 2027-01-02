@@ -50,6 +50,11 @@ const channel = () => ({
   message: vi.fn(() => vi.fn()),
   closed: vi.fn(() => vi.fn()),
 });
+// Compiled once here, outside any test's time limit. A cold import that outlives the limit leaves
+// its test running, and that attempt then dials during the next one.
+await import("./transport.native");
+await import("./native-discovery");
+
 function emit(hosts: unknown) {
   expect(fixture.listeners.size).toBe(1);
   for (const listener of fixture.listeners) listener({ hosts });
@@ -99,7 +104,7 @@ it("the native transport admits a streamed pinned host before scan completion", 
   expect(failed).not.toHaveBeenCalled();
   expect(fixture.open).toHaveBeenLastCalledWith(
     {
-      kind: "lyre-owner-lan-v1",
+      kind: "amble-owner-lan-v1",
       ...identity,
       endpoint: { address: host.address, port: host.port },
     },

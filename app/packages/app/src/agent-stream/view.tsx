@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { hideProductCodes } from "@getpaseo/protocol/visible-text";
 import { ChatFind, ChatFindExpansion } from "@/agent-stream/chat-find";
+import { NudgeMute } from "@/agent-stream/nudge-mute";
 import { ConversationMcpToolRow } from "@/features/mcp/conversation-mcp-apps";
 import {
   ChatMessageActions,
@@ -129,7 +130,7 @@ import {
 import { navigateToWorkspace } from "@/stores/navigation-active-workspace-store";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import { useForkAgent, type ForkAgentBoundary } from "@/hooks/use-fork-agent";
-import { useForkAllowed } from "@/hooks/fork-chat-destination";
+import { useForkAllowed, useForkMove } from "@/hooks/fork-chat-destination";
 import {
   readSideChatSourceAgentId,
   SideChatSelectionSurface,
@@ -143,6 +144,7 @@ import { recordRenderProfileReasons } from "@/utils/render-profiler";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { useStreamHistoryWindow } from "./use-stream-history-window";
 import { deriveTurnActivity } from "./turn-activity";
+import { PluginMarkdownSurface } from "@/plugins/markdown-surface";
 import { PluginTimelineItemView, useInstalledTimelineTransform } from "@/plugins/timeline";
 import { PluginChatFooterItems, useInsidePluginChatFooter } from "@/plugins/chat-footer-items";
 import { useInstalledPlugins } from "@/plugins/registry";
@@ -524,6 +526,8 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
     const forkAgent = useForkAgent({ serverId: resolvedServerId, toast, readOnly });
     // Read-only panes and one-chat surfaces (a Bot's chat) never offer Fork.
     const forkAllowed = useForkAllowed(readOnly);
+    // A chat that can move keeps the menu where forking itself is hidden.
+    const forkMenuShown = useForkMove() !== null && !readOnly ? true : forkAllowed;
     const sideChatSourceAgentId = useSessionStore((state) => {
       const session = state.sessions[resolvedServerId];
       const agent = session?.agents?.get(agentId) ?? session?.agentDetails?.get(agentId);
@@ -1257,7 +1261,14 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
             return <TurnSummaryLine item={item} onExpandedChange={setTurnExpanded} />;
 
           case "notification":
-            return <Notification level={item.level} message={hideProductCodes(item.message)} />;
+            return item.nudgeId ? (
+              <View>
+                <Notification level={item.level} message={hideProductCodes(item.message)} />
+                <NudgeMute serverId={resolvedServerId} agentId={agentId} nudgeId={item.nudgeId} />
+              </View>
+            ) : (
+              <Notification level={item.level} message={hideProductCodes(item.message)} />
+            );
 
           case "todo_list":
             return <TodoListCard items={item.items} activity={item.activity} />;
@@ -1313,12 +1324,13 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
           turnIndent: getTurnIndent(layoutItem),
           strategy: streamRenderStrategy,
           supportsTimelineCursor: supportsAgentForkContextCursor,
-          onForkAssistantTurn: forkAllowed ? handleForkAssistantTurn : undefined,
+          onForkAssistantTurn: forkMenuShown ? handleForkAssistantTurn : undefined,
           onSideChatAssistantTurn: forkAllowed ? handleSideChatAssistantTurn : undefined,
           onSendToMainChat: sendToMainChat,
         });
       },
       [
+        forkMenuShown,
         getTurnIndent,
         handleForkAssistantTurn,
         handleSideChatAssistantTurn,
@@ -1356,14 +1368,15 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
             host={bottomTurnFooterHost}
             strategy={streamRenderStrategy}
             supportsTimelineCursor={supportsAgentForkContextCursor}
-            onForkAssistantTurn={forkAllowed ? handleForkAssistantTurn : undefined}
-            onForkInFlightTurn={forkAllowed ? handleForkInFlightTurn : undefined}
+            onForkAssistantTurn={forkMenuShown ? handleForkAssistantTurn : undefined}
+            onForkInFlightTurn={forkMenuShown ? handleForkInFlightTurn : undefined}
             onSideChatAssistantTurn={forkAllowed ? handleSideChatAssistantTurn : undefined}
             onSideChatInFlightTurn={forkAllowed ? handleSideChatInFlightTurn : undefined}
             onSendToMainChat={sendToMainChat}
           />
         ) : null,
       [
+        forkMenuShown,
         handleForkAssistantTurn,
         handleForkInFlightTurn,
         handleSideChatAssistantTurn,
@@ -1773,7 +1786,25 @@ function agentStreamViewPropsEqual(
   return reasons.length === 0;
 }
 
-export const AgentStreamView = memo(AgentStreamViewComponent, agentStreamViewPropsEqual);
+/**
+ * Lets the host's plugins draw in the stream's Markdown. A read-only stream is a provider
+ * subagent's transcript, whose ID names no agent, so its blocks are only in the workspace.
+ */
+const AgentStreamViewWithPlugins = forwardRef<AgentStreamViewHandle, AgentStreamViewProps>(
+  function AgentStreamViewWithPlugins(props, ref) {
+    return (
+      <PluginMarkdownSurface
+        serverId={props.serverId ?? props.context.serverId ?? ""}
+        workspaceId={props.context.workspaceId ?? props.workspace?.workspaceId}
+        agentId={props.readOnly ? undefined : props.agentId}
+      >
+        <AgentStreamViewComponent {...props} ref={ref} />
+      </PluginMarkdownSurface>
+    );
+  },
+);
+
+export const AgentStreamView = memo(AgentStreamViewWithPlugins, agentStreamViewPropsEqual);
 AgentStreamView.displayName = "AgentStreamView";
 
 interface ToolCallSlotProps extends Omit<

@@ -61,6 +61,9 @@ export interface DesktopDialogAskOptions {
   okLabel?: string;
   cancelLabel?: string;
   kind?: "info" | "warning" | "error";
+  defaultCancel?: boolean;
+  /** One button: a message to read, not a choice. */
+  acknowledge?: boolean;
 }
 
 export interface DesktopDialogOpenOptions {
@@ -146,16 +149,6 @@ export interface DesktopWindowChromeUpdate {
   trafficLightOffsetY?: number;
 }
 
-/** The floating live card window (desktop app only). */
-export interface DesktopFloatingLiveCardBridge {
-  isOverlayWindow: boolean;
-  open: (state: unknown) => Promise<{ ok: boolean }>;
-  close: () => Promise<{ ok: boolean }>;
-  sendState: (state: unknown) => void;
-  sendControl: (control: unknown) => void;
-  onState: (handler: (payload: unknown) => void) => () => void;
-  onControl: (handler: (payload: unknown) => void) => () => void;
-}
 /** Work on this computer (#16): the laptop's switch, grants, active work and typed requests. */
 export interface DesktopWorkActiveOperation {
   operationId: string;
@@ -305,6 +298,7 @@ export interface DesktopInvitationLinkBridge {
 
 export type DesktopBrowserShortcutEvent =
   | { browserId?: string; action: "focus-url" }
+  | { browserId: string; action: "find" | "zoom-in" | "zoom-out" | "zoom-reset" }
   | { browserId: string; action: "new-tab" };
 
 export interface DesktopBrowserNewTabRequestEvent {
@@ -388,6 +382,17 @@ export type BrowserProfileRemoveResult =
   | { ok: true }
   | { ok: false; code: "reserved" | "invalid" | "not_found" | "io" };
 
+export type DesktopBrowserSignInInput = { webContentsId: number } & (
+  | { action: "state" }
+  | { action: "answer"; id: number; credentials: { username: string; password: string } | null }
+  | { action: "accept-certificate"; site: string }
+);
+
+export interface DesktopBrowserSignInState {
+  signIn: { id: number; origin: string; retry: boolean } | null;
+  certificate: { site: string; url: string } | null;
+}
+
 export interface DesktopBrowserBridge {
   listProfiles?: () => Promise<BrowserProfileCatalogEntry[]>;
   createProfile?: (input: {
@@ -405,6 +410,8 @@ export interface DesktopBrowserBridge {
     input: import("@/features/browser-access/browser-profiles").BrowserProfileGuestSwitchRequest,
   ) => Promise<void>;
   setShortcutPolicy?: (input: BrowserKeyboardPolicy) => Promise<void>;
+  /** HTTP sign-in and local certificates. Absent on older desktop apps. */
+  signIn?: (input: DesktopBrowserSignInInput) => Promise<unknown>;
   readonly profilePartition?: string;
   registerAttachedBrowser?: (input: DesktopAttachedBrowserRegistration) => Promise<void>;
   onUserInteraction?: (
@@ -508,8 +515,15 @@ export interface DesktopElevatedViewerBridge {
 }
 
 /** Presence of the optional Windows elevated input service on this computer. */
+export interface ElevatedSetupState {
+  state: "ready" | "started" | "declined" | "needs-all-users" | "unavailable";
+  installed: boolean;
+}
+
 export interface DesktopElevatedInputBridge {
   available(): Promise<{ available: boolean }>;
+  /** COMPAT(elevatedSetup): older desktop builds omit it. */
+  setup?(action: "status" | "setup" | "remove"): Promise<ElevatedSetupState>;
   /**
    * COMPAT(elevatedInputLevels): no build provides these yet. Settings shows
    * nothing unless both exist, so the service alone never adds a control that
@@ -974,6 +988,26 @@ export interface DesktopShortcutStatus {
   registered: boolean;
 }
 
+export interface DesktopScreenAskPickerState {
+  /** The providers and models that can answer about the screen. */
+  targets: { provider: string; providerLabel: string; models: { id: string; label: string }[] }[];
+  provider: string | null;
+  model: string | null;
+  thinkingOptionId: string | null;
+  /** The host takes a reasoning effort. */
+  effort: boolean;
+}
+
+export interface DesktopScreenAskPickerBridge {
+  ready(): Promise<DesktopScreenAskPickerState>;
+  act(
+    action:
+      | { type: "choose"; provider: string; model: string; thinkingOptionId: string | null }
+      | { type: "done" },
+  ): Promise<void>;
+  onState(listener: (state: DesktopScreenAskPickerState) => void): () => void;
+}
+
 export interface DesktopQuickAskBridge {
   isQuickAskWindow: boolean;
   status: () => Promise<DesktopShortcutStatus>;
@@ -1001,6 +1035,8 @@ export interface DesktopHostBridge {
     release(url: string): Promise<void>;
   };
   quickAsk?: DesktopQuickAskBridge;
+  /** Present only in the model picker window of "Ask about your screen". */
+  screenAskPicker?: DesktopScreenAskPickerBridge;
   recipientConsent?: (
     input:
       | { action: "list" }
@@ -1132,6 +1168,8 @@ export interface DesktopHostBridge {
       mode: "all" | "listed";
       grants: Array<{ kind: "agent" | "workspace"; id: string }>;
     }>;
+    /** Whether Amble adds its own checks to the owner's agents; host-local route only. */
+    amblePermissions?(input?: { on: boolean }): Promise<{ on: boolean }>;
     /** How much the browser asks before an agent's press; host-local route only. */
     browserPressGuard?(
       input?: import("@/features/browser-access/browser-press-guard/model").BrowserPressGuardChange,
@@ -1224,8 +1262,6 @@ export interface DesktopHostBridge {
   window?: DesktopWindowModuleBridge;
   /** The pop-out pet window (desktop app only). */
   petOverlay?: DesktopPetOverlayBridge;
-  /** The floating live card window (desktop app only). */
-  floatingLiveCard?: DesktopFloatingLiveCardBridge;
   /** Work on this computer (#16), desktop app only. */
   workOnThisComputer?: DesktopWorkOnThisComputerBridge;
   dialog?: DesktopDialogBridge;

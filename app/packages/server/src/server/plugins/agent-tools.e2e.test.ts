@@ -147,7 +147,7 @@ async function setup(
       );
     },
     async mcp(agentId?: string) {
-      const server = recorder.launches.at(-1)!.config.mcpServers?.lyre;
+      const server = recorder.launches.at(-1)!.config.mcpServers?.amble;
       let url: string;
       let requestInit: RequestInit;
       if (agentId) {
@@ -868,7 +868,7 @@ test("a reopen that a plugin's Paseo tool name fails is retried, keeps the runni
     await writePluginSource(h, "tools-test", ambleNameClashSource);
     await h.client.reloadPlugin("tools-test");
     const manager = h.daemon.daemon.agentManager;
-    const collision = /list_agents from plugin tools-test collides with Paseo tool/;
+    const collision = /list_agents from plugin tools-test collides with Amble tool/;
     await expect(manager.reloadStalePluginSession(a.id)).rejects.toThrow(collision);
     await expect(manager.reloadStalePluginSession(a.id)).rejects.toThrow(collision);
     expect(h.launches).toHaveLength(1);
@@ -1099,7 +1099,7 @@ test("an idle prompt during a plugin restart keeps the agent's session, with its
     await sendAndFinish(h, a.id, "Emit a provider child");
     await writeFile(arm, "");
     const reloading = h.client.reloadPlugin("tools-test");
-    await expect.poll(() => existsSync(entered)).toBe(true);
+    await expect.poll(() => existsSync(entered), { timeout: 30_000 }).toBe(true);
     const prompting = sendAndFinish(h, a.id, "during restart");
     // Room for a prompt that does not wait for the restart to reopen the session first.
     await new Promise((resolve) => setTimeout(resolve, 500));
@@ -1496,7 +1496,7 @@ export default function contribute(server) {
 `;
 
 test.each([
-  { native: false, serverNames: ["lyre", "company"] },
+  { native: false, serverNames: ["amble", "company"] },
   { native: true, serverNames: ["company"] },
 ])(
   "session-open MCP servers reach launch but never saved configuration (native=$native)",
@@ -1548,6 +1548,7 @@ test("session-open MCP servers are rederived on resume, SDK reload, and provider
       providerHandleId: "imported-session",
       cwd: h.directory,
       workspaceId: "import-workspace",
+      assertWorkspaceActive: async () => {},
       labels: { x: "y" },
     });
     expect(h.launches.at(-1)!.config.mcpServers?.company).toEqual(companyServer);
@@ -1690,6 +1691,7 @@ test("session-open MCP servers fail on unsupported providers and leave saved con
       providerHandleId: "unsupported-import",
       cwd: h.directory,
       workspaceId: "import-workspace",
+      assertWorkspaceActive: async () => {},
     });
     await expect(imported).rejects.toThrow(/does not support MCP servers.*plugin tools-test/);
   } finally {

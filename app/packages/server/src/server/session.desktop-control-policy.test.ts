@@ -38,6 +38,8 @@ test.each([false, true])(
         false,
       ),
       daemonConfigStore: { get: () => ({ features: { remoteAccess: policy } }) },
+      // A refused open is logged.
+      sessionLogger: { info: vi.fn() },
       emit: vi.fn(),
     });
     try {

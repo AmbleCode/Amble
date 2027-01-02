@@ -25,6 +25,7 @@ const fixture = vi.hoisted(() => ({
   })),
 }));
 vi.mock("@getpaseo/client/internal/daemon-client", () => ({
+  DictationStreamError: class DictationStreamError extends Error {},
   DaemonRpcError: class DaemonRpcError extends Error {
     userMessage = "";
   },

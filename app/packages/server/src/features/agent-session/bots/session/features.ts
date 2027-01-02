@@ -23,6 +23,14 @@ export function botsSessionFeatureFlags(session: {
     botHandoffNote:
       session.allowsBotCapability("bots") &&
       session.supports?.(CLIENT_CAPS.botHandoffNote) === true,
+    // COMPAT(botExtrasSync): the host keeps playbooks and the other Bot extras for the Owner.
+    ...(session.supports?.(CLIENT_CAPS.botExtrasSync) === true
+      ? { botExtrasSync: session.allowsBotCapability("botExtras") }
+      : {}),
+    // COMPAT(botReset): added in 0.2.10; Owner only, like the document it changes.
+    ...(session.supports?.(CLIENT_CAPS.botReset) === true
+      ? { botReset: session.allowsBotCapability("bots") }
+      : {}),
     // COMPAT(botCallRules): the host stores "call me when" rules and reminds the Bot of them.
     botCallRules:
       session.allowsBotCapability("bots") && session.supports?.(CLIENT_CAPS.botCallRules) === true,
@@ -51,13 +59,23 @@ export function botsSessionFeatureFlags(session: {
     botKnowledge: session.allowsBotCapability("knowledge"),
     // COMPAT(botEventConditions): added in 0.2.8; "Only if" and Test on connector event rules.
     botEventConditions: session.allowsBotCapability("knowledge"),
+    // COMPAT(botReportDelete): the Reports inbox can remove one report.
+    botReportDelete: session.allowsBotCapability("reports"),
     // COMPAT(botMemoryCuration): the host keeps which memories are pinned and archived.
     botMemoryCuration: session.allowsBotCapability("knowledge"),
     botRuntime: session.allowsBotCapability("runtime"),
+    // COMPAT(botPause): added in 0.2.10.
+    botPause: session.allowsBotCapability("runtime"),
+    // COMPAT(botNotifications): added in 0.2.10.
+    botNotifications: session.allowsBotCapability("runtime"),
     botLearning: session.allowsBotCapability("learning"),
     botComputerActions: session.allowsBotCapability("computer"),
     // COMPAT(botComputerErase): added in 0.2.9.
     botComputerErase: session.allowsBotCapability("computerErase"),
+    // COMPAT(botComputerBrowserLog): added in 0.2.10.
+    botComputerBrowserLog: session.allowsBotCapability("computer"),
+    // COMPAT(botComputerSignIns): added in 0.2.10.
+    botComputerSignIns: session.allowsBotCapability("computer"),
     // COMPAT(botLiveBrowser): true only when the host built a live view service (a real channel).
     botLiveBrowser: session.allowsBotCapability("liveBrowserChannel"),
     // COMPAT(botLiveBrowserHelpCancel): the host can end a waiting help request without take-over.
@@ -142,6 +160,8 @@ export function botsSessionFeatureFlags(session: {
     // COMPAT(botRunReflection): true only while the reflection service is mounted on this host.
     botRunReflection: session.allowsBotCapability("runReflection"),
     botProactivity: session.allowsBotCapability("proactivity"),
+    // COMPAT(botRecentLooks): added in 0.2.10.
+    botRecentLooks: session.allowsBotCapability("proactivity"),
     // COMPAT(botCorrections): this host can suggest rules from the owner's corrections.
     botCorrections: session.allowsBotCapability("botCorrections"),
     // COMPAT(botSkillCompare): this host can try a skill change before it is approved.

@@ -446,12 +446,30 @@ export function registerRemoteOwnerIpc(
     if (!requested.success) throw new Error("BROWSER_ACCESS_REQUEST_INVALID");
     return requestLocalOwner("browser-access", "/", requested.data);
   });
+  handle("amblePermissions", (input) => {
+    if (input === undefined) return requestLocalOwner("amble-permissions", "/");
+    const requested = z.object({ on: z.boolean() }).strict().safeParse(input);
+    if (!requested.success) throw new Error("AMBLE_PERMISSIONS_REQUEST_INVALID");
+    return requestLocalOwner("amble-permissions", "/", requested.data);
+  });
   handle("browserPressGuard", (input) => {
     if (input === undefined) return requestLocalOwner("browser-press-guard", "/");
     const requested = z
       .union([
         z.object({ level: z.enum(["ask", "every", "never"]) }).strict(),
         z.object({ askUnattended: z.boolean() }).strict(),
+        z.object({ parentAnswers: z.boolean() }).strict(),
+        z
+          .object({
+            card: z.enum(["script", "send", "upload", "delete", "keys"]),
+            ask: z.boolean(),
+          })
+          .strict(),
+        z
+          .object({ field: z.enum(["password", "code"]), mode: z.enum(["scripts", "ask", "off"]) })
+          .strict(),
+        z.object({ payments: z.enum(["ask", "off"]) }).strict(),
+        z.object({ askAll: z.boolean() }).strict(),
         z
           .object({
             forget: z

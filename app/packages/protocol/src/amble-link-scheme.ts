@@ -1,8 +1,8 @@
-// COMPAT(amble-link-scheme): `amble://` is accepted wherever `lyre://` links are parsed, but
-// links are still emitted as `lyre://` because releases before this one cannot open `amble://`.
-// Emit `amble://` only once every supported peer accepts it; remove `lyre://` by a dated schedule.
+// COMPAT(amble-link-scheme): Amble writes `amble://` links. `lyre://` links from earlier releases,
+// saved QR codes and shortcuts are still accepted; remove them on the date in
+// `app/scripts/old-names.json`.
 
-/** Map an incoming `amble://` link onto the `lyre://` form the parsers compare against. */
+/** Map an incoming `lyre://` link onto the `amble://` form the parsers compare against. */
 export function canonicalAmbleLinkScheme(value: string): string {
-  return /^amble:\/\//i.test(value) ? `lyre://${value.slice("amble://".length)}` : value;
+  return /^lyre:\/\//i.test(value) ? `amble://${value.slice("lyre://".length)}` : value;
 }

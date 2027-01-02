@@ -86,9 +86,9 @@ test("preserved labels expose the documented keys", () => {
   expect(preservedHandoffLabels({ summary: "summary" })).toEqual({
     [HANDOFF_SUMMARY]: "summary",
   });
-  expect(HANDOFF_PLAN).toBe("lyre.context-handoff.plan");
-  expect(HANDOFF_ASSIGNMENTS).toBe("lyre.context-handoff.assignments");
-  expect(HANDOFF_PENDING).toBe("lyre.context-handoff.pending-checks");
+  expect(HANDOFF_PLAN).toBe("amble.context-handoff.plan");
+  expect(HANDOFF_ASSIGNMENTS).toBe("amble.context-handoff.assignments");
+  expect(HANDOFF_PENDING).toBe("amble.context-handoff.pending-checks");
 });
 
 test("the inspectable summary copy never holds a credential", () => {

@@ -3,6 +3,8 @@ import { pluginOverviewUrl } from "@getpaseo/protocol/plugin-overview";
 import { classifyAssistantFileLink } from "@/assistant-file-links";
 import { ASSISTANT_FILE_EXTENSIONS } from "@/assistant-file-links/extensions";
 import { CELL_LINE_BREAK, normalizeMarkdownHtml } from "./html";
+import { combineMarkdownPatterns, type MarkdownMatcherPattern } from "@/markdown-matchers/pattern";
+import { LRUCache } from "@/utils/lru-cache";
 import { adaptMarkdownMath, isOffsetInRanges } from "./math";
 import { gfmTable } from "micromark-extension-gfm-table";
 import { gfmTableFromMarkdown } from "mdast-util-gfm-table";
@@ -76,9 +78,11 @@ const PATH_END = String.raw`(?![a-zA-Z0-9${PATH_NON_ASCII}_@%+:/\\-]|\.${PATH_CH
 // Korean particles attach without whitespace. Prefer a known filename before a
 // complete particle, even where the broader absolute-path rule could consume it.
 // Particles stack (에는, 에서도, 와의) and a copula can follow (입니다, 이다).
-const KOREAN_PARTICLE =
-  "(?:에서|에게|한테|으로|부터|까지|처럼|보다|이나|은|는|이|가|을|를|에|로|와|과|의|도|만)";
-const KOREAN_ENDING = String.raw`(?:${KOREAN_PARTICLE}{1,3}(?:입니다|이다)?|입니다|이다)`;
+// Escape the literal particles and endings inside String.raw so minifiers never emit raw UTF-8
+// bytes that defeat V8's zero-copy external one-byte bundle mmap, and so the compiled link pattern
+// stays a 1-byte Latin-1 string in V8.
+const KOREAN_PARTICLE = String.raw`(?:\uC5D0\uC11C|\uC5D0\uAC8C|\uD55C\uD14C|\uC73C\uB85C|\uBD80\uD130|\uAE4C\uC9C0|\uCC98\uB7FC|\uBCF4\uB2E4|\uC774\uB098|\uC740|\uB294|\uC774|\uAC00|\uC744|\uB97C|\uC5D0|\uB85C|\uC640|\uACFC|\uC758|\uB3C4|\uB9CC)`;
+const KOREAN_ENDING = String.raw`(?:${KOREAN_PARTICLE}{1,3}(?:\uC785\uB2C8\uB2E4|\uC774\uB2E4)?|\uC785\uB2C8\uB2E4|\uC774\uB2E4)`;
 const FILE_BEFORE_PARTICLE = String.raw`${PATH_PREFIX}?(?:${PATH_SEGMENT}[\\/])*${FILE_NAME}${LINE_SUFFIX}(?=${KOREAN_ENDING}${PATH_END})`;
 
 function createTextPattern(path: string, forgeReferencePattern?: string): RegExp {
@@ -129,21 +133,41 @@ function httpsTextPattern(forgeReferencePattern?: string): RegExp {
 
 export type MarkdownDestinations = "host" | "https";
 
-function linkMetadata(inlineCodePaths: ReadonlySet<string>, forgeReferencePattern?: string) {
+// Keyed by the combined source; reuse keeps the engine's regex identity stable.
+const textPatternsWithMatchers = new LRUCache<string, RegExp>(32);
+/** Amble's own pattern is tried first, so matchers only get the prose it leaves. */
+function withMatcherPatterns(
+  own: RegExp,
+  matcherPatterns: readonly MarkdownMatcherPattern[] = [],
+): RegExp {
+  if (matcherPatterns.length === 0) return own;
+  const source = combineMarkdownPatterns(own.source, matcherPatterns);
+  let pattern = textPatternsWithMatchers.get(source);
+  if (!pattern) {
+    pattern = new RegExp(source, "g");
+    textPatternsWithMatchers.set(source, pattern);
+  }
+  return pattern;
+}
+
+/**
+ * Whether `builtInLinkPattern` covers all of a text. Built out here so a cached result does not
+ * keep the parsed tree alive.
+ */
+function createBuiltInLinkCheck(builtInLinkPattern: string) {
+  const pattern = new RegExp(builtInLinkPattern);
+  return (text: string): boolean => pattern.test(text);
+}
+
+function inlineCodePattern(inlineCodePaths: ReadonlySet<string>): RegExp {
   // The engine accepts regexes on both platforms. Classify complete code spans
   // first, then pass literal matches rather than maintaining a second path grammar.
   const alternatives = [...inlineCodePaths].map((path) =>
     path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
   );
-  return {
-    linkRecognition: {
-      text: textPattern(forgeReferencePattern),
-      inlineCode: new RegExp(
-        String.raw`^(?:https?://[^\s<>]+${alternatives.length ? `|${alternatives.join("|")}` : ""})$`,
-      ),
-    },
-    linkSource: markdownLinkSource,
-  };
+  return new RegExp(
+    String.raw`^(?:https?://[^\s<>]+${alternatives.length ? `|${alternatives.join("|")}` : ""})$`,
+  );
 }
 
 function collectInlineCodePaths(
@@ -239,6 +263,8 @@ export function prepareMarkdownSource(
      *   nothing is recognized as a local file path.
      */
     destinations?: MarkdownDestinations;
+    /** Extra links to recognize in prose, after Amble's own. Code spans are not matched. */
+    matcherPatterns?: readonly MarkdownMatcherPattern[];
   } = {},
 ) {
   source = normalizeMarkdownHtml(source);
@@ -252,18 +278,21 @@ export function prepareMarkdownSource(
       mdastExtensions: [gfmTableFromMarkdown()],
     }));
   const httpsOnly = options.destinations === "https";
-  const metadata = httpsOnly
-    ? {
-        linkRecognition: {
-          text: httpsTextPattern(options.forgeReferencePattern),
-          inlineCode: HTTPS_INLINE_CODE_PATTERN,
-        },
-        linkSource: markdownLinkSource,
-      }
-    : linkMetadata(
-        collectInlineCodePaths(source, workspaceRoot, options.commandNames),
-        options.forgeReferencePattern,
-      );
+  const ownTextPattern = httpsOnly
+    ? httpsTextPattern(options.forgeReferencePattern)
+    : textPattern(options.forgeReferencePattern);
+  const builtInLinkPattern = `^(?:${ownTextPattern.source})$`;
+  const metadata = {
+    linkRecognition: {
+      text: withMatcherPatterns(ownTextPattern, options.matcherPatterns),
+      inlineCode: httpsOnly
+        ? HTTPS_INLINE_CODE_PATTERN
+        : inlineCodePattern(collectInlineCodePaths(source, workspaceRoot, options.commandNames)),
+    },
+    linkSource: markdownLinkSource,
+    isBuiltInLink: createBuiltInLinkCheck(builtInLinkPattern),
+    builtInLinkPattern,
+  };
   const edits: { start: number; end: number; text: string }[] = [];
   if (
     !source.includes("![") &&

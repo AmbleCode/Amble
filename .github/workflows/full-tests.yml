@@ -43,7 +43,8 @@ jobs:
     name: ${{ matrix.suite }}
     # Playwright's Chromium does not support the ubuntu-latest image (26.04) yet.
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    # Browser shards run 60 to 90 minutes; one passed every test and was cut off at 90.
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -185,7 +186,12 @@ jobs:
             packages)
               for p in protocol client highlight plugin workflows relay; do
                 run "$p" "packages/$p" --maxWorkers=2
-              done ;;
+              done
+              # The bundled add-ons are not workspaces, so no package run above reaches their tests.
+              npm run test:extensions || failed=1
+              # The native code highlighter. The install skips the script that downloads its grammars.
+              { node packages/react-native-enriched-markdown/postinstall.mjs &&
+                node --test packages/react-native-enriched-markdown/cpp/highlight/code-block-highlighter.test.mjs; } || failed=1 ;;
             server-unit-*)
               n=${SUITE##*-}
               run "$SUITE" packages/server --exclude '**/*.e2e.test.ts' --shard="$n/4" --maxWorkers=2 ;;
@@ -277,7 +283,7 @@ jobs:
         if: >-
           always() && env.ACTIVE == 'true' && matrix.suite == 'app-e2e-1'
           && steps.metro-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: /tmp/metro-cache
           key: ${{ steps.metro-cache.outputs.cache-primary-key }}

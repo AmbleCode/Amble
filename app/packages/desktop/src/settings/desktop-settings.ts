@@ -17,6 +17,13 @@ import {
   isQuickAskShortcut,
 } from "../features/navigation/background/accelerator.js";
 
+import {
+  coerceDiscordPresencePatch,
+  DEFAULT_DISCORD_PRESENCE_SETTINGS,
+  discordPresenceAvailable,
+  type DiscordPresenceSettings,
+} from "../features/discord-presence/settings.js";
+
 export type DesktopUpdateMode = "automatic" | "notify" | "off";
 
 export interface DesktopSettings {
@@ -40,15 +47,19 @@ export interface DesktopSettings {
     keepRunningWhenClosed: boolean;
     /** The global Quick Ask keys; null turns the shortcut off. */
     quickAskShortcut: string | null;
+    /** The model a Quick Ask chat starts with; null is the new chat's usual model. */
+    quickAskModel: QuickAskModel | null;
     /** Off by default: hold idle sleep while agents start or run. The display may still sleep. */
     keepAwakeWhileAgents: boolean;
   };
   screenAsk: ScreenAskSettings;
+  discordPresence: DiscordPresenceSettings;
   interfaceZoom: number;
 }
 
 interface DesktopSettingsPatch {
   screenAsk?: Partial<ScreenAskSettings>;
+  discordPresence?: Partial<DiscordPresenceSettings>;
   releaseChannel?: AppReleaseChannel;
   updates?: Partial<DesktopSettings["updates"]>;
   notifications?: Partial<DesktopSettings["notifications"]>;
@@ -85,9 +96,11 @@ export const DEFAULT_DESKTOP_SETTINGS: DesktopSettings = {
   background: {
     keepRunningWhenClosed: true,
     quickAskShortcut: defaultQuickAskShortcut(),
+    quickAskModel: null,
     keepAwakeWhileAgents: false,
   },
   screenAsk: DEFAULT_SCREEN_ASK_SETTINGS,
+  discordPresence: DEFAULT_DISCORD_PRESENCE_SETTINGS,
   interfaceZoom: DEFAULT_INTERFACE_ZOOM,
 };
 
@@ -124,6 +137,22 @@ function coerceBoolean(value: unknown): boolean | null {
   return typeof value === "boolean" ? value : null;
 }
 
+export interface QuickAskModel {
+  provider: string;
+  model: string;
+  thinkingOptionId: string | null;
+}
+
+function parseQuickAskModel(raw: unknown): QuickAskModel | null {
+  if (!isRecord(raw)) return null;
+  const id = (value: unknown) =>
+    typeof value === "string" && value.length > 0 && value.length <= 200 ? value : null;
+  const provider = id(raw.provider);
+  const model = id(raw.model);
+  if (!provider || !model) return null;
+  return { provider, model, thinkingOptionId: id(raw.thinkingOptionId) };
+}
+
 function parseBackgroundSettings(raw: unknown): StoredDesktopSettings["background"] {
   const rawBackground = isRecord(raw) ? raw : undefined;
   const keepRunningWhenClosed =
@@ -141,6 +170,7 @@ function parseBackgroundSettings(raw: unknown): StoredDesktopSettings["backgroun
     ...rawBackground,
     keepRunningWhenClosed,
     quickAskShortcut,
+    quickAskModel: parseQuickAskModel(rawBackground?.quickAskModel),
     keepAwakeWhileAgents,
   };
 }
@@ -175,6 +205,10 @@ function parseStoredSettings(raw: unknown): StoredDesktopSettings {
     browser: { ...rawBrowser, useRealProfile },
     background: parseBackgroundSettings(raw.background),
     screenAsk: ScreenAskSettingsSchema.parse(raw.screenAsk),
+    discordPresence: {
+      ...DEFAULT_DISCORD_PRESENCE_SETTINGS,
+      ...coerceDiscordPresencePatch(raw.discordPresence),
+    },
     interfaceZoom: isInterfaceZoomLevel(raw.interfaceZoom)
       ? raw.interfaceZoom
       : DEFAULT_DESKTOP_SETTINGS.interfaceZoom,
@@ -231,6 +265,7 @@ function buildDefaultSettings(): StoredDesktopSettings {
     browser: { ...DEFAULT_DESKTOP_SETTINGS.browser },
     background: { ...DEFAULT_DESKTOP_SETTINGS.background },
     screenAsk: { ...DEFAULT_SCREEN_ASK_SETTINGS, excludedApps: [] },
+    discordPresence: { ...DEFAULT_DISCORD_PRESENCE_SETTINGS },
     interfaceZoom: DEFAULT_DESKTOP_SETTINGS.interfaceZoom,
   };
 }
@@ -259,6 +294,7 @@ function toDesktopSettings(stored: StoredDesktopSettings): DesktopSettings {
     background: {
       keepRunningWhenClosed: stored.background.keepRunningWhenClosed,
       quickAskShortcut: stored.background.quickAskShortcut,
+      quickAskModel: stored.background.quickAskModel,
       keepAwakeWhileAgents: stored.background.keepAwakeWhileAgents,
     },
     screenAsk: {
@@ -267,7 +303,9 @@ function toDesktopSettings(stored: StoredDesktopSettings): DesktopSettings {
       excludedApps: [...stored.screenAsk.excludedApps],
       provider: stored.screenAsk.provider,
       model: stored.screenAsk.model,
+      thinkingOptionId: stored.screenAsk.thinkingOptionId,
     },
+    discordPresence: { ...stored.discordPresence },
     interfaceZoom: stored.interfaceZoom,
   };
 }
@@ -279,6 +317,11 @@ function coerceBackgroundPatch(input: unknown): DesktopSettingsPatch["background
   if (keepRunningWhenClosed !== null) patch.keepRunningWhenClosed = keepRunningWhenClosed;
   const shortcut = input.quickAskShortcut;
   if (shortcut === null || isQuickAskShortcut(shortcut)) patch.quickAskShortcut = shortcut;
+  if (input.quickAskModel !== undefined) {
+    const quickAskModel = parseQuickAskModel(input.quickAskModel);
+    // Only null clears it: something unreadable changes nothing.
+    if (quickAskModel || input.quickAskModel === null) patch.quickAskModel = quickAskModel;
+  }
   const keepAwakeWhileAgents = coerceBoolean(input.keepAwakeWhileAgents);
   if (keepAwakeWhileAgents !== null) patch.keepAwakeWhileAgents = keepAwakeWhileAgents;
   return Object.keys(patch).length > 0 ? patch : null;
@@ -340,6 +383,11 @@ function coerceDesktopSettingsPatch(input: unknown): DesktopSettingsPatch {
     if (Object.keys(screenAsk).length > 0) patch.screenAsk = screenAsk;
   }
 
+  if (discordPresenceAvailable) {
+    const discordPresence = coerceDiscordPresencePatch(input.discordPresence);
+    if (Object.keys(discordPresence).length > 0) patch.discordPresence = discordPresence;
+  }
+
   if (isInterfaceZoomLevel(input.interfaceZoom)) {
     patch.interfaceZoom = input.interfaceZoom;
   }
@@ -381,6 +429,7 @@ function mergeDesktopSettings(
     browser: { ...current.browser, ...patch.browser },
     background: { ...current.background, ...patch.background },
     screenAsk: { ...current.screenAsk, ...patch.screenAsk },
+    discordPresence: { ...current.discordPresence, ...patch.discordPresence },
     interfaceZoom: patch.interfaceZoom ?? current.interfaceZoom,
   };
 }

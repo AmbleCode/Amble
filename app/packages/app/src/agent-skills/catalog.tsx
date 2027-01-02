@@ -11,23 +11,38 @@ import { useAgentSkills } from "./use-agent-skills";
 import { useSkillCatalog } from "./use-skill-catalog";
 import { SkillCatalogView } from "./catalog-view";
 
-export function SkillCatalogSection(props: { serverId: string; computerName: string }) {
+export function SkillCatalogSection(props: {
+  serverId: string;
+  computerName: string;
+  search?: string;
+}) {
   return (
     <>
       <SkillCatalogOwner {...props} />
-      <View style={settingsStyles.section}>
-        <SetupImportHostSection {...props} />
-      </View>
+      {props.search === undefined ? (
+        <View style={settingsStyles.section}>
+          <SetupImportHostSection {...props} />
+        </View>
+      ) : null}
     </>
   );
 }
 
-function SkillCatalogOwner({ serverId, computerName }: { serverId: string; computerName: string }) {
+function SkillCatalogOwner({
+  serverId,
+  computerName,
+  search: sharedSearch,
+}: {
+  serverId: string;
+  computerName: string;
+  search?: string;
+}) {
   const { t } = useTranslation();
   const { visible, client, connected, supported, projectSupported, canManage, query } =
     useSkillCatalog(serverId);
   const managed = useAgentSkills(serverId);
-  const [search, setSearch] = useState("");
+  const [localSearch, setSearch] = useState("");
+  const search = sharedSearch ?? localSearch;
   const [providerFilter, setProviderFilter] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
@@ -260,6 +275,7 @@ function SkillCatalogOwner({ serverId, computerName }: { serverId: string; compu
       canManage={canManage}
       pendingEdit={pendingEdit.current}
       search={search}
+      sharedSearch={sharedSearch !== undefined}
       onSearch={setSearch}
       searchInput={searchInput}
       providerFilter={providerFilter}

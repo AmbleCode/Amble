@@ -6,6 +6,7 @@ import { i18n } from "@/i18n/i18next";
 
 void i18n;
 import { LegalSection } from "./index";
+import { legalDocumentTexts } from "./legal-text.generated";
 
 const load = vi.hoisted(() => vi.fn());
 vi.mock("./load-document", () => ({ loadLegalDocument: load }));
@@ -27,6 +28,7 @@ vi.mock("@/components/ui/button", () => ({
   ),
 }));
 vi.mock("@/components/adaptive-modal-sheet", () => ({
+  FULL_SHEET_SNAP_POINTS: ["92%"],
   AdaptiveModalSheet: ({
     visible,
     children,
@@ -86,4 +88,16 @@ it("shows safe failure text and retries a failed local read", async () => {
   expect(view.queryByText("private-path")).toBeNull();
   fireEvent.click(view.getByRole("button", { name: "Retry" }));
   await waitFor(() => expect(view.getByText("Notices")).toBeTruthy());
+});
+
+it("never lays out the full-size notices as one block of text", async () => {
+  const text = legalDocumentTexts["third-party-notices.txt"];
+  load.mockResolvedValue(text);
+  const view = render(<LegalSection />);
+  fireEvent.click(view.getByRole("button", { name: "Third-party licenses" }));
+  await waitFor(() => expect(view.baseElement.textContent).toContain(text.slice(0, 200)));
+  const walker = document.createTreeWalker(view.baseElement, NodeFilter.SHOW_TEXT);
+  let largest = 0;
+  while (walker.nextNode()) largest = Math.max(largest, walker.currentNode.nodeValue?.length ?? 0);
+  expect(largest).toBeLessThan(20_000);
 });

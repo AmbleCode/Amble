@@ -24,7 +24,7 @@ import type {
 import { ProviderOverrideSchema } from "./agent/provider-launch-config.js";
 import { AgentProviderSchema } from "@getpaseo/protocol/provider-manifest";
 import { DEFAULT_RESUME_PROMPT } from "@getpaseo/protocol/restart-recovery";
-import { hashDaemonPassword } from "./auth.js";
+import { createEnvironmentPasswordSeed } from "./auth/daemon-password-store.js";
 import { resolveSpeechConfig } from "./speech/speech-config-resolver.js";
 import { readSpeechSettings } from "./speech/speech-settings.js";
 import { mergeHostnames, parseHostnamesEnv, type HostnamesConfig } from "./hostnames.js";
@@ -40,6 +40,13 @@ export {
   editPersistedConfig,
   type PersistedConfig,
 } from "./persisted-config.js";
+export {
+  applyRelaySettingsChange,
+  assertRelayChangeUnlocked,
+  RelaySettingsError,
+  type RelayLocks,
+  type RelaySettingsChange,
+} from "./relay-settings.js";
 export { getMainListenAddress } from "./listeners.js";
 
 const DEFAULT_RELAY_ENDPOINT = "relay.amblecode.com:443";
@@ -566,7 +573,8 @@ function resolveAuthConfig(
 ): PaseoDaemonConfig["auth"] {
   const envPassword = parsePasswordEnv(env.PASEO_PASSWORD);
   if (envPassword) {
-    return { password: hashDaemonPassword(envPassword), managedByEnv: true };
+    const envSeed = createEnvironmentPasswordSeed(envPassword);
+    return { password: envSeed.hash, managedByEnv: true, envSeed };
   }
   return persisted.daemon?.auth?.password
     ? { password: persisted.daemon.auth.password, managedByEnv: false }
@@ -674,6 +682,7 @@ function resolveStaticLoadConfigSettings(
     browserToolsEnabled: tools.groups.browser,
     autoArchiveAfterMerge: persisted.daemon?.autoArchiveAfterMerge ?? false,
     appendSystemPrompt: resolveAppendSystemPrompt(persisted),
+    defaultSystemPrompt: persisted.daemon?.defaultSystemPrompt === true,
     ...resolveProfileLists(persisted),
     hostnames: mergeHostnames([
       persisted.daemon?.hostnames,
@@ -708,6 +717,7 @@ export type ResolvedDaemonSettings = Pick<
   | "enableTerminalAgentHooks"
   | "terminalSurvival"
   | "appendSystemPrompt"
+  | "defaultSystemPrompt"
   | "terminalProfiles"
   | "agentProfiles"
   | "remoteDesktop"
@@ -719,8 +729,13 @@ export type ResolvedDaemonSettings = Pick<
   | "plugins"
   | "relayEnabled"
   | "relayRequireProtectedSecurity"
+  | "relayEndpoint"
+  | "relayPublicEndpoint"
+  | "relayUseTls"
+  | "relayPublicUseTls"
   | "appBaseUrl"
   | "idleRuntimeCleanup"
+  | "keepAgentsThroughRestart"
   | "resumeOnStartup"
   | "resumePrompt"
   | "providerCatalogRefreshTimeoutMs"
@@ -812,6 +827,10 @@ export function resolveReloadableConfig(
     plugins: persisted.plugins,
     relayEnabled: relay.enabled,
     relayRequireProtectedSecurity: relay.requireProtectedSecurity,
+    relayEndpoint: relay.endpoint,
+    relayPublicEndpoint: relay.publicEndpoint,
+    relayUseTls: relay.useTls,
+    relayPublicUseTls: relay.publicUseTls,
     idleRuntimeCleanup: persisted.agents?.idleRuntimeCleanup ?? true,
     ...resolveRestartRecoveryConfig(persisted.agents),
     providerCatalogRefreshTimeoutMs: persisted.agents?.catalogRefreshTimeoutMs,
@@ -992,6 +1011,8 @@ function resolveSpeechOverrideControlledPaths(
 function resolveRestartRecoveryConfig(agents: PersistedConfig["agents"]) {
   return {
     // On unless a person turned it off: cut-off chats carried on after a restart in 0.2.5.
+    // Off unless the Owner turns it on: the process then works on while no daemon runs.
+    keepAgentsThroughRestart: agents?.keepAgentsThroughRestart ?? false,
     resumeOnStartup: agents?.resumeOnStartup ?? true,
     resumePrompt: agents?.resumePrompt ?? DEFAULT_RESUME_PROMPT,
   };

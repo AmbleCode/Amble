@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { withBothLabelNames } from "@getpaseo/protocol/amble-labels";
 import {
   legacyLyreWireProviderId,
   normalizeLyreWireProviderId,
@@ -18,6 +19,11 @@ import {
 } from "@getpaseo/protocol/messages";
 import { TeamAssignmentStore } from "./multitask-team/index.js";
 import { quarantineIfCorrupt } from "../corrupt-file-quarantine.js";
+import {
+  fileSignature,
+  type CachedAgentRecord,
+  type RecordDatabase,
+} from "../record-database/index.js";
 import { toStoredAgentRecord } from "./agent-projections.js";
 import type { ManagedAgent } from "./agent-manager.js";
 import type { AgentSessionConfig } from "./agent-sdk-types.js";
@@ -202,6 +208,7 @@ function foldLegacyRecordFields(record: RawStoredAgentRecord): StoredAgentRecord
 export function recordForDisk(record: StoredAgentRecord): StoredAgentRecord {
   return {
     ...record,
+    labels: withBothLabelNames(record.labels),
     provider: legacyLyreWireProviderId(record.provider),
     ...(record.persistence
       ? {
@@ -225,7 +232,9 @@ export function recordForDisk(record: StoredAgentRecord): StoredAgentRecord {
 const STORED_AGENT_SCHEMA = RAW_STORED_AGENT_SCHEMA.transform(foldLegacyRecordFields);
 
 export function parseStoredAgentRecord(value: unknown): StoredAgentRecord {
-  return STORED_AGENT_SCHEMA.parse(value);
+  const record = STORED_AGENT_SCHEMA.parse(value);
+  // An earlier host, run after a downgrade, changes only the earlier spelling.
+  return { ...record, labels: withBothLabelNames(record.labels, "earlier") };
 }
 
 export interface AgentSnapshotOptions {
@@ -233,6 +242,11 @@ export interface AgentSnapshotOptions {
   internal?: boolean;
   /** A provider switch appends its retired handle so the chat can reopen on either provider. */
   previousSessions?: StoredPersistenceHandle[];
+  /**
+   * A patch the live agent takes only if it is stored. Built inside the write queue, so it starts
+   * from what earlier writes published.
+   */
+  pendingFields?: () => Pick<ManagedAgent, "metadata"> | Pick<ManagedAgent, "labels">;
   /** Host-only staged attention projection. Never mutate live state before commit. */
   guardedAttention?: {
     labelKey: string;
@@ -242,6 +256,11 @@ export interface AgentSnapshotOptions {
     /** Synchronous publication of committed fields, before the next queued projection. */
     committed(): void;
   };
+}
+
+/** Later than the previous update even when the clock has not moved. */
+export function nextAgentUpdatedAt(previousMs: number): Date {
+  return new Date(Math.max(Date.now(), previousMs + 1));
 }
 
 type StoredPersistenceHandle = z.infer<typeof PERSISTENCE_HANDLE_OBJECT_SCHEMA>;
@@ -325,6 +344,8 @@ export interface AgentRecordChange {
 export type AgentRecordChangeListener = (change: AgentRecordChange) => void;
 
 export interface AgentStorageOptions {
+  /** Keeps a copy of each record file so a later start does not have to read them all. */
+  recordDatabase?: RecordDatabase;
   /**
    * Persists one record to disk. Defaults to the atomic JSON writer; tests
    * inject a writer that signals when a write starts and can reject on
@@ -358,12 +379,14 @@ export class AgentStorage {
     record: StoredAgentRecord,
     options?: AtomicWriteOptions,
   ) => Promise<void>;
+  private readonly recordDatabase: RecordDatabase | undefined;
 
   constructor(baseDir: string, logger: Logger, options?: AgentStorageOptions) {
     this.multitaskAssignments = new TeamAssignmentStore(path.join(baseDir, ".multitask", "teams"));
     this.baseDir = baseDir;
     this.logger = logger.child({ module: "agent", component: "agent-storage" });
     this.writeRecordToDisk = options?.writeRecord ?? writeJsonFileAtomic;
+    this.recordDatabase = options?.recordDatabase;
   }
 
   async initialize(): Promise<void> {
@@ -449,6 +472,19 @@ export class AgentStorage {
       if (at) times.set(id, at);
     }
     return times;
+  }
+
+  /** Each workspace's latest archived agent update per provider, for history after a restart. */
+  async archivedAgentUpdates(workspaceIds: readonly string[]) {
+    await this.load();
+    return workspaceIds.flatMap((workspaceId) =>
+      [...(this.idsByWorkspace.get(workspaceId) ?? [])].flatMap((id) => {
+        const record = this.cache.get(id)!;
+        return record.archivedAt && !record.internal && !record.background
+          ? [{ workspaceId, provider: record.provider, updatedAt: record.updatedAt }]
+          : [];
+      }),
+    );
   }
 
   private indexWorkspace(record: StoredAgentRecord): void {
@@ -561,6 +597,7 @@ export class AgentStorage {
     agentId: string,
     mutate: (existing: StoredAgentRecord | null) => StoredAgentRecord | null,
     guarded?: { assertCurrent(): void; committed(): void },
+    onStored?: () => void,
   ): Promise<void> {
     const previous = this.waitForPendingWrite(agentId);
     const next = previous.then(async () => {
@@ -574,8 +611,10 @@ export class AgentStorage {
       if (!record) {
         return undefined;
       }
-      await this.writeRecord(record, guarded);
+      await this.writeRecord(record, guarded, onStored);
       guarded?.committed();
+      // After publication, still inside this agent's write queue.
+      if (this.recordDatabase) await this.copyToDatabase(record);
       return undefined;
     });
 
@@ -592,12 +631,14 @@ export class AgentStorage {
   private async writeRecord(
     record: StoredAgentRecord,
     options?: AtomicWriteOptions,
+    onStored?: () => void,
   ): Promise<void> {
     const agentId = record.id;
     const nextPath = this.buildRecordPath(record);
     const previousPath = this.pathById.get(agentId);
 
     await this.writeRecordToDisk(nextPath, recordForDisk(record), options);
+    onStored?.();
     this.addIndexedPath(agentId, nextPath);
 
     if (previousPath && previousPath !== nextPath) {
@@ -610,6 +651,7 @@ export class AgentStorage {
         ]);
         if (previous.dev !== next.dev || previous.ino !== next.ino) {
           await fs.unlink(previousPath);
+          this.recordDatabase?.writeAgents({ remove: [this.databaseKey(previousPath)] });
         }
       } catch {
         // ignore cleanup errors
@@ -653,6 +695,9 @@ export class AgentStorage {
         }
       }),
     );
+    this.recordDatabase?.writeAgents({
+      remove: paths.map((filePath) => this.databaseKey(filePath)),
+    });
 
     const workspaceId = this.workspaceById.get(agentId);
     this.workspaceById.delete(agentId);
@@ -692,30 +737,56 @@ export class AgentStorage {
       : undefined;
     guarded?.assertCurrent();
     await this.load();
+    const patch = options?.pendingFields;
+    let fields: Pick<ManagedAgent, "metadata"> | Pick<ManagedAgent, "labels"> | undefined;
+    let updatedAt: Date;
+    let published = false;
     const hasTitleOverride =
       options !== undefined && Object.prototype.hasOwnProperty.call(options, "title");
     const hasInternalOverride =
       options !== undefined && Object.prototype.hasOwnProperty.call(options, "internal");
     const hasPreviousSessionsOverride =
       options !== undefined && Object.prototype.hasOwnProperty.call(options, "previousSessions");
-    const projected = overlay
-      ? {
-          ...agent,
-          labels: { ...agent.labels, [overlay.labelKey]: overlay.labelValue },
-          attention: overlay.attention,
-        }
-      : agent;
     await this.queueRecordMutation(
       agent.id,
-      (existing) =>
-        mergeStoredAgentSnapshot(projected, existing, {
+      (existing) => {
+        // Copied here, not before queueing, so an earlier write's published labels are kept.
+        let snapshot = overlay
+          ? {
+              ...agent,
+              labels: { ...agent.labels, [overlay.labelKey]: overlay.labelValue },
+              attention: overlay.attention,
+            }
+          : agent;
+        if (patch) {
+          fields = patch();
+          updatedAt = nextAgentUpdatedAt(agent.updatedAt.getTime());
+          snapshot = { ...snapshot, ...fields, updatedAt };
+        }
+        return mergeStoredAgentSnapshot(snapshot, existing, {
           hasTitleOverride,
           hasInternalOverride,
           hasPreviousSessionsOverride,
           options,
-        }),
+        });
+      },
       guarded,
+      // The live agent changes inside the write queue, and only once the record is stored.
+      patch
+        ? () => {
+            // Events can move the agent on while the write is in flight; never go back.
+            const at =
+              updatedAt > agent.updatedAt
+                ? updatedAt
+                : nextAgentUpdatedAt(agent.updatedAt.getTime());
+            Object.assign(agent, fields, { updatedAt: at });
+            published = true;
+          }
+        : undefined,
     );
+    if (patch && !published) {
+      throw new Error(`Agent ${agent.id} is being deleted`);
+    }
   }
 
   async setArchivedQueueIds(
@@ -880,12 +951,36 @@ export class AgentStorage {
     );
 
     const allFilePaths = [...rootRecordPaths, ...projectFileLists.flat()];
+    const cached = this.recordDatabase?.readAgents();
+    const changed: [string, CachedAgentRecord][] = [];
     const loaded = await Promise.all(
       allFilePaths.map(async (filePath) => {
-        const record = await this.readRecordFile(filePath);
-        return record ? { record, filePath } : null;
+        if (!cached) {
+          const read = await this.readRecordFile(filePath);
+          return read ? { record: read.record, filePath } : null;
+        }
+        const key = this.databaseKey(filePath);
+        // Before the read, so a file changed in between is read again next time.
+        const signature = await fileSignature(filePath);
+        const copy = cached.get(key);
+        if (copy && copy.signature === signature) {
+          const record = parseCopy(copy.content);
+          if (record) {
+            cached.delete(key);
+            return { record, filePath };
+          }
+        }
+        const read = await this.readRecordFile(filePath);
+        if (!read) return null;
+        cached.delete(key);
+        if (signature) changed.push([key, { signature, content: read.content }]);
+        return { record: read.record, filePath };
       }),
     );
+    // What is left in `cached` has no readable record file any more.
+    if (cached && (changed.length > 0 || cached.size > 0)) {
+      this.recordDatabase?.writeAgents({ put: changed, remove: cached.keys() });
+    }
 
     for (const item of loaded) {
       if (!item) continue;
@@ -900,11 +995,28 @@ export class AgentStorage {
   /** Corrupt record files moved aside since this process started. */
   quarantinedRecordCount = 0;
 
-  private async readRecordFile(filePath: string): Promise<StoredAgentRecord | null> {
+  private databaseKey(filePath: string): string {
+    return path.relative(this.baseDir, filePath).split(path.sep).join("/");
+  }
+
+  private async copyToDatabase(record: StoredAgentRecord): Promise<void> {
+    const filePath = this.pathById.get(record.id);
+    if (!filePath) return;
+    const signature = await fileSignature(filePath);
+    if (!signature) return;
+    const content = JSON.stringify(recordForDisk(record), null, 2);
+    this.recordDatabase?.writeAgents({
+      put: [[this.databaseKey(filePath), { signature, content }]],
+    });
+  }
+
+  private async readRecordFile(
+    filePath: string,
+  ): Promise<{ record: StoredAgentRecord; content: string } | null> {
     try {
       const content = await fs.readFile(filePath, "utf8");
       const parsed = JSON.parse(content);
-      return parseStoredAgentRecord(parsed);
+      return { record: parseStoredAgentRecord(parsed), content };
     } catch (error) {
       if (
         await quarantineIfCorrupt({
@@ -975,6 +1087,14 @@ export class AgentStorage {
    */
   private waitForPendingWrite(agentId: string): Promise<void> {
     return (this.pendingWrites.get(agentId) ?? Promise.resolve()).catch(() => undefined);
+  }
+}
+
+function parseCopy(content: string): StoredAgentRecord | null {
+  try {
+    return parseStoredAgentRecord(JSON.parse(content));
+  } catch {
+    return null;
   }
 }
 

@@ -17,8 +17,8 @@ import type { ProjectHeadingActions } from "../project-headings/heading-row";
 import { buildHub } from "./hub-model";
 import { hubStyles } from "./hub-styles";
 import { PetsRoster } from "./pets-roster";
+import { inDeviceOrder } from "../next/bot-order";
 import { latestChatsByDot } from "./roster-model";
-import { rosterStyles } from "./roster-styles";
 import { useGroupPicker } from "./use-group-picker";
 import { TeamChats } from "./team-chats";
 import { teamChats } from "./team-chats-model";
@@ -43,6 +43,8 @@ export interface BotsOverviewProps {
   /** Adds the bot to a project or removes it. Grouping never changes the bot's Space access. */
   assignProject?(dotId: string, projectId: string, assigned: boolean): void;
   newDot(): void;
+  /** Makes a project; drawn beside New group, where no Bots list offers it. */
+  newProject?(): void;
   /** The selected Bot, if any: it starts as the hero and is marked current. Never written here. */
   selectedDotId?: string | null;
   /** Opens a project's room, its team chat. */
@@ -72,6 +74,13 @@ export interface BotsOverviewProps {
   startGroup?(botIds: readonly string[]): void;
   /** Holding one Bot over another asked for a group of the two. */
   mergeBots?(source: string, target: string): void;
+  /** A Bot was let go beside another, among the Bots the tiles show in `shown` order. */
+  moveBot?(
+    shown: readonly string[],
+    source: string,
+    target: string,
+    place: "before" | "after",
+  ): void;
   /** The Bots list stands beside this page, so it lists neither the Bots nor their groups. */
   listBeside?: boolean;
   /** What follows the team chats, such as the hidden Bots. */
@@ -159,6 +168,7 @@ export function BotsOverview({
   editDot,
   assignProject,
   newDot,
+  newProject,
   selectedDotId,
   openProject,
   moveProject,
@@ -172,6 +182,7 @@ export function BotsOverview({
   footer,
   startGroup,
   mergeBots,
+  moveBot,
   listBeside,
 }: BotsOverviewProps) {
   const styles = useChordsStyles();
@@ -203,10 +214,22 @@ export function BotsOverview({
   const bots = useMemo(() => {
     const listed = standaloneBots(data).filter((dot) => !hidden.has(dot.id));
     return orderRosterBots(
-      listed,
+      inDeviceOrder(data, listed),
       Object.fromEntries([...pinned].map((id) => [id, true as const])),
     );
   }, [data, hidden, pinned]);
+  const reorderBots = useMemo(
+    () =>
+      moveBot &&
+      ((source: string, target: string, place: "before" | "after") =>
+        moveBot(
+          bots.map((bot) => bot.id),
+          source,
+          target,
+          place,
+        )),
+    [bots, moveBot],
+  );
   const rosterData = useMemo<DotsData>(
     () => ({ ...data, dots: data.dots.filter((dot) => !hidden.has(dot.id)) }),
     [data, hidden],
@@ -247,29 +270,31 @@ export function BotsOverview({
     },
     [data.dots, setSchedulePaused, t],
   );
-  const roster = bots.length ? (
-    <PetsRoster
-      data={rosterData}
-      hub={hub}
-      facts={facts}
-      selectedDotId={selectedDotId}
-      unreadBotIds={unreadBotIds}
-      selectDot={selectDot}
-      editDot={editDot}
-      assignProject={assignProject}
-      toggleSchedule={toggleSchedule}
-      headingActions={headingActions}
-      titled={urgent}
-      startGroupWith={group.startWith}
-      mergeBots={mergeBots}
-    />
-  ) : (
-    <View style={rosterStyles.empty} testID="bot-roster-empty">
-      <View style={rosterStyles.emptyPet} accessibilityElementsHidden />
-      <Text style={[styles.text, rosterStyles.centered]}>{t("Your bots will appear here.")}</Text>
-      <Text style={[styles.muted, rosterStyles.centered]}>{t("Create a bot to start.")}</Text>
-    </View>
-  );
+  // With no Bots yet there is no roster, and the box that starts one heads the page.
+  const start = <HomeStart groups={botGroups} onNewBot={newDot} />;
+  const placed: { above?: ReactNode; roster?: ReactNode; below?: ReactNode } = bots.length
+    ? {
+        roster: (
+          <PetsRoster
+            data={rosterData}
+            hub={hub}
+            facts={facts}
+            selectedDotId={selectedDotId}
+            unreadBotIds={unreadBotIds}
+            selectDot={selectDot}
+            editDot={editDot}
+            assignProject={assignProject}
+            toggleSchedule={toggleSchedule}
+            headingActions={headingActions}
+            titled={urgent}
+            startGroupWith={group.startWith}
+            mergeBots={mergeBots}
+            reorderBots={reorderBots}
+          />
+        ),
+        below: start,
+      }
+    : { above: start };
   const needsYou = (
     <NeedsYou
       needs={hub.needs}
@@ -294,7 +319,8 @@ export function BotsOverview({
       />
       {urgent ? needsYou : null}
       {handoffs}
-      {unlessBeside(listBeside, bots.length > 0, roster)}
+      {placed.above}
+      {unlessBeside(listBeside, bots.length > 0, placed.roster)}
       {unlessBeside(
         listBeside,
         true,
@@ -304,12 +330,13 @@ export function BotsOverview({
             open={openProject}
             editProject={editProject}
             newGroup={group.start}
+            newProject={newProject}
             draggable={Boolean(group.start && mergeBots)}
             unreadRoomIds={unreadRoomIds}
           />
         ),
       )}
-      <HomeStart groups={botGroups} onNewBot={newDot} />
+      {placed.below}
       {urgent ? null : needsYou}
       {group.sheet}
       <ReportsInbox key={hostId} hostId={hostId} />

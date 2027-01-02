@@ -122,6 +122,8 @@ export interface AgentDesktopPeerClient {
 /** Reaches another paired computer over the host-to-host Owner route. Absent means forwarding is off. */
 export interface AgentRemoteDesktopPeers {
   ownServerId: string;
+  /** False when the calling chat is not the owner's alone. */
+  allowed?(): Promise<boolean>;
   use<T>(
     serverId: string,
     action: (client: AgentDesktopPeerClient) => Promise<T>,
@@ -221,16 +223,19 @@ export function createAgentRemoteDesktopToolBindings(params: {
   peers?: AgentRemoteDesktopPeers;
 }): AgentRemoteDesktopToolBinding[] {
   const { service, callerAgentId, resolveCaller, peers } = params;
-  /** This host's caller checks (Bots, non-Owner) apply before anything leaves for another computer. */
-  const forward = (
+  /** This host's caller checks (Bots, non-Owner, a chat others wrote into) apply before anything leaves for another computer. */
+  const forward = async (
     target: string,
     caller: AgentCaller,
     action: PeerAction,
     input: PeerInput,
     signal?: AbortSignal,
-  ): Promise<AmbleToolResult> | AmbleToolResult => {
+  ): Promise<AmbleToolResult> => {
     const refusal = service.checkCaller(caller);
-    return refusal ? refused(refusal) : viaPeer(peers, target, caller, action, input, signal);
+    if (refusal) return refused(refusal);
+    if (peers?.allowed && !(await peers.allowed()))
+      return refused({ ok: false, code: "ARD_CALLER_REFUSED" });
+    return viaPeer(peers, target, caller, action, input, signal);
   };
   /** A named computer other than this one: the call goes there and its host decides. */
   const remoteTarget = (serverId: string | undefined): string | undefined =>

@@ -31,6 +31,13 @@ export interface RestartRecoveryDependencies {
   continue(id: string, prompt: string, admission: RestartRecoveryAdmission): Promise<void>;
   failed(id: string, code: string): Promise<void>;
   warn(id: string, code: string): void;
+  /** Provider processes that kept working while no daemon ran. */
+  processes?: {
+    isInterrupted(id: string): boolean;
+    wasTakenOver(id: string): boolean;
+    discard(id: string): Promise<void>;
+    discardUnclaimed(): Promise<void>;
+  };
 }
 
 export function isRestartRecoveryPending(record: StoredAgentRecord): boolean {
@@ -88,11 +95,63 @@ export class AgentRestartRecovery {
         }
       }),
     );
+    // Whatever recovery did not reopen has nobody to answer to.
+    if (!this.stopped) await this.dependencies.processes?.discardUnclaimed();
+  }
+
+  /**
+   * Reopens the agent on the process that kept working, under the same authority checks as a
+   * resume. It gets no prompt and the turn is not marked resumed. False means resume as usual.
+   */
+  private async takeOver(found: StoredAgentRecord, intent: string): Promise<boolean> {
+    const { processes } = this.dependencies;
+    if (!processes?.isInterrupted(found.id)) return false;
+    if (found.restartRecovery?.stopped) {
+      await processes.discard(found.id);
+      return false;
+    }
+    try {
+      const guard = await this.dependencies.authorize(found);
+      await this.restore(found, guard, intent);
+    } catch (error) {
+      await processes.discard(found.id);
+      throw error;
+    }
+    return processes.wasTakenOver(found.id);
+  }
+
+  private async restore(
+    record: StoredAgentRecord,
+    guard: RestartRecoveryGuard,
+    pinnedIntent: string,
+  ): Promise<void> {
+    const assertRunning = () => {
+      if (this.stopped) throw new Error("Agent manager is shutting down");
+    };
+    assertRunning();
+    guard();
+    const initializationAdmission = createRestartRecoveryInitialization({
+      record,
+      guard,
+      getRecord: (id) => this.dependencies.get(id),
+      assertCanRun: () => {
+        // Native promotion deliberately removes the inert history runtime.
+        // The original prospective candidate checks own this interval; the
+        // ordinary observed-live guard still owns before/after restore and prompts.
+        assertRunning();
+        if (this.dependencies.isRunning(record.id)) denyRestartPlacement();
+      },
+      assertIntent: (saved) => {
+        if (!pending(saved) || !sameIntent(saved, pinnedIntent)) denyRestartPlacement();
+      },
+    });
+    await this.dependencies.restore(record.id, initializationAdmission);
   }
 
   private async recoverAgent(candidate: StoredAgentRecord, intent: string): Promise<void> {
     const found = await this.current(candidate.id);
     if (!found || !sameIntent(found, intent)) return;
+    if (await this.takeOver(found, intent)) return;
     if (!this.dependencies.enabled() || mustNotResume(found.restartRecovery)) {
       await this.dependencies.abandon(candidate.id);
       return;
@@ -106,22 +165,7 @@ export class AgentRestartRecovery {
       originalGuard();
     };
     assertCanRun();
-    const initializationAdmission = createRestartRecoveryInitialization({
-      record: current,
-      guard: originalGuard,
-      getRecord: (id) => this.dependencies.get(id),
-      assertCanRun: () => {
-        // Native promotion deliberately removes the inert history runtime.
-        // The original prospective candidate checks own this interval; the
-        // ordinary observed-live guard still owns before/after restore and prompts.
-        if (this.stopped) throw new Error("Agent manager is shutting down");
-        if (this.dependencies.isRunning(candidate.id)) denyRestartPlacement();
-      },
-      assertIntent: (saved) => {
-        if (!pending(saved) || !sameIntent(saved, pinnedIntent)) denyRestartPlacement();
-      },
-    });
-    await this.dependencies.restore(candidate.id, initializationAdmission);
+    await this.restore(current, originalGuard, pinnedIntent);
     assertCanRun();
     await originalGuard.assertExecutionPlacement();
     const latest = await this.current(candidate.id);

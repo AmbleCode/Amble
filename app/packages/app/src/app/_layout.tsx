@@ -1,5 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { isOwnerPairingLink } from "@/features/mobile-viewer/client-preview/pair-link-intake";
 import { AppLockGate } from "@/features/safety/app-lock";
+import { ChatMediaViewerHost } from "@/features/file-previews/chat-media-viewer";
 import { LiveReplyTracker } from "@/features/mobile-viewer/live-reply";
 import { useHardwareKeyboardPresent } from "@/keyboard";
 import { isHostLinkCancelled } from "@/runtime/host-confirmation";
@@ -7,15 +9,15 @@ import { startConnectionRecovery } from "@/features/host-presence/connection-rec
 import { PetOverlayRoot, isPetOverlayWindow } from "@/features/agent-session/bots/shell/index";
 import { WorkOnThisComputerIndicator } from "@/features/work-on-this-computer";
 import {
-  FloatingLiveCardHost,
-  FloatingLiveCardOverlayRoot,
-  isFloatingLiveCardWindow,
-} from "@/features/agent-session/bots/floating-live-card";
-import {
   isQuickAskWindow,
   QuickAskListener,
   QuickAskWindow,
 } from "@/features/navigation/desktop-background";
+import {
+  isScreenAskPickerWindow,
+  ScreenAskPickerWindow,
+} from "@/features/navigation/screen-ask-model/picker-window";
+import { DictationSessionsHost } from "@/dictation/sessions-host";
 import { StudioRootAdapter } from "@/features/app-development/vscode-studio/composition/root-adapter/index";
 import { LaunchScreen, useNativeSplashLaunchCommit } from "@/native-splash";
 import {
@@ -57,6 +59,9 @@ import {
   useSyncExternalStore,
 } from "react";
 import { AppState, View } from "react-native";
+import { i18n } from "@/i18n/i18next";
+import { pairingErrorMessage } from "@/utils/pairing-error";
+import { showMessage } from "@/utils/show-message";
 import { GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
@@ -186,6 +191,7 @@ import { UpdateCalloutSource } from "@/desktop/updates/update-callout-source";
 import { useGlobalNewWorkspaceAction } from "@/hooks/use-global-new-workspace-action";
 import { useLatchedBoolean } from "@/hooks/use-latched-boolean";
 import { useFaviconStatus } from "@/hooks/use-favicon-status";
+import { useNeedsYouWidget } from "@/features/navigation/needs-you-widget/sync";
 import { useAppIconBadge } from "@/features/navigation/app-badge";
 import { useOngoingChatsNotification } from "@/features/navigation/notifications/ongoing";
 import { reportNativeUserActivity } from "@/hooks/native-user-activity";
@@ -362,7 +368,7 @@ const STARTUP_SETUP_WAIT_TIMEOUT_MS = 3_000;
 
 async function shouldStartBuiltInDaemon(): Promise<boolean> {
   // A detached panel window only connects to the hosts the main window already runs.
-  if (isDetachedPanelWindow() || !shouldUseDesktopDaemon()) {
+  if (isDetachedPanelWindow() || isScreenAskPickerWindow() || !shouldUseDesktopDaemon()) {
     return false;
   }
   if (hasConfiguredLocalDaemonOverride()) {
@@ -896,8 +902,7 @@ function OfferLinkListener() {
     let cancelled = false;
     const handleUrl = async (url: string | null) => {
       if (!url) return;
-      if (!url.includes("#offer=") && !url.includes("#connect=") && !url.startsWith("relay://"))
-        return;
+      if (!isOwnerPairingLink(url)) return;
       // A browser offer is a choice: the invitation landing owns the explicit
       // accept action. Root and unknown paths still reach the same chooser.
       if (isWeb && url.includes("#offer=")) {
@@ -916,6 +921,11 @@ function OfferLinkListener() {
         // Declining the host confirmation is an answer, not a failure.
         if (isHostLinkCancelled(error)) return;
         console.warn("[OfferLinkListener] Pairing link failed", error);
+        // Opening a link or scanning with the camera must say why nothing happened.
+        showMessage(
+          i18n.t("pairing.link.alert.failedTitle"),
+          pairingErrorMessage(error, i18n.t("pairing.link.errors.unableToPair")),
+        );
       }
     };
 
@@ -1035,6 +1045,7 @@ function OpenProjectListener() {
 function FaviconStatusSync() {
   useFaviconStatus();
   useAppIconBadge();
+  useNeedsYouWidget();
   useOngoingChatsNotification();
   return null;
 }
@@ -1165,7 +1176,6 @@ function AppShell() {
               <OpenProjectListener />
               <AgentNavigationListener />
               <QuickAskListener />
-              <FloatingLiveCardHost />
             </>
           ) : null}
           <ReattachedPanelsListener />
@@ -1214,6 +1224,7 @@ function RootOverlayProviders({ children }: { children: ReactNode }) {
           <BottomSheetModalProvider>
             {children}
             <WindowLayoutActionsHost />
+            <DictationSessionsHost />
             <WorkspaceTabCloseErrorToasts />
           </BottomSheetModalProvider>
         </PortalProvider>
@@ -1258,8 +1269,10 @@ function PreviewTree() {
       <AddHostProvider>
         <RootProviders>
           <RuntimeProviders>
-            <AppShell />
+            {isScreenAskPickerWindow() ? <ScreenAskPickerWindow /> : <AppShell />}
           </RuntimeProviders>
+          {/* Chat media opened from a link needs the root action, gesture and chrome providers. */}
+          <ChatMediaViewerHost />
           <AppLockGate />
           <LiveReplyTracker />
         </RootProviders>
@@ -1289,17 +1302,6 @@ const sharedSnapshotStackOptions = { headerShown: false };
 
 export default function RootLayout() {
   const pathname = usePathname();
-  if (isFloatingLiveCardWindow()) {
-    // The floating card window draws one card: no host connection, providers or routes. The
-    // card comes from Bots, so it keeps the Bots styling scope.
-    return (
-      <AppearanceProvider>
-        <BotsStyleScope>
-          <FloatingLiveCardOverlayRoot />
-        </BotsStyleScope>
-      </AppearanceProvider>
-    );
-  }
   if (isQuickAskWindow()) {
     // The Quick Ask window is one field: no host connection or routes.
     return (

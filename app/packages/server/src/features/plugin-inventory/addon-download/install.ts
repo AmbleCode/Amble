@@ -1,3 +1,4 @@
+import { resolveHomeFolder } from "../../../server/home-folder.js";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rm } from "node:fs/promises";
 import path from "node:path";
@@ -9,8 +10,14 @@ import {
   extractVerifiedArchive,
   ToolRuntimeError,
 } from "../../agent-tools/tool-runtime/index.js";
+import {
+  downloadInstallFiles,
+  readDeclaredInstallFiles,
+  selectInstallFiles,
+  type InstallFile,
+} from "./install-files.js";
 
-const RELEASE_BASE = "https://github.com/AmbleCode/amble-releases/releases/download/";
+const RELEASE_BASE = "https://github.com/AmbleCode/amble-plugins/releases/download/";
 // Amble's own plugins release from their own repository. A request may name one of these
 // repositories; the id-to-repository pairing is fixed here, never inferred from the URL or a
 // registry's free text.
@@ -25,6 +32,8 @@ const ADDON_REPOSITORIES: Readonly<Record<string, string>> = {
   "craft-anything": "https://github.com/AmbleCode/amble-craft-anything",
   "amble-organization": "https://github.com/AmbleCode/amble-organization",
   "research-marimo": "https://github.com/AmbleCode/amble-research-marimo",
+  "amble-containers": "https://github.com/AmbleCode/amble-containers",
+  "amble-canvas": "https://github.com/AmbleCode/amble-openpencil",
 };
 const RELEASE_TAG = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/u;
 const PLUGIN_ID = /^[a-z0-9][a-z0-9-]{0,63}$/u;
@@ -43,7 +52,7 @@ export interface AddonDownloadRequest {
   url: string;
   checksumsUrl: string;
   sha256: string;
-  /** The reviewed add-on repository when the archive releases from there rather than amble-releases. */
+  /** The reviewed add-on repository when the archive releases from there rather than amble-plugins. */
   repository?: string;
 }
 
@@ -67,6 +76,8 @@ export interface InstallAddonInput {
   home: string;
   signal?: AbortSignal;
   fetcher?: typeof fetch;
+  /** The computer install files are chosen for; this one unless a test says otherwise. */
+  target?: { platform: string; arch: string };
 }
 
 export type AddonDownloadFailure =
@@ -208,6 +219,22 @@ async function assertPackageVersion(directory: string, version: string): Promise
     throw new AddonDownloadError("ADDON_DOWNLOAD_PACKAGE");
 }
 
+async function requiredInstallFiles(
+  input: InstallAddonInput,
+  directory: string,
+): Promise<InstallFile[]> {
+  const declared = await readDeclaredInstallFiles(directory).catch(() => {
+    throw new AddonDownloadError("ADDON_DOWNLOAD_PACKAGE");
+  });
+  const files = selectInstallFiles(
+    declared,
+    ADDON_REPOSITORIES[input.request.id],
+    input.target ?? { platform: process.platform, arch: process.arch },
+  );
+  if (!files) throw new AddonDownloadError("ADDON_DOWNLOAD_PACKAGE");
+  return files;
+}
+
 // A double click or a second client must not extract and install the same add-on twice.
 const inFlight = new Map<string, Promise<PluginListItem>>();
 
@@ -235,7 +262,7 @@ async function runInstall(input: InstallAddonInput): Promise<PluginListItem> {
     throw new AddonDownloadError("ADDON_DOWNLOAD_CHECKSUM");
 
   const suffix = randomUUID().slice(0, 8);
-  const root = path.join(input.home, "addons");
+  const root = resolveHomeFolder(input.home, "addons");
   const archivePath = path.join(
     root,
     ".downloads",
@@ -269,6 +296,13 @@ async function runInstall(input: InstallAddonInput): Promise<PluginListItem> {
     });
     if (manifest.id !== request.id) throw new AddonDownloadError("ADDON_DOWNLOAD_PACKAGE");
     await assertPackageVersion(directory, request.version);
+    // Everything the plugin needs arrives with it, so nothing is fetched on first use.
+    await downloadInstallFiles({
+      files: await requiredInstallFiles(input, directory),
+      directory,
+      signal,
+      fetcher: input.fetcher,
+    });
     if (!previous || !plugins.replaceAddonDirectory)
       return await plugins.installDirectory({ path: directory });
     const updated = await plugins.replaceAddonDirectory({ id: request.id, path: directory });

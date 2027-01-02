@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { AppearanceText as Text } from "@/appearance/text";
+import { PluginSettingsContent } from "@/plugins/settings";
 import { useAppSettings, type AppSettings } from "@/hooks/use-settings";
 import { useSessionStore } from "@/stores/session-store";
 import { useHostRuntimeIsConnected, useHosts } from "@/runtime/host-runtime";
@@ -23,7 +24,6 @@ import { OpenLocationSection } from "@/screens/settings/open-location/open-locat
 import { ChatSection } from "@/screens/settings/chat/chat-section";
 import { SidebarNavSection } from "@/screens/settings/sidebar/sidebar-nav-section";
 import { SendingSection } from "@/screens/settings/general/sending-section";
-import { SharedChatsSettingsSection } from "@/features/conversations/workspace-share/saved-chats-section";
 import { WatchSettingsSection } from "@/features/mobile-viewer/watch-companion/settings/index";
 import { CarPlaySettingsSection } from "@/features/carplay";
 import { KeyboardShortcutsSection } from "@/screens/settings/keyboard-shortcuts-section";
@@ -41,18 +41,19 @@ import { DesktopPermissionsSection } from "@/desktop/components/desktop-permissi
 import { NotificationsSection } from "@/components/settings/notifications-section";
 import { TerminalSection } from "@/screens/settings/terminal/terminal-section";
 import { BrowserSettingsSection } from "@/screens/settings/browser-section";
+import { DiscordPresenceSettingsSection } from "@/desktop/components/discord-presence-settings";
 import { ExternalAppLinksRow } from "@/desktop/components/external-app-links-row";
 import { getExternalProtocolApprovalsHandle } from "@/external-protocol";
 import { IntegrationsSection } from "@/desktop/components/integrations-section";
 import { useDesktopSettings, type DesktopUpdateMode } from "@/desktop/settings/desktop-settings";
+import { UpdateWhenIdleRow } from "@/features/host-presence/update-when-idle/setting-row";
+import { useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
 import { useDesktopAppUpdater } from "@/desktop/updates/use-desktop-app-updater";
 import { formatVersionWithPrefix } from "@/desktop/updates/desktop-updates";
 import { resolveAppVersion } from "@/utils/app-version";
 import { openChangelog } from "@/changelog";
 import { useAppDiagnosticStore } from "@/diagnostics/store";
-import { useToast } from "@/contexts/toast-context";
 import { TwoMachineAcceptancePanel } from "@/features/verification/two-machine-acceptance";
-import { ErrorHistorySection, type DeviceErrorEntry } from "@/features/diagnostics/error-history";
 import { LegalSection } from "@/features/account-billing/legal";
 import { AccountListSyncSetting } from "@/features/account-billing/account-list-sync";
 import { NotificationSettings } from "@/features/navigation/notifications";
@@ -89,13 +90,9 @@ import {
   usePluginExecutionApprovalBypass,
   usePluginExecutionBypassDisableUnsaved,
 } from "@/plugins/execution-approval";
-import {
-  PluginGalleryMenu,
-  PluginGalleryPage,
-  PluginPage,
-  type PluginPageSubject,
-} from "@/plugins/gallery";
+import { PluginPage, type PluginPageSubject } from "@/plugins/gallery";
 import { PairDeviceHeaderAction } from "@/devices";
+import { TalkControlHostSetting } from "@/features/safety/computer-use/talk-control-settings";
 import { HostVoicePage } from "@/screens/settings/voice/voice-page";
 import { ThisComputerAppSection } from "@/screens/settings/this-computer-app-section";
 import { RealBrowserProfileCard } from "@/screens/settings/real-browser-profile-card";
@@ -133,11 +130,14 @@ function renderHostSettingsContent(view: Extract<SettingsView, { kind: "host" }>
     case "projects":
       return <ProjectsScreen serverId={view.serverId} canManageHost />;
     case "voice":
-      return <HostVoicePage serverId={view.serverId} />;
+      return (
+        <>
+          <HostVoicePage serverId={view.serverId} />
+          <TalkControlHostSetting serverId={view.serverId} />
+        </>
+      );
     case "terminals":
       return <HostTerminalsPage serverId={view.serverId} />;
-    case "plugins":
-      return <PluginGalleryPage serverId={view.serverId} />;
     case "remote-desktop":
       return <HostRemoteDesktopPage serverId={view.serverId} canManageHost />;
     case "devices":
@@ -252,6 +252,7 @@ function GeneralSection({ settings, handleLanguageChange }: GeneralSectionProps)
           <AccountListSyncSetting />
         </View>
       </SettingsSection>
+      <DiscordPresenceSettingsSection />
       <CarPlaySettingsSection />
     </>
   );
@@ -438,7 +439,6 @@ function DiagnosticsSection({
   handlePlaybackTest,
 }: DiagnosticsSectionProps) {
   const { t } = useTranslation();
-  const toast = useToast();
   const openAppDiagnostic = useAppDiagnosticStore((state) => state.open);
   const [acceptanceOpen, setAcceptanceOpen] = useState(false);
   const openAcceptance = useCallback(() => setAcceptanceOpen(true), []);
@@ -446,18 +446,6 @@ function DiagnosticsSection({
   const handlePlayPress = useCallback(() => {
     void handlePlaybackTest();
   }, [handlePlaybackTest]);
-  const handleErrorFollowUp = useCallback(
-    (_entry: DeviceErrorEntry, action: "retry" | "regrant" | "restart") => {
-      if (action === "regrant") {
-        toast.show(t("settings.diagnostics.errorHistory.followUpRegrant"));
-      } else if (action === "restart") {
-        toast.show(t("settings.diagnostics.errorHistory.followUpRestart"));
-      } else {
-        toast.show(t("settings.diagnostics.errorHistory.followUpRetry"));
-      }
-    },
-    [t, toast],
-  );
   return (
     <>
       <SettingsSection title={t("settings.diagnostics.title")}>
@@ -515,7 +503,6 @@ function DiagnosticsSection({
       {acceptanceOpen && primaryServerId ? (
         <TwoMachineAcceptancePanel primaryServerId={primaryServerId} onClose={closeAcceptance} />
       ) : null}
-      <ErrorHistorySection onFollowUp={handleErrorFollowUp} />
     </>
   );
 }
@@ -683,6 +670,7 @@ function WhatsNewRow() {
 function getUpdateButtonLabel(
   t: TFunction,
   input: {
+    isWaitingForAgents: boolean;
     isInstalling: boolean;
     isDownloading: boolean;
     isActionable: boolean;
@@ -690,6 +678,7 @@ function getUpdateButtonLabel(
     latestVersion: string | null | undefined;
   },
 ): string {
+  if (input.isWaitingForAgents) return t("updateWhenIdle.updateNow");
   if (input.isInstalling) {
     return input.isDownloading
       ? t("settings.about.updates.downloading")
@@ -734,6 +723,26 @@ function getUpdateConfirmDialogCopy(t: TFunction, isUpdateReady: boolean) {
   };
 }
 
+function CancelWaitingButton({ waiting, onPress }: { waiting: boolean; onPress: () => void }) {
+  const { t } = useTranslation();
+  if (!waiting) return null;
+  return (
+    <Button variant="outline" onPress={onPress}>
+      {t("common.actions.cancel")}
+    </Button>
+  );
+}
+
+function LocalUpdateWhenIdleRow() {
+  const localServerId = useLocalDaemonServerId();
+  if (!localServerId) return null;
+  return (
+    <View style={settingsStyles.rowBorder}>
+      <UpdateWhenIdleRow serverId={localServerId} />
+    </View>
+  );
+}
+
 function DesktopAppUpdateRow() {
   const { t } = useTranslation();
   const {
@@ -753,6 +762,8 @@ function DesktopAppUpdateRow() {
     isInstalling,
     checkForUpdates,
     installUpdate,
+    isWaitingForAgents,
+    cancelWaitingInstall,
   } = useDesktopAppUpdater();
 
   useFocusEffect(
@@ -806,7 +817,7 @@ function DesktopAppUpdateRow() {
         if (!confirmed) {
           return;
         }
-        void installUpdate();
+        void installUpdate({ now: isWaitingForAgents });
         return;
       })
       .catch((error) => {
@@ -816,7 +827,7 @@ function DesktopAppUpdateRow() {
           t("settings.about.updates.alertMessage"),
         );
       });
-  }, [installUpdate, isDesktopApp, isUpdateReady, t]);
+  }, [installUpdate, isDesktopApp, isUpdateReady, isWaitingForAgents, t]);
 
   if (!isDesktopApp) {
     return null;
@@ -864,12 +875,14 @@ function DesktopAppUpdateRow() {
           >
             {isChecking ? t("settings.about.updates.checking") : t("settings.about.updates.check")}
           </Button>
+          <CancelWaitingButton waiting={isWaitingForAgents} onPress={cancelWaitingInstall} />
           <Button
             variant="default"
             onPress={handleInstallUpdate}
             disabled={isChecking || isInstalling || !isUpdateActionable}
           >
             {getUpdateButtonLabel(t, {
+              isWaitingForAgents,
               isInstalling,
               isDownloading: isInstalling && downloadProgress != null,
               isActionable: isUpdateActionable,
@@ -879,6 +892,7 @@ function DesktopAppUpdateRow() {
           </Button>
         </View>
       </View>
+      <LocalUpdateWhenIdleRow />
     </>
   );
 }
@@ -902,7 +916,6 @@ const SECTION_CONTENT: Partial<Record<SettingsSectionSlug, ComponentType>> = {
   watch: WatchSettingsSection,
   appearance: AppearanceSection,
   sidebar: SidebarNavSection,
-  "shared-chats": SharedChatsSettingsSection,
   shortcuts: KeyboardShortcutsSection,
 };
 
@@ -1004,6 +1017,7 @@ interface SettingsBodyContentContext extends SectionBodyRenderContext {
   view: SettingsView;
   pluginPage: { serverId: string; subject: PluginPageSubject } | null;
   handleBackFromDetail: () => void;
+  handleOpenProvider: (providerId: string) => void;
   handleHostRemoved: () => void;
 }
 
@@ -1028,6 +1042,16 @@ function renderSettingsBodyContent(context: SettingsBodyContentContext): ReactNo
       />
     );
   }
+  if (view.kind === "plugin" && view.screenId) {
+    // No plugin page here: this screen has its own sidebar row.
+    return (
+      <PluginSettingsContent
+        serverId={view.serverId}
+        pluginId={view.pluginId}
+        screenId={view.screenId}
+      />
+    );
+  }
   if (view.kind === "host") {
     return renderHostSettingsContent(view);
   }
@@ -1046,6 +1070,7 @@ function renderSettingsBodyContent(context: SettingsBodyContentContext): ReactNo
         serverId={view.serverId}
         provider={view.providerId}
         onBack={context.handleBackFromDetail}
+        onOpenProvider={context.handleOpenProvider}
       />
     );
   }
@@ -1062,6 +1087,7 @@ export interface SettingsBodyProps {
   settingsLoading: boolean;
   handleLanguageChange: (language: AppLanguage) => void;
   handleBackFromDetail: () => void;
+  handleOpenProvider: (providerId: string) => void;
   handleAddHost: () => void;
   handleHostRemoved: () => void;
   handleSelectClientHost: (serverId: string) => void;
@@ -1080,6 +1106,7 @@ export default function SettingsBody({
   settingsLoading,
   handleLanguageChange,
   handleBackFromDetail,
+  handleOpenProvider,
   handleAddHost,
   handleHostRemoved,
   handleSelectClientHost,
@@ -1154,6 +1181,7 @@ export default function SettingsBody({
     settings,
     handleLanguageChange,
     handleBackFromDetail,
+    handleOpenProvider,
     handleAddHost,
     handleHostRemoved,
     handleSelectClientHost,
@@ -1192,14 +1220,7 @@ export function SettingsAgentProfilesPage({
   );
 }
 
-export function SettingsDetailActions({
-  pluginGalleryServerId,
-  devicesServerId,
-}: {
-  pluginGalleryServerId: string | null;
-  devicesServerId: string | null;
-}) {
-  if (pluginGalleryServerId) return <PluginGalleryMenu serverId={pluginGalleryServerId} />;
+export function SettingsDetailActions({ devicesServerId }: { devicesServerId: string | null }) {
   if (devicesServerId) return <PairDeviceHeaderAction serverId={devicesServerId} />;
   return null;
 }

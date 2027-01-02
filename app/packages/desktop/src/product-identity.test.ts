@@ -33,7 +33,7 @@ describe("Amble desktop identity", () => {
       resolveDesktopProductIdentity({
         appDataPath: () => "/profiles",
       }).userDataPath,
-    ).toBe(path.join("/profiles", "Lyre Foundation"));
+    ).toBe(path.join("/profiles", "Amble Desktop"));
   });
   test("keeps cookies, cache and logs under the selected profile before host configuration", () => {
     const temporaryRoot = mkdtempSync(path.join(os.tmpdir(), "amble-storage-test-"));
@@ -76,10 +76,11 @@ describe("Amble desktop identity", () => {
       rmSync(temporaryRoot, { recursive: true, force: true });
     }
   });
-  test("does not reuse the inherited or the legacy Lyre profile", () => {
+  test("names the profile folder to move and does not reuse another product's", () => {
     const identity = resolveDesktopProductIdentity({ appDataPath: "/profiles" });
     expect(identity.appName).toBe("Lyre Studio");
-    expect(identity.userDataPath).toBe(path.join("/profiles", "Lyre Foundation"));
+    expect(identity.userDataPath).toBe(path.join("/profiles", "Amble Desktop"));
+    expect(identity.previousUserDataPath).toBe(path.join("/profiles", "Lyre Foundation"));
     expect(identity.userDataPath).not.toBe(path.join("/profiles", "Paseo"));
     expect(identity.userDataPath).not.toBe(path.join("/profiles", "Lyre"));
   });
@@ -88,7 +89,8 @@ describe("Amble desktop identity", () => {
       appDataPath: "/profiles",
       worktreeName: "feature-a",
     });
-    expect(identity.userDataPath).toBe(path.join("/profiles", "Lyre Foundation-feature-a"));
+    expect(identity.userDataPath).toBe(path.join("/profiles", "Amble Desktop-feature-a"));
+    expect(identity.previousUserDataPath).toBe(path.join("/profiles", "Lyre Foundation-feature-a"));
   });
   test("explicit profile selection takes precedence over worktree selection", () => {
     const identity = resolveDesktopProductIdentity({

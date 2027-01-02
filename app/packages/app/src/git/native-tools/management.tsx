@@ -1,3 +1,4 @@
+import { CheckoutCommitItem } from "./checkout-commit-item";
 import { GitRefsView } from "./refs-view";
 import { GitReflogView } from "./reflog-view";
 import { legacyGitCurrentRef } from "./refs-actions";
@@ -139,10 +140,16 @@ export function GitCommitActions({
   commitRef: ref,
   enabled,
   open,
+  serverId,
+  cwd,
+  onCheckedOut,
 }: {
   commitRef: string;
   enabled: boolean;
   open: OpenOperation;
+  serverId: string;
+  cwd: string;
+  onCheckedOut?: () => void;
 }) {
   const copy = useGitToolsCopy();
   return (
@@ -200,6 +207,13 @@ export function GitCommitActions({
         >
           {copy("Create tag here…")}
         </OperationMenuItem>
+        <CheckoutCommitItem
+          serverId={serverId}
+          cwd={cwd}
+          commit={ref}
+          disabled={!enabled}
+          onCheckedOut={onCheckedOut}
+        />
       </DropdownMenuContent>
     </DropdownMenu>
   );

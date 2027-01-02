@@ -438,9 +438,9 @@ function selectAgentControlsSlice(
     provider: currentAgent.provider,
     status: currentAgent.status,
     // Host-written display label; the host's own storage decides whether the chat is routed.
-    routed: currentAgent.labels?.["lyre.routing.enabled"] === "true",
-    routingEntryId: currentAgent.labels?.["lyre.routing.entry"],
-    autoFailoverLabel: currentAgent.labels?.["lyre.keys.autoFailover"],
+    routed: currentAgent.labels?.["amble.routing.enabled"] === "true",
+    routingEntryId: currentAgent.labels?.["amble.routing.entry"],
+    autoFailoverLabel: currentAgent.labels?.["amble.keys.autoFailover"],
     keyOrderLabel: currentAgent.labels?.[AUTOMATIC_KEY_ORDER_LABEL],
     keySelectionLabel: currentAgent.labels?.[AUTOMATIC_KEY_SELECTION_LABEL],
     cwd: currentAgent.cwd,

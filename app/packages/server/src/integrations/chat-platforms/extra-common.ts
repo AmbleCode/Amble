@@ -72,8 +72,12 @@ export async function requestJson(
   failureCode: string,
   timeoutMs = 20_000,
   maxBytes = 65_536,
+  /** Only for a server whose schema limits http to this computer and private networks. */
+  allowHttp = false,
 ): Promise<Record<string, unknown>> {
-  if (new URL(url).protocol !== "https:") throw new PlatformFailure(failureCode);
+  const protocol = new URL(url).protocol;
+  if (protocol !== "https:" && !(allowHttp && protocol === "http:"))
+    throw new PlatformFailure(failureCode);
   const requestSignal = AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]);
   let response: Response;
   try {

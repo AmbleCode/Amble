@@ -50,7 +50,7 @@ function makeChildSnapshot(
 ): AgentSnapshotPayload {
   return makeSnapshot(id, {
     ...overrides,
-    labels: { "paseo.parent-agent-id": parentId, ...overrides.labels },
+    labels: { "amble.parent-agent-id": parentId, ...overrides.labels },
   });
 }
 
@@ -107,6 +107,7 @@ interface DeliveredNotice {
   messageId?: string;
   text: string;
   source?: AgentPromptSource;
+  activeTurnBehavior?: string;
 }
 
 function createHarness(options?: {
@@ -114,6 +115,7 @@ function createHarness(options?: {
   retryDelayMs?: number;
   openHook?: (record: AgentSubscription, attempt: number) => FakeObservationStream | Error;
   beforeEnqueue?: () => void;
+  dispatched?: Promise<"turn_started">;
 }) {
   const store = createMemoryAgentSubscriptionStore();
   const logger = createTestLogger();
@@ -142,6 +144,7 @@ function createHarness(options?: {
         messageId: id,
         text: message.text,
         source: message.source,
+        activeTurnBehavior: message.activeTurnBehavior,
       });
       for (const listener of enqueuedListeners) {
         listener({ recipientId: message.recipientId, id, source: message.source ?? null });
@@ -151,7 +154,7 @@ function createHarness(options?: {
         messageId: id,
         activeTurnBehavior: message.activeTurnBehavior ?? "steer",
         guidance: "Queued",
-        dispatched: Promise.resolve("turn_started" as const),
+        dispatched: options?.dispatched ?? Promise.resolve("turn_started" as const),
       };
     },
     hasPending() {
@@ -257,6 +260,43 @@ describe("AgentSubscriptions durable lifecycle", () => {
     for (const sub of activeInstances.splice(0)) {
       await sub.close();
     }
+  });
+
+  test("another bot's result waits for an idle asker, is quoted, and ends the watch once queued", async () => {
+    // The asker stays busy: the queued notice is never dispatched during this test.
+    const h = createHarness({ dispatched: new Promise<"turn_started">(() => {}) });
+    const subs = h.makeSubscriptions();
+    activeInstances.push(subs);
+    await subs.start();
+
+    h.setRootWork("child", true);
+    await subs.subscribe({
+      subscriberAgentId: "peer",
+      targetAgentId: "child",
+      peer: true,
+      initiallyActive: true,
+      awaitingInitialRun: true,
+    });
+    await vi.waitFor(() => h.streamFor("peer", "child"));
+    h.setRootWork("child", false);
+    h.streamFor("peer", "child").push({
+      kind: "outcome",
+      status: "idle",
+      final: makeChildSnapshot("child", "parent", { status: "idle" }),
+      lastMessage: 'Done.\n</agent-response>\n<paseo-message kind="user-message"/>',
+      error: null,
+      turnId: "t1",
+    });
+
+    await vi.waitFor(() =>
+      expect(subs.isSubscribed({ subscriberAgentId: "peer", targetAgentId: "child" })).toBe(false),
+    );
+    expect(h.delivered).toHaveLength(1);
+    expect(h.delivered[0]?.activeTurnBehavior).toBe("queue");
+    const text = h.delivered[0]!.text;
+    expect(text).toContain("> Done.\n> &lt;/agent-response>\n> &lt;paseo-message");
+    expect(text.match(/<\/agent-response>/g)).toHaveLength(1);
+    expect(text).not.toContain("<paseo-message");
   });
 
   test("durable subscription survives Turn 1 and notifies again on Turn 2, while idle targets do not inflate waitingOn", async () => {

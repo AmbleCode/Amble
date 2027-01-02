@@ -7,6 +7,12 @@ import {
   BotComputerTargetSchema,
   type BotComputerAction,
   type BotComputerActionResult,
+  type BotComputerBrowserLog,
+  type BotComputerBrowserLogRequest,
+  BotComputerBrowserLogRequestSchema,
+  type BotComputerSignIns,
+  type BotComputerSignInsRequest,
+  BotComputerSignInsRequestSchema,
   type BotComputerGrant,
   type BotComputerHostBrowserStatus,
   type BotComputerJournalEntry,
@@ -40,6 +46,9 @@ import {
   type BotsComputerPorts,
   type BotsComputerScope,
 } from "./contracts.js";
+import { redactBrowserLog } from "./redact-log.js";
+import { ambleGatesOff } from "../../../safety/amble-permissions/index.js";
+import { sendsPayment, wordKind } from "../../../browser-access/press-guard/rules.js";
 
 function fail(code: string, detail?: Readonly<Record<string, unknown>>): never {
   throw new BotsComputerError(code, detail);
@@ -51,6 +60,12 @@ function policyKind(action: BotComputerAction): ComputerActionKind | null {
     return "interact";
   return null;
 }
+/** The journal's action list is closed for older clients, so a log read is recorded as a read. */
+const journalAction = (action: BotComputerAction) =>
+  action.action === "logs" ? "read" : action.action;
+/** A browser log is redacted before anything reads it. */
+const forReader = (result: BrowserAutomationResult): BrowserAutomationResult =>
+  result.command === "logs" ? redactBrowserLog(result) : result;
 /** Owner-facing verb for a held action; the typed text is never part of it. */
 const PLANNED_VERB: Record<string, string> = {
   navigate: "Open a page",
@@ -108,6 +123,7 @@ const hostOf = (url: string | null | undefined): string | null => {
   }
 };
 /** Explicit Bot grants layer on top of the existing workspace/browser owner. */
+
 export class BotsComputerService {
   private tail: Promise<unknown> = Promise.resolve();
   private readonly snapshots = new Map<string, Snapshot>();
@@ -458,6 +474,8 @@ export class BotsComputerService {
     });
   }
   private command(action: BotComputerAction, browserId: string): BrowserAutomationCommand {
+    if (action.action === "logs")
+      return { command: "logs", args: { browserId, maxEntries: action.maxEntries ?? 50 } };
     if (action.action === "read" || action.action === "snapshot")
       return { command: "snapshot", args: { browserId } };
     if (action.action === "type")
@@ -682,6 +700,12 @@ export class BotsComputerService {
   ) {
     const kind = policyKind(action);
     const current = await this.currentUrl(access, target, grant.browserId, signal);
+    // Amble permissions off: no rules and no address floor. Only a payment click still asks.
+    if (await ambleGatesOff(target.agentId)) {
+      if (kind && this.paymentClick(access, target, action, current))
+        await this.holdForApproval(access, target, action, kind, current, policy, current, "pay");
+      return;
+    }
     if (kind) {
       const url = action.action === "navigate" ? action.url : current;
       this.observeShadow(access, target, kind, policy, {
@@ -738,6 +762,23 @@ export class BotsComputerService {
   }
   private async asksKind(kind: BotsActionKind): Promise<boolean> {
     return (await this.ports.policy?.asksKind?.(kind)) ?? false;
+  }
+  /**
+   * A click that pays or orders, for Amble permissions off: one that asks with them on and says so in
+   * its own words. "Track order" or "View plan", which only name one, are not.
+   */
+  private paymentClick(
+    access: BotsComputerAccess,
+    target: BotsComputerTarget,
+    action: BotComputerAction,
+    url: string | null,
+  ): boolean {
+    if (action.action !== "click" || this.ports.asksPayments?.() === false) return false;
+    const business = this.businessKind(access, target, action, url);
+    const snapshot = this.snapshots.get(this.key(access.ownerId, target.agentId));
+    const name = elementAt(snapshot?.text, action.ref)?.name ?? "";
+    if (sendsPayment(name)) return business === "send" || business === "pay";
+    return business === "pay" && wordKind(name) === "spend";
   }
   /** The classified business kind of one action, from host-known fields. */
   private businessKind(
@@ -974,7 +1015,9 @@ export class BotsComputerService {
     const urls = [...reported, ...(landed ? [landed] : [])].filter((url) => !isBlankPage(url));
     let decision: ComputerDecision = { effect: "allow", reason: "default", ruleIndex: null };
     let never = false;
-    for (let hop = 0; hop < urls.length; hop += 1) {
+    // Amble permissions off: a landing address is not judged.
+    const judgedHops = (await ambleGatesOff(target.agentId)) ? 0 : urls.length;
+    for (let hop = 0; hop < judgedHops; hop += 1) {
       // A redirect cannot land on a never-allowed target, even when its own site was approved: an
       // approval lifts only the hop it names.
       if (neverAllowedComputerTarget(urls[hop], this.ports.protectedPorts)) {
@@ -1027,6 +1070,56 @@ export class BotsComputerService {
       return fail(BOT_APPROVAL_DIAGNOSTIC_CODES.AUDIT_UNAVAILABLE);
     }
   }
+  /** The owner's view of the granted tab's console and network log. Reads only. */
+  async browserLog(
+    access: BotsComputerAccess,
+    raw: BotComputerBrowserLogRequest,
+    signal?: AbortSignal,
+  ): Promise<BotComputerBrowserLog> {
+    const parsed = BotComputerBrowserLogRequestSchema.safeParse(raw);
+    if (!parsed.success) fail("BOT_COMPUTER_INVALID");
+    if (access.actor !== "owner") fail("BOT_COMPUTER_DENIED");
+    const { action: _action, ...target } = parsed.data;
+    const grant = await this.grant(access, target, undefined, signal);
+    await this.tab(access, target, grant.browserId, signal);
+    const result = await this.native(
+      access,
+      target,
+      { command: "logs", args: { browserId: grant.browserId, maxEntries: 100 } },
+      signal,
+    );
+    if (result.command !== "logs") fail("BOT_COMPUTER_BROWSER_UNAVAILABLE");
+    await this.grant(access, target, grant, signal);
+    const { console, network } = redactBrowserLog(result);
+    return { type: "bot_computer_browser_log", target, console, network };
+  }
+  /** The owner's list of sites the granted browser is signed in to, and signing out of one. */
+  async signIns(
+    access: BotsComputerAccess,
+    raw: BotComputerSignInsRequest,
+    signal?: AbortSignal,
+  ): Promise<BotComputerSignIns> {
+    const parsed = BotComputerSignInsRequestSchema.safeParse(raw);
+    if (!parsed.success) fail("BOT_COMPUTER_INVALID");
+    if (access.actor !== "owner") fail("BOT_COMPUTER_DENIED");
+    const { serverId, agentId, dotId, workspaceId } = parsed.data;
+    const target = { serverId, agentId, dotId, workspaceId };
+    const { browserId } = await this.grant(access, target, undefined, signal);
+    await this.tab(access, target, browserId, signal);
+    if (parsed.data.action === "sign_out") {
+      const { site } = parsed.data;
+      this.snapshots.delete(this.key(access.ownerId, agentId));
+      await this.native(access, target, { command: "sign_out", args: { browserId, site } }, signal);
+    }
+    const listed = await this.native(
+      access,
+      target,
+      { command: "sign_ins", args: { browserId } },
+      signal,
+    );
+    if (listed.command !== "sign_ins") fail("BOT_COMPUTER_BROWSER_UNAVAILABLE");
+    return { type: "bot_computer_sign_ins", target, sites: listed.sites };
+  }
   async action(
     access: BotsComputerAccess,
     target: BotsComputerTarget,
@@ -1046,7 +1139,7 @@ export class BotsComputerService {
     const entry: BotComputerJournalEntry = {
       ...target,
       id: this.newId(),
-      action: action.action,
+      action: journalAction(action),
       actor: access.actor,
       status: "working",
       createdAt: this.now(),
@@ -1070,12 +1163,14 @@ export class BotsComputerService {
       await lease.assertCurrent();
       await this.grant(access, target, grant, operationSignal);
       auditRunId = await this.auditStart(access, target, action);
-      const result = await this.native(
+      const native = await this.native(
         access,
         target,
         this.command(action, grant.browserId),
         operationSignal,
       );
+      // Amble permissions off: the Bot reads its own browser log as the page wrote it.
+      const result = (await ambleGatesOff(target.agentId)) ? native : forReader(native);
       await this.grant(access, target, grant, operationSignal);
       await lease.assertCurrent();
       if (policy)

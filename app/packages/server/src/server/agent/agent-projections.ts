@@ -256,6 +256,8 @@ export function toAgentPayload(
     payload.lastError = agent.lastError;
   }
 
+  if (agent.recap) payload.recap = agent.recap;
+
   // Handle attention state
   payload.requiresAttention = agent.attention.requiresAttention;
   if (agent.attention.requiresAttention) {

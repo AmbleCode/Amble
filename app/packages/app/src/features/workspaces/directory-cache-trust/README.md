@@ -14,5 +14,8 @@ behind them. Otherwise the directory starts without cursors, the host
 sends full snapshots, and that refresh rewrites the saved directory. Nothing the person added is
 removed, and no connection or permission check changes.
 
+Paseo resumes the saved cursor as it is. This guard is Amble's own difference, kept on top of the
+Paseo directory sync.
+
 Call site: `runtime/directory-sync/index.ts` (`loadCachedDirectory`).
 Tests: `index.test.ts`; browser coverage in `e2e/browser/sidebar-second-host-workspaces.spec.ts`.

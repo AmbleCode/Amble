@@ -12,6 +12,7 @@ import {
 } from "./model-catalog.js";
 import { readKokoroSource, assertKokoroSource } from "../kokoro/model-assets.js";
 import { isKokoroModelId, kokoroModelProfile, KOKORO_STYLE_DIM } from "../kokoro/model-inputs.js";
+import { isPiperModelId } from "../piper/voices.js";
 import { PARAKEET_V2_MEMBERS } from "./parakeet-model-admission.js";
 
 describe("local speech model catalog", () => {
@@ -84,7 +85,8 @@ describe("local speech model catalog", () => {
   });
 
   test("every voice model matches its pinned release record", async () => {
-    for (const id of LOCAL_TTS_MODEL_IDS) {
+    // Piper voices pin their files in the catalog itself (`../piper/piper.test.ts`).
+    for (const id of LOCAL_TTS_MODEL_IDS.filter((model) => !isPiperModelId(model))) {
       const spec = getSherpaOnnxModelSpec(id);
       if (!isKokoroModelId(id)) throw new Error(`no Kokoro profile for ${id}`);
       const source = await readKokoroSource(id);

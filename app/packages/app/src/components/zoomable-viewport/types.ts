@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ComponentType, ReactNode } from "react";
 import type { StyleProp, ViewStyle } from "react-native";
 import type { ViewportFitOptions, ViewportSize } from "./geometry";
@@ -18,6 +19,8 @@ export interface ZoomableViewportProps {
   maxScale?: number;
   minScale?: number;
   onPressOutsideContent?: () => void;
+  /** A sideways touch swipe while the content is not zoomed: 1 for next, -1 for previous. */
+  onSwipe?: (step: 1 | -1) => void;
   style?: StyleProp<ViewStyle>;
   testID?: string;
   wheelActivation?: "always" | "modifier";

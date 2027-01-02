@@ -3,7 +3,12 @@
 // it only writes the same fields the person can edit before Create.
 import { useCallback, useState } from "react";
 import { View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
+import { BotFromFile } from "../bot-extras/from-file";
+import { botNames, deletePreset, numberedName } from "../bot-extras/presets";
+import type { BotPreset } from "../bot-extras/model";
+import { botExtrasStore, useBotExtras } from "../bot-extras/store";
 import { useBotsStrings } from "../kit/strings";
 import { Button } from "../kit/compat/heroui/button";
 import { Input } from "../kit/compat/heroui/input";
@@ -27,16 +32,21 @@ import { createBot } from "../seams/api/bots";
 import { ORGANIZATION_ID } from "../seams/principal";
 import { applyBotTemplate, botTemplate, clearBotTemplate, type BotTemplate } from "./bot-templates";
 import { withGuidedStart } from "./guided-start";
+import { Switch } from "@/components/ui/switch";
 import { templateBallChoice } from "./template-ball";
 import { TemplateLibrary } from "./template-library";
 
 export default function NewBotScreen() {
   const { t } = useBotsStrings();
+  const { t: tApp } = useTranslation();
+  const [fromFile, setFromFile] = useState(false);
   const [name, setName] = useState("");
   const [title, setTitle] = useState("");
   const [instructions, setInstructions] = useState("");
   const [mascot, setMascot] = useState<string | undefined>();
   const [templateId, setTemplateId] = useState<string | null>(null);
+  const [preset, setPreset] = useState<BotPreset | null>(null);
+  const { presets, newBotModel } = useBotExtras();
   // The Bots panel's Browse templates opens the form on its templates.
   const { templates } = useLocalSearchParams<{ templates?: string }>();
   const [guided, setGuided] = useState(false);
@@ -60,6 +70,7 @@ export default function NewBotScreen() {
       setTitle(filled.title);
       setInstructions(filled.instructions);
       setTemplateId(template.id);
+      setPreset(null);
       setMascot(templateBallChoice(template));
       setBrowsing(false);
     },
@@ -76,8 +87,32 @@ export default function NewBotScreen() {
       setMascot((current) => (current === templateBallChoice(selected) ? undefined : current));
     }
     setTemplateId(null);
+    setPreset(null);
     setBrowsing(false);
   }, [instructions, name, selected, title]);
+
+  const startFromPreset = useCallback((next: BotPreset) => {
+    setName(numberedName(next.name, botNames(repository.getSnapshot().data)));
+    setTitle(next.identity ?? "");
+    setInstructions(next.instructions);
+    setMascot(next.mascot);
+    setPreset(next);
+    setTemplateId(null);
+    setBrowsing(false);
+  }, []);
+  const removePreset = useCallback(
+    (presetId: string) => {
+      botExtrasStore
+        .change((current) => deletePreset(current, presetId))
+        .catch(() => setError(t("Couldn't do that. Try again.")));
+    },
+    [t],
+  );
+
+  const openBot = useCallback((botId: string) => {
+    router.dismiss();
+    router.push({ pathname: "/bot", params: { botId } });
+  }, []);
 
   async function create() {
     setBusy(true);
@@ -94,13 +129,21 @@ export default function NewBotScreen() {
         ...(mascot ? { mascot } : {}),
         ...(computer.serverId ? { runsOn: computer.serverId } : {}),
       });
-      if (agent && agent.serverId === computer.serverId) {
-        const binding = {
-          serverId: agent.serverId,
-          provider: agent.provider,
-          model: "agent",
-        };
-        repository.change((current) => selectBotsModel(current, bot.id, binding));
+      const binding =
+        agent && agent.serverId === computer.serverId
+          ? { serverId: agent.serverId, provider: agent.provider, model: "agent" }
+          : newBotModel?.serverId === computer.serverId
+            ? newBotModel
+            : null;
+      if (binding) repository.change((current) => selectBotsModel(current, bot.id, binding));
+      if (preset?.playbooks.length) {
+        // The Bot already exists, so a failed copy must not send the person back to Create.
+        await botExtrasStore
+          .change((current) => ({
+            ...current,
+            playbooks: { ...current.playbooks, [bot.id]: preset.playbooks },
+          }))
+          .catch(() => undefined);
       }
       // The questions start with the first message; it is left unsent for the person to send.
       if (guided) {
@@ -109,8 +152,7 @@ export default function NewBotScreen() {
           tasks: { ...current.tasks, [bot.id]: t("Get to know me. Ask me your questions.") },
         }));
       }
-      router.dismiss();
-      router.push({ pathname: "/bot", params: { botId: bot.id } });
+      openBot(bot.id);
     } catch (failure) {
       setError(
         failure instanceof Error ? failure.message : t("Couldn't create the Bot. Try again."),
@@ -120,11 +162,35 @@ export default function NewBotScreen() {
     }
   }
 
+  if (fromFile) {
+    return (
+      <Screen>
+        <SheetTitle title={t("New Bot")} />
+        <ScrollScreen className="gap-5">
+          <View style={styles.templateBar}>
+            <Button
+              size="sm"
+              variant="ghost"
+              onPress={() => setFromFile(false)}
+              testID="bot-from-file-back"
+            >
+              {t("Back")}
+            </Button>
+          </View>
+          <BotFromFile onCreated={openBot} />
+        </ScrollScreen>
+      </Screen>
+    );
+  }
+
   if (browsing) {
     return (
       <TemplateLibrary
         chosenId={templateId}
         onUse={apply}
+        presets={presets}
+        onUsePreset={startFromPreset}
+        onDeletePreset={removePreset}
         onBlank={startBlank}
         onBack={() => setBrowsing(false)}
       />
@@ -164,6 +230,14 @@ export default function NewBotScreen() {
             >
               {t("Browse templates")}
             </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onPress={() => setFromFile(true)}
+              testID="bot-from-file-open"
+            >
+              {tApp("botExtras.fromFile.open")}
+            </Button>
           </View>
         )}
         {agentAddress ? (
@@ -197,21 +271,19 @@ export default function NewBotScreen() {
         </TextField>
         <View style={styles.templateBar}>
           <View style={styles.templateText}>
+            <Text variant="label">{t("Get to know me first")}</Text>
             <Text variant="caption" tone="muted">
               {t(
                 "The Bot asks a few questions first: what it should help with, how it should talk, and your name and time zone.",
               )}
             </Text>
           </View>
-          <Button
-            size="sm"
-            variant={guided ? "primary" : "outline"}
-            selected={guided}
-            onPress={() => setGuided((on) => !on)}
+          <Switch
+            value={guided}
+            onValueChange={setGuided}
+            accessibilityLabel={t("Get to know me first")}
             testID="bot-guided-start"
-          >
-            {t("Get to know me first")}
-          </Button>
+          />
         </View>
         {computer.field}
         <Button isDisabled={!ready} onPress={() => void create()}>

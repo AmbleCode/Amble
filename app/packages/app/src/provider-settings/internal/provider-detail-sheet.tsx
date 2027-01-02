@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
@@ -11,12 +12,14 @@ export function ProviderDetailSheet({
   provider,
   visible,
   onClose,
+  onOpenProvider,
   frame = OVERLAY_SHEET_FRAME,
 }: {
   serverId: string;
   provider: string;
   visible: boolean;
   onClose: () => void;
+  onOpenProvider: (providerId: string) => void;
   frame?: ProviderSheetFrame;
 }) {
   const { t } = useTranslation();
@@ -46,7 +49,7 @@ export function ProviderDetailSheet({
       desktopHeight={frame.desktopHeight}
       testID="provider-settings-sheet"
     >
-      <ProviderDetail serverId={serverId} detail={detail} />
+      <ProviderDetail serverId={serverId} detail={detail} onOpenProvider={onOpenProvider} />
     </AdaptiveModalSheet>
   );
 }

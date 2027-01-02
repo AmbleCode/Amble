@@ -12,6 +12,8 @@ export interface StagedImageRequest {
 }
 
 export interface ImageStagingFileStore {
+  /** True where this host has no private-file helper. */
+  readonly unavailable?: boolean;
   initialize(): Promise<void>;
   createRequest(): StagedImageRequest;
   dispose(): void;
@@ -22,11 +24,11 @@ function stagingUnavailable(): never {
 }
 
 /**
- * Non-native platforms have no qualified private-staging runner. Initialization is a
- * no-op so daemon startup stays clean, and every attempt to stage an image is denied
- * with the same fixed diagnostic instead of trying a helper binary that does not exist.
+ * Non-native platforms have no private-staging helper. Initialization is a no-op so daemon startup
+ * stays clean and no helper is tried. A provider that needs a file writes it as Paseo does.
  */
 export const unsupportedImageStagingFiles: ImageStagingFileStore = {
+  unavailable: true,
   async initialize(): Promise<void> {},
   createRequest(): StagedImageRequest {
     stagingUnavailable();

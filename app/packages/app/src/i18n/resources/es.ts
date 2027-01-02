@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { heldQueueResources } from "./held-queue";
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { pluginSettings } from "./plugin-settings";
@@ -297,7 +298,6 @@ export const es: TranslationResources = {
     attachments: {
       addImage: "Agregar imagen",
       pasteImage: "Pegar imagen",
-      showPastedText: "Mostrar en el cuadro de texto",
       addFile: "Upload file",
       addIssueOrPr: "Agregar problema oPR",
       addIssueOrPr_mr: "Agregar problema o MR",
@@ -540,6 +540,13 @@ export const es: TranslationResources = {
         noAudio: "No se grabó audio. ¿Otra app está usando el micrófono?",
         noTranscript: "No se devolvió ninguna transcripción. Toca reintentar.",
       },
+
+      kept: "Grabación conservada.",
+
+      saveRecording: "Guardar grabación",
+      microphoneBusy: "El micrófono ya está grabando.",
+      notSaved: "Grabación no guardada en este dispositivo.",
+      muteOtherSound: "Silenciar otros sonidos al dictar",
 
       liveStarted: "Dictating. Words appear in the message as they are recognised.",
       liveDone: "Dictation added {{count}} words.",
@@ -834,6 +841,7 @@ export const es: TranslationResources = {
         reservedName: "Este nombre está reservado. Elige otro nombre.",
         invalidName: "Introduce un nombre de hasta 80 caracteres.",
         notFound: "Este perfil ya no existe.",
+        loadFailed: "No se pudieron cargar los perfiles del navegador.",
         saveFailed: "No se pudo guardar el perfil. Inténtalo de nuevo.",
         attachFailed: "No se pudo abrir esta pestaña en su perfil del navegador.",
       },
@@ -1108,6 +1116,21 @@ export const es: TranslationResources = {
           pending: "Emprendedor...",
           success: "Empujado",
         },
+        pullRebase: {
+          label: "Pull (rebase)",
+          pending: "Haciendo pull...",
+          success: "Pull completado",
+        },
+        forcePush: {
+          label: "Forzar push",
+          pending: "Haciendo push...",
+          success: "Push completado",
+        },
+        commitAndPush: {
+          label: "Commit y push",
+          pending: "Haciendo commit y push...",
+          success: "Commit y push completados",
+        },
         pullAndPush: {
           label: "Tirar y empujar",
           pending: "Tirando y empujando...",
@@ -1175,6 +1198,7 @@ export const es: TranslationResources = {
           pushNothing: "Push no está disponible porque no hay nada nuevo que enviar",
           pushUpstreamGone:
             "Push no está disponible porque la rama que sigue esta rama ya no existe",
+          forcePushUnpublished: "Publica la rama antes de forzar el push.",
           pullAndPushNoRemote:
             "Tirar y empujar no está disponible aquí porque esta rama aún no está conectada a un control remoto",
           pullAndPushDirty:
@@ -1228,6 +1252,8 @@ export const es: TranslationResources = {
           failedCommit: "No se pudo comprometer",
           failedPull: "No se pudo tirar",
           failedPush: "No se pudo empujar",
+          failedForcePush: "No se pudo forzar el push",
+          failedCommitAndPush: "No se pudo hacer commit y push",
           failedPullAndPush: "No se pudo tirar y empujar",
           failedCreatePr: "No se pudo crearPR",
           failedMergePr: "No se pudo fusionarPR",
@@ -1260,6 +1286,10 @@ export const es: TranslationResources = {
           reasonWithDiffStat: "{{reason}} ({{diffStat}})",
           folderItemDeleted: "Se eliminará permanentemente {{count}} elemento de la carpeta",
           folderItemsDeleted: "Se eliminarán permanentemente {{count}} elementos de la carpeta",
+          unpushedSubmoduleCommit:
+            "Se eliminará permanentemente {{count}} commit sin subir de un submódulo",
+          unpushedSubmoduleCommits:
+            "Se eliminarán permanentemente {{count}} commits sin subir de los submódulos",
           checkFailed: "No se pudo comprobar este espacio de trabajo: {{message}}",
           pluginWarning: "{{plugin}}: {{warning}}",
         },
@@ -2042,6 +2072,9 @@ export const es: TranslationResources = {
     errorTitle: "algo salió mal",
     errorDescription:
       "El servidor local no pudo iniciarse. Si esto continúa sucediendo, informe el problema enGitHube incluya los registros a continuación.",
+    starting: "Iniciando el servidor local…",
+    stillStarting: "Sigue iniciándose. El primer arranque puede tardar unos minutos.",
+    autoContinue: "Amble sigue comprobando y continúa cuando el servidor esté listo.",
     logs: {
       loading: "Cargando registros de demonio...",
       unavailable: "No hay registros de demonios disponibles.",
@@ -2246,16 +2279,46 @@ export const es: TranslationResources = {
   },
   devices: {
     title: "Dispositivos",
-    waysToConnect: "Formas de conectarse",
+    waysToConnect: "Añadir una conexión",
     addDevice: {
       title: "Añadir un dispositivo",
-      hint: "Elige Acceso completo o solo apps compartidas y envía una invitación.",
+      hint: "Elige lo que puede hacer y envía una invitación.",
     },
     docs: "Docs",
     docsAccessibility: "Abrir la documentación de conectividad",
     relay: {
       title: "Relé",
       hint: "Sin configuración, cifrado de extremo a extremo, escanea un código QR",
+      switchLabel: "Relay activado",
+      offTitle: "¿Desactivar Relay?",
+      offMessage: "Los dispositivos conectados por Relay, incluido este, se desconectarán.",
+      offAction: "Desactivar",
+      state: {
+        off: "Desactivado",
+        connected: "Conectado",
+        connecting: "Conectando...",
+        reconnecting: "Reconectando...",
+        error: "No se puede conectar",
+      },
+      webAccessOff: "El acceso web está desactivado en este equipo",
+      setBy: "Definido por {{source}}",
+      refresh: "Actualizar",
+      disconnectCount: "Dispositivos conectados por Relay que se desconectarán: {{count}}",
+      includesThisDevice: "Incluye este dispositivo.",
+      moveTitle: "¿Cambiar a otro relé?",
+      moveMessage: "Los dispositivos guardados pueden necesitar un nuevo enlace de invitación.",
+      moveAction: "Cambiar",
+      server: {
+        title: "Servidor de relé",
+        default: "Predeterminado",
+        custom: "Personalizado",
+        defaultHint: "El relé que aloja Amble.",
+        address: "Dirección del relé",
+        preview: "El equipo usará {{url}}",
+        noTls: "Esta dirección no usa TLS.",
+        separate: "Otra dirección para los demás dispositivos",
+        publicAddress: "Dirección para los demás dispositivos",
+      },
     },
     tailscale: {
       hint: "Conexión directa por tu tailnet, introduce una dirección",
@@ -2417,7 +2480,7 @@ export const es: TranslationResources = {
     },
     incorrectPassword: {
       title: "Contraseña incorrecta",
-      description: "Este host rechazó la contraseña guardada.",
+      description: "La contraseña es incorrecta. Compruébala e inténtalo de nuevo.",
     },
     updateRequired: {
       title: "Actualiza Amble para conectar",
@@ -2471,6 +2534,12 @@ export const es: TranslationResources = {
       relayLabel: "Relay",
       connect: "Conectar",
       savedHostLabel: "Host guardado",
+      replaceLogin: {
+        title: "¿Reemplazar el acceso guardado?",
+        description:
+          "Este enlace trae su propio acceso a “{{label}}”. Si lo usas, reemplaza el acceso guardado en este dispositivo y podrías perder el que tienes ahora.",
+        replace: "Reemplazar acceso",
+      },
       keyChanged: {
         title: "La identidad del host cambió",
         description:
@@ -2686,6 +2755,7 @@ export const es: TranslationResources = {
     pillLabelWorking: "{{count}} en ejecución",
     pillLabelWaiting: "{{count}} en espera",
     pillLabelFailed: "{{count}} con error",
+    waitingForYou: "Esperándote",
     pillLabelNeedsInputOne: "1 necesita datos",
     pillLabelNeedsInputMany: "{{count}} necesitan datos",
     pillLabelReadyToReview: "{{count}} para revisar",
@@ -2725,6 +2795,7 @@ export const es: TranslationResources = {
           image: "Imagen",
           source: "Código fuente",
           video: "Video",
+          audio: "Audio",
         },
       },
       directoryMissing: "No se encontró el directorio de Workspace.",
@@ -2752,6 +2823,7 @@ export const es: TranslationResources = {
         preservedDescription: "La copia abierta se ha conservado.",
         conflictDescription: "Se conservó el búfer local. Elige qué versión mantener.",
         overwrite: "Sobrescribir",
+        keepBoth: "Conservar ambos",
         reload: "Recargar",
         reloadTitle: "¿Recargar desde el disco?",
         reloadMessage: "Se perderán tus cambios locales.",
@@ -3053,6 +3125,13 @@ export const es: TranslationResources = {
         },
         empty: "Los plugins instalados aparecen aquí para que puedas silenciarlos individualmente",
       },
+      hidePreviews: {
+        label: "Ocultar vistas previas de notificaciones",
+        description:
+          "Las alertas del teléfono y del navegador no muestran mensajes, comandos ni rutas",
+      },
+      legacyHidePreviewsHostTitle: "Actualiza el equipo para ocultar vistas previas",
+      legacyHidePreviewsHostHint: "Un equipo sin actualizar aún envía las vistas previas completas",
       legacyHostTitle: "Actualiza el host para preferencias push",
       legacyHostHint:
         "Actualiza los hosts conectados para sincronizar preferencias de notificaciones push desde este dispositivo",
@@ -3125,6 +3204,7 @@ export const es: TranslationResources = {
       language: "Idioma",
       languagePlaceholder: "Detección automática",
       setBy: "Definido por {{name}}",
+      setByEnvironment: "Definido por una variable de entorno en este equipo",
       unknownProvider: "Actualiza la app para configurar {{provider}}",
       sites: {
         dictationStt: "Voz a texto",
@@ -3263,6 +3343,10 @@ export const es: TranslationResources = {
           steer: "Dirigir",
           queue: "Cola",
         },
+      },
+      bangCommands: {
+        label: "Ejecutar comandos !",
+        hint: "Preguntar si ejecutar en el equipo un mensaje que empieza por ! en vez de enviarlo.",
       },
       sendShortcut: {
         label: "Atajo de envío",
@@ -3535,6 +3619,7 @@ export const es: TranslationResources = {
         moveTabRight: "Mover pestaña a la derecha",
         moveTabUp: "Mover pestaña hacia arriba",
         moveTabDown: "Mover pestaña hacia abajo",
+        toggleMaximizePane: "Maximizar o restaurar panel",
         closePane: "Cerrar panel",
         newTerminal: "Nueva terminal",
         searchFiles: "Buscar archivos",
@@ -3663,6 +3748,12 @@ export const es: TranslationResources = {
         ssh: "SSH",
         direct: "Directo",
         routed: "Vía",
+        localOwner: "Enlace local del propietario",
+        localApp: "Enlace local de la app",
+      },
+      connectionHints: {
+        localOwner: "Privado de tu cuenta de usuario",
+        localApp: "Conexión local estándar de Amble",
       },
       connections: {
         title: "Conexiones",
@@ -3679,7 +3770,7 @@ export const es: TranslationResources = {
       skills: {
         ...en.settings.host.skills,
         sectionTitle: "Habilidades de orquestación",
-        title: "Habilidades de orquestación",
+        title: "Herramientas e instrucciones",
         description: "Enseña a tus agentes a usar las herramientas de Amble",
         updateAvailable: "Actualización disponible",
         updateTitle: "¿Actualizar las habilidades deAmble?",
@@ -3748,6 +3839,10 @@ export const es: TranslationResources = {
           accessibilityLabel: "Habilitar herramientas",
           updateFailed: "No se pudieron actualizar las herramientas.",
         },
+        defaultSystemPrompt: {
+          title: "Aviso del sistema predeterminado",
+          hint: "Indica a los agentes que se ejecutan en Amble y qué funciones de Amble están habilitadas",
+        },
         systemPrompt: {
           title: "Aviso del sistema",
           hint: "Agrega un mensaje del sistema a todos los agentes.",
@@ -3762,6 +3857,11 @@ export const es: TranslationResources = {
       },
       agents: {
         unavailable: "Connect to this host to manage agents",
+        keepRunning: {
+          title: "Mantener los agentes en marcha al reiniciar",
+          info: "Los agentes de Claude que están trabajando siguen en marcha mientras el host se reinicia o actualiza, o tras un fallo. Detener el host los termina. Desactivado de forma predeterminada.",
+          hint: "Solo Claude. Reiniciar no los detiene.",
+        },
         resumeOnStartup: {
           title: "Reanudar agentes tras reiniciar",
           info: "Vuelve a abrir los agentes que estaban trabajando cuando se detuvo el host y envía el mensaje de reanudación. Se aplica tras reinicios normales y fallos.",
@@ -3891,18 +3991,17 @@ export const es: TranslationResources = {
           unableToReconnectTitle: "No se puede volver a conectar",
           unableToReconnectMessage:
             "{{name}}no volvió a conectarse. Por favor verifique que se haya reiniciado.",
-          unavailableTitle: "Hostno disponible",
+          unavailableTitle: "Demonio no disponible",
           unavailableMessage:
-            "Este host no está conectado. Espere a que se conecte antes de reiniciar.",
-          offlineTitle: "Hostfuera de línea",
+            "Este demonio no está conectado. Espera a que se conecte antes de reiniciar.",
+          offlineTitle: "Demonio sin conexión",
           offlineMessage:
-            "Este anfitrión está desconectado.Amblese vuelve a conectar automáticamente; espere hasta que vuelva a estar en línea antes de reiniciar.",
+            "Este demonio está sin conexión. Amble se reconecta automáticamente; espera a que vuelva a estar en línea antes de reiniciar.",
           requestFailedTitle: "Error",
           requestFailedMessage:
-            "No se pudo enviar la solicitud de reinicio.Amblese vuelve a conectar automáticamente; inténtelo nuevamente una vez que el host se muestre en línea.",
+            "No se pudo enviar la solicitud de reinicio. Amble se reconecta automáticamente; inténtalo de nuevo cuando el demonio aparezca en línea.",
           closeTerminals: "Reiniciar y cerrar terminales",
-          closeTerminalsHint:
-            "Reinicia y además cierra todas las terminales abiertas en este host.",
+          closeTerminalsHint: "También cierra todas las terminales que ejecuta el demonio.",
           closeTerminalsConfirmMessage:
             "Esto reiniciará el daemon y cerrará todas sus terminales, terminando los programas que se ejecutan en ellas. La app se reconectará automáticamente.",
           dialogFailedMessage:
@@ -3910,7 +4009,7 @@ export const es: TranslationResources = {
         },
         update: {
           desktopManagedHint:
-            "Este daemon está administrado por Amble Desktop. Actualiza Amble Desktop en el host.",
+            "Amble Desktop administra este demonio. Actualiza Amble Desktop en ese equipo.",
           title: "Update daemon",
           hint: "Update the daemon to the latest version and restart it",
           confirm: "Update",
@@ -3925,11 +4024,12 @@ export const es: TranslationResources = {
           unableToReconnectTitle: "Unable to reconnect",
           unableToReconnectMessage:
             "{{name}} did not come back online after updating. Please verify the daemon restarted.",
-          unavailableTitle: "Host unavailable",
+          unavailableTitle: "Demonio no disponible",
           unavailableMessage:
-            "This host is not connected. Wait for it to come online before updating.",
-          offlineTitle: "Host offline",
-          offlineMessage: "This host is offline. Wait until it is back online before updating.",
+            "Este demonio no está conectado. Espera a que se conecte antes de actualizar.",
+          offlineTitle: "Demonio sin conexión",
+          offlineMessage:
+            "Este demonio está sin conexión. Espera a que vuelva a estar en línea antes de actualizar.",
           requestFailedTitle: "Update failed",
           requestFailedMessage: "Failed to update the daemon: {{error}}",
           dialogFailedMessage: "Unable to open the update confirmation dialog.",
@@ -3977,6 +4077,67 @@ export const es: TranslationResources = {
       loading: "Cargando...",
       addErrorTitle: "Unable to add provider",
       updateErrorTitle: "No se puede actualizar el proveedor",
+      addKind: {
+        providersTab: "Proveedores",
+        registry: "Del registro",
+        registryHint: "Agentes de programación y alojados",
+        duplicate: "Duplicar un proveedor",
+        duplicateHint: "Nombre y ajustes propios, p. ej. otra cuenta",
+        localModels: "Modelos locales",
+        customCommand: "Comando propio",
+        customCommandHint: "Cualquier agente que hable ACP",
+      },
+      customCommand: {
+        namePlaceholder: "Mi agente",
+        commandHint: "Inicia un agente que habla ACP",
+        problems: {
+          unclosedQuote: "Cierra las comillas",
+          emptyArgument: "Quita las comillas vacías",
+          homePath: "Usa la ruta completa. ~ no se expande",
+          assignment: "Empieza por el programa, no NAME=value",
+        },
+      },
+      instance: {
+        copiesTitle: "Copias de proveedores",
+        saveField: "Guardar {{label}}",
+        clear: "Borrar",
+        clearField: "Borrar {{label}}",
+        secretSaved: "Guardado",
+        notSet: "Sin definir",
+        settings: "Ajustes",
+        name: "Nombre",
+        description: "Descripción",
+        optional: "Opcional",
+        namePlaceholder: "p. ej. Trabajo",
+        signInTitle: "Iniciar sesión desde un terminal",
+        command: "comando",
+        copySignInCommand: "Copiar el comando de inicio de sesión",
+        duplicate: "Duplicar",
+        duplicateHint: "Otra copia con sus propios ajustes e inicio de sesión",
+        duplicateProvider: "Duplicar un proveedor",
+        base: "Proveedor",
+        separateFolder: "Carpeta separada",
+        separateFolderHint: "Inicio de sesión y sesiones propias, si el proveedor lo admite",
+        create: "Crear",
+        advanced: "Avanzado",
+        advancedHint: "Se lee de config.json",
+        on: "Activado",
+        off: "Desactivado",
+        launchCommand: "Comando de inicio",
+        defaultValue: "Predeterminado",
+        environment: "Variables de entorno",
+        none: "Ninguna",
+        removeHint: "Lo elimina junto con su carpeta y sus claves guardadas",
+        removeMessage:
+          "Se eliminarán el proveedor, su carpeta con el inicio de sesión y las conversaciones, y sus claves guardadas. No se puede deshacer.",
+        copyLabel: "Crear una copia",
+        secretRequiredTitle: "Falta {{field}}",
+        secretRequiredDescription:
+          "Introduce {{field}} en Ajustes, más abajo, para terminar la configuración.",
+        removeHintWithoutFolder: "Lo elimina junto con sus claves guardadas",
+        removeMessageWithoutFolder:
+          "Se eliminarán el proveedor y sus claves guardadas. No se puede deshacer.",
+      },
       actions: {
         menu: "{{name}} actions",
         remove: "Remove provider",
@@ -4189,6 +4350,7 @@ export const es: TranslationResources = {
     noProviders: "No hay proveedores de túnel disponibles.",
     retry: "Reintentar",
   },
+  hostedConnector: hostedConnector.es,
   mcpServer: mcpServer.es,
 
   publicLinks: publicLinkResources["es"],
@@ -4210,7 +4372,7 @@ export const es: TranslationResources = {
       },
       pairDevice: {
         title: "Emparejar dispositivo",
-        description: "Conecta tu teléfono a este demonio",
+        description: "Conecta tu teléfono a este equipo",
       },
     },
   },

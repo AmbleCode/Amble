@@ -200,6 +200,11 @@ for (const theme of ["light", "dark"] as const) {
       await page.screenshot({ path: info.outputPath(`review-base-${theme}-desktop.png`) });
       // Both adaptive presentations use the same selection and draft owners.
       await page.setViewportSize({ width: 390, height: 844 });
+      // The compact layout starts with its Explorer closed. Until it has replaced the desktop one,
+      // the toggle still reports the desktop Explorer as open.
+      await expect(
+        page.getByTestId("workspace-explorer-sidebar").filter({ visible: true }),
+      ).toHaveCount(0);
       const explorer = await ensureExplorerSidebar(page);
       await openChangesTreePanel(page);
       await expect(baseTrigger).toBeVisible();

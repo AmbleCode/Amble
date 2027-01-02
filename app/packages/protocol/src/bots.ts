@@ -232,6 +232,28 @@ export const BotDocumentSchema = z
         invalid();
     for (const chat of document.chats) if (!bots.has(chat.dotId)) invalid();
   });
+/**
+ * COMPAT(botExtrasSync): added in 0.2.10. What the Bot screens keep beside the document (playbooks,
+ * presets, team instructions, earlier versions, saved messages), as small items in their own host
+ * file. Kept apart so an older app, which replaces the whole document, can never drop them. A host
+ * stores an item it does not understand untouched.
+ */
+export const BOT_EXTRAS_ITEM_KEY = /^[a-z][a-z0-9-]{0,30}(\/[^/]{1,130}){0,2}$/;
+const extrasItems = z.record(z.string().regex(BOT_EXTRAS_ITEM_KEY), z.unknown());
+/**
+ * What a reset of one Bot moves aside, by kind. `conversationsKept` are conversations linked from
+ * this computer's document that live on another computer and are left alone.
+ */
+export const BotResetCountsSchema = z.object({
+  conversations: generation,
+  memories: generation,
+  memoriesFormed: generation,
+  schedules: generation,
+  goals: generation,
+  standingApprovals: generation,
+  conversationsKept: generation,
+});
+export type BotResetCounts = z.infer<typeof BotResetCountsSchema>;
 export const BotsRequestSchema = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("list") }),
   z.strictObject({ action: z.literal("get") }),
@@ -244,6 +266,11 @@ export const BotsRequestSchema = z.discriminatedUnion("action", [
   // COMPAT(botsRemove): explicit Bot removal. A real removal deletes the Bot's schedules; an
   // absent row is not synced and deletes nothing. An older host rejects the unknown action.
   z.strictObject({ action: z.literal("remove"), expectedGeneration: generation, botId: id }),
+  // COMPAT(botReset): added in 0.2.10. `reset_plan` only counts; `reset` moves what this computer
+  // holds between the owner and one Bot aside. The Bot itself stays. An older host rejects the
+  // unknown actions, so the app asks only after `features.botReset`.
+  z.object({ action: z.literal("reset_plan"), botId: id }),
+  z.object({ action: z.literal("reset"), expectedGeneration: generation, botId: id }),
   // COMPAT(botLook): read and write the computer's global Bot look. An older host rejects
   // the unknown action, so the app asks only after `features.botLook`.
   z.strictObject({ action: z.literal("look") }),
@@ -265,6 +292,14 @@ export const BotsRequestSchema = z.discriminatedUnion("action", [
   // only after `features.botCapabilityDefaults`.
   z.object({ action: z.literal("capability_defaults") }),
   z.object({ action: z.literal("set_capability_defaults"), policy }),
+  // COMPAT(botExtrasSync): an older host rejects the unknown actions, so the app asks only after
+  // `features.botExtrasSync`. A save names only what changed; `null` removes an item.
+  z.object({ action: z.literal("extras") }),
+  z.object({
+    action: z.literal("save_extras"),
+    expectedGeneration: generation,
+    changes: extrasItems,
+  }),
 ]);
 export const BotsResultSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("document"), generation, document: BotDocumentSchema }),
@@ -275,6 +310,16 @@ export const BotsResultSchema = z.discriminatedUnion("type", [
     generation,
     document: BotDocumentSchema,
     deletedSchedules: z.number().int().nonnegative(),
+  }),
+  // COMPAT(botReset): sent only in answer to the two reset actions. `savedTo` is the folder on the
+  // computer that holds what was moved aside.
+  z.object({ type: z.literal("reset_plan"), botId: id, counts: BotResetCountsSchema }),
+  z.object({
+    type: z.literal("reset"),
+    generation,
+    document: BotDocumentSchema,
+    counts: BotResetCountsSchema,
+    savedTo: z.string().max(4096),
   }),
   // COMPAT(botLook): the stored value, kept exactly as saved; null when this computer has none.
   z.strictObject({ type: z.literal("look"), look: botLook.nullable() }),
@@ -288,6 +333,8 @@ export const BotsResultSchema = z.discriminatedUnion("type", [
   BotHandoffRuleResultSchema,
   // COMPAT(botCapabilityDefaults): null until a device has sent them to this computer.
   z.object({ type: z.literal("capability_defaults"), policy: policy.nullable() }),
+  // COMPAT(botExtrasSync): sent only in answer to the two extras actions.
+  z.object({ type: z.literal("extras"), generation, items: extrasItems }),
 ]);
 export const BotsSessionRequestSchema = z.strictObject({
   type: z.literal("bot.bots.request"),
@@ -308,6 +355,7 @@ export interface BotsSessionResponsePayload {
     | "BOTS_UNAVAILABLE"
     | "BOTS_NOT_SYNCED"
     | "BOTS_REMOVAL_FAILED"
+    | "BOTS_RESET_FAILED"
     | null;
 }
 const BotsSessionResponsePayloadSchema: z.ZodType<
@@ -324,6 +372,7 @@ const BotsSessionResponsePayloadSchema: z.ZodType<
       "BOTS_UNAVAILABLE",
       "BOTS_NOT_SYNCED",
       "BOTS_REMOVAL_FAILED",
+      "BOTS_RESET_FAILED",
     ])
     .nullable(),
 });

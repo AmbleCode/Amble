@@ -1,9 +1,12 @@
+import { randomBytes } from "node:crypto";
 import type { McpServerRegistry } from "@getpaseo/protocol/mcp-registry";
 import { CONNECTOR_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
 import type {
+  ConnectorAccountItem,
   ConnectorAccountSummary,
   ConnectorAgentApp,
   ConnectorAuthKind,
+  ConnectorAvailabilityFileState,
   ConnectorDefinition,
   ConnectorRow,
   ConnectorToolSummary,
@@ -37,6 +40,11 @@ import {
   type ConnectorAgentManagerView,
   type ConnectorExpectedCredential,
 } from "./agent-apps.js";
+import { getAgentConnectorAvailability, setAgentConnectorAvailability } from "./availability.js";
+
+const DEFAULT_ACCOUNT_ID = "default";
+const MAX_EXTRA_ACCOUNTS = 9;
+const SAFE_ACCOUNT_ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
 
 const codes = CONNECTOR_DIAGNOSTIC_CODES;
 
@@ -74,6 +82,8 @@ export interface ConnectorsServiceDeps {
   agents?: ConnectorAgentManagerView;
   /** Injected in tests. The default is the reviewed `tools/list` reader (ADR-0334). */
   listTools?: ConnectorToolLister;
+  /** Host Amble home for per-agent connector availability persistence. */
+  home?: string;
 }
 
 export interface ConnectorConnectInput {
@@ -87,6 +97,12 @@ export interface ConnectorConnectInput {
   reuseClient?: boolean;
   /** Sign in with a short code against Amble's own app registration. */
   deviceSignIn?: boolean;
+  /** Target a specific saved account id; absent targets the default slot. */
+  accountId?: string;
+  /** Optional non-secret display label (e.g. "Work"). */
+  accountLabel?: string;
+  /** When true on connect, creates an additional account slot instead of replacing default. */
+  addAccount?: boolean;
 }
 
 export interface ConnectorActionResult {
@@ -95,17 +111,159 @@ export interface ConnectorActionResult {
   ok: boolean;
 }
 
+export interface ConnectorAgentAvailabilityResult {
+  agentId: string;
+  enforceable: boolean;
+  reason?: "unsupported_provider" | "withheld" | "unknown_agent";
+  disabledConnectorIds: string[];
+  fileState: ConnectorAvailabilityFileState;
+  diagnostic?: string;
+}
+
 /** The registry name this feature owns. A user's hand-registered server is never reused. */
-export function managedServerName(connectorId: string): string {
-  return `amble-connector-${connectorId}`;
+export function managedServerName(connectorId: string, accountId?: string): string {
+  if (!accountId || accountId === DEFAULT_ACCOUNT_ID) return `amble-connector-${connectorId}`;
+  return `amble-connector-${connectorId}--${accountId}`;
+}
+
+function normalizeAccountId(accountId?: string): string {
+  const trimmed = accountId?.trim();
+  if (!trimmed || trimmed === DEFAULT_ACCOUNT_ID) return DEFAULT_ACCOUNT_ID;
+  if (!SAFE_ACCOUNT_ID.test(trimmed)) throw new ConnectorsError(codes.INVALID_REQUEST);
+  return trimmed;
+}
+
+function normalizeLabel(label?: string): string | undefined {
+  const trimmed = label?.replace(/\s+/g, " ").trim();
+  if (!trimmed) return undefined;
+  return trimmed.slice(0, 80);
+}
+
+function newAccountId(): string {
+  return `acc-${randomBytes(4).toString("hex")}`;
+}
+
+/** True while a single account slot holds a server entry or a key. */
+function slotHoldsConnection(record: ConnectorAccountRecord | null): boolean {
+  return Boolean(record?.managedServerName || record?.key);
 }
 
 /**
- * True while this computer still holds a server entry or a key for the app. A hidden app stays
- * listed and reconnectable for exactly that long.
+ * True while this computer still holds a server entry or a key for the app (default or any extra
+ * account). A hidden app stays listed and reconnectable for exactly that long.
  */
 function holdsConnection(record: ConnectorAccountRecord | null): boolean {
-  return Boolean(record?.managedServerName || record?.key);
+  if (!record) return false;
+  if (slotHoldsConnection(record)) return true;
+  return Boolean(record.extraAccounts?.some(slotHoldsConnection));
+}
+
+function listSlots(record: ConnectorAccountRecord | null): ConnectorAccountRecord[] {
+  if (!record) return [];
+  const slots: ConnectorAccountRecord[] = [];
+  if (
+    record.accountId ||
+    record.managedServerName ||
+    record.key ||
+    record.state !== "not-connected" ||
+    !record.extraAccounts?.length
+  ) {
+    slots.push({
+      ...record,
+      extraAccounts: undefined,
+      accountId: record.accountId ?? DEFAULT_ACCOUNT_ID,
+    });
+  }
+  for (const extra of record.extraAccounts ?? []) {
+    slots.push({
+      ...extra,
+      extraAccounts: undefined,
+      accountId: extra.accountId ?? DEFAULT_ACCOUNT_ID,
+    });
+  }
+  return slots;
+}
+
+function findSlot(
+  record: ConnectorAccountRecord | null,
+  accountId: string,
+): ConnectorAccountRecord | null {
+  if (!record) return null;
+  if (accountId === DEFAULT_ACCOUNT_ID) {
+    const slot: ConnectorAccountRecord = {
+      ...record,
+      extraAccounts: undefined,
+      accountId: DEFAULT_ACCOUNT_ID,
+    };
+    return slot;
+  }
+  return record.extraAccounts?.find((entry) => entry.accountId === accountId) ?? null;
+}
+
+function saveSlot(
+  existing: ConnectorAccountRecord | null,
+  accountId: string,
+  slot: ConnectorAccountRecord,
+): ConnectorAccountRecord {
+  const cleanSlot: ConnectorAccountRecord = {
+    ...slot,
+    accountId: accountId === DEFAULT_ACCOUNT_ID ? undefined : accountId,
+    extraAccounts: undefined,
+  };
+  if (accountId === DEFAULT_ACCOUNT_ID) {
+    const extras = existing?.extraAccounts;
+    return {
+      ...cleanSlot,
+      ...(extras && extras.length > 0 ? { extraAccounts: extras } : {}),
+    };
+  }
+  const extras = [...(existing?.extraAccounts ?? [])];
+  const index = extras.findIndex((entry) => entry.accountId === accountId);
+  if (index >= 0) extras[index] = cleanSlot;
+  else {
+    if (extras.length >= MAX_EXTRA_ACCOUNTS) throw new ConnectorsError(codes.UNAVAILABLE);
+    extras.push(cleanSlot);
+  }
+  const base: ConnectorAccountRecord = existing
+    ? { ...existing, extraAccounts: extras }
+    : {
+        connectorId: slot.connectorId,
+        authKind: slot.authKind,
+        state: "not-connected",
+        connectedAt: slot.connectedAt,
+        verified: false,
+        extraAccounts: extras,
+      };
+  return base;
+}
+
+function deleteSlot(
+  existing: ConnectorAccountRecord,
+  accountId: string,
+): ConnectorAccountRecord | null {
+  if (accountId === DEFAULT_ACCOUNT_ID) {
+    const extras = existing.extraAccounts ?? [];
+    if (extras.length === 0) return null;
+    // Promote the first extra account into the record's top-level summary only on read;
+    // keep its own accountId & managedServerName untouched so its tokens remain valid!
+    return {
+      connectorId: existing.connectorId,
+      authKind: existing.authKind,
+      state: "not-connected",
+      connectedAt: existing.connectedAt,
+      verified: false,
+      extraAccounts: extras,
+    };
+  }
+  const extras = (existing.extraAccounts ?? []).filter((entry) => entry.accountId !== accountId);
+  const defaultHasAnything = Boolean(
+    existing.managedServerName || existing.key || existing.state !== "not-connected",
+  );
+  if (extras.length === 0 && !defaultHasAnything) return null;
+  return {
+    ...existing,
+    ...(extras.length > 0 ? { extraAccounts: extras } : { extraAccounts: undefined }),
+  };
 }
 
 function keyHeaderName(definition: ConnectorDefinition): "Authorization" | "x-api-key" {
@@ -183,22 +341,102 @@ export class ConnectorsService {
     }[] = [];
     for (const record of Object.values(records)) {
       const definition = findConnector(record.connectorId);
-      const serverName = record.managedServerName;
-      const entry = serverName ? registry[serverName] : undefined;
-      if (!definition || !serverName || !entry) continue;
-      if ((await this.summary(definition, record)).state !== "connected") continue;
-      const expected = await this.expectedCredential(definition, record, serverName, entry);
-      // An account that should carry a credential but has none usable is not offered.
-      if (expected === null) continue;
-      connected.push({
-        connectorId: definition.id,
-        name: definition.name,
-        serverName,
-        ...(expected ? { expected } : {}),
-      });
+      if (!definition) continue;
+      for (const slot of listSlots(record)) {
+        const serverName = slot.managedServerName;
+        const entry = serverName ? registry[serverName] : undefined;
+        if (!serverName || !entry) continue;
+        if ((await this.slotSummary(definition, slot)).state !== "connected") continue;
+        const expected = await this.expectedCredential(definition, slot, serverName, entry);
+        // An account that should carry a credential but has none usable is not offered.
+        if (expected === null) continue;
+        connected.push({
+          connectorId: definition.id,
+          name: definition.name,
+          serverName,
+          ...(expected ? { expected } : {}),
+        });
+        // One connected server per connector in the app command list.
+        break;
+      }
     }
     connected.sort((left, right) => left.name.localeCompare(right.name));
     return agentAppsFor({ agentId, connected, port });
+  }
+
+  /**
+   * Whether this agent may use each connected app (per-agent availability switch).
+   * Returns `enforceable: false` when the host cannot guarantee hiding/blocking connector tools
+   * (unknown agent, Bot-isolated launch, remote-model or remote-inference agent).
+   */
+  async agentAvailability(agentId: string): Promise<ConnectorAgentAvailabilityResult> {
+    if (!this.deps.home || !this.deps.agents) {
+      return {
+        agentId,
+        enforceable: false,
+        reason: "unknown_agent",
+        disabledConnectorIds: [],
+        fileState: "missing",
+        diagnostic: codes.UNAVAILABLE,
+      };
+    }
+    const agent = this.deps.agents.getAgent(agentId);
+    if (!agent) {
+      return {
+        agentId,
+        enforceable: false,
+        reason: "unknown_agent",
+        disabledConnectorIds: [],
+        fileState: "missing",
+      };
+    }
+    const port = connectorAgentLaunchPort(this.deps.agents);
+    const withheld = await port.withholdsHostServers(agentId);
+    const snapshot = getAgentConnectorAvailability(this.deps.home, agentId);
+    return {
+      agentId,
+      enforceable: !withheld,
+      ...(withheld ? { reason: "withheld" as const } : {}),
+      disabledConnectorIds: snapshot.disabledConnectorIds,
+      fileState: snapshot.fileState,
+    };
+  }
+
+  /** Turns one connector on or off for one agent. Fails closed on unreadable files. */
+  async setAgentAvailability(
+    agentId: string,
+    connectorId: string,
+    enabled: boolean,
+  ): Promise<ConnectorAgentAvailabilityResult> {
+    if (!this.deps.home || !this.deps.agents) {
+      throw new ConnectorsError(codes.UNAVAILABLE);
+    }
+    const current = await this.agentAvailability(agentId);
+    if (!current.enforceable) {
+      return { ...current, diagnostic: codes.UNAVAILABLE };
+    }
+    const result = setAgentConnectorAvailability(this.deps.home, agentId, connectorId, enabled);
+    if (!result.ok) {
+      const diagnostic =
+        result.reason === "invalid"
+          ? codes.INVALID_REQUEST
+          : result.reason === "unreadable"
+            ? codes.STORE_UNAVAILABLE
+            : codes.STORE_UNAVAILABLE;
+      return {
+        agentId,
+        enforceable: true,
+        disabledConnectorIds: current.disabledConnectorIds,
+        fileState: result.reason === "unreadable" ? "unreadable" : current.fileState,
+        diagnostic,
+      };
+    }
+    return {
+      agentId,
+      enforceable: true,
+      disabledConnectorIds: result.snapshot.disabledConnectorIds,
+      fileState: result.snapshot.fileState,
+    };
   }
 
   /**
@@ -235,13 +473,38 @@ export class ConnectorsService {
    * descriptions. Listing only; no tool is called and no approval changes. The saved key or
    * sign-in is used as the agent would use it and never returned.
    */
-  async tools(connectorId: string): Promise<{ tools: ConnectorToolSummary[]; partial: boolean }> {
+  private async pickConnectedSlot(
+    definition: ConnectorDefinition,
+    root: ConnectorAccountRecord,
+    accountId?: string,
+  ): Promise<ConnectorAccountRecord | null> {
+    const requestedId = accountId ? normalizeAccountId(accountId) : null;
+    const candidates = requestedId
+      ? [findSlot(root, requestedId)].filter(
+          (slot): slot is ConnectorAccountRecord => slot !== null,
+        )
+      : listSlots(root);
+    for (const slot of candidates) {
+      if (
+        slot.managedServerName &&
+        (await this.slotSummary(definition, slot)).state === "connected"
+      ) {
+        return slot;
+      }
+    }
+    return null;
+  }
+
+  async tools(
+    connectorId: string,
+    accountId?: string,
+  ): Promise<{ tools: ConnectorToolSummary[]; partial: boolean }> {
     this.assertPlan();
     const definition = this.definition(connectorId);
-    const record = await this.requireRecord(connectorId);
-    const name = record.managedServerName;
-    if (!name || (await this.summary(definition, record)).state !== "connected")
-      throw new ConnectorsError(codes.NOT_CONNECTED);
+    const root = await this.requireRecord(connectorId);
+    const record = await this.pickConnectedSlot(definition, root, accountId);
+    const name = record?.managedServerName;
+    if (!record || !name) throw new ConnectorsError(codes.NOT_CONNECTED);
     const entry = this.deps.registry.read()[name];
     if (!entry || (entry.type !== "http" && entry.type !== "sse"))
       throw new ConnectorsError(codes.NOT_CONNECTED);
@@ -286,28 +549,39 @@ export class ConnectorsService {
     )
       throw new ConnectorsError(codes.UNAVAILABLE);
     this.assertExecutable(definition);
-    if (input.key !== undefined) return this.connectWithKey(definition, input.key);
+    if (input.key !== undefined)
+      return this.connectWithKey(
+        definition,
+        input.key,
+        input.accountId,
+        input.accountLabel,
+        input.addAccount,
+      );
     if (!definition.authKinds.includes("oauth2")) throw new ConnectorsError(codes.KEY_REQUIRED);
     return this.connectWithOauth(definition, input);
   }
 
-  async test(connectorId: string): Promise<ConnectorActionResult> {
+  async test(connectorId: string, accountId?: string): Promise<ConnectorActionResult> {
     this.assertPlan();
     const definition = this.definition(connectorId);
-    const record = await this.requireRecord(connectorId);
+    const root = await this.requireRecord(connectorId);
+    const targetId = normalizeAccountId(accountId);
+    const record = findSlot(root, targetId);
+    if (!record) throw new ConnectorsError(codes.NOT_CONNECTED);
     this.assertPlan();
     if (record.authKind === "oauth2") {
       const status = await this.oauthStatus(definition, record);
       const verified = status.state === "connected";
-      const next: ConnectorAccountRecord = {
+      const nextSlot: ConnectorAccountRecord = {
         ...record,
         state: status.state === "disconnected" ? "not-connected" : status.state,
         verified,
         lastTestedAt: this.now(),
       };
-      await this.deps.accounts.set(next);
+      const saved = saveSlot(root, targetId, nextSlot);
+      await this.deps.accounts.set(saved);
       return {
-        account: await this.summary(definition, next),
+        account: await this.summary(definition, saved),
         ok: verified,
         ...(verified ? {} : { diagnostic: this.oauthDiagnostic(status) }),
       };
@@ -315,10 +589,10 @@ export class ConnectorsService {
     if (!record.key) throw new ConnectorsError(codes.NOT_CONNECTED);
     const testUrl = definition.apiKey?.testUrl ?? null;
     if (!testUrl) {
-      const next = { ...record, lastTestedAt: this.now() };
-      await this.deps.accounts.set(next);
+      const saved = saveSlot(root, targetId, { ...record, lastTestedAt: this.now() });
+      await this.deps.accounts.set(saved);
       return {
-        account: await this.summary(definition, next),
+        account: await this.summary(definition, saved),
         ok: true,
         diagnostic: codes.TEST_UNSUPPORTED,
       };
@@ -337,31 +611,35 @@ export class ConnectorsService {
     }
     // A documented test that failed is a failed account, not a connected one that happens to
     // be untested. A vendor with no test address keeps the saved state and says so.
-    const next: ConnectorAccountRecord = {
+    const nextSlot: ConnectorAccountRecord = {
       ...record,
       ...(verified ? {} : { state: "failed" }),
       verified,
       lastTestedAt: this.now(),
     };
-    await this.deps.accounts.set(next);
+    const saved = saveSlot(root, targetId, nextSlot);
+    await this.deps.accounts.set(saved);
     return {
-      account: await this.summary(definition, next),
+      account: await this.summary(definition, saved),
       ok: verified,
       ...(diagnostic ? { diagnostic } : {}),
     };
   }
 
   /** Force an OAuth refresh now. Key-auth accounts have nothing to refresh. */
-  async refresh(connectorId: string): Promise<ConnectorActionResult> {
+  async refresh(connectorId: string, accountId?: string): Promise<ConnectorActionResult> {
     this.assertPlan();
     const definition = this.definition(connectorId);
-    const record = await this.requireRecord(connectorId);
+    const root = await this.requireRecord(connectorId);
+    const targetId = normalizeAccountId(accountId);
+    const record = findSlot(root, targetId);
+    if (!record) throw new ConnectorsError(codes.NOT_CONNECTED);
     this.assertPlan();
     if (record.authKind !== "oauth2") {
-      const next = { ...record, lastTestedAt: this.now() };
-      await this.deps.accounts.set(next);
+      const saved = saveSlot(root, targetId, { ...record, lastTestedAt: this.now() });
+      await this.deps.accounts.set(saved);
       return {
-        account: await this.summary(definition, next),
+        account: await this.summary(definition, saved),
         ok: record.state === "connected",
         diagnostic: codes.TEST_UNSUPPORTED,
       };
@@ -372,49 +650,73 @@ export class ConnectorsService {
     // A long lookahead forces the ordinary refresh path; the token never leaves the host.
     const header = await oauth.authorizationHeader(name, 365 * 24 * 60 * 60_000);
     const status = await oauth.status(name);
-    const next: ConnectorAccountRecord = {
+    const nextSlot: ConnectorAccountRecord = {
       ...record,
       state: status.state === "disconnected" ? "not-connected" : status.state,
       verified: header !== null && status.state === "connected",
       lastTestedAt: this.now(),
     };
-    await this.deps.accounts.set(next);
+    const saved = saveSlot(root, targetId, nextSlot);
+    await this.deps.accounts.set(saved);
     return {
-      account: await this.summary(definition, next),
-      ok: next.verified,
-      ...(next.verified ? {} : { diagnostic: this.oauthDiagnostic(status) }),
+      account: await this.summary(definition, saved),
+      ok: nextSlot.verified,
+      ...(nextSlot.verified ? {} : { diagnostic: this.oauthDiagnostic(status) }),
     };
   }
 
-  /** Ends the session and deletes every token/key this host holds for the connector. */
-  async disconnect(connectorId: string): Promise<ConnectorActionResult> {
+  /** Ends the session and deletes every token/key this host holds for the target account. */
+  async disconnect(connectorId: string, accountId?: string): Promise<ConnectorActionResult> {
     const definition = this.definition(connectorId);
-    const record = await this.requireRecord(connectorId);
+    const root = await this.requireRecord(connectorId);
+    const targetId = normalizeAccountId(accountId);
+    const record = findSlot(root, targetId);
+    if (!record) throw new ConnectorsError(codes.NOT_CONNECTED);
     if (record.authKind === "oauth2" && record.managedServerName && this.deps.oauth) {
       await this.deps.oauth.disconnect(record.managedServerName);
     }
     this.removeManagedServer(record, definition);
-    const next: ConnectorAccountRecord = {
+    const nextSlot: ConnectorAccountRecord = {
       connectorId,
+      ...(record.label ? { label: record.label } : {}),
       authKind: record.authKind,
       state: "not-connected",
       connectedAt: record.connectedAt,
       verified: false,
     };
-    await this.deps.accounts.set(next);
-    return { account: await this.summary(definition, next), ok: true };
+    const saved = saveSlot(root, targetId, nextSlot);
+    await this.deps.accounts.set(saved);
+    return { account: await this.summary(definition, saved), ok: true };
   }
 
-  /** Disconnect and forget the account record entirely. */
-  async delete(connectorId: string): Promise<ConnectorActionResult> {
+  /** Disconnect and forget the target account (or all records when no extra accounts remain). */
+  async delete(connectorId: string, accountId?: string): Promise<ConnectorActionResult> {
     const definition = this.definition(connectorId);
-    const record = await this.deps.accounts.get(connectorId);
-    if (record) {
-      if (record.authKind === "oauth2" && record.managedServerName && this.deps.oauth) {
-        await this.deps.oauth.disconnect(record.managedServerName).catch(() => undefined);
+    const root = await this.deps.accounts.get(connectorId);
+    if (root) {
+      if (accountId !== undefined) {
+        const targetId = normalizeAccountId(accountId);
+        const slot = findSlot(root, targetId);
+        if (!slot) throw new ConnectorsError(codes.NOT_CONNECTED);
+        if (slot.authKind === "oauth2" && slot.managedServerName && this.deps.oauth) {
+          await this.deps.oauth.disconnect(slot.managedServerName).catch(() => undefined);
+        }
+        this.removeManagedServer(slot, definition);
+        const next = deleteSlot(root, targetId);
+        if (next) {
+          await this.deps.accounts.set(next);
+          return { account: await this.summary(definition, next), ok: true };
+        }
+        await this.deps.accounts.delete(connectorId);
+      } else {
+        for (const slot of listSlots(root)) {
+          if (slot.authKind === "oauth2" && slot.managedServerName && this.deps.oauth) {
+            await this.deps.oauth.disconnect(slot.managedServerName).catch(() => undefined);
+          }
+          this.removeManagedServer(slot, definition);
+        }
+        await this.deps.accounts.delete(connectorId);
       }
-      this.removeManagedServer(record, definition);
-      await this.deps.accounts.delete(connectorId);
     }
     return {
       account: {
@@ -423,6 +725,7 @@ export class ConnectorsService {
         verified: false,
         keySaved: false,
         managedServer: false,
+        accounts: [],
       },
       ok: true,
     };
@@ -446,24 +749,29 @@ export class ConnectorsService {
     const oauth = this.deps.oauth;
     if (!oauth) throw new ConnectorsError(codes.OAUTH_UNAVAILABLE);
     if (definition.endpoint.kind !== "mcp") throw new ConnectorsError(codes.UNAVAILABLE);
-    const name = managedServerName(definition.id);
+    const root = await this.deps.accounts.get(definition.id);
+    const targetId = input.addAccount ? newAccountId() : normalizeAccountId(input.accountId);
+    const name = managedServerName(definition.id, targetId);
     const serverUrl = definition.endpoint.url;
     // A typed client wins; `reuseClient` asks for the one the OAuth service kept.
     const reuse = !input.clientId && input.reuseClient === true;
     const startDevice = input.deviceSignIn ? this.deviceStart(definition, name, serverUrl) : null;
     if (!startDevice) await this.assertOauthClient(definition, input, name, serverUrl);
-    const previous = await this.deps.accounts.get(definition.id);
+    const previous = input.addAccount ? null : findSlot(root, targetId);
     const clientId = input.clientId ?? (reuse ? previous?.clientId : undefined);
+    const label = normalizeLabel(input.accountLabel) ?? previous?.label;
     const status = await this.startManagedOauth(
       definition,
+      name,
       serverUrl,
       input,
       reuse,
       previous,
       startDevice,
     );
-    const record: ConnectorAccountRecord = {
+    const slot: ConnectorAccountRecord = {
       connectorId: definition.id,
+      ...(label ? { label } : {}),
       authKind: "oauth2",
       state: status.state === "disconnected" ? "pending" : status.state,
       connectedAt: this.now(),
@@ -472,9 +780,10 @@ export class ConnectorsService {
       ...(clientId ? { clientId } : {}),
       ...(input.callbackPort !== undefined ? { callbackPort: input.callbackPort } : {}),
     };
-    await this.deps.accounts.set(record);
+    const saved = saveSlot(root, targetId, slot);
+    await this.deps.accounts.set(saved);
     return {
-      account: await this.summary(definition, record),
+      account: await this.summary(definition, saved),
       ok: status.state !== "failed",
       ...(status.state === "failed" ? { diagnostic: this.oauthDiagnostic(status) } : {}),
     };
@@ -507,6 +816,7 @@ export class ConnectorsService {
 
   private async startManagedOauth(
     definition: ConnectorDefinition,
+    name: string,
     serverUrl: string,
     input: ConnectorConnectInput,
     reuse: boolean,
@@ -515,7 +825,6 @@ export class ConnectorsService {
   ): Promise<McpOauthStatus> {
     const oauth = this.deps.oauth;
     if (!oauth) throw new ConnectorsError(codes.OAUTH_UNAVAILABLE);
-    const name = managedServerName(definition.id);
     // A saved key header would win over the sign-in token at launch, so it goes with the key.
     const replacedKey =
       previous?.authKind === "api-key" || previous?.authKind === "bearer-token" ? previous : null;
@@ -541,6 +850,9 @@ export class ConnectorsService {
   private async connectWithKey(
     definition: ConnectorDefinition,
     key: string,
+    accountId?: string,
+    accountLabel?: string,
+    addAccount?: boolean,
   ): Promise<ConnectorActionResult> {
     const trimmed = key.trim();
     if (!trimmed) throw new ConnectorsError(codes.KEY_REQUIRED);
@@ -550,13 +862,17 @@ export class ConnectorsService {
     if (!definition.authKinds.includes("api-key") && !definition.authKinds.includes("bearer-token"))
       throw new ConnectorsError(codes.AUTH_UNSUPPORTED);
     if (definition.endpoint.kind !== "mcp") throw new ConnectorsError(codes.UNAVAILABLE);
-    const name = managedServerName(definition.id);
-    const previous = await this.deps.accounts.get(definition.id);
+    const root = await this.deps.accounts.get(definition.id);
+    const targetId = addAccount ? newAccountId() : normalizeAccountId(accountId);
+    const name = managedServerName(definition.id, targetId);
+    const previous = addAccount ? null : findSlot(root, targetId);
     if (previous?.authKind === "oauth2" && this.deps.oauth) {
       await this.deps.oauth.disconnect(name).catch(() => undefined);
     }
-    const record: ConnectorAccountRecord = {
+    const label = normalizeLabel(accountLabel) ?? previous?.label;
+    const slot: ConnectorAccountRecord = {
       connectorId: definition.id,
+      ...(label ? { label } : {}),
       authKind: keyKind,
       state: "connected",
       connectedAt: previous?.connectedAt ?? this.now(),
@@ -564,9 +880,10 @@ export class ConnectorsService {
       managedServerName: name,
       key: trimmed,
     };
-    this.ensureManagedServer(definition, name, record.key, record.authKind);
-    await this.deps.accounts.set(record);
-    return { account: await this.summary(definition, record), ok: true };
+    this.ensureManagedServer(definition, name, slot.key, slot.authKind);
+    const saved = saveSlot(root, targetId, slot);
+    await this.deps.accounts.set(saved);
+    return { account: await this.summary(definition, saved), ok: true };
   }
 
   /**
@@ -661,20 +978,11 @@ export class ConnectorsService {
     }
   }
 
-  private async summary(
+  private async slotSummary(
     definition: ConnectorDefinition,
-    record: ConnectorAccountRecord | null,
-  ): Promise<ConnectorAccountSummary> {
-    if (!record) {
-      return {
-        connectorId: definition.id,
-        state: "not-connected",
-        verified: false,
-        keySaved: false,
-        managedServer: false,
-        ...this.deviceSummary(definition, null),
-      };
-    }
+    record: ConnectorAccountRecord,
+  ): Promise<ConnectorAccountItem> {
+    const accountId = record.accountId ?? DEFAULT_ACCOUNT_ID;
     let state = record.state;
     let verified = record.verified;
     let clientReusable: boolean | undefined;
@@ -692,7 +1000,9 @@ export class ConnectorsService {
       verified = status.state === "connected";
     }
     return {
-      connectorId: definition.id,
+      accountId,
+      isDefault: accountId === DEFAULT_ACCOUNT_ID,
+      ...(record.label ? { label: record.label } : {}),
       state,
       ...(record.authKind ? { authKind: record.authKind } : {}),
       ...(record.connectedAt ? { connectedAt: record.connectedAt } : {}),
@@ -700,10 +1010,62 @@ export class ConnectorsService {
       verified,
       keySaved: Boolean(record.key),
       managedServer: Boolean(record.managedServerName),
+      ...(record.managedServerName ? { serverName: record.managedServerName } : {}),
       ...(record.clientId ? { clientId: record.clientId } : {}),
       ...(clientReusable !== undefined ? { clientReusable } : {}),
       ...(record.callbackPort !== undefined ? { callbackPort: record.callbackPort } : {}),
       ...this.deviceSummary(definition, record),
+    };
+  }
+
+  private async summary(
+    definition: ConnectorDefinition,
+    record: ConnectorAccountRecord | null,
+  ): Promise<ConnectorAccountSummary> {
+    if (!record) {
+      return {
+        connectorId: definition.id,
+        state: "not-connected",
+        verified: false,
+        keySaved: false,
+        managedServer: false,
+        accounts: [],
+        ...this.deviceSummary(definition, null),
+      };
+    }
+    const items: ConnectorAccountItem[] = [];
+    for (const slot of listSlots(record)) {
+      items.push(await this.slotSummary(definition, slot));
+    }
+    const primary =
+      items.find((item) => item.state === "connected") ??
+      items.find((item) => item.state === "pending" || item.state === "needs-sign-in") ??
+      items[0];
+    if (!primary) {
+      return {
+        connectorId: definition.id,
+        state: "not-connected",
+        verified: false,
+        keySaved: false,
+        managedServer: false,
+        accounts: [],
+        ...this.deviceSummary(definition, null),
+      };
+    }
+    return {
+      connectorId: definition.id,
+      state: primary.state,
+      ...(primary.authKind ? { authKind: primary.authKind } : {}),
+      ...(primary.connectedAt ? { connectedAt: primary.connectedAt } : {}),
+      ...(primary.lastTestedAt ? { lastTestedAt: primary.lastTestedAt } : {}),
+      verified: primary.verified,
+      keySaved: items.some((item) => item.keySaved),
+      managedServer: items.some((item) => item.managedServer),
+      accounts: items,
+      ...(primary.clientId ? { clientId: primary.clientId } : {}),
+      ...(primary.clientReusable !== undefined ? { clientReusable: primary.clientReusable } : {}),
+      ...(primary.callbackPort !== undefined ? { callbackPort: primary.callbackPort } : {}),
+      ...(primary.deviceSignIn ? { deviceSignIn: primary.deviceSignIn } : {}),
     };
   }
 

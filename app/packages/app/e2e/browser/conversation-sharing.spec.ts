@@ -151,7 +151,7 @@ for (const width of [1200, 390])
     for (const path of ["/share", "/share/not-an-id", "/share/malformed/extra"]) {
       await page.goto(`http://localhost:${metroPort}${path}#private-fragment-not-for-display`);
       await expect(page.getByTestId("session-link-unavailable")).toContainText(
-        "SESSION_LINK_INVALID",
+        "This link is invalid",
       );
       await expect(page.locator("body")).not.toContainText("private-fragment-not-for-display");
     }

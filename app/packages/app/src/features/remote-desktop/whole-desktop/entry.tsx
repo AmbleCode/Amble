@@ -5,16 +5,6 @@ import { useHosts } from "@/runtime/host-runtime";
 import { hostDisplayName } from "@/types/host-connection";
 import { RemoteDesktopSection } from "@/features/remote-desktop/remote-app/desktop";
 
-export function DesktopEntry({ serverId }: { serverId: string }) {
-  const router = useRouter();
-  const open = useCallback(
-    () => router.push({ pathname: "/remote-desktop", params: { serverId } }),
-    [router, serverId],
-  );
-  return (
-    <RemoteDesktopSection serverId={serverId} onOpen={Platform.OS === "web" ? open : undefined} />
-  );
-}
 export function DesktopLauncher({
   hostIds,
   onOpen,

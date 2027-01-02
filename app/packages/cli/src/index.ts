@@ -1,7 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { applyProductEnvAliases } from "@getpaseo/server/product-env";
+import { disableBackgroundCompiles } from "./no-background-compile.js";
 import { resolveCliVersion } from "./version.js";
 
+disableBackgroundCompiles();
 applyProductEnvAliases();
 
 const argv = process.argv.slice(2);

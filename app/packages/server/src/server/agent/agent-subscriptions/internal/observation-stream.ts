@@ -208,7 +208,15 @@ export async function openSubscriptionObservation(input: {
       async (host) => {
         const release = await host.observe(
           record.targetAgentId,
-          (snapshot, event, lastMessage = null) =>
+          (snapshot, event, lastMessage = null, completedCommandId) => {
+            if (completedCommandId && snapshot) {
+              buffer.push({
+                kind: "out_of_band_completed",
+                snapshot,
+                commandId: completedCommandId,
+              });
+              return;
+            }
             observeFrame({
               buffer,
               snapshot,
@@ -216,7 +224,8 @@ export async function openSubscriptionObservation(input: {
               lastMessage,
               reportTracker,
               isRemote,
-            }),
+            });
+          },
           lifetime,
           (error) => buffer.fail(error),
         );

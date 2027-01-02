@@ -8,6 +8,7 @@
 
 export const CARPLAY_MAX_LIST_ITEMS = 12;
 /** With New voice call at the top, a chat list holds twelve rows while driving. */
+export const CARPLAY_MAX_SHORTCUTS = 8;
 export const CARPLAY_MAX_CHATS = 11;
 const MAX_TEXT = 80;
 const MAX_ID = 200;
@@ -34,12 +35,27 @@ export type CarPlaySetupIssue =
   | "noBots"
   | "callRefused"
   | "audioInterrupted"
+  | "turnFailed"
   | "generic";
+
+import type { CarPlayRoutine } from "./routines";
 
 export interface CarPlayHostInput {
   id: string;
   name: string;
   online: boolean;
+}
+
+/** An agent in the car's Inbox; `jobs.ts` builds these. */
+export interface CarPlayJob {
+  id: string;
+  title: string;
+  detail: string;
+  needsYou: boolean;
+  idle?: boolean;
+  requestId: string | null;
+  message: string | null;
+  choices: { id: string; label: string; destructive: boolean }[];
 }
 
 export interface CarPlayBotInput {
@@ -50,6 +66,8 @@ export interface CarPlayBotInput {
   hostName: string;
   /** A file:// URL of a PNG of the Bot's Pet, when it has one the phone can draw. */
   picture?: string | null;
+  /** The stops of the Bot's ball, drawn when it has no picture. */
+  colors?: readonly string[];
 }
 
 export interface CarPlayChatInput {
@@ -76,7 +94,10 @@ export interface CarPlayBotRow {
   agentId: string;
   hostName: string;
   detail: string;
+  /** "Computer offline", "Needs you" or "Working"; null when there is nothing to say. */
+  state: string | null;
   picture: string | null;
+  colors: readonly string[];
 }
 
 export interface CarPlayChatRow {
@@ -86,6 +107,12 @@ export interface CarPlayChatRow {
   botId: string;
   serverId: string;
   agentId: string;
+}
+
+export interface CarPlayVoicePicker {
+  botId: string;
+  selectedVoiceId: string;
+  choices: { id: string; label: string }[];
 }
 
 export interface CarPlayVoiceInput {
@@ -115,6 +142,14 @@ export interface CarPlayBuildInput {
   voiceAvailable: boolean;
   microphoneDenied: boolean;
   voice: CarPlayVoiceInput;
+  /** Agents that wait or work, in the car's order. */
+  jobs?: readonly CarPlayJob[];
+  /** Saved prompts; the car lists their titles. */
+  shortcuts?: readonly { id: string; title: string }[];
+  routines?: readonly CarPlayRoutine[];
+  /** A call from the car is waiting for its computer to connect. */
+  connecting?: boolean;
+  voicePicker?: CarPlayVoicePicker | null;
 }
 
 export interface CarPlaySnapshot {
@@ -126,13 +161,21 @@ export interface CarPlaySnapshot {
   selectedBotId: string | null;
   activeChatId: string | null;
   placeholder: string | null;
+  /** Why the Voice tab lists no Bots; null while it lists some. */
+  botsPlaceholder: string | null;
+  voicePicker: CarPlayVoicePicker | null;
+  jobs: CarPlayJob[];
+  shortcuts: { id: string; title: string }[];
+  routines: CarPlayRoutine[];
   voice: {
     state: CarPlayVoiceState;
     muted: boolean;
     canStopReply: boolean;
+    active: boolean;
     starting: boolean;
     activeBotName: string | null;
     activePicture: string | null;
+    activeColors: readonly string[];
     chatTitle: string | null;
     errorTitleVariants: string[];
   };
@@ -153,27 +196,29 @@ function cleanId(value: string | null | undefined): string | null {
 export function setupIssueTitleVariants(issue: CarPlaySetupIssue): string[] {
   switch (issue) {
     case "accessBlocked":
-      return ["Access is limited. See your iPhone.", "Access limited"];
+      return ["Access is limited", "Access limited"];
     case "signedOut":
-      return ["Sign in to Amble on your iPhone", "Sign in on iPhone"];
+      return ["Not signed in to Amble", "Not signed in"];
     case "noHost":
-      return ["Add a computer in Amble on your iPhone", "No computer paired"];
+      return ["No computer is paired with Amble", "No computer paired"];
     case "hostOffline":
-      return ["Can't reach your computer. Check your iPhone.", "Can't reach your computer"];
+      return ["Can't reach your computer", "Computer offline"];
     case "voiceUnavailable":
-      return ["Voice is unavailable. See your iPhone.", "Voice unavailable"];
+      return ["Voice is unavailable", "Voice unavailable"];
     case "hostNotReady":
-      return ["Voice isn't set up on your computer. Check your iPhone.", "Voice not set up"];
+      return ["Voice isn't set up on your computer", "Voice not set up"];
     case "microphoneDenied":
-      return ["Allow the microphone in iPhone Settings", "Microphone not allowed"];
+      return ["Amble can't use the microphone", "Microphone not allowed"];
     case "noBots":
-      return ["No Bots to call yet. Add one on your iPhone.", "No Bots to call yet"];
+      return ["No Bots to call yet", "No Bots"];
     case "callRefused":
-      return ["Couldn't start the call. See your iPhone.", "Couldn't start the call"];
+      return ["Couldn't start the call", "Call not started"];
     case "audioInterrupted":
       return ["Audio interrupted", "Audio interrupted"];
+    case "turnFailed":
+      return ["That turn failed", "Turn failed"];
     case "generic":
-      return ["Something went wrong. See your iPhone.", "Something went wrong"];
+      return ["Something went wrong", "Error"];
   }
 }
 
@@ -278,6 +323,21 @@ function chatList(input: CarPlayBuildInput): {
   };
 }
 
+function shortcutRows(input: CarPlayBuildInput): { id: string; title: string }[] {
+  return (input.shortcuts ?? [])
+    .slice(0, CARPLAY_MAX_SHORTCUTS)
+    .map((row) => ({ id: row.id, title: cleanText(row.title) }));
+}
+
+/** A call still being placed, or waiting for its computer, shows as starting. */
+function callProgress(
+  input: CarPlayBuildInput,
+  state: CarPlayVoiceState,
+): { state: CarPlayVoiceState; starting: boolean } {
+  if (input.connecting) return { state: "processing", starting: true };
+  return { state, starting: input.voice.active === true && input.voice.phase === "starting" };
+}
+
 function hostRows(input: readonly CarPlayHostInput[]): CarPlayHostRow[] {
   const rows: CarPlayHostRow[] = [];
   for (const host of input) {
@@ -293,7 +353,23 @@ function hostRows(input: readonly CarPlayHostInput[]): CarPlayHostRow[] {
   return rows;
 }
 
-function botRows(input: readonly CarPlayBotInput[]): CarPlayBotRow[] {
+/** What a Bot is doing, from the Inbox's agents across all of its chats. */
+function botState(input: CarPlayBuildInput, bot: CarPlayBotInput): string | null {
+  if (input.hosts.some((host) => host.id === bot.serverId && !host.online)) {
+    return "Computer offline";
+  }
+  const agents = new Set(
+    [bot, ...input.chats.filter((chat) => chat.botId === bot.id && !chat.archived)].map(
+      (row) => `${row.serverId}:${row.agentId}`,
+    ),
+  );
+  const jobs = (input.jobs ?? []).filter((job) => !job.idle && agents.has(job.id));
+  if (jobs.some((job) => job.needsYou)) return "Needs you";
+  return jobs.length > 0 ? "Working" : null;
+}
+
+function botRows(build: CarPlayBuildInput): CarPlayBotRow[] {
+  const input = build.bots;
   const rows: CarPlayBotRow[] = [];
   for (const bot of input) {
     const id = cleanId(bot.id);
@@ -301,14 +377,17 @@ function botRows(input: readonly CarPlayBotInput[]): CarPlayBotRow[] {
     const agentId = cleanId(bot.agentId);
     if (!id || !serverId || !agentId) continue;
     const hostName = cleanText(bot.hostName) || "Computer";
+    const state = botState(build, bot);
     rows.push({
       id,
       name: cleanText(bot.name) || "Bot",
       serverId,
       agentId,
       hostName,
-      detail: hostName,
+      detail: state ? cleanText(`${state} · ${hostName}`) : hostName,
+      state,
       picture: cleanPictureUrl(bot.picture),
+      colors: cleanBallColors(bot.colors),
     });
     if (rows.length === CARPLAY_MAX_LIST_ITEMS) break;
   }
@@ -319,12 +398,11 @@ function chatsPlaceholder(
   input: CarPlayBuildInput,
   hosts: readonly CarPlayHostRow[],
 ): string | null {
-  if (input.accessBlocked || !input.admitted) return "Access is limited on your iPhone";
+  if (input.accessBlocked) return "Access is limited";
+  if (!input.admitted) return "Amble isn't ready yet";
   if (!input.hostsLoaded) return "Loading computers…";
   if (hosts.length === 0) {
-    return input.signedIn === false
-      ? "Sign in to Amble on your iPhone"
-      : "Add a computer in Amble on your iPhone";
+    return input.signedIn === false ? "Not signed in to Amble" : "No computer paired";
   }
   if (!hosts.some((host) => host.online)) return "Can't reach your computer";
   const hasChats = input.chats.some((chat) => !chat.archived) && input.chats.length > 0;
@@ -332,17 +410,40 @@ function chatsPlaceholder(
   return null;
 }
 
+/** The Bots come from the saved list, so their empty state does not depend on any chat rows. */
+function botsPlaceholder(
+  input: CarPlayBuildInput,
+  hosts: readonly CarPlayHostRow[],
+): string | null {
+  const blocking = chatsPlaceholder({ ...input, chatsLoading: false }, hosts);
+  if (blocking) return blocking;
+  return input.chatsLoading ? "Loading Bots…" : "No Bot chats yet";
+}
+
+function cleanBallColors(colors: readonly string[] | undefined): readonly string[] {
+  return (colors ?? []).filter((color) => /^#[0-9a-fA-F]{6}$/.test(color)).slice(0, 3);
+}
+
 function activeBotFields(
   bots: readonly CarPlayBotRow[],
   activeBotId: string | null | undefined,
-): { name: string | null; picture: string | null } {
+): { name: string | null; picture: string | null; colors: readonly string[] } {
   const bot = bots.find((row) => row.id === activeBotId);
-  return { name: bot?.name ?? null, picture: bot?.picture ?? null };
+  return { name: bot?.name ?? null, picture: bot?.picture ?? null, colors: bot?.colors ?? [] };
+}
+
+function voicePickerFor(
+  input: CarPlayBuildInput,
+  selectedBotId: string | null,
+): CarPlayVoicePicker | null {
+  const picker = input.voicePicker;
+  if (!input.admitted || input.accessBlocked || picker?.botId !== selectedBotId) return null;
+  return picker ?? null;
 }
 
 export function buildCarPlaySnapshot(input: CarPlayBuildInput): CarPlaySnapshot {
   const hosts = hostRows(input.hosts);
-  const bots = botRows(input.bots);
+  const bots = botRows(input);
   const selectedHostId =
     hosts.find((host) => host.id === input.selectedHostId)?.id ??
     hosts.find((host) => host.online)?.id ??
@@ -380,13 +481,23 @@ export function buildCarPlaySnapshot(input: CarPlayBuildInput): CarPlaySnapshot 
     selectedBotId,
     activeChatId: cleanId(input.activeChatId),
     placeholder,
+    botsPlaceholder: bots.length > 0 ? null : botsPlaceholder(input, hosts),
+    voicePicker: voicePickerFor(input, selectedBotId),
+    jobs: (input.jobs ?? []).slice(0, CARPLAY_MAX_LIST_ITEMS),
+    shortcuts: shortcutRows(input),
+    routines: (input.routines ?? [])
+      .slice(0, CARPLAY_MAX_LIST_ITEMS)
+      .map((row) =>
+        Object.assign({}, row, { title: cleanText(row.title), detail: cleanText(row.detail) }),
+      ),
     voice: {
-      state: voice.state,
+      ...callProgress(input, voice.state),
       muted: input.voice.muted === true,
       canStopReply: input.voice.phase === "playing",
-      starting: input.voice.active === true && input.voice.phase === "starting",
+      active: input.voice.active,
       activeBotName: active.name,
       activePicture: active.picture,
+      activeColors: active.colors,
       chatTitle,
       errorTitleVariants,
     },
@@ -406,6 +517,18 @@ export type CarPlayStartDecision =
   | { kind: "refuse"; issue: CarPlaySetupIssue; message: string };
 
 /** Applies the same access, voice, computer and microphone checks as the call button. */
+/**
+ * The Bot a call from the car goes to. A tapped Bot that has since gone gives none, never
+ * another Bot; without a tap it is the selected one, else the first.
+ */
+export function pickCarPlayBot<Bot extends { id: string }>(
+  bots: readonly Bot[],
+  wanted: { tapped?: string; selected: string | null },
+): Bot | undefined {
+  if (wanted.tapped) return bots.find((bot) => bot.id === wanted.tapped);
+  return bots.find((bot) => bot.id === wanted.selected) ?? bots[0];
+}
+
 export function decideCarPlayStart(input: {
   target: CarPlayStartTarget | null;
   admitted: boolean;

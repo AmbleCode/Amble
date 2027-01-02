@@ -39,6 +39,9 @@ function toQueuedMessageSender(source: PersistedQueuedMessage["source"]): Queued
   }
 }
 
+/** How long an agent's steer may wait for the running turn before clients see a row for it. */
+export const STEER_ROW_DELAY_MS = 3000;
+
 type QueuedRowDetails = Pick<QueuedAgentMessagePayload, "deviceName" | "editedBy" | "editedAt">;
 
 export function toQueuedAgentMessagePayload(
@@ -90,12 +93,45 @@ export function createAgentQueueBackend(options: {
   onError?: (error: unknown, args: { agentId: string }) => void;
 }): AgentQueueBackend {
   const { agentMessages } = options;
-  return createMemoryCollectionBackend({
+  /** Per agent, the re-read that shows a steer still waiting after the delay. */
+  const reveals = new Map<string, ReturnType<typeof setTimeout>>();
+
+  /**
+   * Most steers join the turn at once, or on a retry a moment later. Leaving their rows out of
+   * the collection, rather than only unmarking them, also keeps older apps from showing them.
+   */
+  function withoutFreshSteers(
+    agentId: string,
+    records: readonly PersistedQueuedMessage[],
+  ): PersistedQueuedMessage[] {
+    clearTimeout(reveals.get(agentId));
+    reveals.delete(agentId);
+    const now = Date.now();
+    let next = Infinity;
+    const shown = records.filter((record) => {
+      if (!isPendingSteer(record)) return true;
+      const wait = Date.parse(record.enqueuedAt) + STEER_ROW_DELAY_MS - now;
+      if (!(wait > 0)) return true;
+      next = Math.min(next, wait, STEER_ROW_DELAY_MS);
+      return false;
+    });
+    if (next !== Infinity) {
+      const timer = setTimeout(() => {
+        reveals.delete(agentId);
+        void backend.notifyChanged({ agentId });
+      }, next);
+      timer.unref?.();
+      reveals.set(agentId, timer);
+    }
+    return shown;
+  }
+
+  const backend: AgentQueueBackend = createMemoryCollectionBackend({
     resource: AgentQueueCollection,
     read: async ({ agentId }) => {
       const { held, waiting, items } = await agentMessages.list(agentId);
       const described = await Promise.all(
-        items.map(async (item) =>
+        withoutFreshSteers(agentId, items).map(async (item) =>
           toQueuedAgentMessagePayload(item, await options.describe?.(agentId, item.id)),
         ),
       );
@@ -104,4 +140,12 @@ export function createAgentQueueBackend(options: {
     onChange: (notify) => agentMessages.onChange((agentId) => notify({ agentId })),
     onError: options.onError,
   });
+  return {
+    ...backend,
+    close() {
+      for (const timer of reveals.values()) clearTimeout(timer);
+      reveals.clear();
+      backend.close();
+    },
+  };
 }

@@ -33,6 +33,8 @@ export interface ReplyHandoffDeps {
   announce(conversationId: string, text: string, level: "info" | "warning"): Promise<void>;
   log(entry: Record<string, unknown>, message: string): void;
   now?(): number;
+  /** Whether the room's @Name rate limit is set aside for this sender. */
+  unlimited?(agentId: string): Promise<boolean>;
 }
 
 export type ReplyHandoffOutcome =
@@ -137,7 +139,7 @@ export function createReplyHandoff(deps: ReplyHandoffDeps) {
     mention: Extract<ReplyMention, { kind: "handoff" }>,
     target: Candidate,
   ): Promise<ReplyHandoffOutcome> {
-    if (!admitRate(target.projectId)) {
+    if (!(await deps.unlimited?.(agentId)) && !admitRate(target.projectId)) {
       await say(
         agentId,
         "Handoff skipped: this room reached its limit for @Name hand-offs. Wait a few minutes or ask the person.",

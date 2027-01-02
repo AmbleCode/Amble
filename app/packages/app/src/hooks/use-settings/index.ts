@@ -38,6 +38,7 @@ import {
   resolveContentMaxWidth,
   sanitizeFontFamily,
   saveAppSettings as saveAppSettingsPure,
+  resetAppSettings,
   type AppSettings,
   type AppSettingsUpdate,
   type ComposerIndicatorMode,
@@ -174,9 +175,7 @@ export function useAppSettings(): UseAppSettingsReturn {
 
   const resetSettings = useCallback(async () => {
     try {
-      const next = { ...DEFAULT_CLIENT_SETTINGS };
-      queryClient.setQueryData<AppSettings>(APP_SETTINGS_QUERY_KEY, next);
-      await AsyncStorage.setItem(APP_SETTINGS_KEY, JSON.stringify(next));
+      await resetAppSettings({ queryClient, deps: productionDeps });
     } catch (err) {
       console.error("[AppSettings] Failed to reset settings:", err);
       throw err;

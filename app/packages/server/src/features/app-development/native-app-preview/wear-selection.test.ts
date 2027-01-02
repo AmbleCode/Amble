@@ -1,12 +1,6 @@
 import path from "node:path";
 import { expect, test, vi } from "vitest";
-import {
-  inspectWearChoices,
-  wearRequirements,
-  wearTarget,
-  wearViewOnly,
-} from "./wear-selection.js";
-import type { NativeWorkspaceDriver } from "./workspace-host.js";
+import { inspectWearChoices, wearRequirements, wearTarget } from "./wear-selection.js";
 
 const selection = (modulePath: string) => ({
   projectPath: ".",
@@ -30,7 +24,7 @@ function fixture() {
   };
 }
 
-test("retains phone modules and offers three view-only shapes for a watch module", async () => {
+test("retains phone modules and offers three shapes for a watch module", async () => {
   const f = fixture();
   const result = await inspectWearChoices(f);
   expect(result.phone).toEqual([selection("phone")]);
@@ -42,7 +36,6 @@ test("retains phone modules and offers three view-only shapes for a watch module
   expect(new Set(result.watches.map((choice) => choice.id)).size).toBe(3);
   expect(wearTarget(result.watches[0]!)).toMatchObject({
     platform: "wearos",
-    viewOnly: true,
     variants: ["demoDebug"],
     schemes: [],
   });
@@ -100,28 +93,4 @@ test("bounds multiplied target counts rather than returning an invalid response"
     }),
   ).rejects.toThrow("NATIVE_PREVIEW_UNAVAILABLE");
   expect(f.filesystem.readFile).toHaveBeenCalledOnce();
-});
-
-test("view-only runtime retains capture and stop but rejects direct input", async () => {
-  const input = vi.fn(async () => undefined);
-  const stop = vi.fn(async () => undefined);
-  const capture = vi.fn(async () => {
-    throw new Error("unused capture");
-  });
-  const running: Awaited<ReturnType<NativeWorkspaceDriver["launch"]>> = {
-    stop,
-    input,
-    viewport: { width: 384, height: 384 },
-    leaseSignal: new AbortController().signal,
-    capture,
-  };
-  const watch = wearViewOnly(running);
-  expect(watch.viewOnly).toBe(true);
-  expect(watch.capture).toBe(capture);
-  await expect(watch.input!({} as Parameters<NonNullable<typeof watch.input>>[0])).rejects.toThrow(
-    "NATIVE_TARGET_DENIED",
-  );
-  expect(input).not.toHaveBeenCalled();
-  await watch.stop();
-  expect(stop).toHaveBeenCalledOnce();
 });

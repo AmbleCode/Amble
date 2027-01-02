@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { normalizeImportSessionQuery } from "@getpaseo/plugin/internal/session-search";
 import type { z } from "zod";
 import type { Logger } from "pino";
 import { withoutHostOnlyLabels } from "./reserved-agent-labels.js";
@@ -205,11 +206,6 @@ export async function listImportableProviderSessions(
   };
 }
 
-function normalizeImportSessionQuery(query: string | undefined): string | null {
-  const normalized = query?.trim().toLowerCase();
-  return normalized ? normalized : null;
-}
-
 export async function importProviderSession(
   input: ImportProviderSessionInput,
 ): Promise<ImportProviderSessionResult> {
@@ -227,7 +223,8 @@ export async function importProviderSession(
         requestedWorkspaceId: input.request.workspaceId,
         newWorkspace: input.request.newWorkspace,
       },
-      (workspace) => importProviderSessionNow(input, cwd, workspace.workspaceId),
+      (workspace, assertActive) =>
+        importProviderSessionNow(input, cwd, workspace.workspaceId, assertActive),
       {
         resolveTitle: (imported) =>
           resolveImportedWorkspaceTitle(input.agentStorage, imported.snapshot),
@@ -252,6 +249,7 @@ async function importProviderSessionNow(
   input: ImportProviderSessionInput,
   cwd: string,
   workspaceId: string,
+  assertActive: () => Promise<void>,
 ): Promise<ImportedProviderSession> {
   const { provider, providerHandleId, labels } = input.request;
 
@@ -319,8 +317,8 @@ async function importProviderSessionNow(
     cwd,
     workspaceId,
     labels,
+    assertWorkspaceActive: assertActive,
   });
-  await unarchiveAgentState(input.agentStorage, input.agentManager, snapshot.id);
   const timelineSize = (await input.agentManager.getTimeline(snapshot.id)).length;
   // Bulk intake persists history, then releases its idle provider runtime. Opening
   // an imported conversation resumes through the existing durable-agent loader.

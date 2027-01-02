@@ -18,12 +18,17 @@ import { elevatedInputResources } from "./elevated-input";
 import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
+import { botsPauseResources } from "./bots-pause";
+import { botsLooksResources } from "./bots-looks";
 import { botsProactivityResources } from "./bots-proactivity";
+import { botExtrasResources } from "./bot-extras";
 import { botsMorningBriefResources } from "./bots-morning-brief";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
 import { quotesResources } from "./quotes";
+import { workspaceGroupsResources } from "./workspace-groups";
+import { languageServicesResources } from "./language-services";
 import { promptSuggestionsResources } from "./prompt-suggestions";
 import { restartRecoveryResources } from "./restart-recovery";
 import { turnWorkLogResources } from "./turn-work-log";
@@ -37,18 +42,24 @@ import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
 import { botsEraseComputerResources } from "./bots-erase-computer";
+import { botsBrowserLogResources } from "./bots-browser-log";
+import { botsSignInsResources } from "./bots-sign-ins";
+import { botsMoveChatResources } from "./bots-move-chat";
 import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
+import { whenChooserResources } from "./when-chooser";
 import { botsPresetsResources } from "./bots-presets";
 import { connectionCheckResources } from "./connection-check";
+import { transcriptSearchResources } from "./transcript-search";
 import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
 import { agentDesktopPreviewResources } from "./agent-desktop-preview";
+import { agentAppPreviewResources } from "./agent-app-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
@@ -60,6 +71,7 @@ import { workspaceCleanupResources } from "./workspace-cleanup";
 import { cloudUntranslated } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
+import { welcomeInstallResources } from "./welcome-install";
 import { botsActionsResources } from "./bots-actions";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the es catalog, kept apart from the base resource
@@ -85,11 +97,16 @@ export const esLocalePorted = {
   attachmentReader: attachmentReaderResources["es"],
   botsPersonMemory: botsPersonMemoryResources["es"],
   botsCheckIns: botsCheckInsResources["es"],
+  botsPause: botsPauseResources["es"],
+  botsLooks: botsLooksResources["es"],
   botsProactivity: botsProactivityResources["es"],
+  botExtras: botExtrasResources["es"],
   botsMorningBrief: botsMorningBriefResources["es"],
   botsReviewDelegate: botsReviewDelegateResources["es"],
   chatExport: chatExportResources["es"],
   quotes: quotesResources["es"],
+  workspaceGroups: workspaceGroupsResources["es"],
+  languageServices: languageServicesResources["es"],
   promptSuggestions: promptSuggestionsResources["es"],
   restartRecovery: restartRecoveryResources["es"],
   turnWorkLog: turnWorkLogResources["es"],
@@ -102,8 +119,11 @@ export const esLocalePorted = {
   workOnThisComputer: workOnThisComputerResources["es"],
   botsRoomTranscript: botsRoomTranscriptResources["es"],
   botsHandoffRecovery: botsHandoffRecoveryResources["es"],
+  botsMoveChat: botsMoveChatResources["es"],
   botsMoveData: botsMoveDataResources["es"],
   botsEraseComputer: botsEraseComputerResources["es"],
+  botsBrowserLog: botsBrowserLogResources["es"],
+  botsSignIns: botsSignInsResources["es"],
   botsLiveVoice: botsLiveVoiceResources["es"],
   botsTracking: botsTrackingResources["es"],
   botCheckpoints: botsHermesResources["es"].checkpoints,
@@ -111,17 +131,21 @@ export const esLocalePorted = {
   botImport: botsHermesResources["es"].import,
   scheduleRunOn: scheduleRunOnResources["es"],
   setupWalkthrough: setupWalkthroughResources["es"],
+  welcomeInstall: welcomeInstallResources["es"],
   botsActions: botsActionsResources["es"],
   publicLinks: publicLinkResources["es"],
   agUiSettings: agUiSettingsResources["es"],
   eventTriggers: eventTriggersResources["es"],
+  whenChooser: whenChooserResources["es"],
   botsPresets: botsPresetsResources["es"],
   connectionCheck: connectionCheckResources["es"],
+  transcriptSearch: transcriptSearchResources["es"],
   connectors: connectorsResources["es"],
   botsLearning: botsLearningResources["es"],
   botsTeach: botsTeachResources["es"],
   agentBrowserPreview: agentBrowserPreviewResources["es"],
   agentDesktopPreview: agentDesktopPreviewResources["es"],
+  agentAppPreview: agentAppPreviewResources["es"],
   browserAgentAccess: browserAgentAccessResources["es"],
   browserPressGuard: browserPressGuardResources["es"],
   browserPage: browserPageResources["es"],
@@ -458,7 +482,7 @@ export const esLocalePorted = {
         steps: [
           "Open Bots and choose Memories & research in the footer. There is no separate Memory settings page.",
           "Find the Memory section for each computer and switch on only what you want: Agent notes, About you, Ask before saving, Review chats and Search past chats.",
-          "For Bots, open a Bot's Memories & research to read, add, edit, pin or remove its memories. A Bot's memory is separate and you approve proposals before they are saved.",
+          "For Bots, open a Bot's Memories & research to read, add, edit, pin or remove its memories. A Bot's memory is separate. With Amble permissions on, you approve its proposals before they are saved.",
           "Turn a switch off to stop that use; saved memories stay until you remove them, and turning memory on later does not capture past chats.",
         ],
         recovery:
@@ -1162,9 +1186,6 @@ export const esLocalePorted = {
     endingLabel: "Amble Cloud termina el {{date}}",
     endingHint:
       "Mantienes el acceso hasta entonces. Después se conservan tus equipos en la nube y sus datos, pero crear o iniciar uno requiere Amble Cloud.",
-    botsLabel: "Bots en la nube",
-    botsHint:
-      "Los bots iniciados desde un chat en este equipo se ejecutan aquí mientras esté en marcha. Un equipo detenido no ejecuta tareas programadas.",
   },
   executionLocation: {
     runningOn: "Se ejecuta en {{where}}",
@@ -2300,7 +2321,7 @@ export const esLocalePorted = {
         description: "Configurar Claude Code, Codex y más",
       },
       pairDevice: {
-        description: "Conecta tu teléfono a este demonio",
+        description: "Conecta tu teléfono a este equipo",
       },
     },
   },
@@ -2582,6 +2603,7 @@ export const esLocalePorted = {
           archive: "Archivo comprimido",
           source: "Código fuente",
           video: "Vídeo",
+          audio: "Audio",
         },
       },
       directoryMissing: "No se encontró el directorio de Workspace.",
@@ -2715,8 +2737,6 @@ export const esLocalePorted = {
       sentTitle: "Notificación de prueba enviada",
       sentDescription: "Amble entregó la notificación al sistema operativo.",
       sendFailedTitle: "No se pudo enviar la notificación de prueba",
-      scopeHint:
-        "Elige qué te interrumpe en este dispositivo. Tus otros dispositivos conservan sus propios ajustes.",
       info: "Los avisos de una conversación permanecen silenciosos mientras está visible y en primer plano. Los permisos de notificaciones del sistema siguen aplicándose.",
       permissionsLink: "Abrir permisos",
       mode: {
@@ -2755,9 +2775,8 @@ export const esLocalePorted = {
         soft: "Suave",
       },
       activeDeviceFirst: {
-        title: "Notificar primero al dispositivo que estás usando",
-        label: "Notificar primero al dispositivo que estás usando",
-        hint: "El dispositivo usado en los últimos dos minutos recibe el aviso al momento. Los demás esperan 90 segundos y solo reciben avisos de chats sin leer. Las solicitudes de permiso y las preguntas llegan a todos los dispositivos a la vez.",
+        title: "Retrasar en otros dispositivos los avisos de fin y error",
+        hint: "En cada equipo activado, se avisa primero al dispositivo que usaste en los últimos 2 minutos. Los demás esperan 90 segundos y solo reciben el aviso si el chat sigue sin leer. Las solicitudes de permiso y las preguntas nunca se retrasan.",
       },
       delivery: {
         title: "Estado de entrega",
@@ -2767,8 +2786,6 @@ export const esLocalePorted = {
       },
       digest: {
         title: "Finish summaries",
-        scopeHint:
-          "El trabajo rutinario finalizado se agrupa en este dispositivo. Tus otros dispositivos conservan sus propios ajustes.",
         enabled: {
           label: "Group finished work",
           hint: "Combina las alertas de agentes finalizados en un solo resumen. Las solicitudes de permisos, los fallos y la atención de terminales llegan siempre de inmediato.",
@@ -2930,90 +2947,6 @@ export const esLocalePorted = {
     diagnostics: {
       title: "Diagnóstico",
       playbackFailed: "Error de reproducción: {{message}}",
-      errorHistory: {
-        quickUnresolvedCount: "Sin resolver ({{count}})",
-        quickAllCount: "Todos los problemas ({{count}})",
-        title: "Historial de errores",
-        rowTitle: "Historial de errores por dispositivo",
-        rowHint:
-          "Fallos de emparejamiento, compilaciones, vistas previas, permisos y la propia app",
-        emptyHint:
-          "Aún no hay fallos registrados. Los problemas aparecen aquí con su hora y código.",
-        open: "View",
-        summary: "{{count}} recorded across {{devices}} devices",
-        latest: "Most recent: {{code}} at {{time}}",
-        deviceHint: "{{device}} · {{kind}} · {{count}} entries",
-        entryMeta: "{{severity}} · {{state}} · {{time}}",
-        copied: "Detalles del error copiados",
-        copiedAll: "Historial de errores copiado",
-        copyFailed: "No se pudo copiar el historial de errores",
-        copyAll: "Copy redacted",
-        clearDeviceLabel: "Clear",
-        clearDevice: "Borrar el historial de errores de {{device}}",
-        clearAll: "Borrar el historial de errores",
-        filterAll: "All",
-        filterDevice: "Device",
-        filterCode: "Code",
-        filterResolution: "Status",
-        filterDate: "Date",
-        severity: {
-          info: "Info",
-          warning: "Warning",
-          error: "Error",
-          fatal: "Fatal",
-        },
-        resolution: {
-          all: "All",
-          open: "Abrir",
-          retrying: "Retrying",
-          resolved: "Resolved",
-          dismissed: "Dismissed",
-          superseded: "Superseded",
-        },
-        range: {
-          all: "Any time",
-          "24h": "Last 24 hours",
-          "7d": "Last 7 days",
-          "30d": "Last 30 days",
-        },
-        action: {
-          retry: "Retry",
-          regrant: "Re-grant",
-          restart: "Restart",
-          copy: "Copy",
-          resolve: "Mark resolved",
-          dismiss: "Dismiss",
-          reopen: "Reopen",
-        },
-        followUpRetry: "Vuelve a intentar la acción que falló.",
-        followUpRegrant: "Vuelve a conceder el acceso en Dispositivos y acceso.",
-        followUpRestart: "Reinicia la app o el servicio que falló.",
-        recentTitle: "Problemas recientes",
-        recentSubtitle: "Consulta y resuelve problemas de conexión y acceso.",
-        quickAll: "Todos los problemas",
-        quickUnresolved: "Sin resolver",
-        localSource:
-          "Registrado en este dispositivo. Amble no recopila registros de otros equipos.",
-        scopedSource: "Solo se muestran los problemas de tus apps compartidas.",
-        whatToDoNext: "Qué hacer a continuación",
-        technicalDetails: "Detalles técnicos",
-        techCode: "Código",
-        techLocalTime: "Hora local",
-        techReview: "Revisa estos detalles antes de compartirlos.",
-        copyDetails: "Copiar detalles censurados",
-        filtersToggle: "Filtros",
-        showAll: "Mostrar los {{count}} problemas",
-        occurrences: "{{count}} ocurrencias guardadas",
-        historyTitle: "Historial de ocurrencias",
-        historyHint:
-          "Ocurrencias guardadas, de la más reciente a la más antigua. Es posible que los registros antiguos ya no se conserven.",
-        moreOccurrences: "Mostrar más ocurrencias",
-        techSession: "Sesión",
-        techTransport: "Conexión",
-        howRetry: "Cómo reintentar",
-        howRegrant: "Cómo reconectar",
-        howRestart: "Cómo reiniciar",
-      },
     },
     about: {
       appVersion: "Versión de la aplicación",
@@ -3215,7 +3148,7 @@ export const esLocalePorted = {
       },
       skills: {
         sectionTitle: "Habilidades de orquestación",
-        title: "Habilidades de orquestación",
+        title: "Herramientas e instrucciones",
         description: "Enseña a tus agentes a usar las herramientas de Amble",
         statusFailed: "No se puede comprobar el estado de las habilidades de orquestación.",
         updateFailed: "No se pueden actualizar las habilidades de orquestación.",
@@ -3297,6 +3230,11 @@ export const esLocalePorted = {
         },
       },
       agents: {
+        keepRunning: {
+          title: "Mantener los agentes en marcha al reiniciar",
+          info: "Los agentes de Claude que están trabajando siguen en marcha mientras el host se reinicia o actualiza, o tras un fallo. Detener el host los termina. Desactivado de forma predeterminada.",
+          hint: "Solo Claude. Reiniciar no los detiene.",
+        },
         resumeOnStartup: {
           info: "Vuelve a abrir los agentes que estaban trabajando cuando se detuvo el host y envía el mensaje de reanudación. Se aplica tras reinicios normales y fallos.",
           hint: "Continuar automáticamente el trabajo interrumpido.",
@@ -3342,14 +3280,13 @@ export const esLocalePorted = {
           unableToReconnectMessage:
             "{{name}} no volvió a conectarse. Por favor verifique que se haya reiniciado.",
           unavailableMessage:
-            "Este host no está conectado. Espere a que se conecte antes de reiniciar.",
-          offlineTitle: "Host fuera de línea",
+            "Este demonio no está conectado. Espera a que se conecte antes de reiniciar.",
+          offlineTitle: "Demonio sin conexión",
           offlineMessage:
-            "Este anfitrión está desconectado. Amble se vuelve a conectar automáticamente; espere hasta que vuelva a estar en línea antes de reiniciar.",
+            "Este demonio está sin conexión. Amble se reconecta automáticamente; espera a que vuelva a estar en línea antes de reiniciar.",
           requestFailedMessage:
-            "No se pudo enviar la solicitud de reinicio. Amble se vuelve a conectar automáticamente; inténtelo nuevamente una vez que el host se muestre en línea.",
-          closeTerminalsHint:
-            "Reinicia y además cierra todas las terminales abiertas en este host.",
+            "No se pudo enviar la solicitud de reinicio. Amble se reconecta automáticamente; inténtalo de nuevo cuando el demonio aparezca en línea.",
+          closeTerminalsHint: "También cierra todas las terminales que ejecuta el demonio.",
           closeTerminalsConfirmMessage:
             "Esto reiniciará el daemon y cerrará todas sus terminales, terminando los programas que se ejecutan en ellas. La app se reconectará automáticamente.",
           dialogFailedMessage:
@@ -3357,7 +3294,7 @@ export const esLocalePorted = {
         },
         update: {
           desktopManagedHint:
-            "Este daemon está administrado por Amble Desktop. Actualiza Amble Desktop en el host.",
+            "Amble Desktop administra este demonio. Actualiza Amble Desktop en ese equipo.",
         },
         remove: {
           confirmMessage: "¿Quitar {{name}}? Esto eliminará sus conexiones guardadas.",

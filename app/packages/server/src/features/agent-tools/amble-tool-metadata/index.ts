@@ -45,7 +45,6 @@ export function resolveToolMetadata(name: string): AmbleToolMetadata {
     name.startsWith("copilotkit_")
   )
     group = "bots";
-  else if (name.startsWith("show_")) group = "genui";
   else if (
     name.startsWith("peer_") ||
     [

@@ -4,7 +4,7 @@ import {
   NATIVE_ACCOUNT_LABELS,
   type NativeAccountProvider,
 } from "@getpaseo/protocol/native-cli-accounts";
-import type { PoolConnectionSummary } from "@getpaseo/protocol/credential-pool";
+import type { PoolConnectionSummary, PoolEntrySummary } from "@getpaseo/protocol/credential-pool";
 import type {
   ProviderApiKeyEntry as ProviderKeyEntry,
   ProviderKeysInput,
@@ -14,12 +14,16 @@ import {
   missingAgentForConnection,
   missingAgentForSignIn,
   type CredentialPoolSection,
+  type PoolCliAgent,
 } from "@/features/providers/credential-pool";
 import { ProviderSetupSheet } from "@/features/providers/provider-setup";
+import { useRemoteSignIn } from "@/features/providers/provider-setup/use-remote-sign-in";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useProvidersSnapshot } from "@/hooks/use-providers-snapshot";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
+import { useProviderSettingsStore } from "@/stores/provider-settings-store";
 import { checksKeyCredentials } from "./key-sources";
+import { useCopySignIn } from "./copy-sign-in";
 import { MultiAccountCaution, ProviderGroupFooter } from "./multi-account-notice";
 import { AccountForm, NativeAccounts } from "./native-accounts";
 
@@ -72,6 +76,7 @@ export function useUnifiedAccounts({
   toggleKey,
   editKey,
   addKey,
+  onAccountsListed,
 }: {
   serverId: string;
   keys: readonly ProviderKeyEntry[];
@@ -79,8 +84,10 @@ export function useUnifiedAccounts({
   toggleKey(entry: ProviderKeyEntry): Promise<void>;
   editKey(entry: ProviderKeyEntry): void;
   addKey(): void;
+  onAccountsListed?(connectionIds: readonly string[]): void;
 }) {
   const client = useHostRuntimeClient(serverId);
+  const remoteSignIn = useRemoteSignIn(serverId);
   const { refresh, entries: providerEntries } = useProvidersSnapshot(serverId);
   const { patchConfig } = useDaemonConfig(serverId);
   const [sheet, setSheet] = useState<Sheet | null>(null);
@@ -98,6 +105,17 @@ export function useUnifiedAccounts({
     setSheet(null);
     changed();
   }, [changed]);
+
+  const copies = useCopySignIn({ serverId, onChanged: changed, onFailure: setFailure });
+  const { supported: copiesSupported, start: startCopy, noteSupport } = copies;
+  const onListed = useCallback(
+    (ids: readonly string[], replacesAccounts: boolean) => {
+      noteSupport(replacesAccounts);
+      onAccountsListed?.(ids);
+    },
+    [noteSupport, onAccountsListed],
+  );
+  const openProvider = useProviderSettingsStore((state) => state.open);
 
   const keyFor = useCallback(
     (connection: PoolConnectionSummary) => keys.find((entry) => entry.id === connection.id),
@@ -140,7 +158,19 @@ export function useUnifiedAccounts({
       },
       setUpAgent: (connection, agent) =>
         setSheet({ kind: "install", account: connection, agent: agent.agent }),
+      ...(copiesSupported
+        ? {
+            signInAgain: (entry: PoolEntrySummary) =>
+              void startCopy(entry.provider === "anthropic" ? "claude" : "codex", entry),
+          }
+        : {}),
+      removing: async (connection) => {
+        // Best effort: a sign-in left running would write into a folder being deleted.
+        if (connection.providerCopy)
+          await client?.setupProvider(connection.id, "cancel").catch(() => undefined);
+      },
       toggle: (connection) => {
+        if (connection.providerCopy) return void setAccountEnabled(connection, !connection.enabled);
         const entry = connection.kind === "key" ? keyFor(connection) : undefined;
         if (entry) void toggleKey(entry);
         else if (connection.kind === "key") setFailure(ACCOUNT_FAILED);
@@ -150,6 +180,8 @@ export function useUnifiedAccounts({
         else setSheet({ kind: "signIn", account: connection });
       },
       edit: (connection) => {
+        // A copy is renamed and configured on its own provider page.
+        if (connection.providerCopy) return openProvider({ serverId, provider: connection.id });
         if (connection.kind === "account") return void accountName(connection);
         const entry = keyFor(connection);
         if (entry) editKey(entry);
@@ -157,7 +189,19 @@ export function useUnifiedAccounts({
       },
       signIn: (connection) => setSheet({ kind: "signIn", account: connection }),
     }),
-    [accountName, editKey, keyFor, providerEntries, setAccountEnabled, toggleKey],
+    [
+      accountName,
+      client,
+      copiesSupported,
+      editKey,
+      keyFor,
+      openProvider,
+      providerEntries,
+      serverId,
+      setAccountEnabled,
+      startCopy,
+      toggleKey,
+    ],
   );
 
   const flows = useMemo<Screen["flows"]>(
@@ -168,9 +212,10 @@ export function useUnifiedAccounts({
       cliSignIn: (agent) => {
         if (isNativeAccountProvider(agent)) setSheet({ kind: "add", agent });
       },
+      ...(copiesSupported ? { copySignIn: (agent: PoolCliAgent) => void startCopy(agent) } : {}),
       missingAgent: (provider) => missingAgentForSignIn(provider, providerEntries),
     }),
-    [addKey, nativeAccountProviders, providerEntries],
+    [addKey, copiesSupported, nativeAccountProviders, providerEntries, startCopy],
   );
 
   // Installing the agent changes what the computer reports; read it again on close.
@@ -190,11 +235,12 @@ export function useUnifiedAccounts({
       connections,
       flows,
       revision,
+      onListed,
       notice: failure || error || undefined,
       header,
       groupFooter,
     }),
-    [connections, failure, flows, groupFooter, header, revision],
+    [connections, failure, flows, groupFooter, header, onListed, revision],
   );
 
   const verify = useCallback(async () => {
@@ -255,6 +301,17 @@ export function useUnifiedAccounts({
         onClose={closeInstall}
       />
     );
+  else if (sheet?.kind === "signIn" && sheet.account.providerCopy)
+    sheets = (
+      <ProviderSetupSheet
+        serverId={serverId}
+        chooseSignInMethod
+        remoteSignIn={remoteSignIn}
+        provider={sheet.account.id}
+        installationProvider={sheet.account.provider as NativeAccountProvider}
+        onClose={close}
+      />
+    );
   else if (sheet?.kind === "signIn")
     sheets = (
       <ProviderSetupSheet
@@ -262,7 +319,22 @@ export function useUnifiedAccounts({
         provider={sheet.account.id}
         installationProvider={sheet.account.provider as NativeAccountProvider}
         onClose={close}
+        chooseSignInMethod
+        remoteSignIn={remoteSignIn}
         onAuthenticated={verify}
+      />
+    );
+
+  if (copies.pending)
+    sheets = (
+      <ProviderSetupSheet
+        serverId={serverId}
+        chooseSignInMethod
+        remoteSignIn={remoteSignIn}
+        provider={copies.pending.copyId}
+        installationProvider={copies.pending.agent}
+        onClose={copies.finish}
+        onAuthenticated={copies.authenticated}
       />
     );
 

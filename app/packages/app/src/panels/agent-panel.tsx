@@ -26,6 +26,7 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet as RNStyleSheet, Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { ContextHandoffNotice } from "@/features/conversations/context-handoff";
+import { ChatRecapLine } from "@/features/conversations/chat-recap/recap-line";
 import {
   readSideChatAnchorText,
   SideChatAnchorBanner,
@@ -36,6 +37,7 @@ import invariant from "tiny-invariant";
 import { shallow, useShallow } from "zustand/shallow";
 import { useStoreWithEqualityFn } from "zustand/traditional";
 import { useAgentStreamTail } from "@/agent-stream/use-agent-stream-tail";
+import { useMountedAgentTimeline } from "@/timeline/use-mounted-agent-timeline";
 import { AgentStreamView, type AgentStreamViewHandle } from "@/agent-stream/view";
 import { CHAT_COLUMN_RAIL_DATASET, ChatColumnRailSurface } from "@/chat-rail";
 import { ArchivedAgentCallout } from "@/components/archived-agent-callout";
@@ -570,6 +572,7 @@ export function AgentPanelContent({
   const resolvedServerId = serverId.trim() || undefined;
   const daemons = useHosts();
   const runtimeServerId = resolvedServerId ?? "";
+  useMountedAgentTimeline(runtimeServerId, resolvedAgentId);
   const runtimeClient = useHostRuntimeClient(runtimeServerId);
   const runtimeIsConnected = useHostRuntimeIsConnected(runtimeServerId);
   const runtimeConnectionStatus = useHostRuntimeConnectionStatus(runtimeServerId);
@@ -2035,6 +2038,7 @@ function AgentComposer({
   );
   return (
     <View style={animatedStaticStyles.inputAreaWrapper} onLayout={onInputAreaLayout}>
+      <ChatRecapLine serverId={serverId} agentId={agentId} />
       <Composer
         agentId={agentId}
         serverId={serverId}

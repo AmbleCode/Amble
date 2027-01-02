@@ -147,6 +147,11 @@ public final class AmbleCallPlatform {
     MainActor.assumeIsolated { carPlay.update(snapshotJson: snapshotJson) }
   }
 
+  /// Main queue only, as above.
+  public func showCarPlayNotice(_ message: String) {
+    MainActor.assumeIsolated { carPlay.showNotice(String(message.prefix(80))) }
+  }
+
   public func setCarPlayChooseChatFirst(_ enabled: Bool) {
     AmbleCarPlayPreferences.shared.setChoosesChatFirst(enabled)
     MainActor.assumeIsolated { carPlay.preferencesDidChange() }
@@ -216,6 +221,9 @@ public final class AmbleCallPlatformModule: Module {
     }.runOnQueue(.main)
     AsyncFunction("setCarPlaySnapshot") { (snapshotJson: String) in
       AmbleCallPlatform.shared.setCarPlaySnapshot(snapshotJson)
+    }.runOnQueue(.main)
+    AsyncFunction("showCarPlayNotice") { (message: String) in
+      AmbleCallPlatform.shared.showCarPlayNotice(message)
     }.runOnQueue(.main)
     AsyncFunction("setCarPlayChooseChatFirst") { (enabled: Bool) in
       AmbleCallPlatform.shared.setCarPlayChooseChatFirst(enabled)

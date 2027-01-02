@@ -110,12 +110,24 @@ async function openAndCloseModelSelectorTwice(page: Page) {
   await closeBottomSheetWithBackdrop(page);
 }
 
+async function scrollNewTabIntoView(page: Page) {
+  await page
+    .getByRole("button", { name: "New tab", exact: true })
+    .evaluate((element) => element.scrollIntoView({ block: "start" }));
+}
+
 test.describe("mobile bottom sheet reopen", () => {
   test("sheets reopen and a model pick returns to Home", async ({ page }) => {
     const session = await openMockAgentAtMobileBreakpoint(page);
     try {
       await test.step("tab switcher opens, closes, and reopens", async () => {
         await openAndCloseTabSwitcherTwice(page);
+      });
+
+      await test.step("scrolling a sheet control into view does not shift the sheet over its backdrop", async () => {
+        await openTabSwitcher(page);
+        await scrollNewTabIntoView(page);
+        await closeBottomSheetWithBackdrop(page);
       });
 
       await test.step("model selector opens, closes, and reopens", async () => {

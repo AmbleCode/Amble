@@ -75,11 +75,11 @@ export function PreviewInvitationScreen({
     if (typeof fragment !== "string") return null;
     try {
       if (fragment.startsWith("teaminvite="))
-        return { kind: "team", value: parseTeamInvitation(`lyre://preview#${fragment}`) };
+        return { kind: "team", value: parseTeamInvitation(`amble://preview#${fragment}`) };
       if (fragment.startsWith("invite="))
         return {
           kind: "single",
-          value: parseClientPreviewInvitation(`lyre://preview#${fragment}`),
+          value: parseClientPreviewInvitation(`amble://preview#${fragment}`),
         };
     } catch {
       return null;

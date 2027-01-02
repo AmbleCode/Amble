@@ -41,6 +41,7 @@ const en = {
   },
   connect: {
     yourComputers: "Your computers",
+    pairingComputers: "Pairing",
     accountWaitingForSignOut:
       "Amble will connect your account once the earlier sign-out reaches this computer.",
     yourComputersHint: "Find computers signed in to your account.",
@@ -92,6 +93,7 @@ const en = {
     developerHeading: "Developer invitation",
     appHeading: "App invitation",
     teamHeading: "Team invitation",
+    memberHeading: "Invitation to join a team",
     linkHeading: "Invitation link",
     ownerBody:
       "Accept to connect Amble to this host. Continue in the browser to use Amble right away, or open Amble for full local access.",
@@ -99,19 +101,19 @@ const en = {
       "Continue in the browser to accept developer access to the projects the owner selected.",
     viewerBody:
       "Accept to open the shared app. Open Amble or the Amble mobile app to save it. The browser can open it only when the host is serving this app on this computer.",
+    memberBody:
+      "Sign in, then confirm that you want to join. Joining gives you no access until the owner gives it.",
     teamBody:
       "Accept to join this team's shared apps. Open Amble or the Amble mobile app to save them. The browser can open them only when the host is serving these apps on this computer.",
     linkInvalid:
-      "RELAY_LINK_INVALID · This invitation link is missing or invalid. Ask the host for a fresh link and open it again.",
+      "This invitation link is missing or invalid. Ask the host for a fresh link and open it again.",
     teamExpired:
-      "TEAM_INVITE_EXPIRED · This team invitation has expired. Ask the host for a fresh invitation and open it again.",
+      "This team invitation has expired. Ask the host for a fresh invitation and open it again.",
     opening: "Opening Amble…",
-    notInstalledMobile:
-      "Amble doesn’t seem to be installed on this device. Install the Amble app, or keep going in your browser.",
-    notInstalledDesktop:
-      "Amble doesn’t seem to be installed on this computer. Download it below, or keep going in your browser.",
+    notInstalledMobile: "If Amble didn’t open, install the Amble app or continue in your browser.",
+    notInstalledDesktop: "If Amble didn’t open, download it below or continue in your browser.",
     connectFailed:
-      "RELAY_LINK_CONNECT_FAILED · This invitation could not be accepted. It may have expired, already been used, or been revoked. Ask the host for a fresh link.",
+      "This invitation could not be accepted. It may have expired, already been used, or been revoked. Ask the host for a fresh link.",
     openAmble: "Open Amble",
     continueBrowser: "Continue in browser",
     hintMobile: "Recommended: install the Amble app for your phone, or continue in the browser.",
@@ -129,11 +131,11 @@ const en = {
     accept: "Accept app invitation",
     checkSaved: "Check saved apps",
     missing:
-      "PREVIEW_INVITATION_INVALID · This invitation is missing or invalid. Ask the host for a fresh app invitation and open it again.",
+      "This invitation is missing or invalid. Ask the host for a fresh app invitation and open it again.",
     clientUnavailable:
-      "PREVIEW_CLIENT_UNAVAILABLE · This version of Amble can't save app access on this device. Nothing was sent. Open this invitation in Amble on a computer.",
+      "This version of Amble can't save app access on this device. Nothing was sent. Open this invitation in Amble on a computer.",
     uncertain:
-      "PREVIEW_PAIRING_FAILED · Acceptance could not be confirmed. Check saved apps first. If the app is missing, check that the host is online and ask for a fresh invitation. This link will not be retried automatically.",
+      "Acceptance could not be confirmed. Check saved apps first. If the app is missing, check that the host is online and ask for a fresh invitation. This link will not be retried automatically.",
     diagnostic: "Diagnostic: {{code}} at {{stage}}.",
   },
   sessions: {
@@ -157,6 +159,7 @@ const en = {
     modeViewer: "Viewer",
     modeDeveloper: "Developer",
     loadingApps: "Loading apps…",
+    slowLoading: "Taking a second to load",
     appsUnreachable:
       "Couldn't reach the built-in host to list apps. Make sure the host shows Connected.",
     chooseApp: "Choose the app for viewers in the Share app dropdown, then reopen this form.",
@@ -242,6 +245,7 @@ const es = {
   },
   connect: {
     yourComputers: "Tus computadoras",
+    pairingComputers: "Emparejando",
     accountWaitingForSignOut:
       "Amble conectará tu cuenta cuando el cierre de sesión anterior llegue a esta computadora.",
     yourComputersHint: "Busca computadoras con tu cuenta iniciada.",
@@ -298,6 +302,7 @@ const es = {
     developerHeading: "Invitación de desarrollador",
     appHeading: "Invitación a la app",
     teamHeading: "Invitación de equipo",
+    memberHeading: "Invitación para unirte a un equipo",
     linkHeading: "Enlace de invitación",
     ownerBody:
       "Acepta para conectar Amble a este anfitrión. Continúa en el navegador para usar Amble de inmediato o abre Amble para el acceso local completo.",
@@ -305,19 +310,19 @@ const es = {
       "Continúa en el navegador para aceptar el acceso de desarrollador a los proyectos que eligió el propietario.",
     viewerBody:
       "Acepta para abrir la app compartida. Abre Amble o la app móvil de Amble para guardarla. El navegador solo puede abrirla cuando el anfitrión sirve esta app en esta computadora.",
+    memberBody:
+      "Inicia sesión y confirma que quieres unirte. Unirte no te da acceso hasta que el propietario te lo dé.",
     teamBody:
       "Acepta para unirte a las apps compartidas de este equipo. Abre Amble o la app móvil de Amble para guardarlas. El navegador solo puede abrirlas cuando el anfitrión sirve estas apps en esta computadora.",
     linkInvalid:
-      "RELAY_LINK_INVALID · Falta el enlace de invitación o no es válido. Pide al anfitrión un enlace nuevo y ábrelo de nuevo.",
+      "Falta el enlace de invitación o no es válido. Pide al anfitrión un enlace nuevo y ábrelo de nuevo.",
     teamExpired:
-      "TEAM_INVITE_EXPIRED · Esta invitación de equipo ha caducado. Pide al anfitrión una nueva invitación y ábrela de nuevo.",
+      "Esta invitación de equipo ha caducado. Pide al anfitrión una nueva invitación y ábrela de nuevo.",
     opening: "Abriendo Amble…",
-    notInstalledMobile:
-      "Parece que Amble no está instalado en este dispositivo. Instala la app de Amble o continúa en tu navegador.",
-    notInstalledDesktop:
-      "Parece que Amble no está instalado en esta computadora. Descárgalo abajo o continúa en tu navegador.",
+    notInstalledMobile: "Si Amble no se abrió, instala la app de Amble o continúa en tu navegador.",
+    notInstalledDesktop: "Si Amble no se abrió, descárgalo abajo o continúa en tu navegador.",
     connectFailed:
-      "RELAY_LINK_CONNECT_FAILED · No se pudo aceptar esta invitación. Puede haber caducado, ya haberse usado o haberse revocado. Pide al anfitrión un enlace nuevo.",
+      "No se pudo aceptar esta invitación. Puede haber caducado, ya haberse usado o haberse revocado. Pide al anfitrión un enlace nuevo.",
     openAmble: "Abrir Amble",
     continueBrowser: "Continuar en el navegador",
     hintMobile: "Recomendado: instala la app de Amble en tu teléfono o continúa en el navegador.",
@@ -335,11 +340,11 @@ const es = {
     accept: "Aceptar invitación a la app",
     checkSaved: "Revisar apps guardadas",
     missing:
-      "PREVIEW_INVITATION_INVALID · Falta la invitación o no es válida. Pide al anfitrión una nueva invitación a la app y ábrela de nuevo.",
+      "Falta la invitación o no es válida. Pide al anfitrión una nueva invitación a la app y ábrela de nuevo.",
     clientUnavailable:
-      "PREVIEW_CLIENT_UNAVAILABLE · Esta versión de Amble no puede guardar el acceso a la app en este dispositivo. No se envió nada. Abre esta invitación en Amble en una computadora.",
+      "Esta versión de Amble no puede guardar el acceso a la app en este dispositivo. No se envió nada. Abre esta invitación en Amble en una computadora.",
     uncertain:
-      "PREVIEW_PAIRING_FAILED · No se pudo confirmar la aceptación. Revisa primero las apps guardadas. Si falta la app, comprueba que el anfitrión esté en línea y pide una invitación nueva. Este enlace no se reintentará automáticamente.",
+      "No se pudo confirmar la aceptación. Revisa primero las apps guardadas. Si falta la app, comprueba que el anfitrión esté en línea y pide una invitación nueva. Este enlace no se reintentará automáticamente.",
     diagnostic: "Diagnóstico: {{code}} en {{stage}}.",
   },
   sessions: {
@@ -363,6 +368,7 @@ const es = {
     modeViewer: "Espectador",
     modeDeveloper: "Desarrollador",
     loadingApps: "Cargando apps…",
+    slowLoading: "Está tardando un momento en cargar",
     appsUnreachable:
       "No se pudo contactar con el anfitrión integrado para listar las apps. Comprueba que el anfitrión aparezca como Conectado.",
     chooseApp:
@@ -450,6 +456,7 @@ const fr = {
   },
   connect: {
     yourComputers: "Vos ordinateurs",
+    pairingComputers: "Association en cours",
     accountWaitingForSignOut:
       "Amble connectera votre compte dès que la déconnexion précédente aura atteint cet ordinateur.",
     yourComputersHint: "Trouvez les ordinateurs connectés à votre compte.",
@@ -505,6 +512,7 @@ const fr = {
     developerHeading: "Invitation de développeur",
     appHeading: "Invitation à l’app",
     teamHeading: "Invitation d’équipe",
+    memberHeading: "Invitation à rejoindre une équipe",
     linkHeading: "Lien d’invitation",
     ownerBody:
       "Acceptez pour connecter Amble à cet hôte. Continuez dans le navigateur pour utiliser Amble tout de suite, ou ouvrez Amble pour un accès local complet.",
@@ -512,19 +520,21 @@ const fr = {
       "Continuez dans le navigateur pour accepter l’accès développeur aux projets choisis par le propriétaire.",
     viewerBody:
       "Acceptez pour ouvrir l’app partagée. Ouvrez Amble ou l’app mobile Amble pour l’enregistrer. Le navigateur ne peut l’ouvrir que si l’hôte diffuse cette app sur cet ordinateur.",
+    memberBody:
+      "Connectez-vous, puis confirmez que vous voulez la rejoindre. Aucun accès avant que le propriétaire ne l’accorde.",
     teamBody:
       "Acceptez pour rejoindre les apps partagées de cette équipe. Ouvrez Amble ou l’app mobile Amble pour les enregistrer. Le navigateur ne peut les ouvrir que si l’hôte diffuse ces apps sur cet ordinateur.",
     linkInvalid:
-      "RELAY_LINK_INVALID · Ce lien d’invitation est manquant ou invalide. Demandez un nouveau lien à l’hôte et ouvrez-le à nouveau.",
+      "Ce lien d’invitation est manquant ou invalide. Demandez un nouveau lien à l’hôte et ouvrez-le à nouveau.",
     teamExpired:
-      "TEAM_INVITE_EXPIRED · Cette invitation d’équipe a expiré. Demandez une nouvelle invitation à l’hôte et ouvrez-la à nouveau.",
+      "Cette invitation d’équipe a expiré. Demandez une nouvelle invitation à l’hôte et ouvrez-la à nouveau.",
     opening: "Ouverture de Amble…",
     notInstalledMobile:
-      "Amble ne semble pas installé sur cet appareil. Installez l’app Amble ou continuez dans votre navigateur.",
+      "Si Amble ne s’est pas ouvert, installez l’app Amble ou continuez dans votre navigateur.",
     notInstalledDesktop:
-      "Amble ne semble pas installé sur cet ordinateur. Téléchargez-le ci-dessous ou continuez dans votre navigateur.",
+      "Si Amble ne s’est pas ouvert, téléchargez-le ci-dessous ou continuez dans votre navigateur.",
     connectFailed:
-      "RELAY_LINK_CONNECT_FAILED · Cette invitation n’a pas pu être acceptée. Elle a peut-être expiré, déjà été utilisée ou révoquée. Demandez un nouveau lien à l’hôte.",
+      "Cette invitation n’a pas pu être acceptée. Elle a peut-être expiré, déjà été utilisée ou révoquée. Demandez un nouveau lien à l’hôte.",
     openAmble: "Ouvrir Amble",
     continueBrowser: "Continuer dans le navigateur",
     hintMobile:
@@ -543,11 +553,11 @@ const fr = {
     accept: "Accepter l’invitation à l’app",
     checkSaved: "Vérifier les apps enregistrées",
     missing:
-      "PREVIEW_INVITATION_INVALID · Cette invitation est manquante ou invalide. Demandez une nouvelle invitation à l’app à l’hôte et ouvrez-la à nouveau.",
+      "Cette invitation est manquante ou invalide. Demandez une nouvelle invitation à l’app à l’hôte et ouvrez-la à nouveau.",
     clientUnavailable:
-      "PREVIEW_CLIENT_UNAVAILABLE · Cette version de Amble ne peut pas enregistrer l’accès à l’app sur cet appareil. Rien n’a été envoyé. Ouvrez cette invitation dans Amble sur un ordinateur.",
+      "Cette version de Amble ne peut pas enregistrer l’accès à l’app sur cet appareil. Rien n’a été envoyé. Ouvrez cette invitation dans Amble sur un ordinateur.",
     uncertain:
-      "PREVIEW_PAIRING_FAILED · L’acceptation n’a pas pu être confirmée. Vérifiez d’abord les apps enregistrées. Si l’app est absente, vérifiez que l’hôte est en ligne et demandez une nouvelle invitation. Ce lien ne sera pas réessayé automatiquement.",
+      "L’acceptation n’a pas pu être confirmée. Vérifiez d’abord les apps enregistrées. Si l’app est absente, vérifiez que l’hôte est en ligne et demandez une nouvelle invitation. Ce lien ne sera pas réessayé automatiquement.",
     diagnostic: "Diagnostic : {{code}} à l’étape {{stage}}.",
   },
   sessions: {
@@ -571,6 +581,7 @@ const fr = {
     modeViewer: "Lecteur",
     modeDeveloper: "Développeur",
     loadingApps: "Chargement des apps…",
+    slowLoading: "Le chargement prend un instant",
     appsUnreachable:
       "Impossible de joindre l’hôte intégré pour lister les apps. Vérifiez que l’hôte affiche Connecté.",
     chooseApp:
@@ -657,6 +668,7 @@ const ja = {
   },
   connect: {
     yourComputers: "お使いのコンピューター",
+    pairingComputers: "ペアリング中",
     accountWaitingForSignOut:
       "以前のサインアウトがこのコンピューターに届くと、Amble はアカウントを接続します。",
     yourComputersHint: "お使いのアカウントにサインインしているコンピューターを探します。",
@@ -709,6 +721,7 @@ const ja = {
     developerHeading: "開発者の招待",
     appHeading: "アプリの招待",
     teamHeading: "チームの招待",
+    memberHeading: "チームへの招待",
     linkHeading: "招待リンク",
     ownerBody:
       "承諾すると Amble がこのホストに接続されます。すぐに使うにはブラウザーで続けるか、Amble を開いて完全なローカルアクセスを利用してください。",
@@ -716,19 +729,21 @@ const ja = {
       "ブラウザーで続けて、オーナーが選んだプロジェクトへの開発者アクセスを承諾してください。",
     viewerBody:
       "承諾すると共有アプリを開けます。保存するには Amble または Amble モバイルアプリを開いてください。ブラウザーで開けるのは、ホストがこのコンピューターでこのアプリを提供している場合のみです。",
+    memberBody:
+      "サインインしてから参加を確認してください。所有者が許可するまで、何にもアクセスできません。",
     teamBody:
       "承諾するとこのチームの共有アプリに参加できます。保存するには Amble または Amble モバイルアプリを開いてください。ブラウザーで開けるのは、ホストがこのコンピューターでこれらのアプリを提供している場合のみです。",
     linkInvalid:
-      "RELAY_LINK_INVALID · この招待リンクがないか、無効です。ホストに新しいリンクを依頼して、もう一度開いてください。",
+      "この招待リンクがないか、無効です。ホストに新しいリンクを依頼して、もう一度開いてください。",
     teamExpired:
-      "TEAM_INVITE_EXPIRED · このチームの招待は期限切れです。ホストに新しい招待を依頼して、もう一度開いてください。",
+      "このチームの招待は期限切れです。ホストに新しい招待を依頼して、もう一度開いてください。",
     opening: "Amble を開いています…",
     notInstalledMobile:
-      "このデバイスには Amble がインストールされていないようです。Amble アプリをインストールするか、ブラウザーで続けてください。",
+      "Amble が開かない場合は、Amble アプリをインストールするか、ブラウザーで続けてください。",
     notInstalledDesktop:
-      "このコンピューターには Amble がインストールされていないようです。下からダウンロードするか、ブラウザーで続けてください。",
+      "Amble が開かない場合は、下からダウンロードするか、ブラウザーで続けてください。",
     connectFailed:
-      "RELAY_LINK_CONNECT_FAILED · この招待を承諾できませんでした。期限切れ、使用済み、または取り消された可能性があります。ホストに新しいリンクを依頼してください。",
+      "この招待を承諾できませんでした。期限切れ、使用済み、または取り消された可能性があります。ホストに新しいリンクを依頼してください。",
     openAmble: "Amble を開く",
     continueBrowser: "ブラウザーで続ける",
     hintMobile:
@@ -747,11 +762,11 @@ const ja = {
     accept: "アプリの招待を承諾",
     checkSaved: "保存済みのアプリを確認",
     missing:
-      "PREVIEW_INVITATION_INVALID · この招待がないか、無効です。ホストに新しいアプリの招待を依頼して、もう一度開いてください。",
+      "この招待がないか、無効です。ホストに新しいアプリの招待を依頼して、もう一度開いてください。",
     clientUnavailable:
-      "PREVIEW_CLIENT_UNAVAILABLE · このバージョンの Amble では、このデバイスにアプリへのアクセスを保存できません。何も送信されていません。コンピューターの Amble でこの招待を開いてください。",
+      "このバージョンの Amble では、このデバイスにアプリへのアクセスを保存できません。何も送信されていません。コンピューターの Amble でこの招待を開いてください。",
     uncertain:
-      "PREVIEW_PAIRING_FAILED · 承諾を確認できませんでした。まず保存済みのアプリを確認してください。アプリがない場合は、ホストがオンラインか確認し、新しい招待を依頼してください。このリンクは自動的に再試行されません。",
+      "承諾を確認できませんでした。まず保存済みのアプリを確認してください。アプリがない場合は、ホストがオンラインか確認し、新しい招待を依頼してください。このリンクは自動的に再試行されません。",
     diagnostic: "診断: {{stage}} で {{code}}。",
   },
   sessions: {
@@ -774,6 +789,7 @@ const ja = {
     modeViewer: "閲覧者",
     modeDeveloper: "開発者",
     loadingApps: "アプリを読み込み中…",
+    slowLoading: "読み込みに少し時間がかかっています",
     appsUnreachable:
       "内蔵ホストに接続してアプリを一覧表示できませんでした。ホストが「接続済み」と表示されていることを確認してください。",
     chooseApp:
@@ -857,6 +873,7 @@ const ko = {
   },
   connect: {
     yourComputers: "내 컴퓨터",
+    pairingComputers: "페어링 중",
     accountWaitingForSignOut: "이전 로그아웃이 이 컴퓨터에 전달되면 Amble이 계정을 연결합니다.",
     yourComputersHint: "내 계정에 로그인한 컴퓨터를 찾습니다.",
     nearbySearch: "근처 검색",
@@ -907,6 +924,7 @@ const ko = {
     developerHeading: "개발자 초대",
     appHeading: "앱 초대",
     teamHeading: "팀 초대",
+    memberHeading: "팀 참여 초대",
     linkHeading: "초대 링크",
     ownerBody:
       "수락하면 Amble가 이 호스트에 연결됩니다. 브라우저에서 계속해 바로 사용하거나 Amble를 열어 전체 로컬 액세스를 사용하세요.",
@@ -914,19 +932,18 @@ const ko = {
       "브라우저에서 계속해 소유자가 선택한 프로젝트에 대한 개발자 액세스를 수락하세요.",
     viewerBody:
       "수락하면 공유된 앱을 열 수 있습니다. 저장하려면 Amble 또는 Amble 모바일 앱을 여세요. 호스트가 이 컴퓨터에서 이 앱을 제공하는 경우에만 브라우저에서 열 수 있습니다.",
+    memberBody:
+      "로그인한 뒤 참여를 확인하세요. 소유자가 허용하기 전에는 아무것도 접근할 수 없습니다.",
     teamBody:
       "수락하면 이 팀의 공유 앱에 참여합니다. 저장하려면 Amble 또는 Amble 모바일 앱을 여세요. 호스트가 이 컴퓨터에서 이 앱을 제공하는 경우에만 브라우저에서 열 수 있습니다.",
     linkInvalid:
-      "RELAY_LINK_INVALID · 초대 링크가 없거나 올바르지 않습니다. 호스트에게 새 링크를 요청한 후 다시 여세요.",
-    teamExpired:
-      "TEAM_INVITE_EXPIRED · 이 팀 초대가 만료되었습니다. 호스트에게 새 초대를 요청한 후 다시 여세요.",
+      "초대 링크가 없거나 올바르지 않습니다. 호스트에게 새 링크를 요청한 후 다시 여세요.",
+    teamExpired: "이 팀 초대가 만료되었습니다. 호스트에게 새 초대를 요청한 후 다시 여세요.",
     opening: "Amble를 여는 중…",
-    notInstalledMobile:
-      "이 기기에 Amble가 설치되어 있지 않은 것 같습니다. Amble 앱을 설치하거나 브라우저에서 계속하세요.",
-    notInstalledDesktop:
-      "이 컴퓨터에 Amble가 설치되어 있지 않은 것 같습니다. 아래에서 다운로드하거나 브라우저에서 계속하세요.",
+    notInstalledMobile: "Amble가 열리지 않았다면 Amble 앱을 설치하거나 브라우저에서 계속하세요.",
+    notInstalledDesktop: "Amble가 열리지 않았다면 아래에서 다운로드하거나 브라우저에서 계속하세요.",
     connectFailed:
-      "RELAY_LINK_CONNECT_FAILED · 이 초대를 수락할 수 없습니다. 만료되었거나 이미 사용되었거나 취소되었을 수 있습니다. 호스트에게 새 링크를 요청하세요.",
+      "이 초대를 수락할 수 없습니다. 만료되었거나 이미 사용되었거나 취소되었을 수 있습니다. 호스트에게 새 링크를 요청하세요.",
     openAmble: "Amble 열기",
     continueBrowser: "브라우저에서 계속",
     hintMobile: "권장: 휴대폰에 Amble 앱을 설치하거나 브라우저에서 계속하세요.",
@@ -942,12 +959,11 @@ const ko = {
     saved: "앱 액세스가 저장되었습니다.",
     accept: "앱 초대 수락",
     checkSaved: "저장된 앱 확인",
-    missing:
-      "PREVIEW_INVITATION_INVALID · 이 초대가 없거나 올바르지 않습니다. 호스트에게 새 앱 초대를 요청한 후 다시 여세요.",
+    missing: "이 초대가 없거나 올바르지 않습니다. 호스트에게 새 앱 초대를 요청한 후 다시 여세요.",
     clientUnavailable:
-      "PREVIEW_CLIENT_UNAVAILABLE · 이 버전의 Amble는 이 기기에 앱 액세스를 저장할 수 없습니다. 아무것도 전송되지 않았습니다. 컴퓨터의 Amble에서 이 초대를 여세요.",
+      "이 버전의 Amble는 이 기기에 앱 액세스를 저장할 수 없습니다. 아무것도 전송되지 않았습니다. 컴퓨터의 Amble에서 이 초대를 여세요.",
     uncertain:
-      "PREVIEW_PAIRING_FAILED · 수락을 확인할 수 없습니다. 먼저 저장된 앱을 확인하세요. 앱이 없으면 호스트가 온라인인지 확인하고 새 초대를 요청하세요. 이 링크는 자동으로 다시 시도되지 않습니다.",
+      "수락을 확인할 수 없습니다. 먼저 저장된 앱을 확인하세요. 앱이 없으면 호스트가 온라인인지 확인하고 새 초대를 요청하세요. 이 링크는 자동으로 다시 시도되지 않습니다.",
     diagnostic: "진단: {{stage}} 단계에서 {{code}}.",
   },
   sessions: {
@@ -970,6 +986,7 @@ const ko = {
     modeViewer: "뷰어",
     modeDeveloper: "개발자",
     loadingApps: "앱을 불러오는 중…",
+    slowLoading: "불러오는 데 잠시 걸리고 있어요",
     appsUnreachable:
       "내장 호스트에 연결해 앱 목록을 가져올 수 없습니다. 호스트가 연결됨으로 표시되는지 확인하세요.",
     chooseApp: "앱 공유 드롭다운에서 뷰어용 앱을 선택한 다음 이 양식을 다시 여세요.",
@@ -1054,6 +1071,7 @@ const ptBR = {
   },
   connect: {
     yourComputers: "Seus computadores",
+    pairingComputers: "Pareando",
     accountWaitingForSignOut:
       "O Amble conectará sua conta assim que a saída anterior chegar a este computador.",
     yourComputersHint: "Encontre computadores conectados à sua conta.",
@@ -1108,6 +1126,7 @@ const ptBR = {
     developerHeading: "Convite de desenvolvedor",
     appHeading: "Convite de app",
     teamHeading: "Convite de equipe",
+    memberHeading: "Convite para entrar em uma equipe",
     linkHeading: "Link de convite",
     ownerBody:
       "Aceite para conectar o Amble a este host. Continue no navegador para usar o Amble agora mesmo ou abra o Amble para acesso local completo.",
@@ -1115,19 +1134,18 @@ const ptBR = {
       "Continue no navegador para aceitar o acesso de desenvolvedor aos projetos selecionados pelo proprietário.",
     viewerBody:
       "Aceite para abrir o app compartilhado. Abra o Amble ou o app móvel do Amble para salvá-lo. O navegador só consegue abri-lo quando o host está servindo este app neste computador.",
+    memberBody:
+      "Entre na conta e confirme que quer participar. Você não tem acesso até o proprietário liberar.",
     teamBody:
       "Aceite para entrar nos apps compartilhados desta equipe. Abra o Amble ou o app móvel do Amble para salvá-los. O navegador só consegue abri-los quando o host está servindo estes apps neste computador.",
     linkInvalid:
-      "RELAY_LINK_INVALID · O link de convite está ausente ou é inválido. Peça um novo link ao host e abra-o novamente.",
-    teamExpired:
-      "TEAM_INVITE_EXPIRED · Este convite de equipe expirou. Peça um novo convite ao host e abra-o novamente.",
+      "O link de convite está ausente ou é inválido. Peça um novo link ao host e abra-o novamente.",
+    teamExpired: "Este convite de equipe expirou. Peça um novo convite ao host e abra-o novamente.",
     opening: "Abrindo o Amble…",
-    notInstalledMobile:
-      "O Amble parece não estar instalado neste dispositivo. Instale o app do Amble ou continue no navegador.",
-    notInstalledDesktop:
-      "O Amble parece não estar instalado neste computador. Baixe-o abaixo ou continue no navegador.",
+    notInstalledMobile: "Se o Amble não abriu, instale o app do Amble ou continue no navegador.",
+    notInstalledDesktop: "Se o Amble não abriu, baixe-o abaixo ou continue no navegador.",
     connectFailed:
-      "RELAY_LINK_CONNECT_FAILED · Não foi possível aceitar este convite. Ele pode ter expirado, já ter sido usado ou ter sido revogado. Peça um novo link ao host.",
+      "Não foi possível aceitar este convite. Ele pode ter expirado, já ter sido usado ou ter sido revogado. Peça um novo link ao host.",
     openAmble: "Abrir o Amble",
     continueBrowser: "Continuar no navegador",
     hintMobile: "Recomendado: instale o app do Amble no celular ou continue no navegador.",
@@ -1145,11 +1163,11 @@ const ptBR = {
     accept: "Aceitar convite de app",
     checkSaved: "Verificar apps salvos",
     missing:
-      "PREVIEW_INVITATION_INVALID · O convite está ausente ou é inválido. Peça um novo convite de app ao host e abra-o novamente.",
+      "O convite está ausente ou é inválido. Peça um novo convite de app ao host e abra-o novamente.",
     clientUnavailable:
-      "PREVIEW_CLIENT_UNAVAILABLE · Esta versão do Amble não pode salvar o acesso ao app neste dispositivo. Nada foi enviado. Abra este convite no Amble em um computador.",
+      "Esta versão do Amble não pode salvar o acesso ao app neste dispositivo. Nada foi enviado. Abra este convite no Amble em um computador.",
     uncertain:
-      "PREVIEW_PAIRING_FAILED · Não foi possível confirmar a aceitação. Verifique primeiro os apps salvos. Se o app estiver ausente, confirme que o host está online e peça um novo convite. Este link não será tentado novamente automaticamente.",
+      "Não foi possível confirmar a aceitação. Verifique primeiro os apps salvos. Se o app estiver ausente, confirme que o host está online e peça um novo convite. Este link não será tentado novamente automaticamente.",
     diagnostic: "Diagnóstico: {{code}} em {{stage}}.",
   },
   sessions: {
@@ -1173,6 +1191,7 @@ const ptBR = {
     modeViewer: "Visualizador",
     modeDeveloper: "Desenvolvedor",
     loadingApps: "Carregando apps…",
+    slowLoading: "Está demorando um pouco para carregar",
     appsUnreachable:
       "Não foi possível alcançar o host integrado para listar os apps. Confirme que o host aparece como Conectado.",
     chooseApp:
@@ -1258,6 +1277,7 @@ const ru = {
   },
   connect: {
     yourComputers: "Ваши компьютеры",
+    pairingComputers: "Сопряжение",
     accountWaitingForSignOut:
       "Amble подключит ваш аккаунт, когда предыдущий выход из аккаунта дойдёт до этого компьютера.",
     yourComputersHint: "Найдите компьютеры, на которых выполнен вход в ваш аккаунт.",
@@ -1313,6 +1333,7 @@ const ru = {
     developerHeading: "Приглашение разработчика",
     appHeading: "Приглашение в приложение",
     teamHeading: "Приглашение в команду",
+    memberHeading: "Приглашение вступить в команду",
     linkHeading: "Ссылка-приглашение",
     ownerBody:
       "Примите приглашение, чтобы подключить Amble к этому хосту. Продолжите в браузере, чтобы сразу начать работу, или откройте Amble для полного локального доступа.",
@@ -1320,19 +1341,19 @@ const ru = {
       "Продолжите в браузере, чтобы принять доступ разработчика к проектам, выбранным владельцем.",
     viewerBody:
       "Примите приглашение, чтобы открыть общее приложение. Чтобы сохранить его, откройте Amble или мобильное приложение Amble. В браузере оно откроется, только если хост запускает это приложение на этом компьютере.",
+    memberBody: "Войдите и подтвердите вступление. Доступа не будет, пока владелец его не даст.",
     teamBody:
       "Примите приглашение, чтобы присоединиться к общим приложениям этой команды. Чтобы сохранить их, откройте Amble или мобильное приложение Amble. В браузере они откроются, только если хост запускает эти приложения на этом компьютере.",
     linkInvalid:
-      "RELAY_LINK_INVALID · Ссылка-приглашение отсутствует или недействительна. Попросите у хоста новую ссылку и откройте её снова.",
+      "Ссылка-приглашение отсутствует или недействительна. Попросите у хоста новую ссылку и откройте её снова.",
     teamExpired:
-      "TEAM_INVITE_EXPIRED · Срок действия приглашения в команду истёк. Попросите у хоста новое приглашение и откройте его снова.",
+      "Срок действия приглашения в команду истёк. Попросите у хоста новое приглашение и откройте его снова.",
     opening: "Открываем Amble…",
     notInstalledMobile:
-      "Похоже, Amble не установлен на этом устройстве. Установите приложение Amble или продолжите в браузере.",
-    notInstalledDesktop:
-      "Похоже, Amble не установлен на этом компьютере. Скачайте его ниже или продолжите в браузере.",
+      "Если Amble не открылся, установите приложение Amble или продолжите в браузере.",
+    notInstalledDesktop: "Если Amble не открылся, скачайте его ниже или продолжите в браузере.",
     connectFailed:
-      "RELAY_LINK_CONNECT_FAILED · Не удалось принять приглашение. Возможно, срок его действия истёк, оно уже использовано или отозвано. Попросите у хоста новую ссылку.",
+      "Не удалось принять приглашение. Возможно, срок его действия истёк, оно уже использовано или отозвано. Попросите у хоста новую ссылку.",
     openAmble: "Открыть Amble",
     continueBrowser: "Продолжить в браузере",
     hintMobile: "Рекомендуем: установите приложение Amble на телефон или продолжите в браузере.",
@@ -1350,11 +1371,11 @@ const ru = {
     accept: "Принять приглашение в приложение",
     checkSaved: "Проверить сохранённые приложения",
     missing:
-      "PREVIEW_INVITATION_INVALID · Приглашение отсутствует или недействительно. Попросите у хоста новое приглашение в приложение и откройте его снова.",
+      "Приглашение отсутствует или недействительно. Попросите у хоста новое приглашение в приложение и откройте его снова.",
     clientUnavailable:
-      "PREVIEW_CLIENT_UNAVAILABLE · Эта версия Amble не может сохранить доступ к приложению на этом устройстве. Ничего не отправлено. Откройте это приглашение в Amble на компьютере.",
+      "Эта версия Amble не может сохранить доступ к приложению на этом устройстве. Ничего не отправлено. Откройте это приглашение в Amble на компьютере.",
     uncertain:
-      "PREVIEW_PAIRING_FAILED · Не удалось подтвердить принятие. Сначала проверьте сохранённые приложения. Если приложения нет, убедитесь, что хост в сети, и попросите новое приглашение. Эта ссылка не будет повторяться автоматически.",
+      "Не удалось подтвердить принятие. Сначала проверьте сохранённые приложения. Если приложения нет, убедитесь, что хост в сети, и попросите новое приглашение. Эта ссылка не будет повторяться автоматически.",
     diagnostic: "Диагностика: {{code}} на этапе {{stage}}.",
   },
   sessions: {
@@ -1378,6 +1399,7 @@ const ru = {
     modeViewer: "Зритель",
     modeDeveloper: "Разработчик",
     loadingApps: "Загрузка приложений…",
+    slowLoading: "Загрузка занимает чуть больше времени",
     appsUnreachable:
       "Не удалось связаться со встроенным хостом, чтобы получить список приложений. Убедитесь, что хост отображается как «Подключён».",
     chooseApp:
@@ -1463,6 +1485,7 @@ const uk = {
   },
   connect: {
     yourComputers: "Ваші комп’ютери",
+    pairingComputers: "Сполучення",
     accountWaitingForSignOut:
       "Amble підключить ваш обліковий запис, щойно попередній вихід дійде до цього комп’ютера.",
     yourComputersHint: "Знайдіть комп’ютери, на яких виконано вхід у ваш обліковий запис.",
@@ -1518,6 +1541,7 @@ const uk = {
     developerHeading: "Запрошення розробника",
     appHeading: "Запрошення до застосунку",
     teamHeading: "Запрошення до команди",
+    memberHeading: "Запрошення приєднатися до команди",
     linkHeading: "Посилання-запрошення",
     ownerBody:
       "Прийміть запрошення, щоб підключити Amble до цього хоста. Продовжте в браузері, щоб одразу почати, або відкрийте Amble для повного локального доступу.",
@@ -1525,19 +1549,19 @@ const uk = {
       "Продовжте в браузері, щоб прийняти доступ розробника до проєктів, вибраних власником.",
     viewerBody:
       "Прийміть запрошення, щоб відкрити спільний застосунок. Щоб зберегти його, відкрийте Amble або мобільний застосунок Amble. У браузері він відкриється лише тоді, коли хост запускає цей застосунок на цьому комп’ютері.",
+    memberBody: "Увійдіть і підтвердьте приєднання. Доступу не буде, доки власник його не надасть.",
     teamBody:
       "Прийміть запрошення, щоб приєднатися до спільних застосунків цієї команди. Щоб зберегти їх, відкрийте Amble або мобільний застосунок Amble. У браузері вони відкриються лише тоді, коли хост запускає ці застосунки на цьому комп’ютері.",
     linkInvalid:
-      "RELAY_LINK_INVALID · Посилання-запрошення відсутнє або недійсне. Попросіть у хоста нове посилання та відкрийте його знову.",
+      "Посилання-запрошення відсутнє або недійсне. Попросіть у хоста нове посилання та відкрийте його знову.",
     teamExpired:
-      "TEAM_INVITE_EXPIRED · Термін дії запрошення до команди минув. Попросіть у хоста нове запрошення та відкрийте його знову.",
+      "Термін дії запрошення до команди минув. Попросіть у хоста нове запрошення та відкрийте його знову.",
     opening: "Відкриваємо Amble…",
     notInstalledMobile:
-      "Схоже, Amble не встановлено на цьому пристрої. Встановіть застосунок Amble або продовжте в браузері.",
-    notInstalledDesktop:
-      "Схоже, Amble не встановлено на цьому комп’ютері. Завантажте його нижче або продовжте в браузері.",
+      "Якщо Amble не відкрився, встановіть застосунок Amble або продовжте в браузері.",
+    notInstalledDesktop: "Якщо Amble не відкрився, завантажте його нижче або продовжте в браузері.",
     connectFailed:
-      "RELAY_LINK_CONNECT_FAILED · Не вдалося прийняти запрошення. Можливо, його термін дії минув, воно вже використане або відкликане. Попросіть у хоста нове посилання.",
+      "Не вдалося прийняти запрошення. Можливо, його термін дії минув, воно вже використане або відкликане. Попросіть у хоста нове посилання.",
     openAmble: "Відкрити Amble",
     continueBrowser: "Продовжити в браузері",
     hintMobile: "Рекомендуємо: встановіть застосунок Amble на телефон або продовжте в браузері.",
@@ -1555,11 +1579,11 @@ const uk = {
     accept: "Прийняти запрошення до застосунку",
     checkSaved: "Перевірити збережені застосунки",
     missing:
-      "PREVIEW_INVITATION_INVALID · Запрошення відсутнє або недійсне. Попросіть у хоста нове запрошення до застосунку та відкрийте його знову.",
+      "Запрошення відсутнє або недійсне. Попросіть у хоста нове запрошення до застосунку та відкрийте його знову.",
     clientUnavailable:
-      "PREVIEW_CLIENT_UNAVAILABLE · Ця версія Amble не може зберегти доступ до застосунку на цьому пристрої. Нічого не надіслано. Відкрийте це запрошення в Amble на комп’ютері.",
+      "Ця версія Amble не може зберегти доступ до застосунку на цьому пристрої. Нічого не надіслано. Відкрийте це запрошення в Amble на комп’ютері.",
     uncertain:
-      "PREVIEW_PAIRING_FAILED · Не вдалося підтвердити прийняття. Спершу перевірте збережені застосунки. Якщо застосунку немає, переконайтеся, що хост онлайн, і попросіть нове запрошення. Це посилання не повторюватиметься автоматично.",
+      "Не вдалося підтвердити прийняття. Спершу перевірте збережені застосунки. Якщо застосунку немає, переконайтеся, що хост онлайн, і попросіть нове запрошення. Це посилання не повторюватиметься автоматично.",
     diagnostic: "Діагностика: {{code}} на етапі {{stage}}.",
   },
   sessions: {
@@ -1583,6 +1607,7 @@ const uk = {
     modeViewer: "Глядач",
     modeDeveloper: "Розробник",
     loadingApps: "Завантаження застосунків…",
+    slowLoading: "Завантаження триває трохи довше",
     appsUnreachable:
       "Не вдалося зв’язатися зі вбудованим хостом, щоб отримати список застосунків. Переконайтеся, що хост показано як «Підключено».",
     chooseApp:
@@ -1667,6 +1692,7 @@ const zhCN = {
   },
   connect: {
     yourComputers: "你的电脑",
+    pairingComputers: "正在配对",
     accountWaitingForSignOut: "之前的退出登录请求送达这台电脑后，Amble 会连接你的账户。",
     yourComputersHint: "查找已登录你账户的电脑。",
     nearbySearch: "附近搜索",
@@ -1715,21 +1741,22 @@ const zhCN = {
     developerHeading: "开发者邀请",
     appHeading: "应用邀请",
     teamHeading: "团队邀请",
+    memberHeading: "加入团队的邀请",
     linkHeading: "邀请链接",
     ownerBody:
       "接受后即可将 Amble 连接到此主机。可在浏览器中继续以立即使用，或打开 Amble 获得完整的本地访问。",
     developerBody: "请在浏览器中继续，以接受对所有者所选项目的开发者访问权限。",
     viewerBody:
       "接受后即可打开共享应用。请打开 Amble 或 Amble 手机应用来保存它。只有当主机在这台电脑上提供此应用时，浏览器才能打开。",
+    memberBody: "请先登录，然后确认加入。在所有者授权之前，你没有任何访问权限。",
     teamBody:
       "接受后即可加入此团队的共享应用。请打开 Amble 或 Amble 手机应用来保存。只有当主机在这台电脑上提供这些应用时，浏览器才能打开。",
-    linkInvalid: "RELAY_LINK_INVALID · 邀请链接缺失或无效。请向主机索取新链接并重新打开。",
-    teamExpired: "TEAM_INVITE_EXPIRED · 此团队邀请已过期。请向主机索取新邀请并重新打开。",
+    linkInvalid: "邀请链接缺失或无效。请向主机索取新链接并重新打开。",
+    teamExpired: "此团队邀请已过期。请向主机索取新邀请并重新打开。",
     opening: "正在打开 Amble…",
-    notInstalledMobile: "此设备上似乎没有安装 Amble。请安装 Amble 应用，或继续在浏览器中使用。",
-    notInstalledDesktop: "这台电脑上似乎没有安装 Amble。请在下方下载，或继续在浏览器中使用。",
-    connectFailed:
-      "RELAY_LINK_CONNECT_FAILED · 无法接受此邀请。它可能已过期、已被使用或已被撤销。请向主机索取新链接。",
+    notInstalledMobile: "如果 Amble 没有打开，请安装 Amble 应用，或继续在浏览器中使用。",
+    notInstalledDesktop: "如果 Amble 没有打开，请在下方下载，或继续在浏览器中使用。",
+    connectFailed: "无法接受此邀请。它可能已过期、已被使用或已被撤销。请向主机索取新链接。",
     openAmble: "打开 Amble",
     continueBrowser: "在浏览器中继续",
     hintMobile: "推荐：在手机上安装 Amble 应用，或在浏览器中继续。",
@@ -1745,11 +1772,11 @@ const zhCN = {
     saved: "已保存应用访问权限。",
     accept: "接受应用邀请",
     checkSaved: "查看已保存的应用",
-    missing: "PREVIEW_INVITATION_INVALID · 邀请缺失或无效。请向主机索取新的应用邀请并重新打开。",
+    missing: "邀请缺失或无效。请向主机索取新的应用邀请并重新打开。",
     clientUnavailable:
-      "PREVIEW_CLIENT_UNAVAILABLE · 此版本的 Amble 无法在此设备上保存应用访问权限。未发送任何内容。请在电脑上的 Amble 中打开此邀请。",
+      "此版本的 Amble 无法在此设备上保存应用访问权限。未发送任何内容。请在电脑上的 Amble 中打开此邀请。",
     uncertain:
-      "PREVIEW_PAIRING_FAILED · 无法确认是否已接受。请先查看已保存的应用。如果缺少该应用，请确认主机在线并索取新邀请。此链接不会自动重试。",
+      "无法确认是否已接受。请先查看已保存的应用。如果缺少该应用，请确认主机在线并索取新邀请。此链接不会自动重试。",
     diagnostic: "诊断：{{stage}} 阶段出现 {{code}}。",
   },
   sessions: {
@@ -1772,6 +1799,7 @@ const zhCN = {
     modeViewer: "查看者",
     modeDeveloper: "开发者",
     loadingApps: "正在加载应用…",
+    slowLoading: "加载需要一点时间",
     appsUnreachable: "无法连接内置主机以列出应用。请确认主机显示为“已连接”。",
     chooseApp: "请在“共享应用”下拉菜单中选择供查看者使用的应用，然后重新打开此表单。",
     chooseAppHere: "此项目有多个应用。请选择要共享的应用。",
@@ -1848,6 +1876,7 @@ const ar = {
   },
   connect: {
     yourComputers: "أجهزة الكمبيوتر الخاصة بك",
+    pairingComputers: "جارٍ الاقتران",
     accountWaitingForSignOut: "سيربط Amble حسابك عندما يصل تسجيل الخروج السابق إلى هذا الكمبيوتر.",
     yourComputersHint: "ابحث عن أجهزة الكمبيوتر المسجّلة الدخول إلى حسابك.",
     nearbySearch: "البحث عن الأجهزة القريبة",
@@ -1902,24 +1931,23 @@ const ar = {
     developerHeading: "دعوة مطوّر",
     appHeading: "دعوة إلى التطبيق",
     teamHeading: "دعوة فريق",
+    memberHeading: "دعوة للانضمام إلى فريق",
     linkHeading: "رابط الدعوة",
     ownerBody:
       "اقبل الدعوة لربط Amble بهذا المضيف. تابع في المتصفح لاستخدام Amble فورًا، أو افتح Amble للحصول على وصول محلي كامل.",
     developerBody: "تابع في المتصفح لقبول وصول المطوّر إلى المشاريع التي اختارها المالك.",
     viewerBody:
       "اقبل الدعوة لفتح التطبيق المشترك. افتح Amble أو تطبيق Amble للجوال لحفظه. لا يمكن للمتصفح فتحه إلا عندما يقدّم المضيف هذا التطبيق على هذا الكمبيوتر.",
+    memberBody: "سجّل الدخول ثم أكّد رغبتك في الانضمام. لا تحصل على أي وصول حتى يمنحه المالك.",
     teamBody:
       "اقبل الدعوة للانضمام إلى التطبيقات المشتركة لهذا الفريق. افتح Amble أو تطبيق Amble للجوال لحفظها. لا يمكن للمتصفح فتحها إلا عندما يقدّم المضيف هذه التطبيقات على هذا الكمبيوتر.",
-    linkInvalid:
-      "RELAY_LINK_INVALID · رابط الدعوة مفقود أو غير صالح. اطلب رابطًا جديدًا من المضيف وافتحه مجددًا.",
-    teamExpired:
-      "TEAM_INVITE_EXPIRED · انتهت صلاحية دعوة الفريق هذه. اطلب دعوة جديدة من المضيف وافتحها مجددًا.",
+    linkInvalid: "رابط الدعوة مفقود أو غير صالح. اطلب رابطًا جديدًا من المضيف وافتحه مجددًا.",
+    teamExpired: "انتهت صلاحية دعوة الفريق هذه. اطلب دعوة جديدة من المضيف وافتحها مجددًا.",
     opening: "جارٍ فتح Amble…",
-    notInstalledMobile:
-      "يبدو أن Amble غير مثبّت على هذا الجهاز. ثبّت تطبيق Amble أو تابع في المتصفح.",
-    notInstalledDesktop: "يبدو أن Amble غير مثبّت على هذا الكمبيوتر. نزّله أدناه أو تابع في المتصفح.",
+    notInstalledMobile: "إذا لم يُفتح Amble، فثبّت تطبيق Amble أو تابع في المتصفح.",
+    notInstalledDesktop: "إذا لم يُفتح Amble، فنزّله أدناه أو تابع في المتصفح.",
     connectFailed:
-      "RELAY_LINK_CONNECT_FAILED · تعذّر قبول هذه الدعوة. ربما انتهت صلاحيتها أو استُخدمت من قبل أو أُلغيت. اطلب رابطًا جديدًا من المضيف.",
+      "تعذّر قبول هذه الدعوة. ربما انتهت صلاحيتها أو استُخدمت من قبل أو أُلغيت. اطلب رابطًا جديدًا من المضيف.",
     openAmble: "فتح Amble",
     continueBrowser: "المتابعة في المتصفح",
     hintMobile: "موصى به: ثبّت تطبيق Amble على هاتفك أو تابع في المتصفح.",
@@ -1935,12 +1963,11 @@ const ar = {
     saved: "تم حفظ الوصول إلى التطبيق.",
     accept: "قبول دعوة التطبيق",
     checkSaved: "التحقق من التطبيقات المحفوظة",
-    missing:
-      "PREVIEW_INVITATION_INVALID · الدعوة مفقودة أو غير صالحة. اطلب دعوة تطبيق جديدة من المضيف وافتحها مجددًا.",
+    missing: "الدعوة مفقودة أو غير صالحة. اطلب دعوة تطبيق جديدة من المضيف وافتحها مجددًا.",
     clientUnavailable:
-      "PREVIEW_CLIENT_UNAVAILABLE · لا يمكن لهذا الإصدار من Amble حفظ الوصول إلى التطبيق على هذا الجهاز. لم يُرسل شيء. افتح هذه الدعوة في Amble على كمبيوتر.",
+      "لا يمكن لهذا الإصدار من Amble حفظ الوصول إلى التطبيق على هذا الجهاز. لم يُرسل شيء. افتح هذه الدعوة في Amble على كمبيوتر.",
     uncertain:
-      "PREVIEW_PAIRING_FAILED · تعذّر تأكيد القبول. تحقق أولًا من التطبيقات المحفوظة. إذا كان التطبيق مفقودًا، فتأكد من اتصال المضيف واطلب دعوة جديدة. لن تتم إعادة محاولة هذا الرابط تلقائيًا.",
+      "تعذّر تأكيد القبول. تحقق أولًا من التطبيقات المحفوظة. إذا كان التطبيق مفقودًا، فتأكد من اتصال المضيف واطلب دعوة جديدة. لن تتم إعادة محاولة هذا الرابط تلقائيًا.",
     diagnostic: "التشخيص: {{code}} عند {{stage}}.",
   },
   sessions: {
@@ -1963,6 +1990,7 @@ const ar = {
     modeViewer: "مشاهد",
     modeDeveloper: "مطوّر",
     loadingApps: "جارٍ تحميل التطبيقات…",
+    slowLoading: "يستغرق التحميل لحظة",
     appsUnreachable: "تعذّر الوصول إلى المضيف المدمج لعرض التطبيقات. تأكد من أن المضيف يظهر كمتصل.",
     chooseApp: "اختر التطبيق للمشاهدين من قائمة مشاركة التطبيق، ثم أعد فتح هذا النموذج.",
     chooseAppHere: "يحتوي هذا المشروع على أكثر من تطبيق. اختر التطبيق الذي تريد مشاركته.",

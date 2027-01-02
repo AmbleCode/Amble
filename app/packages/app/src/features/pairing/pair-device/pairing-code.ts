@@ -3,7 +3,7 @@ import { z } from "zod";
 import {
   OwnerInvitationSchema,
   RemoteOfferSchema,
-  RemotePermissionsSchema,
+  ReceivedPermissionsSchema,
   type OwnerInvitation,
 } from "@getpaseo/protocol/remote-access";
 
@@ -14,7 +14,7 @@ export function normalizePairingCode(value: string): string {
 }
 
 const OfferResponseSchema = z
-  .object({ offer: RemoteOfferSchema, permissions: RemotePermissionsSchema })
+  .object({ offer: RemoteOfferSchema, permissions: ReceivedPermissionsSchema })
   .strict();
 
 type PairingFetch = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;

@@ -14,12 +14,14 @@ export interface SimulatorLiveProps {
   active: boolean;
   /** Longest side worth sending, in device pixels. */
   maxDimension?: number;
+  /** The screen is on its side but the video still arrives in the panel's own shape. */
+  turned?: boolean;
   /** A picture of this size is on screen. */
   onPicture(size: { width: number; height: number }): void;
   /** Video is not being shown; the viewer resumes screenshots. */
   onStopped(): void;
   /** Lets the viewer save the picture that is on screen. */
-  snapshotRef?: { current: (() => string | null) | null };
+  snapshotRef?: { current: (() => string | null | Promise<string | null>) | null };
 }
 
 const RETRY_DELAYS_MS = [1_000, 3_000, 10_000] as const;

@@ -20,6 +20,12 @@ export interface ChannelInboundImage {
   mimeType: "image/png" | "image/jpeg";
   data: string;
 }
+/** A document the sender attached, base64. Telegram only; never stored by the chat service. */
+export interface ChannelInboundFile {
+  name: string;
+  mimeType: string;
+  data: string;
+}
 export interface ChannelInboundMessage {
   eventId: string;
   platform: ChannelAgentPlatform;
@@ -33,6 +39,7 @@ export interface ChannelInboundMessage {
   chatKind?: "dm" | "group" | "unknown";
   /** Pictures sent with the message; `text` is then the caption, or a short placeholder. */
   images?: ChannelInboundImage[];
+  files?: ChannelInboundFile[];
   /** Set by the host, never by a transport: this message joins the thread's group conversation. */
   sharedRoom?: boolean;
 }
@@ -46,6 +53,18 @@ export interface ChannelDelivery {
    * the host must not offer in-chat prompts.
    */
   prompts?: ChannelPromptSurface;
+  /**
+   * Shows the sender that this turn is running (typing, one message edited in place, Stop).
+   * `stop` ends exactly this turn. The next `reply` replaces the message. Absent where the platform
+   * cannot do it.
+   */
+  progress?(stop: () => Promise<void>): ChannelProgress;
+}
+export interface ChannelProgress {
+  /** The partial answer, already redacted; called only when the message is about to be edited. */
+  update(render: () => string): void;
+  /** The turn is over. A message `reply` did not replace gets the note and loses its button. */
+  end(note?: string): Promise<void>;
 }
 /** Where a message the host starts (not an answer to a live delivery) goes. */
 export interface ChannelNotifyTarget {
@@ -166,6 +185,8 @@ export interface ChannelExecution {
     signal: AbortSignal,
     assertLive: () => void,
     interaction?: ChannelRunInteraction,
+    /** The answer so far, unredacted. Only General chat reports it. */
+    onText?: (text: string) => void,
   ): Promise<{ status: "completed" | "needs_input" | "canceled"; text: string }>;
   cancel(conversation: ChannelConversation, expectedEventId?: string): Promise<void>;
 }

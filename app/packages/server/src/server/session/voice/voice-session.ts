@@ -21,6 +21,7 @@ import {
   DictationStreamManager,
   type DictationStreamOutboundMessage,
 } from "../../dictation/dictation-stream-manager.js";
+import { VoiceApprovals, type VoiceApprovalSource } from "./approvals/index.js";
 import { createVoiceTurnController, type VoiceTurnController } from "./voice-turn-controller.js";
 import {
   buildVoiceModeSystemPrompt,
@@ -46,6 +47,30 @@ const MIN_STREAMING_SEGMENT_BYTES = Math.round(
 const AgentIdSchema = z.guid();
 
 type ProcessingPhase = "idle" | "transcribing";
+
+/** The fastest a line can really be heard; an earlier confirmation means it was not played. */
+const MIN_PLAYED_MS_PER_CHARACTER = 25;
+
+function carPlayCallCommand(text: string): "stopSpeaking" | "hangUp" | null {
+  const phrase = text
+    .toLowerCase()
+    .replace(/[.,!?]+/g, " ")
+    .trim()
+    .replace(/\s+/g, " ")
+    .replace(/^amble /, "");
+  switch (phrase) {
+    case "stop":
+    case "stop speaking":
+    case "stop talking":
+      return "stopSpeaking";
+    case "hang up":
+    case "end call":
+    case "end the call":
+      return "hangUp";
+    default:
+      return null;
+  }
+}
 
 interface VoiceModeBaseConfig {
   systemPrompt?: string;
@@ -148,6 +173,8 @@ export interface VoiceSessionHost {
   sendSpokenInput(agentId: string, text: string): Promise<void>;
   interruptAgentIfRunning(agentId: string): Promise<void>;
   hasActiveAgentRun(agentId: string | null): boolean;
+  /** Absent where a call cannot answer requests. */
+  approvals?: VoiceApprovalSource;
 }
 
 export interface VoiceSessionOptions {
@@ -198,9 +225,14 @@ export class VoiceSession {
   private processingPhase: ProcessingPhase = "idle";
 
   private isVoiceMode = false;
+  private carPlay = false;
+  private approvals: VoiceApprovals | null = null;
   /** Set from the moment the detector hears the user until their turn ends. */
-  private userTurn: { ended: Promise<boolean>; end: (playHeldSpeech: boolean) => void } | null =
-    null;
+  private userTurn: {
+    startedAt: number;
+    ended: Promise<boolean>;
+    end: (playHeldSpeech: boolean) => void;
+  } | null = null;
 
   private readonly dictationStreamManager: DictationStreamManager;
   private readonly resolveVoiceTurnDetection: () => TurnDetectionProvider | null;
@@ -388,6 +420,8 @@ export class VoiceSession {
     agentId?: string,
     requestId?: string,
     voice?: BotLiveVoice,
+    carPlay = false,
+    voiceApprovals?: { allow: boolean },
   ): Promise<void> {
     const startedAt = Date.now();
     try {
@@ -448,6 +482,8 @@ export class VoiceSession {
           "set_voice_mode voice turn controller started",
         );
         this.isVoiceMode = !this.closed;
+        this.carPlay = this.isVoiceMode && carPlay;
+        this.startApprovals(voiceApprovals);
         this.sessionLogger.info(
           {
             agentId: this.voiceModeAgentId,
@@ -478,6 +514,7 @@ export class VoiceSession {
       await this.disableVoiceModeForActiveAgent(true);
       this.liveVoice.select(null);
       this.isVoiceMode = false;
+      this.carPlay = false;
       this.sessionLogger.info({ elapsedMs: Date.now() - startedAt }, "Voice mode disabled");
       if (requestId) {
         this.emit({
@@ -575,6 +612,7 @@ export class VoiceSession {
   }
 
   private async disableVoiceModeForActiveAgent(restoreAgentConfig: boolean): Promise<void> {
+    this.stopApprovals();
     await this.stopVoiceTurnController();
 
     const agentId = this.voiceModeAgentId;
@@ -648,12 +686,15 @@ export class VoiceSession {
           // Voice STT providers return final transcripts only. Use the detector's
           // confirmed speech event so interruption does not wait for transcription.
           this.sessionLogger.debug("Voice VAD speech_started");
-          this.emit({
-            type: "voice_input_state",
-            payload: {
-              isSpeaking: true,
-            },
-          });
+          // The phone stops playback when told the person speaks; a request is read out whole.
+          if (!this.approvals?.reading) {
+            this.emit({
+              type: "voice_input_state",
+              payload: {
+                isSpeaking: true,
+              },
+            });
+          }
           await this.handleVoiceSpeechStart();
         },
         onPartialTranscript: async ({ segmentId, transcript }) => {
@@ -710,6 +751,11 @@ export class VoiceSession {
         },
         onError: (error) => {
           this.sessionLogger.error({ err: error }, "Voice turn controller failed");
+          if (this.carPlay && this.isVoiceMode) {
+            this.clearSpeechInProgress("transcription failed");
+            this.setPhase("idle");
+            this.emit({ type: "voice_input_state", payload: { isSpeaking: false, failed: true } });
+          }
         },
       },
     });
@@ -1026,6 +1072,34 @@ export class VoiceSession {
     result: VoiceTranscriptionResultPayload,
   ): Promise<void> {
     const transcriptText = result.text.trim();
+    const callCommand =
+      this.carPlay && this.isVoiceMode ? carPlayCallCommand(transcriptText) : null;
+    if (callCommand) {
+      this.stopSpeechPlayback();
+      this.clearSpeechInProgress("car call command", false);
+      this.setPhase("idle");
+      this.emit({
+        type: "transcription_result",
+        payload: { text: "", requestId: result.requestId, callCommand },
+      });
+      return;
+    }
+
+    if (this.carPlay && this.isVoiceMode && this.approvals && transcriptText) {
+      const verdict = await this.approvals.handleTranscript(
+        transcriptText,
+        this.userTurn?.startedAt ?? null,
+      );
+      if (verdict === "consume") {
+        this.clearSpeechInProgress("car approval answer");
+        this.setPhase("idle");
+        this.emit({
+          type: "transcription_result",
+          payload: { text: "", requestId: result.requestId },
+        });
+        return;
+      }
+    }
 
     this.emit({
       type: "transcription_result",
@@ -1052,8 +1126,18 @@ export class VoiceSession {
       return;
     }
 
-    // Has content - abort any in-progress stream now
-    this.createAbortController();
+    // The driver can ask to stop only speech, so defer interruption until a regular prompt.
+    if (this.carPlay && this.isVoiceMode) {
+      try {
+        await this.handleAbort();
+      } catch (error) {
+        this.clearSpeechInProgress("voice interruption failed");
+        this.setPhase("idle");
+        throw error;
+      }
+    } else {
+      this.createAbortController();
+    }
 
     if (result.debugRecordingPath) {
       this.emit({
@@ -1128,12 +1212,17 @@ export class VoiceSession {
       const abortSignal = signal
         ? AbortSignal.any([signal, this.abortController.signal])
         : this.abortController.signal;
-      await this.ttsManager.generateAndWaitForPlayback(
-        text,
-        (msg) => this.emit(msg),
-        abortSignal,
-        true,
-      );
+      const spoken = this.approvals?.beginSpeech();
+      try {
+        await this.ttsManager.generateAndWaitForPlayback(
+          text,
+          (msg) => this.emit(msg),
+          abortSignal,
+          true,
+        );
+      } finally {
+        spoken?.();
+      }
       this.sessionLogger.info(
         { agentId, textLength: text.length },
         "Voice speak tool call finished playback",
@@ -1156,18 +1245,67 @@ export class VoiceSession {
     });
   }
 
+  private startApprovals(voiceApprovals: { allow: boolean } | undefined): void {
+    this.stopApprovals();
+    const source = this.host.approvals;
+    const agentId = this.voiceModeAgentId;
+    if (!this.carPlay || !voiceApprovals || !source || !agentId) return;
+    this.approvals = new VoiceApprovals({
+      agentId,
+      allowByVoice: voiceApprovals.allow,
+      source,
+      say: (text) => this.sayInCall(text),
+      logger: this.sessionLogger,
+    });
+    this.approvals.start();
+  }
+
+  private stopApprovals(): void {
+    this.approvals?.dispose();
+    this.approvals = null;
+  }
+
+  /** Speaks a line of the computer's own. True only when the phone played all of it. */
+  private async sayInCall(text: string): Promise<boolean> {
+    while (this.userTurn) {
+      if (!(await this.waitForUserTurnEnd())) return false;
+    }
+    const { signal } = this.abortController;
+    let playingSince: number | null = null;
+    await this.ttsManager.generateAndWaitForPlayback(
+      text,
+      (msg) => {
+        if (msg.type === "audio_output") playingSince ??= Date.now();
+        this.emit(msg);
+      },
+      signal,
+      true,
+    );
+    // Cancelled playback resolves like played playback, and a muted phone confirms at once.
+    return (
+      !signal.aborted &&
+      playingSince !== null &&
+      Date.now() - playingSince >= text.length * MIN_PLAYED_MS_PER_CHARACTER
+    );
+  }
+
+  private stopSpeechPlayback(): void {
+    // Later speak calls get a fresh controller.
+    this.createAbortController();
+    this.ttsManager.cancelPendingPlaybacks("speech stopped");
+  }
+
   /**
    * Handle abort request from client
    */
-  async handleAbort(): Promise<void> {
+  async handleAbort(speechOnly = false): Promise<void> {
     this.sessionLogger.info(
       { phase: this.processingPhase },
       `Abort request, phase: ${this.processingPhase}`,
     );
 
-    // Later speak calls get a fresh controller, so only playback in flight now is cancelled.
-    this.createAbortController();
-    this.ttsManager.cancelPendingPlaybacks("abort request");
+    this.stopSpeechPlayback();
+    if (speechOnly) return;
 
     // Voice abort should always interrupt active agent output immediately.
     if (this.isVoiceMode && this.voiceModeAgentId) {
@@ -1225,8 +1363,8 @@ export class VoiceSession {
     const ended = new Promise<boolean>((resolve) => {
       end = resolve;
     });
-    this.userTurn = { ended, end };
-    this.sessionLogger.debug("Voice speech detected – aborting playback and active agent run");
+    this.userTurn = { startedAt: chunkReceivedAt, ended, end };
+    this.sessionLogger.debug({ carPlay: this.carPlay }, "Voice speech detected");
 
     if (this.pendingAudioSegments.length > 0) {
       this.sessionLogger.debug(
@@ -1248,6 +1386,10 @@ export class VoiceSession {
 
     this.clearBufferTimeout();
 
+    if (this.carPlay) {
+      if (!this.approvals?.reading) this.stopSpeechPlayback();
+      return;
+    }
     await this.handleAbort();
 
     const latencyMs = Date.now() - chunkReceivedAt;
@@ -1406,6 +1548,7 @@ export class VoiceSession {
   cancel(): void {
     if (this.closed) return;
     this.closed = true;
+    this.stopApprovals();
     this.abortController.abort();
     this.clearSpeechInProgress("session closed", false);
     this.clearBufferTimeout();

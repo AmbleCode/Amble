@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { channel as diagnosticsChannel } from "node:diagnostics_channel";
 import { randomBytes } from "node:crypto";
 import { inflateRawSync } from "node:zlib";
 import { z } from "zod";
@@ -14,6 +15,7 @@ import { createHostClient, createHostChannelTransport } from "@getpaseo/client/n
 import { createTestPaseoDaemon, type TestAmbleDaemon } from "../test-utils/paseo-daemon.js";
 import { connectComputerCode } from "../test-utils/computer-code-client.js";
 import { ownerRequest } from "../test-utils/owner-request.js";
+import { setAmbleOwnAgent } from "../../features/safety/amble-permissions/index.js";
 import type { HostDirectory } from "@getpaseo/protocol/hosts";
 import { parentAddressLabels } from "@getpaseo/protocol/agent-labels";
 import { connect as connectTcp, createServer as createTcpServer, type AddressInfo } from "node:net";
@@ -106,6 +108,7 @@ function completionLogger() {
   );
 }
 afterEach(async () => {
+  setAmbleOwnAgent(null);
   for (const close of cleanup.splice(0).toReversed()) await close();
 });
 async function daemon(
@@ -202,6 +205,65 @@ test("SDK saves unreachable hosts, rejects syntax and preserves source identity 
   ).rejects.toMatchObject({ code: "source_conflict" });
   await paseo.hosts.remove(saved.registrationId);
   expect((await paseo.hosts.list()).hosts).toEqual([]);
+});
+
+async function openCliSocket(host: TestAmbleDaemon, clientId: string) {
+  const socket = new WebSocket(`ws://127.0.0.1:${host.port}/ws`);
+  cleanup.push(async () => socket.terminate());
+  await once(socket, "open");
+  const info = once(socket, "message");
+  socket.send(
+    JSON.stringify({
+      type: "hello",
+      clientId,
+      clientType: "cli",
+      protocolVersion: 1,
+      capabilities: { owned_subscriptions: true },
+    }),
+  );
+  const [welcome] = await info;
+  expect(JSON.parse(welcome.toString())).toMatchObject({
+    type: "session",
+    message: { type: "status", payload: { status: "server_info" } },
+  });
+  return socket;
+}
+
+test("a stalled client cannot disconnect another client's connected-host route", async () => {
+  const b = await daemon();
+  const wire = await hostWire(b);
+  const a = await daemon();
+  const { paseo } = await api(a);
+  await paseo.hosts.add({ connection: wire.connection, label: "B" });
+  const directory = await online(paseo);
+  const routed = await paseo.hosts.client(directory.hosts[0]!.serverId!);
+  cleanup.push(() => routed.dispose());
+
+  const accepted = Promise.withResolvers<Socket>();
+  const onConnection = (event: unknown) => {
+    const { socket } = event as { socket: Socket };
+    if (socket.localPort === a.port) accepted.resolve(socket);
+  };
+  const connections = diagnosticsChannel("net.server.socket");
+  connections.subscribe(onConnection);
+  cleanup.push(async () => {
+    connections.unsubscribe(onConnection);
+  });
+  const slow = await openCliSocket(a, "slow");
+  // Keep the echoed request ID queued regardless of how much TCP buffers on this OS.
+  const socket = await accepted.promise;
+  socket.cork();
+  cleanup.push(async () => socket.uncork());
+  slow.send(
+    JSON.stringify({
+      type: "session",
+      message: { type: "hosts.list.request", requestId: "x".repeat(40 * 1024 * 1024) },
+    }),
+  );
+  await expect
+    .poll(() => socket.writableLength, { timeout: 10000 })
+    .toBeGreaterThan(32 * 1024 * 1024);
+  expect((await routed.workspaces.list()).entries).toEqual([]);
 });
 
 test("ordinary routed APIs isolate scopes and enforce one-hop, disable and origin disposal", async () => {
@@ -1759,20 +1821,7 @@ test.skipIf(process.platform !== "linux" || !existsSync("/usr/sbin/sshd"))(
 
 test("malformed routing headers terminate their physical source and leave the daemon usable", async () => {
   const b = await daemon();
-  const socket = new WebSocket(`ws://127.0.0.1:${b.port}/ws`);
-  cleanup.push(async () => socket.terminate());
-  await once(socket, "open");
-  const info = once(socket, "message");
-  socket.send(
-    JSON.stringify({
-      type: "hello",
-      clientId: "malformed-route",
-      clientType: "cli",
-      protocolVersion: 1,
-      capabilities: { owned_subscriptions: true },
-    }),
-  );
-  await info;
+  const socket = await openCliSocket(b, "malformed-route");
   const opened = once(socket, "message");
   socket.send(
     JSON.stringify({
@@ -1831,6 +1880,8 @@ test(
   { timeout: 30000 },
   async () => {
     const parentPrompts: string[] = [];
+    // The caller starts last: daemons in one process share the owner check, and the last one wins.
+    const b = await daemon();
     const a = await daemon({
       agentClients: createTestAgentClients({
         onStartTurn: (prompt, config) => {
@@ -1838,7 +1889,6 @@ test(
         },
       }),
     });
-    const b = await daemon();
     const { paseo, client: aClient } = await api(a);
     await paseo.hosts.add({ connection: `127.0.0.1:${b.port}`, label: "Fleet B" });
     const directory = await online(paseo);
@@ -1906,8 +1956,8 @@ test(
     expect(
       (await bApi.paseo.agents.ref(String(remote.agentId)).refresh())?.agent.labels,
     ).toMatchObject({
-      "paseo.parent-agent-id": parent.id,
-      "paseo.parent-server-id": directory.self.serverId,
+      "amble.parent-agent-id": parent.id,
+      "amble.parent-server-id": directory.self.serverId,
     });
     await expect
       .poll(() => parentPrompts.join("\n"), { timeout: 10000 })
@@ -2019,7 +2069,7 @@ test(
       ).toMatchObject({
         success: true,
         serverId: directory.self.serverId,
-        deliveryStatus: "queued",
+        disposition: "turn_started",
       });
       await aClient.waitForFinish(String(self.agentId), 10000);
       expect(
@@ -2048,8 +2098,9 @@ test(
   "a background caller's MCP and SDK children and workspaces on B are background unless it overrides",
   { timeout: 30000 },
   async () => {
-    const a = await daemon();
+    // The caller starts last: daemons in one process share the owner check, and the last one wins.
     const b = await daemon();
+    const a = await daemon();
     const { paseo } = await api(a);
     await paseo.hosts.add({ connection: `127.0.0.1:${b.port}`, label: "Fleet B" });
     const directory = await online(paseo);
@@ -2122,6 +2173,14 @@ test(
     cleanup.push(async () => {
       finishChild.resolve();
     });
+    const b = await daemon({
+      agentClients: createTestAgentClients({
+        onStartTurn: () => {
+          if (++childTurn === 1) childStarted.resolve();
+        },
+        beforeTurnComplete: () => (childTurn === 1 ? finishChild.promise : Promise.resolve()),
+      }),
+    });
     const a = await daemon({
       logger: completionLogger(),
       agentClients: createTestAgentClients({
@@ -2131,14 +2190,8 @@ test(
         },
       }),
     });
-    const b = await daemon({
-      agentClients: createTestAgentClients({
-        onStartTurn: () => {
-          if (++childTurn === 1) childStarted.resolve();
-        },
-        beforeTurnComplete: () => (childTurn === 1 ? finishChild.promise : Promise.resolve()),
-      }),
-    });
+    // Agents on both computers reach across, and one process holds only one owner check.
+    setAmbleOwnAgent(async () => true);
     const origin = await api(a);
     const destination = await api(b);
     await origin.paseo.hosts.add({ connection: `127.0.0.1:${b.port}` });
@@ -2160,7 +2213,7 @@ test(
     const child = await bWorkspace.agents.create({
       config: { provider: "claude/claude-test", modeId: "full-access" },
       title: "Batch child",
-      labels: { "paseo.parent-agent-id": parent.id, "paseo.parent-server-id": aId },
+      labels: { "amble.parent-agent-id": parent.id, "amble.parent-server-id": aId },
     });
     const caller = async (host: TestAmbleDaemon, agentId: string) => {
       const mcp = new Client({ name: "batching-agent", version: "1" });
@@ -2183,12 +2236,13 @@ test(
     expect(task.content).toEqual([
       expect.objectContaining({
         type: "text",
-        text: expect.stringContaining('"deliveryStatus":"queued"'),
+        text: expect.stringContaining('"disposition":"turn_started"'),
       }),
     ]);
     expect(task.structuredContent).toMatchObject({
       success: true,
-      deliveryStatus: "queued",
+      disposition: "turn_started",
+      status: "running",
       serverId: bId,
     });
     // An idle recipient must not report old idle as completion of its queued task.
@@ -2203,7 +2257,10 @@ test(
       },
     });
     expect(report.isError).not.toBe(true);
-    expect(report.structuredContent).toMatchObject({ deliveryStatus: "queued", serverId: aId });
+    expect(report.structuredContent).toMatchObject({
+      disposition: "turn_started",
+      serverId: aId,
+    });
     // A CLI process can take longer than the two-second quiet window to start.
     // Exercise each delivery across windows; delivery.test.ts owns batching with a clock.
     await expect.poll(() => parentPrompts, { timeout: 10000 }).toHaveLength(1);
@@ -2224,7 +2281,10 @@ test(
         timeout: 20000,
       },
     );
-    expect(JSON.parse(cli.stdout)).toMatchObject({ status: "queued" });
+    expect(JSON.parse(cli.stdout)).toMatchObject({
+      status: "sent",
+      disposition: "turn_started",
+    });
     await expect.poll(() => parentPrompts, { timeout: 10000 }).toHaveLength(2);
     expect(parentPrompts[1]).toContain("LOCAL_CLI_REPORT");
     const receiptStates = async () => {
@@ -2466,8 +2526,9 @@ test(
   "a remote child without a mode starts in its same-provider caller's mode",
   { timeout: 30000 },
   async () => {
-    const a = await daemon({ mcpEnabled: true });
+    // The caller starts last: daemons in one process share the owner check, and the last one wins.
     const b = await daemon();
+    const a = await daemon({ mcpEnabled: true });
     const origin = await api(a);
     const destination = await api(b);
     await origin.paseo.hosts.add({ connection: `127.0.0.1:${b.port}` });
@@ -2526,8 +2587,9 @@ test(
       return clients;
     };
     // Only the caller's host gives "careful" a tier, and nothing has loaded that catalog yet.
-    const a = await daemon({ mcpEnabled: true, agentClients: withCarefulMode("safe") });
+    // The caller starts last: daemons in one process share the owner check, and the last one wins.
     const b = await daemon({ agentClients: withCarefulMode() });
+    const a = await daemon({ mcpEnabled: true, agentClients: withCarefulMode("safe") });
     // Off unless the owner turns it on.
     await saveAgentProtections(a.paseoHome, { limitHelperFreedom: true });
     const origin = await api(a);
@@ -2603,6 +2665,10 @@ test(
     cleanup.push(async () => {
       finish.resolve();
     });
+    // The caller starts last: daemons in one process share the owner check, and the last one wins.
+    const b = await daemon({
+      agentClients: createTestAgentClients({ beforeTurnComplete: () => finish.promise }),
+    });
     const a = await daemon({
       mcpEnabled: true,
       logger: completionLogger(),
@@ -2612,9 +2678,6 @@ test(
             parentPrompts.push(String(prompt));
         },
       }),
-    });
-    const b = await daemon({
-      agentClients: createTestAgentClients({ beforeTurnComplete: () => finish.promise }),
     });
     const origin = await api(a);
     const destination = await api(b);
@@ -3155,15 +3218,16 @@ test.each([false, true])(
     const parentPrompts: string[] = [];
     const started = Promise.withResolvers<void>();
     const finish = Promise.withResolvers<void>();
-    const a = await daemon({
-      agentClients: createTestAgentClients({
-        onStartTurn: (prompt) => parentPrompts.push(String(prompt)),
-      }),
-    });
+    // The caller starts last: daemons in one process share the owner check, and the last one wins.
     const b = await daemon({
       agentClients: createTestAgentClients({
         onStartTurn: () => started.resolve(),
         beforeTurnComplete: () => finish.promise,
+      }),
+    });
+    const a = await daemon({
+      agentClients: createTestAgentClients({
+        onStartTurn: (prompt) => parentPrompts.push(String(prompt)),
       }),
     });
     cleanup.push(async () => finish.resolve());
@@ -3197,8 +3261,8 @@ test.each([false, true])(
     });
     expect(result.isError).not.toBe(true);
     expect(result.structuredContent).toMatchObject({
-      deliveryStatus: "queued",
-      status: "closed",
+      disposition: "turn_started",
+      status: "running",
       subscribed: false,
     });
     await started.promise;
@@ -3425,6 +3489,8 @@ test(
   { timeout: 30000 },
   async () => {
     const parentPrompts: string[] = [];
+    // The caller starts last: daemons in one process share the owner check, and the last one wins.
+    const b = await daemon();
     const a = await daemon({
       agentClients: createTestAgentClients({
         onStartTurn: (prompt, config) => {
@@ -3432,7 +3498,6 @@ test(
         },
       }),
     });
-    const b = await daemon();
     const { paseo } = await api(a);
     await paseo.hosts.add({ connection: `127.0.0.1:${b.port}`, label: "ShortId B" });
     const serverId = (await online(paseo)).hosts[0]!.serverId!;

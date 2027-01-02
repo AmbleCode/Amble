@@ -206,6 +206,10 @@ export class BrowserKeyboard {
         }
         return;
       case "focus-url":
+      case "find":
+      case "zoom-in":
+      case "zoom-out":
+      case "zoom-reset":
         event.preventDefault();
         if (!guest.hostContents.isDestroyed()) {
           guest.hostContents.send(RESERVED_SHORTCUT_OUTPUT_CHANNEL, {

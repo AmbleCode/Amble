@@ -165,7 +165,7 @@ test.each([
     {
       workspaceId: "workspace-B",
       owner: parent.owner,
-      labels: { "paseo.parent-agent-id": parent.id },
+      labels: { "amble.parent-agent-id": parent.id },
     },
   );
   ids.push(worker.id);

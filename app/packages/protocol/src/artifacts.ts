@@ -89,6 +89,22 @@ export const ARTIFACTS_ERROR_CODES = [
 export type ArtifactsErrorCode = (typeof ARTIFACTS_ERROR_CODES)[number];
 export const ArtifactsErrorCodeSchema = z.enum(ARTIFACTS_ERROR_CODES);
 
+/**
+ * A kept file is the person's own copy of an attachment with a note. It lives apart from the
+ * published items above, so any file type fits and their store limits do not apply.
+ */
+export const KeptFileSchema = z.object({
+  id: ArtifactId,
+  fileName: z.string().min(1).max(255),
+  mimeType: z.string().min(1).max(200),
+  size: z.number().int().min(0),
+  note: ArtifactNote.optional(),
+  keptAt: Timestamp,
+  /** Inside the computer's upload store, so the upload download route opens it. */
+  path: z.string().min(1),
+});
+export type KeptFile = z.infer<typeof KeptFileSchema>;
+
 export const ArtifactsActionSchema = z.discriminatedUnion("op", [
   z
     .object({
@@ -129,6 +145,18 @@ export const ArtifactsActionSchema = z.discriminatedUnion("op", [
   z.object({ op: z.literal("data.get"), artifactId: ArtifactId }),
   z.object({ op: z.literal("data.set"), artifactId: ArtifactId, key: PageKey, value: PageValue }),
   z.object({ op: z.literal("data.remove"), artifactId: ArtifactId, key: PageKey }),
+  // COMPAT(artifactKeptFiles): added in 0.2.10. Sent only to hosts that advertise it.
+  z.object({ op: z.literal("kept.list") }),
+  z.object({
+    op: z.literal("kept.add"),
+    /** A finished upload on that computer. */
+    uploadPath: z.string().min(1),
+    fileName: z.string().min(1).max(255),
+    mimeType: z.string().min(1).max(200),
+    note: ArtifactNote.optional(),
+  }),
+  z.object({ op: z.literal("kept.note"), fileId: ArtifactId, note: ArtifactNote }),
+  z.object({ op: z.literal("kept.remove"), fileId: ArtifactId }),
 ]);
 export type ArtifactsAction = z.infer<typeof ArtifactsActionSchema>;
 
@@ -176,6 +204,8 @@ export const ArtifactsResultSchema = z.discriminatedUnion("kind", [
     entries: z.array(z.object({ key: PageKey, value: PageValue })).max(ARTIFACT_PAGE_DATA_MAX_KEYS),
   }),
   z.object({ kind: z.literal("data_changed"), artifactId: ArtifactId }),
+  /** Every kept file, newest first. Answers the four kept.* actions only. */
+  z.object({ kind: z.literal("kept"), files: z.array(KeptFileSchema) }),
   z
     .object({
       kind: z.literal("error"),

@@ -4,6 +4,7 @@ import { SettingsCard, SettingsRow, SettingsSection } from "@/components/setting
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { DropdownTrigger } from "@/components/ui/dropdown-trigger";
 import { BrowserDataSection } from "@/desktop/browser/settings/browser-data-section";
+import { SearchEngineRow } from "@/desktop/browser/settings/search-engine-row";
 import { useAppSettings, type ServiceUrlBehavior } from "@/hooks/use-settings";
 
 const SERVICE_URL_BEHAVIOR_KEYS = {
@@ -84,6 +85,7 @@ export function BrowserSection({
       <SettingsSection title={t("settings.sections.browser")} heading={false}>
         <SettingsCard>
           <ServiceUrlBehaviorRow value={serviceUrlBehavior} onChange={onServiceUrlBehaviorChange} />
+          <SearchEngineRow />
         </SettingsCard>
       </SettingsSection>
       <BrowserDataSection />

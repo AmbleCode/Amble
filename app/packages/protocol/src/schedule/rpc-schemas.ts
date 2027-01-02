@@ -61,6 +61,14 @@ export const ScheduleLogsRequestSchema = z.object({
   scheduleId: z.string(),
 });
 
+/** Writes a finished run's chat notice again from the saved run. It never runs the work again. */
+export const ScheduleResendNoticeRequestSchema = z.object({
+  type: z.literal("schedule/resend_notice"),
+  requestId: z.string(),
+  scheduleId: z.string(),
+  runId: z.string(),
+});
+
 export const SchedulePauseRequestSchema = z.object({
   type: z.literal("schedule/pause"),
   requestId: z.string(),
@@ -145,6 +153,8 @@ export const ScheduleListResponseSchema = z.object({
     requestId: z.string(),
     schedules: z.array(ScheduleSummarySchema),
     error: z.string().nullable(),
+    /** Set when active schedules exist but the scheduler has not run since this time. */
+    schedulerStalledSince: z.string().nullable().optional(),
   }),
 });
 
@@ -162,6 +172,15 @@ export const ScheduleLogsResponseSchema = z.object({
   payload: z.object({
     requestId: z.string(),
     runs: z.array(ScheduleRunSchema),
+    error: z.string().nullable(),
+  }),
+});
+
+export const ScheduleResendNoticeResponseSchema = z.object({
+  type: z.literal("schedule/resend_notice/response"),
+  payload: z.object({
+    requestId: z.string(),
+    run: ScheduleRunSchema.nullable(),
     error: z.string().nullable(),
   }),
 });

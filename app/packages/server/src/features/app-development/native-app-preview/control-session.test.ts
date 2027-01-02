@@ -205,6 +205,29 @@ test("another transport cannot stop or replace an existing independent tab", asy
   await h.delivery.detach(socket);
   expect(resource.dispose).toHaveBeenCalledOnce();
 });
+test("a tab asked for again while its old connection is torn down waits, then opens", async () => {
+  let finish!: () => void;
+  const disposing = new Promise<void>((resolve) => (finish = resolve));
+  const open = vi.fn(async () => ({
+    request: vi.fn(async () => ({ ok: true as const })),
+    dispose: vi.fn(() => disposing),
+  }));
+  const h = harness({ factory: { open } });
+  const input = { ...request("workspace-a"), previewId: "phone" };
+  await h.dispatch(input);
+  const reloaded = {};
+  h.delivery.attach(reloaded, true);
+  const gone = h.delivery.detach(socket);
+  const again = h.delivery.request(reloaded, input, async () => {
+    await h.session.dispatch(input);
+  });
+  await new Promise((resolve) => setImmediate(resolve));
+  expect(open).toHaveBeenCalledOnce();
+  finish();
+  await Promise.all([gone, again]);
+  expect(open).toHaveBeenCalledTimes(2);
+});
+
 const request = (workspaceId: string, requestId = workspaceId): NativePreviewControlRequest => ({
   type: "native.preview.control.request",
   requestId,

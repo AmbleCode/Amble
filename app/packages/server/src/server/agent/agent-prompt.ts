@@ -34,7 +34,11 @@ import type {
   AgentPromptSubmissionOptions,
   ManagedAgent,
 } from "./agent-manager.js";
-import type { ActiveTurnBehavior, AgentAttachment } from "@getpaseo/protocol/messages";
+import type {
+  ActiveTurnBehavior,
+  AgentAttachment,
+  AgentMessageDisposition,
+} from "@getpaseo/protocol/messages";
 import { ForegroundPromptStart } from "./agent-run-state.js";
 import type { AgentStorage } from "./agent-storage.js";
 import { ensureAgentLoaded } from "./agent-loading.js";
@@ -61,7 +65,15 @@ export type AgentRunController = Pick<
   steerAgentRun?: AgentManager["steerAgentRun"];
 };
 
-export class AgentTurnBusyError extends Error {}
+export class AgentTurnBusyError extends Error {
+  constructor(
+    message: string,
+    /** Why a steer could not join the turn, for the log. Never message text. */
+    readonly reason?: string,
+  ) {
+    super(message);
+  }
+}
 
 /** The turn a steer targeted ended or changed before the provider took the steer. */
 export class AgentTurnChangedError extends Error {}
@@ -71,6 +83,13 @@ export class AgentModeUnavailableError extends Error {}
 
 /** The provider took a queued prompt and then refused to start a turn with it. */
 export class AgentTurnStartRejectedError extends Error {}
+
+/** The wait for a turn start ran out. The provider may still start it. */
+export class AgentTurnStartTimeoutError extends Error {
+  override name = "AbortError";
+  /** Set for a queued prompt, so delivery can settle the batch when the provider answers. */
+  started?: Promise<void>;
+}
 
 export interface StartAgentRunOptions {
   idleOnly?: boolean;
@@ -111,7 +130,7 @@ function toSubmissionOptions(
   };
 }
 
-export type PromptDispatchDisposition = "out_of_band" | "steered" | "turn_started";
+export type PromptDispatchDisposition = AgentMessageDisposition;
 
 /** A dispatched prompt. A started turn carries its sender's start outcome. */
 export type PromptDispatchResult =
@@ -173,7 +192,7 @@ async function steerOrReplaceActiveRun(
     return { disposition: "steered" };
   }
   if (result.status === "busy") {
-    throw new AgentTurnBusyError(`Agent ${agentId} is running`);
+    throw new AgentTurnBusyError(`Agent ${agentId} is running`, result.reason);
   }
   if (result.status === "replaced") {
     return { disposition: "turn_started", iterator: result.iterator };
@@ -501,7 +520,7 @@ export async function waitForAgentRunStartWithTimeout(
   const startTimeout = setTimeout(
     () =>
       startAbort.abort(
-        new Error(
+        new AgentTurnStartTimeoutError(
           `${provider} run did not start within ${AGENT_RUN_START_TIMEOUT_MS / 1000} seconds (phase: run start)`,
         ),
       ),
@@ -511,7 +530,12 @@ export async function waitForAgentRunStartWithTimeout(
   const abortSignal = signal ? AbortSignal.any([startAbort.signal, signal]) : startAbort.signal;
   let onAbort: (() => void) | null = null;
   const aborted = new Promise<never>((_, reject) => {
-    onAbort = () => reject(createStartAbortError(abortSignal.reason));
+    onAbort = () =>
+      reject(
+        startAbort.signal.aborted
+          ? startAbort.signal.reason
+          : createStartAbortError(abortSignal.reason),
+      );
     if (abortSignal.aborted) onAbort();
     else abortSignal.addEventListener("abort", onAbort, { once: true });
   });
@@ -535,6 +559,7 @@ export async function waitForQueuedRunStart(
   try {
     await waitForAgentRunStartWithTimeout(agentManager, agentId, started);
   } catch (error) {
+    if (error instanceof AgentTurnStartTimeoutError) error.started = started;
     if (!(error instanceof Error) || error.name === "AbortError") throw error;
     throw new AgentTurnStartRejectedError(error.message, { cause: error });
   }
@@ -547,16 +572,23 @@ function createStartAbortError(reason: unknown): Error {
   return Object.assign(new Error(message), { name: "AbortError" });
 }
 
+export async function resolveLocalSenderTitle(
+  agentId: string,
+  manager: Pick<AgentManager, "getAgent">,
+  storage: Pick<AgentStorage, "get">,
+): Promise<string | undefined> {
+  return (
+    resolveAgentTitle(await storage.get(agentId), manager.getAgent(agentId))?.trim() || undefined
+  );
+}
+
 async function resolvePromptSource(
   source: AgentPromptSource | undefined,
   manager: Pick<AgentManager, "getAgent">,
   storage: Pick<AgentStorage, "get">,
 ): Promise<AgentPromptSource | undefined> {
   if (!source || source.kind === "change-request-update" || source.title) return source;
-  const title = resolveAgentTitle(
-    await storage.get(source.agentId),
-    manager.getAgent(source.agentId),
-  )?.trim();
+  const title = await resolveLocalSenderTitle(source.agentId, manager, storage);
   return title ? { ...source, title } : source;
 }
 
@@ -763,13 +795,7 @@ export async function sendPreparedPromptToAgent(
   if (params.sessionMode) {
     // Fails closed: a prompt that changes the mode must say who is asking.
     if (!params.modeActor) throw new AgentModeEscalationError(params.sessionMode);
-    try {
-      await params.agentManager.setAgentMode(params.agentId, params.sessionMode, params.modeActor);
-    } catch (error) {
-      // The provider refused the mode. If the session does not list it, no retry can succeed.
-      params.agentManager.assertModeAvailable(params.agentId, params.sessionMode);
-      throw error;
-    }
+    await params.agentManager.setAgentMode(params.agentId, params.sessionMode, params.modeActor);
   }
 
   await params.beforeDispatch?.();

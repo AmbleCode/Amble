@@ -105,19 +105,22 @@ test("stays hidden while the account service does not offer teams", async () => 
   expect(container.textContent).toBe("");
 });
 
-test("an owner can manage people and is told membership grants no access", async () => {
+test("an owner can manage people, with no explanation row while nothing is wrong", async () => {
   await render(async () => reply("owner"));
-  expect(container.textContent).toContain("gives nobody access to a computer");
+  expect(container.textContent).not.toContain("About teams");
   expect(container.textContent).toContain("2 of 3 seats used");
+  expect(container.textContent).toContain(
+    "One of your Business seats, 2 of 3 used. They pay nothing.",
+  );
   expect(container.textContent).toContain("Owner|Admin|Member|Remove from team…");
-  expect(button("Make invite code")).toBeDefined();
+  expect(button("Make invite link")).toBeDefined();
   expect(button("Delete team")).toBeDefined();
 });
 
 test("a member gets no management controls", async () => {
   await render(async () => reply("member"));
   expect(container.textContent).not.toContain("Remove from team");
-  expect(button("Make invite code")).toBeUndefined();
+  expect(button("Make invite link")).toBeUndefined();
   expect(button("Delete team")).toBeUndefined();
   expect(button("Leave")).toBeDefined();
 });

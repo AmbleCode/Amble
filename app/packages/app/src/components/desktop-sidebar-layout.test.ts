@@ -12,6 +12,9 @@ import {
   resolveDesktopSidebarInsetTop,
   resolveSidebarActivity,
   resolveDesktopSidebarWidth,
+  resolveSidebarRailSnap,
+  SIDEBAR_RAIL_RESTORE_WIDTH,
+  SIDEBAR_RAIL_SNAP_WIDTH,
 } from "@/components/desktop-sidebar-layout";
 
 describe("desktop sidebar layout", () => {
@@ -109,4 +112,24 @@ it("gives the overlay sidebar the window's top inset, which a wide layout surfac
   expect(
     resolveDesktopSidebarInsetTop({ overlay: false, safeAreaTop: 0, windowSafeAreaTop: 32 }),
   ).toBe(0);
+});
+
+describe("resolveSidebarRailSnap", () => {
+  const snap = (requestedWidth: number, snapped = false) =>
+    resolveSidebarRailSnap({ requestedWidth, snapped });
+
+  it("keeps the narrowest full sidebar and a little past it", () => {
+    expect(snap(200)).toBe(false);
+    expect(snap(SIDEBAR_RAIL_SNAP_WIDTH)).toBe(false);
+  });
+
+  it("folds into the rail below the snap width", () => {
+    expect(snap(SIDEBAR_RAIL_SNAP_WIDTH - 1)).toBe(true);
+  });
+
+  it("holds the rail until the drag is clearly wider again", () => {
+    expect(snap(SIDEBAR_RAIL_SNAP_WIDTH + 1, true)).toBe(true);
+    expect(snap(SIDEBAR_RAIL_RESTORE_WIDTH - 1, true)).toBe(true);
+    expect(snap(SIDEBAR_RAIL_RESTORE_WIDTH, true)).toBe(false);
+  });
 });

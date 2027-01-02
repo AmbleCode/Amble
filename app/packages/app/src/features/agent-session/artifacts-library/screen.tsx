@@ -28,6 +28,7 @@ import {
 import { isPublishedArtifact, type LibraryArtifact, type LibraryItem } from "./model";
 import { LibraryArtifactPreview } from "./preview";
 import { createPublishedCatalog, type PublishedHost } from "./published";
+import { KeptSection } from "./kept-section";
 import { PublishedArtifactPreview } from "./published-preview";
 import { useArtifactPreferences } from "./preferences";
 import {
@@ -152,6 +153,7 @@ function CatalogScreen({
     publishedCatalog.updateHosts(publishedHosts);
   }, [publishedCatalog, publishedHosts]);
   useEffect(() => () => publishedCatalog.dispose(), [publishedCatalog]);
+  const keptSection = useMemo(() => <KeptSection hosts={publishedHosts} />, [publishedHosts]);
   const openConversation = useCallback(
     (entry: LibraryArtifact) => {
       clearAgentAttentionOnSelect(entry.serverId, entry.agentId);
@@ -175,6 +177,7 @@ function CatalogScreen({
     <View style={styles.container}>
       <MenuHeader title={t("artifactsLibrary.title")} />
       <ArtifactsLibrary
+        keptFiles={keptSection}
         snapshot={snapshot}
         onRefresh={refresh}
         onFindMore={findMore}

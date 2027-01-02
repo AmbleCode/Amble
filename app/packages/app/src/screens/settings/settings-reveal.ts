@@ -64,17 +64,25 @@ function normalizeLegacyReveal(request: SettingsRevealRequest): SettingsRevealRe
   ) {
     return { ...request, section: "mcp" };
   }
-  // Permission rows moved from Tools & prompts and Daemon to their own tab.
+  // Access from other computers is on Devices; it was on Tools & prompts, then Permissions.
+  if (request.kind === "host-section" && isMovedAccessRow(request)) {
+    return { ...request, section: "devices" };
+  }
+  // Permission rows moved from Daemon to their own tab.
   if (request.kind === "host-section" && isMovedPermissionRow(request)) {
     return { ...request, section: "permissions" };
   }
   return request;
 }
 
+function isMovedAccessRow({ section, anchor }: SettingsRevealRequest): boolean {
+  return (
+    (section === "tools" || section === "amble-tools" || section === "permissions") &&
+    (anchor?.startsWith("host-remote-access-") ?? false)
+  );
+}
+
 function isMovedPermissionRow({ section, anchor }: SettingsRevealRequest): boolean {
-  if (section === "tools" || section === "amble-tools") {
-    return anchor?.startsWith("host-remote-access-") ?? false;
-  }
   return (
     (section === "daemon" || section === "host") &&
     (anchor === "host-wake-setup-toggle" || anchor === "host-options-settings")

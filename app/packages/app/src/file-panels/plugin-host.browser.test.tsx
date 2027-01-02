@@ -25,6 +25,7 @@ import type { InstalledPlugin } from "@/plugins/types";
 import { workspaceRef } from "@/workspace/ref";
 import type { PluginFilePanel } from "./panels";
 import { PluginFilePanelHost } from "./plugin-host";
+import { emptyPluginContributions } from "@/plugins/empty-contributions";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 beforeEach(() => vi.stubGlobal("React", React));
@@ -97,6 +98,7 @@ function createPluginFilePanel(
     Component,
   };
   const plugin: InstalledPlugin = {
+    ...emptyPluginContributions(),
     id: "test-plugin",
     serverId: SERVER_ID,
     clientBundle: "",
@@ -110,28 +112,7 @@ function createPluginFilePanel(
       throw new Error("Subscriptions are not used here");
     },
     cleanup: noop,
-    settingsScreens: [],
-    surfaces: [],
-    sidebarViews: [],
-    sidebarItems: { header: [], footer: [] },
-    legacySidebarItems: [],
-    workspaceRowBadgeItems: [],
     filePanels: [contribution],
-    composerItems: [],
-    composerPillItems: [],
-    newWorkspaceItems: [],
-    workspacePanels: [],
-    actions: [],
-    keybindings: [],
-    commandCenterItems: [],
-    clientSlashCommands: [],
-    attachmentSources: [],
-    themes: [],
-    chatFooterItems: [],
-    timelineTransformers: [],
-    timelineRenderers: [],
-    notificationOpenHandlers: [],
-    changesMenuItems: [],
   };
   return {
     id: "plugin:test-plugin/notes",

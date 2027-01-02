@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import { PASEO_BROWSER_PROFILE_PARTITION } from "../../browser-partition.js";
 import { BROWSER_PROFILE_COLORS, type BrowserProfileColor } from "../../browser-profile.js";
 import {
+  BrowserProfilesError,
   profileError,
   type BrowserIdentity,
   type CookieImportReview,
@@ -62,6 +63,10 @@ export interface BrowserProfilesDependencies {
    * prefix). Lets a profile that saved its logins under the pre-rename partition keep them.
    */
   partitionDirectoryExists?(name: string): boolean;
+  /** The partitions a profile has for tabs routed through other computers. */
+  routedPartitions?(id: string): Promise<string[]>;
+  /** Stops routing a removed profile through other computers. */
+  releaseRouted?(id: string): void;
   now?: () => number;
   newId?: () => string;
 }
@@ -466,7 +471,11 @@ export class BrowserProfilesManager {
       this.requireInactive(profile);
       this.blocked.add(id);
       try {
-        await this.clearSession(profile.partition, assertCurrent);
+        const routed = (await this.deps.routedPartitions?.(id)) ?? [];
+        assertCurrent();
+        for (const partition of routed) this.requireInactive({ ...profile, partition });
+        for (const partition of [profile.partition, ...routed])
+          await this.clearSession(partition, assertCurrent);
         for (const [token, value] of this.reviews)
           if (value.review.profileId === id) this.reviews.delete(token);
       } catch {
@@ -491,13 +500,20 @@ export class BrowserProfilesManager {
       this.requireInactive(profile);
       this.blocked.add(id);
       try {
-        await this.clearSession(profile.partition, assertCurrent);
+        const routed = (await this.deps.routedPartitions?.(id)) ?? [];
+        assertCurrent();
+        for (const partition of routed) this.requireInactive({ ...profile, partition });
+        this.deps.releaseRouted?.(id);
+        for (const partition of [profile.partition, ...routed])
+          await this.clearSession(partition, assertCurrent);
         const next = new Map(this.profiles);
         next.delete(id);
         await this.save(next, assertCurrent);
         for (const [token, value] of this.reviews)
           if (value.review.profileId === id) this.reviews.delete(token);
-      } catch {
+      } catch (error) {
+        if (error instanceof BrowserProfilesError && error.code === "BROWSER_PROFILE_IN_USE")
+          throw error;
         return profileError(
           "BROWSER_PROFILE_DELETE_FAILED",
           "Profile removal did not finish. Some site data may have been cleared; retry removal.",

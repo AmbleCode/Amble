@@ -74,6 +74,11 @@
       "source": "./src/sdk-names.ts",
       "default": "./dist/sdk-names.js"
     },
+    "./internal/session-search": {
+      "types": "./dist/server/session-search.d.ts",
+      "source": "./src/server/session-search.ts",
+      "default": "./dist/server/session-search.js"
+    },
     "./internal/lifecycle": {
       "types": "./dist/server/lifecycle.d.ts",
       "source": "./src/server/lifecycle.ts",
@@ -104,7 +109,7 @@
   },
   "dependencies": {
     "@agentclientprotocol/sdk": "1.4.0",
-    "i18next": "26.3.0",
+    "i18next": "26.3.4",
     "use-sync-external-store": "1.6.0"
   },
   "devDependencies": {

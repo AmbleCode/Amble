@@ -174,6 +174,25 @@ export const ru: Readonly<Record<Source, string>> = {
   "Turn on Active to run it.": "Включите «Активна», чтобы запустить.",
   "Run history": "История запусков",
   "No runs yet.": "Запусков пока нет.",
+  "Not in chat": "Нет в чате",
+  "Send to chat": "Отправить в чат",
+  "The notice did not reach the chat.": "Уведомление не дошло до чата.",
+  Notified: "Уведомление отправлено",
+  "Not notified": "Без уведомления",
+  "Notification failed": "Не удалось уведомить",
+  "May not have notified": "Уведомление могло не дойти",
+  "Notifying…": "Отправка уведомления…",
+  "Notifications off": "Уведомления отключены",
+  "No paired device": "Нет сопряжённого устройства",
+  "Nothing to report": "Не о чем сообщать",
+  "Chat on screen": "Чат открыт на экране",
+  "Device settings": "Настройки устройства",
+  "Host unreachable": "Хост недоступен",
+  "Timed out": "Время ожидания истекло",
+  "Too many notifications waiting": "Слишком много уведомлений в очереди",
+  "Host stopped": "Хост остановлен",
+  "Push service refused": "Служба push отклонила",
+  "Could not send": "Не удалось отправить",
   "Delete routine": "Удалить рутину",
   "Delete this routine?": "Удалить эту рутину?",
   "It stops running and its history is removed.":
@@ -576,8 +595,6 @@ export const ru: Readonly<Record<Source, string>> = {
   "Nothing needs you right now": "Сейчас вас никто не ждёт",
   "Could not change {{name}}'s schedule. Nothing changed.":
     "Не удалось изменить расписание {{name}}. Ничего не изменено.",
-  "Your bots will appear here.": "Здесь появятся ваши боты.",
-  "Create a bot to start.": "Создайте бота, чтобы начать.",
   "Draft: {{text}}": "Черновик: {{text}}",
   "Start a conversation": "Начать разговор",
   "Open bot: {{name}}. {{status}}": "Открыть бота: {{name}}. {{status}}",
@@ -706,4 +723,85 @@ export const ru: Readonly<Record<Source, string>> = {
     "Не удалось создать группу. Ничего не изменено. DOTS_GROUP_UNSAVED",
   "Start a group with {{first}} and {{second}}?": "Создать группу из {{first}} и {{second}}?",
   "Start group": "Создать группу",
+  "Your presets": "Ваши заготовки",
+  "Delete preset {{name}}": "Удалить заготовку {{name}}",
+  "General Assistant": "Универсальный помощник",
+  "Inbox Triage": "Разбор почты",
+  "Community Monitor": "Наблюдение за сообществом",
+  Operations: "Операции",
+  "Answers questions, drafts text and takes on what you hand it.":
+    "Отвечает на вопросы, составляет тексты и берётся за то, что вы поручите.",
+  "Sorts your mail, flags what needs you and drafts replies for you to check.":
+    "Сортирует почту, отмечает то, что требует вас, и готовит ответы на проверку.",
+  "Reads your community channels and reports what matters.":
+    "Читает каналы вашего сообщества и сообщает о важном.",
+  "Keeps calendars, tasks and follow-ups moving before things slip.":
+    "Следит за календарями, задачами и напоминаниями, пока ничего не упущено.",
+  "Nothing to start. Give it files or apps as the work needs them.":
+    "Для начала ничего не нужно. Давайте файлы или приложения по мере необходимости.",
+  "Give it your mail.": "Дайте ему вашу почту.",
+  "Give it the channels or forums to watch.": "Укажите каналы или форумы для наблюдения.",
+  "Give it your calendar and task list.": "Дайте ему календарь и список задач.",
+  "Draft a reply to this message.": "Составь ответ на это сообщение.",
+  "Help me think this through.": "Помоги всё это обдумать.",
+  "What needs a reply today?": "На что нужно ответить сегодня?",
+  "Summarize my unread mail.": "Кратко изложи непрочитанные письма.",
+  "What did I miss since yesterday?": "Что я пропустил со вчерашнего дня?",
+  "Which questions are still unanswered?": "Какие вопросы всё ещё без ответа?",
+  "What is overdue?": "Что просрочено?",
+  "What do I owe people this week?": "Что я должен людям на этой неделе?",
+  "Meeting Recap": "Итоги встречи",
+  "Turns meeting notes into what was agreed, who owns each task and what is still open.":
+    "Превращает заметки со встречи в список договорённостей, ответственных и открытых вопросов.",
+  "Give it the notes or transcript, or the page or thread that holds them.":
+    "Дайте заметки или расшифровку, либо страницу или ветку, где они есть.",
+  "Recap this meeting.": "Подведи итоги этой встречи.",
+  "What did we agree, and who owns it?": "О чём мы договорились и кто за это отвечает?",
+  "Design Critic": "Разбор дизайна",
+  "Finds where people might get stuck on a screen and checks whether the next design fixes it.":
+    "Находит, где люди могут застрять на экране, и проверяет, исправил ли это следующий вариант.",
+  "Give it a screenshot, a design file or a description, and what people should be able to do.":
+    "Дайте снимок экрана, файл дизайна или описание и скажите, что люди должны суметь сделать.",
+  "Where would someone get stuck on this screen?": "Где человек застрянет на этом экране?",
+  "Did this version fix the problems?": "Эта версия исправила проблемы?",
+  "Product QA": "Проверка продукта",
+  "Walks through a task on your test site and shows where it breaks, with steps to repeat it.":
+    "Проходит задачу на тестовом сайте и показывает, где она ломается, с шагами для повтора.",
+  "Give it a test site link and a browser. Use a test account, never a real one.":
+    "Дайте ссылку на тестовый сайт и браузер. Используйте тестовую учётную запись, не настоящую.",
+  "Try signing up on the test site and tell me what breaks.":
+    "Попробуй зарегистрироваться на тестовом сайте и скажи, что ломается.",
+  "Run the saved checkout again and compare.": "Повтори сохранённую оплату и сравни.",
+  "Pull Request Watch": "Контроль pull request",
+  "Finds the pull requests that need you and explains why a check failed.":
+    "Находит pull request, где нужны вы, и объясняет, почему не прошла проверка.",
+  "Give it a repository: connect GitHub, or point it at the folder or a link.":
+    "Укажите репозиторий: подключите GitHub либо дайте папку или ссылку.",
+  "Which pull requests need me today?": "Каким pull request я нужен сегодня?",
+  "Why did the check fail on this one?": "Почему здесь не прошла проверка?",
+  "Daily Newspaper": "Ежедневная газета",
+  "A short, sourced edition of the news you care about.":
+    "Короткий выпуск интересных вам новостей с источниками.",
+  "Tell it your topics. Web access helps.": "Назовите свои темы. Доступ к интернету пригодится.",
+  "Make today's edition.": "Сделай сегодняшний выпуск.",
+  "More local news, please.": "Побольше местных новостей, пожалуйста.",
+  "Decision Coach": "Помощник в решениях",
+  "Helps you weigh a choice and try a small experiment before you commit.":
+    "Помогает взвесить выбор и провести небольшой эксперимент до окончательного решения.",
+  "Tell it the choice you face.": "Расскажите, какой выбор перед вами.",
+  "Help me decide between these two options.": "Помоги выбрать между этими двумя вариантами.",
+  "What could I try before committing?": "Что можно попробовать, прежде чем решиться?",
+  "Study Coach": "Репетитор",
+  "Teaches one idea at a time, with practice at your pace.":
+    "Объясняет по одной идее за раз и даёт практику в вашем темпе.",
+  "Tell it what you want to learn.": "Скажите, что хотите изучить.",
+  "Quiz me on this topic.": "Проверь меня по этой теме.",
+  "Show me an example first.": "Сначала покажи пример.",
+  "Refund Tracker": "Учёт возвратов",
+  "Tracks returns and refunds, their deadlines and the next follow-up.":
+    "Следит за возвратами товаров и денег, сроками и следующим напоминанием.",
+  "Tell it about the purchase. Cover payment details and addresses on anything you share.":
+    "Расскажите о покупке. Закройте платёжные данные и адреса в том, что отправляете.",
+  "Where does my return stand?": "Что с моим возвратом?",
+  "Draft a follow-up about my refund.": "Составь напоминание о возврате денег.",
 };

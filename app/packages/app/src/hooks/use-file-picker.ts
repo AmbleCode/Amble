@@ -5,12 +5,13 @@ import * as DocumentPicker from "expo-document-picker";
 import { getDesktopHost, isElectronRuntime } from "@/desktop/host";
 import { isWeb } from "@/constants/platform";
 import { getMimeTypeFromPath } from "@/attachments/file-types";
+import { getFileNameFromPath } from "@/attachments/utils";
 import { selectedBlob, selectedDesktopFile, type SelectedFile } from "@/attachments/selected-file";
 import { selectedNativeFile } from "@/attachments/native/selected-file";
 import { FILE_UPLOAD_MAX_BYTES } from "@/attachments/upload-limit";
 import { i18n } from "@/i18n/i18next";
 
-async function pickFilesWithDesktopDialog(): Promise<SelectedFile[] | null> {
+export async function pickFilesWithDesktopDialog(): Promise<SelectedFile[] | null> {
   const dialog = getDesktopHost()?.dialog;
   const dialogOpen = dialog?.open;
   if (typeof dialogOpen !== "function") {
@@ -34,7 +35,8 @@ async function pickFilesWithDesktopDialog(): Promise<SelectedFile[] | null> {
   const result: SelectedFile[] = [];
 
   for (const filePath of paths) {
-    const fileName = filePath.split("/").pop() ?? filePath.split("\\").pop() ?? filePath;
+    // Windows paths use backslashes; the whole path must not travel on as the name.
+    const fileName = getFileNameFromPath(filePath) ?? filePath;
     const mimeType = getMimeTypeFromPath(filePath);
     result.push(selectedDesktopFile(filePath, fileName, mimeType));
   }

@@ -243,6 +243,9 @@ describe("AgentStorage", () => {
     expect(await storage.lastUserMessageAtByWorkspace(["one", "two"])).toEqual(
       new Map([["two", base.createdAt]]),
     );
+    expect(await storage.archivedAgentUpdates(["one", "two"])).toEqual([
+      { workspaceId: "two", provider: base.provider, updatedAt: base.updatedAt },
+    ]);
     await storage.flush();
     const reloaded = new AgentStorage(storagePath, createTestLogger());
     expect((await reloaded.listActive()).map((r) => r.id)).toEqual(["a"]);

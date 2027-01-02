@@ -17,6 +17,28 @@ const Secret = z
   .min(1)
   .max(8192)
   .regex(/^[^\s\p{Cc}]+$/u);
+/** A host name or address that never leaves this computer or a private network. */
+function isPrivateNetworkHost(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/^\[|\]$/gu, "");
+  if (host.includes(":")) return host === "::1" || /^(?:f[cd]|fe[89ab])[0-9a-f]{0,2}:/u.test(host);
+  const parts = /^(\d{1,3})\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/u.exec(host);
+  if (!parts) return !host.includes(".") || /\.(?:local|ts\.net)$/u.test(host);
+  const [first, second] = [Number(parts[1]), Number(parts[2])];
+  if (first === 10 || first === 127) return true;
+  if (first === 172) return second >= 16 && second <= 31;
+  if (first === 100) return second >= 64 && second <= 127;
+  return (first === 192 && second === 168) || (first === 169 && second === 254);
+}
+const BlueBubblesOrigin = z
+  .string()
+  .max(512)
+  .url()
+  .refine((value) => {
+    const url = new URL(value);
+    const secure =
+      url.protocol === "https:" || (url.protocol === "http:" && isPrivateNetworkHost(url.hostname));
+    return secure && !url.username && !url.password && !url.search && !url.hash;
+  });
 const HttpsOrigin = z
   .string()
   .max(512)
@@ -80,9 +102,12 @@ export const ChannelAgentPlatformSchema = z.enum([
   "rocketchat",
   "feishu",
   "dingtalk",
+  "wecom",
+  "qq",
   "irc",
   "nextcloud-talk",
   "synology-chat",
+  "imessage",
 ]);
 export type ChannelAgentPlatform = z.infer<typeof ChannelAgentPlatformSchema>;
 
@@ -236,6 +261,24 @@ export const ChannelAgentCredentialsSchema = z.discriminatedUnion("platform", [
     .strict(),
   z
     .object({
+      platform: z.literal("wecom"),
+      /** The smart bot's Bot ID. */
+      botId: Identifier,
+      /** The long-connection secret; write-only. */
+      secret: Secret,
+    })
+    .strict(),
+  z
+    .object({
+      platform: z.literal("qq"),
+      /** The QQ Open Platform bot's AppID. */
+      appId: Identifier,
+      /** Fetches the access token; write-only. */
+      appSecret: Secret,
+    })
+    .strict(),
+  z
+    .object({
       platform: z.literal("irc"),
       /** Public DNS name; TLS only (verified certificate), usually port 6697. */
       server: MailHost,
@@ -278,6 +321,13 @@ export const ChannelAgentCredentialsSchema = z.discriminatedUnion("platform", [
       token: Secret,
     })
     .strict(),
+  z.object({
+    platform: z.literal("imessage"),
+    /** The owner's BlueBubbles server: https, or http on this computer or a private network. */
+    serverUrl: BlueBubblesOrigin,
+    /** The BlueBubbles server password; write-only. */
+    password: Secret,
+  }),
 ]);
 
 /** Platforms that receive provider callbacks on the connection's public HTTPS path. */
@@ -311,7 +361,12 @@ export const CHANNEL_AGENT_DIRECT_ONLY_PLATFORMS: readonly ChannelAgentPlatform[
   "synology-chat",
 ];
 /** Platforms whose home channel is a person (the chat is the business number or the mailbox). */
-const HOME_IS_PERSON = new Set<ChannelAgentPlatform>(["whatsapp-cloud", "sms", "synology-chat"]);
+const HOME_IS_PERSON = new Set<ChannelAgentPlatform>([
+  "whatsapp-cloud",
+  "sms",
+  "synology-chat",
+  "imessage",
+]);
 
 /**
  * Narrows who may talk in one chat, or in one topic of that chat (Telegram only). A rule never
@@ -413,7 +468,10 @@ export const ChannelAgentConnectionConfigSchema = Config.superRefine((value, ctx
   for (const field of ["allowedUserIds", "allowedChannelIds"] as const) {
     // Under pairing nobody is admitted until the owner approves a code, so an empty list is safe.
     const optional =
-      field === "allowedChannelIds" && CHANNEL_AGENT_DIRECT_ONLY_PLATFORMS.includes(value.platform);
+      field === "allowedChannelIds" &&
+      // iMessage lists only group chats: a one-to-one chat is the person.
+      (CHANNEL_AGENT_DIRECT_ONLY_PLATFORMS.includes(value.platform) ||
+        value.platform === "imessage");
     if (value.enabled && value[field].length === 0 && value.dmPolicy !== "pairing" && !optional)
       issue(field, "Approve at least one explicit identifier.");
     if (new Set(value[field]).size !== value[field].length)

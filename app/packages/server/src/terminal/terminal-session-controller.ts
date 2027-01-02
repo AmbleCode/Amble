@@ -609,6 +609,7 @@ export class TerminalSessionController {
       }
 
       const session = await this.terminalManager.createTerminal({
+        id: msg.terminalId,
         cwd: msg.cwd,
         workspaceId,
         name: msg.name,

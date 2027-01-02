@@ -903,6 +903,27 @@ describe("workspace registry v2 file", () => {
     return JSON.parse(readFileSync(filePath, "utf8"));
   }
 
+  test("reads null optional and defaulted fields as absent or default", async () => {
+    const minimal = projectless("wks_null_optionals");
+    const nulls = {
+      parentWorkspaceId: null,
+      head: null,
+      worktreeManagerPluginId: null,
+      labels: null,
+      untrustedSource: null,
+      isPaseoOwnedWorktree: null,
+      metadata: null,
+      background: null,
+      origin: null,
+    };
+    writeFileSync(v2Path, JSON.stringify([{ ...minimal, ...nulls }], null, 2));
+
+    const registry = openRegistry();
+    await registry.initialize();
+
+    expect(await registry.listAll()).toEqual([minimal]);
+  });
+
   test("a fresh home starts empty and writes only the v2 file", async () => {
     const registry = openRegistry();
     expect(await registry.existsOnDisk()).toBe(false);

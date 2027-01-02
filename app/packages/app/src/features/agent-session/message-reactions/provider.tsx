@@ -1,4 +1,3 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import type { MessageReaction } from "@getpaseo/protocol/message-reactions";
 import { useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from "react";
@@ -23,6 +22,11 @@ export function useChatReactions(): ChatReactions | null {
   return useContext(ChatReactionsContext);
 }
 
+/**
+ * The tree has one shape whether or not the host has reactions. What the host supports arrives
+ * after a cached timeline is already drawn, and a wrapper appearing then would rebuild the whole
+ * list, closing what the reader had opened.
+ */
 export function ChatReactionsProvider({
   serverId,
   agentId,
@@ -38,31 +42,8 @@ export function ChatReactionsProvider({
   const supported = useSessionStore(
     (state) => state.sessions[serverId]?.serverInfo?.features?.messageReactions === true,
   );
-  if (!client || !supported) {
-    return <ChatReactionsContext.Provider value={null}>{children}</ChatReactionsContext.Provider>;
-  }
   // Not keyed by chat: a draft's timeline becomes its agent's in the same mounted view, and a key
   // here would rebuild the whole list. Everything below already reads by host and chat.
-  return (
-    <HostReactions client={client} serverId={serverId} agentId={agentId} readOnly={readOnly}>
-      {children}
-    </HostReactions>
-  );
-}
-
-function HostReactions({
-  client,
-  serverId,
-  agentId,
-  readOnly,
-  children,
-}: {
-  client: DaemonClient;
-  serverId: string;
-  agentId: string;
-  readOnly: boolean;
-  children: ReactNode;
-}) {
   const { t } = useTranslation();
   const toast = useOptionalToast();
   const connected = useHostRuntimeIsConnected(serverId);
@@ -74,18 +55,19 @@ function HostReactions({
     queryKey,
     dataShape: "value",
     queryFn: async () => {
+      if (!client) throw new Error("No host connection");
       const response = await client.getMessageReactions(agentId);
       if (response.error) throw new Error(response.error);
       return response.reactions;
     },
-    enabled: connected && visible,
+    enabled: Boolean(client) && supported && connected && visible,
     staleTimeMs: 0,
     gcTime: 0,
     retry: false,
   });
   useEffect(
     () =>
-      client.on("agent.reactions.changed", (message) => {
+      client?.on("agent.reactions.changed", (message) => {
         if (message.payload.agentId === agentId) {
           queryClient.setQueryData(queryKey, message.payload.reactions);
         }
@@ -94,6 +76,7 @@ function HostReactions({
   );
   const react = useCallback(
     async (messageId: string, emoji: string | null) => {
+      if (!client) return;
       await queryClient.cancelQueries({ queryKey });
       const before = queryClient.getQueryData<MessageReaction[]>(queryKey) ?? [];
       queryClient.setQueryData(
@@ -111,12 +94,16 @@ function HostReactions({
     },
     [client, agentId, queryClient, queryKey, toast, t],
   );
-  const value = useMemo<ChatReactions>(
-    () => ({
-      reactions: query.data ?? [],
-      react: readOnly ? null : (messageId, emoji) => void react(messageId, emoji),
-    }),
-    [query.data, readOnly, react],
+  const offered = Boolean(client) && supported;
+  const value = useMemo<ChatReactions | null>(
+    () =>
+      offered
+        ? {
+            reactions: query.data ?? [],
+            react: readOnly ? null : (messageId, emoji) => void react(messageId, emoji),
+          }
+        : null,
+    [offered, query.data, readOnly, react],
   );
   return <ChatReactionsContext.Provider value={value}>{children}</ChatReactionsContext.Provider>;
 }

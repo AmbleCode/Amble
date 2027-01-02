@@ -1,9 +1,7 @@
-import { useCallback, useMemo, useRef, useState } from "react";
-import * as Clipboard from "expo-clipboard";
+import { useCallback, useMemo, useState } from "react";
 import type {
   Organization,
   OrganizationCommand,
-  OrganizationInviteRole,
   OrganizationRole,
 } from "@getpaseo/protocol/account-organizations";
 import {
@@ -18,12 +16,16 @@ import { areInAppSubscriptionsEnabled } from "@/features/account-billing/subscri
 import { confirmDialog } from "@/utils/confirm-dialog";
 import { ComputerSharing } from "./computer-sharing";
 import { TeamComputers } from "./team-computers";
+import { InviteCard, useRetryIds } from "./invite";
+import {
+  addTeamComputer,
+  clearTeamInvite,
+  readTeamInvite,
+  usePendingTeamInvite,
+} from "./invite-store";
 import { canManagePeople, ROLE_LABELS, rolesFor } from "./policy";
 import { exchangeOrganization } from "./transport";
 import { useTeam, type OrganizationExchange } from "./use-team";
-
-const NOTE =
-  "A team is a list of people. Joining one gives nobody access to a computer, project or chat.";
 
 type Run = (command: OrganizationCommand) => Promise<boolean>;
 
@@ -32,28 +34,6 @@ interface TeamProps {
   userId: string;
   busy: boolean;
   run: Run;
-}
-
-function newId(): string {
-  return globalThis.crypto.randomUUID();
-}
-
-/** Reuses the same ids while the same request is unconfirmed, so a retry cannot duplicate it. */
-function useRetryIds() {
-  const pending = useRef<{ key: string; first: string; second: string } | null>(null);
-  return useMemo(
-    () => ({
-      for(key: string) {
-        if (pending.current?.key !== key)
-          pending.current = { key, first: newId(), second: newId() };
-        return pending.current;
-      },
-      done() {
-        pending.current = null;
-      },
-    }),
-    [],
-  );
 }
 
 /** Signed-in account's teams. Renders nothing until the account service answers. */
@@ -75,7 +55,7 @@ export function TeamSection({
   return (
     <SettingsSection title="Team" testID="team-settings">
       <SettingsCard>
-        <SettingsRow label="About teams" hint={NOTE} error={error ?? undefined} />
+        {error ? <SettingsRow error={error} /> : null}
         {team && teamOptions.length > 1 ? (
           <SettingsSelect
             label="Showing"
@@ -86,7 +66,9 @@ export function TeamSection({
         ) : null}
         <SettingsAction label="Latest changes" actionLabel="Refresh" onPress={refresh} />
       </SettingsCard>
-      {team ? <TeamDetail team={team} userId={userId} busy={busy} run={run} /> : null}
+      {team ? (
+        <TeamDetail team={team} userId={userId} busy={busy} run={run} refresh={refresh} />
+      ) : null}
       <ComputerSharing
         key={`share-${team?.id ?? "none"}`}
         team={team}
@@ -100,7 +82,7 @@ export function TeamSection({
   );
 }
 
-function TeamDetail(props: TeamProps) {
+function TeamDetail(props: TeamProps & { refresh(): void }) {
   const { team } = props;
   return (
     <>
@@ -110,7 +92,7 @@ function TeamDetail(props: TeamProps) {
           <MemberRow key={member.userId} {...props} member={member} />
         ))}
       </SettingsCard>
-      {canManagePeople(team.role) ? <Invitations key={team.id} {...props} /> : null}
+      {canManagePeople(team.role) ? <InviteCard key={team.id} {...props} /> : null}
       <Danger key={`danger-${team.id}`} {...props} />
     </>
   );
@@ -212,112 +194,6 @@ function MemberRow({
   );
 }
 
-const INVITE_ROLES: { value: OrganizationInviteRole; label: string }[] = [
-  { value: "member", label: ROLE_LABELS.member },
-  { value: "admin", label: ROLE_LABELS.admin },
-];
-
-function Invitations({ team, busy, run }: TeamProps) {
-  const [email, setEmail] = useState("");
-  const [role, setRole] = useState<OrganizationInviteRole>("member");
-  const [code, setCode] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
-  const [form, setForm] = useState(0);
-  const ids = useRetryIds();
-  const chooseRole = useCallback((value: OrganizationInviteRole) => setRole(value), []);
-  const address = email.trim();
-  // A code anyone can use makes a member, never an admin.
-  const needsEmail = role === "admin" && !address;
-  const invite = useCallback(async () => {
-    const retry = ids.for(`${team.id}:${address}:${role}`);
-    setCode(null);
-    const sent = await run({
-      kind: "invite",
-      orgId: team.id,
-      revision: team.revision,
-      inviteId: retry.first,
-      code: retry.second,
-      role,
-      email: address || null,
-    });
-    if (!sent) return;
-    ids.done();
-    setCode(retry.second);
-    setCopied(false);
-    setEmail("");
-    setForm((value) => value + 1);
-  }, [address, ids, role, run, team.id, team.revision]);
-  const copy = useCallback(async () => {
-    if (!code) return;
-    await Clipboard.setStringAsync(code);
-    setCopied(true);
-  }, [code]);
-  return (
-    <SettingsCard testID="team-invitations">
-      <SettingsInput
-        key={form}
-        label="Their email"
-        hint="Only an account with this email can use the code. Leave empty to make a code for whoever uses it first."
-        initialValue=""
-        onChangeText={setEmail}
-        placeholder="name@example.com"
-        disabled={busy}
-      />
-      <SettingsSelect
-        label="Joins as"
-        value={role}
-        options={INVITE_ROLES}
-        onValueChange={chooseRole}
-      />
-      <SettingsAction
-        label="Invite someone"
-        hint={needsEmail ? "Inviting an admin needs their email." : "Codes work once, for 7 days."}
-        actionLabel="Make invite code"
-        onPress={invite}
-        disabled={busy || needsEmail}
-      />
-      {code ? (
-        <SettingsAction
-          label="Invite code"
-          hint={`${code}\nSend it to them now. It is not shown again.`}
-          actionLabel={copied ? "Copied" : "Copy code"}
-          onPress={copy}
-        />
-      ) : null}
-      {team.invites.map((pending) => (
-        <PendingInvite key={pending.id} team={team} busy={busy} run={run} invite={pending} />
-      ))}
-    </SettingsCard>
-  );
-}
-
-function PendingInvite({
-  team,
-  busy,
-  run,
-  invite,
-}: Omit<TeamProps, "userId"> & { invite: Organization["invites"][number] }) {
-  const cancel = useCallback(
-    () =>
-      void run({
-        kind: "cancelInvite",
-        orgId: team.id,
-        revision: team.revision,
-        inviteId: invite.id,
-      }),
-    [invite.id, run, team.id, team.revision],
-  );
-  return (
-    <SettingsAction
-      label={invite.email ?? "Open invite code"}
-      hint={`${ROLE_LABELS[invite.role]} · expires ${new Date(invite.expiresAt).toLocaleDateString()}`}
-      actionLabel="Cancel invite"
-      onPress={cancel}
-      disabled={busy}
-    />
-  );
-}
-
 function Danger({ team, busy, run }: TeamProps) {
   const [name, setName] = useState(team.name);
   const current = useMemo(
@@ -377,31 +253,52 @@ function Danger({ team, busy, run }: TeamProps) {
   );
 }
 
+/** Accepts an invite link, or an older bare code. Joining gives no access by itself. */
 function JoinTeam({ busy, run }: { busy: boolean; run: Run }) {
-  const [code, setCode] = useState("");
+  const pending = usePendingTeamInvite();
+  const [text, setText] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [form, setForm] = useState(0);
-  const ready = !!code.trim() && !!displayName.trim();
+  const invite = pending ?? readTeamInvite(text);
+  const ready = !!invite && !!displayName.trim();
   const join = useCallback(async () => {
+    if (!invite) return;
+    // The computer's address grants nothing, so it is kept even when they are already a member.
+    if (invite.computer) await addTeamComputer(invite.computer);
     const joined = await run({
       kind: "join",
-      code: code.trim().toLowerCase(),
+      code: invite.code,
       displayName: displayName.trim(),
     });
     if (!joined) return;
-    setCode("");
+    await clearTeamInvite();
+    setText("");
     setDisplayName("");
     setForm((value) => value + 1);
-  }, [code, displayName, run]);
+  }, [displayName, invite, run]);
+  const dismiss = useCallback(() => void clearTeamInvite(), []);
   return (
     <SettingsCard testID="team-join">
-      <SettingsInput
-        key={`code-${form}`}
-        label="Invite code"
-        initialValue=""
-        onChangeText={setCode}
-        disabled={busy}
-      />
+      {pending ? (
+        <SettingsAction
+          label={
+            pending.computer
+              ? `You are invited to ${pending.computer.label || "a shared computer"}`
+              : "You are invited to a team"
+          }
+          hint="Join, then its owner gives you access."
+          actionLabel="Dismiss"
+          onPress={dismiss}
+        />
+      ) : (
+        <SettingsInput
+          key={`code-${form}`}
+          label="Invite link"
+          initialValue=""
+          onChangeText={setText}
+          disabled={busy}
+        />
+      )}
       <SettingsInput
         key={`name-${form}`}
         label="Your name in the team"
@@ -411,6 +308,7 @@ function JoinTeam({ busy, run }: { busy: boolean; run: Run }) {
       />
       <SettingsAction
         label="Join a team"
+        error={!pending && text.trim() && !invite ? "That is not an invite link." : undefined}
         actionLabel="Join"
         onPress={join}
         disabled={busy || !ready}

@@ -19,15 +19,8 @@ function githubFeed(repo: string): UpdateFeed {
   });
 }
 
-/**
- * Checked in this order (ADR-0407). The source-available repository is first. `amble-releases` is the
- * only feed 0.2.3 and older read, so every release is published to both until the dated retirement.
- */
-export const AMBLE_UPDATE_FEEDS: readonly UpdateFeed[] = Object.freeze([
-  githubFeed("Amble"),
-  // COMPAT(amble-releases-feed): added in v0.2.4, may be removed from 2027-01-01 (ADR-0407).
-  githubFeed("amble-releases"),
-]);
+/** Amble 0.2.10 and later use the application repository (ADR-0407). */
+export const AMBLE_UPDATE_FEEDS: readonly UpdateFeed[] = Object.freeze([githubFeed("Amble")]);
 
 const FEED_KEYS = ["owner", "private", "provider", "releaseType", "repo"];
 
@@ -118,9 +111,7 @@ export function createOrderedUpdateFeeds<R extends FeedCheckResult>(deps: {
 }): OrderedUpdateFeeds<R> {
   const feeds = deps.feeds ?? AMBLE_UPDATE_FEEDS;
   if (feeds.length === 0 || !feeds.every(isAllowedUpdateFeed)) {
-    throw new Error(
-      "Amble updates accept only the AmbleCode/Amble and AmbleCode/amble-releases feeds.",
-    );
+    throw new Error("Amble updates accept only the AmbleCode/Amble feed.");
   }
   const guards = new WeakSet<SupportCheck>();
   let fallingThrough = false;

@@ -118,6 +118,8 @@ import {
 } from "@getpaseo/protocol/connection-offer";
 import { shouldUseDesktopDaemon } from "@/desktop/daemon/desktop-daemon";
 import { isWeb } from "@/constants/platform";
+import { isLocalPairingLink } from "@/features/pairing/invitation-link/local-link";
+import { parseOwnerLanInvitationLink } from "@/features/remote-routes/remote-access/owner-invitation";
 import {
   connectToDaemon,
   getConnectionAuthFailureReason,
@@ -130,6 +132,7 @@ import {
   HostConfirmations,
   isHostLinkCancelled,
   type HostConfirmationRequest,
+  type LinkSource,
 } from "./host-confirmation";
 import { useWorkspaceLayoutStore } from "@/stores/workspace-layout-store";
 import { useBrowserStore } from "@/desktop/browser/store";
@@ -163,6 +166,7 @@ import {
   archiveProviderSubagentsOptimistic,
   type ArchiveProviderSubagentsOptimisticResult,
 } from "@/subagents/provider-store";
+import { planTimelineTailFetch } from "@/timeline/timeline-sync-plan";
 import {
   useSessionStore,
   toDaemonServerInfo,
@@ -206,7 +210,7 @@ import {
   createTimelineReplica,
   createViewedTimelineOwner,
   type TimelineReplica,
-  type TimelineResponseApplyOptions,
+  type TimelineFetchOptions,
   type TimelineSettledOutcome,
   type ViewedTimelineOwner,
   type ViewedTimelineOwnerPorts,
@@ -771,7 +775,9 @@ function createDefaultDeps(): HostRuntimeControllerDeps {
               command !== "open_workflow" &&
               command !== "request_file_download" &&
               command !== "emulate_device" &&
-              command !== "probe_press",
+              command !== "probe_press" &&
+              command !== "sign_ins" &&
+              command !== "sign_out",
           ),
         },
       }
@@ -780,6 +786,7 @@ function createDefaultDeps(): HostRuntimeControllerDeps {
     [CLIENT_CAPS.pluginDictationAudio]: true,
     [CLIENT_CAPS.pluginTerminalAppearance]: true,
     [CLIENT_CAPS.pluginChords]: true,
+    [CLIENT_CAPS.pluginHostSidebar]: true,
     [CLIENT_CAPS.fileTransfer]: true,
     ...browserAutomationCapabilities,
     ...(supportsPeopleClient ? { [CLIENT_CAPS.teamsPeople]: true } : {}),
@@ -790,6 +797,8 @@ function createDefaultDeps(): HostRuntimeControllerDeps {
     [CLIENT_CAPS.workspaceArchiveWarnings]: true,
     // The app filters archivedAt in provider-store selectors and hydrates archived tabs from timeline.get.
     [CLIENT_CAPS.providerSubagentArchive]: true,
+    // Removing a provider copy says that its folder and conversations are deleted.
+    [CLIENT_CAPS.providerCopyRemoval]: true,
   };
 
   return {
@@ -1335,6 +1344,17 @@ export class HostRuntimeController {
     });
     this.probeCycleInFlight = cycle;
     return cycle;
+  }
+
+  /**
+   * For a daemon that has only just come up: a host with no client yet is probed now instead of on
+   * the next retry tick. A host that has a client is left to it, so a probe cannot move the host to
+   * another route while that client reconnects.
+   */
+  probeNowIfUnconnected(): Promise<void> {
+    if (this.activeClient) return Promise.resolve();
+    // Restarts probing: failures from before the daemon was up say nothing about it now.
+    return this.runProbeCycleNow({ clearRefusals: true });
   }
 
   private async runProbeCycle(): Promise<void> {
@@ -2435,7 +2455,7 @@ function connectionFromSavedOwnerOffer(offer: OwnerConnectionOffer): HostConnect
   };
 }
 // Modified by Amble: automatic local connection follows the isolated product default.
-import { DEFAULT_DAEMON_PORT } from "@getpaseo/protocol/daemon-endpoints";
+import { DEFAULT_DAEMON_PORT, relayRequiresPaidPlan } from "@getpaseo/protocol/daemon-endpoints";
 const LOCALHOST_FALLBACK_ENDPOINT = `localhost:${DEFAULT_DAEMON_PORT}`;
 const DEFAULT_LOCALHOST_BOOTSTRAP_TIMEOUT_MS = 2500;
 const DEFAULT_PASSWORD_SUBMIT_TIMEOUT_MS = 10_000;
@@ -3244,18 +3264,26 @@ export class HostRuntimeStore {
    * therefore driven only by the authenticated account directory
    * (`enrollAccountHost`), never by an untrusted offer.
    */
-  async upsertConnectionFromOffer(offer: ConnectionOffer, label?: string): Promise<HostProfile> {
+  async upsertConnectionFromOffer(
+    offer: ConnectionOffer,
+    label?: string,
+    source: LinkSource = "external",
+  ): Promise<HostProfile> {
     const ownerClient = getOwnerEnrollmentClient();
     if (!ownerClient) throw new Error("OWNER_CLIENT_UPDATE_REQUIRED");
     const invitation = ownerInvitationFromConnectionOffer(offer);
     await this.ensureRegistryLoaded();
-    if (!(await this.hostConfirmations.confirmLink(offer, this.hosts))) {
+    if (!(await this.hostConfirmations.confirmLink(offer, this.hosts, source))) {
       throw new Error("PAIRING_CANCELLED");
     }
     const profile = await this.enrollHost({
       invitation,
       label,
       enroll: () => ownerClient.enroll(invitation),
+    }).catch(async (error: unknown) => {
+      // The socket only reports that it closed; ask the relay whether the plan is the reason.
+      if (await relayRequiresPaidPlan(offer)) throw new Error("RELAY_PLAN_REQUIRED");
+      throw error;
     });
     // The owner offer carries no security mode, so a strict link's pin is applied here.
     if (offer.minimumSecurityMode === "protected") {
@@ -3293,7 +3321,15 @@ export class HostRuntimeStore {
     const previous = this.hosts.find((host) => host.serverId === serverId);
     try {
       await this.retireHostAuthority(serverId);
-      const enrolled = await input.enroll();
+      let enrolled: Awaited<ReturnType<HostEnrollmentInput["enroll"]>>;
+      try {
+        enrolled = await input.enroll();
+      } catch (error) {
+        // A refused or unanswered code issued nothing, so the saved credential is the one this
+        // computer already worked with. Keep the computer instead of forgetting it.
+        if (previous) await this.restoreRetiredHost(previous);
+        throw error;
+      }
       if (enrolled.serverId !== serverId || !equal(enrolled.offer, invitation.offer)) {
         throw new Error("OWNER_ENROLLMENT_HOST_MISMATCH");
       }
@@ -3464,6 +3500,12 @@ export class HostRuntimeStore {
     }
   }
 
+  private async restoreRetiredHost(previous: HostProfile): Promise<void> {
+    if (this.hosts.some((host) => host.serverId === previous.serverId)) return;
+    this.setHostsAndSync([...this.hosts, previous]);
+    await this.persistHosts();
+  }
+
   /** Stop every live controller and persisted authority for one host before re-enrollment. */
   private async retireHostAuthority(
     serverId: string,
@@ -3597,9 +3639,28 @@ export class HostRuntimeStore {
     offerUrlOrFragment: string,
     label?: string,
     _password?: string,
+    source: LinkSource = "external",
   ): Promise<HostProfile> {
+    if (isLocalPairingLink(offerUrlOrFragment))
+      return this.enrollFromLocalLink(offerUrlOrFragment, label);
     const parsed = parseOfferConnectionUrl(offerUrlOrFragment);
-    return this.upsertConnectionFromOffer(parsed.offer, label);
+    return this.upsertConnectionFromOffer(parsed.offer, label, source);
+  }
+
+  /** The local QR, from a scanner, the phone camera or a pasted link. */
+  private async enrollFromLocalLink(link: string, label?: string): Promise<HostProfile> {
+    const client = getOwnerEnrollmentClient();
+    if (!client) throw new Error("OWNER_NATIVE_CLIENT_REQUIRED");
+    const invitation = parseOwnerLanInvitationLink(link.trim());
+    const { serverId, daemonPublicKeyB64, endpoint } = invitation.offer;
+    await this.ensureRegistryLoaded();
+    const address = `${endpoint.address}:${endpoint.port}`;
+    const approved = await this.hostConfirmations.confirmLocalLink(
+      { serverId, daemonPublicKeyB64, address },
+      this.hosts,
+    );
+    if (!approved) throw new Error("PAIRING_CANCELLED");
+    return this.enrollHost({ invitation, label, enroll: () => client.enroll(invitation) });
   }
 
   getPendingHostConfirmation(): HostConfirmationRequest | null {
@@ -3617,19 +3678,25 @@ export class HostRuntimeStore {
   async probeAndUpsertConnectionFromOfferUrl(
     offerUrlOrFragment: string,
     _password?: string,
+    source: LinkSource = "external",
   ): Promise<{ profile: HostProfile; serverId: string; hostname: string | null }> {
     // Link admission remains owned by Amble enrollment. A raw upstream password
     // probe must not contact an untrusted relay or bypass device-bound authority.
-    const profile = await this.upsertConnectionFromOfferUrl(offerUrlOrFragment);
+    const profile = await this.upsertConnectionFromOfferUrl(
+      offerUrlOrFragment,
+      undefined,
+      undefined,
+      source,
+    );
     return { profile, serverId: profile.serverId, hostname: profile.hostname ?? null };
   }
 
   /** Pairing flow for a modal: each submit shows the host confirmation, then enrolls. */
-  beginLinkPairing(): LinkPairing {
+  beginLinkPairing(source: LinkSource = "typed"): LinkPairing {
     return {
       submit: async (link) => {
         try {
-          const result = await this.probeAndUpsertConnectionFromOfferUrl(link);
+          const result = await this.probeAndUpsertConnectionFromOfferUrl(link, undefined, source);
           return { status: "connected", ...result };
         } catch (error) {
           if (isHostLinkCancelled(error)) return { status: "cancelled" };
@@ -3647,7 +3714,7 @@ export class HostRuntimeStore {
       const profile = await this.upsertConnectionFromOfferUrl(url);
       return { status: "connected", serverId: profile.serverId };
     }
-    const pairing = this.beginLinkPairing();
+    const pairing = this.beginLinkPairing("external");
     try {
       const result = await pairing.submit(url);
       if (result.status === "cancelled") return result;
@@ -4543,6 +4610,10 @@ export class HostRuntimeStore {
     return this.directorySyncByServer.get(serverId)?.hasCurrentAgentSnapshot() ?? false;
   }
 
+  probeNowIfUnconnected(serverId: string): Promise<void> {
+    return this.controllers.get(serverId)?.probeNowIfUnconnected() ?? Promise.resolve();
+  }
+
   async refreshAgentDirectory(
     input: AgentDirectoryRefreshInput,
   ): Promise<RefreshAgentDirectoryResult> {
@@ -4623,7 +4694,7 @@ export class HostRuntimeStore {
     serverId: string,
     agentId: string,
     request: Parameters<DaemonClient["fetchAgentTimeline"]>[1],
-    options?: TimelineResponseApplyOptions,
+    options?: TimelineFetchOptions,
   ): Promise<{
     page: Awaited<ReturnType<DaemonClient["fetchAgentTimeline"]>>;
     outcome: TimelineSettledOutcome;
@@ -4637,7 +4708,7 @@ export class HostRuntimeStore {
     for (let attempt = 1; ; attempt += 1) {
       let page: Awaited<ReturnType<DaemonClient["fetchAgentTimeline"]>>;
       try {
-        page = await directory.fetchTimeline(agentId, request);
+        page = await directory.fetchTimeline(agentId, request, options);
       } catch (error) {
         // A live update for this chat landed while the page was in flight, so the page no longer
         // describes it. That is not a failure to load the chat: ask again for a current one.
@@ -4657,7 +4728,6 @@ export class HostRuntimeStore {
       if (!owner || useSessionStore.getState().sessions[serverId]?.viewedTimelineSync !== owner) {
         return { page, outcome: "discarded" };
       }
-      owner.flushStreamAgent(agentId);
       const outcome = owner.applyTimelineResponse(page, options);
       if (outcome !== "stale") return { page, outcome };
       if (attempt === MAX_STALE_TIMELINE_PAGE_ATTEMPTS) {
@@ -4673,6 +4743,18 @@ export class HostRuntimeStore {
   ): Promise<Awaited<ReturnType<DaemonClient["fetchAgentTimeline"]>>> {
     const { page } = await this.fetchAgentTimelinePage(serverId, agentId, request);
     return page;
+  }
+
+  /** Reads the latest rows again and shows them in place of everything the chat has loaded. */
+  async replaceAgentTimeline(serverId: string, agentId: string): Promise<void> {
+    const { outcome } = await this.fetchAgentTimelinePage(
+      serverId,
+      agentId,
+      planTimelineTailFetch(),
+      { fresh: true, replaceLoaded: true },
+    );
+    // A chat that is not held in memory takes no page, so its saved copy goes instead.
+    if (outcome === "discarded") this.replicaCache.deleteTimeline(serverId, agentId);
   }
 
   createViewedTimelineOwner(
@@ -4790,6 +4872,19 @@ export function useHostRuntimeClient(serverId: string): DaemonClient | null {
     (onStoreChange) => store.subscribe(serverId, onStoreChange),
     () => store.getSnapshot(serverId)?.client ?? null,
     () => store.getSnapshot(serverId)?.client ?? null,
+  );
+}
+
+/** The route in use, without the re-render every latency probe causes on the whole snapshot. */
+export function useHostRuntimeActiveConnection(
+  serverId: string,
+): HostRuntimeSnapshot["activeConnection"] {
+  const store = useHostRuntimeStore();
+  const read = () => store.getSnapshot(serverId)?.activeConnection ?? null;
+  return useSyncExternalStore(
+    (onStoreChange) => store.subscribe(serverId, onStoreChange),
+    read,
+    read,
   );
 }
 
@@ -5035,6 +5130,7 @@ export interface HostMutations {
     offerUrlOrFragment: string,
     label?: string,
     password?: string,
+    source?: LinkSource,
   ) => Promise<HostProfile>;
   probeAndUpsertConnectionFromOfferUrl: (
     offerUrlOrFragment: string,
@@ -5063,8 +5159,8 @@ export function useHostMutations(): HostMutations {
       probeAndUpsertRemoteSshConnection: (input) => store.probeAndUpsertRemoteSshConnection(input),
       upsertRelayConnection: (input) => store.upsertRelayConnection(input),
       upsertConnectionFromOffer: (offer, label) => store.upsertConnectionFromOffer(offer, label),
-      upsertConnectionFromOfferUrl: (url, label, password) =>
-        store.upsertConnectionFromOfferUrl(url, label, password),
+      upsertConnectionFromOfferUrl: (url, label, password, source) =>
+        store.upsertConnectionFromOfferUrl(url, label, password, source),
       probeAndUpsertConnectionFromOfferUrl: (url, password) =>
         store.probeAndUpsertConnectionFromOfferUrl(url, password),
       renameHost: (serverId, label) => store.renameHost(serverId, label),

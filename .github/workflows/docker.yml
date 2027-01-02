@@ -63,7 +63,9 @@ jobs:
           trap 'docker logs amble' EXIT
           curl --fail --silent --show-error --retry 60 --retry-delay 5 --retry-all-errors \
             http://127.0.0.1:6767/api/health
-          curl --fail --silent http://127.0.0.1:6767/ | grep -qi '<html'
+          # Save the page first: grep -q quits early, which fails curl under pipefail.
+          page="$(curl --fail --silent --show-error http://127.0.0.1:6767/)"
+          grep -qi '<html' <<<"$page"
           test "$(curl --silent -o /dev/null -w '%{http_code}' http://127.0.0.1:6767/api/status)" = 401
           docker exec --user paseo amble sh -c 'codex --version && opencode --version && claude --version'
 

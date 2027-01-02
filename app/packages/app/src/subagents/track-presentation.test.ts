@@ -7,6 +7,7 @@ import {
   buildSubagentRowPresentationData,
   countFinishedSubagents,
   resolveRowLabel,
+  subagentsNeedAnswer,
 } from "./track-presentation";
 
 function row(
@@ -14,6 +15,7 @@ function row(
 ): AmbleSubagentRow {
   return {
     kind: "paseo",
+    hasBusyDescendant: false,
     address: overrides.address ?? { serverId: "server-1", agentId: overrides.id },
     id: overrides.id,
     provider: overrides.provider ?? "codex",
@@ -27,6 +29,8 @@ function row(
         ? { phase: "open", turnId: null, startedAt: null, cancellationRequestId: null }
         : { phase: "idle", cancellationRequestId: null }),
     requiresAttention: overrides.requiresAttention ?? false,
+    pendingPermissionCount: overrides.pendingPermissionCount,
+    attentionReason: overrides.attentionReason,
     backgroundWork: overrides.backgroundWork,
     waitingOn: overrides.waitingOn,
     createdAt: overrides.createdAt ?? new Date("2026-04-20T00:00:00.000Z"),
@@ -65,6 +69,30 @@ describe("buildSubagentPillPresentation", () => {
       ],
       accessibilityLabel: "1 working, 2 waiting",
     });
+  });
+
+  it("says a child needs input instead of counting it as working", () => {
+    const rows = [
+      row({ id: "asks", status: "running", pendingPermissionCount: 1 }),
+      row({ id: "works", status: "running" }),
+    ];
+
+    expect(pill(rows)).toEqual({
+      segments: [
+        { bucket: "needs_input", text: "1 needs input", compactText: "1" },
+        { bucket: "running", text: "1 working", compactText: "1" },
+      ],
+      accessibilityLabel: "1 needs input, 1 working",
+    });
+    expect(subagentsNeedAnswer(rows)).toBe(true);
+    expect(subagentsNeedAnswer([row({ id: "works", status: "running" })])).toBe(false);
+  });
+
+  it("reads a permission attention reason as needing input", () => {
+    expect(
+      buildSubagentRowPresentationData(row({ id: "a", attentionReason: "permission" }))
+        .statusBucket,
+    ).toBe("needs_input");
   });
 
   it("counts every child in the state it reports", () => {

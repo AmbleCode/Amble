@@ -5,13 +5,17 @@ import { listenToDesktopEvent } from "@/desktop/electron/events";
 import { getDesktopHost } from "@/desktop/host";
 import { getClientPreviewBridge } from "@/features/mobile-viewer/client-preview";
 import { useStableEvent } from "@/hooks/use-stable-event";
+import { i18n } from "@/i18n/i18next";
 import { isHostLinkCancelled } from "@/runtime/host-confirmation";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { buildOpenProjectRoute } from "@/utils/host-routes";
+import { pairingErrorMessage } from "@/utils/pairing-error";
+import { showMessage } from "@/utils/show-message";
 import { dispatchInvitationUrl } from "./dispatch";
 import { relayLandingHref } from "./relay-link";
 
-const TEAM_FRAGMENT = "#teaminvite=";
+/** Invitations the person checks on the invitation page before anything happens. */
+const REVIEWED_FRAGMENTS = ["#teaminvite=", "#member="];
 
 function previewBridge() {
   try {
@@ -29,9 +33,9 @@ export function DesktopInvitationLinkListener() {
   const router = useRouter();
   const open = useStableEvent((url: string, isActive: () => boolean) => {
     // A team invitation is accepted on the invitation page, where the person can check it first.
-    const team = url.indexOf(TEAM_FRAGMENT);
-    if (team >= 0) {
-      router.replace(relayLandingHref(url.slice(team + 1)));
+    const reviewed = REVIEWED_FRAGMENTS.find((candidate) => url.includes(candidate));
+    if (reviewed) {
+      router.replace(relayLandingHref(url.slice(url.indexOf(reviewed) + 1)));
       return;
     }
     dispatchInvitationUrl({
@@ -44,7 +48,12 @@ export function DesktopInvitationLinkListener() {
         } catch (error) {
           // Declining the computer confirmation is an answer, not a failure.
           if (isHostLinkCancelled(error)) return null;
-          throw error;
+          // Opening a link must say why nothing happened.
+          showMessage(
+            i18n.t("pairing.link.alert.failedTitle"),
+            pairingErrorMessage(error, i18n.t("pairing.link.errors.unableToPair")),
+          );
+          return null;
         }
       },
       isActive,

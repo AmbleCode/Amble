@@ -12,13 +12,13 @@ import { parseOwnerLanInvitationLink } from "@/features/remote-routes/remote-acc
 export function readOwnerPairingInput(raw: string, expectedEndpoint: string | null = null) {
   const value = canonicalAmbleLinkScheme(raw.trim());
   if (value.length > 8192) throw new Error("OWNER_INVITATION_DENIED");
-  if (value.startsWith("lyre://owner-lan#invite=")) {
+  if (value.startsWith("amble://owner-lan#invite=")) {
     const invitation = parseOwnerLanInvitationLink(value);
     const endpoint = `${invitation.offer.endpoint.address}:${invitation.offer.endpoint.port}`;
     if (expectedEndpoint && endpoint !== expectedEndpoint) throw new Error("OWNER_IDENTITY_DENIED");
     return { kind: "invitation" as const, invitation, serverId: invitation.offer.serverId };
   }
-  if (value.startsWith("lyre://owner-lan#pin=") || value.startsWith("{")) {
+  if (value.startsWith("amble://owner-lan#pin=") || value.startsWith("{")) {
     const pin = parseOwnerLanPin(value);
     const endpoint = `${pin.endpoint.address}:${pin.endpoint.port}`;
     if (expectedEndpoint && endpoint !== expectedEndpoint) throw new Error("OWNER_IDENTITY_DENIED");

@@ -9,7 +9,7 @@ import type { PanelDescriptor } from "@/panels/panel-registry";
 import { useLeaveSheet } from "@/screens/workspace/sheet-pane";
 import { useSessionStore } from "@/stores/session-store";
 import type { SidebarStateBucket } from "@/utils/sidebar-agent-state";
-import { navigateToAgent } from "@/utils/navigate-to-agent";
+import { useOpenAgentLink } from "../opener";
 
 export interface ParentAgent {
   /** The parent's title, or null while it has none — callers fall back to a generic name. */
@@ -60,16 +60,17 @@ export function useParentAgent(
   const hosts = useHosts();
   const descriptor = useAgentDescriptor({ kind: "agent", agentId: parentAgentId }, { serverId });
   const leaveSheet = useLeaveSheet();
+  const openAgentLink = useOpenAgentLink();
   // Going back to the parent leaves the sheet the child is shown in. When the child was chosen
   // from the parent's list, closing the sheet already uncovers the parent; otherwise the parent
   // may live anywhere, even another workspace, and navigateToAgent opens it wherever it is.
   const open = useCallback(() => {
     if (leaveSheet({ kind: "agent", agentId: parentAgentId })) return;
-    navigateToAgent({ serverId, agentId: parentAgentId });
-  }, [leaveSheet, parentAgentId, serverId]);
+    openAgentLink({ serverId, agentId: parentAgentId });
+  }, [leaveSheet, openAgentLink, parentAgentId, serverId]);
   // A parent on another computer reads "<title> on <computer>", with no error when that computer
   // is offline: the title is simply the generic name until it is known.
-  const baseLabel = descriptor.label || null;
+  const baseLabel = descriptor.untitled ? null : descriptor.label || null;
   const label =
     serverId === childServerId
       ? baseLabel

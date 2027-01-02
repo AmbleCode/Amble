@@ -1,3 +1,4 @@
+import { fromAmbleWire } from "@getpaseo/protocol/amble-wire-names";
 import { WebSocket } from "ws";
 import { ambleV2RetiredAt, openClientSecureChannel, type Transport } from "@getpaseo/relay/e2ee";
 import { buildRelayWebSocketUrl } from "@getpaseo/protocol/daemon-endpoints";
@@ -47,7 +48,7 @@ function isUpdateRequired(error: unknown): boolean {
 function isUpdateRequiredReply(text: string): boolean {
   if (text.length > 200) return false;
   try {
-    const reply = JSON.parse(text) as { type?: unknown; code?: unknown } | null;
+    const reply = fromAmbleWire(JSON.parse(text)) as { type?: unknown; code?: unknown } | null;
     return reply?.type === "e2ee_error" && reply.code === "E2EE_UPDATE_REQUIRED";
   } catch {
     return false;
@@ -201,7 +202,7 @@ export async function exchange(
     const offMessage = channel.message((data) => {
       try {
         if (typeof data !== "string" || data.length > limit) throw new Error();
-        finish(null, JSON.parse(data));
+        finish(null, fromAmbleWire(JSON.parse(data)));
       } catch {
         finish(new Error("PREVIEW_RESPONSE_INVALID"));
       }

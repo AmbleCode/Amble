@@ -1,6 +1,7 @@
 import { computerUseAmbleResources } from "./computer-use-amble";
 import { fileSearchResources } from "./file-search";
 import { heldQueueResources } from "./held-queue";
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
@@ -30,13 +31,16 @@ import { voicePreviewResources } from "./voice-preview";
 import { botsHeadingsResources } from "./bots-headings";
 import { replySpeedResources } from "./reply-speed";
 import { contextHandoffSettingResources } from "./context-handoff-setting";
-import { generativeUiCardsResources } from "./generative-ui-cards";
+import { chatRecapCompactResources } from "./chat-recap-compact";
+import { previewSimulatorControlResources } from "./preview-simulator-control";
 import { failedReplyResources } from "./failed-reply";
 import { builtInToolsResources } from "./built-in-tools";
 import { browserPushResources } from "./browser-push";
 import { botCostHistoryResources } from "./bot-cost-history";
+import { chatPillsResources } from "./chat-pills";
 import { settingsTabsResources } from "./settings-tabs";
 import { agentLimitResources } from "./agent-limit";
+import { updateWhenIdleResources } from "./update-when-idle";
 import { connectorOutcomeResources } from "./connector-outcome";
 import { queueReceiptResources } from "./queue-receipt";
 import { worktreeDirectoryResources } from "./worktree-directory";
@@ -56,6 +60,7 @@ import { phoneActionsResources } from "./phone-actions";
 import { computerControlResources } from "./computer-control";
 import { appBadgeResources } from "./app-badge";
 import { desktopBackgroundResources } from "./desktop-background";
+import { discordPresenceResources } from "./discord-presence";
 import { appBackgroundResources } from "./app-background";
 import { desktopKeyBarResources } from "./desktop-key-bar";
 import { remoteAudioQualityResources } from "./remote-audio-quality";
@@ -71,12 +76,17 @@ import { elevatedInputResources } from "./elevated-input";
 import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
+import { botsPauseResources } from "./bots-pause";
+import { botsLooksResources } from "./bots-looks";
 import { botsProactivityResources } from "./bots-proactivity";
+import { botExtrasResources } from "./bot-extras";
 import { botsMorningBriefResources } from "./bots-morning-brief";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
 import { quotesResources } from "./quotes";
+import { workspaceGroupsResources } from "./workspace-groups";
+import { languageServicesResources } from "./language-services";
 import { promptSuggestionsResources } from "./prompt-suggestions";
 import { restartRecoveryResources } from "./restart-recovery";
 import { turnWorkLogResources } from "./turn-work-log";
@@ -90,18 +100,24 @@ import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
 import { botsEraseComputerResources } from "./bots-erase-computer";
+import { botsBrowserLogResources } from "./bots-browser-log";
+import { botsSignInsResources } from "./bots-sign-ins";
+import { botsMoveChatResources } from "./bots-move-chat";
 import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
+import { whenChooserResources } from "./when-chooser";
 import { botsPresetsResources } from "./bots-presets";
 import { connectionCheckResources } from "./connection-check";
+import { transcriptSearchResources } from "./transcript-search";
 import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
 import { agentDesktopPreviewResources } from "./agent-desktop-preview";
+import { agentAppPreviewResources } from "./agent-app-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
@@ -110,6 +126,7 @@ import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
+import { welcomeInstallResources } from "./welcome-install";
 import { botsActionsResources } from "./bots-actions";
 import { publicLinkResources } from "./public-links";
 import { credentialPoolResources } from "./credential-pool";
@@ -132,6 +149,7 @@ import { ambleRoutingResources } from "./amble-routing";
 import { ambleToolsResources } from "./amble-tools";
 import { mergeResources } from "@/features/navigation/i18n-overlay";
 import { ukCurrent } from "./uk-current";
+import { exploreResources } from "./explore";
 import {
   ukCatalogGaps,
   ukIntakeGaps,
@@ -156,6 +174,7 @@ const ukBase = {
   remoteDesktopSession: remoteDesktopSessionResources.uk,
   remoteDesktopViewer: remoteDesktopViewerResources.uk,
   appBackground: appBackgroundResources.uk,
+  discordPresence: discordPresenceResources.uk,
   purchaseHostNote: purchaseHostNoteResources["uk"],
   retiredHostedModel: retiredHostedModelResources["uk"],
   multiAccountNotice: multiAccountNoticeResources["uk"],
@@ -197,13 +216,16 @@ const ukBase = {
   botsHeadings: botsHeadingsResources.uk,
   replySpeed: replySpeedResources.uk,
   contextHandoffSetting: contextHandoffSettingResources.uk,
-  generativeUiCards: generativeUiCardsResources.uk,
+  chatRecapCompact: chatRecapCompactResources.uk,
+  previewSimulatorControl: previewSimulatorControlResources.uk,
   failedReply: failedReplyResources.uk,
   builtInTools: builtInToolsResources.uk,
   botCostHistory: botCostHistoryResources.uk,
+  chatPills: chatPillsResources.uk,
   settingsTabs: settingsTabsResources.uk,
   browserPush: browserPushResources.uk,
   agentLimit: agentLimitResources.uk,
+  updateWhenIdle: updateWhenIdleResources.uk,
   connectorOutcome: connectorOutcomeResources.uk,
   queueReceipt: queueReceiptResources.uk,
   worktreeDirectory: worktreeDirectoryResources.uk,
@@ -242,11 +264,16 @@ const ukBase = {
   attachmentReader: attachmentReaderResources["uk"],
   botsPersonMemory: botsPersonMemoryResources["uk"],
   botsCheckIns: botsCheckInsResources["uk"],
+  botsPause: botsPauseResources["uk"],
+  botsLooks: botsLooksResources["uk"],
   botsProactivity: botsProactivityResources["uk"],
+  botExtras: botExtrasResources["uk"],
   botsMorningBrief: botsMorningBriefResources["uk"],
   botsReviewDelegate: botsReviewDelegateResources["uk"],
   chatExport: chatExportResources["uk"],
   quotes: quotesResources["uk"],
+  workspaceGroups: workspaceGroupsResources["uk"],
+  languageServices: languageServicesResources["uk"],
   promptSuggestions: promptSuggestionsResources["uk"],
   restartRecovery: restartRecoveryResources["uk"],
   turnWorkLog: turnWorkLogResources["uk"],
@@ -259,8 +286,11 @@ const ukBase = {
   workOnThisComputer: workOnThisComputerResources["uk"],
   botsRoomTranscript: botsRoomTranscriptResources["uk"],
   botsHandoffRecovery: botsHandoffRecoveryResources["uk"],
+  botsMoveChat: botsMoveChatResources.uk,
   botsMoveData: botsMoveDataResources["uk"],
   botsEraseComputer: botsEraseComputerResources["uk"],
+  botsBrowserLog: botsBrowserLogResources["uk"],
+  botsSignIns: botsSignInsResources["uk"],
   botsLiveVoice: botsLiveVoiceResources["uk"],
   botsTracking: botsTrackingResources["uk"],
   botCheckpoints: botsHermesResources["uk"].checkpoints,
@@ -268,8 +298,10 @@ const ukBase = {
   botImport: botsHermesResources["uk"].import,
   scheduleRunOn: scheduleRunOnResources["uk"],
   setupWalkthrough: setupWalkthroughResources["uk"],
+  welcomeInstall: welcomeInstallResources["uk"],
   botsActions: botsActionsResources["uk"],
   // Amble: Ukrainian MCP Server text is not translated yet; it shows the English text until it is.
+  hostedConnector: hostedConnector.uk,
   mcpServer: mcpServer.uk,
   tunnels: {
     unavailable: "Unavailable",
@@ -281,13 +313,16 @@ const ukBase = {
   heldQueue: heldQueueResources.uk,
   agUiSettings: agUiSettingsResources["uk"],
   eventTriggers: eventTriggersResources["uk"],
+  whenChooser: whenChooserResources["uk"],
   botsPresets: botsPresetsResources["uk"],
   connectionCheck: connectionCheckResources["uk"],
+  transcriptSearch: transcriptSearchResources["uk"],
   connectors: connectorsResources["uk"],
   botsLearning: botsLearningResources["uk"],
   botsTeach: botsTeachResources["uk"],
   agentBrowserPreview: agentBrowserPreviewResources["uk"],
   agentDesktopPreview: agentDesktopPreviewResources["uk"],
+  agentAppPreview: agentAppPreviewResources["uk"],
   browserAgentAccess: browserAgentAccessResources["uk"],
   browserPressGuard: browserPressGuardResources["uk"],
   browserPage: browserPageResources["uk"],
@@ -1147,7 +1182,6 @@ const ukBase = {
     attachments: {
       addImage: "Додати зображення",
       pasteImage: "Вставити зображення",
-      showPastedText: "Показати в полі введення",
       addFile: "Завантажити файл",
       addIssueOrPr: "Додати issue або PR",
       addIssueOrPr_mr: "Додати issue або MR",
@@ -1392,6 +1426,11 @@ const ukBase = {
       insertAndSend: "Вставити транскрипцію й надіслати",
       failed: "Помилка диктування: {{error}}",
       failedRetry: "Помилка диктування. Торкніться, щоб повторити.",
+      kept: "Запис збережено.",
+      saveRecording: "Зберегти запис",
+      microphoneBusy: "Мікрофон уже записує.",
+      notSaved: "Запис не збережено на цьому пристрої.",
+      muteOtherSound: "Вимикати інші звуки під час диктування",
       liveStarted: "Триває диктування. Слова з’являються в повідомленні в міру розпізнавання.",
       liveDone: "Диктування додало {{count}} слова.",
       liveDone_one: "Диктування додало {{count}} слово.",
@@ -2047,6 +2086,21 @@ const ukBase = {
           pending: "Надсилання...",
           success: "Надіслано",
         },
+        pullRebase: {
+          label: "Pull (rebase)",
+          pending: "Виконується pull...",
+          success: "Pull виконано",
+        },
+        forcePush: {
+          label: "Примусовий push",
+          pending: "Виконується push...",
+          success: "Push виконано",
+        },
+        commitAndPush: {
+          label: "Commit і push",
+          pending: "Виконуються commit і push...",
+          success: "Commit і push виконано",
+        },
         pullAndPush: {
           label: "Pull і push",
           pending: "Отримання й надсилання...",
@@ -2110,6 +2164,7 @@ const ukBase = {
             "Push тут недоступний, бо ця гілка ще не пов'язана з віддаленим репозиторієм",
           pushBehind: "Push поки недоступний, бо спершу треба отримати новіші зміни",
           pushNothing: "Push недоступний, бо немає нічого нового для надсилання",
+          forcePushUnpublished: "Опублікуйте гілку перед примусовим push.",
           pullAndPushNoRemote:
             "Pull і push тут недоступні, бо ця гілка ще не пов'язана з віддаленим репозиторієм",
           pullAndPushDirty:
@@ -2148,6 +2203,8 @@ const ukBase = {
           failedCommit: "Не вдалося закомітити",
           failedPull: "Не вдалося виконати pull",
           failedPush: "Не вдалося виконати push",
+          failedForcePush: "Не вдалося виконати примусовий push",
+          failedCommitAndPush: "Не вдалося виконати commit і push",
           failedPullAndPush: "Не вдалося виконати pull і push",
           failedCreatePr: "Не вдалося створити PR",
           failedMergePr: "Не вдалося злити PR",
@@ -2529,7 +2586,7 @@ const ukBase = {
       search: "Пошук",
       schedules: "Розклади",
       activity: "Активність",
-      sharedApps: "Спільний вміст",
+      sharedApps: "Спільне",
       yourProjects: "Ваші проєкти",
       backToProjects: "Повернутися до своїх проєктів",
     },
@@ -2902,6 +2959,9 @@ const ukBase = {
     errorTitle: "Щось пішло не так",
     errorDescription:
       "Не вдалося запустити локальний сервер. Якщо це повторюється, повідомте про проблему на GitHub і додайте наведені нижче журнали.",
+    starting: "Запуск локального сервера…",
+    stillStarting: "Усе ще запускається. Перший запуск може тривати кілька хвилин.",
+    autoContinue: "Amble продовжує перевіряти й продовжить, щойно сервер буде готовий.",
     logs: {
       loading: "Завантаження журналів демона...",
       unavailable: "Журнали демона недоступні.",
@@ -3326,16 +3386,46 @@ const ukBase = {
   },
   devices: {
     title: "Пристрої",
-    waysToConnect: "Способи підключення",
+    waysToConnect: "Додати підключення",
     addDevice: {
       title: "Додати пристрій",
-      hint: "Виберіть повний доступ або лише спільні застосунки та надішліть запрошення.",
+      hint: "Виберіть, що йому можна, і надішліть запрошення.",
     },
     docs: "Документація",
     docsAccessibility: "Відкрити документацію про підключення",
     relay: {
       title: "Relay",
       hint: "Без налаштування, наскрізне шифрування, скануйте QR-код",
+      switchLabel: "Relay увімкнено",
+      offTitle: "Вимкнути Relay?",
+      offMessage: "Пристрої, підключені через Relay, зокрема цей, буде від’єднано.",
+      offAction: "Вимкнути",
+      state: {
+        off: "Вимкнено",
+        connected: "Підключено",
+        connecting: "Підключення...",
+        reconnecting: "Повторне підключення...",
+        error: "Не вдається підключитися",
+      },
+      webAccessOff: "Веб-доступ на цьому комп’ютері вимкнено",
+      setBy: "Задано через {{source}}",
+      refresh: "Оновити",
+      disconnectCount: "Пристроїв, підключених через ретранслятор, які буде відключено: {{count}}",
+      includesThisDevice: "Зокрема цей пристрій.",
+      moveTitle: "Перейти на інший ретранслятор?",
+      moveMessage: "Збереженим пристроям може знадобитися нове посилання-запрошення.",
+      moveAction: "Перейти",
+      server: {
+        title: "Сервер ретранслятора",
+        default: "Типовий",
+        custom: "Власний",
+        defaultHint: "Ретранслятор, який розміщує Amble.",
+        address: "Адреса ретранслятора",
+        preview: "Комп’ютер використовуватиме {{url}}",
+        noTls: "Ця адреса не використовує TLS.",
+        separate: "Інша адреса для інших пристроїв",
+        publicAddress: "Адреса для інших пристроїв",
+      },
     },
     relayPaidHint:
       "Premium і вище. Безкоштовний план підключається через локальну мережу або Tailscale.",
@@ -3446,6 +3536,7 @@ const ukBase = {
     pillLabelFailed: "Помилок: {{count}}",
     pillLabelCompactRunning: "{{count}} у роботі",
     pillLabelCompactDone: "{{count}} готово",
+    waitingForYou: "Чекає на вас",
     pillLabelNeedsInputOne: "1 чекає на ввід",
     pillLabelNeedsInputMany: "Чекають на ввід: {{count}}",
     pillLabelReadyToReview: "До перегляду: {{count}}",
@@ -3501,6 +3592,7 @@ const ukBase = {
           archive: "Архів",
           source: "Джерело",
           video: "Відео",
+          audio: "Аудіо",
         },
       },
       noPreview: "Попередній перегляд недоступний",
@@ -3525,6 +3617,7 @@ const ukBase = {
         preservedDescription: "Відкриту копію збережено.",
         conflictDescription: "Локальний буфер збережено. Виберіть, яку версію залишити.",
         overwrite: "Перезаписати",
+        keepBoth: "Залишити обидва",
         reload: "Перезавантажити",
         reloadTitle: "Перезавантажити з диска?",
         reloadMessage: "Ваші локальні зміни буде втрачено.",
@@ -4868,6 +4961,7 @@ const ukBase = {
       language: "Мова",
       languagePlaceholder: "Автовизначення",
       setBy: "Задано через {{name}}",
+      setByEnvironment: "Задано змінною середовища на цьому комп’ютері",
       unknownProvider: "Оновіть застосунок, щоб налаштувати {{provider}}",
       sites: {
         dictationStt: "Перетворення мовлення на текст",
@@ -5121,8 +5215,6 @@ const ukBase = {
             "Вимикає сповіщення про активність на цьому пристрої. Оновлення, помилки й запити дозволів залишаються видимими в Amble.",
         },
       },
-      scopeHint:
-        "Виберіть, що може відволікати вас на цьому пристрої. Інші пристрої зберігають власні налаштування.",
       info: "Сповіщення розмови не надходять, поки її відкрито й вона у фокусі. Дозволи системних сповіщень усе одно діють.",
       sound: {
         title: "Звук і перевірка",
@@ -5143,9 +5235,8 @@ const ukBase = {
       },
       permissionsLink: "Відкрити дозволи",
       activeDeviceFirst: {
-        title: "Спершу сповіщати пристрій, яким ви користуєтеся",
-        label: "Спершу сповіщати пристрій, яким ви користуєтеся",
-        hint: "Пристрій, використаний за останні дві хвилини, отримує сповіщення одразу. Інші чекають 90 секунд і отримують сповіщення, лише якщо чат усе ще не прочитано. Запити дозволів і запитання надходять на всі пристрої одночасно.",
+        title: "Затримувати на інших пристроях сповіщення про завершення та збій",
+        hint: "Для кожного ввімкненого комп’ютера першим сповіщається пристрій, яким ви користувалися в останні 2 хвилини. Інші чекають 90 секунд і отримують сповіщення, лише якщо чат усе ще не прочитано. Запити дозволів і запитання не затримуються.",
       },
       delivery: {
         title: "Стан доставки",
@@ -5155,8 +5246,6 @@ const ukBase = {
       },
       digest: {
         title: "Підсумки завершення",
-        scopeHint:
-          "На цьому пристрої звичайні повідомлення про завершену роботу об’єднуються. Інші пристрої зберігають власні налаштування.",
         enabled: {
           label: "Групувати завершену роботу",
           hint: "Об’єднує сповіщення про завершення агентів в один підсумок. Запити дозволів, помилки й повідомлення терміналів, що потребують уваги, завжди надходять одразу.",
@@ -5244,6 +5333,8 @@ const ukBase = {
         desktopLabel: "Дозволяти віддалений робочий стіл під час блокування",
         desktopHint:
           "Дозвольте пристроям із доступом до робочого столу переглядати екран блокування й керувати ним, коли це дозволяє macOS. Пароль Mac усе одно потрібен. Amble має працювати, а Mac — не перебувати в режимі сну.",
+        desktopHintWindows:
+          "Дає схваленим пристроям змогу бачити екран блокування Windows і вводити на ньому текст. Адміністратор також має ввімкнути це та схвалити кожен пристрій на цьому комп’ютері. Пароль Windows усе одно потрібен.",
         locked: "Комп’ютер зараз заблоковано",
         unlocked: "Комп’ютер зараз розблоковано",
         loading: "Завантаження стану комп’ютера…",
@@ -5293,9 +5384,6 @@ const ukBase = {
         localHint: "Цей комп’ютер і прямі з’єднання. Типово: 2 години.",
         relay: "Час бездіяльності через ретранслятор",
         relayHint: "З’єднання через ретранслятор. Типово: 30 хвилин.",
-        compatibility: "Сумісність пристроїв перегляду",
-        olderViewers:
-          "Старіші пристрої перегляду можуть мати коротший власний ліміт. Комп’ютер використовує ці налаштування для очищення; наявні сполучення зберігаються.",
         never: "Ніколи",
         minutes: "{{count}} хвилин",
         hours_one: "{{count}} година",
@@ -5352,6 +5440,10 @@ const ukBase = {
         },
         nativeHint:
           "Виберіть дію кнопки «Надіслати», поки агент працює. Торкніться її, щоб надіслати запит.",
+      },
+      bangCommands: {
+        label: "Запуск команд !",
+        hint: "Пропонувати виконати на комп’ютері повідомлення, що починається з !, замість надсилання.",
       },
       sendShortcut: {
         label: "Комбінація надсилання",
@@ -5434,87 +5526,6 @@ const ukBase = {
           client: "Клієнт",
           desktop: "Застосунок для комп'ютера",
         },
-      },
-      errorHistory: {
-        quickUnresolvedCount: "Невирішені ({{count}})",
-        quickAllCount: "Усі проблеми ({{count}})",
-        title: "Історія помилок",
-        rowTitle: "Історія помилок за пристроями",
-        rowHint: "Помилки сполучення, збірок, попереднього перегляду, дозволів і самого застосунку",
-        emptyHint: "Помилок ще не записано. Проблеми з’являтимуться тут із часом і кодом.",
-        open: "Переглянути",
-        summary: "Записів: {{count}}, пристроїв: {{devices}}",
-        latest: "Остання: {{code}} о {{time}}",
-        deviceHint: "{{device}} · {{kind}} · записів: {{count}}",
-        entryMeta: "{{severity}} · {{state}} · {{time}}",
-        copied: "Подробиці помилки скопійовано",
-        copiedAll: "Історію помилок скопійовано",
-        copyFailed: "Не вдалося скопіювати історію помилок",
-        copyAll: "Скопіювати без конфіденційних даних",
-        clearDeviceLabel: "Очистити",
-        clearDevice: "Очистити історію помилок для {{device}}",
-        clearAll: "Очистити історію помилок",
-        filterAll: "Усі",
-        filterDevice: "Пристрій",
-        filterCode: "Код",
-        filterResolution: "Статус",
-        filterDate: "Дата",
-        severity: {
-          info: "Інформація",
-          warning: "Попередження",
-          error: "Помилка",
-          fatal: "Критична",
-        },
-        resolution: {
-          all: "Усі",
-          open: "Відкрито",
-          retrying: "Повторна спроба",
-          resolved: "Вирішено",
-          dismissed: "Відхилено",
-          superseded: "Замінено новішим",
-        },
-        range: {
-          all: "За весь час",
-          "24h": "За останні 24 години",
-          "7d": "За останні 7 днів",
-          "30d": "За останні 30 днів",
-        },
-        action: {
-          retry: "Повторити",
-          regrant: "Надати доступ знову",
-          restart: "Перезапустити",
-          copy: "Копіювати",
-          resolve: "Позначити вирішеним",
-          dismiss: "Закрити",
-          reopen: "Відкрити знову",
-        },
-        followUpRetry: "Повторіть дію, яка завершилася помилкою.",
-        followUpRegrant: "Знову надайте доступ у розділі «Пристрої та доступ».",
-        followUpRestart: "Перезапустіть застосунок або службу, де сталася помилка.",
-        recentTitle: "Останні проблеми",
-        recentSubtitle: "Переглядайте й усувайте проблеми зі з’єднанням і доступом.",
-        quickAll: "Усі проблеми",
-        quickUnresolved: "Невирішені",
-        localSource: "Записано на цьому пристрої. Amble не збирає журнали з інших комп’ютерів.",
-        scopedSource: "Показано лише проблеми ваших спільних застосунків.",
-        whatToDoNext: "Що робити далі",
-        technicalDetails: "Технічні відомості",
-        techCode: "Код",
-        techLocalTime: "Місцевий час",
-        techReview: "Перегляньте ці відомості, перш ніж ділитися ними.",
-        copyDetails: "Скопіювати відомості без конфіденційних даних",
-        filtersToggle: "Фільтри",
-        showAll: "Показати всі проблеми: {{count}}",
-        occurrences: "Збережених випадків: {{count}}",
-        historyTitle: "Історія випадків",
-        historyHint:
-          "Збережені випадки, починаючи з найновіших. Старі записи можуть уже не зберігатися.",
-        moreOccurrences: "Показати інші випадки",
-        techSession: "Сеанс",
-        techTransport: "З’єднання",
-        howRetry: "Як повторити спробу",
-        howRegrant: "Як підключитися знову",
-        howRestart: "Як перезапустити",
       },
     },
     about: {
@@ -5961,7 +5972,7 @@ const ukBase = {
       },
       skills: {
         sectionTitle: "Навички оркестрації",
-        title: "Навички оркестрації",
+        title: "Інструменти та промпти",
         description: "Навчіть агентів оркеструвати роботу через CLI",
         docs: "Навички",
         openDocs: "Відкрити документацію про навички",
@@ -6005,14 +6016,13 @@ const ukBase = {
           delete: "Видалити навичку",
         },
         library: {
-          title: "Бібліотека навичок",
+          title: "Додаткові навички",
           intro: "Готові навички для ваших агентів. Жодна не ввімкнена, доки ви її не додасте.",
           builtIn: "Вбудовані",
           optional: "Додаткові",
           add: "Додати",
           view: "Переглянути",
           hide: "Сховати",
-          needsHermes: "Потрібен встановлений Hermes Agent.",
           confirmTitle: "Додати {{name}}?",
           confirmMessage:
             "Ваші агенти на {{computer}} зможуть використовувати цю навичку. Доки її не використано, завантажуються лише назва й опис.",
@@ -6087,6 +6097,10 @@ const ukBase = {
           title: "Увімкнути інструменти Amble",
           hint: "Агенти зможуть керувати worktree, агентами й розкладами",
           accessibilityLabel: "Додавати інструменти Amble",
+        },
+        defaultSystemPrompt: {
+          title: "Системна підказка за замовчуванням",
+          hint: "Повідомляє агентам, що вони працюють в Amble і які функції Amble увімкнено",
         },
         systemPrompt: {
           title: "Системний промпт",
@@ -6190,19 +6204,20 @@ const ukBase = {
           unableToReconnectTitle: "Не вдалося під'єднатися знову",
           unableToReconnectMessage:
             "{{name}} не повернувся в мережу. Перевірте, чи він перезапустився.",
-          unavailableTitle: "Хост недоступний",
+          unavailableTitle: "Демон недоступний",
           unavailableMessage:
-            "Цей хост не під'єднано. Перш ніж перезапускати, дочекайтеся, поки він з'явиться в мережі.",
-          offlineTitle: "Хост не в мережі",
+            "Цей демон не під'єднано. Перш ніж перезапускати, дочекайтеся, поки він з'явиться в мережі.",
+          offlineTitle: "Демон не в мережі",
           offlineMessage:
-            "Цей хост не в мережі. Amble під'єднується автоматично — перш ніж перезапускати, дочекайтеся, поки хост знову з'явиться в мережі.",
+            "Цей демон не в мережі. Amble під'єднується автоматично — перш ніж перезапускати, дочекайтеся, поки він знову з'явиться в мережі.",
           requestFailedTitle: "Помилка",
           requestFailedMessage:
-            "Не вдалося надіслати запит на перезапуск. Amble під'єднується автоматично — спробуйте ще раз, коли хост з'явиться в мережі.",
+            "Не вдалося надіслати запит на перезапуск. Amble під'єднується автоматично — спробуйте ще раз, коли демон з'явиться в мережі.",
           dialogFailedMessage: "Не вдалося відкрити вікно підтвердження перезапуску.",
         },
         update: {
-          desktopManagedHint: "Цим демоном керує Amble Desktop. Оновіть Amble Desktop на хості.",
+          desktopManagedHint:
+            "Цим демоном керує Amble Desktop. Оновіть Amble Desktop на тому комп'ютері.",
           title: "Оновити демон",
           hint: "Оновити демон до останньої версії й перезапустити його",
           confirm: "Оновити",
@@ -6217,12 +6232,12 @@ const ukBase = {
           unableToReconnectTitle: "Не вдалося під'єднатися знову",
           unableToReconnectMessage:
             "{{name}} не повернувся в мережу після оновлення. Перевірте, чи демон перезапустився.",
-          unavailableTitle: "Хост недоступний",
+          unavailableTitle: "Демон недоступний",
           unavailableMessage:
-            "Цей хост не під'єднано. Перш ніж оновлювати, дочекайтеся, поки він з'явиться в мережі.",
-          offlineTitle: "Хост не в мережі",
+            "Цей демон не під'єднано. Перш ніж оновлювати, дочекайтеся, поки він з'явиться в мережі.",
+          offlineTitle: "Демон не в мережі",
           offlineMessage:
-            "Цей хост не в мережі. Перш ніж оновлювати, дочекайтеся, поки він знову з'явиться в мережі.",
+            "Цей демон не в мережі. Перш ніж оновлювати, дочекайтеся, поки він знову з'явиться в мережі.",
           requestFailedTitle: "Не вдалося оновити",
           requestFailedMessage: "Не вдалося оновити демон: {{error}}",
           dialogFailedMessage: "Не вдалося відкрити вікно підтвердження оновлення.",
@@ -6628,6 +6643,67 @@ const ukBase = {
       loading: "Завантаження...",
       addErrorTitle: "Не вдалося додати провайдера",
       updateErrorTitle: "Не вдалося оновити провайдера",
+      addKind: {
+        providersTab: "Провайдери",
+        registry: "З реєстру",
+        registryHint: "Агенти для коду та хмарні агенти",
+        duplicate: "Копія провайдера",
+        duplicateHint: "Власна назва й налаштування, напр. другий акаунт",
+        localModels: "Локальні моделі",
+        customCommand: "Власна команда",
+        customCommandHint: "Будь-який агент із підтримкою ACP",
+      },
+      customCommand: {
+        namePlaceholder: "Мій агент",
+        commandHint: "Запускає агента з підтримкою ACP",
+        problems: {
+          unclosedQuote: "Закрийте лапки",
+          emptyArgument: "Приберіть порожні лапки",
+          homePath: "Вкажіть повний шлях. ~ не розгортається",
+          assignment: "Почніть із програми, а не з NAME=value",
+        },
+      },
+      instance: {
+        copiesTitle: "Копії провайдерів",
+        saveField: "Зберегти {{label}}",
+        clear: "Очистити",
+        clearField: "Очистити {{label}}",
+        secretSaved: "Збережено",
+        notSet: "Не задано",
+        settings: "Налаштування",
+        name: "Назва",
+        description: "Опис",
+        optional: "Необов’язково",
+        namePlaceholder: "напр. Робота",
+        signInTitle: "Увійти з термінала",
+        command: "команду",
+        copySignInCommand: "Копіювати команду входу",
+        duplicate: "Дублювати",
+        duplicateHint: "Ще одна копія з власними налаштуваннями та входом",
+        duplicateProvider: "Дублювати провайдера",
+        base: "Провайдер",
+        separateFolder: "Окрема тека",
+        separateFolderHint: "Власний вхід і сеанси, якщо провайдер це підтримує",
+        create: "Створити",
+        advanced: "Додатково",
+        advancedHint: "З файлу config.json",
+        on: "Увімк.",
+        off: "Вимк.",
+        launchCommand: "Команда запуску",
+        defaultValue: "Типово",
+        environment: "Змінні середовища",
+        none: "Немає",
+        removeHint: "Видаляє разом із текою та збереженими ключами",
+        removeMessage:
+          "Буде видалено провайдера, його теку з входом і розмовами та збережені ключі. Це не можна скасувати.",
+        copyLabel: "Створити копію",
+        secretRequiredTitle: "Потрібно: {{field}}",
+        secretRequiredDescription:
+          "Введіть {{field}} у налаштуваннях нижче, щоб завершити налаштування.",
+        removeHintWithoutFolder: "Видаляє разом зі збереженими ключами",
+        removeMessageWithoutFolder:
+          "Буде видалено провайдера та його збережені ключі. Це не можна скасувати.",
+      },
       actions: {
         menu: "Дії для {{name}}",
         remove: "Вилучити провайдера",
@@ -7896,26 +7972,7 @@ const ukBase = {
   },
   localApps: {
     title: "Віддалений робочий стіл",
-    open: "Відкрити застосунок",
-    start: "Запустити застосунок",
-    actionFor: "{{action}}: {{name}}",
-    openInStudio: "Відкрити в Studio",
-    unavailableProject: "Цей проєкт зараз недоступний на цьому комп’ютері.",
-    empty: "У цьому проєкті ще немає застосунку для попереднього перегляду.",
-    setUp: "Налаштувати команди запуску",
-    nativeNote:
-      "Настільні застосунки відкриваються у власних вікнах. Amble не може вивести вже запущений застосунок на передній план.",
-    showDesktop: "Показати робочий стіл і збережені застосунки",
     backToApps: "Повернутися до віддаленого робочого столу",
-    status: {
-      unavailable: "Недоступно",
-      stopped: "Зупинено",
-      running: "Працює у власному вікні",
-      ready: "Готово",
-      checking: "Перевірка готовності",
-      notReady: "Працює, але не готовий",
-      private: "Відкриває приватний перегляд",
-    },
     chooseHost: {
       message: "Виберіть комп’ютер для перегляду.",
       action: "Вибрати комп’ютер",
@@ -8055,6 +8112,8 @@ const ukMerged = mergeResources(
         },
       },
       settings: {
+        explore: exploreResources.uk,
+        shortcuts: { help: { toggleMaximizePane: "Розгорнути або відновити панель" } },
         general: {
           externalAppLinks: {
             label: "Посилання на зовнішні програми",

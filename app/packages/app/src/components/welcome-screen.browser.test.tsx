@@ -9,6 +9,7 @@ import type { Theme } from "@/styles/theme";
 import { i18n } from "@/i18n/i18next";
 import { WelcomeScreen } from "./welcome-screen";
 import { AddHostFlowHost, AddHostProvider } from "@/hosts/add-host";
+import { ToastApiProvider } from "@/contexts/toast-api-context";
 
 vi.mock("react-native-svg", async (importOriginal) => {
   const { createElement } = await import("react");
@@ -80,6 +81,8 @@ vi.mock("react-native-unistyles", async () => {
   };
 });
 
+const toast = { show: vi.fn(), copied: vi.fn(), error: vi.fn() };
+
 let root: Root, container: HTMLDivElement;
 beforeEach(async () => {
   await i18n.changeLanguage("en");
@@ -102,10 +105,12 @@ it.each([1100, 390])(
       root.render(
         <GestureHandlerRootView>
           <BottomSheetModalProvider>
-            <AddHostProvider>
-              <WelcomeScreen />
-              <AddHostFlowHost />
-            </AddHostProvider>
+            <ToastApiProvider api={toast}>
+              <AddHostProvider>
+                <WelcomeScreen />
+                <AddHostFlowHost />
+              </AddHostProvider>
+            </ToastApiProvider>
           </BottomSheetModalProvider>
         </GestureHandlerRootView>,
       ),
@@ -121,15 +126,17 @@ it.each([1100, 390])(
   },
 );
 
-it("offers no Your shared chats entry: saved shared chats live in Settings > This device", async () => {
+it("offers no Your shared chats entry: saved shared chats live on the Shared page", async () => {
   await page.viewport(390, 900);
   await act(async () =>
     root.render(
       <GestureHandlerRootView>
         <BottomSheetModalProvider>
-          <AddHostProvider>
-            <WelcomeScreen />
-          </AddHostProvider>
+          <ToastApiProvider api={toast}>
+            <AddHostProvider>
+              <WelcomeScreen />
+            </AddHostProvider>
+          </ToastApiProvider>
         </BottomSheetModalProvider>
       </GestureHandlerRootView>,
     ),
@@ -137,4 +144,32 @@ it("offers no Your shared chats entry: saved shared chats live in Settings > Thi
   await expect.element(page.getByTestId("welcome-open-settings")).toBeVisible();
   expect(document.querySelector('[data-testid="welcome-shared-chats"]')).toBeNull();
   expect(document.body.textContent).not.toContain("Your shared chats");
+});
+
+it("shows one install method at a time above the connect buttons", async () => {
+  await page.viewport(390, 900);
+  await act(async () =>
+    root.render(
+      <GestureHandlerRootView>
+        <BottomSheetModalProvider>
+          <ToastApiProvider api={toast}>
+            <AddHostProvider>
+              <WelcomeScreen />
+            </AddHostProvider>
+          </ToastApiProvider>
+        </BottomSheetModalProvider>
+      </GestureHandlerRootView>,
+    ),
+  );
+  await expect.element(page.getByTestId("welcome-install-steps-npm")).toBeVisible();
+  await expect
+    .element(page.getByTestId("welcome-install-steps-docker"))
+    .toHaveAttribute("aria-hidden", "true");
+  await page.getByTestId("welcome-install-docker").click();
+  // The web renderer drops a false aria-hidden, so the shown panel is the one that can be seen.
+  await expect.element(page.getByTestId("welcome-install-steps-docker")).toBeVisible();
+  await expect
+    .element(page.getByTestId("welcome-install-steps-npm"))
+    .toHaveAttribute("aria-hidden", "true");
+  await expect.element(page.getByTestId("welcome-direct-connection")).toBeVisible();
 });

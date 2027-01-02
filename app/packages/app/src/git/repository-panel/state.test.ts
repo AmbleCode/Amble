@@ -144,3 +144,7 @@ describe("repository panel behind the phone Explorer", () => {
     expect(isCoveredByExplorer({ ...open, compact: false, host: "main" })).toBe(false);
   });
 });
+
+it("restores the saved Graph view", () => {
+  expect(repositoryStateSchema.parse({ historyScope: "graph" }).historyScope).toBe("graph");
+});

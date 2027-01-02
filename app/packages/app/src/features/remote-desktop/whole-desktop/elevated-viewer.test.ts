@@ -1,9 +1,10 @@
 import { describe, expect, test, vi } from "vitest";
-import type { DesktopElevatedViewerBridge } from "@/desktop/host";
 import type { RemotePeer } from "../remote-app/signals";
 import { createDesktopViewerElevated } from "./elevated-viewer";
 
-const bridge = {} as DesktopElevatedViewerBridge;
+const keys = { store: {}, pins: {} } as unknown as NonNullable<
+  Parameters<typeof createDesktopViewerElevated>[0]["keys"]
+>;
 const peer = (parts: Partial<RemotePeer> = {}) =>
   ({
     sendElevated: vi.fn(() => true),
@@ -13,20 +14,20 @@ const peer = (parts: Partial<RemotePeer> = {}) =>
 const base = { computerId: "c", pointerCoversScreen: () => true, redeliver: () => {} };
 
 describe("desktop viewer elevated input", () => {
-  test("is never created without the desktop key bridge (browser, phone)", () => {
+  test("is never created without a device key (browser)", () => {
     expect(
-      createDesktopViewerElevated({ ...base, bridge: undefined, peer: peer(), directInput: true }),
+      createDesktopViewerElevated({ ...base, keys: null, peer: peer(), directInput: true }),
     ).toBeNull();
   });
 
   test("is never created without the direct channel or a peer that carries it", () => {
     expect(
-      createDesktopViewerElevated({ ...base, bridge, peer: peer(), directInput: false }),
+      createDesktopViewerElevated({ ...base, keys, peer: peer(), directInput: false }),
     ).toBeNull();
     expect(
       createDesktopViewerElevated({
         ...base,
-        bridge,
+        keys,
         peer: peer({ sendElevated: undefined }),
         directInput: true,
       }),
@@ -34,7 +35,7 @@ describe("desktop viewer elevated input", () => {
     expect(
       createDesktopViewerElevated({
         ...base,
-        bridge,
+        keys,
         peer: peer({ setElevatedHandler: undefined }),
         directInput: true,
       }),
@@ -43,7 +44,7 @@ describe("desktop viewer elevated input", () => {
 
   test("when created it sends nothing and takes nothing until a window is protected", () => {
     const p = peer();
-    const elevated = createDesktopViewerElevated({ ...base, bridge, peer: p, directInput: true })!;
+    const elevated = createDesktopViewerElevated({ ...base, keys, peer: p, directInput: true })!;
     expect(elevated).not.toBeNull();
     expect(elevated.take({ kind: "key", key: "a", down: true })).toBe(false);
     expect(p.sendElevated).not.toHaveBeenCalled();

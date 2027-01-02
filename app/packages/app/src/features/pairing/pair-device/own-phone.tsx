@@ -1,6 +1,7 @@
 import { OWNER_LAN_ENROLLMENT_EMIT } from "@getpaseo/protocol/lyre-wire-names";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import Check from "lucide-react-native/icons/check";
 import Copy from "lucide-react-native/icons/copy";
 import { StyleSheet } from "react-native-unistyles";
@@ -34,15 +35,19 @@ interface PreparedPhoneInvitation {
 }
 
 export function OwnPhonePairing({ serverId, onPaired }: OwnPhonePairingProps) {
+  const { t } = useTranslation();
   const localId = useLocalDaemonServerId();
   if (!localId || localId !== serverId)
     return (
-      <Text style={styles.error}>Open pairing on your computer. (PAIR_DEVICE_HOST_REQUIRED)</Text>
+      <Text style={styles.error}>
+        {t("deviceList.connect.hostRequired")} (PAIR_DEVICE_HOST_REQUIRED)
+      </Text>
     );
   return <LocalPhonePairing key={localId} serverId={localId} onPaired={onPaired} />;
 }
 
 function LocalPhonePairing({ serverId, onPaired }: OwnPhonePairingProps) {
+  const { t } = useTranslation();
   const owner = getDesktopHost()?.remoteOwner;
   const [lan, setLan] = useState<OwnerLanState | null>(null);
   const [network, setNetwork] = useState("");
@@ -102,15 +107,16 @@ function LocalPhonePairing({ serverId, onPaired }: OwnPhonePairingProps) {
             kind: OWNER_LAN_ENROLLMENT_EMIT,
             offer: pin,
             code: issued.code,
-            permissions: state.permissions,
+            permissions: issued.permissions,
           }),
           code: issued.code,
           previousPrincipals: new Set(state.principals.map((principal) => principal.id)),
-          permissions: state.permissions,
+          permissions: issued.permissions,
           expires: Date.now() + 5 * 60_000,
         });
       } catch {
-        if (isCurrent()) setError("Could not prepare pairing. Try again. (OWNER_LAN_UNAVAILABLE)");
+        if (isCurrent())
+          setError(`${t("deviceList.connect.prepareFailed")} (OWNER_LAN_UNAVAILABLE)`);
       } finally {
         if (isCurrent()) {
           inFlight.current = false;
@@ -118,7 +124,7 @@ function LocalPhonePairing({ serverId, onPaired }: OwnPhonePairingProps) {
         }
       }
     },
-    [owner, serverId],
+    [owner, serverId, t],
   );
   const retire = useCallback(() => {
     generation.current++;
@@ -141,7 +147,6 @@ function LocalPhonePairing({ serverId, onPaired }: OwnPhonePairingProps) {
         const addedOwner = state.principals.some(
           (principal) =>
             !invitation.previousPrincipals.has(principal.id) &&
-            principal.permissions.length === invitation.permissions.length &&
             invitation.permissions.every((permission) =>
               principal.permissions.includes(permission),
             ),
@@ -149,17 +154,17 @@ function LocalPhonePairing({ serverId, onPaired }: OwnPhonePairingProps) {
         if (addedOwner) {
           completed.current = true;
           setInvitation(null);
-          setMessage("Device connected");
+          setMessage(t("deviceList.connect.connected"));
           await onPairedRef.current?.();
           return;
         }
       } catch {
-        if (active) setError("Waiting for your host. (OWNER_LAN_UNAVAILABLE)");
+        if (active) setError(`${t("deviceList.connect.waiting")} (OWNER_LAN_UNAVAILABLE)`);
       }
       if (!active) return;
       if (Date.now() >= invitation.expires) {
         setInvitation(null);
-        setMessage("Code expired");
+        setMessage(t("deviceList.connect.expired"));
         return;
       }
       timer = setTimeout(() => void poll(), 750);
@@ -169,7 +174,7 @@ function LocalPhonePairing({ serverId, onPaired }: OwnPhonePairingProps) {
       active = false;
       clearTimeout(timer);
     };
-  }, [invitation, owner, serverId]);
+  }, [invitation, owner, serverId, t]);
   const retry = useCallback(() => {
     void prepare();
   }, [prepare]);
@@ -187,9 +192,9 @@ function LocalPhonePairing({ serverId, onPaired }: OwnPhonePairingProps) {
       }
     } catch {
       if (generation.current === current)
-        setError("Could not copy the link. (ONBOARDING_LINK_FAILED)");
+        setError(`${t("deviceList.connect.copyFailed")} (ONBOARDING_LINK_FAILED)`);
     }
-  }, [invitation]);
+  }, [invitation, t]);
   const needsNetwork = lan !== null && !lan.active;
   const chooseNetwork = needsNetwork && lan.choices.length > 1;
   return (
@@ -197,7 +202,7 @@ function LocalPhonePairing({ serverId, onPaired }: OwnPhonePairingProps) {
       {invitation ? <PairingOffer invitation={invitation} copied={copied} onCopy={copy} /> : null}
       {busy ? (
         <Text style={styles.text} accessibilityLiveRegion="polite">
-          Preparing connection…
+          {t("deviceList.connect.preparing")}
         </Text>
       ) : null}
       {!busy && needsNetwork ? (
@@ -212,13 +217,13 @@ function LocalPhonePairing({ serverId, onPaired }: OwnPhonePairingProps) {
                 />
               ))
             : null}
-          <Text style={styles.text}>Enabling pairing restarts this host.</Text>
+          <Text style={styles.text}>{t("deviceList.connect.restarts")}</Text>
           <Button
             style={styles.button}
             disabled={lan.locked || (chooseNetwork && !network)}
             onPress={enable}
           >
-            Enable local pairing
+            {t("deviceList.connect.enable")}
           </Button>
         </>
       ) : null}
@@ -234,7 +239,7 @@ function LocalPhonePairing({ serverId, onPaired }: OwnPhonePairingProps) {
       ) : null}
       {!busy && !invitation && !needsNetwork && !completed.current ? (
         <Button variant="ghost" onPress={retry}>
-          New code
+          {t("deviceList.connect.newCode")}
         </Button>
       ) : null}
     </View>
@@ -251,6 +256,7 @@ function PairingOffer({
   copied: boolean;
   onCopy: () => Promise<void>;
 }) {
+  const { t } = useTranslation();
   const inputRef = useRef<EditingTextInputHandle>(null);
   useEffect(() => inputRef.current?.replaceText(invitation.link), [invitation.link]);
   const handleCopy = useCallback(() => {
@@ -258,10 +264,8 @@ function PairingOffer({
   }, [onCopy]);
   return (
     <View style={offerStyles.offer}>
-      <Text style={offerStyles.hint}>
-        Scan this QR code with Amble on your phone, or copy the link below.
-      </Text>
-      <View style={offerStyles.qrTile} accessibilityLabel="Pairing QR code">
+      <Text style={offerStyles.hint}>{t("deviceList.connect.scanHint")}</Text>
+      <View style={offerStyles.qrTile} accessibilityLabel={t("deviceList.connect.qrLabel")}>
         <OwnerInvitationQr invitation={invitation.link} />
       </View>
       <View style={offerStyles.linkRow}>
@@ -272,18 +276,14 @@ function PairingOffer({
             initialValue={invitation.link}
             readOnly
             selectTextOnFocus
-            accessibilityLabel="Pairing link"
+            accessibilityLabel={t("deviceList.connect.linkLabel")}
           />
         </View>
         <Button variant="outline" leftIcon={copied ? Check : Copy} onPress={handleCopy}>
-          {copied ? "Copied" : "Copy"}
+          {copied ? t("deviceList.connect.copied") : t("deviceList.connect.copy")}
         </Button>
       </View>
-      <Alert
-        size="sm"
-        variant="warning"
-        description="Treat this pairing link like a password. Anyone with it can connect to this computer."
-      />
+      <Alert size="sm" variant="warning" description={t("deviceList.connect.warning")} />
     </View>
   );
 }
@@ -381,8 +381,8 @@ function requireMatchingInvitation(
 ) {
   if (
     JSON.stringify(issued.offer) !== JSON.stringify(pin) ||
-    issued.permissions.length !== permissions.length ||
-    permissions.some((permission) => !issued.permissions.includes(permission))
+    // The computer decides what a device code grants. It is never more than the owner holds.
+    issued.permissions.some((permission) => !permissions.includes(permission))
   )
     throw new Error("OWNER_IDENTITY_DENIED");
 }

@@ -34,6 +34,7 @@ export interface SegmentedControlOption<T extends string> {
 }
 
 export type SegmentedControlVariant = "track" | "pills" | "grouped";
+export type SegmentedControlFill = boolean | "content";
 
 interface SegmentedControlProps<T extends string> {
   options: SegmentedControlOption<T>[];
@@ -45,8 +46,12 @@ interface SegmentedControlProps<T extends string> {
   /** Let segments flow onto further lines instead of overflowing. */
   wrap?: boolean;
   hideLabels?: boolean;
-  /** Share the container's width equally between the segments, for a control that heads a surface. */
-  fill?: boolean;
+  /**
+   * Fill the container's width, for a control that heads a surface. `true` gives every segment an
+   * equal share. `"content"` shares only the room the labels leave, so a long label beside short
+   * ones stays whole on a narrow phone.
+   */
+  fill?: SegmentedControlFill;
   /**
    * Each segment takes presses across a full touch-target line centred on it, for a strip that
    * stands alone on a touch screen. The segments still draw at their size.
@@ -114,6 +119,9 @@ export function SegmentedControl<T extends string>({
   const grouped = variant === "grouped";
   const groupedSizeStyle = grouped && size === "md" ? styles.groupedSegmentMd : undefined;
 
+  // A visible track stops at its last segment. `fill` and a caller's own `style` own the width.
+  const hugs = variant !== "pills" && !fill && style === undefined;
+
   const containerStyle = useMemo(
     () => [
       styles.container,
@@ -122,12 +130,13 @@ export function SegmentedControl<T extends string>({
       grouped && styles.groupedContainer,
       wrap && styles.containerWrap,
       touchLine && styles.containerTouchLine,
+      hugs && styles.containerHugging,
       style,
     ],
-    [containerSizeStyle, containerVariantStyle, grouped, style, touchLine, wrap],
+    [containerSizeStyle, containerVariantStyle, grouped, hugs, style, touchLine, wrap],
   );
 
-  return (
+  const control = (
     <View style={containerStyle} testID={testID}>
       {options.map((option) => {
         const isSelected = option.value === value;
@@ -154,6 +163,8 @@ export function SegmentedControl<T extends string>({
       })}
     </View>
   );
+  // A row around the track, not `alignSelf`: that would move a control that sits in a row.
+  return hugs ? <View style={styles.hugRow}>{control}</View> : control;
 }
 
 function SegmentItem<T extends string>({
@@ -179,7 +190,7 @@ function SegmentItem<T extends string>({
   groupedSizeStyle: StyleProp<ViewStyle>;
   iconSize: number;
   hideLabels: boolean;
-  fill: boolean;
+  fill: SegmentedControlFill;
   hitSlop?: { top: number; bottom: number };
   segmentSizeStyle: StyleProp<ViewStyle>;
   labelSizeStyle: StyleProp<TextStyle>;
@@ -218,7 +229,8 @@ function SegmentItem<T extends string>({
       segmentSizeStyle,
       grouped && styles.groupedSegment,
       groupedSizeStyle,
-      fill && styles.segmentFill,
+      fill === true && styles.segmentFill,
+      fill === "content" && styles.segmentFillContent,
       isSelected && selectedStyle,
       Boolean(hovered) && !isSelected && styles.segmentHover,
       grouped && Boolean(hovered) && !isSelected && styles.groupedSegmentHover,
@@ -278,6 +290,13 @@ const styles = StyleSheet.create((theme) => {
     container: {
       flexDirection: "row",
       alignItems: "center",
+    },
+    hugRow: {
+      flexDirection: "row",
+    },
+    // Lets a long or wrapping control still give way to a narrow parent.
+    containerHugging: {
+      flexShrink: 1,
     },
     containerTrack: {
       backgroundColor: theme.colors.surface2,
@@ -340,6 +359,14 @@ const styles = StyleSheet.create((theme) => {
       flexBasis: 0,
       flexShrink: 1,
       minWidth: 0,
+    },
+    segmentFillContent: {
+      flexGrow: 1,
+      flexBasis: "auto",
+      flexShrink: 1,
+      minWidth: 0,
+      // The least room beside a label; growing the segments adds the rest.
+      paddingHorizontal: theme.spacing[2],
     },
     segmentSelected: {
       backgroundColor: theme.colors.surfaceSegmentThumb,

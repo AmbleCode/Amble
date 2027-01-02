@@ -52,7 +52,7 @@ test('denies wrong commit, mutable or dirty source and unapproved remote without
     { 'rev-parse HEAD': 'b'.repeat(40) },
     { 'rev-parse --abbrev-ref HEAD': 'main' },
     { 'status --porcelain --untracked-files=all': ' M source.js' },
-    { 'remote get-url origin': 'https://github.com/AmbleCode/amble-releases.git' },
+    { 'remote get-url origin': 'https://github.com/AmbleCode/Amble.git' },
     { 'remote get-url origin': 'https://SECRET@github.com/AmbleCode/Amble.git' },
   ]) {
     assert.throws(

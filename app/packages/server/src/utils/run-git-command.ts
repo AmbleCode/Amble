@@ -20,11 +20,12 @@ import {
 } from "./git-command-trace.js";
 import {
   DEFAULT_GIT_LAUNCH_CONFIG_ENTRIES,
+  toGitConfigArgs,
   readRepositoryRootGitDir,
   readSafeBareRepositorySupport,
   resolveGitDiscovery,
 } from "./git-repository-discovery.js";
-import { spawnProcess, waitForSpawnedPid } from "./spawn.js";
+import { spawnProcess } from "./spawn.js";
 import { spawnOwnedGitProcess } from "./git-owned-process.js";
 import { gitCommandWritesWorkingTree, runGitWithoutFollowingLinks } from "./worktree-links.js";
 import type { OwnedPipedProcess } from "./project-process.js";
@@ -591,10 +592,8 @@ function submitGitCommand<Output>(
           });
         if (spawnedChild.pid !== undefined) spawnGitCommandTrace(commandTrace, spawnedChild.pid);
         else if (commandTrace) {
-          void waitForSpawnedPid(spawnedChild).then((pid) => {
-            if (pid !== null) spawnGitCommandTrace(commandTrace, pid);
-            return undefined;
-          });
+          // A proxied child can close before a promise continuation runs, so listen for spawn.
+          spawnedChild.once("spawn", () => spawnGitCommandTrace(commandTrace, spawnedChild.pid));
         }
         return spawnedChild;
       };
@@ -903,10 +902,7 @@ async function resolveGitLaunch(
     safeBareRepositorySupported: await readSafeBareRepositorySupport(),
   });
   return {
-    configArgs: [
-      ...DEFAULT_GIT_LAUNCH_CONFIG_ENTRIES.flatMap(([key, value]) => ["-c", `${key}=${value}`]),
-      ...discovery.configArgs,
-    ],
+    configArgs: [...toGitConfigArgs(DEFAULT_GIT_LAUNCH_CONFIG_ENTRIES), ...discovery.configArgs],
     envOverlay: discovery.envOverlay,
   };
 }

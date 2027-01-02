@@ -1,7 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
+  getDesktopDaemonLogs,
   getDesktopDaemonStatus,
   startDesktopDaemon,
+  type DesktopDaemonLogs,
   type DesktopDaemonStatus,
 } from "@/desktop/daemon/desktop-daemon";
 import { connectionFromListen, isLoopbackDirectTcpConnection } from "@/types/host-connection";
@@ -14,16 +16,27 @@ export interface StartDaemonIfEnabledInput {
   shouldStart: DaemonStartCondition;
 }
 
-type DaemonConnectionStore = Pick<HostRuntimeStore, "getHosts" | "upsertConnectionFromListen">;
+type DaemonConnectionStore = Pick<
+  HostRuntimeStore,
+  "getHosts" | "upsertConnectionFromListen" | "probeNowIfUnconnected"
+>;
 
 export interface DaemonStartServiceDeps {
   store: DaemonConnectionStore;
   startDesktopDaemon?: () => Promise<DesktopDaemonStatus>;
   getDesktopDaemonStatus?: () => Promise<DesktopDaemonStatus>;
+  getDesktopDaemonLogs?: () => Promise<DesktopDaemonLogs>;
 }
 
-// Match the supervisor's existing readiness bound; a cold launch can outlive
-// the desktop's initial 30-second launch observation without failing.
+const STARTING_POLL_MS = 1_000;
+const LOG_CHECK_MS = 5_000;
+// A first launch can spend minutes loading and copying files without a log line (antivirus, slow
+// disks), so a live process is only given up on after a long silence, or a hard ceiling.
+const STALLED_AFTER_MS = 5 * 60_000;
+const GIVE_UP_AFTER_MS = 15 * 60_000;
+// A busy daemon can miss a status request; that alone does not prove it failed.
+const STATUS_ERROR_GRACE_MS = 60_000;
+const RECOVERY_POLL_MS = 3_000;
 
 /** Whether the saved host already reaches this daemon well enough to stay unchanged. */
 function keepsSavedRoute(
@@ -81,6 +94,9 @@ export async function upsertDesktopDaemonConnection(
     };
   }
   if (existing && keepsSavedRoute(existing, daemon, connection)) {
+    // Nothing to save, so nothing else would probe. Not awaited: a slow route on the same host
+    // must not hold the startup UI.
+    void store.probeNowIfUnconnected(serverId);
     return { ok: true };
   }
   // Restored hosts can retain an old TCP port or yesterday's pipe/socket.
@@ -99,13 +115,17 @@ export class DaemonStartService {
   private readonly invokeStartDesktopDaemon: () => Promise<DesktopDaemonStatus>;
   private readonly invokeGetDesktopDaemonStatus: () => Promise<DesktopDaemonStatus>;
   private readonly listeners = new Set<() => void>();
+  private readonly invokeGetDesktopDaemonLogs: () => Promise<DesktopDaemonLogs>;
   private lastError: string | null = null;
   private inFlightCount = 0;
+  private recoveryTimer: ReturnType<typeof setTimeout> | null = null;
+  private recoveryGeneration = 0;
 
   constructor(deps: DaemonStartServiceDeps) {
     this.store = deps.store;
     this.invokeStartDesktopDaemon = deps.startDesktopDaemon ?? startDesktopDaemon;
     this.invokeGetDesktopDaemonStatus = deps.getDesktopDaemonStatus ?? getDesktopDaemonStatus;
+    this.invokeGetDesktopDaemonLogs = deps.getDesktopDaemonLogs ?? getDesktopDaemonLogs;
   }
 
   async start(): Promise<DaemonStartResult> {
@@ -130,28 +150,100 @@ export class DaemonStartService {
         return { ok: true };
       }
 
-      let daemon = await this.invokeStartDesktopDaemon();
-      // The desktop start command can return after its readiness deadline while
-      // the owned process keeps initializing. Keep the startup UI pending until
-      // that process can supply its host identity; do not launch it again.
-      const readinessDeadline = Date.now() + 120_000;
-      while (daemon.status === "starting") {
-        if (Date.now() >= readinessDeadline) {
-          return this.fail("The local daemon is still starting. Wait a moment and retry.");
+      try {
+        const daemon = await this.waitWhileStarting(await this.invokeStartDesktopDaemon());
+        if (daemon === null) {
+          return this.failAndWatch(
+            "The local server is taking longer than expected to start. Amble keeps checking.",
+          );
         }
-        await new Promise<void>((resolve) => setTimeout(resolve, 1000));
-        daemon = await this.invokeGetDesktopDaemonStatus();
+        if (daemon.status !== "running") {
+          return this.failAndWatch(
+            daemon.error ?? "The local daemon stopped before startup completed.",
+          );
+        }
+        const result = await upsertDesktopDaemonConnection(this.store, daemon);
+        return result.ok ? result : this.failAndWatch(result.error);
+      } catch (error) {
+        return this.failAndWatch(error instanceof Error ? error.message : String(error));
       }
-      if (daemon.status !== "running") {
-        return this.fail(daemon.error ?? "The local daemon stopped before startup completed.");
-      }
-      const result = await upsertDesktopDaemonConnection(this.store, daemon);
-      return result.ok ? result : this.fail(result.error);
-    } catch (error) {
-      return this.fail(error instanceof Error ? error.message : String(error));
     } finally {
       this.endRequest();
     }
+  }
+
+  /**
+   * The desktop start command can return after its readiness deadline while the owned process keeps
+   * initializing. Waits, without launching again, for as long as that process is alive and writing
+   * to its log. Returns null when it has stopped making progress.
+   */
+  private async waitWhileStarting(first: DesktopDaemonStatus): Promise<DesktopDaemonStatus | null> {
+    let daemon = first;
+    if (daemon.status !== "starting") return daemon;
+    const startedAt = Date.now();
+    let progressAt = startedAt;
+    let logCheckedAt = startedAt;
+    let log: string | null = null;
+    let erroredSince: number | null = null;
+    while (true) {
+      if (daemon.status === "errored") {
+        erroredSince ??= Date.now();
+        if (Date.now() - erroredSince >= STATUS_ERROR_GRACE_MS) return daemon;
+      } else if (daemon.status === "starting") {
+        erroredSince = null;
+      } else {
+        return daemon;
+      }
+      const now = Date.now();
+      if (now - progressAt >= STALLED_AFTER_MS || now - startedAt >= GIVE_UP_AFTER_MS) return null;
+      await new Promise<void>((resolve) => setTimeout(resolve, STARTING_POLL_MS));
+      if (Date.now() - logCheckedAt >= LOG_CHECK_MS) {
+        logCheckedAt = Date.now();
+        const next = await this.invokeGetDesktopDaemonLogs().then(
+          (logs) => logs.contents,
+          () => log,
+        );
+        if (next !== log) progressAt = Date.now();
+        log = next;
+      }
+      try {
+        daemon = await this.invokeGetDesktopDaemonStatus();
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        daemon = { ...daemon, status: "errored", error: message };
+      }
+    }
+  }
+
+  private failAndWatch(message: string): DaemonStartResult {
+    const result = this.fail(message);
+    this.watchForRecovery(this.recoveryGeneration);
+    return result;
+  }
+
+  /** Clears the startup error once the daemon turns out to be ready. It never launches one. */
+  private watchForRecovery(generation: number): void {
+    this.recoveryTimer = setTimeout(() => {
+      void (async () => {
+        const daemon = await this.invokeGetDesktopDaemonStatus().catch(() => null);
+        if (generation !== this.recoveryGeneration) return;
+        if (daemon?.status === "running") {
+          const result = await upsertDesktopDaemonConnection(this.store, daemon).catch(() => null);
+          if (generation !== this.recoveryGeneration) return;
+          if (result?.ok) {
+            this.setLastError(null);
+            return;
+          }
+        }
+        this.watchForRecovery(generation);
+      })();
+    }, RECOVERY_POLL_MS);
+  }
+
+  private stopWatchingForRecovery(): void {
+    this.recoveryGeneration += 1;
+    if (this.recoveryTimer !== null) clearTimeout(this.recoveryTimer);
+    this.recoveryTimer = null;
   }
 
   getLastError(): string | null {
@@ -183,6 +275,7 @@ export class DaemonStartService {
   }
 
   private beginRequest(): void {
+    this.stopWatchingForRecovery();
     const becameRunning = this.inFlightCount === 0;
     this.inFlightCount += 1;
     const errorChanged = this.lastError !== null;

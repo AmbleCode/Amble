@@ -482,10 +482,8 @@ function TalkPanel({
 
 const styles = StyleSheet.create((theme) => ({
   section: {
-    gap: theme.spacing[2],
-    paddingTop: theme.spacing[3],
-    borderTopWidth: 1,
-    borderTopColor: theme.colors.border,
+    gap: theme.spacing[3],
+    padding: theme.spacing[4],
   },
   row: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2], flexWrap: "wrap" },
   input: {

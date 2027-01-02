@@ -48,6 +48,15 @@ function accountCallbackRoute(path: string): string {
 export function redirectSystemPath({ path }: { path: string; initial: boolean }): string {
   if (/^(?:lyre|amble)(?:-foundation)?:\/\/account\/callback\/?(?:[?#]|$)/i.test(path))
     return accountCallbackRoute(path);
+  // A pairing link is handled by the root link listener. The router drops the fragment of a
+  // custom scheme and has no `pair` screen, so without this it shows "Page not found".
+  if (/^(?:lyre|amble)(?:-foundation)?:\/\/pair\/?(?:[?#]|$)/i.test(path)) return "/";
+  // The local QR, opened by the phone camera, is handled by the same listener.
+  if (/^(?:lyre|amble):\/\/owner-lan\/?#/i.test(path)) return "/";
+  // A team invite opens the invitation page. The router drops a custom scheme's fragment, so
+  // hand it over as a relative path.
+  if (/^(?:lyre|amble)(?:-foundation)?:\/\/team#member=[A-Za-z0-9_-]{1,8000}$/i.test(path))
+    return `/join${path.slice(path.indexOf("#"))}`;
   if (!/^(?:lyre|amble)(?:-foundation)?:\/\/preview(?:[/?#]|$)/i.test(path)) return path;
   try {
     if (path.length > 8192) return "/preview";

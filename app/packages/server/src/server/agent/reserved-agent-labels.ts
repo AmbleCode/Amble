@@ -1,3 +1,4 @@
+import { currentLabelKey } from "@getpaseo/protocol/amble-labels";
 import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
 import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import { BOT_CALL_REQUEST_LABEL } from "../../features/agent-session/bots/call-request/index.js";
@@ -44,6 +45,9 @@ export function withoutHostOnlyLabels(
 }
 
 export function assertNoReservedAgentLabels(labels: Record<string, string> | undefined): void {
-  if (labels && AGENT_RESERVED_LABELS.some((label) => label in labels))
+  if (
+    labels &&
+    Object.keys(labels).some((key) => AGENT_RESERVED_LABELS.includes(currentLabelKey(key)))
+  )
     throw new Error("AGENT_LABEL_RESERVED: that label is managed by Amble.");
 }

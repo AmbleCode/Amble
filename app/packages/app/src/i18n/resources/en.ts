@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { pluginGallery } from "./plugin-gallery";
 import { publicLinkResources } from "./public-links";
@@ -294,7 +295,6 @@ export const en = {
     attachments: {
       addImage: "Add image",
       pasteImage: "Paste image",
-      showPastedText: "Show in text box",
       addFile: "Upload file",
       addIssueOrPr: "Add issue or PR",
       addIssueOrPr_mr: "Add issue or MR",
@@ -533,6 +533,13 @@ export const en = {
         noAudio: "No audio was recorded. Is another app using the microphone?",
         noTranscript: "No transcription was returned. Tap retry to try again.",
       },
+
+      kept: "Recording kept.",
+
+      saveRecording: "Save recording",
+      microphoneBusy: "Microphone is already recording.",
+      notSaved: "Recording not saved on this device.",
+      muteOtherSound: "Mute other sound while dictating",
 
       liveStarted: "Dictating. Words appear in the message as they are recognised.",
       liveDone: "Dictation added {{count}} words.",
@@ -826,6 +833,7 @@ export const en = {
         reservedName: "This name is reserved",
         invalidName: "Use up to 80 characters",
         notFound: "Profile not found",
+        loadFailed: "Unable to load browser profiles",
         saveFailed: "Unable to save profile",
         attachFailed: "Unable to open browser profile",
       },
@@ -1096,6 +1104,21 @@ export const en = {
           pending: "Pushing...",
           success: "Pushed",
         },
+        pullRebase: {
+          label: "Pull (Rebase)",
+          pending: "Pulling...",
+          success: "Pulled",
+        },
+        forcePush: {
+          label: "Force Push",
+          pending: "Pushing...",
+          success: "Pushed",
+        },
+        commitAndPush: {
+          label: "Commit & Push",
+          pending: "Committing and pushing...",
+          success: "Committed and pushed",
+        },
         pullAndPush: {
           label: "Pull and push",
           pending: "Pulling and pushing...",
@@ -1162,6 +1185,7 @@ export const en = {
           pushNothing: "Push isn't available because there is nothing new to send",
           pushUpstreamGone:
             "Push isn't available because the branch this one tracks no longer exists",
+          forcePushUnpublished: "Publish the branch before force pushing.",
           pullAndPushNoRemote:
             "Pull and push isn't available here because this branch is not connected to a remote yet",
           pullAndPushDirty:
@@ -1204,6 +1228,8 @@ export const en = {
           failedCommit: "Failed to commit",
           failedPull: "Failed to pull",
           failedPush: "Failed to push",
+          failedForcePush: "Failed to force push",
+          failedCommitAndPush: "Failed to commit and push",
           failedPullAndPush: "Failed to pull and push",
           failedCreatePr: "Failed to create PR",
           failedMergePr: "Failed to merge PR",
@@ -1236,6 +1262,10 @@ export const en = {
           reasonWithDiffStat: "{{reason}} ({{diffStat}})",
           folderItemDeleted: "{{count}} item in the folder will be permanently deleted",
           folderItemsDeleted: "{{count}} items in the folder will be permanently deleted",
+          unpushedSubmoduleCommit:
+            "{{count}} unpushed commit in a submodule will be permanently deleted",
+          unpushedSubmoduleCommits:
+            "{{count}} unpushed commits in submodules will be permanently deleted",
           checkFailed: "Couldn't check this workspace: {{message}}",
           pluginWarning: "{{plugin}}: {{warning}}",
         },
@@ -2019,6 +2049,9 @@ export const en = {
     errorTitle: "Something went wrong",
     errorDescription:
       "The local server failed to start. If this keeps happening, please report the issue on GitHub and include the logs below.",
+    starting: "Starting the local server…",
+    stillStarting: "Still starting. The first launch can take a few minutes.",
+    autoContinue: "Amble keeps checking and continues when the server is ready.",
     logs: {
       loading: "Loading daemon logs...",
       unavailable: "No daemon logs available.",
@@ -2223,16 +2256,46 @@ export const en = {
   },
   devices: {
     title: "Devices",
-    waysToConnect: "Ways to connect",
+    waysToConnect: "Add a connection",
     addDevice: {
       title: "Add a device",
-      hint: "Choose Full Access or shared apps only, then send an invitation.",
+      hint: "Choose what it can do, then send an invitation.",
     },
     docs: "Docs",
     docsAccessibility: "Open connectivity documentation",
     relay: {
       title: "Relay",
       hint: "No setup, end-to-end encrypted, scan a QR code",
+      switchLabel: "Relay on",
+      offTitle: "Turn Relay off?",
+      offMessage: "Devices connected through Relay, including this one, will disconnect.",
+      offAction: "Turn off",
+      state: {
+        off: "Off",
+        connected: "Connected",
+        connecting: "Connecting...",
+        reconnecting: "Reconnecting...",
+        error: "Can't connect",
+      },
+      webAccessOff: "Web access is off on this computer",
+      setBy: "Set by {{source}}",
+      refresh: "Refresh",
+      disconnectCount: "Devices connected through Relay that will disconnect: {{count}}",
+      includesThisDevice: "This includes this device.",
+      moveTitle: "Move to another relay?",
+      moveMessage: "Saved devices may need a new invite link.",
+      moveAction: "Move",
+      server: {
+        title: "Relay server",
+        default: "Default",
+        custom: "Custom",
+        defaultHint: "The relay Amble hosts.",
+        address: "Relay address",
+        preview: "The computer will use {{url}}",
+        noTls: "This address does not use TLS.",
+        separate: "Different address for other devices",
+        publicAddress: "Address for other devices",
+      },
     },
     tailscale: {
       hint: "Direct over your tailnet, enter an address",
@@ -2392,7 +2455,7 @@ export const en = {
     },
     incorrectPassword: {
       title: "Incorrect password",
-      description: "The saved password was rejected by this host.",
+      description: "The password is wrong. Check it and try again.",
     },
     updateRequired: {
       title: "Update Amble to connect",
@@ -2446,6 +2509,12 @@ export const en = {
       relayLabel: "Relay",
       connect: "Connect",
       savedHostLabel: "Saved host",
+      replaceLogin: {
+        title: "Replace saved access?",
+        description:
+          "This link brings its own access for “{{label}}”. Using it replaces the access saved on this device, and you could lose access you have now.",
+        replace: "Replace access",
+      },
       keyChanged: {
         title: "Host identity changed",
         description:
@@ -2659,6 +2728,7 @@ export const en = {
     pillLabelWorking: "{{count}} working",
     pillLabelWaiting: "{{count}} waiting",
     pillLabelFailed: "{{count}} failed",
+    waitingForYou: "Waiting for you",
     pillLabelNeedsInputOne: "1 needs input",
     pillLabelNeedsInputMany: "{{count}} need input",
     pillLabelReadyToReview: "{{count}} ready to review",
@@ -2698,6 +2768,7 @@ export const en = {
           image: "Image",
           source: "Source",
           video: "Video",
+          audio: "Audio",
         },
       },
       directoryMissing: "Workspace directory not found.",
@@ -2725,6 +2796,7 @@ export const en = {
         preservedDescription: "The open copy is preserved.",
         conflictDescription: "The local buffer was preserved. Choose which version to keep.",
         overwrite: "Overwrite",
+        keepBoth: "Keep both",
         reload: "Reload",
         reloadTitle: "Reload from disk?",
         reloadMessage: "Your local changes will be lost.",
@@ -3063,6 +3135,12 @@ export const en = {
         },
         empty: "Installed plugins appear here so you can mute them individually",
       },
+      hidePreviews: {
+        label: "Hide notification previews",
+        description: "Phone and browser alerts show no message, command or path",
+      },
+      legacyHidePreviewsHostTitle: "Update computer to hide previews",
+      legacyHidePreviewsHostHint: "An older computer still sends full previews",
       legacyHostTitle: "Update host for push preferences",
       legacyHostHint:
         "Update connected hosts to sync custom push notification preferences from this device",
@@ -3112,6 +3190,9 @@ export const en = {
         promptTitle: "Allow plugin in this app?",
         promptDescription:
           "This plugin runs unsandboxed code in Amble and can reach your connected hosts. Only allow plugins you trust.",
+        changedPromptTitle: "Allow changed plugin code in this app?",
+        changedPromptDescription:
+          "The app code this host sends for this plugin is different from what you allowed. This happens when the plugin is updated, and sometimes when Amble is updated on the host.",
         pluginLabel: "Plugin",
         hostLabel: "Host",
         queueProgress: "{{step}} of {{total}}",
@@ -3230,6 +3311,7 @@ export const en = {
       language: "Language",
       languagePlaceholder: "Auto-detect",
       setBy: "Set by {{name}}",
+      setByEnvironment: "Set by an environment variable on this computer",
       unknownProvider: "Update the app to configure {{provider}}",
       sites: {
         dictationStt: "Speech-to-text",
@@ -3364,6 +3446,10 @@ export const en = {
           steer: "Steer",
           queue: "Queue",
         },
+      },
+      bangCommands: {
+        label: "Run ! commands",
+        hint: "Ask to run a message starting with ! on the computer instead of sending it.",
       },
       sendShortcut: {
         label: "Send shortcut",
@@ -3631,6 +3717,7 @@ export const en = {
         moveTabRight: "Move tab right",
         moveTabUp: "Move tab up",
         moveTabDown: "Move tab down",
+        toggleMaximizePane: "Toggle maximize pane",
         closePane: "Close pane",
         newTerminal: "New terminal",
         searchFiles: "Search files",
@@ -3759,6 +3846,12 @@ export const en = {
         ssh: "SSH",
         direct: "Direct",
         routed: "Via",
+        localOwner: "Local owner link",
+        localApp: "Local app link",
+      },
+      connectionHints: {
+        localOwner: "Private to your user account",
+        localApp: "Amble's standard local connection",
       },
       connections: {
         title: "Connections",
@@ -3774,7 +3867,7 @@ export const en = {
       },
       skills: {
         sectionTitle: "Skills",
-        title: "Amble skills",
+        title: "Tools & prompts",
         description: "Install bundled help, plugin, and orchestration skills",
         docs: "Skills",
         openDocs: "Open skills documentation",
@@ -3846,6 +3939,10 @@ export const en = {
           accessibilityLabel: "Enable tools",
           updateFailed: "Unable to update tools.",
         },
+        defaultSystemPrompt: {
+          title: "Default system prompt",
+          hint: "Tell agents they are running in Amble and which Amble features are enabled",
+        },
         systemPrompt: {
           title: "System prompt",
           hint: "Adds a system prompt to all agents",
@@ -3860,6 +3957,11 @@ export const en = {
       },
       agents: {
         unavailable: "Connect to this host to manage agents",
+        keepRunning: {
+          title: "Keep agents running through restarts",
+          info: "Claude agents that are working keep running while the host restarts or updates, or after it crashes. Stopping the host still ends them. Off by default.",
+          hint: "Claude only. Restarting does not stop them.",
+        },
         resumeOnStartup: {
           title: "Resume agents after restart",
           info: "Reopen agents that were working when the host stopped and send the resume prompt. Applies after graceful restarts and crashes.",
@@ -3999,24 +4101,24 @@ export const en = {
           unableToReconnectTitle: "Unable to reconnect",
           unableToReconnectMessage:
             "{{name}} did not come back online. Please verify it restarted.",
-          unavailableTitle: "Host unavailable",
+          unavailableTitle: "Daemon unavailable",
           unavailableMessage:
-            "This host is not connected. Wait for it to come online before restarting.",
-          offlineTitle: "Host offline",
+            "This daemon is not connected. Wait for it to come online before restarting.",
+          offlineTitle: "Daemon offline",
           offlineMessage:
-            "This host is offline. Amble reconnects automatically-wait until it's back online before restarting.",
+            "This daemon is offline. Amble reconnects automatically; wait until it's back online before restarting.",
           requestFailedTitle: "Error",
           requestFailedMessage:
-            "Failed to send the restart request. Amble reconnects automatically-try again once the host shows as online.",
+            "Failed to send the restart request. Amble reconnects automatically; try again once the daemon shows as online.",
           closeTerminals: "Restart and close terminals",
-          closeTerminalsHint: "Restart and also close every terminal running on this host.",
+          closeTerminalsHint: "Also closes every terminal the daemon is running.",
           closeTerminalsConfirmMessage:
             "This will restart the daemon and close every terminal on it, ending the programs running in them. The app will reconnect automatically.",
           dialogFailedMessage: "Unable to open the restart confirmation dialog.",
         },
         update: {
           desktopManagedHint:
-            "This daemon is managed by Amble Desktop. Update Amble Desktop on the host.",
+            "This daemon is managed by Amble Desktop. Update Amble Desktop on that computer.",
           title: "Update daemon",
           hint: "Update the daemon to the latest version and restart it",
           confirm: "Update",
@@ -4031,11 +4133,11 @@ export const en = {
           unableToReconnectTitle: "Unable to reconnect",
           unableToReconnectMessage:
             "{{name}} did not come back online after updating. Please verify the daemon restarted.",
-          unavailableTitle: "Host unavailable",
+          unavailableTitle: "Daemon unavailable",
           unavailableMessage:
-            "This host is not connected. Wait for it to come online before updating.",
-          offlineTitle: "Host offline",
-          offlineMessage: "This host is offline. Wait until it is back online before updating.",
+            "This daemon is not connected. Wait for it to come online before updating.",
+          offlineTitle: "Daemon offline",
+          offlineMessage: "This daemon is offline. Wait until it is back online before updating.",
           requestFailedTitle: "Update failed",
           requestFailedMessage: "Failed to update the daemon: {{error}}",
           dialogFailedMessage: "Unable to open the update confirmation dialog.",
@@ -4083,6 +4185,66 @@ export const en = {
       loading: "Loading...",
       addErrorTitle: "Unable to add provider",
       updateErrorTitle: "Unable to update provider",
+      addKind: {
+        providersTab: "Providers",
+        registry: "From the registry",
+        registryHint: "Coding agents and hosted agents",
+        duplicate: "Duplicate a provider",
+        duplicateHint: "Own name and settings, e.g. a second account",
+        localModels: "Local models",
+        customCommand: "Custom command",
+        customCommandHint: "Any agent that speaks ACP",
+      },
+      customCommand: {
+        namePlaceholder: "My agent",
+        commandHint: "Starts an agent that speaks ACP",
+        problems: {
+          unclosedQuote: "Close the quote",
+          emptyArgument: "Remove the empty quotes",
+          homePath: "Use the full path. ~ is not expanded",
+          assignment: "Start with the program, not NAME=value",
+        },
+      },
+      instance: {
+        copiesTitle: "Provider copies",
+        saveField: "Save {{label}}",
+        clear: "Clear",
+        clearField: "Clear {{label}}",
+        secretSaved: "Saved",
+        notSet: "Not set",
+        settings: "Settings",
+        name: "Name",
+        description: "Description",
+        optional: "Optional",
+        namePlaceholder: "e.g. Work",
+        signInTitle: "Sign in from a terminal",
+        command: "command",
+        copySignInCommand: "Copy sign-in command",
+        duplicate: "Duplicate",
+        duplicateHint: "Another copy with its own settings and sign-in",
+        duplicateProvider: "Duplicate a provider",
+        base: "Provider",
+        separateFolder: "Separate folder",
+        separateFolderHint: "Its own sign-in and sessions, where the provider supports it",
+        create: "Create",
+        advanced: "Advanced",
+        advancedHint: "Read from config.json",
+        on: "On",
+        off: "Off",
+        launchCommand: "Launch command",
+        defaultValue: "Default",
+        environment: "Environment variables",
+        none: "None",
+        removeHint: "Deletes it with its folder and saved keys",
+        removeMessage:
+          "This deletes the provider, its folder with its sign-in and conversations, and its saved keys. It cannot be undone.",
+        copyLabel: "Create a copy",
+        secretRequiredTitle: "{{field}} required",
+        secretRequiredDescription: "Enter the {{field}} in Settings below to finish setup.",
+        removeHintWithoutFolder: "Deletes it and its saved keys",
+        removeMessageWithoutFolder:
+          "This deletes the provider and its saved keys. It cannot be undone.",
+      },
       actions: {
         menu: "{{name}} actions",
         remove: "Remove provider",
@@ -4293,6 +4455,7 @@ export const en = {
     noProviders: "No tunnel providers available.",
     retry: "Retry",
   },
+  hostedConnector: hostedConnector.en,
   mcpServer: mcpServer.en,
 
   publicLinks: publicLinkResources.en,
@@ -4314,7 +4477,7 @@ export const en = {
       },
       pairDevice: {
         title: "Pair device",
-        description: "Connect your phone to this daemon",
+        description: "Connect your phone to this computer",
       },
     },
   },

@@ -22,10 +22,6 @@ export type {
   PluginSidebarViewController,
   PluginSidebarViewProps,
   PluginSidebarViewContribution,
-  PluginChangesEndpoint,
-  PluginChangesComparison,
-  PluginChangesMenuContext,
-  PluginChangesMenuItemContribution,
   PluginSidebarItemContribution,
   PluginComposerPillItemProps,
   PluginComposerPillItemContribution,
@@ -48,6 +44,9 @@ export type {
   PluginSidebarContribution,
   PluginChatFooterItemProps,
   PluginChatFooterItemContribution,
+  PluginCodeBlockContext,
+  PluginCodeBlockRenderInput,
+  PluginCodeBlockRendererContribution,
   PluginTimelineTransformerContribution,
   PluginTimelineItemProps,
   PluginTimelineRendererContribution,
@@ -58,6 +57,9 @@ export type {
   PluginCommandCenterActionItem,
   PluginCommandCenterItemContribution,
   PluginClientSlashCommandContribution,
+  PluginMarkdownMatcherStyle,
+  PluginMarkdownMatcherPressContext,
+  PluginMarkdownMatcherContribution,
   SettingsState,
 } from "./contracts.js";
 export type {
@@ -203,7 +205,7 @@ export declare function getPaseoClient(serverId: string): import("@getpaseo/clie
  * Open a URL using Amble's link policy:
  * - HTTP(S) URLs open in the system browser
  * - custom app schemes (such as `vscode://` or `mailto:`) go through platform consent
- * - navigable `lyre://` links route inside Amble
+ * - navigable `amble://` links route inside Amble
  * - blocked or malformed URLs are ignored
  */
 export declare function openExternalUrl(url: string): Promise<void>;
@@ -229,6 +231,11 @@ export interface PluginPeopleAccount {
   /** Why the phase is "unavailable". Absent on older clients. */
   readonly reason?: PluginPeopleUnavailableReason;
   readonly userId: string | null;
+  /**
+   * "team": people are added and removed in the host app's Team settings, so a plugin offers no
+   * member controls of its own. Absent: the plugin's own member commands work.
+   */
+  readonly membership?: "team";
   /** Changes on account retirement. Key private drafts/data by this entire value. */
   readonly scope: string | null;
   exchange(

@@ -231,6 +231,10 @@ export function mountBrowserAutomationDaemonClientHandler(
         case "emulate_device":
           // COMPAT(browserDeviceEmulation): added in v0.2.5, remove gate after 2027-12-07.
           return desktop && info?.features?.browserDeviceEmulation === true;
+        case "sign_ins":
+        case "sign_out":
+          // COMPAT(botComputerSignIns): added in 0.2.10, remove gate after 2028-01-01.
+          return desktop && info?.features?.botComputerSignIns === true;
         case "probe_press":
           // COMPAT(browserPressGuard): added in v0.2.6, remove gate after 2027-12-12.
           return desktop && info?.features?.browserPressGuard === true;
@@ -892,6 +896,8 @@ async function openRealProfileTab(params: {
         },
       };
     }
+    // An agent on another computer gets an ordinary tab, without this person's logins.
+    if (result.code === "REAL_PROFILE_OTHER_COMPUTER") return null;
     // The setting is on, so a failure is reported instead of silently opening a signed-out tab.
     return browserAutomationFailure({
       requestId: params.requestId,

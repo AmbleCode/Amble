@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import {
   useCallback,
   useEffect,
@@ -56,7 +57,9 @@ import {
   ScheduleCalendar,
   useScheduleDeepLink,
 } from "@/features/events-and-schedules/schedules-ux/index";
+import { WhenChooserSheet } from "@/features/events-and-schedules/when-chooser/index";
 import { useWaitingRows, WaitingSection } from "@/features/queueing/send-later";
+import { whenChooserResources } from "@/i18n/resources/when-chooser";
 import { getDeviceTimeZone } from "@/utils/device-timezone";
 import { resolveScheduleTitle } from "@/utils/schedule-format";
 
@@ -129,6 +132,7 @@ function SchedulesScreenContent(): ReactElement {
   }, [hosts, runtime, runtimeVersion]);
 
   const [form, setForm] = useState<FormState>({ mode: "closed" });
+  const [whenChooserOpen, setWhenChooserOpen] = useState(false);
   const [selectedHost, setSelectedHost] = useState(ALL_HOSTS_OPTION_ID);
   const [statusFilter, setStatusFilter] = useState<ScheduleBucket>("runnable");
 
@@ -142,6 +146,8 @@ function SchedulesScreenContent(): ReactElement {
   }, [hosts, selectedHost]);
 
   const openCreate = useCallback(() => setForm({ mode: "create" }), []);
+  const openWhenChooser = useCallback(() => setWhenChooserOpen(true), []);
+  const closeWhenChooser = useCallback(() => setWhenChooserOpen(false), []);
   const openTemplate = useCallback((template: ScheduleTemplate) => {
     setForm({ mode: "create", draft: buildScheduleTemplateDraft(template, getDeviceTimeZone()) });
   }, []);
@@ -250,8 +256,15 @@ function SchedulesScreenContent(): ReactElement {
         onSelectHost={setSelectedHost}
         onRetry={refetch}
         onCreate={openCreate}
+        onOpenWhenChooser={openWhenChooser}
         onTemplate={openTemplate}
         onEdit={openEdit}
+      />
+      <WhenChooserSheet
+        visible={whenChooserOpen}
+        onClose={closeWhenChooser}
+        onChooseTimer={openCreate}
+        selectedHostId={selectedHost === ALL_HOSTS_OPTION_ID ? null : selectedHost}
       />
       <ScheduleFormSheet
         serverId={form.mode === "edit" ? form.serverId : undefined}
@@ -280,6 +293,7 @@ function SchedulesScreenBody({
   onSelectHost,
   onRetry,
   onCreate,
+  onOpenWhenChooser,
   onTemplate,
   onEdit,
 }: {
@@ -297,6 +311,7 @@ function SchedulesScreenBody({
   onSelectHost: (serverId: string) => void;
   onRetry: () => void;
   onCreate: () => void;
+  onOpenWhenChooser: () => void;
   onTemplate: (template: ScheduleTemplate) => void;
   onEdit: (schedule: AggregatedSchedule) => void;
 }): ReactElement {
@@ -354,6 +369,7 @@ function SchedulesScreenBody({
         <SchedulesEmptyState
           testID="schedules-empty"
           onCreate={onCreate}
+          onOpenWhenChooser={onOpenWhenChooser}
           title={
             hostWarnings.length > 0 ? "No tasks available from connected computers" : undefined
           }
@@ -371,6 +387,7 @@ function SchedulesScreenBody({
         statusFilter={statusFilter}
         viewMode={viewMode}
         onCreate={onCreate}
+        onOpenWhenChooser={onOpenWhenChooser}
         onEdit={onEdit}
       />
     );
@@ -408,6 +425,14 @@ function SchedulesScreenBody({
           onPress={toggleSearch}
           testID="schedules-search-toggle"
         />
+        <Button
+          variant="ghost"
+          size="sm"
+          onPress={onOpenWhenChooser}
+          testID="schedules-when-chooser"
+        >
+          {t("whenChooser.button", { defaultValue: whenChooserResources.en.button })}
+        </Button>
       </View>
       {searchOpen ? (
         <FormTextInput
@@ -452,6 +477,7 @@ function SchedulesFilteredList({
   statusFilter,
   viewMode,
   onCreate,
+  onOpenWhenChooser,
   onEdit,
 }: {
   rows: ScheduleRowView[];
@@ -459,6 +485,7 @@ function SchedulesFilteredList({
   statusFilter: ScheduleBucket;
   viewMode: ScheduleViewMode;
   onCreate: () => void;
+  onOpenWhenChooser: () => void;
   onEdit: (schedule: AggregatedSchedule) => void;
 }): ReactElement {
   if (rows.length > 0 && viewMode === "calendar") {
@@ -478,6 +505,7 @@ function SchedulesFilteredList({
       <SchedulesEmptyState
         testID="schedules-empty"
         onCreate={onCreate}
+        onOpenWhenChooser={onOpenWhenChooser}
         title="No active tasks in this view"
         description="Choose another filter or create a task"
       />
@@ -487,11 +515,13 @@ function SchedulesFilteredList({
 
 function SchedulesEmptyState({
   onCreate,
+  onOpenWhenChooser,
   testID,
   title,
   description,
 }: {
   onCreate: () => void;
+  onOpenWhenChooser?: () => void;
   testID?: string;
   title?: string;
   description?: string;
@@ -504,9 +534,16 @@ function SchedulesEmptyState({
         <Text style={styles.emptyTitle}>{title ?? t("schedules.empty")}</Text>
         <Text style={styles.emptyDescription}>{description ?? t("schedules.emptyHint")}</Text>
       </View>
-      <Button variant="outline" leftIcon={Plus} onPress={onCreate} testID="schedules-empty-new">
-        {t("schedules.new")}
-      </Button>
+      <View style={styles.emptyActions}>
+        <Button variant="outline" leftIcon={Plus} onPress={onCreate} testID="schedules-empty-new">
+          {t("schedules.new")}
+        </Button>
+        {onOpenWhenChooser ? (
+          <Button variant="ghost" onPress={onOpenWhenChooser} testID="schedules-empty-when-chooser">
+            {t("whenChooser.button", { defaultValue: whenChooserResources.en.button })}
+          </Button>
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -523,7 +560,16 @@ function SchedulesEndedEmptyState(): ReactElement {
   );
 }
 
-function ScheduleHostWarningsBanner({
+function hostWarningText(warning: ScheduleHostWarning, t: TFunction): string {
+  if (warning.reason === "stalled") {
+    return t("botsProactivity.stalled", { time: new Date(warning.since ?? "").toLocaleString() });
+  }
+  return warning.reason === "connecting"
+    ? t("schedules.connecting")
+    : t("schedules.hostLoadFailed");
+}
+
+export function ScheduleHostWarningsBanner({
   warnings,
 }: {
   warnings: ScheduleHostWarning[];
@@ -533,7 +579,7 @@ function ScheduleHostWarningsBanner({
     <View style={styles.errorsBanner} testID="schedules-host-errors">
       {warnings.map((warning) => (
         <Text key={warning.serverId} style={styles.errorsBannerText}>
-          {`${warning.serverName}: ${warning.reason === "connecting" ? t("schedules.connecting") : t("schedules.hostLoadFailed")}`}
+          {`${warning.serverName}: ${hostWarningText(warning, t)}`}
         </Text>
       ))}
     </View>
@@ -603,6 +649,13 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing[4],
     maxWidth: 420,
     width: "100%",
+  },
+  emptyActions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: theme.spacing[2],
   },
   endedEmptyState: {
     alignItems: "center",

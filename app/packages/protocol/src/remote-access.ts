@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { OWNER_V1_KINDS } from "./lyre-wire-names.js";
-import { DAEMON_PERMISSIONS } from "./daemon-permissions.js";
+import { DAEMON_PERMISSIONS, receivedPermissions } from "./daemon-permissions.js";
 import { IdentityProofSchema } from "./client-identity.js";
 import { OwnerOverlayOfferSchema } from "./owner-overlay-offer.js";
 export {
@@ -26,6 +26,8 @@ export const RemoteOfferSchema = z
   })
   .strict();
 export const RemotePermissionsSchema = z.array(z.enum(DAEMON_PERMISSIONS)).min(1).max(32);
+/** The same list as read by the device or app receiving it. */
+export const ReceivedPermissionsSchema = receivedPermissions(RemotePermissionsSchema);
 export const OwnerApprovalSchema = z
   .object({
     label: z.string().trim().min(1).max(80).optional(),
@@ -77,7 +79,7 @@ export const OwnerInvitationSchema = z
       z.string().min(1).max(128),
     ),
     offer: RemoteOfferSchema,
-    permissions: RemotePermissionsSchema,
+    permissions: ReceivedPermissionsSchema,
   })
   .strict();
 export type RemoteOffer = z.infer<typeof RemoteOfferSchema>;
@@ -304,7 +306,7 @@ export const OwnerAccountEnrollmentSchema = z
     principalId: z.string().min(1).max(200),
     label: z.string().max(80),
     credential: z.string().min(1).max(128),
-    permissions: RemotePermissionsSchema,
+    permissions: ReceivedPermissionsSchema,
     relayOffer: RemoteOfferSchema.nullable().optional(),
   })
   .strict();

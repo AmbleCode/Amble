@@ -152,7 +152,84 @@ describe("listManagedWorktrees", () => {
     expect(spent.map((entry) => entry.sizeBytes)).toEqual([5, null]);
   });
 
-  it("skips a repository whose worktrees cannot be listed", async () => {
+  it("does not spend the size budget while Git checks run", async () => {
+    let clock = 0;
+    const entries = await listManagedWorktrees(
+      makeDeps({
+        now: () => clock,
+        totalSizeBudgetMs: 10,
+        checkUnsaved: async () => {
+          clock += 1_000;
+          return null;
+        },
+      }),
+    );
+    expect(entries.some((entry) => entry.sizeBytes === 1234)).toBe(true);
+  });
+
+  it("checks several worktrees at once, so slow Git does not add up", async () => {
+    let running = 0;
+    let peak = 0;
+    await listManagedWorktrees(
+      makeDeps({
+        checkUnsaved: async () => {
+          peak = Math.max(peak, ++running);
+          await new Promise((done) => setTimeout(done, 20));
+          running -= 1;
+          return null;
+        },
+      }),
+    );
+    expect(peak).toBe(2);
+  });
+
+  it("checks only the worktree a removal asks about", async () => {
+    const checked: string[] = [];
+    const entries = await listManagedWorktrees(
+      makeDeps({
+        onlyPath: WT_B,
+        checkUnsaved: async (path) => {
+          checked.push(path);
+          return null;
+        },
+      }),
+    );
+    expect(entries.map((entry) => entry.path)).toEqual([WT_B]);
+    expect(checked).toEqual([WT_B]);
+  });
+
+  it("asks a repository once, however many of its checkouts are workspaces", async () => {
+    const asked: string[] = [];
+    await listManagedWorktrees(
+      makeDeps({
+        listWorkspaces: async () => [
+          { workspaceId: "w-main", cwd: REPO },
+          { workspaceId: "w-a", cwd: WT_A },
+        ],
+        findCommonGitDir: async () => join(REPO, ".git"),
+        listWorktreesForRepo: async (root) => {
+          asked.push(root);
+          return [{ path: WT_A }];
+        },
+      }),
+    );
+    expect(asked).toEqual([REPO]);
+  });
+
+  it("reports a repository that fails instead of claiming there are no worktrees", async () => {
+    await expect(
+      listManagedWorktrees(
+        makeDeps({
+          findCommonGitDir: async () => join(REPO, ".git"),
+          listWorktreesForRepo: async () => {
+            throw new Error("git timed out");
+          },
+        }),
+      ),
+    ).rejects.toThrow("git timed out");
+  });
+
+  it("skips a folder that is not a repository", async () => {
     const entries = await listManagedWorktrees(
       makeDeps({
         listWorktreesForRepo: async () => {

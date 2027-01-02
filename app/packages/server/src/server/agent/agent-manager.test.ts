@@ -14,6 +14,7 @@ import { tmpdir } from "node:os";
 import { randomUUID } from "node:crypto";
 
 import pino from "pino";
+import { writeJsonFileAtomic } from "../atomic-file.js";
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import {
   AgentManager,
@@ -677,7 +678,7 @@ test("OpenCode persistence excludes launch-only instructions from storage and cl
     workspaceId: undefined,
   });
   try {
-    expect(harness.instructions.get("paseo")).toMatch(
+    expect(harness.instructions.get("amble")).toMatch(
       /^Daemon instruction\n\n[\s\S]*\n\nPlugin instruction$/,
     );
     await manager.flush();
@@ -804,6 +805,33 @@ test("a completed OpenCode model switch does not depend on another session read"
     await manager.flush();
     await client.shutdown();
     removeTempDirSync(workdir);
+  }
+});
+
+test("resume drops the card instructions Generative UI saved with an old chat", async () => {
+  const instructions =
+    "[paseo-plugin-genui]\n\n# Inline UI reference\nA list of findings in it becomes ```ui.";
+  const handles: AgentPersistenceHandle[] = [];
+  class HandleRecordingClient extends TestAgentClient {
+    override async resumeSession(
+      handle: AgentPersistenceHandle,
+      config?: Partial<AgentSessionConfig>,
+    ): Promise<AgentSession> {
+      handles.push(handle);
+      return super.resumeSession(handle, config);
+    }
+  }
+  const manager = new AgentManager({ clients: { codex: new HandleRecordingClient() }, logger });
+
+  const agent = await manager.resumeAgentFromPersistence({
+    provider: "codex",
+    sessionId: "old-cards",
+    metadata: { cwd: process.cwd(), systemPrompt: `Be brief.\n\n${instructions}` },
+  });
+  try {
+    expect(handles[0]?.metadata?.systemPrompt).toBe("Be brief.");
+  } finally {
+    await manager.closeAgent(agent.id);
   }
 });
 
@@ -978,9 +1006,35 @@ test("Reload agent keeps the history and its identity, and adds only what the pr
     { type: "user_message", text: "continue", messageId: "provider-1" },
     { type: "assistant_message", text: "done" },
   ];
+  let completed = false;
+  let misplaced = false;
+  let stale = true;
+  const starting = deferred<void>();
+  const release = deferred<void>();
   class HistorySession extends TestAgentSession {
+    override async startTurn(): Promise<{ turnId: string }> {
+      starting.resolve();
+      await release.promise;
+      if (stale) throw new StaleProviderSessionError("stale-bridge");
+      throw new Error("start failed");
+    }
+
     override async *streamHistory(): AsyncGenerator<AgentStreamEvent> {
-      for (const item of providerHistory) yield { type: "timeline", provider: "codex", item };
+      for (const item of providerHistory) {
+        let messageId: string | undefined;
+        if (item.type === "assistant_message") {
+          if (misplaced && item.text === "more") messageId = "answer-3";
+          else if (completed) messageId = item.messageId;
+        }
+        yield {
+          type: "timeline",
+          provider: "codex",
+          item,
+          historyReply: messageId ? { messageId, status: "completed" } : undefined,
+        };
+      }
+      // A terminal event on its own does not identify a replayed reply.
+      yield { type: "turn_completed", provider: "codex", turnId: stale ? "turn-3" : "turn-4" };
     }
   }
   class HistoryClient extends TestAgentClient {
@@ -1038,6 +1092,51 @@ test("Reload agent keeps the history and its identity, and adds only what the pr
     expect(page.rows.map((row) => row.item)).toEqual(providerHistory);
     expect(page.rows.map((row) => row.seqStart)).toEqual([1, 2, 3, 4]);
     expect(page).toMatchObject({ epoch: created.epoch, retirementCount: 0 });
+
+    providerHistory.push({ type: "user_message", text: "last", messageId: "provider-3" });
+    expect(await reloadAgent(manager, agent.id)).toEqual({ kind: "appended" });
+    providerHistory.push({ type: "assistant_message", text: "recovered", messageId: "answer-3" });
+    expect(await reloadAgent(manager, agent.id)).toMatchObject({ kind: "diverged" });
+    misplaced = true;
+    expect(await reloadAgent(manager, agent.id)).toMatchObject({ kind: "diverged" });
+    misplaced = false;
+    completed = true;
+    const pending = manager.streamAgent(agent.id, "new prompt").next();
+    try {
+      await starting.promise;
+      expect(manager.hasInFlightRun(agent.id)).toBe(true);
+      expect(await manager.reconcileProviderHistory(agent.id)).toMatchObject({ kind: "diverged" });
+      expect((await manager.fetchTimeline(agent.id)).rows).toHaveLength(5);
+    } finally {
+      release.resolve();
+      await expect(pending).rejects.toThrow(StaleProviderSessionError);
+    }
+    expect(manager.hasInFlightRun(agent.id)).toBe(false);
+    expect(await reloadAgent(manager, agent.id)).toEqual({ kind: "appended" });
+    expect(await reloadAgent(manager, agent.id)).toEqual({ kind: "unchanged" });
+    await manager.flush();
+    expect(timelineEvents()).toHaveLength(6);
+    expect((await manager.fetchTimeline(agent.id)).rows.map((row) => row.item)).toEqual(
+      providerHistory,
+    );
+
+    // A terminal failure leaves an assistant row that must not be mistaken for a gap.
+    completed = false;
+    stale = false;
+    providerHistory.push({ type: "user_message", text: "another", messageId: "provider-4" });
+    expect(await reloadAgent(manager, agent.id)).toEqual({ kind: "appended" });
+    await expect(manager.streamAgent(agent.id, "failed prompt").next()).rejects.toThrow(
+      "start failed",
+    );
+    const failed = await manager.fetchTimeline(agent.id);
+    expect(failed.rows.at(-1)?.item).toMatchObject({
+      type: "assistant_message",
+      text: expect.stringContaining("start failed"),
+    });
+    providerHistory.push({ type: "assistant_message", text: "later", messageId: "answer-4" });
+    completed = true;
+    expect(await reloadAgent(manager, agent.id)).toEqual({ kind: "unchanged" });
+    expect((await manager.fetchTimeline(agent.id)).rows).toEqual(failed.rows);
   } finally {
     if (agentId) await manager.closeAgent(agentId).catch(() => undefined);
     removeTempDirSync(workdir);
@@ -2879,6 +2978,8 @@ interface FakeCodexEmitterArgs {
   turnMetrics?: AgentMetric[];
   /** A raw replay, for history that is more than timeline items. */
   history?: AgentStreamEvent[];
+  /** Raw events emitted during the turn, for signals that are not timeline items. */
+  turnEvents?: AgentStreamEvent[];
 }
 
 function fakeCodexEmitting(args: FakeCodexEmitterArgs): AgentClient {
@@ -2893,6 +2994,7 @@ function fakeCodexEmitting(args: FakeCodexEmitterArgs): AgentClient {
         for (const item of turnItems) {
           this.pushEvent({ type: "timeline", provider: this.provider, item, turnId });
         }
+        for (const event of args.turnEvents ?? []) this.pushEvent(event);
         this.pushEvent({
           type: "turn_completed",
           provider: this.provider,
@@ -4376,6 +4478,48 @@ test("the provider's terminal for a run bound to an already finalized turn settl
   }
 }, 10_000);
 
+test("a canceled foreground turn asks for no attention, and the next completed turn does", async () => {
+  const fixture = await createControlledInterruptFixture({
+    name: "cancel-attention",
+    agentId: "00000000-0000-4000-8000-000000000310",
+    turnId: "canceled-foreground-turn",
+    interrupt: async (session) => {
+      session.pushEvent({
+        type: "turn_canceled",
+        provider: session.provider,
+        reason: "interrupted",
+        turnId: "canceled-foreground-turn",
+      });
+    },
+  });
+
+  try {
+    await fixture.startForegroundRun();
+
+    await expect(fixture.manager.cancelAgentRun(fixture.agentId)).resolves.toEqual({
+      status: "settled",
+    });
+    expect(fixture.manager.getAgent(fixture.agentId)).toMatchObject({
+      lifecycle: "idle",
+      attention: { requiresAttention: false },
+    });
+
+    const running = waitForAgentLifecycle(fixture.manager, fixture.agentId, "running");
+    fixture.session.pushEvent({ type: "turn_started", provider: "codex", turnId: "next-turn" });
+    await running;
+    const settled = waitForAgentLifecycle(fixture.manager, fixture.agentId, "idle");
+    fixture.session.pushEvent({ type: "turn_completed", provider: "codex", turnId: "next-turn" });
+    await settled;
+
+    expect(fixture.manager.getAgent(fixture.agentId)?.attention).toMatchObject({
+      requiresAttention: true,
+      attentionReason: "finished",
+    });
+  } finally {
+    await fixture.cleanup();
+  }
+});
+
 test("listProviderAvailability uses registered client keys, including custom providers", async () => {
   const customClient: AgentClient = {
     provider: "zai",
@@ -4719,6 +4863,7 @@ test("gates project-resource approval by trusted workspaceId across session boun
     providerHandleId: "imported-untrusted",
     cwd: workdir,
     workspaceId: "untrusted",
+    assertWorkspaceActive: async () => {},
   });
   expect(client.launchContexts[4]?.approveProjectResources).toBeUndefined();
 
@@ -6927,6 +7072,7 @@ test("importProviderSession reports the defaults the session launched with, not 
     providerHandleId: "thread-selected",
     cwd: workdir,
     workspaceId: "ws-imported",
+    assertWorkspaceActive: async () => {},
   });
 
   expect(imported.effectiveOptions).toEqual({ service_tier: "default" });
@@ -6964,6 +7110,7 @@ test("importProviderSession preserves the native model instead of applying the n
     providerHandleId: "native-session",
     cwd: workdir,
     workspaceId: "import-model",
+    assertWorkspaceActive: async () => {},
   });
   await manager.flush();
 
@@ -7072,6 +7219,7 @@ test("importProviderSession imports the selected session without listing and pub
     providerHandleId: "thread-selected",
     cwd: workdir,
     workspaceId: "ws-imported",
+    assertWorkspaceActive: async () => {},
   });
 
   expect(client.listCalls).toBe(0);
@@ -7173,6 +7321,7 @@ test.each([
       providerHandleId: id,
       cwd: workdir,
       workspaceId: "ws-codex-import",
+      assertWorkspaceActive: async () => {},
     });
     try {
       expect((await storage.get(imported.id))?.title).toBe(expected);
@@ -7230,6 +7379,7 @@ test.each([
         providerHandleId: sessionFile,
         cwd: workdir,
         workspaceId: "ws-pi-import-title",
+        assertWorkspaceActive: async () => {},
       });
       agentId = imported.id;
       expect((await storage.get(agentId))?.title).toBe(expectedTitle);
@@ -8125,6 +8275,82 @@ test("provider-side model switch survives reload and is stored on disk", async (
   expect(client.resumeOverrides.at(-1)?.model).toBe("gpt-5.4");
   const reopenedStorage = new AgentStorage(join(workdir, "agents"), logger);
   expect((await reopenedStorage.get(snapshot.id))?.config?.model).toBe("gpt-5.4");
+  removeTempDirSync(workdir);
+});
+
+test("a label patch that cannot be stored stays out of the live agent", async () => {
+  const workdir = createTempDirSync("agent-manager-rejected-patch-", { cleanup: "manual" });
+  let rejectWrites = false;
+  const storage = new AgentStorage(join(workdir, "agents"), logger, {
+    writeRecord: async (filePath, record) => {
+      if (rejectWrites) throw new Error("patch rejected");
+      await writeJsonFileAtomic(filePath, record);
+    },
+  });
+  const manager = new AgentManager({
+    clients: { codex: new TestAgentClient() },
+    registry: storage,
+    logger,
+  });
+  const { id } = await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
+    workspaceId: undefined,
+    labels: { probe: "base" },
+  });
+  await storage.flush();
+
+  rejectWrites = true;
+  await expect(manager.setLabels(id, { probe: "rejected" })).rejects.toThrow("patch rejected");
+  expect(manager.getAgent(id)?.labels.probe).toBe("base");
+
+  rejectWrites = false;
+  await manager.setLabels(id, { surface: "mobile" });
+  expect((await storage.get(id))?.labels).toEqual({ probe: "base", surface: "mobile" });
+  await manager.flushForShutdown();
+  removeTempDirSync(workdir);
+});
+
+test("a label patch keeps the attention label written just before it", async () => {
+  const workdir = createTempDirSync("agent-manager-patch-attention-", { cleanup: "manual" });
+  let hold: Promise<void> | undefined;
+  let held: (() => void) | undefined;
+  const storage = new AgentStorage(join(workdir, "agents"), logger, {
+    writeRecord: async (filePath, record) => {
+      held?.();
+      await hold;
+      await writeJsonFileAtomic(filePath, record);
+    },
+  });
+  const manager = new AgentManager({
+    clients: { codex: new TestAgentClient() },
+    registry: storage,
+    logger,
+  });
+  const { id } = await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
+    workspaceId: undefined,
+  });
+  await storage.flush();
+
+  let release = () => {};
+  hold = new Promise<void>((resolve) => (release = resolve));
+  const writing = new Promise<void>((resolve) => (held = resolve));
+  const attention = manager.raiseBotResponsibilityAttention(id, {
+    responsibilityId: "responsibility",
+    updateId: "update",
+    assertAdmissionCurrent: async () => {},
+    assertCurrent: () => {},
+  });
+  await writing;
+  const labels = manager.setLabels(id, { surface: "mobile" });
+  release();
+  await Promise.all([attention, labels]);
+
+  const expected = expect.arrayContaining([
+    "surface",
+    expect.stringContaining("lyre.bots.attention."),
+  ]);
+  expect(Object.keys(manager.getAgent(id)!.labels)).toEqual(expected);
+  expect(Object.keys((await storage.get(id))!.labels)).toEqual(expected);
+  await manager.flushForShutdown();
   removeTempDirSync(workdir);
 });
 
@@ -11402,7 +11628,7 @@ test("archiveAgent on an internal parent still archives its attached children", 
   );
   await manager.createAgent({ provider: "codex", cwd: workdir, title: "Child" }, undefined, {
     workspaceId: undefined,
-    labels: { "paseo.parent-agent-id": parentAgentId },
+    labels: { "amble.parent-agent-id": parentAgentId },
   });
 
   await manager.archiveAgent(parentAgentId);
@@ -11438,7 +11664,7 @@ test("archiveAgent on a parent archives its live internal children", async () =>
   await manager.createAgent(
     { provider: "codex", cwd: workdir, title: "Internal Child", internal: true },
     undefined,
-    { workspaceId: undefined, labels: { "paseo.parent-agent-id": parentAgentId } },
+    { workspaceId: undefined, labels: { "amble.parent-agent-id": parentAgentId } },
   );
   expect(manager.getAgent(childAgentId)).not.toBeNull();
 
@@ -12013,19 +12239,34 @@ test("turns an agent starts on its own keep its finish unread until it is read",
     workspaceId: undefined,
   });
 
-  async function runAutonomousTurn(turnId: string): Promise<void> {
+  async function runAutonomousTurn(
+    turnId: string,
+    outcome: "turn_completed" | "turn_canceled" = "turn_completed",
+  ): Promise<void> {
     const running = waitForAgentLifecycle(manager, agent.id, "running");
     client.session.pushEvent({ type: "turn_started", provider: "codex", turnId });
     await running;
     const idle = waitForAgentLifecycle(manager, agent.id, "idle");
-    client.session.pushEvent({ type: "turn_completed", provider: "codex", turnId });
+    client.session.pushEvent(
+      outcome === "turn_canceled"
+        ? { type: outcome, provider: "codex", turnId, reason: "interrupted" }
+        : { type: outcome, provider: "codex", turnId },
+    );
     await idle;
   }
+
+  await runAutonomousTurn("clean-stop", "turn_canceled");
+  expect(manager.getAgent(agent.id)?.attention).toEqual({ requiresAttention: false });
+  expect(attention).toHaveLength(0);
 
   // A background task's output wakes the agent three times while nobody reads it.
   await runAutonomousTurn("wake-1");
   await runAutonomousTurn("wake-2");
   await runAutonomousTurn("wake-3");
+  await runAutonomousTurn("unread-stop", "turn_canceled");
+  expect(manager.getAgent(agent.id)?.attention.attentionTimestamp).toEqual(
+    attention[0]?.attentionTimestamp,
+  );
   // Each finish is reported, and all three belong to the same unread finish.
   const unreadFinish = attention[0]?.attentionTimestamp;
   expect(unreadFinish).toBeInstanceOf(Date);
@@ -13489,9 +13730,15 @@ test("archiveAgent cannot overtake a received child open-tab update", async () =
 
     override async applySnapshot(
       agent: ManagedAgent,
-      options?: { title?: string | null; internal?: boolean },
+      options?: Parameters<AgentStorage["applySnapshot"]>[1],
     ): Promise<void> {
-      if (agent.id === this.childId && agent.labels[MOBILE_OPEN_AGENT_TAB_LABEL] === "true") {
+      const fields = options?.pendingFields?.();
+      if (
+        agent.id === this.childId &&
+        fields &&
+        "labels" in fields &&
+        fields.labels[MOBILE_OPEN_AGENT_TAB_LABEL] === "true"
+      ) {
         markerWriteStarted.resolve();
         await releaseMarkerWrite.promise;
       }
@@ -13524,6 +13771,7 @@ test("archiveAgent cannot overtake a received child open-tab update", async () =
     labels: { [MOBILE_OPEN_AGENT_TAB_LABEL]: "true" },
   });
   await markerWriteStarted.promise;
+  expect(manager.getAgent(child.id)!.labels[MOBILE_OPEN_AGENT_TAB_LABEL]).toBeUndefined();
   const archiveParent = manager.archiveAgent(parent.id);
   releaseMarkerWrite.resolve();
   await Promise.all([markOpen, archiveParent]);
@@ -15780,8 +16028,9 @@ test("tryRunOutOfBand gives providers the command another agent sent, not its en
   class SlashCommandSession extends TestAgentSession {
     override tryHandleOutOfBand(prompt: AgentPromptInput) {
       seenPrompts.push(prompt);
-      return prompt === "/handled"
+      return prompt === "/handled" || prompt === "/start"
         ? {
+            settlesOnReturn: prompt === "/handled",
             run: async () => {
               acceptanceOrder.push("run");
             },
@@ -15799,6 +16048,17 @@ test("tryRunOutOfBand gives providers the command another agent sent, not its en
     workspaceId: undefined,
   });
 
+  const completions: number[] = [];
+  const unsubscribe = manager.subscribe(
+    (event) => {
+      if (
+        event.type === "out_of_band_completed" ||
+        (event.type === "agent_stream" && event.event.type === "turn_completed")
+      )
+        completions.push(acceptanceOrder.length);
+    },
+    { agentId: agent.id, replayState: false },
+  );
   try {
     const fromAgent = prepareAgentMessage("/handled", { kind: "agent-message", agentId: "sender" });
     expect(
@@ -15818,7 +16078,15 @@ test("tryRunOutOfBand gives providers the command another agent sent, not its en
     ).toBe(false);
     expect(acceptanceOrder).toEqual(["accepted", "run"]);
     expect(seenPrompts.at(-1)).toBe(pasted.prompt);
+    await vi.waitFor(() => expect(completions).toHaveLength(1));
+    // The final agent command is a barrier for the human command and the start-only handler.
+    const start = prepareAgentMessage("/start", { kind: "agent-message", agentId: "sender" });
+    for (const prompt of ["/handled", start.prompt, fromAgent.prompt]) {
+      expect(await manager.tryRunOutOfBand(agent.id, prompt)).toBe(true);
+    }
+    await vi.waitFor(() => expect(completions).toEqual([2, 5]));
   } finally {
+    unsubscribe();
     await manager.closeAgent(agent.id);
     removeTempDirSync(workdir);
   }
@@ -16800,6 +17068,34 @@ test("onWorkspaceStateMayHaveChanged is called when a completed shell tool call 
 
   expect(onWorkspaceStateMayHaveChanged).toHaveBeenCalledTimes(1);
   expect(onWorkspaceStateMayHaveChanged).toHaveBeenCalledWith({ cwd: workdir });
+});
+
+test("onWorkspaceStateMayHaveChanged is called for a finished command that has no timeline row", async () => {
+  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-external-state-"));
+  const onWorkspaceStateMayHaveChanged = vi.fn();
+  const manager = new AgentManager({
+    clients: {
+      codex: fakeCodexEmitting({
+        turnEvents: [
+          { type: "command_finished", provider: "codex", command: "ls -la" },
+          { type: "command_finished", provider: "codex", command: "gh pr create --fill" },
+        ],
+      }),
+    },
+    registry: new AgentStorage(join(workdir, "agents"), logger),
+    logger,
+    onWorkspaceStateMayHaveChanged,
+  });
+  const snapshot = await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
+    workspaceId: undefined,
+  });
+
+  await manager.runAgent(snapshot.id, { text: "open it" });
+
+  expect(onWorkspaceStateMayHaveChanged).toHaveBeenCalledTimes(1);
+  expect(onWorkspaceStateMayHaveChanged).toHaveBeenCalledWith({ cwd: workdir });
+  const timeline = await manager.getTimeline(snapshot.id);
+  expect(timeline.filter((item) => item.type === "tool_call")).toEqual([]);
 });
 
 test("onWorkspaceStateMayHaveChanged is not called for non-shell tool calls", async () => {
@@ -19398,6 +19694,7 @@ test("importProviderSession keeps the stats the provider reported with its histo
     providerHandleId: "thread-selected",
     cwd: workdir,
     workspaceId: "ws-imported",
+    assertWorkspaceActive: async () => {},
   });
 
   expect(imported.sessionMetrics).toEqual(sessionMetrics);
@@ -19546,6 +19843,7 @@ test("a wrapped open rejects on every path for a provider that does not apply wr
       providerHandleId: "native",
       cwd: workdir,
       workspaceId: "import",
+      assertWorkspaceActive: async () => {},
     }),
   ).rejects.toMatchObject(unsupported);
   await expect(manager.reloadAgentSession(created.id)).rejects.toMatchObject(unsupported);

@@ -155,6 +155,7 @@ export function TeamChats({
   open,
   editProject,
   newGroup,
+  newProject,
   draggable = false,
   unreadRoomIds,
 }: {
@@ -163,13 +164,14 @@ export function TeamChats({
   editProject?(projectId: string): void;
   /** Picks the members of a new group; absent where one cannot be started. */
   newGroup?(): void;
+  newProject?(): void;
   /** The Bots on the page can be held over one another. */
   draggable?: boolean;
   unreadRoomIds?: ReadonlySet<BotsProject["id"]>;
 }) {
   const { t } = useBotsStrings();
   const compact = useIsCompactFormFactor();
-  if (!teams.length && !newGroup) return null;
+  if (!teams.length && !newGroup && !newProject) return null;
   const cell = gridCell(compact, teams.length);
   return (
     <View style={hubStyles.section} testID="bot-overview-projects">
@@ -180,18 +182,32 @@ export function TeamChats({
           </Text>
           {teams.length ? <Text style={hubStyles.sectionCount}>{teams.length}</Text> : null}
         </View>
-        {newGroup ? (
-          <Button
-            size={compact ? "md" : "sm"}
-            variant="ghost"
-            style={compact ? hubStyles.touch : undefined}
-            leftIcon={newIcon}
-            onPress={newGroup}
-            testID="bot-new-group"
-          >
-            {t("New group")}
-          </Button>
-        ) : null}
+        <View style={styles.actions}>
+          {newGroup ? (
+            <Button
+              size={compact ? "md" : "sm"}
+              variant="ghost"
+              style={compact ? hubStyles.touch : undefined}
+              leftIcon={newIcon}
+              onPress={newGroup}
+              testID="bot-new-group"
+            >
+              {t("New group")}
+            </Button>
+          ) : null}
+          {newProject ? (
+            <Button
+              size={compact ? "md" : "sm"}
+              variant="ghost"
+              style={compact ? hubStyles.touch : undefined}
+              leftIcon={newIcon}
+              onPress={newProject}
+              testID="bot-new-project"
+            >
+              {t("New project")}
+            </Button>
+          ) : null}
+        </View>
       </View>
       {teams.length ? (
         <View style={gridStyles.grid}>
@@ -214,7 +230,13 @@ export function TeamChats({
 }
 
 const styles = StyleSheet.create((theme) => ({
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  header: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  actions: { flexDirection: "row", flexWrap: "wrap", alignItems: "center" },
   faces: {
     flexDirection: "row",
     flexWrap: "wrap",

@@ -49,6 +49,8 @@ interface DirectProviderConnectionsProps {
   onKeySaved?: (entry: ProviderKeyEntry) => Promise<unknown>;
   onKeyReady?: (entry: ProviderKeyEntry, signal?: AbortSignal) => Promise<KeySetupOutcome>;
   onClose?: () => void;
+  /** Which saved connections the account list shows, so they are not listed a second time. */
+  onAccountsListed?(connectionIds: readonly string[]): void;
 }
 
 function canSaveKey(input: {
@@ -96,6 +98,7 @@ export function DirectProviderConnections({
   onKeySaved,
   onKeyReady,
   onClose,
+  onAccountsListed,
 }: DirectProviderConnectionsProps) {
   const client = useHostRuntimeClient(serverId);
   const connected = useHostRuntimeIsConnected(serverId);
@@ -695,6 +698,7 @@ export function DirectProviderConnections({
     toggleKey,
     editKey,
     addKey,
+    onAccountsListed,
   });
   return (
     <>

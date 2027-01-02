@@ -1,12 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, type Locator, type Page } from "@playwright/test";
 import type { AgentProfile } from "@getpaseo/protocol/messages";
-import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
+import { buildSettingsHostSectionRoute, buildNewWorkspaceRoute } from "@/utils/host-routes";
 import { gotoAppShell, openSettings } from "./app";
 import { connectDaemonClient } from "./daemon-client-loader";
 import { getServerId } from "./server-id";
 import { expectAppRoute } from "./route-assertions";
-import { ensureSettingsScopeOpen, openSettingsHostSection } from "./settings";
+import { ensureSettingsScopeOpen, openSettingsHostSection, settleOnNewWorkspace } from "./settings";
 
 // ─── Daemon-side seeding ───────────────────────────────────────────────────
 
@@ -171,20 +171,25 @@ export async function openAgentProfileSettings(page: Page): Promise<void> {
 export async function openAgentProfilesFromSettings(page: Page): Promise<void> {
   await ensureSettingsScopeOpen(page, "computer");
   await page.locator('[data-testid="settings-host-section-ai"]:visible').click();
-  await page.locator('[data-testid="host-page-agent-profiles-row"]:visible').click();
+  await page.locator('[data-testid="settings-host-section-agent-profiles"]:visible').click();
   await expectAppRoute(page, buildSettingsHostSectionRoute(getServerId(), "agent-profiles"));
   await expect(page.getByTestId("agent-profiles-card")).toBeVisible({ timeout: 30_000 });
 }
 
-/** Compact viewport: pushes New workspace -> Settings -> AI & agents -> Agent profiles. */
+/** Compact viewport: pushes New workspace -> Settings -> Agent profiles. */
 export async function openCompactAgentProfileSettings(page: Page): Promise<void> {
   await gotoAppShell(page);
+  await settleOnNewWorkspace(page, buildNewWorkspaceRoute({ serverId: getServerId() }));
   await page.getByRole("button", { name: "Open menu", exact: true }).click();
   const settingsButton = page.locator('[data-testid="sidebar-settings"]:visible').first();
   await expect(settingsButton).toBeVisible({ timeout: 30_000 });
   await settingsButton.click();
   await expect(page).toHaveURL(/\/settings(?:\?|$)/, { timeout: 30_000 });
-  await openAgentProfilesFromSettings(page);
+  // The phone list has its own Agent profiles row, and opening AI & agents would hide the list.
+  await ensureSettingsScopeOpen(page, "computer");
+  await page.locator('[data-testid="settings-host-section-agent-profiles"]:visible').click();
+  await expectAppRoute(page, buildSettingsHostSectionRoute(getServerId(), "agent-profiles"));
+  await expect(page.getByTestId("agent-profiles-card")).toBeVisible({ timeout: 30_000 });
 }
 
 export async function expectNoAgentProfiles(page: Page): Promise<void> {

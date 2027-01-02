@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { earlierLabelKey, withBothLabelNames } from "@getpaseo/protocol/amble-labels";
 import { PARENT_AGENT_ID_LABEL, PARENT_SERVER_ID_LABEL } from "@getpaseo/protocol/agent-labels";
 
 export interface CreateAgentCaller {
@@ -56,14 +57,16 @@ export async function resolveCreateAgentIntent(input: {
   const parentAgentId = detached ? null : (input.caller?.id ?? null);
   const placement = await resolvePlacement(input);
   const labels: Record<string, string> = {
-    ...input.childAgentDefaultLabels,
-    ...input.labels,
+    ...withBothLabelNames(input.childAgentDefaultLabels ?? {}),
+    ...withBothLabelNames(input.labels ?? {}),
     ...(parentAgentId ? { [PARENT_AGENT_ID_LABEL]: parentAgentId } : {}),
   };
 
   if (detached) {
-    delete labels[PARENT_AGENT_ID_LABEL];
-    delete labels[PARENT_SERVER_ID_LABEL];
+    for (const key of [PARENT_AGENT_ID_LABEL, PARENT_SERVER_ID_LABEL]) {
+      delete labels[key];
+      delete labels[earlierLabelKey(key)];
+    }
   }
 
   return { ...placement, parentAgentId, labels };

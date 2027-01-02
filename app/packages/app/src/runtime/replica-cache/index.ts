@@ -1,14 +1,15 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { JsonValue } from "@getpaseo/protocol/agent-types";
-import { findMountedWindowStart } from "@/agent-stream/history-window";
 import { z } from "zod";
 import {
   AgentBackgroundWorkSummarySchema,
   AgentMetricSchema,
   AgentStatusSchema,
   AgentTimelineItemPayloadSchema,
-  ForgeWebSchema,
-  WorkspaceGitHubRuntimePayloadSchema,
+  WorkspaceScriptPayloadSchema,
+  type WorkspaceDescriptorPayload,
+  type WorkspaceProjectDescriptorPayload,
+  type WorkspaceScriptPayload,
 } from "@getpaseo/protocol/messages";
 import { AgentProviderSchema } from "@getpaseo/protocol/provider-manifest";
 import type { PluginTimelineData } from "@lyre/plugin";
@@ -29,6 +30,7 @@ import {
 import type { UnsettledTurn } from "@/timeline/turn-liveness";
 import { normalizeAgentSnapshot } from "@/utils/agent-snapshots";
 import { clearLegacyReplicaCache } from "./legacy-cleanup";
+import { createHostMutationTracker } from "./host-mutation-tracker";
 import { replicaPayloadBytes } from "./payload-bytes";
 import { replicaPayloadHash } from "./payload-hash";
 import {
@@ -76,6 +78,7 @@ export interface CachedTimeline {
   agentId: string;
   items: StreamItem[];
   range: AgentTimelineCursorState | null;
+  /** History exists before the first item, on the host or dropped to fit the cache. */
   hasOlder: boolean;
   /** Set when these messages were captured while a turn was open and not yet caught up. */
   unsettledTurn?: UnsettledTurn;
@@ -85,7 +88,10 @@ export interface CachedTimeline {
 // than rewriting the full timeline for every stream update. Explicit flushes
 // and terminal agent updates bypass this bounded crash-recovery window.
 const PERSIST_DELAY_MS = 1_500;
-const MAX_TIMELINE_ITEMS = 50;
+const MAX_TIMELINE_ITEMS = 200;
+// UTF-8 bytes of one chat's stored payload. A chat that outgrows the host budget would evict every
+// other row of its host.
+const MAX_TIMELINE_BYTES = 2 * 1024 * 1024;
 const MAX_CACHE_BYTES = 32 * 1024 * 1024;
 const IsoDateSchema = z.iso.datetime();
 const TimelinePositionSchema = z.strictObject({
@@ -170,6 +176,7 @@ const StoredTimelineItemSchema = z.discriminatedUnion("kind", [
     sourceType: z.enum(["error", "notification"]),
     level: z.enum(["info", "warning", "error"]),
     message: z.string(),
+    nudgeId: z.string().optional(),
   }),
   z.strictObject({
     ...TimelineItemBaseShape,
@@ -319,91 +326,14 @@ const StoredAgentSchema = z.strictObject({
   lastActivityAt: IsoDateSchema,
 });
 
-const WorkspaceScriptSchema = z.strictObject({
-  scriptName: z.string(),
-  type: z.enum(["script", "service"]),
-  hostname: z.string(),
-  port: z.number().int().positive().nullable(),
-  localProxyUrl: z.string().nullable().optional(),
-  publicProxyUrl: z.string().nullable().optional(),
-  proxyUrl: z.string().nullable(),
-  lifecycle: z.enum(["running", "stopped"]),
-  health: z.enum(["healthy", "unhealthy"]).nullable(),
-  exitCode: z.number().nullable(),
-  terminalId: z.string().nullable(),
-});
-
-const WorkspaceGitRuntimeSchema = z
-  .strictObject({
-    currentBranch: z.string().nullable().optional(),
-    remoteUrl: z.string().nullable().optional(),
-    isPaseoOwnedWorktree: z.boolean().optional(),
-    isDirty: z.boolean().nullable().optional(),
-    aheadBehind: z.strictObject({ ahead: z.number(), behind: z.number() }).nullable().optional(),
-    aheadOfOrigin: z.number().nullable().optional(),
-    behindOfOrigin: z.number().nullable().optional(),
-  })
-  .nullable()
-  .optional();
-
-const StoredWorkspaceSchema = z.strictObject({
-  parentWorkspaceId: z.string().optional(),
-  // Require both keys: a cursor without these values would preserve the wrong sort on reconnect.
-  createdAt: IsoDateSchema.nullable(),
-  lastUserMessageAt: IsoDateSchema.nullable(),
-  id: z.string(),
-  // Null on a workspace that belongs to no project.
-  projectId: z.string().nullable(),
-  projectDisplayName: z.string().nullable(),
-  projectCustomName: z.string().nullable(),
-  projectCustomIconRevision: z.string().nullable(),
-  projectRootPath: z.string().nullable(),
-  workspaceDirectory: z.string(),
-  worktreeSlug: z.string().optional(),
-  projectKind: z.enum(["git", "non_git", "directory"]).nullable(),
-  workspaceKind: z.enum(["directory", "local_checkout", "checkout", "worktree"]),
-  // Require the flag so older rows that lost background visibility invalidate the workspace cursor.
-  background: z.boolean(),
-  name: z.string(),
-  title: z.string().nullable(),
-  branch: z.string().nullable().optional(),
-  pinnedAt: z.string().nullable(),
-  // Optional because entries written before labels existed have none. A cached workspace that
-  // dropped them painted its row without its chips and stayed that way: the directory cursor is
-  // current on reconnect, so the daemon has nothing newer to send back.
-  labels: z.array(z.string()).optional(),
-  // Require metadata so older rows written before metadata was cached invalidate the workspace cursor.
-  metadata: z.record(z.string(), z.unknown() as z.ZodType<JsonValue>),
-  status: z.enum(["needs_input", "failed", "running", "waiting", "attention", "done"]),
-  statusEnteredAt: IsoDateSchema.nullable(),
-  // Required, with null for a daemon that does not send it: a row cached without the key would
-  // restore as "waiting on nothing" and the current cursor would never bring the count back.
-  waitingOn: z.number().int().nonnegative().nullable(),
-  // Required for the same reason as waitingOn: a row cached without it would restore with no
-  // heartbeats under a current cursor.
-  heartbeatCount: z.number().int().nonnegative().nullable(),
-  activityAt: z.null(),
-  archivingAt: z.string().nullable(),
-  diffStat: z.strictObject({ additions: z.number(), deletions: z.number() }).nullable(),
-  scripts: z.array(WorkspaceScriptSchema),
-  gitRuntime: WorkspaceGitRuntimeSchema,
-  githubRuntime: WorkspaceGitHubRuntimePayloadSchema,
-  forge: z.string().optional(),
-  forgeWeb: ForgeWebSchema.optional(),
-});
-
-const StoredProjectSchema = z.strictObject({
-  projectId: z.string(),
-  projectKey: z.string().optional(),
-  projectDisplayName: z.string(),
-  projectCustomName: z.string().nullable(),
-  projectCustomIconRevision: z.string().nullable(),
-  projectIconRevision: z.string().optional(),
-  projectRootPath: z.string(),
-  projectKind: z.enum(["git", "non_git", "directory"]),
-});
+// A saved chat is trusted only when this version wrote it. Earlier builds could save a chat with
+// rows missing, repeated or stuck in an old state, under a range the computer answers as current,
+// so it would never be corrected. Their copies have no version. A rejected chat is read from the
+// computer when it is next opened; no other row kind is touched.
+const TIMELINE_VERSION = 1 as const;
 
 const StoredTimelineSchema = z.strictObject({
+  version: z.literal(TIMELINE_VERSION),
   agentId: z.string(),
   attachmentCoverageVersion: z.literal(1).optional(),
   items: z.array(StoredTimelineItemSchema),
@@ -425,12 +355,31 @@ type StoredAgent = z.infer<typeof StoredAgentSchema>;
 type StoredTimeline = z.infer<typeof StoredTimelineSchema>;
 type StoredTimelineItem = z.infer<typeof StoredTimelineItemSchema>;
 type StoredToolCall = Extract<StoredTimelineItem, { kind: "tool_call" }>["item"];
-type StoredWorkspace = z.infer<typeof StoredWorkspaceSchema>;
-type StoredProject = z.infer<typeof StoredProjectSchema>;
+type StoredWorkspace = Omit<
+  WorkspaceDescriptorPayload,
+  "createdAt" | "lastUserMessageAt" | "waitingOn" | "heartbeatCount" | "metadata" | "scripts"
+> & {
+  createdAt: string | null;
+  lastUserMessageAt: string | null;
+  background: boolean;
+  metadata: Record<string, JsonValue>;
+  waitingOn: number | null;
+  heartbeatCount: number | null;
+  activityAt: null;
+  scripts: WorkspaceScriptPayload[];
+};
+
+type StoredProject = WorkspaceProjectDescriptorPayload;
 
 interface ReplicaCacheOptions {
   maxBytes?: number;
   clearLegacyCache?: () => Promise<void>;
+}
+
+/** A timeline within the per-chat budget, as the value to restore and as the payload to store. */
+interface EncodedTimeline {
+  stored: StoredTimeline;
+  payload: string;
 }
 
 type StructuredReplicaUpsert =
@@ -440,36 +389,27 @@ type StructuredReplicaUpsert =
   | { serverId: string; kind: "timeline"; id: string; value: CachedTimeline }
   | { serverId: string; kind: "checkpoint"; id: string; value: DirectoryCheckpoint };
 
-const DirectoryCursorSchema = z.strictObject({
-  generation: z.string(),
-  afterSeq: z.number().int().nonnegative(),
-});
+// Match Paseo's directory checkpoint version. Older cursors trigger one fresh
+// directory snapshot without discarding readable cached rows or timelines.
+const DIRECTORY_CHECKPOINT_VERSION = 5;
 
-const DirectoryCheckpointSchema = z.strictObject({
-  projects: DirectoryCursorSchema.optional(),
-  workspaces: DirectoryCursorSchema.optional(),
-  agents: DirectoryCursorSchema.optional(),
-});
-
-// A checkpoint is trusted only when this version wrote it. Earlier writers could store one for a
-// directory the cache no longer held: unversioned ones after an overlapping refresh, version 1
-// after an eviction, version 2 after another tab evicted the host. Version 3 was written before
-// the app received workspaces with no project: the daemon left them out of those responses but
-// still advanced the cursor past them, so catching up from it would never send them. Rejecting
-// them revalidates directory contents once without evicting cached rows or timelines.
-const DIRECTORY_CHECKPOINT_VERSION = 4;
-
-const StoredDirectoryCheckpointSchema = z.strictObject({
-  version: z.literal(DIRECTORY_CHECKPOINT_VERSION),
-  cursors: DirectoryCheckpointSchema,
-});
+const CHECKPOINT_CURSOR_KEYS = new Set<string>(["projects", "workspaces", "agents"]);
 
 function serializeDirectoryCheckpoint(cursors: DirectoryCheckpoint) {
   return { version: DIRECTORY_CHECKPOINT_VERSION, cursors };
 }
 
 function deserializeDirectoryCheckpoint(payload: string): DirectoryCheckpoint {
-  return parseStoredPayload(StoredDirectoryCheckpointSchema, payload).cursors;
+  const raw: unknown = JSON.parse(payload);
+  if (!isRecord(raw) || raw.version !== DIRECTORY_CHECKPOINT_VERSION || !isRecord(raw.cursors)) {
+    throw new Error("Invalid replica checkpoint payload");
+  }
+  for (const [key, value] of Object.entries(raw.cursors)) {
+    if (!CHECKPOINT_CURSOR_KEYS.has(key) || (value !== undefined && !isDirectoryCursor(value))) {
+      throw new Error("Invalid replica checkpoint cursor");
+    }
+  }
+  return raw.cursors as DirectoryCheckpoint;
 }
 
 function deserializeTimeline(stored: StoredTimeline | null): CachedTimeline | null {
@@ -587,6 +527,7 @@ function serializeTimelineItem(item: StreamItem): StoredTimelineItem | null {
         sourceType: item.sourceType,
         level: item.level,
         message: item.message,
+        ...(item.nudgeId ? { nudgeId: item.nudgeId } : {}),
       };
     case "compaction":
       return {
@@ -719,6 +660,7 @@ function deserializeBuiltinTimelineItem(
         sourceType: item.sourceType,
         level: item.level,
         message: item.message,
+        ...(item.nudgeId ? { nudgeId: item.nudgeId } : {}),
       };
     case "compaction":
       return {
@@ -858,6 +800,118 @@ function deserializeAgent(serverId: string, stored: StoredAgent): Agent {
   };
 }
 
+const PROJECT_KINDS = new Set<string>(["git", "non_git", "directory"]);
+const WORKSPACE_KINDS = new Set<string>(["directory", "local_checkout", "checkout", "worktree"]);
+const WORKSPACE_STATUSES = new Set<string>([
+  "needs_input",
+  "failed",
+  "running",
+  "waiting",
+  "attention",
+  "done",
+]);
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isNonNegativeInt(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0;
+}
+
+function isDirectoryCursor(value: unknown): value is DirectoryCursor {
+  return (
+    isRecord(value) && typeof value.generation === "string" && isNonNegativeInt(value.afterSeq)
+  );
+}
+
+function isIsoDate(value: unknown): value is string {
+  return typeof value === "string" && value.length >= 10 && !Number.isNaN(Date.parse(value));
+}
+
+function isNullableIsoDate(value: unknown): value is string | null {
+  return value === null || isIsoDate(value);
+}
+
+function isNullableString(value: unknown): value is string | null {
+  return value === null || typeof value === "string";
+}
+
+function isStoredWorkspaceIdentity(raw: Record<string, unknown>): boolean {
+  return (
+    isNullableString(raw.projectId) &&
+    isNullableString(raw.projectDisplayName) &&
+    isNullableString(raw.projectCustomName) &&
+    isNullableString(raw.projectCustomIconRevision) &&
+    isNullableString(raw.projectRootPath) &&
+    (raw.parentWorkspaceId === undefined || typeof raw.parentWorkspaceId === "string") &&
+    typeof raw.workspaceDirectory === "string" &&
+    (raw.projectKind === null ||
+      (typeof raw.projectKind === "string" && PROJECT_KINDS.has(raw.projectKind))) &&
+    typeof raw.workspaceKind === "string" &&
+    WORKSPACE_KINDS.has(raw.workspaceKind) &&
+    typeof raw.name === "string" &&
+    isNullableString(raw.title) &&
+    isNullableString(raw.pinnedAt)
+  );
+}
+
+function isNullableDiffStat(value: unknown): boolean {
+  return (
+    value === null ||
+    (isRecord(value) && typeof value.additions === "number" && typeof value.deletions === "number")
+  );
+}
+
+function isStoredWorkspaceState(raw: Record<string, unknown>): boolean {
+  return (
+    // Require sort timestamps, background, metadata, waitingOn, and heartbeatCount so older rows
+    // invalidate the workspace cursor and refetch from the daemon.
+    isNullableIsoDate(raw.createdAt) &&
+    isNullableIsoDate(raw.lastUserMessageAt) &&
+    isNullableIsoDate(raw.statusEnteredAt) &&
+    typeof raw.background === "boolean" &&
+    (raw.labels === undefined || Array.isArray(raw.labels)) &&
+    isRecord(raw.metadata) &&
+    typeof raw.status === "string" &&
+    WORKSPACE_STATUSES.has(raw.status) &&
+    (raw.waitingOn === null || isNonNegativeInt(raw.waitingOn)) &&
+    (raw.heartbeatCount === null || isNonNegativeInt(raw.heartbeatCount)) &&
+    raw.activityAt === null &&
+    isNullableString(raw.archivingAt) &&
+    isNullableDiffStat(raw.diffStat) &&
+    Array.isArray(raw.scripts) &&
+    raw.scripts.every((script) => WorkspaceScriptPayloadSchema.safeParse(script).success)
+  );
+}
+
+function parseStoredWorkspace(payload: string, expectedId: string): StoredWorkspace {
+  const raw: unknown = JSON.parse(payload);
+  if (!isRecord(raw)) throw new Error("Invalid replica workspace payload");
+  if (raw.id !== expectedId) throw new Error("Replica workspace row id mismatch");
+  if (!isStoredWorkspaceIdentity(raw) || !isStoredWorkspaceState(raw)) {
+    throw new Error("Invalid replica workspace payload");
+  }
+  return raw as unknown as StoredWorkspace;
+}
+
+function parseStoredProject(payload: string, expectedId: string): StoredProject {
+  const raw: unknown = JSON.parse(payload);
+  if (!isRecord(raw)) throw new Error("Invalid replica project payload");
+  if (raw.projectId !== expectedId) throw new Error("Replica project row id mismatch");
+  if (
+    typeof raw.projectDisplayName !== "string" ||
+    !isNullableString(raw.projectCustomName) ||
+    !isNullableString(raw.projectCustomIconRevision) ||
+    typeof raw.projectRootPath !== "string" ||
+    typeof raw.projectKind !== "string" ||
+    !PROJECT_KINDS.has(raw.projectKind)
+  ) {
+    throw new Error("Invalid replica project payload");
+  }
+  return raw as unknown as StoredProject;
+}
+
 function restoreWorkspace(stored: StoredWorkspace): WorkspaceDescriptor {
   return normalizeWorkspaceDescriptor({
     ...stored,
@@ -945,47 +999,38 @@ function isTimelineItemStoredLosslessly(item: StreamItem): boolean {
   }
 }
 
-function serializeTimeline(timeline: CachedTimeline): StoredTimeline | null {
-  const canonicalItems = timeline.items.filter(
-    (item) => item.kind !== "user_message" || !isUnreconciledLocalUserMessage(item),
-  );
-  const start = findMountedWindowStart({
-    items: canonicalItems,
-    minMountedCount: MAX_TIMELINE_ITEMS,
-  });
-  const items = canonicalItems
-    .slice(start)
-    .map(serializeTimelineItem)
-    .filter((item) => item !== null);
+/** The range a restored copy of every item may claim, or null when the copy is for display only. */
+function storableRange(timeline: CachedTimeline, items: StreamItem[]): StoredTimeline["range"] {
   const range = timeline.range;
-  const canPersistCoverage =
-    range !== null &&
-    range.retainedRanges === undefined &&
-    canonicalItems.length <= MAX_TIMELINE_ITEMS &&
-    items.length === canonicalItems.length &&
-    canonicalItems.every(
-      (item) =>
-        isTimelineItemStoredLosslessly(item) &&
-        item.timelineCursor?.epoch === range.epoch &&
-        item.timelineCursor.seq >= range.startSeq &&
-        item.timelineCursor.seq <= range.endSeq,
-    ) &&
-    canonicalItems.some((item) => item.timelineCursor?.seq === range.endSeq);
+  if (range === null || range.retainedRanges !== undefined) return null;
+  const covered = items.every(
+    (item) =>
+      isTimelineItemStoredLosslessly(item) &&
+      item.timelineCursor?.epoch === range.epoch &&
+      item.timelineCursor.seq >= range.startSeq &&
+      item.timelineCursor.seq <= range.endSeq,
+  );
+  if (!covered || !items.some((item) => item.timelineCursor?.seq === range.endSeq)) return null;
   return {
+    epoch: range.epoch,
+    startSeq: range.startSeq,
+    endSeq: range.endSeq,
+    ...(range.activeSegmentStartSeq !== undefined
+      ? { activeSegmentStartSeq: range.activeSegmentStartSeq }
+      : {}),
+  };
+}
+
+/** Everything a stored timeline holds except its items, which are appended as the last key. */
+function encodeTimelineEnvelope(
+  timeline: CachedTimeline,
+  coverage: Pick<StoredTimeline, "range" | "hasOlder">,
+) {
+  const fields = {
+    version: TIMELINE_VERSION,
     agentId: timeline.agentId,
-    attachmentCoverageVersion: 1,
-    items,
-    range: canPersistCoverage
-      ? {
-          epoch: range.epoch,
-          startSeq: range.startSeq,
-          endSeq: range.endSeq,
-          ...(range.activeSegmentStartSeq !== undefined
-            ? { activeSegmentStartSeq: range.activeSegmentStartSeq }
-            : {}),
-        }
-      : null,
-    hasOlder: canPersistCoverage ? timeline.hasOlder : false,
+    attachmentCoverageVersion: 1 as const,
+    ...coverage,
     ...(timeline.unsettledTurn
       ? {
           unsettledTurn: {
@@ -995,6 +1040,61 @@ function serializeTimeline(timeline: CachedTimeline): StoredTimeline | null {
         }
       : {}),
   };
+  const opening = `${JSON.stringify(fields).slice(0, -1)},"items":[`;
+  return { fields, opening, bytes: replicaPayloadBytes(`${opening}]}`) };
+}
+
+/** Encodes items from the newest back, until the row or byte budget is spent. */
+function encodeNewestItems(items: StreamItem[], maxBytes: number) {
+  const encoded: Array<{ item: StoredTimelineItem; json: string }> = [];
+  let bytes = 0;
+  let start = items.length;
+  while (start > 0 && encoded.length < MAX_TIMELINE_ITEMS) {
+    const item = serializeTimelineItem(items[start - 1]);
+    if (item) {
+      const json = JSON.stringify(item);
+      const separatorBytes = encoded.length > 0 ? 1 : 0;
+      const itemBytes = replicaPayloadBytes(json) + separatorBytes;
+      if (bytes + itemBytes > maxBytes) break;
+      encoded.push({ item, json });
+      bytes += itemBytes;
+    }
+    start -= 1;
+  }
+  return { encoded: encoded.toReversed(), bytes, reachesOldest: start === 0 };
+}
+
+function encodeTimeline(
+  envelope: ReturnType<typeof encodeTimelineEnvelope>,
+  encoded: ReturnType<typeof encodeNewestItems>["encoded"],
+): EncodedTimeline {
+  return {
+    stored: { ...envelope.fields, items: encoded.map(({ item }) => item) },
+    payload: `${envelope.opening}${encoded.map(({ json }) => json).join(",")}]}`,
+  };
+}
+
+/** Null when not even the newest item fits the per-chat budget. */
+function serializeTimeline(timeline: CachedTimeline): EncodedTimeline | null {
+  const items = timeline.items.filter(
+    (item) => item.kind !== "user_message" || !isUnreconciledLocalUserMessage(item),
+  );
+  // A copy without its oldest items claims no range, and there is history before it.
+  const trimmed = encodeTimelineEnvelope(timeline, { range: null, hasOlder: true });
+  const newest = encodeNewestItems(items, MAX_TIMELINE_BYTES - trimmed.bytes);
+  if (newest.reachesOldest) {
+    const storedEveryItem = newest.encoded.length === items.length;
+    const whole = encodeTimelineEnvelope(timeline, {
+      range: storedEveryItem ? storableRange(timeline, items) : null,
+      hasOlder: timeline.hasOlder,
+    });
+    if (whole.bytes + newest.bytes <= MAX_TIMELINE_BYTES) {
+      return encodeTimeline(whole, newest.encoded);
+    }
+  }
+  // Every item may fit beside the smaller envelope only: drop one so that envelope holds.
+  const kept = newest.reachesOldest ? newest.encoded.slice(1) : newest.encoded;
+  return kept.length > 0 ? encodeTimeline(trimmed, kept) : null;
 }
 
 function rowKey(key: Pick<ReplicaRowKey, "kind" | "id">): string {
@@ -1055,6 +1155,12 @@ function parseStoredPayload<Value>(schema: z.ZodType<Value>, payload: string): V
   return parsed.data;
 }
 
+function parseTimelineRow(row: ReplicaRow, agentId: string): CachedTimeline | null {
+  const stored = parseStoredPayload(StoredTimelineSchema, row.payload);
+  if (stored.agentId !== agentId) return null;
+  return deserializeTimeline(stored);
+}
+
 interface DirectoryReadAccumulator {
   agents: Map<string, Agent>;
   workspaces: Map<string, WorkspaceDescriptor>;
@@ -1062,10 +1168,52 @@ interface DirectoryReadAccumulator {
   checkpoint?: DirectoryCheckpoint;
 }
 
-interface PendingReplicaChanges {
-  upserts: StructuredReplicaUpsert[];
-  deletes: ReplicaRowKey[];
+interface PendingReplicaBatch {
+  upserts: Map<string, StructuredReplicaUpsert>;
+  deletes: Map<string, ReplicaRowKey>;
   baselines: Set<string>;
+}
+
+function createPendingBatch(): PendingReplicaBatch {
+  return { upserts: new Map(), deletes: new Map(), baselines: new Set() };
+}
+
+function isPendingBatchEmpty(batch: PendingReplicaBatch): boolean {
+  return batch.upserts.size === 0 && batch.deletes.size === 0 && batch.baselines.size === 0;
+}
+
+function dropBatchHost(batch: PendingReplicaBatch, serverId: string): void {
+  batch.baselines.delete(serverId);
+  for (const [key, row] of batch.upserts) {
+    if (row.serverId === serverId) batch.upserts.delete(key);
+  }
+  for (const [key, row] of batch.deletes) {
+    if (row.serverId === serverId) batch.deletes.delete(key);
+  }
+}
+
+function hasBatchChangesForRead(batch: PendingReplicaBatch, read: ReplicaRead): boolean {
+  if (batch.baselines.has(read.serverId) && read.kinds.some((kind) => kind !== "timeline")) {
+    return true;
+  }
+  for (const row of batch.upserts.values()) {
+    if (matchesReplicaRead(read, row)) return true;
+  }
+  for (const row of batch.deletes.values()) {
+    if (matchesReplicaRead(read, row)) return true;
+  }
+  return false;
+}
+
+function hasBatchHostChanges(batch: PendingReplicaBatch, serverId: string): boolean {
+  if (batch.baselines.has(serverId)) return true;
+  for (const row of batch.upserts.values()) {
+    if (row.serverId === serverId) return true;
+  }
+  for (const row of batch.deletes.values()) {
+    if (row.serverId === serverId) return true;
+  }
+  return false;
 }
 
 function applyDirectoryRow(
@@ -1081,14 +1229,12 @@ function applyDirectoryRow(
       return;
     }
     case "workspace": {
-      const stored = parseStoredPayload(StoredWorkspaceSchema, row.payload);
-      if (stored.id !== row.id) throw new Error("Replica workspace row id mismatch");
+      const stored = parseStoredWorkspace(row.payload, row.id);
       result.workspaces.set(row.id, restoreWorkspace(stored));
       return;
     }
     case "project": {
-      const stored = parseStoredPayload(StoredProjectSchema, row.payload);
-      if (stored.projectId !== row.id) throw new Error("Replica project row id mismatch");
+      const stored = parseStoredProject(row.payload, row.id);
       result.projects.set(row.id, normalizeProjectDescriptor(stored));
       return;
     }
@@ -1132,9 +1278,11 @@ export class ReplicaCache {
   private readonly storedRows = new Map<string, Map<string, StoredReplicaRow>>();
   private readonly hostBytes = new Map<string, number>();
   private readonly hostWriteOrder = new Map<string, true>();
-  private pendingUpserts = new Map<string, StructuredReplicaUpsert>();
-  private pendingDeletes = new Map<string, ReplicaRowKey>();
-  private pendingBaselines = new Set<string>();
+  private pending = createPendingBatch();
+  // Drained batch held only while a persist() write executes, so sync/async reads see in-flight
+  // changes without blocking on unrelated keys or retaining payloads after flush.
+  private inFlightBatch: PendingReplicaBatch | null = null;
+  private readonly hostMutations = createHostMutationTracker();
   // Hosts whose stored directory was evicted. Only a baseline stores their directory again.
   private readonly invalidatedHosts = new Set<string>();
   private readonly maxBytes: number;
@@ -1142,6 +1290,7 @@ export class ReplicaCache {
   private persistTimer: ReturnType<typeof setTimeout> | null = null;
   private writeQueue: Promise<void> = Promise.resolve();
   private preparePromise: Promise<void> | null = null;
+  private storePrepared = false;
   private storedIndexPromise: Promise<void> | null = null;
 
   constructor(
@@ -1173,8 +1322,7 @@ export class ReplicaCache {
     if (!workspaceRow) return undefined;
     let workspace: WorkspaceDescriptor;
     try {
-      const stored = parseStoredPayload(StoredWorkspaceSchema, workspaceRow.payload);
-      if (stored.id !== workspaceRow.id) throw new Error("Replica workspace row id mismatch");
+      const stored = parseStoredWorkspace(workspaceRow.payload, workspaceRow.id);
       workspace = restoreWorkspace(stored);
     } catch {
       await this.deleteInvalidRow(workspaceRow);
@@ -1188,8 +1336,7 @@ export class ReplicaCache {
     const projectRow = (await this.readRows(serverId, ["project"], [workspace.projectId]))[0];
     if (projectRow) {
       try {
-        const stored = parseStoredPayload(StoredProjectSchema, projectRow.payload);
-        if (stored.projectId !== projectRow.id) throw new Error("Replica project row id mismatch");
+        const stored = parseStoredProject(projectRow.payload, projectRow.id);
         project = normalizeProjectDescriptor(stored);
       } catch {
         await this.deleteInvalidRow(projectRow);
@@ -1232,11 +1379,69 @@ export class ReplicaCache {
     const row = rows[0];
     if (!row) return undefined;
     try {
-      const stored = parseStoredPayload(StoredTimelineSchema, row.payload);
-      if (stored.agentId !== agentId) return undefined;
-      return deserializeTimeline(stored) ?? undefined;
+      return parseTimelineRow(row, agentId) ?? undefined;
     } catch {
       await this.deleteInvalidRow(row);
+      return undefined;
+    }
+  }
+
+  /**
+   * Reads a cached timeline synchronously without retaining payloads in memory. Returns:
+   * - `CachedTimeline` when present in pending writes or SQLite,
+   * - `null` when definitely absent (removed host, pending delete, or SQLite miss),
+   * - `undefined` when unavailable (store not open, no sync read support, host mutation in flight,
+   *   store returned `undefined` / threw, or stored row is unreadable) so callers fall back to
+   *   `readTimeline()`.
+   */
+  readTimelineSync(serverId: string, agentId: string): CachedTimeline | null | undefined {
+    if (!this.storePrepared || typeof this.rowStore.readSync !== "function") return undefined;
+    if (!this.activeServerIds.has(serverId)) return null;
+
+    const key = pendingRowKey({ serverId, kind: "timeline", id: agentId });
+    const pendingMatch = this.readTimelineFromBatch(this.pending, key);
+    if (pendingMatch.found) return pendingMatch.value;
+
+    if (this.hostMutations.has(serverId)) return undefined;
+
+    if (this.inFlightBatch) {
+      const inFlightMatch = this.readTimelineFromBatch(this.inFlightBatch, key);
+      if (inFlightMatch.found) return inFlightMatch.value;
+    }
+
+    let rows: ReplicaRow[] | undefined;
+    try {
+      rows = this.rowStore.readSync(serverId, ["timeline"], [agentId]);
+    } catch {
+      return undefined;
+    }
+    if (rows === undefined) return undefined;
+    const row = rows[0];
+    if (!row) return null;
+    try {
+      return parseTimelineRow(row, agentId) ?? undefined;
+    } catch {
+      // Leave invalid-row deletion to the async read path.
+      return undefined;
+    }
+  }
+
+  private readTimelineFromBatch(
+    batch: PendingReplicaBatch,
+    key: string,
+  ): { found: true; value: CachedTimeline | null | undefined } | { found: false } {
+    if (batch.deletes.has(key)) return { found: true, value: null };
+    const upsert = batch.upserts.get(key);
+    if (upsert?.kind === "timeline") {
+      return { found: true, value: this.parsePendingTimeline(upsert.value) };
+    }
+    return { found: false };
+  }
+
+  private parsePendingTimeline(timeline: CachedTimeline): CachedTimeline | null | undefined {
+    try {
+      return deserializeTimeline(serializeTimeline(timeline)?.stored ?? null);
+    } catch {
       return undefined;
     }
   }
@@ -1250,20 +1455,22 @@ export class ReplicaCache {
     try {
       await this.prepareStore();
       while (this.activeServerIds.has(serverId)) {
-        // A read may only answer from rows the store already holds, so it waits for this host's
-        // accepted commits to land. A store that rejects them will keep rejecting them: fail closed
-        // rather than re-attempt the write on every pass. A write rejected for another host leaves
-        // this host's stored rows readable.
+        // A read may only answer from rows the store already holds, so it waits only for
+        // overlapping accepted commits or host mutations to land. A store that rejects them will
+        // keep rejecting them: fail closed rather than re-attempt the write on every pass. A
+        // write rejected for another host leaves this host's stored rows readable.
         const read: ReplicaRead = { serverId, kinds, ids, invalidated: false };
         this.activeReads.add(read);
         try {
-          if (!(await this.syncPending()) && this.hasPendingHostChanges(serverId)) return [];
+          const canRead = await this.waitForReadVisibility(read);
+          if (!canRead) return [];
           if (read.invalidated || this.hasPendingReadChanges(read)) continue;
           const rows = await this.rowStore.read(serverId, kinds, ids);
           if (
             this.activeServerIds.has(serverId) &&
             !read.invalidated &&
-            !this.hasPendingReadChanges(read)
+            !this.hasPendingReadChanges(read) &&
+            !this.hasInFlightReadChanges(read)
           ) {
             return rows;
           }
@@ -1275,6 +1482,17 @@ export class ReplicaCache {
     } catch {
       return [];
     }
+  }
+
+  private async waitForReadVisibility(read: ReplicaRead): Promise<boolean> {
+    if (this.hasPendingReadChanges(read)) {
+      const persisted = await this.syncPending();
+      return persisted || !this.hasPendingHostChanges(read.serverId);
+    }
+    if (this.hasInFlightReadChanges(read) || this.hostMutations.has(read.serverId)) {
+      await this.waitForQueuedWrites();
+    }
+    return true;
   }
 
   private async deleteInvalidRow(row: ReplicaRow): Promise<void> {
@@ -1392,13 +1610,13 @@ export class ReplicaCache {
     if (!this.activeServerIds.has(serverId)) return;
     this.invalidateHostReads(serverId, ["agent", "workspace", "project", "checkpoint"]);
     // Replacing the directory must not discard independently accepted timeline changes.
-    for (const [key, row] of this.pendingUpserts) {
-      if (row.serverId === serverId && row.kind !== "timeline") this.pendingUpserts.delete(key);
+    for (const [key, row] of this.pending.upserts) {
+      if (row.serverId === serverId && row.kind !== "timeline") this.pending.upserts.delete(key);
     }
-    for (const [key, row] of this.pendingDeletes) {
-      if (row.serverId === serverId && row.kind !== "timeline") this.pendingDeletes.delete(key);
+    for (const [key, row] of this.pending.deletes) {
+      if (row.serverId === serverId && row.kind !== "timeline") this.pending.deletes.delete(key);
     }
-    this.pendingBaselines.add(serverId);
+    this.pending.baselines.add(serverId);
     for (const [id, value] of directory.agents) {
       this.queueUpsert({ serverId, kind: "agent", id, value });
     }
@@ -1443,7 +1661,7 @@ export class ReplicaCache {
       this.removeStoredHost(serverId);
       this.dropPendingHostChanges(serverId);
       this.invalidatedHosts.delete(serverId);
-      this.queueOperation(() => this.rowStore.deleteHost(serverId));
+      this.queueHostMutation([serverId], () => this.rowStore.deleteHost(serverId));
     }
   }
 
@@ -1467,7 +1685,8 @@ export class ReplicaCache {
     }
     this.renamePendingHostChanges(oldServerId, newServerId);
     if (this.activeServerIds.delete(oldServerId)) this.activeServerIds.add(newServerId);
-    this.queueOperation(() => this.rowStore.renameHost(oldServerId, newServerId));
+    const affectedHosts = oldServerId === newServerId ? [oldServerId] : [oldServerId, newServerId];
+    this.queueHostMutation(affectedHosts, () => this.rowStore.renameHost(oldServerId, newServerId));
   }
 
   async flush(): Promise<void> {
@@ -1477,8 +1696,12 @@ export class ReplicaCache {
   /** Resolves to whether every pending change reached the store. */
   private async syncPending(): Promise<boolean> {
     const persisted = await this.persist();
-    await this.writeQueue.catch(() => undefined);
+    await this.waitForQueuedWrites();
     return persisted;
+  }
+
+  private waitForQueuedWrites(): Promise<void> {
+    return this.writeQueue.catch(() => undefined);
   }
 
   private async flushPending(): Promise<void> {
@@ -1491,44 +1714,37 @@ export class ReplicaCache {
       this.persistTimer = null;
     }
     if (!this.hasPendingChanges()) return true;
-    const write = this.writeQueue
-      .catch(() => undefined)
-      .then(async () => {
-        const pending = this.drainPendingChanges();
-        try {
-          await this.prepareStore();
-          await this.ensureStoredIndex();
-          const changes = this.materializePendingChanges(pending);
-          const { changes: boundedChanges, evicted } = await this.fitChangesToBudget(changes);
-          const baselines = new Set(
-            [...pending.baselines].filter((serverId) => !evicted.has(serverId)),
-          );
-          if (
-            baselines.size > 0 ||
-            boundedChanges.upserts.length > 0 ||
-            boundedChanges.deletes.length > 0
-          ) {
-            const accepted = await this.rowStore.apply(boundedChanges, {
-              directoryBaselines: baselines,
-            });
-            this.applyStoredChanges(accepted ?? boundedChanges);
-          }
-          for (const serverId of baselines) {
-            this.invalidatedHosts.delete(serverId);
-          }
-        } catch {
-          this.restorePendingChanges(pending);
-          if (this.hasPendingChanges()) this.schedulePersist();
-          return false;
+    return this.enqueueWrite(async () => {
+      const batch = this.drainPendingChanges();
+      this.inFlightBatch = batch;
+      try {
+        await this.prepareStore();
+        await this.ensureStoredIndex();
+        const changes = this.materializePendingChanges(batch);
+        const boundedChanges = await this.fitChangesToBudget(changes, batch);
+        const baselines = new Set(batch.baselines);
+        if (
+          baselines.size > 0 ||
+          boundedChanges.upserts.length > 0 ||
+          boundedChanges.deletes.length > 0
+        ) {
+          const accepted = await this.rowStore.apply(boundedChanges, {
+            directoryBaselines: baselines,
+          });
+          this.applyStoredChanges(accepted ?? boundedChanges);
         }
-        return true;
-      });
-    // The queue only sequences writes; every consumer decides for itself what a failure means.
-    this.writeQueue = write.then(
-      () => undefined,
-      () => undefined,
-    );
-    return write;
+        for (const serverId of baselines) {
+          this.invalidatedHosts.delete(serverId);
+        }
+      } catch {
+        this.restorePendingChanges(batch);
+        if (this.hasPendingChanges()) this.schedulePersist();
+        return false;
+      } finally {
+        this.inFlightBatch = null;
+      }
+      return true;
+    });
   }
 
   private queueEntityDelete(serverId: string, kind: ReplicaRowKind, id: string): void {
@@ -1538,34 +1754,31 @@ export class ReplicaCache {
   private queueUpsert(row: StructuredReplicaUpsert): void {
     this.invalidateRowReads(row);
     const key = pendingRowKey(row);
-    this.pendingDeletes.delete(key);
-    this.pendingUpserts.set(key, row);
+    this.pending.deletes.delete(key);
+    this.pending.upserts.set(key, row);
   }
 
   private queueDelete(key: ReplicaRowKey): void {
     this.invalidateRowReads(key);
     const pendingKey = pendingRowKey(key);
-    this.pendingUpserts.delete(pendingKey);
-    this.pendingDeletes.set(pendingKey, key);
+    this.pending.upserts.delete(pendingKey);
+    this.pending.deletes.set(pendingKey, key);
   }
 
   private hasPendingChanges(): boolean {
-    return (
-      this.pendingUpserts.size > 0 || this.pendingDeletes.size > 0 || this.pendingBaselines.size > 0
-    );
+    return !isPendingBatchEmpty(this.pending);
   }
 
   private hasPendingReadChanges(read: ReplicaRead): boolean {
-    if (
-      this.pendingBaselines.has(read.serverId) &&
-      read.kinds.some((kind) => kind !== "timeline")
-    ) {
-      return true;
-    }
-    return (
-      [...this.pendingUpserts.values()].some((row) => matchesReplicaRead(read, row)) ||
-      [...this.pendingDeletes.values()].some((row) => matchesReplicaRead(read, row))
-    );
+    return hasBatchChangesForRead(this.pending, read);
+  }
+
+  private hasInFlightReadChanges(read: ReplicaRead): boolean {
+    return this.inFlightBatch ? hasBatchChangesForRead(this.inFlightBatch, read) : false;
+  }
+
+  private queueHostMutation(serverIds: readonly string[], operation: () => Promise<void>): void {
+    void this.hostMutations.track(serverIds, () => this.queueOperation(operation));
   }
 
   private invalidateRowReads(row: ReplicaRowKey): void {
@@ -1586,45 +1799,34 @@ export class ReplicaCache {
   }
 
   private hasPendingHostChanges(serverId: string): boolean {
-    if (this.pendingBaselines.has(serverId)) return true;
-    for (const row of this.pendingUpserts.values()) {
-      if (row.serverId === serverId) return true;
-    }
-    for (const row of this.pendingDeletes.values()) {
-      if (row.serverId === serverId) return true;
-    }
-    return false;
+    return hasBatchHostChanges(this.pending, serverId);
   }
 
-  private drainPendingChanges(): PendingReplicaChanges {
-    const changes = {
-      upserts: [...this.pendingUpserts.values()],
-      deletes: [...this.pendingDeletes.values()],
-      baselines: this.pendingBaselines,
-    };
-    this.pendingUpserts = new Map();
-    this.pendingDeletes = new Map();
-    this.pendingBaselines = new Set();
-    return changes;
+  private drainPendingChanges(): PendingReplicaBatch {
+    const batch = this.pending;
+    this.pending = createPendingBatch();
+    return batch;
   }
 
-  private materializePendingChanges(pending: PendingReplicaChanges): ReplicaRowChanges {
+  private materializePendingChanges(batch: PendingReplicaBatch): ReplicaRowChanges {
     // Decided here, inside the serialized write, because eviction happens there too. A mutation
     // queued before its host was evicted would otherwise store a checkpoint without its directory.
     const isStorable = (row: ReplicaRowKey): boolean =>
       row.kind === "timeline" ||
       !this.invalidatedHosts.has(row.serverId) ||
-      pending.baselines.has(row.serverId);
-    const deletes = new Map(
-      pending.deletes.filter(isStorable).map((row) => [pendingRowKey(row), row]),
-    );
+      batch.baselines.has(row.serverId);
+    const deletes = new Map<string, ReplicaRowKey>();
+    for (const row of batch.deletes.values()) {
+      if (isStorable(row)) deletes.set(pendingRowKey(row), row);
+    }
     const upserts: ReplicaRow[] = [];
-    for (const upsert of pending.upserts.filter(isStorable)) {
+    for (const upsert of batch.upserts.values()) {
+      if (!isStorable(upsert)) continue;
       const row = this.materializeUpsert(upsert);
       if (row) upserts.push(row);
       else deletes.set(pendingRowKey(upsert), upsert);
     }
-    for (const serverId of pending.baselines) {
+    for (const serverId of batch.baselines) {
       const replacementKeys = new Set(
         upserts.filter((row) => row.serverId === serverId && row.kind !== "timeline").map(rowKey),
       );
@@ -1634,25 +1836,27 @@ export class ReplicaCache {
         }
       }
     }
-    // Compare only after baseline membership has been computed: an unchanged
-    // replacement row still belongs to the baseline and must not be deleted.
-    // The index advances only after a successful transaction, so a failed write
-    // remains eligible for retry even when its queued value is unchanged.
     return {
       upserts: upserts.filter((row) => {
-        // The web store clears a host's directory before writing its baseline, so an unchanged
-        // row left out here would be lost while the checkpoint said it was saved.
-        if (row.kind !== "timeline" && pending.baselines.has(row.serverId)) return true;
+        // Directory rows and their checkpoint are written together, as in Paseo.
+        // Timeline writes are independent of a directory baseline.
+        if (row.kind !== "timeline") return true;
         const stored = this.storedRows.get(row.serverId)?.get(rowKey(row))?.payloadHash;
         return stored === undefined || stored !== rowPayloadHash(row);
       }),
-      deletes: [...deletes.values()].filter((row) =>
-        this.storedRows.get(row.serverId)?.has(rowKey(row)),
+      deletes: [...deletes.values()].filter(
+        (row) => row.kind !== "timeline" || this.storedRows.get(row.serverId)?.has(rowKey(row)),
       ),
     };
   }
 
   private materializeUpsert(upsert: StructuredReplicaUpsert): ReplicaRow | null {
+    const payload = this.serializeUpsert(upsert);
+    if (payload === null) return null;
+    return { serverId: upsert.serverId, kind: upsert.kind, id: upsert.id, payload };
+  }
+
+  private serializeUpsert(upsert: StructuredReplicaUpsert): string | null {
     let value: unknown;
     switch (upsert.kind) {
       case "agent":
@@ -1665,41 +1869,34 @@ export class ReplicaCache {
         value = serializeProject(upsert.value);
         break;
       case "timeline":
-        value = serializeTimeline(upsert.value);
-        if (!value) return null;
-        break;
+        return serializeTimeline(upsert.value)?.payload ?? null;
       case "checkpoint":
         value = serializeDirectoryCheckpoint(upsert.value);
         break;
     }
-    return {
-      serverId: upsert.serverId,
-      kind: upsert.kind,
-      id: upsert.id,
-      payload: JSON.stringify(value),
-    };
+    return JSON.stringify(value);
   }
 
-  private restorePendingChanges(changes: PendingReplicaChanges): void {
-    for (const serverId of changes.baselines) {
-      if (this.activeServerIds.has(serverId)) this.pendingBaselines.add(serverId);
+  private restorePendingChanges(batch: PendingReplicaBatch): void {
+    for (const serverId of batch.baselines) {
+      if (this.activeServerIds.has(serverId)) this.pending.baselines.add(serverId);
     }
-    for (const key of changes.deletes) {
+    for (const key of batch.deletes.values()) {
       const pendingKey = pendingRowKey(key);
       if (
         this.activeServerIds.has(key.serverId) &&
-        !this.pendingUpserts.has(pendingKey) &&
-        !this.pendingDeletes.has(pendingKey)
+        !this.pending.upserts.has(pendingKey) &&
+        !this.pending.deletes.has(pendingKey)
       ) {
         this.queueDelete(key);
       }
     }
-    for (const row of changes.upserts) {
+    for (const row of batch.upserts.values()) {
       const pendingKey = pendingRowKey(row);
       if (
         this.activeServerIds.has(row.serverId) &&
-        !this.pendingUpserts.has(pendingKey) &&
-        !this.pendingDeletes.has(pendingKey)
+        !this.pending.upserts.has(pendingKey) &&
+        !this.pending.deletes.has(pendingKey)
       ) {
         this.queueUpsert(row);
       }
@@ -1721,7 +1918,10 @@ export class ReplicaCache {
       const rows = this.storedRows.get(row.serverId) ?? new Map<string, StoredReplicaRow>();
       const previous = rows.get(rowKey(row));
       const size = rowSize(row);
-      rows.set(rowKey(row), { ...size, payloadHash: rowPayloadHash(row) });
+      rows.set(
+        rowKey(row),
+        row.kind === "timeline" ? { ...size, payloadHash: rowPayloadHash(row) } : size,
+      );
       this.storedRows.set(row.serverId, rows);
       this.adjustHostBytes(row.serverId, size.bytes - (previous?.bytes ?? 0));
       touchedServerIds.add(row.serverId);
@@ -1747,7 +1947,8 @@ export class ReplicaCache {
 
   private async fitChangesToBudget(
     changes: ReplicaRowChanges,
-  ): Promise<{ changes: ReplicaRowChanges; evicted: Set<string> }> {
+    batch: PendingReplicaBatch,
+  ): Promise<ReplicaRowChanges> {
     const touchedServerIds = new Set<string>();
     for (const key of changes.deletes) touchedServerIds.add(key.serverId);
     for (const row of changes.upserts) touchedServerIds.add(row.serverId);
@@ -1780,19 +1981,21 @@ export class ReplicaCache {
       projectedTotal -= bytes;
       projectedBytes.delete(serverId);
       evicted.add(serverId);
-      if (this.storedRows.has(serverId)) await this.rowStore.deleteHost(serverId);
+      if (this.storedRows.has(serverId)) {
+        await this.hostMutations.track([serverId], () => this.rowStore.deleteHost(serverId));
+      }
       // Only after the delete commits: a failed eviction leaves the rows stored, and writers that
       // check this set must keep their checkpoint in step with those rows.
       this.invalidatedHosts.add(serverId);
+      // Drop the evicted host immediately so neither sync reads nor retry on a later apply()
+      // failure reintroduce rows or baselines that were already evicted.
+      dropBatchHost(batch, serverId);
       this.removeStoredHost(serverId);
     }
 
     return {
-      changes: {
-        upserts: changes.upserts.filter((row) => !evicted.has(row.serverId)),
-        deletes: changes.deletes.filter((key) => !evicted.has(key.serverId)),
-      },
-      evicted,
+      upserts: changes.upserts.filter((row) => !evicted.has(row.serverId)),
+      deletes: changes.deletes.filter((key) => !evicted.has(key.serverId)),
     };
   }
 
@@ -1804,25 +2007,19 @@ export class ReplicaCache {
   }
 
   private dropPendingHostChanges(serverId: string): void {
-    this.pendingBaselines.delete(serverId);
-    for (const [key, row] of this.pendingUpserts) {
-      if (row.serverId === serverId) this.pendingUpserts.delete(key);
-    }
-    for (const [key, row] of this.pendingDeletes) {
-      if (row.serverId === serverId) this.pendingDeletes.delete(key);
-    }
+    dropBatchHost(this.pending, serverId);
   }
 
   private renamePendingHostChanges(oldServerId: string, newServerId: string): void {
     const changes = this.drainPendingChanges();
-    for (const key of changes.deletes) {
+    for (const key of changes.deletes.values()) {
       this.queueDelete(key.serverId === oldServerId ? { ...key, serverId: newServerId } : key);
     }
-    for (const row of changes.upserts) {
+    for (const row of changes.upserts.values()) {
       this.queueUpsert(row.serverId === oldServerId ? { ...row, serverId: newServerId } : row);
     }
     for (const serverId of changes.baselines) {
-      this.pendingBaselines.add(serverId === oldServerId ? newServerId : serverId);
+      this.pending.baselines.add(serverId === oldServerId ? newServerId : serverId);
     }
     if (this.invalidatedHosts.delete(oldServerId)) this.invalidatedHosts.add(newServerId);
   }
@@ -1832,6 +2029,7 @@ export class ReplicaCache {
       await this.rowStore.open();
       // COMPAT(replica-blob-cache): remove after 2026-11
       await this.clearLegacyCache().catch(() => undefined);
+      this.storePrepared = true;
     })();
     return this.preparePromise;
   }
@@ -1859,16 +2057,21 @@ export class ReplicaCache {
     return this.storedIndexPromise;
   }
 
+  private enqueueWrite<Result>(operation: () => Promise<Result>): Promise<Result> {
+    const task = this.writeQueue.catch(() => undefined).then(operation);
+    // The queue only sequences writes; every consumer decides for itself what a failure means.
+    this.writeQueue = task.then(
+      () => undefined,
+      () => undefined,
+    );
+    return task;
+  }
+
   private queueOperation(operation: () => Promise<void>): Promise<void> {
-    this.writeQueue = this.writeQueue
-      .catch(() => undefined)
-      .then(async () => {
-        await this.prepareStore();
-        await operation();
-        return undefined;
-      })
-      .catch(() => undefined);
-    return this.writeQueue;
+    return this.enqueueWrite(async () => {
+      await this.prepareStore();
+      await operation();
+    }).catch(() => undefined);
   }
 
   private schedulePersist(): void {

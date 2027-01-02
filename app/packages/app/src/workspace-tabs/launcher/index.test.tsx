@@ -5,6 +5,7 @@ import { pluginExecutionApprovals } from "@/plugins/execution-approval";
 import { pluginRegistry } from "@/plugins/registry";
 import type { NewTabSelection } from "@/workspace-tabs/new-tab";
 import { buildPluginWorkspaceTabLaunchItems } from "./index";
+import { catalogFixture } from "@/plugins/catalog-fixture";
 
 // The launcher's hooks reach screens that only load inside the app; the list builder does not.
 vi.mock("expo-router", () => ({ useRouter: () => ({ push: () => undefined }) }));
@@ -36,7 +37,7 @@ describe("buildPluginWorkspaceTabLaunchItems", () => {
     pluginRegistry.installCatalog(
       SERVER_ID,
       [
-        {
+        catalogFixture({
           id: "launcher-plugin",
           requirements: { paseo: ">=0.8.0" },
           clientBundle: `(function(require) {
@@ -77,7 +78,7 @@ describe("buildPluginWorkspaceTabLaunchItems", () => {
               return function() {};
             }};
           })`,
-        },
+        }),
       ],
       { client: fakeDaemon, audio: { play: async () => 0 } },
     );

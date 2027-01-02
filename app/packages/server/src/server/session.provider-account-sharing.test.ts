@@ -402,6 +402,7 @@ test("actual shared queue send installs an Owner recheck for delayed execution a
       agentStorage: {},
       sessionLogger: createTestLogger(),
       admitLockedHostPrompt: () => {},
+      noteMessageSteering: vi.fn(async () => {}),
       // Follows the fixture principal, so a non-owner sender would still be blocked.
       isRoutingEntryOwner: () => f.shell["principalId"] === "owner",
       prepareManagerHumanPrompt: async () => undefined,
@@ -1167,7 +1168,7 @@ test("manual account switch rechecks revoked Owner after awaited preparation wit
       { workspaceId: "workspace" },
     );
     await f.manager.setLabels(original.id, {
-      "lyre.keys.selection": JSON.stringify({
+      "amble.keys.selection": JSON.stringify({
         "connections:codex": ["commercial-codex", "renamed-codex"],
       }),
     });
@@ -1193,7 +1194,7 @@ test("manual account switch rechecks revoked Owner after awaited preparation wit
     expect(f.opens["renamed-codex"].resume).not.toHaveBeenCalled();
     expect(await f.storage.get(original.id)).toMatchObject({
       id: original.id,
-      labels: { "lyre.keys.selection": expect.stringContaining("commercial-codex") },
+      labels: { "amble.keys.selection": expect.stringContaining("commercial-codex") },
     });
   } finally {
     release();
@@ -1224,7 +1225,7 @@ test.each([
         { workspaceId: "workspace" },
       );
       await f.manager.setLabels(original.id, {
-        "lyre.keys.selection": JSON.stringify({
+        "amble.keys.selection": JSON.stringify({
           "connections:codex": ["commercial-codex", "renamed-codex"],
         }),
       });
@@ -1570,3 +1571,24 @@ test.each([
     }
   },
 );
+
+test("a remote rewind does not resume a collected agent on a provider it is denied", async () => {
+  const f = await nativeFixture();
+  try {
+    const agentId = await f.seed("code-plan");
+    await f.session.handleMessage({
+      type: "agent.rewind.request",
+      requestId: "rewind",
+      agentId,
+      messageId: "message",
+      mode: "conversation",
+    });
+    expect(f.opens["code-plan"].resume).not.toHaveBeenCalled();
+    expect(f.messages.at(-1)).toMatchObject({
+      type: "agent.rewind.response",
+      payload: { error: expect.stringContaining("REMOTE_MODEL_DENIED") },
+    });
+  } finally {
+    await f.close();
+  }
+});

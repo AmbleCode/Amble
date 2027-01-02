@@ -272,9 +272,9 @@ describe("plugin protocol compatibility", () => {
       requestId: "request-addon",
       id: "amble-design",
       version: "0.1.0",
-      url: "https://github.com/AmbleCode/amble-releases/releases/download/amble-design-v0.1.0/amble-design-0.1.0.zip",
+      url: "https://github.com/AmbleCode/amble-plugins/releases/download/amble-design-v0.1.0/amble-design-0.1.0.zip",
       checksumsUrl:
-        "https://github.com/AmbleCode/amble-releases/releases/download/amble-design-v0.1.0/SHA256SUMS-amble-design.txt",
+        "https://github.com/AmbleCode/amble-plugins/releases/download/amble-design-v0.1.0/SHA256SUMS-amble-design.txt",
       sha256: "a".repeat(64),
     };
     expect(SessionInboundMessageSchema.parse(request).type).toBe("plugin.addon.install.request");

@@ -38,6 +38,9 @@ export const openSettings = async (page: Page) => {
   // A compact window opens Settings on its menu; a wide one goes on to General.
   const compact = (page.viewportSize()?.width ?? Number.POSITIVE_INFINITY) < 600;
   await expect(page).toHaveURL(compact ? /\/settings$/ : /\/settings\/general$/);
+  // The body is a lazy chunk that mounts after the sidebar, and mounting it can stall the page for
+  // seconds. A connection started meanwhile (Add host allows six) times out before it is read.
+  if (!compact) await expect(page.getByTestId("settings-general-sync")).toBeVisible();
 };
 
 export async function openSettingsWithShortcut(page: Page): Promise<void> {

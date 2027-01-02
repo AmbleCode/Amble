@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { heldQueueResources } from "./held-queue";
+import { hostedConnector } from "./hosted-connector";
 import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { pluginSettings } from "./plugin-settings";
@@ -296,7 +297,6 @@ export const ko: TranslationResources = {
     attachments: {
       addImage: "이미지 추가",
       pasteImage: "이미지 붙여넣기",
-      showPastedText: "입력란에 표시",
       addFile: "파일 업로드",
       addIssueOrPr: "이슈 또는 PR 추가",
       addIssueOrPr_mr: "이슈 또는 MR 추가",
@@ -535,6 +535,13 @@ export const ko: TranslationResources = {
         noAudio: "녹음된 오디오가 없습니다. 다른 앱이 마이크를 사용 중인가요?",
         noTranscript: "전사 결과가 없습니다. 다시 시도하려면 누르세요.",
       },
+
+      kept: "녹음이 보관되었습니다.",
+
+      saveRecording: "녹음 저장",
+      microphoneBusy: "마이크가 이미 녹음 중입니다.",
+      notSaved: "녹음을 이 기기에 저장하지 못했습니다.",
+      muteOtherSound: "받아쓰기 중 다른 소리 끄기",
 
       liveStarted: "Dictating. Words appear in the message as they are recognised.",
       liveDone: "Dictation added {{count}} words.",
@@ -828,6 +835,7 @@ export const ko: TranslationResources = {
         reservedName: "예약된 이름입니다. 다른 이름을 선택하세요.",
         invalidName: "80자 이하의 이름을 입력하세요.",
         notFound: "이 프로필은 더 이상 존재하지 않습니다.",
+        loadFailed: "브라우저 프로필을 불러오지 못했습니다.",
         saveFailed: "프로필을 저장하지 못했습니다. 다시 시도하세요.",
         attachFailed: "이 탭을 해당 브라우저 프로필로 열지 못했습니다.",
       },
@@ -1099,6 +1107,21 @@ export const ko: TranslationResources = {
           pending: "푸시하는 중...",
           success: "푸시됨",
         },
+        pullRebase: {
+          label: "풀 (리베이스)",
+          pending: "풀하는 중...",
+          success: "풀 완료",
+        },
+        forcePush: {
+          label: "강제 푸시",
+          pending: "푸시하는 중...",
+          success: "푸시 완료",
+        },
+        commitAndPush: {
+          label: "커밋 및 푸시",
+          pending: "커밋 및 푸시하는 중...",
+          success: "커밋 및 푸시 완료",
+        },
         pullAndPush: {
           label: "풀 후 푸시",
           pending: "가져온 뒤 푸시하는 중...",
@@ -1161,6 +1184,7 @@ export const ko: TranslationResources = {
           pushBehind: "먼저 가져와야 할 최신 변경 사항이 있어 아직 푸시를 사용할 수 없습니다",
           pushNothing: "새로 보낼 항목이 없어 푸시를 사용할 수 없습니다",
           pushUpstreamGone: "이 브랜치가 추적하는 브랜치가 더 이상 없어 푸시를 사용할 수 없습니다",
+          forcePushUnpublished: "강제 푸시하기 전에 브랜치를 게시하세요.",
           pullAndPushNoRemote:
             "이 브랜치가 아직 원격에 연결되어 있지 않아 여기서 풀 후 푸시를 사용할 수 없습니다",
           pullAndPushDirty:
@@ -1200,6 +1224,8 @@ export const ko: TranslationResources = {
           failedCommit: "커밋하지 못했습니다",
           failedPull: "가져오지 못했습니다",
           failedPush: "푸시하지 못했습니다",
+          failedForcePush: "강제 푸시에 실패했습니다",
+          failedCommitAndPush: "커밋 및 푸시에 실패했습니다",
           failedPullAndPush: "풀 후 푸시하지 못했습니다",
           failedCreatePr: "PR을 생성하지 못했습니다",
           failedMergePr: "PR을 병합하지 못했습니다",
@@ -1232,6 +1258,10 @@ export const ko: TranslationResources = {
           reasonWithDiffStat: "{{reason}} ({{diffStat}})",
           folderItemDeleted: "폴더의 항목 {{count}}개가 영구적으로 삭제됩니다",
           folderItemsDeleted: "폴더의 항목 {{count}}개가 영구적으로 삭제됩니다",
+          unpushedSubmoduleCommit:
+            "서브모듈의 푸시되지 않은 커밋 {{count}}개가 영구적으로 삭제됩니다",
+          unpushedSubmoduleCommits:
+            "서브모듈의 푸시되지 않은 커밋 {{count}}개가 영구적으로 삭제됩니다",
           checkFailed: "이 워크스페이스를 확인하지 못했습니다: {{message}}",
           pluginWarning: "{{plugin}}: {{warning}}",
         },
@@ -2019,6 +2049,9 @@ export const ko: TranslationResources = {
     errorTitle: "문제가 발생했습니다",
     errorDescription:
       "로컬 서버를 시작하지 못했습니다. 이 문제가 계속되면 아래 로그를 포함하여 GitHub에 문제를 보고해 주세요.",
+    starting: "로컬 서버를 시작하는 중…",
+    stillStarting: "아직 시작하는 중입니다. 첫 실행은 몇 분 걸릴 수 있습니다.",
+    autoContinue: "Amble이 계속 확인하며 서버가 준비되면 자동으로 진행합니다.",
     logs: {
       loading: "데몬 로그 불러오는 중...",
       unavailable: "사용 가능한 데몬 로그가 없습니다.",
@@ -2223,16 +2256,46 @@ export const ko: TranslationResources = {
   },
   devices: {
     title: "기기",
-    waysToConnect: "연결 방법",
+    waysToConnect: "연결 추가",
     addDevice: {
       title: "기기 추가",
-      hint: "전체 액세스 또는 공유 앱만 선택한 다음 초대를 보내세요.",
+      hint: "할 수 있는 일을 고른 다음 초대를 보내세요.",
     },
     docs: "문서",
     docsAccessibility: "연결 문서 열기",
     relay: {
       title: "릴레이",
       hint: "설정 불필요, 엔드투엔드 암호화, QR 코드를 스캔하세요",
+      switchLabel: "Relay 사용",
+      offTitle: "Relay를 끌까요?",
+      offMessage: "이 기기를 포함해 Relay로 연결된 기기의 연결이 끊어집니다.",
+      offAction: "끄기",
+      state: {
+        off: "꺼짐",
+        connected: "연결됨",
+        connecting: "연결 중...",
+        reconnecting: "다시 연결 중...",
+        error: "연결할 수 없음",
+      },
+      webAccessOff: "이 컴퓨터에서 웹 액세스가 꺼져 있습니다",
+      setBy: "{{source}}(으)로 설정됨",
+      refresh: "새로고침",
+      disconnectCount: "연결이 끊길 릴레이 연결 기기: {{count}}",
+      includesThisDevice: "이 기기도 포함됩니다.",
+      moveTitle: "다른 릴레이로 옮길까요?",
+      moveMessage: "저장된 기기에는 새 초대 링크가 필요할 수 있습니다.",
+      moveAction: "옮기기",
+      server: {
+        title: "릴레이 서버",
+        default: "기본",
+        custom: "사용자 지정",
+        defaultHint: "Amble이 호스팅하는 릴레이입니다.",
+        address: "릴레이 주소",
+        preview: "컴퓨터가 {{url}}을(를) 사용합니다",
+        noTls: "이 주소는 TLS를 사용하지 않습니다.",
+        separate: "다른 기기에 다른 주소 사용",
+        publicAddress: "다른 기기용 주소",
+      },
     },
     tailscale: {
       hint: "tailnet으로 직접 연결, 주소 입력",
@@ -2394,7 +2457,7 @@ export const ko: TranslationResources = {
     },
     incorrectPassword: {
       title: "비밀번호가 올바르지 않습니다",
-      description: "저장된 비밀번호가 이 호스트에서 거부되었습니다.",
+      description: "비밀번호가 올바르지 않습니다. 확인한 후 다시 시도하세요.",
     },
     updateRequired: {
       title: "연결하려면 Amble를 업데이트하세요",
@@ -2448,6 +2511,12 @@ export const ko: TranslationResources = {
       relayLabel: "릴레이",
       connect: "연결",
       savedHostLabel: "저장된 호스트",
+      replaceLogin: {
+        title: "저장된 액세스를 바꿀까요?",
+        description:
+          "이 링크에는 “{{label}}”에 대한 자체 액세스가 있습니다. 사용하면 이 기기에 저장된 액세스가 바뀌며, 지금 가진 액세스 권한을 잃을 수 있습니다.",
+        replace: "액세스 바꾸기",
+      },
       keyChanged: {
         title: "호스트 식별 정보가 변경되었습니다",
         description:
@@ -2661,6 +2730,7 @@ export const ko: TranslationResources = {
     pillLabelWorking: "{{count}}개 실행 중",
     pillLabelWaiting: "{{count}}개 대기 중",
     pillLabelFailed: "{{count}}개 실패",
+    waitingForYou: "회원님을 기다리는 중",
     pillLabelNeedsInputOne: "1개 입력 필요",
     pillLabelNeedsInputMany: "{{count}}개 입력 필요",
     pillLabelReadyToReview: "{{count}}개 검토 대기",
@@ -2700,6 +2770,7 @@ export const ko: TranslationResources = {
           image: "이미지",
           source: "소스",
           video: "동영상",
+          audio: "오디오",
         },
       },
       directoryMissing: "워크스페이스 디렉터리를 찾을 수 없습니다.",
@@ -2727,6 +2798,7 @@ export const ko: TranslationResources = {
         preservedDescription: "열린 복사본은 보존됩니다.",
         conflictDescription: "로컬 버퍼가 보존되었습니다. 유지할 버전을 선택하세요.",
         overwrite: "덮어쓰기",
+        keepBoth: "둘 다 유지",
         reload: "새로고침",
         reloadTitle: "디스크에서 다시 로드하시겠습니까?",
         reloadMessage: "로컬 변경사항이 손실됩니다.",
@@ -3063,6 +3135,12 @@ export const ko: TranslationResources = {
         },
         empty: "설치된 플러그인이 여기에 표시되어 개별적으로 음소거할 수 있습니다",
       },
+      hidePreviews: {
+        label: "알림 미리보기 숨기기",
+        description: "휴대폰과 브라우저 알림에 메시지, 명령, 경로를 표시하지 않습니다",
+      },
+      legacyHidePreviewsHostTitle: "미리보기를 숨기려면 컴퓨터 업데이트",
+      legacyHidePreviewsHostHint: "이전 버전 컴퓨터는 여전히 전체 미리보기를 보냅니다",
       legacyHostTitle: "푸시 설정을 위해 호스트 업데이트 필요",
       legacyHostHint: "이 기기의 맞춤 푸시 알림 설정을 동기화하려면 연결된 호스트를 업데이트하세요",
       desktop: {
@@ -3145,6 +3223,7 @@ export const ko: TranslationResources = {
       language: "언어",
       languagePlaceholder: "자동 감지",
       setBy: "{{name}}에서 설정됨",
+      setByEnvironment: "이 컴퓨터의 환경 변수에서 설정됨",
       unknownProvider: "{{provider}}을(를) 설정하려면 앱을 업데이트하세요",
       sites: {
         dictationStt: "음성 텍스트 변환",
@@ -3282,6 +3361,10 @@ export const ko: TranslationResources = {
           steer: "지시",
           queue: "대기열",
         },
+      },
+      bangCommands: {
+        label: "! 명령 실행",
+        hint: "!로 시작하는 메시지를 보내는 대신 컴퓨터에서 실행할지 묻습니다.",
       },
       sendShortcut: {
         label: "전송 단축키",
@@ -3549,6 +3632,7 @@ export const ko: TranslationResources = {
         moveTabRight: "탭을 오른쪽으로 이동",
         moveTabUp: "탭을 위로 이동",
         moveTabDown: "탭을 아래로 이동",
+        toggleMaximizePane: "창 최대화 토글",
         closePane: "창 닫기",
         newTerminal: "새 터미널",
         searchFiles: "파일 검색",
@@ -3677,6 +3761,12 @@ export const ko: TranslationResources = {
         ssh: "SSH",
         direct: "직접 연결",
         routed: "경유",
+        localOwner: "로컬 소유자 링크",
+        localApp: "로컬 앱 링크",
+      },
+      connectionHints: {
+        localOwner: "내 사용자 계정 전용",
+        localApp: "Amble 기본 로컬 연결",
       },
       connections: {
         title: "연결",
@@ -3697,7 +3787,7 @@ export const ko: TranslationResources = {
         unavailable: "오케스트레이션 스킬을 관리하려면 이 호스트에 연결하세요",
         unsupported: "오케스트레이션 스킬을 관리하려면 이 호스트를 업데이트하세요",
         sectionTitle: "오케스트레이션 스킬",
-        title: "오케스트레이션 스킬",
+        title: "도구 및 프롬프트",
         description: "에이전트에게 Amble 도구 사용법을 알려 줍니다",
         updateAvailable: "업데이트 사용 가능",
         updateTitle: "Amble 스킬을 업데이트할까요?",
@@ -3765,6 +3855,10 @@ export const ko: TranslationResources = {
           accessibilityLabel: "도구 활성화",
           updateFailed: "도구를 업데이트할 수 없습니다.",
         },
+        defaultSystemPrompt: {
+          title: "기본 시스템 프롬프트",
+          hint: "에이전트에게 Amble에서 실행 중이라는 것과 활성화된 Amble 기능을 알려 줍니다",
+        },
         systemPrompt: {
           title: "시스템 프롬프트",
           hint: "모든 에이전트에 시스템 프롬프트를 추가합니다",
@@ -3779,6 +3873,11 @@ export const ko: TranslationResources = {
       },
       agents: {
         unavailable: "에이전트를 관리하려면 이 호스트에 연결하세요",
+        keepRunning: {
+          title: "재시작 중에도 에이전트 계속 실행",
+          info: "작업 중인 Claude 에이전트는 호스트가 재시작 또는 업데이트되는 동안이나 비정상 종료 후에도 계속 실행됩니다. 호스트를 중지하면 종료됩니다. 기본값은 꺼짐입니다.",
+          hint: "Claude만 해당. 재시작해도 멈추지 않습니다.",
+        },
         resumeOnStartup: {
           title: "재시작 후 에이전트 재개",
           info: "호스트가 중지될 때 작업 중이던 에이전트를 다시 열고 재개 메시지를 보냅니다. 정상 재시작과 비정상 종료 후 모두 적용됩니다.",
@@ -3908,24 +4007,24 @@ export const ko: TranslationResources = {
           unableToReconnectTitle: "다시 연결할 수 없습니다",
           unableToReconnectMessage:
             "{{name}}이(가) 다시 온라인 상태가 되지 않았습니다. 재시작되었는지 확인하세요.",
-          unavailableTitle: "호스트를 사용할 수 없습니다",
+          unavailableTitle: "데몬을 사용할 수 없습니다",
           unavailableMessage:
-            "이 호스트는 연결되어 있지 않습니다. 재시작하기 전에 온라인 상태가 될 때까지 기다리세요.",
-          offlineTitle: "호스트 오프라인",
+            "이 데몬은 연결되어 있지 않습니다. 온라인 상태가 될 때까지 기다린 후 재시작하세요.",
+          offlineTitle: "데몬 오프라인",
           offlineMessage:
-            "이 호스트는 오프라인입니다. Amble가 자동으로 다시 연결하므로 다시 온라인이 될 때까지 기다린 후 재시작하세요.",
+            "이 데몬은 오프라인입니다. Amble가 자동으로 다시 연결하므로 다시 온라인이 될 때까지 기다린 후 재시작하세요.",
           requestFailedTitle: "오류",
           requestFailedMessage:
-            "재시작 요청을 보내지 못했습니다. Amble가 자동으로 다시 연결하므로 호스트가 온라인으로 표시되면 다시 시도하세요.",
+            "재시작 요청을 보내지 못했습니다. Amble가 자동으로 다시 연결하므로 데몬이 온라인으로 표시되면 다시 시도하세요.",
           closeTerminals: "재시작하고 터미널 닫기",
-          closeTerminalsHint: "재시작하면서 이 호스트의 모든 터미널도 닫습니다.",
+          closeTerminalsHint: "데몬이 실행 중인 모든 터미널도 닫습니다.",
           closeTerminalsConfirmMessage:
             "데몬을 재시작하고 모든 터미널을 닫습니다. 터미널에서 실행 중인 프로그램은 종료됩니다. 앱은 자동으로 다시 연결됩니다.",
           dialogFailedMessage: "재시작 확인 대화 상자를 열 수 없습니다.",
         },
         update: {
           desktopManagedHint:
-            "이 데몬은 Amble Desktop에서 관리됩니다. 호스트에서 Amble 데스크톱을 업데이트합니다.",
+            "이 데몬은 Amble Desktop에서 관리합니다. 해당 컴퓨터에서 Amble Desktop을 업데이트하세요.",
           title: "데몬 업데이트",
           hint: "데몬을 최신 버전으로 업데이트하고 다시 시작하세요.",
           confirm: "업데이트",
@@ -3940,12 +4039,12 @@ export const ko: TranslationResources = {
           unableToReconnectTitle: "다시 연결할 수 없습니다.",
           unableToReconnectMessage:
             "업데이트 후 {{name}}가 다시 온라인 상태로 돌아오지 않았습니다. 데몬이 다시 시작되었는지 확인하세요.",
-          unavailableTitle: "호스트를 사용할 수 없습니다",
+          unavailableTitle: "데몬을 사용할 수 없습니다",
           unavailableMessage:
-            "이 호스트는 연결되어 있지 않습니다. 업데이트하기 전에 온라인 상태가 될 때까지 기다리십시오.",
-          offlineTitle: "호스트 오프라인",
+            "이 데몬은 연결되어 있지 않습니다. 온라인 상태가 될 때까지 기다린 후 업데이트하세요.",
+          offlineTitle: "데몬 오프라인",
           offlineMessage:
-            "이 호스트는 오프라인 상태입니다. 업데이트하기 전에 다시 온라인 상태가 될 때까지 기다리십시오.",
+            "이 데몬은 오프라인입니다. 다시 온라인이 될 때까지 기다린 후 업데이트하세요.",
           requestFailedTitle: "업데이트 실패",
           requestFailedMessage: "데몬 업데이트 실패: {{error}}",
           dialogFailedMessage: "업데이트 확인 대화 상자를 열 수 없습니다.",
@@ -3993,6 +4092,65 @@ export const ko: TranslationResources = {
       loading: "불러오는 중...",
       addErrorTitle: "프로바이더를 추가할 수 없습니다",
       updateErrorTitle: "프로바이더를 업데이트할 수 없습니다",
+      addKind: {
+        providersTab: "제공업체",
+        registry: "레지스트리에서",
+        registryHint: "코딩 에이전트와 호스팅 에이전트",
+        duplicate: "제공업체 복제",
+        duplicateHint: "별도 이름과 설정(예: 두 번째 계정)",
+        localModels: "로컬 모델",
+        customCommand: "사용자 지정 명령",
+        customCommandHint: "ACP를 지원하는 모든 에이전트",
+      },
+      customCommand: {
+        namePlaceholder: "내 에이전트",
+        commandHint: "ACP를 지원하는 에이전트를 시작합니다",
+        problems: {
+          unclosedQuote: "따옴표를 닫으세요",
+          emptyArgument: "빈 따옴표를 지우세요",
+          homePath: "전체 경로를 사용하세요. ~는 확장되지 않습니다",
+          assignment: "NAME=value가 아닌 프로그램으로 시작하세요",
+        },
+      },
+      instance: {
+        copiesTitle: "제공자 복사본",
+        saveField: "{{label}} 저장",
+        clear: "지우기",
+        clearField: "{{label}} 지우기",
+        secretSaved: "저장됨",
+        notSet: "설정 안 됨",
+        settings: "설정",
+        name: "이름",
+        description: "설명",
+        optional: "선택 사항",
+        namePlaceholder: "예: 업무용",
+        signInTitle: "터미널에서 로그인",
+        command: "명령",
+        copySignInCommand: "로그인 명령 복사",
+        duplicate: "복제",
+        duplicateHint: "자체 설정과 로그인을 가진 또 하나의 사본",
+        duplicateProvider: "제공자 복제",
+        base: "제공자",
+        separateFolder: "별도 폴더",
+        separateFolderHint: "제공자가 지원하는 경우 로그인과 세션을 따로 보관합니다",
+        create: "만들기",
+        advanced: "고급",
+        advancedHint: "config.json에서 읽음",
+        on: "켜짐",
+        off: "꺼짐",
+        launchCommand: "실행 명령",
+        defaultValue: "기본값",
+        environment: "환경 변수",
+        none: "없음",
+        removeHint: "폴더와 저장된 키까지 삭제합니다",
+        removeMessage:
+          "제공자, 로그인 정보와 대화가 담긴 폴더, 저장된 키가 삭제됩니다. 되돌릴 수 없습니다.",
+        copyLabel: "복사본 만들기",
+        secretRequiredTitle: "{{field}} 필요",
+        secretRequiredDescription: "아래 설정에서 {{field}} 항목을 입력해 설정을 마치세요.",
+        removeHintWithoutFolder: "저장된 키와 함께 삭제합니다",
+        removeMessageWithoutFolder: "제공자와 저장된 키를 삭제합니다. 되돌릴 수 없습니다.",
+      },
       actions: {
         menu: "{{name}} 작업",
         remove: "프로바이더 제거",
@@ -4203,6 +4361,7 @@ export const ko: TranslationResources = {
     noProviders: "사용 가능한 터널 공급자가 없습니다.",
     retry: "다시 시도",
   },
+  hostedConnector: hostedConnector.ko,
   mcpServer: mcpServer.ko,
 
   publicLinks: publicLinkResources["ko"],
@@ -4224,7 +4383,7 @@ export const ko: TranslationResources = {
       },
       pairDevice: {
         title: "기기 페어링",
-        description: "휴대폰을 이 데몬에 연결합니다",
+        description: "휴대폰을 이 컴퓨터에 연결합니다",
       },
     },
   },

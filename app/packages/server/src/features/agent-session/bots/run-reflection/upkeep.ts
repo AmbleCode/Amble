@@ -16,7 +16,7 @@ export interface UpkeepModelPorts {
 }
 
 /**
- * Puts a Bot on its upkeep model (`lyre.upkeep.model`) for one reflection turn, and returns what
+ * Puts a Bot on its upkeep model (`amble.upkeep.model`) for one reflection turn, and returns what
  * puts its own model back. Upkeep stays on the Bot's own provider, so no history or credential
  * moves to another service. Nothing changes when the label is unset, names a model the provider
  * does not list, or the chat is routed (choosing a model by hand would end routing). A retired

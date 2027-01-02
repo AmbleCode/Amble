@@ -150,7 +150,7 @@ async function readCachedRowIds(
   return page.evaluate(
     async ({ serverId, kind }) => {
       const database = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open("paseo-replica-row-store");
+        const request = indexedDB.open("amble-replica-row-store");
         request.addEventListener("success", () => resolve(request.result));
         request.addEventListener("error", () => reject(request.error));
       });
@@ -191,7 +191,7 @@ async function simulateDamagedLegacyDirectoryCache(
   await page.evaluate(
     async ({ serverId, missingWorkspaceId }) => {
       const database = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open("paseo-replica-row-store");
+        const request = indexedDB.open("amble-replica-row-store");
         request.addEventListener("success", () => resolve(request.result));
         request.addEventListener("error", () => reject(request.error));
       });

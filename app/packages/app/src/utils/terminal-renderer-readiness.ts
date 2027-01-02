@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 export interface TerminalRendererReadyChange {
   streamKey: string;
   isReady: boolean;
@@ -27,6 +28,7 @@ export function resolveTerminalStreamTarget(input: {
 
 export function shouldShowTerminalLoadingOverlay(input: {
   isWorkspaceFocused: boolean;
+  isReconnecting: boolean;
   hasStreamError: boolean;
   isAttaching: boolean;
   rendererReadyStreamKey: string | null;
@@ -34,6 +36,7 @@ export function shouldShowTerminalLoadingOverlay(input: {
 }): boolean {
   return (
     input.isWorkspaceFocused &&
+    !input.isReconnecting &&
     !input.hasStreamError &&
     (input.isAttaching || input.rendererReadyStreamKey !== input.terminalStreamKey)
   );

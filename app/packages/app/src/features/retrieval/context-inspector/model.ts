@@ -25,7 +25,7 @@ export function inspectContext(
 ): ContextInspection {
   const runtime = agent?.runtimeInfo?.provider === agent?.provider ? agent?.runtimeInfo : undefined;
   const last = items.findLast((item) => item.kind === "compaction");
-  const handoff = agent?.labels?.["lyre.context-handoff.state"];
+  const handoff = agent?.labels?.["amble.context-handoff.state"];
   let modelSource: ContextInspection["modelSource"] = "unknown";
   if (agent?.model) modelSource = "configured";
   if (runtime?.model) modelSource = "runtime";

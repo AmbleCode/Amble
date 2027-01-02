@@ -38,14 +38,21 @@ export interface DesktopSettings {
   background: {
     keepRunningWhenClosed: boolean;
     quickAskShortcut: string | null;
+    quickAskModel: { provider: string; model: string; thinkingOptionId: string | null } | null;
     keepAwakeWhileAgents: boolean;
   };
   screenAsk: {
     enabled: boolean;
     shortcut: ScreenAskShortcut;
     excludedApps: string[];
+    /** The model that answers, also chosen in the overlay; null until one is. */
+    provider: string | null;
+    model: string | null;
+    thinkingOptionId: string | null;
   };
   interfaceZoom: number;
+  discordPresence: { enabled: boolean; shareAgentCount: boolean };
+  discordPresenceAvailable: boolean;
 }
 
 export interface DesktopSettingsPatch {
@@ -57,6 +64,7 @@ export interface DesktopSettingsPatch {
   background?: Partial<DesktopSettings["background"]>;
   screenAsk?: Partial<DesktopSettings["screenAsk"]>;
   interfaceZoom?: number;
+  discordPresence?: Partial<DesktopSettings["discordPresence"]>;
 }
 
 export const DEFAULT_DESKTOP_SETTINGS: DesktopSettings = {
@@ -78,14 +86,20 @@ export const DEFAULT_DESKTOP_SETTINGS: DesktopSettings = {
   background: {
     keepRunningWhenClosed: true,
     quickAskShortcut: null,
+    quickAskModel: null,
     keepAwakeWhileAgents: false,
   },
   screenAsk: {
     enabled: false,
     shortcut: "CommandOrControl+Shift+Space",
     excludedApps: [],
+    provider: null,
+    model: null,
+    thinkingOptionId: null,
   },
   interfaceZoom: 100,
+  discordPresence: { enabled: false, shareAgentCount: false },
+  discordPresenceAvailable: false,
 };
 
 export function useDesktopSettings(): {
@@ -205,6 +219,17 @@ function parseUpdateMode(value: unknown): DesktopUpdateMode {
   return DEFAULT_DESKTOP_SETTINGS.updates.mode;
 }
 
+function parseQuickAskModel(raw: unknown): DesktopSettings["background"]["quickAskModel"] {
+  if (!isRecord(raw)) return null;
+  const { provider, model, thinkingOptionId } = raw;
+  if (typeof provider !== "string" || typeof model !== "string" || !provider || !model) return null;
+  return {
+    provider,
+    model,
+    thinkingOptionId: typeof thinkingOptionId === "string" ? thinkingOptionId : null,
+  };
+}
+
 function parseBackground(raw: unknown): DesktopSettings["background"] {
   const background = isRecord(raw) ? raw : {};
   return {
@@ -216,6 +241,7 @@ function parseBackground(raw: unknown): DesktopSettings["background"] {
       typeof background.quickAskShortcut === "string"
         ? background.quickAskShortcut
         : DEFAULT_DESKTOP_SETTINGS.background.quickAskShortcut,
+    quickAskModel: parseQuickAskModel(background.quickAskModel),
     keepAwakeWhileAgents:
       typeof background.keepAwakeWhileAgents === "boolean"
         ? background.keepAwakeWhileAgents
@@ -231,6 +257,7 @@ function parseDesktopSettings(raw: unknown): DesktopSettings {
   const browser = isRecord(record.browser) ? record.browser : {};
   const background = parseBackground(record.background);
   const screenAsk = isRecord(record.screenAsk) ? record.screenAsk : {};
+  const discordPresence = isRecord(record.discordPresence) ? record.discordPresence : {};
 
   return {
     releaseChannel: record.releaseChannel === "beta" ? "beta" : "stable",
@@ -261,6 +288,11 @@ function parseDesktopSettings(raw: unknown): DesktopSettings {
     },
     background,
     screenAsk: parseScreenAsk(screenAsk),
+    discordPresence: {
+      enabled: discordPresence.enabled === true,
+      shareAgentCount: discordPresence.shareAgentCount === true,
+    },
+    discordPresenceAvailable: record.discordPresenceAvailable === true,
     interfaceZoom:
       typeof record.interfaceZoom === "number"
         ? record.interfaceZoom
@@ -280,6 +312,9 @@ function parseScreenAsk(raw: Record<string, unknown>): DesktopSettings["screenAs
     excludedApps: Array.isArray(raw.excludedApps)
       ? raw.excludedApps.filter((name): name is string => typeof name === "string")
       : fallback.excludedApps,
+    provider: typeof raw.provider === "string" ? raw.provider : null,
+    model: typeof raw.model === "string" ? raw.model : null,
+    thinkingOptionId: typeof raw.thinkingOptionId === "string" ? raw.thinkingOptionId : null,
   };
 }
 
@@ -314,6 +349,8 @@ export function mergeDesktopSettings(
       ...updates.screenAsk,
     },
     interfaceZoom: updates.interfaceZoom ?? current.interfaceZoom,
+    discordPresence: { ...current.discordPresence, ...updates.discordPresence },
+    discordPresenceAvailable: current.discordPresenceAvailable,
   };
 }
 
@@ -326,6 +363,7 @@ function normalizePatch(updates: DesktopSettingsPatch): Record<string, unknown> 
     ...(updates.browser ? { browser: updates.browser } : {}),
     ...(updates.background ? { background: updates.background } : {}),
     ...(updates.screenAsk ? { screenAsk: updates.screenAsk } : {}),
+    ...(updates.discordPresence ? { discordPresence: updates.discordPresence } : {}),
     ...(updates.interfaceZoom !== undefined ? { interfaceZoom: updates.interfaceZoom } : {}),
   };
 }

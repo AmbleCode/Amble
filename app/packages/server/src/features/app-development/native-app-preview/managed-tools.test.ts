@@ -91,7 +91,11 @@ test("denies declined and stale acceptance before download", async () => {
 
 test("denies unsupported host, mutable URL metadata and cross-origin redirect", async () => {
   const ops = operations();
-  ops.host = { platform: process.platform, architecture: "arm64" };
+  // Any chip but this machine's, so the test also holds on Apple silicon.
+  ops.host = {
+    platform: process.platform,
+    architecture: process.arch === "arm64" ? "x64" : "arm64",
+  };
   await expect(
     installManagedTool(
       {

@@ -182,3 +182,8 @@ describe("native account OAuth callback routing", () => {
     expect(redirectSystemPath({ path, initial: true })).toBe(path);
   });
 });
+
+it("lands a pairing link on the start route instead of a missing screen", () => {
+  for (const path of ["amble://pair#offer=abc", "lyre://pair/#offer=abc"])
+    expect(redirectSystemPath({ path, initial: true })).toBe("/");
+});

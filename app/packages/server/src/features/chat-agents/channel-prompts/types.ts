@@ -10,12 +10,15 @@ export type ChannelPromptPlatform =
   | "whatsapp-cloud"
   | "email"
   | "sms"
+  | "imessage"
   | "line"
   | "webex"
   | "zulip"
   | "rocketchat"
   | "feishu"
   | "dingtalk"
+  | "wecom"
+  | "qq"
   | "irc";
 
 /** How far an approval reaches: this request only, the rest of the session, or from now on. */

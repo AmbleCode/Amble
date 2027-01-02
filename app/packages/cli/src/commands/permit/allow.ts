@@ -20,7 +20,7 @@ export interface PermissionResponseItem {
 export const permitResponseSchema: OutputSchema<PermissionResponseItem> = {
   idField: "requestId",
   columns: [
-    { header: "REQUEST ID", field: (item) => item.requestId.slice(0, 8), width: 12 },
+    { header: "REQUEST ID", field: "requestId", width: 12 },
     { header: "AGENT", field: "agentShortId", width: 10 },
     { header: "TOOL", field: "name", width: 20 },
     {
@@ -65,7 +65,7 @@ export function findPermissionRequest(
       ? {
           code: "PERMISSION_NOT_FOUND",
           message: `Permission request not found: ${requestIdOrPrefix}`,
-          details: `Available requests: ${pending.map((p) => p.id.slice(0, 8)).join(", ")}`,
+          details: `Available requests: ${pending.map((p) => p.id).join(", ")}`,
         }
       : {
           code: "AMBIGUOUS_PERMISSION_ID",
@@ -106,7 +106,15 @@ export function createAllowCommand(connect: PermitClientConnector = connectToDae
     options: PermitAllowOptions,
     _command: Command,
   ): Promise<PermitAllowResult> {
-    // No validation needed - if no reqId provided, allow all by default
+    // Allowing everything has to be asked for by name.
+    if (!options.all && !reqId) {
+      const error: CommandError = {
+        code: "MISSING_ARGUMENT",
+        message: "Request ID is required unless --all is specified",
+        details: "Usage: amble permit allow <agent> <req_id> or amble permit allow <agent> --all",
+      };
+      throw error;
+    }
 
     // Parse input JSON if provided
     let updatedInput: Record<string, unknown> | undefined;
@@ -152,13 +160,11 @@ export function createAllowCommand(connect: PermitClientConnector = connectToDae
 
       // Determine which permissions to allow
       let permissionsToAllow: AgentPermissionRequest[];
-      if (!reqId || options.all) {
-        // Default: allow all pending permissions if no req_id specified
-        // --all flag is kept as an explicit alias for clarity
+      if (options.all) {
         permissionsToAllow = pendingPermissions;
       } else {
         // The catch below closes the connection when no single request matches.
-        permissionsToAllow = [findPermissionRequest(pendingPermissions, reqId)];
+        permissionsToAllow = [findPermissionRequest(pendingPermissions, reqId!)];
       }
 
       // Allow permissions

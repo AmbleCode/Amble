@@ -3,6 +3,9 @@ import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import type {
+  BotComputerBrowserLog,
+  BotComputerSignIns,
+  BotComputerSignInsRequest,
   BotComputerRequest,
   BotComputerStatus,
   BotComputerTarget as BotsComputerTarget,
@@ -15,10 +18,18 @@ import { settingsStyles } from "@/styles/settings";
 import { styles } from "../styles";
 import { botsComputerActionLabel, botsComputerStatusLabel } from "./labels";
 import { botsComputerSettingsKeys } from "./computer-pane-keys";
+import { BrowserLogSection } from "./browser-log";
+import { BrowserSignInsSection } from "./browser-sign-ins";
 
 export interface BotsComputerAutomationPorts {
   supports(serverId: string): boolean;
   request(serverId: string, request: BotComputerRequest): Promise<BotComputerStatus>;
+  /** COMPAT(botComputerBrowserLog): absent on hosts without it; the section is hidden. */
+  supportsBrowserLog?(serverId: string): boolean;
+  browserLog?(serverId: string, target: BotsComputerTarget): Promise<BotComputerBrowserLog>;
+  /** COMPAT(botComputerSignIns): absent on hosts without it; the section is hidden. */
+  supportsSignIns?(serverId: string): boolean;
+  signIns?(serverId: string, request: BotComputerSignInsRequest): Promise<BotComputerSignIns>;
 }
 function buildRequest(
   target: BotsComputerTarget,
@@ -152,6 +163,13 @@ export function BotsComputerAutomationPanel({
                 onRevoke={revoke}
               />
               <ComputerJournal journal={status.journal} />
+              <BrowserLog key={identity} target={target} status={status} ports={ports} />
+              <BrowserSignIns
+                key={`sites ${identity}`}
+                target={target}
+                status={status}
+                ports={ports}
+              />
             </>
           )}
           {failure?.identity === identity && (
@@ -238,6 +256,60 @@ function BrowserPermission({
         ) : null}
       </SettingsCard>
     </>
+  );
+}
+
+function BrowserLog({
+  target,
+  status,
+  ports,
+}: {
+  target: BotsComputerTarget | null;
+  status: BotComputerStatus;
+  ports: BotsComputerAutomationPorts;
+}) {
+  const { t } = useTranslation();
+  const load = useCallback(() => ports.browserLog!(target!.serverId, target!), [ports, target]);
+  // Only for a permitted tab, on a host that keeps the log.
+  if (!target || !status.grant?.enabled) return null;
+  if (!ports.browserLog || !ports.supportsBrowserLog?.(target.serverId)) return null;
+  return (
+    <SettingsCard>
+      <SettingsDisclosureRow title={t("botsBrowserLog.title")} testID="bot-computer-browser-log">
+        <BrowserLogSection load={load} />
+      </SettingsDisclosureRow>
+    </SettingsCard>
+  );
+}
+
+function BrowserSignIns({
+  target,
+  status,
+  ports,
+}: {
+  target: BotsComputerTarget | null;
+  status: BotComputerStatus;
+  ports: BotsComputerAutomationPorts;
+}) {
+  const { t } = useTranslation();
+  const request = useCallback(
+    (site: string | null) =>
+      ports.signIns!(
+        target!.serverId,
+        site === null
+          ? { ...target!, action: "sign_ins" }
+          : { ...target!, action: "sign_out", site },
+      ),
+    [ports, target],
+  );
+  if (!target || !status.grant?.enabled) return null;
+  if (!ports.signIns || !ports.supportsSignIns?.(target.serverId)) return null;
+  return (
+    <SettingsCard>
+      <SettingsDisclosureRow title={t("botsSignIns.title")} testID="bot-computer-sign-ins">
+        <BrowserSignInsSection request={request} />
+      </SettingsDisclosureRow>
+    </SettingsCard>
   );
 }
 

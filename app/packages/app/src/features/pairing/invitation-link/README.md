@@ -3,7 +3,7 @@
 ## Desktop download after a QR scan
 
 The chooser's Download action uses an immutable versioned Windows installer in
-`AmbleCode/amble-releases`. Its explicit known-public pin is currently **0.1.7**,
+`AmbleCode/Amble`. The latest release carries the stable installer alias,
 independent of a private app version such as `0.1.8-test`. Advance that pin only
 after the public versioned installer has been verified. `relayDesktopDownloadUrl`
 accepts only a complete stable version and constructs the fixed repository/tag/

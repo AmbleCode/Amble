@@ -1,4 +1,5 @@
 import { router, usePathname } from "expo-router";
+import Settings from "lucide-react-native/icons/settings";
 import UserRound from "lucide-react-native/icons/user-round";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -18,9 +19,7 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-  type MenuPageDefinition,
 } from "@/components/ui/dropdown-menu";
 import { Shortcut } from "@/components/ui/shortcut";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -32,15 +31,15 @@ import { density } from "@/styles/density";
 import { openSettingsFromSidebar } from "@/navigation/settings-navigation";
 import { useSidebarNavItems } from "@/sidebar-nav";
 import { useActiveWorkspaceSelection } from "@/stores/navigation-active-workspace-store";
-import type { Theme } from "@/styles/theme";
+import { ICON_SIZE, type Theme } from "@/styles/theme";
 import { buildSettingsSectionRoute } from "@/utils/host-routes";
 import { useAccountIdentity } from "./use-account-identity";
 
 const ThemedUserRound = withUnistyles(UserRound);
+const ThemedSettings = withUnistyles(Settings);
 const pictureIconMapping = (theme: Theme) => ({
   color: theme.colors.foreground,
 });
-const HELP_PAGE_ID = "help";
 
 /** Destinations this menu lists while the Quick Access Bar shows no icon for them. */
 const MENU_DESTINATIONS = ["library", "search", "activity", "waiting", "shared-apps"] as const;
@@ -75,13 +74,7 @@ function DestinationItem({
   );
 }
 
-const HELP_PAGE = (
-  <View testID="sidebar-help-menu">
-    <SidebarHelpMenuItems />
-  </View>
-);
-
-/** The account's initial, or a plain person. */
+/** The account's initial, or a plain person for an account without an email. */
 function ProfilePicture({ initial }: { initial: string }) {
   return (
     <View style={styles.picture} testID="quick-access-profile-picture">
@@ -129,7 +122,6 @@ export function QuickAccessAccountMenu({
   const destinations = items.flatMap((item) => {
     // A row that is switched on has its own icon on the bar.
     if (item.kind !== "builtin" || item.visible || !isMenuDestination(item.id)) return [];
-    if (item.id === "shared-apps" && !sharedApps.available) return [];
     return [item.id];
   });
   // What the old rows counted: work needing attention, and apps saved on this device.
@@ -148,20 +140,10 @@ export function QuickAccessAccountMenu({
     () => (settingsKeys ? <Shortcut chord={settingsKeys} /> : null),
     [settingsKeys],
   );
-  const pages = useMemo(
-    (): MenuPageDefinition[] => [
-      {
-        id: HELP_PAGE_ID,
-        title: t("sidebar.help.trigger"),
-        content: HELP_PAGE,
-      },
-    ],
-    [t],
-  );
-
   const initial = identity.email?.trim().charAt(0).toUpperCase() ?? "";
   const selected = open || pathname.startsWith("/settings");
-  const label = t("quickAccess.account");
+  // With no account the button is a settings button; sign-in, Import and Help stay behind it.
+  const label = identity.signedIn ? t("quickAccess.account") : t("sidebar.actions.settings");
   const accessibilityState = useMemo(() => ({ selected }), [selected]);
   const { touchScreen } = usePointerCapabilities();
   const triggerStyle = useCallback(
@@ -191,7 +173,11 @@ export function QuickAccessAccountMenu({
                 onFocus={handleFocus}
                 onBlur={handleBlur}
               >
-                <ProfilePicture initial={initial} />
+                {identity.signedIn ? (
+                  <ProfilePicture initial={initial} />
+                ) : (
+                  <ThemedSettings size={ICON_SIZE.md} uniProps={pictureIconMapping} />
+                )}
                 {showName ? (
                   <Text numberOfLines={1} style={styles.name} testID="sidebar-account-name">
                     {identity.signedIn
@@ -211,7 +197,6 @@ export function QuickAccessAccountMenu({
           align="start"
           offset={8}
           width={264}
-          pages={pages}
           scrollable
           testID="quick-access-account-menu"
         >
@@ -244,9 +229,9 @@ export function QuickAccessAccountMenu({
             {t("importSession.title")}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuSubTrigger id={HELP_PAGE_ID} testID="sidebar-help">
-            {t("sidebar.help.trigger")}
-          </DropdownMenuSubTrigger>
+          <View testID="sidebar-help-menu">
+            <SidebarHelpMenuItems />
+          </View>
         </DropdownMenuContent>
       </DropdownMenu>
       {importSessionSheet}

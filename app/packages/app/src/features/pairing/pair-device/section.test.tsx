@@ -2,12 +2,13 @@ import { requestAddDevice } from "./add-device-request";
 /** @vitest-environment jsdom */
 import React from "react";
 import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi, describe } from "vitest";
 import { i18n } from "@/i18n/i18next";
 import { PERMISSION_ROWS } from "@/devices/permission-model";
 import { FULL_ACCESS_PERMISSIONS } from "@/devices/scope-summary";
 import { ownerInvitationLink } from "@/features/remote-routes/remote-access/owner-invitation";
 import { PairDeviceAccessSection } from "./section";
+import { useSessionStore } from "@/stores/session-store";
 vi.mock("@/projects/icons", () => ({ useProjectIcons: () => new Map() }));
 
 const fixture = vi.hoisted(() => ({
@@ -155,14 +156,11 @@ it("guides user invitations without claiming enrollment", async () => {
   expect(view.queryByRole("button", { name: "Invite a user" })).toBeNull();
   expect(view.queryByRole("button", { name: "Add a device" })).toBeNull();
   act(() => requestAddDevice());
-  expect(view.getByRole("button", { name: "Viewer — shared apps only" })).toBeTruthy();
-  expect(view.getByText("They can: Open and interact with the apps you select")).toBeTruthy();
-  expect(
-    view.getByText("They can't: Access agents, files, terminals or computer settings"),
-  ).toBeTruthy();
   expect(fixture.owner.approve).not.toHaveBeenCalled();
   expect(fixture.preview.approve).not.toHaveBeenCalled();
-  fireEvent.click(view.getByRole("button", { name: "Viewer — shared apps only" }));
+  fireEvent.click(view.getByTestId("permission-preset-viewer"));
+  expect(view.getByText(i18n.t("deviceAccess.preset.viewerHint"))).toBeTruthy();
+  expect(view.queryByTestId("permission-row-workspace")).toBeNull();
   expect(view.queryByText(/tester/i)).toBeNull();
   fireEvent.change(view.getByLabelText("Viewer device name"), { target: { value: "Alex phone" } });
   fireEvent.click(view.getByRole("checkbox", { name: "Field Notes" }));
@@ -456,17 +454,146 @@ it("prevents duplicate bulk submissions and retires queued revocations on host c
   expect(view.queryByText(/Requests finished/)).toBeNull();
 });
 
-it("offers owner, then user", async () => {
+/** The label of the highlighted default. */
+function chosenDefault(view: ReturnType<typeof render>) {
+  const hint = (id: string) => view.queryByText(i18n.t(`deviceAccess.preset.${id}Hint`));
+  return ["viewer", "collaborator", "full", "custom"].filter(hint);
+}
+
+async function openAdd() {
   const view = render(<PairDeviceAccessSection serverId="host" />);
   await waitFor(() => expect(fixture.owner.hostState).toHaveBeenCalledOnce());
   act(() => requestAddDevice());
-  const accessChoices = ["Full Access", "Viewer — shared apps only"];
-  // The chooser reads top to bottom, so the rendered order is the offer order.
-  const renderedOrder = view
-    .getAllByRole("button")
-    .map((button) => button.getAttribute("aria-label"))
-    .filter((label) => accessChoices.includes(label ?? ""));
-  expect(renderedOrder).toEqual(accessChoices);
+  return view;
+}
+
+async function createLink(view: ReturnType<typeof render>) {
+  fixture.owner.approve.mockResolvedValue({
+    kind: "amble-owner-v1",
+    code: "123456",
+    permissions: ["workspace.read"],
+    offer: {
+      serverId: "server-1",
+      daemonPublicKeyB64: "key",
+      relayEndpoint: "relay.paseo.sh:443",
+      relayUseTls: true,
+    },
+  });
+  fireEvent.change(view.getByLabelText(/device name/i), { target: { value: "Phone" } });
+  fireEvent.click(view.getByRole("button", { name: "Create pairing link" }));
+  await waitFor(() => expect(fixture.owner.approve).toHaveBeenCalledOnce());
+  return fixture.owner.approve.mock.calls[0]?.[0];
+}
+
+it("starts at Full access under Defaults, with all four choices", async () => {
+  const view = await openAdd();
+  expect(view.getByText("Defaults")).toBeTruthy();
+  for (const id of ["viewer", "collaborator", "full", "custom"])
+    expect(view.getByTestId(`permission-preset-${id}`)).toBeTruthy();
+  expect(chosenDefault(view)).toEqual(["full"]);
+});
+
+it("moves to Custom when a default is changed, and back when it matches again", async () => {
+  const view = await openAdd();
+  fireEvent.click(view.getByTestId("permission-preset-collaborator"));
+  expect(chosenDefault(view)).toEqual(["collaborator"]);
+  fireEvent.click(view.getByTestId("permission-workspace-edit"));
+  expect(chosenDefault(view)).toEqual(["custom"]);
+  fireEvent.click(view.getByTestId("permission-workspace-view"));
+  expect(chosenDefault(view)).toEqual(["collaborator"]);
+});
+
+it("keeps what is selected when Custom is tapped, and sends exactly that", async () => {
+  const view = await openAdd();
+  fireEvent.click(view.getByTestId("permission-preset-collaborator"));
+  fireEvent.click(view.getByTestId("permission-preset-custom"));
+  expect(chosenDefault(view)).toEqual(["custom"]);
+  expect(view.getByTestId("permission-row-workspace")).toBeTruthy();
+  expect(await createLink(view)).toEqual({ label: "Phone", permissions: ["workspace.read"] });
+});
+
+it("goes from Viewer to Custom with nothing granted", async () => {
+  const view = await openAdd();
+  fireEvent.click(view.getByTestId("permission-preset-viewer"));
+  expect(chosenDefault(view)).toEqual(["viewer"]);
+  expect(view.queryByTestId("permission-row-workspace")).toBeNull();
+  fireEvent.click(view.getByTestId("permission-preset-custom"));
+  expect(chosenDefault(view)).toEqual(["custom"]);
+  expect(view.getByTestId("permission-row-workspace")).toBeTruthy();
+  expect(
+    (view.getByRole("button", { name: "Create pairing link" }) as HTMLButtonElement).disabled,
+  ).toBe(true);
+});
+
+describe("single switches under Custom", () => {
+  beforeEach(() => {
+    Object.assign(fixture.owner, { setToggles: vi.fn() });
+    useSessionStore.getState().initializeSession("host", null);
+    useSessionStore.getState().updateSessionServerInfo("host", {
+      serverId: "host",
+      hostTier: "pro",
+      features: { deviceToggles: true },
+    } as never);
+  });
+  afterEach(() => {
+    useSessionStore.getState().clearSession("host");
+    Reflect.deleteProperty(fixture.owner, "setToggles");
+  });
+
+  const toggle = (view: ReturnType<typeof render>, id: string) =>
+    within(view.getByTestId(`device-toggle-${id}`)).getByRole("switch");
+  const isOn = (view: ReturnType<typeof render>, id: string) =>
+    toggle(view, id).getAttribute("aria-checked") === "true";
+
+  it("is only offered in Custom", async () => {
+    const view = await openAdd();
+    expect(view.queryByTestId("permission-single-dropped")).toBeNull();
+    expect(view.queryByRole("switch", { name: "Single switches only" })).toBeNull();
+    fireEvent.click(view.getByTestId("permission-preset-custom"));
+    expect(view.getByRole("switch", { name: "Single switches only" })).toBeTruthy();
+  });
+
+  it("adds no more than was ticked, names the rest and sends switches", async () => {
+    const view = await openAdd();
+    fireEvent.click(view.getByTestId("permission-preset-collaborator"));
+    fireEvent.click(view.getByTestId("permission-preset-custom"));
+    fireEvent.click(view.getByRole("switch", { name: "Single switches only" }));
+    expect(isOn(view, "chats.read")).toBe(true);
+    expect(isOn(view, "files.read")).toBe(true);
+    for (const id of ["chats.send", "files.write", "terminal"]) expect(isOn(view, id)).toBe(false);
+    expect(view.queryByTestId("permission-single-dropped")).toBeNull();
+    // Files without chats, which permissions cannot express.
+    fireEvent.click(toggle(view, "chats.read"));
+    expect(chosenDefault(view)).toEqual(["custom"]);
+    expect(await createLink(view)).toEqual({ label: "Phone", toggles: ["files.read"] });
+  });
+
+  it("names what the switches leave out, and restores the ticks when turned off", async () => {
+    const view = await openAdd();
+    fireEvent.click(view.getByTestId("permission-preset-custom"));
+    fireEvent.click(view.getByRole("switch", { name: "Single switches only" }));
+    expect(view.getByTestId("permission-single-dropped").textContent).toContain("Devices");
+    fireEvent.click(view.getByRole("switch", { name: "Single switches only" }));
+    // Still in Custom, with the ticked permissions as they were.
+    expect(chosenDefault(view)).toEqual(["custom"]);
+    expect(await createLink(view)).toEqual({
+      label: "Phone",
+      permissions: [...FULL_ACCESS_PERMISSIONS],
+    });
+  });
+
+  it("leaves the switches when a default is tapped", async () => {
+    const view = await openAdd();
+    fireEvent.click(view.getByTestId("permission-preset-custom"));
+    fireEvent.click(view.getByRole("switch", { name: "Single switches only" }));
+    fireEvent.click(view.getByTestId("permission-preset-full"));
+    expect(chosenDefault(view)).toEqual(["full"]);
+    expect(view.queryByTestId("device-toggle-picker")).toBeNull();
+    expect(await createLink(view)).toEqual({
+      label: "Phone",
+      permissions: [...FULL_ACCESS_PERMISSIONS],
+    });
+  });
 });
 
 it("keeps an explicit owner invitation with the full-access warning", async () => {
@@ -485,9 +612,8 @@ it("keeps an explicit owner invitation with the full-access warning", async () =
   const view = render(<PairDeviceAccessSection serverId="host" />);
   await waitFor(() => expect(fixture.owner.hostState).toHaveBeenCalledOnce());
   act(() => requestAddDevice());
-  fireEvent.click(view.getByRole("button", { name: "Full Access" }));
   expect(view.getByText(/Owners can use every project/)).toBeTruthy();
-  fireEvent.change(view.getByLabelText("Full Access device name"), {
+  fireEvent.change(view.getByLabelText("Device name"), {
     target: { value: "Studio MacBook" },
   });
   fireEvent.click(view.getByRole("button", { name: "Create pairing link" }));
@@ -496,7 +622,7 @@ it("keeps an explicit owner invitation with the full-access warning", async () =
     label: "Studio MacBook",
     permissions: [...FULL_ACCESS_PERMISSIONS],
   });
-  expect(ownerInvitationLink(JSON.stringify(offer))).toMatch(/^lyre:\/\/pair#offer=/);
+  expect(ownerInvitationLink(JSON.stringify(offer))).toMatch(/^amble:\/\/pair#offer=/);
 });
 
 it("lets the owner choose a new device's permissions, starting from all of them", async () => {
@@ -518,13 +644,12 @@ it("lets the owner choose a new device's permissions, starting from all of them"
   const view = render(<PairDeviceAccessSection serverId="host" />);
   await waitFor(() => expect(fixture.owner.hostState).toHaveBeenCalledOnce());
   act(() => requestAddDevice());
-  fireEvent.click(view.getByRole("button", { name: "Full Access" }));
   // Every permission the computer offers is listed and ticked; a newer name stays too.
   for (const row of PERMISSION_ROWS)
     expect(view.getByTestId(`permission-row-${row.id}`)).toBeTruthy();
   expect(view.getByTestId("permission-unknown").textContent).toContain("future.thing");
   fireEvent.click(view.getByRole("switch", { name: "Publishing" }));
-  fireEvent.change(view.getByLabelText("Full Access device name"), {
+  fireEvent.change(view.getByLabelText("Device name"), {
     target: { value: "Studio MacBook" },
   });
   fireEvent.click(view.getByRole("button", { name: "Create pairing link" }));
@@ -539,8 +664,7 @@ it("needs at least one permission before creating a pairing link", async () => {
   const view = render(<PairDeviceAccessSection serverId="host" />);
   await waitFor(() => expect(fixture.owner.hostState).toHaveBeenCalledOnce());
   act(() => requestAddDevice());
-  fireEvent.click(view.getByRole("button", { name: "Full Access" }));
-  fireEvent.click(view.getByTestId("permission-preset-viewer"));
+  fireEvent.click(view.getByTestId("permission-preset-collaborator"));
   fireEvent.click(view.getByTestId("permission-workspace-none"));
   fireEvent.click(view.getByTestId("permission-settings-none"));
   expect(
@@ -559,7 +683,7 @@ it("shows a user QR code per app invitation encoding the same link as the copy f
   const view = render(<PairDeviceAccessSection serverId="host" />);
   await waitFor(() => expect(fixture.preview.hostState).toHaveBeenCalledOnce());
   act(() => requestAddDevice());
-  fireEvent.click(view.getByRole("button", { name: "Viewer — shared apps only" }));
+  fireEvent.click(view.getByTestId("permission-preset-viewer"));
   expect(fixture.viewerQr).not.toHaveBeenCalled();
   fireEvent.change(view.getByLabelText("Viewer device name"), { target: { value: "Alex phone" } });
   fireEvent.click(view.getByRole("checkbox", { name: "Field Notes" }));
@@ -600,8 +724,7 @@ it("explains disabled web connections before showing or copying an owner invitat
   const view = render(<PairDeviceAccessSection serverId="host" />);
   await waitFor(() => expect(fixture.owner.hostState).toHaveBeenCalledOnce());
   act(() => requestAddDevice());
-  fireEvent.click(view.getByRole("button", { name: "Full Access" }));
-  fireEvent.change(view.getByLabelText("Full Access device name"), {
+  fireEvent.change(view.getByLabelText("Device name"), {
     target: { value: "Other PC" },
   });
   fireEvent.click(view.getByRole("button", { name: "Create pairing link" }));
@@ -635,14 +758,71 @@ it("shows only the relay link and the self-hosted option, with no second same-ne
   const view = render(<PairDeviceAccessSection serverId="host" />);
   await waitFor(() => expect(fixture.owner.hostState).toHaveBeenCalledOnce());
   act(() => requestAddDevice());
-  fireEvent.click(view.getByRole("button", { name: "Full Access" }));
   expect(view.queryByRole("button", { name: "Pair on this network" })).toBeNull();
   expect(view.queryByTestId("pair-device-self-hosted-link")).toBeNull();
-  fireEvent.change(view.getByLabelText("Full Access device name"), { target: { value: "Phone" } });
+  fireEvent.change(view.getByLabelText("Device name"), { target: { value: "Phone" } });
   fireEvent.click(view.getByRole("button", { name: "Create pairing link" }));
   const selfHosted = await view.findByTestId("pair-device-self-hosted-link");
   expect(within(selfHosted).getByRole("link").textContent).toContain("Set up your own connection");
   expect(view.queryByRole("button", { name: "Pair on this network" })).toBeNull();
   expect(view.queryByText(/Phone on the same network/)).toBeNull();
   expect(samePhone.render).not.toHaveBeenCalled();
+});
+
+it.each([
+  ["free", true],
+  ["pro", false],
+])("says a full-access link needs a paid plan when this computer is %s", (hostTier, shown) => {
+  useSessionStore.getState().initializeSession("host", null);
+  useSessionStore
+    .getState()
+    .updateSessionServerInfo("host", { serverId: "host", hostTier } as never);
+  try {
+    const view = render(<PairDeviceAccessSection serverId="host" />);
+    act(() => requestAddDevice());
+    expect(view.queryByText(/This link needs Premium/) !== null).toBe(shown);
+  } finally {
+    useSessionStore.getState().clearSession("host");
+  }
+});
+
+it("shows Full Access as Local and Remote, and makes no local code until asked", async () => {
+  Object.assign(fixture.owner, { prepareNearby: vi.fn() });
+  fixture.localServerId = "host";
+  const view = render(<PairDeviceAccessSection serverId="host" />);
+  act(() => requestAddDevice("host"));
+
+  const local = within(view.getByTestId("pair-device-local"));
+  expect(view.getByTestId("pair-device-remote")).toBeTruthy();
+  expect(local.getByText(i18n.t("deviceList.connect.olderApps"))).toBeTruthy();
+  expect(view.queryByTestId("same-network-pairing")).toBeNull();
+
+  fireEvent.click(local.getByText(i18n.t("deviceList.connect.showLocalQr")));
+  expect(local.getByTestId("same-network-pairing")).toBeTruthy();
+  expect(fixture.owner.approve).not.toHaveBeenCalled();
+
+  // The local QR grants full access, so a narrower choice takes it away.
+  fireEvent.click(view.getByTestId("permission-preset-collaborator"));
+  expect(view.queryByTestId("same-network-pairing")).toBeNull();
+  expect(view.queryByTestId("pair-device-show-local-qr")).toBeNull();
+  expect(local.getByText(i18n.t("deviceList.connect.localNeedsFull"))).toBeTruthy();
+  Reflect.deleteProperty(fixture.owner, "prepareNearby");
+});
+
+it("drops the load error once a later load succeeds", async () => {
+  fixture.owner.hostState.mockRejectedValueOnce(new Error("OWNER_CONNECTION_UNAVAILABLE"));
+  const view = render(<PairDeviceAccessSection serverId="host" />);
+  expect(await view.findByText(/built-in host isn't reachable/)).toBeTruthy();
+
+  // The host's features arrive after the first try, which loads the list again.
+  act(() => {
+    useSessionStore.setState((state) => ({
+      sessions: {
+        ...state.sessions,
+        host: { serverInfo: { features: { localPublish: true } } } as never,
+      },
+    }));
+  });
+
+  await waitFor(() => expect(view.queryByText(/built-in host isn't reachable/)).toBeNull());
 });

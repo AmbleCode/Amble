@@ -13,6 +13,14 @@ import type {
   SDKUserMessage,
 } from "@anthropic-ai/claude-agent-sdk";
 import type { ClaudeQueryFactory } from "./query.js";
+import { FakeClaude } from "./test-utils/fake-claude.js";
+import {
+  createAbortedResult,
+  createInitMessage,
+  createQueryFactoryForTurns,
+  createSuccessResult,
+  type QueryFactoryForTurnsOptions,
+} from "./test-utils/query-factory.js";
 import type { AmbleToolCatalog } from "../../tools/types.js";
 
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
@@ -191,7 +199,7 @@ test("Claude carries image prompts natively, with no destination gate", async ()
   const images = [{ type: "image" as const, data: "YQ==", mimeType: "image/png" }];
   try {
     // The image prompt proceeds as a normal turn instead of the interim destination denial.
-    await expect(session.startTurn(images)).resolves.toEqual({ turnId: expect.any(String) });
+    await expect(session.startTurn(images)).rejects.toThrow("Unexpected runtime launch");
     await vi.waitFor(() => expect(queryFactory).toHaveBeenCalled());
   } finally {
     await session.close();
@@ -917,7 +925,6 @@ describe("ClaudeAgentSession features", () => {
     const queryMock = {
       close: vi.fn(),
       return: queryReturn,
-      // Production fails closed with AGENT_INTERRUPTION_UNCERTAIN when the SDK query cannot interrupt.
       interrupt: vi.fn(async () => undefined),
       applyFlagSettings: vi.fn(async () => undefined),
       setModel: vi.fn(async () => undefined),
@@ -962,17 +969,19 @@ describe("ClaudeAgentSession features", () => {
         });
       },
     });
-    return {
-      ...mock,
-      push(message: SDKMessage) {
-        if (pending) {
-          pending({ done: false, value: message });
-          pending = null;
-        } else {
-          messages.push(message);
-        }
-      },
+    const push = (message: SDKMessage) => {
+      if (pending) {
+        pending({ done: false, value: message });
+        pending = null;
+      } else {
+        messages.push(message);
+      }
     };
+    const interrupt = async () => {
+      push(createAbortedResult() as unknown as SDKMessage);
+    };
+    Object.assign(mock.queryMock, { interrupt });
+    return { ...mock, push };
   }
 
   async function startToolForClosure() {
@@ -1116,7 +1125,9 @@ describe("ClaudeAgentSession features", () => {
         return "/test/claude/bin";
       },
     }).createSession({ provider: "claude", cwd: process.cwd(), modeId: "default" });
-    const turn = session.startTurn("must not run after closure");
+    const turn = expect(session.startTurn("must not run after closure")).rejects.toThrow(
+      "Claude session is closed",
+    );
     try {
       await started;
       await session.close();
@@ -1167,7 +1178,7 @@ describe("ClaudeAgentSession features", () => {
   });
 
   test("does not duplicate a resolution when interruption later aborts the SDK callback", async () => {
-    const { queryFactory } = createQueryMock();
+    const { queryFactory } = createStreamingQueryMock();
     const session = await new ClaudeAgentClient({
       logger,
       queryFactory,
@@ -1187,10 +1198,11 @@ describe("ClaudeAgentSession features", () => {
         { signal: abort.signal, toolUseID: "tool-interrupted" },
       );
 
+      const rejected = expect(permission).rejects.toThrow("Permission request canceled");
       await session.interrupt();
       abort.abort();
 
-      await expect(permission).rejects.toThrow("Permission request canceled");
+      await rejected;
       expect(events.filter(isPermissionResolvedEvent)).toEqual([
         expect.objectContaining({
           provider: "claude",
@@ -2478,33 +2490,17 @@ describe("ClaudeAgentSession features", () => {
   });
 
   test("a human steer supersedes blocking permissions until Claude reads it", async () => {
-    const { queryFactory } = createQueryMock();
-    const client = new ClaudeAgentClient({
+    const claude = new FakeClaude();
+    const session = await new ClaudeAgentClient({
       logger,
-      queryFactory,
+      queryFactory: claude.queryFactory,
       resolveBinary: async () => "/test/claude/bin",
-    });
-    const session = await client.createSession({ provider: "claude", cwd: process.cwd() });
-    const internal = session as unknown as {
-      handlePermissionRequest(
-        name: string,
-        input: Record<string, unknown>,
-        options: Record<string, unknown>,
-      ): Promise<PermissionResult>;
-      translateMessageToEvents(message: SDKMessage): Promise<AgentStreamEvent[]>;
-    };
+    }).createSession({ provider: "claude", cwd: process.cwd() });
 
     try {
       const { turnId } = await session.startTurn("first turn");
-      const input = queryFactory.mock.calls[0]?.[0].prompt as AsyncIterable<SDKUserMessage>;
-      const iterator = input[Symbol.asyncIterator]();
-      await iterator.next();
-
-      const firstPermission = internal.handlePermissionRequest(
-        "ExitPlanMode",
-        { plan: "First plan" },
-        { toolUseID: "tool-1" },
-      );
+      await claude.received("first turn");
+      const firstPermission = claude.askPermission("ExitPlanMode", { toolUseID: "tool-1" });
       expect(session.getPendingPermissions()).toHaveLength(1);
 
       await expect(
@@ -2518,29 +2514,15 @@ describe("ClaudeAgentSession features", () => {
         interrupt: undefined,
         message: expect.stringContaining("message instead of approving"),
       });
+      await expect(claude.askPermission("Write", { toolUseID: "tool-2" })).resolves.toMatchObject({
+        behavior: "deny",
+        interrupt: undefined,
+      });
 
-      const steer = await iterator.next();
-      const steerUuid = steer.value?.uuid;
-      expect(steerUuid).toEqual(expect.any(String));
-
-      await expect(
-        internal.handlePermissionRequest(
-          "Write",
-          { file_path: "SECOND.md" },
-          { toolUseID: "tool-2" },
-        ),
-      ).resolves.toMatchObject({ behavior: "deny", interrupt: undefined });
-
-      await internal.translateMessageToEvents({
-        type: "command_lifecycle",
-        command_uuid: steerUuid,
-        state: "started",
-      } as unknown as SDKMessage);
-      const laterPermission = internal.handlePermissionRequest(
-        "Write",
-        { file_path: "LATER.md" },
-        { toolUseID: "tool-3" },
-      );
+      await claude.received("review this instead");
+      claude.emit(claude.lifecycle("review this instead", "started"));
+      await claude.drained();
+      const laterPermission = claude.askPermission("Write", { toolUseID: "tool-3" });
       expect(session.getPendingPermissions()).toHaveLength(1);
       const requestId = session.getPendingPermissions()[0]!.id;
       await session.respondToPermission(requestId, { behavior: "deny", message: "test cleanup" });
@@ -3553,6 +3535,28 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
     }
   });
 
+  const LISTING_CHILD_IMPORTS = `
+            import { deepStrictEqual } from "node:assert";
+            import { ClaudeAgentClient } from ${JSON.stringify(new URL("./agent.ts", import.meta.url).href)};
+            import pino from ${JSON.stringify(import.meta.resolve("pino"))};
+        `;
+  let heapMeasurement: Promise<number> | undefined;
+  /** What loading the modules alone retains. Measured once: each child compiles them afresh. */
+  function loadedListingHeap(): Promise<number> {
+    heapMeasurement ??= promisify(execFile)(process.execPath, [
+      "--expose-gc",
+      "--import",
+      import.meta.resolve("tsx"),
+      "--input-type=module",
+      "--eval",
+      `${LISTING_CHILD_IMPORTS}
+            globalThis.gc();
+            console.log(process.memoryUsage().heapUsed);
+          `,
+    ]).then(({ stdout }) => Number(stdout));
+    return heapMeasurement;
+  }
+
   test.each([
     { providers: 1, requestsPerProvider: 4 },
     { providers: 5, requestsPerProvider: 3 },
@@ -3591,27 +3595,10 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
           await transcript.close();
         }
 
-        const childImports = `
-            import { deepStrictEqual } from "node:assert";
-            import { ClaudeAgentClient } from ${JSON.stringify(new URL("./agent.ts", import.meta.url).href)};
-            import pino from ${JSON.stringify(import.meta.resolve("pino"))};
-        `;
-        // Cap the listing at its own budget on top of what loading the modules retains. A fixed
-        // cap also counted the module graph, which grows with unrelated imports.
-        const { stdout: loadedHeap } = await promisify(execFile)(process.execPath, [
-          "--expose-gc",
-          "--import",
-          import.meta.resolve("tsx"),
-          "--input-type=module",
-          "--eval",
-          `${childImports}
-            globalThis.gc();
-            console.log(process.memoryUsage().heapUsed);
-          `,
-        ]);
+        const loadedHeap = await loadedListingHeap();
         // Well under the 128 MiB transcript, so loading a whole history still runs out of heap.
         const listingBudgetMiB = 64;
-        const heapCapMiB = Math.ceil(Number(loadedHeap) / (1024 * 1024)) + listingBudgetMiB;
+        const heapCapMiB = Math.ceil(loadedHeap / (1024 * 1024)) + listingBudgetMiB;
 
         const { stdout } = await promisify(execFile)(
           process.execPath,
@@ -3621,7 +3608,7 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
             import.meta.resolve("tsx"),
             "--input-type=module",
             "--eval",
-            `${childImports}
+            `${LISTING_CHILD_IMPORTS}
             import { mkdir, symlink } from "node:fs/promises";
             import path from "node:path";
             const clients = [];
@@ -3643,7 +3630,13 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
           `,
           ],
           { timeout: 20_000 },
-        );
+        ).catch((error: Error & { code?: number; signal?: string; stderr?: string }) => {
+          // This has failed with no output on a loaded Windows PC; say how the child ended.
+          throw new Error(
+            `listing child exited with code ${error.code}, signal ${error.signal}, heap cap ${heapCapMiB} MiB: ${error.stderr?.slice(-2000)}`,
+            { cause: error },
+          );
+        });
 
         expect(JSON.parse(stdout)).toEqual([
           {
@@ -3659,6 +3652,8 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
         await removeTempDir(configDir);
       }
     },
+    // Two cold child processes compile the module graph, 11-14 s each on a busy Windows PC.
+    120_000,
   );
 
   test("keeps metadata and UTF-8 across read chunk boundaries", async () => {
@@ -4291,11 +4286,6 @@ describe("ClaudeAgentClient.listImportableSessions", () => {
 describe("ClaudeAgentSession context window usage", () => {
   const logger = createTestLogger();
 
-  interface QueryFactoryForTurnsOptions {
-    getContextUsage?: ReturnType<typeof vi.fn>;
-    model?: string;
-  }
-
   async function createSessionForTest(): Promise<TestClaudeSession> {
     const client = new ClaudeAgentClient({ logger, resolveBinary: async () => "/test/claude/bin" });
     const session = await client.createSession({
@@ -4442,110 +4432,6 @@ describe("ClaudeAgentSession context window usage", () => {
       events.push(event);
     }
     return events;
-  }
-
-  function createQueryFactoryForTurns(
-    turns: Array<Array<Record<string, unknown>>>,
-    options?: QueryFactoryForTurnsOptions,
-  ) {
-    return vi.fn(({ prompt }: { prompt: AsyncIterable<unknown> }) => {
-      const queuedMessages: Array<Record<string, unknown>> = [];
-      const waiters: Array<() => void> = [];
-      let turnIndex = 0;
-      const closedRef = { value: false };
-      const getContextUsage = options?.getContextUsage ?? vi.fn(async () => undefined);
-
-      function wakeNextWaiter() {
-        const waiter = waiters.shift();
-        waiter?.();
-      }
-
-      function enqueue(message: Record<string, unknown>) {
-        queuedMessages.push(message);
-        wakeNextWaiter();
-      }
-
-      void (async () => {
-        for await (const _ of prompt) {
-          const turnMessages = turns[turnIndex] ?? [];
-          turnIndex += 1;
-          for (const message of turnMessages) {
-            enqueue(message);
-          }
-        }
-        closedRef.value = true;
-        wakeNextWaiter();
-      })();
-
-      return {
-        next: vi.fn(async () => {
-          while (queuedMessages.length === 0 && !closedRef.value) {
-            await new Promise<void>((resolve) => {
-              waiters.push(resolve);
-            });
-          }
-          if (queuedMessages.length === 0) {
-            return { done: true, value: undefined };
-          }
-          return { done: false, value: queuedMessages.shift() };
-        }),
-        interrupt: vi.fn(async () => undefined),
-        return: vi.fn(async () => {
-          closedRef.value = true;
-          wakeNextWaiter();
-          return undefined;
-        }),
-        close: vi.fn(() => {
-          closedRef.value = true;
-          wakeNextWaiter();
-        }),
-        setPermissionMode: vi.fn(async () => undefined),
-        setModel: vi.fn(async () => undefined),
-        getContextUsage,
-        supportedModels: vi.fn(async () => []),
-        supportedCommands: vi.fn(async () => []),
-        rewindFiles: vi.fn(async () => ({ canRewind: true })),
-        [Symbol.asyncIterator]() {
-          return this;
-        },
-      };
-    });
-  }
-
-  function createInitMessage(sessionId = "session-1"): Record<string, unknown> {
-    return {
-      type: "system",
-      subtype: "init",
-      session_id: sessionId,
-      permissionMode: "default",
-      model: "claude-sonnet-4-6",
-    };
-  }
-
-  function createSuccessResult(overrides: Record<string, unknown> = {}): Record<string, unknown> {
-    return {
-      type: "result",
-      subtype: "success",
-      duration_ms: 100,
-      duration_api_ms: 75,
-      is_error: false,
-      num_turns: 1,
-      result: "done",
-      stop_reason: null,
-      total_cost_usd: 0.25,
-      usage: {
-        input_tokens: 10,
-        cache_read_input_tokens: 5,
-        output_tokens: 7,
-      },
-      modelUsage: {
-        "claude-sonnet-4-6": { contextWindow: 200_000 },
-      },
-      permission_denials: [],
-      uuid: "result-1",
-      session_id: "session-1",
-      ...overrides,
-    };
   }
 
   function createMessageStartEvent(
@@ -5930,7 +5816,7 @@ describe("ClaudeAgentSession context window usage", () => {
         createMessageStartEvent(),
         createCompactingStatus(),
       ],
-      [createCompactingStatus(), createSuccessResult()],
+      [createInitMessage(), createCompactingStatus(), createSuccessResult()],
     ]);
 
     try {

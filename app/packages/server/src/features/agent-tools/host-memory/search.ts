@@ -86,8 +86,11 @@ export async function searchPastChats(
   if (!memory) throw new HostMemoryError("Past chats are not available in this chat.");
   if (!(await memory.settings()).sessionSearchEnabled)
     throw new HostMemoryError("The owner turned searching past chats off.");
+  const forgotten = new Set(await memory.forgottenChats());
   const visible = async (chat: PastChat) =>
-    chat.id !== callerAgentId && (await ports.memoryFor(chat.id, chat)) === memory;
+    chat.id !== callerAgentId &&
+    !forgotten.has(chat.id) &&
+    (await ports.memoryFor(chat.id, chat)) === memory;
   const all = (await ports.chats()).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 
   if (input.chat_id) {

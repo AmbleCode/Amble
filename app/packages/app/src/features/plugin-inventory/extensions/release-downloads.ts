@@ -2,7 +2,7 @@ import { addonArchiveLimit } from "./archive-limit";
 import { builtExtensions } from "./built-catalog";
 import { registryFetch } from "./transport";
 
-const RELEASES_URL = "https://api.github.com/repos/AmbleCode/amble-releases/releases";
+const RELEASES_URL = "https://api.github.com/repos/AmbleCode/amble-plugins/releases";
 export const EXTENSION_RELEASE_URL = `${RELEASES_URL}/latest`;
 const RELEASE_TAG = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/u;
 const LYRE_RELEASE_TAG = /^v\d+\.\d+\.\d+$/u;
@@ -66,7 +66,7 @@ function releaseAssets(value: unknown): ReleaseAssets {
   )
     throw invalid();
   const tag = release.tag_name;
-  const base = `https://github.com/AmbleCode/amble-releases/releases/download/${tag}/`;
+  const base = `https://github.com/AmbleCode/amble-plugins/releases/download/${tag}/`;
   const assets = release.assets.filter(
     (asset): asset is Record<string, unknown> => Boolean(asset) && typeof asset === "object",
   );

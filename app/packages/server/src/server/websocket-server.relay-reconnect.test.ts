@@ -503,11 +503,12 @@ async function attachDirectAndHello(params: {
   server: VoiceAssistantWebSocketServer;
   socket: MockSocket;
   clientId: string;
+  /** Defaults to this computer. */
+  remoteAddress?: string;
 }) {
-  await asInternals<WebSocketServerInternals>(params.server).attachSocket(
-    params.socket,
-    createDirectRequest(),
-  );
+  const request = createDirectRequest();
+  if (params.remoteAddress) request.socket.remoteAddress = params.remoteAddress;
+  await asInternals<WebSocketServerInternals>(params.server).attachSocket(params.socket, request);
   params.socket.emit("message", JSON.stringify(createHelloMessage(params.clientId)));
   await vi.waitFor(() => expect(params.socket.sent.length).toBeGreaterThan(0));
   const envelope = parseSentEnvelope(params.socket.sent[0]);
@@ -1255,7 +1256,18 @@ describe("relay external socket reconnect behavior", () => {
     await server.close();
   });
 
-  test("reuses one session when switching from direct to relay with the same clientId", async () => {
+  test("does not let the relay resume a session that began on this computer", async () => {
+    const server = createServer();
+    const clientId = "cid-local-then-relay";
+
+    await attachDirectAndHello({ server, socket: new MockSocket(), clientId });
+    await attachRelayAndHello({ server, socket: new MockSocket(), clientId });
+    expect(sessionMock.instances).toHaveLength(2);
+
+    await server.close();
+  });
+
+  test("reuses one session when switching from a network address to relay with the same clientId", async () => {
     const server = createServer();
     const clientId = "cid-switch-path";
 
@@ -1264,6 +1276,7 @@ describe("relay external socket reconnect behavior", () => {
       server,
       socket: directSocket,
       clientId,
+      remoteAddress: "192.168.1.50",
     });
     expect(sessionMock.instances).toHaveLength(1);
     const session = sessionMock.instances[0];
@@ -1343,6 +1356,8 @@ describe("relay external socket reconnect behavior", () => {
     expect(serverInfo.features?.["terminal-palette-ownership"]).toBe(true);
     expect(serverInfo.features?.["terminal-grapheme-widths"]).toBe(true);
     expect(serverInfo.features?.agentMessageQueue).toBe(true);
+    expect(serverInfo.features?.providerInstances).toBe(true);
+    expect(serverInfo.features?.terminalCreateWithId).toBe(true);
     expect(serverInfo.features?.agentTurnIdentity).toBeUndefined();
     expect(serverInfo.permissions).toEqual(PERMISSIONS_FOR_OLDER_CLIENTS);
     await server.close();

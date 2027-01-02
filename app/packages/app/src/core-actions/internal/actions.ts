@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ActionContext } from "@/actions";
 
 interface CoreActionDefinition {
@@ -21,6 +22,7 @@ export const CORE_ACTIONS: readonly CoreActionDefinition[] = [
   { id: "paseo/shortcuts-dialog.toggle", title: "Show keyboard shortcuts" },
   { id: "paseo/settings.toggle", title: "Toggle settings" },
   { id: "paseo/theme.cycle", title: "Cycle theme" },
+  { id: "amble/bots.latest-chat", title: "Open latest Bot chat" },
   { id: "paseo/sidebar.toggle.left", title: "Toggle left sidebar" },
   { id: "paseo/sidebar.toggle.right", title: "Toggle right sidebar", context: "workspace" },
   { id: "paseo/sidebar.toggle.both", title: "Toggle both sidebars" },
@@ -99,6 +101,11 @@ export const CORE_ACTIONS: readonly CoreActionDefinition[] = [
   { id: "paseo/workspace.pane.move-tab.right", title: "Move tab right", context: "workspace" },
   { id: "paseo/workspace.pane.move-tab.up", title: "Move tab up", context: "workspace" },
   { id: "paseo/workspace.pane.move-tab.down", title: "Move tab down", context: "workspace" },
+  {
+    id: "paseo/workspace.pane.maximize.toggle",
+    title: "Toggle maximize pane",
+    context: "workspace",
+  },
   { id: "paseo/workspace.pane.close", title: "Close pane", context: "workspace" },
 
   // Composer

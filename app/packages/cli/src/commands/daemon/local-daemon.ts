@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import {
   startDaemonInstance,
+  migrateDefaultHome,
   resolvePaseoHome,
   readAmbleEnv,
 } from "@getpaseo/server/daemon-control";
@@ -59,6 +60,8 @@ export async function launchLocalDaemon(options: {
   process.once("SIGTERM", cancel);
   try {
     const entry = resolveDaemonRunnerEntry();
+    // Before the home is chosen: the daemon is handed it explicitly and cannot move it itself.
+    if (!options.home) await migrateDefaultHome();
     return await startDaemonInstance({
       home: resolvePaseoHome({ PASEO_HOME: options.home }),
       command: process.execPath,

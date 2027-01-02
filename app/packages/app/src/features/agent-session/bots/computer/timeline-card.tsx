@@ -11,6 +11,7 @@ import { BotComputerActionResultSchema } from "@getpaseo/protocol/bot-computer";
 import { Button } from "@/components/ui/button";
 import { styles } from "../styles";
 import { botsComputerActionLabel } from "./labels";
+import { BrowserLogView } from "./browser-log";
 import {
   botsCredentialHandoff,
   isBotsComputerTool,
@@ -271,6 +272,7 @@ function CardResult({ result }: { result: NonNullable<CardResultData>["result"] 
         {result.snapshot}
       </Text>
     );
+  if (result?.command === "logs") return <BrowserLogView log={result} />;
   if (result?.command !== "screenshot") return null;
   return (
     <>

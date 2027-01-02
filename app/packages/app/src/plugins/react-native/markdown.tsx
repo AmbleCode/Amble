@@ -1,6 +1,8 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { MarkdownProps } from "@getpaseo/plugin/client/ui";
 import { MarkdownRenderer } from "@/components/markdown/renderer";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
+import { PluginMarkdownFallbackSurface } from "../markdown-surface";
 import { usePluginInstallationServerId } from "../installation-provider";
 
 export function Markdown({ children }: MarkdownProps) {
@@ -9,5 +11,10 @@ export function Markdown({ children }: MarkdownProps) {
   if (!children) return null;
 
   const client = runtimeClient?.readFile ? runtimeClient : null;
-  return <MarkdownRenderer text={children} {...(serverId ? { serverId, client } : {})} />;
+  if (!serverId) return <MarkdownRenderer text={children} />;
+  return (
+    <PluginMarkdownFallbackSurface serverId={serverId}>
+      <MarkdownRenderer text={children} serverId={serverId} client={client} />
+    </PluginMarkdownFallbackSurface>
+  );
 }

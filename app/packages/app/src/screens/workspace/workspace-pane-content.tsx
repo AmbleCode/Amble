@@ -18,6 +18,7 @@ import {
   type PaneContextValue,
 } from "@/panels/pane-context";
 import { useStableEvent } from "@/hooks/use-stable-event";
+import { PluginMarkdownSurface } from "@/plugins/markdown-surface";
 import { getPanelRegistration } from "@/panels/panel-registry";
 import { UnifiedScriptSurfaceProvider } from "@/features/app-development/app-preview";
 import {
@@ -228,7 +229,12 @@ export function WorkspacePaneContent({
                 onError={logPanelRenderError}
                 renderError={renderPanelError}
               >
-                {panel}
+                <PluginMarkdownSurface
+                  serverId={paneContextValue.workspace.serverId}
+                  workspaceId={paneContextValue.workspace.workspaceId}
+                >
+                  {panel}
+                </PluginMarkdownSurface>
               </RenderErrorBoundary>
             </ComposerEditingScope>
           </UnifiedScriptSurfaceProvider>

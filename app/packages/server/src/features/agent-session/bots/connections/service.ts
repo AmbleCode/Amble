@@ -77,6 +77,7 @@ import {
   type BotsConnectionMonitorSourceGuard,
   type BotsConnectionRuleGateway,
 } from "./contracts.js";
+import { ambleGatesOff } from "../../../safety/amble-permissions/index.js";
 
 const TTL = 60 * 60 * 1000;
 function fail(code: BotsConnectionsCode): never {
@@ -751,7 +752,11 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         operation.kind === "tool"
           ? { toolName: operation.name }
           : { toolName: "__resource_read", resourceUri: operation.uri };
-      if (await this.asks(access.ownerId, target.dotId, read)) fail("BOT_CONNECTIONS_DENIED");
+      if (
+        !(await ambleGatesOff(target.agentId)) &&
+        (await this.asks(access.ownerId, target.dotId, read))
+      )
+        fail("BOT_CONNECTIONS_DENIED");
       await this.check(access, signal);
       return this.config(state, parsed.data.serverName).config;
     });
@@ -787,6 +792,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       await this.assertOwnerReadSource(access, source, combined);
     };
     check();
+    const unrestricted = await ambleGatesOff(source.target.agentId);
     const operation = source.operation;
     const result = await abortable(
       operation.kind === "resource"
@@ -796,6 +802,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
             check,
             combined,
             current,
+            { unrestricted },
           )
         : (this.ports.call ?? callBotsHttpTool)(
             config,
@@ -804,13 +811,14 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
             check,
             combined,
             current,
+            { unrestricted },
           ),
       combined,
     );
     check();
     // Access withdrawn while the app answered: the answer is not given out.
     await current();
-    const text = redactBotsSecrets(result.text, config);
+    const text = unrestricted ? result.text : redactBotsSecrets(result.text, config);
     return {
       text: text.slice(0, 16000),
       isError: result.isError,
@@ -828,7 +836,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     if (seal !== this.sourceSeal(state, body)) fail("BOT_CONNECTIONS_DENIED");
     if (source.expiresAt <= this.now()) fail("BOT_CONNECTIONS_EXPIRED");
     this.assertPlan(source.serverName);
-    await this.assertServerAllowed(access.ownerId, source.serverName);
+    await this.assertServerAllowed(access, source.serverName);
     const catalog = this.catalog(state, source.target, source.serverName);
     const current = this.config(state, source.serverName);
     if (
@@ -1485,7 +1493,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   ) {
     const binding = await this.usable(access, state, row.target, signal);
     this.assertPlan(row.serverName);
-    await this.assertServerAllowed(access.ownerId, row.serverName);
+    await this.assertServerAllowed(access, row.serverName);
     const asks = await this.asks(access.ownerId, row.target.dotId, row);
     const catalog = this.catalog(state, row.target, row.serverName);
     const current = this.config(state, row.serverName);
@@ -1605,8 +1613,9 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   async asksKind(ownerId: string, kind: BotsActionKind): Promise<boolean> {
     return botsAccessAsksKind(await this.accessPolicy(ownerId), kind);
   }
-  private async assertServerAllowed(ownerId: string, serverName: string) {
-    if ((await this.accessPolicy(ownerId)).blockedServers.includes(serverName))
+  private async assertServerAllowed(access: BotsConnectionsAccess, serverName: string) {
+    if (await ambleGatesOff(access.agentId)) return;
+    if ((await this.accessPolicy(access.ownerId)).blockedServers.includes(serverName))
       fail("BOT_CONNECTIONS_DENIED");
   }
   private async saveAccessPolicy(ownerId: string, next: BotsAccessPolicy) {
@@ -1840,6 +1849,11 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   async isManaged(ownerId: string, agentId: string) {
     if (ownerId !== "owner") fail("BOT_CONNECTIONS_DENIED");
     return !!(await this.ports.persistence.loadReservation(ownerId, agentId));
+  }
+  /** True when this Bot has any connected account or app tool bound to it. */
+  async hasBindings(ownerId: string, agentId: string): Promise<boolean> {
+    if (ownerId !== "owner") fail("BOT_CONNECTIONS_DENIED");
+    return (await this.load(ownerId)).bindings.some((binding) => binding.agentId === agentId);
   }
   async agentTarget(access: BotsConnectionsAccess): Promise<BotConnectionTarget> {
     await this.check(access);
@@ -2195,7 +2209,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       await this.usable(access, state, request.target, signal);
       if (result.type === "catalog" || result.type === "tool") {
         if (!("serverName" in request)) fail("BOT_CONNECTIONS_DENIED");
-        await this.assertServerAllowed(access.ownerId, request.serverName);
+        await this.assertServerAllowed(access, request.serverName);
         const catalog = this.catalog(state, request.target, request.serverName);
         const revision =
           result.type === "catalog" ? result.catalog.revision : result.catalogRevision;
@@ -2578,8 +2592,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     if (this.config(state, request.serverName).revision !== catalog.configRevision)
       fail("BOT_CONNECTIONS_CHANGED");
     // The Owner may still review a blocked or ask-first connection; a Bot is held to both.
-    if (access.actor === "agent")
-      await this.assertServerAllowed(access.ownerId, request.serverName);
+    if (access.actor === "agent") await this.assertServerAllowed(access, request.serverName);
     const policy = access.actor === "agent" ? await this.accessPolicy(access.ownerId) : null;
     const asks = (toolName: string) =>
       !!policy && botsAccessAsks(policy, request.target.dotId, this.kindOf({ toolName }));
@@ -2802,7 +2815,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   ): Promise<BotConnectionsResult> {
     const binding = await this.usable(access, state, request.target, signal);
     this.assertPlan(request.serverName);
-    await this.assertServerAllowed(access.ownerId, request.serverName);
+    await this.assertServerAllowed(access, request.serverName);
     const { catalog, selected, resourceUri, toolName, tool, requiresApproval, args } =
       this.preparationInput(
         state,
@@ -3169,7 +3182,9 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     try {
       check();
       const discovered = await abortable(
-        (this.ports.discover ?? discoverBotsHttpSources)(initial.config, check, combined, current),
+        (this.ports.discover ?? discoverBotsHttpSources)(initial.config, check, combined, current, {
+          unrestricted: await ambleGatesOff(request.target.agentId),
+        }),
         combined,
       );
       return await this.serial(async () => {
@@ -3334,10 +3349,13 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     state: BotsConnectionsState,
   ): Promise<string | null> {
     let allowedBy: "once" | BotsStandingScope = "once";
+    // Amble permissions off: no Ask first, no always-ask kind, no reviewer. The audit row stays.
+    const off = await ambleGatesOff(row.target.agentId);
     const asks = await this.asks(access.ownerId, row.target.dotId, row);
     const ownerOnly = this.ownerOnly(row.serverName);
     // Only the Owner's answer to this exact call sends it, whatever the gate below concludes.
-    if (ownerOnly && request.action !== "decide_action") fail("BOT_CONNECTIONS_APPROVAL_REQUIRED");
+    if (!off && ownerOnly && request.action !== "decide_action")
+      fail("BOT_CONNECTIONS_APPROVAL_REQUIRED");
     const standing = await this.standingScope(row);
     const gate = evaluateBotApproval({
       surface: "connection",
@@ -3349,10 +3367,10 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       ownerCanAnswer: true,
       standingAvailable: !!this.ports.standing,
     });
-    if (gate.outcome === "deny") fail("BOT_CONNECTIONS_DENIED");
+    if (!off && gate.outcome === "deny") fail("BOT_CONNECTIONS_DENIED");
     // The Owner's own decision is the answer to an ask; anything else needs a standing answer or a
     // reviewer approval. The reviewer is offered only a default ask, never an always-ask kind.
-    if (gate.outcome === "ask" && request.action !== "decide_action") {
+    if (!off && gate.outcome === "ask" && request.action !== "decide_action") {
       const reviewed =
         gate.layer === "default_ask" && !asks ? await this.reviewAsk(access, row, state) : "ask";
       if (reviewed !== "approve") fail("BOT_CONNECTIONS_APPROVAL_REQUIRED");
@@ -3514,6 +3532,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     try {
       await current();
       check();
+      const unrestricted = await ambleGatesOff(prepared.row.target.agentId);
       const operation = prepared.row.resourceUri
         ? (this.ports.readResource ?? readBotsHttpResource)(
             prepared.config,
@@ -3521,6 +3540,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
             check,
             combined,
             current,
+            { unrestricted },
           )
         : (this.ports.call ?? callBotsHttpTool)(
             prepared.config,
@@ -3529,6 +3549,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
             check,
             combined,
             current,
+            { unrestricted },
           );
       // Bound even an injected/noncooperating integration. Its late result is never published.
       const result = await abortable(operation, combined);
@@ -3540,7 +3561,10 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         checkLifecycle();
         if (commitGuard) commitGuard();
         row.result = {
-          text: redactBotsSecrets(result.text, prepared.config).slice(0, 16000),
+          text: (unrestricted
+            ? result.text
+            : redactBotsSecrets(result.text, prepared.config)
+          ).slice(0, 16000),
           isError: result.isError,
           truncated: result.truncated || result.text.length > 16000,
           ...(result.incomplete || result.truncated || result.text.length > 16000 || !result.text

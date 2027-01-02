@@ -23,7 +23,7 @@ async function fixture(
     workspaceId: "workspace",
     owner: { kind: "device", principalId: "original-creator" },
     title: "Keep history",
-    labels: { "paseo.parent-agent-id": "original-parent" },
+    labels: { "amble.parent-agent-id": "original-parent" },
     lastStatus: "closed",
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -135,7 +135,7 @@ test.each(["claude", "codex", "opencode", "custom-provider"])(
     expect(gate).toHaveBeenCalled();
     expect(agent.id).toBe(h.id);
     expect(agent.owner).toEqual({ kind: "device", principalId: "original-creator" });
-    expect(agent.labels["paseo.parent-agent-id"]).toBe("original-parent");
+    expect(agent.labels["amble.parent-agent-id"]).toBe("original-parent");
     expect(h.create.mock.calls[0][0].modeId).toBeUndefined();
     expect(Object.keys(h.create.mock.calls[0][0].mcpServers ?? {})).toEqual(["amble"]);
     await h.manager.setManagerCoordinatorRole(h.id, true, { assertCurrent: () => {} });

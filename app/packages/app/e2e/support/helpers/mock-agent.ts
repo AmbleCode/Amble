@@ -1,4 +1,5 @@
-import type { Page } from "@playwright/test";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { expect, type Page } from "@playwright/test";
 import { seedWorkspace, type SeedDaemonClient } from "./seed-client";
 import { getServerId } from "./server-id";
 import { buildHostAgentDetailRoute } from "../../../src/utils/host-routes";
@@ -96,4 +97,20 @@ export async function openAgentRoute(
     (url) => url.pathname.includes("/workspace/") && !url.searchParams.has("open"),
     { timeout: 60_000, waitUntil: "commit" },
   );
+}
+
+/** Opens an agent and waits until its history, or its empty state, is on screen. */
+export async function openAgentChat(
+  page: Page,
+  input: { workspaceId: string; agentId: string },
+): Promise<void> {
+  await openAgentRoute(page, input);
+  await expect(page.getByTestId("agent-chat-scroll").filter({ visible: true }).first()).toBeVisible(
+    { timeout: 60_000 },
+  );
+  for (const covering of ["agent-loading", "agent-history-overlay", "agent-initial-fill"]) {
+    await expect(page.getByTestId(covering).filter({ visible: true })).toHaveCount(0, {
+      timeout: 60_000,
+    });
+  }
 }

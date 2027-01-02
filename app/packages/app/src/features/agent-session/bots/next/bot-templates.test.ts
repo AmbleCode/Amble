@@ -24,6 +24,18 @@ describe("Bot templates", () => {
       "meeting-briefing",
       "status-update",
       "deep-research",
+      "assistant",
+      "inbox-triage",
+      "community-monitor",
+      "operations",
+      "meeting-recap",
+      "design-critic",
+      "qa-walker",
+      "pr-supervisor",
+      "daily-newspaper",
+      "decision-coach",
+      "study-coach",
+      "refund-tracker",
     ]);
     expect(BOT_TEMPLATES.map((entry) => entry.templateName)).toEqual([
       "Business Intelligence",
@@ -32,6 +44,18 @@ describe("Bot templates", () => {
       "Meeting Briefing",
       "Status Update",
       "Deep Research",
+      "General Assistant",
+      "Inbox Triage",
+      "Community Monitor",
+      "Operations",
+      "Meeting Recap",
+      "Design Critic",
+      "Product QA",
+      "Pull Request Watch",
+      "Daily Newspaper",
+      "Decision Coach",
+      "Study Coach",
+      "Refund Tracker",
     ]);
     expect(new Set(BOT_TEMPLATES.map((entry) => entry.name)).size).toBe(BOT_TEMPLATES.length);
     for (const entry of BOT_TEMPLATES) {

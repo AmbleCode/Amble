@@ -1,7 +1,8 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { basename, isAbsolute, join } from "node:path";
 import { afterEach, expect, test } from "vitest";
-import { watchDirectory } from "./watch-directory.js";
+import { shortPath } from "../test-utils/short-path.js";
+import { watchablePath, watchDirectory } from "./watch-directory.js";
 import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const parents: string[] = [];
@@ -108,5 +109,43 @@ test.runIf(process.platform === "win32").each([false, true])(
     } finally {
       watcher.close();
     }
+  },
+);
+
+// A regression here aborts the test worker rather than failing an assertion.
+test.runIf(process.platform === "win32").for([false, true])(
+  "watches a directory named by its 8.3 short path (recursive: %s)",
+  async (recursive, context) => {
+    const directory = join(await createWatchedDirectory(), "long directory name");
+    await mkdir(directory);
+    const short = shortPath(directory);
+    context.skip(short === directory, "this volume does not generate 8.3 names");
+    const filenames: Array<string | null> = [];
+    const watcher = watchDirectory(
+      await watchablePath(short),
+      { recursive },
+      (_eventType, filename) => {
+        filenames.push(filename);
+      },
+    );
+    try {
+      await writeUntilReported(join(short, "created.txt"), () => filenames.includes("created.txt"));
+    } finally {
+      watcher.close();
+    }
+  },
+);
+
+test.runIf(process.platform === "win32")(
+  "expands the existing part of a short path to a missing directory",
+  async (context) => {
+    const directory = join(await createWatchedDirectory(), "long directory name");
+    await mkdir(directory);
+    const short = shortPath(directory);
+    context.skip(short === directory, "this volume does not generate 8.3 names");
+
+    const resolved = await watchablePath(join(short, "not yet"));
+
+    expect(resolved).toBe(join(await watchablePath(directory), "not yet"));
   },
 );

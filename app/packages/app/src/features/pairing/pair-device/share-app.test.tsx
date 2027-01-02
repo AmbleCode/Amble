@@ -68,6 +68,10 @@ vi.mock("@/stores/session-store", () => ({
     });
   },
 }));
+// The team row is the account service's to offer; it has its own tests.
+vi.mock("@/features/account-billing/organizations/share-entry", () => ({
+  useTeamShare: () => null,
+}));
 vi.mock("@/desktop/host", () => ({
   isElectronRuntime: () => false,
   getDesktopHost: () => ({
@@ -1042,4 +1046,45 @@ it("explains an unavailable remote app and prevents invitation dispatch", async 
   fireEvent.change(view.getByTestId("workspace-share-app-label"), { target: { value: "Alex" } });
   expect((view.getByTestId("workspace-share-app-create") as HTMLButtonElement).disabled).toBe(true);
   expect(fixture.remote.approvePreviewAccess).not.toHaveBeenCalled();
+});
+
+it.each([
+  ["the Share dialog", true],
+  ["an app's share form", false],
+])("keeps loading %s, and a retry does not discard the first answer", async (_name, shared) => {
+  vi.useFakeTimers();
+  try {
+    let answer = (_state: unknown) => {};
+    const state = await fixture.preview.hostState();
+    fixture.preview.hostState.mockReset();
+    fixture.preview.hostState
+      .mockReturnValueOnce(new Promise((resolve) => (answer = resolve)))
+      .mockReturnValue(new Promise(() => undefined));
+    const view = render(
+      <ShareAppButton
+        serverId="local"
+        workspaceId="ws-1"
+        label="Share app"
+        sharedContent={shared}
+      />,
+    );
+    openShareSheet(view);
+    expect(view.queryByTestId("workspace-share-app-retry")).toBeNull();
+
+    await act(() => vi.advanceTimersByTimeAsync(120_000));
+    await act(async () => {
+      fireEvent.click(view.getByTestId("workspace-share-app-retry"));
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(fixture.preview.hostState).toHaveBeenCalledTimes(2);
+
+    await act(async () => {
+      answer(state);
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(view.queryByTestId("workspace-share-app-retry")).toBeNull();
+    expect(view.getByTestId("sheet").textContent).toContain("Storefront");
+  } finally {
+    vi.useRealTimers();
+  }
 });

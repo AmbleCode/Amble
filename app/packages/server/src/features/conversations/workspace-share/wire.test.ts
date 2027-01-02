@@ -70,7 +70,7 @@ test("the running computer shares an ordinary chat and refuses a Bot or service 
     await expect(inspect(bot.id)).resolves.toEqual({ eligible: false, code: MANAGED });
 
     const service = await chat();
-    await ctx.client.updateAgent(service.id, { labels: { "lyre.slack.connection": "slack-1" } });
+    await ctx.client.updateAgent(service.id, { labels: { "amble.slack.connection": "slack-1" } });
     await expect(inspect(service.id)).resolves.toEqual({ eligible: false, code: MANAGED });
 
     await expect(inspect(ordinary.id)).resolves.toEqual({ eligible: true, code: null });

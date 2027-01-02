@@ -5,7 +5,7 @@ import { parseQuestionFormQuestions } from "@/components/question-form-card-core
 import type { PendingPermission } from "@/types/shared";
 import { pendingInputIdentity, type PendingInputModel, type QuestionDraft } from "../model";
 
-export const PENDING_DRAFT_KEY = "lyre.pending-question-drafts.v1";
+export const PENDING_DRAFT_KEY = "amble.pending-question-drafts.v1";
 export const PENDING_DRAFT_TTL_MS = 24 * 60 * 60 * 1000;
 export const PENDING_DRAFT_MAX_RECORDS = 32;
 export const PENDING_DRAFT_MAX_BYTES = 64 * 1024;

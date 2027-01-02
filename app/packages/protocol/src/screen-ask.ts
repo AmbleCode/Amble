@@ -35,6 +35,8 @@ export const ScreenAskRequestSchema = z.object({
   requestId,
   provider: id,
   model: id,
+  // COMPAT(screenAskEffort): added 2026-12-30. Sent only to hosts with that feature.
+  thinkingOptionId: id.optional(),
   question: z.string().min(1).max(SCREEN_ASK_MAX_QUESTION),
   text: z.string().max(SCREEN_ASK_MAX_TEXT).optional(),
   image: ScreenAskImageSchema.optional(),

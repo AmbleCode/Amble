@@ -242,16 +242,14 @@ test("creates a worktree workspace at the selected project subdirectory", async 
 });
 
 test.each([
-  { trusted: true, name: "a trusted branch gets local files, shared directories and config" },
-  { trusted: false, name: "an untrusted branch gets no local files, shared directories or config" },
+  { trusted: true, name: "a trusted branch gets shared directories and config" },
+  { trusted: false, name: "an untrusted branch gets no shared directories or config" },
 ])("$name", async ({ trusted }) => {
   const { repoDir, tempDir } = createGitRepo();
   cleanupPaths.push(tempDir);
-  writeFileSync(path.join(repoDir, ".gitignore"), ".env\ncache/\n");
-  writeFileSync(path.join(repoDir, ".worktreeinclude"), ".env\n");
-  commitAll(repoDir, "add include list");
+  writeFileSync(path.join(repoDir, ".gitignore"), "cache/\n");
+  commitAll(repoDir, "ignore cache");
   execFileSync("git", ["branch", "contribution"], { cwd: repoDir, stdio: "pipe" });
-  writeFileSync(path.join(repoDir, ".env"), "LOCAL=1\n");
   mkdirSync(path.join(repoDir, "cache"));
   writeFileSync(path.join(repoDir, "cache", "entry"), "local\n");
   writeFileSync(
@@ -284,7 +282,6 @@ test.each([
 
   const { worktreePath } = result.worktree;
   expect(Boolean(result.workspace.untrustedSource)).toBe(!trusted);
-  expect(existsSync(path.join(worktreePath, ".env"))).toBe(trusted);
   expect(existsSync(path.join(worktreePath, "cache", "entry"))).toBe(trusted);
   expect(existsSync(path.join(worktreePath, "paseo.json"))).toBe(trusted);
 });
@@ -1163,6 +1160,7 @@ test("passes untrusted: true to worktree.create.after and workspace.create.after
     headRepositorySshUrl: null,
     headRepositoryUrl: "https://github.com/fork-owner/repo.git",
     isCrossRepository: true,
+    headTrust: { trusted: false, headRepository: "fork-owner/repo" },
     checkoutRefs: [{ remoteName: "origin", remoteRef: `refs/pull/${number}/head` }],
   });
 
@@ -1400,6 +1398,7 @@ function createGitHubServiceStub(): ForgeService {
       headRepositorySshUrl: null,
       headRepositoryUrl: null,
       isCrossRepository: false,
+      headTrust: { trusted: true },
     }),
     getCurrentPullRequestStatus: async () => null,
     createPullRequest: async () => ({

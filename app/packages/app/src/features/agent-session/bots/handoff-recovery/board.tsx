@@ -231,6 +231,9 @@ function Connected({
     [confirmAndAct],
   );
   const hasItems = model.items.length > 0;
+  // Nothing is read while the board is not active (the computer's Bots have not arrived), so
+  // it must not say it is reading.
+  if (!active && model.phase === "loading" && !hasItems) return null;
   if (model.phase === "ready" && !hasItems && !model.actionError) return null;
   return (
     <View style={styles.root} testID="bot-handoff-recovery">

@@ -64,7 +64,7 @@ test("Linux package managers receive a valid package ID independently of the dis
   for (const name of names) assert.match(name, /^[a-z0-9][a-z0-9+.-]+$/u);
   assert.equal(names[0], names[1]);
   assert.equal(appInfo.sanitizedProductName, "Amble");
-  assert.equal(appInfo.productFilename, "lyre");
+  assert.equal(appInfo.productFilename, "amble-desktop");
 });
 
 test("Linux filters incompatible Sharp variants before archive indexing and retains glibc files", () => {
@@ -298,7 +298,7 @@ test("update config pins Amble's public feed on every desktop platform without c
       {
         provider: "github",
         owner: "AmbleCode",
-        repo: "amble-releases",
+        repo: "Amble",
         private: false,
         releaseType: "release",
       },
@@ -335,10 +335,10 @@ test("real MacUpdater resolves the combined feed to the matching signed ZIP", as
   const parsed = parseUpdateInfo(
     readFileSync(path.join(root, "output/latest-mac.yml"), "utf8"),
     "latest-mac.yml",
-    "https://github.com/AmbleCode/amble-releases",
+    "https://github.com/AmbleCode/Amble",
   );
   const provider = new GitHubProvider(
-    { provider: "github", owner: "AmbleCode", repo: "amble-releases", private: false },
+    { provider: "github", owner: "AmbleCode", repo: "Amble", private: false },
     {},
     { platform: "darwin", executor: {} },
   );
@@ -365,7 +365,7 @@ test("real MacUpdater resolves the combined feed to the matching signed ZIP", as
     );
     assert.equal(
       file.url.href,
-      `https://github.com/AmbleCode/amble-releases/releases/download/v${version}/Amble-${version}-${expected}.zip`,
+      `https://github.com/AmbleCode/Amble/releases/download/v${version}/Amble-${version}-${expected}.zip`,
     );
     assert.equal(
       file.info.sha512,
@@ -412,10 +412,10 @@ test("real NSIS and AppImage updaters resolve the staged feeds to the matching a
     const parsed = parseUpdateInfo(
       readFileSync(path.join(root, `output/${channelFile}`), "utf8"),
       channelFile,
-      "https://github.com/AmbleCode/amble-releases",
+      "https://github.com/AmbleCode/Amble",
     );
     const provider = new GitHubProvider(
-      { provider: "github", owner: "AmbleCode", repo: "amble-releases", private: false },
+      { provider: "github", owner: "AmbleCode", repo: "Amble", private: false },
       {},
       { platform, executor: {} },
     );
@@ -430,7 +430,7 @@ test("real NSIS and AppImage updaters resolve the staged feeds to the matching a
     );
     assert.equal(
       file.url.href,
-      `https://github.com/AmbleCode/amble-releases/releases/download/v${version}/${expected}`,
+      `https://github.com/AmbleCode/Amble/releases/download/v${version}/${expected}`,
     );
     assert.equal(file.info.sha512, parsed.files.find((item) => item.url === expected).sha512);
   }

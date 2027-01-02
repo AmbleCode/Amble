@@ -2,7 +2,11 @@
 import type { Dirent } from "node:fs";
 import { readdir, stat } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import { type DirectoryWatcher, watchDirectory } from "../../../utils/watch-directory.js";
+import {
+  type DirectoryWatcher,
+  watchablePath,
+  watchDirectory,
+} from "../../../utils/watch-directory.js";
 import { FileObservationLimitError } from "./errors.js";
 import type { BackendDiagnostics, ObservationBackend, ObservationHost } from "./contracts.js";
 import {
@@ -106,7 +110,9 @@ class NativeRecursiveBackend implements ObservationBackend, ScopedIgnoreBackend 
   ) {}
 
   async start(): Promise<void> {
-    this.watchRoot();
+    const watchRoot = await watchablePath(this.host.root);
+    if (this.closePromise) return;
+    this.watchRoot(watchRoot);
     this.fullAuditRequested = true;
     this.auditQueued = true;
     await this.enqueueAudit(false, this.generation);
@@ -178,8 +184,9 @@ class NativeRecursiveBackend implements ObservationBackend, ScopedIgnoreBackend 
     this.entries.clear();
   }
 
-  private watchRoot(): void {
-    const watcher = this.observe(this.host.root, (eventType, filename) => {
+  // Events are reported under `host.root`, whichever spelling is watched.
+  private watchRoot(watchRoot: string): void {
+    const watcher = this.observe(watchRoot, (eventType, filename) => {
       if (!this.host.isActive()) return;
       this.host.metrics.nativeEventCount += 1;
       if (!filename) {

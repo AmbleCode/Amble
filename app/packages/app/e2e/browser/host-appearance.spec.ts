@@ -264,6 +264,8 @@ base(
     const addHostOption = page.getByRole("option", { name: "Add host", exact: true });
     await expect(addHostOption).toBeVisible();
     await expect(addHostOption).toHaveAttribute("tabindex", "-1");
+    // A key pressed before the list takes focus is lost.
+    await expect(listbox).toBeFocused();
     await page.keyboard.press("ArrowDown");
     await expect(listbox).toHaveAttribute(
       "aria-activedescendant",

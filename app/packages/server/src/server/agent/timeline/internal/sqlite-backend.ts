@@ -203,6 +203,16 @@ function isTextItemType(type: string): type is TextItemType {
   return type === "assistant_message" || type === "reasoning";
 }
 
+/** Ends every child still stored as running. `updatedAt` keeps the time of its last report. */
+export function cancelRunningChildren(database: DaemonDatabase): void {
+  database.write((sql) =>
+    sql.run(
+      "UPDATE timeline_scopes SET descriptor = json_set(descriptor, '$.status', 'canceled') " +
+        "WHERE subagent_id IS NOT NULL AND json_extract(descriptor, '$.status') = 'running'",
+    ),
+  );
+}
+
 /** Durable backend: history lives in the daemon database and survives restarts. */
 export class SqliteTimelineBackend implements AgentTimelineBackend {
   constructor(private readonly database: DaemonDatabase) {}
@@ -236,16 +246,16 @@ export class SqliteTimelineBackend implements AgentTimelineBackend {
     return this.database.write((sql) => {
       const record = requireScope(sql, scope);
       const timestamp = new Date().toISOString();
-      const rows = entries.map((entry) => {
+      const committed = entries.map((entry) => {
         const row = buildSourceRow(entry, record.next_seq, timestamp);
-        foldSourceRow(sql, record, row);
+        const seqStart = foldSourceRow(sql, record, row);
         record.next_seq = row.seq + 1;
         if (record.min_seq === 0) record.min_seq = row.seq;
-        return row;
+        return { row, seqStart };
       });
       saveScopeCounters(sql, record);
       // The rows are built for this call, so the caller can own them.
-      return { rows, head: describe(record) };
+      return { committed, head: describe(record) };
     });
   }
 
@@ -689,7 +699,7 @@ function createScope(sql: WriteSql, scope: TimelineScope, seed: TimelineSeed): S
 }
 
 /** Folds one source row into the stored projection, mirroring `TimelineProjection.append`. */
-function foldSourceRow(sql: WriteSql, record: ScopeRecord, row: AgentTimelineRow): void {
+function foldSourceRow(sql: WriteSql, record: ScopeRecord, row: AgentTimelineRow): number {
   const identity = timelineItemIdentity(row.item);
   const identityRecord = identity === null ? undefined : findIdentityRow(sql, record.id, identity);
   if (identityRecord) {
@@ -709,7 +719,7 @@ function foldSourceRow(sql: WriteSql, record: ScopeRecord, row: AgentTimelineRow
         fold.row.seqEnd,
       );
       coverSourceSeq(sql, record, row.seq, fold.row);
-      return;
+      return fold.row.seqStart;
     }
   }
   const lastRow = isTextItemType(row.item.type) ? lastActiveTextRow(sql, record.id) : undefined;
@@ -719,7 +729,7 @@ function foldSourceRow(sql: WriteSql, record: ScopeRecord, row: AgentTimelineRow
     insertText(sql, record.id, fold.row.seqStart, row.seq, fold.row);
     saveRow(sql, record.id, fold.row);
     coverSourceSeq(sql, record, row.seq, fold.row);
-    return;
+    return fold.row.seqStart;
   }
   const continuingAssistant =
     fold.row.item.type === "assistant_message" && fold.row.item.messageId !== undefined
@@ -739,7 +749,7 @@ function foldSourceRow(sql: WriteSql, record: ScopeRecord, row: AgentTimelineRow
       updated.seqEnd,
     );
     coverSourceSeq(sql, record, row.seq, updated);
-    return;
+    return updated.seqStart;
   }
   if (fold.row.item.type === "provider_switch") {
     record.active_segment_start_seq = fold.row.seqStart;
@@ -767,6 +777,7 @@ function foldSourceRow(sql: WriteSql, record: ScopeRecord, row: AgentTimelineRow
   }
   record.active_count += 1;
   coverSourceSeq(sql, record, row.seq, fold.row);
+  return fold.row.seqStart;
 }
 
 /** Records that `seq` is covered by `row`, extending the last source range when contiguous. */

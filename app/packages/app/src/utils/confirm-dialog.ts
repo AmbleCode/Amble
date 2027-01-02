@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Alert } from "react-native";
 import { getDesktopHost, type DesktopDialogAskOptions } from "@/desktop/host";
 import { isNative } from "@/constants/platform";
@@ -8,6 +9,8 @@ export interface ConfirmDialogInput {
   confirmLabel?: string;
   cancelLabel?: string;
   destructive?: boolean;
+  /** Desktop: Enter cancels instead of confirming. */
+  defaultCancel?: boolean;
 }
 
 interface ConfirmButtonConfig {
@@ -64,6 +67,7 @@ function buildDesktopAskOptions(input: ConfirmDialogInput): DesktopDialogAskOpti
     okLabel: labels.confirmLabel,
     cancelLabel: labels.cancelLabel,
     kind: input.destructive ? "warning" : "info",
+    ...(input.defaultCancel ? { defaultCancel: true } : {}),
   };
 }
 

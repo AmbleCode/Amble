@@ -16,6 +16,7 @@ const SWIFT_SOURCES = [
   "AmbleWidgets.swift",
   "ReplyLiveActivity.swift",
   "PlanLimitsWidget.swift",
+  "NeedsYouWidget.swift",
   "AmbleReplyAttributes.swift",
   "WidgetStrings.swift",
 ];
@@ -106,7 +107,12 @@ function extensionEntitlements(bundleIdentifier) {
 function writeExtensionSources(iosRoot, appRoot, bundleIdentifier) {
   const destination = path.join(iosRoot, TARGET);
   fs.mkdirSync(destination, { recursive: true });
-  for (const file of ["AmbleWidgets.swift", "ReplyLiveActivity.swift", "PlanLimitsWidget.swift"])
+  for (const file of [
+    "AmbleWidgets.swift",
+    "ReplyLiveActivity.swift",
+    "PlanLimitsWidget.swift",
+    "NeedsYouWidget.swift",
+  ])
     fs.copyFileSync(path.join(appRoot, "widgets", "ios", file), path.join(destination, file));
   fs.copyFileSync(
     path.join(appRoot, "modules", "amble-live-reply", "ios", "AmbleReplyAttributes.swift"),

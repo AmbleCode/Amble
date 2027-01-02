@@ -28,6 +28,7 @@ import {
   WorkspaceRegistryStorageError,
 } from "./workspace-registry-storage.js";
 import { writeJsonFileAtomic, type AtomicWriteOptions } from "./atomic-file.js";
+import { fileSignature, type RecordDatabase } from "./record-database/index.js";
 import { applyRecordPatch } from "./record-patch.js";
 import { areEquivalentPaths } from "../utils/path.js";
 import {
@@ -137,8 +138,26 @@ const PersistedProjectRecordSchema = z.object({
   archivedAt: z.string().nullable(),
 });
 
+// Persisted JSON records treat `null` and omission identically for optional and defaulted fields.
+function nullishOptional<TSchema extends z.ZodType>(schema: TSchema) {
+  return schema
+    .nullable()
+    .transform((value): z.output<TSchema> | undefined => value ?? undefined)
+    .optional();
+}
+
+function nullishDefault<TSchema extends z.ZodType>(
+  schema: TSchema,
+  fallback: () => z.output<TSchema>,
+) {
+  return schema
+    .nullable()
+    .optional()
+    .transform((value): z.output<TSchema> => value ?? fallback());
+}
+
 const PersistedWorkspaceRecordSchema = z.object({
-  parentWorkspaceId: z.string().optional(),
+  parentWorkspaceId: nullishOptional(z.string()),
   workspaceId: z.string(),
   projectId: z.string().nullable(),
   cwd: z.string(),
@@ -160,7 +179,7 @@ const PersistedWorkspaceRecordSchema = z.object({
     .nullable()
     .optional()
     .transform((value) => value ?? null),
-  head: z.string().optional(),
+  head: nullishOptional(z.string()),
   // Exact checkout/worktree root backing cwd. This differs from cwd when the
   // selected project is a subdirectory inside a repository. Persist it so
   // archive and recovery do not need the directory to still exist in order to
@@ -174,10 +193,10 @@ const PersistedWorkspaceRecordSchema = z.object({
     .nullable()
     .optional()
     .transform((value) => value ?? null),
-  isPaseoOwnedWorktree: z.boolean().default(false),
-  isPaseoOwnedDirectory: z.boolean().default(false),
+  isPaseoOwnedWorktree: nullishDefault(z.boolean(), () => false),
+  isPaseoOwnedDirectory: nullishDefault(z.boolean(), () => false),
   mainRepoRoot: z.string().nullable().default(null),
-  worktreeManagerPluginId: z.string().min(1).optional(),
+  worktreeManagerPluginId: nullishOptional(z.string().min(1)),
   createdAt: z.string(),
   updatedAt: z.string(),
   archivedAt: z.string().nullable(),
@@ -193,21 +212,21 @@ const PersistedWorkspaceRecordSchema = z.object({
     .nullable()
     .optional()
     .transform((value) => value ?? null),
-  labels: z.array(z.string()).optional(),
+  labels: nullishOptional(z.array(z.string())),
   // Plugin-owned data. Amble stores it and never reads a key.
-  metadata: z.record(z.string(), z.custom<JsonValue>()).default({}),
-  untrustedSource: UntrustedWorkspaceSourceSchema.optional(),
+  metadata: nullishDefault(z.record(z.string(), z.custom<JsonValue>()), () => ({})),
+  untrustedSource: nullishOptional(UntrustedWorkspaceSourceSchema),
   // Set when the record was archived as a stale duplicate of another record (see
   // workspace-registry-dedupe.ts). The archived record stays resolvable by id; this names
   // the record that took over. Ignored once the record is restored (archivedAt cleared).
   supersededByWorkspaceId: z.string().nullable().optional(),
   // Public discovery visibility. Contents retain their ordinary lifecycle.
-  background: z.boolean().optional().default(false),
+  background: nullishDefault(z.boolean(), () => false),
   // Why the host created this workspace, when a host-owned flow created it.
   // Absent for a workspace a person created and for records that predate this
   // field, so cleanup never labels those. Host-only; not part of the workspace
   // descriptor sent to clients.
-  origin: z.enum(["bot-run", "automation-run"]).optional(),
+  origin: nullishOptional(z.enum(["bot-run", "automation-run"])),
 });
 
 export type PersistedProjectRecord = z.infer<typeof PersistedProjectRecordSchema>;
@@ -1180,6 +1199,7 @@ export class FileBackedWorkspaceRegistry
   private readonly deferredWaiters = new Map<string, Set<() => void>>();
 
   private readonly legacyFilePath: string | null;
+  private readonly recordDatabase: RecordDatabase | undefined;
 
   /**
    * `filePath` is `workspaces.v2.json`. `legacyFilePath` is the `workspaces.json` it replaces,
@@ -1195,16 +1215,25 @@ export class FileBackedWorkspaceRegistry
         records: readonly PersistedWorkspaceRecord[],
         options?: AtomicWriteOptions,
       ) => Promise<void>;
+      recordDatabase?: RecordDatabase;
     },
   ) {
+    const recordDatabase = options?.recordDatabase;
+    const writeFile = options?.writeRecords ?? writeJsonFileAtomic;
     super({
       filePath,
       logger,
       schema: PersistedWorkspaceRecordSchema,
       getId: (record) => record.workspaceId,
       component: "workspaces",
-      writeRecords: options?.writeRecords,
+      writeRecords: recordDatabase
+        ? async (target, records, writeOptions) => {
+            await writeFile(target, records, writeOptions);
+            recordDatabase.writeWorkspaces(await fileSignature(target), records);
+          }
+        : options?.writeRecords,
     });
+    this.recordDatabase = recordDatabase;
     this.legacyFilePath = options?.legacyFilePath ?? null;
   }
 
@@ -1215,14 +1244,28 @@ export class FileBackedWorkspaceRegistry
     });
   }
 
-  protected override readStoredRecords(): Promise<StoredRecords<PersistedWorkspaceRecord>> {
-    return loadWorkspaceRecords({
+  protected override async readStoredRecords(): Promise<StoredRecords<PersistedWorkspaceRecord>> {
+    // Before the read, so a file changed in between is read again next time.
+    const signature = this.recordDatabase ? await fileSignature(this.filePath) : null;
+    const copy = signature ? this.recordDatabase?.readWorkspaces(signature) : null;
+    const parsed = copy
+      ? z.array(PersistedWorkspaceRecordSchema).safeParse(copy)
+      : { success: false as const };
+    if (parsed.success) {
+      return { records: parsed.data, skipped: [], invalid: null, unparsed: false };
+    }
+    const stored = await loadWorkspaceRecords({
       filePath: this.filePath,
       legacyFilePath: this.legacyFilePath,
       schema: PersistedWorkspaceRecordSchema,
       writeRecords: this.writeRecords,
       logger: this.logger,
     });
+    // A damaged file is always read itself, so it is handled as it was.
+    if (signature && !stored.unparsed && stored.skipped.length === 0) {
+      this.recordDatabase?.writeWorkspaces(signature, stored.records);
+    }
+    return stored;
   }
 
   subscribeToMutations(

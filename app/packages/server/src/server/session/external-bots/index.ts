@@ -18,11 +18,16 @@ export function createExternalBotsSessionHandler(options: {
   emit(message: SessionOutboundMessage): void;
   active(): boolean;
   captureManagement(): ChannelManagementAdmission;
+  /** Putting the Connector on the internet also needs the network permission. */
+  canManageTunnels(): boolean;
+  /** Only this computer's own connection may turn a built-in tunnel on (ADR-0033). */
+  isLocalConnection(): boolean;
 }) {
   const current = (): ExternalConnectorService => {
     if (!options.service) throw new ExternalConnectorError("EXTERNAL_BOTS_UNAVAILABLE");
     return options.service;
   };
+  const canPublish = () => options.isLocalConnection() && options.canManageTunnels();
   const emit = (message: SessionOutboundMessage, admission: ChannelManagementAdmission) => {
     if (!options.active()) return;
     try {
@@ -44,15 +49,28 @@ export function createExternalBotsSessionHandler(options: {
         const request = message.request;
         switch (request.action) {
           case "status":
-            result = await service.status();
+            result = {
+              ...(await service.status()),
+              ...(options.isLocalConnection() ? {} : { tunnelLocalOnly: true as const }),
+            };
             break;
           case "configure":
-            result = await service.configure({
-              enabled: request.enabled,
-              ...(request.publicBaseUrl !== undefined
-                ? { publicBaseUrl: request.publicBaseUrl }
-                : {}),
-            });
+            if (request.tunnelProviderId && !canPublish()) {
+              error = "EXTERNAL_BOTS_DENIED";
+              break;
+            }
+            result = await service.configure(
+              {
+                enabled: request.enabled,
+                ...(request.publicBaseUrl !== undefined
+                  ? { publicBaseUrl: request.publicBaseUrl }
+                  : {}),
+                ...(request.tunnelProviderId !== undefined
+                  ? { tunnelProviderId: request.tunnelProviderId }
+                  : {}),
+              },
+              { canManageTunnels: canPublish() },
+            );
             break;
           case "list_bots":
             result = await service.listBots();

@@ -33,6 +33,7 @@ export const SEAM_CLIENT_METHODS = [
   "scheduleResume",
   "scheduleDelete",
   "scheduleRunOnce",
+  "scheduleResendNotice",
   "cancelAgent",
   "sendAgentMessage",
   "respondToPermission",

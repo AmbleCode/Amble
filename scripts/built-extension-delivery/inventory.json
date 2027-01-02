@@ -97,7 +97,7 @@
     {
       "id": "research-marimo",
       "directory": "app/plugin-examples/research-marimo",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
@@ -134,16 +134,16 @@
       },
       "expectedLicense": "Apache-2.0",
       "publishedFrom": {
-        "tag": "research-marimo-v0.1.6",
-        "sha256": "fb02ba430f5aae4fa8c5043e2a112e5417c78c6e02089707a00d26d52bcacec4",
-        "bytes": 664575,
-        "commit": "0b8570d3e013bc8e3d1e47880cd2cfa55e0603d8"
+        "tag": "research-marimo-v0.1.7",
+        "sha256": "503447c07afe53e50984ebfb48a5629d6b10bdbd0bd3fe9fa8a6d50999d2c7ae",
+        "bytes": 667466,
+        "commit": "5a330de32497998ce1f333b86f2d172011b69e0e"
       }
     },
     {
       "id": "video-editor",
       "directory": "app/extensions/video-editor",
-      "version": "0.2.3",
+      "version": "0.2.6",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
@@ -173,10 +173,10 @@
         }
       ],
       "publishedFrom": {
-        "tag": "video-editor-v0.2.3",
-        "sha256": "e374de8689e9a09949a51cc6fbb48a31802b9acb6e95c72ad1cf3e15929c65eb",
-        "bytes": 101547010,
-        "commit": "3dd9988f33a43c0e212ce231df7a5ac9a0875404"
+        "tag": "video-editor-v0.2.6",
+        "sha256": "2b4897b3ccf060890db4bf4f0a9cd6ad5a5473b568d039791707e51117f3e4bb",
+        "bytes": 104549130,
+        "commit": "71d0389a4e4c8dcd40208a31a67a24656bb8a140"
       }
     },
     {
@@ -241,7 +241,7 @@
     {
       "id": "amble-design",
       "directory": "app/extensions/amble-design",
-      "version": "0.2.4",
+      "version": "0.2.6",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
@@ -254,10 +254,10 @@
       "blockers": [],
       "expectedLicense": "Apache-2.0",
       "publishedFrom": {
-        "tag": "amble-design-v0.2.4",
-        "sha256": "623d3fe497678f0edeed468459202c2f111d9e3f13068a3ceab72611a9d51c3b",
-        "bytes": 23327200,
-        "commit": "0c7ae7eab0009fb837488953a61537ca8edbcd99"
+        "tag": "amble-design-v0.2.6",
+        "sha256": "0e64c5d92c521a81c70c5892595983a65d77a77e45c06c3ce6898ac88f8c9531",
+        "bytes": 23356288,
+        "commit": "39aa9fdc6551837fea955cc9b0c573551d9f43e1"
       }
     },
     {
@@ -378,7 +378,7 @@
     {
       "id": "craft-anything",
       "directory": "app/extensions/craft-anything",
-      "version": "0.2.11",
+      "version": "0.2.12",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
@@ -412,16 +412,14 @@
       "blockers": [],
       "expectedLicense": "Apache-2.0",
       "publishedFrom": {
-        "tag": "craft-anything-v0.2.11",
-        "sha256": "e0ce9d32760a8677c5b509bd389fab0ac9a14d119168a4f369fe08dde3bbca6d",
-        "bytes": 126171,
-        "commit": "23daa82cbdc0b3e25e7e72b6500748cce0d8b99b"
+        "tag": "craft-anything-v0.2.12",
+        "sha256": "ffbc14b6574d30baac05fbac0416c91ea671ca830b5835ba370b4590e4856628",
+        "bytes": 128694,
+        "commit": "d636530239debe7aeeaab4d45b52bbabbaf9ff95"
       }
     }
   ],
-  "shippedWithApp": [
-    "app/extensions/genui"
-  ],
+  "shippedWithApp": [],
   "authorRecipes": [
     "app/plugin-examples/agent-chat",
     "app/plugin-examples/agent-configuration",
@@ -430,6 +428,7 @@
     "app/plugin-examples/catppuccin",
     "app/plugin-examples/chat-footer-items",
     "app/plugin-examples/chords-quick-actions",
+    "app/plugin-examples/code-block-renderers",
     "app/plugin-examples/composer-controls",
     "app/plugin-examples/deepseek-harness",
     "app/plugin-examples/diff-watch",
@@ -439,6 +438,7 @@
     "app/plugin-examples/lifecycle-logger",
     "app/plugin-examples/linear",
     "app/plugin-examples/local-plugin",
+    "app/plugin-examples/markdown-matcher",
     "app/plugin-examples/markdown-panel",
     "app/plugin-examples/media-stream",
     "app/plugin-examples/modal-ui",
@@ -499,7 +499,7 @@
     },
     {
       "directory": "app/extensions/git-history",
-      "reason": "Retired 2026-12-21: the Git history tab is built into Amble (Settings > Appearance > Sidebar and tabs, commit fc3cecc42). Source retained; no longer catalogued or packaged."
+      "reason": "Retired 2026-12-21. Its branch graph and commit checkout are in the GitHub panel's History (0.2.10). Source retained; no longer catalogued or packaged."
     }
   ],
   "externalOwners": [

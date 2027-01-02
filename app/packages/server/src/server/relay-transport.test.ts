@@ -498,4 +498,36 @@ describe("relay-transport control lifecycle", () => {
     expect(serializedLogs).not.toContain("srv_secret_slot");
     expect(serializedLogs).not.toContain('"url"');
   });
+
+  test("reports connecting, connected, reconnecting, and why a relay cannot be reached", () => {
+    vi.useFakeTimers();
+    const controller = startRelayTransport({
+      logger: createMockLogger() as unknown as pino.Logger,
+      attachSocket: async () => {},
+      relayEndpoint: "relay.example.test:443",
+      relayUseTls: true,
+      serverId: "srv_test",
+      createWebSocket: relay.createWebSocket,
+    });
+    controllers.push(controller);
+    expect(controller.status()).toEqual({ state: "connecting", lastError: null });
+
+    const first = relay.sockets[0];
+    first.open();
+    first.message(JSON.stringify({ type: "sync", connectionIds: [] }));
+    expect(controller.status()).toEqual({ state: "connected", lastError: null });
+
+    first.close(1012, "Restarting");
+    expect(controller.status()).toEqual({
+      state: "reconnecting",
+      lastError: "Relay closed the connection: Restarting (1012)",
+    });
+
+    vi.advanceTimersByTime(1_000);
+    relay.sockets[1].close(1006, "");
+    expect(controller.status()).toEqual({
+      state: "error",
+      lastError: "Relay closed the connection (1006)",
+    });
+  });
 });

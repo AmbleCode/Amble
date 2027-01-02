@@ -10,7 +10,11 @@ import {
   expectRemovedPlugin,
 } from "../support/helpers/plugin-reconnect";
 import { verifyPluginTranslations } from "../support/helpers/plugin-translations";
-import { approveClientPluginsInUi } from "../support/helpers/plugin-execution-approval";
+import {
+  allowPluginExecution,
+  approveClientPluginsInUi,
+  expectChangedPluginCodePrompt,
+} from "../support/helpers/plugin-execution-approval";
 import { copyPluginExample, pluginRequirements } from "../support/helpers/plugin-fixture";
 import { expectProviderIcon, readIconPaths } from "../support/helpers/plugin-provider-icons";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -310,6 +314,9 @@ test("retains plugin state offline and reconciles settings, changed code and rem
       await probe.changeCode();
       await expectRetainedDraft(page, "Offline draft", 2);
       await probe.reconnect();
+      await expectChangedPluginCodePrompt(page, { pluginId: probe.pluginId });
+      await expect(page.getByText("Plugin version two", { exact: true })).toHaveCount(0);
+      await allowPluginExecution(page);
       await expectChangedPlugin(page);
       await editRetainedDraft(page, "New code draft", 0);
     });

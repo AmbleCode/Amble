@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { afterEach, beforeAll, describe, expect, expectTypeOf, test, vi } from "vitest";
 import { z } from "zod";
@@ -7,6 +8,7 @@ import {
   DaemonClient,
   DaemonConnectionError,
   DaemonHelloRejectedError,
+  DictationStreamError,
   ProjectRemoveBlockedError,
   getDaemonAuthFailureReason,
   getDaemonHelloRejection,
@@ -1354,6 +1356,7 @@ test("advertises client capabilities in hello", async () => {
     clientType: "cli",
     protocolVersion: 1,
     capabilities: {
+      amble_wire_names_v1: true,
       bots_wire_names_v1: true,
       usage_not_fetched_v1: true,
       // COMPAT(botsWireNames): a 0.2.3 host only recognizes the former ids, so both are advertised.
@@ -1367,6 +1370,7 @@ test("advertises client capabilities in hello", async () => {
       song_source_rules_v1: true,
       song_teach_drafts_v1: true,
       song_teach_recorder_v1: true,
+      bot_reset_v1: true,
       bot_source_rules_v1: true,
       bot_host_browser_v1: true,
       bot_teach_recorder_v1: true,
@@ -1376,6 +1380,7 @@ test("advertises client capabilities in hello", async () => {
       bot_connections_v2: true,
       bot_handoff_note_v1: true,
       bot_call_rules_v1: true,
+      bot_extras_sync_v1: true,
       bot_approval_answers_v1: true,
       bot_space_grant_hold_v1: true,
       artifact_dashboards_v1: true,
@@ -1388,6 +1393,7 @@ test("advertises client capabilities in hello", async () => {
       bot_live_browser_generation_v1: true,
       bot_run_target_v1: true,
       channel_agent_webhook_channels_v1: true,
+      channel_agent_imessage_v1: true,
       chat_bot_target_v1: true,
       amble_provider_ids_v1: true,
       permissions_manage_v1: true,
@@ -1875,6 +1881,7 @@ test("registers a push token with or without notification preferences", async ()
 
   const preferences = {
     enabled: true,
+    hidePreviews: false,
     events: {
       agentPermission: true,
       agentError: true,
@@ -2612,6 +2619,14 @@ test("gets a structured plugin log snapshot", async () => {
 });
 
 describe("plugin catalog", () => {
+  const sha256 = async (contents: string) => createHash("sha256").update(contents).digest("hex");
+  const bundleOf = async (id: string, clientBundle: string) => ({
+    id,
+    clientBundle,
+    clientBundleHash: await sha256(clientBundle),
+  });
+  const reference = ({ id, clientBundleHash }: PluginClientBundle) => ({ id, clientBundleHash });
+
   async function connectedClient(createStore?: (serverId: string) => PluginClientBundleStore) {
     const mock = createMockTransport();
     const client = new DaemonClient({
@@ -2648,30 +2663,18 @@ describe("plugin catalog", () => {
 
   test("reuses retained client bundles the daemon leaves out", async () => {
     const harness = await connectedClient();
-    const first = await fetchCatalog(harness, () => [
-      { id: "kept", clientBundle: "kept bundle", clientBundleHash: "hash-kept" },
-      { id: "changed", clientBundle: "old bundle", clientBundleHash: "hash-old" },
-    ]);
+    const kept = await bundleOf("kept", "kept bundle");
+    const old = await bundleOf("changed", "old bundle");
+    const changed = await bundleOf("changed", "new bundle");
+    const first = await fetchCatalog(harness, () => [kept, old]);
     expect(first.request).not.toHaveProperty("cachedClientBundles");
 
-    const second = await fetchCatalog(harness, () => [
-      { id: "kept", clientBundleHash: "hash-kept" },
-      { id: "changed", clientBundle: "new bundle", clientBundleHash: "hash-new" },
-    ]);
+    const second = await fetchCatalog(harness, () => [reference(kept), changed]);
 
-    expect(second.request.cachedClientBundles).toEqual([
-      { id: "kept", clientBundleHash: "hash-kept" },
-      { id: "changed", clientBundleHash: "hash-old" },
-    ]);
-    expect(second.plugins).toEqual([
-      { id: "kept", clientBundle: "kept bundle", clientBundleHash: "hash-kept" },
-      { id: "changed", clientBundle: "new bundle", clientBundleHash: "hash-new" },
-    ]);
+    expect(second.request.cachedClientBundles).toEqual([reference(kept), reference(old)]);
+    expect(second.plugins).toEqual([kept, changed]);
     const third = await fetchCatalog(harness, () => []);
-    expect(third.request.cachedClientBundles).toEqual([
-      { id: "kept", clientBundleHash: "hash-kept" },
-      { id: "changed", clientBundleHash: "hash-new" },
-    ]);
+    expect(third.request.cachedClientBundles).toEqual([reference(kept), reference(changed)]);
     const fourth = await fetchCatalog(harness, () => []);
     expect(fourth.request).not.toHaveProperty("cachedClientBundles");
   });
@@ -2684,13 +2687,14 @@ describe("plugin catalog", () => {
     const second = await fetchCatalog(harness, legacyCatalog);
 
     expect(second.request).not.toHaveProperty("cachedClientBundles");
-    expect(second.plugins).toEqual([{ id: "legacy", clientBundle: "legacy bundle" }]);
+    expect(second.plugins).toEqual([await bundleOf("legacy", "legacy bundle")]);
   });
 
   test("a fresh client advertises persisted bundles on its first fetch and expands omitted code", async () => {
     let persisted: PluginClientBundle[] = [];
     let loads = 0;
     const store: PluginClientBundleStore = {
+      sha256,
       async load() {
         loads++;
         return persisted;
@@ -2704,14 +2708,12 @@ describe("plugin catalog", () => {
       createdFor.push(serverId);
       return store;
     };
-    const bundle = { id: "kept", clientBundleHash: "hash-kept", clientBundle: "stored code" };
+    const bundle = await bundleOf("kept", "stored code");
     const warm = await connectedClient(createStore);
     await fetchCatalog(warm, () => [bundle]);
     const cold = await connectedClient(createStore);
-    const first = await fetchCatalog(cold, () => [{ id: "kept", clientBundleHash: "hash-kept" }]);
-    expect(first.request.cachedClientBundles).toEqual([
-      { id: "kept", clientBundleHash: "hash-kept" },
-    ]);
+    const first = await fetchCatalog(cold, () => [reference(bundle)]);
+    expect(first.request.cachedClientBundles).toEqual([reference(bundle)]);
     expect(first.plugins).toEqual([bundle]);
     expect(loads).toBe(2);
     await fetchCatalog(cold, () => []);
@@ -2727,13 +2729,14 @@ describe("plugin catalog", () => {
     "a %s persistent cache requests full bundles",
     async (state) => {
       const store: PluginClientBundleStore = {
+        sha256,
         async load() {
           if (state === "unreadable") throw new Error("Storage unavailable");
           return [];
         },
         async replace() {},
       };
-      const bundle = { id: "full", clientBundleHash: "hash-full", clientBundle: "full code" };
+      const bundle = await bundleOf("full", "full code");
       const result = await fetchCatalog(await connectedClient(() => store), () => [bundle]);
       expect(result.request).not.toHaveProperty("cachedClientBundles");
       expect(result.plugins).toEqual([bundle]);
@@ -2742,6 +2745,7 @@ describe("plugin catalog", () => {
 
   test("failed cache writes never fail plugin loading", async () => {
     const store: PluginClientBundleStore = {
+      sha256,
       async load() {
         return [];
       },
@@ -2749,7 +2753,7 @@ describe("plugin catalog", () => {
         throw new Error("Disk full");
       },
     };
-    const bundle = { id: "full", clientBundleHash: "hash-full", clientBundle: "full code" };
+    const bundle = await bundleOf("full", "full code");
     expect(
       (await fetchCatalog(await connectedClient(() => store), () => [bundle])).plugins,
     ).toEqual([bundle]);
@@ -2764,6 +2768,7 @@ describe("plugin catalog", () => {
         finishWrite = resolve;
       });
       const store: PluginClientBundleStore = {
+        sha256,
         async load() {
           return [];
         },
@@ -2776,8 +2781,8 @@ describe("plugin catalog", () => {
         },
       };
       const harness = await connectedClient(() => store);
-      const first = { id: "plugin", clientBundle: "old", clientBundleHash: "hash-old" };
-      const changed = { id: "plugin", clientBundle: "new", clientBundleHash: "hash-new" };
+      const first = await bundleOf("plugin", "old");
+      const changed = await bundleOf("plugin", "new");
       try {
         expect((await fetchCatalog(harness, () => [first])).plugins).toEqual([first]);
         await vi.waitFor(() => expect(writes).toEqual([[first]]));
@@ -4172,20 +4177,57 @@ test("readFile rejects a binary transfer that exceeds the announced size", async
   const { mock, client } = await connectFileClient("clsk_file_long");
 
   const responsePromise = client.readFile("/tmp/project", "long.bin", "req-long");
-  const settled = responsePromise.then(
-    () => null,
-    (error: unknown) => error,
-  );
-  sendBinaryFile(mock, "req-long", 4, ["hello!"]);
+  sendBinaryFile(mock, "req-long", 4, ["hel", "lo!"]);
 
+  // Rejected as soon as the chunk pushes received bytes past the announced size,
+  // before any FileEnd arrives; the late FileEnd is then ignored.
+  await expect(responsePromise).rejects.toThrow(
+    "File transfer exceeds announced size: expected 4 bytes, received 6.",
+  );
   expect(() =>
     mock.triggerMessage(
       encodeFileTransferFrame({ opcode: FileTransferOpcode.FileEnd, requestId: "req-long" }),
     ),
   ).not.toThrow();
-  expect(await settled).toMatchObject({
-    message: "File transfer incomplete: expected 4 bytes, received 6.",
-  });
+});
+
+test("readFile treats a zero byte limit as omitted", async () => {
+  const { mock, client } = await connectFileClient("clsk_zero_limit");
+  const read = client.readFile("/tmp/project", "file", "zero", 0);
+  sendBinaryFile(mock, "zero", 2, ["ok"]);
+  mock.triggerMessage(
+    encodeFileTransferFrame({ opcode: FileTransferOpcode.FileEnd, requestId: "zero" }),
+  );
+  expect((await read).size).toBe(2);
+});
+
+test("readFile accepts empty chunks between data chunks", async () => {
+  const { mock, client } = await connectFileClient("clsk_empty");
+  const read = client.readFile("/tmp/project", "file", "empty");
+  sendBinaryFile(mock, "empty", 2, ["", "o", "", "k", ""]);
+  mock.triggerMessage(
+    encodeFileTransferFrame({ opcode: FileTransferOpcode.FileEnd, requestId: "empty" }),
+  );
+  expect(new TextDecoder().decode((await read).bytes)).toBe("ok");
+});
+
+test("readFile rejects a 1 MiB chunk against a 10-byte announced size without waiting for FileEnd", async () => {
+  const { mock, client } = await connectFileClient("clsk_file_oversize_chunk");
+
+  const responsePromise = client.readFile("/tmp/project", "oversize.bin", "req-oversize");
+  sendBinaryFile(mock, "req-oversize", 10, ["x".repeat(1024 * 1024)]);
+
+  await expect(responsePromise).rejects.toThrow(
+    "File transfer exceeds announced size: expected 10 bytes, received 1048576.",
+  );
+  expect(() =>
+    mock.triggerMessage(
+      encodeFileTransferFrame({
+        opcode: FileTransferOpcode.FileEnd,
+        requestId: "req-oversize",
+      }),
+    ),
+  ).not.toThrow();
 });
 
 test("uploadFile sends metadata request and file bytes as binary chunks", async () => {
@@ -4302,6 +4344,26 @@ test("uploadFile sends metadata request and file bytes as binary chunks", async 
     error: null,
   });
 });
+
+test.each([0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY])(
+  "uploadFile rejects invalid chunkSize %s without sending any frame",
+  async (chunkSize) => {
+    const { mock, client } = await connectFileClient("clsk_upload_bad_chunk_size");
+
+    await expect(
+      client.uploadFile({
+        fileName: "notes.txt",
+        mimeType: "text/plain",
+        bytes: new TextEncoder().encode("hello world"),
+        modifiedAt: "2026-05-02T00:00:00.000Z",
+        requestId: "req-upload-bad-chunk",
+        chunkSize,
+      }),
+    ).rejects.toThrow("Invalid chunkSize: expected a positive integer.");
+
+    expect(mock.sent).toEqual([]);
+  },
+);
 
 test("normalizes workspace_setup_progress into a workspace-scoped daemon event", async () => {
   const logger = createMockLogger();
@@ -7106,6 +7168,22 @@ test("imports an agent by provider handle id", async () => {
   });
 });
 
+async function connectTestClient(clientId: string) {
+  const mock = createMockTransport();
+  const client = new DaemonClient({
+    url: "ws://test",
+    clientId,
+    logger: createMockLogger(),
+    reconnect: { enabled: false },
+    transportFactory: () => mock.transport,
+  });
+  clients.push(client);
+  const connectPromise = client.connect();
+  mock.triggerOpen();
+  await connectPromise;
+  return { mock, client };
+}
+
 test("uses server-provided dictation finish timeout budget", async () => {
   useHeartbeatClock();
   const logger = createMockLogger();
@@ -7143,12 +7221,325 @@ test("uses server-provided dictation finish timeout budget", async () => {
 
   await vi.advanceTimersByTimeAsync(5_101);
   const error = await finishError;
-  expect(error).toBeInstanceOf(Error);
-  if (error instanceof Error) {
+  expect(error).toBeInstanceOf(DictationStreamError);
+  if (error instanceof DictationStreamError) {
+    expect(error.retryable).toBe(true);
     expect(error.message).toContain("Timeout waiting for dictation finalization (5100ms)");
   }
 
   vi.useRealTimers();
+});
+
+test.each([
+  { label: "custom timeoutMs", options: { timeoutMs: 250 }, expectedMs: 250 },
+  { label: "default 30000ms timeout", options: undefined, expectedMs: 30_000 },
+])(
+  "startDictationStream enforces $label and rejects with retryable DictationStreamError",
+  async ({ options, expectedMs }) => {
+    useHeartbeatClock();
+    try {
+      const { client } = await connectTestClient("clsk_unit_test");
+
+      let settled = false;
+      const startPromise = options
+        ? client.startDictationStream("dict-timeout", "pcm", options)
+        : client.startDictationStream("dict-timeout", "pcm");
+      const startError = startPromise.then(
+        () => {
+          settled = true;
+          return null;
+        },
+        (error) => {
+          settled = true;
+          return error;
+        },
+      );
+
+      await vi.advanceTimersByTimeAsync(expectedMs - 1);
+      expect(settled).toBe(false);
+
+      await vi.advanceTimersByTimeAsync(1);
+      const error = await startError;
+      expect(error).toBeInstanceOf(DictationStreamError);
+      expect(error).toMatchObject({
+        retryable: true,
+        cause: expect.any(DaemonConnectionError),
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  },
+);
+
+test("startDictationStream preserves dictation_stream_error metadata", async () => {
+  const { mock, client } = await connectTestClient("clsk_unit_test");
+
+  const nonRetryablePromise = client.startDictationStream("dict-err-1", "pcm");
+  mock.triggerMessage(
+    wrapSessionMessage({
+      type: "dictation_stream_error",
+      payload: {
+        dictationId: "dict-err-1",
+        error: "Missing STT model",
+        retryable: false,
+        reasonCode: "model_missing",
+        missingModelIds: ["sherpa-en"],
+      },
+    }),
+  );
+
+  const nonRetryable = await nonRetryablePromise.then(
+    () => null,
+    (error) => error,
+  );
+  expect(nonRetryable).toBeInstanceOf(DictationStreamError);
+  expect(nonRetryable).toMatchObject({
+    name: "DictationStreamError",
+    message: "Missing STT model",
+    retryable: false,
+    reasonCode: "model_missing",
+    missingModelIds: ["sherpa-en"],
+  });
+
+  const retryablePromise = client.startDictationStream("dict-err-2", "pcm");
+  mock.triggerMessage(
+    wrapSessionMessage({
+      type: "dictation_stream_error",
+      payload: {
+        dictationId: "dict-err-2",
+        error: "STT warming up",
+        retryable: true,
+      },
+    }),
+  );
+
+  const retryable = await retryablePromise.then(
+    () => null,
+    (error) => error,
+  );
+  expect(retryable).toBeInstanceOf(DictationStreamError);
+  expect(retryable).toMatchObject({
+    message: "STT warming up",
+    retryable: true,
+  });
+  expect((retryable as DictationStreamError).reasonCode).toBeUndefined();
+  expect((retryable as DictationStreamError).missingModelIds).toBeUndefined();
+});
+
+test("startDictationStream rejects with retryable DictationStreamError on disconnect", async () => {
+  const offlineMock = createMockTransport();
+  const offlineClient = new DaemonClient({
+    url: "ws://test",
+    clientId: "clsk_unit_test_offline",
+    logger: createMockLogger(),
+    reconnect: { enabled: false },
+    transportFactory: () => offlineMock.transport,
+  });
+  clients.push(offlineClient);
+
+  const alreadyOfflineError = await offlineClient.startDictationStream("dict-offline", "pcm").then(
+    () => null,
+    (error) => error,
+  );
+  expect(alreadyOfflineError).toBeInstanceOf(DictationStreamError);
+  expect(alreadyOfflineError).toMatchObject({ retryable: true });
+
+  const { mock, client } = await connectTestClient("clsk_unit_test");
+  const startPromise = client.startDictationStream("dict-drop", "pcm");
+  mock.triggerClose({ code: 1006, reason: "network lost" });
+
+  const dropError = await startPromise.then(
+    () => null,
+    (error) => error,
+  );
+  expect(dropError).toBeInstanceOf(DictationStreamError);
+  expect(dropError).toMatchObject({
+    retryable: true,
+    cause: expect.any(DaemonConnectionError),
+  });
+});
+
+test("sendDictationStreamChunk surfaces async send rejections and sync disconnects", async () => {
+  const mock = createMockTransport();
+  const baseSend = mock.transport.send;
+  let rejectNext = false;
+  mock.transport.send = (frame) => {
+    if (rejectNext) {
+      rejectNext = false;
+      return Promise.reject(new Error("chunk write failed"));
+    }
+    return baseSend(frame);
+  };
+
+  const client = new DaemonClient({
+    url: "ws://test",
+    clientId: "clsk_unit_test",
+    logger: createMockLogger(),
+    reconnect: { enabled: false },
+    transportFactory: () => mock.transport,
+  });
+  clients.push(client);
+
+  // Sync throw preserves existing DictationStreamSender try/catch handling until T3.
+  expect(() => client.sendDictationStreamChunk("dict-chunk", 0, "AQID", "pcm")).toThrow(
+    DaemonConnectionError,
+  );
+
+  const connectPromise = client.connect();
+  mock.triggerOpen();
+  await connectPromise;
+
+  rejectNext = true;
+  const chunkPromise = client.sendDictationStreamChunk("dict-chunk", 0, "AQID", "pcm");
+  expect(chunkPromise).toBeInstanceOf(Promise);
+  await expect(chunkPromise).rejects.toThrow("chunk write failed");
+});
+
+test("finishDictationStream preserves dictation_stream_error metadata before and after accept", async () => {
+  const { mock, client } = await connectTestClient("clsk_unit_test");
+
+  const beforeAcceptPromise = client.finishDictationStream("dict-fin-1", 0);
+  mock.triggerMessage(
+    wrapSessionMessage({
+      type: "dictation_stream_error",
+      payload: {
+        dictationId: "dict-fin-1",
+        error: "Missing STT model",
+        retryable: false,
+        reasonCode: "model_missing",
+        missingModelIds: ["sherpa-en"],
+      },
+    }),
+  );
+
+  const beforeAccept = await beforeAcceptPromise.then(
+    () => null,
+    (error) => error,
+  );
+  expect(beforeAccept).toBeInstanceOf(DictationStreamError);
+  expect(beforeAccept).toMatchObject({
+    message: "Missing STT model",
+    retryable: false,
+    reasonCode: "model_missing",
+    missingModelIds: ["sherpa-en"],
+  });
+
+  const afterAcceptPromise = client.finishDictationStream("dict-fin-2", 1);
+  mock.triggerMessage(
+    wrapSessionMessage({
+      type: "dictation_stream_finish_accepted",
+      payload: {
+        dictationId: "dict-fin-2",
+        timeoutMs: 1000,
+      },
+    }),
+  );
+  mock.triggerMessage(
+    wrapSessionMessage({
+      type: "dictation_stream_error",
+      payload: {
+        dictationId: "dict-fin-2",
+        error: "Temporary decoder error",
+        retryable: true,
+        reasonCode: "decoder_busy",
+      },
+    }),
+  );
+
+  const afterAccept = await afterAcceptPromise.then(
+    () => null,
+    (error) => error,
+  );
+  expect(afterAccept).toBeInstanceOf(DictationStreamError);
+  expect(afterAccept).toMatchObject({
+    message: "Temporary decoder error",
+    retryable: true,
+    reasonCode: "decoder_busy",
+  });
+  expect((afterAccept as DictationStreamError).missingModelIds).toBeUndefined();
+});
+
+test("finishDictationStream falls back to final wait after finish acceptance times out", async () => {
+  useHeartbeatClock();
+  try {
+    const { mock, client } = await connectTestClient("clsk_unit_test");
+
+    const finishPromise = client.finishDictationStream("dict-fin-fallback", 1);
+    await vi.advanceTimersByTimeAsync(60_000);
+
+    mock.triggerMessage(
+      wrapSessionMessage({
+        type: "dictation_stream_final",
+        payload: {
+          dictationId: "dict-fin-fallback",
+          text: "late hello",
+        },
+      }),
+    );
+
+    await expect(finishPromise).resolves.toEqual({
+      dictationId: "dict-fin-fallback",
+      text: "late hello",
+    });
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("finishDictationStream rejects with retryable DictationStreamError on disconnect", async () => {
+  const offlineMock = createMockTransport();
+  const offlineClient = new DaemonClient({
+    url: "ws://test",
+    clientId: "clsk_unit_test_offline",
+    logger: createMockLogger(),
+    reconnect: { enabled: false },
+    transportFactory: () => offlineMock.transport,
+  });
+  clients.push(offlineClient);
+
+  const offlineError = await offlineClient.finishDictationStream("dict-fin-offline", 0).then(
+    () => null,
+    (error) => error,
+  );
+  expect(offlineError).toBeInstanceOf(DictationStreamError);
+  expect(offlineError).toMatchObject({ retryable: true });
+
+  const { mock, client } = await connectTestClient("clsk_unit_test");
+  const beforeAcceptPromise = client.finishDictationStream("dict-fin-drop-1", 0);
+  mock.triggerClose({ code: 1006, reason: "network lost" });
+
+  const beforeAcceptError = await beforeAcceptPromise.then(
+    () => null,
+    (error) => error,
+  );
+  expect(beforeAcceptError).toBeInstanceOf(DictationStreamError);
+  expect(beforeAcceptError).toMatchObject({
+    retryable: true,
+    cause: expect.any(DaemonConnectionError),
+  });
+
+  const { mock: reconnectMock, client: client2 } = await connectTestClient("clsk_unit_test_2");
+  const afterAcceptPromise = client2.finishDictationStream("dict-fin-drop-2", 0);
+  reconnectMock.triggerMessage(
+    wrapSessionMessage({
+      type: "dictation_stream_finish_accepted",
+      payload: {
+        dictationId: "dict-fin-drop-2",
+        timeoutMs: 1000,
+      },
+    }),
+  );
+  reconnectMock.triggerClose({ code: 1006, reason: "network lost" });
+
+  const afterAcceptError = await afterAcceptPromise.then(
+    () => null,
+    (error) => error,
+  );
+  expect(afterAcceptError).toBeInstanceOf(DictationStreamError);
+  expect(afterAcceptError).toMatchObject({
+    retryable: true,
+    cause: expect.any(DaemonConnectionError),
+  });
 });
 
 test("resolves dictation finish when final arrives after finish accepted", async () => {
@@ -7194,6 +7585,155 @@ test("resolves dictation finish when final arrives after finish accepted", async
     dictationId: "dict-2",
     text: "hello",
   });
+});
+
+test("finishDictationStream resets inactivity timeout on ack and partial for matching dictationId", async () => {
+  useHeartbeatClock();
+  try {
+    const { mock, client } = await connectTestClient("clsk_unit_test");
+
+    const finishPromise = client.finishDictationStream("dict-progress", 10);
+    mock.triggerMessage(
+      wrapSessionMessage({
+        type: "dictation_stream_finish_accepted",
+        payload: {
+          dictationId: "dict-progress",
+          timeoutMs: 1_000, // 1000 + 5000 grace = 6000ms inactivity window
+        },
+      }),
+    );
+
+    // Advance 5_000ms (< 6_000ms) and send ack for matching dictationId -> resets window
+    await vi.advanceTimersByTimeAsync(5_000);
+    mock.triggerMessage(
+      wrapSessionMessage({
+        type: "dictation_stream_ack",
+        payload: { dictationId: "dict-progress", ackSeq: 5 },
+      }),
+    );
+
+    // Advance another 5_000ms (10s total > 6s initial window) and send partial -> resets window
+    await vi.advanceTimersByTimeAsync(5_000);
+    mock.triggerMessage(
+      wrapSessionMessage({
+        type: "dictation_stream_partial",
+        payload: { dictationId: "dict-progress", text: "first segment" },
+      }),
+    );
+
+    // Advance another 5_000ms (15s total > 6s) and deliver final transcript
+    await vi.advanceTimersByTimeAsync(5_000);
+    mock.triggerMessage(
+      wrapSessionMessage({
+        type: "dictation_stream_final",
+        payload: { dictationId: "dict-progress", text: "first segment second segment" },
+      }),
+    );
+
+    await expect(finishPromise).resolves.toEqual({
+      dictationId: "dict-progress",
+      text: "first segment second segment",
+    });
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("finishDictationStream ignores progress for other dictationIds and enforces hard ceiling", async () => {
+  useHeartbeatClock();
+  try {
+    const mock = createMockTransport();
+    const client = new DaemonClient({
+      url: "ws://test",
+      clientId: "clsk_unit_test_ceiling",
+      logger: createMockLogger(),
+      reconnect: { enabled: false },
+      livenessHeartbeat: false,
+      transportFactory: () => mock.transport,
+    });
+    clients.push(client);
+    const connectPromise = client.connect();
+    mock.triggerOpen();
+    await connectPromise;
+
+    // 1. Progress for a different dictationId must not extend our inactivity timeout
+    const finishOther = client.finishDictationStream("dict-a", 1);
+    const finishOtherErr = finishOther.then(
+      () => null,
+      (error) => error,
+    );
+    mock.triggerMessage(
+      wrapSessionMessage({
+        type: "dictation_stream_finish_accepted",
+        payload: { dictationId: "dict-a", timeoutMs: 100 }, // 5_100ms inactivity window
+      }),
+    );
+
+    await vi.advanceTimersByTimeAsync(3_000);
+    mock.triggerMessage(
+      wrapSessionMessage({
+        type: "dictation_stream_partial",
+        payload: { dictationId: "dict-other", text: "unrelated" },
+      }),
+    );
+    mock.triggerMessage(
+      wrapSessionMessage({
+        type: "dictation_stream_ack",
+        payload: { dictationId: "dict-other", ackSeq: 1 },
+      }),
+    );
+
+    await vi.advanceTimersByTimeAsync(2_101);
+    const otherErr = await finishOtherErr;
+    expect(otherErr).toBeInstanceOf(DictationStreamError);
+    expect(otherErr).toMatchObject({
+      retryable: true,
+      message: "Timeout waiting for dictation finalization (5100ms)",
+    });
+
+    // 2. Continuous progress for matching dictationId stays alive past 5 minutes and stops at 30-minute hard ceiling
+    const finishCeiling = client.finishDictationStream("dict-ceiling", 1);
+    const finishCeilingErr = finishCeiling.then(
+      () => null,
+      (error) => error,
+    );
+    mock.triggerMessage(
+      wrapSessionMessage({
+        type: "dictation_stream_finish_accepted",
+        payload: { dictationId: "dict-ceiling", timeoutMs: 60_000 }, // 65_000ms inactivity window
+      }),
+    );
+
+    let settled = false;
+    void finishCeilingErr.then(() => {
+      settled = true;
+      return undefined;
+    });
+
+    for (let minute = 1; minute <= 29; minute += 1) {
+      await vi.advanceTimersByTimeAsync(60_000);
+      mock.triggerMessage(
+        wrapSessionMessage({
+          type: "dictation_stream_partial",
+          payload: { dictationId: "dict-ceiling", text: `seg ${minute}` },
+        }),
+      );
+    }
+    await vi.advanceTimersByTimeAsync(59_999);
+    expect(settled).toBe(false);
+
+    // 30-minute hard ceiling fires at 1_800_000ms even with progress arriving every 60s
+    await vi.advanceTimersByTimeAsync(1);
+
+    const ceilingErr = await finishCeilingErr;
+    expect(ceilingErr).toBeInstanceOf(DictationStreamError);
+    expect(ceilingErr).toMatchObject({
+      retryable: true,
+      message: "Timeout waiting for dictation finalization (1800000ms)",
+    });
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 test("cancels waiters when send fails (no leaked timeouts)", async () => {
@@ -9887,15 +10427,17 @@ describe("agent sender active-turn behaviors", () => {
       activeTurnBehavior: "steer",
     });
     const request = respond(transport, {
-      deliveryStatus: "queued",
+      disposition: "steered",
       activeTurnBehavior: "steer",
-      guidance: "Steering the running turn.",
+      guidance:
+        "Steered the running turn. The agent reads your message at its next step and keeps working.",
     });
     expect(request.activeTurnBehavior).toBe("steer");
     await expect(send).resolves.toEqual({
-      deliveryStatus: "queued",
+      disposition: "steered",
       activeTurnBehavior: "steer",
-      guidance: "Steering the running turn.",
+      guidance:
+        "Steered the running turn. The agent reads your message at its next step and keeps working.",
     });
   });
 
@@ -10112,6 +10654,46 @@ test.each([false, true])(
   },
 );
 
+test("event listener TypeError propagates after later listeners and correlated waiters run", async () => {
+  const mock = createMockTransport();
+  const client = new DaemonClient({
+    url: "ws://test",
+    clientId: "listener-typeerror",
+    transportFactory: () => mock.transport,
+    reconnect: { enabled: false },
+  });
+  clients.push(client);
+  const connecting = client.connect();
+  mock.triggerOpen();
+  await connecting;
+
+  const seen: string[] = [];
+  client.subscribe(() => {
+    seen.push("first");
+    throw new TypeError("listener type failed");
+  });
+  client.subscribe((event) => {
+    seen.push(`second:${event.type}`);
+  });
+
+  const deletePromise = client.deleteAgent("agent-test");
+  const deleteFrame = JSON.parse(assertStr(mock.sent.at(-1))) as {
+    message: { requestId: string };
+  };
+
+  expect(() =>
+    mock.triggerMessage(
+      wrapSessionMessage({
+        type: "agent_deleted",
+        payload: { agentId: "agent-test", requestId: deleteFrame.message.requestId },
+      }),
+    ),
+  ).toThrow(TypeError);
+
+  expect(seen).toEqual(["first", "second:agent_deleted"]);
+  await expect(deletePromise).resolves.toBeUndefined();
+});
+
 test("malformed chunk metadata still closes the client transport", async () => {
   const mock = createMockTransport();
   const closed = vi.fn();
@@ -10323,7 +10905,7 @@ test.each([FileTransferOpcode.FileBegin, FileTransferOpcode.FileChunk, FileTrans
   },
 );
 
-test.each(["latency", "dictation start", "dictation finish"])(
+test.each(["latency", "dictation start", "dictation chunk", "dictation finish"])(
   "queued control send rejection reaches its caller (%s)",
   async (operation) => {
     const mock = createMockTransport();
@@ -10354,6 +10936,8 @@ test.each(["latency", "dictation start", "dictation finish"])(
     if (operation === "latency") result = client.measureLatency({ timeoutMs: 1000 });
     else if (operation === "dictation start")
       result = client.startDictationStream("dictation", "pcm");
+    else if (operation === "dictation chunk")
+      result = client.sendDictationStreamChunk("dictation", 0, "AQID", "pcm");
     else result = client.finishDictationStream("dictation", 0);
     const rejected = expect(result).rejects.toThrow("control capacity");
     drain();
@@ -11728,3 +12312,38 @@ test("listProviderSubagents passes includeArchived and archiveProviderSubagents 
     error: null,
   });
 });
+
+test.each(["waiting for server_info", "after losing the connection"])(
+  "feature gates report the transport, not the host, %s",
+  async (state) => {
+    const mock = createMockTransport();
+    const client = new DaemonClient({
+      url: "ws://test",
+      clientId: "clsk_feature_gates",
+      transportFactory: () => mock.transport,
+      reconnect: { enabled: false },
+    });
+    clients.push(client);
+    const connected = client.connect();
+    if (state === "waiting for server_info") {
+      void connected.catch(() => {});
+      mock.triggerOpen({ skipServerInfo: true });
+    } else {
+      mock.triggerOpen({ features: {} });
+      await connected;
+      mock.triggerClose({ code: 1006, reason: "network lost" });
+    }
+
+    for (const call of [
+      () => client.unarchiveAgent("a"),
+      () => client.getHubStatus(),
+      () => client.reloadDaemonConfig(),
+    ]) {
+      await expect(async () => call()).rejects.toMatchObject({
+        name: "DaemonConnectionError",
+        message: "Transport not connected",
+        code: "DAEMON_CONNECTION_LOST",
+      });
+    }
+  },
+);

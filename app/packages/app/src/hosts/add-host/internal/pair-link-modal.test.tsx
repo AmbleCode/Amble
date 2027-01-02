@@ -62,7 +62,10 @@ vi.mock("@/utils/test-daemon-connection", () => ({
       : null,
 }));
 vi.mock("@/constants/layout", () => ({ useIsCompactFormFactor: () => false }));
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock("react-i18next", () => ({
+  initReactI18next: { type: "3rdParty", init: () => {} },
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
 vi.mock("@/components/ui/button", () => ({
   Button: ({
     children,
@@ -396,9 +399,9 @@ it("hands a pasted shared-chat link to the join dialog and keeps the flow open",
   expect(mocks.upsert).not.toHaveBeenCalled();
 });
 
-it("still opens Settings > Shared chats for a shared-chat link when no dialog is offered", () => {
+it("still opens the Shared page for a shared-chat link when no dialog is offered", () => {
   const { onClose } = submit(WORKSPACE_SHARE_LINK_PREFIX + "v=1");
-  expect(mocks.push).toHaveBeenCalledExactlyOnceWith("/settings/shared-chats");
+  expect(mocks.push).toHaveBeenCalledExactlyOnceWith("/viewer?join=1");
   expect(onClose).toHaveBeenCalledOnce();
   expect(mocks.upsert).not.toHaveBeenCalled();
 });

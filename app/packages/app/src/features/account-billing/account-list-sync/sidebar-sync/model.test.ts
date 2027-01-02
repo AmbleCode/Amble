@@ -9,6 +9,7 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
 import { useSidebarViewStore } from "@/stores/sidebar-view-store";
 import { useSidebarCollapsedSectionsStore } from "@/stores/sidebar-collapsed-sections-store";
 import { useProjectGroups } from "@/stores/project-groups-store";
+import { useWorkspaceGroups } from "@/stores/workspace-groups-store";
 import {
   applySidebarPreferences,
   readSidebarPreferences,
@@ -33,6 +34,7 @@ beforeEach(() => {
     collapsedPrimaryNav: true,
   });
   useProjectGroups.setState({ groups: [] });
+  useWorkspaceGroups.setState({ projects: {} });
 });
 test("all supported grouping/filter/expansion preferences round-trip through existing stores", () => {
   useSidebarViewStore.setState({
@@ -103,4 +105,26 @@ test("subscription observes each existing owner and disposes all listeners", () 
   stop();
   useSidebarViewStore.getState().setGroupMode("none");
   expect(listener).toHaveBeenCalledTimes(3);
+});
+
+test("workspace groups travel between devices, including the removal of the last one", () => {
+  const listener = vi.fn();
+  const stop = subscribeSidebarPreferences(listener);
+  const groups = [{ id: "g", name: "Group", keys: ["host:workspace"] }];
+  useWorkspaceGroups.setState({ projects: { project: groups } });
+  stop();
+  expect(listener).toHaveBeenCalled();
+  expect(readSidebarPreferences()[k("workspaceGroups", "project")]).toEqual(groups);
+
+  const entry = (value: typeof groups) => ({
+    [k("workspaceGroups", "project")]: { value, clock: 1, sourceId: "remote" },
+  });
+  useWorkspaceGroups.setState({ projects: {} });
+  applySidebarPreferences(entry(groups));
+  expect(useWorkspaceGroups.getState().projects).toEqual({ project: groups });
+  // A document that says nothing about a project leaves this device's groups alone.
+  applySidebarPreferences({});
+  expect(useWorkspaceGroups.getState().projects).toEqual({ project: groups });
+  applySidebarPreferences(entry([]));
+  expect(useWorkspaceGroups.getState().projects).toEqual({ project: [] });
 });

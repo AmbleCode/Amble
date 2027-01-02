@@ -2,7 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { withXcodeProject, withInfoPlist } = require("expo/config-plugins");
 
-// Siri "Call a Bot" for the iPhone app. Added only when LYRE_BOT_CALLS=1; the CallKit layer
+// Siri "Call a Bot" and the Focus filter that holds Bot calls, for the iPhone app. Added only when LYRE_BOT_CALLS=1; the CallKit layer
 // (system call screen and Phone Recents) only when LYRE_BOT_CALLKIT=1 as well, because it
 // declares the voip and audio background modes. See docs/implementation/bot-calls-v023.md.
 
@@ -12,6 +12,8 @@ const BACKGROUND_MODES = ["voip", "audio"];
 
 const sourcesFor = (callKit) => [
   { from: "AmbleCallBotIntent.swift", name: "AmbleCallBotIntent.swift" },
+  { from: "AmbleFocusFilter.swift", name: "AmbleFocusFilter.swift" },
+  { from: "AmbleFocusWatch.m", name: "AmbleFocusWatch.m" },
   {
     from: `${callKit ? "callkit" : "plain"}/AmbleBotCallStarter.swift`,
     name: "AmbleBotCallStarter.swift",

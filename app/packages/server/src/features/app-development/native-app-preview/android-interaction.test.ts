@@ -318,3 +318,75 @@ test("refuses to read the screen of a substituted target", async () => {
     code: "ANDROID_INTERACTION_TARGET_DENIED",
   });
 });
+
+function liveRig(ready: boolean) {
+  const base = rig();
+  const live = {
+    ready: vi.fn(() => ready),
+    touch: vi.fn(async (_action: string, _x: number, _y: number) => {}),
+    paste: vi.fn(async (_text: string) => {}),
+    release: vi.fn(),
+  };
+  const adapter = createAndroidInteractionAdapter({
+    target: { serial: "emulator-5554", verifyOwnedTarget: async () => true },
+    operations: base.operations,
+    session: base.session,
+    live,
+  });
+  let sequence = 0;
+  const send = (input: unknown) => adapter.sendInput(envelope(base.session, input, sequence++));
+  const touch = (action: "down" | "move" | "up") =>
+    send({ kind: "touch", action, pointerId: 0, x: 2, y: 3 });
+  return { ...base, live, send, touch };
+}
+
+test("touch and other text go over the live connection, plain text stays on adb", async () => {
+  const f = liveRig(true);
+  await f.touch("down");
+  await f.touch("move");
+  await f.touch("up");
+  await f.send({ kind: "text", text: "héllo\r\n日本" });
+  expect(f.live.touch.mock.calls.map((call) => call[0])).toEqual(["down", "move", "up"]);
+  expect(f.live.paste.mock.calls[0]![0]).toBe("héllo\n日本");
+  expect(f.commands).toEqual([]);
+  await f.send({ kind: "text", text: "ok" });
+  expect(f.commands).toHaveLength(1);
+  f.lease.abort();
+  expect(f.live.release).toHaveBeenCalled();
+});
+
+test("adb carries a gesture that began before the connection, or whose live send failed", async () => {
+  const late = liveRig(false);
+  await late.touch("down");
+  late.live.ready.mockReturnValue(true);
+  await late.touch("up");
+  expect(late.live.touch).not.toHaveBeenCalled();
+  expect(late.commands.map((args) => args[5])).toEqual(["DOWN", "UP"]);
+
+  const broken = liveRig(true);
+  broken.live.touch.mockRejectedValue(new Error("gone"));
+  await broken.touch("down");
+  await broken.touch("up");
+  expect(broken.live.touch).toHaveBeenCalledTimes(1);
+  expect(broken.commands.map((args) => args[5])).toEqual(["DOWN", "UP"]);
+  broken.live.paste.mockRejectedValue(new Error("gone"));
+  await expect(broken.send({ kind: "text", text: "é" })).rejects.toThrow(
+    "NATIVE_INPUT_REFUSED:text-unsupported",
+  );
+});
+
+test("presses Home and turns a watch's crown, and refuses Apple's Action button", async () => {
+  const { session, commands, adapter } = rig();
+  await adapter.sendInput(envelope(session, { kind: "button", value: "home" }));
+  await adapter.sendInput(envelope(session, { kind: "crown", delta: 0.25 }, 1));
+  await adapter.sendInput(envelope(session, { kind: "crown", delta: -0.25 }, 2));
+  await expect(
+    adapter.sendInput(envelope(session, { kind: "button", value: "action" }, 3)),
+  ).rejects.toMatchObject({ code: "ANDROID_INTERACTION_INVALID" });
+  const rotary = ["-s", "emulator-5554", "shell", "input", "rotaryencoder", "scroll", "--axis"];
+  expect(commands).toEqual([
+    ["-s", "emulator-5554", "shell", "input", "keyevent", "KEYCODE_HOME"],
+    [...rotary, "SCROLL,-1"],
+    [...rotary, "SCROLL,1"],
+  ]);
+});

@@ -22,7 +22,11 @@ import {
 import type { DaemonTransportFactory } from "@getpaseo/client/internal/daemon-client-transport-types";
 import type { HostDirectory } from "@getpaseo/protocol/hosts";
 import type { ConnectedHosts } from "../../connected-hosts/index.js";
-import { resolveRequiredProviderModel } from "../mcp-shared.js";
+import {
+  CreateAgentSettingsInputSchema,
+  normalizeSystemPrompt,
+  resolveRequiredProviderModel,
+} from "../mcp-shared.js";
 import {
   selectCompatAgentMcpList,
   selectCompatWorkspaceMcpList,
@@ -101,6 +105,8 @@ export interface HostObservation {
       snapshot: AgentSnapshotPayload | null,
       event?: AgentStreamEvent,
       lastMessage?: string | null,
+      /** Set when a command with no turn finished. Only this computer reports it. */
+      completedCommandId?: string,
     ) => void,
     signal: AbortSignal,
     onError: (error: unknown) => void,
@@ -113,6 +119,33 @@ export interface ToolHosts {
     action: (client: DaemonClient) => Promise<T>,
     signal?: AbortSignal,
   ): Promise<T>;
+}
+
+// A creation normally survives a disconnect until the client reconnects.
+// MCP routes are single-use and replaying a creation could duplicate it.
+class RoutedToolClient extends DaemonClient {
+  private resolveLoss!: (error: DaemonConnectionError) => void;
+  private readonly loss = new Promise<DaemonConnectionError>((resolve) => {
+    this.resolveLoss = resolve;
+  });
+
+  disconnectRoute(message: string) {
+    this.resolveLoss(new DaemonConnectionError(message, "DAEMON_CONNECTION_LOST"));
+  }
+
+  private async untilDisconnected<T>(creation: Promise<T>): Promise<T> {
+    const result = await Promise.race([creation, this.loss]);
+    if (result instanceof DaemonConnectionError) throw result;
+    return result;
+  }
+
+  override createAgent(...args: Parameters<DaemonClient["createAgent"]>) {
+    return this.untilDisconnected(super.createAgent(...args));
+  }
+
+  override createWorkspace(...args: Parameters<DaemonClient["createWorkspace"]>) {
+    return this.untilDisconnected(super.createWorkspace(...args));
+  }
 }
 
 /**
@@ -148,6 +181,7 @@ export function createToolHosts(
               for (const listener of messages) listener(data, typeof data !== "string");
             },
             ended: (code, message) => {
+              client.disconnectRoute(message);
               for (const listener of errors)
                 listener(Object.assign(new Error(message), { code, serverId }));
               for (const listener of closes) listener();
@@ -167,7 +201,18 @@ export function createToolHosts(
         return {
           send: (data) => {
             if (!route) throw new Error("Host route is not open");
-            route.send(data instanceof ArrayBuffer ? new Uint8Array(data) : data);
+            try {
+              route.send(data instanceof ArrayBuffer ? new Uint8Array(data) : data);
+            } catch (error) {
+              if (
+                error instanceof Error &&
+                "code" in error &&
+                (error.code === "DAEMON_CONNECTION_LOST" || error.code === "host_offline")
+              ) {
+                client.disconnectRoute(error.message);
+              }
+              throw error;
+            }
           },
           close: () => {
             closed = true;
@@ -191,7 +236,7 @@ export function createToolHosts(
           },
         };
       };
-      const client = new DaemonClient({
+      const client = new RoutedToolClient({
         url: "ws://host-route/ws",
         clientId: randomUUID(),
         capabilities: { [CLIENT_CAPS.projectlessWorkspaces]: true },
@@ -227,13 +272,7 @@ const remoteCreate = z
     subscribe: z.boolean().optional(),
     background: z.boolean().optional(),
     idempotencyKey: z.string().optional(),
-    settings: z
-      .object({
-        modeId: z.string().optional(),
-        thinkingOptionId: z.string().optional(),
-        features: z.record(z.string(), z.unknown()).optional(),
-      })
-      .optional(),
+    settings: CreateAgentSettingsInputSchema.optional(),
   })
   .strict();
 const result = (structuredContent: unknown): AmbleToolResult => ({
@@ -423,7 +462,7 @@ export function createHostResolver(input: {
             const parsed = remoteCreate.parse(args);
             const { provider, model } = resolveRequiredProviderModel(parsed.provider);
             input.callerPolicy.assertMutableLabels(parsed.labels);
-            input.callerPolicy.assertRemoteSettings?.({
+            await input.callerPolicy.assertRemoteSettings?.({
               provider,
               modeId: parsed.settings?.modeId,
               features: parsed.settings?.features,
@@ -458,6 +497,7 @@ export function createHostResolver(input: {
                 modeId,
                 thinkingOptionId: parsed.settings?.thinkingOptionId,
                 featureValues: parsed.settings?.features,
+                systemPrompt: normalizeSystemPrompt(parsed.settings?.systemPrompt),
               },
               workspaceId: parsed.workspaceId,
               // Older hosts reject any background with a workspaceId, so a visible create omits it.
@@ -548,12 +588,17 @@ export function createHostResolver(input: {
               ? `${receipt.guidance ?? "Queued for delivery after the current turn ends."} ${subscriptionGuidance}`
               : TOP_LEVEL_QUEUED_PROMPT_GUIDANCE;
             const dispatchedGuidance = input.callerAgentId
-              ? `Dispatch acknowledged. ${subscriptionGuidance}`
-              : "Dispatch acknowledged. Observe completion using get_agent_status/get_agent_activity or SDK/RPC subscriptions and wait APIs.";
+              ? `${receipt.guidance ?? "Dispatch acknowledged."} ${subscriptionGuidance}`
+              : (receipt.guidance ??
+                "Dispatch acknowledged. Observe completion using get_agent_status/get_agent_activity or SDK/RPC subscriptions and wait APIs.");
+            const status =
+              receipt.disposition === "turn_started" || receipt.disposition === "steered"
+                ? "running"
+                : agent.status;
             return result({
               success: true,
               ...receipt,
-              status: agent.status,
+              status,
               subscribed,
               guidance: receipt.deliveryStatus === "queued" ? queuedGuidance : dispatchedGuidance,
             });
@@ -742,8 +787,8 @@ function shouldForwardRemoteUpsert(
 ): boolean {
   const parentLabelsChanged =
     prev !== null &&
-    (prev.labels["paseo.parent-agent-id"] !== snapshot.labels["paseo.parent-agent-id"] ||
-      prev.labels["paseo.parent-server-id"] !== snapshot.labels["paseo.parent-server-id"]);
+    (prev.labels["amble.parent-agent-id"] !== snapshot.labels["amble.parent-agent-id"] ||
+      prev.labels["amble.parent-server-id"] !== snapshot.labels["amble.parent-server-id"]);
   return Boolean(
     snapshot.archivedAt ||
     parentLabelsChanged ||

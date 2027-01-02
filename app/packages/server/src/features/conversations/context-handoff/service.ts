@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { currentLabelKey } from "@getpaseo/protocol/amble-labels";
 import type {
   AgentManager,
   AgentManagerEvent,
@@ -27,6 +28,7 @@ import {
   type HandoffSuggestion,
 } from "./contracts.js";
 import { buildTaskModePrompt } from "@getpaseo/client/internal/task-mode";
+import { isAmbleOwnAgent, outsideSteeringFor } from "../../safety/amble-permissions/index.js";
 
 export { HANDOFF_STATE, HANDOFF_NEXT, HANDOFF_PREVIOUS };
 
@@ -113,6 +115,8 @@ export class ContextHandoffService {
   private readonly successors = new Map<string, Attempt>();
   private readonly pending = new Set<Promise<void>>();
   private readonly recovering = new Set<string>();
+  /** Chats whose handoff state is being saved. Their live labels still show the earlier state. */
+  private readonly marking = new Set<string>();
   private readonly unsubscribe: () => void;
   private closed = false;
 
@@ -214,7 +218,7 @@ export class ContextHandoffService {
       .some(
         (candidate) =>
           candidate.id !== agent.id &&
-          candidate.labels["paseo.parent-agent-id"] === agent.id &&
+          candidate.labels["amble.parent-agent-id"] === agent.id &&
           candidate.lifecycle === "running",
       );
     if (runningChild) return false;
@@ -254,6 +258,7 @@ export class ContextHandoffService {
       this.closed ||
       !current ||
       this.attempts.has(agentId) ||
+      this.marking.has(agentId) ||
       !["preparing", "creating"].includes(current.labels[HANDOFF_STATE] ?? "")
     )
       return;
@@ -282,7 +287,7 @@ export class ContextHandoffService {
     )
       throw new Error("CONTEXT_HANDOFF_CANCELED");
     if (
-      agent.labels["paseo.parent-agent-id"] ||
+      agent.labels["amble.parent-agent-id"] ||
       (attempt.creationSelection && attempt.creationSelection !== this.selection(agent))
     )
       throw new Error("CONTEXT_HANDOFF_CANCELED");
@@ -310,6 +315,7 @@ export class ContextHandoffService {
     if (admission && event.event.type === "turn_started") {
       admission.admitted = true;
       admission.phase = "done";
+      this.marking.add(admission.source.id);
       this.attempts.delete(admission.source.id);
       this.successors.delete(event.agentId);
       this.launch(admission, () =>
@@ -517,7 +523,7 @@ export class ContextHandoffService {
       handoffFields(agent).crossHostLocalWorker ||
       agent.owner?.kind === "daemon" ||
       !agent.workspaceId ||
-      agent.labels["paseo.parent-agent-id"] ||
+      agent.labels["amble.parent-agent-id"] ||
       (agent.labels[HANDOFF_STATE] && agent.labels[HANDOFF_STATE] !== "continued_here") ||
       agent.labels[HANDOFF_NEXT]
     );
@@ -571,14 +577,19 @@ export class ContextHandoffService {
     state: string,
     extra: Record<string, string> = {},
   ): Promise<void> {
-    // A failed rotation can leave a durable closed chat without a live runtime.
-    await this.dependencies.manager.updateAgentMetadata(attempt.source.id, {
-      labels: {
-        [HANDOFF_STATE]: state,
-        ...clearedSuggestionLabels(),
-        ...extra,
-      },
-    });
+    this.marking.add(attempt.source.id);
+    try {
+      // A failed rotation can leave a durable closed chat without a live runtime.
+      await this.dependencies.manager.updateAgentMetadata(attempt.source.id, {
+        labels: {
+          [HANDOFF_STATE]: state,
+          ...clearedSuggestionLabels(),
+          ...extra,
+        },
+      });
+    } finally {
+      this.marking.delete(attempt.source.id);
+    }
   }
 
   private options(attempt: Attempt, agent: ManagedAgent, continuation = false): AgentRunOptions {
@@ -706,10 +717,19 @@ export class ContextHandoffService {
     agent = this.current(attempt);
     attempt.creationSelection = this.selection(agent);
     const labels: Record<string, string> = { ...agent.labels, [HANDOFF_PREVIOUS]: agent.id };
-    delete labels[HANDOFF_STATE];
-    delete labels[HANDOFF_NEXT];
-    for (const key of Object.keys(labels))
-      if (key.startsWith("paseo.open-agent-tab.")) delete labels[key];
+    // Both spellings go: a spelling left behind is copied back when the successor is created.
+    for (const key of Object.keys(labels)) {
+      const name = currentLabelKey(key);
+      if (
+        name === HANDOFF_STATE ||
+        name === HANDOFF_NEXT ||
+        name.startsWith("amble.open-agent-tab.")
+      )
+        delete labels[key];
+    }
+    // What somebody else said travels in the summary, and so does the mark.
+    if (!(await isAmbleOwnAgent(agent.id)))
+      outsideSteeringFor(this.dependencies.manager)?.mark(successorId);
     const successor = await this.dependencies.manager.createAgent(
       {
         ...agent.config,

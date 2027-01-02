@@ -6,6 +6,7 @@ import { useSessionStore } from "@/stores/session-store";
 import { useSidebarViewStore } from "@/stores/sidebar-view-store";
 import { useSidebarCollapsedSectionsStore } from "@/stores/sidebar-collapsed-sections-store";
 import { useProjectGroups } from "@/stores/project-groups-store";
+import { useWorkspaceGroups } from "@/stores/workspace-groups-store";
 import { useSidebarOrderStore } from "@/stores/sidebar-order-store";
 import { useWorkspaceLayoutStore } from "@/stores/workspace-layout-store";
 import { isDetachedPanelWindow } from "@/workspace-tabs/window-mode";
@@ -30,6 +31,7 @@ export function SidebarSyncWatch() {
       useSidebarViewStore,
       useSidebarCollapsedSectionsStore,
       useProjectGroups,
+      useWorkspaceGroups,
       useSidebarOrderStore,
       useWorkspaceLayoutStore,
       useSidebarSyncStore,

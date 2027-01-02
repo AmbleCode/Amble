@@ -10,6 +10,7 @@ type LocalOwnerFeature =
   | "web-access"
   | "browser-access"
   | "browser-press-guard"
+  | "amble-permissions"
   | "computer-use"
   | "public-links"
   | "manager-lifecycle"
@@ -26,6 +27,7 @@ function unavailableError(feature: LocalOwnerFeature): Error {
       "web-access": "PREVIEW_HOST_UNAVAILABLE",
       "browser-access": "PREVIEW_HOST_UNAVAILABLE",
       "browser-press-guard": "PREVIEW_HOST_UNAVAILABLE",
+      "amble-permissions": "PREVIEW_HOST_UNAVAILABLE",
       "computer-use": "PREVIEW_HOST_UNAVAILABLE",
       "public-links": "PUBLIC_LINK_UNAVAILABLE",
       "cross-host-agent": "CROSS_HOST_BRIDGE_UNAVAILABLE",

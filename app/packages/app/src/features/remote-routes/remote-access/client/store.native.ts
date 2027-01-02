@@ -9,7 +9,7 @@ import { z } from "zod";
 import { matchesOwnerPairingIdentity } from "./contracts";
 import {
   OwnerOverlayOfferSchema,
-  RemotePermissionsSchema,
+  ReceivedPermissionsSchema,
   RemoteOfferSchema,
   type OwnerOverlayOffer,
   type RemoteOffer,
@@ -28,7 +28,7 @@ const RecordSchema = z
     accountPaired: z.boolean().optional(),
     label: z.string().max(80),
     credential: z.string().min(1).max(128),
-    permissions: RemotePermissionsSchema,
+    permissions: ReceivedPermissionsSchema,
     offer: OwnerConnectionOfferSchema,
     relayOffer: RemoteOfferSchema.optional(),
     lanOffer: OwnerLanOfferSchema.optional(),

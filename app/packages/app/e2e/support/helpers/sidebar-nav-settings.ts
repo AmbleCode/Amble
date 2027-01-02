@@ -346,16 +346,13 @@ const FOOTER_GEOMETRY_TOLERANCE = 0.01;
  * row, so the bar leaves it out while the sidebar is open.
  */
 export const BAR_UPPER_CONTROLS = [
+  "sidebar-hosts-trigger",
   "quick-access-home",
   "quick-access-library",
   "sidebar-schedules",
   "sidebar-dots",
 ];
-export const BAR_LOWER_CONTROLS = [
-  "sidebar-hosts-trigger",
-  "sidebar-usage-icon",
-  "sidebar-account-menu",
-];
+export const BAR_LOWER_CONTROLS = ["sidebar-usage-icon", "sidebar-account-menu"];
 
 function footerBoxes(page: Page, selector: string) {
   // Read one browser-frame snapshot: the compact drawer can translate between separate RPCs.

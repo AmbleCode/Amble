@@ -9,6 +9,8 @@ import {
   type ReactNode,
 } from "react";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
+import { endSystemCall, isCarPlayConnected } from "@/native/call-platform";
+import { useCarPlayShortcuts } from "@/features/carplay/shortcuts";
 import { useSessionStore } from "@/stores/session-store";
 import { managedVoiceUsage } from "@/features/voice/managed-voice";
 import { createAudioEngine } from "@/audio";
@@ -31,6 +33,7 @@ interface VoiceContextValue extends VoiceRuntimeSnapshot {
   ) => Promise<void>;
   stopVoice: () => Promise<void>;
   stopReply: () => void;
+  stopSpeaking: () => void;
   isVoiceModeForAgent: (serverId: string, agentId: string) => boolean;
   toggleMute: () => void;
   toggleOutputMute: () => void;
@@ -92,6 +95,7 @@ export function useVoiceOptional(): VoiceContextValue | null {
       startVoice: runtime.startVoice,
       stopVoice: runtime.stopVoice,
       stopReply: runtime.stopReply,
+      stopSpeaking: runtime.stopSpeaking,
       isVoiceModeForAgent: runtime.isVoiceModeForAgent,
       toggleMute: runtime.toggleMute,
       toggleOutputMute: runtime.toggleOutputMute,
@@ -163,6 +167,9 @@ export function VoiceProvider({ children }: VoiceProviderProps) {
         await deactivateKeepAwake(tag);
       },
       loadThinkingCue,
+      isCarPlayConnected,
+      carPlayVoiceAllow: () => useCarPlayShortcuts.getState().allowByVoice,
+      endSystemCall,
     });
 
     engineRef.current = engine;

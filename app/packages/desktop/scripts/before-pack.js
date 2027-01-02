@@ -15,6 +15,7 @@ const { buildNativeVirtualDisplay } = require("./build-native-virtual-display.cj
 const { buildNativeScreenGuard } = require("./build-native-screen-guard.cjs");
 const { buildLinuxPortal } = require("./build-linux-portal.cjs");
 const { buildWindowsVdd } = require("./build-windows-vdd.cjs");
+const { buildWindowsElevatedInput } = require("./build-windows-elevated-input.cjs");
 const { buildMacDevelopmentTools } = require("./development-tools/index.cjs");
 const { stageComputerUse } = require("./stage-computer-use.cjs");
 const { vendorBaguette } = require("./vendor-baguette.cjs");
@@ -91,6 +92,7 @@ exports.default = async function beforePack(context) {
   if (context.electronPlatformName === "linux") buildLinuxPortal(arch);
   if (context.electronPlatformName === "win32") {
     buildWindowsVdd(arch, path.join(desktop, "dist", `native-vdd-${arch}`));
+    buildWindowsElevatedInput(arch, path.join(desktop, "dist", `native-elevated-input-${arch}`));
   }
   // Desktop control needs a helper present at install time, so stage the pinned
   // copy for this target before packaging. A failure here stops the build rather

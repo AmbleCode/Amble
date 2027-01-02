@@ -1,6 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it, vi } from "vitest";
-import { DaemonStartService, upsertDesktopDaemonConnection } from "./daemon-start-service";
+import {
+  DaemonStartService,
+  upsertDesktopDaemonConnection,
+  type DaemonStartServiceDeps,
+} from "./daemon-start-service";
 import { HostRuntimeStore } from "./host-runtime";
 import type { DesktopDaemonStatus } from "@/desktop/daemon/desktop-daemon";
 import { defaultHostAppearance } from "@/hosts/appearance";
@@ -14,12 +18,13 @@ interface RecordedUpsert {
 }
 
 function createFakeStore(hosts: HostProfile[] = []): {
-  store: Pick<HostRuntimeStore, "getHosts" | "upsertConnectionFromListen">;
+  store: DaemonStartServiceDeps["store"];
   upserts: RecordedUpsert[];
 } {
   const upserts: RecordedUpsert[] = [];
   const store = {
     getHosts: () => hosts,
+    probeNowIfUnconnected: async () => {},
     upsertConnectionFromListen: async (input: RecordedUpsert) => {
       upserts.push(input);
       return {} as Awaited<ReturnType<HostRuntimeStore["upsertConnectionFromListen"]>>;
@@ -116,7 +121,7 @@ describe("DaemonStartService", () => {
     }
   });
 
-  it("shows the daemon error if it exits while startup is pending", async () => {
+  it("shows the daemon error when status keeps failing while startup is pending", async () => {
     vi.useFakeTimers();
     try {
       const fake = createFakeStore();
@@ -127,33 +132,107 @@ describe("DaemonStartService", () => {
           makeStatus({ status: "errored", error: "provider startup failed" }),
       });
       const result = service.start();
-      await vi.advanceTimersByTimeAsync(1000);
+      await vi.advanceTimersByTimeAsync(30_000);
+      expect(service.getLastError()).toBeNull();
+      await vi.advanceTimersByTimeAsync(32_000);
       expect(await result).toEqual({ ok: false, error: "provider startup failed" });
       expect(fake.upserts).toEqual([]);
-      expect(service.isRunning()).toBe(false);
     } finally {
       vi.useRealTimers();
     }
   });
 
-  it("bounds the readiness wait and leaves a retryable error", async () => {
+  it("waits past a missed status request while the daemon is busy", async () => {
     vi.useFakeTimers();
     try {
       const fake = createFakeStore();
-      const starting = makeStatus({ status: "starting", serverId: "" });
+      const starting = makeStatus({ status: "starting", serverId: "", listen: null });
+      const getDesktopDaemonStatus = vi
+        .fn()
+        .mockRejectedValueOnce(new Error("status timed out"))
+        .mockResolvedValue(makeStatus());
       const service = new DaemonStartService({
         store: fake.store,
         startDesktopDaemon: async () => starting,
-        getDesktopDaemonStatus: async () => starting,
+        getDesktopDaemonStatus,
       });
       const result = service.start();
-      await vi.advanceTimersByTimeAsync(120000);
-      expect(await result).toEqual({
-        ok: false,
-        error: "The local daemon is still starting. Wait a moment and retry.",
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(await result).toEqual({ ok: true });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps waiting while a live daemon is still writing its log", async () => {
+    vi.useFakeTimers();
+    try {
+      const fake = createFakeStore();
+      const starting = makeStatus({ status: "starting", serverId: "", listen: null });
+      let status = starting;
+      let lines = 0;
+      const service = new DaemonStartService({
+        store: fake.store,
+        startDesktopDaemon: async () => starting,
+        getDesktopDaemonStatus: async () => status,
+        getDesktopDaemonLogs: async () => ({ logPath: "daemon.log", contents: `${lines++}` }),
       });
+      const result = service.start();
+      await vi.advanceTimersByTimeAsync(10 * 60_000);
+      expect(service.isRunning()).toBe(true);
+      expect(service.getLastError()).toBeNull();
+      status = makeStatus();
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(await result).toEqual({ ok: true });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("gives up on a silent daemon, then recovers by itself once it is ready", async () => {
+    vi.useFakeTimers();
+    try {
+      const fake = createFakeStore();
+      const starting = makeStatus({ status: "starting", serverId: "", listen: null });
+      let status = starting;
+      const startDesktopDaemon = vi.fn(async () => starting);
+      const service = new DaemonStartService({
+        store: fake.store,
+        startDesktopDaemon,
+        getDesktopDaemonStatus: async () => status,
+        getDesktopDaemonLogs: async () => ({ logPath: "daemon.log", contents: "same" }),
+      });
+      const result = service.start();
+      await vi.advanceTimersByTimeAsync(4 * 60_000);
+      expect(service.getLastError()).toBeNull();
+      await vi.advanceTimersByTimeAsync(2 * 60_000);
+      expect((await result).ok).toBe(false);
+      expect(service.getLastError()).toContain("longer than expected");
+
+      status = makeStatus();
+      await vi.advanceTimersByTimeAsync(3000);
+      expect(service.getLastError()).toBeNull();
+      expect(fake.upserts).toHaveLength(1);
+      expect(startDesktopDaemon).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps the error for a daemon that has died", async () => {
+    vi.useFakeTimers();
+    try {
+      const fake = createFakeStore();
+      const stopped = makeStatus({ status: "stopped", serverId: "", listen: null, pid: null });
+      const service = new DaemonStartService({
+        store: fake.store,
+        startDesktopDaemon: async () => stopped,
+        getDesktopDaemonStatus: async () => stopped,
+      });
+      await service.start();
+      await vi.advanceTimersByTimeAsync(10 * 60_000);
+      expect(service.getLastError()).toBe("The local daemon stopped before startup completed.");
       expect(fake.upserts).toEqual([]);
-      expect(service.isRunning()).toBe(false);
     } finally {
       vi.useRealTimers();
     }

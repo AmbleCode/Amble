@@ -1761,7 +1761,12 @@ test("disabled recovery closes stale active records without resuming sessions", 
       lastActivityAt: "2025-01-02T00:00:00.000Z",
       lastStatus: status as StoredAgentRecord["lastStatus"],
       title: `Keep ${status}`,
-      labels: { "paseo.parent-agent-id": "parent", custom: "keep" },
+      // Both label spellings are stored while released apps still read the earlier one.
+      labels: {
+        "amble.parent-agent-id": "parent",
+        "paseo.parent-agent-id": "parent",
+        custom: "keep",
+      },
       metadata: {},
       persistence: { provider: "codex", sessionId: `session-${index}` },
       config: { modeId: "full-access" },
@@ -1937,7 +1942,6 @@ test.each(["reject", "stall"] as const)(
       agentClients: { claude, codex: peers.codex },
       providerOverrides: { claude: { enabled: true } },
     });
-    let stopped = false;
     let run: Promise<unknown> | undefined;
     let peerRun: Promise<unknown> | undefined;
     try {
@@ -1962,7 +1966,6 @@ test.each(["reject", "stall"] as const)(
       await peerReady;
       armed = true;
       await handle.daemon.stop();
-      stopped = true;
       // Windows taskkill is forceful on the first signal; POSIX escalates after SIGTERM.
       expect(child!.exitCode !== null || child!.signalCode !== null).toBe(true);
       expect((await handle.daemon.agentStorage.get(agent.id))?.lastStatus).toBe("closed");
@@ -1975,7 +1978,7 @@ test.each(["reject", "stall"] as const)(
         child.kill("SIGKILL");
         await exited;
       }
-      if (!stopped) await handle.daemon.stop();
+      await handle.close();
       await Promise.all([run, peerRun]);
       await removeTempDir(path.dirname(handle.paseoHome));
       await removeTempDir(handle.workDir);

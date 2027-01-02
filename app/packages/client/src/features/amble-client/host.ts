@@ -75,6 +75,8 @@ export abstract class AmbleClientHost {
   ): OwnedSubscription<CorrelatedResponsePayload<T>>;
   protected abstract createRequestId(requestId?: string): string;
   abstract getLastServerInfoMessage(): ServerInfoStatusPayload | null;
+  /** Feature flags to reject a call on; throws the transport error without a connected host. */
+  abstract hostFeatures(): ServerInfoStatusPayload["features"];
 
   protected readonly remoteModelSelectionsFlight = createSingleFlight();
   protected readonly desktopBitrateSessions = new Map<string, DaemonTransport>();

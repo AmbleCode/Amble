@@ -11,6 +11,7 @@ import { clickSettingsBackToWorkspace, openSettingsSection } from "../support/he
 import { TerminalE2EHarness } from "../support/helpers/terminal-dsl";
 import { getTerminalBufferText, waitForTerminalContent } from "../support/helpers/terminal-perf";
 import { openSidebarSettings } from "../support/helpers/quick-access";
+import { expectTerminalReconnected } from "../support/helpers/terminal-disconnect";
 
 const OSC11_CAPTURE_SCRIPT = `
 let captured = Buffer.alloc(0);
@@ -101,13 +102,18 @@ if (mode === "osc") {
     }
   });
   process.stdout.write("\\x1b[?2031hWATCH2031_READY\\n");
+} else if (mode === "env") {
+  clearTimeout(timer);
+  const name = process.argv[3];
+  const hasKey = Object.keys(process.env).some((key) => key.toLowerCase() === name.toLowerCase());
+  process.stdout.write("ENV_CHECK:" + name + ":" + (hasKey ? "SET" : "UNSET") + "\\n");
+  process.exit(0);
 }
 `;
 
 const TERMINAL_PALETTE_SCENARIOS = {
   light: {
     label: "Light",
-    colorFgBg: "0;15",
     schemeCode: "2",
     colors: {
       10: "rgb:1a1a/1a1a/1e1e",
@@ -117,7 +123,6 @@ const TERMINAL_PALETTE_SCENARIOS = {
   },
   dark: {
     label: "Dark",
-    colorFgBg: "15;0",
     schemeCode: "1",
     colors: {
       10: "rgb:f2f2/f2f2/f0f0",
@@ -368,7 +373,7 @@ test.describe("Terminal protocol queries", () => {
     }
   });
 
-  test("reports Light and Dark palettes through OSC 10/11/12, COLORFGBG, DSR 996/997, and live DEC 2031 toggles", async ({
+  test("reports Light and Dark palettes through OSC 10/11/12, DSR 996/997, and live DEC 2031 toggles without injecting COLORFGBG", async ({
     page,
   }) => {
     const createAppTerminal = async (): Promise<string> => {
@@ -395,17 +400,18 @@ test.describe("Terminal protocol queries", () => {
       await page.keyboard.press("Enter");
     };
 
+    const expectColorFgBgUnset = async (terminalId: string): Promise<void> => {
+      await terminalSurface(page).click();
+      await runProbe("env COLORFGBG");
+      await expectTerminalOutput(terminalId, "ENV_CHECK:COLORFGBG:UNSET");
+    };
+
     const runPaletteChecks = async (
       terminalId: string,
       scenario: TerminalPaletteScenario,
-      options: { checkColorFgBg: boolean },
     ): Promise<void> => {
       const surface = terminalSurface(page);
       await surface.click();
-      if (options.checkColorFgBg) {
-        await surface.pressSequentially('echo "CFGBG=$COLORFGBG"\n', { delay: 0 });
-        await expectTerminalOutput(terminalId, `CFGBG=${scenario.colorFgBg}`);
-      }
       for (const code of [10, 11, 12] as const) {
         await runProbe(`osc ${code}`);
         await expectTerminalOutput(
@@ -423,9 +429,8 @@ test.describe("Terminal protocol queries", () => {
     const lightTerminalId = await createAppTerminal();
     let darkTerminalId: string | null = null;
     try {
-      await runPaletteChecks(lightTerminalId, TERMINAL_PALETTE_SCENARIOS.light, {
-        checkColorFgBg: true,
-      });
+      await expectColorFgBgUnset(lightTerminalId);
+      await runPaletteChecks(lightTerminalId, TERMINAL_PALETTE_SCENARIOS.light);
 
       // 2. Start DEC 2031 watcher in that running Light terminal, then toggle Light -> Dark -> Light.
       await runProbe("watch2031");
@@ -445,15 +450,12 @@ test.describe("Terminal protocol queries", () => {
       expect(watch2031Events(await terminalOutput(lightTerminalId))).toEqual(["1", "2"]);
 
       await selectAppThemeInApp(page, "Dark");
-      await runPaletteChecks(lightTerminalId, TERMINAL_PALETTE_SCENARIOS.dark, {
-        checkColorFgBg: false,
-      });
+      await runPaletteChecks(lightTerminalId, TERMINAL_PALETTE_SCENARIOS.dark);
 
-      // 3. Fresh Dark terminal reports Dark OSC 10/11/12, COLORFGBG=15;0, and DSR 996 -> dark (1).
+      // 3. Fresh Dark terminal reports Dark OSC 10/11/12 and DSR 996 -> dark (1) without COLORFGBG.
       darkTerminalId = await createAppTerminal();
-      await runPaletteChecks(darkTerminalId, TERMINAL_PALETTE_SCENARIOS.dark, {
-        checkColorFgBg: true,
-      });
+      await expectColorFgBgUnset(darkTerminalId);
+      await runPaletteChecks(darkTerminalId, TERMINAL_PALETTE_SCENARIOS.dark);
     } finally {
       await harness.killTerminal(lightTerminalId);
       if (darkTerminalId) {
@@ -638,10 +640,13 @@ test.describe("Terminal protocol queries", () => {
       await upload.waitUntilHeld();
 
       await upload.disconnect();
-      await expect(page.getByTestId("app-toast-message")).toHaveText(
+      // The kept terminal also shows its "Reconnecting" toast.
+      await expect(page.getByTestId("app-toast").getByTestId("app-toast-message")).toHaveText(
         "Failed to paste file: Host is not connected",
       );
 
+      // Input typed while the host is away is dropped, so wait for the terminal to be back.
+      await expectTerminalReconnected(page);
       await typeLine(page, "after");
       await expectTerminalOutput(terminal.id, "TYPED:after");
       expect(await terminalOutput(terminal.id)).not.toContain(fileRead(pngBytes(8), "upload"));

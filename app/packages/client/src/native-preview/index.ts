@@ -1,3 +1,4 @@
+import { fromAmbleWire } from "@getpaseo/protocol/amble-wire-names";
 import { createNativeVideoControl, type NativeSimulatorVideoControl } from "./video.js";
 import { createNativeStreamDemux, type NativeSimulatorStreamControl } from "./stream.js";
 export type {
@@ -48,7 +49,11 @@ import {
   type NativePreviewOpenV3,
   type NativePreviewOpenV4,
 } from "@getpaseo/protocol/native-preview";
-import { PreviewOfferSchema, type PreviewOffer } from "@getpaseo/protocol/client-preview";
+import {
+  PreviewDenialSchema,
+  PreviewOfferSchema,
+  type PreviewOffer,
+} from "@getpaseo/protocol/client-preview";
 export interface NativeSimulatorTransport {
   send(data: string | ArrayBuffer): Promise<void>;
   message(listener: (data: string | ArrayBuffer) => void): () => void;
@@ -320,7 +325,8 @@ export async function createNativeSimulatorChannel(
     } catch (error) {
       // An unreachable host is not an old host; only a refused open is retried without video.
       const code = error instanceof NativeSimulatorChannelError ? error.code : "";
-      if (options.signal?.aborted || code === "PREVIEW_PAIRING_REFUSED") throw error;
+      const refused = code === "PREVIEW_PAIRING_REFUSED" || code === "PREVIEW_PAID_REQUIRED";
+      if (options.signal?.aborted || refused) throw error;
       if (code === "TRANSPORT_UNREACHABLE")
         throw new NativeSimulatorChannelError("PREVIEW_DISCONNECTED");
     }
@@ -328,11 +334,20 @@ export async function createNativeSimulatorChannel(
   return openSimulatorChannel(options, false);
 }
 
-/** Only a v4 open carries the idle policy. */
+/** A video open that also carries the v4 records and idle notice; only this computer's does. */
+function localVideoOpen(parsed: ReturnType<typeof NativePreviewOpenedAnySchema.parse>): boolean {
+  return (
+    parsed.version === NATIVE_PREVIEW_VIDEO_VERSION && parsed.frameChunkRecordBytes !== undefined
+  );
+}
+
+/** Only a v4 open, or this computer's video open, carries the idle policy. */
 function admittedIdle(
   parsed: ReturnType<typeof NativePreviewOpenedAnySchema.parse>,
   options: NativeSimulatorChannelOptions,
 ) {
+  if (localVideoOpen(parsed) && parsed.version === NATIVE_PREVIEW_VIDEO_VERSION)
+    return { idleV4: true, idleSettings: undefined, idleDeadlineAt: parsed.idleDeadlineAt };
   if (parsed.version !== NATIVE_PREVIEW_IDLE_V4_VERSION)
     return { idleV4: false, idleSettings: undefined, idleDeadlineAt: undefined };
   return {
@@ -371,6 +386,12 @@ async function connectTransport(
   }
 }
 
+/** A viewer has to tell "this route needs a paid plan" from a revoked or wrong grant. */
+function refusePaidDenial(response: unknown): void {
+  const denied = PreviewDenialSchema.safeParse(response);
+  if (denied.success && denied.data.code === "PREVIEW_PAID_REQUIRED")
+    throw new NativeSimulatorChannelError(denied.data.code);
+}
 async function openSimulatorChannel(
   options: NativeSimulatorChannelOptions,
   liveVideo: boolean,
@@ -433,6 +454,7 @@ async function openSimulatorChannel(
     );
     if (closed || signal?.aborted) throw new NativeSimulatorChannelError("PREVIEW_DISCONNECTED");
     observeNativePreviewResponse(options.observe, opened);
+    refusePaidDenial(opened);
     const validated = diagnoseNativePreview(options.observe, "native-binding", () => {
       const parsed = NativePreviewOpenedAnySchema.parse(opened);
       const admittedBinding = Object.freeze(NativePreviewBindingSchema.parse(parsed.binding));
@@ -764,7 +786,7 @@ async function request(
         }
         if (typeof data !== "string" || new TextEncoder().encode(data).byteLength > 16 * 1024)
           throw new Error();
-        const parsed = JSON.parse(data);
+        const parsed = fromAmbleWire(JSON.parse(data));
         if (NativeVideoResponseSchema.safeParse(parsed).success) return;
         if (kind === "frame-pair" && metadata !== undefined) throw new Error();
         if (kind === "frame-pair") {

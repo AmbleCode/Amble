@@ -74,7 +74,13 @@ const en = {
   joining: "Connecting...",
   openBefore: "This link was set to end {{time}}.",
   saved: "Your shared chats",
-  sectionTitle: "Shared chats",
+  sectionTitle: "Chats",
+  pageTitle: "Shared",
+  appsHeading: "Apps",
+  loading: "Loading chats…",
+  loadError: "Couldn’t load shared chats",
+  retry: "Retry",
+  appsUnavailable: "Shared apps open in the Amble desktop or mobile app.",
   empty: "No shared chats yet. Join one with a link.",
   open: "Open",
   remove: "Remove",
@@ -166,6 +172,8 @@ const en = {
   contentRowHint: "Live apps, builds and videos",
   joinedRow: "Chats shared with you",
   joinedRowHint: "Join or reopen a shared chat",
+  teamRow: "Share with your team",
+  teamRowHint: "Viewer or Collaborator, by project",
   endsAt: "Ends {{time}}",
 };
 

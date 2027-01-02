@@ -16,6 +16,8 @@
  *    worker serves new terminals. A truly newer protocol is left running, reported as
  *    terminal_worker_incompatible, and closed by `daemon stop`.
  *
+ * A stop keeps the copy made from the running installation, for the next start.
+ *
  * Every process it starts is stopped in `finally`.
  */
 
@@ -381,6 +383,8 @@ async function leaveWorkerWithProtocol(
 }
 
 const trackedPids: number[] = [];
+// B's own copy once it has made one.
+let ownRuntime = "";
 const a = createInstallation("A", "0.98.0");
 const b = createInstallation("B", "0.99.0");
 let restoreA: (() => void) | null = null;
@@ -508,7 +512,9 @@ try {
       () => "the replacement worker or program outlived daemon stop",
     );
     assert.deepEqual(workerRecords(), [], "no worker record is left");
-    assert.deepEqual(runtimeCopies(), [], "no copy is left");
+    assert(current.runtime);
+    ownRuntime = current.runtime;
+    assert.deepEqual(runtimeCopies(), [ownRuntime], "only B's own copy is kept");
     console.log("✓ obsolete closed, current usable, copies cleaned up\n");
   }
 
@@ -535,6 +541,8 @@ try {
     () => "daemon stop left the newer worker or its terminal running",
   );
   assert.deepEqual(workerRecords(), [], "no worker record is left");
+  // A's daemon, which left this worker, already dropped B's unused copy, and B made no new one
+  // while the newer worker held the home.
   assert.deepEqual(runtimeCopies(), [], "no copy is left");
   console.log("✓ reported, untouched, closed by stop\n");
   passed = true;

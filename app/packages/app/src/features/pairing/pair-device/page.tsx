@@ -1,19 +1,12 @@
-import { useMemo, useSyncExternalStore } from "react";
 import { Text, View } from "react-native";
 import { useLocalDaemonServerIdState } from "@/hooks/use-is-local-daemon";
-import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
-import { useSessionStore } from "@/stores/session-store";
 import { settingsStyles } from "@/styles/settings";
 import { PanelVisibilityProvider, usePanelVisible } from "@/components/settings/panel-visibility";
 import { PairDeviceAccessSection, LocalPairDeviceAccessSection } from "./section";
 import { PairDeviceServicesProvider } from "./services";
-import { createRemotePairDeviceServices } from "./remote-services";
 const hiddenPageStyle = { display: "none" as const };
 import { RemotePairDeviceAccessSection } from "./remote-management";
-import {
-  getAccountSessionGeneration,
-  subscribeAccountSession,
-} from "@/features/account-billing/account/session/index";
+import { useRemotePairedDevices } from "./use-remote-paired-devices";
 
 /** Preserve the original page; each feature adapter retains its host authority. */
 export function PairedDevicesPage({ serverId }: { serverId: string }) {
@@ -44,24 +37,8 @@ export function PairedDevicesPage({ serverId }: { serverId: string }) {
 
 function RemotePairedDevicesPage({ serverId }: { serverId: string }) {
   const visible = usePanelVisible();
-  const client = useHostRuntimeClient(serverId);
-  const connected = useHostRuntimeIsConnected(serverId);
-  const allowed = useSessionStore((state) => {
-    const permissions = state.sessions[serverId]?.serverInfo?.permissions;
-    return permissions?.includes("access.manage") === true && permissions.includes("daemon.manage");
-  });
-  const supported = useSessionStore(
-    (state) => state.sessions[serverId]?.serverInfo?.features?.pairedDeviceManagement === true,
-  );
-  const accountGeneration = useSyncExternalStore(
-    subscribeAccountSession,
-    getAccountSessionGeneration,
-    getAccountSessionGeneration,
-  );
-  const services = useMemo(
-    () => (client ? createRemotePairDeviceServices(serverId, client) : null),
-    [client, serverId],
-  );
+  const { connected, allowed, supported, services, accountGeneration } =
+    useRemotePairedDevices(serverId);
   if (!connected && (!allowed || !supported || !services))
     return (
       <Text style={settingsStyles.rowHint}>

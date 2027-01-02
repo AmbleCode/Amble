@@ -1,9 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { chmod, mkdir, readFile, realpath, stat, writeFile } from "node:fs/promises";
+import { chmod, mkdir, readFile, realpath, stat, writeFile, cp } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
+import { createGitFixture } from "../../test-utils/git-fixture.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 import { readAmbleWorktreeMetadata } from "../../utils/worktree-metadata.js";
@@ -29,11 +30,8 @@ function git(cwd: string, args: string[]): string {
 }
 
 async function createRepo(dir: string): Promise<string> {
-  await mkdir(dir, { recursive: true });
-  git(dir, ["init", "-b", "main"]);
-  await writeFile(path.join(dir, "README.md"), "hello\n");
-  git(dir, ["add", "README.md"]);
-  git(dir, ["commit", "-m", "initial"]);
+  const fixture = await createGitFixture();
+  await cp(fixture.dir, dir, { recursive: true });
   return realpath(dir);
 }
 

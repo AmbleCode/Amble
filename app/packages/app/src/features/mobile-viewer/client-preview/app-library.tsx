@@ -8,6 +8,8 @@ import {
   type ReactNode,
 } from "react";
 import { Text, View, type LayoutChangeEvent } from "react-native";
+import { useTranslation } from "react-i18next";
+import type { SharedInventoryProps } from "./shared-inventory";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import MoreVertical from "lucide-react-native/icons/ellipsis-vertical";
 import Plus from "lucide-react-native/icons/plus";
@@ -92,6 +94,12 @@ function chunk<T>(items: readonly T[], size: number): T[][] {
   return rows;
 }
 
+export interface SharedPageSlot {
+  title: string;
+  renderReceived(props: SharedInventoryProps): ReactNode;
+  outgoing: ReactNode;
+}
+
 /**
  * The saved app library, presented as a launcher.
  *
@@ -110,11 +118,14 @@ export function AppLibrary({
   onScanInvitation,
   openEnabled = true,
   unavailableMessage,
+  connectionsLoading,
+  connectionsFailed,
   afterLibrary,
   onAddComputer,
   onForget,
   forgettingId,
   forgetError,
+  shared,
 }: {
   connections: Connection[];
   busy: boolean;
@@ -128,11 +139,15 @@ export function AppLibrary({
   onScanInvitation?: () => void;
   openEnabled?: boolean;
   unavailableMessage?: string;
+  connectionsLoading?: boolean;
+  connectionsFailed?: boolean;
   afterLibrary?: ReactNode;
   onAddComputer?: () => void;
   onForget?: (connectionId: string) => void | Promise<void>;
   forgettingId?: string | null;
   forgetError?: string | null;
+  /** Supplies the Shared page views while keeping app viewer actions here. */
+  shared?: SharedPageSlot;
 }) {
   const [query, setQuery] = useState("");
   const [width, setWidth] = useState(0);
@@ -216,12 +231,64 @@ export function AppLibrary({
     openApp,
     onQueryChange: setQuery,
   });
+  if (shared) {
+    return (
+      <View style={[styles.library, styles.sharedLibrary]} testID="app-library">
+        <AppLibraryHeader
+          title={shared.title}
+          countLabel={null}
+          shared
+          onBackToProjects={onBackToProjects}
+          onRefresh={onRefresh}
+          onManage={onManage}
+          busy={busy}
+          onAddComputer={onAddComputer}
+        />
+        <AppLibraryNotices unavailableMessage={unavailableMessage} busy={busy} />
+        {shared.renderReceived({
+          apps: ordered,
+          appsLoading: connectionsLoading,
+          appsError: connectionsFailed ? error : null,
+          appOpeningId: openingId,
+          onAppInvite: onScanInvitation ?? onManage,
+          onAppRefresh: onRefresh,
+          onAppOpen: openEnabled ? openApp : undefined,
+          onAppAbout: (id) => setAboutId(id),
+          pinnedApps: pinned,
+          onAppPin: togglePin,
+          onAppForget: onForget,
+          appForgettingId: forgettingId,
+        })}
+        {error && !connectionsFailed ? (
+          <View style={styles.notice} accessibilityRole="alert" testID="app-library-error">
+            <Text style={styles.noticeTitle}>Unable to connect</Text>
+            <Text style={styles.description}>{error}</Text>
+          </View>
+        ) : null}
+        {forgetError ? (
+          <Text
+            style={styles.description}
+            accessibilityRole="alert"
+            testID="app-library-forget-error"
+          >
+            {forgetError}
+          </Text>
+        ) : null}
+        {shared.outgoing}
+        {afterLibrary}
+        <BlockedSendersSection />
+        {aboutApp ? <SharedAppAboutSheet {...aboutApp} onClose={dismissAbout} /> : null}
+      </View>
+    );
+  }
+
   const countLabel = `${connections.length} ${
     connections.length === 1 ? "app" : "apps"
   } shared with you`;
   return (
     <View style={styles.library} testID="app-library">
       <AppLibraryHeader
+        title="Your apps"
         countLabel={layout.showCount ? countLabel : null}
         onBackToProjects={onBackToProjects}
         onRefresh={onRefresh}
@@ -367,20 +434,25 @@ function selectAppLibraryRecents(input: {
 
 /** Title, saved count, the Projects back control and the options menu. */
 function AppLibraryHeader({
+  title,
   countLabel,
+  shared = false,
   onBackToProjects,
   onRefresh,
   onManage,
   busy,
   onAddComputer,
 }: {
+  title: string;
   countLabel: string | null;
+  shared?: boolean;
   onBackToProjects?: () => void;
   onRefresh(): void;
   onManage?: () => void;
   busy: boolean;
   onAddComputer?: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <View style={styles.header}>
       {onBackToProjects ? (
@@ -395,7 +467,7 @@ function AppLibraryHeader({
         </Button>
       ) : null}
       <View style={styles.headerText}>
-        <ScreenTitle testID="app-library-title">Your apps</ScreenTitle>
+        <ScreenTitle testID="app-library-title">{title}</ScreenTitle>
         {countLabel ? <Text style={styles.caption}>{countLabel}</Text> : null}
       </View>
       {/* The default popover presentation; see docs/menus.md on opting a menu into the sheet. */}
@@ -403,12 +475,12 @@ function AppLibraryHeader({
         <DropdownMenuTrigger
           hitSlop={8}
           style={optionsKebabStyle}
-          accessibilityLabel="Your apps options"
+          accessibilityLabel={shared ? t("sharedInventory.options") : "Your apps options"}
           testID="app-library-options"
         >
           {renderOptionsKebabIcon}
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" width={240} sheetTitle="Your apps">
+        <DropdownMenuContent align="end" width={240} sheetTitle={title}>
           <DropdownMenuItem
             testID="app-library-options-refresh"
             leading={refreshLeadingIcon}
@@ -834,6 +906,7 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: theme.borderRadius.base,
   },
   kebabHovered: { backgroundColor: theme.colors.surface2 },
+  sharedLibrary: { maxWidth: 720 },
   description: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   caption: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   content: { width: "100%", gap: theme.spacing[6] },

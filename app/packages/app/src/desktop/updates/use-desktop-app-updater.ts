@@ -22,8 +22,16 @@ import {
   type DesktopAppUpdateStatus,
 } from "@/desktop/updates/desktop-app-updater";
 import { formatMessageTimestamp } from "@/utils/time";
+import { i18n } from "@/i18n/i18next";
 
 export type { DesktopAppUpdateStatus };
+
+let activeAgentHold: (() => boolean) | null = null;
+
+/** The always-mounted update callout owns this: it knows whether local agents are working. */
+export function setDesktopUpdateAgentHold(hold: (() => boolean) | null): void {
+  activeAgentHold = hold;
+}
 
 let activeInstallErrorReporter: ((report: DesktopAppUpdaterErrorReport) => void) | null = null;
 let sharedDesktopAppUpdater: DesktopAppUpdater | null = null;
@@ -38,6 +46,7 @@ function getSharedDesktopAppUpdater(): DesktopAppUpdater {
         installDesktopAppUpdate,
       },
       now: () => Date.now(),
+      shouldWaitForAgents: () => activeAgentHold?.() === true,
       reportInstallError: (report) => {
         activeInstallErrorReporter?.(report);
       },
@@ -98,7 +107,9 @@ export interface UseDesktopAppUpdaterReturn {
     intent?: DesktopAppUpdateCheckIntent;
     silent?: boolean;
   }) => Promise<DesktopAppUpdateCheckResult | null>;
-  installUpdate: () => Promise<DesktopAppUpdateInstallResult | null>;
+  isWaitingForAgents: boolean;
+  installUpdate: (options?: { now?: boolean }) => Promise<DesktopAppUpdateInstallResult | null>;
+  cancelWaitingInstall: () => void;
 }
 
 export function useDesktopAppUpdater(): UseDesktopAppUpdaterReturn {
@@ -133,12 +144,15 @@ export function useDesktopAppUpdater(): UseDesktopAppUpdaterReturn {
     [isDesktopApp, releaseChannel, updater],
   );
 
-  const installUpdate = useCallback(async () => {
-    if (!isDesktopApp) {
-      return null;
-    }
-    return updater.installUpdate({ releaseChannel });
-  }, [isDesktopApp, releaseChannel, updater]);
+  const installUpdate = useCallback(
+    async (options: { now?: boolean } = {}) => {
+      if (!isDesktopApp) {
+        return null;
+      }
+      return updater.installUpdate({ releaseChannel, now: options.now });
+    },
+    [isDesktopApp, releaseChannel, updater],
+  );
 
   useEffect(() => {
     if (!isDesktopApp) {
@@ -173,15 +187,17 @@ export function useDesktopAppUpdater(): UseDesktopAppUpdaterReturn {
     updateMode,
     isLoadingSettings,
     status: snapshot.status,
-    statusText: formatStatusText({
-      status: snapshot.status,
-      availableUpdate: snapshot.availableUpdate,
-      downloadProgress: snapshot.downloadProgress,
-      installMessage: snapshot.installMessage,
-      lastCheckedAt: snapshot.lastCheckedAt,
-      formatVersion: formatVersionWithPrefix,
-      formatLastCheckedAt: (timestamp) => formatMessageTimestamp(new Date(timestamp)),
-    }),
+    statusText: snapshot.isWaitingForAgents
+      ? i18n.t("updateWhenIdle.waiting")
+      : formatStatusText({
+          status: snapshot.status,
+          availableUpdate: snapshot.availableUpdate,
+          downloadProgress: snapshot.downloadProgress,
+          installMessage: snapshot.installMessage,
+          lastCheckedAt: snapshot.lastCheckedAt,
+          formatVersion: formatVersionWithPrefix,
+          formatLastCheckedAt: (timestamp) => formatMessageTimestamp(new Date(timestamp)),
+        }),
     availableUpdate: snapshot.availableUpdate,
     downloadProgress: snapshot.downloadProgress,
     errorMessage: snapshot.errorMessage,
@@ -189,6 +205,8 @@ export function useDesktopAppUpdater(): UseDesktopAppUpdaterReturn {
     isChecking: snapshot.isChecking,
     isInstalling: snapshot.isInstalling,
     checkForUpdates,
+    isWaitingForAgents: snapshot.isWaitingForAgents,
     installUpdate,
+    cancelWaitingInstall: updater.cancelWaitingInstall,
   };
 }

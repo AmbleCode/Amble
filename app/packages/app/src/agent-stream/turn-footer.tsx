@@ -27,6 +27,7 @@ import { isNative } from "@/constants/platform";
 import { ResponseReportButton } from "@/features/safety/safety-reporting";
 import { ReplySpeedLabel } from "@/features/agent-session/reply-speed";
 import { ReplyReactions } from "@/features/agent-session/message-reactions";
+import { SaveMessageButton } from "@/features/agent-session/bots/bot-extras/save-message";
 import type { TurnActivity } from "./turn-activity";
 
 const ThemedSyncedLoader = withUnistyles(SyncedLoader);
@@ -297,6 +298,11 @@ function CompletedTurnFooter({
         metrics={turnMetrics}
       />
       <ReplyReactions messageId={getAssistantReply(items[startIndex])?.messageId} />
+      <SaveMessageButton
+        messageId={getAssistantReply(items[startIndex])?.messageId}
+        role="bot"
+        getContent={getContent}
+      />
       <ReplySpeedLabel metrics={turnMetrics} />
       {/* Phones only. Its touch target is taller than the row, so it overflows instead of growing it. */}
       {isNative ? (

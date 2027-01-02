@@ -1,11 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 // Link pairing enrolls through the owner client, which is a platform seam that does not
 // exist under node. Admit with the offer the invitation already carries.
 const ownerFixture = vi.hoisted(() => ({
   pairings: [] as Array<{ serverId: string }>,
   accountAdmissions: [] as string[],
+  enrollFailure: null as string | null,
 }));
 vi.mock("@/features/remote-routes/remote-access/client", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -15,13 +16,13 @@ vi.mock("@/features/remote-routes/remote-access/client", async (importOriginal) 
       ownerFixture.accountAdmissions.push(offer.serverId);
       return { serverId: offer.serverId, label: "owner", offer };
     },
-    enroll: async (invitation: { offer: { serverId: string } }) => ({
-      serverId: invitation.offer.serverId,
-      label: "owner",
-      offer: invitation.offer,
-    }),
+    enroll: async (invitation: { offer: { serverId: string } }) => {
+      if (ownerFixture.enrollFailure) throw new Error(ownerFixture.enrollFailure);
+      return { serverId: invitation.offer.serverId, label: "owner", offer: invitation.offer };
+    },
   }),
 }));
+import { ownerLanInvitationLink } from "@/features/remote-routes/remote-access/owner-invitation";
 import { DEFAULT_DAEMON_PORT } from "@getpaseo/protocol/daemon-endpoints";
 import type { AppStateStatus } from "react-native";
 import {
@@ -53,7 +54,7 @@ import { useSessionStore, type Agent } from "@/stores/session-store";
 import { normalizeAgentSnapshot } from "@/utils/agent-snapshots";
 import { queryClient } from "@/data/query-client";
 import { checkoutStatusQueryKey } from "@/git/query-keys";
-import { upsertDesktopDaemonConnection } from "./daemon-start-service";
+import { DaemonStartService, upsertDesktopDaemonConnection } from "./daemon-start-service";
 import {
   buildRoutedProbeClientConfig,
   HostRuntimeController,
@@ -62,6 +63,9 @@ import {
   type HostRuntimeControllerDeps,
   type HostRuntimeStorage,
 } from "./host-runtime";
+import { answerTimelineRead, createTestTimelineProjection } from "@/test/timeline-page";
+import { planTimelineTailFetch } from "@/timeline/timeline-sync-plan";
+import type { TimelineResponsePayload } from "@/timeline/viewed-timeline-sync";
 import { replicaPayloadBytes } from "./replica-cache/payload-bytes";
 import type { ReplicaRow, ReplicaRowSize, ReplicaRowStore } from "./replica-cache/row-store";
 
@@ -73,6 +77,8 @@ class FakeDaemonClient {
     return false;
   }
   relaySecurityFloor: "legacy" | "protected" | undefined = undefined;
+  public fetchAgentTimeline: DaemonClient["fetchAgentTimeline"] = () =>
+    Promise.reject(new Error("No timeline was expected to be read"));
   private state: ConnectionState = { status: "idle" };
   private listeners = new Set<(status: ConnectionState) => void>();
   private error: string | null = null;
@@ -579,6 +585,36 @@ function answerHostConfirmations(
     );
   });
   return requests;
+}
+
+/** Relay dials that never settle, as while the daemon behind the relay is down. */
+function withUnansweredRelay(onDial: () => void) {
+  return (base: HostRuntimeControllerDeps): HostRuntimeControllerDeps => ({
+    ...base,
+    connectToDaemon: (input) => {
+      if (input.connection.type !== "relay") return base.connectToDaemon(input);
+      onDial();
+      return new Promise(() => {});
+    },
+  });
+}
+
+/** What the desktop start command returns for a managed daemon that is up. */
+function runningDaemonStatus(input: { serverId: string; ownerEndpoint: string }) {
+  return {
+    status: "running" as const,
+    home: "/home",
+    desktopManaged: true,
+    ownedByDesktop: true,
+    startedAt: "2026-01-01T00:00:00.000Z",
+    pid: 1234,
+    listen: "127.0.0.1:6767",
+    ownerEndpoint: input.ownerEndpoint,
+    serverId: input.serverId,
+    hostname: "desktop",
+    version: "1.0.0",
+    error: null,
+  };
 }
 
 function requirePendingConfirmation(store: HostRuntimeStore): HostConfirmationRequest {
@@ -2409,20 +2445,10 @@ describe("HostRuntimeController", () => {
           if (snap) observedStatuses.push(snap.connectionStatus);
         });
 
-        const result = await upsertDesktopDaemonConnection(store, {
-          status: "running",
-          home: "/home",
-          desktopManaged: true,
-          ownedByDesktop: true,
-          startedAt: "2026-01-01T00:00:00.000Z",
-          pid: 1234,
-          listen: "127.0.0.1:6767",
-          ownerEndpoint,
-          serverId: initialHost.serverId,
-          hostname: "desktop",
-          version: "1.0.0",
-          error: null,
-        });
+        const result = await upsertDesktopDaemonConnection(
+          store,
+          runningDaemonStatus({ serverId: initialHost.serverId, ownerEndpoint }),
+        );
         expect(result).toEqual({ ok: true });
         await vi.advanceTimersByTimeAsync(0);
 
@@ -2444,6 +2470,112 @@ describe("HostRuntimeController", () => {
       }
     },
   );
+
+  describe("when the managed daemon reports ready for a saved host", () => {
+    const ownerEndpoint = "/run/user/1000/amble/owner-managed.sock";
+    const ownerSocket: HostConnection = {
+      id: `socket:${ownerEndpoint}`,
+      type: "directSocket",
+      path: ownerEndpoint,
+    };
+    const loopbackTcp: HostConnection = {
+      id: "direct:localhost:6767",
+      type: "directTcp",
+      endpoint: "localhost:6767",
+    };
+
+    async function launchSavedHost(
+      connections: HostConnection[],
+      latencies: Record<string, number | Error>,
+      deps: (base: HostRuntimeControllerDeps) => HostRuntimeControllerDeps = (base) => base,
+    ) {
+      const host = makeHost({
+        serverId: "srv_managed",
+        connections,
+        preferredConnectionId: ownerSocket.id,
+      });
+      const clients: FakeDaemonClient[] = [];
+      const base = makeDeps(latencies, clients);
+      const store = new HostRuntimeStore({
+        storage: createMemoryHostRuntimeStorage({
+          "@amble:daemon-registry": JSON.stringify([host]),
+          "@paseo:e2e": "1",
+        }),
+        deps: deps(base),
+      });
+      onTestFinished(() => store.syncHosts([]));
+      await store.boot();
+      await vi.advanceTimersByTimeAsync(0);
+
+      const daemonStart = new DaemonStartService({
+        store,
+        startDesktopDaemon: async () =>
+          runningDaemonStatus({ serverId: host.serverId, ownerEndpoint }),
+      });
+      return {
+        clients,
+        snapshot: () => store.getSnapshot(host.serverId),
+        async daemonReportsReady() {
+          expect(await daemonStart.start()).toEqual({ ok: true });
+          await vi.advanceTimersByTimeAsync(0);
+        },
+      };
+    }
+
+    beforeEach(useHostRuntimeClock);
+
+    it("connects without waiting for the retry timer", async () => {
+      const latencies: Record<string, number | Error> = { [ownerSocket.id]: new Error("ENOENT") };
+      const app = await launchSavedHost([ownerSocket], latencies);
+      expect(app.snapshot()?.connectionStatus).not.toBe("online");
+
+      latencies[ownerSocket.id] = 1;
+      await app.daemonReportsReady();
+
+      expect(app.snapshot()?.activeConnectionId).toBe(ownerSocket.id);
+      expect(app.snapshot()?.connectionStatus).toBe("online");
+    });
+
+    it("does not wait for another route that is still being probed from launch", async () => {
+      const relay: HostConnection = {
+        id: "relay:relay.paseo.sh:443",
+        type: "relay",
+        relayEndpoint: "relay.paseo.sh:443",
+        daemonPublicKeyB64: "pk_test",
+      };
+      const latencies: Record<string, number | Error> = { [ownerSocket.id]: new Error("ENOENT") };
+      let relayDials = 0;
+      const countDial = () => {
+        relayDials += 1;
+      };
+      const app = await launchSavedHost(
+        [ownerSocket, relay],
+        latencies,
+        withUnansweredRelay(countDial),
+      );
+      expect(relayDials).toBe(1);
+
+      latencies[ownerSocket.id] = 1;
+      await app.daemonReportsReady();
+
+      expect(app.snapshot()?.activeConnectionId).toBe(ownerSocket.id);
+      expect(app.snapshot()?.connectionStatus).toBe("online");
+    });
+
+    it("probes nothing for a host that already connected to a running daemon", async () => {
+      const app = await launchSavedHost([ownerSocket, loopbackTcp], {
+        [ownerSocket.id]: 1,
+        [loopbackTcp.id]: 3,
+      });
+      expect(app.snapshot()?.connectionStatus).toBe("online");
+      const dialedAtLaunch = app.clients.length;
+
+      await app.daemonReportsReady();
+
+      expect(app.clients).toHaveLength(dialedAtLaunch);
+      expect(app.snapshot()?.activeConnectionId).toBe(ownerSocket.id);
+    });
+  });
 
   it("switches to an already-saved local IPC route when preferredConnectionId updates to it", async () => {
     useHostRuntimeClock();
@@ -5418,6 +5550,30 @@ describe("HostRuntimeStore", () => {
     store.syncHosts([]);
   });
 
+  it("keeps a working computer when a later code for it is refused", async () => {
+    const storage = createMemoryHostRuntimeStorage();
+    const store = createPairingStore({ storage });
+    answerHostConfirmations(store, true);
+    const link = encodeOfferUrl(makeOffer());
+    await store.upsertConnectionFromOfferUrl(link, "Studio Mac");
+
+    ownerFixture.enrollFailure = "OWNER_INVITATION_DENIED";
+    try {
+      await expect(store.upsertConnectionFromOfferUrl(link)).rejects.toThrow(
+        "OWNER_INVITATION_DENIED",
+      );
+    } finally {
+      ownerFixture.enrollFailure = null;
+    }
+
+    expect(store.getHosts().map((host) => host.label)).toEqual(["Studio Mac"]);
+    expect(await readRegistry(storage)).toMatchObject([
+      { serverId: "srv_offer", label: "Studio Mac" },
+    ]);
+
+    store.syncHosts([]);
+  });
+
   it("stores relay TLS from a pairing offer", async () => {
     const store = createPairingStore();
     answerHostConfirmations(store, true);
@@ -5608,7 +5764,7 @@ describe("HostRuntimeStore", () => {
     store.syncHosts([]);
   });
 
-  it("connects a saved host from a matching pairing link without asking", async () => {
+  it("asks before an opened link replaces access to a saved host, but not for a pasted one", async () => {
     const store = createPairingStore();
     const requests = answerHostConfirmations(store, true);
     const offerUrl = encodeOfferUrl(makeOffer());
@@ -5627,7 +5783,12 @@ describe("HostRuntimeStore", () => {
       status: "connected",
     });
 
-    expect(requests).toHaveLength(1);
+    // Only the two opened or scanned imports asked; the pasted submit after them did not.
+    expect(requests.map((request) => request.kind)).toEqual([
+      "newHost",
+      "replaceLogin",
+      "replaceLogin",
+    ]);
     expect(store.getHosts()).toHaveLength(1);
     store.syncHosts([]);
   });
@@ -5751,7 +5912,8 @@ describe("HostRuntimeStore", () => {
       store.importConnectionLink(encodeOfferUrl(makeOffer()), "openProject"),
     ).resolves.toEqual({ status: "connected", serverId: "srv_offer" });
 
-    expect(requests).toEqual([]);
+    // Asking about saved access, not about a new host, shows the saved hosts had loaded.
+    expect(requests.map((request) => request.kind)).toEqual(["replaceLogin"]);
     expect(store.getHosts().map((host) => host.serverId)).toEqual(["srv_offer"]);
     store.syncHosts([]);
   });
@@ -5834,6 +5996,84 @@ describe("HostRuntimeStore", () => {
     expect(pairedHost?.label).toBe("Custom name");
 
     store.syncHosts([]);
+  });
+});
+
+describe("HostRuntimeStore reloading a chat", () => {
+  it("shows the host's rows, not the answer to a read sent before the reload", async () => {
+    // One route: the fake client is shared, so closing a spare route would close the live one.
+    const host = makeHost({ connections: makeHost().connections.slice(0, 1) });
+    const agentId = "agent-reloaded";
+    const client = new FakeDaemonClient();
+    const reads: ReturnType<typeof createDeferred<TimelineResponsePayload>>[] = [];
+    client.fetchAgentTimeline = () => {
+      const read = createDeferred<TimelineResponsePayload>();
+      reads.push(read);
+      return read.promise;
+    };
+    const page = (text: string): TimelineResponsePayload => {
+      const history = createTestTimelineProjection("claude");
+      const item = { type: "assistant_message" as const, text, messageId: "reply" };
+      history.append({ seq: 1, item, turnId: "turn", timestamp: "2026-12-27T10:00:00.000Z" });
+      const request = planTimelineTailFetch();
+      return answerTimelineRead({
+        history,
+        head: 1,
+        request,
+        limit: request.limit,
+        epoch: "epoch-1",
+        agentId,
+        agent: null,
+      });
+    };
+    const store = new HostRuntimeStore({
+      storage: createMemoryHostRuntimeStorage(),
+      deps: {
+        createClient: () => client as unknown as DaemonClient,
+        connectToDaemon: async () => {
+          client.setConnectionState({ status: "connected" });
+          return {
+            client: client as unknown as DaemonClient,
+            serverId: host.serverId,
+            hostname: null,
+          };
+        },
+        getClientId: async () => "cid_test_runtime",
+      },
+    });
+    onTestFinished(() => {
+      store.syncHosts([]);
+      useSessionStore.getState().clearSession(host.serverId);
+    });
+    store.syncHosts([host]);
+    await waitForHostOnline(store, host.serverId);
+    const owner = store.createViewedTimelineOwner(host.serverId, {
+      canCheckFreshness: () => false,
+      observe: () => ({ ready: new Promise(() => undefined), release: async () => undefined }),
+      fetchPage: () => new Promise(() => undefined),
+      fetchLatestTail: async () => undefined,
+      reportError: () => undefined,
+    });
+    onTestFinished(() => owner.dispose());
+    useSessionStore.getState().setViewedTimelineSync(host.serverId, owner);
+    owner.replaceVisibleAgentIds("test", [agentId]);
+    const shownText = () => {
+      const session = useSessionStore.getState().sessions[host.serverId];
+      return session?.agentStreamTail.get(agentId)?.map((item) => "text" in item && item.text);
+    };
+
+    const earlier = store.fetchAgentTimeline(host.serverId, agentId, planTimelineTailFetch());
+    const reload = store.replaceAgentTimeline(host.serverId, agentId);
+    expect(reads).toHaveLength(2);
+    reads[0].resolve(page("damaged"));
+    await earlier;
+    expect(shownText()).toEqual(["damaged"]);
+    reads[1].resolve(page("repaired"));
+    // The first page moved the chat on, so the app asks once more for a current one.
+    await expect.poll(() => reads).toHaveLength(3);
+    reads[2].resolve(page("repaired"));
+    await reload;
+    expect(shownText()).toEqual(["repaired"]);
   });
 });
 
@@ -6672,7 +6912,10 @@ describe("HostRuntimeStore initial connection hint bootstrap", () => {
     expect(resetHosts).toEqual(["srv_rotated"]);
     resetHosts.length = 0;
 
-    await store.importConnectionLink(offerUrl("old-daemon-key"), "openProject");
+    const reopened = store.importConnectionLink(offerUrl("old-daemon-key"), "openProject");
+    await vi.waitFor(() => expect(store.getPendingHostConfirmation()?.kind).toBe("replaceLogin"));
+    store.answerHostConfirmation(store.getPendingHostConfirmation()!.id, true);
+    await reopened;
     expect(resetHosts).toEqual([]);
 
     const rotatedImport = store.importConnectionLink(offerUrl("new-daemon-key"), "openProject");
@@ -7444,5 +7687,43 @@ describe("account pairing for a computer saved without one", () => {
       "OWNER_ACCOUNT_REPAIR_UNAVAILABLE",
     );
     expect(ownerFixture.accountAdmissions).toEqual([]);
+  });
+});
+
+describe("the local QR", () => {
+  const link = ownerLanInvitationLink({
+    kind: "amble-owner-lan-enrollment-v1",
+    offer: {
+      kind: "amble-owner-lan-v1",
+      serverId: "srv_local",
+      daemonPublicKeyB64: `${"A".repeat(43)}=`,
+      endpoint: { address: "192.168.1.20", port: 6792 },
+    },
+    code: "123456",
+    permissions: ["daemon.manage"],
+  });
+
+  it("asks first, showing the address, then saves a same-network route", async () => {
+    const store = createPairingStore();
+    const asked = answerHostConfirmations(store, true);
+    const result = await store.importConnectionLink(link, "hostRoot");
+    expect(result).toEqual({ status: "connected", serverId: "srv_local" });
+    expect(asked).toEqual([
+      expect.objectContaining({
+        kind: "newHost",
+        local: true,
+        relayEndpoint: "192.168.1.20:6792",
+      }),
+    ]);
+    expect(store.getHosts()[0]?.connections).toEqual([
+      expect.objectContaining({ type: "directTcp", ownerLan: true }),
+    ]);
+  });
+
+  it("saves nothing when the question is declined", async () => {
+    const store = createPairingStore();
+    answerHostConfirmations(store, false);
+    expect(await store.importConnectionLink(link, "hostRoot")).toEqual({ status: "cancelled" });
+    expect(store.getHosts()).toEqual([]);
   });
 });

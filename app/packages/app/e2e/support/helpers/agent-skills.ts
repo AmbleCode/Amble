@@ -142,13 +142,8 @@ export async function openAgentSkillsSettings(
     await goBackInSettings(page);
   }
   await selectSettingsHost(page, sandbox.daemon.serverId);
-  await openHostSection(page, sandbox.daemon.serverId, "ai");
-  if (options.compact) {
-    await page.getByTestId("ai-agents-page-chooser").click();
-    await page.getByTestId("ai-agents-chooser-skills").click();
-  } else {
-    await page.getByTestId("ai-agents-tab-skills").click();
-  }
+  await openHostSection(page, sandbox.daemon.serverId, "explore");
+  await page.getByTestId("explore-installed").click();
   await expect(page.getByTestId("host-agent-skills-card")).toBeVisible();
 }
 

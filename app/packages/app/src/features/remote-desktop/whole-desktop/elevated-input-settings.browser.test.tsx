@@ -87,7 +87,9 @@ describe("Windows prompts settings", () => {
 
   test("a raise shows the code and leaves the saved level until the service reports it", async () => {
     const devices = vi.fn().mockResolvedValue([phone]);
-    const request = vi.fn().mockResolvedValue({ status: "approve", code: "ABCD-1234-WXYZ" });
+    const request = vi
+      .fn()
+      .mockResolvedValue({ status: "approve", code: "ABCD-1234-WXYZ-5678-9ABC-DEFG" });
     fixture.bridge = {
       available: vi.fn().mockResolvedValue({ available: true }),
       devices,
@@ -98,7 +100,7 @@ describe("Windows prompts settings", () => {
     await page.getByTestId("elevated-input-level-phone-security-prompts").click();
     expect(request).toHaveBeenCalledWith("phone", "security-prompts");
     await expect.element(page.getByText("Approve on the computer")).toBeVisible();
-    await expect.element(page.getByText("Code ABCD-1234-WXYZ")).toBeVisible();
+    await expect.element(page.getByText("Code ABCD-1234-WXYZ-5678-9ABC-DEFG")).toBeVisible();
     // Still Standard in the control: nothing reported a change.
     const standard = page.getByTestId("elevated-input-level-phone-standard").element();
     expect(standard.getAttribute("aria-selected") ?? standard.getAttribute("aria-checked")).toBe(

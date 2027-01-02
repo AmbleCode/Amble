@@ -656,7 +656,6 @@ export const zhCNRelease028Gaps = {
     notifications: {
       digest: {
         title: "完成摘要",
-        scopeHint: "日常完成的工作会在此设备上合并。您的其他设备保留各自的设置。",
         enabled: {
           label: "合并已完成的工作",
           hint: "将智能体完成的提醒合并为一条摘要。权限请求、失败和终端关注事项始终会立即送达。",
@@ -759,9 +758,6 @@ export const zhCNRelease028Gaps = {
         localHint: "这台电脑和直接连接。默认：2 小时。",
         relay: "中继空闲时限",
         relayHint: "通过中继的连接。默认：30 分钟。",
-        compatibility: "查看器兼容性",
-        olderViewers:
-          "较旧的查看器可能保留各自较短的查看时限。主机清理使用这些设置；现有配对会被保留。",
         never: "从不",
         minutes: "{{count}} 分钟",
         hours_one: "{{count}} 小时",
@@ -772,63 +768,6 @@ export const zhCNRelease028Gaps = {
         updateRequired: "请更新 {{computerName}} 上的 Amble，以更改其预览时间限制。",
         ownerRequired: "只有拥有 {{computerName}} 完全访问权限的人才能更改其预览时间限制。",
         saveFailed: "无法保存预览时间限制。请检查电脑连接后重试。PREVIEW_IDLE_SAVE_FAILED",
-      },
-    },
-    diagnostics: {
-      errorHistory: {
-        title: "错误历史",
-        rowTitle: "各设备错误历史",
-        rowHint: "来自配对、构建、预览、权限和应用本身的失败",
-        emptyHint: "尚未记录任何失败。问题会连同时间和代码显示在这里。",
-        open: "查看",
-        summary: "在 {{devices}} 台设备上共记录 {{count}} 条",
-        latest: "最近一次：{{code}}，时间 {{time}}",
-        deviceHint: "{{device}} · {{kind}} · {{count}} 条记录",
-        entryMeta: "{{severity}} · {{state}} · {{time}}",
-        copied: "错误详情已复制",
-        copiedAll: "错误历史已复制",
-        copyFailed: "无法复制错误历史",
-        copyAll: "复制（已脱敏）",
-        clearDeviceLabel: "清除",
-        clearDevice: "清除 {{device}} 的错误历史",
-        clearAll: "清除错误历史",
-        filterAll: "全部",
-        filterDevice: "设备",
-        filterCode: "代码",
-        filterResolution: "状态",
-        filterDate: "日期",
-        severity: {
-          info: "信息",
-          warning: "警告",
-          error: "错误",
-          fatal: "致命",
-        },
-        resolution: {
-          all: "全部",
-          open: "未解决",
-          retrying: "重试中",
-          resolved: "已解决",
-          dismissed: "已忽略",
-          superseded: "已被取代",
-        },
-        range: {
-          all: "任意时间",
-          "24h": "过去 24 小时",
-          "7d": "过去 7 天",
-          "30d": "过去 30 天",
-        },
-        action: {
-          retry: "重试",
-          regrant: "重新授权",
-          restart: "重启",
-          copy: "复制",
-          resolve: "标记为已解决",
-          dismiss: "忽略",
-          reopen: "重新打开",
-        },
-        followUpRetry: "重试失败的操作。",
-        followUpRegrant: "在“设备与访问”中重新授予访问权限。",
-        followUpRestart: "重启失败的应用或服务。",
       },
     },
     about: {
@@ -961,9 +900,6 @@ export const zhCNRelease028Gaps = {
         rowHint: "扫描二维码或复制链接，将手机连接到此主机",
       },
       skills: {
-        library: {
-          needsHermes: "需要安装 Hermes 智能体。",
-        },
         catalog: {
           detailMeta: "{{source}} · {{providers}}",
         },
@@ -1013,14 +949,15 @@ export const zhCNRelease028Gaps = {
         },
         restart: {
           confirmMessage: "这会重启 Daemon。其上运行的智能体会继续运行；应用会自动重新连接。",
-          unavailableTitle: "主机不可用",
-          unavailableMessage: "此主机尚未连接。请等待它上线后再重启。",
-          offlineTitle: "主机离线",
-          offlineMessage: "此主机已离线。Amble 会自动重连，请等它恢复在线后再重启。",
-          requestFailedMessage: "发送重启请求失败。Amble 会自动重连，请在主机显示在线后重试。",
+          unavailableTitle: "守护进程不可用",
+          unavailableMessage: "此守护进程尚未连接。请等待它上线后再重启。",
+          offlineTitle: "守护进程离线",
+          offlineMessage: "此守护进程已离线。Amble 会自动重连，请等它恢复在线后再重启。",
+          requestFailedMessage: "发送重启请求失败。Amble 会自动重连，请在守护进程显示在线后重试。",
         },
         update: {
-          desktopManagedHint: "此 Daemon 由 Amble Desktop 管理。请在主机上更新 Amble Desktop。",
+          desktopManagedHint:
+            "此守护进程由 Amble Desktop 管理。请在那台计算机上更新 Amble Desktop。",
         },
         remove: {
           title: "移除主机",
@@ -2457,9 +2394,6 @@ export const zhCNRelease028Gaps = {
   },
   deviceAccess: {
     rowLabel: "{{row}}",
-  },
-  botsGenerative: {
-    routeFrom: "{{from}} → {{to}}",
   },
   workOnThisComputer: {
     agentsTitle: "来自这台电脑的智能体",

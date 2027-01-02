@@ -221,7 +221,7 @@ describe.skipIf(!service)("an owner and a teammate", () => {
 
   interface Org {
     revision: number;
-    members: Array<{ userId: string }>;
+    members: Array<{ userId: string; memberRef?: string }>;
   }
   interface TeamSession {
     chats: Array<{ chatId: string; level: string }>;
@@ -248,6 +248,9 @@ describe.skipIf(!service)("an owner and a teammate", () => {
     return ownerAccess({
       kind: "set",
       accountId: sam.userId,
+      memberRef: (await exchange(owner, { kind: "list", orgId })).organization!.members.find(
+        (member) => member.userId === sam.userId,
+      )?.memberRef,
       label: "Sam",
       revision: state.people.find((p) => p.accountId === sam.userId)?.revision ?? null,
       chats: { level, projectIds: [], chatIds },
@@ -337,7 +340,7 @@ describe.skipIf(!service)("an owner and a teammate", () => {
     };
     shared = await make("Shared chat");
     secret = await make("Private chat");
-    await ownerAccess({ kind: "link", orgId });
+    await ownerAccess({ kind: "link", orgId, ownerId: owner.userId });
   }, 120_000);
 
   afterAll(async () => {

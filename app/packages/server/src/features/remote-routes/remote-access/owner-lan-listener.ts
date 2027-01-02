@@ -43,6 +43,22 @@ function isBrowserOrigin(raw: string): boolean {
 }
 
 /**
+ * A paired browser's way through a LAN door: a secure or loopback web origin, plus a
+ * short-lived proof of a pairing that is still valid, sent as the WebSocket subprotocol.
+ * The control listener and the preview listener both use this, so neither admits more.
+ * It only opens the upgrade; encryption and admission still follow.
+ */
+export function allowsPairedBrowser(
+  origin: string | undefined,
+  protocols: string | undefined,
+  pairing: { access: RemoteAccess; serverId: string },
+): boolean {
+  const proof = extractWsBearerToken(extractWsBearerProtocol(protocols));
+  if (typeof origin !== "string" || proof === null || !isBrowserOrigin(origin)) return false;
+  return pairing.access.allowsBrowserLanProof(proof, pairing.serverId);
+}
+
+/**
  * The overlay listener serves the pinned reconnect path only. Pairing requests,
  * nearby code exchange and notice drains stay on the LAN listener, so overlay
  * reachability can never enroll a device.
@@ -158,10 +174,15 @@ export async function startOwnerLanListener(input: {
       extractWsBearerProtocol(req.headers["sec-websocket-protocol"]),
     );
     if (mode !== "lan" || typeof origin !== "string" || proof === null) return false;
-    const browser = isBrowserOrigin(origin);
-    if (browser && input.pairing?.access.allowsBrowserLanProof(proof, input.pairing.serverId))
+    if (
+      input.pairing &&
+      allowsPairedBrowser(origin, req.headers["sec-websocket-protocol"], input.pairing)
+    )
       return true;
-    return (browser || origin === DESKTOP_APP_ORIGIN) && !!input.allowsGuestProof?.(proof);
+    return (
+      (isBrowserOrigin(origin) || origin === DESKTOP_APP_ORIGIN) &&
+      !!input.allowsGuestProof?.(proof)
+    );
   }
   server.on("upgrade", (req, socket, head) => {
     // Android's WebSocket implementation supplies Origin; the native adapter marks

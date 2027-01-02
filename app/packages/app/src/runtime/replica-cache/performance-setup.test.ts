@@ -145,7 +145,7 @@ it.each(["error", "success"])(
     vi.stubGlobal("window", scope);
     class Store {
       name = "rows";
-      transaction = Object.assign(new EventTarget(), { db: { name: "paseo-replica-row-store" } });
+      transaction = Object.assign(new EventTarget(), { db: { name: "amble-replica-row-store" } });
       request = new EventTarget();
       put(_value: unknown) {
         return this.request;

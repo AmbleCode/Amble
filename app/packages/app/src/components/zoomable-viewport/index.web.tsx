@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -13,6 +14,7 @@ import {
   type ViewportTransform,
 } from "./geometry";
 import { ViewportToolbar } from "./toolbar";
+import { swipeStep } from "./swipe";
 import type { ZoomableViewportProps } from "./types";
 
 const DEFAULT_MAX_SCALE = 8;
@@ -57,6 +59,7 @@ export function ZoomableViewport({
   maxScale = DEFAULT_MAX_SCALE,
   minScale = DEFAULT_MIN_SCALE,
   onPressOutsideContent,
+  onSwipe,
   style,
   testID,
   wheelActivation = "modifier",
@@ -237,6 +240,21 @@ export function ZoomableViewport({
 
   const endPointer = useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
+      const ending = gestureRef.current;
+      if (
+        onSwipe &&
+        event.type === "pointerup" &&
+        event.pointerType !== "mouse" &&
+        ending?.type === "drag" &&
+        ending.pointerId === event.pointerId &&
+        !canPanAtCurrentTransform()
+      ) {
+        const step = swipeStep(
+          event.clientX - ending.startPoint.x,
+          event.clientY - ending.startPoint.y,
+        );
+        if (step) onSwipe(step);
+      }
       pointersRef.current.delete(event.pointerId);
       if (event.currentTarget.hasPointerCapture(event.pointerId)) {
         event.currentTarget.releasePointerCapture(event.pointerId);
@@ -256,7 +274,7 @@ export function ZoomableViewport({
       gestureRef.current = null;
       setIsDragging(false);
     },
-    [canPanAtCurrentTransform],
+    [canPanAtCurrentTransform, onSwipe],
   );
 
   const handleCanvasClick = useCallback(

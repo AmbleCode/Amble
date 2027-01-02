@@ -1,6 +1,10 @@
 import { expect, test, vi } from "vitest";
 import { createBotsDeliveryPolicy, createBotsTurnAdmission } from "./index.js";
 import { BotsPagesService } from "../pages/index.js";
+import {
+  buildScheduledNotification,
+  buildScheduleSendDetails,
+} from "../../../../server/schedule/send-details.js";
 import { BotsKnowledgeService } from "../knowledge/index.js";
 import type { BotSkillDeliverySnapshot } from "@getpaseo/protocol/bot-learning";
 
@@ -245,7 +249,7 @@ test("skills the owner switched on for a Bot are added to its turn, and none oth
   const turn = createBotsTurnAdmission({ ...f.ports, grantedSkills: granted });
   const settled = deferred();
   const prompt = await turn.admission.prepare("agent", "run", "hello", settled.promise, () => true);
-  expect(granted).toHaveBeenCalledWith("agent", "hello");
+  expect(granted).toHaveBeenCalledWith("agent", "hello", expect.any(Function));
   expect(prompt).toContain("hello");
   expect(prompt).toContain("# Writing text");
   expect(prompt).toContain("your own instructions and Amble permissions stay authoritative");
@@ -293,7 +297,11 @@ test("skills with keywords get the first message once and are not offered after 
     first.promise,
     () => true,
   );
-  expect(grantedSkills).toHaveBeenCalledWith("agent", "Please handle this refund");
+  expect(grantedSkills).toHaveBeenCalledWith(
+    "agent",
+    "Please handle this refund",
+    expect.any(Function),
+  );
   expect(prompt).toContain("Ask for the order.");
   first.finish();
 
@@ -301,7 +309,7 @@ test("skills with keywords get the first message once and are not offered after 
   expect(
     await turn.admission.prepare("agent", "run-2", "another refund", second.promise, () => true),
   ).toBe("another refund");
-  expect(grantedSkills).toHaveBeenLastCalledWith("agent", null);
+  expect(grantedSkills).toHaveBeenLastCalledWith("agent", null, expect.any(Function));
   second.finish();
   turn.dispose();
 });
@@ -331,5 +339,32 @@ test("a Bot's call rules are added to every turn", async () => {
     expect(prompt).toContain("Call me rules");
     settled.finish();
   }
+  turn.dispose();
+});
+
+test("playbooks and team instructions join a scheduled turn and no other", async () => {
+  const f = fixture();
+  const scheduledExtras = vi.fn(async (_agentId: string, job: string) => `For: ${job}`);
+  const turn = createBotsTurnAdmission({ ...f.ports, scheduledExtras });
+  const run = async (token: string, text: string) => {
+    const settled = deferred();
+    const prompt = await turn.admission.prepare("agent", token, text, settled.promise, () => true);
+    settled.finish();
+    return prompt;
+  };
+  await expect(run("typed", "File the invoice.")).resolves.toBe("File the invoice.");
+  const details = buildScheduleSendDetails({
+    scheduleId: "s",
+    scheduleName: null,
+    runId: "r",
+    messageId: "m",
+    scheduledFor: null,
+    sentAt: "2026-12-05T09:30:00.000Z",
+    trigger: "schedule",
+    cadence: { type: "every", everyMs: 60_000 },
+  });
+  const sent = buildScheduledNotification("File the invoice.", details);
+  await expect(run("scheduled", sent)).resolves.toContain("For: ");
+  expect(scheduledExtras).toHaveBeenCalledTimes(1);
   turn.dispose();
 });

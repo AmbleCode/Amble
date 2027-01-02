@@ -188,8 +188,16 @@ describe("settings search index", () => {
     // The composed page's agent configuration rows are findable by their own names.
     expect(ids("Instructions")).toContain("tools");
     expect(ids("Agent tools")).toContain("tools");
+  });
+
+  it("finds Explore and opens the legacy Skills link with the Skills filter", () => {
+    const index = build({
+      hostDestinations: [{ id: "explore", labelKey: "settings.explore.title" }],
+    });
+    const ids = (query: string) => searchSettings(index, query).map((result) => result.id);
+    expect(ids("Explore")).toContain("explore");
     expect(ids("skills")).toContain("skills");
-    expect(ids("skills")).not.toContain("tools");
+    expect(ids("plugins")).toContain("explore");
   });
 
   it("finds the desktop app switches in General only on desktop", () => {
@@ -279,18 +287,6 @@ describe("settings search index", () => {
       matchText: en.watchCompanion.status.paired,
     });
     expect(searchSettings(build(), "paired")).toEqual([]);
-  });
-
-  it("finds saved shared chats under This device, by name, empty state and join entry", () => {
-    const index = build({
-      appDestinations: [{ id: "shared-chats", labelKey: "sharedChat.sectionTitle" }],
-    });
-    expect(searchSettings(index, "shared chats")[0]).toMatchObject({
-      kind: "app",
-      id: "shared-chats",
-    });
-    expect(searchSettings(index, "join").some((result) => result.id === "shared-chats")).toBe(true);
-    expect(searchSettings(index, "link").some((result) => result.kind === "host")).toBe(false);
   });
 
   it("never surfaces a raw i18n key", () => {

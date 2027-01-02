@@ -333,7 +333,7 @@ export class AmbleRoutingCoordinator {
   }
 
   /**
-   * The list a failover may use. A Bot's `lyre.routing.backups` label narrows the host list to its
+   * The list a failover may use. A Bot's `amble.routing.backups` label narrows the host list to its
    * ordered ids; it never adds a connection, and an absent, empty or fully stale subset keeps the
    * host list. Starting and creating a chat always use the host list.
    */

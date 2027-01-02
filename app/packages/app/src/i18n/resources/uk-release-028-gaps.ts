@@ -151,6 +151,10 @@ export const ukRelease028Gaps = {
           reasonWithDiffStat: "{{reason}} ({{diffStat}})",
           folderItemDeleted: "Буде остаточно видалено елемент у папці: {{count}}",
           folderItemsDeleted: "Буде остаточно видалено елементів у папці: {{count}}",
+          unpushedSubmoduleCommit:
+            "Буде остаточно видалено невідправлених комітів у підмодулях: {{count}}",
+          unpushedSubmoduleCommits:
+            "Буде остаточно видалено невідправлених комітів у підмодулях: {{count}}",
           checkFailed: "Не вдалося перевірити цей робочий простір: {{message}}",
           pluginWarning: "{{plugin}}: {{warning}}",
         },
@@ -241,7 +245,7 @@ export const ukRelease028Gaps = {
     },
     incorrectPassword: {
       title: "Неправильний пароль",
-      description: "Хост відхилив збережений пароль.",
+      description: "Неправильний пароль. Перевірте його та спробуйте ще раз.",
     },
     updateRequired: {
       title: "Оновіть Amble, щоб під’єднатися",
@@ -345,6 +349,12 @@ export const ukRelease028Gaps = {
         localSocket: "Локальний сокет",
         localPipe: "Локальний канал",
         localhost: "Localhost",
+        localOwner: "Локальний зв’язок власника",
+        localApp: "Локальний зв’язок застосунку",
+      },
+      connectionHints: {
+        localOwner: "Лише для вашого облікового запису",
+        localApp: "Звичайне локальне підключення Amble",
       },
       workspaces: {
         archiveAfterMerge: {

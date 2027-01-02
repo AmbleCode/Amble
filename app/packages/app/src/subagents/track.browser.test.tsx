@@ -107,6 +107,7 @@ function row(
 ): SubagentRow {
   return {
     kind: "paseo",
+    hasBusyDescendant: false,
     address: { serverId, agentId: id },
     id,
     provider: "claude",
@@ -583,5 +584,29 @@ describe("provider subagent row hover archive and archive finished popover close
 
     expect(onArchiveFinished).toHaveBeenCalledTimes(1);
     expect(isPanelOpen()).toBe(true);
+  });
+});
+
+describe("subagent rows waiting on the owner", () => {
+  it("says so, with the card's question, and leaves the other rows their own status", () => {
+    const asks: SubagentRow = {
+      ...(row("asks", WORKSPACE_ID, "Publish the Play listing") as Extract<
+        SubagentRow,
+        { kind: "paseo" }
+      >),
+      waiting: {
+        address: { serverId: SERVER_ID, agentId: "asks" },
+        title: "Let this agent run a script on play.google.com?",
+      },
+    };
+    const done = row("done", WORKSPACE_ID, "Audit the release notes");
+    seed([workspace(WORKSPACE_ID)], [asks, done]);
+    mountTrack([asks, done]);
+    openPanel();
+
+    expect(byTestId("subagents-track-row-status-asks")?.textContent).toBe(
+      "Waiting for you · Let this agent run a script on play.google.com?",
+    );
+    expect(byTestId("subagents-track-row-status-done")?.textContent).toBe("Done");
   });
 });

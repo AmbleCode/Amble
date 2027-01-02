@@ -132,7 +132,6 @@ header {
   color: var(--muted);
 }
 button,
-select,
 textarea {
   font: inherit;
   color: inherit;
@@ -157,9 +156,13 @@ button.primary {
   color: var(--accent-text);
   margin-left: auto;
 }
-select {
+#model {
   min-width: 0;
   flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: left;
 }
 textarea {
   width: 100%;

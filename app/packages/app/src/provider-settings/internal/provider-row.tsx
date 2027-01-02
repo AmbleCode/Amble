@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { TFunction } from "i18next";
 import { useCallback, useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -100,6 +101,11 @@ function describeRowSummary(
     case "failing":
       return {
         text: summary.message ?? t("settings.providers.diagnostic.unknownError"),
+        status: "error",
+      };
+    case "secretRequired":
+      return {
+        text: t("settings.providers.instance.secretRequiredTitle", { field: summary.field }),
         status: "error",
       };
     case "notInstalled":

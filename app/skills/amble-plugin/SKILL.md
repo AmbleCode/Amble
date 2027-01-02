@@ -48,7 +48,6 @@ Register these on `client` in `index.client.tsx`. Each returns a remover. `addHe
 | `addAction`, `addKeybinding`                    | A named action the user can run with a key, rebind in Settings > Shortcuts, and find in the Command Center                   | Reference > Actions and keyboard shortcuts        | `shortcuts`                         |
 | `addSlashCommand`                               | A `/name args` command that runs plugin code and sends nothing to the agent                                                  | Reference > Slash commands                        | `translations`                      |
 | `addHeaderButton`                               | An action, menu, or popover in the workspace header                                                                          | Reference > Header buttons                        | `buttons`                           |
-| `addChangesMenuItem`                            | A conditional action in the Changes pane options menu, receiving the active diff comparison                                  | Reference > Changes menu items                    |                                     |
 | `addComposerPillItem`                           | Declarative pills above the composer of visible agent tabs, drawn with `ComposerPill`                                        | Reference > Composer pills                        |                                     |
 | `addComposerPill`                               | An imperative button above the composer of one agent, beside Tasks and Subagents                                             | Reference > Composer pills                        | `local-plugin`                      |
 | `addComposerItem`                               | Composer controls that change the prompt, model, mode, provider options, or agent metadata through `useComposer()`           | Reference > Composer items                        | `composer-controls`                 |
@@ -556,27 +555,6 @@ export default function contribute(client: PluginClientContext) {
 }
 ```
 
-### Add a Changes menu item
-
-`addChangesMenuItem` appends an item behind a separator in the Changes pane options menu on the plugin's host. `when` and `onPress` receive `{ workspaceId, cwd, comparison }`.
-
-```ts
-// index.client.tsx
-import type { PluginClientContext } from "@getpaseo/plugin/client";
-
-export default function contribute(client: PluginClientContext) {
-  return client.addChangesMenuItem({
-    id: "open-diff-review",
-    title: "Open diff review",
-    icon: "GitCompare",
-    when: ({ comparison }) => comparison.head.kind === "worktree",
-    onPress({ workspaceId, cwd, comparison }) {
-      void [workspaceId, cwd, comparison.mode];
-    },
-  });
-}
-```
-
 ### Control a plugin sidebar view
 
 `client.sidebarView` scopes `isActive`, `select`, `selectDefault`, `toggle`, and `subscribe` strictly to the views registered by this plugin plus `"default"`. Registering a view with `addSidebarView` never activates it automatically.
@@ -726,12 +704,21 @@ export default function contribute(server: PluginServerContext) {
 | `workspace.create.after`, `workspace.archive.after`              | No    | Observe workspaces                                                                              |
 | `agent.create.after`, `agent.close.after`, `agent.archive.after` | No    | Observe agents                                                                                  |
 | `agent.turn.before`, `agent.turn.after`                          | No    | Observe turns. Read the turn and send a follow-up through `paseo`.                              |
-| `agent.permission.before`, `agent.permission.after`              | No    | Answer a pending permission through `paseo`, or observe its result                              |
+| `agent.permission.before`                                        | Yes   | Allow, deny, or pass through a permission request before users see it                           |
+| `agent.permission.after`                                         | No    | Observe how a pending permission was resolved                                                   |
+| `agent.message.before`                                           | Yes   | Refuse a prompt before it is sent or queued                                                     |
+| `access.admit.before`                                            | Yes   | Refuse a client, or narrow its permissions, scope, and expiry                                   |
+| `access.policy.before`, `access.invitation.before`               | Yes   | Refuse an access policy, daemon password, or invitation operation                               |
 
 - Every handler must be async.
-- A waiting hook that throws, returns invalid data, or runs longer than 30 seconds fails the operation. `workspace.archive.before` is the exception: the failure becomes a warning, and `force: true` skips the hook.
+- A waiting hook that throws, returns invalid data, or runs longer than 30 seconds fails the operation. `workspace.archive.before` and decision hooks are the exceptions. For `workspace.archive.before`, the failure becomes a warning, and `force: true` skips the hook.
+- `agent.permission.before`, `agent.message.before`, `access.admit.before`, `access.policy.before`, and `access.invitation.before` are decision hooks. Return `{ type: "allow" }`, `{ type: "deny", message }`, or `undefined` for no decision. A `deny` from any plugin wins.
+- Decision hooks fail open. Amble logs a failed or invalid decision and ignores it. For a plugin marked `required` in the daemon config, the failure counts as `deny`, so mark a plugin that enforces a policy as required.
+- In `agent.permission.before`, return the decision instead of calling `respondToPermission`. `{ type: "passthrough" }` or `undefined` leaves the request to users. A returned `allow` or `deny` does not fire `agent.permission.after`.
+- The agent's tool policy answers a permission request first. A request it approves or denies never reaches `agent.permission.before`, even in a required plugin.
+- `agent.message.before` does not see prompts that agents send to agents on the same host with Amble's tools, scheduled runs, or voice input.
 - A notification hook that fails only logs an error, and the operation continues.
-- Return a complete replacement request, or `undefined` to keep the request.
+- In a request-changing hook, return a complete replacement request, or `undefined` to keep the request.
 - In `agent.open.before`, do not await a write to the agent that is opening, such as `setMetadata`. The write waits for the open, so the hook times out. Start the write without `await`.
 - Put configuration that must be saved with the agent in `agent.create.before`. Changes from `agent.open.before` apply to one launch only.
 - `tools` and `mcpServers` start empty for each plugin. Define tools with `defineAgentTool`; `execute` receives `{ agent, paseo, notifications, signal }`.

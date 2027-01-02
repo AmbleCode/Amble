@@ -12,12 +12,12 @@ const assert = require("node:assert/strict");
 
 // Per-platform install identity (electron-builder.yml): Windows Amble.exe, Linux lyre, and the macOS
 // bundle is Amble.app with an Amble executable. The Linux desktop id stays the legacy package id.
-const EXECUTABLE_NAMES = { win32: "Amble", linux: "lyre", darwin: "Amble" };
+const EXECUTABLE_NAMES = { win32: "Amble", linux: "amble-desktop", darwin: "Amble" };
 const EXECUTABLE_NAME = EXECUTABLE_NAMES[process.platform] ?? "Lyre Foundation";
 const MAC_EXECUTABLE_NAME = EXECUTABLE_NAMES.darwin;
 // electron-builder names the macOS helpers from productName, not from the executable.
 const MAC_HELPER_NAME = "Amble";
-const LINUX_DESKTOP_ID = "Lyre Foundation";
+const LINUX_DESKTOP_ID = "amble-desktop";
 // A busy host can need longer; PASEO_DESKTOP_SMOKE_TIMEOUT_MS raises the wait, never lowers the default.
 const SMOKE_TIMEOUT_MS = Math.max(60_000, Number(process.env.PASEO_DESKTOP_SMOKE_TIMEOUT_MS) || 0);
 const DAEMON_STATUS_CALL_TIMEOUT_MS = 10_000;
@@ -1099,6 +1099,34 @@ async function smokeCliShim({ appPath, env }) {
   assertCleanDaemonStatusOutput(`${result.stdout}\n${result.stderr}`);
 }
 
+function smokeDesktopCliPassthrough({ appPath, env }) {
+  // xvfb-run can merge stderr into stdout. Keep the launcher's diagnostics separate.
+  const launch = getLaunchCommand("sh", [
+    "-c",
+    'exec "$@" 2>&3',
+    "sh",
+    getExecutablePath(appPath),
+    "plugin",
+    "ls",
+    "--json",
+  ]);
+  const result = spawnSync(launch.command, launch.args, {
+    env,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe", "pipe"],
+    timeout: DAEMON_STATUS_CALL_TIMEOUT_MS,
+  });
+  if (result.error) throw result.error;
+  assert.equal(
+    result.status,
+    0,
+    `Desktop CLI passthrough failed: ${result.stderr}${result.output[3]}`,
+  );
+  const plugins = JSON.parse(result.stdout);
+  assert.ok(Array.isArray(plugins), "Desktop CLI passthrough must emit a JSON plugin list");
+  console.log("Packaged desktop smoke: direct CLI passthrough emitted a clean JSON plugin list");
+}
+
 async function smokeColdCliDaemonStart({ appPath }) {
   const home = createTempDir("paseo-smoke-cli-daemon-home-");
   // The daemon writes lyre.pid and still honors the amble.pid and legacy paseo.pid names.
@@ -1435,6 +1463,9 @@ async function smokePackagedDesktopApp({
     await assertBuiltinPluginsStarted(listen);
     console.log("Packaged desktop smoke: every built-in plugin started");
     await smokeCliShim({ appPath, env });
+    if (process.platform === "linux") {
+      smokeDesktopCliPassthrough({ appPath, env });
+    }
     await smokeCliTerminal({ appPath, env });
     if (expectedSandbox !== undefined) {
       await assertSandboxState({ browser, page, expectedSandbox, stdout, stderr });
@@ -1474,6 +1505,7 @@ async function smokePackagedDesktopApp({
 
 module.exports = {
   assertDarwinSigningAndLibraryValidation,
+  smokeDesktopCliPassthrough,
   smokePackagedDesktopApp,
 };
 

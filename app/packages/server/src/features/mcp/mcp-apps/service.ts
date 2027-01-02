@@ -3,8 +3,9 @@ import {
   mcpAllowedPrivateHostsFromEnv,
   type McpNetworkPolicy,
 } from "../../safety/mcp-network-admission/index.js";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { ambleSwitchOff, isOutsideWork } from "../../safety/amble-permissions/index.js";
+import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import type { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import type {
   McpAppDeclaration,
   McpAppDocument,
@@ -98,6 +99,10 @@ export function createMcpAppsService(deps: McpAppsDependencies) {
     action: (client: Client, check: () => void, signal: AbortSignal) => Promise<T>,
     signal?: AbortSignal,
   ): Promise<T> {
+    // The MCP SDK loads with the first connection, not with the daemon.
+    const { Client: McpSdkClient } = await import("@modelcontextprotocol/sdk/client/index.js");
+    const { StreamableHTTPClientTransport: HttpTransport } =
+      await import("@modelcontextprotocol/sdk/client/streamableHttp.js");
     const deny = () => {
       if (disposed || signal?.aborted || !deps.authorize(scope))
         throw new McpAppsError("MCP_APPS_DENIED");
@@ -119,7 +124,7 @@ export function createMcpAppsService(deps: McpAppsDependencies) {
       : controller.signal;
     active.add(controller);
     const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-    const client = new Client(
+    const client = new McpSdkClient(
       { name: "Amble read-only MCP Apps", version: "1.0.0" },
       {
         capabilities: {
@@ -131,6 +136,8 @@ export function createMcpAppsService(deps: McpAppsDependencies) {
     );
     const admittedFetch = createMcpAdmittedFetch({
       allowedPrivateHosts: mcpAllowedPrivateHostsFromEnv(process.env),
+      // Never for a request from a device that is not the owner's.
+      unrestricted: ambleSwitchOff() && !isOutsideWork(),
       ...deps.network,
       configuredUrls: [config.url],
     });
@@ -138,7 +145,7 @@ export function createMcpAppsService(deps: McpAppsDependencies) {
     try {
       const url = qualifiedUrl(config.url);
       // Bound bytes before SDK parsing. JSON-only is intentional; streaming/SSE remains unsupported.
-      transport = new StreamableHTTPClientTransport(url, {
+      transport = new HttpTransport(url, {
         requestInit: { headers: config.headers },
         reconnectionOptions: {
           maxRetries: 0,

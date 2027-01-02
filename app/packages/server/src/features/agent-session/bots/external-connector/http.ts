@@ -7,19 +7,53 @@
 // these self-authenticating routes. Authentication and the disabled gate run
 // before body parsing.
 import { Router, type Request, type Response } from "express";
-import { toNodeHandler } from "@modelcontextprotocol/node";
-import { createMcpHandler } from "@modelcontextprotocol/server";
+import { isSameHostname } from "../../../../server/hostnames.js";
 import {
   EXTERNAL_CONNECTOR_ROUTE,
   ExternalConnectorError,
   isHttpsUrl,
   isLoopbackHttpUrl,
 } from "./contracts.js";
-import { createExternalBotMcpServer } from "./mcp.js";
 import { ExternalOAuthError, type ExternalConnectorService } from "./service.js";
 
 const MAX_BODY_BYTES = 64 * 1024;
 const BODY_TIMEOUT_MS = 15_000;
+
+// Every path a hosted agent needs, spelled exactly. A new Connector route must be added here to
+// work behind a tunnel; anything else stays behind the daemon's Host allowlist.
+const PUBLIC_CONNECTOR_PATHS = new Set([
+  ...[
+    "/connector",
+    "/connector/.well-known/oauth-protected-resource",
+    "/connector/.well-known/oauth-authorization-server",
+    "/.well-known/oauth-authorization-server",
+    "/oauth/authorization-server",
+    "/oauth/register",
+    "/oauth/authorize",
+    "/oauth/consent",
+    "/oauth/token",
+    "/oauth/revoke",
+  ].map((route) => `/api/external-bots${route}`),
+  "/.well-known/oauth-protected-resource/api/external-bots/connector",
+  "/.well-known/oauth-authorization-server/api/external-bots",
+]);
+
+export function isPublicConnectorPath(path: string): boolean {
+  return PUBLIC_CONNECTOR_PATHS.has(path);
+}
+
+/**
+ * Whether the Host allowlist should let this request through: a Connector route, addressed to the
+ * public origin the owner saved, while the connector is on. The routes still authenticate.
+ */
+export function isPublicConnectorRequest(
+  service: ExternalConnectorService | undefined,
+  request: { path: string; hostHeader: string | undefined },
+): boolean {
+  if (!isPublicConnectorPath(request.path)) return false;
+  const hostname = service?.publicHostname();
+  return Boolean(hostname) && isSameHostname(request.hostHeader, hostname!);
+}
 
 function htmlEscape(value: string): string {
   return value
@@ -57,9 +91,9 @@ async function allowOrigin(request: Request, service: ExternalConnectorService):
   const origin = request.headers.origin;
   if (typeof origin !== "string") return false;
   const status = await service.status();
-  if (!status.publicBaseUrl) return false;
+  if (!status.publicOrigin) return false;
   try {
-    const expected = new URL(status.publicBaseUrl).origin;
+    const expected = new URL(status.publicOrigin).origin;
     return new URL(origin).origin === expected;
   } catch {
     return false;
@@ -291,8 +325,8 @@ export function createExternalConnectorRoutes(service: () => ExternalConnectorSe
         const match = /^Bearer\s+([A-Za-z0-9._~+/-]+=*)$/u.exec(authorization.trim());
         const auth = match ? await value.authenticateBearer(match[1]!) : null;
         if (!auth) {
-          const resourceMetadata = status.publicBaseUrl
-            ? `${status.publicBaseUrl}${EXTERNAL_CONNECTOR_ROUTE}/.well-known/oauth-protected-resource`
+          const resourceMetadata = status.publicOrigin
+            ? `${status.publicOrigin}${EXTERNAL_CONNECTOR_ROUTE}/.well-known/oauth-protected-resource`
             : undefined;
           response
             .status(401)
@@ -323,6 +357,10 @@ export function createExternalConnectorRoutes(service: () => ExternalConnectorSe
           });
           return;
         }
+        // The MCP server libraries load with the first request, not with the daemon.
+        const { toNodeHandler } = await import("@modelcontextprotocol/node");
+        const { createMcpHandler } = await import("@modelcontextprotocol/server");
+        const { createExternalBotMcpServer } = await import("./mcp.js");
         const handler = createMcpHandler(
           () => createExternalBotMcpServer(value, auth.botId, auth),
           {

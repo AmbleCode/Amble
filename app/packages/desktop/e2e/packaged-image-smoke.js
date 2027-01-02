@@ -12,13 +12,11 @@ const MODULES = [
   "input-staging.js",
   "staging-files.js",
   "validation.js",
-  "worker-process.js",
-  "worker.js",
   "preflight.js",
   "errors.js",
   "redact-input-hints.js",
 ];
-const HELPERS = ["ImageInputHost.exe", "ImageInputFiles.exe"];
+const HELPERS = ["ImageInputFiles.exe"];
 const hash = (bytes) => crypto.createHash("sha256").update(bytes).digest("hex");
 const fail = () => {
   throw new Error("PACKAGED_IMAGE_ARTIFACTS_INVALID");
@@ -247,7 +245,7 @@ function runPackagedImageProbe(
 ) {
   const artifacts = audit({ appPath, platform, arch });
   const resources = path.join(appPath, "resources");
-  const executable = path.join(appPath, platform === "win32" ? "Amble.exe" : "lyre.bin");
+  const executable = path.join(appPath, platform === "win32" ? "Amble.exe" : "amble-desktop.bin");
   const runnerRelative = "app.asar.unpacked/dist/daemon/node-entrypoint-runner.js";
   regularFile(resources, runnerRelative);
   // The private staging helper refuses shortened 8.3 names, which some Windows TEMP values use.

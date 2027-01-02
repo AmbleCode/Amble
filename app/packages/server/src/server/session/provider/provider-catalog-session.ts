@@ -174,8 +174,9 @@ export class ProviderCatalogSession {
    */
   private runSetup(
     provider: string,
-    action: "check" | "login" | "cancel",
+    action: "check" | "login" | "login-browser" | "login-code" | "submit-code" | "cancel",
     authority?: ProviderSetupAuthority,
+    authorizationCode?: string,
   ): Promise<ProviderSetupState> {
     if (action === "cancel") {
       const source = authority?.source;
@@ -205,6 +206,8 @@ export class ProviderCatalogSession {
       this.activeSetupByProvider.set(provider, entry);
       if (entry.cancelled) throw new ProviderSetupQueueClosedError(false);
       if (authority && !authority.authorize()) throw new ProviderSetupQueueClosedError(false);
+      if (action === "submit-code")
+        return this.setup.submitAuthorizationCode(provider, authorizationCode);
       return this.setup.execute(provider, action);
     });
     // Callers settle immediately when their entry is invalidated; the tail
@@ -836,10 +839,15 @@ export class ProviderCatalogSession {
     source?: object,
   ): Promise<void> {
     try {
-      const state = await this.runSetup(msg.provider, msg.action, {
-        source,
-        authorize: () => this.host.authorizeProviderSetup(source),
-      });
+      const state = await this.runSetup(
+        msg.provider,
+        msg.action,
+        {
+          source,
+          authorize: () => this.host.authorizeProviderSetup(source),
+        },
+        msg.authorizationCode,
+      );
       this.host.emit({
         type: "provider_setup_response",
         payload: { ...state, requestId: msg.requestId },
@@ -922,6 +930,27 @@ export class ProviderCatalogSession {
           installation: null,
           error: error instanceof Error ? error.message : String(error),
         },
+      });
+    }
+  }
+
+  async handleProviderInstanceSecretsSetRequest(
+    msg: Extract<SessionInboundMessage, { type: "provider.instance.secrets.set.request" }>,
+  ): Promise<void> {
+    const response = { provider: msg.provider, requestId: msg.requestId };
+    try {
+      const secretStatus = await this.providerSnapshotManager.setInstanceSecrets(
+        msg.provider,
+        msg.secrets,
+      );
+      this.host.emit({
+        type: "provider.instance.secrets.set.response",
+        payload: { ...response, secretStatus, error: null },
+      });
+    } catch (error) {
+      this.host.emit({
+        type: "provider.instance.secrets.set.response",
+        payload: { ...response, secretStatus: null, error: getErrorMessage(error) },
       });
     }
   }

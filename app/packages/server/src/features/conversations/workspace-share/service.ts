@@ -148,7 +148,7 @@ const KEEP_ENDED_MS = 30 * 24 * 60 * 60 * 1000;
 const SWEEP_MS = 15_000;
 const NOTICE_MS = 750;
 /** The label with which every updated client records that a chat tab was closed or reopened. */
-const VISIBILITY_LABEL = "lyre.chat.visibility";
+const VISIBILITY_LABEL = "amble.chat.visibility";
 
 function closesChat(labels: Record<string, string>): boolean {
   const raw = labels[VISIBILITY_LABEL];
@@ -207,6 +207,7 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
   /** Guest messages to one chat are delivered one at a time. */
   const sending = new Map<string, Promise<unknown>>();
   const prompts = new Map<string, number[]>();
+  const limitKeys = new Map<string, string>();
   const joins = new Map<string, number[]>();
   /** Per share: when the history read now running ends, and the one that starts after it. */
   const reads = new Map<string, { last: Promise<unknown>; next: Promise<SharedHistory> | null }>();
@@ -673,7 +674,8 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
     if (!present(guest)) throw new WorkspaceShareError(CODES.ENDED);
     if (!text.trim() || text.length > WORKSPACE_SHARE_MAX_PROMPT_CHARS)
       throw new WorkspaceShareError(CODES.LIMIT_REACHED);
-    allow(prompts, guest.shareId, MAX_PROMPTS_PER_MINUTE);
+    // A teammate gets a new share each time they open a chat, so theirs is counted by person.
+    allow(prompts, limitKeys.get(guest.shareId) ?? guest.shareId, MAX_PROMPTS_PER_MINUTE);
     const send = () => deliverPrompt(guest, agentId, text);
     const next = (sending.get(agentId) ?? Promise.resolve()).then(send, send);
     sending.set(
@@ -813,7 +815,7 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
      */
     openMember(
       agentId: string,
-      choice: { mode: WorkspaceShareMode; name: string; alive?: () => boolean },
+      choice: { mode: WorkspaceShareMode; name: string; alive?: () => boolean; limitKey?: string },
     ) {
       return exclusive(async () => {
         requirePlan();
@@ -844,6 +846,7 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
           ended: null,
         };
         store.addMember(record, choice.name, choice.alive);
+        if (choice.limitKey) limitKeys.set(record.id, choice.limitKey);
         host.markPendingPermissions(agentId);
         return {
           shareId: record.id,
@@ -862,6 +865,7 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
       if (store.memberName(shareId) === undefined) return;
       await end(shareId, "revoked");
       store.removeMember(shareId);
+      limitKeys.delete(shareId);
     },
 
     // ---- Guests ---------------------------------------------------------------------------

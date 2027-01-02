@@ -39,8 +39,10 @@ const CAPS = {
 class E2EFakeSession implements AgentSession {
   readonly capabilities = CAPS;
   readonly receivedPrompts: AgentPromptInput[] = [];
+  readonly receivedTurns: Array<{ prompt: string; modeId: string | null }> = [];
   readonly setModelCalls: Array<string | null> = [];
   closed = false;
+  private currentMode: string | null = null;
   private listeners = new Set<(event: AgentStreamEvent) => void>();
   private turnCount = 0;
 
@@ -67,6 +69,7 @@ class E2EFakeSession implements AgentSession {
     const turnId = `${this.provider}-t${this.turnCount}`;
     const msgId = `${this.provider}-m${this.turnCount}`;
     const rendered = renderProviderPromptText(prompt);
+    this.receivedTurns.push({ prompt: rendered, modeId: this.currentMode });
     const completionGate = this.getTurnCompletionGate?.() ?? null;
     const replyNumber = this.turnCount;
     const emitCompletion = () => {
@@ -113,12 +116,16 @@ class E2EFakeSession implements AgentSession {
   async *streamHistory(): AsyncGenerator<AgentStreamEvent> {}
   async interrupt(): Promise<void> {}
   async getAvailableModes() {
-    return [];
+    return this.provider === "codex"
+      ? [{ id: "full-access", label: "Full access" }]
+      : [{ id: "default", label: "Default" }];
   }
   async getCurrentMode() {
     return null;
   }
-  async setMode() {}
+  async setMode(modeId: string) {
+    this.currentMode = modeId;
+  }
   async setModel(modelId: string | null) {
     this.setModelCalls.push(modelId);
     return modelId ? { model: modelId } : undefined;

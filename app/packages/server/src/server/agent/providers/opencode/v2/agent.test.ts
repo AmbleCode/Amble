@@ -56,20 +56,22 @@ describe("OpenCode v2 session lifecycle", () => {
       cwd: "/tmp/project",
       pluginAppendSystemPrompt: ["first"],
     });
-    expect(harness.instructions.get("paseo")).toBe("first");
+    expect(harness.instructions.get("amble")).toBe("first");
     const handle = created.describePersistence()!;
     await created.close();
+    harness.instructions.set("paseo", "from an earlier release");
     const resumed = await client.resumeSession(handle, {
       cwd: "/tmp/project",
       pluginAppendSystemPrompt: ["changed"],
     });
-    expect(harness.instructions.get("paseo")).toBe("changed");
+    expect(harness.instructions.get("amble")).toBe("changed");
+    expect(harness.instructions.has("paseo")).toBe(false);
     await resumed.close();
     const cleared = await client.resumeSession(handle, {
       cwd: "/tmp/project",
       pluginAppendSystemPrompt: undefined,
     });
-    expect(harness.instructions.has("paseo")).toBe(false);
+    expect(harness.instructions.has("amble")).toBe(false);
     await cleared.close();
   });
 
@@ -442,6 +444,107 @@ describe("OpenCode v2 session lifecycle", () => {
       harness.finishExecution();
       await expect.poll(() => terminalEvents(events)).toHaveLength(2);
       expect(terminalEvents(events)[1]).toMatchObject({ type: "turn_completed" });
+    } finally {
+      await session.close();
+    }
+  });
+
+  test.each([
+    {
+      name: "refuses a steer that would dismiss an open question",
+      clearPendingPermissions: true,
+      expectedStatus: "unavailable" as const,
+      expectedPromptCount: 1,
+    },
+    {
+      name: "allows a non-clearing steer over an open question",
+      clearPendingPermissions: false,
+      expectedStatus: "accepted" as const,
+      expectedPromptCount: 2,
+    },
+  ])("$name", async ({ clearPendingPermissions, expectedStatus, expectedPromptCount }) => {
+    const harness = new V2Harness();
+    harness.autoComplete = false;
+    let form: FormInfo | null = null;
+    let cancels = 0;
+    harness.api.session.form.list = async () => (form ? [form] : []);
+    harness.api.session.form.cancel = async () => {
+      cancels += 1;
+      form = null;
+    };
+    const client = new OpenCodeV2AgentClient({
+      logger: createTestLogger(),
+      runtime: harness.runtime,
+    });
+    const session = await client.createSession({ provider: "opencode", cwd: "/tmp/project" });
+    try {
+      const { turnId } = await session.startTurn("ask me something");
+      await expect.poll(() => harness.prompts).toHaveLength(1);
+      form = {
+        id: "question",
+        sessionID: "session",
+        title: "Color",
+        fields: [{ key: "color", type: "string", options: [{ label: "Red", value: "red" }] }],
+      };
+      harness.push({ id: "form", created: 2, type: "form.created", data: { form } });
+      await expect.poll(() => session.getPendingPermissions()).toHaveLength(1);
+
+      await expect(
+        session.steerActiveTurn!("actually, blue", {
+          expectedTurnId: turnId,
+          clearPendingPermissions,
+        }),
+      ).resolves.toEqual({ status: expectedStatus });
+
+      expect(harness.prompts).toHaveLength(expectedPromptCount);
+      expect(cancels).toBe(0);
+      expect(session.getPendingPermissions()).toHaveLength(1);
+    } finally {
+      await session.close();
+    }
+  });
+
+  test("still steers over an open tool permission", async () => {
+    const harness = new V2Harness();
+    harness.autoComplete = false;
+    let permission: Awaited<ReturnType<V2Api["permission"]["list"]>>[number] | null = null;
+    let replies = 0;
+    harness.api.permission.list = async () => (permission ? [permission] : []);
+    harness.api.permission.reply = async () => {
+      replies += 1;
+      permission = null;
+    };
+    const client = new OpenCodeV2AgentClient({
+      logger: createTestLogger(),
+      runtime: harness.runtime,
+    });
+    const session = await client.createSession({ provider: "opencode", cwd: "/tmp/project" });
+    try {
+      const { turnId } = await session.startTurn("run printf");
+      await expect.poll(() => harness.prompts).toHaveLength(1);
+      permission = {
+        id: "approval",
+        sessionID: "session",
+        action: "shell",
+        resources: ["printf TOOL_PERMISSION_QA"],
+      };
+      harness.push({
+        id: "asked",
+        created: 2,
+        type: "permission.asked",
+        data: permission,
+      });
+      await expect.poll(() => session.getPendingPermissions()).toHaveLength(1);
+
+      await expect(
+        session.steerActiveTurn!("also run pwd", {
+          expectedTurnId: turnId,
+          clearPendingPermissions: true,
+        }),
+      ).resolves.toEqual({ status: "accepted" });
+
+      expect(harness.prompts).toHaveLength(2);
+      expect(replies).toBe(1);
     } finally {
       await session.close();
     }

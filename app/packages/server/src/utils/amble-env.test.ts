@@ -1,5 +1,11 @@
-import { describe, expect, test } from "vitest";
-import { applyProductEnvAliases, assignAmbleEnv, ambleEnvPair, readAmbleEnv } from "./amble-env.js";
+import { describe, expect, it, test } from "vitest";
+import {
+  applyProductEnvAliases,
+  assignAmbleEnv,
+  ambleEnvPair,
+  earlierEnvNameWarnings,
+  readAmbleEnv,
+} from "./amble-env.js";
 
 describe("readAmbleEnv", () => {
   test("prefers the AMBLE_ name", () => {
@@ -93,4 +99,19 @@ describe("applyProductEnvAliases", () => {
     expect(env.LYRE_CLOUD_COMPUTER_ID).toBe("computer-1");
     expect(env.AMBLE_CLOUD_COMPUTER_ID).toBeUndefined();
   });
+});
+
+it("warns about settings set only under an earlier name, without their values", () => {
+  expect(
+    earlierEnvNameWarnings({
+      PASEO_PASSWORD: "secret",
+      LYRE_LISTEN: "1.2.3.4:1",
+      AMBLE_HOME: "/a",
+      PASEO_HOME: "/a",
+      PASEO_DESKTOP_MANAGED: "1",
+    }),
+  ).toEqual([
+    "LYRE_LISTEN is an earlier name and will stop working. Set AMBLE_LISTEN instead.",
+    "PASEO_PASSWORD is an earlier name and will stop working. Set AMBLE_PASSWORD instead.",
+  ]);
 });

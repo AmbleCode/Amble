@@ -1644,6 +1644,66 @@ describe.each(TIMELINE_CONTRACT_BACKENDS)("provider history over a $name backend
     expect(await timeline.describe(scope)).toMatchObject({ epoch: "e", retirementCount: 0 });
   });
 
+  const codex = (entry: TimelineEntry): TimelineEntry => ({ ...entry, provider: "codex" });
+  const answer = (messageId: string, text: string): TimelineEntry =>
+    codex({ item: { type: "assistant_message", text, messageId } });
+  const completed = (messageId: string) => ({ messageId, status: "completed" as const });
+
+  async function twoPromptsOneReply(between: TimelineEntry[]) {
+    const { timeline } = await owned([
+      codex(submitted("b")),
+      ...between,
+      codex(submitted("c")),
+      answer("answer-c", "C"),
+    ]);
+    await timeline.attachProviderMessageId(scope, "b", "provider-b");
+    await timeline.attachProviderMessageId(scope, "c", "provider-c");
+    const replay = [
+      codex({ item: { ...promptText("provider-b", "b").item } }),
+      answer("answer-b", "B"),
+      codex({ item: { ...promptText("provider-c", "c").item } }),
+      answer("answer-c", "C"),
+    ];
+    return { timeline, replay };
+  }
+
+  const disconnect: TimelineEntry = {
+    item: { type: "notification", level: "warning", message: "Disconnected" },
+  };
+
+  it.each([
+    { label: "adjacent prompts", between: [] },
+    { label: "a disconnect notice", between: [disconnect] },
+  ])(
+    "reports a missing penultimate Codex reply without changing history ($label)",
+    async ({ between }) => {
+      const { timeline, replay } = await twoPromptsOneReply(between);
+      const before = await timeline.readRows(scope);
+
+      const result = await timeline.reconcileProviderHistory(scope, replay, {
+        replies: [completed("answer-b"), completed("answer-c")],
+      });
+
+      expect(result).toMatchObject({ kind: "diverged" });
+      expect(await timeline.readRows(scope)).toEqual(before);
+    },
+  );
+
+  it("needs completed evidence for both replies and an idle session to report one", async () => {
+    const { timeline, replay } = await twoPromptsOneReply([]);
+    const replies = [completed("answer-b"), completed("answer-c")];
+
+    for (const options of [
+      { replies: [completed("answer-c")] },
+      { replies: [completed("answer-b")] },
+      { replies, canRecoverReply: () => false },
+    ]) {
+      expect(await timeline.reconcileProviderHistory(scope, replay, options)).toEqual({
+        kind: "unchanged",
+      });
+    }
+  });
+
   function promptText(messageId: string, text: string): TimelineEntry {
     return { item: { type: "user_message", text, messageId } };
   }
@@ -2111,3 +2171,179 @@ describe.each(TIMELINE_CONTRACT_BACKENDS)("turn metrics over a '$name' backend",
     ]);
   });
 });
+
+describe.each(TIMELINE_CONTRACT_BACKENDS)(
+  "missing final Codex reply over a $name backend",
+  ({ create }) => {
+    const scope = root("codex-reply");
+    const prompt: TimelineEntry = {
+      provider: "codex",
+      item: { type: "user_message", text: "b", messageId: "b" },
+    };
+    const reply: TimelineEntry = {
+      provider: "codex",
+      item: { type: "assistant_message", text: "B", messageId: "answer-b" },
+    };
+    const notice: TimelineEntry = {
+      item: { type: "notification", level: "warning", message: "Disconnected" },
+    };
+    const replies = [{ messageId: "answer-b", status: "completed" } as const];
+
+    async function owned(entries: TimelineEntry[]): Promise<AgentTimeline> {
+      const timeline = new AgentTimeline(create());
+      await timeline.create(scope, { epoch: "e" });
+      await timeline.append(scope, entries);
+      return timeline;
+    }
+
+    it("restores a verified final reply once, after a disconnect notice", async () => {
+      const timeline = await owned([prompt, notice]);
+
+      expect(
+        await timeline.reconcileProviderHistory(scope, [prompt, reply], { replies }),
+      ).toMatchObject({ kind: "appended" });
+      expect(await timeline.reconcileProviderHistory(scope, [prompt, reply], { replies })).toEqual({
+        kind: "unchanged",
+      });
+      expect((await timeline.readRows(scope)).map((row) => row.item.type)).toEqual([
+        "user_message",
+        "notification",
+        "assistant_message",
+      ]);
+    });
+
+    it("reports a missing reply without proof of completion", async () => {
+      const timeline = await owned([prompt]);
+
+      expect(await timeline.reconcileProviderHistory(scope, [prompt, reply])).toMatchObject({
+        kind: "diverged",
+      });
+      expect(await timeline.readRows(scope)).toHaveLength(1);
+    });
+
+    it("does not repair a turn that already has other output", async () => {
+      const timeline = await owned([
+        prompt,
+        { item: { type: "assistant_message", text: "partial" } },
+        notice,
+      ]);
+
+      expect(await timeline.reconcileProviderHistory(scope, [prompt, reply], { replies })).toEqual({
+        kind: "unchanged",
+      });
+    });
+
+    it("reports the canonical stored row seqStart on every commit across folds and updates", async () => {
+      const timeline = new AgentTimeline(create());
+      const history = root("seq-start-commits");
+      await timeline.create(history, { epoch: "e-seq" });
+      const toolCall = (callId: string, status: "running" | "completed"): AgentTimelineItem => ({
+        type: "tool_call",
+        callId,
+        name: "shell",
+        status,
+        error: null,
+        detail: { type: "plain_text", label: callId },
+      });
+
+      const published: Array<{ seq: number; seqStart: number }> = [];
+      const ingestOne = async (
+        item: AgentTimelineItem,
+        turnId?: string,
+      ): Promise<{ seq: number; seqStart: number }> => {
+        const res = await timeline.ingest(
+          history,
+          { item, ...(turnId ? { turnId } : {}) },
+          {
+            publish: (commit) => {
+              published.push({ seq: commit.row.seq, seqStart: commit.seqStart });
+            },
+          },
+        );
+        if (res.kind !== "recorded") throw new Error(`unexpected ingest result ${res.kind}`);
+        return { seq: res.row.seq, seqStart: res.seqStart };
+      };
+
+      // seq 1: prompt (new row -> anchor 1)
+      expect(await ingestOne({ type: "user_message", text: "hi" }, "t1")).toEqual({
+        seq: 1,
+        seqStart: 1,
+      });
+      // seq 2: tool running (new row -> anchor 2)
+      expect(await ingestOne(toolCall("c1", "running"), "t1")).toEqual({ seq: 2, seqStart: 2 });
+      // seq 3: assistant chunk 1 (new row -> anchor 3)
+      expect(
+        await ingestOne({ type: "assistant_message", text: "Hel", messageId: "m1" }, "t1"),
+      ).toEqual({ seq: 3, seqStart: 3 });
+      // seq 4: assistant chunk 2 (adjacent merge -> anchor 3)
+      expect(
+        await ingestOne({ type: "assistant_message", text: "lo", messageId: "m1" }, "t1"),
+      ).toEqual({ seq: 4, seqStart: 3 });
+      // seq 5: notification interrupts stream (new row -> anchor 5)
+      expect(
+        await ingestOne({ type: "notification", level: "info", message: "note" }, "t1"),
+      ).toEqual({
+        seq: 5,
+        seqStart: 5,
+      });
+      // seq 6: assistant chunk 3 with same messageId continues across notification (-> anchor 3)
+      expect(
+        await ingestOne({ type: "assistant_message", text: "!", messageId: "m1" }, "t1"),
+      ).toEqual({ seq: 6, seqStart: 3 });
+      // seq 7: reasoning chunk 1 (new row -> anchor 7)
+      expect(await ingestOne({ type: "reasoning", text: "step 1" }, "t1")).toEqual({
+        seq: 7,
+        seqStart: 7,
+      });
+      // seq 8: reasoning chunk 2 (adjacent merge -> anchor 7)
+      expect(await ingestOne({ type: "reasoning", text: " step 2" }, "t1")).toEqual({
+        seq: 8,
+        seqStart: 7,
+      });
+      // seq 9: tool completed (identity fold -> anchor 2)
+      expect(await ingestOne(toolCall("c1", "completed"), "t1")).toEqual({ seq: 9, seqStart: 2 });
+      // seq 10: plugin card (new row -> anchor 10)
+      expect(
+        await ingestOne(
+          {
+            type: "plugin",
+            id: "card-1",
+            pluginId: "demo",
+            kind: "status",
+            version: 1,
+            data: { step: 1 },
+          },
+          "t1",
+        ),
+      ).toEqual({ seq: 10, seqStart: 10 });
+      // seq 11: plugin replacement in a later turn (identity fold -> anchor 10)
+      expect(
+        await ingestOne(
+          {
+            type: "plugin",
+            id: "card-1",
+            pluginId: "demo",
+            kind: "status",
+            version: 1,
+            data: { step: 2 },
+          },
+          "t2",
+        ),
+      ).toEqual({ seq: 11, seqStart: 10 });
+
+      expect(published).toEqual([
+        { seq: 1, seqStart: 1 },
+        { seq: 2, seqStart: 2 },
+        { seq: 3, seqStart: 3 },
+        { seq: 4, seqStart: 3 },
+        { seq: 5, seqStart: 5 },
+        { seq: 6, seqStart: 3 },
+        { seq: 7, seqStart: 7 },
+        { seq: 8, seqStart: 7 },
+        { seq: 9, seqStart: 2 },
+        { seq: 10, seqStart: 10 },
+        { seq: 11, seqStart: 10 },
+      ]);
+    });
+  },
+);

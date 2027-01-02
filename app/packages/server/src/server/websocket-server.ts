@@ -1,4 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { withBothLabelNamesDeep } from "@getpaseo/protocol/amble-labels";
+import { fromAmbleWire } from "@getpaseo/protocol/amble-wire-names";
+import type { BotNotifyLevel } from "@getpaseo/protocol/bot-runtime";
+import { botNotificationMuted } from "../features/agent-session/bots/runtime/bot-notify.js";
+import type { LanguageServices } from "../features/app-development/language-services/index.js";
 import { resolveDesktopUpdateBridgeClient } from "./session/daemon/desktop-update-bridge-client.js";
 import { createCrossHostToolAccess } from "../features/cross-host/cross-host-tools/index.js";
 import { LRUCache } from "lru-cache";
@@ -55,9 +60,13 @@ import { runQueuedProviderSwitch } from "./agent/provider-switch-turn.js";
 import { ensureUnarchivedAgentLoaded, loadAgentHistory } from "./agent/agent-loading.js";
 import { createQueuedModeActorVerifier } from "../features/agent-session/agent-mode-guard/index.js";
 import { createToolHosts } from "./agent/host-operations/index.js";
+import {
+  ambleKnownOutside,
+  outsideSteeringFor,
+} from "../features/safety/amble-permissions/index.js";
 import type { PaseoMcpServer } from "./mcp-server/index.js";
 import { botsWireToCurrent } from "@getpaseo/protocol/bots-compat-aliases";
-import { DaemonLinkEndpoint, VirtualHostSocket } from "./connected-hosts/index.js";
+import { DaemonLinkEndpoint } from "./connected-hosts/index.js";
 import { ConnectedHosts } from "./connected-hosts/index.js";
 import {
   buildConnectedClientsSnapshot,
@@ -102,6 +111,7 @@ import {
   createQueuedTurnOptions,
   type QueuedTurnOptions,
 } from "../features/queueing/host-queue/turn-options.js";
+import { createPreLoadSaves, type PreLoadSaves } from "../features/queueing/pre-load-save/index.js";
 import { queuedRunOptions } from "../features/queueing/host-queue/task-mode.js";
 import { SharedQueueStaging } from "../features/queueing/shared-queue/staging.js";
 import {
@@ -132,8 +142,10 @@ import {
 } from "../features/navigation/sidebar-sync/index.js";
 import { rejectPreparseFrame } from "../features/pairing/session-admission/index.js";
 import { withNotificationSender } from "../features/navigation/notification-avatars/index.js";
+import { terminalAttentionTitle } from "./push/redact.js";
 import { supportsHostApps } from "../features/remote-desktop/host-apps/index.js";
 import { supportsProjectToolRegistration } from "../features/app-development/project-tools/index.js";
+import { resolveDuoHelper } from "../features/app-development/native-app-preview/duo.js";
 import type { HostProviderInstallation } from "../features/providers/provider-install/index.js";
 import type { OwnerAccountTransferHost } from "../features/remote-routes/owner-account-transfer/index.js";
 import { isOlderScreenControlApp } from "../features/remote-routes/remote-access/screen-control-compat.js";
@@ -291,8 +303,12 @@ import {
   extractWsBearerToken,
   type DaemonAuthConfig,
   hasExternalForwardedClient,
+  passwordSourceKeyForIp,
 } from "./auth.js";
-import { DaemonPasswordStore } from "./auth/daemon-password-store.js";
+import {
+  resolveDaemonPasswordStore,
+  type DaemonPasswordStore,
+} from "./auth/daemon-password-store.js";
 import { isOwnerSocket } from "./owner-ipc.js";
 import { resolveSessionAdmission } from "./session-admission-auth.js";
 import {
@@ -365,6 +381,7 @@ import {
   resolveAttestedViewingRoute,
 } from "../features/remote-routes/remote-access-time/index.js";
 import { operatorPolicyServerInfo } from "../features/operator-policy/index.js";
+import { getErrorMessage } from "@getpaseo/protocol/error-utils";
 
 export interface ExternalSocketMetadata {
   transport: "relay" | "hub";
@@ -453,6 +470,8 @@ interface WebSocketServerConfig {
   webAccess?: WebAccessService;
   /** Host-owned desktop-control permission, advertised read-only in server_info.features. */
   computerUse?: ComputerUseService;
+  /** The preview an agent is driving, for `agent.preview_activity.*`. */
+  agentPreviewActivity?: import("../features/app-development/agent-preview-tools/index.js").AgentPreviewActivitySources;
   /** ADR-0361: chat reactions, for `agent.reactions.*`. */
   messageReactions?: import("../features/agent-session/message-reactions/index.js").MessageReactionsService;
   hostMemory?: import("../features/agent-tools/host-memory/index.js").HostMemory;
@@ -471,6 +490,7 @@ interface WebSocketServerConfig {
   monotonicNow?: () => number;
   suspendGapDetector?: SuspendGapDetector;
   workspaceFileObserver: FileObserver;
+  languageServices?: LanguageServices;
   projectConfigStore: ProjectConfigStore;
 }
 
@@ -531,10 +551,6 @@ function resolveTerminalAttentionReason(input: {
   if (input.state === "attention") return "needs_input";
   if (input.previousState === "working" && input.state === "idle") return "finished";
   return null;
-}
-
-function terminalAttentionTitle(reason: TerminalAttentionReason): string {
-  return reason === "needs_input" ? "Terminal needs input" : "Terminal finished";
 }
 
 function createFallbackWorkspaceGitSnapshot(cwd: string): WorkspaceGitRuntimeSnapshot {
@@ -1062,10 +1078,13 @@ export class VoiceAssistantWebSocketServer {
   private readonly queueRetry: ReturnType<typeof createQueueRetry>;
   readonly queuedDetails: QueuedMessageDetailsStore;
   readonly queuedTurns: QueuedTurnOptions;
+  private readonly preLoadSaves: PreLoadSaves;
+  private readonly agentMessageStore: AgentMessageQueueStore;
   /** Synced agent queues. Callers evict an agent's partition when it is archived or deleted. */
   readonly agentQueue: AgentQueueBackend;
   private readonly archiveHeads: ArchiveHeads;
   private readonly workspaceFileObserver: FileObserver;
+  private readonly languageServices: LanguageServices | undefined;
   private readonly projectConfigStore: ProjectConfigStore;
   private readonly creationService: CreationService;
   private readonly projectRegistry: ProjectRegistry;
@@ -1074,6 +1093,7 @@ export class VoiceAssistantWebSocketServer {
   private readonly workspaceBaseBranch: WorkspaceBaseBranchService;
   private readonly workspaceLabelService: WorkspaceLabelService | null;
   private readonly scheduleService: ScheduleService;
+  private botNotifyLevel: ((agentId: string) => Promise<BotNotifyLevel>) | null = null;
   private readonly checkoutDiffManager: CheckoutDiffManager;
   private readonly github: ForgeService;
   private readonly workspaceGitService: WorkspaceGitService;
@@ -1117,6 +1137,7 @@ export class VoiceAssistantWebSocketServer {
   private readonly gitReplayRuntime: WebSocketServerConfig["gitReplayRuntime"];
   private readonly webAccess: WebAccessService | undefined;
   private readonly computerUse: ComputerUseService | undefined;
+  private readonly agentPreviewActivity: WebSocketServerConfig["agentPreviewActivity"];
   private readonly messageReactions: WebSocketServerConfig["messageReactions"];
   private readonly hostMemory: WebSocketServerConfig["hostMemory"];
   private readonly chatArtifacts: WebSocketServerConfig["chatArtifacts"];
@@ -1308,6 +1329,7 @@ export class VoiceAssistantWebSocketServer {
   ) {
     this.logger = logger.child({ module: "websocket-server" });
     this.workspaceFileObserver = wsConfig.workspaceFileObserver;
+    this.languageServices = wsConfig.languageServices;
     this.projectConfigStore = wsConfig.projectConfigStore;
     // Amble: a tunnel never connects back to this daemon's own listener.
     this.networkTunnel = new NetworkTunnelService({
@@ -1325,6 +1347,7 @@ export class VoiceAssistantWebSocketServer {
     this.gitReplayRuntime = wsConfig.gitReplayRuntime;
     this.webAccess = wsConfig.webAccess;
     this.computerUse = wsConfig.computerUse;
+    this.agentPreviewActivity = wsConfig.agentPreviewActivity;
     this.messageReactions = wsConfig.messageReactions;
     this.hostMemory = wsConfig.hostMemory;
     this.chatArtifacts = wsConfig.chatArtifacts;
@@ -1374,6 +1397,10 @@ export class VoiceAssistantWebSocketServer {
       join(paseoHome, "queued-message-details.json"),
       (err) => this.logger.warn({ err }, "Failed to keep queued message details"),
     );
+    this.preLoadSaves = createPreLoadSaves(join(paseoHome, "pre-load-sends.json"), (err) =>
+      this.logger.warn({ err }, "Failed to keep a message while its chat loads"),
+    );
+    this.agentMessageStore = resolveAgentMessageQueueStore(agentMessageQueueStore);
     this.queuedTurns = createQueuedTurnOptions({
       readSender: async (agentId, messageId) => {
         const kept = await this.queuedDetails.read(agentId, messageId);
@@ -1402,7 +1429,7 @@ export class VoiceAssistantWebSocketServer {
         manager: agentManager,
         limit: () => this.daemonConfigStore.get().maxRunningAgents,
       }),
-      store: resolveAgentMessageQueueStore(agentMessageQueueStore),
+      store: this.agentMessageStore,
       paseoHome,
       recipientStatus: async (agentId) => {
         const record = await agentStorage.get(agentId);
@@ -1459,6 +1486,8 @@ export class VoiceAssistantWebSocketServer {
         parentOf: (agentId) =>
           getParentAgentIdFromLabels(agentManager.getAgent(agentId)?.labels) ?? null,
       }),
+      onSteerDeferred: ({ recipientId, messageId, reason }) =>
+        this.logger.info({ agentId: recipientId, messageId, reason }, "Steer deferred"),
       subscribe: (notify) =>
         agentManager.subscribe(
           (event) => {
@@ -1469,6 +1498,10 @@ export class VoiceAssistantWebSocketServer {
       onStop: (notify) => agentManager.onStop(notify),
       onFollowUpCleared: (agentId) => agentManager.releasePendingTurnClaim(agentId),
       dispatch: async (batch) => {
+        // The owner may have spoken since these words were queued, so their author is judged now.
+        for (const source of batch.sourceAgentIds ?? [])
+          if (await ambleKnownOutside(source))
+            outsideSteeringFor(agentManager)?.mark(batch.recipientId);
         const send = {
           agentManager,
           agentStorage,
@@ -1548,11 +1581,6 @@ export class VoiceAssistantWebSocketServer {
     agentManager.setQueuedFollowUpHook({
       hasReadyFollowUp: (agentId) => this.agentMessages.hasReadyFollowUp(agentId),
       onForegroundTurnFinalized: (agentId) => this.agentMessages.notifyTurnEnded(agentId),
-    });
-    this.agentQueue = createAgentQueueBackend({
-      agentMessages: this.agentMessages,
-      onError: (err, { agentId }) =>
-        this.logger.error({ err, agentId }, "Failed to emit agent queue update"),
     });
     this.messageReceipts = new MessageReceipts(join(paseoHome, "agent-requests"));
     this.videoThumbnails = new VideoThumbnailCache(join(paseoHome, "cache", "video-thumbnails"));
@@ -1691,7 +1719,9 @@ export class VoiceAssistantWebSocketServer {
       self: { serverId, label: getHostName(), version: this.daemonVersion },
       logger: logger.child({ module: "connected-hosts" }),
     });
-    this.passwordStore = this.resolvePasswordStore(auth, daemonConfigStore);
+    this.passwordStore = resolveDaemonPasswordStore(auth, (hash) =>
+      daemonConfigStore.persistAuthPasswordHash(hash),
+    );
     this.daemonConfigStore = daemonConfigStore;
     this.unsubscribePasswordChange = this.bindPasswordReloadListener();
     this.mcpBaseUrl = mcpBaseUrl;
@@ -2008,7 +2038,9 @@ export class VoiceAssistantWebSocketServer {
         preAdmitted = { ...OWNER_SESSION_ADMISSION, authMethod: "local_credential" };
       } else if (password && hasHeaderCredential) {
         const requestMetadata = extractSocketRequestMetadata(request);
-        const verification = await this.passwordStore.verify(token);
+        const verification = await this.passwordStore.verify(token, {
+          sourceKey: passwordSourceKeyForIp(requestMetadata.remoteAddress, "direct"),
+        });
         if (!verification.ok) {
           if (verification.throttled) {
             this.logger.warn(
@@ -2049,6 +2081,11 @@ export class VoiceAssistantWebSocketServer {
 
   private cloudComputerId: string | null = null;
   /** Marks this daemon as a Amble Cloud VM so server_info can report its location. */
+  /** Queues, held, what a stopped daemon was still loading. Call before the queues are restored. */
+  public async restorePreLoadSends(): Promise<void> {
+    await this.preLoadSaves.restore(this.agentMessageStore, this.queuedDetails);
+  }
+
   public setCloudComputerId(id: string | null): void {
     this.cloudComputerId = id;
   }
@@ -2363,6 +2400,7 @@ export class VoiceAssistantWebSocketServer {
       agentWorkflowNavigation: Boolean(this.browserToolsBroker),
       nativePreviewFrames: true,
       nativePreviewDeviceInput: true,
+      nativePreviewFold: Boolean(resolveDuoHelper(process.env)),
       nativePreviewIdle: true,
       previewIdleSettings: true,
       nativeProjectSetup: true,
@@ -2472,6 +2510,7 @@ export class VoiceAssistantWebSocketServer {
     if (this.workspaceManagement.artifacts && session.allowsWorkspaceManagement())
       features.artifacts = true;
     if (features.artifacts) features.artifactPageData = true;
+    if (features.artifacts) features.artifactKeptFiles = true;
     if (this.workspaceManagement.relationships && session.allowsWorkspaceManagement())
       features.worktreeRelationships = true;
     if (session.allowsWorkspaceBoard()) {
@@ -2892,11 +2931,20 @@ export class VoiceAssistantWebSocketServer {
   ): void {
     const prepared = this.prepareJsonDelivery(sockets, message, reportRejection);
     if (!prepared) return;
-    for (const ws of prepared.sockets) {
+    this.sendJsonFrames(prepared.sockets, message, prepared.payload, prepared.bytes);
+  }
+
+  private sendJsonFrames(
+    sockets: WebSocketLike[],
+    message: WSOutboundMessage,
+    payload: string,
+    bytes: number,
+  ): void {
+    for (const ws of sockets) {
       this.sendFrameToClient(
         ws,
-        prepared.payload,
-        prepared.bytes,
+        payload,
+        bytes,
         () => {
           this.runtimeMetrics.recordOutboundMessage(message, ws.bufferedAmount);
         },
@@ -2939,10 +2987,35 @@ export class VoiceAssistantWebSocketServer {
       payload = JSON.stringify(message);
     } catch (err) {
       this.logger.warn({ err }, "ws_serialize_failed");
+      this.answerUnserializableReply(writableSockets, message, err);
       return null;
     }
 
     return { sockets: writableSockets, payload, bytes: outboundFrameByteLength(payload) };
+  }
+
+  // Dropping a reply leaves its caller waiting for the RPC timeout. These sockets were already
+  // admitted for the reply, so the error that replaces it needs no delivery check of its own.
+  private answerUnserializableReply(
+    sockets: WebSocketLike[],
+    message: WSOutboundMessage,
+    cause: unknown,
+  ): void {
+    if (message.type !== "session") return;
+    for (const ws of sockets) {
+      const request = this.sessions.get(ws)?.session.delivery.repliedRequest(message.message);
+      if (!request) continue;
+      const reply = wrapSessionMessage({
+        type: "rpc_error",
+        payload: {
+          ...request,
+          error: `Response could not be serialized: ${getErrorMessage(cause)}`,
+          code: "response_serialization_failed",
+        },
+      });
+      const frame = JSON.stringify(reply);
+      this.sendJsonFrames([ws], reply, frame, outboundFrameByteLength(frame));
+    }
   }
 
   private sendHelloResponse(
@@ -3327,14 +3400,11 @@ export class VoiceAssistantWebSocketServer {
         if (!connection || !connection.sockets.has(source as WebSocketLike)) {
           return;
         }
-        await this.sendMessageToClientAndWait(
-          source as WebSocketLike,
-          wrapSessionMessage(
-            session.supportsForSource(CLIENT_CAPS.ambleProviderIds, source)
-              ? msg
-              : legacyLyreWireProviderIds(msg),
-          ),
-        );
+        const sent = session.supportsForSource(CLIENT_CAPS.ambleProviderIds, source)
+          ? msg
+          : legacyLyreWireProviderIds(msg);
+        if (sent !== msg) session.delivery.carryProof(msg, sent);
+        await this.sendMessageToClientAndWait(source as WebSocketLike, wrapSessionMessage(sent));
       },
       onBinaryMessage: (frame) => {
         if (!connection) {
@@ -3380,6 +3450,7 @@ export class VoiceAssistantWebSocketServer {
         admission.principalId,
         clientId,
         admission.authMethod ?? "paired",
+        this.sessionStanding(ws, admission),
       ),
       clientId,
       clientType,
@@ -3401,6 +3472,14 @@ export class VoiceAssistantWebSocketServer {
     return connection;
   }
 
+  /** What a session fixes from its first connection, so only a matching one may resume it. */
+  private sessionStanding(ws: WebSocketLike, admission: SessionAdmission): SessionStanding {
+    return {
+      isRemote: this.isRemoteAdmission(ws, admission),
+      viewerDesktop: admission.viewerDesktop === true,
+    };
+  }
+
   /** Paired/external sockets are remote; only loopback and local IPC owner traffic is not. */
   private isRemoteAdmission(ws: WebSocketLike, admission: SessionAdmission): boolean {
     if (admission.isRemote === true) return true;
@@ -3415,21 +3494,13 @@ export class VoiceAssistantWebSocketServer {
       tunnelManager: this.tunnelManager ?? undefined,
       mcpServer: this.mcpServer,
       getSourceLocalEndpoint: (source) => this.socketLocalEndpoints.get(source),
-      getConnectedHostBufferedAmount: () => {
-        let total = 0;
-        for (const socket of this.sessions.keys()) {
-          if (socket instanceof VirtualHostSocket) continue;
-          const buffered = this.socketBufferedAmount(socket);
-          if (buffered === null) return null;
-          total += buffered;
-        }
-        return total;
-      },
+      isSourceOnRelay: (source) => this.isSourceOnRelay(source),
       sourceId: options.sourceId,
       computerCode: options.computerCode,
       browserToolsBroker: this.browserToolsBroker,
       workOnThisComputerBroker: this.workOnThisComputerBroker,
       computerUse: this.computerUse,
+      agentPreviewActivity: this.agentPreviewActivity,
       messageReactions: this.messageReactions,
       hostMemory: this.hostMemory,
       chatArtifacts: this.chatArtifacts,
@@ -3471,9 +3542,11 @@ export class VoiceAssistantWebSocketServer {
       agentMessages: this.agentMessages,
       queuedDetails: this.queuedDetails,
       queuedTurns: this.queuedTurns,
+      preLoadSaves: this.preLoadSaves,
       agentQueue: this.agentQueue,
       archiveHeads: this.archiveHeads,
       workspaceFileObserver: this.workspaceFileObserver,
+      languageServices: this.languageServices,
       projectConfigStore: this.projectConfigStore,
       creationService: this.creationService,
       projectRegistry: this.projectRegistry,
@@ -3790,6 +3863,7 @@ export class VoiceAssistantWebSocketServer {
       admitted.principalId,
       clientId,
       admitted.authMethod ?? "paired",
+      this.sessionStanding(ws, admitted),
     );
     const existing = pluginId ? undefined : this.externalSessionsByKey.get(sessionKey);
     if (existing) {
@@ -3884,10 +3958,15 @@ export class VoiceAssistantWebSocketServer {
     try {
       const versionBefore = this.passwordStore.getVersion();
       const passwordHash = this.passwordStore.getPasswordHash();
+      // Failed attempts are paced per source; relay sockets carry no address of their own.
+      const sourceKey =
+        pending.identity.transport === "relay"
+          ? "relay"
+          : passwordSourceKeyForIp(pending.identity.remoteAddress, "direct");
       const resolved = await resolveSessionAdmission({
         credential: message.auth,
         passwordHash,
-        verifyPassword: (candidate) => this.passwordStore.verify(candidate),
+        verifyPassword: (candidate) => this.passwordStore.verify(candidate, { sourceKey }),
       });
       if (this.pendingConnections.get(ws) !== pending) return false;
       if ("rejection" in resolved) {
@@ -4151,8 +4230,12 @@ export class VoiceAssistantWebSocketServer {
       localCredentialAuth: connection.authMethod === "local_credential",
       ...(this.serverCapabilities ? { capabilities: this.serverCapabilities } : {}),
       features: {
+        // COMPAT(ambleWireNames): this host reads Amble message types; see amble-wire-names.ts.
+        ambleWireNames: true,
         connectedHosts: true,
         hostMultiplexing: true,
+        // COMPAT(defaultSystemPrompt): added in v0.23.0, remove gate after 2027-06-30.
+        defaultSystemPrompt: true,
         hostRemoteAccessPolicy: true,
         // COMPAT(agentReplyAlwaysSteer): added in Amble 0.2.9, remove gate after 2027-12-01.
         agentReplyAlwaysSteer: true,
@@ -4209,6 +4292,9 @@ export class VoiceAssistantWebSocketServer {
         // COMPAT(channelAgentWebhookChannels): Nextcloud Talk and Synology Chat; retain through 2027-11-25.
         channelAgentWebhookChannels:
           Boolean(this.channelAgent) && session.allowsPermission("daemon.manage"),
+        // COMPAT(channelAgentImessage): added in 0.2.10; retain through 2027-12-30.
+        channelAgentImessage:
+          Boolean(this.channelAgent) && session.allowsPermission("daemon.manage"),
         // COMPAT(a2aChannel): ADR-0136 owner-created A2A peers; retain through 2027-11-25.
         a2aChannel: Boolean(this.a2a) && session.allowsPermission("daemon.manage"),
         externalBots: Boolean(this.externalBots) && session.allowsPermission("daemon.manage"),
@@ -4229,6 +4315,8 @@ export class VoiceAssistantWebSocketServer {
         ...this.readHostState("computerUse", this.computerUse),
         // COMPAT(computerControlStop, ADR-0401): added in Amble 0.2.3.
         ...(this.computerUse ? { computerControlStop: true } : {}),
+        // COMPAT(agentPreviewActivity): added in Amble 0.2.10.
+        ...(this.agentPreviewActivity ? { agentPreviewActivity: true } : {}),
         // COMPAT(computerDesktopPreview): added in Amble 0.2.6.
         ...(this.computerUse && this.streamEngineRegistry ? { computerDesktopPreview: true } : {}),
         // COMPAT(chatShell): added in Amble 0.2.7.
@@ -4258,6 +4346,8 @@ export class VoiceAssistantWebSocketServer {
         daemonToolsConfig: true,
         providerInstallation: true,
         providerInstallationInspection: true,
+        // COMPAT(providerInstances): added in v0.23.0, remove gate after 2027-06-22.
+        providerInstances: true,
         ownedSubscriptions: true,
         providerOptionControls: true,
         entityMetadata: true,
@@ -4277,6 +4367,8 @@ export class VoiceAssistantWebSocketServer {
         agentRequestReceipts: true,
         workspaceRequestReceipts: true,
         creationLifecycle: true,
+        // COMPAT(terminalCreateWithId): added in v0.23.0, remove gate after 2027-06-26.
+        terminalCreateWithId: true,
         hubAgentRpc: true,
         // COMPAT(toolPolicyEvaluation): added in v0.21.0; remove gate after 2027-06-08.
         toolPolicyEvaluation: true,
@@ -4286,6 +4378,8 @@ export class VoiceAssistantWebSocketServer {
         workspaceBaseBranch: true,
         // COMPAT(checkoutWorktreeList): added after v0.16.2, remove gate after 2027-11-19.
         checkoutWorktreeList: true,
+        // COMPAT(checkoutRemoteOps): added in Amble 0.2.10, remove gate after 2027-06-30.
+        checkoutRemoteOps: true,
         // COMPAT(worktreeRefActions): added after v0.16.2, remove gate after 2027-11-19.
         worktreeRefActions: true,
         // COMPAT(directorySync): added in v0.3.x, remove gate after 2027-02-12.
@@ -4325,6 +4419,9 @@ export class VoiceAssistantWebSocketServer {
         ...(this.sidebarSync && session.allowsSidebarSyncLists() ? { sidebarSyncLists: true } : {}),
         // COMPAT(temporaryContainers): the host can create and manage throwaway sandbox containers.
         temporaryContainers: true,
+        // COMPAT(containersPlugin): added in 0.2.10. Apps that know this flag show the Containers
+        // plugin instead of their built-in page. The container requests stay for older apps.
+        containersPlugin: true,
         // COMPAT(dangerousCommandPolicy): the owner can read and switch the dangerous-command
         // check from this computer's Settings; absent means no switch on older hosts.
         dangerousCommandPolicy: true,
@@ -4368,6 +4465,8 @@ export class VoiceAssistantWebSocketServer {
         apiKeys: session.allowsOwnerAccountTransfer(),
         // COMPAT(localFileImport): the host accepts local-only file imports.
         localFileImport: true,
+        // COMPAT(markdownReportExport): Word and PDF export of a previewed report.
+        markdownReportExport: true,
         // COMPAT(workspaceNotificationPreferences): the host filters push by per-workspace mutes.
         workspaceNotificationPreferences: true,
         // COMPAT(agentNotificationPreferences): the host filters push by per-agent mutes.
@@ -4470,12 +4569,22 @@ export class VoiceAssistantWebSocketServer {
         speechSynthesize: true,
         watchLiveRuntime: true,
         botLiveVoice: true,
+        carPlayVoiceControls: true,
+        carPlayVoiceApprovals: true,
         // COMPAT(relayConfig): added in v0.2.6, remove gate after 2027-01-31.
         ...(this.advertiseRelayConfig ? { relayConfig: true } : {}),
+        // COMPAT(relayControls): added in v0.2.10, remove gate after 2027-06-30.
+        ...(this.advertiseDaemonStatusRpc &&
+        this.advertiseRelayConfig &&
+        this.daemonRuntimeConfig?.relayControl
+          ? { relayControls: true }
+          : {}),
         // COMPAT(pushTokenRevocation): added in v0.3.2, remove gate after 2027-02-10.
         pushTokenRevocation: true,
         // COMPAT(pushNotificationPreferences): added in v0.18.0, remove gate after 2027-06-01.
         pushNotificationPreferences: true,
+        // COMPAT(pushNotificationHidePreviews): added in 0.2.10, remove gate after 2027-06-30.
+        pushNotificationHidePreviews: true,
         // COMPAT(pushAppBadge): added in v0.2.3, remove gate after 2027-05-28.
         pushAppBadge: true,
         // Amble 0.2.7: a push can carry the phone's picked notification sound.
@@ -4532,6 +4641,7 @@ export class VoiceAssistantWebSocketServer {
         // COMPAT(idleRuntimeCleanupSetting): added in v0.13.0, remove gate after 2027-04-26.
         idleRuntimeCleanupSetting: true,
         resumeOnStartupSetting: true,
+        keepAgentsThroughRestartSetting: process.platform !== "win32",
         // COMPAT(metadataGenerationInstructions): added in v0.18.0, remove gate after 2027-06-01.
         metadataGenerationInstructions: true,
         // COMPAT(terminalRestoreModes): added in v0.1.81, remove gate after 2026-11-23.
@@ -4555,6 +4665,8 @@ export class VoiceAssistantWebSocketServer {
         agentTimelinePromptIndex: true,
         // COMPAT(agentHistorySearch): added in v0.3.0, remove gate after 2027-02-07.
         agentHistorySearch: true,
+        // COMPAT(transcriptSearch): added in v0.2.10, remove gate after 2027-06-29.
+        transcriptSearch: true,
         // COMPAT(checkoutRefresh): added in v0.1.86, remove gate after 2026-11-29.
         checkoutRefresh: true,
         // COMPAT(filesSearch): added in v0.8.1, remove gate after 2027-03-16. The host serves
@@ -4664,6 +4776,8 @@ export class VoiceAssistantWebSocketServer {
         connectorAgentApps: Boolean(this.connectors), // COMPAT(connectorAgentApps): ADR-0333
         connectorTools: Boolean(this.connectors), // COMPAT(connectorTools): ADR-0334
         connectorOauthOptions: Boolean(this.connectors), // COMPAT(connectorOauthOptions)
+        connectorAgentAvailability: Boolean(this.connectors), // COMPAT(connectorAgentAvailability)
+        connectorMultiAccount: Boolean(this.connectors), // COMPAT(connectorMultiAccount)
         mcpAppsReadOnly: true,
         serviceConnections: true,
         // COMPAT(connectionsIncluded): added in 0.2.6, remove the gate fallback after 2027-12-16.
@@ -4756,6 +4870,7 @@ export class VoiceAssistantWebSocketServer {
         promptSuggestions: true,
         screenAsk: true,
         screenAskFollowUp: true,
+        screenAskEffort: true,
         agentMessageBatching: true,
         // COMPAT(agentActiveTurnBehaviors): added in v0.17.2, remove gate after 2027-05-22.
         agentActiveTurnBehaviors: true,
@@ -4777,6 +4892,8 @@ export class VoiceAssistantWebSocketServer {
         projectCustomIcon: true,
         // COMPAT(fsEntryOps): added in v0.3.0, remove gate after 2027-02-08.
         fsEntryOps: true,
+        // COMPAT(languageServices): added in v0.2.10; editor language features.
+        languageServices: true,
         // COMPAT(fsEntryDuplicate): added in v0.3.0, remove gate after 2027-02-09.
         fsEntryDuplicate: true,
         // COMPAT(checkoutDiscardChanges): added in v0.3.0, remove gate after 2027-02-08.
@@ -4909,20 +5026,6 @@ export class VoiceAssistantWebSocketServer {
     };
   }
 
-  private resolvePasswordStore(
-    auth: DaemonAuthConfig | undefined,
-    daemonConfigStore: DaemonConfigStore,
-  ): DaemonPasswordStore {
-    return (
-      auth?.passwordStore ??
-      new DaemonPasswordStore({
-        initialHash: auth?.password,
-        managedByEnv: auth?.managedByEnv === true,
-        persistHash: (hash) => daemonConfigStore.persistAuthPasswordHash(hash),
-      })
-    );
-  }
-
   private bindPasswordReloadListener(): () => void {
     return this.passwordStore.onChange((event) => {
       if (event.source !== "reload") return;
@@ -5007,9 +5110,76 @@ export class VoiceAssistantWebSocketServer {
     );
   }
 
-  private async evictConnectionAfterPasswordChange(
+  private isSourceOnRelay(source: object | undefined): boolean {
+    return (
+      source !== undefined &&
+      this.socketIdentities.get(source as WebSocketLike)?.transport === "relay"
+    );
+  }
+
+  /** A session that also has a direct socket keeps working without the relay. */
+  private dependsOnRelay(connection: SessionConnection): boolean {
+    if (connection.sockets.size === 0) return connection.lastIdentity?.transport === "relay";
+    return [...connection.sockets].every((socket) => this.isSourceOnRelay(socket));
+  }
+
+  private relaySessionConnections(): SessionConnection[] {
+    const connections = new Set<SessionConnection>([
+      ...this.sessions.values(),
+      ...this.externalSessionsByKey.values(),
+    ]);
+    return [...connections].filter(
+      (connection) =>
+        connection.lifecycle !== "ephemeral-plugin" && this.dependsOnRelay(connection),
+    );
+  }
+
+  /** Clients the host would disconnect by leaving its relay, without those in reconnect grace. */
+  public countRelayClients(): number {
+    return this.relaySessionConnections().filter((connection) => connection.sockets.size > 0)
+      .length;
+  }
+
+  /**
+   * Ends every session that needs the relay, including those waiting for a client to reconnect.
+   * Sockets close before this returns. Accounts and device sign-ins are untouched.
+   */
+  public disconnectRelayClients(): void {
+    for (const connection of this.relaySessionConnections()) {
+      void this.evictConnection(connection, {
+        // "Service restart": the client's access still stands, so it keeps its sign-in.
+        closeCode: 1012,
+        closeReason: "Relay disconnected",
+        hostLinkReason: "host_offline",
+        logMessage: "Session ended because the host left its relay",
+      }).catch((error) => {
+        this.logger.warn({ err: error }, "Failed to end a relay session");
+      });
+    }
+    this.broadcastCapabilitiesUpdate();
+    this.connectedClientsNotifier.notify();
+  }
+
+  private evictConnectionAfterPasswordChange(
     connection: SessionConnection,
     closeReason: "Password required" | "Incorrect password",
+  ): Promise<void> {
+    return this.evictConnection(connection, {
+      closeCode: WS_CLOSE_DAEMON_AUTH_FAILED,
+      closeReason,
+      hostLinkReason: "permission_denied",
+      logMessage: "Session evicted after daemon password change",
+    });
+  }
+
+  private async evictConnection(
+    connection: SessionConnection,
+    options: {
+      closeCode: number;
+      closeReason: string;
+      hostLinkReason: "host_offline" | "permission_denied";
+      logMessage: string;
+    },
   ): Promise<void> {
     if (connection.lifecycle === "reconnectable") {
       if (connection.externalDisconnectCleanupTimeout) {
@@ -5021,19 +5191,19 @@ export class VoiceAssistantWebSocketServer {
       }
     }
     for (const socket of Array.from(connection.sockets)) {
-      this.hostLinks.get(socket)?.close("permission_denied");
+      this.hostLinks.get(socket)?.close(options.hostLinkReason);
       this.hostLinks.delete(socket);
       this.sessions.delete(socket);
       this.socketIdentities.delete(socket);
       this.applicationSocketLease.release(socket);
       try {
-        socket.close(WS_CLOSE_DAEMON_AUTH_FAILED, closeReason);
+        socket.close(options.closeCode, options.closeReason);
       } catch {
         // ignore close errors
       }
     }
     this.networkTunnel.revokeSession(connection.session.getSessionId());
-    await this.cleanupConnection(connection, "Session evicted after daemon password change");
+    await this.cleanupConnection(connection, options.logMessage);
   }
 
   private broadcastCapabilitiesUpdate(): void {
@@ -5491,7 +5661,9 @@ export class VoiceAssistantWebSocketServer {
       }
 
       // COMPAT(botsWireNames): a 0.2.3 peer spells Bots messages with their former names.
-      const parsed = botsWireToCurrent(JSON.parse(buffer.toString()));
+      const parsed = withBothLabelNamesDeep(
+        fromAmbleWire(botsWireToCurrent(JSON.parse(buffer.toString()))),
+      );
       if (
         rejectPreparseFrame({
           parsed,
@@ -6036,17 +6208,21 @@ export class VoiceAssistantWebSocketServer {
     // A finished turn that wrote nothing still updates every client, but notifies nobody and
     // does not use up the one notification an unread finish gets.
     const silent = await this.finishedWithoutReply(params.agentId, params.reason, params.notice);
-    const plan = silent
-      ? { inAppRecipientIndex: null, shouldPush: false, suppressedByFocus: false }
-      : this.planOncePerUnreadFinish(
-          params,
-          computeNotificationPlan({
-            allStates,
-            focusTarget: { kind: "agent", id: params.agentId },
-            pushEligible: isPushEligibleAttentionReason(params.reason),
-            nowMs,
-          }),
-        );
+    // A muted Bot still updates every client's badges; it just notifies nobody.
+    const muted = await this.mutedByBotLevel(params.agentId, params.reason);
+    if (muted && scheduledRun) this.recordMutedScheduledPush(params.agentId, scheduledRun);
+    const plan =
+      silent || muted
+        ? { inAppRecipientIndex: null, shouldPush: false, suppressedByFocus: false }
+        : this.planOncePerUnreadFinish(
+            params,
+            computeNotificationPlan({
+              allStates,
+              focusTarget: { kind: "agent", id: params.agentId },
+              pushEligible: isPushEligibleAttentionReason(params.reason),
+              nowMs,
+            }),
+          );
 
     this.notifyAgentAttentionPush({
       plan,
@@ -6056,7 +6232,7 @@ export class VoiceAssistantWebSocketServer {
       kind: { kind: "agent", reason: params.reason },
       sources: params.sources,
       agentId: params.agentId,
-      scheduledRun,
+      scheduledRun: muted ? null : scheduledRun,
     });
 
     for (const { ws } of clientEntries) {
@@ -6100,6 +6276,35 @@ export class VoiceAssistantWebSocketServer {
         this.sessions.get(ws)!.session.publishToSource(ws, message.message);
       else this.sendToClient(ws, message);
     }
+  }
+
+  setBotNotifyLevels(read: (agentId: string) => Promise<BotNotifyLevel>): void {
+    this.botNotifyLevel = read;
+  }
+
+  private async mutedByBotLevel(
+    agentId: string,
+    reason: "finished" | "error" | "permission",
+  ): Promise<boolean> {
+    try {
+      const level = (await this.botNotifyLevel?.(agentId)) ?? "all";
+      return botNotificationMuted(level, reason);
+    } catch (err) {
+      // An unreadable level must not silence a question that is waiting.
+      this.logger.warn({ err, agentId }, "Failed to read the Bot's notification level");
+      return false;
+    }
+  }
+
+  private recordMutedScheduledPush(
+    agentId: string,
+    run: { scheduleId: string; runId: string },
+  ): void {
+    void this.scheduleService
+      .recordScheduledPushOutcome(run, { outcome: "muted", reason: "job_muted" })
+      .catch((err) => {
+        this.logger.warn({ err, agentId, ...run }, "Failed to record scheduled push outcome");
+      });
   }
 
   private async finishedWithoutReply(
@@ -6394,16 +6599,22 @@ function applySessionPermissionCeiling(
   };
 }
 
+interface SessionStanding {
+  isRemote: boolean;
+  viewerDesktop: boolean;
+}
+
 function sessionConnectionKey(
   principalId: string,
   clientId: string,
   authMethod: SessionAuthMethod,
+  standing: SessionStanding,
 ): string {
   const scope =
     authMethod === "local_credential" || authMethod === "hub" || authMethod === "paired"
       ? authMethod
       : "remote";
-  return JSON.stringify([principalId, scope, clientId]);
+  return JSON.stringify([principalId, scope, clientId, standing.isRemote, standing.viewerDesktop]);
 }
 
 function toConnectionLogFields(identity: WebSocketConnectionIdentity): Record<string, string> {

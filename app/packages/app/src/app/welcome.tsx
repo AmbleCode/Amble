@@ -6,6 +6,7 @@ import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
+import { savedChats } from "@/features/conversations/workspace-share/guest-ports";
 import { useHosts, useHostRegistryLoaded } from "@/runtime/host-runtime";
 import { getClientPreviewBridge } from "@/features/mobile-viewer/client-preview";
 import { buildOpenProjectRoute } from "@/utils/host-routes";
@@ -38,6 +39,7 @@ export default function WelcomeRoute() {
   const { manage } = useLocalSearchParams<{ manage?: string }>();
   const router = useRouter();
   const [hasApps, setHasApps] = useState(false);
+  const [hasChats, setHasChats] = useState(false);
   const [checking, setChecking] = useState(true);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -65,6 +67,22 @@ export default function WelcomeRoute() {
       active = false;
     };
   }, [loaded, hosts.length, manage, attempt]);
+  useEffect(() => {
+    let active = true;
+    if (loaded && hosts.length === 0 && manage !== "1") {
+      // Chats joined by link are saved on this device; a failed read only means no redirect.
+      void savedChats
+        .list()
+        .then((chats) => {
+          if (active) setHasChats(chats.length > 0);
+          return undefined;
+        })
+        .catch(() => undefined);
+    }
+    return () => {
+      active = false;
+    };
+  }, [loaded, hosts.length, manage]);
   if (Platform.OS !== "web" && manage !== "1" && (!loaded || (!hosts.length && checking))) {
     return (
       <StatusScreen>
@@ -76,7 +94,7 @@ export default function WelcomeRoute() {
   }
   // A saved computer is the person's destination; the setup screen is for a client that has none.
   if (hosts.length > 0 && manage !== "1") return <Redirect href={buildOpenProjectRoute()} />;
-  if (hasApps && !hosts.length && manage !== "1") return <Redirect href="/viewer" />;
+  if ((hasApps || hasChats) && !hosts.length && manage !== "1") return <Redirect href="/viewer" />;
   if (failed && !hosts.length && manage !== "1") {
     return (
       <StatusScreen>

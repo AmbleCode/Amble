@@ -231,10 +231,12 @@ test("a plain client advertises every protocol capability and no host-owned capa
       pluginDictationAudio: _dictation,
       pluginTerminalAppearance: _appearance,
       pluginChords: _chords,
+      pluginHostSidebar: _hostSidebar,
       frameCodecs: _frameCodecs,
       projectlessWorkspaces: _projectlessWorkspaces,
       workspaceArchiveWarnings: _workspaceArchiveWarnings,
       providerSubagentArchive: _providerSubagentArchive,
+      providerCopyRemoval: _providerCopyRemoval,
       ...protocolCapabilities
     } = CLIENT_CAPS;
     // Every new capability needs a deliberate default or a host-owned exception.
@@ -244,6 +246,9 @@ test("a plain client advertises every protocol capability and no host-owned capa
     expect(h.sent[0].capabilities).not.toHaveProperty(CLIENT_CAPS.pluginDictationAudio);
     expect(h.sent[0].capabilities).not.toHaveProperty(CLIENT_CAPS.pluginTerminalAppearance);
     expect(h.sent[0].capabilities).not.toHaveProperty(CLIENT_CAPS.pluginChords);
+    expect(h.sent[0].capabilities).not.toHaveProperty(CLIENT_CAPS.pluginHostSidebar);
+    // Only a screen that says what removing a provider deletes may claim it.
+    expect(h.sent[0].capabilities).not.toHaveProperty(CLIENT_CAPS.providerCopyRemoval);
     // COMPAT(botsWireNames): the hello also carries each renamed capability's 0.2.3 spelling,
     // so a 0.2.3 host still sees what this client supports. The set is exact, not a subset.
     expect(h.sent[0].capabilities).toEqual(

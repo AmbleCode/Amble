@@ -187,7 +187,11 @@ function NativeStreamViewport(props: StreamRenderInput & { strategy: StreamStrat
   );
   const [drawDistanceExpansion] = useState(() =>
     createInitialDrawDistanceExpansion(
-      { requestFrame: requestAnimationFrame, cancelFrame: cancelAnimationFrame },
+      // Wrapped: a browser refuses either one when it is called as another object's method.
+      {
+        requestFrame: (callback) => requestAnimationFrame(callback),
+        cancelFrame: (frame) => cancelAnimationFrame(frame),
+      },
       () => setDrawDistance(NATIVE_STREAM_DRAW_DISTANCE),
     ),
   );

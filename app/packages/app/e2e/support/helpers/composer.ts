@@ -33,7 +33,8 @@ export async function expectComposerVisible(
   options?: { timeout?: number },
 ): Promise<void> {
   await expect(composerInput(page)).toBeVisible({
-    timeout: options?.timeout ?? 15_000,
+    // The composer follows the chat's first load, which has taken over 15 s on a busy runner.
+    timeout: options?.timeout ?? 30_000,
   });
 }
 
@@ -330,6 +331,8 @@ export async function startRunningMockAgent(
     workspace.id,
   )}?open=${encodeURIComponent(`agent:${agent.id}`)}`;
   await page.goto(agentUrl);
+  // A cold load compiles the whole web bundle first; let the workspace open before judging its composer.
+  await expect(page.getByTestId("workspace-header-title")).toBeVisible();
   await expectComposerVisible(page);
   await client.sendAgentMessage(agent.id, opts.prompt);
   await expect(agentStopButton(page).first()).toBeVisible({ timeout: 30_000 });

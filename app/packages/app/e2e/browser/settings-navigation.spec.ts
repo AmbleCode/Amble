@@ -204,7 +204,11 @@ test.describe("Settings sidebar scroll position", () => {
       await openSettingsHostSection(page, getServerId(), "ai");
       await expect(page.getByTestId("host-page-providers-card")).toBeVisible();
       await openSettingsHostSection(page, getServerId(), "terminals");
-      const sidebarOffset = await scrollSettingsSidebarToEnd(page);
+      // At the end of the list the AI & Agents row is clipped, and a click would scroll it into
+      // view, so measure a little above the end.
+      const sidebarOffset = (await scrollSettingsSidebarToEnd(page)) - 60;
+      await scrollSettingsSidebarUp(page, 60);
+      await expectSettingsSidebarScrollOffset(page, sidebarOffset);
       await openSettingsHostSection(page, getServerId(), "ai");
       await expect(page.getByTestId("host-page-providers-card")).toBeVisible();
       const detailOffset = await scrollSettingsDetailDown(page);
@@ -216,7 +220,11 @@ test.describe("Settings sidebar scroll position", () => {
     });
 
     await test.step("keeps the sidebar position after rapid consecutive selections", async () => {
-      const scrollTop = await scrollSettingsSidebarToEnd(page);
+      // Scroll up from the end first, so the clicks leave the list alone.
+      const end = await scrollSettingsSidebarToEnd(page);
+      await scrollSettingsSidebarUp(page, 60);
+      const scrollTop = end - 60;
+      await expectSettingsSidebarScrollOffset(page, scrollTop);
 
       await selectSettingsHostSectionsRapidly(page);
       await expectSettingsSidebarScrollOffset(page, scrollTop);
@@ -225,7 +233,10 @@ test.describe("Settings sidebar scroll position", () => {
     });
 
     await test.step("keeps the sidebar position when switching between app and host sections", async () => {
-      const hostScrollTop = await scrollSettingsSidebarToEnd(page);
+      const hostEnd = await scrollSettingsSidebarToEnd(page);
+      await scrollSettingsSidebarUp(page, 60);
+      const hostScrollTop = hostEnd - 60;
+      await expectSettingsSidebarScrollOffset(page, hostScrollTop);
       await expect(page.getByTestId("settings-host-section-ai")).toBeInViewport();
 
       for (const section of ["ai", "terminals", "ai", "terminals", "ai"] as const) {
@@ -250,10 +261,12 @@ test.describe("Settings sidebar scroll position", () => {
 
       // Playwright scrolls a clipped button into view before clicking it, which would move the
       // offset this step checks. Scroll up first so Shortcuts is fully visible.
-      await scrollSettingsSidebarUp(page, 60);
-      await expectSettingsSidebarScrollOffset(page, appScrollTop - 60);
+      // The list can be only a little longer than the window, so go no further than its top.
+      const up = Math.min(60, appScrollTop);
+      await scrollSettingsSidebarUp(page, up);
+      await expectSettingsSidebarScrollOffset(page, appScrollTop - up);
       await openSettingsSection(page, "shortcuts");
-      await expectSettingsSidebarScrollOffset(page, appScrollTop - 60);
+      await expectSettingsSidebarScrollOffset(page, appScrollTop - up);
     });
   });
 });

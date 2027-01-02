@@ -22,7 +22,19 @@ export interface RelayTransportOptions {
   createWebSocket?: RelayWebSocketFactory;
 }
 
+export interface RelayTransportStatus {
+  /**
+   * `connecting`: the first attempt has not finished, or the relay is waking up.
+   * `reconnecting`: a working connection dropped. `error`: the latest attempt failed.
+   * The transport keeps retrying in every state.
+   */
+  state: "connecting" | "connected" | "reconnecting" | "error";
+  /** Why the relay is not connected. */
+  lastError: string | null;
+}
+
 export interface RelayTransportController {
+  status: () => RelayTransportStatus;
   stop: () => Promise<void>;
 }
 
@@ -151,6 +163,23 @@ function tryParseControlMessage(raw: unknown): ControlMessage | null {
   }
 }
 
+/** Connecting to several addresses fails with an AggregateError that has no message of its own. */
+function describeSocketError(error: unknown): string {
+  if (!(error instanceof Error)) return String(error);
+  if (error.message) return error.message;
+  if (error instanceof AggregateError && error.errors.length > 0) {
+    return describeSocketError(error.errors[0]);
+  }
+  return error.name;
+}
+
+function describeClose(code: unknown, reason: unknown): string {
+  const detail = String(reason ?? "").trim();
+  return detail
+    ? `Relay closed the connection: ${detail} (${String(code)})`
+    : `Relay closed the connection (${String(code)})`;
+}
+
 export function startRelayTransport({
   logger,
   attachSocket,
@@ -169,6 +198,7 @@ export function startRelayTransport({
   let controlWs: RelayWebSocketLike | null = null;
   let reconnectTimeout: ReturnType<typeof setTimeout> | null = null;
   let reconnectAttempt = 0;
+  let status: RelayTransportStatus = { state: "connecting", lastError: null };
   const dataSockets = new Map<string, RelayKeeper>(); // connectionId -> keeper
   let controlKeepaliveInterval: ReturnType<typeof setInterval> | null = null;
   let controlReadyTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -247,6 +277,7 @@ export function startRelayTransport({
     const socket = createWebSocket(url, socketOptions);
     controlWs = socket;
     let controlConnected = false;
+    let failure: string | null = null;
 
     const markControlReady = () => {
       if (controlWs !== socket) return;
@@ -256,6 +287,7 @@ export function startRelayTransport({
       rateLimitStreak = 0;
       rateLimitedUntil = 0;
       controlWakingSince = null;
+      status = { state: "connected", lastError: null };
       if (controlReadyTimeout) {
         clearTimeout(controlReadyTimeout);
         controlReadyTimeout = null;
@@ -283,6 +315,7 @@ export function startRelayTransport({
           { connectionId, waitedMs: CONTROL_READY_TIMEOUT_MS },
           "relay_control_ready_timeout_terminating",
         );
+        failure = "Relay accepted the connection but did not respond";
         try {
           socket.terminate();
         } catch {
@@ -305,6 +338,7 @@ export function startRelayTransport({
             { staleForMs, connectionId, staleTimeoutMs: CONTROL_STALE_TIMEOUT_MS },
             "relay_control_stale_terminating",
           );
+          failure = "Relay stopped responding";
           try {
             socket.terminate();
           } catch {
@@ -344,6 +378,12 @@ export function startRelayTransport({
         "relay_control_disconnected",
       );
       controlWs = null;
+      let state: RelayTransportStatus["state"] = controlConnected ? "reconnecting" : "error";
+      // A relay that is still waking up is not a fault yet.
+      const waking =
+        controlWakingSince !== null && relayWakingDelayMs(controlWakingSince, Date.now()) !== null;
+      if (!controlConnected && waking) state = "connecting";
+      status = { state, lastError: failure ?? describeClose(code, reason) };
       if (controlKeepaliveInterval) {
         clearInterval(controlKeepaliveInterval);
         controlKeepaliveInterval = null;
@@ -357,6 +397,7 @@ export function startRelayTransport({
 
     socket.on("error", (err) => {
       if (controlWs !== socket) return;
+      failure ??= describeSocketError(err);
       relayLogger.warn({ err, connectionId }, "relay_error");
       noteRateLimited(err, connectionId);
       if (!controlConnected && isRelayWaking(err)) {
@@ -466,6 +507,7 @@ export function startRelayTransport({
 
     socket.on("open", () => {
       clearTimeout(openTimeout);
+      if (stopped) return;
       dataWakingSince.delete(connectionId);
       relayLogger.info({ connectionId }, "relay_data_connected");
       if (attached) return;
@@ -510,5 +552,5 @@ export function startRelayTransport({
 
   connectControl();
 
-  return { stop };
+  return { status: () => status, stop };
 }

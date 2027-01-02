@@ -36,6 +36,10 @@ import {
   startQueuedHandoffRecorder,
   touchDragQueuedRow,
 } from "../support/helpers/composer-queue";
+import {
+  readScrollMetrics,
+  scrollChatAwayFromBottom,
+} from "../support/helpers/agent-bottom-anchor";
 import { openAgentRoute } from "../support/helpers/mock-agent";
 import {
   appendSettledTimelineTurns,
@@ -50,6 +54,15 @@ test.use({ trace: "retain-on-failure" });
 
 // A cold load on a busy runner can report the computer offline once before it connects.
 const expectChatLoaded = (page: Page) => expectComposerVisible(page, { timeout: 60_000 });
+
+/** Keeps the renderer busy during the next wheel input, so its scroll event arrives late. */
+function stallNextWheel(scroll: Element): void {
+  const stall = () => {
+    const until = performance.now() + 250;
+    while (performance.now() < until);
+  };
+  scroll.addEventListener("wheel", stall, { once: true, passive: true });
+}
 
 test.describe("Composer queue", () => {
   test.describe.configure({ timeout: 180_000 });
@@ -500,6 +513,48 @@ test.describe("Composer queue", () => {
         await cancelAgent(page);
         await expectAgentIdle(page);
       });
+    } finally {
+      await workspace.cleanup();
+    }
+  });
+
+  test("queue changes leave a scrolled-up reader in place when the app is slow to see the scroll", async ({
+    page,
+  }) => {
+    const workspace = await seedWorkspace({ repoPrefix: "queue-reading-" });
+    try {
+      // The turn must outlast queueing and cancelling, or the queued message is sent instead.
+      const agent = await createSettledMockAgent(
+        workspace,
+        "Queue reading position",
+        undefined,
+        "one-minute-stream",
+      );
+      await appendSettledTimelineTurns(workspace.client, agent, 10);
+      await openAgentRoute(page, { workspaceId: agent.workspaceId, agentId: agent.id });
+      await expectChatLoaded(page);
+      await expectAgentIdle(page);
+      await fillComposerDraft(page, "Start a running turn.");
+      await composerLocator(page).press("Enter");
+      await workspace.client.waitForAgentUpsert(agent.id, isAgentRunning, 10_000);
+      await expect(page.getByTestId("turn-working-indicator")).toBeVisible();
+
+      // A busy renderer delivers the scroll event well after the wheel input that caused it.
+      await page.getByTestId("agent-chat-scroll").first().evaluate(stallNextWheel);
+      const before = await scrollChatAwayFromBottom(page, {
+        deltaY: -600,
+        minDistanceFromBottom: 300,
+      });
+
+      const queued = "Queued while reading further up.";
+      await queueMessage(page, queued);
+      await expect(queuedRow(page, queued)).toBeVisible();
+      await cancelQueuedMessage(page, queued);
+      await expect(queuedRow(page, queued)).toHaveCount(0);
+
+      await expect(page.getByTestId("scroll-to-bottom-button")).toBeVisible();
+      expect(Math.abs((await readScrollMetrics(page)).offsetY - before.offsetY)).toBeLessThan(4);
+      await cancelAgent(page);
     } finally {
       await workspace.cleanup();
     }

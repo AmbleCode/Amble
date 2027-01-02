@@ -3,13 +3,14 @@ package org.amble.watch
 import android.os.Handler
 import android.os.Looper
 import com.google.android.gms.tasks.Task
+import com.google.android.gms.tasks.Tasks
 import com.google.android.gms.tasks.TaskCompletionSource
 import com.google.android.gms.wearable.WearableListenerService
 import java.util.UUID
 
 // The phone budgets a snapshot at 48,000 bytes, and the reply that carries it adds a few more.
 private const val MAX_BYTES = 49_000
-private const val MAX_REQUEST_BYTES = 12_000
+private const val MAX_REQUEST_BYTES = 48_000
 private const val MAX_PENDING = 8
 private const val ANSWER_MS = 20_000L
 
@@ -61,5 +62,12 @@ object WearRequests {
 
 class AmbleWearListenerService : WearableListenerService() {
   override fun onRequest(nodeId: String, path: String, request: ByteArray): Task<ByteArray>? =
-    if (path == "/amble/request") WearRequests.accept(request) else null
+    when (path) {
+      "/amble/request" -> WearRequests.accept(request)
+      // Stored here, so the log arrives even while Amble is not running.
+      "/amble/log" -> Tasks.forResult(
+        (if (WearProblemLog.append(this, String(request, Charsets.UTF_8))) "ok" else "no").toByteArray(),
+      )
+      else -> null
+    }
 }

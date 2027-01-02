@@ -15,6 +15,8 @@ import {
 import { withOutput, toCommandError, type CommandOptions } from "../../output/index.js";
 import { addJsonAndDaemonHostOptions } from "../../utils/command-options.js";
 import { describeDaemonTarget, type DaemonTarget } from "../../utils/daemon-target.js";
+import type { DaemonRelayStatus } from "@getpaseo/protocol/messages";
+import { describeRelayStatus } from "./relay-status.js";
 
 // Leave room for the first provider availability pass on a busy host.
 // Successful replies still return immediately.
@@ -56,10 +58,10 @@ export async function runStatusCommand(options: CommandOptions, _command: Comman
       renderHuman: () =>
         Object.entries(data)
           .filter(([, value]) => value !== undefined)
-          .map(
-            ([key, value]) =>
-              `${key}: ${typeof value === "object" ? JSON.stringify(value) : value}`,
-          )
+          .map(([key, value]) => {
+            if (key === "relay" && value) return describeRelayStatus(value as DaemonRelayStatus);
+            return `${key}: ${typeof value === "object" ? JSON.stringify(value) : value}`;
+          })
           .join("\n"),
     },
   };

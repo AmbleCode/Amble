@@ -48,6 +48,7 @@ import type {
   ChannelExecution,
   ChannelInboundMessage,
   ChannelManagementAdmission,
+  ChannelProgress,
   ChannelTransport,
   ChannelTransportFactory,
 } from "./contracts.js";
@@ -93,6 +94,18 @@ const MessageSchema = z
       )
       .max(3)
       .optional(),
+    files: z
+      .array(
+        z
+          .object({
+            name: z.string().min(1).max(200),
+            mimeType: z.string().min(1).max(128),
+            data: z.string().max(11_200_000),
+          })
+          .strict(),
+      )
+      .max(3)
+      .optional(),
   })
   .strict();
 /** Where a held or resumed turn is answered. Never carries credentials or a reply capability. */
@@ -101,6 +114,7 @@ const AddressSchema = MessageSchema.omit({
   text: true,
   occurredAt: true,
   images: true,
+  files: true,
 });
 /** A message kept across a restart: stored redacted, in the private state file only. */
 const HeldSchema = z
@@ -150,6 +164,14 @@ const StateSchema = z
   })
   .strict();
 type State = z.infer<typeof StateSchema>;
+/** How many times `/new` was used per thread. Its own file, so an older host still reads state. */
+const GenerationsSchema = z.record(z.string(), z.number().int().positive());
+const TELEGRAM_CONVERSATION_COMMAND = /^\/(new|status)(?:@\w+)?$/iu;
+export const NEW_CONVERSATION_NOTICE = "Started a new conversation. Send your next message.";
+export const NEW_CONVERSATION_BUSY = "A request is still running. Send /stop first.";
+export const NEW_CONVERSATION_UNAVAILABLE =
+  "This chat shares one conversation, so /new is not available here.";
+export const STOPPED_NOTICE = "Stopped.";
 const hash = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const empty = (): State => ({ connections: [], conversations: {}, receipts: {} });
 
@@ -174,12 +196,29 @@ const PROMPT_PLATFORMS: ReadonlySet<string> = new Set([
   "rocketchat",
   "feishu",
   "dingtalk",
+  "wecom",
+  "qq",
   "irc",
   "nextcloud-talk",
   "synology-chat",
+  "imessage",
 ]);
 const isPromptPlatform = (platform: string): platform is ChannelPromptPlatform =>
   PROMPT_PLATFORMS.has(platform);
+type ChannelCredentials = ChannelAgentConnectionConfig["credentials"];
+type AppIdCredentials = Extract<
+  ChannelCredentials,
+  { platform: "feishu" | "dingtalk" | "wecom" | "qq" }
+>;
+const APP_ID_PLATFORMS = new Set<string>(["feishu", "dingtalk", "wecom", "qq"]);
+const hasAppId = (credential: ChannelCredentials): credential is AppIdCredentials =>
+  APP_ID_PLATFORMS.has(credential.platform);
+const appIdIdentity = (credential: AppIdCredentials) => {
+  if (credential.platform === "feishu") return `feishu:${credential.region}:${credential.appId}`;
+  if (credential.platform === "dingtalk") return `dingtalk:${credential.clientId}`;
+  if (credential.platform === "wecom") return `wecom:${credential.botId}`;
+  return `qq:${credential.appId}`;
+};
 const botIdentity = (connection: ChannelAgentConnectionConfig) => {
   const credential = connection.credentials;
   if (credential.platform === "telegram") return `telegram:${credential.botToken.split(":")[0]}`;
@@ -201,14 +240,14 @@ const botIdentity = (connection: ChannelAgentConnectionConfig) => {
     return `zulip:${new URL(credential.serverUrl).host}:${credential.email.toLowerCase()}`;
   if (credential.platform === "rocketchat")
     return `rocketchat:${new URL(credential.serverUrl).host}:${credential.userId}`;
-  if (credential.platform === "feishu") return `feishu:${credential.region}:${credential.appId}`;
-  if (credential.platform === "dingtalk") return `dingtalk:${credential.clientId}`;
+  if (hasAppId(credential)) return appIdIdentity(credential);
   if (credential.platform === "irc")
     return `irc:${credential.server.toLowerCase()}:${credential.nickname.toLowerCase()}`;
   if (credential.platform === "nextcloud-talk")
     return `nextcloud-talk:${new URL(credential.baseUrl).host}:${createHash("sha256").update(credential.botSecret).digest("hex").slice(0, 16)}`;
   if (credential.platform === "synology-chat")
     return `synology-chat:${createHash("sha256").update(credential.token).digest("hex").slice(0, 16)}`;
+  if (credential.platform === "imessage") return `imessage:${new URL(credential.serverUrl).host}`;
   return `teams:${credential.tenantId}:${credential.appId}`;
 };
 
@@ -345,6 +384,11 @@ export function createChannelAgentService(rawDeps: {
   // A turn's stored message is only useful for resuming an interrupted turn; drop every other copy.
   for (const receipt of Object.values(state.receipts))
     if (receipt.input && (!receipt.resume || receipt.replying)) delete receipt.input;
+  const generationsFile = path.join(deps.directory, "conversation-generations.json");
+  const generations: Record<string, number> = existsSync(generationsFile)
+    ? // oxlint-disable-next-line paseo/no-sync-io
+      GenerationsSchema.parse(JSON.parse(readFileSync(generationsFile, "utf8")))
+    : {};
   let durable = JSON.stringify(state);
   const restartLoopGuard =
     deps.restartLoopGuard ??
@@ -374,6 +418,9 @@ export function createChannelAgentService(rawDeps: {
     conversation?: ChannelConversation;
     eventId: string;
     userId: string;
+    /** The sender pressed Stop or sent `/stop`. */
+    stopped?: boolean;
+    progress?: ChannelProgress;
     /** Set when a host stop cut this turn short; the sender gets INTERRUPTED_NOTICE. */
     interrupted?: boolean;
   }
@@ -520,7 +567,7 @@ export function createChannelAgentService(rawDeps: {
     const text = storable(message.text);
     const held = (state.held ??= []);
     // A picture is never kept across a restart, so the sender is told to send it again instead.
-    if (message.images?.length) return false;
+    if (message.images?.length || message.files?.length) return false;
     if (!text || held.length >= 100 || !transports.get(connection.connectionId)?.transport.notify)
       return false;
     const receiptKey = hash([
@@ -686,11 +733,68 @@ export function createChannelAgentService(rawDeps: {
     const run = active.get(threadKey);
     // In a group conversation, one person cannot stop another's turn.
     if (run?.conversation && run.userId === userId) {
+      run.stopped = true;
       run.controller.abort();
       await deps.execution.cancel(run.conversation, run.eventId);
     }
     state.receipts[receiptKey].phase = "completed";
     save();
+  }
+  function streamTo(run: ActiveRun, room: TurnContext["room"]) {
+    const { progress } = run;
+    if (!progress || room) return undefined;
+    return (text: string) =>
+      // The unfinished last word is held back so half a secret is never shown.
+      progress.update(() => safeChannelText(redactForArchive(text.replace(/\S+$/u, ""))));
+  }
+  /** The Stop control of one running turn; its author was checked by the transport. */
+  async function stopTurn(run: ActiveRun) {
+    run.stopped = true;
+    run.controller.abort();
+    if (run.conversation)
+      await deps.execution
+        .cancel(run.conversation, run.eventId)
+        .catch(() => deps.onDiagnostic?.("CHANNEL_STOP_UNCONFIRMED"));
+  }
+  /** `/new` and `/status`: answered by the host, never given to an agent. */
+  async function handleConversationCommand(
+    command: string,
+    connection: ChannelAgentConnectionConfig,
+    delivery: ChannelDelivery,
+    address: { threadKey: string; receiptKey: string; shared: boolean },
+  ) {
+    const { threadKey, receiptKey, shared } = address;
+    state.receipts[receiptKey] = {
+      at: now(),
+      phase: "completed",
+      connectionId: connection.connectionId,
+    };
+    const busy = active.has(threadKey) || tails.has(threadKey);
+    let text: string;
+    if (command === "status") {
+      let mode = connection.mode === "project" ? "Project work" : "General chat";
+      if (connection.bot) mode = "Bot conversation";
+      text = [
+        "Amble is connected.",
+        `Mode: ${mode}`,
+        `Agent: ${connection.provider}`,
+        `Conversation: ${state.conversations[threadKey] ? "started" : "none yet"}`,
+        `Now: ${busy ? "working" : "idle"}`,
+      ].join("\n");
+    } else if (connection.bot || shared) text = NEW_CONVERSATION_UNAVAILABLE;
+    else if (busy) text = NEW_CONVERSATION_BUSY;
+    else {
+      // The counter is written first: a crash in between leaves the old conversation in place.
+      generations[threadKey] = (generations[threadKey] ?? 0) + 1;
+      writePrivateFileAtomicSync(generationsFile, `${JSON.stringify(generations)}\n`);
+      delete state.conversations[threadKey];
+      takeResumeNote(threadKey, receiptKey);
+      text = NEW_CONVERSATION_NOTICE;
+    }
+    save();
+    await delivery
+      .reply(text, AbortSignal.timeout(5_000))
+      .catch(() => deps.onDiagnostic?.("CHANNEL_COMMAND_REPLY_FAILED"));
   }
   /** Runs the agent for one turn. Prompts live only for this turn and only for its author. */
   async function runAgent(turn: TurnContext, run: ActiveRun, conversation: ChannelConversation) {
@@ -760,6 +864,8 @@ ${withIntents.text}`,
                 prompts.requestApproval({ agentId, ...input, signal: controller.signal }),
             }
           : undefined,
+        // A room's answer is labelled when complete, so only a plain conversation streams.
+        streamTo(run, room),
       );
     } finally {
       endPrompts?.();
@@ -786,11 +892,13 @@ ${withIntents.text}`,
     assertLive(connection, revision, message, controller.signal);
     receipt.phase = "running";
     save();
+    run.progress = delivery.progress?.(() => stopTurn(run));
     if (!run.conversation) {
+      const generation = generations[threadKey];
       run.conversation = await deps.execution.create(
         connection,
         message,
-        threadKey,
+        generation ? `${threadKey}:${generation}` : threadKey,
         controller.signal,
       );
       assertLive(connection, revision, message, controller.signal);
@@ -885,6 +993,7 @@ ${withIntents.text}`,
     } catch {
       await failTurn(turn, run, receipt);
     } finally {
+      await run.progress?.end(run.stopped ? STOPPED_NOTICE : undefined);
       active.delete(threadKey);
       queued--;
     }
@@ -904,12 +1013,18 @@ ${withIntents.text}`,
     const age = now() - Date.parse(message.occurredAt);
     return live(connection, revision, message) && !(age > 600_000 || age < -60_000);
   }
+  const conversationCommand = (message: ChannelInboundMessage) =>
+    message.platform === "telegram"
+      ? TELEGRAM_CONVERSATION_COMMAND.exec(message.text.trim())?.[1]?.toLowerCase()
+      : undefined;
   async function holdOrRefuse(
     connection: ChannelAgentConnectionConfig,
     message: ChannelInboundMessage,
     delivery: ChannelDelivery,
   ) {
-    if (await holdForRestart(connection, message, delivery)) return;
+    // A command is never held: replayed later it would reach the agent as text.
+    if (!conversationCommand(message) && (await holdForRestart(connection, message, delivery)))
+      return;
     await refuseDraining(connection, message, delivery);
   }
   /** True for a redelivery; throws when the queue is full. */
@@ -918,6 +1033,12 @@ ${withIntents.text}`,
     if (queued >= 100) throw new Error("CHANNEL_QUEUE_FULL");
     return false;
   }
+  /** `/new` must work even when the old conversation can no longer be used. */
+  const boundTo = (threadKey: string, command: string | undefined) =>
+    command === "new" ? undefined : state.conversations[threadKey];
+  /** What a restart may resume from. A file is never stored, so neither is its caption. */
+  const keptText = (message: ChannelInboundMessage, isStop: boolean) =>
+    isStop || message.files?.length ? undefined : storable(message.text);
   async function handle(
     connection: ChannelAgentConnectionConfig,
     revision: string,
@@ -931,6 +1052,7 @@ ${withIntents.text}`,
     // `/restart` is a command only where an owner is configured; elsewhere it is ordinary text.
     const isRestart =
       RESTART_COMMAND.test(message.text.trim()) && restartVerdict(connection, message) !== "off";
+    const command = conversationCommand(message);
     if (draining && !isStop && !isRestart) {
       await holdOrRefuse(connection, message, delivery);
       return;
@@ -955,8 +1077,7 @@ ${withIntents.text}`,
       message.eventId,
     ]);
     if (alreadyReceived(receiptKey)) return;
-    if (!(await deps.execution.authorize(connection, routed, state.conversations[threadKey])))
-      return;
+    if (!(await deps.execution.authorize(connection, routed, boundTo(threadKey, command)))) return;
     if (!live(connection, revision, message)) return;
     // Recheck after authorization awaits to prevent simultaneous redeliveries.
     if (alreadyReceived(receiptKey)) return;
@@ -984,7 +1105,15 @@ ${withIntents.text}`,
       deps.onDiagnostic?.("CHANNEL_ROOM_REPLY_BUDGET");
       return;
     }
-    const kept = isStop ? undefined : storable(message.text);
+    if (command) {
+      await handleConversationCommand(command, connection, delivery, {
+        threadKey,
+        receiptKey,
+        shared: !!room?.shared,
+      });
+      return;
+    }
+    const kept = keptText(message, isStop);
     state.receipts[receiptKey] = {
       at: now(),
       phase: "admitted",

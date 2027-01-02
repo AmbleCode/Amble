@@ -8,8 +8,8 @@ const PRODUCT_DISPLAY_NAME = "Amble";
 // The install identity per platform (ADR-0092, Windows renamed 2026-11-06). Windows moved
 // to the Amble executable (Amble.exe, from Lyre.exe and before that Lyre Foundation.exe);
 // macOS moved to the Amble.app bundle (from Lyre Foundation.app) with the same appId, so an
-// installed copy updates in place; Linux keeps "lyre" until an Amble build is verified there.
-const EXECUTABLE_IDENTITY = { win32: "Amble", linux: "lyre", darwin: "Amble" };
+// installed copy updates in place; Linux moved to amble-desktop in 0.2.10.
+const EXECUTABLE_IDENTITY = { win32: "Amble", linux: "amble-desktop", darwin: "Amble" };
 
 function assertProductDisplayName(appInfo, platform = process.platform) {
   if (appInfo?.productName !== PRODUCT_DISPLAY_NAME) {

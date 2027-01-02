@@ -1,5 +1,7 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 "use dom";
 
+import type { TerminalReplayCommitResult } from "./terminal-emulator-contract";
 import type {
   TerminalFindHandle,
   TerminalFindResult,
@@ -41,7 +43,9 @@ import { focusWithRetries } from "../utils/web-focus";
 export interface TerminalEmulatorHandle {
   find?: TerminalFindHandle;
   writeOutput: (data: TerminalOutputData) => void;
-  replay: (event: import("@getpaseo/client").TerminalReplayEvent) => void;
+  replay: (
+    event: import("@getpaseo/client").TerminalReplayEvent,
+  ) => Promise<TerminalReplayCommitResult> | void;
   paste: (text: string) => void;
   copySelection: (clipboard: TerminalClipboardWriter) => Promise<string>;
   clear: () => void;
@@ -103,7 +107,7 @@ interface TerminalEmulatorProps {
   dom?: DOMProps;
   ref: Ref<TerminalEmulatorHandle>;
   streamKey: string;
-  supportsTerminalInputModeReplay: boolean;
+  supportsTerminalInputModeReplay: boolean | null;
   characterWidths: TerminalCharacterWidths;
   testId?: string;
   xtermTheme?: ITheme;

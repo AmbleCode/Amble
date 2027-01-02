@@ -14,7 +14,15 @@ import {
 } from "../../../server/browser-tools/errors.js";
 import type { PressGuardBook } from "./book.js";
 import type { GuardChoice, PressCard, PressPrompts, PressQuestion } from "./prompts.js";
-import { heldKind, type GuardKind, type GuardLevel } from "./rules.js";
+import {
+  heldKind,
+  sendsPayment,
+  wordKind,
+  type GuardKind,
+  type GuardLevel,
+  type OptionalCard,
+  type SecretField,
+} from "./rules.js";
 
 /** How long one tool call waits for the answer before the agent is told the press is held. */
 const HOLD_WAIT_MS = 45_000;
@@ -98,7 +106,19 @@ const samePress = (before: Look, after: Look): boolean =>
   before.probe.label === after.probe.label &&
   before.probe.site === after.probe.site &&
   before.probe.control === after.probe.control &&
-  before.probe.shortcut === after.probe.shortcut;
+  before.probe.shortcut === after.probe.shortcut &&
+  before.probe.secret === after.probe.secret;
+
+/** A command that puts text into a field. The text is left behind: it never reaches a card. */
+function typingOf(command: BrowserAutomationCommand): BrowserAutomationPressInput | null {
+  if (command.command === "fill") return { kind: "type", ref: command.args.ref };
+  const ref = "ref" in command.args && command.args.ref ? { ref: String(command.args.ref) } : {};
+  if (command.command === "type") return { kind: "type", ...ref };
+  // One character at a time types just as well.
+  if (command.command !== "keypress") return null;
+  const key = command.args.key.split("+").pop() || "+";
+  return key.length === 1 || key === "Space" ? { kind: "type", ...ref } : null;
+}
 
 interface Asking {
   question: Promise<PressQuestion | null>;
@@ -131,6 +151,12 @@ export interface PressGuardOptions {
    * error, doubt, unread target or script falls back to asking.
    */
   trust?: PressTrustCheck;
+  /** Whether the owner turned Amble permissions off for this agent, which is their own. */
+  ambleOff?(agentId: string): Promise<boolean>;
+  /** Whether others can send this chat messages; there every card is still asked. */
+  isSharedChat?(agentId: string): boolean;
+  /** Writes in the agent's chat what went ahead because the owner turned its card off. */
+  note?(agentId: string, message: string): Promise<unknown>;
   waitMs?: number;
 }
 
@@ -141,27 +167,130 @@ export class BrowserPressGuard {
 
   /** Null lets the command through; anything else is the agent's answer and nothing is pressed. */
   async check(press: GuardedPress): Promise<BrowserToolsResponsePayload | null> {
+    // The owner's own agent with Amble permissions off: only a payment press is still held.
+    if (press.agentId && (await this.options.ambleOff?.(press.agentId)))
+      return this.checkPayment(press);
     const level = this.options.book.level;
-    if (this.off(level, press.agentId)) return null;
+    // A mode that skips prompts covers the ordinary cards, not payments or a field set to "ask".
+    const quiet = this.off(level, press.agentId);
+    const typed = await this.checkTyping(press, level);
+    if (typed) return typed;
     const planned = pressOf(press.command);
     if (!planned) return null;
 
     const looked = await this.look(press, planned.input);
     if ("ok" in looked) return looked;
-    const kind = heldAs(level, planned, looked);
+    const kind =
+      this.alwaysAsked(planned, looked) ??
+      (quiet ? await this.unreadPayment(press, planned, looked) : heldAs(level, planned, looked));
     if (!kind) return null;
+    return this.hold(press, { level, planned, looked, kind });
+  }
+
+  /**
+   * The one card Amble permissions off keeps: a press that pays or orders, read as it is when they
+   * are on. Typing and scripts are not presses. The owner's Payments choice still applies.
+   */
+  private async checkPayment(press: GuardedPress): Promise<BrowserToolsResponsePayload | null> {
+    const { book } = this.options;
+    const planned = pressOf(press.command);
+    if (book.payments !== "ask" || !planned || planned.as) return null;
+    const looked = await this.look(press, planned.input);
+    if ("ok" in looked) return looked;
+    const kind =
+      this.alwaysAsked(planned, looked) ??
+      sentPayment(looked) ??
+      (await this.unreadPayment(press, planned, looked));
+    return kind
+      ? this.hold(press, { level: book.level, planned, looked, kind, ownerOnly: true })
+      : null;
+  }
+
+  /** What is held in every agent mode and at every level: payments, and fields set to "ask". */
+  private alwaysAsked(planned: Planned, looked: Look): GuardKind | null {
+    const { book } = this.options;
+    const { probe, outcome } = looked;
+    const pays = book.payments === "ask";
+    if (planned.as === "script") {
+      if (pays && (probe.pays || probe.secrets?.includes("card"))) return "spend";
+      const field = (["password", "code"] as const).find(
+        (name) => book.secretField(name) === "ask" && probe.secrets?.includes(name),
+      );
+      return field ?? null;
+    }
+    if (!pays || planned.as || outcome !== "press") return null;
+    return heldKind("ask", probe) === "spend" ? "spend" : null;
+  }
+
+  /** A press that cannot be read, such as in a payment frame, on a page that takes a payment. */
+  private async unreadPayment(
+    press: GuardedPress,
+    planned: Planned,
+    looked: Look,
+  ): Promise<GuardKind | null> {
+    if (looked.outcome !== "unknown" || planned.input.kind === "page") return null;
+    return (await this.onPaymentPage(press)) ? "spend" : null;
+  }
+
+  private async onPaymentPage(press: GuardedPress): Promise<boolean> {
+    if (this.options.book.payments !== "ask") return false;
+    const page = await this.look(press, { kind: "page" });
+    return !("ok" in page) && page.probe.pays;
+  }
+
+  /** Asks before text goes into a card field, or a password or code field set to "ask". */
+  private async checkTyping(
+    press: GuardedPress,
+    level: GuardLevel,
+  ): Promise<BrowserToolsResponsePayload | null> {
+    const input = typingOf(press.command);
+    const { book } = this.options;
+    const asks = (field: SecretField) => book.secretField(field) === "ask";
+    const fields = asks("password") || asks("code");
+    if (!input || !(fields || book.payments === "ask")) return null;
+    const looked = await this.look(press, input);
+    if ("ok" in looked) return looked;
+    let kind: GuardKind | null = null;
+    const { secret } = looked.probe;
+    if (looked.outcome === "unknown") {
+      // A field that cannot be read might be any of them.
+      if (await this.onPaymentPage(press)) kind = "spend";
+      else if (fields) kind = "press";
+    } else if (secret === "card") {
+      if (book.payments === "ask") kind = "spend";
+    } else if (secret && asks(secret)) kind = secret;
+    return kind ? this.hold(press, { level, planned: { input }, looked, kind }) : null;
+  }
+
+  private async hold(
+    press: GuardedPress,
+    held: {
+      level: GuardLevel;
+      planned: Planned;
+      looked: Look;
+      kind: GuardKind;
+      ownerOnly?: boolean;
+    },
+  ): Promise<BrowserToolsResponsePayload | null> {
+    const { level, planned, looked, kind } = held;
     const { probe } = looked;
     const agentId = press.agentId;
     if (!agentId) return refuse(press, COULD_NOT_ASK);
     // A script or a set of files is allowed as itself: "once" for one is not "once" for another.
     const sign = signOf(probe, kind, planned.detail ?? "");
-    if (await this.alreadyAllowed({ agentId, sign, level, kind, looked, planned })) return null;
+    if (this.options.book.allowed(agentId, probe.site, kind)) return null;
+    if (this.options.book.takeOnce(agentId, sign)) return null;
+    if (await this.turnedOff(agentId, held)) return null;
+    if (await this.trusted(agentId, held)) return null;
 
+    const act = actOf(planned);
     const entry = this.ask(agentId, sign, {
       probe,
       kind,
       unread: looked.outcome === "unknown",
-      choices: choicesFor(level, probe.site),
+      choices: choicesFor(level, probe.site, kind, act),
+      ...(act ? { act } : {}),
+      ...(held.ownerOnly ? { ownerOnly: true } : {}),
       ...(planned.detail ? { detail: planned.detail } : {}),
     });
     const answer = await this.wait(entry);
@@ -179,31 +308,52 @@ export class BrowserPressGuard {
     return samePress(looked, again) ? null : refuse(press, PAGE_CHANGED);
   }
 
+  /**
+   * Whether the owner turned this card off, read at each press. "Every press", a shared chat and an
+   * unread page are asked whatever was chosen. A payment page is asked about while payments are, and
+   * a script needs every secret field on its page turned off too.
+   */
+  private async turnedOff(
+    agentId: string,
+    held: { level: GuardLevel; planned: Planned; looked: Look; kind: GuardKind },
+  ): Promise<boolean> {
+    const { level, planned, looked, kind } = held;
+    const { probe } = looked;
+    const card = optionalCard(planned, kind, probe);
+    const { book } = this.options;
+    if (level !== "ask" || looked.outcome !== "press" || !card) return false;
+    const pays = book.payments === "ask";
+    if (card === "payments" ? pays : book.asks(card)) return false;
+    if ((probe.pays && pays) || this.options.isSharedChat?.(agentId) === true) return false;
+    const off = (field: "password" | "code" | "card") =>
+      field === "card" ? !pays : book.secretField(field) === "off";
+    if (card === "script" && !probe.secrets?.every(off)) return false;
+    const where = probe.site || "this page";
+    await this.options
+      .note?.(agentId, `Not asked (your browser settings): ${CARD_WORDS[card]} on ${where}`)
+      .catch(() => undefined);
+    return true;
+  }
+
+  /** Covered by the person's own words: no card is needed. */
+  private async trusted(
+    agentId: string,
+    held: { level: GuardLevel; planned: Planned; looked: Look; kind: GuardKind },
+  ): Promise<boolean> {
+    const { level, planned, kind } = held;
+    const { probe, outcome } = held.looked;
+    const trust = this.options.trust;
+    if (level !== "ask" || outcome !== "press" || !probe.site || !trust) return false;
+    if (actOf(planned) || kind === "password" || kind === "code") return false;
+    const detail = planned.detail ? { detail: planned.detail } : {};
+    return trust.check({ agentId, kind, probe, ...detail }).catch(() => false);
+  }
+
   /** A mode that asks for nothing covers these cards too, unless the owner chose otherwise. */
   private off(level: GuardLevel, agentId: string | undefined): boolean {
     if (level !== "ask") return level === "never";
     if (this.options.book.askUnattended) return false;
     return agentId !== undefined && this.options.skipsPrompts?.(agentId) === true;
-  }
-
-  /** Allowed earlier, or covered by the person's own words: no card is needed. */
-  private async alreadyAllowed(input: {
-    agentId: string;
-    sign: string;
-    level: GuardLevel;
-    kind: GuardKind;
-    looked: Look;
-    planned: Planned;
-  }): Promise<boolean> {
-    const { agentId, kind, planned } = input;
-    const { probe, outcome } = input.looked;
-    if (this.options.book.allowed(agentId, probe.site, kind)) return true;
-    if (this.options.book.takeOnce(agentId, input.sign)) return true;
-    const trust = this.options.trust;
-    if (input.level !== "ask" || kind === "script" || outcome !== "press" || !probe.site || !trust)
-      return false;
-    const detail = planned.detail ? { detail: planned.detail } : {};
-    return trust.check({ agentId, kind, probe, ...detail }).catch(() => false);
   }
 
   private async wait(entry: Asking): Promise<GuardChoice | null | "late" | "unasked"> {
@@ -270,6 +420,17 @@ export class BrowserPressGuard {
   }
 }
 
+/**
+ * A payment that reads as sending: an order or payment by its words, or any button or form sent in
+ * on a page that takes a payment. What deletes or cancels is not one.
+ */
+function sentPayment({ probe, outcome }: Look): GuardKind | null {
+  if (outcome !== "press" || (probe.control === "field" && probe.mode === "click")) return null;
+  if (wordKind(probe.label) === "delete") return null;
+  const onPaymentPage = probe.pays && (probe.control === "button" || probe.submits);
+  return onPaymentPage || sendsPayment(probe.label) ? "spend" : null;
+}
+
 function heldAs(level: GuardLevel, planned: Planned, looked: Look): GuardKind | null {
   if (looked.outcome === "nothing") return null;
   if (planned.as) return planned.as;
@@ -277,10 +438,51 @@ function heldAs(level: GuardLevel, planned: Planned, looked: Look): GuardKind | 
   return looked.outcome === "unknown" ? "press" : heldKind(level, looked.probe);
 }
 
-/** "Always" needs a site to remember, and is not offered while every press is asked about. */
-function choicesFor(level: GuardLevel, site: string): GuardChoice[] {
+/** Typing into a field or running a script, as opposed to pressing something. */
+function actOf(planned: Planned): PressCard["act"] {
+  if (planned.input.kind === "type") return "type";
+  return planned.as === "script" ? "script" : undefined;
+}
+
+/** The choice that turns this card off, if there is one. */
+function optionalCard(
+  planned: Planned,
+  kind: GuardKind,
+  probe: BrowserAutomationPressProbe,
+): OptionalCard | "payments" | null {
+  if (kind === "spend") return actOf(planned) ? null : "payments";
+  if (planned.input.kind === "page" && kind === "send") return "upload";
+  if (kind === "script" || kind === "send" || kind === "delete") return kind;
+  return kind === "press" && probe.shortcut ? "keys" : null;
+}
+
+const CARD_WORDS: Record<OptionalCard | "payments", string> = {
+  script: "ran a script",
+  send: "sent or submitted",
+  upload: "uploaded files",
+  delete: "deleted or cancelled",
+  keys: "pressed a shortcut key",
+  payments: "bought or paid",
+};
+
+/**
+ * "Always" needs a site to remember, and is not offered while every press is asked about, for
+ * password and code fields, or for typing and scripts held for the field or page they touch.
+ */
+function choicesFor(
+  level: GuardLevel,
+  site: string,
+  kind: GuardKind,
+  act: PressCard["act"],
+): GuardChoice[] {
   if (!site) return ["once", "deny"];
-  return level === "every" ? ["once", "session", "deny"] : ["once", "session", "always", "deny"];
+  const narrow =
+    level === "every" ||
+    act === "type" ||
+    kind === "password" ||
+    kind === "code" ||
+    (act === "script" && kind !== "script");
+  return narrow ? ["once", "session", "deny"] : ["once", "session", "always", "deny"];
 }
 
 function refuse(
@@ -308,6 +510,8 @@ const KIND_WORDS: Record<GuardKind, string> = {
   delete: "it looks like it deletes or cancels something",
   script: "a script can click, send or delete on its own",
   press: "the user is asked before this press",
+  password: "it types into a password field",
+  code: "it types into a verification code field",
 };
 
 function pressWords(probe: BrowserAutomationPressProbe): string {

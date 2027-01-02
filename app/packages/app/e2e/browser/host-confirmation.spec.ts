@@ -8,11 +8,12 @@ import {
   expectHostConfirmationFor,
   expectHostIdentityChangedWarning,
   expectHostInHostPicker,
-  hostConfirmation,
+  expectReplaceAccessQuestion,
   keyFingerprint,
   openPairingLink,
   reopenWithSavedHosts,
   replaceHostIdentity,
+  replaceSavedAccess,
   savedRelayKeys,
   saveHostBeforeOpening,
   startPairableHost,
@@ -31,7 +32,7 @@ test.afterAll(async () => {
   await pairable?.close();
 });
 
-test("a pairing link asks before saving a host and reconnects without asking again", async ({
+test("a pairing link asks before saving a host and before replacing its saved access", async ({
   page,
 }) => {
   // Six loads of the app from scratch, more than the default time allows on a busy runner.
@@ -61,11 +62,12 @@ test("a pairing link asks before saving a host and reconnects without asking aga
     await expectHostInHostPicker(page, host.serverId, "listed");
   });
 
-  await test.step("a new link for the saved host connects without asking", async () => {
+  await test.step("a new link for the saved host asks before replacing its access", async () => {
     await reopenWithSavedHosts(page, await pairable.issueLink());
     await continueInBrowser(page);
+    await expectReplaceAccessQuestion(page, host);
+    await replaceSavedAccess(page);
     await expectAppRoute(page, "/open-project", { timeout: 30_000 });
-    await expect(hostConfirmation(page)).toHaveCount(0);
   });
 });
 
@@ -106,7 +108,9 @@ test("a pairing link with a different key for a saved host warns before replacin
   await test.step("the new key is now the saved identity", async () => {
     await reopenWithSavedHosts(page, await pairable.issueLink());
     await continueInBrowser(page);
+    // No identity warning this time, only the question about the saved access.
+    await expectReplaceAccessQuestion(page, host);
+    await replaceSavedAccess(page);
     await expectAppRoute(page, "/open-project", { timeout: 30_000 });
-    await expect(hostConfirmation(page)).toHaveCount(0);
   });
 });

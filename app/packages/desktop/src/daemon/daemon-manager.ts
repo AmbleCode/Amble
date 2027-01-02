@@ -1,4 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import {
+  createOutputMuteCommandHandlers,
+  type OutputMuteController,
+} from "../features/output-mute/index.js";
 import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { assertHostOperation } from "@getpaseo/server/host-distribution";
@@ -554,8 +558,14 @@ async function startUnsharedDaemon(recovering: boolean): Promise<DesktopDaemonSt
     }
   }
 
-  const { startDaemonInstance, DaemonInstanceError, resolveDaemonInstancePath } =
-    await loadDaemonControl();
+  const {
+    startDaemonInstance,
+    DaemonInstanceError,
+    resolveDaemonInstancePath,
+    migrateDefaultHome,
+  } = await loadDaemonControl();
+  // Before the home is chosen: the daemon is handed it explicitly and cannot move it itself.
+  await migrateDefaultHome({ log: (message) => log.info(message) });
   const home = getAmbleHome();
   const fastlaneToolchainDir = resolvePackagedFastlaneToolchainDir();
   const baguetteDir = resolvePackagedBaguetteDir();
@@ -571,7 +581,9 @@ async function startUnsharedDaemon(recovering: boolean): Promise<DesktopDaemonSt
   try {
     await startDaemonInstance({
       home,
-      timeoutMs: 30_000,
+      // A first launch can take over 30 seconds to publish its lock; without one this wait
+      // ends in an error although the process is alive.
+      timeoutMs: 120_000,
       ...invocation,
       env: {
         ...invocation.env,
@@ -992,6 +1004,7 @@ async function resolveRequestedReleaseChannel(
 
 export function createDaemonCommandHandlers(options?: {
   attachments?: DesktopAttachmentManager;
+  outputMute?: OutputMuteController;
 }): Record<string, DesktopCommandHandler> {
   const attachments = options?.attachments ?? createDesktopAttachmentManager();
   const crossHostAgentBridge = new DesktopCrossHostAgentBridge(
@@ -1001,8 +1014,13 @@ export function createDaemonCommandHandlers(options?: {
   const settingsHandlers = createDesktopSettingsCommandHandlers({
     settingsStore: getDesktopSettingsStore(),
   });
-  const profileHandlers = createRealProfileCommandHandlers(settingsHandlers);
+  const profileHandlers = createRealProfileCommandHandlers(settingsHandlers, {
+    localServerId: async () => (await resolveDesktopDaemonStatus()).serverId || null,
+  });
   return {
+    ...(options?.outputMute
+      ? createOutputMuteCommandHandlers({ controller: options.outputMute })
+      : {}),
     ...settingsHandlers,
     ...profileHandlers,
     ...createScreenAskCommandHandlers({ ...settingsHandlers, ...profileHandlers }),
@@ -1082,6 +1100,7 @@ export function createDaemonCommandHandlers(options?: {
     },
 
     install_app_update: async (args) => {
+      await options?.outputMute?.restoreAll();
       const currentVersion = resolveDesktopAppVersion();
       const { downloadAndInstallUpdate } = await loadAutoUpdater();
       return downloadAndInstallUpdate(
@@ -1121,7 +1140,7 @@ export function createDaemonCommandHandlers(options?: {
 
 export function registerDaemonManager(
   isTrustedRequest: (event: Electron.IpcMainInvokeEvent) => boolean,
-  options?: { attachments?: DesktopAttachmentManager },
+  options?: { attachments?: DesktopAttachmentManager; outputMute?: OutputMuteController },
 ): void {
   ipcMain.handle(
     "paseo:invoke",

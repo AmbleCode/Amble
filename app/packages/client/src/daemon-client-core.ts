@@ -1,4 +1,15 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { withBothLabelNamesDeep } from "@getpaseo/protocol/amble-labels";
+import { fromAmbleWire, toAmbleWire } from "@getpaseo/protocol/amble-wire-names";
+import type {
+  LanguageServiceRequest,
+  LanguageServiceResult,
+} from "@getpaseo/protocol/language-services";
+import type {
+  TranscriptSearchPayload,
+  TranscriptSearchRequest,
+} from "@getpaseo/protocol/transcript-search";
+import { withoutUnknownPermissions } from "@getpaseo/protocol/daemon-permission-names";
 import {
   withLegacyDesktopControl,
   withoutDesktopControl,
@@ -8,6 +19,7 @@ import {
   withoutPermissionsManage,
 } from "@getpaseo/protocol/permissions-manage-compat";
 import { hideProductCodes, isProductCode } from "@getpaseo/protocol/visible-text";
+import { appendFileChunk, type FileReadBuffer } from "./file-read-buffer.js";
 import {
   DiffStreamRouter,
   DiffSubscriptionError,
@@ -33,6 +45,12 @@ import {
   RELAY_WAKING_WINDOW_MS,
   resolveRelayWakingDelayMs,
 } from "./liveness-policy.js";
+import {
+  PluginClientBundleCache,
+  type PluginCatalogEntry,
+  type PluginClientBundle,
+  type PluginClientBundleStore,
+} from "./plugin-client-bundles.js";
 import type { HostAdd, HostUpdate, HostDirectory } from "@getpaseo/protocol/hosts";
 import type {
   DaemonPermission,
@@ -94,6 +112,7 @@ import type {
   DaemonUpdateResponseSchema,
   ActiveTurnBehavior,
   AgentActiveTurnBehavior,
+  AgentMessageDisposition,
   ServerInfoStatusPayload,
   TerminalDefaultColors,
 } from "@getpaseo/protocol/messages";
@@ -171,10 +190,13 @@ import type {
   ProviderDiagnosticResponseMessage,
   ProviderUsageListResponseMessage,
   ProviderInstallationInspectResponseMessage,
+  ProviderInstanceSecretsSetResponseMessage,
   ProviderInstallationCheckUpdatesResponseMessage,
   UsageReportEntry,
   DaemonGetStatusResponse,
   DaemonTailscaleSetResponse,
+  DaemonRelaySetRequest,
+  DaemonRelaySetResponse,
   DaemonGetPairingOfferResponse,
   DaemonConfigReloadResponse,
   DaemonAuthPasswordSetResponse,
@@ -295,7 +317,12 @@ export {
 } from "./features/amble-client/agent-errors.js";
 export { isRelayQuotaReason } from "./features/amble-client/reconnect-policy.js";
 export { supportsUsageAgentScope } from "./features/amble-client/host.js";
-import { sendFileUpload, validateUploadSize, type FileUploadInput } from "./file-upload/index.js";
+import {
+  sendFileUpload,
+  validateUploadChunkSize,
+  validateUploadSize,
+  type FileUploadInput,
+} from "./file-upload/index.js";
 
 export interface Logger {
   debug(obj: object, msg?: string): void;
@@ -665,17 +692,7 @@ export interface PermissionAnswerOptions {
   answeredBy?: "person";
 }
 
-export interface PluginClientBundle {
-  id: string;
-  clientBundleHash: string;
-  clientBundle: string;
-}
-
-/** Host-scoped storage. load must return only bundles whose contents have been verified. */
-export interface PluginClientBundleStore {
-  load(): Promise<PluginClientBundle[]>;
-  replace(bundles: PluginClientBundle[]): Promise<void>;
-}
+export type { PluginCatalogEntry, PluginClientBundle, PluginClientBundleStore };
 /** Endpoint security negotiated on a relay connection. See docs/relay-endpoint-security.md. */
 export type RelaySecurityMode = "legacy" | "protected";
 
@@ -752,8 +769,9 @@ export interface DaemonClientTrace {
   endSection(): void;
 }
 
-/** A queued agent message carries the applied behavior and what happens next. */
+/** An agent message receipt carries the observed delivery outcome and guidance. */
 export interface AgentMessageReceipt {
+  disposition?: AgentMessageDisposition;
   deliveryStatus?: "queued";
   activeTurnBehavior?: AgentActiveTurnBehavior;
   guidance?: string;
@@ -1015,6 +1033,7 @@ type GetProvidersSnapshotPayload = GetProvidersSnapshotResponseMessage["payload"
 type RefreshProvidersSnapshotPayload = RefreshProvidersSnapshotResponseMessage["payload"];
 type ProviderDiagnosticPayload = ProviderDiagnosticResponseMessage["payload"];
 type ProviderUsageListPayload = ProviderUsageListResponseMessage["payload"];
+type ProviderInstanceSecretsSetPayload = ProviderInstanceSecretsSetResponseMessage["payload"];
 type ProviderInstallationInspectPayload = ProviderInstallationInspectResponseMessage["payload"];
 type ProviderInstallationCheckUpdatesPayload =
   ProviderInstallationCheckUpdatesResponseMessage["payload"];
@@ -1028,6 +1047,8 @@ interface UsageListReportsPayload {
 }
 export type AgentResolveUsageReportPayload = AgentResolveUsageReportResponseMessage["payload"];
 type DaemonStatusPayload = DaemonGetStatusResponse["payload"];
+export type DaemonRelayConfigInput = Omit<DaemonRelaySetRequest, "type" | "requestId">;
+export type DaemonRelayConfigResult = DaemonRelaySetResponse["payload"];
 type DaemonPairingOfferPayload = DaemonGetPairingOfferResponse["payload"];
 type DiagnosticsPayload = DiagnosticsResponse["payload"];
 export type ReadProjectConfigPayload = Extract<
@@ -1083,6 +1104,10 @@ type ScheduleListPayload = Extract<
 type ScheduleInspectPayload = Extract<
   SessionOutboundMessage,
   { type: "schedule/inspect/response" }
+>["payload"];
+type ScheduleResendNoticePayload = Extract<
+  SessionOutboundMessage,
+  { type: "schedule/resend_notice/response" }
 >["payload"];
 type ScheduleLogsPayload = Extract<
   SessionOutboundMessage,
@@ -1469,16 +1494,14 @@ interface PendingBinaryFileRead {
   maxBytes?: number;
 }
 
-interface BinaryFileTransferState extends PendingBinaryFileRead {
+interface BinaryFileTransferState extends PendingBinaryFileRead, FileReadBuffer {
   mime: string;
-  size: number;
   encoding: Extract<
     FileTransferFrame,
     { opcode: typeof FileTransferOpcode.FileBegin }
   >["metadata"]["encoding"];
   modifiedAt: string;
   revision?: string;
-  chunks: Uint8Array[];
 }
 
 type RpcWaitResult<T> = { kind: "ok"; value: T } | { kind: "error"; error: DaemonRpcError };
@@ -1522,12 +1545,6 @@ export type AgentQueuePromotePayload = CorrelatedResponsePayload<"agent.queue.pr
 export type AgentQueuePromoteResult =
   | { promoted: true; dispatchedIds?: string[] }
   | { promoted: false; reason: "not_found" | "already_dispatching" };
-
-type PluginCatalogResponseEntry =
-  CorrelatedResponsePayload<"plugin.catalog.get.response">["plugins"][number];
-export type PluginCatalogEntry = Omit<PluginCatalogResponseEntry, "clientBundle"> & {
-  clientBundle: string;
-};
 
 // The Design and Video Editor add-ons read these codes out of the message, so they pass through.
 const CODES_READ_FROM_THE_TEXT = /LYRE_(?:DESIGN|FILES)_/;
@@ -1663,12 +1680,59 @@ const LIVENESS_FAILURE_RECONNECT_THRESHOLD = 2;
 
 /** Default timeout for waiting for connection before sending queued messages */
 const DEFAULT_SEND_QUEUE_TIMEOUT_MS = DEFAULT_SESSION_RPC_TIMEOUT_MS;
+const DEFAULT_DICTATION_START_TIMEOUT_MS = 30_000;
 const DEFAULT_DICTATION_FINISH_ACCEPT_TIMEOUT_MS = DEFAULT_SESSION_RPC_TIMEOUT_MS;
 const DEFAULT_DICTATION_FINISH_FALLBACK_TIMEOUT_MS = 5 * 60 * 1000;
 const DEFAULT_DICTATION_FINISH_TIMEOUT_GRACE_MS = 5000;
+const DEFAULT_DICTATION_FINISH_MAX_TIMEOUT_MS = 30 * 60 * 1000;
 
-function isWaiterTimeoutError(error: unknown): boolean {
-  return error instanceof Error && error.message.startsWith("Timeout waiting for message");
+export interface DictationStreamErrorOptions {
+  retryable: boolean;
+  reasonCode?: string;
+  missingModelIds?: string[];
+  cause?: unknown;
+}
+
+export class DictationStreamError extends Error {
+  readonly retryable: boolean;
+  readonly reasonCode?: string;
+  readonly missingModelIds?: string[];
+
+  constructor(message: string, options: DictationStreamErrorOptions) {
+    super(message, options.cause !== undefined ? { cause: options.cause } : undefined);
+    this.name = "DictationStreamError";
+    this.retryable = options.retryable;
+    if (options.reasonCode !== undefined) {
+      this.reasonCode = options.reasonCode;
+    }
+    if (options.missingModelIds !== undefined) {
+      this.missingModelIds = [...options.missingModelIds];
+    }
+  }
+}
+
+export interface StartDictationStreamOptions {
+  timeoutMs?: number;
+}
+
+function isWaiterTimeoutError(error: unknown): error is DaemonConnectionError {
+  return error instanceof DaemonConnectionError && error.code === "DAEMON_REQUEST_TIMEOUT";
+}
+
+function toDictationStreamError(error: unknown): unknown {
+  if (error instanceof DictationStreamError) {
+    return error;
+  }
+  if (
+    isWaiterTimeoutError(error) ||
+    (error instanceof DaemonConnectionError && error.code === "DAEMON_CONNECTION_LOST")
+  ) {
+    return new DictationStreamError(error.message, {
+      retryable: true,
+      cause: error,
+    });
+  }
+  return error;
 }
 
 function normalizeClientId(value: unknown): string | null {
@@ -1904,12 +1968,12 @@ export class TerminalKeepUnsupportedError extends Error {
  */
 // COMPAT(terminalsSurviveRestart): added in v0.12.0, remove gate after 2027-04-21.
 export function requireTerminalKeepCapability(
-  client: Pick<DaemonClientCore, "getLastServerInfoMessage">,
+  client: Pick<DaemonClientCore, "hostFeatures" | "getLastServerInfoMessage">,
   target: string,
 ): void {
-  const serverInfo = client.getLastServerInfoMessage();
-  if (serverInfo?.features?.terminalsSurviveRestart !== true) {
-    throw new TerminalKeepUnsupportedError(target, serverInfo?.version ?? null);
+  if (client.hostFeatures()?.terminalsSurviveRestart !== true) {
+    const version = client.getLastServerInfoMessage()?.version ?? null;
+    throw new TerminalKeepUnsupportedError(target, version);
   }
 }
 
@@ -2046,15 +2110,7 @@ export class DaemonClientCore extends AmbleClientHost {
   private pendingBinaryFileReads = new Map<string, PendingBinaryFileRead>();
   private activeBinaryFileTransfers = new Map<string, BinaryFileTransferState>();
   private completedBinaryFileReads = new Map<string, FileReadResult>();
-  /** The last catalog's client bundles by plugin id, so later catalogs can leave them out. */
-  private pluginClientBundles = new Map<
-    string,
-    { clientBundleHash: string; clientBundle: string }
-  >();
-  private pluginClientBundleStore: PluginClientBundleStore | undefined;
-  private pluginClientBundlesLoaded: Promise<void> | undefined;
-  private pluginClientBundlesWrite: PluginClientBundle[] | undefined;
-  private pluginClientBundlesWriting = false;
+  private readonly pluginClientBundles: PluginClientBundleCache;
   private logger: Logger;
   private pendingSendQueue: PendingSend[] = [];
   /**
@@ -2098,6 +2154,16 @@ export class DaemonClientCore extends AmbleClientHost {
     this.sync = this.syncStores.store.bind(this.syncStores);
     this.readSync = this.syncStores.read.bind(this.syncStores);
     this.logger = config.logger ?? consoleLogger;
+    const createStore = config.createPluginClientBundleStore;
+    this.pluginClientBundles = new PluginClientBundleCache(
+      createStore &&
+        (() => {
+          const serverInfo = this.getLastServerInfoMessage();
+          if (!serverInfo) throw new Error("Plugin catalog requires a connected host");
+          return createStore(serverInfo.serverId);
+        }),
+      this.logger,
+    );
     this.relaySecurityFloorValue = config.e2ee?.minimumMode;
     this.relayPeerProtocol = config.e2ee?.peerProtocol;
     this.logConnectionPath = isRelayClientWebSocketUrl(this.config.url) ? "relay" : "direct";
@@ -2564,7 +2630,7 @@ export class DaemonClientCore extends AmbleClientHost {
         code: "host_offline",
         serverId: this.destinationServerId,
       });
-    if (this.lastServerInfoMessage?.features?.connectedHosts !== true)
+    if (this.hostFeatures()?.connectedHosts !== true)
       throw Object.assign(new Error("Update the managing daemon to use connected hosts"), {
         code: "unsupported_capability",
       });
@@ -2674,7 +2740,7 @@ export class DaemonClientCore extends AmbleClientHost {
     options?: { flowControl: true },
   ): Promise<string | { routeId: string; flowControl: boolean }> {
     this.requireConnectedHosts();
-    if (this.getLastServerInfoMessage()?.features?.hostMultiplexing !== true)
+    if (this.hostFeatures()?.hostMultiplexing !== true)
       throw Object.assign(new Error("Update the destination daemon"), {
         code: "unsupported_capability",
       });
@@ -2905,7 +2971,12 @@ export class DaemonClientCore extends AmbleClientHost {
       this.lastServerInfoMessage?.features?.botsWireNames === true
         ? prepared
         : botsWireToLegacy(prepared);
-    return this.sendJsonMessage("session", payload.type, { type: "session", message: wire }, () => {
+    // COMPAT(ambleWireNames): the Amble spelling only for a host that reads it.
+    const named =
+      this.lastServerInfoMessage?.features?.ambleWireNames === true ? toAmbleWire(wire) : wire;
+    // COMPAT(ambleLabels): an earlier host reads only the earlier label keys.
+    const message = withBothLabelNamesDeep(named);
+    return this.sendJsonMessage("session", payload.type, { type: "session", message }, () => {
       if (!("requestId" in payload) || typeof payload.requestId !== "string") return;
       for (const waiter of this.waiters) {
         if (waiter.requestId === payload.requestId) waiter.submitted = true;
@@ -3230,6 +3301,18 @@ export class DaemonClientCore extends AmbleClientHost {
     });
   }
 
+  /**
+   * Feature flags to reject a call on. A dropped, reconnecting or closed client has none to judge
+   * by, so the call fails as a transport error, never as a host that needs updating.
+   */
+  hostFeatures(): ServerInfoStatusPayload["features"] {
+    const status = this.connectionState?.status;
+    if (status === "disconnected" || status === "connecting" || status === "disposed") {
+      throw this.unavailableError();
+    }
+    return this.getLastServerInfoMessage()?.features;
+  }
+
   protected sendSessionMessageStrict(message: SessionInboundMessage): Promise<void> {
     if (!this.transport || this.connectionState.status !== "connected") {
       throw this.unavailableError();
@@ -3266,7 +3349,7 @@ export class DaemonClientCore extends AmbleClientHost {
   }
 
   private requireManagerCreation(): void {
-    if (this.lastServerInfoMessage?.features?.manager?.version !== 1)
+    if (this.hostFeatures()?.manager?.version !== 1)
       throw new Error("MANAGER_UNAVAILABLE: Update this computer to use Manager.");
   }
 
@@ -3747,6 +3830,20 @@ export class DaemonClientCore extends AmbleClientHost {
     });
   }
 
+  /** Only for hosts with `server_info.features.transcriptSearch`. */
+  async searchTranscripts(
+    search: Omit<TranscriptSearchRequest, "type" | "requestId">,
+  ): Promise<TranscriptSearchPayload> {
+    const requestId = this.createRequestId();
+    return this.sendCorrelatedSessionRequest({
+      requestId,
+      message: { type: "history.transcripts.search.request", requestId, ...search },
+      responseType: "history.transcripts.search.response",
+      // A first search indexes saved history before it answers.
+      timeout: 30_000,
+    });
+  }
+
   async fetchAgentHistory(options?: FetchAgentHistoryOptions): Promise<FetchAgentHistoryPayload> {
     if (options?.filter?.includeBackground) this.requireBackgroundWorkspaces();
     const resolvedRequestId = this.createRequestId(options?.requestId);
@@ -3852,8 +3949,8 @@ export class DaemonClientCore extends AmbleClientHost {
     requestId?: string;
   }) {
     if (
-      this.lastServerInfoMessage?.features?.gitTools !== true ||
-      this.lastServerInfoMessage.features.gitToolsWorktreeArchiveManagement !== true
+      this.hostFeatures()?.gitTools !== true ||
+      this.hostFeatures()?.gitToolsWorktreeArchiveManagement !== true
     )
       throw new Error(
         "GIT_TOOLS_HOST_UPDATE_REQUIRED: Worktree archive management is unavailable.",
@@ -4170,7 +4267,7 @@ export class DaemonClientCore extends AmbleClientHost {
       throw this.unavailableError();
     }
     // COMPAT(workspaceScriptTunnels): added in v0.19.0, remove gate after 2027-06-01.
-    if (this.getLastServerInfoMessage()?.features?.workspaceScriptTunnels !== true) {
+    if (this.hostFeatures()?.workspaceScriptTunnels !== true) {
       throw Object.assign(new Error("Update the daemon to open tunnels for workspace services"), {
         code: "unsupported_capability",
       });
@@ -4212,7 +4309,7 @@ export class DaemonClientCore extends AmbleClientHost {
   ): Promise<
     Extract<SessionOutboundMessage, { type: "workspace.archive.inspect.response" }>["payload"]
   > {
-    if (this.lastServerInfoMessage?.features?.workspaceArchiveWarnings !== true) {
+    if (this.hostFeatures()?.workspaceArchiveWarnings !== true) {
       throw new Error("Update the host to inspect workspace archive warnings");
     }
     return this.sendNamespacedCorrelatedSessionRequest<"workspace.archive.inspect.response">({
@@ -4266,8 +4363,8 @@ export class DaemonClientCore extends AmbleClientHost {
 
   private requireWorkspaceSetupObservation(): void {
     if (
-      this.lastServerInfoMessage?.features?.workspaceSetupObservation !== true ||
-      this.lastServerInfoMessage.features.ownedSubscriptions !== true ||
+      this.hostFeatures()?.workspaceSetupObservation !== true ||
+      this.hostFeatures()?.ownedSubscriptions !== true ||
       this.config.capabilities?.[CLIENT_CAPS.workspaceSetupObservation] === false ||
       this.config.capabilities?.[CLIENT_CAPS.ownedSubscriptions] === false
     )
@@ -4344,6 +4441,7 @@ export class DaemonClientCore extends AmbleClientHost {
     supports: (feature) => {
       return this.lastServerInfoMessage?.features?.[feature] === true;
     },
+    requireHost: () => void this.hostFeatures(),
     requestId: () => this.createRequestId(),
     request: (kind, input) =>
       kind === "workspace"
@@ -4390,7 +4488,7 @@ export class DaemonClientCore extends AmbleClientHost {
 
   // Entity metadata is gated once at the transport boundary.
   private requireEntityMetadata(): void {
-    if (this.lastServerInfoMessage?.features?.entityMetadata !== true) {
+    if (this.hostFeatures()?.entityMetadata !== true) {
       throw new Error("Update the host to use metadata.");
     }
   }
@@ -4402,20 +4500,20 @@ export class DaemonClientCore extends AmbleClientHost {
       policy?.unmatched !== undefined ||
       policy?.denyMessage !== undefined ||
       policy?.preapproved.some((ref) => ref.kind === "tool");
-    if (needsEvaluation && this.lastServerInfoMessage?.features?.toolPolicyEvaluation !== true) {
+    if (needsEvaluation && this.hostFeatures()?.toolPolicyEvaluation !== true) {
       throw new Error("Update the host to use this tool policy.");
     }
   }
 
   // Background workspaces are gated once at the transport boundary.
   private requireBackgroundWorkspaces(): void {
-    if (this.lastServerInfoMessage?.features?.backgroundWorkspaces !== true) {
+    if (this.hostFeatures()?.backgroundWorkspaces !== true) {
       throw new Error("Update the host to use background workspaces.");
     }
   }
 
   private requireProjectlessWorkspaces(): void {
-    if (this.lastServerInfoMessage?.features?.projectlessWorkspaces !== true) {
+    if (this.hostFeatures()?.projectlessWorkspaces !== true) {
       throw new Error("Update the host to use projectless workspaces.");
     }
   }
@@ -4430,7 +4528,7 @@ export class DaemonClientCore extends AmbleClientHost {
   private requireBackgroundCreation(options: CreateAgentRequestOptions): void {
     if (options.workspaceId === undefined && options.callerAgentId === undefined) {
       this.requireBackgroundWorkspaces();
-    } else if (this.lastServerInfoMessage?.features?.backgroundAgents !== true) {
+    } else if (this.hostFeatures()?.backgroundAgents !== true) {
       throw new Error("Update the host to use background agents.");
     }
   }
@@ -4536,7 +4634,7 @@ export class DaemonClientCore extends AmbleClientHost {
   }
   /** COMPAT(botChatCreation): older hosts advertise `botCreation` but start an ordinary chat. */
   private requireBotCreation(bot: BotCreationIntent | undefined): void {
-    if (bot && this.lastServerInfoMessage?.features?.botChatCreation !== true)
+    if (bot && this.hostFeatures()?.botChatCreation !== true)
       throw new Error("BOT_CREATION_UNAVAILABLE");
   }
 
@@ -4639,7 +4737,7 @@ export class DaemonClientCore extends AmbleClientHost {
     options: { requestId?: string; timeout?: number } = {},
   ): Promise<void> {
     // COMPAT(unarchiveAgent): added in v0.23.0, remove gate after 2027-06-16.
-    if (this.lastServerInfoMessage?.features?.unarchiveAgent !== true) {
+    if (this.hostFeatures()?.unarchiveAgent !== true) {
       throw new Error("Update the host to unarchive an agent without reloading.");
     }
     const payload = await this.sendNamespacedCorrelatedSessionRequest<"agent.unarchive.response">({
@@ -5162,7 +5260,7 @@ export class DaemonClientCore extends AmbleClientHost {
   }
 
   async getBackgroundProcesses(agentId: string) {
-    if (this.lastServerInfoMessage?.features?.backgroundProcesses !== true)
+    if (this.hostFeatures()?.backgroundProcesses !== true)
       throw new Error(BACKGROUND_CODES.UNSUPPORTED);
     const requestId = this.createRequestId();
     const payload = await this.sendCorrelatedRequest({
@@ -5182,7 +5280,7 @@ export class DaemonClientCore extends AmbleClientHost {
   }
 
   async stopBackgroundProcess(agentId: string, id: string, revision: string) {
-    if (this.lastServerInfoMessage?.features?.backgroundProcesses !== true)
+    if (this.hostFeatures()?.backgroundProcesses !== true)
       throw new Error(BACKGROUND_CODES.UNSUPPORTED);
     const requestId = this.createRequestId();
     const payload = await this.sendCorrelatedRequest({
@@ -5242,7 +5340,7 @@ export class DaemonClientCore extends AmbleClientHost {
     } = {},
   ): Promise<ProviderSubagentsArchivePayload> {
     // COMPAT(providerSubagentArchive): added in v0.23.0, remove gate after 2027-06-16.
-    if (this.lastServerInfoMessage?.features?.providerSubagentArchive !== true) {
+    if (this.hostFeatures()?.providerSubagentArchive !== true) {
       throw new Error("Update the host to archive provider subagents.");
     }
     const payload =
@@ -5287,7 +5385,7 @@ export class DaemonClientCore extends AmbleClientHost {
     options: { requestId?: string; timeout?: number } = {},
   ): Promise<void> {
     // COMPAT(agentBackgroundWorkStop): added after v0.15.0, remove after 2027-05-03.
-    if (this.lastServerInfoMessage?.features?.agentBackgroundWorkStop !== true)
+    if (this.hostFeatures()?.agentBackgroundWorkStop !== true)
       throw new Error("Update the host to stop background work.");
     if (!item.canStop || !item.stopToken) throw new Error("Background work cannot be stopped.");
     const payload =
@@ -5313,7 +5411,7 @@ export class DaemonClientCore extends AmbleClientHost {
 
   private assertAgentBackgroundWorkSupported(): void {
     // COMPAT(agentBackgroundWork): added after v0.11.0-beta.5, remove gate after 2027-04-06.
-    if (this.lastServerInfoMessage?.features?.agentBackgroundWork !== true) {
+    if (this.hostFeatures()?.agentBackgroundWork !== true) {
       throw new Error("Update the host to see an agent's background work.");
     }
   }
@@ -5444,7 +5542,7 @@ export class DaemonClientCore extends AmbleClientHost {
 
   private assertAgentMessageQueueSupported(): void {
     // COMPAT(agentMessageQueue): added in v0.18.2, remove gate after 2027-06-01.
-    if (this.lastServerInfoMessage?.features?.agentMessageQueue !== true) {
+    if (this.hostFeatures()?.agentMessageQueue !== true) {
       throw new Error("Update the host to view or manage an agent's message queue.");
     }
   }
@@ -5455,7 +5553,7 @@ export class DaemonClientCore extends AmbleClientHost {
     options: FetchProviderSubagentTimelineOptions = {},
   ): Promise<ProviderSubagentTimelinePayload> {
     // COMPAT(projectedSubagentTimeline): added after v0.8.0, remove after 2027-03-14.
-    if (this.lastServerInfoMessage?.features?.projectedSubagentTimeline !== true) {
+    if (this.hostFeatures()?.projectedSubagentTimeline !== true) {
       throw new Error("Update the host to view subagent conversations.");
     }
     const requestId = this.createRequestId(options.requestId);
@@ -5560,30 +5658,21 @@ export class DaemonClientCore extends AmbleClientHost {
     text: string,
     options: SendMessageOptions,
   ): void {
-    if (
-      /^\s*\/btw(?:\s|$)/u.test(text) &&
-      this.lastServerInfoMessage?.features?.sideQuestions !== true
-    )
+    if (/^\s*\/btw(?:\s|$)/u.test(text) && this.hostFeatures()?.sideQuestions !== true)
       throw new AgentMessageRejectedError(
         agentId,
         messageId,
         "before-dispatch",
         "Update the Amble host to ask side questions with /btw.",
       );
-    if (
-      options.safeFollowup &&
-      this.lastServerInfoMessage?.features?.crossHostAgentSafeSend !== true
-    )
+    if (options.safeFollowup && this.hostFeatures()?.crossHostAgentSafeSend !== true)
       throw new AgentMessageRejectedError(
         agentId,
         messageId,
         "before-dispatch",
         "CROSS_HOST_SAFE_SEND_UNSUPPORTED",
       );
-    if (
-      options.sourceAgentId &&
-      this.lastServerInfoMessage?.features?.agentMessageProvenance !== true
-    ) {
+    if (options.sourceAgentId && this.hostFeatures()?.agentMessageProvenance !== true) {
       throw new AgentMessageRejectedError(
         agentId,
         messageId,
@@ -5591,10 +5680,7 @@ export class DaemonClientCore extends AmbleClientHost {
         "Update the Amble host to send messages with agent provenance.",
       );
     }
-    if (
-      options.sourceAgentServerId &&
-      this.lastServerInfoMessage?.features?.agentMessageBatching !== true
-    ) {
+    if (options.sourceAgentServerId && this.hostFeatures()?.agentMessageBatching !== true) {
       throw new Error("Update the Amble host to send messages with a qualified agent address.");
     }
   }
@@ -5662,6 +5748,7 @@ export class DaemonClientCore extends AmbleClientHost {
       throw new Error(payload.error ?? "sendAgentMessage rejected");
     }
     return {
+      ...(payload.disposition ? { disposition: payload.disposition } : {}),
       ...(payload.deliveryStatus ? { deliveryStatus: payload.deliveryStatus } : {}),
       ...sentInsteadOfQueued(settingMark, activeTurnBehavior, payload.deliveryStatus),
       ...(payload.sideAnswer !== undefined ? { sideAnswer: payload.sideAnswer } : {}),
@@ -5675,7 +5762,7 @@ export class DaemonClientCore extends AmbleClientHost {
     agentId: string,
     options: SwitchAgentProviderOptions,
   ): Promise<SwitchAgentProviderResult> {
-    if (this.lastServerInfoMessage?.features?.providerSwitching !== true) {
+    if (this.hostFeatures()?.providerSwitching !== true) {
       throw new Error("Update the Amble host to switch providers in an existing chat.");
     }
     // An older host drops the field and switches right away, so require the queue.
@@ -5735,10 +5822,7 @@ export class DaemonClientCore extends AmbleClientHost {
     if (!options.sourceAgentId) {
       // COMPAT(nonAgentMessageQueue): added in v0.18.2, remove after 2027-06-01 once daemon
       // floor >= v0.18.2. Older hosts reject activeTurnBehavior "queue" without sourceAgentId.
-      if (
-        requested === "queue" &&
-        this.lastServerInfoMessage?.features?.nonAgentMessageQueue !== true
-      ) {
+      if (requested === "queue" && this.hostFeatures()?.nonAgentMessageQueue !== true) {
         throw new Error(
           "Update Amble on that computer to queue a message behind a running turn without an agent sender.",
         );
@@ -5771,7 +5855,7 @@ export class DaemonClientCore extends AmbleClientHost {
     // The person chose the provider's own file rewind over a reviewed restore.
     providerRestore?: boolean,
   ): Promise<AgentRewindResponseMessage["payload"]> {
-    const features = this.getLastServerInfoMessage()?.features;
+    const features = mode === "conversation" ? undefined : this.hostFeatures();
     if (
       mode !== "conversation" &&
       (providerRestore ? features?.providerFileRewind : features?.safeRewindPreview) !== true
@@ -6156,7 +6240,12 @@ export class DaemonClientCore extends AmbleClientHost {
     return this.sendSessionMessageStrict({ type: "voice_audio_chunk", audio, format, isLast });
   }
 
-  async startDictationStream(dictationId: string, format: string): Promise<void> {
+  async startDictationStream(
+    dictationId: string,
+    format: string,
+    options?: StartDictationStreamOptions,
+  ): Promise<void> {
+    const timeoutMs = options?.timeoutMs ?? DEFAULT_DICTATION_START_TIMEOUT_MS;
     const ack = this.waitForWithCancel(
       (msg) => {
         if (msg.type !== "dictation_stream_ack") {
@@ -6170,7 +6259,7 @@ export class DaemonClientCore extends AmbleClientHost {
         }
         return msg.payload;
       },
-      30000,
+      timeoutMs,
       { skipQueue: true },
     );
     const ackPromise = ack.promise.then(() => undefined);
@@ -6185,11 +6274,11 @@ export class DaemonClientCore extends AmbleClientHost {
         }
         return msg.payload;
       },
-      30000,
+      timeoutMs,
       { skipQueue: true },
     );
     const errorPromise = streamError.promise.then((payload) => {
-      throw new Error(payload.error);
+      throw new DictationStreamError(payload.error, payload);
     });
 
     const cleanupError = new Error("Cancelled dictation start waiter");
@@ -6201,6 +6290,8 @@ export class DaemonClientCore extends AmbleClientHost {
       });
       const response = Promise.race([ackPromise, errorPromise]);
       await Promise.race([response, sent.then(() => response)]);
+    } catch (error) {
+      throw toDictationStreamError(error);
     } finally {
       ack.cancel(cleanupError);
       streamError.cancel(cleanupError);
@@ -6209,8 +6300,13 @@ export class DaemonClientCore extends AmbleClientHost {
     }
   }
 
-  sendDictationStreamChunk(dictationId: string, seq: number, audio: string, format: string): void {
-    this.sendSessionMessageStrict({
+  sendDictationStreamChunk(
+    dictationId: string,
+    seq: number,
+    audio: string,
+    format: string,
+  ): Promise<void> {
+    return this.sendSessionMessageStrict({
       type: "dictation_stream_chunk",
       dictationId,
       seq,
@@ -6267,7 +6363,7 @@ export class DaemonClientCore extends AmbleClientHost {
 
     const finalPromise = final.promise;
     const errorPromise = streamError.promise.then((payload) => {
-      throw new Error(payload.error);
+      throw new DictationStreamError(payload.error, payload);
     });
     const finishAcceptedPromise = finishAccepted.promise;
 
@@ -6309,28 +6405,75 @@ export class DaemonClientCore extends AmbleClientHost {
         return outcome.payload;
       }
 
-      let timeoutHandle: ReturnType<typeof setTimeout> | null = null;
-      const timeoutPromise = new Promise<{ kind: "timeout" }>((resolve) => {
-        timeoutHandle = setTimeout(() => resolve({ kind: "timeout" }), timeoutMs);
+      const hardCeilingMs = Math.max(DEFAULT_DICTATION_FINISH_MAX_TIMEOUT_MS, timeoutMs);
+      let inactivityHandle: ReturnType<typeof setTimeout> | null = null;
+      let hardCeilingHandle: ReturnType<typeof setTimeout> | null = null;
+      let settled = false;
+      let resolveTimeoutPromise!: (value: { kind: "timeout"; timeoutMs: number }) => void;
+      const timeoutPromise = new Promise<{ kind: "timeout"; timeoutMs: number }>((resolve) => {
+        resolveTimeoutPromise = resolve;
       });
 
-      const outcome = await Promise.race([
-        finalOutcomePromise,
-        errorOutcomePromise,
-        timeoutPromise,
-      ]);
+      const resolveTimeout = (elapsedLimitMs: number) => {
+        if (settled) {
+          return;
+        }
+        settled = true;
+        resolveTimeoutPromise({ kind: "timeout", timeoutMs: elapsedLimitMs });
+      };
 
-      if (timeoutHandle) {
-        clearTimeout(timeoutHandle);
-      }
+      const armInactivityTimer = () => {
+        if (settled) {
+          return;
+        }
+        if (inactivityHandle) {
+          clearTimeout(inactivityHandle);
+        }
+        inactivityHandle = setTimeout(() => resolveTimeout(timeoutMs), timeoutMs);
+      };
 
-      if (outcome.kind === "timeout") {
-        throw new Error(`Timeout waiting for dictation finalization (${timeoutMs}ms)`);
+      armInactivityTimer();
+      hardCeilingHandle = setTimeout(() => resolveTimeout(hardCeilingMs), hardCeilingMs);
+
+      const unsubscribeAck = this.on("dictation_stream_ack", (message) => {
+        if (message.payload.dictationId === dictationId) {
+          armInactivityTimer();
+        }
+      });
+      const unsubscribePartial = this.on("dictation_stream_partial", (message) => {
+        if (message.payload.dictationId === dictationId) {
+          armInactivityTimer();
+        }
+      });
+
+      try {
+        const outcome = await Promise.race([
+          finalOutcomePromise,
+          errorOutcomePromise,
+          timeoutPromise,
+        ]);
+
+        if (outcome.kind === "timeout") {
+          throw new DictationStreamError(
+            `Timeout waiting for dictation finalization (${outcome.timeoutMs}ms)`,
+            { retryable: true },
+          );
+        }
+        if (outcome.kind === "error") {
+          throw outcome.error;
+        }
+        return outcome.payload;
+      } finally {
+        settled = true;
+        if (inactivityHandle) {
+          clearTimeout(inactivityHandle);
+        }
+        if (hardCeilingHandle) {
+          clearTimeout(hardCeilingHandle);
+        }
+        unsubscribeAck();
+        unsubscribePartial();
       }
-      if (outcome.kind === "error") {
-        throw outcome.error;
-      }
-      return outcome.payload;
     };
 
     const cleanupError = new Error("Cancelled dictation finish waiter");
@@ -6353,6 +6496,9 @@ export class DaemonClientCore extends AmbleClientHost {
       if (firstOutcome.kind === "error") {
         throw firstOutcome.error;
       }
+      if (firstOutcome.kind === "accepted_error") {
+        throw firstOutcome.error;
+      }
 
       if (firstOutcome.kind === "accepted") {
         return await waitForFinalResult(
@@ -6361,11 +6507,14 @@ export class DaemonClientCore extends AmbleClientHost {
       }
 
       return await waitForFinalResult(DEFAULT_DICTATION_FINISH_FALLBACK_TIMEOUT_MS);
+    } catch (error) {
+      throw toDictationStreamError(error);
     } finally {
       final.cancel(cleanupError);
       streamError.cancel(cleanupError);
       finishAccepted.cancel(cleanupError);
       void finalPromise.catch(() => undefined);
+      void finalOutcomePromise.catch(() => undefined);
       void errorPromise.catch(() => undefined);
       void finishAcceptedPromise.catch(() => undefined);
     }
@@ -6375,8 +6524,10 @@ export class DaemonClientCore extends AmbleClientHost {
     this.sendSessionMessageStrict({ type: "dictation_stream_cancel", dictationId });
   }
 
-  async abortRequest(): Promise<void> {
-    this.sendSessionMessage({ type: "abort_request" });
+  async abortRequest(speechOnly = false): Promise<void> {
+    // An older daemon would interpret the request as an agent cancellation.
+    if (speechOnly && this.lastServerInfoMessage?.features?.carPlayVoiceControls !== true) return;
+    this.sendSessionMessage({ type: "abort_request", ...(speechOnly ? { speechOnly } : {}) });
   }
 
   async audioPlayed(id: string): Promise<void> {
@@ -6449,10 +6600,7 @@ export class DaemonClientCore extends AmbleClientHost {
   } {
     // COMPAT(checkoutComparisonBase): older hosts cannot compare against a named base.
     if (compare.comparisonBaseRef !== undefined) {
-      if (
-        compare.mode !== "base" ||
-        this.lastServerInfoMessage?.features?.checkoutComparisonBase !== true
-      )
+      if (compare.mode !== "base" || this.hostFeatures()?.checkoutComparisonBase !== true)
         throw new Error("CHECKOUT_COMPARISON_UNAVAILABLE");
     }
     if (compare.mode === "uncommitted") {
@@ -6479,8 +6627,8 @@ export class DaemonClientCore extends AmbleClientHost {
     const admit = () => {
       const capabilities = { ...DEFAULT_CLIENT_CAPABILITIES, ...this.config.capabilities };
       if (
-        this.lastServerInfoMessage?.features?.checkoutFileStatus !== true ||
-        this.lastServerInfoMessage?.features?.ownedSubscriptions !== true ||
+        this.hostFeatures()?.checkoutFileStatus !== true ||
+        this.hostFeatures()?.ownedSubscriptions !== true ||
         capabilities[CLIENT_CAPS.ownedSubscriptions] !== true
       )
         throw new Error("FILE_GIT_STATUS_UNAVAILABLE");
@@ -6618,18 +6766,26 @@ export class DaemonClientCore extends AmbleClientHost {
     });
   }
 
-  async checkoutPull(cwd: string, requestId?: string): Promise<CheckoutPullPayload> {
+  async checkoutPull(
+    cwd: string,
+    requestId?: string,
+    options: { rebase?: boolean } = {},
+  ): Promise<CheckoutPullPayload> {
     return this.sendCorrelatedSessionRequest({
       requestId,
-      message: { type: "checkout_pull_request", cwd },
+      message: { type: "checkout_pull_request", cwd, ...options },
       responseType: "checkout_pull_response",
     });
   }
 
-  async checkoutPush(cwd: string, requestId?: string): Promise<CheckoutPushPayload> {
+  async checkoutPush(
+    cwd: string,
+    requestId?: string,
+    options: { forceWithLease?: boolean } = {},
+  ): Promise<CheckoutPushPayload> {
     return this.sendCorrelatedSessionRequest({
       requestId,
-      message: { type: "checkout_push_request", cwd },
+      message: { type: "checkout_push_request", cwd, ...options },
       responseType: "checkout_push_response",
     });
   }
@@ -6708,10 +6864,7 @@ export class DaemonClientCore extends AmbleClientHost {
   ): Promise<{ baseRef: string | null; commits: CheckoutCommit[] }> {
     const requestId = typeof options === "string" ? options : options?.requestId;
     const comparisonBaseRef = typeof options === "object" ? options.comparisonBaseRef : undefined;
-    if (
-      comparisonBaseRef !== undefined &&
-      this.lastServerInfoMessage?.features?.checkoutComparisonBase !== true
-    )
+    if (comparisonBaseRef !== undefined && this.hostFeatures()?.checkoutComparisonBase !== true)
       throw new Error("CHECKOUT_COMPARISON_UNAVAILABLE");
     const payload =
       await this.sendNamespacedCorrelatedSessionRequest<"checkout.commits.list.response">({
@@ -6975,6 +7128,8 @@ export class DaemonClientCore extends AmbleClientHost {
         requestId,
         message: { type: "list_managed_worktrees_request" },
         responseType: "list_managed_worktrees_response",
+        // The host asks Git about every worktree, which can outlast the default timeout.
+        timeout: 180_000,
       });
     if (payload.error) {
       throw new Error(payload.error);
@@ -7105,10 +7260,7 @@ export class DaemonClientCore extends AmbleClientHost {
     requestId?: string,
   ): Promise<WorkspaceCreatePayload> {
     // COMPAT(ambleChatWorkspaces): beta.3; old hosts cannot allocate a safe chat directory.
-    if (
-      input.source.kind === "chat" &&
-      this.lastServerInfoMessage?.features?.ambleChatWorkspaces !== true
-    ) {
+    if (input.source.kind === "chat" && this.hostFeatures()?.ambleChatWorkspaces !== true) {
       throw new Error(
         "CHAT_WORKSPACE_HOST_UPDATE_REQUIRED: Update the host to start a general chat.",
       );
@@ -7290,10 +7442,11 @@ export class DaemonClientCore extends AmbleClientHost {
     },
   ): Promise<ConditionalFileReadResult> {
     const resolvedRequestId = this.createRequestId(options?.requestId);
+    const maxBytes = options?.maxBytes || undefined;
     this.pendingBinaryFileReads.set(resolvedRequestId, {
       cwd,
       path,
-      maxBytes: options?.maxBytes,
+      maxBytes,
     });
     try {
       const payload = await this.requestFileExplorer(
@@ -7302,7 +7455,7 @@ export class DaemonClientCore extends AmbleClientHost {
         "file",
         resolvedRequestId,
         true,
-        options?.maxBytes,
+        maxBytes,
         options?.timeout,
         options?.ifRevision,
       );
@@ -7398,7 +7551,7 @@ export class DaemonClientCore extends AmbleClientHost {
   }): Promise<FileWriteResult> {
     if (
       input.contentEncoding === "xlsx-base64" &&
-      this.lastServerInfoMessage?.features?.workspaceSpreadsheetEditing !== true
+      this.hostFeatures()?.workspaceSpreadsheetEditing !== true
     ) {
       return { status: "error", error: "SPREADSHEET_HOST_UPDATE_REQUIRED" };
     }
@@ -7408,6 +7561,19 @@ export class DaemonClientCore extends AmbleClientHost {
     });
     return payload.result;
   }
+  /** Editor language features. Send only when `server_info.features.languageServices`. */
+  async languageService(
+    input: Omit<LanguageServiceRequest, "type" | "requestId">,
+  ): Promise<LanguageServiceResult> {
+    const payload = await this.sendCorrelatedSessionRequest({
+      message: { type: "workspace.language.request", ...input },
+      responseType: "workspace.language.response",
+      // A server's first answer includes starting it and reading the project.
+      timeout: 45_000,
+    });
+    return payload.result;
+  }
+
   async createFileEntry(input: {
     cwd: string;
     parentPath: string;
@@ -7457,6 +7623,7 @@ export class DaemonClientCore extends AmbleClientHost {
   }
 
   async uploadFile(input: FileUploadInput): Promise<FileUploadResult> {
+    validateUploadChunkSize(input.chunkSize);
     const bytes = input.bytes === undefined ? null : asUint8Array(input.bytes);
     const source =
       input.source ??
@@ -7560,7 +7727,7 @@ export class DaemonClientCore extends AmbleClientHost {
       throw this.unavailableError();
     }
     // COMPAT(networkTunnel): added in v0.17.6, remove gate after 2027-05-26.
-    if (this.getLastServerInfoMessage()?.features?.networkTunnel !== true) {
+    if (this.hostFeatures()?.networkTunnel !== true) {
       throw Object.assign(new Error("Update the daemon to use the network tunnel"), {
         code: "unsupported_capability",
       });
@@ -7576,7 +7743,7 @@ export class DaemonClientCore extends AmbleClientHost {
       throw this.unavailableError();
     }
     // COMPAT(tunnelProviders): added in v0.18.0, remove gate after 2027-06-01.
-    if (this.getLastServerInfoMessage()?.features?.tunnelProviders !== true) {
+    if (this.hostFeatures()?.tunnelProviders !== true) {
       throw Object.assign(new Error("Update the daemon to use tunnel providers"), {
         code: "unsupported_capability",
       });
@@ -7604,7 +7771,7 @@ export class DaemonClientCore extends AmbleClientHost {
       throw this.unavailableError();
     }
     // COMPAT(mcpServer): added in v0.21.4, remove gate after 2027-06-14.
-    if (this.getLastServerInfoMessage()?.features?.mcpServer !== true) {
+    if (this.hostFeatures()?.mcpServer !== true) {
       throw Object.assign(new Error("Update the daemon to connect outside apps over MCP"), {
         code: "unsupported_capability",
       });
@@ -7614,7 +7781,7 @@ export class DaemonClientCore extends AmbleClientHost {
   private requireMcpServerOAuth(): void {
     this.requireMcpServer();
     // COMPAT(mcpServerOAuth): added in v0.21.4, remove gate after 2027-06-14.
-    if (this.getLastServerInfoMessage()?.features?.mcpServerOAuth !== true) {
+    if (this.hostFeatures()?.mcpServerOAuth !== true) {
       throw Object.assign(new Error("Update the daemon to let apps sign in over MCP"), {
         code: "unsupported_capability",
       });
@@ -7903,10 +8070,22 @@ export class DaemonClientCore extends AmbleClientHost {
     });
   }
 
+  /** Turns the relay on or off, or moves the host to another relay. */
+  async setRelayConfig(input: DaemonRelayConfigInput): Promise<DaemonRelayConfigResult> {
+    // COMPAT(relayControls): added in v0.2.10, remove gate after 2027-06-30.
+    if (this.lastServerInfoMessage?.features?.relayControls !== true) {
+      throw new Error("Update the host to change its relay.");
+    }
+    return this.sendCorrelatedSessionRequest({
+      message: { type: "daemon.relay.set.request", ...input },
+      responseType: "daemon.relay.set.response",
+    });
+  }
+
   /** The Tailscale disconnect flag describes the connection used for this request. */
   async getDaemonStatus(options?: DaemonStatusOptions): Promise<DaemonStatusPayload> {
     if (!this.lastServerInfoMessage) throw new DaemonConnectionError("Transport not connected");
-    if (this.lastServerInfoMessage?.features?.daemonStatusRpc !== true) {
+    if (this.hostFeatures()?.daemonStatusRpc !== true) {
       throw new Error("Update the host to read daemon status.");
     }
     return this.sendCorrelatedSessionRequest({
@@ -8160,6 +8339,22 @@ export class DaemonClientCore extends AmbleClientHost {
     );
   }
 
+  /**
+   * Store (string) or clear (null) secrets of a provider instance. Resolves with which secret
+   * fields now have a value, never the values.
+   */
+  async setProviderInstanceSecrets(
+    provider: AgentProvider,
+    secrets: Record<string, string | null>,
+    options?: { requestId?: string },
+  ): Promise<ProviderInstanceSecretsSetPayload> {
+    return this.sendNamespacedCorrelatedSessionRequest<"provider.instance.secrets.set.response">({
+      requestId: options?.requestId,
+      message: { type: "provider.instance.secrets.set.request", provider, secrets },
+      timeout: 15_000,
+    });
+  }
+
   /** Starts the provider's update, or joins the running one. Follow it with `observeProviderUpdates`. */
   async updateProvider(
     provider: AgentProvider,
@@ -8206,7 +8401,7 @@ export class DaemonClientCore extends AmbleClientHost {
     },
     onReport?: (report: UsageReportEntry) => void,
   ): Promise<UsageListReportsPayload> {
-    const features = this.getLastServerInfoMessage()?.features;
+    const features = this.hostFeatures();
     if (!supportsUsageReports(features)) {
       throw new Error("Update the host to see usage.");
     }
@@ -8388,81 +8583,19 @@ export class DaemonClientCore extends AmbleClientHost {
   }
 
   async getPluginCatalog(): Promise<PluginCatalogEntry[]> {
-    if (this.config.createPluginClientBundleStore && !this.pluginClientBundleStore) {
-      const serverInfo = this.getLastServerInfoMessage();
-      if (!serverInfo) throw new Error("Plugin catalog requires a connected host");
-      this.pluginClientBundleStore = this.config.createPluginClientBundleStore(serverInfo.serverId);
-    }
-    const store = this.pluginClientBundleStore;
-    if (store) {
-      this.pluginClientBundlesLoaded ??= store.load().then(
-        (bundles) => {
-          for (const { id, ...bundle } of bundles) this.pluginClientBundles.set(id, bundle);
-          return undefined;
-        },
-        (error) => this.logger.warn({ err: error }, "Failed to load plugin client bundles"),
-      );
-      await this.pluginClientBundlesLoaded;
-    }
-    const requestId = this.createRequestId();
-    const cached = this.pluginClientBundles;
-    const cachedClientBundles = [...cached].map(([id, { clientBundleHash }]) => ({
-      id,
-      clientBundleHash,
-    }));
-    const payload = await this.sendCorrelatedSessionRequest({
-      requestId,
-      message: {
-        type: "plugin.catalog.get.request",
+    return this.pluginClientBundles.fetchCatalog(async (cachedClientBundles) => {
+      const requestId = this.createRequestId();
+      const payload = await this.sendCorrelatedSessionRequest({
         requestId,
-        ...(cachedClientBundles.length > 0 ? { cachedClientBundles } : {}),
-      },
-      responseType: "plugin.catalog.get.response",
+        message: {
+          type: "plugin.catalog.get.request",
+          requestId,
+          ...(cachedClientBundles.length > 0 ? { cachedClientBundles } : {}),
+        },
+        responseType: "plugin.catalog.get.response",
+      });
+      return payload.plugins;
     });
-    const retained = new Map<string, { clientBundleHash: string; clientBundle: string }>();
-    const plugins = payload.plugins.map(({ clientBundle: sent, ...plugin }): PluginCatalogEntry => {
-      const previous = cached.get(plugin.id);
-      const clientBundle =
-        sent ??
-        (previous?.clientBundleHash === plugin.clientBundleHash
-          ? previous?.clientBundle
-          : undefined);
-      if (clientBundle === undefined) {
-        throw new Error(`Plugin catalog left out the client bundle for ${plugin.id}`);
-      }
-      // COMPAT(pluginCatalogBundleHash): introduced by PR #6732 (unreleased); remove after
-      // 2027-04-27 once the daemon floor includes bundle hashes. Older bundles are not retained.
-      if (plugin.clientBundleHash !== undefined) {
-        retained.set(plugin.id, { clientBundleHash: plugin.clientBundleHash, clientBundle });
-      }
-      return Object.assign(plugin, { clientBundle });
-    });
-    this.pluginClientBundles = retained;
-    if (store) {
-      this.pluginClientBundlesWrite = [...retained].map(([id, bundle]) =>
-        Object.assign({ id }, bundle),
-      );
-      void this.persistPluginClientBundles(store);
-    }
-    return plugins;
-  }
-
-  private async persistPluginClientBundles(store: PluginClientBundleStore): Promise<void> {
-    if (this.pluginClientBundlesWriting) return;
-    this.pluginClientBundlesWriting = true;
-    try {
-      while (this.pluginClientBundlesWrite) {
-        const bundles = this.pluginClientBundlesWrite;
-        this.pluginClientBundlesWrite = undefined;
-        try {
-          await store.replace(bundles);
-        } catch (error) {
-          this.logger.warn({ err: error }, "Failed to persist plugin client bundles");
-        }
-      }
-    } finally {
-      this.pluginClientBundlesWriting = false;
-    }
   }
 
   async listPlugins(): Promise<PluginListItem[]> {
@@ -8543,7 +8676,7 @@ export class DaemonClientCore extends AmbleClientHost {
   }): Promise<PluginListItem> {
     const requestId = this.createRequestId();
     // COMPAT(pluginSourceInstallation): added in v0.8.0; remove after 2027-03-16 once daemon floor supports source identifiers.
-    if (this.getLastServerInfoMessage()?.features?.pluginSourceInstallation !== true) {
+    if (this.hostFeatures()?.pluginSourceInstallation !== true) {
       throw new Error("Update the host to install plugin sources.");
     }
     const payload = await this.sendCorrelatedSessionRequest({
@@ -8557,7 +8690,7 @@ export class DaemonClientCore extends AmbleClientHost {
         ...(input.enabled === false ? { enabled: false } : {}),
       },
       responseType: "plugin.source.install.response",
-      timeout: 5 * 60 * 1000,
+      timeout: 30 * 60 * 1000,
     });
     return payload.plugin;
   }
@@ -8578,7 +8711,7 @@ export class DaemonClientCore extends AmbleClientHost {
 
   private requirePluginRegistry(): void {
     // COMPAT(pluginRegistry): added in v0.16.0; remove after 2027-05-15 once daemon floor proxies the registry.
-    if (this.getLastServerInfoMessage()?.features?.pluginRegistry !== true)
+    if (this.hostFeatures()?.pluginRegistry !== true)
       throw new Error("Update the host to browse plugins.");
   }
 
@@ -8610,7 +8743,7 @@ export class DaemonClientCore extends AmbleClientHost {
 
   private requirePluginUpdates(): void {
     // COMPAT(pluginSourceUpdates): added in v0.8.0; remove after 2027-03-16 once daemon floor supports reviewed updates.
-    if (this.getLastServerInfoMessage()?.features?.pluginSourceUpdates !== true)
+    if (this.hostFeatures()?.pluginSourceUpdates !== true)
       throw new Error("Update the host to review plugin updates.");
   }
 
@@ -8618,7 +8751,7 @@ export class DaemonClientCore extends AmbleClientHost {
     source: string;
     ref?: string;
   }): Promise<PluginInstallPreview> {
-    if (this.getLastServerInfoMessage()?.features?.pluginInstallPreview !== true)
+    if (this.hostFeatures()?.pluginInstallPreview !== true)
       throw new Error("Update the host to preview plugin installs.");
     const requestId = this.createRequestId();
     const payload = await this.sendCorrelatedSessionRequest({
@@ -8704,7 +8837,7 @@ export class DaemonClientCore extends AmbleClientHost {
 
   async setPluginRequired(pluginId: string, required: boolean): Promise<PluginListItem> {
     // COMPAT(pluginRequired): added in v0.20.4, remove gate after 2027-06-09 once daemon floor supports required plugins.
-    if (this.getLastServerInfoMessage()?.features?.pluginRequired !== true) {
+    if (this.hostFeatures()?.pluginRequired !== true) {
       throw new Error("Update the host to configure required plugins.");
     }
     const requestId = this.createRequestId();
@@ -8803,7 +8936,7 @@ export class DaemonClientCore extends AmbleClientHost {
   }
 
   private requirePluginSubscriptions(): void {
-    if (this.lastServerInfoMessage?.features?.pluginSubscriptions !== true)
+    if (this.hostFeatures()?.pluginSubscriptions !== true)
       throw new Error("Update the host to use plugin subscriptions and binary plugin RPC");
   }
 
@@ -8981,10 +9114,7 @@ export class DaemonClientCore extends AmbleClientHost {
     signal?: AbortSignal;
   }): OwnedSubscription<CorrelatedResponsePayload<"terminals_changed">> {
     // COMPAT(terminalCollection): added in v0.16, remove after 2027-06.
-    if (
-      input.cwd === undefined &&
-      this.getLastServerInfoMessage()?.features?.terminalCollection !== true
-    )
+    if (input.cwd === undefined && this.hostFeatures()?.terminalCollection !== true)
       throw new Error("Update the host to list terminals across workspaces.");
     const { signal, ...query } = input;
     return this.observe(
@@ -9022,6 +9152,8 @@ export class DaemonClientCore extends AmbleClientHost {
     requestId?: string,
     options?: {
       agentId?: string;
+      /** Requires `server_info.features.terminalCreateWithId`; older hosts ignore it. */
+      terminalId?: string;
       command?: string;
       args?: string[];
       workspaceId?: string;
@@ -9035,6 +9167,7 @@ export class DaemonClientCore extends AmbleClientHost {
       cwd,
       name,
       agentId: options?.agentId,
+      terminalId: options?.terminalId,
       command: options?.command,
       args: options?.args,
       ...(options?.workspaceId !== undefined ? { workspaceId: options.workspaceId } : {}),
@@ -9232,25 +9365,21 @@ export class DaemonClientCore extends AmbleClientHost {
   /** An older host would reject or misread a one-time cadence it never advertised. */
   // COMPAT(scheduleContextFrom): an older host would drop the field and run without the result.
   private assertScheduleContextFromSupported(): void {
-    if (this.lastServerInfoMessage?.features?.scheduleContextFrom !== true)
+    if (this.hostFeatures()?.scheduleContextFrom !== true)
       throw new Error("SCHEDULE_CONTEXT_FROM_UNSUPPORTED");
   }
 
   private assertCadenceSupported(cadence: UpdateScheduleOptions["cadence"]): void {
-    const features = this.lastServerInfoMessage?.features;
-    if (cadence?.type === "at" && features?.scheduleAt !== true)
+    if (cadence?.type === "at" && this.hostFeatures()?.scheduleAt !== true)
       throw new Error("SCHEDULE_AT_UNSUPPORTED");
-    if (cadence?.type === "atReset" && features?.scheduleAtReset !== true)
+    if (cadence?.type === "atReset" && this.hostFeatures()?.scheduleAtReset !== true)
       throw new Error("SCHEDULE_ATRESET_UNSUPPORTED");
   }
 
   async scheduleCreate(options: CreateScheduleOptions): Promise<ScheduleCreatePayload> {
     this.assertCadenceSupported(options.cadence);
     // COMPAT(botRunTarget): older hosts ignore placement and would run locally.
-    if (
-      options.runOn?.type === "cloud" &&
-      this.lastServerInfoMessage?.features?.botRunTarget !== true
-    )
+    if (options.runOn?.type === "cloud" && this.hostFeatures()?.botRunTarget !== true)
       throw new Error("BOT_RUN_TARGET_UNSUPPORTED");
     if (options.contextFrom) this.assertScheduleContextFromSupported();
     return this.sendCorrelatedSessionRequest({
@@ -9285,6 +9414,18 @@ export class DaemonClientCore extends AmbleClientHost {
       requestId: options.requestId,
       message: { type: "schedule/inspect", scheduleId: options.id },
       responseType: "schedule/inspect/response",
+    });
+  }
+
+  async scheduleResendNotice(options: {
+    id: string;
+    runId: string;
+    requestId?: string;
+  }): Promise<ScheduleResendNoticePayload> {
+    return this.sendCorrelatedSessionRequest({
+      requestId: options.requestId,
+      message: { type: "schedule/resend_notice", scheduleId: options.id, runId: options.runId },
+      responseType: "schedule/resend_notice/response",
     });
   }
 
@@ -9407,21 +9548,21 @@ export class DaemonClientCore extends AmbleClientHost {
 
   private requireHubRelationshipSupport(): void {
     // COMPAT(hubRelationship): added in v0.1.X, drop the gate when floor >= v0.1.X.
-    if (this.lastServerInfoMessage?.features?.hubRelationship !== true) {
+    if (this.hostFeatures()?.hubRelationship !== true) {
       throw new Error("Update the host to use Hub relationship management.");
     }
   }
 
   private requireDaemonConfigReloadSupport(): void {
     // COMPAT(daemonConfigReload): added in v0.4.0, remove gate after 2027-02-14.
-    if (this.lastServerInfoMessage?.features?.daemonConfigReload !== true) {
+    if (this.hostFeatures()?.daemonConfigReload !== true) {
       throw new Error("Update the host to reload daemon configuration.");
     }
   }
 
   private requireDaemonPasswordManagementSupport(): void {
     // COMPAT(daemonPasswordManagement): added in v0.19.x, remove gate after 2027-06-15.
-    if (this.lastServerInfoMessage?.features?.daemonPasswordManagement !== true) {
+    if (this.hostFeatures()?.daemonPasswordManagement !== true) {
       throw new Error("Update the host to manage the daemon password.");
     }
   }
@@ -9608,13 +9749,18 @@ export class DaemonClientCore extends AmbleClientHost {
     });
     try {
       // COMPAT(botsWireNames): a 0.2.3 host spells Bots messages with their former names.
-      parsedJson = botsWireToCurrent(JSON.parse(payload));
+      parsedJson = withBothLabelNamesDeep(
+        withoutUnknownPermissions(fromAmbleWire(botsWireToCurrent(JSON.parse(payload)))),
+      );
     } catch {
       this.traceInstant("paseo.ws.json.invalid");
       return;
     } finally {
       this.endTraceSection(parseTraceOpen);
     }
+
+    // Owner routing reads this admission refusal itself; it is not a session message.
+    if ((parsedJson as { type?: unknown } | null)?.type === "lyre.identity.denied") return;
 
     const validationTrace = this.beginTraceSection("paseo.ws.validate");
     let parsed: OutboundValidationResult;
@@ -9666,17 +9812,55 @@ export class DaemonClientCore extends AmbleClientHost {
       return;
     }
 
-    const dispatchTrace = this.beginSessionDispatchTrace(parsed.data.message);
+    this.dispatchSessionMessage(parsed.data.message, bytes, startMs);
+  }
+
+  private dispatchSessionMessage(
+    message: Extract<WSOutboundMessage, { type: "session" }>["message"],
+    bytes?: number,
+    startMs?: number,
+  ): void {
+    const dispatchTrace = this.beginSessionDispatchTrace(message);
+    let durationMs: number | undefined;
     try {
-      this.handleSessionMessage(parsed.data.message);
+      this.handleSessionMessage(message);
+      durationMs = startMs === undefined ? undefined : perfNow() - startMs;
     } finally {
       this.endTraceSection(dispatchTrace);
     }
-    const msgType = parsed.data.message.type;
-    this.runtimeMetrics?.recordMessage(msgType, bytes, perfNow() - startMs);
-    if (parsed.data.message.type === "agent_stream") {
-      this.runtimeMetrics?.recordAgentStream(parsed.data.message.payload);
+    if (bytes === undefined || durationMs === undefined) {
+      return;
     }
+    // Metrics run outside the dispatch guard: the message was already delivered,
+    // so a metrics failure must not be reported as a discarded frame.
+    try {
+      this.runtimeMetrics?.recordMessage(message.type, bytes, durationMs);
+      if (message.type === "agent_stream") {
+        this.runtimeMetrics?.recordAgentStream(message.payload);
+      }
+    } catch {
+      // no-op
+    }
+  }
+
+  /**
+   * Logs and drops a session message whose pre-delivery normalization/mapping hit a
+   * shape violation (TypeError/RangeError reading fields of missing payload parts).
+   * Returns false for other errors so callers rethrow them: application listener
+   * invocation stays outside this guard and keeps its propagation contract.
+   */
+  private discardMalformedSessionMessage(message: SessionOutboundMessage, error: unknown): boolean {
+    if (!(error instanceof TypeError) && !(error instanceof RangeError)) {
+      return false;
+    }
+    this.logger.warn(
+      {
+        msgType: message.type,
+        error: error instanceof Error ? error.message : String(error),
+      },
+      "Discarding session message that failed dispatch",
+    );
+    return true;
   }
 
   private handlePluginFrame(rawBytes: Uint8Array): void {
@@ -9772,6 +9956,7 @@ export class DaemonClientCore extends AmbleClientHost {
         modifiedAt: frame.metadata.modifiedAt,
         revision: frame.metadata.revision,
         chunks: [],
+        receivedBytes: 0,
       });
       return;
     }
@@ -9787,14 +9972,34 @@ export class DaemonClientCore extends AmbleClientHost {
       if (transfer.maxBytes && transfer.size > transfer.maxBytes) {
         return;
       }
-      transfer.chunks.push(frame.payload);
+      if (!appendFileChunk(transfer, frame.payload)) {
+        const receivedBytes = transfer.receivedBytes + frame.payload.byteLength;
+        this.activeBinaryFileTransfers.delete(frame.requestId);
+        transfer.chunks.length = 0;
+        this.logger.warn(
+          {
+            requestId: frame.requestId,
+            expectedBytes: transfer.size,
+            receivedBytes,
+            maxBytes: transfer.maxBytes,
+          },
+          "Discarding file transfer that exceeds its announced size",
+        );
+        this.rejectWaitersForRequestId(
+          frame.requestId,
+          new Error(
+            `File transfer exceeds announced size: expected ${transfer.size} bytes, received ${receivedBytes}.`,
+          ),
+        );
+        return;
+      }
       return;
     }
 
     // COMPAT(fileReadByteBudget): added in v0.5.0, remove after 2027-02-21 once daemon floor >= v0.5.0.
     if (transfer.maxBytes && transfer.size > transfer.maxBytes) {
       this.activeBinaryFileTransfers.delete(frame.requestId);
-      this.handleSessionMessage({
+      this.dispatchSessionMessage({
         type: "file_explorer_response",
         payload: {
           cwd: transfer.cwd,
@@ -9809,7 +10014,7 @@ export class DaemonClientCore extends AmbleClientHost {
       return;
     }
 
-    const received = transfer.chunks.reduce((total, chunk) => total + chunk.byteLength, 0);
+    const received = transfer.receivedBytes;
     if (received !== transfer.size) {
       this.activeBinaryFileTransfers.delete(frame.requestId);
       this.rejectWaitersForRequestId(
@@ -9832,7 +10037,7 @@ export class DaemonClientCore extends AmbleClientHost {
       modifiedAt: transfer.modifiedAt,
       revision: transfer.revision,
     });
-    this.handleSessionMessage({
+    this.dispatchSessionMessage({
       type: "file_explorer_response",
       payload: {
         cwd: transfer.cwd,
@@ -10157,19 +10362,28 @@ export class DaemonClientCore extends AmbleClientHost {
   }
 
   private handleSessionMessage(msg: SessionOutboundMessage): void {
-    if (msg.type === "stream.desktop.ended")
-      this.desktopBitrateSessions.delete(msg.payload.sessionId);
-    msg = this.owned.normalize(msg);
-    msg = this.legacyProviderOptions()?.normalize(msg) ?? msg;
-    msg = withVisibleError(msg);
-    msg = this.withPermissionsFromOlderHost(msg);
-    if (
-      msg.type === "providers_snapshot_update" &&
-      this.config.providerSnapshots !== "wire" &&
-      msg.payload.snapshotHash &&
-      !msg.payload.compactSnapshot
-    ) {
-      if (this.owned.owns(msg)) this.providerSnapshotUpdates.receive(msg);
+    try {
+      if (msg.type === "stream.desktop.ended")
+        this.desktopBitrateSessions.delete(msg.payload.sessionId);
+      msg = this.owned.normalize(msg);
+      msg = this.legacyProviderOptions()?.normalize(msg) ?? msg;
+      msg = withVisibleError(msg);
+      msg = this.withPermissionsFromOlderHost(msg);
+      if (
+        msg.type === "providers_snapshot_update" &&
+        this.config.providerSnapshots !== "wire" &&
+        msg.payload.snapshotHash &&
+        !msg.payload.compactSnapshot
+      ) {
+        if (this.owned.owns(msg)) this.providerSnapshotUpdates.receive(msg);
+        return;
+      }
+    } catch (error) {
+      // Only pre-delivery normalization is guarded here, before any listener,
+      // waiter, or owned-store delivery in deliverSessionMessage.
+      if (!this.discardMalformedSessionMessage(msg, error)) {
+        throw error;
+      }
       return;
     }
     this.deliverSessionMessage(msg);
@@ -10228,11 +10442,23 @@ export class DaemonClientCore extends AmbleClientHost {
     );
   }
 
+  /** Null when the message is malformed and has been discarded. */
+  private normalizeSessionMessage(msg: SessionOutboundMessage): SessionOutboundMessage | null {
+    try {
+      return normalizeProviderSnapshotUpdateMessage(msg, this.config.providerSnapshots !== "wire");
+    } catch (error) {
+      // Snapshot normalization is pre-delivery mapping, guarded like toEvent below.
+      // This also covers the synthesized emit path, which enters here directly.
+      if (!this.discardMalformedSessionMessage(msg, error)) {
+        throw error;
+      }
+      return null;
+    }
+  }
+
   private deliverSessionMessage(msg: SessionOutboundMessage): void {
-    const consumerMessage = normalizeProviderSnapshotUpdateMessage(
-      msg,
-      this.config.providerSnapshots !== "wire",
-    );
+    const consumerMessage = this.normalizeSessionMessage(msg);
+    if (!consumerMessage) return;
 
     if (consumerMessage.type === "status") {
       const serverInfo = this.codec.parseServerInfo(consumerMessage.payload);
@@ -10258,6 +10484,18 @@ export class DaemonClientCore extends AmbleClientHost {
       }
     }
 
+    let event: DaemonEvent | null;
+    try {
+      event = this.toEvent(consumerMessage);
+    } catch (error) {
+      // Event mapping is pre-delivery: a malformed payload drops the frame here
+      // instead of crashing before listeners/waiters below.
+      if (!this.discardMalformedSessionMessage(consumerMessage, error)) {
+        throw error;
+      }
+      return;
+    }
+
     if (this.rawMessageListeners.size > 0) {
       for (const handler of this.rawMessageListeners) {
         try {
@@ -10279,12 +10517,10 @@ export class DaemonClientCore extends AmbleClientHost {
       }
     }
 
-    const event = this.toEvent(consumerMessage);
-    if (event) {
-      for (const handler of this.eventListeners) {
-        handler(event);
-      }
-    }
+    // Application listeners stay outside the dispatch guard: every listener runs,
+    // waiters and owned stores still receive the message, and only then does the
+    // first listener error propagate (existing listener-error contract).
+    const listenerFailure = event ? this.invokeEventListeners(event) : null;
 
     if (
       consumerMessage.type === "workspace.create.update" ||
@@ -10294,6 +10530,26 @@ export class DaemonClientCore extends AmbleClientHost {
     }
     this.resolveWaiters(consumerMessage);
     this.owned.receive(consumerMessage);
+
+    if (listenerFailure?.failed) {
+      throw listenerFailure.failure;
+    }
+  }
+
+  private invokeEventListeners(event: DaemonEvent): { failed: boolean; failure: unknown } {
+    let firstFailure: unknown;
+    let failed = false;
+    for (const handler of this.eventListeners) {
+      try {
+        handler(event);
+      } catch (error) {
+        if (!failed) {
+          failed = true;
+          firstFailure = error;
+        }
+      }
+    }
+    return { failed, failure: firstFailure };
   }
   private resolveWaiters(msg: SessionOutboundMessage): void {
     for (const waiter of Array.from(this.waiters)) {

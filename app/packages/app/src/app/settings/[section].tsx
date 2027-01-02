@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Redirect, useLocalSearchParams } from "expo-router";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { useHostRuntimeBootstrapState } from "@/app/_layout";
 import { HostRouteBootstrapBoundary } from "@/components/host-route-bootstrap-boundary";
 import { useLocalDaemonServerIdState } from "@/hooks/use-is-local-daemon";
@@ -42,11 +42,14 @@ function SettingsDaemonRedirect() {
 }
 
 // COMPAT(settingsRemovedSlugRedirect): a removed device slug opens its new computer home on the
-// selected computer: Marketplace is now the Plugins inventory, and Voice and Pair a device are
+// selected computer: Marketplace opens Explore, and Voice and Pair a device are
 // computer pages. /settings/bots is the same kind of short link to the selected computer's Bots
 // page. With no computer the link lands on Settings home.
 const REMOVED_DEVICE_SLUG_HOME: Readonly<Record<string, HostSectionSlug>> = {
-  marketplace: "plugins",
+  marketplace: "explore",
+  plugins: "explore",
+  explore: "explore",
+  skills: "skills",
   integrations: "integrations",
   voice: "voice",
   "pair-device": "devices",
@@ -95,9 +98,10 @@ export default function SettingsSectionRoute() {
   const normalized = normalizeSettingsSectionSlug(rawSection);
   const section: SettingsSectionSlug = normalized ?? "general";
   const view = useMemo(() => ({ kind: "section" as const, section }), [section]);
-  const bootstrapState = useHostRuntimeBootstrapState();
 
-  if (rawSection === "shared-apps") return <Redirect href="/viewer" />;
+  // Shared Content and Shared chats are one page.
+  if (rawSection === "shared-apps" || rawSection === "shared-chats")
+    return <Redirect href="/viewer" />;
 
   // COMPAT(settingsTerminalRedirect): Terminal settings became a section of Chat; an old link
   // opens Chat. Added 2026-11-12, remove after 2027-05-12.
@@ -124,13 +128,13 @@ export default function SettingsSectionRoute() {
     );
   }
 
-  if (normalized && !isSettingsSectionSlug(rawSection)) {
-    return <Redirect href={buildSettingsSectionRoute(normalized)} />;
-  }
+  const content: ReactNode =
+    normalized && !isSettingsSectionSlug(rawSection) ? (
+      <Redirect href={buildSettingsSectionRoute(normalized)} />
+    ) : (
+      <LazySettingsScreen view={view} openAddHostIntent={openAddHostIntent} />
+    );
 
-  // The built-in host is still starting: keep this section's address and show the splash.
-  if (bootstrapState.storeReady === false)
-    return <StartupSplashScreen bootstrapState={bootstrapState} />;
-
-  return <LazySettingsScreen view={view} openAddHostIntent={openAddHostIntent} />;
+  // While the built-in host is still starting, the boundary keeps this address and shows the splash.
+  return <HostRouteBootstrapBoundary allowDaemonError>{content}</HostRouteBootstrapBoundary>;
 }

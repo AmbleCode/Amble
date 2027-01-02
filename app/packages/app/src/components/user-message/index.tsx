@@ -9,7 +9,7 @@ import { EdgeFade } from "@/components/ui/edge-fade";
 import { useProviderIcon } from "@/components/provider-icons";
 import { useBotSenderName } from "@/features/agent-session/bots/sender-name";
 import { useSessionStore } from "@/stores/session-store";
-import { navigateToAgent } from "@/utils/navigate-to-agent";
+import { useOpenAgentLink } from "@/subagents/opener";
 import { isNative } from "@/constants/platform";
 import { useDisclosureHold } from "@/agent-stream/disclosure";
 import { useUserMessageExpanded } from "./expansion-context";
@@ -93,9 +93,10 @@ export function MessageSender({
     (color: string) => <ProviderIcon size={16} color={color} />,
     [ProviderIcon],
   );
+  const openAgentLink = useOpenAgentLink();
   const openSender = useCallback(() => {
-    if (host) navigateToAgent({ serverId: host, agentId: sender.id });
-  }, [host, sender.id]);
+    if (host) openAgentLink({ serverId: host, agentId: sender.id });
+  }, [host, openAgentLink, sender.id]);
   return (
     <Button
       variant="ghost"

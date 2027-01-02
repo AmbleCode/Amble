@@ -75,6 +75,8 @@ export function decideComputerUseCall(
   input: unknown,
   /** True for Amble's own names (never the helper). Absent means no app is Amble. */
   isAmbleName?: (app: string) => boolean,
+  /** "Amble permissions" off: no app list applies. Amble itself stays as the owner set it. */
+  anyApp = false,
 ): ComputerUseDecision {
   if (!isComputerUseToolName(name)) {
     throw new ComputerUseError("COMPUTER_USE_INPUT_INVALID", `Unknown computer-use tool: ${name}`);
@@ -99,7 +101,7 @@ export function decideComputerUseCall(
   const amble = ambleControlOf(settings);
   if (isAmbleName?.(app) && amble.enabled && amble.mode === "ask")
     return { ocuTool: spec.ocu, app };
-  if (!isAppAllowlisted(settings, app)) {
+  if (!isAppAllowlisted(settings, app) && !(anyApp && !isAmbleName?.(app))) {
     throw new ComputerUseError(
       "COMPUTER_USE_APP_NOT_ALLOWED",
       `"${app}" is not on this computer's allowlist. If the person wants you to control it, call ${COMPUTER_REQUEST_APP_ACCESS_TOOL} to ask them to allow it, then retry once it reports allowed. Do not try another way to reach the app.`,

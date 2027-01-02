@@ -22,6 +22,7 @@ import type {
   AgentSessionConfig,
   AgentStreamEvent,
 } from "../../../server/agent/agent-sdk-types.js";
+import { setAmbleOwnAgent } from "../amble-permissions/index.js";
 import { createAmbleToolCatalog } from "../../../server/agent/tools/paseo-tools.js";
 import type { ToolHosts } from "../../../server/agent/host-operations/index.js";
 import type { ScheduleService } from "../../../server/schedule/service.js";
@@ -160,6 +161,7 @@ class Client implements AgentClient {
 
 const cleanups: Array<() => Promise<void>> = [];
 afterEach(async () => {
+  setAmbleOwnAgent(null);
   while (cleanups.length > 0) await cleanups.pop()!();
 });
 
@@ -167,6 +169,8 @@ const switches = (value: boolean) =>
   Object.fromEntries(AGENT_PROTECTION_KEYS.map((key) => [key, value])) as AgentProtections;
 
 async function createHarness() {
+  // Only the owner has written into these chats, so they may start work on another computer.
+  setAmbleOwnAgent(async () => true);
   const logger = createTestLogger();
   const workdir = await createTempDir("agent-protections-gate-", { cleanup: "manual" });
   const agentStorage = new AgentStorage(join(workdir, "agents"), logger);
@@ -456,7 +460,7 @@ describe("with nothing saved", () => {
     expect(await h.refused(tools.executeTool("set_agent_mode", raise))).toBe(true);
     const answer = { agentId: stranger.id, requestId: "theirs", response: { behavior: "allow" } };
     expect(await h.refused(tools.executeTool("respond_to_permission", answer))).toBe(true);
-    const label = { agentId: caller.id, labels: { "paseo.schedule-id": "1" } };
+    const label = { agentId: caller.id, labels: { "amble.schedule-id": "1" } };
     expect(await h.refused(tools.executeTool("update_agent", label))).toBe(true);
   });
 });
@@ -713,9 +717,9 @@ describe("protectInternalLabels", () => {
     const tools = h.catalog(caller.id);
     const off = h.catalog(caller.id, ["protectInternalLabels"]);
     for (const key of [
-      "lyre.keys.autoFailover",
+      "amble.keys.autoFailover",
       "LYRE.dispatch.max-workers",
-      "paseo.schedule-id",
+      "amble.schedule-id",
     ]) {
       const args = { agentId: caller.id, labels: { [key]: "1" } };
       expect(await h.refused(tools.executeTool("update_agent", args)), key).toBe(true);
@@ -723,14 +727,14 @@ describe("protectInternalLabels", () => {
     }
     expect(
       await h.refused(
-        tools.executeTool("create_agent", onMac(undefined, { "lyre.keys.order": "[]" })),
+        tools.executeTool("create_agent", onMac(undefined, { "amble.keys.order": "[]" })),
       ),
     ).toBe(true);
     expect(
       await h.refused(
         tools.executeTool("update_agent", {
           agentId: caller.id,
-          labels: { role: "worker", "lyre.dispatch.ownership": "[]" },
+          labels: { role: "worker", "amble.dispatch.ownership": "[]" },
         }),
       ),
     ).toBe(false);
@@ -742,10 +746,10 @@ describe("protectInternalLabels", () => {
     const tools = h.catalog(caller.id);
     const set = (labels: Record<string, string>) =>
       h.refused(tools.executeTool("update_agent", { agentId: caller.id, labels }));
-    expect(await set({ "lyre.keys.autoFailover": "false" })).toBe(false);
-    expect(await set({ "lyre.limits.policy": "ask" })).toBe(false);
-    expect(await set({ "lyre.keys.autoFailover": "true" })).toBe(true);
-    expect(await set({ "lyre.limits.policy": "switch" })).toBe(true);
+    expect(await set({ "amble.keys.autoFailover": "false" })).toBe(false);
+    expect(await set({ "amble.limits.policy": "ask" })).toBe(false);
+    expect(await set({ "amble.keys.autoFailover": "true" })).toBe(true);
+    expect(await set({ "amble.limits.policy": "switch" })).toBe(true);
   });
 
   it("keeps who-started-whom labels closed while a lineage protection is on", async () => {

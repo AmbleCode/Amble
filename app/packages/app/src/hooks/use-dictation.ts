@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { useSessionStore } from "@/stores/session-store";
 import {
   managedVoiceUsage,
@@ -11,6 +12,15 @@ import {
 import { AudioCaptureStartError, type AudioCaptureStartFailure } from "@/audio";
 import { DictationStreamSender } from "@/dictation/dictation-stream-sender";
 import { completeDictation } from "@/dictation/result";
+import { i18n } from "@/i18n/i18next";
+import {
+  createRecording,
+  openKeptRecording,
+  type RecordingHandle,
+} from "@/dictation/recording-store";
+import { buildDictationRecordingWav, dictationRecordingFileName } from "@/dictation/recording-wav";
+import { saveFileToDevice } from "@/features/file-previews/device-file-save/save";
+import { createRecordingWake } from "@/dictation/recording-wake";
 import { useDictationAudioSource } from "@/hooks/use-dictation-audio-source";
 import { generateMessageId } from "@/types/stream";
 import { AttemptGuard } from "@/utils/attempt-guard";
@@ -22,6 +32,11 @@ import {
   type UseDictationOptions,
   type UseDictationResult,
 } from "./use-dictation.shared";
+
+const acquireRecordingWake = createRecordingWake({
+  activate: async (tag) => activateKeepAwakeAsync(tag),
+  deactivate: async (tag) => deactivateKeepAwake(tag),
+});
 
 /**
  * Why a press on a connected computer cannot record. Null while a dropped connection or a stopping
@@ -35,6 +50,15 @@ export function awaitsDictationDecision(status: DictationStatus) {
   return status.kind === "failed" || status.kind === "empty";
 }
 
+function isActionPending(gate: { starting: boolean; confirming: boolean; cancelling: boolean }) {
+  return gate.starting || gate.confirming || gate.cancelling;
+}
+
+/** A result or a kept recording that a new recording would replace. */
+function blocksNewRecording(status: DictationStatus, keptAudio: boolean): boolean {
+  return status.kind === "empty" || (status.kind === "failed" && keptAudio);
+}
+
 export function useDictation(options: UseDictationOptions): UseDictationResult {
   const { t } = useTranslation();
   const {
@@ -45,7 +69,21 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
     onError,
     onPermanentFailure,
     enableDuration = false,
+    recordingKey,
   } = options;
+  // A recording belongs to one chat on one computer, so it can never be sent to another.
+  const keptKey = serverId && recordingKey ? `${serverId}\n${recordingKey}` : null;
+  // The copy of the current recording on this device.
+  const recordingRef = useRef<RecordingHandle | null>(null);
+  // Audio still arriving from a microphone that is closing goes into the kept recording.
+  const keptTailRef = useRef<RecordingHandle | null>(null);
+  // Set while a recording is kept: what its closing microphone still holds belongs to it, on this
+  // device only.
+  const retainTailRef = useRef(false);
+  const tailStopRef = useRef<Promise<void>>(Promise.resolve());
+  const restoreRef = useRef<Promise<void>>(Promise.resolve());
+  const drainRef = useRef<Promise<unknown>>(Promise.resolve());
+  const [isRestoring, setIsRestoring] = useState(() => !!keptKey);
   const optionsRef = useRef(options);
   const disposedRef = useRef(false);
   const pendingAudioStopsRef = useRef(0);
@@ -76,6 +114,20 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
       !reconnectPendingRef.current &&
       !!managedVoiceUsage(useSessionStore.getState().sessions[current.serverId]?.serverInfo) &&
       (current.canConfirm?.() ?? true)
+    );
+  }, []);
+  // Recording may start while the computer is unreachable. The audio waits here and is sent only to
+  // that computer, after it reconnects and says again that voice is allowed.
+  const offlineStartAllowed = useCallback(() => {
+    const current = optionsRef.current;
+    return (
+      !disposedRef.current &&
+      pendingAudioStopsRef.current === 0 &&
+      !!current.serverId &&
+      !!current.recordingKey &&
+      current.client?.isConnected === false &&
+      managedVoiceAllowed(useSessionStore.getState().sessions[current.serverId!]?.serverInfo) &&
+      (current.canStart?.() ?? true)
     );
   }, []);
   const wakeDelivery = useCallback(() => {
@@ -132,6 +184,15 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
     isRecordingRef.current = isRecording;
   }, [isRecording]);
   const isRecordingActive = useCallback(() => isRecordingRef.current, []);
+
+  // The screen stays on for as long as the microphone is recording.
+  useEffect(() => {
+    if (!isRecording) return;
+    const release = acquireRecordingWake();
+    return () => {
+      void release();
+    };
+  }, [isRecording]);
 
   const isProcessingRef = useRef(isProcessing);
   useEffect(() => {
@@ -206,6 +267,16 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
   const clearTranscriptState = useCallback(() => {
     latestPartialTranscriptRef.current = "";
     setPartialTranscript("");
+  }, []);
+
+  const reportStorageError = useCallback((failure: unknown) => {
+    console.error("[useDictation] Failed to write the recording to this device", failure);
+    onErrorRef.current?.(new Error(i18n.t("message.dictation.notSaved")));
+  }, []);
+  // Transcribed or discarded: the only two ways a recording leaves this device's storage.
+  const removeRecording = useCallback(() => {
+    recordingRef.current?.remove();
+    recordingRef.current = null;
   }, []);
 
   const clearStreamingState = useCallback(() => {
@@ -291,6 +362,7 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
         recording: senderRef.current!,
       });
       if (result.kind === "empty") {
+        if (!senderRef.current?.hasSegments()) removeRecording();
         setStatus(result);
         return;
       }
@@ -298,8 +370,9 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
       setStatus({ kind: "idle" });
       clearTranscriptState();
       onTranscriptRef.current?.(result.text, { requestId });
+      removeRecording();
     },
-    [clearTranscriptState],
+    [clearTranscriptState, removeRecording],
   );
 
   const handleDictationFailure = useCallback(
@@ -326,6 +399,15 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
 
   const audio = useDictationAudioSource({
     onPcmSegment: (audioData) => {
+      if (keptTailRef.current) {
+        keptTailRef.current.append(audioData);
+        return;
+      }
+      if (retainTailRef.current) {
+        senderRef.current?.retainSegment(audioData);
+        recordingRef.current?.append(audioData);
+        return;
+      }
       const owner = audioOwnerRef.current;
       const current = optionsRef.current;
       if (
@@ -334,8 +416,10 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
         bufferingAllowed() &&
         !actionGateRef.current.cancelling &&
         (isRecordingRef.current || actionGateRef.current.starting)
-      )
+      ) {
         senderRef.current?.enqueueSegment(audioData);
+        recordingRef.current?.append(audioData);
+      }
     },
     onError: (err) => {
       onErrorRef.current?.(err);
@@ -354,32 +438,48 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
     audioStopRef.current = audio.stop;
   }, [audio.stop]);
 
+  /** Whether a press may record now. A computer's refusal is explained. */
+  const mayStart = useCallback(() => {
+    if (captureAllowed() || offlineStartAllowed()) return true;
+    const refusal = voiceAccessRefusal(optionsRef.current);
+    if (refusal) reportError(new Error(refusal), "Dictation blocked by voice access");
+    return false;
+  }, [captureAllowed, offlineStartAllowed, reportError]);
+  const beginRecordingCopy = useCallback(() => {
+    recordingRef.current?.release();
+    recordingRef.current =
+      serverId && recordingKey
+        ? createRecording({ serverId, chatKey: recordingKey }, reportStorageError)
+        : null;
+  }, [recordingKey, reportStorageError, serverId]);
+
   const startDictation = useCallback(async () => {
-    if (
-      status.kind === "empty" ||
-      actionGateRef.current.starting ||
-      actionGateRef.current.confirming ||
-      actionGateRef.current.cancelling
-    ) {
+    const keptAudio = () => !!keptKey && !!senderRef.current?.hasSegments();
+    if (blocksNewRecording(status, keptAudio()) || isActionPending(actionGateRef.current)) {
       return;
     }
     if (isRecordingRef.current || isProcessingRef.current) {
       return;
     }
-    if (!captureAllowed()) {
-      const refusal = voiceAccessRefusal(optionsRef.current);
-      if (refusal) reportError(new Error(refusal), "Dictation blocked by voice access");
-      return;
-    }
+    if (!mayStart()) return;
 
     actionGateRef.current.starting = true;
+    // A recording still being read back from this device must not be recorded over.
+    await restoreRef.current;
+    if (keptAudio()) {
+      actionGateRef.current.starting = false;
+      return;
+    }
     setError(null);
     setStartError(null);
     setPartialTranscript("");
     setDuration(0);
     setIsProcessing(false);
     setStatus({ kind: "recording" });
+    keptTailRef.current = null;
+    retainTailRef.current = false;
     clearStreamingState();
+    beginRecordingCopy();
     const attempt = attemptGuardRef.current.next();
     audioOwnerRef.current = { client, serverId: optionsRef.current.serverId };
 
@@ -410,7 +510,7 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
       stopDurationTracking();
       isRecordingRef.current = false;
       setIsRecording(false);
-      setStatus({ kind: "idle" });
+      setStatus({ kind: keptAudio() ? "failed" : "idle" });
       if (captureStarted) {
         reportError(err, "Failed to start dictation stream");
       } else {
@@ -423,11 +523,14 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
   }, [
     status,
     audio,
+    beginRecordingCopy,
     bufferingAllowed,
     captureAllowed,
     clearStreamingState,
     client,
     enableDuration,
+    keptKey,
+    mayStart,
     reportError,
     startDurationTracking,
     startNewStream,
@@ -441,6 +544,7 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
       return;
     }
     actionGateRef.current.cancelling = true;
+    retainTailRef.current = false;
     isRecordingRef.current = false;
     isProcessingRef.current = false;
     stopDurationTracking();
@@ -463,9 +567,17 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
       isProcessingRef.current = false;
       setStatus({ kind: "idle" });
       clearStreamingState();
+      removeRecording();
       actionGateRef.current.cancelling = false;
     }
-  }, [audio, clearStreamingState, reportError, stopDurationTracking, wakeDelivery]);
+  }, [
+    audio,
+    clearStreamingState,
+    removeRecording,
+    reportError,
+    stopDurationTracking,
+    wakeDelivery,
+  ]);
 
   const confirmDictation = useCallback(async () => {
     if (actionGateRef.current.confirming) {
@@ -568,8 +680,57 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
     setDuration(0);
     setStatus({ kind: "idle" });
     setError(null);
+    retainTailRef.current = false;
     clearStreamingState();
-  }, [clearStreamingState, wakeDelivery]);
+    removeRecording();
+  }, [clearStreamingState, removeRecording, wakeDelivery]);
+
+  const canSaveRecording =
+    !!keptKey &&
+    (awaitsDictationDecision(status) || status.kind === "waiting") &&
+    !!senderRef.current?.hasSegments();
+
+  const saveRecording = useCallback(async () => {
+    const segments = senderRef.current?.getSegments();
+    if (!segments?.length) return;
+    try {
+      await saveFileToDevice(buildDictationRecordingWav(segments), dictationRecordingFileName(), {
+        isActive: () => true,
+        mimeType: "audio/wav",
+        unbounded: true,
+      });
+    } catch (err) {
+      reportError(err, "Failed to save the recording");
+    }
+  }, [reportError]);
+
+  // Stops the microphone and leaves the recording to be retried, saved or discarded.
+  const keepActiveRecording = useCallback(() => {
+    const active =
+      isRecordingRef.current || isProcessingRef.current || actionGateRef.current.starting;
+    if (!active) return;
+    attemptGuardRef.current.cancel();
+    wakeDelivery();
+    senderRef.current?.cancel();
+    isRecordingRef.current = false;
+    isProcessingRef.current = false;
+    setIsRecording(false);
+    setIsProcessing(false);
+    stopDurationTracking();
+    setStatus({ kind: "failed", kept: true });
+    retainTailRef.current = true;
+    // Nothing new starts until the microphone has closed.
+    pendingAudioStopsRef.current++;
+    tailStopRef.current = audioStopRef
+      .current()
+      .catch(() => undefined)
+      .then(() => {
+        pendingAudioStopsRef.current--;
+        // Nothing was recorded at all, so there is nothing to offer.
+        if (retainTailRef.current && !senderRef.current?.hasSegments()) setStatus({ kind: "idle" });
+        return;
+      });
+  }, [stopDurationTracking, wakeDelivery]);
 
   const reset = useCallback(() => {
     attemptGuardRef.current.cancel();
@@ -583,7 +744,10 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
     setError(null);
     setStartError(null);
     setStatus({ kind: "idle" });
+    retainTailRef.current = false;
     clearStreamingState();
+    recordingRef.current?.release();
+    recordingRef.current = null;
   }, [clearStreamingState, stopDurationTracking, wakeDelivery]);
 
   const accessActionsRef = useRef({ cancel: cancelDictation, confirm: confirmDictation });
@@ -597,7 +761,9 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
     let disconnectedInfo: unknown;
     reconnectPendingRef.current = false;
     const cancelIfActive = () => {
-      if (
+      if (keptKey) {
+        keepActiveRecording();
+      } else if (
         isRecordingRef.current ||
         isProcessingRef.current ||
         actionGateRef.current.starting ||
@@ -664,7 +830,28 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
       reconcile();
     });
     reconcile();
+    let left = false;
+    if (keptKey) {
+      setIsRestoring(true);
+      restoreRef.current = drainRef.current
+        .then(() =>
+          openKeptRecording({ serverId: serverId!, chatKey: recordingKey! }, reportStorageError),
+        )
+        .then((kept) => {
+          if (!kept) return;
+          if (left || sender?.hasSegments()) return kept.recording.release();
+          recordingRef.current = kept.recording;
+          sender?.loadSegments(kept.segments);
+          setStatus({ kind: "failed", kept: true });
+          return;
+        })
+        .catch(reportStorageError)
+        .finally(() => {
+          if (!left) setIsRestoring(false);
+        });
+    }
     return () => {
+      left = true;
       unsubscribe();
       disconnect?.();
       if (timer) clearTimeout(timer);
@@ -677,15 +864,19 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
       setIsProcessing(false);
       setStatus({ kind: "idle" });
       stopDurationTracking();
+      const recording = recordingRef.current;
+      recordingRef.current = null;
+      keptTailRef.current = recording;
+      retainTailRef.current = false;
       sender?.clearAll();
       // A stopping capture can emit its final PCM after an await. Keep new starts
       // blocked until it has fully drained, even when the replacement host is allowed.
       pendingAudioStops.current++;
-      void audioStop
-        .current()
+      drainRef.current = Promise.all([tailStopRef.current, audioStop.current()])
         .catch(() => {})
         .finally(() => {
           pendingAudioStops.current--;
+          recording?.release();
         });
     };
   }, [
@@ -696,6 +887,10 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
     reportError,
     startNewStream,
     wakeDelivery,
+    keptKey,
+    keepActiveRecording,
+    recordingKey,
+    reportStorageError,
   ]);
 
   useEffect(() => {
@@ -727,6 +922,10 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
     confirmDictation,
     retryFailedDictation,
     discardFailedDictation,
+    canSaveRecording,
+    saveRecording,
+    keepDictation: keepActiveRecording,
+    isRestoring,
     reset,
   };
 }

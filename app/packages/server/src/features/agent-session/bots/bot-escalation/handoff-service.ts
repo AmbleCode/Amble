@@ -59,6 +59,8 @@ export interface BotHandoffAssignmentRef {
 }
 
 export interface BotHandoffPorts {
+  /** Whether the hand-off limits are set aside for this caller. */
+  unlimited?(callerAgentId: string): Promise<boolean>;
   policy(callerAgentId: string, context: BotHandoffCallerContext): BotHandoffPolicy;
   authorize(callerAgentId: string, targetAgentId?: string): Promise<boolean>;
   context(callerAgentId: string): Promise<BotHandoffCallerContext | null>;
@@ -120,10 +122,9 @@ export class BotHandoffService {
     const context = await this.ports.context(callerAgentId);
     if (!context) throw new BotHandoffError("BOT_HANDOFF_DENIED");
 
-    const decision = evaluateBotHandoff(
-      this.ports.policy(callerAgentId, context),
-      context,
+    const { unlimited, decision } = await this.decide(
       callerAgentId,
+      context,
       request.targetAgentId,
     );
     if (decision.type === "refuse") {
@@ -146,7 +147,9 @@ export class BotHandoffService {
     }
 
     const rootAgentId = context.rootAgentId ?? callerAgentId;
-    const admission = this.ports.chain?.admit(rootAgentId, request.targetAgentId, request.task);
+    const admission = unlimited
+      ? undefined
+      : this.ports.chain?.admit(rootAgentId, request.targetAgentId, request.task);
     if (admission?.type === "refuse") {
       await this.announceSafely(
         context.originConversationId,
@@ -188,6 +191,25 @@ export class BotHandoffService {
       );
       throw new BotHandoffError("BOT_HANDOFF_DELIVERY_FAILED");
     }
+  }
+
+  /** Lifted: no depth, per-run, per-exchange, repeat or reply-to-asker limit. */
+  private async decide(
+    callerAgentId: string,
+    context: NonNullable<Awaited<ReturnType<BotHandoffPorts["context"]>>>,
+    targetAgentId: string,
+  ) {
+    const unlimited = (await this.ports.unlimited?.(callerAgentId)) === true;
+    const policy = this.ports.policy(callerAgentId, context);
+    const decision = evaluateBotHandoff(
+      unlimited && policy.maxDepth > 0
+        ? { ...policy, maxDepth: Infinity, maxPerRun: Infinity }
+        : policy,
+      unlimited ? { ...context, askedByAgentId: undefined } : context,
+      callerAgentId,
+      targetAgentId,
+    );
+    return { unlimited, decision };
   }
 
   private async announceSafely(conversationId: string, text: string): Promise<void> {

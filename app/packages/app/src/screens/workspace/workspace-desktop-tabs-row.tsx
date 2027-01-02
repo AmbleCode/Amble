@@ -64,6 +64,7 @@ import { WEB_SCROLLBAR_SIZE_PX } from "@/styles/web-scrollbar";
 import type { ShortcutKey } from "@/utils/format-shortcut";
 import { Shortcut } from "@/components/ui/shortcut";
 import { useWorkspaceTabLayout } from "@/screens/workspace/use-workspace-tab-layout";
+import { usePruneStaleTabKeys } from "@/screens/workspace/tabs/tab-map-pruning";
 import { useWorkspaceTabsScroll } from "@/screens/workspace/workspace-tabs-scroll";
 import { useCenterChromeLayout } from "@/shell-layout/provider";
 import {
@@ -309,6 +310,7 @@ function WorkspacePaneToolbarActions({
   const { t } = useTranslation();
   const splitRightKeys = useShortcutKeys("paseo/workspace.pane.split.right");
   const splitDownKeys = useShortcutKeys("paseo/workspace.pane.split.down");
+  const maximizeKeys = useShortcutKeys("paseo/workspace.pane.maximize.toggle");
   const splitActionsVisible = showSplitActions && Boolean(onSplitRight && onSplitDown);
   const splitRightLeading = useMemo(
     () => <ThemedColumns2 size={TAB_RAIL_GLYPH_SIZE} uniProps={extraMutedColorMapping} />,
@@ -349,6 +351,7 @@ function WorkspacePaneToolbarActions({
               ? "workspace.tabs.actions.restorePane"
               : "workspace.tabs.actions.maximizePane",
           )}
+          shortcut={maximizeKeys}
           selected={paneMaximized}
           testID={paneMaximized ? "workspace-restore-pane" : "workspace-maximize-pane"}
           onPress={onTogglePaneMaximized}
@@ -1064,40 +1067,53 @@ export function useWorkspaceNewTabKeyboardAction({
   useActionHandler("paseo/workspace.tab.menu.open", createNewTab, { scope: actionScope });
 }
 
-export function WorkspaceDesktopTabsRow(props: WorkspaceDesktopTabsRowProps) {
+function useBatchedPresentations() {
   const [presentations, setPresentations] = useState(
     () => new Map<string, WorkspaceTabPresentation>(),
   );
+  // Child layout effects run before the row's. Collect their descriptions until the row
+  // commits. Between row commits a child must publish synchronously.
+  const pending = useRef<Map<string, WorkspaceTabPresentation> | null>(new Map());
+  const publish = useCallback((entries: Iterable<[string, WorkspaceTabPresentation]>) => {
+    setPresentations((current) => {
+      let next = current;
+      for (const [key, value] of entries) {
+        if (next.get(key) === value) continue;
+        if (next === current) next = new Map(current);
+        next.set(key, value);
+      }
+      return next;
+    });
+  }, []);
   const handlePresentation = useCallback(
-    (tabKey: string, presentation: WorkspaceTabPresentation) => {
-      setPresentations((current) => {
-        if (current.get(tabKey) === presentation) {
-          return current;
-        }
-        const next = new Map(current);
-        next.set(tabKey, presentation);
-        return next;
-      });
+    (key: string, value: WorkspaceTabPresentation) => {
+      if (pending.current) {
+        pending.current.set(key, value);
+        return;
+      }
+      publish([[key, value]]);
     },
-    [],
+    [publish],
   );
+  useLayoutEffect(() => {
+    const batch = pending.current;
+    pending.current = null;
+    if (batch?.size) publish(batch);
+    return () => {
+      // Layout cleanup precedes the next commit's child layout effects.
+      pending.current = new Map();
+    };
+  });
+  return { presentations, setPresentations, handlePresentation };
+}
+
+export function WorkspaceDesktopTabsRow(props: WorkspaceDesktopTabsRowProps) {
+  const { presentations, setPresentations, handlePresentation } = useBatchedPresentations();
   const currentTabKeys = useMemo(
     () => new Set(props.tabs.map((item) => item.tab.key)),
     [props.tabs],
   );
-  useEffect(() => {
-    setPresentations((current) => {
-      const removedKeys = [...current.keys()].filter((key) => !currentTabKeys.has(key));
-      if (removedKeys.length === 0) {
-        return current;
-      }
-      const next = new Map(current);
-      for (const key of removedKeys) {
-        next.delete(key);
-      }
-      return next;
-    });
-  }, [currentTabKeys]);
+  usePruneStaleTabKeys(presentations, setPresentations, currentTabKeys);
   const resolvedTabs = useMemo(
     () =>
       props.tabs.flatMap((item) => {
@@ -1189,19 +1205,7 @@ function useTabLabelMeasurements(expectedTabKeys: ReadonlySet<string>) {
     }
   }, [measurementCache, labelMeasurements]);
 
-  useEffect(() => {
-    setLabelMeasurements((current) => {
-      const removedKeys = [...current.keys()].filter((key) => !expectedTabKeys.has(key));
-      if (removedKeys.length === 0) {
-        return current;
-      }
-      const next = new Map(current);
-      for (const key of removedKeys) {
-        next.delete(key);
-      }
-      return next;
-    });
-  }, [expectedTabKeys]);
+  usePruneStaleTabKeys(labelMeasurements, setLabelMeasurements, expectedTabKeys);
 
   const handleTabLabelLayout = useCallback(
     (key: string, label: string, event: LayoutChangeEvent) => {

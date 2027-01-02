@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AttachmentFileInfo, AttachmentFileSystem } from "./attachment-file-system";
 
 export interface TestAttachmentFileSystem extends AttachmentFileSystem {
@@ -78,7 +79,8 @@ export function createTestAttachmentFileSystem(options?: {
       const entries: string[] = [];
       for (const path of files.keys()) {
         if (path.startsWith(prefix)) {
-          entries.push(path.slice(prefix.length));
+          // Like a real directory listing, entries are file names rather than URI text.
+          entries.push(decodeURIComponent(path.slice(prefix.length)));
         }
       }
       return entries;

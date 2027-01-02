@@ -6,6 +6,8 @@ import type { Query, SDKMessage } from "@anthropic-ai/claude-agent-sdk";
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
 import { asInternals } from "../../../test-utils/class-mocks.js";
 import { ClaudeAgentClient, readEventIdentifiers } from "./agent.js";
+import { FakeClaude } from "./test-utils/fake-claude.js";
+import { createAbortedResult } from "./test-utils/query-factory.js";
 import { streamSession } from "../test-utils/session-stream-adapter.js";
 import type { AgentStreamEvent, AgentTimelineItem } from "../../agent-sdk-types.js";
 
@@ -78,18 +80,6 @@ async function createSession() {
   });
 }
 
-function createSessionWithLogger(logger: Logger) {
-  const client = new ClaudeAgentClient({
-    logger,
-    queryFactory: sdkQueryFactory,
-    resolveBinary: async () => "/test/claude/bin",
-  });
-  return client.createSession({
-    provider: "claude",
-    cwd: process.cwd(),
-  });
-}
-
 const sdkQueryFactory = vi.fn();
 
 interface CapturedLog {
@@ -138,10 +128,6 @@ function createSpyLogger(): {
     warn,
     error,
   };
-}
-
-function extractStringLogArgs(calls: unknown[][]): string[] {
-  return calls.flatMap((args) => args.filter((arg): arg is string => typeof arg === "string"));
 }
 
 function restoreEnvValue(key: string, previousValue: string | undefined): void {
@@ -423,55 +409,6 @@ test("logs redacted query summary and never leaks sentinel secrets", async () =>
     } else {
       process.env.PASEO_TEST_SENTINEL_SECRET = previousEnv;
     }
-  }
-});
-
-test("interruptActiveTurn only interrupts the active query without info logs", async () => {
-  const spy = createSpyLogger();
-  const session = await createSessionWithLogger(spy.logger);
-  const internal: {
-    query: {
-      interrupt: () => Promise<void>;
-      return?: () => Promise<void>;
-      close?: () => void;
-    } | null;
-    input: { end: () => void } | null;
-    queryRestartNeeded: boolean;
-    mainTurnInFlight: boolean;
-    interruptActiveTurn: () => Promise<void>;
-  } = asInternals(session);
-  const interrupt = vi.fn(async () => undefined);
-  const queryReturn = vi.fn(async () => undefined);
-  const end = vi.fn(() => undefined);
-  internal.query = {
-    interrupt,
-    return: queryReturn,
-    close: vi.fn(() => undefined),
-  };
-  internal.input = { end };
-  internal.queryRestartNeeded = false;
-  internal.mainTurnInFlight = true;
-
-  try {
-    await internal.interruptActiveTurn();
-
-    const interruptInfoMessages = extractStringLogArgs(spy.info.mock.calls).filter((message) =>
-      message.includes("interruptActiveTurn"),
-    );
-    const interruptDebugMessages = extractStringLogArgs(spy.debug.mock.calls).filter((message) =>
-      message.includes("interruptActiveTurn"),
-    );
-
-    expect(interruptInfoMessages).toEqual([]);
-    expect(interruptDebugMessages).toEqual([]);
-    expect(interrupt).toHaveBeenCalledTimes(1);
-    expect(queryReturn).not.toHaveBeenCalled();
-    expect(end).not.toHaveBeenCalled();
-    expect(internal.query).not.toBeNull();
-    expect(internal.input).not.toBeNull();
-    expect(internal.queryRestartNeeded).toBe(false);
-  } finally {
-    await session.close();
   }
 });
 
@@ -1551,9 +1488,140 @@ test("session state never opens or closes a foreground turn", async () => {
   await session.close();
 });
 
-interface InterruptInternals extends SessionStateInternals {
-  pendingInterruptAbort: boolean;
-}
+test("an interrupt before Claude starts the message withdraws it instead of interrupting", async () => {
+  const claude = new FakeClaude();
+  sdkQueryFactory.mockImplementation(claude.queryFactory);
+  const session = await createSession();
+  const events: AgentStreamEvent[] = [];
+  session.subscribe((event) => events.push(event));
+
+  await session.startTurn("hello");
+  await claude.received("hello");
+  claude.cancelAsyncMessage.mockResolvedValue(true);
+  // Claude has not acknowledged the message yet: no init, no command_lifecycle "started".
+  await session.interrupt();
+
+  expect(claude.cancelAsyncMessage).toHaveBeenCalledTimes(1);
+  expect(claude.cancelAsyncMessage).toHaveBeenCalledWith(claude.uuidOf("hello"));
+  expect(claude.interrupt).not.toHaveBeenCalled();
+  expect(events.filter((event) => event.type === "turn_canceled")).toHaveLength(1);
+
+  await session.close();
+});
+
+test("an interrupt after Claude took the message but before it started stops it", async () => {
+  const claude = new FakeClaude();
+  // Claude has dequeued the message for its next turn, so withdrawing it is a no-op.
+  claude.cancelAsyncMessage.mockResolvedValue(false);
+  sdkQueryFactory.mockImplementation(claude.queryFactory);
+  const session = await createSession();
+  const events: AgentStreamEvent[] = [];
+  session.subscribe((event) => events.push(event));
+
+  await session.startTurn("hello");
+  await claude.received("hello");
+  // No command_lifecycle "started" or init has reached Amble yet.
+  const stopping = session.interrupt();
+
+  await vi.waitFor(() => expect(claude.interrupt).toHaveBeenCalledTimes(1));
+  expect(claude.cancelAsyncMessage).toHaveBeenCalledWith(claude.uuidOf("hello"));
+
+  // A replacement starts before the stopped prompt reports its result, which names no reason.
+  const { turnId } = await session.startTurn("replacement");
+  await claude.received("replacement");
+  claude.emit(createAbortedResult({ errors: [] }));
+  await stopping;
+  claude.emit(claude.lifecycle("replacement", "started"), claudeTurnInit(), successResult());
+  await claude.drained();
+  expect(events.filter((event) => event.type === "turn_failed")).toEqual([]);
+  expect(events).toContainEqual(expect.objectContaining({ type: "turn_completed", turnId }));
+
+  await session.close();
+});
+
+test("a prompt sent while a stopped prompt is being withdrawn is not withdrawn too", async () => {
+  const claude = new FakeClaude();
+  let settleWithdrawal: (cancelled: boolean) => void = () => {};
+  claude.cancelAsyncMessage.mockImplementationOnce(
+    () => new Promise<boolean>((resolve) => (settleWithdrawal = resolve)),
+  );
+  sdkQueryFactory.mockImplementation(claude.queryFactory);
+  const session = await createSession();
+
+  await session.startTurn("first");
+  await claude.received("first");
+  const stopping = session.interrupt();
+  await vi.waitFor(() => expect(claude.cancelAsyncMessage).toHaveBeenCalledTimes(1));
+
+  await session.startTurn("second");
+  settleWithdrawal(false);
+
+  await vi.waitFor(() => expect(claude.interrupt).toHaveBeenCalledTimes(1));
+  claude.emit(claude.lifecycle("first", "cancelled"));
+  await stopping;
+  expect(claude.cancelAsyncMessage).toHaveBeenCalledTimes(1);
+  expect(claude.cancelAsyncMessage).toHaveBeenCalledWith(claude.uuidOf("first"));
+
+  await session.close();
+});
+
+test("an interrupt while only background subagents run never reaches Claude", async () => {
+  const claude = new FakeClaude();
+  sdkQueryFactory.mockImplementation(claude.queryFactory);
+  const session = await createSession();
+
+  await session.startTurn("delegate to a helper");
+  await claude.received("delegate to a helper");
+  claude.emit(
+    claude.lifecycle("delegate to a helper", "started"),
+    claudeTurnInit(),
+    helperTaskStarted,
+    successResult(),
+    // The main session is done; its helper keeps working.
+    sessionState("running"),
+    helperTaskProgress,
+  );
+  await claude.drained();
+
+  // Without perTaskStopAffordance, an interrupt here kills every running helper.
+  await session.interrupt();
+
+  expect(claude.interrupt).not.toHaveBeenCalled();
+  expect(claude.cancelAsyncMessage).not.toHaveBeenCalled();
+
+  await session.close();
+});
+
+test("an interrupt during a main turn interrupts Claude once and drops the aborted result", async () => {
+  const claude = new FakeClaude();
+  sdkQueryFactory.mockImplementation(claude.queryFactory);
+  const session = await createSession();
+  const events: AgentStreamEvent[] = [];
+  session.subscribe((event) => events.push(event));
+
+  await session.startTurn("long task");
+  await claude.received("long task");
+  claude.emit(claude.lifecycle("long task", "started"), claudeTurnInit());
+  await claude.drained();
+
+  const stopping = session.interrupt();
+  await vi.waitFor(() => expect(claude.interrupt).toHaveBeenCalledTimes(1));
+  // Claude already started the message, so there is nothing to withdraw.
+  expect(claude.cancelAsyncMessage).not.toHaveBeenCalled();
+
+  // A replacement starts before the stopped turn reports its result, which names no reason.
+  const { turnId } = await session.startTurn("replacement");
+  await claude.received("replacement");
+  claude.emit(createAbortedResult({ errors: [] }));
+  await stopping;
+  claude.emit(claude.lifecycle("replacement", "started"), claudeTurnInit(), successResult());
+  await claude.drained();
+  expect(events.filter((event) => event.type === "turn_failed")).toEqual([]);
+  expect(events).toContainEqual(expect.objectContaining({ type: "turn_completed", turnId }));
+  expect(claude.interrupt).toHaveBeenCalledTimes(1);
+
+  await session.close();
+});
 
 type InterruptibleQueryMock = QueryMock & { cancelAsyncMessage: ReturnType<typeof vi.fn> };
 
@@ -1579,132 +1647,6 @@ function abortedResult() {
   };
 }
 
-test("an interrupt before Claude starts the message withdraws it instead of interrupting", async () => {
-  const queryMock = createInterruptibleQueryMock();
-  sdkQueryFactory.mockImplementation(() => queryMock);
-  const session = await createSession();
-  const internal: InterruptInternals = asInternals(session);
-  const events: AgentStreamEvent[] = [];
-  session.subscribe((event) => events.push(event));
-
-  await session.startTurn("hello");
-  // Claude has not acknowledged the message yet: no init, no command_lifecycle "started".
-  await session.interrupt();
-
-  await vi.waitFor(() => expect(queryMock.cancelAsyncMessage).toHaveBeenCalledTimes(1));
-  expect(queryMock.cancelAsyncMessage).toHaveBeenCalledWith(await readFirstPromptUuid());
-  expect(queryMock.interrupt).not.toHaveBeenCalled();
-  // No result follows an interrupt that never happened, so no flag may wait for one.
-  expect(internal.pendingInterruptAbort).toBe(false);
-  expect(events.filter((event) => event.type === "turn_canceled")).toHaveLength(1);
-
-  await session.close();
-});
-
-test("an interrupt after Claude took the message but before it started stops it", async () => {
-  const queryMock = createInterruptibleQueryMock();
-  // Claude has dequeued the message for its next turn, so withdrawing it is a no-op.
-  queryMock.cancelAsyncMessage.mockImplementation(async () => false);
-  sdkQueryFactory.mockImplementation(() => queryMock);
-  const session = await createSession();
-  const internal: InterruptInternals = asInternals(session);
-
-  await session.startTurn("hello");
-  // No command_lifecycle "started" or init has reached Amble yet.
-  await session.interrupt();
-
-  await vi.waitFor(() => expect(queryMock.interrupt).toHaveBeenCalledTimes(1));
-  expect(queryMock.cancelAsyncMessage).toHaveBeenCalledWith(await readFirstPromptUuid());
-  expect(internal.pendingInterruptAbort).toBe(true);
-
-  await session.close();
-});
-
-test("a prompt waits for stopped-prompt withdrawal before it can be admitted", async () => {
-  const queryMock = createInterruptibleQueryMock();
-  let settleWithdrawal: (cancelled: boolean) => void = () => {};
-  queryMock.cancelAsyncMessage.mockImplementationOnce(
-    () => new Promise<boolean>((resolve) => (settleWithdrawal = resolve)),
-  );
-  sdkQueryFactory.mockImplementation(() => queryMock);
-  const session = await createSession();
-
-  await session.startTurn("first");
-  const firstUuid = await readFirstPromptUuid();
-  const cancellation = session.interrupt();
-  await vi.waitFor(() => expect(queryMock.cancelAsyncMessage).toHaveBeenCalledTimes(1));
-
-  await expect(session.startTurn("second")).rejects.toThrow();
-  settleWithdrawal(false);
-  await cancellation;
-  await session.startTurn("second");
-  expect(queryMock.interrupt).toHaveBeenCalledTimes(1);
-  expect(queryMock.cancelAsyncMessage).toHaveBeenCalledTimes(1);
-  expect(queryMock.cancelAsyncMessage).toHaveBeenCalledWith(firstUuid);
-
-  await session.close();
-});
-
-test("an interrupt while only background subagents run never reaches Claude", async () => {
-  const queryMock = createInterruptibleQueryMock();
-  sdkQueryFactory.mockImplementation(() => queryMock);
-  const session = await createSession();
-  const internal: InterruptInternals = asInternals(session);
-
-  await session.startTurn("delegate to a helper");
-  const promptUuid = await readFirstPromptUuid();
-  await internal.routeSdkMessageFromPump(commandLifecycle(promptUuid ?? "", "started"), queryMock);
-  await internal.routeSdkMessageFromPump(claudeTurnInit(), queryMock);
-  await internal.routeSdkMessageFromPump(helperTaskStarted, queryMock);
-  await internal.routeSdkMessageFromPump(successResult(), queryMock);
-  // The main session is done; its helper keeps working.
-  await internal.routeSdkMessageFromPump(sessionState("running"), queryMock);
-  await internal.routeSdkMessageFromPump(helperTaskProgress, queryMock);
-
-  // Without perTaskStopAffordance, an interrupt here kills every running helper.
-  await session.interrupt();
-
-  expect(queryMock.interrupt).not.toHaveBeenCalled();
-  expect(queryMock.cancelAsyncMessage).not.toHaveBeenCalled();
-  expect(internal.pendingInterruptAbort).toBe(false);
-
-  await session.close();
-});
-
-test("an interrupt during a main turn interrupts Claude once and drops the aborted result", async () => {
-  const queryMock = createInterruptibleQueryMock();
-  sdkQueryFactory.mockImplementation(() => queryMock);
-  const session = await createSession();
-  const internal: InterruptInternals = asInternals(session);
-  const events: AgentStreamEvent[] = [];
-  session.subscribe((event) => events.push(event));
-
-  await session.startTurn("long task");
-  const promptUuid = await readFirstPromptUuid();
-  await internal.routeSdkMessageFromPump(commandLifecycle(promptUuid ?? "", "started"), queryMock);
-  await internal.routeSdkMessageFromPump(claudeTurnInit(), queryMock);
-
-  await session.interrupt();
-  await vi.waitFor(() => expect(queryMock.interrupt).toHaveBeenCalledTimes(1));
-  // Claude already started the message, so there is nothing to withdraw.
-  expect(queryMock.cancelAsyncMessage).not.toHaveBeenCalled();
-  expect(internal.pendingInterruptAbort).toBe(true);
-
-  // A replacement starts before the aborted turn reports its result.
-  const { turnId } = await session.startTurn("replacement");
-  await internal.routeSdkMessageFromPump(abortedResult(), queryMock);
-  expect(internal.activeForegroundTurnId).toBe(turnId);
-  expect(internal.pendingInterruptAbort).toBe(false);
-  expect(events.filter((event) => event.type === "turn_failed")).toHaveLength(0);
-
-  await internal.routeSdkMessageFromPump(claudeTurnInit(), queryMock);
-  await internal.routeSdkMessageFromPump(successResult(), queryMock);
-  expect(internal.activeForegroundTurnId).toBeNull();
-  expect(queryMock.interrupt).toHaveBeenCalledTimes(1);
-
-  await session.close();
-});
-
 function createNativeInterruptGate() {
   let resolve!: () => void;
   let reject!: (error: Error) => void;
@@ -1715,209 +1657,43 @@ function createNativeInterruptGate() {
   return { promise, resolve, reject };
 }
 
-test.each([
-  "pending",
-  "rejected",
-  "naturally-completed",
-  "native-aborted",
-  "acknowledged",
-] as const)(
-  "F017 started native turn preserves interruption ownership: %s",
+test.each(["unanswered", "failed"] as const)(
+  "a Stop Claude has not confirmed ends the turn at once and admits the next prompt: %s",
   async (nativeOutcome) => {
     const queryMock = createInterruptibleQueryMock();
-    const enteredInterrupt = createNativeInterruptGate();
-    const nativeInterrupt = createNativeInterruptGate();
-    queryMock.interrupt.mockImplementationOnce(() => {
-      enteredInterrupt.resolve();
-      return nativeInterrupt.promise;
-    });
+    const native = createNativeInterruptGate();
+    queryMock.interrupt.mockImplementationOnce(() => native.promise);
     sdkQueryFactory.mockImplementation(() => queryMock);
     const session = await createSession();
     const internal: InterruptInternals = asInternals(session);
     const events: AgentStreamEvent[] = [];
-    const unsubscribe = session.subscribe((event) => events.push(event));
-    let cancellationState: "pending" | "resolved" | "rejected" = "pending";
-    let cancellation: Promise<void> | undefined;
-
+    session.subscribe((event) => events.push(event));
     try {
       const original = await session.startTurn("native turn A");
-      // Dequeue the actual submitted UUID and report native admission. This is not a queued
-      // prompt that cancelAsyncMessage could safely withdraw before Claude starts it.
       const uuid = await readFirstPromptUuid();
-      expect(uuid).toBeTruthy();
       await internal.routeSdkMessageFromPump(commandLifecycle(uuid!, "started"), queryMock);
       await internal.routeSdkMessageFromPump(claudeTurnInit(), queryMock);
-      expect(internal.activeForegroundTurnId).toBe(original.turnId);
 
-      cancellation = session.interrupt().then(
-        () => {
-          cancellationState = "resolved";
-          return undefined;
-        },
-        () => {
-          cancellationState = "rejected";
-          return undefined;
-        },
-      );
-      await enteredInterrupt.promise;
-      expect(queryMock.cancelAsyncMessage).not.toHaveBeenCalled();
+      const stop = session.interrupt();
+      const rejected = expect(stop).rejects.toThrow();
+      expect(internal.activeForegroundTurnId).toBeNull();
+      expect(
+        events.filter(
+          (event) => event.type === "turn_canceled" && event.turnId === original.turnId,
+        ),
+      ).toHaveLength(1);
+      if (nativeOutcome === "failed") native.reject(new Error("native interrupt failed"));
 
-      if (nativeOutcome === "naturally-completed") {
-        // A native terminal is independent settlement proof even if the interrupt later fails.
-        await internal.routeSdkMessageFromPump(successResult(), queryMock);
-      }
-      if (nativeOutcome === "native-aborted") {
-        await internal.routeSdkMessageFromPump(
-          { ...abortedResult(), errors: ["Request was aborted."] },
-          queryMock,
-        );
-      }
-      if (nativeOutcome === "acknowledged") {
-        nativeInterrupt.resolve();
-        await cancellation;
-      } else if (nativeOutcome !== "pending") {
-        nativeInterrupt.reject(new Error("native interrupt rejected without stopping turn A"));
-        await cancellation;
-      }
-
-      const originalOwnerBeforeReplacement = internal.activeForegroundTurnId;
-      const originalTerminals = events
-        .filter(
-          (event) =>
-            (event.type === "turn_canceled" ||
-              event.type === "turn_completed" ||
-              event.type === "turn_failed") &&
-            event.turnId === original.turnId,
-        )
-        .map((event) => event.type);
-      const replacement = await session.startTurn("replacement B").then(
-        () => "admitted" as const,
-        () => "refused" as const,
-      );
-
-      if (
-        nativeOutcome === "naturally-completed" ||
-        nativeOutcome === "native-aborted" ||
-        nativeOutcome === "acknowledged"
-      ) {
-        expect(cancellationState).toBe("resolved");
-        expect(replacement).toBe("admitted");
-        expect(originalTerminals).toHaveLength(1);
-        expect(queryMock.close).not.toHaveBeenCalled();
-        expect(queryMock.return).not.toHaveBeenCalled();
-      } else {
-        // Capture all observations before asserting, so a failure shows false settlement and
-        // replacement admission rather than stopping at the first cleared internal field.
-        expect({
-          cancellationState,
-          originalOwnerBeforeReplacement,
-          originalTerminals,
-          replacement,
-        }).toEqual({
-          cancellationState: nativeOutcome === "pending" ? "pending" : "rejected",
-          originalOwnerBeforeReplacement: original.turnId,
-          originalTerminals: [],
-          replacement: "refused",
-        });
-      }
+      await expect(session.startTurn("replacement B")).resolves.toHaveProperty("turnId");
+      await rejected;
+      expect(queryMock.close).not.toHaveBeenCalled();
+      expect(queryMock.return).not.toHaveBeenCalled();
     } finally {
-      // Release our own fake boundary even after an assertion failure; close uses the default
-      // resolved mock, so neither cleanup nor a later test inherits a held interrupt.
-      nativeInterrupt.resolve();
-      await nativeInterrupt.promise.catch(() => undefined);
-      await cancellation;
-      unsubscribe();
+      native.resolve();
       await session.close();
     }
   },
 );
-
-test("F017 failed native interrupt retains its cancellation owner for an acknowledged retry", async () => {
-  const queryMock = createInterruptibleQueryMock();
-  queryMock.interrupt.mockRejectedValueOnce(new Error("native interruption failed"));
-  sdkQueryFactory.mockImplementation(() => queryMock);
-  const session = await createSession();
-  const internal: InterruptInternals = asInternals(session);
-  try {
-    const original = await session.startTurn("already running A");
-    const uuid = await readFirstPromptUuid();
-    await internal.routeSdkMessageFromPump(commandLifecycle(uuid!, "started"), queryMock);
-    await internal.routeSdkMessageFromPump(claudeTurnInit(), queryMock);
-    await expect(session.interrupt()).rejects.toThrow("AGENT_INTERRUPTION_UNCERTAIN");
-    expect(internal.activeForegroundTurnId).toBe(original.turnId);
-    await expect(session.startTurn("B before retry")).rejects.toThrow();
-    await session.interrupt();
-    expect(queryMock.interrupt).toHaveBeenCalledTimes(2);
-    expect(internal.activeForegroundTurnId).toBeNull();
-    await expect(session.startTurn("B after retry")).resolves.toHaveProperty("turnId");
-  } finally {
-    await session.close();
-  }
-});
-
-test("F017 missing native query rejects interruption without releasing the admitted turn", async () => {
-  const queryMock = createInterruptibleQueryMock();
-  sdkQueryFactory.mockImplementation(() => queryMock);
-  const session = await createSession();
-  const internal: InterruptInternals & { query: unknown } = asInternals(session);
-  let query: unknown;
-  try {
-    const original = await session.startTurn("already running A");
-    const uuid = await readFirstPromptUuid();
-    await internal.routeSdkMessageFromPump(commandLifecycle(uuid!, "started"), queryMock);
-    await internal.routeSdkMessageFromPump(claudeTurnInit(), queryMock);
-    query = internal.query;
-    internal.query = null;
-    await expect(session.interrupt()).rejects.toThrow("AGENT_INTERRUPTION_UNCERTAIN");
-    expect(internal.activeForegroundTurnId).toBe(original.turnId);
-    await expect(session.startTurn("B")).rejects.toThrow();
-    expect(queryMock.interrupt).not.toHaveBeenCalled();
-  } finally {
-    internal.query = query;
-    await session.close();
-  }
-});
-
-test("F017 native completion keeps B fenced until the in-flight interrupt settles", async () => {
-  const queryMock = createInterruptibleQueryMock();
-  const entered = createNativeInterruptGate();
-  const native = createNativeInterruptGate();
-  queryMock.interrupt.mockImplementationOnce(() => {
-    entered.resolve();
-    return native.promise;
-  });
-  sdkQueryFactory.mockImplementation(() => queryMock);
-  const session = await createSession();
-  const internal: InterruptInternals = asInternals(session);
-  const cancellations: Promise<void>[] = [];
-  try {
-    await session.startTurn("native A");
-    const uuid = await readFirstPromptUuid();
-    await internal.routeSdkMessageFromPump(commandLifecycle(uuid!, "started"), queryMock);
-    await internal.routeSdkMessageFromPump(claudeTurnInit(), queryMock);
-    cancellations.push(session.interrupt(), session.interrupt());
-    await entered.promise;
-    expect(queryMock.interrupt).toHaveBeenCalledTimes(1);
-    await internal.routeSdkMessageFromPump(successResult(), queryMock);
-    expect(internal.activeForegroundTurnId).toBeNull();
-    await expect(session.startTurn("B before control acknowledgement")).rejects.toThrow(
-      "AGENT_INTERRUPTION_UNCERTAIN",
-    );
-    await expect(session.revertConversation!({ messageId: uuid! })).rejects.toThrow(
-      "AGENT_INTERRUPTION_UNCERTAIN",
-    );
-    native.resolve();
-    await Promise.all(cancellations);
-    await expect(session.startTurn("B after acknowledgement")).resolves.toHaveProperty("turnId");
-    expect(sdkQueryFactory).toHaveBeenCalledTimes(1);
-    expect(queryMock.return).not.toHaveBeenCalled();
-    expect(queryMock.close).not.toHaveBeenCalled();
-  } finally {
-    native.resolve();
-    await Promise.all(cancellations);
-    await session.close();
-  }
-});
 
 test("a new turn clears an interrupt flag no result will consume", async () => {
   const session = await createSession();
@@ -1926,11 +1702,10 @@ test("a new turn clears an interrupt flag no result will consume", async () => {
   const events: AgentStreamEvent[] = [];
   session.subscribe((event) => events.push(event));
 
-  // An interrupt that landed just after its turn had ended: Claude emits no result for it.
-  internal.pendingInterruptAbort = true;
+  // An interrupt that lands after its turn has ended: Claude emits no result for it.
+  await session.interrupt();
 
   await internal.routeSdkMessageFromPump(claudeTurnInit(), queryMock);
-  expect(internal.pendingInterruptAbort).toBe(false);
   expect(internal.autonomousTurn?.id).toEqual(
     expect.stringMatching(/^autonomous-turn-[0-9a-f-]{36}-1$/),
   );
@@ -1954,6 +1729,7 @@ test("tracks run lifecycle transitions for success, error, and interrupt", async
     const readPromptUuid = createPromptUuidReader(prompt);
     let step = 0;
     let interruptRequested = false;
+    let stopReported = false;
 
     const mock = createBaseQueryMock(
       vi.fn(async () => {
@@ -1994,6 +1770,10 @@ test("tracks run lifecycle transitions for success, error, and interrupt", async
           };
         }
         if (streamCase === "interrupt") {
+          if (interruptRequested && !stopReported) {
+            stopReported = true;
+            return { done: false, value: abortedResult() };
+          }
           if (!interruptRequested) {
             await new Promise<void>((resolve) => setTimeout(resolve, 50));
             return {

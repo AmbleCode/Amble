@@ -13,7 +13,7 @@ import zipfile
 import delivery
 
 CATALOG = "app/packages/app/src/features/plugin-inventory/extensions/built-catalog.json"
-REPOSITORY = "AmbleCode/amble-releases"
+REPOSITORY = "AmbleCode/amble-plugins"
 CHECKS = {"sourceChecks", "installedHost", "viewingClient", "independentReview", "externalRequirements"}
 
 

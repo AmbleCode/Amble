@@ -17,6 +17,7 @@ import Languages from "lucide-react-native/icons/languages";
 import Trash2 from "lucide-react-native/icons/trash";
 import type { LocalSpeechModel, SpeechSettingsPatch } from "@getpaseo/protocol/speech/rpc-schemas";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
+import { setByHint } from "./set-by-hint";
 import {
   SettingsCard,
   SettingsInfoTip,
@@ -197,8 +198,8 @@ interface PreviewProps {
   visible: boolean;
 }
 
-function setByHint(t: TFunction, source: SpeechProviderFieldSource): string | undefined {
-  return source.envVar ? t("settings.voice.setBy", { name: source.envVar }) : undefined;
+function sourceHint(t: TFunction, source: SpeechProviderFieldSource): string | undefined {
+  return source.envVar ? setByHint(t, source.envVar) : undefined;
 }
 
 function ProviderRow({ state, model }: FormProps) {
@@ -217,7 +218,7 @@ function ProviderRow({ state, model }: FormProps) {
     [source.readOnly, state.kind, t],
   );
   return (
-    <SettingsRow label={t("settings.voice.provider")} hint={setByHint(t, source)}>
+    <SettingsRow label={t("settings.voice.provider")} hint={sourceHint(t, source)}>
       <SegmentedControl<SpeechProvider>
         options={options}
         value={state.provider}
@@ -233,7 +234,7 @@ function LanguageField({ state, model }: FormProps) {
   return (
     <SettingsInput
       label={t("settings.voice.language")}
-      hint={setByHint(t, state.fields.language)}
+      hint={sourceHint(t, state.fields.language)}
       initialValue={state.language}
       onChangeText={model.setLanguage}
       placeholder={t("settings.voice.languagePlaceholder")}
@@ -281,7 +282,11 @@ function OpenAiFields({ state, model, site, serverId, visible }: FormProps & Pre
     site.provider !== "openai" ||
     state.apiKey.trim().length > 0 ||
     state.baseUrl.trim() !== (site.baseUrl ?? "") ||
-    state.openAiModel !== resolveOpenAiModel(state.kind, site.model);
+    state.openAiModel !==
+      resolveOpenAiModel(state.kind, site.model, {
+        baseUrl: site.baseUrl,
+        setByEnv: state.fields.baseUrl.envVar !== null,
+      });
   const previewSelection = useMemo<VoicePreviewSelection>(
     () => ({ engine: "openai", voice: state.voice, needsSave }),
     [needsSave, state.voice],
@@ -292,7 +297,7 @@ function OpenAiFields({ state, model, site, serverId, visible }: FormProps & Pre
       <SettingsInput
         label={t("settings.voice.openai.apiKey")}
         labelAccessory={apiKeyInfo}
-        hint={setByHint(t, state.fields.apiKey)}
+        hint={sourceHint(t, state.fields.apiKey)}
         initialValue={state.apiKey}
         onChangeText={model.setApiKey}
         secureTextEntry
@@ -305,14 +310,14 @@ function OpenAiFields({ state, model, site, serverId, visible }: FormProps & Pre
       <SettingsInput
         label={t("settings.voice.openai.baseUrl")}
         labelAccessory={baseUrlInfo}
-        hint={setByHint(t, state.fields.baseUrl) ?? serverUrlNote(t, state)}
+        hint={sourceHint(t, state.fields.baseUrl) ?? serverUrlNote(t, state)}
         initialValue={state.baseUrl}
         onChangeText={model.setBaseUrl}
         placeholder={state.kind === "tts" ? "https://your-server/v1" : "https://api.openai.com/v1"}
       />
       <SettingsSelect
         label={t("settings.voice.model")}
-        hint={setByHint(t, state.fields.model)}
+        hint={sourceHint(t, state.fields.model)}
         value={state.openAiModel}
         options={modelOptions}
         onValueChange={model.setOpenAiModel}
@@ -323,7 +328,7 @@ function OpenAiFields({ state, model, site, serverId, visible }: FormProps & Pre
       ) : (
         <SettingsSelect
           label={t("settings.voice.voice")}
-          hint={setByHint(t, state.fields.voice)}
+          hint={sourceHint(t, state.fields.voice)}
           value={state.voice}
           options={voiceOptions}
           onValueChange={model.setVoice}
@@ -371,8 +376,8 @@ function LocalVoiceCard({
         savedSpeed={state.savedSpeed}
         onSpeakerChange={model.setSpeakerId}
         onSpeedChange={model.setSpeed}
-        speakerHint={setByHint(t, state.fields.speakerId)}
-        speedHint={setByHint(t, state.fields.speed)}
+        speakerHint={sourceHint(t, state.fields.speakerId)}
+        speedHint={sourceHint(t, state.fields.speed)}
         speakerDisabled={state.fields.speakerId.readOnly}
         speedDisabled={state.fields.speed.readOnly}
       />
@@ -440,7 +445,7 @@ function LocalModelList({
           model={entry}
           selected={entry.id === selectedId}
           selectionLocked={source.readOnly}
-          hint={entry.id === selectedId ? setByHint(t, source) : undefined}
+          hint={entry.id === selectedId ? sourceHint(t, source) : undefined}
           onSelect={model.setLocalModel}
           onDownload={download}
           onDelete={remove}

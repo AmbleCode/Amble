@@ -52,6 +52,44 @@ function parseServerCapabilities(
   return value as ServerInfoStatusPayload["capabilities"];
 }
 
+// The outbound schemas with no payload field: the host's requests to a client that runs an engine
+// or browser for it. lean.test.ts holds this list to the protocol schema.
+const PAYLOADLESS_SESSION_TYPES: ReadonlySet<string> = new Set([
+  "preview.native.engine.bind.request",
+  "preview.native.engine.close",
+  "preview.native.engine.frame.request",
+  "preview.native.engine.unit.request",
+  "preview.render.engine.auth.abort",
+  "preview.render.engine.auth.complete.request",
+  "preview.render.engine.auth.status.request",
+  "preview.render.engine.close",
+  "preview.render.engine.frame.request",
+  "preview.render.engine.ide.request",
+  "preview.render.engine.input.request",
+  "preview.render.engine.open.request",
+  "preview.render.engine.video.request",
+  "stream.engine.open.request",
+  "stream.engine.bitrate.request",
+  "stream.engine.input.request",
+  "stream.engine.input.lease",
+  "stream.engine.launch.request",
+  "stream.engine.resize.request",
+  "stream.engine.clipboard.request",
+  "stream.engine.snapshot.request",
+  "stream.engine.agent-input.request",
+  "stream.engine.virtual.create.request",
+  "stream.engine.virtual.remove.request",
+  "preview.rtc.engine.open.request",
+  "browser.automation.execute.request",
+]);
+
+// Defaults seed prefault payloads (e.g. pull_request_timeline_response), so after
+// normalization every other session type must carry a record payload. Anything else would crash
+// dispatch code that reads payload fields unguarded.
+function hasRecordPayloadForSessionType(message: Record<string, unknown>): boolean {
+  return PAYLOADLESS_SESSION_TYPES.has(message.type as string) || isRecord(message.payload);
+}
+
 function validateOutbound(input: unknown): OutboundValidationResult {
   if (!isRecord(input) || typeof input.type !== "string") {
     return { success: false, error: { message: "Invalid WebSocket message envelope" } };
@@ -86,6 +124,9 @@ function validateOutbound(input: unknown): OutboundValidationResult {
       return { success: false, error: { message: "Invalid session outbound message" } };
     }
     const normalizedMessage = applySessionOutboundDefaults(input.message);
+    if (!hasRecordPayloadForSessionType(normalizedMessage)) {
+      return { success: false, error: { message: "Invalid session outbound message payload" } };
+    }
     const data =
       normalizedMessage === input.message ? input : { ...input, message: normalizedMessage };
     return { success: true, data: data as unknown as WSOutboundMessage, skipped: [] };

@@ -544,6 +544,30 @@ describe("the routines place", () => {
     await expect.poll(() => uncertainSchedules.has("host:r1")).toBe(false);
   });
 
+  it("says in Run history whether a run's notification went out, and why not", async () => {
+    await openRoutines();
+    schedules = [
+      schedule("r1", {
+        runs: [
+          {
+            id: "run-old",
+            scheduledFor: "x",
+            startedAt: "2026-12-03T09:00:00.000Z",
+            endedAt: "2026-12-03T09:01:00.000Z",
+            status: "succeeded",
+            agentId: WRITER_AGENT,
+            output: null,
+            error: null,
+            pushOutcome: { outcome: "muted", reason: "nothing_to_report" },
+          },
+        ],
+      }),
+    ];
+    await page.getByText("Weekly r1").click();
+    await expect.element(page.getByText("Not notified · Nothing to report")).toBeVisible();
+    expect(writes()).toEqual([]);
+  });
+
   it("lists a responsibility but changes nothing for it from here", async () => {
     await openRoutines();
     await page.getByText("Watch the launch").click();

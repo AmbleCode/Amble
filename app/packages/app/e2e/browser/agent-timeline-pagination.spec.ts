@@ -6,6 +6,7 @@ import {
   reloadSpokenTimeline,
   expectSpokenTimelinePrompt,
   sendSpokenTimelinePrompt,
+  expectLivePromptWaits,
   expectStableHistoryStartGutter,
   expectTimelineAtHistoryStart,
   expectTimelinePromptCentered,
@@ -239,8 +240,9 @@ test.describe("Agent timeline pagination", () => {
   });
 
   test("keeps complete loaded history reachable after reload", async ({ page }) => {
-    test.setTimeout(120_000);
-    const agent = await seedLongMockAgentTimeline({ turns: 80 });
+    test.setTimeout(180_000);
+    // Two rows a turn: more than the replica cache stores for one chat.
+    const agent = await seedLongMockAgentTimeline({ turns: 105 });
     try {
       await openAgentTimeline(page, agent);
       await scrollTimelineUntilOlderHistoryIsReachable(page, agent.oldestPrompt);
@@ -258,8 +260,9 @@ test.describe("Agent timeline pagination", () => {
   });
 
   test("preserves a live row received before replica hydration", async ({ page }) => {
-    test.setTimeout(120_000);
-    const agent = await seedLongMockAgentTimeline({ turns: 80 });
+    test.setTimeout(180_000);
+    // Two rows a turn: more than the replica cache stores for one chat.
+    const agent = await seedLongMockAgentTimeline({ turns: 105 });
     try {
       await openAgentTimeline(page, agent);
       await scrollTimelineUntilOlderHistoryIsReachable(page, agent.oldestPrompt);
@@ -268,12 +271,10 @@ test.describe("Agent timeline pagination", () => {
       await reloadAgentTimelineFromPersistedReplica(page, agent);
       await hydration.waitForDelayedResponse();
       const livePrompt = await sendLiveTurnBeforeHydration(agent);
-      await expectTimelinePromptVisible(page, livePrompt);
+      await expectLivePromptWaits(page, hydration, livePrompt);
 
       hydration.release();
-      await hydration.waitForDelayedCatchUp();
       await expectTimelinePromptVisible(page, livePrompt);
-      hydration.releaseCatchUp();
       await scrollTimelineUntilOlderHistoryIsReachable(page, agent.oldestPrompt);
       await expectTimelinePromptVisible(page, agent.oldestPrompt);
       await scrollTimelineToNewestLoadedEdge(page);

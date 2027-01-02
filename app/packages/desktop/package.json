@@ -1,6 +1,6 @@
 {
   "name": "@getpaseo/desktop",
-  "version": "0.2.9",
+  "version": "0.2.10",
   "private": true,
   "description": "Amble desktop app",
   "homepage": "https://www.amblecode.com",
@@ -49,7 +49,7 @@
     "electron-updater": "6.8.11",
     "node-screenshots": "0.2.8",
     "selection-hook": "2.1.2",
-    "tar": "8.1.12",
+    "tar": "8.2.2",
     "ws": "8.23.4",
     "yauzl": "3.4.0",
     "zod": "4.6.7"
@@ -72,5 +72,5 @@
   "optionalDependencies": {
     "dmg-license": "1.0.11"
   },
-  "desktopName": "Lyre Foundation.desktop"
+  "desktopName": "amble-desktop.desktop"
 }

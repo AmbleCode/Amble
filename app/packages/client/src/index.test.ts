@@ -2,7 +2,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
-import { createPaseoApi, createPaseoClient } from "./index.js";
+import { createPaseoApi, createPaseoClient, DictationStreamError } from "./index.js";
 import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
 import { DaemonClient } from "./daemon-client.js";
 import type { PaseoAgent, PaseoClient, PaseoClientConfig, PaseoWorkspace } from "./index.js";
@@ -2596,4 +2596,27 @@ test("agent queue asks for a host update when the daemon lacks agentMessageQueue
   await expect(handle.queue.promote("msg-1", "steer")).rejects.toThrow("Update the host");
   expect(() => handle.queue.subscribe(() => {})).toThrow("Update the host");
   await client.close();
+});
+
+test("re-exports DictationStreamError with structured retry metadata", () => {
+  const missingModelIds = ["sherpa-en"];
+  const error = new DictationStreamError("Model missing", {
+    retryable: false,
+    reasonCode: "model_missing",
+    missingModelIds,
+  });
+  missingModelIds.push("mutated");
+
+  expect(error).toBeInstanceOf(Error);
+  expect(error).toBeInstanceOf(DictationStreamError);
+  expect(error.name).toBe("DictationStreamError");
+  expect(error.message).toBe("Model missing");
+  expect(error.retryable).toBe(false);
+  expect(error.reasonCode).toBe("model_missing");
+  expect(error.missingModelIds).toEqual(["sherpa-en"]);
+
+  const minimal = new DictationStreamError("Temporary outage", { retryable: true });
+  expect(minimal.retryable).toBe(true);
+  expect(minimal.reasonCode).toBeUndefined();
+  expect(minimal.missingModelIds).toBeUndefined();
 });

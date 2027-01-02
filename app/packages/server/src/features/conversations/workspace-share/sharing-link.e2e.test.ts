@@ -477,7 +477,7 @@ describe("who can share, and what cannot be shared", () => {
     const key = (await host.link(parent.id)).relay!.daemonPublicKeyB64;
 
     const child = await host.chat("Child");
-    await host.owner.updateAgent(child.id, { labels: { "paseo.parent-agent-id": parent.id } });
+    await host.owner.updateAgent(child.id, { labels: { "amble.parent-agent-id": parent.id } });
 
     const writer = await host.device(["daemon.read", "workspace.read", "workspace.write"], key);
     const theirs = await writer.client.createAgent({

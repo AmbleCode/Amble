@@ -53,7 +53,8 @@ named pipe, `elevated-input.integration.test.ts`; not against the native service
   on REFUSED, a lowered level or an ended session, and never asks for a higher
   level. `createDesktopInputRoute` accepts an optional `elevated` hook and
   `RemotePeer` has optional `sendElevated` / `setElevatedHandler` (the browser
-  peer implements them; the phone WebView page does not).
+  peer implements them). The phone viewer uses this service for the lock screen
+  only, not for protected windows.
 
 - Desktop viewer signing path: `viewer-ipc.ts` (preload `elevatedViewer`) lets
   the Amble window use the `safeStorage` device key without the private key
@@ -65,8 +66,8 @@ named pipe, `elevated-input.integration.test.ts`; not against the native service
   (`remote-app/desktop-elevated-key-store.ts`) checks every answer's exact size.
 - `whole-desktop/viewer.web.tsx` builds the controller through
   `elevated-viewer.ts` only when the desktop key bridge exists, the session has
-  the direct channel, and the peer carries elevated messages. Browsers and the
-  phone viewer never get it (no bridge; browsers are not eligible). It is dormant
+  the direct channel, and the peer carries elevated messages. Browsers never get
+  it (they are not eligible); phones use `use-native-lock-screen.tsx`. It is dormant
   until the host reports a protected window, then sends `elevated-open`; any
   answer but `opened` leaves ordinary input exactly as it was.
 
@@ -116,7 +117,7 @@ Enrollment (TypeScript half; the service half is on the native branch):
 
 Not wired:
 
-- The phone viewer (WebView page and mobile key stores).
+- Protected Windows prompts on the phone viewer (it uses the lock screen only).
 - Settings: the native pipe has no read command. The device list and saved
   levels are in `grants.txt`, written only by administrators and read by the
   `--list` command; the pipe gives a device only its own level in `READY`.
@@ -217,8 +218,97 @@ including iOS and Android. All-users install is required. UAC is a level.
 | administrator-windows  | also windows above medium integrity       |
 | administrator-approval | also the UAC secure desktop               |
 
-Never the lock or sign-in screen. Raising needs approval at the computer;
+Levels never reach the lock screen; that is the separate capability below. The sign-in
+screen of a signed-out computer is never reached. Raising needs approval at the computer;
 lowering and removing do not.
+
+## Lock screen (owner decision 2026-12-30)
+
+**Unproven on a real lock screen, not packaged, and not to be enabled in a release before
+installed acceptance and a second look by a security reviewer.** It replaces the earlier rule
+that the service never reaches the lock screen.
+
+Both must be set from an administrator window on the computer:
+
+- the computer's switch, `--lock-screen on` (off when absent), and
+- the device's `lock-screen` capability, `--enroll --lock-screen`.
+
+Then, only while Windows reports the console session locked and the input desktop is
+`Winlogon` (so a UAC prompt in an unlocked session never qualifies):
+
+- a sealed `{"kind":"screen"}` event returns one JPEG of the virtual screen, at most 1600 pixels
+  a side and 768 KiB, in sealed frames toward the device (`screen_chunks.h`,
+  `desktop-elevated-screen.ts`), at most four a second;
+- the device's sealed keys, text, clicks and wheel are sent to that desktop.
+
+Each picture names a lock instance, which changes at every Windows session change. Input made
+on the picture carries it back and is dropped when it no longer matches, so typing queued for one
+lock screen never reaches another desktop; only releases of keys already pressed pass. Ordinary
+elevated input never reaches the lock screen. The viewer takes new input only while a picture is
+on show, names the lock instance of the picture it was made on, and drops a picture that stops
+being refreshed. The service waits for the worker to finish each event before reading the next,
+and checks the session, grant and switch again before each part of a picture. The viewer covers
+the stream as soon as a lock is reported, and uncovers it only when the service says the computer
+is unlocked, or the person asks for the screen after it is reported unlocked.
+
+The picture is discarded if the session changes, the grant or the switch goes, or the computer
+unlocks while it is being taken. The daemon and Amble
+processes carry only sealed bytes. No password is stored or sent except as the keystrokes the
+person types, inside sealed frames; the viewer never hands input typed on the lock screen back
+to the ordinary path. While the computer is locked the viewer covers the stream with its own lock
+screen surface, offers no paste, and stops clipboard send, copy and sync. `--drop-lock-screen N` and `--lock-screen off` apply to the next frame.
+
+The daemon keeps a Windows session open across a lock only when the owner turned on "Allow
+remote desktop while locked", which is offered only where the service program is installed at
+`%ProgramFiles%\Amble\ElevatedInput`. That setting grants nothing by itself.
+
+Desktop and phone viewers can do this. On a phone the WebView page only passes the sealed
+messages through (`native-peer.ts`); keys and encryption stay in the app
+(`elevated-phone-crypto.ts`, the same algorithms as WebCrypto, held to it by tests). The
+password field asks the keyboard for no suggestions, correction, learning or autofill, as far as
+iOS and Android allow. The phone shows the picture, taps as clicks, and types characters,
+Backspace, Enter, Tab and Esc; it offers no right click, drag, scroll or Ctrl+Alt+Del.
+
+Capture follows WebRTC's GDI capturer (`native/NOTICE.md`).
+
+For the security reviewer:
+
+- A stolen granted device plus the Windows password or PIN unlocks the computer remotely.
+- The lock screen itself offers power, network and accessibility buttons to whoever can click it.
+- A guess at the password goes through Windows' own lockout policy; the service adds no limit.
+- The worker is SYSTEM with privileges disabled. It encodes JPEG and hands bytes back to the
+  service over a second anonymous pipe. Its two pipe ends are duplicated into it and named in a
+  SYSTEM-only mapping, because handles cannot be inherited across sessions.
+- The pictures can show lock screen notifications. They can also show a password or PIN as text
+  when the sign-in screen's eye button is used, and an approved device can click that button, so it
+  can read what someone else typed at the computer. Amble changes no Windows setting. Before
+  the first picture of a lock, and again when no picture was taken for 10 seconds, the service
+  presses Ctrl+A and Delete, which empties the focused box, so what was typed earlier is not
+  shown. (Escape does not empty a Windows 11 password box.) A box that no longer has the focus
+  (Tab was pressed at the computer) is not emptied; Windows then offers no eye button for that
+  text, also after the focus returns (seen on Windows 11). What is typed at the
+  computer while a device is watching can still be read; pausing for the computer's own keyboard
+  and mouse is planned for 0.2.11 (owner decision 2027-01-01).
+- The pipe is opened by the service program's `--relay` mode, which gives the server
+  identification only and refuses a server that is not the running service.
+- Removing an Amble pairing asks the service to drop that device's grant, and retries until the
+  service confirms. If the desktop app exits in the instant after the daemon hands the removal
+  over, it is lost, and that device can use its old grant again if it is paired again. An
+  administrator can remove the grant with `--remove`.
+- Removing lock screen access and setting it up again gives the service a new key. A viewer
+  that saved the old one stays at `service-key-mismatch`; there is no control yet for clearing it.
+- The daemon's check that the service program exists is not a check that the service runs or is
+  the right version. The device's handshake with the pinned service is what decides.
+- The signed-in user cannot create another instance of the service pipe.
+
+Installed acceptance still has to show: the signed worker starts from session 0; capture and
+input reach the Winlogon desktop; nothing crosses into UAC, sign-out, fast user switching, RDP
+or another lock instance; revocation and disconnect during capture and typing let go of held
+keys; and the ordinary input and clipboard channels carry none of the typed text.
+
+An installer must register the signed program with a quoted path under an administrator-only
+Program Files folder, leave the switch off and create no grants on install or upgrade, and remove
+the identity and grants on uninstall. None of that is built.
 
 ## Authority
 
@@ -265,8 +355,9 @@ On a desktop viewer, other programs there can also drive the viewer window.
 - The desktop viewer key is `safeStorage`-encrypted (DPAPI on Windows) and held
   non-extractable in memory. That keeps it from other users and copied disks,
   not from a program running as the same user, and it is not TPM backed.
-  Mobile keys (Secure Enclave, Keystore) are separate native modules that
-  implement `ElevatedDeviceKeyStore`.
+- A phone's identity is a P-256 secret in the Keychain or in Keystore-encrypted storage
+  (`expo-secure-store`, this device only). The app process reads it to sign, so it is not
+  held inside secure hardware, and no biometric check guards it.
 - Wire, read against `native/wire.h` and `session.cpp` on the native branch
   (PR 642): the length counts the type byte and the payload, frame types 1 to 6
   and refusal codes 1 to 5 match, the sealed minimum is 25 on both sides, and

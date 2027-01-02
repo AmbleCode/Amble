@@ -37,6 +37,7 @@ export const credentialPoolResources = {
       turnOff: "Turn off",
       edit: "Edit",
       rename: "Rename",
+      signInAgain: "Sign in again",
       signIn: "Sign in",
       label: "Actions for {{label}}",
       moveUp: "Move up",
@@ -46,12 +47,20 @@ export const credentialPoolResources = {
       remove: "Remove",
     },
     remove: {
+      copyMessage:
+        "This removes {{label}} and deletes its folder, with its sign-in and conversations, on this computer. It doesn't sign you out of {{provider}}.",
       cliMessage:
         "Remove this connection from Amble. Its sign-in and conversation files stay on this computer.",
       title: "Remove {{label}}?",
       message:
         "This deletes the saved login or key for {{label}} from this computer. It doesn't sign you out of {{provider}}.",
       confirm: "Remove",
+    },
+    unfinished: {
+      title: "Sign-in not finished",
+      message: "Delete this new account? Its sign-in folder will be deleted.",
+      confirm: "Delete",
+      keep: "Keep",
     },
     rotation: {
       label: "Rotation for {{provider}}",
@@ -80,10 +89,10 @@ export const credentialPoolResources = {
       body: "Not copied. Amble can use a Keychain sign-in on this computer only after you allow the copy.",
       allow: "Review and allow",
       allowed:
-        "Amble may keep a copy of this computer's Keychain access token in a private file. Turning off the setting above removes it, along with the chat history stored with that account.",
+        "Amble may keep a copy of this computer's Keychain access token in a private file. Turning off the setting above removes it.",
       confirmTitle: "Copy your Keychain sign-in?",
       confirmMessage:
-        "This computer is a Mac, where Claude Code keeps its sign-in in the Keychain. To use it, Amble copies its short-lived access token into a private file in Amble's account folder on that computer, readable only by your user account. The renewal token is not copied and the Keychain item is not changed. macOS may ask for permission on that computer. Turning off the use of existing logins, or signing out of Claude Code, removes the account, the copy and the chat history stored with that account.",
+        "This computer is a Mac, where Claude Code keeps its sign-in in the Keychain. To use it, Amble copies its short-lived access token into a private file in Amble's account folder on that computer, readable only by your user account. The renewal token is not copied and the Keychain item is not changed. macOS may ask for permission on that computer. Turning off the use of existing logins, or signing out of Claude Code, removes the account and the copy; its chats stay.",
       confirm: "Copy token",
       decline: "Don't copy",
     },
@@ -197,6 +206,7 @@ export const credentialPoolResources = {
       turnOff: "Desactivar",
       edit: "Editar",
       rename: "Cambiar nombre",
+      signInAgain: "Volver a iniciar sesión",
       signIn: "Iniciar sesión",
       label: "Acciones para {{label}}",
       moveUp: "Subir",
@@ -206,12 +216,20 @@ export const credentialPoolResources = {
       remove: "Quitar",
     },
     remove: {
+      copyMessage:
+        "Se quita {{label}} y se borra su carpeta, con el inicio de sesión y las conversaciones, en este equipo. No cierra tu sesión en {{provider}}.",
       cliMessage:
         "Quita esta conexión de Amble. Su inicio de sesión y sus conversaciones permanecen en este equipo.",
       title: "¿Quitar {{label}}?",
       message:
         "Se borra de este equipo la sesión o clave guardada de {{label}}. No cierra tu sesión en {{provider}}.",
       confirm: "Quitar",
+    },
+    unfinished: {
+      title: "Inicio de sesión sin terminar",
+      message: "¿Borrar esta cuenta nueva? Se borrará su carpeta de inicio de sesión.",
+      confirm: "Borrar",
+      keep: "Conservar",
     },
     rotation: {
       label: "Rotación para {{provider}}",
@@ -240,10 +258,10 @@ export const credentialPoolResources = {
       body: "No se ha copiado. Amble solo puede usar una sesión del llavero de este equipo cuando permitas la copia.",
       allow: "Revisar y permitir",
       allowed:
-        "Amble puede guardar en un archivo privado una copia del token de acceso del llavero de este equipo. Al desactivar la opción de arriba se elimina, junto con el historial de chats guardado con esa cuenta.",
+        "Amble puede guardar en un archivo privado una copia del token de acceso del llavero de este equipo. Al desactivar la opción de arriba se elimina.",
       confirmTitle: "¿Copiar tu sesión del llavero?",
       confirmMessage:
-        "Este equipo es un Mac, donde Claude Code guarda su sesión en el llavero. Para usarla, Amble copia su token de acceso de corta duración en un archivo privado de la carpeta de cuentas de Amble en ese equipo, que solo tu usuario puede leer. El token de renovación no se copia y el elemento del llavero no se modifica. macOS puede pedir permiso en ese equipo. Al desactivar el uso de las sesiones existentes, o al cerrar sesión en Claude Code, se eliminan la cuenta, la copia y el historial de chats guardado con esa cuenta.",
+        "Este equipo es un Mac, donde Claude Code guarda su sesión en el llavero. Para usarla, Amble copia su token de acceso de corta duración en un archivo privado de la carpeta de cuentas de Amble en ese equipo, que solo tu usuario puede leer. El token de renovación no se copia y el elemento del llavero no se modifica. macOS puede pedir permiso en ese equipo. Al desactivar el uso de las sesiones existentes, o al cerrar sesión en Claude Code, se eliminan la cuenta y la copia; sus chats se conservan.",
       confirm: "Copiar token",
       decline: "No copiar",
     },
@@ -357,6 +375,7 @@ export const credentialPoolResources = {
       turnOff: "Désactiver",
       edit: "Modifier",
       rename: "Renommer",
+      signInAgain: "Se reconnecter",
       signIn: "Se connecter",
       label: "Actions pour {{label}}",
       moveUp: "Monter",
@@ -366,12 +385,20 @@ export const credentialPoolResources = {
       remove: "Retirer",
     },
     remove: {
+      copyMessage:
+        "{{label}} est retiré et son dossier, avec sa connexion et ses conversations, est supprimé de cet ordinateur. Cela ne vous déconnecte pas de {{provider}}.",
       cliMessage:
         "Retirez cette connexion d’Amble. Sa session et ses fichiers de conversation restent sur cet ordinateur.",
       title: "Retirer {{label}} ?",
       message:
         "La connexion ou la clé enregistrée de {{label}} est supprimée de cet ordinateur. Cela ne vous déconnecte pas de {{provider}}.",
       confirm: "Retirer",
+    },
+    unfinished: {
+      title: "Connexion non terminée",
+      message: "Supprimer ce nouveau compte ? Son dossier de connexion sera supprimé.",
+      confirm: "Supprimer",
+      keep: "Conserver",
     },
     rotation: {
       label: "Rotation pour {{provider}}",
@@ -400,10 +427,10 @@ export const credentialPoolResources = {
       body: "Non copiée. Amble ne peut utiliser une connexion du trousseau de cet ordinateur qu'après votre autorisation de la copie.",
       allow: "Examiner et autoriser",
       allowed:
-        "Amble peut conserver dans un fichier privé une copie du jeton d'accès du trousseau de cet ordinateur. Désactiver l'option ci-dessus la supprime, ainsi que l'historique des discussions enregistré avec ce compte.",
+        "Amble peut conserver dans un fichier privé une copie du jeton d'accès du trousseau de cet ordinateur. Désactiver l'option ci-dessus la supprime.",
       confirmTitle: "Copier votre connexion du trousseau ?",
       confirmMessage:
-        "Cet ordinateur est un Mac, où Claude Code garde sa connexion dans le trousseau. Pour l'utiliser, Amble copie son jeton d'accès de courte durée dans un fichier privé du dossier des comptes d'Amble sur cet ordinateur, lisible uniquement par votre compte utilisateur. Le jeton de renouvellement n'est pas copié et l'élément du trousseau n'est pas modifié. macOS peut demander une autorisation sur cet ordinateur. Désactiver l'utilisation des connexions existantes, ou vous déconnecter de Claude Code, supprime le compte, la copie et l'historique des discussions enregistré avec ce compte.",
+        "Cet ordinateur est un Mac, où Claude Code garde sa connexion dans le trousseau. Pour l'utiliser, Amble copie son jeton d'accès de courte durée dans un fichier privé du dossier des comptes d'Amble sur cet ordinateur, lisible uniquement par votre compte utilisateur. Le jeton de renouvellement n'est pas copié et l'élément du trousseau n'est pas modifié. macOS peut demander une autorisation sur cet ordinateur. Désactiver l'utilisation des connexions existantes, ou vous déconnecter de Claude Code, supprime le compte et la copie ; ses discussions sont conservées.",
       confirm: "Copier le jeton",
       decline: "Ne pas copier",
     },
@@ -516,6 +543,7 @@ export const credentialPoolResources = {
       turnOff: "Desativar",
       edit: "Editar",
       rename: "Renomear",
+      signInAgain: "Entrar novamente",
       signIn: "Entrar",
       label: "Ações para {{label}}",
       moveUp: "Mover para cima",
@@ -525,12 +553,20 @@ export const credentialPoolResources = {
       remove: "Remover",
     },
     remove: {
+      copyMessage:
+        "Remove {{label}} e exclui a pasta com o login e as conversas neste computador. Isso não sai da sua conta em {{provider}}.",
       cliMessage:
         "Remova esta conexão do Amble. O login e os arquivos de conversa continuam neste computador.",
       title: "Remover {{label}}?",
       message:
         "Isso apaga deste computador o login ou a chave salva de {{label}}. Você não sai de {{provider}}.",
       confirm: "Remover",
+    },
+    unfinished: {
+      title: "Login não concluído",
+      message: "Excluir esta nova conta? A pasta de login dela será excluída.",
+      confirm: "Excluir",
+      keep: "Manter",
     },
     rotation: {
       label: "Rotação para {{provider}}",
@@ -559,10 +595,10 @@ export const credentialPoolResources = {
       body: "Não copiado. O Amble só pode usar um login do Chaveiro deste computador depois que você permitir a cópia.",
       allow: "Revisar e permitir",
       allowed:
-        "O Amble pode manter em um arquivo privado uma cópia do token de acesso do Chaveiro deste computador. Desativar a opção acima a remove, junto com o histórico de conversas salvo com essa conta.",
+        "O Amble pode manter em um arquivo privado uma cópia do token de acesso do Chaveiro deste computador. Desativar a opção acima a remove.",
       confirmTitle: "Copiar seu login do Chaveiro?",
       confirmMessage:
-        "Este computador é um Mac, onde o Claude Code guarda o login no Chaveiro. Para usá-lo, o Amble copia o token de acesso de curta duração para um arquivo privado na pasta de contas do Amble nesse computador, legível apenas pelo seu usuário. O token de renovação não é copiado e o item do Chaveiro não é alterado. O macOS pode pedir permissão nesse computador. Desativar o uso dos logins existentes, ou sair do Claude Code, remove a conta, a cópia e o histórico de conversas salvo com essa conta.",
+        "Este computador é um Mac, onde o Claude Code guarda o login no Chaveiro. Para usá-lo, o Amble copia o token de acesso de curta duração para um arquivo privado na pasta de contas do Amble nesse computador, legível apenas pelo seu usuário. O token de renovação não é copiado e o item do Chaveiro não é alterado. O macOS pode pedir permissão nesse computador. Desativar o uso dos logins existentes, ou sair do Claude Code, remove a conta e a cópia; as conversas ficam.",
       confirm: "Copiar token",
       decline: "Não copiar",
     },
@@ -672,6 +708,7 @@ export const credentialPoolResources = {
       turnOff: "Выключить",
       edit: "Изменить",
       rename: "Переименовать",
+      signInAgain: "Войти снова",
       signIn: "Войти",
       label: "Действия для {{label}}",
       moveUp: "Выше",
@@ -681,12 +718,20 @@ export const credentialPoolResources = {
       remove: "Удалить",
     },
     remove: {
+      copyMessage:
+        "{{label}} будет удалён вместе с папкой входа и разговоров на этом компьютере. Это не выполняет выход из {{provider}}.",
       cliMessage:
         "Удалить это подключение из Amble. Вход и файлы разговоров останутся на этом компьютере.",
       title: "Удалить {{label}}?",
       message:
         "Сохранённый вход или ключ {{label}} будет удалён с этого компьютера. Выход из {{provider}} не выполняется.",
       confirm: "Удалить",
+    },
+    unfinished: {
+      title: "Вход не завершён",
+      message: "Удалить эту новую учётную запись? Её папка входа будет удалена.",
+      confirm: "Удалить",
+      keep: "Оставить",
     },
     rotation: {
       label: "Ротация для {{provider}}",
@@ -715,10 +760,10 @@ export const credentialPoolResources = {
       body: "Не скопирован. Amble сможет использовать вход из Связки ключей этого компьютера только после вашего разрешения на копирование.",
       allow: "Просмотреть и разрешить",
       allowed:
-        "Amble может хранить в закрытом файле копию токена доступа из Связки ключей этого компьютера. Отключение настройки выше удаляет её вместе с историей чатов, сохранённой с этой учётной записью.",
+        "Amble может хранить в закрытом файле копию токена доступа из Связки ключей этого компьютера. Отключение настройки выше удаляет её.",
       confirmTitle: "Скопировать вход из Связки ключей?",
       confirmMessage:
-        "Этот компьютер — Mac, и Claude Code хранит свой вход в Связке ключей. Чтобы использовать его, Amble скопирует краткосрочный токен доступа в закрытый файл в папке учётных записей Amble на этом компьютере, доступный только вашему пользователю. Токен обновления не копируется, а запись в Связке ключей не изменяется. macOS может запросить разрешение на этом компьютере. Отключение использования имеющихся входов или выход из Claude Code удаляет учётную запись, копию и историю чатов, сохранённую с этой учётной записью.",
+        "Этот компьютер — Mac, и Claude Code хранит свой вход в Связке ключей. Чтобы использовать его, Amble скопирует краткосрочный токен доступа в закрытый файл в папке учётных записей Amble на этом компьютере, доступный только вашему пользователю. Токен обновления не копируется, а запись в Связке ключей не изменяется. macOS может запросить разрешение на этом компьютере. Отключение использования имеющихся входов или выход из Claude Code удаляет учётную запись и копию; чаты сохраняются.",
       confirm: "Скопировать токен",
       decline: "Не копировать",
     },
@@ -832,6 +877,7 @@ export const credentialPoolResources = {
       turnOff: "Вимкнути",
       edit: "Змінити",
       rename: "Перейменувати",
+      signInAgain: "Увійти знову",
       signIn: "Увійти",
       label: "Дії для {{label}}",
       moveUp: "Вище",
@@ -841,12 +887,20 @@ export const credentialPoolResources = {
       remove: "Вилучити",
     },
     remove: {
+      copyMessage:
+        "{{label}} буде вилучено разом із текою входу й розмов на цьому комп’ютері. Це не виконує вихід із {{provider}}.",
       cliMessage:
         "Видалити це з’єднання з Amble. Вхід і файли розмов залишаться на цьому комп’ютері.",
       title: "Вилучити {{label}}?",
       message:
         "Збережений вхід або ключ {{label}} буде видалено з цього комп'ютера. Вихід із {{provider}} не виконується.",
       confirm: "Вилучити",
+    },
+    unfinished: {
+      title: "Вхід не завершено",
+      message: "Видалити цей новий обліковий запис? Його теку входу буде видалено.",
+      confirm: "Видалити",
+      keep: "Залишити",
     },
     rotation: {
       label: "Ротація для {{provider}}",
@@ -876,10 +930,10 @@ export const credentialPoolResources = {
       body: "Не скопійовано. Amble зможе використовувати вхід із В'язки ключів цього комп'ютера лише після вашого дозволу на копіювання.",
       allow: "Переглянути й дозволити",
       allowed:
-        "Amble може зберігати в приватному файлі копію токена доступу з В'язки ключів цього комп'ютера. Вимкнення налаштування вище вилучає її разом з історією чатів, збереженою з цим обліковим записом.",
+        "Amble може зберігати в приватному файлі копію токена доступу з В'язки ключів цього комп'ютера. Вимкнення налаштування вище вилучає її.",
       confirmTitle: "Скопіювати вхід із В'язки ключів?",
       confirmMessage:
-        "Цей комп'ютер — Mac, і Claude Code зберігає свій вхід у В'язці ключів. Щоб використовувати його, Amble скопіює короткостроковий токен доступу в приватний файл у теці облікових записів Amble на цьому комп'ютері, доступний лише вашому користувачу. Токен оновлення не копіюється, а запис у В'язці ключів не змінюється. macOS може запитати дозвіл на цьому комп'ютері. Вимкнення використання наявних входів або вихід із Claude Code вилучає обліковий запис, копію та історію чатів, збережену з цим обліковим записом.",
+        "Цей комп'ютер — Mac, і Claude Code зберігає свій вхід у В'язці ключів. Щоб використовувати його, Amble скопіює короткостроковий токен доступу в приватний файл у теці облікових записів Amble на цьому комп'ютері, доступний лише вашому користувачу. Токен оновлення не копіюється, а запис у В'язці ключів не змінюється. macOS може запитати дозвіл на цьому комп'ютері. Вимкнення використання наявних входів або вихід із Claude Code вилучає обліковий запис і копію; чати залишаються.",
       confirm: "Скопіювати токен",
       decline: "Не копіювати",
     },
@@ -992,6 +1046,7 @@ export const credentialPoolResources = {
       turnOff: "إيقاف",
       edit: "تعديل",
       rename: "إعادة تسمية",
+      signInAgain: "تسجيل الدخول من جديد",
       signIn: "تسجيل الدخول",
       label: "إجراءات {{label}}",
       moveUp: "تحريك لأعلى",
@@ -1001,11 +1056,19 @@ export const credentialPoolResources = {
       remove: "إزالة",
     },
     remove: {
+      copyMessage:
+        "تتم إزالة {{label}} وحذف مجلده بما فيه من تسجيل الدخول والمحادثات من هذا الكمبيوتر. لا يؤدي ذلك إلى تسجيل خروجك من {{provider}}.",
       cliMessage: "أزل هذا الاتصال من Amble. يبقى تسجيل الدخول وملفات المحادثات على هذا الحاسوب.",
       title: "إزالة {{label}}؟",
       message:
         "يحذف هذا تسجيل الدخول أو المفتاح المحفوظ لـ {{label}} من هذا الكمبيوتر. لا يسجّل خروجك من {{provider}}.",
       confirm: "إزالة",
+    },
+    unfinished: {
+      title: "لم يكتمل تسجيل الدخول",
+      message: "هل تريد حذف هذا الحساب الجديد؟ سيتم حذف مجلد تسجيل الدخول الخاص به.",
+      confirm: "حذف",
+      keep: "إبقاء",
     },
     rotation: {
       label: "التبديل لـ {{provider}}",
@@ -1034,10 +1097,10 @@ export const credentialPoolResources = {
       body: "لم يُنسخ. لا يمكن لـ Amble استخدام تسجيل دخول من سلسلة مفاتيح هذا الكمبيوتر إلا بعد أن تسمح بالنسخ.",
       allow: "مراجعة وسماح",
       allowed:
-        "قد يحتفظ Amble في ملف خاص بنسخة من رمز الوصول من سلسلة مفاتيح هذا الكمبيوتر. إيقاف الإعداد أعلاه يزيلها مع سجل المحادثات المحفوظ مع ذلك الحساب.",
+        "قد يحتفظ Amble في ملف خاص بنسخة من رمز الوصول من سلسلة مفاتيح هذا الكمبيوتر. إيقاف الإعداد أعلاه يزيلها.",
       confirmTitle: "هل تريد نسخ تسجيل الدخول من سلسلة المفاتيح؟",
       confirmMessage:
-        "هذا الكمبيوتر جهاز Mac، حيث يحفظ Claude Code تسجيل دخوله في سلسلة المفاتيح. لاستخدامه، ينسخ Amble رمز الوصول قصير الأجل إلى ملف خاص في مجلد حسابات Amble على ذلك الكمبيوتر، ولا يقرؤه إلا حساب المستخدم الخاص بك. لا يُنسخ رمز التجديد ولا يتغير عنصر سلسلة المفاتيح. قد يطلب macOS الإذن على ذلك الكمبيوتر. إيقاف استخدام عمليات تسجيل الدخول الحالية، أو تسجيل الخروج من Claude Code، يزيل الحساب والنسخة وسجل المحادثات المحفوظ مع ذلك الحساب.",
+        "هذا الكمبيوتر جهاز Mac، حيث يحفظ Claude Code تسجيل دخوله في سلسلة المفاتيح. لاستخدامه، ينسخ Amble رمز الوصول قصير الأجل إلى ملف خاص في مجلد حسابات Amble على ذلك الكمبيوتر، ولا يقرؤه إلا حساب المستخدم الخاص بك. لا يُنسخ رمز التجديد ولا يتغير عنصر سلسلة المفاتيح. قد يطلب macOS الإذن على ذلك الكمبيوتر. إيقاف استخدام عمليات تسجيل الدخول الحالية، أو تسجيل الخروج من Claude Code، يزيل الحساب والنسخة، وتبقى محادثاته.",
       confirm: "نسخ الرمز",
       decline: "عدم النسخ",
     },
@@ -1146,6 +1209,7 @@ export const credentialPoolResources = {
       turnOff: "オフにする",
       edit: "編集",
       rename: "名前を変更",
+      signInAgain: "もう一度サインイン",
       signIn: "サインイン",
       label: "{{label}} の操作",
       moveUp: "上へ移動",
@@ -1155,12 +1219,20 @@ export const credentialPoolResources = {
       remove: "削除",
     },
     remove: {
+      copyMessage:
+        "{{label}} を削除し、このコンピューター上のサインインと会話のフォルダーも削除します。{{provider}} からはサインアウトしません。",
       cliMessage:
         "この接続を Amble から削除します。サインインと会話ファイルはこのコンピューターに残ります。",
       title: "{{label}} を削除しますか？",
       message:
         "{{label}} の保存済みログインまたはキーをこのコンピューターから削除します。{{provider}} からはサインアウトしません。",
       confirm: "削除",
+    },
+    unfinished: {
+      title: "サインインが完了していません",
+      message: "この新しいアカウントを削除しますか？サインインフォルダーも削除されます。",
+      confirm: "削除",
+      keep: "残す",
     },
     rotation: {
       label: "{{provider}} の切り替え方法",
@@ -1189,10 +1261,10 @@ export const credentialPoolResources = {
       body: "コピーされていません。コピーを許可するまで、Amble はこのコンピュータのキーチェーンのサインインを使用できません。",
       allow: "確認して許可",
       allowed:
-        "Amble は、このコンピュータのキーチェーンのアクセストークンのコピーを非公開ファイルに保持する場合があります。上の設定をオフにすると、そのアカウントに保存されたチャット履歴とともに削除されます。",
+        "Amble は、このコンピュータのキーチェーンのアクセストークンのコピーを非公開ファイルに保持する場合があります。上の設定をオフにすると、削除されます。",
       confirmTitle: "キーチェーンのサインインをコピーしますか？",
       confirmMessage:
-        "このコンピュータは Mac で、Claude Code はサインインをキーチェーンに保存しています。これを使用するため、Amble は有効期間の短いアクセストークンを、そのコンピュータの Amble アカウントフォルダ内の非公開ファイルにコピーします。このファイルを読めるのはあなたのユーザーアカウントだけです。更新トークンはコピーされず、キーチェーンの項目も変更されません。そのコンピュータで macOS が許可を求めることがあります。既存のサインインの利用をオフにするか、Claude Code からサインアウトすると、アカウント、コピー、そのアカウントに保存されたチャット履歴が削除されます。",
+        "このコンピュータは Mac で、Claude Code はサインインをキーチェーンに保存しています。これを使用するため、Amble は有効期間の短いアクセストークンを、そのコンピュータの Amble アカウントフォルダ内の非公開ファイルにコピーします。このファイルを読めるのはあなたのユーザーアカウントだけです。更新トークンはコピーされず、キーチェーンの項目も変更されません。そのコンピュータで macOS が許可を求めることがあります。既存のサインインの利用をオフにするか、Claude Code からサインアウトすると、アカウントとコピーが削除されます。チャットは残ります。",
       confirm: "トークンをコピー",
       decline: "コピーしない",
     },
@@ -1307,6 +1379,7 @@ export const credentialPoolResources = {
       turnOff: "끄기",
       edit: "편집",
       rename: "이름 바꾸기",
+      signInAgain: "다시 로그인",
       signIn: "로그인",
       label: "{{label}} 작업",
       moveUp: "위로 이동",
@@ -1316,11 +1389,19 @@ export const credentialPoolResources = {
       remove: "제거",
     },
     remove: {
+      copyMessage:
+        "{{label}}을(를) 삭제하고 이 컴퓨터의 로그인 및 대화 폴더도 삭제합니다. {{provider}}에서 로그아웃되지는 않습니다.",
       cliMessage: "Amble에서 이 연결을 제거합니다. 로그인과 대화 파일은 이 컴퓨터에 남습니다.",
       title: "{{label}}을(를) 제거할까요?",
       message:
         "이 컴퓨터에서 {{label}}의 저장된 로그인 또는 키를 삭제합니다. {{provider}}에서 로그아웃되지는 않습니다.",
       confirm: "제거",
+    },
+    unfinished: {
+      title: "로그인이 끝나지 않았습니다",
+      message: "이 새 계정을 삭제할까요? 로그인 폴더도 삭제됩니다.",
+      confirm: "삭제",
+      keep: "유지",
     },
     rotation: {
       label: "{{provider}} 전환 방식",
@@ -1349,10 +1430,10 @@ export const credentialPoolResources = {
       body: "복사되지 않았습니다. 복사를 허용해야 Amble이 이 컴퓨터의 키체인 로그인을 사용할 수 있습니다.",
       allow: "검토하고 허용",
       allowed:
-        "Amble은 이 컴퓨터 키체인의 액세스 토큰 사본을 비공개 파일에 보관할 수 있습니다. 위의 설정을 끄면 해당 계정에 저장된 채팅 기록과 함께 삭제됩니다.",
+        "Amble은 이 컴퓨터 키체인의 액세스 토큰 사본을 비공개 파일에 보관할 수 있습니다. 위의 설정을 끄면 삭제됩니다.",
       confirmTitle: "키체인 로그인을 복사할까요?",
       confirmMessage:
-        "이 컴퓨터는 Mac이며 Claude Code는 로그인을 키체인에 보관합니다. 이를 사용하기 위해 Amble은 수명이 짧은 액세스 토큰을 해당 컴퓨터의 Amble 계정 폴더에 있는 비공개 파일로 복사하며, 이 파일은 내 사용자 계정만 읽을 수 있습니다. 갱신 토큰은 복사하지 않고 키체인 항목도 변경하지 않습니다. 해당 컴퓨터에서 macOS가 권한을 요청할 수 있습니다. 기존 로그인 사용을 끄거나 Claude Code에서 로그아웃하면 계정, 사본, 해당 계정에 저장된 채팅 기록이 삭제됩니다.",
+        "이 컴퓨터는 Mac이며 Claude Code는 로그인을 키체인에 보관합니다. 이를 사용하기 위해 Amble은 수명이 짧은 액세스 토큰을 해당 컴퓨터의 Amble 계정 폴더에 있는 비공개 파일로 복사하며, 이 파일은 내 사용자 계정만 읽을 수 있습니다. 갱신 토큰은 복사하지 않고 키체인 항목도 변경하지 않습니다. 해당 컴퓨터에서 macOS가 권한을 요청할 수 있습니다. 기존 로그인 사용을 끄거나 Claude Code에서 로그아웃하면 계정과 사본이 삭제되며 채팅은 남습니다.",
       confirm: "토큰 복사",
       decline: "복사 안 함",
     },
@@ -1462,6 +1543,7 @@ export const credentialPoolResources = {
       turnOff: "关闭",
       edit: "编辑",
       rename: "重命名",
+      signInAgain: "重新登录",
       signIn: "登录",
       label: "{{label}} 的操作",
       moveUp: "上移",
@@ -1471,10 +1553,18 @@ export const credentialPoolResources = {
       remove: "移除",
     },
     remove: {
+      copyMessage:
+        "将移除 {{label}}，并删除它在此电脑上的登录和对话文件夹。这不会让您退出 {{provider}}。",
       cliMessage: "从 Amble 中移除此连接。其登录信息和对话文件仍保留在这台电脑上。",
       title: "移除 {{label}}？",
       message: "这会从这台电脑删除 {{label}} 已保存的登录或密钥，不会让你退出 {{provider}}。",
       confirm: "移除",
+    },
+    unfinished: {
+      title: "登录未完成",
+      message: "删除这个新账户？它的登录文件夹将被删除。",
+      confirm: "删除",
+      keep: "保留",
     },
     rotation: {
       label: "{{provider}} 的轮换方式",
@@ -1502,10 +1592,10 @@ export const credentialPoolResources = {
       body: "尚未复制。只有在你允许复制后，Amble 才能使用这台电脑钥匙串中的登录。",
       allow: "查看并允许",
       allowed:
-        "Amble 可能在一个私有文件中保留这台电脑钥匙串访问令牌的副本。关闭上面的设置即可将其以及随该账户保存的聊天记录一并删除。",
+        "Amble 可能在一个私有文件中保留这台电脑钥匙串访问令牌的副本。关闭上面的设置即可将其删除。",
       confirmTitle: "要复制钥匙串中的登录吗？",
       confirmMessage:
-        "这台电脑是 Mac，Claude Code 将登录信息保存在钥匙串中。要使用它，Amble 会把其短期访问令牌复制到那台电脑上 Amble 账户文件夹中的私有文件里，只有你的用户账户可以读取。续期令牌不会被复制，钥匙串条目也不会被更改。macOS 可能会在那台电脑上请求权限。关闭使用现有登录或退出 Claude Code 后，该账户、副本以及随该账户保存的聊天记录都会被删除。",
+        "这台电脑是 Mac，Claude Code 将登录信息保存在钥匙串中。要使用它，Amble 会把其短期访问令牌复制到那台电脑上 Amble 账户文件夹中的私有文件里，只有你的用户账户可以读取。续期令牌不会被复制，钥匙串条目也不会被更改。macOS 可能会在那台电脑上请求权限。关闭使用现有登录或退出 Claude Code 后，该账户和副本会被删除，聊天记录保留。",
       confirm: "复制令牌",
       decline: "不复制",
     },

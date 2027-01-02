@@ -107,7 +107,7 @@ test("Wear discovery is disabled by default and independent of the Apple flag", 
   expect(
     result.targets
       .filter((target) => target.platform === "wearos")
-      .every((target) => target.viewOnly === true),
+      .every((target) => target.viewOnly === undefined),
   ).toBe(true);
   expect(
     createSystemAndroidPreviewDriver({
@@ -119,7 +119,7 @@ test("Wear discovery is disabled by default and independent of the Apple flag", 
   ).toBe(false);
 });
 
-test("Wear launch passes the selected image and shape, denies input and releases the runtime", async () => {
+test("Wear launch passes the selected image and shape, passes input and releases the runtime", async () => {
   const f = await wearProject();
   const input = vi.fn(async () => undefined);
   const stop = vi.fn(async () => undefined);
@@ -152,11 +152,9 @@ test("Wear launch passes the selected image and shape, denies input and releases
   expect(launch).toHaveBeenCalledWith(
     expect.objectContaining({ modulePath: "watch", variant: "debug", emulatorPort: 5582 }),
   );
-  expect(running.viewOnly).toBe(true);
-  await expect(
-    running.input!({} as Parameters<NonNullable<typeof running.input>>[0]),
-  ).rejects.toThrow("NATIVE_TARGET_DENIED");
-  expect(input).not.toHaveBeenCalled();
+  expect(running.viewOnly).toBeUndefined();
+  await running.input!({} as Parameters<NonNullable<typeof running.input>>[0]);
+  expect(input).toHaveBeenCalledOnce();
   await running.stop();
   expect(stop).toHaveBeenCalledOnce();
 });

@@ -101,7 +101,7 @@ Amble Design (`AmbleCode/amble-design`) and Video Editor (`AmbleCode/amble-video
 their own repository as the only source. Their entries in `inventory.json` carry `publishedFrom`
 (release tag, SHA-256, size and source commit) instead of a file list. `delivery.py` neither audits
 nor packages them; `release.py prepare`, `check` and `carry` take the pinned archive from
-`AmbleCode/amble-releases`, or from the add-on's own repository (tag `vX`) when
+`AmbleCode/amble-plugins`, or from the add-on's own repository (tag `vX`) when
 `release/addon-repositories.json` says it releases itself, refuse any other bytes and check its contents. Their folders under
 `app/extensions` are no longer read by any release step.
 
@@ -114,14 +114,14 @@ To release version `X`:
 2. Run that repository's **Release** workflow. It is rehearsal-only by default; publishing needs
    the approval phrase and the `release` environment. It uses no secrets.
 3. Here, download the published ZIP and run
-   `node scripts/plugin-release.mjs adopt <id> X --zip <zip> --commit <released commit>`.
+   `node scripts/plugin-release.mjs adopt <id> X --zip <zip> --commit <released commit> --report <report.json>`.
    Copy any new required notices and reviewed runtime files from the add-on's file list into the
    inventory entry, and update the catalog entry if operations or description changed. Merging this
    pull request is Amble's review of the bytes that will ship.
 4. Run **Plugin release** with `rehearse` on the branch (`plugin` and `version` inputs). It takes
    the archive, checks the pin, the build attestation and the package, and publishes nothing.
 5. Tag the merged commit `plugins/<id>-vX`, run **Plugin release** from the tag and approve the
-   `plugin-release` environment. It copies the same bytes to `AmbleCode/amble-releases` and updates
+   `plugin-release` environment. It copies the same bytes to `AmbleCode/amble-plugins` and updates
    the add-on feed and plugin list.
 
 `node scripts/plugin-release.mjs newer <id> <version>` checks the version against the feed, the

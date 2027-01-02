@@ -8,6 +8,7 @@ import {
   useSidebarListBottomInsets,
 } from "@/components/sidebar/sidebar-list-scroll";
 import { SidebarToastStage } from "@/components/sidebar/sidebar-toast-region";
+import { WorkspaceGroupNameSheet } from "@/components/sidebar/workspace-group-name-sheet";
 import { useSidebarWorkspacePinController } from "@/hooks/use-sidebar-workspace-pin";
 import { useSidebarCollapsedSectionsStore } from "@/stores/sidebar-collapsed-sections-store";
 import { registerSidebarVisibleWorkspaceKeysReader } from "@/sidebar-selection";
@@ -136,6 +137,7 @@ export function SidebarWorkspaceList({
         <View style={toastAreaStyle} pointerEvents="box-none">
           <SidebarToastStage />
         </View>
+        <WorkspaceGroupNameSheet />
       </View>
     </SidebarWorkspaceSwitchProvider>
   );

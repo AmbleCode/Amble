@@ -12,9 +12,10 @@ import {
 } from "node:fs";
 import { builtinModules } from "node:module";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { isPlatform } from "../test-utils/platform.js";
 import {
+  installedBundleDirectory,
   prepareTerminalWorkerRuntime,
   pruneTerminalWorkerRuntimes,
   TerminalWorkerRuntimeError,
@@ -25,6 +26,7 @@ import {
   type TerminalWorkerRecord,
 } from "./terminal-worker-record.js";
 import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
+import { makeTerminalWorkerSources } from "./test-utils/terminal-worker-sources.js";
 
 const temporaryDirs: string[] = [];
 
@@ -38,27 +40,8 @@ function makeDir(prefix: string): string {
   return dir;
 }
 
-// A built bundle directory and a node-pty package shaped like the real ones.
-function makeSources(bundleSource = "export {};\n"): {
-  bundleDirectory: string;
-  nodePtyDirectory: string;
-} {
-  const bundleDirectory = makeDir("tw-bundle-");
-  writeFileSync(path.join(bundleDirectory, "terminal-worker.mjs"), bundleSource);
-  mkdirSync(path.join(bundleDirectory, "shell-integration", "zsh"), { recursive: true });
-  writeFileSync(path.join(bundleDirectory, "shell-integration", "zsh", ".zshenv"), "# zsh\n");
-  const nodePtyDirectory = makeDir("tw-node-pty-");
-  writeFileSync(path.join(nodePtyDirectory, "package.json"), '{"version":"1.2.3"}\n');
-  mkdirSync(path.join(nodePtyDirectory, "lib"));
-  writeFileSync(path.join(nodePtyDirectory, "lib", "index.js"), "module.exports = {};\n");
-  const native = path.join(nodePtyDirectory, "prebuilds", `${process.platform}-${process.arch}`);
-  mkdirSync(native, { recursive: true });
-  writeFileSync(path.join(native, "pty.node"), "native");
-  writeFileSync(path.join(native, "spawn-helper"), "#!/bin/sh\n", { mode: 0o755 });
-  chmodSync(path.join(native, "spawn-helper"), 0o755);
-  // Another platform's build is not copied.
-  mkdirSync(path.join(nodePtyDirectory, "prebuilds", "other-platform"));
-  return { bundleDirectory, nodePtyDirectory };
+function makeSources(bundleSource?: string) {
+  return makeTerminalWorkerSources({ makeDir, bundleSource });
 }
 
 function recordNaming(runtime: string | null, pid = 4242): TerminalWorkerRecord {
@@ -105,6 +88,7 @@ describe("terminal worker runtime copy", () => {
     expect(entry.scriptPath).toBe(path.join(directory, "terminal-worker.mjs"));
     expect(entry.execArgv).toEqual([]);
     expect(existsSync(path.join(directory, "shell-integration", "zsh", ".zshenv"))).toBe(true);
+    expect(readFileSync(path.join(directory, "wasm", "ghostty-vt.wasm"), "utf8")).toBe("vt");
     const nodePty = path.join(directory, "node_modules", "node-pty");
     expect(existsSync(path.join(nodePty, "lib", "index.js"))).toBe(true);
     expect(readdirSync(path.join(nodePty, "prebuilds"))).toEqual([
@@ -225,6 +209,58 @@ describe("terminal worker runtime copy", () => {
     expect(result.removed).toEqual([path.join(terminalWorkerDirectory(home), unused.runtime!)]);
     expect(existsSync(path.dirname(used.scriptPath))).toBe(true);
     expect(existsSync(socketDirectory)).toBe(true);
+  });
+
+  it("keeps this installation's copy when no record names it", async () => {
+    const home = makeDir("tw-runtime-home-");
+    const installed = makeSources();
+    const other = makeSources();
+    writeFileSync(path.join(other.bundleDirectory, "terminal-worker.mjs"), "// an older build");
+    const own = await prepareTerminalWorkerRuntime({
+      paseoHome: home,
+      paseoVersion: "1.0.0",
+      ...installed,
+    });
+    const old = await prepareTerminalWorkerRuntime({
+      paseoHome: home,
+      paseoVersion: "0.9.0",
+      ...other,
+    });
+
+    const result = await pruneTerminalWorkerRuntimes(home, { sources: installed });
+
+    expect(result.removed).toEqual([path.join(terminalWorkerDirectory(home), old.runtime!)]);
+    expect(existsSync(own.scriptPath)).toBe(true);
+  });
+
+  it("tells this version's copy from another version's when the files are the same", async () => {
+    const home = makeDir("tw-runtime-home-");
+    const installed = makeSources();
+    const prepare = (paseoVersion: string) =>
+      prepareTerminalWorkerRuntime({ paseoHome: home, paseoVersion, ...installed });
+    const own = await prepare("1.0.0");
+    const old = await prepare("0.9.0");
+
+    // The supervisor and the CLI do not say which version they are, so both stay.
+    expect((await pruneTerminalWorkerRuntimes(home, { sources: installed })).removed).toEqual([]);
+    const result = await pruneTerminalWorkerRuntimes(home, {
+      paseoVersion: "1.0.0",
+      sources: installed,
+    });
+
+    expect(result.removed).toEqual([path.join(terminalWorkerDirectory(home), old.runtime!)]);
+    expect(existsSync(own.scriptPath)).toBe(true);
+  });
+
+  it("finds the bundle from both compiled copies of the module", () => {
+    const dist = makeDir("tw-dist-");
+    const bundle = path.join(dist, "server", "terminal-worker");
+    mkdirSync(bundle, { recursive: true });
+    writeFileSync(path.join(bundle, "terminal-worker.mjs"), "export {};\n");
+    for (const tree of ["server", "src"]) {
+      const module = path.join(dist, tree, "terminal", "terminal-worker-runtime.js");
+      expect(path.resolve(installedBundleDirectory(pathToFileURL(module).href))).toBe(bundle);
+    }
   });
 
   it("leaves a copy that is still being written", async () => {

@@ -22,6 +22,7 @@ import type { DotsData } from "../model";
 import type { BotsNavigationTools } from "../navigation";
 import { moveBotsProject } from "../project-headings/model";
 import { useNeedsYouCount } from "./answer-in-chat";
+import { moveBotBeside } from "./bot-order";
 import { HiddenBots } from "./hidden-bots";
 import { chooseReportsHost } from "./host-binding";
 import { useDeviceRoster } from "./selector";
@@ -41,6 +42,7 @@ export interface BotsHomePageProps {
   editBot(botId: string): void;
   continueTo(botId: string, text: string): void;
   newBot(): void;
+  newProject(): void;
   /** Opens a team's chat. */
   openRoom(projectId: string): void;
   /** Opens a project's settings. */
@@ -74,6 +76,7 @@ export function BotsHomePage({
   editBot,
   continueTo,
   newBot,
+  newProject,
   openRoom,
   editProject,
   openNeedsYou,
@@ -108,6 +111,11 @@ export function BotsHomePage({
     [],
   );
   const startGroupChat = useStartGroupChat(data, openRoom, notify);
+  const moveBot = useCallback(
+    (shown: readonly string[], source: string, target: string, place: "before" | "after") =>
+      void repository.change((current) => moveBotBeside(current, shown, source, target, place)),
+    [],
+  );
   const mergeBots = useCallback(
     (source: string, target: string) => {
       const nameOf = (id: string) =>
@@ -155,6 +163,7 @@ export function BotsHomePage({
           editDot={editBot}
           assignProject={assignProject}
           newDot={newBot}
+          newProject={newProject}
           openProject={openRoom}
           moveProject={moveProject}
           editProject={editProject}
@@ -168,6 +177,7 @@ export function BotsHomePage({
           listBeside={!alone}
           startGroup={startGroupChat}
           mergeBots={mergeBots}
+          moveBot={moveBot}
         />
       </BotMentionProvider>
     </ScrollView>

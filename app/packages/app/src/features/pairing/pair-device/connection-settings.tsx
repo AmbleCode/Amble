@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Text, View } from "react-native";
+import { Text, View, type ViewStyle } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { OwnerLanState } from "@getpaseo/protocol/owner-lan";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,7 @@ import { useAppVisible } from "@/hooks/use-app-visible";
 import type { OwnerLanConfig } from "@getpaseo/protocol/owner-lan";
 
 type LanModel = ReturnType<typeof usePreviewLanSettings>;
+export type ConnectionSettingsModel = ReturnType<typeof useConnectionSettings>;
 
 function ownerStatusReason(code: string | undefined): string {
   switch (code) {
@@ -83,7 +84,7 @@ function missingSavedNetwork(state: OwnerLanState | null) {
     : saved;
 }
 
-function useConnectionSettings() {
+export function useConnectionSettings() {
   const { t } = useTranslation();
   const services = usePairDeviceServices();
   const visible = usePanelVisible();
@@ -224,26 +225,7 @@ function useConnectionSettings() {
 
 export function ConnectionSettingsPanel() {
   const model = useConnectionSettings();
-  const { expanded, toggleExpanded } = model;
-  const disclosureState = useMemo(() => ({ expanded }), [expanded]);
-  const refreshAction = useMemo(
-    () => (
-      <Button
-        variant="ghost"
-        size="sm"
-        onPress={model.refresh}
-        disabled={model.busy}
-        accessibilityLabel="Refresh LAN settings"
-      >
-        Refresh
-      </Button>
-    ),
-    [model.refresh, model.busy],
-  );
-  const disclosureAction = useMemo(
-    () => <Text style={styles.hint}>{expanded ? "Hide" : "Show"}</Text>,
-    [expanded],
-  );
+  const refreshAction = useMemo(() => <RefreshNetworkButton model={model} />, [model]);
   if (!model.preview.supported && !model.owner.supported) return null;
   return (
     <SettingsSection
@@ -253,30 +235,78 @@ export function ConnectionSettingsPanel() {
       trailing={refreshAction}
     >
       <OwnerLanAccessCard model={model} />
-      <View style={settingsStyles.card}>
-        <Button
-          variant="ghost"
-          onPress={toggleExpanded}
-          accessibilityState={disclosureState}
-          accessibilityLabel={
-            expanded ? "Hide advanced connection settings" : "Advanced connection settings"
-          }
-          style={styles.disclosure}
-          textStyle={styles.disclosureLabel}
-          trailing={disclosureAction}
-        >
-          Advanced connection settings
-        </Button>
-        <View style={expanded ? styles.advancedBody : styles.hidden}>
-          <ConnectionSettingsControls model={model} />
-        </View>
-      </View>
+      <AdvancedConnectionSettings model={model} style={settingsStyles.card} />
       <OwnerLanActions model={model} />
       <SelfHostedRemoteLink
         lead="Remote access without the relay:"
         testID="connection-settings-self-hosted-link"
       />
     </SettingsSection>
+  );
+}
+
+/**
+ * The same local network controls as the panel, without cards, for the "Ways to connect" row.
+ * The VPN rows are drawn apart, under Remote, by `OverlayNetworkRows`.
+ */
+export function LocalNetworkRows({ model }: { model: ConnectionSettingsModel }) {
+  return (
+    <View testID="connection-settings-panel">
+      <OwnerLanAccessCard model={model} flat />
+      <AdvancedConnectionSettings model={model} style={settingsStyles.rowBorder} />
+      <View style={styles.flatFooter}>
+        <OwnerLanActions model={model} />
+      </View>
+    </View>
+  );
+}
+
+export function RefreshNetworkButton({ model }: { model: ConnectionSettingsModel }) {
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      onPress={model.refresh}
+      disabled={model.busy}
+      accessibilityLabel="Refresh LAN settings"
+    >
+      Refresh
+    </Button>
+  );
+}
+
+function AdvancedConnectionSettings({
+  model,
+  style,
+}: {
+  model: ConnectionSettingsModel;
+  style: ViewStyle;
+}) {
+  const { expanded, toggleExpanded } = model;
+  const disclosureState = useMemo(() => ({ expanded }), [expanded]);
+  const disclosureAction = useMemo(
+    () => <Text style={styles.hint}>{expanded ? "Hide" : "Show"}</Text>,
+    [expanded],
+  );
+  return (
+    <View style={style}>
+      <Button
+        variant="ghost"
+        onPress={toggleExpanded}
+        accessibilityState={disclosureState}
+        accessibilityLabel={
+          expanded ? "Hide advanced connection settings" : "Advanced connection settings"
+        }
+        style={styles.disclosure}
+        textStyle={styles.disclosureLabel}
+        trailing={disclosureAction}
+      >
+        Advanced connection settings
+      </Button>
+      <View style={expanded ? styles.advancedBody : styles.hidden}>
+        <ConnectionSettingsControls model={model} />
+      </View>
+    </View>
   );
 }
 
@@ -298,12 +328,18 @@ function ownerBadgeVariant(state: OwnerLanState | null): "success" | "warning" |
  * Always visible. Discovery is on by default, so an owner must be able to see
  * and revoke it without hunting through advanced settings.
  */
-function OwnerLanAccessCard({ model }: { model: ReturnType<typeof useConnectionSettings> }) {
+function OwnerLanAccessCard({
+  model,
+  flat = false,
+}: {
+  model: ConnectionSettingsModel;
+  flat?: boolean;
+}) {
   const { owner, busy } = model;
   if (!owner.supported) return null;
   const disabled = busy || !owner.state || owner.state.locked;
   return (
-    <View style={settingsStyles.card} testID="owner-lan-access">
+    <View style={flat ? undefined : settingsStyles.card} testID="owner-lan-access">
       <View style={settingsStyles.row}>
         <View style={settingsStyles.rowContent}>
           <View style={styles.titleRow}>
@@ -335,6 +371,29 @@ function OwnerLanAccessCard({ model }: { model: ReturnType<typeof useConnectionS
           Choose network address
         </Button>
       ) : null}
+      {flat ? null : <OverlayNetworkRows model={model} />}
+      {owner.state?.locked ? (
+        <View style={[styles.choiceList, settingsStyles.rowBorder]}>
+          <Text style={settingsStyles.rowHint}>
+            Controlled by host launch settings. Remove the LAN environment override to edit here.
+          </Text>
+        </View>
+      ) : null}
+      {owner.state?.active ? (
+        <View style={settingsStyles.rowBorder}>
+          <OwnerLanPinPanel row />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/** The VPN (Tailscale and others) status, switch and adapter choice. */
+export function OverlayNetworkRows({ model }: { model: ConnectionSettingsModel }) {
+  const { owner, busy } = model;
+  if (!owner.supported) return null;
+  return (
+    <>
       {owner.state?.overlay ? (
         <View style={[settingsStyles.row, settingsStyles.rowBorder]} testID="owner-overlay-network">
           <View style={settingsStyles.rowContent}>
@@ -367,19 +426,7 @@ function OwnerLanAccessCard({ model }: { model: ReturnType<typeof useConnectionS
       {owner.overlaySupported ? (
         <OwnerOverlayAdapterPicker disabled={busy || !owner.state} onSaved={owner.refresh} />
       ) : null}
-      {owner.state?.locked ? (
-        <View style={[styles.choiceList, settingsStyles.rowBorder]}>
-          <Text style={settingsStyles.rowHint}>
-            Controlled by host launch settings. Remove the LAN environment override to edit here.
-          </Text>
-        </View>
-      ) : null}
-      {owner.state?.active ? (
-        <View style={settingsStyles.rowBorder}>
-          <OwnerLanPinPanel row />
-        </View>
-      ) : null}
-    </View>
+    </>
   );
 }
 
@@ -626,6 +673,7 @@ function PortInput({ model, label, busy }: { model: LanModel; label: string; bus
 
 const styles = StyleSheet.create((theme) => ({
   hidden: { display: "none" },
+  flatFooter: { padding: theme.spacing[4] },
   titleRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: theme.spacing[2] },
   disclosure: { justifyContent: "flex-start", padding: theme.spacing[4] },
   disclosureLabel: {

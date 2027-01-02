@@ -1,3 +1,4 @@
+import { fromAmbleWire } from "@getpaseo/protocol/amble-wire-names";
 import { z } from "zod";
 import type { PreviewAccess } from "../../mobile-viewer/client-preview/access.js";
 import type { PreviewSocket } from "../../mobile-viewer/client-preview/channel.js";
@@ -63,7 +64,7 @@ const CredentialInput = z.object({ credential: z.string().max(128) });
 export function isStreamRelayFrame(raw: unknown): boolean {
   if (typeof raw !== "string" || Buffer.byteLength(raw) > 8192) return false;
   try {
-    const parsed: unknown = JSON.parse(raw);
+    const parsed: unknown = fromAmbleWire(JSON.parse(raw));
     if (typeof parsed !== "object" || parsed === null) return false;
     const type = (parsed as { type?: unknown }).type;
     return typeof type === "string" && type.startsWith("lyre.stream.");
@@ -270,6 +271,7 @@ export class PrivateStreamRelayHost {
     const iceServers = parsedIce.success ? parsedIce.data : [];
     const outcome = this.dependencies.engine.openSession({
       deviceId: deviceId,
+      principalId: deviceId,
       paired: true,
       sourceId: input.sourceId,
       grant: input.grant,
@@ -308,7 +310,7 @@ export class PrivateStreamRelayHost {
   private async admit(socket: PreviewSocket, raw: unknown, remote: boolean): Promise<void> {
     if (typeof raw !== "string" || Buffer.byteLength(raw) > 8192)
       throw new Error("STREAM_ACCESS_DENIED");
-    const input = StreamRelayAdmissionSchema.parse(JSON.parse(raw));
+    const input = StreamRelayAdmissionSchema.parse(fromAmbleWire(JSON.parse(raw)));
     const { credential } = CredentialInput.parse(input);
     const device = this.authenticate(credential);
 
@@ -356,7 +358,7 @@ export class PrivateStreamRelayHost {
   private async handleFrame(socket: PreviewSocket, raw: unknown): Promise<void> {
     if (typeof raw !== "string" || Buffer.byteLength(raw) > 8192)
       throw new Error("STREAM_ACCESS_DENIED");
-    const input = StreamRelayAdmissionSchema.parse(JSON.parse(raw));
+    const input = StreamRelayAdmissionSchema.parse(fromAmbleWire(JSON.parse(raw)));
     const { credential } = CredentialInput.parse(input);
     const device = this.authenticate(credential);
     if (input.type !== "lyre.stream.signal" && input.type !== "lyre.stream.input")

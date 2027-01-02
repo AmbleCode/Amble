@@ -232,6 +232,11 @@ export const StreamDesktopAvailabilitySchema = z.object({
   /** The host-approved presentation mode for this authenticated connection. */
   grant: StreamDesktopGrantSchema.optional(),
   busy: z.boolean().optional(),
+  /**
+   * COMPAT(desktopHostScreen): added 2026-12-30; keep optional until 2027-12-30. Why the host's screen
+   * cannot be shown right now; "locked" today. A string, so a later state does not break older clients.
+   */
+  hostScreen: z.string().max(40).optional(),
   screens: z.array(StreamDesktopScreenSchema).max(16).optional(),
   /** COMPAT(streamVirtualDisplay): absent on older peers and unsupported hosts. */
   virtualDisplay: StreamVirtualDisplayCapabilitySchema.optional(),

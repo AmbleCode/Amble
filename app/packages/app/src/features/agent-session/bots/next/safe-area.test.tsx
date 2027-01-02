@@ -55,7 +55,10 @@ vi.mock("../kit/compat/expo-router", () => ({
 vi.mock("../kit/compat/uniwind", () => ({
   SharedScreenTheme: ({ children }: { children: React.ReactNode }) => children,
 }));
-vi.mock("./host-sync-mount", () => ({ NextBotsHostSync: fixtures.nothing }));
+vi.mock("./host-sync-mount", () => ({
+  NextBotsHostSync: fixtures.nothing,
+  nextBotsHostNotice: null,
+}));
 vi.mock("../pets", () => ({
   LookPreferenceProvider: ({ children }: { children: React.ReactNode }) => children,
   PetLibraryHosts: fixtures.nothing,

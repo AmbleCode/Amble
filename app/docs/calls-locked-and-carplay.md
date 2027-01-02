@@ -30,34 +30,66 @@ production `app.config.js` also declares the CarPlay entitlement directly for it
   reported as missed. A push older than 90 seconds, or one that cannot be read, reports a short
   call and ends at once. The in-app ring is suppressed while the system call rings, so a request
   does not ring twice.
+- **CarPlay while the phone is away.** While the car is connected the CarPlay bridge itself keeps
+  the saved Bots list in step with the computers (the same single-owner host sync the Bots screen
+  and the watch use) and demands their conversation directories, so the car does not depend on
+  which screen the phone is on. With the phone locked the foreground access gate reads as still
+  checking; the silent background eligibility check the watch uses stands in then, and a refusal
+  is never overridden. Only Bots with a conversation on a computer are listed; with none, the
+  Voice tab says why.
+- **CarPlay with no phone screen.** The car can open Amble while no phone screen exists. React
+  Native starts when a phone screen connects, so the CarPlay scene asks the app delegate to start
+  it (`plugins/with-watch-launch.js`, shared with the watch link). The root safe-area provider
+  renders nothing until it has insets and only a visible screen reports them, so it starts from
+  `rootSafeAreaMetrics()`. Without either, the car keeps its native "Loading…" placeholder.
 - **CarPlay.** The phone publishes a validated snapshot of Amble's own computers, callable Bots,
   pinned and recent Bot chats, and voice state. The car shows:
   - a voice control template with five states (Ready, Listening…, Thinking…, Responding…, Error)
     and, on iOS 26.4+, Listen and Browse at Ready/Error, Mute or Unmute plus End while active,
-    and Stop plus End while Amble speaks. Ready names the chat Listen continues; a live call
+    and Stop plus End while Amble speaks. Stop silences the spoken reply while the agent keeps
+    working. After a minute of silence during listening, the microphone pauses until Unmute.
+    In a call started with CarPlay connected and a compatible computer, say "Stop speaking" or
+    "Hang up" to control the call. Ready names the chat Listen continues; a live call
     names the Bot it is talking to (for example, Calling Scout…, Listening to Scout…,
     Scout is thinking… and Scout is speaking…); Error names the cause in plain words (access
     limited, sign in, no computer, computer offline, voice unavailable, voice not set up,
-    microphone not allowed, no Bots, call refused, audio interrupted) and never shows raw
+    microphone not allowed, no Bots, call refused, audio interrupted, or a failed turn) and never shows raw
     failure details;
-  - a tab bar home that takes turns with the voice screen as the root template: Talk (New voice
-    call, the continuing chat and a shortcuts hint), Chats (New voice call, Pinned, Recent, and
+  - a tab bar home, the car's first screen unless a call is already on, that takes turns with the
+    voice screen as the root template: Bots (a grid of up to eight; a tap calls that Bot, and its title adds Needs you, Working or Computer offline), Chats (New voice call, Pinned, Recent, within the rows the car shows, and
     placeholders for access limited, loading, signed out, no computer, offline or loading chats),
-    Jobs (empty state; Amble has no background voice jobs yet) and Voice (computers with
-    Online/Offline status and Bots, each with a selected checkmark). Choosing `Choose a chat
-first` opens on Chats first;
+    Inbox (every agent that needs you or is working, then idle agents on online computers, with a
+    badge while one needs you; see below) and Voice (computers with
+    Online/Offline status and Bots, each with a selected checkmark). On Voice, select a Bot and
+    open Speaking voice to choose from its computer's voices or use Computer default. More voices
+    opens the next page of choices. The setting is shared with the phone and applies on the next call.
+    Choosing `Choose a chat first` opens on Chats first;
+  - on Chats, pins follow the phone sidebar order. A Continue row shows the open chat, and up to
+    eight shortcuts come from Settings >
+    General on the phone; a shortcut calls the selected Bot and sends the saved prompt. A call
+    waits up to 20 seconds for its computer, and a muted running call is unmuted when the car
+    connects;
   - status sounds (a soft rise when a turn is sent and a low note on failure), synthesized on
     the device and controlled by `Status sounds` in Settings > General > CarPlay. Both CarPlay
     settings are stored on this device.
     A tap goes to the phone through the same access, consent, host-connection, voice-readiness,
-    microphone and busy checks as the call button (`features/carplay/model.ts`). The car never
-    offers an approval or destructive action. Picking a chat opens it on the phone and starts the
-    ordinary voice call on that chat; New voice call calls the selected Bot; End stops the call
+    microphone and busy checks as the call button (`features/carplay/model.ts`). Picking a chat opens it on the phone and starts the
+    ordinary voice call on that chat; New voice call calls the selected Bot. In the Inbox a
+    working or idle agent is called; one that waits shows what it asks, with Talk to it and Cancel. The
+    answers offered follow the watch's rules: one pending request, Allow once or Deny, never a
+    lasting allow, and Allow only when the whole command fits on screen. A single single-choice
+    question offers its options. The car offers no answer for anything else. Nothing the car shows or says tells the driver to use the phone. End stops the call
     and CallKit call when one is active; an audio interruption shows Error and returns to the
     live voice state when audio comes back with `shouldResume`; one that ends without it stops the
     call and the car keeps saying Audio interrupted, with Listen to start again. The phone's Siri “Call a Bot”
-    intent still starts the same call path and the car follows it. An optional CarPlay-only call
+    intent also responds to “Ask Amble” and asks which Bot to call. The car follows the same call
+    path. An optional CarPlay-only call
     ends when the car disconnects and the phone screen is not in the foreground.
+
+- **CarPlay routines.** The Routines tab lists the schedules of the listed Bots, soonest first. A
+  tap asks before Run now. It is the watch's routine source (`features/carplay/use-routines.ts`),
+  so a running routine is not started twice and nothing is made or changed from the car. A car
+  that allows only four tabs leaves this one out.
 
 ## Copied and adapted from Hermes Conduit (MIT)
 
@@ -117,3 +149,28 @@ A build with CarPlay on also declares the `audio` background mode and turns on t
 keeper, so a call keeps going with the phone locked in the car (Hermes Conduit declares it too).
 `LYRE_CALL_BACKGROUND_AUDIO=1` still adds it to builds without CarPlay. App Review guideline 2.5.4
 is the known risk; the owner accepted it for CarPlay on 2026-12-23.
+
+## Approvals and questions by voice
+
+In a call the phone marks as a car call, the computer reads the call agent's pending request out
+and matches the next utterance in code (`server/session/voice/approvals/`). No model reads the
+request or interprets the reply.
+
+- Deny and questions work by default. Allow needs "Allow by voice" (Settings, CarPlay), off by
+  default, and the exact phrase "Amble allow once" or "Amble approve once". Never "always".
+- One pending request at a time, bound by its id and input. A replaced or answered one is dropped.
+- Allow needs a one-line printable command of at most 120 characters, read out whole with its
+  punctuation. Dangerous commands, secrets, extra tool options, file edits, shared chats and
+  questions worded like a permission can only be refused.
+- Speech that starts while the car is speaking, or just after, is ignored. So is a request that
+  was cut off or not played. The answer window lasts 20 seconds.
+- A spoken answer passes the same authorization, device, computer-control and shared chat checks
+  as a tapped one.
+
+The phrase cannot tell the driver from a passenger: anyone in the car who says it is heard.
+
+## No wake word
+
+Amble does not listen outside a call. Apple's CarPlay Developer Guide (October 2026) says a
+voice-based conversational app must "Only hold an audio session open when voice features are
+actively being used", and may record only with the voice control template on screen.

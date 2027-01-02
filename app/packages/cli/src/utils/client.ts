@@ -72,11 +72,22 @@ function describeConnectionRemedy(code: string, target: DaemonTarget, message: s
     return "The daemon rejected the password. Check AMBLE_PASSWORD and retry.";
   if (target.kind === "instance")
     return `Start with: amble daemon start --home ${JSON.stringify(target.home)}`;
+  if (message.includes("OWNER_ADMISSION_DENIED") && isOwnerPairingTarget(target.host))
+    return "A pairing link adds a phone or desktop app; the command line cannot redeem it. Use --host host:port with AMBLE_PASSWORD, or --host ssh://user@computer.";
   const tlsUrl =
     message === "Unexpected server response: 400" ? tlsUrlForBareHost(target.host.trim()) : null;
   if (tlsUrl)
     return `The endpoint returned HTTP 400 to a plaintext WebSocket request. If this endpoint uses TLS, use ${tlsUrl}.`;
   return "Check the selected endpoint and credentials. SSH transport does not install or start the daemon.";
+}
+
+function isOwnerPairingTarget(host: string): boolean {
+  try {
+    const parsed = parseHostTarget(host.trim());
+    return parsed.kind === "socket" && !!parsed.offer;
+  } catch {
+    return false;
+  }
 }
 
 function tlsUrlForBareHost(host: string): string | null {

@@ -75,7 +75,9 @@ function generated(path, allowProtocolValidator) {
     /^app\/packages\/expo-two-way-audio\/build(?:\/|$)/.test(path) ||
     (allowProtocolValidator &&
       (path === 'app/packages/protocol/src/generated/validation/ws-outbound.aot.ts' ||
-        path === 'app/packages/protocol/src/generated/validation/message-defaults.ts')) ||
+        path === 'app/packages/protocol/src/generated/validation/message-defaults.ts' ||
+        path === 'app/packages/highlight/src/generated/pierre-assets.ts' ||
+        path === 'app/packages/highlight/src/generated/pierre-scopes.json')) ||
     /^app\/packages\/desktop\/\.cache(?:\/|$)/.test(path) ||
     /^app\/packages\/desktop\/release(?:\/|$)/.test(path) ||
     path === sourceMapToolingPath
@@ -372,7 +374,7 @@ export function executeDesktopCandidate(
     for (const expected of [
       'appId: net.lyrestudio.lyre.desktop',
       '  executableName: Amble',
-      '  executableName: lyre',
+      '  executableName: amble-desktop',
       'publish: null',
       'afterPack: ./scripts/after-pack.js',
     ]) {

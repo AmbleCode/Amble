@@ -4,6 +4,7 @@ import {
   identityAuthorityDigest,
   signClientIdentity,
 } from "@getpaseo/relay/e2ee";
+import { invitationPermissions } from "@getpaseo/protocol/invitation-permissions";
 import { afterEach, expect, test, vi } from "vitest";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
 import { createConfiguredAccountOwnerAdmission } from "../../../server/account-owner-admission.js";
@@ -192,13 +193,15 @@ test("lyre.owner.account enrolls the bound owner through the host decision", asy
     answer(JSON.parse(peer.send.mock.calls[0]![0]));
     await vi.waitFor(() => expect(peer.send).toHaveBeenCalledTimes(2));
     const enrollment = JSON.parse(peer.send.mock.calls[1]![0]);
+    // The reply names only what every released app can read (an unknown name makes it
+    // refuse the enrollment); the computer keeps the full Owner list.
     expect(enrollment).toMatchObject({
       label: "Reviewer phone",
-      permissions: [...OWNER_PERMISSIONS],
+      permissions: invitationPermissions(OWNER_PERMISSIONS),
     });
-    expect(admission.access.authenticate(enrollment.credential).principalId).toBe(
-      enrollment.principalId,
-    );
+    const principal = admission.access.authenticate(enrollment.credential);
+    expect(principal.principalId).toBe(enrollment.principalId);
+    expect(principal.permissions).toEqual([...OWNER_PERMISSIONS]);
     peer.emit("close");
   } finally {
     admission.close();

@@ -1377,7 +1377,16 @@ function WebStreamViewport(props: StreamRenderInput & { isMobileBreakpoint: bool
         reportReadingPosition();
         const previousGeometry = lastObservedViewportGeometryRef.current;
         lastObservedViewportGeometryRef.current = nextGeometry;
-        if (previousGeometry && observedViewportGeometriesEqual(previousGeometry, nextGeometry)) {
+        // Matching the pre-hide geometry only proves nothing moved while hidden. A sibling
+        // in the same frozen subtree (the composer editor) can still resize during the
+        // reveal commit, after the activation scroll measured the viewport.
+        const needsBottomCorrection =
+          followOutputRef.current && !isScrollContainerAtBottom(scrollContainer);
+        if (
+          previousGeometry &&
+          observedViewportGeometriesEqual(previousGeometry, nextGeometry) &&
+          !needsBottomCorrection
+        ) {
           return;
         }
       } else {
@@ -1439,6 +1448,10 @@ function WebStreamViewport(props: StreamRenderInput & { isMobileBreakpoint: bool
       markUpwardInputEvidence();
       if (scrollContainer.scrollTop <= USER_SCROLL_DELTA_EPSILON) {
         rearmHistoryStartFromUserIntent();
+      } else if (followOutputRef.current) {
+        // Stop following on the input itself. A busy renderer can deliver the scroll event
+        // after the evidence window, or a layout change can re-pin the list before it.
+        stopFollowingOutputFromUserIntent();
       }
     };
     const handleWheel = (event: WheelEvent) => {
@@ -1575,6 +1588,7 @@ function WebStreamViewport(props: StreamRenderInput & { isMobileBreakpoint: bool
     isActive,
     markUpwardInputEvidence,
     rearmHistoryStartFromUserIntent,
+    stopFollowingOutputFromUserIntent,
   ]);
 
   useEffect(() => {

@@ -32,14 +32,12 @@ import {
   type ResolveWorktreeCreationIntentInput,
   UnsupportedForgeCheckoutTargetError,
   type WorktreeCreationIntent,
-  worktreeUntrustedSource,
 } from "./resolve-worktree-creation-intent.js";
 import type { ChangeRequestCheckoutSource, FirstAgentContext } from "@getpaseo/protocol/messages";
 import type { WorkspaceGitService } from "./workspace-git-service.js";
 import { runWithRepositoryRoot } from "../utils/git-repository-discovery.js";
 import { runGitCommand, runWithGitCommandPriority } from "../utils/run-git-command.js";
 import { setAmbleWorktreeUntrustedSource } from "../utils/worktree-metadata.js";
-import { assertWorktreeDiskSpace } from "../utils/worktree-disk-space.js";
 
 import type { UntrustedWorkspaceSource } from "./workspace-automation-gate.js";
 
@@ -60,8 +58,6 @@ export interface CreateWorktreeCoreInput {
   paseoHome?: string;
   worktreesRoot?: string;
   worktreeDirectory?: string;
-  /** The person chose to continue when the destination volume is nearly full. */
-  allowLowDisk?: boolean;
 }
 
 export interface CreateWorktreeCoreDeps {
@@ -158,20 +154,18 @@ async function createWorktreeAtRepositoryRoot(
     slug: normalizedSlug,
     path: defaultPath,
   });
+  // Taken before plugin hooks can rewrite the request: the forge's verdict is not theirs to drop.
+  const forgeUntrustedSource = intent.untrustedSource;
   const transformed = deps.lifecycle
     ? await deps.lifecycle.before("worktree.create.before", request)
     : request;
-  const originalUntrustedSource = worktreeUntrustedSource(intent);
   normalizedSlug = validateWorktreeSlug(transformed.slug);
   intent = creationIntentFromRequest(transformed, intent);
-  await assertWorktreeDiskSpace({
-    path: transformed.path,
-    allowLowDisk: input.allowLowDisk,
-  });
   const untrustedSource =
-    originalUntrustedSource ??
-    worktreeUntrustedSource(intent) ??
+    forgeUntrustedSource ??
+    rewrittenHeadUntrustedSource(intent) ??
     (await resolveIntentRefUntrustedSource(repoRoot, intent));
+  intent = { ...intent, ...(untrustedSource ? { untrustedSource } : {}) };
 
   const { worktree: managedWorktree, preparedBranchOff } = await tryCreateWithWorktreeManager({
     repoRoot,
@@ -256,6 +250,19 @@ async function normalizeIntentBase(
     : intent;
 }
 
+/** A head repository a before hook put on the request still gates the checkout. */
+function rewrittenHeadUntrustedSource(
+  intent: WorktreeCreationIntent,
+): UntrustedWorkspaceSource | undefined {
+  if (intent.kind !== "checkout-change-request" || !intent.headRepository) return undefined;
+  return {
+    kind: "change_request",
+    forge: intent.forge,
+    number: intent.changeRequestNumber,
+    headRepository: intent.headRepository,
+  };
+}
+
 async function resolveIntentRefUntrustedSource(
   repoRoot: string,
   intent: WorktreeCreationIntent,
@@ -324,7 +331,7 @@ function describeCreationRequest(
     };
   if (intent.kind === "checkout-branch")
     return { ...placement, kind: intent.kind, branch: intent.branchName };
-  const { localBranchName, baseRefName, ...facts } = intent;
+  const { localBranchName, baseRefName, untrustedSource: _omitted, ...facts } = intent;
   return {
     ...placement,
     ...facts,

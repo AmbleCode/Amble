@@ -174,25 +174,13 @@ process.stdin.on("data", (chunk) => {
 process.stdout.write(query);
 `;
 
-const OSC11_HELPER_SCRIPT = `process.stdin.setRawMode(true);
-process.stdin.resume();
-let buf = "";
-const timer = setTimeout(() => {
-  process.stdout.write("OSC11_TIMEOUT\\n");
-  process.exit(2);
-}, 2500);
-process.stdin.on("data", (chunk) => {
-  buf += chunk.toString("binary");
-  const match = buf.match(/\\x1b\\]11;rgb:[0-9a-f/]+\\x1b\\\\/);
-  if (!match) {
-    return;
-  }
-  clearTimeout(timer);
-  process.stdout.write("OSC11_OK:" + match[0].replace(/\\x1b/g, "ESC") + "\\n");
-  process.exit(0);
-});
-process.stdout.write("\\x1b]11;?\\x07");
-`;
+function writeHelper(prefix: string, script: string): string {
+  const dir = createTempDirSync(prefix, { cleanup: "manual" });
+  temporaryDirs.push(dir);
+  const path = join(dir, "helper.cjs");
+  writeFileSync(path, script);
+  return path;
+}
 
 function writeDaHelper(prefix: string): string {
   const dir = createTempDirSync(prefix, { cleanup: "manual" });
@@ -207,14 +195,6 @@ function writeDsrHelper(prefix: string): string {
   temporaryDirs.push(dir);
   const path = join(dir, "helper.cjs");
   writeFileSync(path, DSR_HELPER_SCRIPT);
-  return path;
-}
-
-function writeOsc11Helper(prefix: string): string {
-  const dir = createTempDirSync(prefix, { cleanup: "manual" });
-  temporaryDirs.push(dir);
-  const path = join(dir, "helper.cjs");
-  writeFileSync(path, OSC11_HELPER_SCRIPT);
   return path;
 }
 
@@ -331,20 +311,12 @@ function isDsrOkLine(line: string): boolean {
   return line.startsWith("DSR_OK:");
 }
 
-function isOsc11OkLine(line: string): boolean {
-  return line.startsWith("OSC11_OK:");
-}
-
 function hasDaOkLine(state: TerminalState): boolean {
   return getLines(state).some(isDaOkLine);
 }
 
 function hasDsrOkLine(state: TerminalState): boolean {
   return getLines(state).some(isDsrOkLine);
-}
-
-function hasOsc11OkLine(state: TerminalState): boolean {
-  return getLines(state).some(isOsc11OkLine);
 }
 
 function lastNonEmptyLineIsPrompt(state: TerminalState): boolean {
@@ -377,7 +349,7 @@ describe.skipIf(isPlatform("win32"))("terminal POSIX-only", () => {
     });
 
     expect(resolvedEnv.TERM).toBe("xterm-256color");
-    expect(resolvedEnv.TERM_PROGRAM).toBe("kitty");
+    expect(resolvedEnv.TERM_PROGRAM).toBe("amble");
     expect(resolvedEnv.PASEO_ZSH_ZDOTDIR).toBe("/tmp/paseo-zdotdir");
     expect(resolvedEnv.ZDOTDIR).toBe(
       join(tmpdir(), `${userInfo().username || "unknown"}-paseo-zsh-${process.pid}`),
@@ -1164,8 +1136,24 @@ describe.skipIf(isPlatform("win32"))("terminal POSIX-only", () => {
       expect(ack).toBe("DSR_OK:status");
     });
 
-    it("delivers OSC 11 background-color replies to a foreground app on stdin", async () => {
-      const helperPath = writeOsc11Helper("terminal-osc11-helper-");
+    it("stays silent on OSC 10/11/12 and DSR 996 and omits COLORFGBG when created without defaultColors, then answers after palette claim", async () => {
+      const probeHelper = writeHelper(
+        "terminal-unknown-palette-helper-",
+        `
+process.stdin.setRawMode(true);
+process.stdin.resume();
+let buf = "";
+process.stdin.on("data", (chunk) => {
+  buf += chunk.toString("binary");
+  if (!buf.includes("\\x1b[0n")) return;
+  process.stdout.write("UNKNOWN_PROBE:" + JSON.stringify(buf) + "\\n");
+  process.exit(0);
+});
+process.stdout.write("\\x1b]10;?\\x07\\x1b]11;?\\x07\\x1b]12;?\\x07\\x1b[?996n\\x1b[5n");
+setTimeout(() => process.exit(2), 5000);
+`,
+      );
+      const oscHelper = writeHelper("terminal-osc11-helper-", OSC_COLOR_HELPER_SCRIPT);
 
       const session = trackSession(
         await createTerminal({
@@ -1177,14 +1165,21 @@ describe.skipIf(isPlatform("win32"))("terminal POSIX-only", () => {
       );
       await waitForLines(session, ["$"]);
 
-      session.send({ type: "input", data: `${process.execPath} ${helperPath}\r` });
-      await waitForState(session, hasOsc11OkLine);
+      await runAtPrompt(session, 'echo "CFGBG=[${COLORFGBG-unset}]"');
+      await waitForOutputLine(session, "CFGBG=[unset]");
 
-      const ack = getLines(await readTerminalState(session)).find(isOsc11OkLine) ?? "";
-      expect(ack).toBe("OSC11_OK:ESC]11;rgb:0b0b/0b0b/0b0bESC\\");
+      await runAtPrompt(session, `${process.execPath} ${probeHelper}`);
+      await waitForOutputLine(session, 'UNKNOWN_PROBE:"\\u001b[0n"');
+
+      session.send({
+        type: "palette",
+        defaultColors: { foreground: "#1a1a1e", background: "#ffffff", cursor: "#1a1a1e" },
+      });
+      await runAtPrompt(session, `${process.execPath} ${oscHelper} 11`);
+      await waitForOutputLine(session, "OSC_COLOR_OK:11:ESC]11;rgb:ffff/ffff/ffffESC\\");
     });
 
-    it("reports the terminal creation palette for OSC 10/11/12 queries and sets COLORFGBG", async () => {
+    it("reports the terminal creation palette for OSC 10/11/12 queries without injecting COLORFGBG", async () => {
       const colors = {
         foreground: "#112233",
         background: "#abcdef",
@@ -1202,8 +1197,8 @@ describe.skipIf(isPlatform("win32"))("terminal POSIX-only", () => {
       );
       await waitForLines(session, ["$"]);
 
-      await runAtPrompt(session, 'echo "CFGBG=$COLORFGBG"');
-      await waitForOutputLine(session, "CFGBG=0;15");
+      await runAtPrompt(session, 'echo "CFGBG=[${COLORFGBG-unset}]"');
+      await waitForOutputLine(session, "CFGBG=[unset]");
 
       for (const [code, expected] of [
         [10, "rgb:1111/2222/3333"],

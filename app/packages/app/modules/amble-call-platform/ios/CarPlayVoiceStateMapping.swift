@@ -27,8 +27,8 @@ enum CarPlayVoiceState: String, CaseIterable, Equatable {
     case .processing: return ["Thinking…"]
     case .responding: return ["Responding…"]
     case .error: return [
-      "Something went wrong. See your iPhone.",
       "Something went wrong",
+      "Error",
     ]
     }
   }
@@ -37,6 +37,7 @@ enum CarPlayVoiceState: String, CaseIterable, Equatable {
   /// when the phone knows it; Ready names the chat Listen talks in, if one is picked, and a
   /// live call names the Bot it is talking to.
   func titleVariants(controls: CarPlayVoiceControls) -> [String] {
+    if self == .listening, controls.isMicrophoneMuted { return ["Muted"] }
     if self == .error, let error = controls.errorTitleVariants.first {
       return controls.errorTitleVariants
     }

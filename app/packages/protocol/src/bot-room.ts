@@ -34,9 +34,20 @@ export const BotRoomSendRequestSchema = z.strictObject({
   text: z.string().trim().min(1).max(ROOM_MESSAGE_TEXT_MAX),
 });
 
+// COMPAT(botRoomStop): added in 0.2.10. A client sends it only for a status that carries a
+// `runToken`, which older hosts never report.
+export const BotRoomStopRequestSchema = z.object({
+  action: z.literal("stop"),
+  projectId: idText,
+  botId: idText,
+  /** The run the Owner saw. A run that has since ended or been replaced is left alone. */
+  runToken: idText,
+});
+
 export const BotRoomRequestSchema = z.discriminatedUnion("action", [
   BotRoomReadRequestSchema,
   BotRoomSendRequestSchema,
+  BotRoomStopRequestSchema,
 ]);
 
 export const RoomMemberStatusSchema = z.enum([
@@ -57,6 +68,11 @@ export const RoomMemberStatusSchema = z.enum([
 export const RoomMemberStatusStateSchema = z.object({
   botId: idText,
   status: RoomMemberStatusSchema,
+  // Optional beside `status`, not new enum values, so an older client still reads the room.
+  /** The Bot is waiting for the person to approve or answer something in its own conversation. */
+  needsYou: z.boolean().optional(),
+  /** Names the Bot's active run; present only while there is one to stop. */
+  runToken: idText.optional(),
 });
 
 export const BotRoomResultSchema = z.object({

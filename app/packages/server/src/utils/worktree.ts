@@ -1,7 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { resolveHomeFolder } from "../server/home-folder.js";
 import { promisify } from "util";
 import { constants as fsConstants, type Dirent, existsSync, realpath } from "fs";
-import { copyFile, mkdir, readdir, rm, rmdir, stat } from "fs/promises";
+import { copyFile, mkdir, readdir, readFile, rm, rmdir, stat } from "fs/promises";
 import { join, basename, dirname, isAbsolute, resolve, sep } from "path";
 import { homedir } from "node:os";
 import net from "node:net";
@@ -41,6 +42,7 @@ import {
   UntrustedWorktreeSourceSchema,
   writePaseoWorktreeMetadata,
   writeAmbleWorktreeRuntimeMetadata,
+  worktreeMetadataPathForGitDir,
 } from "./worktree-metadata.js";
 import { withWorktreeLinksRemoved, WorktreeLinkError } from "./worktree-links.js";
 import { runWithRepositoryRoot } from "./git-repository-discovery.js";
@@ -73,7 +75,7 @@ const runGitCommand: typeof executeGitCommand = ((args: string[], options: GitCo
     },
   });
 }) as typeof executeGitCommand;
-import { getCurrentBranch } from "./checkout-git.js";
+import { getCurrentBranch, isValidGitBranchName } from "./checkout-git.js";
 import {
   resolveBaseRefBranch,
   resolveBaseRefInput,
@@ -209,16 +211,25 @@ export type PrepareWorktreeLifecycleCommand = (
   command: WorktreeLifecycleCommand,
 ) => Promise<PreparedWorktreeLifecycleCommand>;
 
+interface PrepareLifecycleCommandOptions {
+  prepare: PrepareWorktreeLifecycleCommand | undefined;
+  command: WorktreeLifecycleCommand;
+  fail: (message: string) => Error;
+}
+
 /**
  * Asks the hooks how to run `command`. Resolves to `null` when `signal` aborts first, such as at the
  * teardown deadline or when archive cancels setup; the command must then not start.
  */
-async function prepareLifecycleCommand(options: {
-  prepare: PrepareWorktreeLifecycleCommand | undefined;
-  command: WorktreeLifecycleCommand;
-  signal: AbortSignal | undefined;
-  fail: (message: string) => Error;
-}): Promise<PreparedWorktreeLifecycleCommand | null> {
+export async function prepareLifecycleCommand(
+  options: PrepareLifecycleCommandOptions & { signal?: never },
+): Promise<PreparedWorktreeLifecycleCommand>;
+export async function prepareLifecycleCommand(
+  options: PrepareLifecycleCommandOptions & { signal: AbortSignal | undefined },
+): Promise<PreparedWorktreeLifecycleCommand | null>;
+export async function prepareLifecycleCommand(
+  options: PrepareLifecycleCommandOptions & { signal?: AbortSignal },
+): Promise<PreparedWorktreeLifecycleCommand | null> {
   const { prepare, command, signal } = options;
   if (signal?.aborted) return null;
   if (!prepare) return { env: command.env };
@@ -336,6 +347,8 @@ export type WorktreeSource =
       localBranchName?: string;
       pushRemoteUrl?: string;
       trackOriginHead?: boolean;
+      /** Set for a head the forge does not trust; marks the push remote added for it. */
+      untrustedSource?: AmbleWorktreeUntrustedSource;
     }
   | {
       kind: "checkout-github-pr";
@@ -1075,7 +1088,7 @@ export function resolveAmbleWorktreesBaseRoot(options?: WorktreeRootOptions): st
   }
 
   const home = options?.paseoHome ? resolve(options.paseoHome) : resolvePaseoHome();
-  return join(home, "worktrees");
+  return resolveHomeFolder(home, "worktrees");
 }
 
 export async function getAmbleWorktreesRoot(
@@ -1563,6 +1576,44 @@ export function listPaseoWorktrees(
   return runWithRepositoryRoot(options.cwd, () => listAmbleWorktreesAtRepositoryRoot(options));
 }
 
+async function canonicalizeExistingPath(input: string): Promise<string> {
+  try {
+    return await ownershipIdentityIo(() => resolveNativeOwnershipPath(input));
+  } catch {
+    return resolve(input);
+  }
+}
+
+function toMarkedPathKey(path: string): string {
+  return normalizePathForComparison(path, process.platform === "win32");
+}
+
+/**
+ * Linked worktrees whose Git admin directory holds Amble's marker, found from the admin
+ * directories alone. Only a prefilter: hasAmbleWorktreeMetadata still decides.
+ */
+async function findMarkedWorktreePaths(commonDir: string): Promise<Set<string>> {
+  const adminRoot = join(commonDir, "worktrees");
+  const names = await readdir(adminRoot).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === "ENOENT") return [] as string[];
+    throw error;
+  });
+  const found = await Promise.all(
+    names.map(async (name) => {
+      const adminDir = join(adminRoot, name);
+      try {
+        await stat(worktreeMetadataPathForGitDir(adminDir));
+        const dotGit = (await readFile(join(adminDir, "gitdir"), "utf8")).trim();
+        const path = await normalizePathForOwnership(dirname(resolve(adminDir, dotGit)));
+        return toMarkedPathKey(path);
+      } catch {
+        return null;
+      }
+    }),
+  );
+  return new Set(found.filter((key): key is string => key !== null));
+}
+
 async function listAmbleWorktreesAtRepositoryRoot({
   cwd,
   paseoHome,
@@ -1574,11 +1625,19 @@ async function listAmbleWorktreesAtRepositoryRoot({
   const mainCheckoutPath = await resolveRepoRootFromGitCommonDir(await getGitCommonDir(cwd));
   const roots = await ownershipPathVariants(projectWorktreesRoot);
   const worktrees: AmbleWorktreeInfo[] = [];
+  // Finding the marked ones first keeps a repository with hundreds of foreign worktrees fast.
+  const marked = await findMarkedWorktreePaths(await getGitCommonDir(cwd));
+  const isUnderRoot = (path: string) =>
+    roots.some((root) => getRelativePathInsideRoot(root, path) !== null);
   // Inspect foreign paths sequentially; a large worktree list must not consume the FS pool.
   for (const { unusable: _unusable, isBare: _isBare, ...entry } of entries) {
+    // One native call rules out most foreign paths; the full normalization walks every parent.
+    const quick = await canonicalizeExistingPath(entry.path);
+    if (![entry.path, quick].some((p) => isUnderRoot(p) || marked.has(toMarkedPathKey(p))))
+      continue;
     const path = await normalizePathForOwnership(entry.path);
     if (
-      !roots.some((root) => getRelativePathInsideRoot(root, path) !== null) &&
+      !isUnderRoot(path) &&
       !(path !== mainCheckoutPath && (await hasAmbleWorktreeMetadata(path)))
     )
       continue;
@@ -1838,18 +1897,187 @@ async function deleteAmbleWorktreeAtRepositoryRoot({
   }
 }
 
-async function assertCleanWorktree(worktreePath: string): Promise<void> {
+export interface WorktreeRisks {
+  /** `git status` of every checkout inside the worktree. */
+  statuses: { checkoutPath: string; status: string }[];
+  unpushedSubmoduleCommits: number;
+}
+
+/** Everything that removing a worktree would delete for good. */
+export async function readWorktreeRisks(
+  worktreePath: string,
+  options: { includeNestedWorktrees: boolean },
+): Promise<WorktreeRisks> {
+  const paths = [worktreePath];
+  // Git can list a moved checkout at its old path even after another repository
+  // takes its place. Only the directories inside the removal target are at risk.
+  if (options.includeNestedWorktrees) {
+    for await (const path of nestedLinkedWorktrees(worktreePath)) paths.push(path);
+  }
+  const [statuses, commits] = await Promise.all([
+    Promise.all(paths.map(readCheckoutStatus)),
+    Promise.all(paths.map(countUnpushedSubmoduleCommits)),
+  ]);
+  return {
+    statuses,
+    unpushedSubmoduleCommits: commits.reduce((total, count) => total + count, 0),
+  };
+}
+
+async function readCheckoutStatus(checkoutPath: string) {
+  const { stdout } = await runGitCommand(
+    ["status", "--porcelain", "-z", "--untracked-files=all", "--ignore-submodules=none"],
+    { cwd: checkoutPath, envOverlay: READ_ONLY_GIT_ENV },
+  );
+  return { checkoutPath, status: stdout };
+}
+
+// Each worktree has its own copy of a submodule's repository, so removing the worktree also
+// removes the commits that were only made there.
+async function countUnpushedSubmoduleCommits(checkoutPath: string): Promise<number> {
+  const { stdout } = await runGitCommand(["rev-parse", "--absolute-git-dir"], {
+    cwd: checkoutPath,
+    envOverlay: READ_ONLY_GIT_ENV,
+  });
+  const checkoutGitDir = parseGitRevParsePath(stdout);
+  if (!checkoutGitDir) throw new Error("Git could not locate the repository of the worktree.");
+  // Find every repository before starting a count. A count that fails while the search is still
+  // running would be an unhandled rejection, and that ends the daemon.
+  const gitDirs: string[] = [];
+  // Includes submodules that are not checked out, as after `git submodule deinit`.
+  for await (const gitDir of storedSubmoduleRepositories(join(checkoutGitDir, "modules"))) {
+    gitDirs.push(gitDir);
+  }
+  for await (const gitDir of embeddedRepositories(checkoutPath)) gitDirs.push(gitDir);
+  const counts = await Promise.all(gitDirs.map(countUnpushedCommits));
+  return counts.reduce((total, count) => total + count, 0);
+}
+
+// A repository that was added in place keeps its Git directory in its own folder. It may be
+// missing from .gitmodules, and `git submodule` fails for the whole checkout then.
+async function* embeddedRepositories(checkoutPath: string): AsyncGenerator<string> {
+  const { stdout } = await runGitCommand(["ls-files", "--stage", "-z"], {
+    cwd: checkoutPath,
+    envOverlay: READ_ONLY_GIT_ENV,
+    // The default would cut the list short at about 200,000 files.
+    maxOutputBytes: 256 * 1024 * 1024,
+  });
+  for (const entry of stdout.split("\0")) {
+    if (!entry.startsWith("160000 ")) continue;
+    const path = join(checkoutPath, entry.slice(entry.indexOf("\t") + 1));
+    const gitPath = join(path, ".git");
+    if (!(await pathExists(gitPath))) continue;
+    if ((await stat(gitPath)).isDirectory()) yield gitPath;
+    yield* embeddedRepositories(path);
+  }
+}
+
+// A submodule name can contain slashes, and a submodule can have submodules of its own.
+async function* storedSubmoduleRepositories(modulesPath: string): AsyncGenerator<string> {
+  if (!(await pathExists(modulesPath))) return;
+  for (const entry of await readdir(modulesPath, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const path = join(modulesPath, entry.name);
+    if (await pathExists(join(path, "HEAD"))) {
+      yield path;
+      yield* storedSubmoduleRepositories(join(path, "modules"));
+    } else {
+      yield* storedSubmoduleRepositories(path);
+    }
+  }
+}
+
+// These reflog entries only move to a commit that exists already. The others made their commit.
+const MOVES_TO_EXISTING_COMMIT = /^(?:branch|checkout|clone|fetch|reset):/i;
+
+async function countUnpushedCommits(gitDir: string): Promise<number> {
+  const git = async (args: string[], options?: { input?: string; acceptExitCodes?: number[] }) => {
+    const { stdout } = await runGitCommand(
+      // The checkout may be gone, as after `git rm`, and Git refuses to run without it.
+      [`--git-dir=${gitDir}`, `--work-tree=${gitDir}`, ...args],
+      { cwd: gitDir, envOverlay: READ_ONLY_GIT_ENV, ...options },
+    );
+    return stdout.split(/\r?\n/).filter(Boolean);
+  };
+  const readReflog = async (...refs: string[]) =>
+    (await git(["log", "--walk-reflogs", "--format=%H %gs", ...refs])).map((entry) => {
+      const separator = entry.indexOf(" ");
+      return { commit: entry.slice(0, separator), action: entry.slice(separator + 1) };
+    });
+
+  // HEAD has no commit yet when the submodule was added from an empty repository.
+  const head = await git(["rev-parse", "--quiet", "--verify", "HEAD"], {
+    acceptExitCodes: [0, 1],
+  });
+  const headReflog = head.length > 0 ? await readReflog("HEAD") : [];
+  const reflog = [...headReflog, ...(await readReflog("--branches", "--glob=refs/stas[h]"))];
+  const madeHere = new Set(
+    // The stash tip survives reflog expiry. Count the stash once, without its index parent.
+    await git(["for-each-ref", "--format=%(objectname)", "refs/stash"]),
+  );
+  for (const { commit, action } of reflog) {
+    if (!MOVES_TO_EXISTING_COMMIT.test(action)) {
+      madeHere.add(commit);
+    }
+  }
+
+  // Git can fetch a pinned commit that no remote branch has. It must not count as made here.
+  const shallowPath = join(gitDir, "shallow");
+  const fetched = (await pathExists(shallowPath))
+    ? (await readFile(shallowPath, "utf8")).split(/\r?\n/).filter(Boolean)
+    : [];
+  // Entries expire oldest first. While the clone is still there, no commit made since is missing,
+  // so whatever was only moved to came from the remote.
+  const reflogIsComplete = headReflog.at(-1)?.action.startsWith("clone:") ?? false;
+  if (reflogIsComplete) {
+    fetched.push(...reflog.map(({ commit }) => commit).filter((commit) => !madeHere.has(commit)));
+  }
+
+  const lines = (commits: Iterable<string>, prefix = "") =>
+    Array.from(commits, (commit) => `${prefix}${commit}\n`).join("");
+  const [unpushed, reachable] = await Promise.all([
+    git(["rev-list", "--ignore-missing", "--stdin", "--not", "--remotes"], {
+      input: lines(madeHere),
+    }),
+    // Fetched remote tags and local tags share refs/tags/*, so only include --tags once the
+    // reflog has expired; while it is complete, local commits are already in madeHere.
+    git(
+      [
+        "rev-list",
+        "--ignore-missing",
+        "--stdin",
+        ...head,
+        "--branches",
+        ...(reflogIsComplete ? [] : ["--tags"]),
+        "--not",
+        "--remotes",
+      ],
+      {
+        input: lines(fetched, "^"),
+      },
+    ),
+  ]);
+  return new Set([...unpushed.filter((commit) => madeHere.has(commit)), ...reachable]).size;
+}
+
+async function assertCleanWorktree(
+  worktreePath: string,
+  nested: "inspect" | "reject",
+): Promise<void> {
+  if (nested === "reject") await assertNoNestedLinkedWorktrees(worktreePath);
   if (!(await pathExists(join(worktreePath, ".git")))) {
     throw new Error("Git could not check the worktree for uncommitted changes.");
   }
-  const status = await runGitCommand(
-    ["status", "--porcelain", "--untracked-files=all", "--ignore-submodules=none"],
-    { cwd: worktreePath, envOverlay: READ_ONLY_GIT_ENV },
-  ).catch(() => {
+  const risks = await readWorktreeRisks(worktreePath, {
+    includeNestedWorktrees: nested === "inspect",
+  }).catch(() => {
     throw new Error("Git could not check the worktree for uncommitted changes.");
   });
-  if (status.stdout.length > 0) {
+  if (risks.statuses.some(({ status }) => status.length > 0)) {
     throw new Error("The worktree has uncommitted changes.");
+  }
+  if (risks.unpushedSubmoduleCommits > 0) {
+    throw new Error("The worktree has unpushed commits in a submodule.");
   }
 }
 
@@ -1865,7 +2093,10 @@ async function removeCleanWorktree(
     withWorktreeLinksRemoved(
       worktreePath,
       () => runGitCommand(["worktree", "remove", ...args, worktreePath], options),
-      { runGit: executeGitCommand, beforeUnlink: () => assertCleanWorktree(worktreePath) },
+      {
+        runGit: executeGitCommand,
+        beforeUnlink: () => assertCleanWorktree(worktreePath, "inspect"),
+      },
     );
   try {
     await gitRemove([]);
@@ -1889,13 +2120,20 @@ async function removeCleanWorktree(
     }
     // Git refuses even a clean initialized submodule. Recheck the contents
     // before using Git's submodule removal path, without a recursive fallback.
-    await assertNoNestedLinkedWorktrees(worktreePath);
-    await assertCleanWorktree(worktreePath);
+    await assertCleanWorktree(worktreePath, "reject");
     await gitRemove(["--force"]);
   }
 }
 
 async function assertNoNestedLinkedWorktrees(worktreePath: string): Promise<void> {
+  for await (const directory of nestedLinkedWorktrees(worktreePath)) {
+    throw new Error(
+      `Refusing to delete worktree ${worktreePath}: contains nested Git worktree ${directory}`,
+    );
+  }
+}
+
+async function* nestedLinkedWorktrees(worktreePath: string): AsyncGenerator<string> {
   const pending = [worktreePath];
   for (let directory = pending.pop(); directory !== undefined; directory = pending.pop()) {
     let entries: Dirent[];
@@ -1910,9 +2148,7 @@ async function assertNoNestedLinkedWorktrees(worktreePath: string): Promise<void
       entries.some((entry) => entry.name === ".git" && !entry.isDirectory()) &&
       (await isLinkedGitWorktree(directory))
     ) {
-      throw new Error(
-        `Refusing to delete worktree ${worktreePath}: contains nested Git worktree ${directory}`,
-      );
+      yield directory;
     }
     for (const entry of entries) {
       if (entry.name !== ".git" && entry.isDirectory()) {
@@ -1943,7 +2179,7 @@ async function removeRegisteredWorktree({
       {
         runGit: executeGitCommand,
         beforeUnlink: preserveUncommittedChanges
-          ? () => assertCleanWorktree(worktreePath)
+          ? () => assertCleanWorktree(worktreePath, "inspect")
           : undefined,
       },
     );
@@ -1965,8 +2201,8 @@ async function isLinkedGitWorktree(directory: string): Promise<boolean> {
   const result = await runGitCommand(
     ["rev-parse", "--path-format=absolute", "--git-path", "commondir"],
     { cwd: directory, envOverlay: READ_ONLY_GIT_ENV },
-  ).catch(() => null);
-  return result !== null && (await pathExists(result.stdout.replace(/\r?\n$/, "")));
+  );
+  return pathExists(result.stdout.replace(/\r?\n$/, ""));
 }
 
 async function pruneWorktreesBestEffort(cwd: string | null): Promise<void> {
@@ -2013,14 +2249,15 @@ async function prepareAndTryPluginWorktreeRemove(options: {
       });
     }
   }
-  if (!force) await assertCleanWorktree(resolvedWorktree);
 
   const effectiveManagerPluginId =
     worktreeManagerPluginId !== undefined
       ? worktreeManagerPluginId
       : ((await readAmbleWorktreeMetadata(resolvedWorktree).catch(() => null))
           ?.worktreeManagerPluginId ?? null);
-  if (effectiveManagerPluginId) {
+  if (!force) {
+    await assertCleanWorktree(resolvedWorktree, effectiveManagerPluginId ? "reject" : "inspect");
+  } else if (effectiveManagerPluginId) {
     await assertNoNestedLinkedWorktrees(resolvedWorktree);
   }
   const branch = effectiveManagerPluginId
@@ -2089,7 +2326,9 @@ async function pathExists(path: string): Promise<boolean> {
     await stat(path);
     return true;
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+    const { code } = error as NodeJS.ErrnoException;
+    // ENOTDIR: a file has taken the place of one of the parent directories.
+    if (code === "ENOENT" || code === "ENOTDIR") {
       return false;
     }
     throw error;
@@ -2264,7 +2503,7 @@ export function createWorktree(
   );
 }
 
-/** Give a new worktree the source checkout's config, listed local files and shared directories. */
+/** Give a new worktree the source checkout's config and shared directories. */
 async function bringInLocalFiles({
   cwd,
   worktreePath,
@@ -3187,14 +3426,7 @@ async function resolveChangeRequestRemotePlan(
       .update(JSON.stringify([pushRemoteUrl, source.headRef, track]))
       .digest("hex");
     const untrustedSource: AmbleWorktreeUntrustedSource | undefined =
-      track && source.kind === "checkout-change-request" && source.headRepository
-        ? {
-            kind: "change_request",
-            forge: source.forge,
-            number: source.changeRequestNumber,
-            headRepository: source.headRepository,
-          }
-        : undefined;
+      track && source.kind === "checkout-change-request" ? source.untrustedSource : undefined;
     remotePlan.pushRemote = {
       name: `paseo-pr-${changeRequestNumber}-${destination}`,
       url: pushRemoteUrl,
@@ -3407,12 +3639,7 @@ async function configureWorktreeTrackingRemote(options: {
 }
 
 async function validateGitBranchName(cwd: string, branchName: string): Promise<void> {
-  const result = await runGitCommand(["check-ref-format", "--branch", branchName], {
-    cwd,
-    timeout: 30_000,
-    acceptExitCodes: [0, 1, 128],
-  });
-  if (result.exitCode !== 0) {
+  if (!(await isValidGitBranchName(cwd, branchName))) {
     throw new InvalidGitBranchNameError(branchName);
   }
 }

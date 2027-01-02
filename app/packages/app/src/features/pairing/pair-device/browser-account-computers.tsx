@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import CircleAlert from "lucide-react-native/icons/circle-alert";
 import Monitor from "lucide-react-native/icons/monitor";
@@ -24,6 +25,8 @@ import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { ICON_SIZE, type Theme } from "@/styles/theme";
 import type { HostProfile } from "@/types/host-connection";
+import { describePairingFailure } from "@/features/account-billing/account/pair-failure";
+import { pairingErrorMessage } from "@/utils/pairing-error";
 
 const ThemedLoadingSpinner = withUnistyles(LoadingSpinner);
 const ThemedCircleAlert = withUnistyles(CircleAlert);
@@ -83,9 +86,19 @@ function needsPairing(
   );
 }
 
-function pairingActionLabel(pending: boolean, selectedCount: number) {
-  if (pending) return "Pairing…";
-  return selectedCount ? "Pair and continue" : "Continue";
+/**
+ * The reason the computer or relay gave, when there is one to show. A computer already saved here
+ * may well be connected, so that failure is about pairing it, never about connecting it.
+ */
+function accountPairingError(error: unknown, alreadySaved: boolean): string {
+  const lead = alreadySaved ? "Could not pair this computer." : "Could not connect this computer.";
+  const generic = `${lead} Check that Amble is running and try again.`;
+  if (error instanceof Error && error.name === "ZodError")
+    return pairingErrorMessage(error, generic);
+  const { code } = describePairingFailure(error);
+  return code === "PAIRING_REQUEST_FAILED"
+    ? generic
+    : `${lead} ${pairingErrorMessage(new Error(code), "")}`.trim();
 }
 
 const SIGNED_OUT_MESSAGE = "Sign in to see your computers, or scan a relay Full Access invitation.";
@@ -173,12 +186,15 @@ export function BrowserAccountComputers({
     isNewHost: boolean;
   }): void;
 }) {
+  const { t } = useTranslation();
   const savedHosts = useHosts();
   const { enrollAccountHost, repairAccountConnection } = useHostMutations();
   // Computers this device holds a pairing for; null until read, so nothing is offered early.
   const [pairingIds, setPairingIds] = useState<ReadonlySet<string> | null>(null);
   const [status, setStatus] = useState<HostDirectoryStatus | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [refreshBusy, setRefreshBusy] = useState(false);
+  const [isPairing, setIsPairing] = useState(false);
+  const busy = refreshBusy || isPairing;
   // False until a directory read has settled, so the first paint is a spinner, not "none found".
   const [attempted, setAttempted] = useState(false);
   const [error, setError] = useState("");
@@ -202,7 +218,7 @@ export function BrowserAccountComputers({
     }
     refreshing.current = true;
     if (!background) {
-      setBusy(true);
+      setRefreshBusy(true);
       setError("");
     }
     const accountGeneration = getAccountSessionGeneration();
@@ -224,7 +240,7 @@ export function BrowserAccountComputers({
     } finally {
       refreshing.current = false;
       if (operation === generation.current) {
-        setBusy(false);
+        setRefreshBusy(false);
         setAttempted(true);
       }
     }
@@ -275,8 +291,9 @@ export function BrowserAccountComputers({
     const userId = status?.userId;
     if (!userId || !isAccountSessionCurrent(userId, accountGeneration)) return;
     admissionPending.current = true;
-    setBusy(true);
+    setIsPairing(true);
     setError("");
+    let alreadySaved = false;
     try {
       const accessToken = await accountAdmissionToken();
       if (!isAccountSessionCurrent(userId, accountGeneration))
@@ -286,9 +303,8 @@ export function BrowserAccountComputers({
         if (!isCurrentAccountAdmission(operation, generation.current, userId, accountGeneration))
           return;
         const { serverId, daemonPublicKeyB64, relayEndpoint, relayUseTls } = entry.offer;
-        const admit = savedHosts.some((host) => host.serverId === serverId)
-          ? repairAccountConnection
-          : enrollAccountHost;
+        alreadySaved = savedHosts.some((host) => host.serverId === serverId);
+        const admit = alreadySaved ? repairAccountConnection : enrollAccountHost;
         const profile = await admit({
           offer: { serverId, daemonPublicKeyB64, relayEndpoint, relayUseTls },
           accessToken,
@@ -318,12 +334,12 @@ export function BrowserAccountComputers({
           isNewHost: true,
         });
       }
-    } catch {
+    } catch (failure) {
       if (operation === generation.current && isAccountSessionCurrent(userId, accountGeneration))
-        setError("Could not connect this computer. Check that Amble is running and try again.");
+        setError(accountPairingError(failure, alreadySaved));
     } finally {
       admissionPending.current = false;
-      if (operation === generation.current) setBusy(false);
+      setIsPairing(false);
     }
   }, [
     active,
@@ -384,11 +400,16 @@ export function BrowserAccountComputers({
         <AccountSignInPanel />
       ) : null}
       <Button
-        variant={selectedEntries.length ? "default" : "outline"}
+        variant={isPairing || selectedEntries.length ? "default" : "outline"}
         disabled={busy}
+        loading={isPairing}
         onPress={connect}
       >
-        {pairingActionLabel(admissionPending.current, selectedEntries.length)}
+        {isPairing
+          ? t("phoneAudit.connect.pairingComputers")
+          : selectedEntries.length
+            ? "Pair and continue"
+            : "Continue"}
       </Button>
       {/* A failed pairing keeps the computers on screen for retry, so its alert stays by the action. */}
       {error ? (

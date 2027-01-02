@@ -17,7 +17,9 @@ import {
   type SetStateAction,
 } from "react";
 import { useStableEvent } from "@/hooks/use-stable-event";
+import { useActionHandler } from "@/actions";
 import { View, type LayoutChangeEvent } from "react-native";
+import { WorkspacePaneSurface } from "@/components/workspace-pane-surface";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -67,7 +69,7 @@ import {
 } from "@/stores/workspace-layout-store";
 import type { WorkspaceTab } from "@/workspace-tabs/model";
 import { recordRenderProfileReasons, RenderProfile } from "@/utils/render-profiler";
-import { isNative } from "@/constants/platform";
+import { isNative, isWeb } from "@/constants/platform";
 import { buildHostWorkspaceRoute } from "@/utils/host-routes";
 import { useCenterChromeLayout } from "@/shell-layout/provider";
 import { useWorkspaceScreenModel } from "@/workspace/context";
@@ -81,6 +83,8 @@ interface SplitContainerProps {
    * place of its tab rail; above a split it carries workspace controls only.
    */
   renderCompactHeader: (paneTabs: WorkspaceCompactHeaderTabs | null) => ReactNode;
+  /** The edge the Explorer dock sits on; the main column gives up that window corner. */
+  explorerSide: "left" | "right";
   workspace: WorkspaceRef;
   isWorkspaceFocused: boolean;
   uiTabs: WorkspaceTab[];
@@ -105,7 +109,7 @@ interface SplitContainerProps {
   onExitFocusMode: () => void;
 }
 
-interface SplitNodeViewProps extends Omit<SplitContainerProps, "layout"> {
+interface SplitNodeViewProps extends Omit<SplitContainerProps, "layout" | "explorerSide"> {
   node: SplitNode;
   uiTabs: WorkspaceTab[];
   focusedPaneId: string | null;
@@ -147,8 +151,33 @@ interface SplitPaneViewProps extends Omit<
 const EMPTY_SPLIT_NODES: SplitNode[] = [];
 const EMPTY_SPLIT_SIZES: number[] = [];
 
+function useMaximizePaneShortcut({
+  maximizedPaneId,
+  focusedPaneId,
+  available,
+  toggle,
+}: {
+  maximizedPaneId: string | null;
+  focusedPaneId: string | null | undefined;
+  /** The shortcut works only while every one of these holds. */
+  available: boolean[];
+  toggle: (paneId: string) => void;
+}) {
+  // The pane to restore wins over the focused one, which pane-focus keys can move out of sight.
+  const paneId = maximizedPaneId ?? focusedPaneId;
+  useActionHandler(
+    "paseo/workspace.pane.maximize.toggle",
+    () => {
+      if (!paneId) return { handled: false };
+      toggle(paneId);
+    },
+    { enabled: available.every(Boolean) },
+  );
+}
+
 export function SplitContainer({
   layout,
+  explorerSide,
   workspace,
   isWorkspaceFocused,
   uiTabs,
@@ -216,6 +245,12 @@ export function SplitContainer({
     },
     [workspaceKey],
   );
+  useMaximizePaneShortcut({
+    maximizedPaneId,
+    focusedPaneId: layout.focusedPaneId,
+    available: [isWorkspaceFocused, workspaceHasMultiplePanes, !focusModeEnabled, !compact],
+    toggle: handleTogglePaneMaximized,
+  });
   const splitRoot = useMemo(
     () =>
       resolveSplitContainerRoot({
@@ -231,7 +266,10 @@ export function SplitContainer({
     : null;
   const mainColumnWindowChromeCorners =
     !compact && !focusModeEnabled && explorerPane && !explorerPane.hidden
-      ? removeWindowChromeCorner(inheritedWindowChromeCorners, "top-right")
+      ? removeWindowChromeCorner(
+          inheritedWindowChromeCorners,
+          explorerSide === "left" ? "top-left" : "top-right",
+        )
       : inheritedWindowChromeCorners;
   const mainColumnStyle = styles.mainColumn;
   const renderRoot = useMemo(() => wrapRootPaneForStableMount(splitRoot.root), [splitRoot.root]);
@@ -420,7 +458,11 @@ function SplitNodeView({
   availableWidth,
 }: SplitNodeViewProps) {
   const { commands } = useWorkspaceScreenModel();
-  const [groupContainerSize, setGroupContainerSize] = useState(0);
+  const groupRef = useRef<View>(null);
+  // The group's size is read when a split drag starts. Held in state it would re-render the pane
+  // tree at every step of a sidebar resize, which changes the group's width continuously.
+  const groupContainerSize = useRef(0);
+  const readGroupContainerSize = useCallback(() => groupContainerSize.current, []);
   const workspaceKey = workspace.key;
   const groupId = node.kind === "group" ? node.group.id : null;
   const groupDirection = node.kind === "group" ? node.group.direction : null;
@@ -454,10 +496,16 @@ function SplitNodeView({
         groupDirection === "horizontal"
           ? event.nativeEvent.layout.width
           : event.nativeEvent.layout.height;
-      setGroupContainerSize((current) => (current === nextSize ? current : nextSize));
+      groupContainerSize.current = nextSize;
     },
     [groupDirection],
   );
+
+  const measureGroupForDrag = useCallback(() => {
+    const group = groupRef.current as unknown as HTMLElement | null;
+    if (!group) return 0;
+    return groupDirection === "horizontal" ? group.offsetWidth : group.offsetHeight;
+  }, [groupDirection]);
 
   const groupStyle = useMemo(
     () => [
@@ -520,7 +568,7 @@ function SplitNodeView({
   const horizontalUsableWidth = Math.max(0, availableWidth - horizontalDividerBudget);
 
   return (
-    <View style={groupStyle} onLayout={handleGroupLayout}>
+    <View ref={groupRef} style={groupStyle} onLayout={isWeb ? undefined : handleGroupLayout}>
       {node.group.children.map((child, index) => {
         const childAvailableWidth =
           groupDirection !== "horizontal" || visibleChildCount <= 1
@@ -589,7 +637,7 @@ function SplitNodeView({
                 groupId={node.group.id}
                 index={index}
                 sizes={groupSizes}
-                containerSize={groupContainerSize}
+                containerSize={isWeb ? measureGroupForDrag : readGroupContainerSize}
                 onPreviewResizeSplit={previewResizeSplit}
                 onResizeSplit={commands.panes.resize}
               />
@@ -796,10 +844,9 @@ const SplitPaneView = memo(function SplitPaneView({
 
   return (
     <RenderProfile id={`SplitPaneView:${pane.id}`}>
-      <View
+      <WorkspacePaneSurface
         ref={paneRef}
         collapsable={false}
-        style={styles.pane}
         testID={`workspace-pane-${pane.id}`}
         dataSet={paneDataSet}
       >
@@ -865,7 +912,7 @@ const SplitPaneView = memo(function SplitPaneView({
           />
           <SplitDropZone paneId={pane.id} active={showDropZones} preview={dropPreview} />
         </View>
-      </View>
+      </WorkspacePaneSurface>
     </RenderProfile>
   );
 });
@@ -893,7 +940,7 @@ function wrapRootPaneForStableMount(node: SplitNode): SplitNode {
   };
 }
 
-const styles = StyleSheet.create((theme) => ({
+const styles = StyleSheet.create(() => ({
   workspaceShell: {
     flex: 1,
     minWidth: 0,
@@ -921,14 +968,6 @@ const styles = StyleSheet.create((theme) => ({
     flexBasis: 0,
     minWidth: 0,
     minHeight: 0,
-  },
-  pane: {
-    position: "relative",
-    flex: 1,
-    minWidth: 0,
-    minHeight: 0,
-    backgroundColor: theme.colors.surface0,
-    overflow: "hidden",
   },
   paneTabsDragSurface: {
     position: "relative",

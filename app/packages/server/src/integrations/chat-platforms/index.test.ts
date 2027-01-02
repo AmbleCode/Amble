@@ -63,9 +63,10 @@ function fixture(connection = config, webhook = "", lifetime = new AbortControll
     },
     onSubscribedMessage: () => undefined,
     onDirectMessage: () => undefined,
-    onSlashCommand: (_name: string, handler: typeof slash) => {
-      slash = handler;
+    onSlashCommand: (name: string, handler: typeof slash) => {
+      if (name === "/stop") slash = handler;
     },
+    onAction: () => undefined,
     thread: () => thread,
     initialize: vi.fn(async () => undefined),
     shutdown: vi.fn(async () => undefined),

@@ -1,5 +1,4 @@
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import {
   createMcpAdmittedFetch,
   mcpAllowedPrivateHostsFromEnv,
@@ -52,6 +51,10 @@ export async function withBotsHttpClient<T>(
 ): Promise<T> {
   if (config.type !== "http" || botsMcpCapabilities(config).status !== "supported")
     throw new Error("BOT_CONNECTIONS_UNSUPPORTED");
+  // The MCP SDK loads with the first connection, not with the daemon.
+  const { Client: McpSdkClient } = await import("@modelcontextprotocol/sdk/client/index.js");
+  const { StreamableHTTPClientTransport } =
+    await import("@modelcontextprotocol/sdk/client/streamableHttp.js");
   const url = new URL(config.url);
   const admittedFetch = createMcpAdmittedFetch({
     allowedPrivateHosts: mcpAllowedPrivateHostsFromEnv(process.env),
@@ -113,7 +116,7 @@ export async function withBotsHttpClient<T>(
       }
     },
   });
-  const client = new Client(
+  const client = new McpSdkClient(
     { name: "Amble Bots reviewed sources", version: "1.0.0" },
     { capabilities: {} },
   );
@@ -135,6 +138,7 @@ export async function discoverBotsHttpSources(
   check: () => void,
   signal: AbortSignal,
   authorize?: BotsMcpAuthorize,
+  network?: McpNetworkPolicy,
 ) {
   return withBotsHttpClient(
     config,
@@ -178,6 +182,7 @@ export async function discoverBotsHttpSources(
       return { tools, resources, partial };
     },
     authorize,
+    network,
   );
 }
 
@@ -187,6 +192,7 @@ export async function readBotsHttpResource(
   check: () => void,
   signal: AbortSignal,
   authorize?: BotsMcpAuthorize,
+  network?: McpNetworkPolicy,
 ) {
   return withBotsHttpClient(
     config,
@@ -205,8 +211,10 @@ export async function readBotsHttpResource(
           ),
         },
         config,
+        network?.unrestricted,
       );
     },
     authorize,
+    network,
   );
 }

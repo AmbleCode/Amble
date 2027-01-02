@@ -35,6 +35,9 @@ pagination and host cache isolation. Browser and navigation coverage belongs to
 the import-session surface. Current-change verification is tracked in the
 [hidden-agent implementation record](../../../../../../docs/implementation/import-hidden-agents-20261022.md).
 
+The same source offers **Search messages** ([transcript search](../../conversations/transcript-search/README.md))
+when a connected computer supports it. Older computers leave this view unchanged.
+
 Native provider sessions have their own Agent sessions source. Consumer ChatGPT, Claude and other
 chat-app context uses the separate [conversation handoff](../conversation-handoff/README.md) owner;
 bringing context from those apps creates a new provider session.

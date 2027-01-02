@@ -6,7 +6,10 @@ import type {
   FetchAgentsOptions,
 } from "@getpaseo/client/internal/daemon-client";
 import type { AgentSnapshotPayload, SessionOutboundMessage } from "@getpaseo/protocol/messages";
-import { fetchAgentTimelineOnce } from "@/timeline/fetch-agent-timeline-once";
+import {
+  fetchAgentTimelineOnce,
+  type TimelineReadOptions,
+} from "@/timeline/fetch-agent-timeline-once";
 import {
   normalizeProjectDescriptor,
   normalizeWorkspaceDescriptor,
@@ -683,6 +686,7 @@ export class DirectorySync {
       if (hasWorkspaceSnapshot) {
         this.workspaces.commitCached(cached);
       }
+      // Unlike Paseo, do not resume cursors whose saved rows are incomplete: see directory-cache-trust.
       if (this.revision === revision) this.cursors = trustedDirectoryCheckpoint(cached) ?? {};
       this.agentCursorFromCache = true;
       this.cacheAccepted = true;
@@ -712,11 +716,12 @@ export class DirectorySync {
   async fetchTimeline(
     agentId: string,
     request: Parameters<DaemonClient["fetchAgentTimeline"]>[1],
+    options?: TimelineReadOptions,
   ): Promise<Awaited<ReturnType<DaemonClient["fetchAgentTimeline"]>>> {
     const { client, source } = this.requireOnline();
     const accepted = this.captureTimelineAcceptance(agentId);
     const token = this.agents.captureTimeline(agentId);
-    const page = await fetchAgentTimelineOnce(client, agentId, request);
+    const page = await fetchAgentTimelineOnce(client, agentId, request, options);
     if (!accepted() || !this.isCurrent(client, source)) {
       throw new DirectoryRefreshSupersededError("timeline response no longer current");
     }

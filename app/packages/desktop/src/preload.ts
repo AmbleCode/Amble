@@ -27,6 +27,7 @@ const DETACHED_TAB_ARGUMENT_PREFIX = "--paseo-detached-tab=";
 const PET_OVERLAY_ARGUMENT = "--amble-pet-overlay";
 // Inlined from features/navigation/background for the same reason.
 const QUICK_ASK_ARGUMENT = "--amble-quick-ask";
+const SCREEN_ASK_PICKER_ARGUMENT = "--amble-screen-ask-picker";
 
 type EventHandler = (payload: unknown) => void;
 
@@ -274,6 +275,8 @@ const desktopBridge = {
     webAccess: (input?: unknown) => ipcRenderer.invoke("lyre:remote-owner:webAccess", input),
     browserAccess: (input?: unknown) =>
       ipcRenderer.invoke("lyre:remote-owner:browserAccess", input),
+    amblePermissions: (input?: unknown) =>
+      ipcRenderer.invoke("lyre:remote-owner:amblePermissions", input),
     browserPressGuard: (input?: unknown) =>
       ipcRenderer.invoke("lyre:remote-owner:browserPressGuard", input),
     computerUse: (input?: unknown) => ipcRenderer.invoke("lyre:remote-owner:computerUse", input),
@@ -325,6 +328,7 @@ const desktopBridge = {
   // Mirrors features/remote-desktop/elevated-input/ipc.ts; presence only.
   elevatedInput: {
     available: () => ipcRenderer.invoke("lyre:elevated-input:available"),
+    setup: (action: unknown) => ipcRenderer.invoke("lyre:elevated-input:setup", action),
   },
   // Mirrors features/remote-desktop/elevated-input/viewer-ipc.ts; the private key never crosses.
   elevatedViewer: {
@@ -385,25 +389,6 @@ const desktopBridge = {
       });
     },
   },
-  // The floating live card window. Main validates every message and who sent it.
-  floatingLiveCard: {
-    isOverlayWindow: process.argv.includes("--amble-floating-live-card"),
-    open: (state: unknown) => ipcRenderer.invoke("amble:floating-live-card:open", state),
-    close: () => ipcRenderer.invoke("amble:floating-live-card:close"),
-    sendState: (state: unknown) => ipcRenderer.send("amble:floating-live-card:state", state),
-    sendControl: (control: unknown) =>
-      ipcRenderer.send("amble:floating-live-card:control", control),
-    onState: (handler: EventHandler): (() => void) => {
-      const listener = (_event: Electron.IpcRendererEvent, payload: unknown) => handler(payload);
-      ipcRenderer.on("amble:floating-live-card:state", listener);
-      return () => ipcRenderer.removeListener("amble:floating-live-card:state", listener);
-    },
-    onControl: (handler: EventHandler): (() => void) => {
-      const listener = (_event: Electron.IpcRendererEvent, payload: unknown) => handler(payload);
-      ipcRenderer.on("amble:floating-live-card:control", listener);
-      return () => ipcRenderer.removeListener("amble:floating-live-card:control", listener);
-    },
-  },
   // Work on this computer (#16): main owns the switch, grants, approval and runner.
   workOnThisComputer: {
     status: (serverId: string) =>
@@ -450,6 +435,20 @@ const desktopBridge = {
       return () => ipcRenderer.removeListener("amble:pet-overlay:control", listener);
     },
   },
+  // Only the model picker window of "Ask about your screen" has this.
+  ...(process.argv.includes(SCREEN_ASK_PICKER_ARGUMENT)
+    ? {
+        screenAskPicker: {
+          ready: () => ipcRenderer.invoke("lyre:screen-ask:picker:ready"),
+          act: (action: unknown) => ipcRenderer.invoke("lyre:screen-ask:picker:act", action),
+          onState(listener: (state: unknown) => void) {
+            const handle = (_event: unknown, state: unknown) => listener(state);
+            ipcRenderer.on("lyre:screen-ask:picker:state", handle);
+            return () => ipcRenderer.removeListener("lyre:screen-ask:picker:state", handle);
+          },
+        },
+      }
+    : {}),
   quickAsk: {
     isQuickAskWindow: process.argv.includes(QUICK_ASK_ARGUMENT),
     status: () => ipcRenderer.invoke("amble:quick-ask:status"),
@@ -615,6 +614,7 @@ const desktopBridge = {
     setDeviceEmulation: (input: Record<string, unknown>) =>
       ipcRenderer.invoke("paseo:browser:set-device-emulation", input),
     focus: (browserId: string) => ipcRenderer.invoke("paseo:browser:focus", browserId),
+    signIn: (input: Record<string, unknown>) => ipcRenderer.invoke("paseo:browser:sign-in", input),
     openDevTools: (browserId: string) =>
       ipcRenderer.invoke("paseo:browser:open-devtools", browserId),
     clearProfile: (

@@ -165,6 +165,7 @@ import { getParentAgentIdFromLabels } from "@getpaseo/protocol/agent-labels";
 import {
   defaultAgentReplyBehavior,
   honoredAgentReplyBehavior,
+  projectAgentMessageReceipt,
   type AgentMessageDelivery,
 } from "../agent-messages/index.js";
 import type { AgentSubscriptions } from "../agent-subscriptions/index.js";
@@ -238,6 +239,7 @@ import type {
 import type { AgentManager, ManagedAgent } from "../agent-manager.js";
 import {
   AgentActiveTurnBehaviorSchema,
+  AgentMessageDispositionSchema,
   AgentProfileSchema,
   OrchestrationModelRefSchema,
   type DaemonPermission,
@@ -320,6 +322,8 @@ import {
   AgentModelSchema,
   AgentProviderEnum,
   AgentStatusEnum,
+  CreateAgentSettingsInputSchema,
+  normalizeSystemPrompt,
   ProviderModeSchema,
   ProviderSummarySchema,
   parseDurationString,
@@ -328,8 +332,16 @@ import {
   serializeSnapshotWithMetadata,
   toScheduleSummary,
 } from "../mcp-shared.js";
-import { sendPromptToAgent, waitForAgentRunStartWithTimeout } from "../agent-prompt.js";
+import {
+  resolveLocalSenderTitle,
+  sendPromptToAgent,
+  waitForAgentRunStartWithTimeout,
+} from "../agent-prompt.js";
 import { respondToAgentPermission } from "../permission-response.js";
+import {
+  OWNER_ONLY_ANSWER,
+  type HostPromptAnswers,
+} from "../../../features/browser-access/press-guard/index.js";
 import { routeMcpCreation } from "../../../features/routing/amble-routing/index.js";
 import { createAgentProtectionGate } from "../../../features/safety/agent-protections/index.js";
 import type { AgentProtections } from "@getpaseo/protocol/agent-protections";
@@ -368,6 +380,13 @@ import {
   isOwnersOwnAgent,
   registerWorkOnThisComputerTools,
 } from "../../../features/cross-host/work-on-this-computer/index.js";
+import {
+  ambleCeilingLifted,
+  ambleGatesOff,
+  isAmbleOwnAgent,
+  outsideSteeringFor,
+  asOutsideWork,
+} from "../../../features/safety/amble-permissions/index.js";
 import { registerAppBuildToolsInScope } from "../../../features/app-development/app-build/index.js";
 import {
   registerAgentPreviewTools,
@@ -531,6 +550,8 @@ export interface AmbleToolHostDependencies {
   agentMessages?: () => AgentMessageDelivery;
   /** The Owner's agent protection switches; every one is on when the host supplies none. */
   agentProtections?: () => AgentProtections;
+  /** Answers the cards Amble puts in a chat, where the owner lets an agent. */
+  hostPrompts?: HostPromptAnswers;
   changeRequestWatches?: ChangeRequestWatches;
   agentSubscriptions?: () => AgentSubscriptions;
   serverId?: string;
@@ -1031,7 +1052,14 @@ function resolveScheduleUpdateExpiresAt(input: ScheduleUpdateToolInput): string 
   return undefined;
 }
 
-function buildScheduleUpdateInput(input: ScheduleUpdateToolInput): UpdateScheduleInput {
+function resolveScheduleCwd(baseCwd: string, cwd: string): string {
+  return resolvePathFromBase(baseCwd, cwd.trim());
+}
+
+function buildScheduleUpdateInput(
+  input: ScheduleUpdateToolInput,
+  getBaseCwd: () => string,
+): UpdateScheduleInput {
   const cadence = resolveScheduleUpdateCadence(input);
   const expiresAt = resolveScheduleUpdateExpiresAt(input);
   const providerModelPatch = resolveScheduleUpdateProviderAndModel({
@@ -1042,7 +1070,7 @@ function buildScheduleUpdateInput(input: ScheduleUpdateToolInput): UpdateSchedul
     ...(providerModelPatch.provider !== undefined ? { provider: providerModelPatch.provider } : {}),
     ...(providerModelPatch.model !== undefined ? { model: providerModelPatch.model } : {}),
     ...(input.mode !== undefined ? { modeId: input.mode } : {}),
-    ...(input.cwd !== undefined ? { cwd: input.cwd } : {}),
+    ...(input.cwd !== undefined ? { cwd: resolveScheduleCwd(getBaseCwd(), input.cwd) } : {}),
     ...(input.archiveOnFinish !== undefined ? { archiveOnFinish: input.archiveOnFinish } : {}),
   };
 
@@ -1389,6 +1417,25 @@ function createToolCatalog(
     ["get_agent_activity", "getActivity"],
     ["list_agents", "listAgents"],
   ] as const satisfies ReadonlyArray<readonly [string, keyof HostOperations]>);
+  /** The host tools that start or steer work on the computer they are sent to. */
+  const STARTS_WORK = new Set([
+    "create_agent",
+    "create_workspace",
+    "update_workspace",
+    "send_agent_prompt",
+  ]);
+  /**
+   * Another computer judges what arrives by itself and cannot see that somebody else wrote into the
+   * calling chat, so such a chat reaches none, whatever Amble permissions says.
+   */
+  const mayReachOtherComputers = async () =>
+    !callerAgentId || (await isAmbleOwnAgent(callerAgentId));
+  async function assertOwnersChatReachesOut(): Promise<void> {
+    if (!(await mayReachOtherComputers()))
+      throw new Error(
+        "CROSS_HOST_OWNER_CHAT_REQUIRED: someone else has written into this chat, so it cannot start work on another computer",
+      );
+  }
   const hostResolver = createHostResolver({
     serverId: options.serverId ?? "self",
     callerAgentId,
@@ -1465,12 +1512,25 @@ function createToolCatalog(
           .optional()
           .describe("Destination server ID from list_hosts; omit for this host."),
       };
+      const outputServerId = { serverId: z.string().optional() };
+      const originalOutput = config.outputSchema;
+      let outputSchema = originalOutput;
+      if (originalOutput instanceof z.ZodObject) {
+        outputSchema = originalOutput.extend(outputServerId);
+      } else if (originalOutput instanceof z.ZodType) {
+        throw new Error(
+          `Host tool "${name}" outputSchema must be a ZodRawShape or ZodObject to inject serverId`,
+        );
+      } else if (originalOutput !== undefined) {
+        outputSchema = { ...originalOutput, ...outputServerId };
+      }
       config = {
         ...config,
         inputSchema:
           original instanceof z.ZodObject
             ? original.extend(selector)
             : { ...(original as z.ZodRawShape), ...selector },
+        outputSchema,
       };
       handler = async ({ serverId, ...input }, context) => {
         const destination = serverId ?? options.serverId;
@@ -1490,6 +1550,8 @@ function createToolCatalog(
               }
             : context;
         try {
+          if (destination !== options.serverId && STARTS_WORK.has(name))
+            await assertOwnersChatReachesOut();
           const response = await hostResolver.use(serverId, (host) =>
             host[operation](input, operationContext),
           );
@@ -1534,24 +1596,28 @@ function createToolCatalog(
         try {
           await assertResponsibilityDispatch(name, input);
           if (callerAgentId) await options.assertBotSlackToolDispatch?.(callerAgentId, name, input);
-          await assertBotsManagedToolDispatch(
-            name,
-            input,
-            callerAgentId,
-            options.botConnections
-              ? (id) => options.botConnections!.service.isManaged("owner", id)
-              : undefined,
-          );
+          // Amble permissions off: a Bot may start work like any other agent.
+          if (!(await ambleGatesOff(callerAgentId)))
+            await assertBotsManagedToolDispatch(
+              name,
+              input,
+              callerAgentId,
+              options.botConnections
+                ? (id) => options.botConnections!.service.isManaged("owner", id)
+                : undefined,
+            );
           if (callerAgentId && agentManager.isManagerCoordinator?.(callerAgentId))
             throw new ManagerError("MANAGER_ACCESS_DENIED");
           await lease?.assertCurrent();
           await assertResponsibilityDispatch(name, input);
           if (callerAgentId) await options.assertBotSlackToolDispatch?.(callerAgentId, name, input);
-          const result = await handler(input, {
-            ...context,
-            signal: lease?.signal ?? context.signal,
-            retainOutputGuard: retainAmbleToolOutputGuard,
-          });
+          const result = await runAsCaller(name, input, () =>
+            handler(input, {
+              ...context,
+              signal: lease?.signal ?? context.signal,
+              retainOutputGuard: retainAmbleToolOutputGuard,
+            }),
+          );
           await lease?.assertCurrent();
           if (callerAgentId) await options.assertBotSlackToolDispatch?.(callerAgentId, name, input);
           assertAmbleToolOutputCurrent(result);
@@ -1562,6 +1628,27 @@ function createToolCatalog(
       }) as PaseoToolDefinition["handler"],
     });
   };
+  /** The chats a tool call puts words into without creating them. */
+  function markSteeredBy(name: string, input: unknown): void {
+    const args = (input ?? {}) as { agentId?: unknown; tasks?: Array<{ agentId?: unknown }> };
+    let targets: unknown[] = [];
+    if (name === "respond_to_permission" || name === "update_agent") targets = [args.agentId];
+    // Queued work reaches its workers later, outside this call.
+    else if (name === "queue_agent_tasks") targets = (args.tasks ?? []).map((t) => t.agentId);
+    for (const target of targets)
+      if (typeof target === "string") outsideSteeringFor(agentManager)?.mark(target);
+  }
+
+  /**
+   * Agents and schedules made by a chat that is not the owner's alone carry that on, and so does a
+   * chat such a caller answers or changes.
+   */
+  async function runAsCaller<T>(name: string, input: unknown, work: () => T): Promise<Awaited<T>> {
+    if (!callerAgentId || (await isAmbleOwnAgent(callerAgentId))) return await work();
+    markSteeredBy(name, input);
+    return await asOutsideWork(work);
+  }
+
   const toCatalog = (): AmbleToolCatalog => ({
     tools,
     getTool(name: string): PaseoToolDefinition | undefined {
@@ -1657,7 +1744,7 @@ function createToolCatalog(
     rawSystemPrompt?: string,
   ): Partial<AgentSessionConfig> | undefined => {
     const inheritedConfig = resolveInheritedProviderConfig(selectedProvider);
-    const systemPrompt = rawSystemPrompt?.trim();
+    const systemPrompt = normalizeSystemPrompt(rawSystemPrompt);
     if (!inheritedConfig && !systemPrompt) {
       return undefined;
     }
@@ -1844,7 +1931,7 @@ function createToolCatalog(
     }
     return {
       provider: resolvedProvider,
-      cwd: params?.cwd?.trim() ? expandUserPath(params.cwd) : callerAgent.cwd,
+      cwd: params?.cwd?.trim() ? resolveScheduleCwd(callerAgent.cwd, params.cwd) : callerAgent.cwd,
       ...(callerAgent.currentModeId && callerAgent.provider === resolvedProvider
         ? {
             modeId: callerAgent.currentModeId,
@@ -2034,20 +2121,6 @@ function createToolCatalog(
       },
       { message: "provider must be provider or provider/model, for example codex/gpt-5.4" },
     );
-  const CreateAgentSettingsInputSchema = z
-    .object({
-      modeId: z.string().optional().describe("Session mode to configure before the first run."),
-      thinkingOptionId: z.string().optional().describe("Thinking option ID."),
-      features: z
-        .record(z.string(), z.unknown())
-        .optional()
-        .describe("Provider-specific feature values, for example { fast_mode: true } for Codex."),
-      systemPrompt: z
-        .string()
-        .optional()
-        .describe("Optional system prompt applied to the new agent."),
-    })
-    .strict();
   const UpdateAgentSettingsInputSchema = z
     .object({
       modeId: z.string().optional().describe("Session mode ID."),
@@ -2381,7 +2454,10 @@ function createToolCatalog(
       broker: options.workOnThisComputerBroker,
       ...(callerAgentId ? { callerAgentId } : {}),
       // A session with no calling chat is the owner's own tool connection.
-      ownerAgent: () => !callerAgentId || isOwnersOwnAgent(ownerAgentFacts, callerAgentId),
+      // Somebody else's words in the chat make that computer ask, like a guest's turn.
+      ownerAgent: async () =>
+        !callerAgentId ||
+        (isOwnersOwnAgent(ownerAgentFacts, callerAgentId) && (await mayReachOtherComputers())),
     });
   }
   if (options.browserToolsEnabled && options.browserToolsBroker) {
@@ -2717,6 +2793,7 @@ function createToolCatalog(
           includeBackground: true,
           includeAncestors: true,
         }),
+      archivedAgentUpdates: (ids) => agentStorage.archivedAgentUpdates(ids),
       workspaceLastUserMessageTimes: (workspaceIds) =>
         agentDirectory.workspaceLastUserMessageTimes(workspaceIds),
       listProviderSubagentActivity: async () =>
@@ -3009,8 +3086,8 @@ function createToolCatalog(
     const inheritedLabels: Record<string, string> = {};
     const callerPolicy = caller?.labels?.[LIMIT_POLICY_LABEL];
     if (callerPolicy) inheritedLabels[LIMIT_POLICY_LABEL] = callerPolicy;
-    if (caller?.labels?.["lyre.keys.autoFailover"] === "true")
-      inheritedLabels["lyre.keys.autoFailover"] = "true";
+    if (caller?.labels?.["amble.keys.autoFailover"] === "true")
+      inheritedLabels["amble.keys.autoFailover"] = "true";
     const callerBackups = caller?.labels?.[LYRE_ROUTING_BACKUPS_LABEL];
     if (callerBackups) inheritedLabels[LYRE_ROUTING_BACKUPS_LABEL] = callerBackups;
     return {
@@ -3025,9 +3102,9 @@ function createToolCatalog(
       labels: {
         ...inheritedLabels,
         ...parsedArgs.labels,
-        ...(parsedArgs.automaticSwitching === true ? { "lyre.keys.autoFailover": "true" } : {}),
+        ...(parsedArgs.automaticSwitching === true ? { "amble.keys.autoFailover": "true" } : {}),
         ...(callerAgentId && !resolvedArgs.detached && options.serverId
-          ? { "paseo.parent-server-id": options.serverId }
+          ? { "amble.parent-server-id": options.serverId }
           : {}),
       },
       mode: parsedArgs.settings?.modeId,
@@ -3482,7 +3559,7 @@ function createToolCatalog(
               isAmbleToolEnabled(options.paseoToolPolicy, "queue_agent_tasks") &&
               isAmbleToolEnabled(options.paseoToolPolicy, "send_agent_prompt") &&
               (configuredWorkerLimit(daemonConfigStore?.get().orchestration) !== null ||
-                parent.labels["lyre.dispatch.max-workers"] !== undefined)
+                parent.labels["amble.dispatch.max-workers"] !== undefined)
                 ? "queued"
                 : "immediate",
             assignments: workers.map((worker, index) => ({
@@ -3551,8 +3628,8 @@ function createToolCatalog(
               const entry = prepared.get(worker)!;
               entry.args.parsedArgs.labels = {
                 ...entry.args.parsedArgs.labels,
-                "lyre.multitask-team-id": journal.teamId,
-                "lyre.multitask-assignment-index": String(index),
+                "amble.multitask-team-id": journal.teamId,
+                "amble.multitask-assignment-index": String(index),
               };
               let createdAgentId: string | undefined;
               try {
@@ -3597,16 +3674,16 @@ function createToolCatalog(
           : await agentStorage.multitaskAssignments.list(parent.id);
         assertActive();
         const children = (await agentStorage.listAll()).filter(
-          (agent) => agent.labels["paseo.parent-agent-id"] === parent.id,
+          (agent) => agent.labels["amble.parent-agent-id"] === parent.id,
         );
         assertActive();
         const teams = saved.map((record) =>
           Object.assign(record, {
             associatedAgents: children
-              .filter((agent) => agent.labels["lyre.multitask-team-id"] === record.teamId)
+              .filter((agent) => agent.labels["amble.multitask-team-id"] === record.teamId)
               .map((agent) => ({
                 agentId: agent.id,
-                assignmentIndex: agent.labels["lyre.multitask-assignment-index"],
+                assignmentIndex: agent.labels["amble.multitask-assignment-index"],
                 status: agentManager.getAgent(agent.id)?.lifecycle ?? agent.lastStatus,
               })),
           }),
@@ -3911,12 +3988,12 @@ function createToolCatalog(
       title: "Send agent prompt",
       description:
         scope === "agent"
-          ? 'Send a message to another agent. The response returns at once without changing your subscriptions and reports `subscribed: true | false`. Its guidance says whether the message steers the running turn, waits for it to end, or interrupts it, and whether you will be notified automatically (call subscribe_agent if you are not subscribed and want lifecycle updates). Without activeTurnBehavior the computer\'s "Subagent replies" setting applies: it steers unless the owner changed it (a provider that cannot steer queues), or queue while the recipient waits on a permission request and the setting is interrupt. Pass queue to wait for turn end; from a subagent to its parent it applies only when the setting is Queue or Interrupt. The recipient reads your messages in the order you sent them. A steer the recipient has not read is lost if its turn stops or is interrupted, along with the agent-queued messages it carried. Amble supplies caller identity.'
+          ? 'Send a message to another agent. The response waits briefly for initial dispatch (not for turn completion) without changing your subscriptions and reports `subscribed: true | false`. Its guidance says whether the message steers the running turn, waits for it to end, or interrupts it, and whether you will be notified automatically (call subscribe_agent if you are not subscribed and want lifecycle updates). Without activeTurnBehavior the computer\'s "Subagent replies" setting applies: it steers unless the owner changed it (a provider that cannot steer queues), or queue while the recipient waits on a permission request and the setting is interrupt. Pass queue to wait for turn end; from a subagent to its parent it applies only when the setting is Queue or Interrupt. The recipient reads your messages in the order you sent them. A steer the recipient has not read is lost if its turn stops or is interrupted, along with the agent-queued messages it carried. Amble supplies caller identity.'
           : "Send a prompt to an agent. With activeTurnBehavior queue, ordinary prompts wait for a running turn to end. Some provider commands can run alongside an active turn. The default is interrupt.",
       inputSchema: sendAgentPromptInputSchema,
       outputSchema: {
         success: z.boolean(),
-        disposition: z.enum(["turn_started", "out_of_band", "steered"]).optional(),
+        disposition: AgentMessageDispositionSchema.optional(),
         answer: z.string().optional(),
         deliveryStatus: z.literal("queued").optional(),
         messageId: z.string().optional(),
@@ -3934,13 +4011,17 @@ function createToolCatalog(
       // Someone else's agent must not borrow the owner's permissions by messaging the owner's chat.
       if (callerAgentId && !isOwnersOwnAgent(ownerAgentFacts, callerAgentId))
         options.secureKeys?.noteSender(agentId, false);
+      // Bots and shared chats between guest turns are not the owner's own either.
+      if (callerAgentId && !(await isAmbleOwnAgent(callerAgentId)))
+        outsideSteeringFor(agentManager)?.mark(agentId);
       const useQueue = Boolean(callerAgentId) || requestedBehavior === "queue";
       if (useQueue) await assertQueueRecipientExists(agentId);
       // A mode change riding on a prompt is a permission change like any other.
       if (sessionMode) {
         await protect.assertMayManage(agentId, "change the mode of");
         await protect.assertHelperFreedom({ agentId, modeId: sessionMode });
-        assertActorMayChangeMode(modeActor, agentManager, agentId, sessionMode);
+        if (!(await ambleCeilingLifted(modeActor, agentId)))
+          assertActorMayChangeMode(modeActor, agentManager, agentId, sessionMode);
       }
       // `/btw` and `/busy` answer in this response and never create a turn.
       const assist = await prepareAssistRpc({
@@ -3969,8 +4050,9 @@ function createToolCatalog(
             targetAgentId: agentId,
           }) ?? false)
         : false;
-      function formatQueuedResponse(receipt: AgentMessageReceipt) {
-        const baseGuidance = callerAgentId ? receipt.guidance : TOP_LEVEL_QUEUED_PROMPT_GUIDANCE;
+      function formatReceiptResponse(receipt: AgentMessageReceipt) {
+        const projected = projectAgentMessageReceipt(receipt);
+        const baseGuidance = callerAgentId ? projected.guidance : TOP_LEVEL_QUEUED_PROMPT_GUIDANCE;
         const guidance = callerAgentId
           ? `${baseGuidance} ${promptSubscriptionGuidance(subscribed, callerAgentId)}`
           : baseGuidance;
@@ -3978,9 +4060,7 @@ function createToolCatalog(
           content: [],
           structuredContent: {
             success: true,
-            deliveryStatus: receipt.status,
-            messageId: receipt.messageId,
-            activeTurnBehavior: receipt.activeTurnBehavior,
+            ...projected,
             status: agentManager.getAgent(agentId)?.lifecycle ?? "idle",
             subscribed,
             guidance,
@@ -3989,6 +4069,9 @@ function createToolCatalog(
       }
 
       if (useQueue) {
+        const senderTitle = callerAgentId
+          ? await resolveLocalSenderTitle(callerAgentId, agentManager, agentStorage)
+          : undefined;
         // The queue delivers without a sender check, so the sender is admitted here.
         const receipt = await Promise.resolve(
           callerAgentId ? agentManager.authorizeAgentMessage?.(callerAgentId, agentId) : undefined,
@@ -4001,7 +4084,7 @@ function createToolCatalog(
               ? {
                   kind: "agent-message",
                   agentId: callerAgentId,
-                  title: resolveCallerAgent()?.config.title ?? undefined,
+                  title: senderTitle,
                 }
               : undefined,
             sessionMode,
@@ -4032,7 +4115,7 @@ function createToolCatalog(
           // Nobody to tell; the queue keeps the failure on the message.
           void receipt.dispatched.catch(() => {});
         }
-        return formatQueuedResponse(receipt);
+        return formatReceiptResponse(receipt);
       }
 
       const dispatch = await sendPromptToAgent({
@@ -4055,8 +4138,8 @@ function createToolCatalog(
       });
 
       // Return once the provider has accepted the turn, so the status reports it running.
-      if (dispatch.disposition === "queued") {
-        return formatQueuedResponse(dispatch.receipt);
+      if (dispatch.disposition === "queued" || dispatch.disposition === "dispatched") {
+        return formatReceiptResponse(dispatch.receipt);
       }
       const { disposition } = dispatch;
       if (dispatch.disposition === "turn_started") {
@@ -4419,8 +4502,10 @@ function createToolCatalog(
           bridge: options.crossHostAgentBridge,
           ...(options.connectedCliAgents ? { connectedCliAgents: options.connectedCliAgents } : {}),
           resolveCaller: resolveCallerAgent,
-          assertMayCreate: ({ provider, modeId }) =>
-            assertActorMayCreateWith({ actor: modeActor, lookup: agentManager, provider, modeId }),
+          assertMayCreate: async ({ provider, modeId }) => {
+            if (await ambleCeilingLifted(modeActor)) return;
+            assertActorMayCreateWith({ actor: modeActor, lookup: agentManager, provider, modeId });
+          },
           checkRequest: protect.checkCrossHostRequest,
         }
       : undefined,
@@ -4872,7 +4957,10 @@ function createToolCatalog(
       return {
         content: [],
         structuredContent: ensureValidJson({
-          script: await workspaceScripts.launch({ workspaceId, scriptName }),
+          script: await workspaceScripts.launch({
+            workspaceId,
+            scriptName,
+          }),
         }),
       };
     },
@@ -5276,7 +5364,9 @@ function createToolCatalog(
         archiveOnFinish,
       });
       // Runs of an agent-created schedule never exceed the creating agent's tier.
-      const modeCeiling = ceilingForNewSchedule(modeActor, agentManager);
+      const modeCeiling = (await ambleCeilingLifted(modeActor))
+        ? undefined
+        : ceilingForNewSchedule(modeActor, agentManager);
       const target =
         modeCeiling !== undefined
           ? { ...baseTarget, config: { ...baseTarget.config, modeCeiling } }
@@ -5825,7 +5915,10 @@ function createToolCatalog(
       }
 
       const existing = await requireManagedSchedule(input.id);
-      const updateInput = buildScheduleUpdateInput(input);
+      const updateInput = buildScheduleUpdateInput(
+        input,
+        () => resolveCallerAgent()?.cwd ?? process.cwd(),
+      );
       if (existing.target.type !== "new-agent" && updateInput.newAgentConfig) {
         throw new PaseoToolInputError(
           "provider, model, mode and cwd are not valid for a Bot schedule; use update_agent for the agent.",
@@ -6263,16 +6356,23 @@ function createToolCatalog(
     },
     async ({ agentId: requestedAgentId, requestId, response }) => {
       const agentId = await resolveToolAgentId(requestedAgentId);
-      await protect.assertMayRespond(agentId, requestId, response);
+      // Cards Amble puts in a chat are not the provider's, and have their own rules.
+      const hostPrompt = agentManager.hasSitePrompt?.(agentId, requestId) === true;
+      if (!hostPrompt) await protect.assertMayRespond(agentId, requestId, response);
       if (callerAgentId && response.behavior !== "deny")
         await agentManager.assertMaySpeakInto?.([resolveCallerAgent()?.owner], agentId);
-      await respondToAgentPermission({
-        agentManager,
-        agentId,
-        requestId,
-        response,
-        logger: childLogger,
-      });
+      if (hostPrompt) {
+        if (!options.hostPrompts) throw new PaseoToolInputError(OWNER_ONLY_ANSWER);
+        await options.hostPrompts.answer({ callerAgentId, agentId, requestId, response });
+      } else {
+        await respondToAgentPermission({
+          agentManager,
+          agentId,
+          requestId,
+          response,
+          logger: childLogger,
+        });
+      }
       return {
         content: [],
         structuredContent: ensureValidJson({ success: true }),
@@ -6532,6 +6632,7 @@ function createToolCatalog(
         ? {
             peers: {
               ownServerId: options.serverId,
+              allowed: mayReachOtherComputers,
               use: (serverId, action, signal) => hosts().use(serverId, action, signal),
             },
           }

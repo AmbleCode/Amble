@@ -113,6 +113,8 @@ export interface IncomingCallGate {
   activeCall: boolean;
   /** A system (CallKit) call is ringing for this request already. */
   systemRinging?: boolean;
+  /** An iPhone Focus filter is holding Bot calls. */
+  heldByFocus?: boolean;
   computerConnected: boolean;
   /** The computer's reason voice cannot start, or null when it can. */
   voiceReadiness: string | null;
@@ -125,6 +127,7 @@ export function mayRing(gate: IncomingCallGate): boolean {
     gate.voiceAvailable &&
     !gate.activeCall &&
     !gate.systemRinging &&
+    !gate.heldByFocus &&
     gate.computerConnected &&
     gate.voiceReadiness === null
   );

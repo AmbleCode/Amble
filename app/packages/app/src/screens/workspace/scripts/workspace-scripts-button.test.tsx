@@ -159,6 +159,7 @@ vi.mock("@/features/app-development/app-preview/diagnosis", () => ({
 
 vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeSnapshot: () => ({ activeConnection: null }),
+  useHostRuntimeActiveConnection: () => null,
   useHostRuntimeIsConnected: () => false,
 }));
 

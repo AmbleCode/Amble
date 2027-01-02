@@ -37,6 +37,7 @@ import {
   type BotsSourceRuleCheckResult,
   type BotsSourceRuleCheckpoint,
 } from "./contracts.js";
+import { ambleKnownOutside, asOutsideWork } from "../../../safety/amble-permissions/index.js";
 
 function returnedRecords(
   result: BotResponsibilitiesResult | BotsSourceRuleCheckResult,
@@ -345,7 +346,11 @@ export class BotsResponsibilitiesService {
         ? `Check Bots source rule ${record.id}, revision ${record.revision}, wake ${wake.id} with check_bot_responsibility_sources first. Initial and unchanged snapshots are checkpointed quietly by the host. React only to its changed decision under the saved objective, then report the actual outcome once. Never create another source effect, cadence or responsibility. Objective: ${record.objective}`
         : `Continue Bots responsibility ${record.id}, revision ${record.revision}, wake ${wake.id}. Read its current host checkpoint and use the responsibility report tool. Objective: ${record.objective}`,
     };
-    await this.ports.schedule.reserve({ ...frozen, requestDigest: hash(canonical(frozen)) }, check);
+    const reserve = () =>
+      this.ports.schedule.reserve({ ...frozen, requestDigest: hash(canonical(frozen)) }, check);
+    // A wake written under somebody else's words stays theirs after the owner writes to the chat.
+    if (await ambleKnownOutside(record.target.agentId)) await asOutsideWork(reserve);
+    else await reserve();
     check();
     const current = await this.ports.schedule.inspect(wake.scheduleId);
     check();
@@ -416,6 +421,33 @@ export class BotsResponsibilitiesService {
     };
     state.receipts.push(receipt);
     return receipt;
+  }
+  /** Bot reset: the unfinished goals kept for these conversations. Owner only. */
+  async openForAgents(access: BotsResponsibilityAccess | null, agentIds: ReadonlySet<string>) {
+    const current = await this.authorize(access, true);
+    const state = await this.serial(current.ownerId, () => this.load(current.ownerId));
+    return structuredClone(
+      state.records.filter(
+        (record) => agentIds.has(record.target.agentId) && record.desiredState !== "complete",
+      ),
+    );
+  }
+  /** Bot reset: finishes those goals through the ordinary owner action. The records stay. */
+  async completeForAgents(
+    access: BotsResponsibilityAccess | null,
+    agentIds: ReadonlySet<string>,
+  ): Promise<number> {
+    const open = await this.openForAgents(access, agentIds);
+    for (const record of open) {
+      const state = await this.load(access!.ownerId);
+      await this.execute(access, {
+        action: "complete",
+        requestId: this.nextRequestId(state),
+        id: record.id,
+        expectedRevision: record.revision,
+      });
+    }
+    return open.length;
   }
   async execute(
     access: BotsResponsibilityAccess | null,

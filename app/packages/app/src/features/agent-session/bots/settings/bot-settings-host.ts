@@ -56,10 +56,9 @@ export function useBotSettingsCapabilities(
 export type BotNotifyLevel = "all" | "needsInput" | "none";
 
 /**
- * The host-owned halves of a Bot's page, supplied by whoever can answer for the computer. A part is
- * absent when its computer did not advertise it, so the pane never draws a row it cannot fill. The
- * app's own screen supplies none yet: the host contract is recorded in the design note, and the
- * rows appear when a host and its port arrive together.
+ * The owned halves of a Bot's page, supplied by whoever can answer for them. A part is absent when
+ * nobody can, so the pane never draws a row it cannot fill. The app supplies notifications and
+ * activity (`use-bot-status-port.ts`); pause, reset and grants wait for a host that keeps them.
  */
 export interface BotSettingsHostPort {
   pause?: {
@@ -67,9 +66,19 @@ export interface BotSettingsHostPort {
     pending: boolean;
     failure: string | null;
     setPaused(paused: boolean): void;
+    /** The clock time a timed pause ends. */
+    ends?: string | null;
+    /** The pause ends at the next midnight. */
+    restOfDay?: boolean;
+    /** Absent where a computer holding the Bot takes no end time. */
+    pauseFor?(length: "hour" | "today"): void;
   };
   notifications?: {
     level: BotNotifyLevel;
+    /** The levels that can be kept; all three when absent. */
+    levels?: readonly BotNotifyLevel[];
+    /** Where the choice applies, when that is not the whole computer. */
+    hint?: string;
     pending: boolean;
     failure: string | null;
     setLevel(level: BotNotifyLevel): void;
@@ -85,6 +94,10 @@ export interface BotSettingsHostPort {
     plan: BotResetPlan | null;
     pending: boolean;
     failure: string | null;
+    /** The last reset finished. */
+    done?: boolean;
+    /** Where each computer reset so far keeps what it moved aside. */
+    savedTo?: readonly string[];
     loadPlan(): void;
     reset(): void;
   };

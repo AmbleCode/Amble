@@ -66,6 +66,7 @@ const expectedNames = [
   "bot_browser_type",
   "bot_browser_key",
   "bot_browser_scroll",
+  "bot_browser_logs",
   "read_bot_public_sources",
   "search_bot_public_sources",
   "bot_feeds",

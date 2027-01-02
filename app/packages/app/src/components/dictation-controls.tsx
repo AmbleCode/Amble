@@ -9,6 +9,7 @@ import RefreshCcw from "lucide-react-native/icons/refresh-ccw";
 import Check from "lucide-react-native/icons/check";
 import Mic from "lucide-react-native/icons/mic";
 import Pencil from "lucide-react-native/icons/pencil";
+import Download from "lucide-react-native/icons/download";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { VolumeMeter } from "./volume-meter";
@@ -34,6 +35,8 @@ interface DictationControlsProps {
   onAcceptAndSend: () => void;
   onRetry?: () => void;
   onDiscard?: () => void;
+  /** Present while there is a kept recording that can be saved to this device. */
+  onSave?: () => void;
   disabled?: boolean;
 }
 
@@ -229,7 +232,56 @@ function overlayMessage(input: {
   const { t, status } = input;
   if (status.kind === "waiting") return t("agentPanel.states.reconnecting");
   if (status.kind === "paused") return t("message.dictation.paused");
+  if (status.kind === "failed" && status.kept) return t("message.dictation.kept");
   return resolveResultText(input);
+}
+
+function SaveRecordingButton({ onSave }: { onSave: (() => void) | undefined }) {
+  const { theme } = useUnistyles();
+  const { t } = useTranslation();
+  if (!onSave) return null;
+  return (
+    <Pressable
+      onPress={onSave}
+      accessibilityRole="button"
+      accessibilityLabel={t("message.dictation.saveRecording")}
+      style={overlayStyles.iconButton}
+    >
+      <Download size={theme.iconSize.md} color={theme.colors.foregroundMuted} />
+    </Pressable>
+  );
+}
+
+function RetryRecordingButton({ onRetry }: { onRetry: (() => void) | undefined }) {
+  const { theme } = useUnistyles();
+  const { t } = useTranslation();
+  if (!onRetry) return null;
+  return (
+    <Pressable
+      onPress={onRetry}
+      accessibilityRole="button"
+      accessibilityLabel={t("message.dictation.retry")}
+      style={overlayStyles.confirmButton}
+    >
+      <RefreshCcw size={theme.iconSize.md} color={theme.colors.accentForeground} />
+    </Pressable>
+  );
+}
+
+function SendRecordingButton({ onSend }: { onSend: (() => void) | undefined }) {
+  const { theme } = useUnistyles();
+  const { t } = useTranslation();
+  if (!onSend) return null;
+  return (
+    <Pressable
+      onPress={onSend}
+      accessibilityRole="button"
+      accessibilityLabel={t("message.dictation.insertAndSend")}
+      style={overlayStyles.confirmButton}
+    >
+      <ArrowUp size={theme.iconSize.md} color={theme.colors.accentForeground} />
+    </Pressable>
+  );
 }
 
 /**
@@ -251,7 +303,10 @@ export function DictationOverlay({
   onAcceptAndSend,
   onRetry,
   onDiscard,
-}: Omit<DictationControlsProps, "onStart" | "disabled" | "transcript"> & {
+  onSave,
+}: Omit<DictationControlsProps, "onStart" | "disabled" | "transcript" | "onAcceptAndSend"> & {
+  /** Absent off screen, where nothing is sent for the user. */
+  onAcceptAndSend?: () => void;
   errorText?: string;
 }) {
   const { theme } = useUnistyles();
@@ -301,20 +356,14 @@ export function DictationOverlay({
       </View>
 
       <View style={overlayStyles.actionButtonsContainer}>
+        <SaveRecordingButton onSave={onSave} />
         {actionsDisabled ? (
           <View style={overlayStyles.iconButton}>
             <LoadingSpinner size="small" color={theme.colors.foregroundMuted} />
           </View>
         ) : null}
         {!actionsDisabled && isFailed && canRetry ? (
-          <Pressable
-            onPress={onRetry}
-            accessibilityRole="button"
-            accessibilityLabel={t("message.dictation.retry")}
-            style={overlayStyles.confirmButton}
-          >
-            <RefreshCcw size={theme.iconSize.md} color={theme.colors.accentForeground} />
-          </Pressable>
+          <RetryRecordingButton onRetry={onRetry} />
         ) : null}
         {!actionsDisabled && !isFailed ? (
           <>
@@ -326,14 +375,7 @@ export function DictationOverlay({
             >
               <Pencil size={theme.iconSize.md} color={theme.colors.foregroundMuted} />
             </Pressable>
-            <Pressable
-              onPress={onAcceptAndSend}
-              accessibilityRole="button"
-              accessibilityLabel={t("message.dictation.insertAndSend")}
-              style={overlayStyles.confirmButton}
-            >
-              <ArrowUp size={theme.iconSize.md} color={theme.colors.accentForeground} />
-            </Pressable>
+            <SendRecordingButton onSend={onAcceptAndSend} />
           </>
         ) : null}
       </View>

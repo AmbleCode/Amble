@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { writeFile } from "node:fs/promises";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, test } from "../support/fixtures";
 import {
@@ -109,4 +109,29 @@ test("Files Refresh preserves expanded folders while their saved view is restori
   await expectExplorerEntryVisible(page, "guide.md");
   await reply.release();
   await expectExplorerEntryVisible(page, "guide.md");
+});
+
+test("Files Refresh drops an expanded folder deleted outside Amble", async ({ page }) => {
+  await gotoWorkspace(page, workspace.workspaceId);
+  await openFileExplorer(page);
+  await expandFolder(page, "assets");
+  await expectExplorerEntryVisible(page, "logo.png");
+  await expandFolder(page, "docs");
+  await expectExplorerEntryVisible(page, "guide.md");
+
+  const docs = path.join(workspace.repoPath, "docs");
+  await rm(docs, { recursive: true });
+  await createFileOutsideAmble("assets/NEW.md");
+  await refreshFiles(page);
+  await expectExplorerEntryVisible(page, "NEW.md");
+  await expectExplorerEntryHidden(page, "docs");
+
+  await mkdir(docs);
+  await createFileOutsideAmble("docs/replacement.md");
+  await refreshFiles(page);
+  await expectExplorerEntryVisible(page, "docs");
+  await expectExplorerEntryHidden(page, "replacement.md");
+  await expandFolder(page, "docs");
+  await expectExplorerEntryVisible(page, "replacement.md");
+  await expectExplorerEntryHidden(page, "guide.md");
 });

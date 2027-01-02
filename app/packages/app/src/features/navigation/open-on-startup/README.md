@@ -5,8 +5,9 @@ composes its row into `HostOptionsCard` using the existing SettingsRow and Switc
 Only Electron's local computer renders the control. Browser, phone and remote host
 pages do not call the desktop startup commands.
 
-The existing fetch-query policy reads the OS setting on mount and window focus.
-The switch stays disabled during loading/saving and shows the returned state after
+The row reads the OS setting on mount and whenever the Amble window regains focus, so
+a change made in the OS's own startup settings shows on return. The switch stays disabled
+during the first load and saving and shows the returned state after
 a save. Errors retain safe diagnostic copy and refresh native state without
 retrying a write. Load failure has an explicit read-only retry. Changing computers
 unmounts the local mutation observer; a late failure cannot appear on another host.

@@ -193,6 +193,21 @@ export class FileBotsReportsStore {
     });
   }
 
+  /** Answers the feed it left, so the caller has the new counts. */
+  deleteReport(reportId: string): Promise<BotKnowledgeResult> {
+    return this.serial(async () => {
+      const state = await this.load();
+      for (const feed of state.feeds) {
+        const index = feed.reports.findIndex((report) => report.id === reportId);
+        if (index < 0) continue;
+        feed.reports.splice(index, 1);
+        await this.save(state);
+        return { type: "report-feed", feed: this.summary(feed) };
+      }
+      throw new BotsReportsError("BOT_REPORTS_NOT_FOUND");
+    });
+  }
+
   markAllRead(feedId: string): Promise<BotKnowledgeResult> {
     return this.serial(async () => {
       const state = await this.load();
@@ -278,6 +293,8 @@ export class FileBotsReportsStore {
         return this.getReport(request.reportId);
       case "report_mark":
         return this.markReport(request.reportId, request.read);
+      case "report_delete":
+        return this.deleteReport(request.reportId);
       case "report_mark_all_read":
         return this.markAllRead(request.feedId);
       case "report_create_feed":

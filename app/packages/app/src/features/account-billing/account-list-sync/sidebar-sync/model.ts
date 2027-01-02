@@ -8,6 +8,7 @@ import {
   ProjectGroupsSchema,
   useProjectGroups,
 } from "@/stores/project-groups-store";
+import { useWorkspaceGroups, WorkspaceGroupListSchema } from "@/stores/workspace-groups-store";
 import { applyListPreferences, readListPreferences, subscribeListPreferences } from "./lists";
 
 export type SidebarPreferences = Record<string, SidebarSyncValue>;
@@ -39,6 +40,21 @@ function applyGroups(value: SidebarSyncValue) {
     useProjectGroups.setState({ groups: normalizeProjectGroups(parsed.data.groups) });
 }
 
+function applyWorkspaceGroups(project: string, value: SidebarSyncValue) {
+  const parsed = WorkspaceGroupListSchema.safeParse(value);
+  if (parsed.success)
+    useWorkspaceGroups.setState((state) => ({
+      projects: { ...state.projects, [project]: parsed.data },
+    }));
+}
+
+/** Project folders are one entry; the groups inside a project are one entry per project. */
+function applyGroupEntry([kind, project, ...rest]: string[], value: SidebarSyncValue) {
+  if (rest.length > 0) return;
+  if (kind === "groups" && project === undefined) applyGroups(value);
+  if (kind === "workspaceGroups" && project !== undefined) applyWorkspaceGroups(project, value);
+}
+
 export function readSidebarPreferences(): SidebarPreferences {
   const view = useSidebarViewStore.getState();
   const collapsed = useSidebarCollapsedSectionsStore.getState();
@@ -48,6 +64,8 @@ export function readSidebarPreferences(): SidebarPreferences {
     [key("section", "pinned")]: collapsed.collapsedPinned,
     ...readListPreferences(),
   };
+  for (const [project, groups] of Object.entries(useWorkspaceGroups.getState().projects))
+    result[key("workspaceGroups", project)] = groups;
   for (const field of Object.keys(fields) as Array<keyof typeof fields>)
     result[key("view", field)] = view[field];
   for (const [project, value] of Object.entries(view.projectLabelGrouping ?? {}))
@@ -83,8 +101,8 @@ export function applySidebarPreferences(entries: SidebarSyncEntries): void {
     } else if (kind === "labels" && parts.length === 1) {
       const parsed = z.array(z.string()).safeParse(value);
       if (parsed.success) view.labelFilter = { labels: parsed.data };
-    } else if (kind === "groups" && parts.length === 1) {
-      applyGroups(value);
+    } else if (kind === "groups" || kind === "workspaceGroups") {
+      applyGroupEntry(parts, value);
     } else if (kind === "labelGrouping" && parts.length === 2 && typeof value === "boolean") {
       projectLabelGrouping[scope] = value;
     } else if (kind === "section" && value === true) {
@@ -109,6 +127,7 @@ export function subscribeSidebarPreferences(listener: () => void): () => void {
     useSidebarViewStore.subscribe(listener),
     useSidebarCollapsedSectionsStore.subscribe(listener),
     useProjectGroups.subscribe(listener),
+    useWorkspaceGroups.subscribe(listener),
     subscribeListPreferences(listener),
   ];
   return () => stops.forEach((stop) => stop());

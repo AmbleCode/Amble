@@ -19,7 +19,7 @@ function unit(overrides: Partial<AndroidVideoAccessUnit> = {}): AndroidVideoAcce
     ...overrides,
   };
 }
-async function fixture(supported = true, liveVideo?: boolean) {
+async function fixture(supported = true, liveVideo?: boolean, scaledVideo?: boolean) {
   let startInput!: Parameters<NonNullable<NativePreviewResolvedTarget["startEncodedVideo"]>>[0];
   let finish!: () => void;
   const done = new Promise<void>((resolve) => {
@@ -47,6 +47,7 @@ async function fixture(supported = true, liveVideo?: boolean) {
         session.authorizeFrame({ ...request, codec: "png", bytes: new Uint8Array([1]) }),
       ...(supported ? { startEncodedVideo: start } : {}),
       ...(liveVideo ? { liveVideo } : {}),
+      ...(scaledVideo ? { scaledVideo } : {}),
     }),
   });
   const lease = await adapter.open({
@@ -115,6 +116,28 @@ test("encoded delivery denies oversize, viewport substitution and repeated seque
   expect(deliver).not.toHaveBeenCalled();
   await f.input().deliver(unit(), f.input().signal);
   await expect(f.input().deliver(unit(), f.input().signal)).rejects.toThrow("NATIVE_FRAME_INVALID");
+  source!.stop();
+  await source!.done;
+  f.lease.close();
+});
+test("a source that may scale sends the screen turned or smaller, and nothing else", async () => {
+  const f = await fixture(true, false, true);
+  const source = await f.adapter.startEncodedVideo({
+    lease: f.lease,
+    signal: new AbortController().signal,
+    deliver: async () => {},
+  });
+  await f.input().deliver(unit({ width: 360, height: 640 }), f.input().signal);
+  await f
+    .input()
+    .deliver(unit({ width: 320, height: 184, sequence: 1, timestampUs: 2 }), f.input().signal);
+  for (const size of [
+    { width: 1280, height: 720 },
+    { width: 640, height: 480 },
+  ])
+    await expect(
+      f.input().deliver(unit({ ...size, sequence: 2, timestampUs: 3 }), f.input().signal),
+    ).rejects.toThrow("NATIVE_FRAME_INVALID");
   source!.stop();
   await source!.done;
   f.lease.close();

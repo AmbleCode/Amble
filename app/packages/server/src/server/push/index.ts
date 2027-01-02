@@ -13,6 +13,7 @@ import {
 } from "@getpaseo/protocol/notification-preferences";
 
 import { PushService, type PushDeliverySummary, type PushPayload } from "./push-service.js";
+import { redactPushPayload } from "./redact.js";
 import type { WebPushSender } from "./web-push.js";
 import { PushTokenStore, type PushTokenSubscription } from "./token-store.js";
 import type { PushSubscriberIdentity } from "./token-store.js";
@@ -50,6 +51,7 @@ const PUSH_TOKEN_LEASE_MS = 48 * 60 * 60 * 1000;
 // tokens registered without explicit preferences retain the pre-v0.18 push filter.
 const LEGACY_PUSH_NOTIFICATION_PREFERENCES: NotificationPreferences = {
   enabled: true,
+  hidePreviews: false,
   events: {
     agentPermission: true,
     // Amble: releases before preferences already received error pushes.
@@ -176,6 +178,22 @@ function partitionSubscribers(
   return { active, other };
 }
 
+function hidesPreviews(subscriber: PushTokenSubscription): boolean {
+  return subscriber.preferences?.hidePreviews === true;
+}
+
+function mergeSummaries(summaries: readonly PushDeliverySummary[]): PushDeliverySummary {
+  const total: PushDeliverySummary = { delivered: 0, muted: 0, failed: 0, uncertain: 0 };
+  for (const summary of summaries) {
+    total.delivered += summary.delivered;
+    total.muted += summary.muted;
+    total.failed += summary.failed;
+    total.uncertain += summary.uncertain;
+    total.reason ??= summary.reason;
+  }
+  return total;
+}
+
 function outcomeKind(summary: PushDeliverySummary): PushSendOutcome["outcome"] {
   if (summary.delivered) return "delivered";
   if (summary.uncertain) return "uncertain";
@@ -267,8 +285,23 @@ export function createPushNotifications(
     );
     const badges = counting && (await counting);
     if (counting && disposed) return { outcome: "uncertain", reason: "host_stopped" };
+    // One payload per privacy choice, so a device that hides previews never receives the text.
+    const groups = [false, true]
+      .map((hidden) => ({
+        hidden,
+        members: subscribers.filter((subscriber) => hidesPreviews(subscriber) === hidden),
+      }))
+      .filter((group) => group.members.length > 0)
+      .map((group) =>
+        Object.assign(group, {
+          payload: group.hidden ? redactPushPayload(payload, kind) : payload,
+        }),
+      );
     if (options.deliver) {
-      await options.deliver(tokens, payload, badges);
+      for (const group of groups) {
+        const groupTokens = group.members.map(({ token }) => token);
+        await options.deliver(groupTokens, group.payload, badges);
+      }
       return { outcome: "delivered", devices: { delivered: tokens.length } };
     }
     const identities = new Map(subscribers.map((subscriber) => [subscriber.token, subscriber]));
@@ -278,26 +311,33 @@ export function createPushNotifications(
         subscriber.notificationSound ?? ("system" as const),
       ]),
     );
-    const summary = await service.sendPush(
-      tokens,
-      payload,
-      () =>
-        new Set(
-          eligibleSubscribers(payload, kind, sources)
-            .filter((subscriber) => {
-              const original = identities.get(subscriber.token);
-              return (
-                original &&
-                subscriber.principalId === original.principalId &&
-                subscriber.clientId === original.clientId
-              );
-            })
-            .map(({ token }) => token),
+    // Checked before every attempt: a retry of the full text drops a device that since hid it.
+    const stillEligible = (hidden: boolean) => () =>
+      new Set(
+        eligibleSubscribers(payload, kind, sources)
+          .filter((subscriber) => {
+            const original = identities.get(subscriber.token);
+            return (
+              original &&
+              (hidden || !hidesPreviews(subscriber)) &&
+              subscriber.principalId === original.principalId &&
+              subscriber.clientId === original.clientId
+            );
+          })
+          .map(({ token }) => token),
+      );
+    const summaries = await Promise.all(
+      groups.map((group) =>
+        service.sendPush(
+          group.members.map(({ token }) => token),
+          group.payload,
+          stillEligible(group.hidden),
+          badges,
+          sounds,
         ),
-      badges,
-      sounds,
+      ),
     );
-    return outcomeFromSummary(summary);
+    return outcomeFromSummary(mergeSummaries(summaries));
   };
 
   const isActiveFirstEnabled = async (kind: NotificationKind | undefined): Promise<boolean> => {
