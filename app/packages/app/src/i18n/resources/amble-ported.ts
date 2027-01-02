@@ -25,6 +25,7 @@ import { botsMorningBriefResources } from "./bots-morning-brief";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
+import { libraryBackupResources } from "./library-backup";
 import { quotesResources } from "./quotes";
 import { workspaceGroupsResources } from "./workspace-groups";
 import { languageServicesResources } from "./language-services";
@@ -98,6 +99,7 @@ export const enPorted = {
   botsMorningBrief: botsMorningBriefResources["en"],
   botsReviewDelegate: botsReviewDelegateResources["en"],
   chatExport: chatExportResources["en"],
+  libraryBackup: libraryBackupResources["en"],
   quotes: quotesResources["en"],
   workspaceGroups: workspaceGroupsResources["en"],
   languageServices: languageServicesResources["en"],

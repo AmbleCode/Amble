@@ -84,6 +84,7 @@ import { botsMorningBriefResources } from "./bots-morning-brief";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
+import { libraryBackupResources } from "./library-backup";
 import { quotesResources } from "./quotes";
 import { workspaceGroupsResources } from "./workspace-groups";
 import { languageServicesResources } from "./language-services";
@@ -271,6 +272,7 @@ const ukBase = {
   botsMorningBrief: botsMorningBriefResources["uk"],
   botsReviewDelegate: botsReviewDelegateResources["uk"],
   chatExport: chatExportResources["uk"],
+  libraryBackup: libraryBackupResources["uk"],
   quotes: quotesResources["uk"],
   workspaceGroups: workspaceGroupsResources["uk"],
   languageServices: languageServicesResources["uk"],
