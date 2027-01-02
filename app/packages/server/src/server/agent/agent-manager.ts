@@ -306,6 +306,7 @@ import {
   buildProviderSwitchHandoff,
   HANDOFF_TAIL_LIMIT,
   prependHandoffAttachment,
+  readHandoffRows,
   promptHasChatHistoryAttachment,
   renderProviderPromptText,
 } from "./provider-switch/index.js";
@@ -5319,9 +5320,13 @@ export class AgentManager {
       markerRow?.item.type === "provider_switch"
         ? markerRow.item.fromProvider
         : source.fromProvider;
+    const history = await this.readSwitchHandoffRows(scope, {
+      epoch: activeHead.epoch,
+      seq: activeHead.activeSegmentStartSeq,
+    });
     const handoff = buildProviderSwitchHandoff({
-      rows: activeTail.rows.filter((row) => row.seq < activeHead.activeSegmentStartSeq),
-      hasOlder: activeTail.hasOlder,
+      rows: history.rows,
+      hasOlder: history.hasOlder,
       fromProvider,
       toProvider: input.toProvider,
       agentTitle: source.persistedTitle,
@@ -5385,6 +5390,17 @@ export class AgentManager {
     return commitResult.row.seq;
   }
 
+  private readSwitchHandoffRows(scope: TimelineScope, before?: { epoch: string; seq: number }) {
+    return readHandoffRows(
+      (cursor) =>
+        this.timeline.fetch(scope, {
+          ...(cursor ? { direction: "before", cursor } : { direction: "tail" }),
+          limit: HANDOFF_TAIL_LIMIT,
+        }),
+      before,
+    );
+  }
+
   private async buildActiveSwitchHandoff(
     scope: TimelineScope,
     existingLive: ActiveManagedAgent | null,
@@ -5394,14 +5410,10 @@ export class AgentManager {
     if (existingLive) {
       await this.settleOpenRewind(existingLive, { judge: false });
     }
-    const tail = await this.timeline.fetch(scope, {
-      direction: "tail",
-      limit: HANDOFF_TAIL_LIMIT,
-      wholeTurns: true,
-    });
+    const history = await this.readSwitchHandoffRows(scope);
     return buildProviderSwitchHandoff({
-      rows: tail.rows,
-      hasOlder: tail.hasOlder,
+      rows: history.rows,
+      hasOlder: history.hasOlder,
       fromProvider: source.fromProvider,
       toProvider,
       agentTitle: source.persistedTitle,
@@ -8436,11 +8448,9 @@ export class AgentManager {
     );
     if (hasAcceptedSegmentPrompt) return prompt;
 
-    const beforePage = await this.timeline.fetch(scope, {
-      direction: "before",
-      cursor: { epoch: head.epoch, seq: head.activeSegmentStartSeq },
-      limit: HANDOFF_TAIL_LIMIT,
-      wholeTurns: true,
+    const history = await this.readSwitchHandoffRows(scope, {
+      epoch: head.epoch,
+      seq: head.activeSegmentStartSeq,
     });
     const markerPage = await this.timeline.fetch(scope, {
       direction: "before",
@@ -8452,8 +8462,8 @@ export class AgentManager {
       markerRow?.item.type === "provider_switch" ? markerRow.item.fromProvider : agent.provider;
     const stored = this.registry ? await this.registry.get(agent.id) : null;
     const handoff = buildProviderSwitchHandoff({
-      rows: beforePage.rows,
-      hasOlder: beforePage.hasOlder,
+      rows: history.rows,
+      hasOlder: history.hasOlder,
       fromProvider,
       toProvider: agent.provider,
       agentTitle: stored?.title ?? agent.config.title ?? null,
