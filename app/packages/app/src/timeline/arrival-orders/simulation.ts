@@ -15,7 +15,7 @@ export interface Conditions {
   rowsOvertakePages: boolean;
   /**
    * A chat that was sent something between the comparison and the subscribe answer answers
-   * "behind" (#14969). The client drops what it was sent, so older daemons lose it.
+   * "behind". The client drops what it was sent, so older daemons lose it.
    */
   answersBehindOnceSent: boolean;
 }

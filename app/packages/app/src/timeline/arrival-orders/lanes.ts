@@ -81,7 +81,7 @@ export const lanes: Lane[] = [
 ];
 
 /**
- * A daemon older than #14969 can call a chat current although it sent rows the client dropped.
+ * An older daemon can call a chat current although it sent rows the client dropped.
  * The app cannot know they exist, so it loses them here. It must do no worse than that.
  */
 export const olderDaemonCallsChatCurrent: Lane = {
