@@ -14,6 +14,59 @@ function thought(text: string, status: "loading" | "ready" = "loading"): StreamI
 }
 
 describe("plugin timeline projection", () => {
+  it("tells transformers a prompt has images without its bytes or storage details", () => {
+    const source: StreamItem = {
+      kind: "user_message",
+      id: "prompt-1",
+      text: "Look at this",
+      timestamp: new Date(0),
+      images: [
+        {
+          id: "local-1",
+          mimeType: "image/png",
+          storageType: "desktop-file",
+          storageKey: "/home/dev/Pictures/private.png",
+          createdAt: 1,
+        },
+      ],
+    };
+    const transform = vi.fn(() => undefined);
+
+    projectPluginTimelineItems([source], transform);
+
+    expect(transform).toHaveBeenCalledWith(
+      expect.objectContaining({
+        item: {
+          type: "user_message",
+          text: "Look at this",
+          images: [{ data: "", mimeType: "image/png" }],
+        },
+      }),
+    );
+  });
+
+  it("passes a provider switch to transformers once the daemon has committed it", () => {
+    const pending: StreamItem = {
+      kind: "provider_switch",
+      id: "switch-1",
+      timestamp: new Date(0),
+      fromProvider: "claude",
+      toProvider: "codex",
+    };
+    const context = { includedItems: 4, truncated: false, charCount: 120, budgetChars: 1000 };
+    const transform = vi.fn(() => undefined);
+
+    projectPluginTimelineItems([pending], transform);
+    expect(transform).not.toHaveBeenCalled();
+
+    projectPluginTimelineItems([{ ...pending, context }], transform);
+    expect(transform).toHaveBeenCalledWith(
+      expect.objectContaining({
+        item: { type: "provider_switch", fromProvider: "claude", toProvider: "codex", context },
+      }),
+    );
+  });
+
   it.each(["message", "finished", "errored", "permission-required", "closed"] as const)(
     "preserves immutable agent-message provenance for %s cards",
     (event) => {
