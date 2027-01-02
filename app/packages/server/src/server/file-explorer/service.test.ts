@@ -6,11 +6,8 @@ import {
   mkdir,
   mkdtemp,
   readFile,
-<<<<<<< ours
   readdir,
-=======
   realpath,
->>>>>>> theirs
   rm,
   stat,
   truncate,
@@ -46,7 +43,6 @@ async function createTempDir(prefix: string): Promise<string> {
   return mkdtemp(path.join(os.tmpdir(), prefix));
 }
 
-<<<<<<< ours
 function appendAfterFirstStat(handle: Awaited<ReturnType<typeof fs.open>>, target: string): void {
   const readStat = handle.stat.bind(handle);
   let first = true;
@@ -60,7 +56,51 @@ function appendAfterFirstStat(handle: Awaited<ReturnType<typeof fs.open>>, targe
   });
 }
 
+async function createCrowdedDir(entryCount: number): Promise<string> {
+  const root = await createTestTempDir("paseo-file-explorer-crowded-");
+  await Promise.all(
+    Array.from({ length: entryCount }, (_, index) => writeFile(path.join(root, `${index}`), "")),
+  );
+  return root;
+}
+
 describe("file explorer service", () => {
+  it("looks up at most 16 entries of a directory at once", async () => {
+    const root = await createCrowdedDir(50);
+    let running = 0;
+    let peak = 0;
+    async function count<T>(lookup: Promise<T>): Promise<T> {
+      running += 1;
+      peak = Math.max(peak, running);
+      try {
+        return await lookup;
+      } finally {
+        running -= 1;
+      }
+    }
+    const entryFileSystem: EntryFileSystem = {
+      realpath: (target) => count(realpath(target)),
+      stat: (target) => count(stat(target)),
+    };
+    const listing = await listDirectoryEntries({ root, entryFileSystem });
+
+    expect(listing.entries).toHaveLength(50);
+    expect(peak).toBe(16);
+  });
+
+  it("fails the listing when entry lookups run out of file descriptors", async () => {
+    const root = await createCrowdedDir(50);
+    // Neither lookup reads the disk, so no queued entry is still running at cleanup.
+    const entryFileSystem: EntryFileSystem = {
+      realpath: async (target) => target,
+      stat: () =>
+        Promise.reject(Object.assign(new Error("too many open files"), { code: "EMFILE" })),
+    };
+    await expect(listDirectoryEntries({ root, entryFileSystem })).rejects.toMatchObject({
+      code: "EMFILE",
+    });
+  });
+
   it("enforces byte limits at exact EOF while preserving unbounded owner reads", async () => {
     const root = await createTempDir("amble-read-limit-");
     try {
@@ -138,51 +178,6 @@ describe("file explorer service", () => {
     } finally {
       await rm(root, { recursive: true, force: true });
     }
-=======
-async function createCrowdedDir(entryCount: number): Promise<string> {
-  const root = await createTestTempDir("paseo-file-explorer-crowded-");
-  await Promise.all(
-    Array.from({ length: entryCount }, (_, index) => writeFile(path.join(root, `${index}`), "")),
-  );
-  return root;
-}
-
-describe("file explorer service", () => {
-  it("looks up at most 16 entries of a directory at once", async () => {
-    const root = await createCrowdedDir(50);
-    let running = 0;
-    let peak = 0;
-    async function count<T>(lookup: Promise<T>): Promise<T> {
-      running += 1;
-      peak = Math.max(peak, running);
-      try {
-        return await lookup;
-      } finally {
-        running -= 1;
-      }
-    }
-    const entryFileSystem: EntryFileSystem = {
-      realpath: (target) => count(realpath(target)),
-      stat: (target) => count(stat(target)),
-    };
-    const listing = await listDirectoryEntries({ root, entryFileSystem });
-
-    expect(listing.entries).toHaveLength(50);
-    expect(peak).toBe(16);
-  });
-
-  it("fails the listing when entry lookups run out of file descriptors", async () => {
-    const root = await createCrowdedDir(50);
-    // Neither lookup reads the disk, so no queued entry is still running at cleanup.
-    const entryFileSystem: EntryFileSystem = {
-      realpath: async (target) => target,
-      stat: () =>
-        Promise.reject(Object.assign(new Error("too many open files"), { code: "EMFILE" })),
-    };
-    await expect(listDirectoryEntries({ root, entryFileSystem })).rejects.toMatchObject({
-      code: "EMFILE",
-    });
->>>>>>> theirs
   });
 
   it("atomically writes an existing text file at the expected revision", async () => {
