@@ -209,7 +209,7 @@ export function withAmbleCommands(
   after("host", remoteDesktop);
   after("terminal", files);
   after("script", preview);
-  after("speech", cloud);
+  after("plugin", cloud);
   after("workspace", migrate);
   return [...manifest, describe, completion];
 }

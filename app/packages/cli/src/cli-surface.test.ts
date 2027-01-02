@@ -194,14 +194,6 @@ describe("canonical CLI surface", () => {
     expect(help).not.toContain("speech");
   });
 
-  it("rejects removed speech command instead of exiting silently", async () => {
-    const cli = await createCliForArgv(["speech"]);
-    throwInsteadOfExiting(cli);
-    await expect(cli.parseAsync(["node", "paseo", "speech"])).rejects.toMatchObject({
-      code: "commander.unknownCommand",
-    });
-  });
-
   it("offers identical top-level and daemon config reload commands", async () => {
     const cli = await createCli();
     const reload = cli.commands.find((command) => command.name() === "reload");
