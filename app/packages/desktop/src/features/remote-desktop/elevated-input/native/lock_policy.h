@@ -36,14 +36,6 @@ constexpr BeforePicture beforePicture(uint32_t emptiedLock, uint32_t lock, uint6
                                         : BeforePicture::Show;
 }
 
-// While the computer's own keyboard or mouse is in use, a device neither sees the lock screen
-// nor types into it: what is being typed there could be revealed with the eye button. It
-// resumes after a quiet moment, and empties the box again first.
-constexpr uint32_t kQuietMs = 5000;
-constexpr bool someoneAtComputer(bool otherInputSeen, uint32_t sinceMs) {
-  return otherInputSeen && sinceMs < kQuietMs;
-}
-
 // Whether the service passes one input event to its worker. An event made on a picture of
 // the lock screen names that picture's lock instance, which changes at every session change,
 // so typing queued for one lock screen never reaches another desktop. A release is always
