@@ -9,7 +9,6 @@ import {
   expectHostIdentityChangedWarning,
   expectHostInHostPicker,
   expectReplaceAccessQuestion,
-  hostConfirmation,
   keyFingerprint,
   openPairingLink,
   reopenWithSavedHosts,
