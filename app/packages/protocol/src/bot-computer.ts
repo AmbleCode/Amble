@@ -310,10 +310,10 @@ export const AUTOREVIEW_LIMIT_PER_DAY_MAX = 200;
 
 const BotComputerAutoReviewTarget = BotComputerTargetSchema;
 /**
- * COMPAT(botComputerAutoReviewTargets): added in 0.2.10. What the Owner's second model reviews.
+ * COMPAT(botComputerAutoReviewTargets): added in 0.2.11. What the Owner's second model reviews.
  * Separate actions and result, so older clients and hosts keep their exact shapes.
  */
-export const BotAutoReviewTargetsSchema = z.strictObject({
+export const BotAutoReviewTargetsSchema = z.object({
   /** Bot actions that would ask (the original auto-review). */
   actions: z.boolean(),
   /** Nudges, against "don't tell me" rules and muted topics. */
@@ -324,9 +324,9 @@ export const BotAutoReviewTargetsSchema = z.strictObject({
   sources: z.boolean(),
 });
 export type BotAutoReviewTargets = z.infer<typeof BotAutoReviewTargetsSchema>;
-export const BotComputerAutoReviewTargetsResultSchema = z.strictObject({
+export const BotComputerAutoReviewTargetsResultSchema = z.object({
   type: z.literal("bot_computer_autoreview_targets"),
-  target: BotComputerTargetSchema,
+  target: BotComputerTargetSchema.strip(),
   targets: BotAutoReviewTargetsSchema,
 });
 export type BotComputerAutoReviewTargetsResult = z.infer<
@@ -345,11 +345,11 @@ export const BotComputerAutoReviewRequestSchema = z.discriminatedUnion("action",
     maxPerHour: z.number().int().min(1).max(AUTOREVIEW_LIMIT_PER_HOUR_MAX).optional(),
     maxPerDay: z.number().int().min(1).max(AUTOREVIEW_LIMIT_PER_DAY_MAX).optional(),
   }),
-  BotComputerAutoReviewTarget.extend({ action: z.literal("autoreview_targets_read") }),
+  BotComputerAutoReviewTarget.extend({ action: z.literal("autoreview_targets_read") }).strip(),
   BotComputerAutoReviewTarget.extend({
     action: z.literal("autoreview_targets_save"),
     targets: BotAutoReviewTargetsSchema,
-  }),
+  }).strip(),
   BotComputerAutoReviewTarget.extend({ action: z.literal("autoreview_disable") }),
   // The kill switch: turns auto-review off for every Bot on this computer at once.
   BotComputerAutoReviewTarget.extend({ action: z.literal("autoreview_kill") }),
