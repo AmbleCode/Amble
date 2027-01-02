@@ -40,8 +40,6 @@ import { useUsageInSidebar } from "@/usage";
 import { ComposerEditingSessionsProvider } from "@/composer/editing-session";
 import { SheetHostScope } from "@/components/ui/isolated-bottom-sheet-modal";
 import "@/styles/unistyles";
-import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
-import { PortalProvider } from "@gorhom/portal";
 import { LucideProvider } from "lucide-react-native/context";
 import * as Linking from "expo-linking";
 import { Stack, useNavigationContainerRef, usePathname, useRouter, type Href } from "expo-router";
@@ -66,7 +64,7 @@ import { AppBackgroundLayer } from "@/features/navigation/app-background/layer";
 import { CommandCenter } from "@/command-center/command-center";
 import { WorkspaceSwitcherHud } from "@/workspace-switcher";
 import { CommandCenterRootActions } from "@/command-center/root-registration";
-import { CommandCenterProvider } from "@/command-center/provider";
+import { RootOverlayProviders } from "@/components/root-overlay-providers";
 import { CommandCenterWorkspaceActions } from "@/command-center/workspace-registration";
 import { PluginCommandCenterActions } from "@/plugins/command-center/registration";
 import { PluginShortcuts, pluginActionOwnerOrder } from "@/plugins/shortcuts";
@@ -99,7 +97,6 @@ import { DesktopInvitationLinkListener } from "@/features/pairing/invitation-lin
 import { RendererHealthReporter } from "@/diagnostics/renderer-health";
 import { PublicLinkSheetHost } from "@/features/remote-routes/public-links/sheet-host";
 import { WorkspacePreviewIdleHost } from "@/screens/workspace/workspace-preview-idle-host";
-import { WorkspaceToolsModelsProvider } from "@/features/workspaces/workspace-management/shell/index";
 import { HostLockStateReporter } from "@/features/host-presence/locked-host";
 import { StreamRelayReporter } from "@/features/remote-desktop/stream-relay";
 import { AgentRemoteDesktopHost } from "@/features/remote-desktop/agent-remote-desktop/shell/index";
@@ -153,7 +150,6 @@ import { isWeb } from "@/constants/platform";
 import { HorizontalScrollProvider } from "@/contexts/horizontal-scroll-context";
 import { SessionProvider } from "@/contexts/session-context";
 import { SidebarCalloutProvider } from "@/contexts/sidebar-callout-context";
-import { ToastProvider } from "@/contexts/toast-context";
 import { ClientErrorCaptureHost } from "@/features/diagnostics/client-errors";
 import { WorkspaceTabCloseErrorToasts } from "@/workspace-tabs/close";
 import { VoiceProvider } from "@/contexts/voice-context";
@@ -764,13 +760,11 @@ function AppContainerLifetime({
 }) {
   return (
     <ComposerEditingSessionsProvider>
-      <CommandCenterProvider>
-        <MobileNavigationInsetScope enabled={navigationOwnsBottomInset}>
-          <MobileGestureWrapper chromeEnabled={sidebarGesturesEnabled}>
-            {children}
-          </MobileGestureWrapper>
-        </MobileNavigationInsetScope>
-      </CommandCenterProvider>
+      <MobileNavigationInsetScope enabled={navigationOwnsBottomInset}>
+        <MobileGestureWrapper chromeEnabled={sidebarGesturesEnabled}>
+          {children}
+        </MobileGestureWrapper>
+      </MobileNavigationInsetScope>
     </ComposerEditingSessionsProvider>
   );
 }
@@ -1200,28 +1194,6 @@ function RuntimeProviders({ children }: { children: ReactNode }) {
   );
 }
 
-// PortalProvider must stay inside normal app-wide context providers.
-// `@gorhom/portal` renders portaled children at the host's location in the
-// tree, so any context a portaled sheet might consume (QueryClient, theme,
-// auth, settings, ...) must wrap PortalProvider, not be wrapped by it.
-// BottomSheetModalProvider is the exception: Gorhom modals consume portal
-// context and need one shared provider for sibling sheets to stack.
-function RootOverlayProviders({ children }: { children: ReactNode }) {
-  return (
-    <ToastProvider>
-      <WorkspaceToolsModelsProvider>
-        <PortalProvider>
-          <BottomSheetModalProvider>
-            {children}
-            <WindowLayoutActionsHost />
-            <WorkspaceTabCloseErrorToasts />
-          </BottomSheetModalProvider>
-        </PortalProvider>
-      </WorkspaceToolsModelsProvider>
-    </ToastProvider>
-  );
-}
-
 function RootProviders({ children }: { children: ReactNode }) {
   return (
     <CoreActionsProvider orderOwners={pluginActionOwnerOrder}>
@@ -1229,7 +1201,11 @@ function RootProviders({ children }: { children: ReactNode }) {
         <WindowChromeProvider>
           <KeyboardProvider>
             <KeyboardShiftProvider>
-              <RootOverlayProviders>{children}</RootOverlayProviders>
+              <RootOverlayProviders>
+                {children}
+                <WindowLayoutActionsHost />
+                <WorkspaceTabCloseErrorToasts />
+              </RootOverlayProviders>
             </KeyboardShiftProvider>
           </KeyboardProvider>
         </WindowChromeProvider>

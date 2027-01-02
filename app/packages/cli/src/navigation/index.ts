@@ -35,7 +35,6 @@ const groups: Array<[string, string[]]> = [
       "onboard",
       "provider",
       "plugin",
-      "speech",
       "schedule",
       "heartbeat",
       "host-agent",

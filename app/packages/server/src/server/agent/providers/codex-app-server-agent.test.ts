@@ -8872,6 +8872,35 @@ describe("Codex app-server provider", () => {
     ]);
   });
 
+  function createChildSubAgentEventCollector(childThreadId: string) {
+    const providerSubagentIds = new Set<string>();
+    const childTimelineItems: AgentTimelineItem[] = [];
+    return {
+      record(event: AgentStreamEvent) {
+        if (event.type !== "provider_subagent") return;
+        if (event.event.type === "upsert") {
+          providerSubagentIds.add(event.event.id);
+        } else if (event.event.type === "timeline" && event.event.id === childThreadId) {
+          childTimelineItems.push(event.event.item);
+        }
+      },
+      expectOnlyChildWithParentInteraction(callId: string) {
+        expect(providerSubagentIds).toEqual(new Set([childThreadId]));
+        expect(childTimelineItems).toContainEqual(
+          expect.objectContaining({
+            type: "tool_call",
+            callId,
+            detail: expect.objectContaining({
+              type: "sub_agent",
+              subAgentType: "Interacted with parent",
+              description: "",
+            }),
+          }),
+        );
+      },
+    };
+  }
+
   test("does not import a parent interaction from child history as another sub-agent", async () => {
     const appServer = createFakeCodexAppServer({
       "thread/read": (params) => {
@@ -8924,14 +8953,12 @@ describe("Codex app-server provider", () => {
     try {
       await session.connect();
 
-      const providerSubagentIds = new Set<string>();
+      const collector = createChildSubAgentEventCollector("child-thread");
       for await (const event of session.streamHistory()) {
-        if (event.type === "provider_subagent" && event.event.type === "upsert") {
-          providerSubagentIds.add(event.event.id);
-        }
+        collector.record(event);
       }
 
-      expect(providerSubagentIds).toEqual(new Set(["child-thread"]));
+      collector.expectOnlyChildWithParentInteraction("parent-interacted");
       appServer.assertNoErrors();
     } finally {
       await session.close();
@@ -8946,12 +8973,8 @@ describe("Codex app-server provider", () => {
       createTestLogger(),
       async () => appServer.child,
     );
-    const providerSubagentIds = new Set<string>();
-    session.subscribe((event) => {
-      if (event.type === "provider_subagent" && event.event.type === "upsert") {
-        providerSubagentIds.add(event.event.id);
-      }
-    });
+    const collector = createChildSubAgentEventCollector("child-thread");
+    session.subscribe((event) => collector.record(event));
 
     try {
       const resultPromise = session.run("Delegate the investigation.");
@@ -8977,7 +9000,7 @@ describe("Codex app-server provider", () => {
       await new Promise<void>((resolve) => setImmediate(resolve));
       await resultPromise;
 
-      expect(providerSubagentIds).toEqual(new Set(["child-thread"]));
+      collector.expectOnlyChildWithParentInteraction("parent-interacted");
       appServer.assertNoErrors();
     } finally {
       await session.close();

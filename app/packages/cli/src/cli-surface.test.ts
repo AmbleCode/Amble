@@ -191,6 +191,7 @@ describe("canonical CLI surface", () => {
     expect(help).toContain("workspace");
     expect(help).toContain("heartbeat");
     expect(help).not.toContain("worktree");
+    expect(help).not.toContain("speech");
   });
 
   it("offers identical top-level and daemon config reload commands", async () => {

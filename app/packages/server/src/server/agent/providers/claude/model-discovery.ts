@@ -7,7 +7,12 @@ import type { ModelInfo, Query, SDKUserMessage } from "@anthropic-ai/claude-agen
 import { raceProviderRefreshAbort } from "../../provider-refresh-deadline.js";
 import type { ProviderRuntimeSettings } from "../../provider-launch-config.js";
 import { terminateWithTreeKill } from "../../../../utils/tree-kill.js";
-import { claudeQuery, type ClaudeQueryInput, type ClaudeQueryContext } from "./query.js";
+import {
+  MAX_CLAUDE_STDERR_CHARS,
+  claudeQuery,
+  type ClaudeQueryInput,
+  type ClaudeQueryContext,
+} from "./query.js";
 
 // New models come from this probe, and a cold start on a busy host takes several seconds.
 const DISCOVERY_WAIT_MS = 15_000;
@@ -63,6 +68,8 @@ export async function discoverClaudeModels(
   let query: DiscoveryQuery | undefined;
   let child: ChildProcess | undefined;
   let discoveryCwd: string | undefined;
+  let stderr = "";
+  let settled = false;
   try {
     signal.throwIfAborted();
     const binary = await raceProviderRefreshAbort(signal, options.resolveBinary());
@@ -77,26 +84,41 @@ export async function discoverClaudeModels(
         options: {
           pathToClaudeCodeExecutable: binary,
           cwd: discoveryCwd,
-          env: options.env,
+          // Safe mode skips user, plugin, and enterprise managed MCP servers without
+          // --strict-mcp-config, which Claude Code refuses when managed-mcp.json exists.
+          env: { ...options.env, CLAUDE_CODE_SAFE_MODE: "1" },
           persistSession: false,
           tools: [],
-          mcpServers: {},
-          strictMcpConfig: true,
           settingSources: ["user"],
           settings: { disableAllHooks: true },
+          stderr: (chunk) => {
+            if (settled) return;
+            stderr = (stderr + chunk).slice(-MAX_CLAUDE_STDERR_CHARS);
+          },
           // No abortController: the SDK kills the process when it aborts, and the end of
           // the wait must not.
         },
       },
       {
         runtimeSettings: options.runtimeSettings,
+        // Discovery belongs to no session, so it has no wrap; force safe mode over provider overrides.
+        launchEnv: { CLAUDE_CODE_SAFE_MODE: "1" },
+        wrap: undefined,
         onChildProcess: (process) => {
           child = process;
         },
       },
     );
     return await raceProviderRefreshAbort(signal, query.supportedModels());
+  } catch (error) {
+    const trimmedStderr = stderr.trim();
+    if (trimmedStderr && error instanceof Error && !options.signal?.aborted) {
+      Object.assign(error, { stderr: trimmedStderr });
+    }
+    throw error;
   } finally {
+    settled = true;
+    stderr = "";
     clearTimeout(timer);
     endInput();
     if (query && child && discoveryCwd && !hasExited(child)) {

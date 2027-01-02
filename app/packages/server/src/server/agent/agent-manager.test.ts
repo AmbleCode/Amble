@@ -14,6 +14,7 @@ import { tmpdir } from "node:os";
 import { randomUUID } from "node:crypto";
 
 import pino from "pino";
+import { writeJsonFileAtomic } from "../atomic-file.js";
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import {
   AgentManager,
@@ -8128,6 +8129,116 @@ test("provider-side model switch survives reload and is stored on disk", async (
   removeTempDirSync(workdir);
 });
 
+test("a label patch that cannot be stored stays out of the live agent", async () => {
+  const workdir = createTempDirSync("agent-manager-rejected-patch-", { cleanup: "manual" });
+  let rejectWrites = false;
+  const storage = new AgentStorage(join(workdir, "agents"), logger, {
+    writeRecord: async (filePath, record) => {
+      if (rejectWrites) throw new Error("patch rejected");
+      await writeJsonFileAtomic(filePath, record);
+    },
+  });
+  const manager = new AgentManager({
+    clients: { codex: new TestAgentClient() },
+    registry: storage,
+    logger,
+  });
+  const { id } = await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
+    workspaceId: undefined,
+    labels: { probe: "base" },
+  });
+  await storage.flush();
+
+  rejectWrites = true;
+  await expect(manager.setLabels(id, { probe: "rejected" })).rejects.toThrow("patch rejected");
+  expect(manager.getAgent(id)?.labels.probe).toBe("base");
+
+  rejectWrites = false;
+  await manager.setLabels(id, { surface: "mobile" });
+  expect((await storage.get(id))?.labels).toEqual({ probe: "base", surface: "mobile" });
+  await manager.flushForShutdown();
+  removeTempDirSync(workdir);
+});
+
+test("a label patch keeps the attention label written just before it", async () => {
+  const workdir = createTempDirSync("agent-manager-patch-attention-", { cleanup: "manual" });
+  let hold: Promise<void> | undefined;
+  let held: (() => void) | undefined;
+  const storage = new AgentStorage(join(workdir, "agents"), logger, {
+    writeRecord: async (filePath, record) => {
+      held?.();
+      await hold;
+      await writeJsonFileAtomic(filePath, record);
+    },
+  });
+  const manager = new AgentManager({
+    clients: { codex: new TestAgentClient() },
+    registry: storage,
+    logger,
+  });
+  const { id } = await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
+    workspaceId: undefined,
+  });
+  await storage.flush();
+
+  let release = () => {};
+  hold = new Promise<void>((resolve) => (release = resolve));
+  const writing = new Promise<void>((resolve) => (held = resolve));
+  const attention = manager.raiseBotResponsibilityAttention(id, {
+    responsibilityId: "responsibility",
+    updateId: "update",
+    assertAdmissionCurrent: async () => {},
+    assertCurrent: () => {},
+  });
+  await writing;
+  const labels = manager.setLabels(id, { surface: "mobile" });
+  release();
+  await Promise.all([attention, labels]);
+
+  const expected = expect.arrayContaining([
+    "surface",
+    expect.stringContaining("lyre.bots.attention."),
+  ]);
+  expect(Object.keys(manager.getAgent(id)!.labels)).toEqual(expected);
+  expect(Object.keys((await storage.get(id))!.labels)).toEqual(expected);
+  await manager.flushForShutdown();
+  removeTempDirSync(workdir);
+});
+
+test("a stored label patch does not move updatedAt back past a later event", async () => {
+  const workdir = createTempDirSync("agent-manager-patch-updated-at-", { cleanup: "manual" });
+  let onWrite: (() => void) | undefined;
+  const storage = new AgentStorage(join(workdir, "agents"), logger, {
+    writeRecord: async (filePath, record) => {
+      onWrite?.();
+      await writeJsonFileAtomic(filePath, record);
+    },
+  });
+  const manager = new AgentManager({
+    clients: { codex: new TestAgentClient() },
+    registry: storage,
+    logger,
+  });
+  const { id } = await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
+    workspaceId: undefined,
+  });
+  await storage.flush();
+
+  const later = new Date(Date.now() + 60_000);
+  // `getAgent` returns a copy; the event lands on the live agent.
+  const live = (manager as unknown as { agents: Map<string, { updatedAt: Date }> }).agents.get(id)!;
+  onWrite = () => {
+    // Stands in for a stream event that arrives while the record is being written.
+    live.updatedAt = later;
+  };
+  await manager.setLabels(id, { surface: "mobile" });
+  onWrite = undefined;
+
+  expect(manager.getAgent(id)!.updatedAt.getTime()).toBeGreaterThan(later.getTime());
+  await manager.flushForShutdown();
+  removeTempDirSync(workdir);
+});
+
 test("setLabels merges and persists labels", async () => {
   const workdir = createTempDirSync("agent-manager-set-labels-", { cleanup: "manual" });
   const storagePath = join(workdir, "agents");
@@ -13489,9 +13600,15 @@ test("archiveAgent cannot overtake a received child open-tab update", async () =
 
     override async applySnapshot(
       agent: ManagedAgent,
-      options?: { title?: string | null; internal?: boolean },
+      options?: Parameters<AgentStorage["applySnapshot"]>[1],
     ): Promise<void> {
-      if (agent.id === this.childId && agent.labels[MOBILE_OPEN_AGENT_TAB_LABEL] === "true") {
+      const fields = options?.pendingFields?.();
+      if (
+        agent.id === this.childId &&
+        fields &&
+        "labels" in fields &&
+        fields.labels[MOBILE_OPEN_AGENT_TAB_LABEL] === "true"
+      ) {
         markerWriteStarted.resolve();
         await releaseMarkerWrite.promise;
       }
@@ -13524,6 +13641,7 @@ test("archiveAgent cannot overtake a received child open-tab update", async () =
     labels: { [MOBILE_OPEN_AGENT_TAB_LABEL]: "true" },
   });
   await markerWriteStarted.promise;
+  expect(manager.getAgent(child.id)!.labels[MOBILE_OPEN_AGENT_TAB_LABEL]).toBeUndefined();
   const archiveParent = manager.archiveAgent(parent.id);
   releaseMarkerWrite.resolve();
   await Promise.all([markOpen, archiveParent]);

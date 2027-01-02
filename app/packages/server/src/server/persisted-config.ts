@@ -17,6 +17,7 @@ import {
   parseConfigText,
 } from "./daemon-config-layout.js";
 
+import { parseMainListenTarget } from "./listeners.js";
 import { BUNDLED_FORMER_ACP_PROVIDERS } from "./agent/former-acp-providers.js";
 import {
   AgentProviderRuntimeSettingsMapSchema,
@@ -1107,6 +1108,10 @@ export function editPersistedConfig(
   }
   if ("unset" in edit) delete object[key];
   else object[key] = edit.value;
+  const editsListen = field === "daemon.listen" || field === "daemon";
+  if (editsListen && typeof config.daemon?.listen === "string") {
+    parseMainListenTarget(config.daemon.listen);
+  }
   savePersistedConfig(paseoHome, config);
   return config;
 }

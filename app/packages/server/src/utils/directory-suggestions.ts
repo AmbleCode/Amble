@@ -20,7 +20,7 @@ export type DirectorySuggestionKind = "file" | "directory";
 export type DirectorySuggestionPathFormat = "absolute" | "relative";
 export type DirectorySuggestionMatchMode = "fuzzy" | "suffix";
 export type PathQueryPolicy = "rooted" | "slashes";
-export type BlankQueryBehavior = "none" | "children";
+export type BlankQueryBehavior = "none" | "children" | "tree";
 
 export interface DirectorySuggestionEntry {
   path: string;
@@ -82,11 +82,17 @@ interface WalkStart {
   resolvedPath: string;
 }
 
+interface WalkBudget {
+  scanned: number;
+  countDirectoriesOnly: boolean;
+}
+
 interface WalkChildrenOptions {
   parent: WalkStart;
   depth: number;
   input: SearchInput;
   visited: Set<string>;
+  budget: WalkBudget;
 }
 
 interface TraversedEntry extends ChildEntry {
@@ -122,7 +128,10 @@ interface GitIgnoredPathsCacheEntry {
 
 const DEFAULT_LIMIT = 30;
 const MAX_LIMIT = 100;
-const DEFAULT_MAX_DEPTH = 12;
+// Depth counts path segments from the search root, including the entry itself, and the walk
+// stops before opening a directory at maxDepth. A file inside a folder 12 directories deep sits
+// at depth 13, so the default has to cover 13 segments.
+const DEFAULT_MAX_DEPTH = 13;
 const DEFAULT_MAX_ENTRIES_SCANNED = 20_000;
 // An unbounded walk of a large home folder on a loaded disk ran for minutes and starved the host.
 const DEFAULT_MAX_DURATION_MS = 5_000;
@@ -436,27 +445,28 @@ async function searchTree(
 ): Promise<RankedEntry[]> {
   if (!(input.maxEntriesScanned > 0)) return [];
   const visited = new Set<string>([start.resolvedPath]);
-  const entries = walkChildren({ parent: start, depth: 1, input, visited });
-  const ranked = input.found;
-  let scanned = 0;
-  const deadline = Date.now() + input.maxDurationMs;
-  const threshold = input.confidentResultScanThreshold;
   // A nested suffix can start in any directory. Wide sibling folders should not
   // exhaust the search budget before we reach that directory.
   const countDirectoriesOnly =
-    input.matchMode === "suffix" && input.plan.parentPart && !resolvesTypedPath(input);
+    input.matchMode === "suffix" && Boolean(input.plan.parentPart) && !resolvesTypedPath(input);
+  const budget: WalkBudget = { scanned: 0, countDirectoriesOnly };
+  const entries = walkChildren({ parent: start, depth: 1, input, visited, budget });
+  const ranked = input.found;
+  const deadline = Date.now() + input.maxDurationMs;
+  const threshold = input.confidentResultScanThreshold;
   for await (const entry of entries) {
-    if (!countDirectoriesOnly || entry.kind === "directory") scanned += 1;
     if (shouldSuggest(entry, input)) ranked.push(rank(entry, input));
     if (
       input.signal.aborted ||
-      scanned >= input.maxEntriesScanned ||
+      (!input.plan.normalizedQuery && ranked.length >= input.limit) ||
+      budget.scanned >= input.maxEntriesScanned ||
       Date.now() >= deadline ||
       (threshold &&
-        scanned >= threshold &&
+        budget.scanned >= threshold &&
         hasConfidentResult(ranked, input.plan.normalizedQuery || input.plan.searchTerm))
-    )
+    ) {
       break;
+    }
   }
   return ranked;
 }
@@ -465,6 +475,7 @@ async function* walkBranch(
   entry: TraversedEntry,
   input: SearchInput,
   visited: Set<string>,
+  budget: WalkBudget,
 ): AsyncGenerator<TraversedEntry> {
   if (visited.has(entry.resolvedPath)) return;
   visited.add(entry.resolvedPath);
@@ -473,6 +484,7 @@ async function* walkBranch(
     depth: entry.depth + 1,
     input,
     visited,
+    budget,
   });
 }
 
@@ -481,25 +493,37 @@ async function* walkChildren({
   depth,
   input,
   visited,
+  budget,
 }: WalkChildrenOptions): AsyncGenerator<TraversedEntry> {
   // Visit siblings first. Only directories can contribute another turn.
   let active: AsyncGenerator<TraversedEntry>[] = [];
   for await (const child of readChildren(parent.resolvedPath, input)) {
+    if (input.signal.aborted || budget.scanned >= input.maxEntriesScanned) return;
     if (!staysInsideRoot(child, input.root) || !shouldDiscover(child, input)) continue;
     const entry = {
       ...child,
       visiblePath: path.join(parent.visiblePath, child.name),
       depth,
     };
-    yield entry;
+    if (!budget.countDirectoriesOnly || entry.kind === "directory") {
+      budget.scanned += 1;
+    }
+    // Nonblank searches keep directory turns so a deep folder of subdirectories cannot exhaust
+    // the scan budget before sibling branches get a turn. Blank searches yield only eligible
+    // results so folders containing only subfolders still receive fair representation.
+    if (Boolean(input.plan.normalizedQuery) || isEligibleResult(entry, input)) {
+      yield entry;
+    }
+    if (budget.scanned >= input.maxEntriesScanned) return;
     if (entry.kind === "directory" && depth < input.maxDepth) {
-      active.push(walkBranch(entry, input, visited));
+      active.push(walkBranch(entry, input, visited, budget));
     }
   }
 
   while (active.length) {
     const nextRound: AsyncGenerator<TraversedEntry>[] = [];
     for (const branch of active) {
+      if (input.signal.aborted || budget.scanned >= input.maxEntriesScanned) return;
       const next = await branch.next();
       if (!next.done) {
         nextRound.push(branch);
@@ -508,6 +532,11 @@ async function* walkChildren({
     }
     active = nextRound;
   }
+}
+
+function isEligibleResult(entry: ChildEntry, input: SearchInput): boolean {
+  if (entry.name.startsWith(".")) return false;
+  return entry.kind === "directory" ? input.includeDirectories : input.includeFiles;
 }
 
 // Only a symlink can resolve outside the tree being walked. Every other child is its parent's
@@ -760,8 +789,13 @@ function parseQuery(input: {
 
   if (!normalized) {
     const explicitlyBrowseRoot = rooted || typed === ".";
-    if (!explicitlyBrowseRoot && input.blankBehavior !== "children") return null;
-    return { isPathQuery: true, parentPart: "", searchTerm: "", normalizedQuery: "" };
+    if (explicitlyBrowseRoot || input.blankBehavior === "children") {
+      return { isPathQuery: true, parentPart: "", searchTerm: "", normalizedQuery: "" };
+    }
+    if (input.blankBehavior === "tree") {
+      return { isPathQuery: false, parentPart: "", searchTerm: "", normalizedQuery: "" };
+    }
+    return null;
   }
   if (normalizedInput.isAbsolute && isFilesystemRoot(input.root) && !normalized.includes("/")) {
     return {

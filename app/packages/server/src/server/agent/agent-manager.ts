@@ -284,6 +284,7 @@ import { stripVoiceModeToolPolicy } from "../voice-config.js";
 import { startAgentRun } from "./agent-prompt.js";
 import {
   appendUniquePreviousSession,
+  nextAgentUpdatedAt,
   type SerializableAgentConfig,
   type StoredAgentRecord,
   type AgentStorage,
@@ -3126,12 +3127,8 @@ export class AgentManager {
   }
 
   private touchUpdatedAt(agent: ManagedAgent): Date {
-    const nowMs = Date.now();
-    const previousMs = agent.updatedAt.getTime();
-    const nextMs = nowMs > previousMs ? nowMs : previousMs + 1;
-    const next = new Date(nextMs);
-    agent.updatedAt = next;
-    return next;
+    agent.updatedAt = nextAgentUpdatedAt(agent.updatedAt.getTime());
+    return agent.updatedAt;
   }
 
   private nextStoredUpdatedAt(record: StoredAgentRecord): string {
@@ -7426,10 +7423,9 @@ export class AgentManager {
     return this.runLifecycleMutation(agentId, async () => {
       const liveAgent = this.agents.get(agentId);
       if (liveAgent) {
-        liveAgent.metadata = applyRecordPatch<JsonValue>(liveAgent.metadata, patch);
-        this.touchUpdatedAt(liveAgent);
-        await this.persistSnapshot(liveAgent);
-        this.emitState(liveAgent, { persist: false });
+        await this.applyStoredPatch(liveAgent, () => ({
+          metadata: applyRecordPatch<JsonValue>(liveAgent.metadata, patch),
+        }));
         return liveAgent.metadata;
       }
       const record = await this.writeStoredMetadata(agentId, { metadata: patch });
@@ -7441,10 +7437,9 @@ export class AgentManager {
   private async writeLabels(agentId: string, patch: AgentLabelPatch): Promise<WriteLabelsResult> {
     const liveAgent = this.agents.get(agentId);
     if (liveAgent) {
-      liveAgent.labels = applyRecordPatch(liveAgent.labels, patch);
-      this.touchUpdatedAt(liveAgent);
-      await this.persistSnapshot(liveAgent);
-      this.emitState(liveAgent, { persist: false });
+      await this.applyStoredPatch(liveAgent, () => ({
+        labels: applyRecordPatch(liveAgent.labels, patch),
+      }));
       const record = this.registry ? await this.registry.get(agentId) : null;
       return { record, live: true };
     }
@@ -12436,6 +12431,7 @@ export class AgentManager {
       title?: string | null;
       internal?: boolean;
       previousSessions?: AgentPersistenceHandle[];
+      pendingFields?: () => Pick<ManagedAgent, "metadata"> | Pick<ManagedAgent, "labels">;
     },
   ): Promise<void> {
     if (!this.registry) {
@@ -12446,6 +12442,20 @@ export class AgentManager {
       return;
     }
     await this.registry.applySnapshot(agent, options);
+  }
+
+  /** A metadata or label patch that cannot be stored leaves the live agent as it was. */
+  private async applyStoredPatch(
+    agent: ManagedAgent,
+    fields: () => Pick<ManagedAgent, "metadata"> | Pick<ManagedAgent, "labels">,
+  ): Promise<void> {
+    if (!this.registry || agent.internal) {
+      Object.assign(agent, fields());
+      this.touchUpdatedAt(agent);
+    } else {
+      await this.persistSnapshot(agent, { pendingFields: fields });
+    }
+    this.emitState(agent, { persist: false });
   }
 
   private requireRegistry(): AgentStorage {

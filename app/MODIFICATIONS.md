@@ -708,6 +708,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/markdown-text.web.tsx`
 - `packages/app/src/components/markdown/block-copy-button.tsx`
 - `packages/app/src/components/markdown/block-stack.tsx`
+- `packages/app/src/components/markdown/dom-props.browser.test.tsx`
 - `packages/app/src/components/markdown/fence/mermaid/fullscreen-viewer.web.tsx`
 - `packages/app/src/components/markdown/fence/mermaid/host.native.tsx`
 - `packages/app/src/components/markdown/fence/mermaid/host.web.tsx`
@@ -779,6 +780,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/rewind/use-rewind-capabilities.ts`
 - `packages/app/src/components/root-error-boundary.test.tsx`
 - `packages/app/src/components/root-error-boundary.tsx`
+- `packages/app/src/components/root-overlay-providers.tsx`
 - `packages/app/src/components/schedules/cadence-editor.tsx`
 - `packages/app/src/components/schedules/schedule-form-sheet.tsx`
 - `packages/app/src/components/schedules/schedule-row.tsx`
@@ -1207,6 +1209,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/git/diff-document/word-boundaries.test.ts`
 - `packages/app/src/git/diff-document/word-boundaries.ts`
 - `packages/app/src/git/diff-document/workspace-cache.tsx`
+- `packages/app/src/git/diff-pane.browser.test.tsx`
 - `packages/app/src/git/diff-pane.tsx`
 - `packages/app/src/git/diff-sharing.test.ts`
 - `packages/app/src/git/diff-sharing.ts`
@@ -1365,6 +1368,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/keyboard/focus-scope.ts`
 - `packages/app/src/keyboard/index.ts`
 - `packages/app/src/keyboard/internal/focus-surfaces.ts`
+- `packages/app/src/keyboard/internal/key-event.ts`
 - `packages/app/src/keyboard/internal/overlay-contract.ts`
 - `packages/app/src/keyboard/internal/overlay-dispatch.ts`
 - `packages/app/src/keyboard/internal/overlay-registration.ts`
@@ -1387,6 +1391,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/keyboard/shortcut-override-store.ts`
 - `packages/app/src/keyboard/shortcut-string.test.ts`
 - `packages/app/src/keyboard/shortcut-string.ts`
+- `packages/app/src/keyboard/use-shortcuts.browser.test.tsx`
 - `packages/app/src/keyboard/use-shortcuts.ts`
 - `packages/app/src/lib/overlay-root.browser.test.tsx`
 - `packages/app/src/lib/overlay-root.ts`
@@ -2122,6 +2127,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/cli/src/commands/permit/allow.ts`
 - `packages/cli/src/commands/permit/deny.ts`
 - `packages/cli/src/commands/permit/index.ts`
+- `packages/cli/src/commands/permit/permit-output.test.ts`
 - `packages/cli/src/commands/permit/permit-response.test.ts`
 - `packages/cli/src/commands/plugin/index.test.ts`
 - `packages/cli/src/commands/plugin/index.ts`
@@ -2626,6 +2632,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/features/mcp/mcp-servers/registry.test.ts`
 - `packages/server/src/features/mcp/mcp-servers/registry.ts`
 - `packages/server/src/git-metadata/git-metadata.parity.test.ts`
+- `packages/server/src/git-metadata/internal/primitives.test.ts`
 - `packages/server/src/process-launcher/internal/proxy-session.ts`
 - `packages/server/src/server/agent-attention-policy.test.ts`
 - `packages/server/src/server/agent-attention-policy.ts`
@@ -3459,6 +3466,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/websocket/secure-relay-ingress.test.ts`
 - `packages/server/src/server/websocket/secure-relay-ingress.ts`
 - `packages/server/src/server/wire-compat.test.ts`
+- `packages/server/src/server/worker-owner-endpoint.ts`
 - `packages/server/src/server/workspace-archive-operations.test.ts`
 - `packages/server/src/server/workspace-archive-operations.ts`
 - `packages/server/src/server/workspace-archive-record-scoped.e2e.test.ts`

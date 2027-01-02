@@ -233,6 +233,11 @@ export interface AgentSnapshotOptions {
   internal?: boolean;
   /** A provider switch appends its retired handle so the chat can reopen on either provider. */
   previousSessions?: StoredPersistenceHandle[];
+  /**
+   * A patch the live agent takes only if it is stored. Built inside the write queue, so it starts
+   * from what earlier writes published.
+   */
+  pendingFields?: () => Pick<ManagedAgent, "metadata"> | Pick<ManagedAgent, "labels">;
   /** Host-only staged attention projection. Never mutate live state before commit. */
   guardedAttention?: {
     labelKey: string;
@@ -242,6 +247,11 @@ export interface AgentSnapshotOptions {
     /** Synchronous publication of committed fields, before the next queued projection. */
     committed(): void;
   };
+}
+
+/** Later than the previous update even when the clock has not moved. */
+export function nextAgentUpdatedAt(previousMs: number): Date {
+  return new Date(Math.max(Date.now(), previousMs + 1));
 }
 
 type StoredPersistenceHandle = z.infer<typeof PERSISTENCE_HANDLE_OBJECT_SCHEMA>;
@@ -561,6 +571,7 @@ export class AgentStorage {
     agentId: string,
     mutate: (existing: StoredAgentRecord | null) => StoredAgentRecord | null,
     guarded?: { assertCurrent(): void; committed(): void },
+    onStored?: () => void,
   ): Promise<void> {
     const previous = this.waitForPendingWrite(agentId);
     const next = previous.then(async () => {
@@ -574,7 +585,7 @@ export class AgentStorage {
       if (!record) {
         return undefined;
       }
-      await this.writeRecord(record, guarded);
+      await this.writeRecord(record, guarded, onStored);
       guarded?.committed();
       return undefined;
     });
@@ -592,12 +603,14 @@ export class AgentStorage {
   private async writeRecord(
     record: StoredAgentRecord,
     options?: AtomicWriteOptions,
+    onStored?: () => void,
   ): Promise<void> {
     const agentId = record.id;
     const nextPath = this.buildRecordPath(record);
     const previousPath = this.pathById.get(agentId);
 
     await this.writeRecordToDisk(nextPath, recordForDisk(record), options);
+    onStored?.();
     this.addIndexedPath(agentId, nextPath);
 
     if (previousPath && previousPath !== nextPath) {
@@ -692,30 +705,56 @@ export class AgentStorage {
       : undefined;
     guarded?.assertCurrent();
     await this.load();
+    const patch = options?.pendingFields;
+    let fields: Pick<ManagedAgent, "metadata"> | Pick<ManagedAgent, "labels"> | undefined;
+    let updatedAt: Date;
+    let published = false;
     const hasTitleOverride =
       options !== undefined && Object.prototype.hasOwnProperty.call(options, "title");
     const hasInternalOverride =
       options !== undefined && Object.prototype.hasOwnProperty.call(options, "internal");
     const hasPreviousSessionsOverride =
       options !== undefined && Object.prototype.hasOwnProperty.call(options, "previousSessions");
-    const projected = overlay
-      ? {
-          ...agent,
-          labels: { ...agent.labels, [overlay.labelKey]: overlay.labelValue },
-          attention: overlay.attention,
-        }
-      : agent;
     await this.queueRecordMutation(
       agent.id,
-      (existing) =>
-        mergeStoredAgentSnapshot(projected, existing, {
+      (existing) => {
+        // Copied here, not before queueing, so an earlier write's published labels are kept.
+        let snapshot = overlay
+          ? {
+              ...agent,
+              labels: { ...agent.labels, [overlay.labelKey]: overlay.labelValue },
+              attention: overlay.attention,
+            }
+          : agent;
+        if (patch) {
+          fields = patch();
+          updatedAt = nextAgentUpdatedAt(agent.updatedAt.getTime());
+          snapshot = { ...snapshot, ...fields, updatedAt };
+        }
+        return mergeStoredAgentSnapshot(snapshot, existing, {
           hasTitleOverride,
           hasInternalOverride,
           hasPreviousSessionsOverride,
           options,
-        }),
+        });
+      },
       guarded,
+      // The live agent changes inside the write queue, and only once the record is stored.
+      patch
+        ? () => {
+            // Events can move the agent on while the write is in flight; never go back.
+            const at =
+              updatedAt > agent.updatedAt
+                ? updatedAt
+                : nextAgentUpdatedAt(agent.updatedAt.getTime());
+            Object.assign(agent, fields, { updatedAt: at });
+            published = true;
+          }
+        : undefined,
     );
+    if (patch && !published) {
+      throw new Error(`Agent ${agent.id} is being deleted`);
+    }
   }
 
   async setArchivedQueueIds(
