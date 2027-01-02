@@ -87,7 +87,9 @@ describe("Windows prompts settings", () => {
 
   test("a raise shows the code and leaves the saved level until the service reports it", async () => {
     const devices = vi.fn().mockResolvedValue([phone]);
-    const request = vi.fn().mockResolvedValue({ status: "approve", code: "ABCD-1234-WXYZ-5678-9ABC-DEFG" });
+    const request = vi
+      .fn()
+      .mockResolvedValue({ status: "approve", code: "ABCD-1234-WXYZ-5678-9ABC-DEFG" });
     fixture.bridge = {
       available: vi.fn().mockResolvedValue({ available: true }),
       devices,

@@ -184,9 +184,7 @@ export async function expectReplaceAccessQuestion(page: Page, host: LinkedHost):
 }
 
 export async function replaceSavedAccess(page: Page): Promise<void> {
-  await hostConfirmation(page)
-    .getByRole("button", { name: "Replace access", exact: true })
-    .click();
+  await hostConfirmation(page).getByRole("button", { name: "Replace access", exact: true }).click();
   await expect(hostConfirmation(page)).toHaveCount(0);
 }
 
