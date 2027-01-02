@@ -7626,6 +7626,9 @@ export class DaemonClientCore extends AmbleClientHost {
   }
 
   async uploadFile(input: FileUploadInput): Promise<FileUploadResult> {
+    const { chunkSize } = input;
+    if (chunkSize !== undefined && (!Number.isInteger(chunkSize) || chunkSize < 1))
+      throw new Error("Invalid chunkSize: expected a positive integer.");
     const bytes = input.bytes === undefined ? null : asUint8Array(input.bytes);
     const source =
       input.source ??
