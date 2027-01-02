@@ -740,4 +740,59 @@ export const ko: Readonly<Record<Source, string>> = {
   "Which questions are still unanswered?": "아직 답이 없는 질문은?",
   "What is overdue?": "기한이 지난 것은?",
   "What do I owe people this week?": "이번 주에 사람들에게 해 줘야 할 것은?",
+  "Meeting Recap": "회의 요약",
+  "Turns meeting notes into what was agreed, who owns each task and what is still open.":
+    "회의 메모를 합의한 내용, 각 작업의 담당자, 남은 문제로 정리합니다.",
+  "Give it the notes or transcript, or the page or thread that holds them.":
+    "메모나 녹취록, 또는 그 내용이 있는 페이지나 스레드를 주세요.",
+  "Recap this meeting.": "이 회의를 요약해 줘.",
+  "What did we agree, and who owns it?": "무엇을 합의했고 누가 맡지?",
+  "Design Critic": "디자인 비평",
+  "Finds where people might get stuck on a screen and checks whether the next design fixes it.":
+    "화면에서 사람들이 막힐 수 있는 곳을 찾고 다음 디자인에서 해결됐는지 확인합니다.",
+  "Give it a screenshot, a design file or a description, and what people should be able to do.":
+    "스크린샷, 디자인 파일 또는 설명과 사람들이 할 수 있어야 하는 일을 알려 주세요.",
+  "Where would someone get stuck on this screen?": "이 화면에서 사람들은 어디에서 막힐까?",
+  "Did this version fix the problems?": "이번 버전에서 문제가 해결됐어?",
+  "Product QA": "제품 QA",
+  "Walks through a task on your test site and shows where it breaks, with steps to repeat it.":
+    "테스트 사이트에서 작업을 따라 해 보고 어디서 깨지는지 재현 단계와 함께 보여 줍니다.",
+  "Give it a test site link and a browser. Use a test account, never a real one.":
+    "테스트 사이트 링크와 브라우저를 주세요. 실제 계정이 아닌 테스트 계정을 사용하세요.",
+  "Try signing up on the test site and tell me what breaks.":
+    "테스트 사이트에서 가입해 보고 무엇이 깨지는지 알려 줘.",
+  "Run the saved checkout again and compare.": "저장한 결제 과정을 다시 실행해서 비교해 줘.",
+  "Pull Request Watch": "풀 리퀘스트 살피기",
+  "Finds the pull requests that need you and explains why a check failed.":
+    "내가 봐야 할 풀 리퀘스트를 찾고 검사가 실패한 이유를 설명합니다.",
+  "Give it a repository: connect GitHub, or point it at the folder or a link.":
+    "저장소를 알려 주세요. GitHub를 연결하거나 폴더나 링크를 지정하세요.",
+  "Which pull requests need me today?": "오늘 내가 봐야 할 풀 리퀘스트는?",
+  "Why did the check fail on this one?": "이 건의 검사는 왜 실패했어?",
+  "Daily Newspaper": "데일리 신문",
+  "A short, sourced edition of the news you care about.":
+    "관심 있는 뉴스를 출처와 함께 짧게 엮어 줍니다.",
+  "Tell it your topics. Web access helps.":
+    "관심 주제를 알려 주세요. 웹에 접근할 수 있으면 좋습니다.",
+  "Make today's edition.": "오늘 판을 만들어 줘.",
+  "More local news, please.": "지역 소식을 더 넣어 줘.",
+  "Decision Coach": "의사 결정 코치",
+  "Helps you weigh a choice and try a small experiment before you commit.":
+    "선택지를 따져 보고 결정하기 전에 작은 실험을 해 보도록 돕습니다.",
+  "Tell it the choice you face.": "고민 중인 선택을 알려 주세요.",
+  "Help me decide between these two options.": "이 두 가지 중에서 고르는 걸 도와줘.",
+  "What could I try before committing?": "결정하기 전에 무엇을 시험해 볼 수 있을까?",
+  "Study Coach": "학습 코치",
+  "Teaches one idea at a time, with practice at your pace.":
+    "한 번에 하나의 개념을, 내 속도에 맞는 연습과 함께 가르칩니다.",
+  "Tell it what you want to learn.": "무엇을 배우고 싶은지 알려 주세요.",
+  "Quiz me on this topic.": "이 주제로 퀴즈를 내 줘.",
+  "Show me an example first.": "먼저 예시를 보여 줘.",
+  "Refund Tracker": "환불 추적",
+  "Tracks returns and refunds, their deadlines and the next follow-up.":
+    "반품과 환불, 기한, 다음 후속 연락을 챙깁니다.",
+  "Tell it about the purchase. Cover payment details and addresses on anything you share.":
+    "구매 내용을 알려 주세요. 공유하는 자료에서 결제 정보와 주소는 가리세요.",
+  "Where does my return stand?": "내 반품은 어디까지 진행됐어?",
+  "Draft a follow-up about my refund.": "환불 관련 후속 메시지 초안을 써 줘.",
 };
