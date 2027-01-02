@@ -688,6 +688,7 @@ b4c5ae45941bb136903bcca908f2c0a1b607bc2ef3b7d83ed508914eac999751  app/packages/a
 ff72553b9a6c02c77231b0894928f7eae9dd2feb44cf40b31875f618ec19e839  app/packages/app/src/components/indicator-motion/steps.ts
 fd30ab71b4c2197130e674bafca9363adf6fb4c4919d6e0d93c677237525bd06  app/packages/app/src/components/label-shimmer/measurements.ts
 f44c85c70153e55e84a0611868bfcd7a056902b71529bb883e551293dcaa2b18  app/packages/app/src/components/markdown/block-copy-button.browser.test.tsx
+f83c24d4b8e7b9341b77ea6dccee80add5c104a3b323191f64ccbaf9e4489584  app/packages/app/src/components/markdown/dom-props.browser.test.tsx
 922206513704541328619ce9e5ccc81215eb2be4d06e5679e3e84fdb6ddb096c  app/packages/app/src/components/markdown/fence/closing-lines.ts
 ec9ad18b7348838ecebfed4e0aae5b5ce9931bafab015224c0e74c5db6a8a7b3  app/packages/app/src/components/markdown/fence/mermaid/build-runtime.mjs
 56f7583a61084d10f3578580836aaeeab291992c8aec9b6b0f6cab3fb9c8e547  app/packages/app/src/components/markdown/fence/mermaid/fullscreen-viewer.browser.test.tsx
@@ -3008,7 +3009,7 @@ e3c8b0e3f3a0132056ac1eedc0ae07694154ac3f9fcdaffcc88a352ed58b4533  app/packages/r
 8d942edd55f0b954933e8f3756d11a708cfeca339427d9d82d423afa28694527  app/packages/react-native-enriched-markdown/lib/module/web/injectStyle.js
 23016c747a6b2b5ffc2ba17148bf28290647550c5d0d2e4bdb14cbe61246c815  app/packages/react-native-enriched-markdown/lib/module/web/injectStyle.js.map
 ca1259e5132e51358843338c329a75037d43201e198e7e899774576376dc5e43  app/packages/react-native-enriched-markdown/lib/module/web/katex.js.map
-602192583b75a744138c2b28f2662ddb20f48543641759f8049d305ed24e0dfc  app/packages/react-native-enriched-markdown/lib/module/web/nativeProps.js
+8b8dd5add2790e1c6aeb9524d912c31b81873607257c6dfcc2013c68f26aa8e2  app/packages/react-native-enriched-markdown/lib/module/web/nativeProps.js
 ba958ce23b5a85c4effbf0ca49ec2677097d03b1290ef4774dd98986a37ce050  app/packages/react-native-enriched-markdown/lib/module/web/nativeProps.js.map
 c0d67d5af6489719119b04613e7ca928c07c00d70df2c67bbeb810f2fcf222ea  app/packages/react-native-enriched-markdown/lib/module/web/parseMarkdown.js
 4a72a5bd4f0492cac0575a549f49ebbf5c480b5424a7b6235b34483b49167d71  app/packages/react-native-enriched-markdown/lib/module/web/parseMarkdown.js.map
@@ -3091,7 +3092,7 @@ a39e509608e1cd60e7b4181b3bd3c004abe54cdfc01affad14506f297b8f7742  app/packages/r
 ce2e63c56182729fc366d4a0fce0166d2e18635a0e7c356937aaa87bdb1da7f0  app/packages/react-native-enriched-markdown/lib/typescript/src/web/injectStyle.d.ts
 eb4729e59c8f162ae249eb16c18a592305d12e680f6998e94a5ab56b1385b032  app/packages/react-native-enriched-markdown/lib/typescript/src/web/injectStyle.d.ts.map
 0589ff530d1c5be4923dd14b78a45810ed1ab2b83f1be92640d0c3b69b32258a  app/packages/react-native-enriched-markdown/lib/typescript/src/web/katex.d.ts.map
-aeebcd38a64740e5d698b8fc5b5388c1d47009a6dc51c97dfe464b9a58fcdea3  app/packages/react-native-enriched-markdown/lib/typescript/src/web/nativeProps.d.ts
+ce723b2212eba0cff0fb398d9738f457a3f0f1d664f33d55a6ffcb06ef653af8  app/packages/react-native-enriched-markdown/lib/typescript/src/web/nativeProps.d.ts
 3551136d9f1bff117e69b4788e7dd4cf48a7ea461ed234658401d9e7b183c60c  app/packages/react-native-enriched-markdown/lib/typescript/src/web/nativeProps.d.ts.map
 c020bbf3f1621732c8b10c680289eb86adb75f7cad2f2417877502d4f8ddb82f  app/packages/react-native-enriched-markdown/lib/typescript/src/web/parseMarkdown.d.ts
 90959609ddb4c7b2b146b14174e12e84eb56c842004ae9ac2c32255e89202788  app/packages/react-native-enriched-markdown/lib/typescript/src/web/parseMarkdown.d.ts.map
@@ -3141,7 +3142,7 @@ a7685a87237917d79c1dd26a91c32f8f50b686c35f85664d2e464e553b16e264  app/packages/r
 c7863fcb8e590f890c8e79a9b0e1657af5952b139cf48d8d8facae5a2a033b93  app/packages/react-native-enriched-markdown/src/utils/textInputState.ts
 e7d1cb88ff4e905fc8dc31aa0ddad38f79a3d71457576f89e6928248ba421903  app/packages/react-native-enriched-markdown/src/utils/usePressability.ts
 f6f8727124d512badd3dabb8dafa6db59954974173d5c42726ecef81b76160fb  app/packages/react-native-enriched-markdown/src/web/injectStyle.ts
-1d3a0172cb1eaf88584ea87e7a4f573ccf2301adb4a910fcaf2295dc502d5a29  app/packages/react-native-enriched-markdown/src/web/nativeProps.ts
+aa6c53f93d11e7eebdf7d0023137b8a37cabe90b569cb0da94294bd650ab0f7b  app/packages/react-native-enriched-markdown/src/web/nativeProps.ts
 ae976091d6e02be9dcab4a1ad09f2a300921b9af4b49b1f5c1469f2e8b88b804  app/packages/react-native-enriched-markdown/src/web/parseMarkdown.ts
 9f28e29cad28885c96cff15cabb88741d02e5b1bd88c7a2baaed0587917c0473  app/packages/react-native-enriched-markdown/src/web/recognizeTextLinks.ts
 5e1e8d99b4e258a1d82cd6d3bde9b8a083c0a8f35bbb560631633e0381ed6a5a  app/packages/react-native-enriched-markdown/src/web/renderers/ListRenderers.tsx
